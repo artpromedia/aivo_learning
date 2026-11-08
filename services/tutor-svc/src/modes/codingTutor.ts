@@ -29,8 +29,7 @@ export const codingTutor: TutorDefinition = defineTutor({
   gradeBands: ["PRE_K", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
   functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL"],
   skillGraphRefs: [
-    // K12-5 PreK repair graph (draft until early-childhood review); gives the
-    // planner the PreK objectives the PRE_K pack teaches.
+    // K12-5 PreK repair graph(s), owner-approved 2026-11-08.
     "k12w5-prek-coding",
     "prek-coding-foundations",
     "csta-coding-k2",
@@ -39,10 +38,9 @@ export const codingTutor: TutorDefinition = defineTutor({
     "k12w2-coding-k-8",
   ],
   defaultContentPackRefs: [
-    // K12-5 B09: the PRE_K-labelled pack leads for PreK learners; the K-2 packs
-    // remain the in-group fallback and are never relabelled as PreK.
-    // coverageMatrix.PRE_K stays scaffold until the graph is reviewed.
-    "coding-prek-fall-2026",
+    // K12-5: PRE_K-labelled pack(s) lead for PreK learners; the K-2 packs stay as
+    // the in-group fallback and are never relabelled as PreK.
+    "coding-prek-fall-2026", "coding-prek-protocols-fall-2026",
     "coding-k2-fall-2026",
     "coding-1-fall-2026",
     "coding-2-fall-2026",
@@ -62,7 +60,7 @@ export const codingTutor: TutorDefinition = defineTutor({
   // packs + >=3 pack-aligned production items per band now back them
   // (machine-checked by curriculum:coverage's promotion guard).
   coverageMatrix: {
-    PRE_K: "scaffold",
+    PRE_K: "authored",
     K: "authored",
     "1": "authored",
     "2": "authored",

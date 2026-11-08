@@ -1,59 +1,370 @@
 /**
- * Music, PreK — Fall 2026 (K12-5 B09, Cadence).
+ * Music, PreK — Fall 2026 (K12-5, Cadence).
  *
- * First PRE_K-labelled Cadence pack, on the draft `k12w5-prek-music` repair
- * graph (early-childhood specialist review pending). One play routine, the
- * Drum Circle: a hand drum, a shaker, a bell, a scarf, and a player that
- * starts and stops a familiar song.
+ * Drum Circle: a hand drum each, a shaker, and a player with a familiar
+ * steady-beat song and a freeze game. Three skills from
+ * `k12w5-prek-music`:
+ *   1. aivo.music.prek.copy-one-move — copy one clap or stomp right after
+ *      a model;
+ *   2. aivo.music.prek.pat-steady-beat — pat a steady beat on knees or a
+ *      drum along with a familiar song for eight beats;
+ *   3. aivo.music.prek.move-and-freeze — move when the music plays, freeze
+ *      when it stops.
  *
- *   1. aivo.music.prek.copy-one-move — copy one clap or one stomp right
- *      after someone shows it;
- *   2. aivo.music.prek.find-the-sound — turn toward or point to where a
- *      sound comes from;
- *   3. aivo.music.prek.move-and-freeze — move when the music plays and
- *      freeze when it stops.
- *
- * Hearing access is recorded; every listening task has a vibration or
- * visual alternative, and a learner with limited hearing is recorded "not
- * observed" on the auditory form, never "not yet". Stillness in the freeze
- * game is a game move, never a behavioural demand. Checks are observations
- * on the PreK ladder (see prek-shared.ts). Nothing is timed.
+ * Beat and timing judgements are adult-judged approximations in play, never
+ * metronomic scores; hearing access is noted and every listening task has a
+ * vibration or visual alternative. Stillness is a game move, never a demand.
  */
-import type { Asset, ContentPack } from "../types.js";
-import {
-  PREK_DEFAULT_ADAPTATIONS,
-  PREK_K12W5_DATE,
-  PREK_ORIENTATION_TAG,
-  preKAccuracyCriterion,
-  preKChoices,
-  preKLevelAdaptations,
-  preKObservationCriterion,
-  preKPlayFactory,
-  sealPreKPack,
-} from "./prek-shared.js";
+import type { Activity, Asset, ContentPack } from "../types.js";
+import { PREK_DATE, choices, labeledCards, observationRubric, play, prekLevelAdaptations, sealPreKPack, sequenceStrip } from "./prek-shared.js";
 
 const copyMove = "aivo.music.prek.copy-one-move";
-const findSound = "aivo.music.prek.find-the-sound";
+const steadyBeat = "aivo.music.prek.pat-steady-beat";
 const moveFreeze = "aivo.music.prek.move-and-freeze";
-
-const CLAP_STOMP_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 120"><rect width="260" height="120" fill="#fff"/><g stroke="#333" stroke-width="2"><rect x="10" y="10" width="115" height="100" rx="8" fill="#fff"/><rect x="135" y="10" width="115" height="100" rx="8" fill="#fff"/></g><path d="M40 70 q10 -30 25 -10 q5 -20 10 0" fill="#fcd7a1" stroke="#c8956c" stroke-width="2"/><path d="M95 70 q-10 -30 -25 -10 q-5 -20 -10 0" fill="#fcd7a1" stroke="#c8956c" stroke-width="2"/><path d="M60 40 l-6 -10 M75 40 l6 -10 M67 35 v-12" stroke="#333" stroke-width="2"/><path d="M165 85 h50 l-5 -22 h-30 l-15 10z" fill="#4a90d9" stroke="#1f4e85" stroke-width="2"/><path d="M170 95 h45 M165 60 l-8 -12 M225 60 l8 -12" stroke="#333" stroke-width="2"/></svg>`;
-const INSTRUMENTS_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 120"><rect width="320" height="120" fill="#fff"/><ellipse cx="60" cy="45" rx="45" ry="14" fill="#f4d35e" stroke="#9a7b10" stroke-width="3"/><path d="M15 45 v40 a45 14 0 0 0 90 0 v-40" fill="#e0a800" stroke="#9a7b10" stroke-width="3"/><rect x="150" y="30" width="30" height="60" rx="12" fill="#e05252" stroke="#8a2a2a" stroke-width="3"/><rect x="160" y="88" width="10" height="20" fill="#5d4037"/><path d="M260 30 q-25 10 -25 50 h60 q0 -40 -25 -50z" fill="#4a90d9" stroke="#1f4e85" stroke-width="3"/><circle cx="270" cy="86" r="7" fill="#1f4e85"/></svg>`;
-const SOUND_BEHIND_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 130"><rect width="240" height="130" fill="#fff"/><circle cx="90" cy="50" r="24" fill="#fcd7a1" stroke="#c8956c" stroke-width="2"/><rect x="70" y="76" width="40" height="45" rx="8" fill="#4a90d9"/><circle cx="104" cy="46" r="3" fill="#333"/><path d="M110 40 q20 -20 40 0" stroke="#333" stroke-width="3" fill="none"/><path d="M160 60 q-15 8 -15 30 h36 q0 -22 -15 -30z" fill="#4a90d9" stroke="#1f4e85" stroke-width="2"/><path d="M200 70 q8 10 0 20 M212 62 q14 18 0 36" stroke="#333" stroke-width="2" fill="none"/></svg>`;
-const PLAY_FREEZE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 230 120"><rect width="230" height="120" fill="#fff"/><g stroke="#333" stroke-width="2"><rect x="10" y="10" width="100" height="100" rx="8" fill="#e8f5e9"/><rect x="120" y="10" width="100" height="100" rx="8" fill="#ffebee"/></g><path d="M45 35 l35 25 l-35 25z" fill="#2e8b57"/><path d="M30 75 q10 -8 20 0 t20 0 t20 0" stroke="#2e8b57" stroke-width="2" fill="none"/><rect x="150" y="35" width="14" height="50" rx="3" fill="#d9534f"/><rect x="176" y="35" width="14" height="50" rx="3" fill="#d9534f"/></svg>`;
-const SCARF_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100"><rect width="200" height="100" fill="#fff"/><path d="M20 70 q40 -60 80 -20 q40 40 80 -10 l-10 30 q-40 40 -80 0 q-40 -30 -70 0z" fill="#ce93d8" stroke="#7b1fa2" stroke-width="2" opacity="0.9"/></svg>`;
+const CTX = "drum-circle";
 
 const assets: Asset[] = [
-  { id: "clap-stomp-cards", kind: "inline_svg", src: CLAP_STOMP_SVG, alt: "Two picture cards: two hands coming together for a clap, and a foot stamping down." },
-  { id: "drum-shaker-bell", kind: "inline_svg", src: INSTRUMENTS_SVG, alt: "A yellow hand drum, a red shaker and a blue bell in a row." },
-  { id: "sound-behind", kind: "inline_svg", src: SOUND_BEHIND_SVG, alt: "A child turning their head toward a bell ringing behind them, with sound lines coming from the bell." },
-  { id: "play-freeze-cards", kind: "inline_svg", src: PLAY_FREEZE_SVG, alt: "Two cards: a green play triangle with a wavy music line, and a red pause sign for freeze." },
-  { id: "scarf", kind: "inline_svg", src: SCARF_SVG, alt: "A floaty purple scarf in a wave shape." },
+  labeledCards("instruments", [{ label: "Drum", fill: "#c98b4a" }, { label: "Shaker", fill: "#9c6" }, { label: "Knees", fill: "#e9d2b4" }], "Three ways to make a beat: a hand drum, a shaker and patting your knees."),
+  labeledCards("moves", [{ label: "Clap", fill: "#fff3b0" }, { label: "Stomp", fill: "#f7c5b8" }, { label: "Tap", fill: "#cfe3f5" }], "Three single moves: a clap, a stomp and a tap on the drum."),
+  sequenceStrip("beat-dots", ["1", "2", "3", "4"], "Four beat dots in a row for the steady-beat song."),
+  labeledCards("go-stop", [{ label: "GO (music on)", fill: "#d4edda" }, { label: "FREEZE (music off)", fill: "#f7c5b8" }], "A green GO card for music on and a red FREEZE card for music off."),
 ];
 
-const play = preKPlayFactory({
-  contextTag: "context:drum-circle",
-  realObjects: "A real hand drum, a large shaker, a wrist bell, a floaty scarf and a vibrating or lighted sound source for learners with limited hearing are on the mat before each prompt",
-});
+const activities: Activity[] = [
+  play({
+    id: "music-prek-orient", title: "Welcome to drum circle",
+    skillId: copyMove, type: "narration", phase: "instruction", difficulty: "intro",
+    assetRefs: ["instruments"],
+    prompt: "Adult: hand out drums. 'Drum circle! We copy, we pat, we move and freeze.' Today you only watch: does the child copy one clap, pat along with the song, and move and freeze with the music? Record independent, prompted, partner-assisted or not observed. Note hearing access; a learner with limited hearing gets the vibration drum and the visual GO card.",
+  }, [
+    "Adult: drums out. 'We copy, pat, move and freeze.' Today we only watch.",
+    "Adult: 'Drum circle!'",
+    "Adult: drum in reach; nothing to answer yet.",
+    "Place a drum under the learner's hands; record engagement only.",
+  ], CTX),
+
+  // ── copy one move ──
+  play({
+    id: "music-prek-copy-instruction", title: "One clap, your clap",
+    skillId: copyMove, type: "narration", phase: "instruction", difficulty: "intro",
+    assetRefs: ["moves"],
+    prompt: "Adult: 'Watch me.' Clap once. Hold your hands still. Another adult claps once back. 'One clap, one clap back.' Stomp once; the other adult stomps once. 'Any one move, then you do the same one.'",
+  }, [
+    "Adult: clap once; a grown-up claps once back. Stomp; stomp back. 'Same move back.'",
+    "Adult: clap. Clap back.",
+    "Adult: one clear clap, then stillness, then the partner's clap; drum taps shown too.",
+    "Clap once with a clear pause, and have a partner clap once back; show a drum tap the same way. Let the learner watch or pass.",
+  ], CTX),
+  play({
+    id: "music-prek-copy-guided", title: "Copy my clap",
+    skillId: copyMove, type: "tap", phase: "guided_practice", difficulty: "intro",
+    assetRefs: ["moves"],
+    prompt: "Adult: clap once and hold still. Wait. If nothing comes, gently bring the child's hands together once and record partner-assisted. Then ask 'What did we do?'",
+    choices: choices(["Clap", "Stomp", "Tap"], 0),
+  }, [
+    "Adult: clap once. Hold still. Wait.",
+    "Adult: clap. Wait.",
+    "Adult: clap once; a drum tap, switch press or tray slap back counts.",
+    "Clap once in view and wait; the drum is under the learner's hands. Record the level before guiding.",
+  ], CTX),
+  play({
+    id: "music-prek-copy-independent", title: "Four moves, four copies",
+    skillId: copyMove, type: "tap", phase: "independent_practice", difficulty: "core",
+    assetRefs: ["moves"],
+    prompt: "Adult: clap, stomp, tap the drum, clap, one at a time with a pause after each. Record independent when three of four are matched with no further cue. Then ask which move used feet.",
+    choices: choices(["Stomp", "Clap", "Tap"], 0),
+  }, [
+    "Adult: one move, pause, wait. Four times.",
+    "Adult: move. Wait. Four times.",
+    "Adult: any matching action the child can make counts, including a switch press for a clap.",
+    "Four single models with pauses; drum in reach; record each level.",
+  ], CTX),
+  play({
+    id: "music-prek-copy-independent-match", title: "Which move did I make?",
+    skillId: copyMove, type: "match", phase: "independent_practice", difficulty: "core",
+    assetRefs: ["moves"],
+    prompt: "Adult: make one move, then hold out the move cards. The child copies the move and places or points to its card.",
+    choices: [
+      { id: "mv-clap", label: "I clapped", value: "Clap", correct: true },
+      { id: "mv-stomp", label: "I stomped", value: "Stomp", correct: true },
+      { id: "mv-tap", label: "I tapped the drum", value: "Tap", correct: true },
+    ],
+  }, [
+    "Adult: one move. 'Which card?' Copy and place.",
+    "Adult: move. 'Which?'",
+    "Adult: the child drags or points move-then-card.",
+    "Make one move, hold the cards in reach; wait for a copy or a reach. Record the level.",
+  ], CTX),
+  play({
+    id: "music-prek-copy-formative", title: "Copied right after?",
+    skillId: copyMove, type: "multiple_choice", phase: "formative_check", difficulty: "core",
+    assetRefs: ["moves"],
+    prompt: "Adult: stomp once and wait. A single stomp (or the child's own version) right after means steady-beat patting comes next. Needing hands guided means more one-move echo games. Record the observation level.",
+    choices: choices(["One matching move alone", "Matched after hands were guided", "No move today"], 0),
+    rubric: observationRubric(
+      ["copies one modeled move", "A single matching action after three of four models with no further cue", "Matches after the adult positions the hands or repeats the model."],
+      ["matches", "Models matched with one action.", "Fewer than two of four.", "Two.", "Three or four."],
+    ),
+  }, [
+    "Adult: stomp once. Wait.",
+    "Adult: stomp. Wait.",
+    "Adult: one model; any matching action counts.",
+    "Stomp once in view and wait. Record the level.",
+  ], CTX),
+  play({
+    id: "music-prek-copy-reteach", title: "Clap into my hands",
+    skillId: copyMove, type: "narration", phase: "reteach", difficulty: "intro",
+    assetRefs: ["moves"],
+    prompt: "Adult: if a clap in the air is hard to start, give it a target. Hold your two palms up facing the child. 'Clap!' and slap the child's hands onto yours, like a high-ten. Then hold your palms a little further away so the child's hands travel to them. Then take your hands away and the clap happens on its own.",
+  }, [
+    "Adult: palms up as a target. High-ten. Then further away. Then no hands.",
+    "Adult: 'Clap!' Palms up.",
+    "Adult: palms as a target in reach; any contact counts.",
+    "Hold your palms up within reach and wait for contact; move them back gradually. Record engagement.",
+  ], CTX),
+  play({
+    id: "music-prek-copy-transfer", title: "Copy at the dinner table",
+    skillId: copyMove, type: "tap", phase: "transfer", difficulty: "stretch",
+    tags: ["context:home-table-taps"],
+    assetRefs: ["moves"],
+    prompt: "Adult, at home: tap the table once and wait. Then clap once and wait.",
+    choices: choices(["Matched both", "Matched one", "No copy"], 0),
+  }, [
+    "Adult: tap once. Wait. Clap once. Wait.",
+    "Adult: tap. Wait.",
+    "Adult: one model each; any matching action counts.",
+    "Tap the table once in view and wait. Record the level.",
+  ], CTX),
+  play({
+    id: "music-prek-copy-summative", title: "Six echoes",
+    skillId: copyMove, type: "tap", phase: "summative", difficulty: "core",
+    assetRefs: ["moves"],
+    prompt: "Adult: six single moves across the session (clap, stomp, drum tap, shaker shake, clap, stomp), each with a pause. Five of six matched with no further cue is the skill demonstrated. Record the observation level for the set.",
+    choices: choices(["Five or six matched alone", "Three or four", "Matched only with hands guided"], 0),
+    rubric: observationRubric(
+      ["echoes single moves across a session", "Five or six of six models matched with one action, no further cue", "After the adult guides the hands or repeats the model."],
+      ["echoes", "Models matched.", "Fewer than three.", "Three or four.", "Five or six."],
+    ),
+  }, [
+    "Adult: six moves with pauses.",
+    "Adult: move. Wait. Six times.",
+    "Adult: any matching action each time.",
+    "Six models with pauses; drum in reach; record each level. Stop when the learner signals done.",
+  ], CTX),
+
+  // ── pat a steady beat ──
+  play({
+    id: "music-prek-beat-instruction", title: "Pat with the song",
+    skillId: steadyBeat, type: "narration", phase: "instruction", difficulty: "intro",
+    assetRefs: ["beat-dots", "instruments"],
+    prompt: "Adult: start the slow steady-beat song. Pat your knees: 'pat, pat, pat, pat' with the beat, touching a beat dot each time. 'The song has a heartbeat. My hands pat the heartbeat. Knees, drum or shaker, any one you like.'",
+  }, [
+    "Adult: song on. Pat knees with the beat, touching the dots. 'The song has a heartbeat.'",
+    "Adult: 'Pat, pat, pat, pat.'",
+    "Adult: pat the beat on a drum the child can see and feel.",
+    "Start the song and pat a drum within the learner's reach so the beat is seen and felt. Let the learner watch, pat or pass.",
+  ], CTX),
+  play({
+    id: "music-prek-beat-guided", title: "Pat along with me",
+    skillId: steadyBeat, type: "tap", phase: "guided_practice", difficulty: "intro",
+    assetRefs: ["instruments"],
+    prompt: "Adult: song on, pat your knees and invite the child to pat too. Tap their shoulder on each beat only if needed and record prompted. Then ask 'What did you pat?'",
+    choices: choices(["Knees", "Drum", "Shaker"], 0),
+  }, [
+    "Adult: pat along. Shoulder taps only if needed.",
+    "Adult: 'Pat with me.'",
+    "Adult: drum under the hands; a switch pressed on the beat counts.",
+    "Pat a drum beside the learner's drum and wait for patting. Record the level before shoulder taps.",
+  ], CTX),
+  play({
+    id: "music-prek-beat-independent", title: "Eight beats on your own",
+    skillId: steadyBeat, type: "tap", phase: "independent_practice", difficulty: "core",
+    assetRefs: ["beat-dots"],
+    prompt: "Adult: song on, pat your own knees as the only model and watch. Record independent when the child pats roughly in time for eight beats in a row with no shoulder taps. Then ask how many beat dots there are.",
+    choices: choices(["Four", "Two", "Six"], 0),
+  }, [
+    "Adult: pat your knees; watch for eight beats.",
+    "Adult: 'Pat.' Watch.",
+    "Adult: drum or switch under the hands; count beats roughly in time.",
+    "Pat beside the learner's drum; count the learner's own pats roughly in time. Record the level.",
+  ], CTX),
+  play({
+    id: "music-prek-beat-independent-choice", title: "Which is the heartbeat?",
+    skillId: steadyBeat, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
+    assetRefs: ["beat-dots"],
+    prompt: "Adult: pat a steady beat, then pat a jumbled, uneven rhythm. 'Which one was the song's heartbeat?' Pat each again and wait for a point.",
+    choices: choices(["Steady pat, pat, pat", "Jumbled pats"], 0),
+  }, [
+    "Adult: steady, then jumbled. 'Which was the heartbeat?'",
+    "Adult: 'Steady? Jumbled?'",
+    "Adult: pat each on the drum the child can feel; a reach toward your hands on the steady one counts.",
+    "Pat steady, then jumbled, on the learner's drum; wait for a reach or gaze. Record the level.",
+  ], CTX),
+  play({
+    id: "music-prek-beat-formative", title: "Eight in a row?",
+    skillId: steadyBeat, type: "multiple_choice", phase: "formative_check", difficulty: "core",
+    assetRefs: ["beat-dots"],
+    prompt: "Adult: song on, your knees as the only model. Eight pats roughly in time means fast-and-slow moving comes next. Fewer, or needing shoulder taps, means more drum-circle songs. Adult-judged; no metronome. Record the observation level.",
+    choices: choices(["Eight pats alone", "Eight with shoulder taps", "Fewer than eight"], 0),
+    rubric: observationRubric(
+      ["pats a steady beat with a familiar song", "Eight consecutive pats roughly in time with only the adult's own patting as a model", "Eight pats with the adult tapping the shoulder on each beat."],
+      ["pats", "Consecutive pats roughly in time.", "Fewer than four.", "Four to seven.", "Eight or more."],
+    ),
+  }, [
+    "Adult: song on, pat, watch.",
+    "Adult: 'Pat.'",
+    "Adult: drum or switch; count.",
+    "Pat beside the learner; count the learner's pats. Record the level.",
+  ], CTX),
+  play({
+    id: "music-prek-beat-reteach", title: "Feel the beat in the drum",
+    skillId: steadyBeat, type: "narration", phase: "reteach", difficulty: "intro",
+    assetRefs: ["instruments"],
+    prompt: "Adult: if hearing the beat is hard, feel it. Put the big drum between you; you pat the beat on your side while the child rests both hands flat on the drum head. The skin jumps on every beat. After a verse, say 'your turn' and pat your side very softly so the child's pats lead.",
+  }, [
+    "Adult: child's hands flat on the drum while you pat. Then 'your turn', you go soft.",
+    "Adult: 'Feel it.' Pat.",
+    "Adult: hands on the drum head; the vibration is the beat.",
+    "Rest the learner's hands on the drum head (if they allow) and pat the beat; then go soft and wait. Record engagement.",
+  ], CTX),
+  play({
+    id: "music-prek-beat-transfer", title: "Pat with the car radio",
+    skillId: steadyBeat, type: "tap", phase: "transfer", difficulty: "stretch",
+    tags: ["context:home-car-radio"],
+    assetRefs: ["instruments"],
+    prompt: "Adult, in the car or kitchen: a steady song on, pat your knee and watch for the child to pat along.",
+    choices: choices(["Patted along", "Did not pat"], 0),
+  }, [
+    "Adult: steady song. Pat. Watch.",
+    "Adult: 'Pat.'",
+    "Adult: tray or lap pats count.",
+    "Pat beside the learner; watch for pats. Record the level.",
+  ], CTX),
+  play({
+    id: "music-prek-beat-summative", title: "Two songs, eight beats each",
+    skillId: steadyBeat, type: "tap", phase: "summative", difficulty: "core",
+    assetRefs: ["beat-dots", "instruments"],
+    prompt: "Adult: two familiar slow songs; your own patting the only model. Eight consecutive pats roughly in time in both songs is the skill demonstrated. Record the observation level for the set.",
+    choices: choices(["Eight in both songs alone", "Eight in one song", "Only with shoulder taps"], 0),
+    rubric: observationRubric(
+      ["pats a steady beat across songs", "Eight consecutive pats roughly in time in both songs with only the adult's patting as a model", "With shoulder taps."],
+      ["songs", "Songs with eight steady pats.", "Neither.", "One.", "Both."],
+    ),
+  }, [
+    "Adult: two songs. Pat. Watch.",
+    "Adult: 'Pat.' Two songs.",
+    "Adult: drum or switch each song.",
+    "Two songs; count the learner's pats; record each level.",
+  ], CTX),
+
+  // ── move and freeze ──
+  play({
+    id: "music-prek-freeze-instruction", title: "Music on, we move; music off, we freeze",
+    skillId: moveFreeze, type: "narration", phase: "instruction", difficulty: "intro",
+    assetRefs: ["go-stop"],
+    prompt: "Adult: hold up the green GO card and start the music. Wiggle, wave a scarf, sway. Stop the music, hold up the red FREEZE card and freeze like a statue. 'Music on: we move. Music off: we freeze!' Do it twice. 'Freeze is part of the game, not a rule. Any body part can move and freeze.'",
+  }, [
+    "Adult: GO card, music, move. FREEZE card, music off, statue. Twice. 'Freeze is part of the game.'",
+    "Adult: 'Music. Move!' 'Off. Freeze!'",
+    "Adult: show the cards with the music so the child sees GO and FREEZE as well as hearing them.",
+    "Show GO with the music and FREEZE in silence, moving a scarf and then holding it still. Let the learner watch, move or pass.",
+  ], CTX),
+  play({
+    id: "music-prek-freeze-guided", title: "Freeze with me",
+    skillId: moveFreeze, type: "tap", phase: "guided_practice", difficulty: "intro",
+    assetRefs: ["go-stop"],
+    prompt: "Adult: music on, move together. Stop the music and show FREEZE. Wait. Say 'freeze' only if needed and record prompted. Then ask 'Which card is for music off?'",
+    choices: choices(["FREEZE (music off)", "GO (music on)"], 0),
+  }, [
+    "Adult: move together. Music off, FREEZE card. Wait.",
+    "Adult: 'Move!' 'Freeze!'",
+    "Adult: cards shown with the music; any movement stopping counts as the freeze.",
+    "Move a scarf with the learner while the music plays; stop the music and hold FREEZE up; wait. Record the level.",
+  ], CTX),
+  play({
+    id: "music-prek-freeze-independent", title: "Four starts, four stops",
+    skillId: moveFreeze, type: "tap", phase: "independent_practice", difficulty: "core",
+    assetRefs: ["go-stop"],
+    prompt: "Adult: start and stop the music four times with only the music (no cards, no words). Record independent when the child starts moving with the music and stops within a few seconds of silence on three of four stops.",
+    choices: choices(["Moved and froze on three or four", "Froze only with the card", "Kept moving"], 0),
+  }, [
+    "Adult: music on, off, four times. No words. Watch.",
+    "Adult: music. Watch.",
+    "Adult: for a learner with limited hearing, the lamp that goes on with the music is the cue.",
+    "Start and stop the music four times with the lamp cue; watch for movement changes. Record each level.",
+  ], CTX),
+  play({
+    id: "music-prek-freeze-independent-match", title: "Match the sound to the card",
+    skillId: moveFreeze, type: "match", phase: "independent_practice", difficulty: "core",
+    assetRefs: ["go-stop"],
+    prompt: "Adult: play music, then silence, then music. After each, let the child place or point to the GO or FREEZE card.",
+    choices: [
+      { id: "gs-music", label: "Music playing", value: "GO (music on)", correct: true },
+      { id: "gs-silence", label: "Silence", value: "FREEZE (music off)", correct: true },
+    ],
+  }, [
+    "Adult: music, then quiet. 'Which card?'",
+    "Adult: 'Which card?'",
+    "Adult: the child drags or points; the lamp cue stands in for sound where needed.",
+    "Play and stop with the lamp cue; hold the two cards; wait for a reach. Record the level.",
+  ], CTX),
+  play({
+    id: "music-prek-freeze-formative", title: "Froze with the music alone?",
+    skillId: moveFreeze, type: "multiple_choice", phase: "formative_check", difficulty: "core",
+    assetRefs: ["go-stop"],
+    prompt: "Adult: stop the music with no card or word. A freeze within a few seconds means start-and-stop shaker play comes next. Needing the card means more freeze games with the card first. Record the observation level.",
+    choices: choices(["Froze with the music alone", "Froze after the FREEZE card", "Kept moving"], 0),
+    rubric: observationRubric(
+      ["moves with the music and freezes when it stops", "Starts with the music and stops within a few seconds of silence on three of four stops, music alone", "With the adult saying 'freeze' or showing the card."],
+      ["stops", "Stops within a few seconds of silence.", "None or one of four.", "Two.", "Three or four."],
+    ),
+  }, [
+    "Adult: stop the music. No card. Watch.",
+    "Adult: music off. Watch.",
+    "Adult: lamp off with the music; watch.",
+    "Stop the music and the lamp; watch for stillness; record the level.",
+  ], CTX),
+  play({
+    id: "music-prek-freeze-reteach", title: "Freeze with a prop",
+    skillId: moveFreeze, type: "narration", phase: "reteach", difficulty: "intro",
+    assetRefs: ["go-stop"],
+    prompt: "Adult: if the whole body is hard to freeze, freeze one thing. Give the child a scarf. Music on: the scarf flies. Music off: the scarf lands on the head and stays. 'Scarf on head, freeze!' One prop makes the freeze visible and funny. Later, no scarf.",
+  }, [
+    "Adult: scarf flies with the music. Music off, scarf on the head, stays. Then no scarf.",
+    "Adult: 'Scarf! Freeze!'",
+    "Adult: scarf in hand; landing it on the head is the freeze.",
+    "Move a scarf over the learner's hands with the music and land it on the head at the stop. Record engagement.",
+  ], CTX),
+  play({
+    id: "music-prek-freeze-transfer", title: "Freeze dance in the kitchen",
+    skillId: moveFreeze, type: "tap", phase: "transfer", difficulty: "stretch",
+    tags: ["context:home-freeze-dance"],
+    assetRefs: ["go-stop"],
+    prompt: "Adult, at home: music on, dance; pause it. Watch for the freeze.",
+    choices: choices(["Froze when it stopped", "Kept dancing"], 0),
+  }, [
+    "Adult: dance. Pause. Watch.",
+    "Adult: music off. Watch.",
+    "Adult: any movement stopping counts.",
+    "Pause the music; watch for stillness; record the level.",
+  ], CTX),
+  play({
+    id: "music-prek-freeze-summative", title: "Six stops",
+    skillId: moveFreeze, type: "tap", phase: "summative", difficulty: "core",
+    assetRefs: ["go-stop"],
+    prompt: "Adult: six starts and stops with the music alone. Moving with the music and freezing within a few seconds on five of six stops is the skill demonstrated. Record the observation level for the set.",
+    choices: choices(["Five or six freezes alone", "Three or four", "Only with the card"], 0),
+    rubric: observationRubric(
+      ["moves and freezes across a game", "Five or six of six stops met with a freeze within a few seconds, music alone", "With the card or the word."],
+      ["freezes", "Stops met with a freeze.", "Fewer than three.", "Three or four.", "Five or six."],
+    ),
+  }, [
+    "Adult: six starts and stops. Watch.",
+    "Adult: music. Six stops.",
+    "Adult: lamp cue where needed.",
+    "Six starts and stops with the lamp cue; record each level. Stop when the learner signals done.",
+  ], CTX),
+];
 
 const draft: Omit<ContentPack, "review"> = {
   id: "music-prek-fall-2026",
@@ -65,365 +376,12 @@ const draft: Omit<ContentPack, "review"> = {
   skillGraphRefs: ["k12w5-prek-music"],
   publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivolearning.com" },
   license: "CC-BY-4.0",
-  publishedAt: PREK_K12W5_DATE,
-  defaultAdaptations: PREK_DEFAULT_ADAPTATIONS,
-  levelAdaptations: preKLevelAdaptations({
-    STANDARD: {
-      description: "An adult leads the drum circle with real instruments while the screen mirrors the cards; the child answers by clapping, turning, moving, freezing, pointing or saying a word. Evidence is recorded on the observation ladder as what the adult saw in play; hearing access is noted on every listening item.",
-      supports: ["adult-led circle with real instruments beside the screen", "any body part the child can move counts as the move"],
-    },
-    SUPPORTED: {
-      description: "One action, one sound or one start-stop at a time, with the adult modeling once before each new kind of task and then waiting; models and sounds can be repeated on request.",
-      supports: ["model-then-wait on every new task type", "one sound or action at a time with unlimited repeats"],
-    },
-    LOW_VERBAL: {
-      description: "Doing the move, turning toward a sound, pointing or saying one word ('clap', 'bell', 'stop') is a complete answer; the adult names the choices before the child responds and never asks for a sentence.",
-      supports: ["single-word, movement or pointing answers", "adult names each choice first"],
-    },
-    NON_VERBAL: {
-      description: "Every item is answerable by doing the move, turning the head or eyes, pointing, a switch press or AAC; nothing requires speech, and a vibrating or lighted sound source replaces the auditory form when hearing access is limited.",
-      supports: ["head turns, eye gaze and reaching recorded as answers", "vibrating or lighted sound source as the alternative form; AAC buttons for clap, stomp, move and freeze"],
-    },
-    PRE_SYMBOLIC: {
-      description: "A facilitator leads the circle with a large drum, a wrist bell, a scarf and a vibrating sound source; the screen only mirrors the mat. Any movement of any body part, a head turn or a gaze is the response; the facilitator records independent, prompted, partner-assisted or not observed before offering any help, and a pass is always available.",
-      supports: ["large instruments, scarf and vibrating source laid out before each prompt", "observation level recorded before modeling; pass card in reach"],
-    },
-  }),
+  publishedAt: PREK_DATE,
+  defaultAdaptations: { maxOnScreenChoices: 3, extraThinkingTimeMs: 12000, forceSubtitles: true, reducedMotion: true },
+  levelAdaptations: prekLevelAdaptations("Drum Circle", "hand drums, a shaker, scarves, GO and FREEZE cards and a music-linked lamp"),
   assets,
-  activities: [
-    // ── Orientation probe ──
-    play({
-      id: "music-prek-orient", title: "Welcome to the drum circle",
-      skillId: copyMove, type: "narration", phase: "instruction", difficulty: "intro",
-      tags: [PREK_ORIENTATION_TAG, "context:drum-circle"],
-      assetRefs: ["drum-shaker-bell", "scarf"],
-      prompt: "Drums, a shaker, a bell and a scarf for our circle. Adult: this first lesson only watches what the child already does with music. Set out the instruments and start a familiar song. Watch for three things: does the child copy one clap or stomp right after you, turn toward a sound you make out of view, and move with the music and stop when it stops? Note hearing access. Record each as independent, prompted, partner-assisted or not observed. Not observed is a fact about today, not about the child.",
-    }, [
-      "Adult: set out the drum, shaker, bell and scarf and start a song. Today we only watch what the child already does with music.",
-      "Adult: 'Drum. Shaker. Bell. Music!' Set out and watch.",
-      "Adult: place the instruments and the scarf within reach, start a song and let the child look, reach, shake or move. Nothing to answer yet.",
-      "Set the large instruments and the scarf on the mat, start a familiar song and let the learner explore. Record engagement as observed or not observed; nothing else is recorded here.",
-    ]),
-
-    // ── Skill 1 · copy one clap ──
-    play({
-      id: "music-prek-copy-instruction", title: "One clap, your clap",
-      skillId: copyMove, type: "narration", phase: "instruction", difficulty: "intro",
-      assetRefs: ["clap-stomp-cards"],
-      prompt: "Adult: sit facing the child. Hold your hands apart, then clap once, big and slow: 'Clap!' Freeze your hands together. Say: 'One clap. Now I copy myself: clap!' Do it again. Then one stomp: 'Stomp!' Say: 'When a friend does one move, we do one move back, right away. A tap on the tray or a press on the switch is a move too.'",
-    }, [
-      "Adult: one big slow clap, 'clap!'. Again. One stomp, 'stomp!'. 'One move, one move back. A tap or a press counts.'",
-      "Adult: clap. 'Clap!' Stomp. 'Stomp!'",
-      "Adult: clap once slowly and freeze, then stomp once, pointing to each card after. No words needed from the child.",
-      "Clap once slowly in the learner's view, then tap once on the tray so it can be felt, then stomp once. Offer your hands for the learner's to rest on during a second round. The learner watches, feels or passes.",
-    ]),
-    play({
-      id: "music-prek-copy-guided", title: "Clap or stomp: what did I do?",
-      skillId: copyMove, type: "tap", phase: "guided_practice", difficulty: "intro",
-      assetRefs: ["clap-stomp-cards"],
-      prompt: "Adult: clap once and hold your hands together. Ask: 'What did I do? Do it back, or show me the card.' The child claps once, taps the tray once or points to the clap card.",
-      choices: preKChoices(["One clap", "One stomp"], 0),
-    }, [
-      "Adult: one clap, hands held together. 'What did I do? Do it back, or show the card.'",
-      "Adult: clap. 'Do it back.' Cards.",
-      "Adult: clap once and hold the two cards in fixed places; a clap, a tray tap, a switch press, a reach or gaze toward the clap card all count.",
-      "Clap once in the learner's view, then offer your hands in clap position within reach. Record any matching action, reach or gaze before guiding.",
-    ]),
-    play({
-      id: "music-prek-copy-independent", title: "Right after me",
-      skillId: copyMove, type: "tap", phase: "independent_practice", difficulty: "core",
-      assetRefs: ["clap-stomp-cards"],
-      prompt: "Adult: stomp once and then wait, saying nothing. Record independent if the child makes one matching move (stomp, tap, press) or indicates the stomp card right after, with no further cue; prompted if you had to take their hands or feet into position; partner-assisted if the move was made hand-under-hand.",
-      choices: preKChoices(["Stomp", "Clap"], 0),
-    }, [
-      "Adult: one stomp. Wait. Say 'your turn' only if needed and record prompted.",
-      "Adult: stomp. Wait.",
-      "Adult: stomp once; a stomp, a tray tap, a switch press or a reach toward the stomp card all count.",
-      "Stomp once in the learner's view and wait. Record any matching movement of any body part before helping; hand-under-hand is partner-assisted.",
-    ]),
-    play({
-      id: "music-prek-copy-formative", title: "One move back",
-      skillId: copyMove, type: "multiple_choice", phase: "formative_check", difficulty: "core",
-      assetRefs: ["clap-stomp-cards"],
-      prompt: "Adult: four single models across the song (clap, stomp, clap, tap the drum), each followed by a wait. If one matching move comes back after three of four, the next step is patting a steady beat. If the move comes only after you position their hands, more one-move play with a favorite action comes next. Record the observation level.",
-      choices: preKChoices(["One matching move right after the model", "Two or three moves after the model", "Did not copy today"], 0),
-      rubric: {
-        criteria: [
-          preKObservationCriterion("copies one clap or stomp right after a model", "Produces one matching action (clap, stomp, tray tap or switch press) right after the model on three of four tries with no further cue", "Produces the action after the adult takes the learner's hands into position."),
-          preKAccuracyCriterion("single-move", "One action, matching the model, right after it.", "No action, or an action unrelated to the model.", "A matching action, but several of them or after a delay.", "One matching action right after the model."),
-        ],
-      },
-    }, [
-      "Adult: four models across the song, one at a time. Wait after each. Position their hands only if needed.",
-      "Adult: clap. Wait. Stomp. Wait. Four times.",
-      "Adult: each model once; a tap, press, reach or gaze toward the card counts each time.",
-      "Four single models with a tray tap the learner can feel. Record any matching movement each time before any help. Not observed is a valid record.",
-    ]),
-    play({
-      id: "music-prek-copy-reteach", title: "Clap on my hands",
-      skillId: copyMove, type: "narration", phase: "reteach", difficulty: "intro",
-      assetRefs: ["clap-stomp-cards"],
-      prompt: "Adult: if the copy does not come, make it a game of touch. Hold your palms up: 'Clap my hands!' When the child's hands land on yours, cheer: 'Clap!' Then clap once yourself and hold your palms up again. A clap that lands on someone is a clap that gets noticed. Fade your hands back a little each time until the child claps their own.",
-    }, [
-      "Adult: palms up, 'clap my hands!'. Cheer when they land. Clap once yourself, palms up again. Fade your hands back over time.",
-      "Adult: palms up. 'Clap!' Cheer. Again.",
-      "Adult: hold your palms up within reach, cheer at any touch, clap once, palms up again. The child watches or reaches.",
-      "Hold your palms up within the learner's reach and cheer at any touch, then tap the tray once so it can be felt. Record touching or watching; nothing is scored.",
-    ]),
-    play({
-      id: "music-prek-copy-transfer", title: "Tap the pot like me",
-      skillId: copyMove, type: "tap", phase: "transfer", difficulty: "stretch",
-      tags: ["context:kitchen-pots"],
-      assetRefs: ["drum-shaker-bell"],
-      prompt: "Adult, in the kitchen with a pot and a wooden spoon: tap the pot once and wait. The child taps once back, or shows the one-tap card.",
-      choices: preKChoices(["One tap", "Two taps"], 0),
-    }, [
-      "Adult: one tap on the pot. Wait. 'Your turn' only if needed.",
-      "Adult: tap. Wait.",
-      "Adult: tap the pot once; a tap, a press or a reach toward the one-tap card counts.",
-      "Tap a pot once in the learner's view and hold the spoon within reach. Record any matching movement before helping.",
-    ]),
-    play({
-      id: "music-prek-copy-summative", title: "Copy a friend",
-      skillId: copyMove, type: "tap", phase: "summative", difficulty: "core",
-      assetRefs: ["clap-stomp-cards", "drum-shaker-bell"],
-      prompt: "Adult: a peer or the adult gives four single models in the circle (clap, drum tap, stomp, shaker shake), each followed by a wait. Record the observation level for the set; one matching move right after three of four models, with no further cue, is the skill demonstrated.",
-      choices: preKChoices(["Clap", "Stomp"], 0),
-      rubric: {
-        criteria: [
-          preKObservationCriterion("copies single moves from a friend", "Produces one matching action right after three of four single models with no further cue", "Produces the action after the adult takes the learner's hands into position."),
-          preKAccuracyCriterion("four-models", "Each model gets one matching action right after it.", "Fewer than two of four matched.", "Two of four matched.", "Three or four of four matched."),
-        ],
-      },
-    }, [
-      "Adult: four single models from a friend, one at a time. Wait after each; position hands only if needed and record prompted.",
-      "Adult: model. Wait. Four times.",
-      "Adult: each model once; taps, presses, reaches or gazes toward the card count.",
-      "Four single models from a peer or the facilitator, each with a felt tray tap. Record any matching movement each time before any help. Stop when the learner signals done.",
-    ]),
-
-    // ── Skill 2 · find where the sound is ──
-    play({
-      id: "music-prek-sound-instruction", title: "Where is the bell?",
-      skillId: findSound, type: "narration", phase: "instruction", difficulty: "intro",
-      assetRefs: ["sound-behind", "drum-shaker-bell"],
-      prompt: "Adult: have a helper ring the bell behind you. Freeze, then turn your head slowly toward it: 'I hear the bell... there it is!' Point. Have the shaker shake to your left; turn and point: 'Shaker, over there.' Say: 'When I hear a sound, I turn to find it. If hearing is hard, a buzzing or flashing toy is my sound to find.'",
-    }, [
-      "Adult: bell rings behind you. Freeze, turn slowly, point: 'there it is!'. Shaker on the left, turn, point. 'I hear it, I turn, I find it.'",
-      "Adult: bell. Turn. Point. Shaker. Turn. Point.",
-      "Adult: freeze at each sound, turn slowly and point, with the vibrating or lighted source as the alternative. No words needed from the child.",
-      "Have a helper ring the bell or switch on the vibrating source out of the learner's view; turn and point with a big gesture. Repeat on the other side. The learner watches or turns.",
-    ]),
-    play({
-      id: "music-prek-sound-guided", title: "Is the bell behind you?",
-      skillId: findSound, type: "tap", phase: "guided_practice", difficulty: "intro",
-      assetRefs: ["sound-behind"],
-      prompt: "Adult: a helper rings the bell behind the child. Ask: 'Where is the bell? Behind you or in front?' Turn your own head a little as you ask. The child turns toward it, points or taps the card.",
-      choices: preKChoices(["Behind me", "In front of me"], 0),
-    }, [
-      "Adult: bell rings behind. 'Where is the bell? Behind or in front?' Turn your head a little.",
-      "Adult: bell. 'Where?' Turn a little.",
-      "Adult: bell (or vibrating source) behind; a head turn, eye turn, point or AAC 'behind' all count.",
-      "Ring the bell or switch on the vibrating source behind the learner and wait. Record the head turn, eye turn or reach before guiding.",
-    ]),
-    play({
-      id: "music-prek-sound-independent", title: "Find the shaker",
-      skillId: findSound, type: "tap", phase: "independent_practice", difficulty: "core",
-      assetRefs: ["drum-shaker-bell"],
-      prompt: "Adult: a helper shakes the shaker from behind the child, out of view, then stops. Say nothing. Record independent if the child turns head, eyes or body toward it or points with no cue; prompted if the shaker had to be played again louder. Hearing access noted; use the vibrating or lighted source as the alternative form.",
-      choices: preKChoices(["Behind", "Left side", "Right side"], 0),
-    }, [
-      "Adult: shaker behind, out of view, then stop. Wait. Play it again louder only if needed and record prompted.",
-      "Adult: shaker. Wait.",
-      "Adult: shaker or vibrating source behind; a head turn, eye turn, point or button press counts.",
-      "Shake the shaker or switch on the vibrating source behind the learner and wait. Record the turn or reach first; repeat only afterward if asked.",
-    ]),
-    play({
-      id: "music-prek-sound-independent-match", title: "Which side made the sound?",
-      skillId: findSound, type: "match", phase: "independent_practice", difficulty: "core",
-      assetRefs: ["drum-shaker-bell"],
-      prompt: "Adult: two helpers, one each side out of view. The bell rings on the right, then the drum taps on the left, with a pause between. Say only: 'Where was each one?' The child turns or points to each side, or matches each instrument to its side on the screen.",
-      choices: [
-        { id: "bell-right", label: "Bell", value: "Right side", correct: true },
-        { id: "drum-left", label: "Drum", value: "Left side", correct: true },
-      ],
-    }, [
-      "Adult: bell on the right, pause, drum on the left. 'Where was each one?' Wait; play one again only if needed.",
-      "Adult: bell right. Drum left. 'Where?'",
-      "Adult: sounds from each side out of view; turns, points or matching on the screen count.",
-      "Ring the bell on one side and tap the drum on the other, out of view, with the vibrating source as the alternative. Record turns or reaches before helping.",
-    ]),
-    play({
-      id: "music-prek-sound-formative", title: "Turned toward the sound?",
-      skillId: findSound, type: "multiple_choice", phase: "formative_check", difficulty: "core",
-      assetRefs: ["sound-behind"],
-      prompt: "Adult: four sounds from different spots out of view across the circle. If the child turns toward or points to three of four with no cue, the next step is 'which instrument made the sound'. If the sound had to be repeated louder each time, more find-the-sound play with a favorite sound comes next. Note hearing access. Record the observation level.",
-      choices: preKChoices(["Turned toward the sound with no cue", "Turned after the sound was played louder", "Did not turn today"], 0),
-      rubric: {
-        criteria: [
-          preKObservationCriterion("locates a sound played out of view", "Turns head, eyes or body toward, or points to, the source on three of four sounds with no cue", "Locates the source after the adult repeats the sound louder."),
-          preKAccuracyCriterion("toward-the-source", "The turn or point is toward where the sound came from.", "No turn, or a turn unrelated to the sound.", "A turn toward the sound on one or two of four.", "A turn toward the sound on three or four of four."),
-        ],
-      },
-    }, [
-      "Adult: four sounds from different spots. Wait after each. Repeat louder only if needed.",
-      "Adult: sound. Wait. Four times.",
-      "Adult: four sounds or vibrations out of view; head turns, eye turns, points or button presses count.",
-      "Four sounds or vibrations from different spots out of view. Record the turn or reach each time before any help. Not observed is a valid record for the auditory form if hearing access is limited.",
-    ]),
-    play({
-      id: "music-prek-sound-reteach", title: "The sound comes closer",
-      skillId: findSound, type: "narration", phase: "reteach", difficulty: "intro",
-      assetRefs: ["drum-shaker-bell"],
-      prompt: "Adult: if turning does not come, bring the sound to the edge of view and let it travel. Ring the bell where the child can just see it, then slowly move it around behind while it keeps ringing. The eyes follow the bell out of sight; the ears take over. Stop ringing, wait, ring again. Then start the bell out of view once more.",
-    }, [
-      "Adult: ring the bell at the edge of view, move it slowly behind while ringing. Stop, wait, ring. Then start out of view.",
-      "Adult: bell in view. Move behind. Ring. Wait. Ring.",
-      "Adult: let the bell travel slowly from view to behind while ringing or buzzing. The child watches, turns or reaches.",
-      "Move the ringing bell or the buzzing source slowly from the learner's view to behind them, pause, and buzz again. Record watching or turning; nothing is scored.",
-    ]),
-    play({
-      id: "music-prek-sound-transfer", title: "Where is the bird?",
-      skillId: findSound, type: "tap", phase: "transfer", difficulty: "stretch",
-      tags: ["context:outdoor-walk"],
-      assetRefs: ["sound-behind"],
-      prompt: "Adult, outdoors: when a bird sings or a dog barks out of view, say nothing and wait. The child turns toward it or points.",
-      choices: preKChoices(["Up in the tree", "Down on the ground"], 0),
-    }, [
-      "Adult: bird sings out of view. Wait. 'Where is the bird?' only if needed.",
-      "Adult: bird. Wait.",
-      "Adult: a sound outdoors; a head turn, eye turn or point counts.",
-      "Outdoors, wait for a sound out of the learner's view. Record any turn or reach toward it before helping.",
-    ]),
-    play({
-      id: "music-prek-sound-summative", title: "Four hidden sounds",
-      skillId: findSound, type: "tap", phase: "summative", difficulty: "core",
-      assetRefs: ["sound-behind", "drum-shaker-bell"],
-      prompt: "Adult: four sounds from four spots out of view (bell right, drum behind, shaker left, bell in front behind a screen), with silence between. Record the observation level for the set; three of four located with no cue is the skill demonstrated. Note hearing access and the alternative form used.",
-      choices: preKChoices(["Right side", "Left side", "In front"], 1),
-      rubric: {
-        criteria: [
-          preKObservationCriterion("locates four hidden sounds", "Turns toward or points to the source on at least three of four sounds with no cue", "Locates sources after the adult repeats the sound louder."),
-          preKAccuracyCriterion("four-sounds", "Each turn or point is toward where the sound came from.", "Fewer than two of four toward the source.", "Two of four toward the source.", "Three or four of four toward the source."),
-        ],
-      },
-    }, [
-      "Adult: four sounds from four spots, silence between. Wait after each; repeat louder only if needed and record prompted.",
-      "Adult: sound. Wait. Four spots.",
-      "Adult: four sounds or vibrations out of view; turns, points or button presses count.",
-      "Four sounds or vibrations from four spots out of view. Record each turn or reach before any help. Stop when the learner signals done.",
-    ]),
-
-    // ── Skill 3 · move and freeze ──
-    play({
-      id: "music-prek-freeze-instruction", title: "Music on, we move; music off, we freeze",
-      skillId: moveFreeze, type: "narration", phase: "instruction", difficulty: "intro",
-      assetRefs: ["play-freeze-cards", "scarf"],
-      prompt: "Adult: hold up the green play card and start the song. Wave the scarf, sway, bounce: 'Music on, we move!' Stop the song and hold up the red card. Freeze like a statue: 'Music off... freeze!' Hold still, then giggle. Start again. Say: 'Any move counts: arms, head, a scarf, a wheel. Freezing is part of the game, a silly statue, nothing more.'",
-    }, [
-      "Adult: green card, music on, wave the scarf: 'we move!'. Red card, music off: 'freeze!'. Statue, then giggle. Again. 'Any move counts.'",
-      "Adult: music. Move! Stop. Freeze! Again.",
-      "Adult: start the music and move the scarf; stop it and freeze with a big gesture, showing the red card. No words needed from the child.",
-      "Start the song with the floaty scarf moving near the learner; stop and freeze with a big gesture, showing the large red card. A flashing light marks on and off for limited hearing. The learner watches, moves or passes.",
-    ]),
-    play({
-      id: "music-prek-freeze-guided", title: "The music stopped: what do we do?",
-      skillId: moveFreeze, type: "tap", phase: "guided_practice", difficulty: "intro",
-      assetRefs: ["play-freeze-cards"],
-      prompt: "Adult: play the song, move together, then stop it and say: 'The music stopped. What do we do?' Hold up both cards. The child freezes, points to the red card or taps it.",
-      choices: preKChoices(["Freeze", "Keep moving"], 0),
-    }, [
-      "Adult: music, move together, stop. 'The music stopped. What do we do?' Hold up both cards.",
-      "Adult: music. Move. Stop. 'Now what?' Cards.",
-      "Adult: stop the music and hold the two cards in fixed places; freezing, a reach, gaze or AAC 'freeze' all count.",
-      "Play, move the scarf near the learner, stop the song and the flashing light, and hold the big cards within reach. Record the freeze, reach or gaze before guiding.",
-    ]),
-    play({
-      id: "music-prek-freeze-independent", title: "Freeze game",
-      skillId: moveFreeze, type: "drag_drop", phase: "independent_practice", difficulty: "core",
-      assetRefs: ["play-freeze-cards", "scarf"],
-      prompt: "Adult: play the freeze game with four clear stops, saying nothing at the stops. Record independent if the child starts moving when the music starts and stops within a few seconds of silence on three of four stops; prompted if you said 'freeze' or showed the red card. On the screen the child matches 'music on' to move and 'music off' to freeze.",
-      choices: [
-        { id: "on-move", label: "Music on", value: "move", correct: true },
-        { id: "off-freeze", label: "Music off", value: "freeze", correct: true },
-      ],
-    }, [
-      "Adult: freeze game, four stops, say nothing at the stops. Show the red card only if needed and record prompted.",
-      "Adult: music. Stop. Four times. Silent stops.",
-      "Adult: four stops with the flashing light marking on and off; any movement that starts and stops, or card placement, counts.",
-      "Run four starts and stops with the scarf and the flashing light. Record any body-part movement that starts with the music and settles at the stop; nothing is required to be still.",
-    ]),
-    play({
-      id: "music-prek-freeze-formative", title: "Moved and froze?",
-      skillId: moveFreeze, type: "multiple_choice", phase: "formative_check", difficulty: "core",
-      assetRefs: ["play-freeze-cards"],
-      prompt: "Adult: watch one freeze game of four stops. If the child moves with the music and stops on three of four stops with the music alone, the next step is starting and stopping a shaker with the music. If stopping comes only with 'freeze' or the card, more move-and-stop play with big obvious stops comes next. Record the observation level.",
-      choices: preKChoices(["Moved with the music and froze on three of four stops", "Froze only when told freeze or shown the card", "Kept moving through the stops"], 0),
-      rubric: {
-        criteria: [
-          preKObservationCriterion("moves with the music and stops when it stops", "Begins moving when the music starts and stops within a few seconds of silence on three of four stops with the music alone", "Stops after the adult says 'freeze' or shows the stop card."),
-          preKAccuracyCriterion("start-and-stop", "Movement starts with the music and settles at the stops.", "No movement with the music, or no settling at any stop.", "Settles at one or two of four stops.", "Settles at three or four of four stops."),
-        ],
-      },
-    }, [
-      "Adult: one game, four stops. Move with the music? Stop on three of four?",
-      "Adult: game. Watch. Move? Stop?",
-      "Adult: four stops with the flashing light; any movement that starts and settles counts.",
-      "Run one game of four stops with the scarf and the flashing light. Record starts and settles before any help. Not observed is a valid record.",
-    ]),
-    play({
-      id: "music-prek-freeze-reteach", title: "Scarf up, scarf down",
-      skillId: moveFreeze, type: "narration", phase: "reteach", difficulty: "intro",
-      assetRefs: ["scarf"],
-      prompt: "Adult: if the stop gets lost, make the music a scarf. While the song plays, float the scarf high and wiggle it. When the song stops, drop the scarf to the floor: plop! Silence looks like a scarf on the floor. Play, float, stop, plop, several times. Then hand the child the scarf and let it do the stopping for them.",
-    }, [
-      "Adult: music on, scarf high and wiggling. Music off, drop the scarf: plop! Several times. Then the child holds the scarf.",
-      "Adult: music. Scarf up. Stop. Plop! Again.",
-      "Adult: float the scarf with the music, drop it at the stop with a big gesture. The child watches, reaches or holds it.",
-      "Float the scarf near the learner with the music and the flashing light, drop it at each stop. Offer the scarf to the learner's hand. Record watching, reaching or holding; nothing is scored.",
-    ]),
-    play({
-      id: "music-prek-freeze-transfer", title: "Kitchen radio freeze",
-      skillId: moveFreeze, type: "match", phase: "transfer", difficulty: "stretch",
-      tags: ["context:kitchen-radio"],
-      assetRefs: ["play-freeze-cards"],
-      prompt: "Adult, at home with the radio: dance together, then switch it off without a word. The child stops; switch it on and the child moves again. On the screen the child matches radio on to dance and radio off to freeze.",
-      choices: [
-        { id: "radio-on", label: "Radio on", value: "Dance", correct: true },
-        { id: "radio-off", label: "Radio off", value: "Freeze", correct: true },
-      ],
-    }, [
-      "Adult: radio on, dance. Radio off, silent. Watch for the stop. On again.",
-      "Adult: radio. Dance. Off. Watch.",
-      "Adult: radio on and off with a lamp flashing for on; any move that starts and settles counts.",
-      "Switch a radio and a lamp on and off at home with the learner in reach of the scarf. Record starts and settles before helping.",
-    ]),
-    play({
-      id: "music-prek-freeze-summative", title: "Freeze game with a friend",
-      skillId: moveFreeze, type: "drag_drop", phase: "summative", difficulty: "core",
-      assetRefs: ["play-freeze-cards", "scarf"],
-      prompt: "Adult: a freeze game with a peer, four stops, no words at the stops. Record the observation level for the set; moving with the music and settling on three of four stops with the music alone is the skill demonstrated. Note hearing access and the flashing-light alternative if used.",
-      choices: [
-        { id: "sum-on", label: "Music on", value: "move", correct: true },
-        { id: "sum-off", label: "Music off", value: "freeze", correct: true },
-      ],
-      rubric: {
-        criteria: [
-          preKObservationCriterion("plays the freeze game with a friend", "Moves with the music and settles within a few seconds of silence on three of four stops with the music alone", "Settles after the adult says 'freeze' or shows the stop card."),
-          preKAccuracyCriterion("four-stops", "Movement starts with each start and settles at each stop.", "Settles at no stop.", "Settles at one or two of four stops.", "Settles at three or four of four stops."),
-        ],
-      },
-    }, [
-      "Adult: freeze game with a friend, four silent stops. Show the red card only if needed and record prompted.",
-      "Adult: music. Stop. Four times. With a friend.",
-      "Adult: four stops with the flashing light; any movement that starts and settles, or card placement, counts.",
-      "Run four starts and stops beside a peer with the scarf and the flashing light. Record starts and settles each time before any help. Stop when the learner signals done.",
-    ]),
-  ],
+  activities,
 };
 
-export const musicPreKFall2026: ContentPack = sealPreKPack(
-  draft,
-  [copyMove, findSound, moveFreeze],
-  "K12-5 B09: first PRE_K-labelled Cadence pack. Teaches copying one clap or stomp, finding where a sound comes from and moving-and-freezing with the music through the Drum Circle play routine, with observation-ladder rubrics (independent / prompted / partner-assisted / not observed) in place of quiz scoring; hearing access is noted and a vibrating or lighted alternative form is named for every listening item. Anchored on the draft k12w5-prek-music graph; early-childhood specialist review pending.",
-);
+export const musicPreKFall2026: ContentPack = sealPreKPack(draft, [copyMove, steadyBeat, moveFreeze],
+  "K12-5: first PRE_K-labelled Cadence pack. Drum Circle: echo one move, pat a steady beat, move and freeze; adult-judged timing in play, vibration and lamp alternatives for hearing access, stillness as a game move only.");

@@ -1,0 +1,726 @@
+{
+ "bankId": "assessment-bank-prek",
+ "subject": "art",
+ "items": [
+  {
+   "itemKey": "prek.obs.aivo.art.prek.choose-start-making.e0.easier",
+   "skillId": "aivo.art.prek.choose-start-making",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "art",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Offer two crayons of different colours over a large paper and wait.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Takes one and makes a mark.",
+    "criteria": [
+     "Independent: a choice and a first action with no cue.",
+     "Prompted: a first action after the adult places the chosen crayon in the child's hand.",
+     "Which material is chosen is never scored."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.art.prek.choose-start-making.e0.on_level",
+   "skillId": "aivo.art.prek.choose-start-making",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "art",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Offer two materials (crayon and sticker sheet, or two paint colours) and wait.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Chooses by reaching or pointing and begins making.",
+    "criteria": [
+     "Independent: a choice and a first action with no cue.",
+     "Prompted: after the chosen material is placed in the hand.",
+     "The choice is honoured."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.art.prek.choose-start-making.e0.harder",
+   "skillId": "aivo.art.prek.choose-start-making",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "art",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Offer three materials, one unfamiliar (dough), and wait.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Chooses from three and begins.",
+    "criteria": [
+     "Independent: a choice and a first action with no cue.",
+     "Prompted: after the material is placed in the hand.",
+     "Three options with one unfamiliar is the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.art.prek.make-varied-marks.e0.easier",
+   "skillId": "aivo.art.prek.make-varied-marks",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "art",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Large paper and a chunky crayon. Model dots, then straight lines, each twice, with 'your turn'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Dots and lines after the models.",
+    "criteria": [
+     "Independent: both kinds after the models with no physical help.",
+     "Prompted: after a start dot is added.",
+     "Neatness is not scored."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.art.prek.make-varied-marks.e0.on_level",
+   "skillId": "aivo.art.prek.make-varied-marks",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "art",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Large paper and a crayon, marker or adapted tool. Model dots, straight lines and zigzags once each with 'your turn'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "All three kinds of mark.",
+    "criteria": [
+     "Independent: all three kinds after one model each, no physical help.",
+     "Prompted: after a second model or a start dot.",
+     "Hand-under-hand is partner-assisted."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.art.prek.make-varied-marks.e0.harder",
+   "skillId": "aivo.art.prek.make-varied-marks",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "art",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Smaller paper (A4) and a regular crayon. Model dots, lines and zigzags once each.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Three kinds of mark kept on a smaller page.",
+    "criteria": [
+     "Independent: all three kinds after one model each.",
+     "Prompted: after a second model.",
+     "The smaller surface is the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.art.prek.mark-with-tools.e0.easier",
+   "skillId": "aivo.art.prek.mark-with-tools",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "art",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Large paper and two tools (crayon, chunky brush) offered one at a time. Wait.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Marks with both tools while looking at the paper.",
+    "criteria": [
+     "Independent: marks with both tools after they are offered, no model.",
+     "Prompted: after the adult makes one mark with each tool first.",
+     "A switch-operated spinner or sponge stamp is a valid tool."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.art.prek.mark-with-tools.e0.on_level",
+   "skillId": "aivo.art.prek.mark-with-tools",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "art",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Large paper and three tools (crayon, marker, chunky or adapted brush) offered. Wait.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Marks with all three while looking at the paper.",
+    "criteria": [
+     "Independent: marks with all three tools after they are offered, no model.",
+     "Prompted: after one mark with each tool is modelled.",
+     "Hand-under-hand is partner-assisted."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.art.prek.mark-with-tools.e0.harder",
+   "skillId": "aivo.art.prek.mark-with-tools",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "art",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Large paper and three less familiar tools (cotton bud, sponge, roller). Wait.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Marks with unfamiliar tools.",
+    "criteria": [
+     "Independent: marks with all three tools, no model.",
+     "Prompted: after one mark with each is modelled.",
+     "Unfamiliar tools are the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.art.prek.match-basic-shapes.e0.easier",
+   "skillId": "aivo.art.prek.match-basic-shapes",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "art",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Two shape cutouts (circle, square) and a board with both outlined. Say 'where does it go?'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Both on their outline.",
+    "criteria": [
+     "Independent: both placed with no cue; turning to fit is allowed.",
+     "Prompted: placed after the adult taps the right outline.",
+     "Hand guided to the match is partner-assisted."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.art.prek.match-basic-shapes.e0.on_level",
+   "skillId": "aivo.art.prek.match-basic-shapes",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "art",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Three cutouts (circle, square, triangle) and a board with the three outlines. Say 'where do they go?'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "All three on their outline.",
+    "criteria": [
+     "Independent: all three placed with no cue; turning allowed.",
+     "Prompted: after the right outline is tapped.",
+     "Directing a partner to place counts."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.art.prek.match-basic-shapes.e0.harder",
+   "skillId": "aivo.art.prek.match-basic-shapes",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "art",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Four cutouts including a rectangle, with the outlines rotated from the cutouts' positions. Say 'where do they go?'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Four placed, with turning needed.",
+    "criteria": [
+     "Independent: all four placed with no cue.",
+     "Prompted: after an outline is tapped.",
+     "The rotated outlines and a fourth shape are the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.art.prek.match-color-objects.e0.easier",
+   "skillId": "aivo.art.prek.match-color-objects",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "art",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Four objects in two colours and two coloured hoops. Say 'sort them'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "All four in the right hoop.",
+    "criteria": [
+     "Independent: all four correct with no cue.",
+     "Prompted: correct after the adult holds one object beside each hoop.",
+     "Hand guided to the bin is partner-assisted."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.art.prek.match-color-objects.e0.on_level",
+   "skillId": "aivo.art.prek.match-color-objects",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "art",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Six objects in two colours and two coloured bins or hoops. Say 'sort them'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "All six in the bin of their colour.",
+    "criteria": [
+     "Independent: all six correct with no cue.",
+     "Prompted: after one object is held beside each bin.",
+     "Colour-vision differences are noted and the task adapted."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.art.prek.match-color-objects.e0.harder",
+   "skillId": "aivo.art.prek.match-color-objects",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "art",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Nine objects in three colours and three coloured bins. Say 'sort them'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Nine objects across three colours.",
+    "criteria": [
+     "Independent: all nine correct with no cue.",
+     "Prompted: after one object is held beside each bin.",
+     "A third colour is the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.art.prek.point-named-color.e0.easier",
+   "skillId": "aivo.art.prek.point-named-color",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "art",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Two colour cards (red, blue). Name one and wait; five names.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Points to, looks at or touches the named colour.",
+    "criteria": [
+     "Independent: 4 of 5 correct with no cue.",
+     "Prompted: correct after the adult holds the two closer together.",
+     "Eye gaze counts as pointing."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.art.prek.point-named-color.e0.on_level",
+   "skillId": "aivo.art.prek.point-named-color",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "art",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Three colour cards or objects (red, blue, yellow). Name one and wait; five names.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "The named colour indicated on most.",
+    "criteria": [
+     "Independent: 4 of 5 correct with no cue.",
+     "Prompted: after narrowing to two choices.",
+     "Colour-vision differences are noted and the task adapted."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.art.prek.point-named-color.e0.harder",
+   "skillId": "aivo.art.prek.point-named-color",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "art",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Four colour cards including green. Name one and wait; five names.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "The named colour among four.",
+    "criteria": [
+     "Independent: 4 of 5 correct with no cue.",
+     "Prompted: after narrowing to two.",
+     "Four colours is the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.art.prek.share-finished-work.e0.easier",
+   "skillId": "aivo.art.prek.share-finished-work",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "art",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "When the child signals finished, hold out open hands and wait.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Holds the piece up toward the adult.",
+    "criteria": [
+     "Independent: shares with the open hands as the only cue.",
+     "Prompted: shares after the adult also says 'show me'.",
+     "The artwork is kept with the child's consent."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.art.prek.share-finished-work.e0.on_level",
+   "skillId": "aivo.art.prek.share-finished-work",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "art",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "When the child signals finished (or at the agreed end), wait near the share shelf.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Holds the piece up toward a partner or places or directs it onto the shelf.",
+    "criteria": [
+     "Independent: shares with no cue beyond the routine's end.",
+     "Prompted: after the adult points to the shelf or holds out hands.",
+     "Adult carrying while the child points to the shelf is partner-assisted."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.art.prek.share-finished-work.e0.harder",
+   "skillId": "aivo.art.prek.share-finished-work",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "art",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "At the end, with a peer nearby and the adult across the room.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Shares with a peer or puts the piece on the shelf unprompted.",
+    "criteria": [
+     "Independent: shares with no cue beyond the routine's end.",
+     "Prompted: after a point to the shelf.",
+     "A peer audience and a distant adult are the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.art.prek.sort-rough-smooth.e0.easier",
+   "skillId": "aivo.art.prek.sort-rough-smooth",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "art",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Four texture cards (two very rough, two very smooth) and two trays with a sample card. Say 'feel it, which tray?'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "All four in the right tray.",
+    "criteria": [
+     "Independent: all four sorted with no cue.",
+     "Prompted: sorted after the adult rubs the card on the child's hand and names the feel.",
+     "Record not observed for cards the child will not touch."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.art.prek.sort-rough-smooth.e0.on_level",
+   "skillId": "aivo.art.prek.sort-rough-smooth",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "art",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Six texture cards (three rough, three smooth) and two trays with samples. Say 'feel it, which tray?'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "All six sorted or directed.",
+    "criteria": [
+     "Independent: all six sorted with no cue.",
+     "Prompted: after the card is rubbed on the hand and named.",
+     "Declining to touch is not observed."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.art.prek.sort-rough-smooth.e0.harder",
+   "skillId": "aivo.art.prek.sort-rough-smooth",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "art",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Six texture cards where some rough and smooth cards share a colour. Say 'feel it, which tray?'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Sorted by feel, not colour.",
+    "criteria": [
+     "Independent: all six sorted with no cue.",
+     "Prompted: after the card is rubbed on the hand.",
+     "Matching colours are the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.art.prek.spread-chosen-color.e0.easier",
+   "skillId": "aivo.art.prek.spread-chosen-color",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "art",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Offer two paint colours with a sponge already loaded in each; wait.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Picks one and spreads it over more than one area.",
+    "criteria": [
+     "Independent: chooses and spreads with no model.",
+     "Prompted: after the adult shows one stroke.",
+     "Hand-under-hand is partner-assisted."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.art.prek.spread-chosen-color.e0.on_level",
+   "skillId": "aivo.art.prek.spread-chosen-color",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "art",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Offer two paint colours, a brush, sponge or adapted tool and paper; wait.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Picks one by pointing, reaching or gaze and spreads it across more than one area.",
+    "criteria": [
+     "Independent: chooses and spreads with no model.",
+     "Prompted: after the tool is loaded and one stroke shown.",
+     "The choice and the spreading are the evidence."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.art.prek.spread-chosen-color.e0.harder",
+   "skillId": "aivo.art.prek.spread-chosen-color",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "art",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Offer three paint colours and a brush; the paper is taped vertically on an easel.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Chooses from three and spreads on a vertical surface.",
+    "criteria": [
+     "Independent: chooses and spreads with no model.",
+     "Prompted: after one stroke is shown.",
+     "The vertical surface and third colour are the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.art.prek.squeeze-roll-dough.e0.easier",
+   "skillId": "aivo.art.prek.squeeze-roll-dough",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "art",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A fist-sized lump of safe dough. Model squeezing once and hand it over.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Squeezes, and pats or rolls.",
+    "criteria": [
+     "Independent: at least two of squeeze, pat and roll after the single model.",
+     "Prompted: after the adult models each action.",
+     "Record not observed if the child declines to touch."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.art.prek.squeeze-roll-dough.e0.on_level",
+   "skillId": "aivo.art.prek.squeeze-roll-dough",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "art",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A fist-sized lump of safe dough in reach with no model. Wait.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Squeezes it, pats it flat, rolls a ball or snake.",
+    "criteria": [
+     "Independent: at least two of the three actions with no model.",
+     "Prompted: after each action is modelled.",
+     "Hand-under-hand rolling is partner-assisted."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.art.prek.squeeze-roll-dough.e0.harder",
+   "skillId": "aivo.art.prek.squeeze-roll-dough",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "art",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A lump of firmer dough in reach with no model. Wait.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Works firmer dough.",
+    "criteria": [
+     "Independent: at least two of the three actions with no model.",
+     "Prompted: after each action is modelled.",
+     "Firmer dough is the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.art.prek.stay-with-piece.e0.easier",
+   "skillId": "aivo.art.prek.stay-with-piece",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "art",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Having started a piece, the adult narrates and keeps the same materials in reach.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Adds to the same piece across several actions.",
+    "criteria": [
+     "Independent: continues on the same piece with the adult only narrating.",
+     "Prompted: continues after the adult offers another material for the same piece.",
+     "Choosing to stop is honoured and recorded as information."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.art.prek.stay-with-piece.e0.on_level",
+   "skillId": "aivo.art.prek.stay-with-piece",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "art",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Having started a piece, the adult narrates only; note returns after any pause.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Keeps adding to the same piece, returning after pauses.",
+    "criteria": [
+     "Independent: continues on the same piece with narration only.",
+     "Prompted: after another material is offered for the same piece.",
+     "Noted as a span, never scored as a duration."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.art.prek.stay-with-piece.e0.harder",
+   "skillId": "aivo.art.prek.stay-with-piece",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "art",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Having started a piece, the adult stops narrating and works on their own piece nearby.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Continues without narration.",
+    "criteria": [
+     "Independent: continues on the same piece with no narration.",
+     "Prompted: after narration resumes or a material is offered.",
+     "No narration is the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.art.prek.tear-stick-paper.e0.easier",
+   "skillId": "aivo.art.prek.tear-stick-paper",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "art",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Pre-torn strips of tissue and a contact-paper surface. Start one tear and say 'your turn'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Tears at least two pieces and presses them on.",
+    "criteria": [
+     "Independent: pieces torn and pressed after the single start, no further model.",
+     "Prompted: after the adult points to the surface.",
+     "Pressing pieces an adult has torn counts as prompted."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.art.prek.tear-stick-paper.e0.on_level",
+   "skillId": "aivo.art.prek.tear-stick-paper",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "art",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Tissue or light paper and a glued or contact-paper surface. Wait.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "At least three pieces torn (or snipped with adapted scissors) and pressed on.",
+    "criteria": [
+     "Independent: pieces torn and pressed with no model.",
+     "Prompted: after the adult starts a tear or points to the surface.",
+     "Hand-under-hand tearing is partner-assisted."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.art.prek.tear-stick-paper.e0.harder",
+   "skillId": "aivo.art.prek.tear-stick-paper",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "art",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Slightly heavier paper (sugar paper) and a glue stick the child applies. Wait.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Tears heavier paper and glues it.",
+    "criteria": [
+     "Independent: three pieces torn, glued and pressed with no model.",
+     "Prompted: after a tear is started.",
+     "Heavier paper and self-gluing are the difficulty."
+    ]
+   }
+  }
+ ]
+}

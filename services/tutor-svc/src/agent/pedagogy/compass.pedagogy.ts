@@ -930,7 +930,8 @@ export const compassPedagogyPack: TutorPedagogyPack = {
           "graphs and reviewed content packs whose provenance records " +
           "special-educator / occupational- and transition-specialist " +
           "review. Never improvise curriculum for scaffold bands " +
-          "(PRE_K, 9–12, ADULT are honestly scaffold until authored) " +
+          "(9–12 and ADULT are honestly scaffold until authored; PRE_K is " +
+          "authored on the owner-approved k12w5 PreK graphs and ladder) " +
           "and never claim coverage the coverage matrix does not " +
           "show; if the curriculum service is unreachable, say so and " +
           "use the pinned deterministic pack.",

@@ -1397,7 +1397,7 @@ export const echoPedagogyPack: TutorPedagogyPack = {
     onContentUnavailable:
       "Refuse to improvise curriculum. When no reviewed target, " +
       "scene, or AAC vocabulary set exists for the skill/band (e.g. " +
-      "scaffold-status PRE_K foundations), Echo says so honestly, " +
+      "a skill outside the authored PRE_K observation protocols), Echo says so honestly, " +
       "requests a replan to the nearest authored prerequisite in the " +
       "signed ASHA-aligned graphs, or falls back to the plan's pinned " +
       "deterministic content pack — and never generates unreviewed " +

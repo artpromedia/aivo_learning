@@ -1,7 +1,7 @@
 import { preKGraph } from "./k12w5-prek-shared.js";
 
 /**
- * DRAFT. Provenance: ai_drafted. Reviewer: null. See k12w5-prek-shared.ts.
+ * Provenance: ai_drafted; owner-approved 2026-11-08 (see k12w5-prek-shared.ts). See k12w5-prek-shared.ts.
  * PreK computing is unplugged or cause-and-effect: no screen task here
  * requires reading, and every device task has a switch-access equivalent.
  */

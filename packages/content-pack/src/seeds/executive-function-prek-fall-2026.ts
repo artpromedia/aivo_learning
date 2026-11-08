@@ -1,60 +1,373 @@
 /**
- * Executive function, PreK — Fall 2026 (K12-5 B09, Compass).
+ * Executive function, PreK — Fall 2026 (K12-5, Compass).
  *
- * First PRE_K-labelled Compass executive-function pack, on the draft
- * `k12w5-prek-executive-function` repair graph (early-childhood specialist
- * review pending). One play routine, Hide and Sort: a ball and a bin with a
- * pointing cue, two cups and a small toy to hide, and two picture-labelled
- * bins for blocks and cars.
+ * Choice-Board Morning: a choice board of three play photos, a basket and a
+ * ball for one-step directions, and a help card on a lanyard. Three skills
+ * from `k12w5-prek-executive-function`:
+ *   1. aivo.executive-function.prek.follow-one-step — carry out one direction
+ *      given with a gesture or picture cue;
+ *   2. aivo.executive-function.prek.choice-board-pick — pick the next play
+ *      activity by placing its photo on the board;
+ *   3. aivo.executive-function.prek.show-help-card — show the help card,
+ *      sign or gesture when stuck, before leaving the task.
  *
- *   1. aivo.executive-function.prek.follow-one-step — carry out one
- *      direction given with a gesture or picture ("ball in the bin");
- *   2. aivo.executive-function.prek.find-hidden-object — find the toy under
- *      one of two cups after watching it being hidden;
- *   3. aivo.executive-function.prek.sort-two-bins — sort toys into two
- *      labelled bins by type.
- *
- * Regulation targets here concern useful decisions in routines, never
- * stillness, eye contact or obedience; a direction is always a routine
- * action the learner benefits from, and the count to three before lifting
- * a cup is a game rhythm, not a timed criterion. Checks are observations on
- * the PreK ladder (see prek-shared.ts). Nothing is timed.
+ * Regulation here means useful decisions in routines, never stillness, eye
+ * contact or obedience; help is given immediately every time; nothing is
+ * timed.
  */
-import type { Asset, ContentPack } from "../types.js";
-import {
-  PREK_DEFAULT_ADAPTATIONS,
-  PREK_K12W5_DATE,
-  PREK_ORIENTATION_TAG,
-  preKAccuracyCriterion,
-  preKChoices,
-  preKLevelAdaptations,
-  preKObservationCriterion,
-  preKPlayFactory,
-  sealPreKPack,
-} from "./prek-shared.js";
+import type { Activity, Asset, ContentPack } from "../types.js";
+import { PREK_DATE, choices, labeledCards, observationRubric, play, prekLevelAdaptations, sceneBoard, sealPreKPack } from "./prek-shared.js";
 
 const oneStep = "aivo.executive-function.prek.follow-one-step";
-const hidden = "aivo.executive-function.prek.find-hidden-object";
-const sortBins = "aivo.executive-function.prek.sort-two-bins";
-
-const BALL_BIN_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 130"><rect width="240" height="130" fill="#fff"/><circle cx="50" cy="80" r="26" fill="#e05252" stroke="#8a2a2a" stroke-width="3"/><path d="M90 80 h50" stroke="#333" stroke-width="3"/><path d="M135 72 l10 8 l-10 8" stroke="#333" stroke-width="3" fill="none"/><path d="M160 50 h60 l-6 60 h-48z" fill="#b8c4ce" stroke="#4d5861" stroke-width="3"/><path d="M110 30 v-15 q0 -6 6 -6 q6 0 6 6 v10 l6 -2 q6 0 6 6 l-10 14 h-14z" fill="#fcd7a1" stroke="#c8956c" stroke-width="2"/></svg>`;
-const TWO_CUPS_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 120"><rect width="240" height="120" fill="#fff"/><path d="M40 40 h60 l-6 55 h-48z" fill="#e05252" stroke="#8a2a2a" stroke-width="3"/><path d="M140 40 h60 l-6 55 h-48z" fill="#4a90d9" stroke="#1f4e85" stroke-width="3"/><circle cx="70" cy="30" r="10" fill="#f4d35e" stroke="#9a7b10" stroke-width="2"/><path d="M60 22 q10 -12 20 0" stroke="#333" stroke-width="2" fill="none"/></svg>`;
-const TWO_BINS_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 130"><rect width="320" height="130" fill="#fff"/><path d="M20 40 h120 l-10 80 h-100z" fill="#c5e1a5" stroke="#558b2f" stroke-width="3"/><rect x="55" y="60" width="50" height="30" fill="#66bb6a" stroke="#2e7d32" stroke-width="2"/><path d="M180 40 h120 l-10 80 h-100z" fill="#ffe0b2" stroke="#ef6c00" stroke-width="3"/><rect x="215" y="65" width="50" height="18" rx="4" fill="#f4d35e" stroke="#9a7b10" stroke-width="2"/><circle cx="225" cy="88" r="5" fill="#333"/><circle cx="255" cy="88" r="5" fill="#333"/></svg>`;
-const MIXED_TOYS_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 100"><rect width="330" height="100" fill="#fff"/><g stroke="#333" stroke-width="2"><rect x="15" y="40" width="40" height="40" fill="#66bb6a"/><rect x="70" y="50" width="50" height="18" rx="4" fill="#e05252"/><rect x="135" y="35" width="40" height="40" fill="#4a90d9"/><rect x="190" y="50" width="50" height="18" rx="4" fill="#f4d35e"/><rect x="255" y="40" width="40" height="40" fill="#ce93d8"/></g><circle cx="80" cy="72" r="5" fill="#333"/><circle cx="110" cy="72" r="5" fill="#333"/><circle cx="200" cy="72" r="5" fill="#333"/><circle cx="230" cy="72" r="5" fill="#333"/></svg>`;
-const DIRECTION_CARD_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 130"><rect width="160" height="130" fill="#fff"/><rect x="10" y="10" width="140" height="110" rx="8" fill="#fff" stroke="#333" stroke-width="2"/><circle cx="50" cy="55" r="18" fill="#e05252"/><path d="M75 55 h20" stroke="#333" stroke-width="3"/><path d="M90 48 l8 7 l-8 7" stroke="#333" stroke-width="3" fill="none"/><path d="M105 40 h35 l-4 40 h-27z" fill="#b8c4ce" stroke="#4d5861" stroke-width="2"/></svg>`;
+const choiceBoard = "aivo.executive-function.prek.choice-board-pick";
+const helpCard = "aivo.executive-function.prek.show-help-card";
+const CTX = "choice-board-morning";
 
 const assets: Asset[] = [
-  { id: "ball-and-bin", kind: "inline_svg", src: BALL_BIN_SVG, alt: "A red ball with an arrow pointing to a grey bin, and a hand pointing at the bin." },
-  { id: "two-cups", kind: "inline_svg", src: TWO_CUPS_SVG, alt: "A red cup and a blue cup upside down, with a small yellow toy about to be hidden under the red one." },
-  { id: "two-bins", kind: "inline_svg", src: TWO_BINS_SVG, alt: "Two bins with picture labels: a green bin showing a block, and an orange bin showing a car." },
-  { id: "mixed-toys", kind: "inline_svg", src: MIXED_TOYS_SVG, alt: "A row of mixed toys: green block, red car, blue block, yellow car, purple block." },
-  { id: "direction-card", kind: "inline_svg", src: DIRECTION_CARD_SVG, alt: "A picture card showing a red ball with an arrow into a grey bin." },
+  sceneBoard("choice-board", "What next?", [{ label: "Blocks", fill: "#e9c46a" }, { label: "Paint", fill: "#e2c2f0" }, { label: "Books", fill: "#cfe3f5" }], "A choice board with three play photos: blocks, paint and books, and a 'next' spot above them."),
+  labeledCards("one-step", [{ label: "Ball → bin", fill: "#d4edda" }, { label: "Cup → table", fill: "#cfe3f5" }, { label: "Book → shelf", fill: "#fff3b0" }], "Three one-step direction cards: ball in the bin, cup on the table, book on the shelf."),
+  labeledCards("help-card", [{ label: "HELP", fill: "#f7c5b8" }, { label: "Tap the adult", fill: "#eef4f1" }, { label: "HELP button", fill: "#d4edda" }], "Three ways to ask for help: a HELP card on a lanyard, tapping the adult, and a HELP AAC button."),
+  labeledCards("stuck-moments", [{ label: "Lid stuck", fill: "#e8e8e8" }, { label: "Puzzle piece", fill: "#e8e8e8" }, { label: "Zip stuck", fill: "#e8e8e8" }], "Three stuck moments: a jar lid that will not open, a puzzle piece that will not fit, a zip that is stuck."),
 ];
 
-const play = preKPlayFactory({
-  contextTag: "context:hide-and-sort",
-  realObjects: "A large ball, a sturdy bin, two big opaque cups with a chunky toy too large to swallow, two picture-labelled bins and six large blocks and cars are on the mat before each prompt",
-});
+const activities: Activity[] = [
+  play({
+    id: "ef-prek-orient", title: "Choice-board morning",
+    skillId: choiceBoard, type: "narration", phase: "instruction", difficulty: "intro",
+    assetRefs: ["choice-board"],
+    prompt: "Adult: show the choice board and the help card. 'This morning you pick what comes next, you do one thing when I show you, and you can always ask for help.' Today you only watch: does the child follow one cued direction, pick a photo for the board, and show the help card when stuck? Record independent, prompted, partner-assisted or not observed. Help is given at once every time.",
+  }, [
+    "Adult: board and help card. 'You pick, you do one thing, you can ask for help.' Today we only watch.",
+    "Adult: 'Pick. Do. Help.'",
+    "Adult: board and card in view; nothing to answer yet.",
+    "Bring the board and the help card to the mat. Record engagement only.",
+  ], CTX),
+
+  // ── follow one step ──
+  play({
+    id: "ef-prek-step-instruction", title: "Ball in the bin",
+    skillId: oneStep, type: "narration", phase: "instruction", difficulty: "intro",
+    assetRefs: ["one-step"],
+    prompt: "Adult: hold the ball and point to the bin. 'Ball in the bin.' Walk it over and drop it in. 'One thing. I heard it, I saw the point, I did it.' Hold the cup and point to the table: 'Cup on the table.' Place it. 'One step at a time.'",
+  }, [
+    "Adult: ball, point to the bin, 'ball in the bin', drop it. Cup, point to the table, place it. 'One step.'",
+    "Adult: 'Ball. Bin.' Drop. 'Cup. Table.'",
+    "Adult: say and point, then do, slowly.",
+    "Say each direction with a clear point and do it. Let the learner watch, reach or pass.",
+  ], CTX),
+  play({
+    id: "ef-prek-step-guided", title: "Your turn: cup on the table",
+    skillId: oneStep, type: "tap", phase: "guided_practice", difficulty: "intro",
+    assetRefs: ["one-step"],
+    prompt: "Adult: hand over the cup and point to the table. 'Cup on the table.' Wait. Model with a second cup only if needed and record prompted. Then ask 'Where did the cup go?'",
+    choices: choices(["Table", "Bin", "Shelf"], 0),
+  }, [
+    "Adult: cup in hand, point to the table. 'Cup on the table.' Wait. Model only if needed.",
+    "Adult: 'Cup. Table.' Wait.",
+    "Adult: cup in reach; the child places or directs you by pointing.",
+    "Cup in reach; say and point; wait for a placement or direction. Record the level.",
+  ], CTX),
+  play({
+    id: "ef-prek-step-independent", title: "Four one-step directions",
+    skillId: oneStep, type: "tap", phase: "independent_practice", difficulty: "core",
+    assetRefs: ["one-step"],
+    prompt: "Adult: four directions across play, each a word plus a point or picture: ball in the bin, book on the shelf, cup on the table, hat on the hook. Record independent when three of four are carried out or directed after the word-plus-cue alone.",
+    choices: choices(["Three or four done alone", "Done after my model", "Not today"], 0),
+  }, [
+    "Adult: four directions, word plus point. Wait each time.",
+    "Adult: 'Ball. Bin.' Wait. Four times.",
+    "Adult: object in reach each time; placing or directing counts.",
+    "Four directions with the object in reach; record each level.",
+  ], CTX),
+  play({
+    id: "ef-prek-step-independent-match", title: "Match the thing to its place",
+    skillId: oneStep, type: "match", phase: "independent_practice", difficulty: "core",
+    assetRefs: ["one-step"],
+    prompt: "Adult: lay out pictures of the bin, the table and the shelf. Hand over the ball, cup and book pictures one at a time with the direction, and let the child place each on its place picture.",
+    choices: [
+      { id: "s-ball", label: "Ball", value: "Bin", correct: true },
+      { id: "s-cup", label: "Cup", value: "Table", correct: true },
+      { id: "s-book", label: "Book", value: "Shelf", correct: true },
+    ],
+  }, [
+    "Adult: 'Ball in the bin.' Place the picture. Then cup, then book.",
+    "Adult: 'Ball. Bin.'",
+    "Adult: the child drags or points thing-then-place.",
+    "Three place pictures laid out; offer each thing picture; wait for a reach. Record each level.",
+  ], CTX),
+  play({
+    id: "ef-prek-step-formative", title: "Did the step follow the cue?",
+    skillId: oneStep, type: "multiple_choice", phase: "formative_check", difficulty: "core",
+    assetRefs: ["one-step"],
+    prompt: "Adult: 'Book on the shelf' with a point. Done from the word-plus-point alone means the hidden-object game comes next. Needing a model means more one-step play. Record the observation level.",
+    choices: choices(["Done from word plus point alone", "After I modeled", "Not done"], 0),
+    rubric: observationRubric(
+      ["carries out one cued direction", "Three of four directions done or directed after the word plus a gesture or picture cue, no physical help", "After the adult models with a second object."],
+      ["directions", "Directions carried out.", "None or one of four.", "Two.", "Three or four."],
+    ),
+  }, [
+    "Adult: 'Book on the shelf.' Point. Wait.",
+    "Adult: 'Book. Shelf.'",
+    "Adult: book in reach; wait.",
+    "Book in reach; say and point; wait; record the level.",
+  ], CTX),
+  play({
+    id: "ef-prek-step-reteach", title: "Place first, then the word",
+    skillId: oneStep, type: "narration", phase: "reteach", difficulty: "intro",
+    assetRefs: ["one-step"],
+    prompt: "Adult: if the word and the point are not joining up, show the place first. Tap the bin three times so the eyes go there. Then hand over the ball: 'Ball... in the bin.' The place is already in mind when the thing arrives. Then the word and point together as usual.",
+  }, [
+    "Adult: tap the bin three times first, then hand over the ball with the words.",
+    "Adult: tap, tap, tap. 'Ball. Bin.'",
+    "Adult: tap the place, then offer the object.",
+    "Tap the bin, then place the ball in the learner's hand or in reach; wait. Record engagement.",
+  ], CTX),
+  play({
+    id: "ef-prek-step-transfer", title: "Shoes by the door",
+    skillId: oneStep, type: "tap", phase: "transfer", difficulty: "stretch",
+    tags: ["context:home-shoes-by-door"],
+    assetRefs: ["one-step"],
+    prompt: "Adult, at home: hand over the shoes and point to the mat by the door. 'Shoes on the mat.' Wait.",
+    choices: choices(["Done from word plus point", "Needed my model"], 0),
+  }, [
+    "Adult: 'Shoes on the mat.' Point. Wait.",
+    "Adult: 'Shoes. Mat.'",
+    "Adult: shoes in reach; placing or directing counts.",
+    "Shoes in reach; say and point; wait; record the level.",
+  ], CTX),
+  play({
+    id: "ef-prek-step-summative", title: "Six steps across the morning",
+    skillId: oneStep, type: "tap", phase: "summative", difficulty: "core",
+    assetRefs: ["one-step"],
+    prompt: "Adult: six one-step directions across the morning, each a word plus a gesture or picture. Five of six carried out or directed with no model is the skill demonstrated. Record the observation level for the set.",
+    choices: choices(["Five or six alone", "Three or four", "Only after my model"], 0),
+    rubric: observationRubric(
+      ["follows cued one-step directions across the morning", "Five or six of six directions done or directed after the word plus cue alone", "After the adult models."],
+      ["steps", "Directions carried out.", "Fewer than three.", "Three or four.", "Five or six."],
+    ),
+  }, [
+    "Adult: six directions. Wait each time.",
+    "Adult: word plus point. Six times.",
+    "Adult: object in reach each time.",
+    "Six directions; record each level. Stop when the learner signals done.",
+  ], CTX),
+
+  // ── choice-board pick ──
+  play({
+    id: "ef-prek-board-instruction", title: "Pick what comes next",
+    skillId: choiceBoard, type: "narration", phase: "instruction", difficulty: "intro",
+    assetRefs: ["choice-board"],
+    prompt: "Adult: hold up the three photos. 'Blocks, paint or books. What next?' Look at the paint photo, pick it up and put it on the 'next' spot. 'Paint is next. I go to paint.' Go there. 'You pick a photo, put it on the spot, and that is where we go.'",
+  }, [
+    "Adult: three photos. 'What next?' Pick paint, put it on the spot, go to paint. 'You pick, we go.'",
+    "Adult: 'Blocks? Paint? Books?' Pick. Go.",
+    "Adult: pick a photo slowly, place it on the spot, go to the activity.",
+    "Hold the three photos at eye level, place one on the spot, go to it. Let the learner watch or pass.",
+  ], CTX),
+  play({
+    id: "ef-prek-board-guided", title: "Your pick for next",
+    skillId: choiceBoard, type: "tap", phase: "guided_practice", difficulty: "intro",
+    assetRefs: ["choice-board"],
+    prompt: "Adult: hold up the three photos. 'What next?' Wait. Present two at a time only if needed and record prompted. Place the chosen photo on the spot together and go there. Which photo was chosen is never scored.",
+    choices: choices(["Blocks", "Paint", "Books"], 1),
+  }, [
+    "Adult: three photos. 'What next?' Wait. Two at a time only if needed. Go there.",
+    "Adult: 'Next?'",
+    "Adult: photos in fixed places; a look or reach is the pick.",
+    "Three photos in reach; wait for a reach or gaze; place it and go. Record the level.",
+  ], CTX),
+  play({
+    id: "ef-prek-board-independent", title: "Three picks in a morning",
+    skillId: choiceBoard, type: "tap", phase: "independent_practice", difficulty: "core",
+    assetRefs: ["choice-board"],
+    prompt: "Adult: at three transition points, offer the board with only 'What next?' Record independent when a clear pick (photo placed, pointed to or looked at) comes on three of three with no cue, and the child goes to or is taken to that activity.",
+    choices: choices(["Three clear picks alone", "Picks after two-at-a-time", "No pick today"], 0),
+  }, [
+    "Adult: three times. 'What next?' Wait.",
+    "Adult: 'Next?' Three times.",
+    "Adult: photos fixed; gaze or reach counts.",
+    "Three offers; honour each pick; record each level.",
+  ], CTX),
+  play({
+    id: "ef-prek-board-independent-match", title: "Put the photo on the spot",
+    skillId: choiceBoard, type: "match", phase: "independent_practice", difficulty: "core",
+    assetRefs: ["choice-board"],
+    prompt: "Adult: on the screen or table, 'What next? Put it on the spot.' The child drags one photo to the 'next' spot and the others stay.",
+    choices: [
+      { id: "b-next", label: "My pick", value: "Next spot", correct: true },
+      { id: "b-stay", label: "The other two", value: "Stay on the board", correct: true },
+    ],
+  }, [
+    "Adult: 'What next? Put it on the spot.'",
+    "Adult: 'Next. Spot.'",
+    "Adult: the child drags or points photo-then-spot.",
+    "Board in reach; wait for a reach and placement. Record the level.",
+  ], CTX),
+  play({
+    id: "ef-prek-board-formative", title: "Picked alone?",
+    skillId: choiceBoard, type: "multiple_choice", phase: "formative_check", difficulty: "core",
+    assetRefs: ["choice-board"],
+    prompt: "Adult: offer the board and wait. A clear pick alone means the transition-cue routine comes next. Needing two-at-a-time means more board offers. Record the observation level.",
+    choices: choices(["Picked alone", "After two-at-a-time", "No pick"], 0),
+    rubric: observationRubric(
+      ["picks the next activity on the choice board", "A clear pick on three of three offers after 'what next?' alone", "After the adult presents two photos at a time."],
+      ["picks", "Clear picks.", "None.", "One or two of three.", "Three."],
+    ),
+  }, [
+    "Adult: board. 'What next?' Wait.",
+    "Adult: 'Next?'",
+    "Adult: photos fixed; wait.",
+    "Board in reach; wait; honour the pick. Record the level.",
+  ], CTX),
+  play({
+    id: "ef-prek-board-reteach", title: "Two photos, far apart",
+    skillId: choiceBoard, type: "narration", phase: "reteach", difficulty: "intro",
+    assetRefs: ["choice-board"],
+    prompt: "Adult: if three photos blur, use two, held far apart. Blocks in your left hand by your left knee, books in your right hand by your right knee. 'Blocks... or books?' The reach is clear. Go there at once. Then three photos on the board again.",
+  }, [
+    "Adult: two photos, far apart. 'Blocks or books?' Go at once. Then three again.",
+    "Adult: 'Blocks? Books?'",
+    "Adult: two photos wide apart; a reach or gaze is the pick.",
+    "Hold two photos wide apart; wait for a reach or gaze; go there. Record engagement.",
+  ], CTX),
+  play({
+    id: "ef-prek-board-transfer", title: "What next at home?",
+    skillId: choiceBoard, type: "tap", phase: "transfer", difficulty: "stretch",
+    tags: ["context:home-choice-board"],
+    assetRefs: ["choice-board"],
+    prompt: "Adult, at home: a board with bath, book and puzzle photos. 'What next?' Wait and do the chosen one.",
+    choices: choices(["Picked a photo", "No pick"], 0),
+  }, [
+    "Adult: 'What next?' Wait. Do it.",
+    "Adult: 'Next?'",
+    "Adult: photos fixed; gaze counts.",
+    "Board in reach; wait; do the chosen one. Record the level.",
+  ], CTX),
+  play({
+    id: "ef-prek-board-summative", title: "Picks across two mornings",
+    skillId: choiceBoard, type: "tap", phase: "summative", difficulty: "core",
+    assetRefs: ["choice-board"],
+    prompt: "Adult: six transition points across two mornings, 'What next?' each time. Five clear picks with no cue is the skill demonstrated. Record the observation level for the set.",
+    choices: choices(["Five or six picks alone", "Three or four", "Only with two-at-a-time"], 0),
+    rubric: observationRubric(
+      ["picks the next activity across mornings", "Five or six of six offers answered with a clear pick after 'what next?' alone", "After the adult presents two at a time."],
+      ["picks", "Clear picks.", "Fewer than three.", "Three or four.", "Five or six."],
+    ),
+  }, [
+    "Adult: six offers across two mornings. Wait.",
+    "Adult: 'Next?' Six times.",
+    "Adult: photos fixed each time.",
+    "Six offers; honour each; record each level.",
+  ], CTX),
+
+  // ── show the help card ──
+  play({
+    id: "ef-prek-help-instruction", title: "Stuck? Show HELP",
+    skillId: helpCard, type: "narration", phase: "instruction", difficulty: "intro",
+    assetRefs: ["help-card", "stuck-moments"],
+    prompt: "Adult: try to open a jar with a tight lid. 'Hmm. Stuck.' Hold up the HELP card toward another adult, who opens the jar at once. 'When something is stuck, I show HELP, or tap a grown-up, or press the button, and help comes right away. Then I keep going.'",
+  }, [
+    "Adult: stuck lid. Hold up HELP. A grown-up opens it at once. 'Show HELP, help comes.'",
+    "Adult: 'Stuck. HELP!' Opens.",
+    "Adult: show the card, the tap and the button, each followed at once by help.",
+    "Act out a stuck lid and hold up the HELP card; the partner helps at once. Let the learner watch or pass.",
+  ], CTX),
+  play({
+    id: "ef-prek-help-guided", title: "The lid is stuck",
+    skillId: helpCard, type: "tap", phase: "guided_practice", difficulty: "intro",
+    assetRefs: ["help-card"],
+    prompt: "Adult: give the child a jar with a lid they cannot open and a favourite thing inside. Wait with the HELP card in reach. Point to the card only if needed and record prompted. Open the jar at once when help is asked for in any way. Then ask 'How did you ask?'",
+    choices: choices(["Showed the HELP card", "Tapped me", "Pressed the button"], 0),
+  }, [
+    "Adult: stuck jar, HELP card in reach. Wait. Point to the card only if needed. Open it at once.",
+    "Adult: wait. 'HELP?' Open.",
+    "Adult: card, tap or button all count; help at once.",
+    "Stuck jar in hands, HELP card and button in reach; wait; help at once. Record the level.",
+  ], CTX),
+  play({
+    id: "ef-prek-help-independent", title: "Three stuck moments",
+    skillId: helpCard, type: "tap", phase: "independent_practice", difficulty: "core",
+    assetRefs: ["stuck-moments", "help-card"],
+    prompt: "Adult: across play, let three naturally stuck moments arise (a lid, a puzzle piece, a zip). Record independent when the help signal (card, sign, tap or button) comes before leaving the task or showing distress, on two of three, with no cue. Help is given at once every time.",
+    choices: choices(["Asked for help on two or three", "Asked after I pointed to the card", "Left the task each time"], 0),
+  }, [
+    "Adult: three stuck moments. Card in reach. Wait. Help at once.",
+    "Adult: wait. 'HELP?' Three times.",
+    "Adult: card and button in reach each time.",
+    "Three natural stuck moments with the card in reach; help at once; record each level.",
+  ], CTX),
+  play({
+    id: "ef-prek-help-independent-match", title: "Which one is stuck?",
+    skillId: helpCard, type: "match", phase: "independent_practice", difficulty: "core",
+    assetRefs: ["stuck-moments"],
+    prompt: "Adult: show a photo of a jar open and a jar with the lid on tight. 'Which one needs HELP?' The child places the HELP card on the stuck one.",
+    choices: [
+      { id: "h-stuck", label: "Jar with the lid on tight", value: "Needs HELP", correct: true },
+      { id: "h-open", label: "Jar already open", value: "No help needed", correct: true },
+    ],
+  }, [
+    "Adult: two photos. 'Which needs HELP?' Place the card.",
+    "Adult: 'Help? Which?'",
+    "Adult: the child drags or points photo-then-card.",
+    "Two photos and the HELP card in reach; wait for a reach. Record the level.",
+  ], CTX),
+  play({
+    id: "ef-prek-help-formative", title: "Asked before leaving?",
+    skillId: helpCard, type: "multiple_choice", phase: "formative_check", difficulty: "core",
+    assetRefs: ["help-card"],
+    prompt: "Adult: one stuck moment with the card in reach. A help signal before leaving the task means match-to-model play comes next. Leaving or distress first means more modeled help-asking with easy wins. Record the observation level.",
+    choices: choices(["Signalled help before leaving", "After I pointed to the card", "Left the task"], 0),
+    rubric: observationRubric(
+      ["signals for help when stuck", "Card, sign, tap or button before leaving the task or showing distress on two of three stuck moments, no cue", "After the adult points to the help card."],
+      ["moments", "Stuck moments with a help signal.", "None.", "One of three.", "Two or three."],
+    ),
+  }, [
+    "Adult: stuck moment. Card in reach. Wait.",
+    "Adult: wait.",
+    "Adult: card and button in reach; wait.",
+    "Card in reach at a stuck moment; wait; help at once. Record the level.",
+  ], CTX),
+  play({
+    id: "ef-prek-help-reteach", title: "HELP on the wrist",
+    skillId: helpCard, type: "narration", phase: "reteach", difficulty: "intro",
+    assetRefs: ["help-card"],
+    prompt: "Adult: if the card is too far away when it is needed, put it on the body. A small HELP card on a wristband. The moment something is stuck, the card is already in the hand; lifting the wrist is the signal. Help comes at once. Later the card moves back to the lanyard, then the table.",
+  }, [
+    "Adult: HELP card on a wristband. Lifting the wrist is the signal. Help at once.",
+    "Adult: wrist up. 'HELP.'",
+    "Adult: wristband on; any lift or look at it counts.",
+    "Put the wristband on (with consent); at a stuck moment wait for a lift or look; help at once. Record engagement.",
+  ], CTX),
+  play({
+    id: "ef-prek-help-transfer", title: "Help with the zip",
+    skillId: helpCard, type: "tap", phase: "transfer", difficulty: "stretch",
+    tags: ["context:home-coat-zip"],
+    assetRefs: ["stuck-moments"],
+    prompt: "Adult, at home: the coat zip sticks. Card or button in reach. Wait for the help signal and help at once.",
+    choices: choices(["Signalled help", "Left or got upset first"], 0),
+  }, [
+    "Adult: stuck zip. Card in reach. Wait. Help at once.",
+    "Adult: wait.",
+    "Adult: card or button in reach; wait.",
+    "Card in reach; wait; help at once. Record the level.",
+  ], CTX),
+  play({
+    id: "ef-prek-help-summative", title: "Help signals across the week",
+    skillId: helpCard, type: "tap", phase: "summative", difficulty: "core",
+    assetRefs: ["help-card", "stuck-moments"],
+    prompt: "Adult: five natural stuck moments across the week with the card in reach. A help signal before leaving the task on four of five, with no cue, is the skill demonstrated. Record the observation level for the set.",
+    choices: choices(["Four or five signals alone", "Two or three", "Only after my point"], 0),
+    rubric: observationRubric(
+      ["signals for help across the week", "Help signal before leaving the task on four or five of five stuck moments, no cue", "After the adult points to the card."],
+      ["signals", "Stuck moments with a help signal.", "Fewer than two.", "Two or three.", "Four or five."],
+    ),
+  }, [
+    "Adult: five stuck moments across the week. Help at once each time.",
+    "Adult: wait. Five times.",
+    "Adult: card and button in reach each time.",
+    "Five moments; help at once; record each level.",
+  ], CTX),
+];
 
 const draft: Omit<ContentPack, "review"> = {
   id: "executive-function-prek-fall-2026",
@@ -66,373 +379,12 @@ const draft: Omit<ContentPack, "review"> = {
   skillGraphRefs: ["k12w5-prek-executive-function"],
   publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivolearning.com" },
   license: "CC-BY-4.0",
-  publishedAt: PREK_K12W5_DATE,
-  defaultAdaptations: PREK_DEFAULT_ADAPTATIONS,
-  levelAdaptations: preKLevelAdaptations({
-    STANDARD: {
-      description: "An adult gives every direction aloud with a gesture or picture at the play mat while the screen mirrors the cups, bins and toys; the child answers by doing the action, lifting a cup, placing a toy, pointing or saying a word. Evidence is recorded on the observation ladder; every direction is a useful routine action, never a compliance test.",
-      supports: ["adult-given directions with a gesture or picture and real objects beside the screen", "doing the action or directing a partner accepted in place of spoken answers"],
-    },
-    SUPPORTED: {
-      description: "One direction, one hide or one toy at a time, with the adult modeling once with a second object before each new kind of task and then waiting; hides are shown slowly and a round can be replayed on request.",
-      supports: ["model-then-wait with a second object on every new task type", "one direction or toy at a time with unlimited repeats"],
-    },
-    LOW_VERBAL: {
-      description: "Doing the action, pointing to a cup or bin, or saying one word ('bin', 'there', 'car') is a complete answer; the adult names the choices before the child responds and never asks for a sentence.",
-      supports: ["single-word, pointing or action answers", "adult names each choice first"],
-    },
-    NON_VERBAL: {
-      description: "Every item is answerable by doing the action, lifting or pointing to a cup, placing a toy, eye gaze, reaching or pressing a picture on AAC; nothing requires speech, and the cups, bins and toys stay in fixed places.",
-      supports: ["eye gaze, reaching and directing a partner recorded as answers", "AAC buttons for bin, cup, block, car and 'again'"],
-    },
-    PRE_SYMBOLIC: {
-      description: "A facilitator runs the routine with large objects and big opaque cups; the screen only mirrors the mat. The learner's reach, gaze, lift, placement or direction of a partner's hand is the response; the facilitator records independent, prompted, partner-assisted or not observed before offering any help, and a pass is always available. A learner who did not watch the hide is recorded not observed, never not yet.",
-      supports: ["large ball, bin, big cups, chunky toy and labelled bins laid out before each prompt", "observation level recorded before modeling; pass card in reach"],
-    },
-  }),
+  publishedAt: PREK_DATE,
+  defaultAdaptations: { maxOnScreenChoices: 3, extraThinkingTimeMs: 12000, forceSubtitles: true, reducedMotion: true },
+  levelAdaptations: prekLevelAdaptations("Choice-Board Morning", "a three-photo choice board, everyday objects for one-step directions, a HELP card and button"),
   assets,
-  activities: [
-    // ── Orientation probe ──
-    play({
-      id: "executive-function-prek-orient", title: "Welcome to hide and sort",
-      skillId: oneStep, type: "narration", phase: "instruction", difficulty: "intro",
-      tags: [PREK_ORIENTATION_TAG, "context:hide-and-sort"],
-      assetRefs: ["two-cups", "two-bins"],
-      prompt: "A ball, a bin, two cups and a little toy, and two bins with pictures. Adult: this first lesson only watches what the child already does. Set out the ball and bin, the two cups and the toy, and the two labelled bins with mixed toys. Watch for three things: does the child put the ball in the bin when you say it with a point, find the toy under the cup it went under, and put blocks and cars in their own bins? Record each as independent, prompted, partner-assisted or not observed. Not observed is a fact about today, not about the child.",
-    }, [
-      "Adult: set out the ball and bin, the two cups and toy, and the labelled bins with mixed toys. Say 'hide and sort'. Today we only watch what the child already does.",
-      "Adult: 'Ball, bin. Cups, toy. Two bins.' Set out and watch.",
-      "Adult: place everything within reach and let the child look, reach or play. Nothing to answer yet.",
-      "Set the large ball, bin, big cups, chunky toy and labelled bins on the mat and let the learner explore. Record engagement as observed or not observed; nothing else is recorded here.",
-    ]),
-
-    // ── Skill 1 · do one thing I am shown ──
-    play({
-      id: "executive-function-prek-onestep-instruction", title: "Ball in the bin",
-      skillId: oneStep, type: "narration", phase: "instruction", difficulty: "intro",
-      assetRefs: ["ball-and-bin", "direction-card"],
-      prompt: "Adult: hold the ball. Say 'ball in the bin' and point to the bin at the same time, holding the point. Put the ball in. 'Ball in the bin. Done!' Show the picture card of the ball going into the bin: 'The card says the same thing.' Take the ball out and say: 'When I hear one thing and see where, I do it. Then I am done.'",
-    }, [
-      "Adult: hold the ball. 'Ball in the bin' and point to the bin. Put it in. 'Done!' Show the card: 'same thing'.",
-      "Adult: 'Ball in the bin.' Point. In. 'Done.'",
-      "Adult: say the direction while pointing, do it slowly, show the matching card. No words needed from the child.",
-      "Hold the large ball, point to the bin while saying the direction, put the ball in, show the big card. Offer the ball to the learner's hands on a second round. The learner watches, reaches or passes.",
-    ]),
-    play({
-      id: "executive-function-prek-onestep-guided", title: "Where does the ball go?",
-      skillId: oneStep, type: "tap", phase: "guided_practice", difficulty: "intro",
-      assetRefs: ["ball-and-bin"],
-      prompt: "Adult: hand the child the ball. Say 'ball in the bin' and point to the bin. Ask: 'Where does it go?' The child puts it in the bin, points to the bin or taps it on the screen.",
-      choices: preKChoices(["In the bin", "On the chair"], 0),
-    }, [
-      "Adult: give the ball. 'Ball in the bin' and point. 'Where does it go?'",
-      "Adult: ball. 'In the bin.' Point.",
-      "Adult: say the direction with a point and hold the bin steady; placing, reaching, a gaze or AAC 'bin' all count.",
-      "Offer the large ball to the learner's hands, say the direction while pointing to the bin within reach, and wait. Record the placement, reach or gaze before guiding.",
-    ]),
-    play({
-      id: "executive-function-prek-onestep-independent", title: "Car on the mat",
-      skillId: oneStep, type: "tap", phase: "independent_practice", difficulty: "core",
-      assetRefs: ["direction-card", "mixed-toys"],
-      prompt: "Adult: a new direction. Hand the child a toy car and say 'car on the mat' while pointing to the mat, then wait. Record independent if the child does or directs the action from the word plus the point alone; prompted if you had to model with a second car; partner-assisted if the action was hand-under-hand.",
-      choices: preKChoices(["On the mat", "In the bin"], 0),
-    }, [
-      "Adult: give a car. 'Car on the mat' and point. Wait. Model with a second car only if needed and record prompted.",
-      "Adult: car. 'On the mat.' Point. Wait.",
-      "Adult: say the direction with a point; placing the car, reaching or gazing toward the mat, or pointing car-then-mat for you, all count.",
-      "Offer the chunky car, say the direction while pointing to the mat and wait. Record the placement, reach or direction before helping.",
-    ]),
-    play({
-      id: "executive-function-prek-onestep-formative", title: "Four directions, one at a time",
-      skillId: oneStep, type: "multiple_choice", phase: "formative_check", difficulty: "core",
-      assetRefs: ["direction-card"],
-      prompt: "Adult: four single directions across play, each said once with a gesture or picture (ball in the bin, cup on the table, book on the shelf, car to Sam). If three of four are carried out from the word plus cue alone, the next step is finding a toy under a cup. If each needs a model with a second object, more one-direction play with the ball and bin comes next. Record the observation level.",
-      choices: preKChoices(["Carried out three of four from the word plus the cue", "Carried out after a model with a second object", "Did not act on a direction today"], 0),
-      rubric: {
-        criteria: [
-          preKObservationCriterion("carries out one direction given with a gesture or picture", "Does or directs the action on three of four single directions from the word plus a gesture or picture cue, with no physical help", "Does the action after the adult models it with a second object."),
-          preKAccuracyCriterion("direction-done", "The action done matches the direction given.", "No action, or an action unrelated to the direction.", "The matching action on one or two of four directions.", "The matching action on three or four of four directions."),
-        ],
-      },
-    }, [
-      "Adult: four single directions across play, each with a cue. Three of four done from the word plus cue?",
-      "Adult: direction. Point. Four times. Watch.",
-      "Adult: four directions with a cue each; doing, reaching toward, or directing a partner counts.",
-      "Four single directions with a point or big card each. Record the action or direction each time before any help. Not observed is a valid record.",
-    ]),
-    play({
-      id: "executive-function-prek-onestep-reteach", title: "Say it, show it, do it together",
-      skillId: oneStep, type: "narration", phase: "reteach", difficulty: "intro",
-      assetRefs: ["ball-and-bin"],
-      prompt: "Adult: if a direction does not land, give it three ways at once and then fade. Say 'ball in the bin', hold the picture card, and point to the bin. Do it together, your hand under the child's. Next time, drop the picture. Next time, drop your hand and keep the point. The direction gets shorter as the doing gets surer.",
-    }, [
-      "Adult: say it, show the card, point, do it together hand-under-hand. Next time drop the card. Then drop your hand, keep the point.",
-      "Adult: say. Card. Point. Together. Then less.",
-      "Adult: give the direction with word, card and point, then do it together. The child watches, moves or is guided.",
-      "Say the direction with the big card and a point, then guide the learner's hands to place the ball. Record joining or watching; nothing is scored.",
-    ]),
-    play({
-      id: "executive-function-prek-onestep-transfer", title: "Shoes by the door",
-      skillId: oneStep, type: "tap", phase: "transfer", difficulty: "stretch",
-      tags: ["context:home-doorway"],
-      assetRefs: ["direction-card"],
-      prompt: "Adult, at home: hand over the shoes, say 'shoes by the door' and point to the door. The child puts them there or points the way.",
-      choices: preKChoices(["By the door", "On the table"], 0),
-    }, [
-      "Adult: shoes. 'Shoes by the door' and point. Wait; model only if needed.",
-      "Adult: 'Shoes. By the door.' Point. Wait.",
-      "Adult: direction with a point; placing, reaching or pointing toward the door counts.",
-      "Offer the shoes, say the direction while pointing to the door, and wait. Record the placement or direction before helping.",
-    ]),
-    play({
-      id: "executive-function-prek-onestep-summative", title: "Four new directions",
-      skillId: oneStep, type: "tap", phase: "summative", difficulty: "core",
-      assetRefs: ["ball-and-bin", "mixed-toys"],
-      prompt: "Adult: four new single directions in play, each said once with a gesture or picture (block in the basket, cup to the sink, hat on the hook, ball to Ana). Record the observation level for the set; three of four carried out from the word plus cue alone is the skill demonstrated.",
-      choices: preKChoices(["In the basket", "On the chair"], 0),
-      rubric: {
-        criteria: [
-          preKObservationCriterion("carries out four new single directions", "Does or directs the action on at least three of four new directions from the word plus a gesture or picture cue", "Does the action after the adult models it with a second object."),
-          preKAccuracyCriterion("four-directions", "Each action done matches its direction.", "Fewer than two of four matched.", "Two of four matched.", "Three or four of four matched."),
-        ],
-      },
-    }, [
-      "Adult: four new directions, each with a cue. Wait after each; model with a second object only if needed and record prompted.",
-      "Adult: direction. Point. Four times.",
-      "Adult: four directions; doing, reaching or directing a partner counts each time.",
-      "Four new single directions with a point or big card each. Record the action or direction each time before any help. Stop when the learner signals done.",
-    ]),
-
-    // ── Skill 2 · find the hidden toy ──
-    play({
-      id: "executive-function-prek-hidden-instruction", title: "Under which cup?",
-      skillId: hidden, type: "narration", phase: "instruction", difficulty: "intro",
-      assetRefs: ["two-cups"],
-      prompt: "Adult: two cups upside down. Hold up the little toy: 'Watch the toy.' Slide it under the red cup slowly. 'Under the red cup.' Count: 'one... two... three.' Lift the red cup: 'There it is!' Say: 'I watch where it goes, I keep it in my head, and I find it.' Hide it under the blue cup and do it again.",
-    }, [
-      "Adult: 'Watch the toy.' Under the red cup. 'One, two, three.' Lift: 'there it is!'. 'I watch, I keep it in my head, I find it.' Again under blue.",
-      "Adult: watch. Under red. One, two, three. Lift. Found!",
-      "Adult: hide the toy slowly, count on your fingers, lift the cup with a big gesture. No words needed from the child.",
-      "Hide the chunky toy under one big cup slowly in the learner's view, count on your fingers, lift the cup. Offer the toy to the learner's hands. The learner watches, reaches or passes.",
-    ]),
-    play({
-      id: "executive-function-prek-hidden-guided", title: "Which cup has the toy?",
-      skillId: hidden, type: "tap", phase: "guided_practice", difficulty: "intro",
-      assetRefs: ["two-cups"],
-      prompt: "Adult: hide the toy under the red cup while the child watches, count to three, then ask: 'Which cup?' Tap the table between the cups as you ask. The child lifts, points to or looks at the red cup, or taps it on the screen.",
-      choices: preKChoices(["Red cup", "Blue cup"], 0),
-    }, [
-      "Adult: hide under red, count to three. 'Which cup?' Tap the table between them.",
-      "Adult: hide. Count. 'Which?' Tap.",
-      "Adult: hide the toy and count, then hold the cups in fixed places; a lift, reach, gaze or AAC 'red' all count.",
-      "Hide the chunky toy under one big cup in the learner's view, count, and wait with the cups in reach. Record the lift, reach or gaze before guiding.",
-    ]),
-    play({
-      id: "executive-function-prek-hidden-independent", title: "Find the toy",
-      skillId: hidden, type: "tap", phase: "independent_practice", difficulty: "core",
-      assetRefs: ["two-cups"],
-      prompt: "Adult: hide the toy under the blue cup while the child watches, count slowly to three, then say only: 'Find it.' Record independent if the child lifts, points to or looks at the blue cup with no cue; prompted if you had to tap the table near the cups to bring attention back. Record not observed if the child did not watch the hide.",
-      choices: preKChoices(["Blue cup", "Red cup"], 0),
-    }, [
-      "Adult: hide under blue, count to three. 'Find it.' Wait. Tap the table only if needed and record prompted.",
-      "Adult: hide. Count. 'Find it.' Wait.",
-      "Adult: hide, count, wait; a lift, reach, gaze or button press toward the blue cup counts.",
-      "Hide the chunky toy under the blue cup in the learner's view, count, and wait. Record the lift, reach or gaze first; not observed if the hide was not watched.",
-    ]),
-    play({
-      id: "executive-function-prek-hidden-independent-rounds", title: "Two hides, two cups",
-      skillId: hidden, type: "match", phase: "independent_practice", difficulty: "core",
-      assetRefs: ["two-cups"],
-      prompt: "Adult: two rounds. Round one, hide under red; round two, hide under blue, each with a count to three and 'find it'. The child finds each; on the screen the child matches each round's toy to its cup. Record independent when both rounds are found with no cue.",
-      choices: [
-        { id: "round-red", label: "First hide", value: "Red cup", correct: true },
-        { id: "round-blue", label: "Second hide", value: "Blue cup", correct: true },
-      ],
-    }, [
-      "Adult: hide under red, count, 'find it'. Then under blue, the same. Tap the table only if needed and record prompted.",
-      "Adult: hide red. 'Find.' Hide blue. 'Find.'",
-      "Adult: two hides with the cups in fixed places; lifts, reaches, gazes or matching on the screen count.",
-      "Two hides with the big cups in reach. Record the lift, reach or gaze each time before guiding.",
-    ]),
-    play({
-      id: "executive-function-prek-hidden-formative", title: "Found it on three of four?",
-      skillId: hidden, type: "multiple_choice", phase: "formative_check", difficulty: "core",
-      assetRefs: ["two-cups"],
-      prompt: "Adult: four hides, switching cups unpredictably, each with a count and 'find it'. If the right cup is lifted or indicated on three of four with no cue, the next step is sorting into two bins. If attention needs a tap on the table each time, more one-cup peek-a-boo play comes next. Record the observation level; a hide the child did not watch is not observed.",
-      choices: preKChoices(["Lifted or looked at the right cup on three of four", "Found it after the table was tapped", "Did not watch the hide today"], 0),
-      rubric: {
-        criteria: [
-          preKObservationCriterion("finds a toy hidden under one of two cups", "Lifts, points to or looks at the correct cup on three of four hides after watching the hide and a count to three, with no cue", "Finds the correct cup after the adult taps the table to redirect attention."),
-          preKAccuracyCriterion("right-cup", "The cup indicated is the one the toy went under.", "No cup indicated, or the wrong cup every time.", "The right cup on one or two of four hides.", "The right cup on three or four of four hides."),
-        ],
-      },
-    }, [
-      "Adult: four hides, switching cups. Right cup on three of four with no cue?",
-      "Adult: hide. Count. 'Find.' Four times.",
-      "Adult: four hides with the cups in fixed places; lifts, reaches, gazes or button presses count.",
-      "Four hides with the big cups in reach. Record the lift, reach or gaze each time before any help; not observed for any hide not watched.",
-    ]),
-    play({
-      id: "executive-function-prek-hidden-reteach", title: "Peek-a-boo with one cup",
-      skillId: hidden, type: "narration", phase: "reteach", difficulty: "intro",
-      assetRefs: ["two-cups"],
-      prompt: "Adult: if two cups are too many, play with one. Put the toy under the red cup: 'Where did it go?' Lift it together: 'Peek-a-boo!' Many times, fast and giggly. Then bring the blue cup near but keep hiding under red. Only when the red cup is a sure thing, start switching. One cup first makes the hiding idea itself the game.",
-    }, [
-      "Adult: one cup. Toy under it. 'Where did it go?' Lift together: 'peek-a-boo!'. Many times. Then add the blue cup nearby.",
-      "Adult: under red. 'Where?' Lift. 'Boo!' Again.",
-      "Adult: hide under one cup and lift it together with a big peek-a-boo, many times. The child watches, reaches or lifts.",
-      "Hide the chunky toy under one big cup and lift it together hand-under-hand with a big peek-a-boo. Record watching, reaching or lifting; nothing is scored.",
-    ]),
-    play({
-      id: "executive-function-prek-hidden-transfer", title: "Duck under the bowl",
-      skillId: hidden, type: "tap", phase: "transfer", difficulty: "stretch",
-      tags: ["context:bath-time"],
-      assetRefs: ["two-cups"],
-      prompt: "Adult, at bath time: two upside-down bowls floating or on the tub edge. Hide the rubber duck under the big bowl while the child watches, count to three, say 'find it'. The child lifts or points to the big bowl.",
-      choices: preKChoices(["Big bowl", "Small bowl"], 0),
-    }, [
-      "Adult: duck under the big bowl, count to three. 'Find it.' Wait; tap the tub edge only if needed.",
-      "Adult: hide. Count. 'Find.' Wait.",
-      "Adult: hide and count; a lift, reach or gaze toward the big bowl counts.",
-      "Hide the duck under a big bowl in the learner's view, count, and wait. Record the lift, reach or gaze before helping.",
-    ]),
-    play({
-      id: "executive-function-prek-hidden-summative", title: "Four hides with a friend",
-      skillId: hidden, type: "tap", phase: "summative", difficulty: "core",
-      assetRefs: ["two-cups"],
-      prompt: "Adult: a peer or the adult hides the toy four times under either cup, each with a count to three and 'find it'. Record the observation level for the set; the right cup indicated on three of four watched hides with no cue is the skill demonstrated.",
-      choices: preKChoices(["Red cup", "Blue cup"], 1),
-      rubric: {
-        criteria: [
-          preKObservationCriterion("finds the hidden toy across four hides", "Lifts, points to or looks at the correct cup on at least three of four watched hides with no cue", "Finds the correct cup after the adult taps the table to redirect attention."),
-          preKAccuracyCriterion("four-hides", "The cup indicated matches the hide each time.", "Fewer than two of four matched.", "Two of four matched.", "Three or four of four matched."),
-        ],
-      },
-    }, [
-      "Adult: four hides by a friend, either cup. Count, 'find it', wait; tap the table only if needed and record prompted.",
-      "Adult: hide. Count. 'Find.' Four times.",
-      "Adult: four hides with the cups in fixed places; lifts, reaches, gazes or button presses count.",
-      "Four hides with the big cups in reach. Record the lift, reach or gaze each time before any help; not observed for any hide not watched. Stop when the learner signals done.",
-    ]),
-
-    // ── Skill 3 · sort into two bins ──
-    play({
-      id: "executive-function-prek-sort-instruction", title: "Blocks here, cars there",
-      skillId: sortBins, type: "narration", phase: "instruction", difficulty: "intro",
-      assetRefs: ["two-bins", "mixed-toys"],
-      prompt: "Adult: show the two bins. Tap the block picture: 'Blocks go here.' Tap the car picture: 'Cars go there.' Pick up a block, hold it beside the block picture: 'Same! Block bin.' Drop it in. Pick up a car: 'Car... car bin.' Drop it in. Say: 'Every toy has a bin with its picture. We look, we match, we put it in.'",
-    }, [
-      "Adult: tap the block picture, 'blocks here'. Tap the car picture, 'cars there'. Block beside its picture: 'same!'. In. Car: in. 'Look, match, put it in.'",
-      "Adult: 'Blocks here. Cars there.' Block, in. Car, in.",
-      "Adult: hold each toy beside its bin picture, then drop it in, pointing to the picture first. No words needed from the child.",
-      "Set the two labelled bins on the mat, hold a large block beside its picture and drop it in, then a car. Offer a block to the learner's hands on the second round. The learner watches, reaches or passes.",
-    ]),
-    play({
-      id: "executive-function-prek-sort-guided", title: "Which bin for the car?",
-      skillId: sortBins, type: "tap", phase: "guided_practice", difficulty: "intro",
-      assetRefs: ["two-bins"],
-      prompt: "Adult: hand the child a car and hold it beside each bin picture in turn. Ask: 'Which bin?' The child drops it in the car bin, points to it or taps it on the screen.",
-      choices: preKChoices(["Car bin", "Block bin"], 0),
-    }, [
-      "Adult: give a car, hold it beside each picture. 'Which bin?'",
-      "Adult: car. Beside each. 'Which?'",
-      "Adult: car in the child's hand or on the mat, bins steady; placing, reaching, a gaze or AAC 'car' all count.",
-      "Offer the chunky car to the learner's hand with the two bins in reach and wait. Record the placement, reach or gaze before guiding.",
-    ]),
-    play({
-      id: "executive-function-prek-sort-independent", title: "Sort all six toys",
-      skillId: sortBins, type: "drag_drop", phase: "independent_practice", difficulty: "core",
-      assetRefs: ["two-bins", "mixed-toys"],
-      prompt: "Adult: six mixed toys (three blocks, three cars) on the mat and the two bins. Say only: 'Put the toys in their bins.' Wait. Record independent if all six go into the right bin with no cue; prompted if you had to hold one toy beside each label; partner-assisted if placements were hand-guided.",
-      choices: [
-        { id: "block-green", label: "Green block", value: "block-bin", correct: true },
-        { id: "block-blue", label: "Blue block", value: "block-bin", correct: true },
-        { id: "block-purple", label: "Purple block", value: "block-bin", correct: true },
-        { id: "car-red", label: "Red car", value: "car-bin", correct: true },
-        { id: "car-yellow", label: "Yellow car", value: "car-bin", correct: true },
-        { id: "car-white", label: "White car", value: "car-bin", correct: true },
-      ],
-    }, [
-      "Adult: six toys, two bins. 'Put the toys in their bins.' Wait. Hold one toy beside each label only if needed and record prompted.",
-      "Adult: toys. 'In their bins.' Wait.",
-      "Adult: toys within reach, bins in fixed places; the child places, or points toy-then-bin for you to move.",
-      "Set six large blocks and cars beside the two labelled bins and wait. The learner places, hands over or passes; record the level before guiding.",
-    ]),
-    play({
-      id: "executive-function-prek-sort-formative", title: "Every toy in the right bin?",
-      skillId: sortBins, type: "multiple_choice", phase: "formative_check", difficulty: "core",
-      assetRefs: ["two-bins"],
-      prompt: "Adult: after the child sorts, look in the bins together. If all six are in the right bin with no cue, the next step is putting things back in their picture spot at cleanup. If toys were mixed or left out, more two-toy sorting play with very different toys comes next. Record the observation level.",
-      choices: preKChoices(["All six in the right bin with no cue", "Sorted after one toy was held beside each bin", "Toys left on the mat"], 0),
-      rubric: {
-        criteria: [
-          preKObservationCriterion("sorts six toys into two labelled bins", "Places or directs every one of six toys into the bin with its picture after 'put the toys in their bins' alone", "Sorts after the adult holds one toy beside each label."),
-          preKAccuracyCriterion("by-type", "Every toy is in the bin that matches its picture.", "Toys left on the mat, or bins mixed throughout.", "Four or five of six in the right bin.", "All six in the right bin."),
-        ],
-      },
-    }, [
-      "Adult: look in the bins together. All six in the right bin?",
-      "Adult: bins. All in? Right ones?",
-      "Adult: point into each bin slowly and wait for a nod, a gaze at a stray toy, or a tap on the yes or no cards.",
-      "Touch each bin and each remaining toy in turn and wait. Record the learner's reach or gaze toward any stray toy; nothing is required.",
-    ]),
-    play({
-      id: "executive-function-prek-sort-reteach", title: "Same or different?",
-      skillId: sortBins, type: "narration", phase: "reteach", difficulty: "intro",
-      assetRefs: ["two-bins", "mixed-toys"],
-      prompt: "Adult: if the bins get mixed, put a real block on top of the block bin and a real car on top of the car bin. Hold the next toy up against each one: 'Same? No. Same? Yes!' In it goes. A real toy to match against is easier than a picture. Take the samples off once the sorting is sure.",
-    }, [
-      "Adult: a real block on the block bin, a real car on the car bin. Hold each toy against them: 'same? no. same? yes!'. In. Remove the samples later.",
-      "Adult: block on bin. Car on bin. 'Same?' In.",
-      "Adult: set a sample toy on each bin, hold each toy against them in turn, then drop it in. The child watches, touches or places.",
-      "Set a large sample toy on each bin and hold each toy against them in turn, guiding a touch hand-under-hand if the learner reaches. Record watching or joining; nothing is scored.",
-    ]),
-    play({
-      id: "executive-function-prek-sort-transfer", title: "Socks and shirts",
-      skillId: sortBins, type: "match", phase: "transfer", difficulty: "stretch",
-      tags: ["context:laundry-basket"],
-      assetRefs: ["two-bins"],
-      prompt: "Adult, with the laundry: two baskets, one with a sock picture and one with a shirt picture. Say only: 'Put the clothes in their baskets.' The child sorts socks and shirts, or matches them on the screen.",
-      choices: [
-        { id: "sock-basket", label: "Socks", value: "Sock basket", correct: true },
-        { id: "shirt-basket", label: "Shirts", value: "Shirt basket", correct: true },
-      ],
-    }, [
-      "Adult: two baskets with pictures. 'Put the clothes in their baskets.' Wait; hold one item beside each picture only if needed.",
-      "Adult: baskets. 'Clothes in.' Wait.",
-      "Adult: clothes within reach, baskets fixed; placing or pointing item-then-basket counts.",
-      "Set a few socks and shirts beside two labelled baskets and wait. Record placement or direction before helping.",
-    ]),
-    play({
-      id: "executive-function-prek-sort-summative", title: "New toys, same bins",
-      skillId: sortBins, type: "drag_drop", phase: "summative", difficulty: "core",
-      assetRefs: ["two-bins", "mixed-toys"],
-      prompt: "Adult: six new mixed toys (three animals, three balls) and two bins relabelled with an animal picture and a ball picture. Say only: 'Put the toys in their bins.' Wait and record the observation level; all six in the right bin with no cue is the skill demonstrated.",
-      choices: [
-        { id: "animal-1", label: "Toy dog", value: "animal-bin", correct: true },
-        { id: "animal-2", label: "Toy cow", value: "animal-bin", correct: true },
-        { id: "animal-3", label: "Toy duck", value: "animal-bin", correct: true },
-        { id: "ball-1", label: "Red ball", value: "ball-bin", correct: true },
-        { id: "ball-2", label: "Blue ball", value: "ball-bin", correct: true },
-        { id: "ball-3", label: "Yellow ball", value: "ball-bin", correct: true },
-      ],
-      rubric: {
-        criteria: [
-          preKObservationCriterion("sorts six new toys into two labelled bins", "Places or directs every one of six new toys into the bin with its picture with no cue", "Sorts after the adult holds one toy beside each label."),
-          preKAccuracyCriterion("new-toys", "Every new toy is in the bin that matches its picture.", "Fewer than four of six in the right bin.", "Four or five of six in the right bin.", "All six in the right bin."),
-        ],
-      },
-    }, [
-      "Adult: six new toys, relabelled bins. 'Put the toys in their bins.' Wait; hold one beside each label only if needed and record prompted.",
-      "Adult: new toys. 'In their bins.' Wait.",
-      "Adult: toys within reach, bins fixed; placing or pointing toy-then-bin counts.",
-      "Six large new toys beside the relabelled bins. Set out, wait, record the level before any help. Stop when the learner signals done.",
-    ]),
-  ],
+  activities,
 };
 
-export const executiveFunctionPreKFall2026: ContentPack = sealPreKPack(
-  draft,
-  [oneStep, hidden, sortBins],
-  "K12-5 B09: first PRE_K-labelled Compass executive-function pack. Teaches carrying out one direction given with a gesture or picture, finding a toy hidden under one of two cups, and sorting toys into two labelled bins through the Hide and Sort play routine, with observation-ladder rubrics (independent / prompted / partner-assisted / not observed) in place of quiz scoring; directions are useful routine actions, never compliance tests, and a hide not watched is not observed. Anchored on the draft k12w5-prek-executive-function graph; early-childhood specialist review pending.",
-);
+export const executiveFunctionPreKFall2026: ContentPack = sealPreKPack(draft, [oneStep, choiceBoard, helpCard],
+  "K12-5: first PRE_K-labelled Compass executive-function pack. Choice-Board Morning: follow one cued direction, pick the next activity, show the help card when stuck; help given at once, nothing timed, observation-ladder rubrics.");

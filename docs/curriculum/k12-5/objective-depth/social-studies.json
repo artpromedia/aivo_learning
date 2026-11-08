@@ -13,7 +13,7 @@
      "id": "aivo.social-studies.prek.cleanup-matching-bins",
      "label": "Clean up into the matching bins",
      "graph": "k12w5-prek-social-studies",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.social-studies.prek.follow-picture-rules"
@@ -24,32 +24,58 @@
    "templates": [],
    "boundPackIds": [
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "social-studies-k-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.social-studies.prek.cleanup-matching-bins#0:easier",
-     "aivo.social-studies.prek.cleanup-matching-bins#0:on_level",
-     "aivo.social-studies.prek.cleanup-matching-bins#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "social-studies-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "social-studies-prek-protocols-fall-2026",
+      "source": "default:social-studies-prek-protocols-fall-2026",
+      "skillId": "aivo.social-studies.prek.cleanup-matching-bins",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.social-studies.aivo.civics.prek.follow-picture-rules",
@@ -62,7 +88,7 @@
      "id": "aivo.social-studies.prek.follow-picture-rules",
      "label": "Follow the picture rules",
      "graph": "k12w5-prek-social-studies",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [],
      "entryPoint": true
@@ -71,114 +97,15 @@
    "templates": [],
    "boundPackIds": [
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "social-studies-k-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.social-studies.prek.follow-picture-rules#0:easier",
-     "aivo.social-studies.prek.follow-picture-rules#0:on_level",
-     "aivo.social-studies.prek.follow-picture-rules#0:harder"
-    ],
-    "missingCount": 3
-   },
-   "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
-    "draftPhases": [],
-    "boundPackLoops": []
-   },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)"
-   ]
-  },
-  {
-   "id": "u.social-studies.aivo.civics.prek.take-turns-signal",
-   "subject": "social-studies",
-   "grade": "PreK",
-   "subDomain": "civics",
-   "tutor": "chrono",
-   "skills": [
-    {
-     "id": "aivo.social-studies.prek.take-turns-signal",
-     "label": "Take turns with the timer",
-     "graph": "k12w5-prek-social-studies",
-     "graphStatus": "draft",
-     "evidenceStatements": 1,
-     "prerequisites": [
-      "aivo.social-studies.prek.follow-picture-rules"
-     ],
-     "entryPoint": false
-    }
-   ],
-   "templates": [],
-   "boundPackIds": [
-    "social-studies-prek-fall-2026",
-    "social-studies-k-fall-2026",
-    "chrono-history-k2-starter"
-   ],
-   "boundExactGrade": true,
-   "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.social-studies.prek.take-turns-signal#0:easier",
-     "aivo.social-studies.prek.take-turns-signal#0:on_level",
-     "aivo.social-studies.prek.take-turns-signal#0:harder"
-    ],
-    "missingCount": 3
-   },
-   "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
-    "draftPhases": [],
-    "boundPackLoops": []
-   },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)"
-   ]
-  },
-  {
-   "id": "u.social-studies.aivo.economics.prek.choose-and-give-up",
-   "subject": "social-studies",
-   "grade": "PreK",
-   "subDomain": "economics",
-   "tutor": "chrono",
-   "skills": [
-    {
-     "id": "aivo.social-studies.prek.choose-and-give-up",
-     "label": "Choose one and let go of the other",
-     "graph": "k12w5-prek-social-studies",
-     "graphStatus": "draft",
-     "evidenceStatements": 1,
-     "prerequisites": [],
-     "entryPoint": true
-    }
-   ],
-   "templates": [],
-   "boundPackIds": [
-    "social-studies-prek-fall-2026",
-    "social-studies-k-fall-2026",
-    "chrono-history-k2-starter"
-   ],
-   "boundExactGrade": true,
-   "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.social-studies.prek.choose-and-give-up#0:easier",
-     "aivo.social-studies.prek.choose-and-give-up#0:on_level",
-     "aivo.social-studies.prek.choose-and-give-up#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
     "reviewedPhasesAnywhere": [
@@ -198,6 +125,154 @@
      {
       "packId": "social-studies-prek-fall-2026",
       "source": "default:social-studies-prek-fall-2026",
+      "skillId": "aivo.social-studies.prek.follow-picture-rules",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
+   },
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
+  },
+  {
+   "id": "u.social-studies.aivo.civics.prek.take-turns-signal",
+   "subject": "social-studies",
+   "grade": "PreK",
+   "subDomain": "civics",
+   "tutor": "chrono",
+   "skills": [
+    {
+     "id": "aivo.social-studies.prek.take-turns-signal",
+     "label": "Take turns with the timer",
+     "graph": "k12w5-prek-social-studies",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.social-studies.prek.follow-picture-rules"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
+    "social-studies-k-fall-2026",
+    "chrono-history-k2-starter"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "social-studies-prek-protocols-fall-2026"
+    ],
+    "draftPhases": [],
+    "boundPackLoops": [
+     {
+      "packId": "social-studies-prek-protocols-fall-2026",
+      "source": "default:social-studies-prek-protocols-fall-2026",
+      "skillId": "aivo.social-studies.prek.take-turns-signal",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
+   },
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
+  },
+  {
+   "id": "u.social-studies.aivo.economics.prek.choose-and-give-up",
+   "subject": "social-studies",
+   "grade": "PreK",
+   "subDomain": "economics",
+   "tutor": "chrono",
+   "skills": [
+    {
+     "id": "aivo.social-studies.prek.choose-and-give-up",
+     "label": "Choose one and let go of the other",
+     "graph": "k12w5-prek-social-studies",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [],
+     "entryPoint": true
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
+    "social-studies-k-fall-2026",
+    "chrono-history-k2-starter"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "social-studies-prek-protocols-fall-2026"
+    ],
+    "draftPhases": [],
+    "boundPackLoops": [
+     {
+      "packId": "social-studies-prek-protocols-fall-2026",
+      "source": "default:social-studies-prek-protocols-fall-2026",
       "skillId": "aivo.social-studies.prek.choose-and-give-up",
       "phases": [
        "instruction",
@@ -215,44 +290,13 @@
        "LOW_VERBAL",
        "NON_VERBAL"
       ],
-      "plannerStandard": "bound",
-      "packGradeBand": "PRE_K",
-      "exactGrade": true,
-      "review": {
-       "reviewerId": "curriculum-review@aivolearning.com",
-       "reviewedAt": "2026-11-08T00:00:00Z"
-      },
-      "responseModes": [
-       "aac_symbol",
-       "eye_gaze",
-       "gesture",
-       "manipulation",
-       "pointing",
-       "selection",
-       "single_word",
-       "verbal"
-      ],
-      "activityTypes": [
-       "multiple_choice",
-       "narration",
-       "tap"
-      ],
-      "scorers": {
-       "choiceKeyed": 5,
-       "voiceKeyed": 0,
-       "rubric": 2,
-       "freeForm": 0,
-       "activities": 7
-      }
+      "plannerStandard": "bound"
      }
     ]
    },
-   "graphServable": false,
-   "classification": "loop_bound",
-   "missing": [
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.social-studies.aivo.economics.prek.match-worker-products",
@@ -265,7 +309,7 @@
      "id": "aivo.social-studies.prek.match-worker-products",
      "label": "Match workers to what they make",
      "graph": "k12w5-prek-social-studies",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [],
      "entryPoint": true
@@ -274,67 +318,15 @@
    "templates": [],
    "boundPackIds": [
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "social-studies-k-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.social-studies.prek.match-worker-products#0:easier",
-     "aivo.social-studies.prek.match-worker-products#0:on_level",
-     "aivo.social-studies.prek.match-worker-products#0:harder"
-    ],
-    "missingCount": 3
-   },
-   "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
-    "draftPhases": [],
-    "boundPackLoops": []
-   },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)"
-   ]
-  },
-  {
-   "id": "u.social-studies.aivo.economics.prek.token-for-item",
-   "subject": "social-studies",
-   "grade": "PreK",
-   "subDomain": "economics",
-   "tutor": "chrono",
-   "skills": [
-    {
-     "id": "aivo.social-studies.prek.token-for-item",
-     "label": "Trade a token for an item",
-     "graph": "k12w5-prek-social-studies",
-     "graphStatus": "draft",
-     "evidenceStatements": 1,
-     "prerequisites": [
-      "aivo.social-studies.prek.choose-and-give-up"
-     ],
-     "entryPoint": false
-    }
-   ],
-   "templates": [],
-   "boundPackIds": [
-    "social-studies-prek-fall-2026",
-    "social-studies-k-fall-2026",
-    "chrono-history-k2-starter"
-   ],
-   "boundExactGrade": true,
-   "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.social-studies.prek.token-for-item#0:easier",
-     "aivo.social-studies.prek.token-for-item#0:on_level",
-     "aivo.social-studies.prek.token-for-item#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
     "reviewedPhasesAnywhere": [
@@ -354,6 +346,81 @@
      {
       "packId": "social-studies-prek-fall-2026",
       "source": "default:social-studies-prek-fall-2026",
+      "skillId": "aivo.social-studies.prek.match-worker-products",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
+   },
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
+  },
+  {
+   "id": "u.social-studies.aivo.economics.prek.token-for-item",
+   "subject": "social-studies",
+   "grade": "PreK",
+   "subDomain": "economics",
+   "tutor": "chrono",
+   "skills": [
+    {
+     "id": "aivo.social-studies.prek.token-for-item",
+     "label": "Trade a token for an item",
+     "graph": "k12w5-prek-social-studies",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.social-studies.prek.choose-and-give-up"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
+    "social-studies-k-fall-2026",
+    "chrono-history-k2-starter"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "social-studies-prek-protocols-fall-2026"
+    ],
+    "draftPhases": [],
+    "boundPackLoops": [
+     {
+      "packId": "social-studies-prek-protocols-fall-2026",
+      "source": "default:social-studies-prek-protocols-fall-2026",
       "skillId": "aivo.social-studies.prek.token-for-item",
       "phases": [
        "instruction",
@@ -371,46 +438,13 @@
        "LOW_VERBAL",
        "NON_VERBAL"
       ],
-      "plannerStandard": "bound",
-      "packGradeBand": "PRE_K",
-      "exactGrade": true,
-      "review": {
-       "reviewerId": "curriculum-review@aivolearning.com",
-       "reviewedAt": "2026-11-08T00:00:00Z"
-      },
-      "responseModes": [
-       "aac_symbol",
-       "eye_gaze",
-       "gesture",
-       "manipulation",
-       "pointing",
-       "selection",
-       "single_word",
-       "verbal"
-      ],
-      "activityTypes": [
-       "drag_drop",
-       "match",
-       "multiple_choice",
-       "narration",
-       "tap"
-      ],
-      "scorers": {
-       "choiceKeyed": 5,
-       "voiceKeyed": 0,
-       "rubric": 2,
-       "freeForm": 0,
-       "activities": 7
-      }
+      "plannerStandard": "bound"
      }
     ]
    },
-   "graphServable": false,
-   "classification": "loop_bound",
-   "missing": [
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.social-studies.aivo.geography-in-social-studies.prek.move-toy-directions",
@@ -423,7 +457,7 @@
      "id": "aivo.social-studies.prek.move-toy-directions",
      "label": "Move the toy where I am shown",
      "graph": "k12w5-prek-social-studies",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [],
      "entryPoint": true
@@ -432,32 +466,58 @@
    "templates": [],
    "boundPackIds": [
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "social-studies-k-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.social-studies.prek.move-toy-directions#0:easier",
-     "aivo.social-studies.prek.move-toy-directions#0:on_level",
-     "aivo.social-studies.prek.move-toy-directions#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "social-studies-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "social-studies-prek-protocols-fall-2026",
+      "source": "default:social-studies-prek-protocols-fall-2026",
+      "skillId": "aivo.social-studies.prek.move-toy-directions",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.social-studies.aivo.geography-in-social-studies.prek.point-activity-places",
@@ -470,7 +530,7 @@
      "id": "aivo.social-studies.prek.point-activity-places",
      "label": "Show where things happen",
      "graph": "k12w5-prek-social-studies",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [],
      "entryPoint": true
@@ -479,32 +539,58 @@
    "templates": [],
    "boundPackIds": [
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "social-studies-k-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.social-studies.prek.point-activity-places#0:easier",
-     "aivo.social-studies.prek.point-activity-places#0:on_level",
-     "aivo.social-studies.prek.point-activity-places#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "social-studies-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "social-studies-prek-protocols-fall-2026",
+      "source": "default:social-studies-prek-protocols-fall-2026",
+      "skillId": "aivo.social-studies.prek.point-activity-places",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.social-studies.aivo.history.prek.baby-now-sort",
@@ -517,7 +603,7 @@
      "id": "aivo.social-studies.prek.baby-now-sort",
      "label": "Sort baby-me and now-me",
      "graph": "k12w5-prek-social-studies",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.social-studies.prek.order-daily-photos"
@@ -528,32 +614,58 @@
    "templates": [],
    "boundPackIds": [
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "social-studies-k-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.social-studies.prek.baby-now-sort#0:easier",
-     "aivo.social-studies.prek.baby-now-sort#0:on_level",
-     "aivo.social-studies.prek.baby-now-sort#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "social-studies-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "social-studies-prek-protocols-fall-2026",
+      "source": "default:social-studies-prek-protocols-fall-2026",
+      "skillId": "aivo.social-studies.prek.baby-now-sort",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.social-studies.aivo.history.prek.order-daily-photos",
@@ -566,7 +678,7 @@
      "id": "aivo.social-studies.prek.order-daily-photos",
      "label": "Put my day in order",
      "graph": "k12w5-prek-social-studies",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [],
      "entryPoint": true
@@ -575,18 +687,15 @@
    "templates": [],
    "boundPackIds": [
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "social-studies-k-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.social-studies.prek.order-daily-photos#0:easier",
-     "aivo.social-studies.prek.order-daily-photos#0:on_level",
-     "aivo.social-studies.prek.order-daily-photos#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
     "reviewedPhasesAnywhere": [
@@ -623,46 +732,13 @@
        "LOW_VERBAL",
        "NON_VERBAL"
       ],
-      "plannerStandard": "bound",
-      "packGradeBand": "PRE_K",
-      "exactGrade": true,
-      "review": {
-       "reviewerId": "curriculum-review@aivolearning.com",
-       "reviewedAt": "2026-11-08T00:00:00Z"
-      },
-      "responseModes": [
-       "aac_symbol",
-       "eye_gaze",
-       "gesture",
-       "manipulation",
-       "pointing",
-       "selection",
-       "single_word",
-       "verbal"
-      ],
-      "activityTypes": [
-       "drag_drop",
-       "match",
-       "multiple_choice",
-       "narration",
-       "tap"
-      ],
-      "scorers": {
-       "choiceKeyed": 6,
-       "voiceKeyed": 0,
-       "rubric": 2,
-       "freeForm": 0,
-       "activities": 9
-      }
+      "plannerStandard": "bound"
      }
     ]
    },
-   "graphServable": false,
-   "classification": "loop_bound",
-   "missing": [
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.social-studies.aivo.history.prek.point-past-events",
@@ -675,7 +751,7 @@
      "id": "aivo.social-studies.prek.point-past-events",
      "label": "Find past events in our photo book",
      "graph": "k12w5-prek-social-studies",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.social-studies.prek.order-daily-photos"
@@ -686,32 +762,58 @@
    "templates": [],
    "boundPackIds": [
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "social-studies-k-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.social-studies.prek.point-past-events#0:easier",
-     "aivo.social-studies.prek.point-past-events#0:on_level",
-     "aivo.social-studies.prek.point-past-events#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "social-studies-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "social-studies-prek-protocols-fall-2026",
+      "source": "default:social-studies-prek-protocols-fall-2026",
+      "skillId": "aivo.social-studies.prek.point-past-events",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.social-studies.aivo.inquiry-and-sources.prek.object-box-explore",
@@ -724,7 +826,7 @@
      "id": "aivo.social-studies.prek.object-box-explore",
      "label": "Find the object that answers",
      "graph": "k12w5-prek-social-studies",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [],
      "entryPoint": true
@@ -733,32 +835,58 @@
    "templates": [],
    "boundPackIds": [
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "social-studies-k-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.social-studies.prek.object-box-explore#0:easier",
-     "aivo.social-studies.prek.object-box-explore#0:on_level",
-     "aivo.social-studies.prek.object-box-explore#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "social-studies-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "social-studies-prek-protocols-fall-2026",
+      "source": "default:social-studies-prek-protocols-fall-2026",
+      "skillId": "aivo.social-studies.prek.object-box-explore",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.social-studies.aivo.inquiry-and-sources.prek.point-photo-answers",
@@ -771,7 +899,7 @@
      "id": "aivo.social-studies.prek.point-photo-answers",
      "label": "Point to the answer in a photo",
      "graph": "k12w5-prek-social-studies",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.social-studies.prek.object-box-explore",
@@ -783,32 +911,58 @@
    "templates": [],
    "boundPackIds": [
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "social-studies-k-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.social-studies.prek.point-photo-answers#0:easier",
-     "aivo.social-studies.prek.point-photo-answers#0:on_level",
-     "aivo.social-studies.prek.point-photo-answers#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "social-studies-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "social-studies-prek-protocols-fall-2026",
+      "source": "default:social-studies-prek-protocols-fall-2026",
+      "skillId": "aivo.social-studies.prek.point-photo-answers",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.social-studies.aivo.civics.k.match-school-helpers",
@@ -831,6 +985,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -872,6 +1027,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -913,6 +1069,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -954,6 +1111,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -997,6 +1155,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1040,6 +1199,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1083,6 +1243,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1126,6 +1287,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1169,6 +1331,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1212,6 +1375,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1255,6 +1419,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1298,6 +1463,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1341,6 +1507,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1384,6 +1551,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1427,6 +1595,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1468,6 +1637,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1509,6 +1679,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1550,6 +1721,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1591,6 +1763,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1634,6 +1807,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1677,6 +1851,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1720,6 +1895,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1763,6 +1939,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1806,6 +1983,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1849,6 +2027,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1892,6 +2071,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1935,6 +2115,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1978,6 +2159,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -2021,6 +2203,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -2064,6 +2247,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -2107,6 +2291,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -2148,6 +2333,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -2189,6 +2375,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -2232,6 +2419,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -2273,6 +2461,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -2316,6 +2505,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -2359,6 +2549,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -2402,6 +2593,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -2456,6 +2648,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -2499,6 +2692,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -2542,6 +2736,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -2585,6 +2780,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -2628,6 +2824,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -2671,6 +2868,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -2714,6 +2912,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -2757,6 +2956,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -2798,6 +2998,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -2839,6 +3040,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -2880,6 +3082,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -2921,6 +3124,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -2964,6 +3168,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -3007,6 +3212,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -3050,6 +3256,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -3093,6 +3300,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -3136,6 +3344,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -3179,6 +3388,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -3222,6 +3432,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -3265,6 +3476,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -3308,6 +3520,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -3351,6 +3564,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -3392,6 +3606,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -3433,6 +3648,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -3474,6 +3690,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -3515,6 +3732,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -3549,34 +3767,7 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content",
-      "packGradeBand": "K",
-      "exactGrade": true,
-      "review": {
-       "reviewerId": "curriculum-review@aivolearning.com",
-       "reviewedAt": "2026-07-01T00:00:00Z"
-      },
-      "responseModes": [
-       "drawing",
-       "gesture",
-       "manipulation",
-       "pointing",
-       "selection",
-       "single_word",
-       "verbal"
-      ],
-      "activityTypes": [
-       "multiple_choice",
-       "narration",
-       "voice"
-      ],
-      "scorers": {
-       "choiceKeyed": 2,
-       "voiceKeyed": 0,
-       "rubric": 1,
-       "freeForm": 1,
-       "activities": 4
-      }
+      "plannerStandard": "no_usable_content"
      },
      {
       "packId": "chrono-history-k2-starter",
@@ -3589,35 +3780,7 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content",
-      "packGradeBand": "K",
-      "exactGrade": true,
-      "review": {
-       "reviewerId": "curriculum-review@aivolearning.com",
-       "reviewedAt": "2026-07-01T00:00:00Z"
-      },
-      "responseModes": [
-       "aac_symbol",
-       "drawing",
-       "gesture",
-       "manipulation",
-       "pointing",
-       "selection",
-       "single_word",
-       "verbal"
-      ],
-      "activityTypes": [
-       "multiple_choice",
-       "narration",
-       "voice"
-      ],
-      "scorers": {
-       "choiceKeyed": 1,
-       "voiceKeyed": 0,
-       "rubric": 1,
-       "freeForm": 1,
-       "activities": 3
-      }
+      "plannerStandard": "no_usable_content"
      }
     ]
    },
@@ -3650,6 +3813,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -3693,6 +3857,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -3736,6 +3901,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -3780,6 +3946,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -3834,6 +4001,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -3866,33 +4034,7 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content",
-      "packGradeBand": "K",
-      "exactGrade": true,
-      "review": {
-       "reviewerId": "curriculum-review@aivolearning.com",
-       "reviewedAt": "2026-07-01T00:00:00Z"
-      },
-      "responseModes": [
-       "drawing",
-       "gesture",
-       "manipulation",
-       "pointing",
-       "selection",
-       "single_word",
-       "verbal"
-      ],
-      "activityTypes": [
-       "tap",
-       "voice"
-      ],
-      "scorers": {
-       "choiceKeyed": 2,
-       "voiceKeyed": 0,
-       "rubric": 1,
-       "freeForm": 1,
-       "activities": 3
-      }
+      "plannerStandard": "no_usable_content"
      },
      {
       "packId": "chrono-history-k2-starter",
@@ -3905,33 +4047,7 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content",
-      "packGradeBand": "K",
-      "exactGrade": true,
-      "review": {
-       "reviewerId": "curriculum-review@aivolearning.com",
-       "reviewedAt": "2026-07-01T00:00:00Z"
-      },
-      "responseModes": [
-       "drawing",
-       "manipulation",
-       "pointing",
-       "selection",
-       "single_word",
-       "verbal"
-      ],
-      "activityTypes": [
-       "multiple_choice",
-       "tap",
-       "voice"
-      ],
-      "scorers": {
-       "choiceKeyed": 2,
-       "voiceKeyed": 0,
-       "rubric": 1,
-       "freeForm": 1,
-       "activities": 3
-      }
+      "plannerStandard": "no_usable_content"
      }
     ]
    },
@@ -3964,6 +4080,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -4007,6 +4124,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -4034,31 +4152,7 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content",
-      "packGradeBand": "K",
-      "exactGrade": true,
-      "review": {
-       "reviewerId": "curriculum-review@aivolearning.com",
-       "reviewedAt": "2026-07-01T00:00:00Z"
-      },
-      "responseModes": [
-       "drawing",
-       "gesture",
-       "manipulation",
-       "pointing",
-       "selection",
-       "verbal"
-      ],
-      "activityTypes": [
-       "draw"
-      ],
-      "scorers": {
-       "choiceKeyed": 0,
-       "voiceKeyed": 0,
-       "rubric": 1,
-       "freeForm": 0,
-       "activities": 1
-      }
+      "plannerStandard": "no_usable_content"
      },
      {
       "packId": "chrono-history-k2-starter",
@@ -4069,31 +4163,7 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content",
-      "packGradeBand": "K",
-      "exactGrade": true,
-      "review": {
-       "reviewerId": "curriculum-review@aivolearning.com",
-       "reviewedAt": "2026-07-01T00:00:00Z"
-      },
-      "responseModes": [
-       "drawing",
-       "gesture",
-       "manipulation",
-       "pointing",
-       "selection",
-       "verbal"
-      ],
-      "activityTypes": [
-       "draw"
-      ],
-      "scorers": {
-       "choiceKeyed": 0,
-       "voiceKeyed": 0,
-       "rubric": 1,
-       "freeForm": 0,
-       "activities": 1
-      }
+      "plannerStandard": "no_usable_content"
      }
     ]
    },
@@ -4126,6 +4196,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -4169,6 +4240,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -4212,6 +4284,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -4255,6 +4328,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -4298,6 +4372,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -4341,6 +4416,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -4384,6 +4460,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -4427,6 +4504,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -4468,6 +4546,7 @@
    "boundPackIds": [
     "social-studies-k-fall-2026",
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "chrono-history-k2-starter"
    ],
    "boundExactGrade": true,
@@ -4510,6 +4589,7 @@
    "templates": [],
    "boundPackIds": [
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "social-studies-k-fall-2026",
     "chrono-history-k2-starter"
    ],
@@ -4553,6 +4633,7 @@
    "templates": [],
    "boundPackIds": [
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "social-studies-k-fall-2026",
     "chrono-history-k2-starter"
    ],
@@ -4596,6 +4677,7 @@
    "templates": [],
    "boundPackIds": [
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "social-studies-k-fall-2026",
     "chrono-history-k2-starter"
    ],
@@ -4639,6 +4721,7 @@
    "templates": [],
    "boundPackIds": [
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "social-studies-k-fall-2026",
     "chrono-history-k2-starter"
    ],
@@ -4682,6 +4765,7 @@
    "templates": [],
    "boundPackIds": [
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "social-studies-k-fall-2026",
     "chrono-history-k2-starter"
    ],
@@ -4726,6 +4810,7 @@
    "templates": [],
    "boundPackIds": [
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "social-studies-k-fall-2026",
     "chrono-history-k2-starter"
    ],
@@ -4769,6 +4854,7 @@
    "templates": [],
    "boundPackIds": [
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "social-studies-k-fall-2026",
     "chrono-history-k2-starter"
    ],
@@ -4812,6 +4898,7 @@
    "templates": [],
    "boundPackIds": [
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "social-studies-k-fall-2026",
     "chrono-history-k2-starter"
    ],
@@ -4855,6 +4942,7 @@
    "templates": [],
    "boundPackIds": [
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "social-studies-k-fall-2026",
     "chrono-history-k2-starter"
    ],
@@ -4898,6 +4986,7 @@
    "templates": [],
    "boundPackIds": [
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "social-studies-k-fall-2026",
     "chrono-history-k2-starter"
    ],
@@ -4941,6 +5030,7 @@
    "templates": [],
    "boundPackIds": [
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "social-studies-k-fall-2026",
     "chrono-history-k2-starter"
    ],
@@ -4984,6 +5074,7 @@
    "templates": [],
    "boundPackIds": [
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "social-studies-k-fall-2026",
     "chrono-history-k2-starter"
    ],
@@ -5028,6 +5119,7 @@
    "templates": [],
    "boundPackIds": [
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "social-studies-k-fall-2026",
     "chrono-history-k2-starter"
    ],
@@ -5071,6 +5163,7 @@
    "templates": [],
    "boundPackIds": [
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "social-studies-k-fall-2026",
     "chrono-history-k2-starter"
    ],
@@ -5114,6 +5207,7 @@
    "templates": [],
    "boundPackIds": [
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "social-studies-k-fall-2026",
     "chrono-history-k2-starter"
    ],
@@ -5157,6 +5251,7 @@
    "templates": [],
    "boundPackIds": [
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "social-studies-k-fall-2026",
     "chrono-history-k2-starter"
    ],
@@ -5200,6 +5295,7 @@
    "templates": [],
    "boundPackIds": [
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "social-studies-k-fall-2026",
     "chrono-history-k2-starter"
    ],
@@ -5243,6 +5339,7 @@
    "templates": [],
    "boundPackIds": [
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "social-studies-k-fall-2026",
     "chrono-history-k2-starter"
    ],
@@ -5286,6 +5383,7 @@
    "templates": [],
    "boundPackIds": [
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "social-studies-k-fall-2026",
     "chrono-history-k2-starter"
    ],
@@ -5330,6 +5428,7 @@
    "templates": [],
    "boundPackIds": [
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "social-studies-k-fall-2026",
     "chrono-history-k2-starter"
    ],
@@ -5373,6 +5472,7 @@
    "templates": [],
    "boundPackIds": [
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "social-studies-k-fall-2026",
     "chrono-history-k2-starter"
    ],
@@ -5416,6 +5516,7 @@
    "templates": [],
    "boundPackIds": [
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "social-studies-k-fall-2026",
     "chrono-history-k2-starter"
    ],
@@ -5459,6 +5560,7 @@
    "templates": [],
    "boundPackIds": [
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "social-studies-k-fall-2026",
     "chrono-history-k2-starter"
    ],
@@ -5502,6 +5604,7 @@
    "templates": [],
    "boundPackIds": [
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "social-studies-k-fall-2026",
     "chrono-history-k2-starter"
    ],
@@ -5545,6 +5648,7 @@
    "templates": [],
    "boundPackIds": [
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "social-studies-k-fall-2026",
     "chrono-history-k2-starter"
    ],
@@ -5588,6 +5692,7 @@
    "templates": [],
    "boundPackIds": [
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "social-studies-k-fall-2026",
     "chrono-history-k2-starter"
    ],
@@ -5631,6 +5736,7 @@
    "templates": [],
    "boundPackIds": [
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "social-studies-k-fall-2026",
     "chrono-history-k2-starter"
    ],
@@ -5674,6 +5780,7 @@
    "templates": [],
    "boundPackIds": [
     "social-studies-prek-fall-2026",
+    "social-studies-prek-protocols-fall-2026",
     "social-studies-k-fall-2026",
     "chrono-history-k2-starter"
    ],
@@ -6284,31 +6391,7 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content",
-      "packGradeBand": "3",
-      "exactGrade": true,
-      "review": {
-       "reviewerId": "curriculum-review@aivolearning.com",
-       "reviewedAt": "2026-07-01T00:00:00Z"
-      },
-      "responseModes": [
-       "drawing",
-       "manipulation",
-       "pointing",
-       "selection",
-       "single_word",
-       "verbal"
-      ],
-      "activityTypes": [
-       "multiple_choice"
-      ],
-      "scorers": {
-       "choiceKeyed": 1,
-       "voiceKeyed": 0,
-       "rubric": 0,
-       "freeForm": 0,
-       "activities": 1
-      }
+      "plannerStandard": "no_usable_content"
      }
     ]
    },
@@ -7524,32 +7607,7 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content",
-      "packGradeBand": "3",
-      "exactGrade": true,
-      "review": {
-       "reviewerId": "curriculum-review@aivolearning.com",
-       "reviewedAt": "2026-07-01T00:00:00Z"
-      },
-      "responseModes": [
-       "drawing",
-       "manipulation",
-       "pointing",
-       "selection",
-       "single_word",
-       "verbal"
-      ],
-      "activityTypes": [
-       "multiple_choice",
-       "narration"
-      ],
-      "scorers": {
-       "choiceKeyed": 2,
-       "voiceKeyed": 0,
-       "rubric": 0,
-       "freeForm": 0,
-       "activities": 3
-      }
+      "plannerStandard": "no_usable_content"
      }
     ]
    },
@@ -7742,31 +7800,7 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content",
-      "packGradeBand": "3",
-      "exactGrade": true,
-      "review": {
-       "reviewerId": "curriculum-review@aivolearning.com",
-       "reviewedAt": "2026-07-01T00:00:00Z"
-      },
-      "responseModes": [
-       "drawing",
-       "manipulation",
-       "pointing",
-       "selection",
-       "single_word",
-       "verbal"
-      ],
-      "activityTypes": [
-       "multiple_choice"
-      ],
-      "scorers": {
-       "choiceKeyed": 2,
-       "voiceKeyed": 0,
-       "rubric": 1,
-       "freeForm": 0,
-       "activities": 2
-      }
+      "plannerStandard": "no_usable_content"
      }
     ]
    },
@@ -8100,36 +8134,7 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content",
-      "packGradeBand": "3",
-      "exactGrade": true,
-      "review": {
-       "reviewerId": "curriculum-review@aivolearning.com",
-       "reviewedAt": "2026-07-01T00:00:00Z"
-      },
-      "responseModes": [
-       "drawing",
-       "gesture",
-       "manipulation",
-       "pointing",
-       "selection",
-       "single_word",
-       "verbal"
-      ],
-      "activityTypes": [
-       "drag_drop",
-       "draw",
-       "multiple_choice",
-       "narration",
-       "voice"
-      ],
-      "scorers": {
-       "choiceKeyed": 2,
-       "voiceKeyed": 0,
-       "rubric": 2,
-       "freeForm": 1,
-       "activities": 6
-      }
+      "plannerStandard": "no_usable_content"
      }
     ]
    },
@@ -8556,30 +8561,7 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content",
-      "packGradeBand": "3",
-      "exactGrade": true,
-      "review": {
-       "reviewerId": "curriculum-review@aivolearning.com",
-       "reviewedAt": "2026-07-01T00:00:00Z"
-      },
-      "responseModes": [
-       "drawing",
-       "manipulation",
-       "pointing",
-       "selection",
-       "verbal"
-      ],
-      "activityTypes": [
-       "multiple_choice"
-      ],
-      "scorers": {
-       "choiceKeyed": 1,
-       "voiceKeyed": 0,
-       "rubric": 0,
-       "freeForm": 0,
-       "activities": 1
-      }
+      "plannerStandard": "no_usable_content"
      }
     ]
    },
@@ -8761,33 +8743,7 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content",
-      "packGradeBand": "3",
-      "exactGrade": true,
-      "review": {
-       "reviewerId": "curriculum-review@aivolearning.com",
-       "reviewedAt": "2026-07-01T00:00:00Z"
-      },
-      "responseModes": [
-       "drawing",
-       "manipulation",
-       "pointing",
-       "selection",
-       "single_word",
-       "verbal"
-      ],
-      "activityTypes": [
-       "multiple_choice",
-       "narration",
-       "voice"
-      ],
-      "scorers": {
-       "choiceKeyed": 1,
-       "voiceKeyed": 1,
-       "rubric": 0,
-       "freeForm": 0,
-       "activities": 3
-      }
+      "plannerStandard": "no_usable_content"
      }
     ]
    },
@@ -9016,33 +8972,7 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content",
-      "packGradeBand": "3",
-      "exactGrade": true,
-      "review": {
-       "reviewerId": "curriculum-review@aivolearning.com",
-       "reviewedAt": "2026-07-01T00:00:00Z"
-      },
-      "responseModes": [
-       "drawing",
-       "manipulation",
-       "pointing",
-       "selection",
-       "single_word",
-       "verbal"
-      ],
-      "activityTypes": [
-       "multiple_choice",
-       "narration",
-       "tap"
-      ],
-      "scorers": {
-       "choiceKeyed": 3,
-       "voiceKeyed": 0,
-       "rubric": 1,
-       "freeForm": 0,
-       "activities": 5
-      }
+      "plannerStandard": "no_usable_content"
      }
     ]
    },
@@ -13285,36 +13215,7 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content",
-      "packGradeBand": "6",
-      "exactGrade": true,
-      "review": {
-       "reviewerId": "curriculum-review@aivolearning.com",
-       "reviewedAt": "2026-11-07T00:00:00Z"
-      },
-      "responseModes": [
-       "aac_symbol",
-       "drawing",
-       "eye_gaze",
-       "gesture",
-       "manipulation",
-       "pointing",
-       "selection",
-       "single_word",
-       "text",
-       "verbal"
-      ],
-      "activityTypes": [
-       "multiple_choice",
-       "narration"
-      ],
-      "scorers": {
-       "choiceKeyed": 2,
-       "voiceKeyed": 0,
-       "rubric": 0,
-       "freeForm": 0,
-       "activities": 3
-      }
+      "plannerStandard": "no_usable_content"
      }
     ]
    },
@@ -13457,35 +13358,7 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content",
-      "packGradeBand": "6",
-      "exactGrade": true,
-      "review": {
-       "reviewerId": "curriculum-review@aivolearning.com",
-       "reviewedAt": "2026-11-07T00:00:00Z"
-      },
-      "responseModes": [
-       "aac_symbol",
-       "drawing",
-       "manipulation",
-       "pointing",
-       "selection",
-       "single_word",
-       "text",
-       "verbal"
-      ],
-      "activityTypes": [
-       "match",
-       "multiple_choice",
-       "narration"
-      ],
-      "scorers": {
-       "choiceKeyed": 1,
-       "voiceKeyed": 0,
-       "rubric": 0,
-       "freeForm": 0,
-       "activities": 3
-      }
+      "plannerStandard": "no_usable_content"
      }
     ]
    },
@@ -13669,36 +13542,7 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content",
-      "packGradeBand": "6",
-      "exactGrade": true,
-      "review": {
-       "reviewerId": "curriculum-review@aivolearning.com",
-       "reviewedAt": "2026-11-07T00:00:00Z"
-      },
-      "responseModes": [
-       "aac_symbol",
-       "drawing",
-       "eye_gaze",
-       "gesture",
-       "manipulation",
-       "pointing",
-       "selection",
-       "single_word",
-       "text",
-       "verbal"
-      ],
-      "activityTypes": [
-       "multiple_choice",
-       "narration"
-      ],
-      "scorers": {
-       "choiceKeyed": 2,
-       "voiceKeyed": 0,
-       "rubric": 0,
-       "freeForm": 0,
-       "activities": 3
-      }
+      "plannerStandard": "no_usable_content"
      }
     ]
    },
@@ -13798,35 +13642,7 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content",
-      "packGradeBand": "6",
-      "exactGrade": true,
-      "review": {
-       "reviewerId": "curriculum-review@aivolearning.com",
-       "reviewedAt": "2026-11-07T00:00:00Z"
-      },
-      "responseModes": [
-       "drawing",
-       "eye_gaze",
-       "gesture",
-       "manipulation",
-       "pointing",
-       "selection",
-       "single_word",
-       "text",
-       "verbal"
-      ],
-      "activityTypes": [
-       "narration",
-       "voice"
-      ],
-      "scorers": {
-       "choiceKeyed": 0,
-       "voiceKeyed": 0,
-       "rubric": 1,
-       "freeForm": 1,
-       "activities": 2
-      }
+      "plannerStandard": "no_usable_content"
      }
     ]
    },
@@ -14051,34 +13867,7 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content",
-      "packGradeBand": "6",
-      "exactGrade": true,
-      "review": {
-       "reviewerId": "curriculum-review@aivolearning.com",
-       "reviewedAt": "2026-11-07T00:00:00Z"
-      },
-      "responseModes": [
-       "aac_symbol",
-       "drawing",
-       "manipulation",
-       "pointing",
-       "selection",
-       "single_word",
-       "text",
-       "verbal"
-      ],
-      "activityTypes": [
-       "multiple_choice",
-       "narration"
-      ],
-      "scorers": {
-       "choiceKeyed": 2,
-       "voiceKeyed": 0,
-       "rubric": 0,
-       "freeForm": 0,
-       "activities": 3
-      }
+      "plannerStandard": "no_usable_content"
      }
     ]
    },
@@ -14232,37 +14021,7 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content",
-      "packGradeBand": "6",
-      "exactGrade": true,
-      "review": {
-       "reviewerId": "curriculum-review@aivolearning.com",
-       "reviewedAt": "2026-11-07T00:00:00Z"
-      },
-      "responseModes": [
-       "aac_symbol",
-       "drawing",
-       "eye_gaze",
-       "gesture",
-       "manipulation",
-       "pointing",
-       "selection",
-       "single_word",
-       "text",
-       "verbal"
-      ],
-      "activityTypes": [
-       "multiple_choice",
-       "tap",
-       "voice"
-      ],
-      "scorers": {
-       "choiceKeyed": 2,
-       "voiceKeyed": 0,
-       "rubric": 1,
-       "freeForm": 1,
-       "activities": 3
-      }
+      "plannerStandard": "no_usable_content"
      }
     ]
    },
@@ -14567,36 +14326,7 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content",
-      "packGradeBand": "6",
-      "exactGrade": true,
-      "review": {
-       "reviewerId": "curriculum-review@aivolearning.com",
-       "reviewedAt": "2026-11-07T00:00:00Z"
-      },
-      "responseModes": [
-       "aac_symbol",
-       "drawing",
-       "eye_gaze",
-       "gesture",
-       "manipulation",
-       "pointing",
-       "selection",
-       "single_word",
-       "text",
-       "verbal"
-      ],
-      "activityTypes": [
-       "draw",
-       "multiple_choice"
-      ],
-      "scorers": {
-       "choiceKeyed": 1,
-       "voiceKeyed": 0,
-       "rubric": 1,
-       "freeForm": 0,
-       "activities": 2
-      }
+      "plannerStandard": "no_usable_content"
      }
     ]
    },
@@ -14901,33 +14631,7 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content",
-      "packGradeBand": "6",
-      "exactGrade": false,
-      "review": {
-       "reviewerId": "curriculum-review@aivolearning.com",
-       "reviewedAt": "2026-11-07T00:00:00Z"
-      },
-      "responseModes": [
-       "aac_symbol",
-       "drawing",
-       "manipulation",
-       "pointing",
-       "selection",
-       "single_word",
-       "text",
-       "verbal"
-      ],
-      "activityTypes": [
-       "multiple_choice"
-      ],
-      "scorers": {
-       "choiceKeyed": 2,
-       "voiceKeyed": 0,
-       "rubric": 0,
-       "freeForm": 0,
-       "activities": 2
-      }
+      "plannerStandard": "no_usable_content"
      }
     ]
    },
@@ -15481,36 +15185,7 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content",
-      "packGradeBand": "6",
-      "exactGrade": false,
-      "review": {
-       "reviewerId": "curriculum-review@aivolearning.com",
-       "reviewedAt": "2026-11-07T00:00:00Z"
-      },
-      "responseModes": [
-       "aac_symbol",
-       "drawing",
-       "eye_gaze",
-       "gesture",
-       "manipulation",
-       "pointing",
-       "selection",
-       "text",
-       "verbal"
-      ],
-      "activityTypes": [
-       "drag_drop",
-       "multiple_choice",
-       "narration"
-      ],
-      "scorers": {
-       "choiceKeyed": 1,
-       "voiceKeyed": 0,
-       "rubric": 1,
-       "freeForm": 0,
-       "activities": 3
-      }
+      "plannerStandard": "no_usable_content"
      }
     ]
    },
@@ -16368,34 +16043,7 @@
        "LOW_VERBAL",
        "NON_VERBAL"
       ],
-      "plannerStandard": "bound",
-      "packGradeBand": "9",
-      "exactGrade": true,
-      "review": {
-       "reviewerId": "curriculum-review@aivolearning.com",
-       "reviewedAt": "2026-11-07T00:00:00Z"
-      },
-      "responseModes": [
-       "drawing",
-       "eye_gaze",
-       "gesture",
-       "pointing",
-       "selection"
-      ],
-      "activityTypes": [
-       "draw",
-       "match",
-       "multiple_choice",
-       "narration",
-       "tap"
-      ],
-      "scorers": {
-       "choiceKeyed": 5,
-       "voiceKeyed": 0,
-       "rubric": 2,
-       "freeForm": 0,
-       "activities": 9
-      }
+      "plannerStandard": "bound"
      }
     ]
    },
@@ -19324,34 +18972,7 @@
        "LOW_VERBAL",
        "NON_VERBAL"
       ],
-      "plannerStandard": "bound",
-      "packGradeBand": "9",
-      "exactGrade": true,
-      "review": {
-       "reviewerId": "curriculum-review@aivolearning.com",
-       "reviewedAt": "2026-11-07T00:00:00Z"
-      },
-      "responseModes": [
-       "drawing",
-       "eye_gaze",
-       "gesture",
-       "pointing",
-       "selection"
-      ],
-      "activityTypes": [
-       "draw",
-       "match",
-       "multiple_choice",
-       "narration",
-       "tap"
-      ],
-      "scorers": {
-       "choiceKeyed": 5,
-       "voiceKeyed": 0,
-       "rubric": 2,
-       "freeForm": 0,
-       "activities": 9
-      }
+      "plannerStandard": "bound"
      }
     ]
    },

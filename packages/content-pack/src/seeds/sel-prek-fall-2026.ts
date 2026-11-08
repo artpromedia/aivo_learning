@@ -1,67 +1,375 @@
 /**
- * Social-emotional learning, PreK — Fall 2026 (K12-5 B09, Harmony).
+ * Social-emotional learning, PreK — Fall 2026 (K12-5, Harmony).
  *
- * First PRE_K-labelled Harmony pack, on the draft `k12w5-prek-social`
- * repair graph (early-childhood specialist review pending). One play
- * routine, Puppet Friends: a bear puppet who shows clear feelings, three
- * feeling photo cards, a hello routine, and side-by-side play with a toy
- * car and a peer or a second puppet.
+ * Circle Time with Pip: Pip is a soft hand puppet whose face the adult
+ * changes (happy, sad, mad photo cards clipped to its hand). Three skills
+ * from `k12w5-prek-social`:
+ *   1. aivo.social.prek.match-feeling-faces — match a happy, sad or mad photo
+ *      card to the feeling Pip shows;
+ *   2. aivo.social.prek.copy-slow-breathing — copy "smell the flower, blow the
+ *      pinwheel" for three breaths in a calm moment;
+ *   3. aivo.social.prek.respond-to-greeting — answer a hello with a wave, nod,
+ *      sign, look or greeting button.
  *
- *   1. aivo.social.prek.match-feeling-faces — match a happy, sad or mad card
- *      to the puppet that feels the same way;
- *   2. aivo.social.prek.respond-to-greeting — wave, nod, look, sign or
- *      press a button when someone says hello;
- *   3. aivo.social.prek.exchange-toy-play — hand a toy to a friend or take a
- *      toy a friend offers while playing side by side.
- *
- * SEL evidence records the teachable move the learner made in context. It
- * never declares a feeling wrong, never requires eye contact, stillness or
- * emotional conformity, and never scores a child's regulation state. Checks
- * are observations on the PreK ladder (see prek-shared.ts). Nothing is
- * timed.
+ * SEL evidence is the teachable move the learner made; it never declares a
+ * feeling wrong, never requires eye contact or stillness, and never scores
+ * a child's regulation state. Breathing is taught only in calm moments.
  */
-import type { Asset, ContentPack } from "../types.js";
-import {
-  PREK_DEFAULT_ADAPTATIONS,
-  PREK_K12W5_DATE,
-  PREK_ORIENTATION_TAG,
-  preKAccuracyCriterion,
-  preKChoices,
-  preKLevelAdaptations,
-  preKObservationCriterion,
-  preKPlayFactory,
-  sealPreKPack,
-} from "./prek-shared.js";
+import type { Activity, Asset, ContentPack } from "../types.js";
+import { PREK_DATE, choices, labeledCards, observationRubric, play, prekLevelAdaptations, sealPreKPack, sequenceStrip } from "./prek-shared.js";
 
-const feelingFaces = "aivo.social.prek.match-feeling-faces";
+const faces = "aivo.social.prek.match-feeling-faces";
+const breathing = "aivo.social.prek.copy-slow-breathing";
 const greeting = "aivo.social.prek.respond-to-greeting";
-const exchange = "aivo.social.prek.exchange-toy-play";
-
-function face(cx: number, mouth: string, brows = ""): string {
-  return `<circle cx="${cx}" cy="60" r="34" fill="#fcd7a1" stroke="#c8956c" stroke-width="2"/><circle cx="${cx - 12}" cy="52" r="4" fill="#333"/><circle cx="${cx + 12}" cy="52" r="4" fill="#333"/>${mouth}${brows}`;
-}
-const FEELING_CARDS_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 120"><rect width="330" height="120" fill="#fff"/><g stroke="#333" stroke-width="2"><rect x="10" y="10" width="100" height="100" rx="8" fill="#fff"/><rect x="115" y="10" width="100" height="100" rx="8" fill="#fff"/><rect x="220" y="10" width="100" height="100" rx="8" fill="#fff"/></g>${face(60, `<path d="M44 72 q16 14 32 0" stroke="#a66" stroke-width="3" fill="none"/>`)}${face(165, `<path d="M149 80 q16 -12 32 0" stroke="#a66" stroke-width="3" fill="none"/>`, `<path d="M145 42 l12 4 M185 42 l-12 4" stroke="#333" stroke-width="2"/>`)}${face(270, `<path d="M254 78 h32" stroke="#a66" stroke-width="3"/>`, `<path d="M252 40 l14 8 M288 40 l-14 8" stroke="#333" stroke-width="3"/>`)}</svg>`;
-const PUPPET_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160"><rect width="160" height="160" fill="#fff"/><circle cx="50" cy="40" r="16" fill="#8d6e63"/><circle cx="110" cy="40" r="16" fill="#8d6e63"/><circle cx="80" cy="80" r="50" fill="#a1887f" stroke="#5d4037" stroke-width="3"/><circle cx="64" cy="70" r="5" fill="#333"/><circle cx="96" cy="70" r="5" fill="#333"/><ellipse cx="80" cy="92" rx="16" ry="11" fill="#d7ccc8"/><circle cx="80" cy="88" r="5" fill="#333"/><path d="M68 102 q12 10 24 0" stroke="#5d4037" stroke-width="3" fill="none"/></svg>`;
-const HELLO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 120"><rect width="220" height="120" fill="#fff"/><path d="M40 100 v-40 q0 -10 10 -10 q10 0 10 10 v-20 q0 -10 10 -10 q10 0 10 10 v-10 q0 -10 10 -10 q10 0 10 10 v16 q0 -10 10 -10 q10 0 10 10 v44 q0 20 -20 20 h-30 q-20 0 -20 -20z" fill="#fcd7a1" stroke="#c8956c" stroke-width="3"/><path d="M130 40 q10 -10 20 0 M130 60 q15 -15 30 0 M130 80 q20 -20 40 0" stroke="#4a90d9" stroke-width="3" fill="none"/><rect x="160" y="20" width="50" height="50" rx="8" fill="#fff" stroke="#2e8b57" stroke-width="3"/><text x="185" y="52" font-family="sans-serif" font-size="14" text-anchor="middle" fill="#2e8b57">HI</text></svg>`;
-const SIDE_BY_SIDE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 120"><rect width="260" height="120" fill="#fff"/><circle cx="60" cy="40" r="20" fill="#fcd7a1" stroke="#c8956c" stroke-width="2"/><rect x="40" y="62" width="40" height="40" rx="8" fill="#4a90d9"/><circle cx="200" cy="40" r="20" fill="#e8c39e" stroke="#b18a63" stroke-width="2"/><rect x="180" y="62" width="40" height="40" rx="8" fill="#e05252"/><rect x="105" y="78" width="50" height="20" rx="5" fill="#f4d35e" stroke="#9a7b10" stroke-width="2"/><circle cx="115" cy="100" r="6" fill="#333"/><circle cx="145" cy="100" r="6" fill="#333"/><path d="M85 85 h15 M160 85 h15" stroke="#333" stroke-width="3"/></svg>`;
-const TOY_CAR_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 70"><rect width="120" height="70" fill="#fff"/><rect x="15" y="28" width="90" height="26" rx="6" fill="#f4d35e" stroke="#9a7b10" stroke-width="3"/><rect x="35" y="12" width="45" height="18" rx="4" fill="#fff59d" stroke="#9a7b10" stroke-width="3"/><circle cx="35" cy="56" r="9" fill="#333"/><circle cx="85" cy="56" r="9" fill="#333"/></svg>`;
+const CTX = "circle-time-with-pip";
 
 const assets: Asset[] = [
-  { id: "feeling-cards", kind: "inline_svg", src: FEELING_CARDS_SVG, alt: "Three feeling photo cards: a happy face with a smile, a sad face with a frown and drooping brows, and a mad face with a straight mouth and angled brows." },
-  { id: "bear-puppet", kind: "inline_svg", src: PUPPET_SVG, alt: "A brown bear hand puppet with round ears and a small smile." },
-  { id: "hello-card", kind: "inline_svg", src: HELLO_SVG, alt: "A waving hand with motion lines beside a green HI button." },
-  { id: "side-by-side-play", kind: "inline_svg", src: SIDE_BY_SIDE_SVG, alt: "Two children sitting side by side with a yellow toy car between them, each reaching toward it." },
-  { id: "toy-car", kind: "inline_svg", src: TOY_CAR_SVG, alt: "A small yellow toy car." },
+  labeledCards("feeling-cards", [{ label: "Happy", fill: "#fff3b0" }, { label: "Sad", fill: "#cfe3f5" }, { label: "Mad", fill: "#f7c5b8" }], "Three feeling photo cards: a happy child smiling, a sad child with a downturned mouth, a mad child with a furrowed brow."),
+  labeledCards("pip", [{ label: "Pip the puppet", fill: "#e2c2f0" }], "Pip, a soft purple hand puppet with a clip on its hand for a feeling card."),
+  sequenceStrip("breath-strip", ["Smell the flower", "Blow the pinwheel"], "A two-frame breathing strip: smell the flower (breathe in), blow the pinwheel (breathe out)."),
+  labeledCards("greeting-ways", [{ label: "Wave", fill: "#eef4f1" }, { label: "Nod", fill: "#eef4f1" }, { label: "Hello button", fill: "#eef4f1" }], "Three ways to answer a hello: a wave, a nod, and a 'hello' AAC button."),
 ];
 
-const play = preKPlayFactory({
-  contextTag: "context:puppet-friends",
-  realObjects: "A large bear hand puppet, big laminated feeling photos, an AAC hello button and a chunky toy car too large to swallow are on the mat before each prompt",
-});
+const activities: Activity[] = [
+  play({
+    id: "sel-prek-orient", title: "Circle time with Pip",
+    skillId: greeting, type: "narration", phase: "instruction", difficulty: "intro",
+    assetRefs: ["pip"],
+    prompt: "Adult: bring Pip out at circle. 'This is Pip. Pip says hello to everyone.' Today you only watch: does the child answer Pip's hello in any way, match a feeling card to Pip's face, and copy slow breathing in a calm moment? Record independent, prompted, partner-assisted or not observed. A look toward Pip counts as a response; eye contact is never required.",
+  }, [
+    "Adult: Pip says hello. Today we only watch how the child answers.",
+    "Adult: 'Pip. Hello!'",
+    "Adult: Pip waves slowly at the child's eye level; any response or none is simply noted.",
+    "Bring Pip to the mat and wave slowly. Record engagement only.",
+  ], CTX),
+
+  // ── respond to a greeting ──
+  play({
+    id: "sel-prek-greet-instruction", title: "Pip says hello",
+    skillId: greeting, type: "narration", phase: "instruction", difficulty: "intro",
+    assetRefs: ["pip", "greeting-ways"],
+    prompt: "Adult: Pip waves to another adult, who waves back. 'Hello, Pip!' Pip waves to you; you nod. Pip waves to the hello button; you press it: 'Hello!' 'When someone says hello, we can wave, nod, sign, look or press. Any way is a good way.'",
+  }, [
+    "Adult: Pip waves to a grown-up who waves back, nods back, presses the button. 'Any way is a good way.'",
+    "Adult: 'Hello!' Wave. Nod. Button.",
+    "Adult: show the three ways slowly with the button in reach.",
+    "Pip waves to another adult who waves, nods and presses the button in turn. Let the learner watch or pass.",
+  ], CTX),
+  play({
+    id: "sel-prek-greet-guided", title: "Pip says hello to you",
+    skillId: greeting, type: "tap", phase: "guided_practice", difficulty: "intro",
+    assetRefs: ["greeting-ways"],
+    prompt: "Adult: Pip waves and says the child's name and 'hello'. Wait. If nothing comes, model a wave with your own hand and record prompted. Then ask 'Which way did you say hello?'",
+    choices: choices(["Wave", "Nod", "Hello button"], 0),
+  }, [
+    "Adult: Pip waves to the child. Wait. Model a wave only if needed.",
+    "Adult: 'Hello, [name]!' Wait.",
+    "Adult: Pip waves with the button in reach; a look, reach or press counts.",
+    "Pip waves at the learner's eye level with the button in reach. Record the level before modeling.",
+  ], CTX),
+  play({
+    id: "sel-prek-greet-independent", title: "Hello at the door",
+    skillId: greeting, type: "tap", phase: "independent_practice", difficulty: "core",
+    assetRefs: ["greeting-ways"],
+    prompt: "Adult: at arrival, greet the child by name and wait. Record independent when the child responds (wave, nod, sign, sound, look toward you or button) to the greeting alone, on two of three mornings.",
+    choices: choices(["Responded to the hello alone", "Responded after I modeled a wave", "No response this morning"], 0),
+  }, [
+    "Adult: 'Good morning, [name]!' Wait. Model only if needed.",
+    "Adult: 'Hello!' Wait.",
+    "Adult: greet with the button in reach; any directed response counts.",
+    "Greet by name at eye level with the button in reach; wait. Record the level.",
+  ], CTX),
+  play({
+    id: "sel-prek-greet-independent-match", title: "Which way is a hello?",
+    skillId: greeting, type: "match", phase: "independent_practice", difficulty: "core",
+    assetRefs: ["greeting-ways"],
+    prompt: "Adult: show three short clips or photos of classmates (a wave, a nod, a button press) and let the child place each on the matching way card.",
+    choices: [
+      { id: "g-wave", label: "Friend waving", value: "Wave", correct: true },
+      { id: "g-nod", label: "Friend nodding", value: "Nod", correct: true },
+      { id: "g-button", label: "Friend pressing the button", value: "Hello button", correct: true },
+    ],
+  }, [
+    "Adult: 'Which way is this friend saying hello?' Place it.",
+    "Adult: 'Which way?'",
+    "Adult: the child drags or points photo-then-card.",
+    "Lay the three way cards and the three photos; wait for reaches. Record the level.",
+  ], CTX),
+  play({
+    id: "sel-prek-greet-formative", title: "Answered the hello?",
+    skillId: greeting, type: "multiple_choice", phase: "formative_check", difficulty: "core",
+    assetRefs: ["greeting-ways"],
+    prompt: "Adult: a peer says hello to the child. A response to the peer's hello alone means toy-passing play comes next. Needing your model means more Pip hellos at circle. Record the observation level.",
+    choices: choices(["Answered the friend alone", "Answered after my model", "Did not respond today"], 0),
+    rubric: observationRubric(
+      ["answers a greeting", "Wave, nod, sign, sound, look toward the greeter or button press after the greeting alone", "Responds after the adult models a wave or taps the button."],
+      ["directed", "The response is directed to the greeter.", "No response.", "A response not directed to the greeter.", "A directed response."],
+    ),
+  }, [
+    "Adult: a friend says hello. Wait.",
+    "Adult: friend: 'Hello!' Wait.",
+    "Adult: button in reach; wait.",
+    "A peer greets at eye level; wait. Record the level.",
+  ], CTX),
+  play({
+    id: "sel-prek-greet-reteach", title: "Hello with a high five",
+    skillId: greeting, type: "narration", phase: "reteach", difficulty: "intro",
+    assetRefs: ["pip"],
+    prompt: "Adult: if a wave is hard to start, give the hello something to land on. Pip holds up a flat hand: 'Hello! High five?' Any touch of Pip's hand is the answer. Then Pip's hand moves a little further away, so the child reaches, and later Pip just waves. Touch first, reach next, wave last.",
+  }, [
+    "Adult: Pip holds up a flat hand for a high five. Then a little further. Then a wave.",
+    "Adult: 'Hello! High five?'",
+    "Adult: Pip's flat hand in reach; a touch is the answer.",
+    "Pip holds a flat hand within reach; wait for a touch. Record engagement.",
+  ], CTX),
+  play({
+    id: "sel-prek-greet-transfer", title: "Hello to the neighbour",
+    skillId: greeting, type: "tap", phase: "transfer", difficulty: "stretch",
+    tags: ["context:home-neighbour-greeting"],
+    assetRefs: ["greeting-ways"],
+    prompt: "Adult, at home: when a familiar neighbour or relative says hello, wait and watch how the child answers.",
+    choices: choices(["Waved, nodded, looked or pressed", "No response"], 0),
+  }, [
+    "Adult: neighbour says hello. Wait.",
+    "Adult: 'Hello!' Wait.",
+    "Adult: button in reach; wait.",
+    "Wait after the greeting; record the level.",
+  ], CTX),
+  play({
+    id: "sel-prek-greet-summative", title: "Hellos across a week",
+    skillId: greeting, type: "tap", phase: "summative", difficulty: "core",
+    assetRefs: ["greeting-ways"],
+    prompt: "Adult: note the arrival greeting on four mornings. A directed response to the greeting alone on three of four mornings is the skill demonstrated. Record the observation level for the set.",
+    choices: choices(["Three or four mornings alone", "One or two mornings", "Only after my model"], 0),
+    rubric: observationRubric(
+      ["answers greetings across the week", "Directed response after the greeting alone on three or four of four mornings", "After the adult models or taps the button."],
+      ["mornings", "Mornings with a directed response.", "None.", "One or two.", "Three or four."],
+    ),
+  }, [
+    "Adult: four mornings. Greet. Wait.",
+    "Adult: 'Hello!' Four mornings.",
+    "Adult: button in reach each morning.",
+    "Greet at eye level each morning and wait; record each level.",
+  ], CTX),
+
+  // ── match feeling faces ──
+  play({
+    id: "sel-prek-faces-instruction", title: "Pip's face shows a feeling",
+    skillId: faces, type: "narration", phase: "instruction", difficulty: "intro",
+    assetRefs: ["pip", "feeling-cards"],
+    prompt: "Adult: clip the happy card to Pip. 'Pip's mouth goes up. Pip is happy.' Hold the happy photo card next to Pip: 'Same.' Swap to sad: 'Pip's mouth goes down. Sad. Same as this card.' Mad: 'Eyebrows down. Mad. Same.' 'We match the face to the card.'",
+  }, [
+    "Adult: Pip happy, match the happy card. Sad, sad card. Mad, mad card. 'Same.'",
+    "Adult: 'Happy. Same.' 'Sad. Same.'",
+    "Adult: hold each card next to Pip's face slowly.",
+    "Clip each feeling to Pip in turn and hold the matching card beside it. Let the learner watch, reach or pass.",
+  ], CTX),
+  play({
+    id: "sel-prek-faces-guided", title: "Which card is Pip?",
+    skillId: faces, type: "tap", phase: "guided_practice", difficulty: "intro",
+    assetRefs: ["feeling-cards"],
+    prompt: "Adult: Pip shows sad. Hold out the three cards. 'Which card is the same as Pip?' Wait. Name the feeling only if needed and record prompted.",
+    choices: choices(["Happy", "Sad", "Mad"], 1),
+  }, [
+    "Adult: Pip sad. 'Which card is the same?' Wait.",
+    "Adult: 'Pip. Which card?'",
+    "Adult: cards fixed; a look or reach is the answer.",
+    "Pip shows sad with the three cards in reach; wait for a reach or gaze. Record the level.",
+  ], CTX),
+  play({
+    id: "sel-prek-faces-independent", title: "Match Pip three times",
+    skillId: faces, type: "tap", phase: "independent_practice", difficulty: "core",
+    assetRefs: ["feeling-cards"],
+    prompt: "Adult: Pip shows mad, then happy, then sad; after each, hold out the cards and wait. Record independent when three of three match with no cue. The child's own feeling is never asked here.",
+    choices: choices(["Mad", "Happy", "Sad"], 0),
+  }, [
+    "Adult: mad, happy, sad. Cards out. Wait each time.",
+    "Adult: 'Which card?' Three times.",
+    "Adult: cards fixed; reach or gaze counts.",
+    "Pip changes faces; cards in reach; wait each time. Record each level.",
+  ], CTX),
+  play({
+    id: "sel-prek-faces-independent-match", title: "Match the storybook faces",
+    skillId: faces, type: "match", phase: "independent_practice", difficulty: "core",
+    assetRefs: ["feeling-cards"],
+    prompt: "Adult: open a storybook to three characters with clear expressions and let the child place a feeling card on each.",
+    choices: [
+      { id: "fc-happy", label: "Character smiling at a cake", value: "Happy", correct: true },
+      { id: "fc-sad", label: "Character crying over a dropped ice cream", value: "Sad", correct: true },
+      { id: "fc-mad", label: "Character stamping with eyebrows down", value: "Mad", correct: true },
+    ],
+  }, [
+    "Adult: 'Which card is the same as this face?' One character at a time.",
+    "Adult: 'Same?'",
+    "Adult: the child drags or points card-then-character.",
+    "Open the book flat with the cards in reach; wait for reaches. Record the level.",
+  ], CTX),
+  play({
+    id: "sel-prek-faces-formative", title: "Matched the face alone?",
+    skillId: faces, type: "multiple_choice", phase: "formative_check", difficulty: "core",
+    assetRefs: ["feeling-cards"],
+    prompt: "Adult: Pip shows happy; hold out the cards. A match with no cue means the feeling check-in board comes next. Needing the feeling named means more Pip face play. Record the observation level.",
+    choices: choices(["Matched alone", "Matched after I named it", "Did not choose today"], 0),
+    rubric: observationRubric(
+      ["matches a feeling card to the face shown", "Three of four cards match after 'which card is the same?' alone", "Matches after the adult names the feeling."],
+      ["matches", "Cards matching Pip's face.", "Fewer than two of four.", "Two of four.", "Three or four of four."],
+    ),
+  }, [
+    "Adult: Pip happy. Cards out. Wait.",
+    "Adult: 'Which card?'",
+    "Adult: cards fixed; wait.",
+    "Pip happy; cards in reach; wait. Record the level.",
+  ], CTX),
+  play({
+    id: "sel-prek-faces-reteach", title: "Make the face in the mirror",
+    skillId: faces, type: "narration", phase: "reteach", difficulty: "intro",
+    assetRefs: ["feeling-cards"],
+    prompt: "Adult: if photos are hard to read, feel the face first. Sit by a mirror together. Make a big happy face: 'Mouth up!' Hold the happy card next to the mirror. Big sad face: 'Mouth down.' Sad card. The child's own face in the mirror becomes the card. No one has to make a face they do not want to.",
+  }, [
+    "Adult: mirror. Happy face, happy card. Sad face, sad card. Nobody has to make a face.",
+    "Adult: 'Mouth up. Happy.' Mirror.",
+    "Adult: make each face in the mirror slowly and hold the card beside it.",
+    "Sit at the mirror with the cards; make each face and hold the card beside the mirror. Record engagement.",
+  ], CTX),
+  play({
+    id: "sel-prek-faces-transfer", title: "The feeling in the cartoon",
+    skillId: faces, type: "tap", phase: "transfer", difficulty: "stretch",
+    tags: ["context:home-cartoon-pause"],
+    assetRefs: ["feeling-cards"],
+    prompt: "Adult, at home: pause a cartoon on a clearly sad face. Hold out two cards. 'Which card is the same?'",
+    choices: choices(["Sad", "Happy"], 0),
+  }, [
+    "Adult: pause on a sad face. Two cards. Wait.",
+    "Adult: 'Same?'",
+    "Adult: two cards in hand; a look is the answer.",
+    "Pause the screen; hold two cards; wait. Record the level.",
+  ], CTX),
+  play({
+    id: "sel-prek-faces-summative", title: "Six faces, six cards",
+    skillId: faces, type: "tap", phase: "summative", difficulty: "core",
+    assetRefs: ["feeling-cards"],
+    prompt: "Adult: Pip shows six faces across the session (two of each feeling, mixed); after each, hold out the cards and wait. Five of six matched with no cue is the skill demonstrated. Record the observation level for the set.",
+    choices: choices(["Five or six matched alone", "Three or four matched", "Matched only after I named them"], 0),
+    rubric: observationRubric(
+      ["matches feeling cards across a session", "Five or six of six cards match after 'which card is the same?' alone", "After the adult names the feeling."],
+      ["matched", "Faces matched.", "Fewer than three.", "Three or four.", "Five or six."],
+    ),
+  }, [
+    "Adult: six faces, cards out each time.",
+    "Adult: 'Which card?' Six times.",
+    "Adult: cards fixed; wait each time.",
+    "Six faces with cards in reach; record each level. Stop when the learner signals done.",
+  ], CTX),
+
+  // ── copy slow breathing ──
+  play({
+    id: "sel-prek-breath-instruction", title: "Smell the flower, blow the pinwheel",
+    skillId: breathing, type: "narration", phase: "instruction", difficulty: "intro",
+    assetRefs: ["breath-strip"],
+    prompt: "Adult, in a calm moment only: hold a flower card to your nose. 'Smell the flower.' Breathe in slowly. Hold a pinwheel. 'Blow the pinwheel.' Breathe out slowly so it spins. Three times. 'Slow breaths are a tool we practise when we are calm, so they are ready when a big feeling comes.'",
+  }, [
+    "Adult: flower, breathe in. Pinwheel, breathe out so it spins. Three times. Only when calm.",
+    "Adult: 'Smell.' In. 'Blow.' Out.",
+    "Adult: model slowly with the pinwheel where the child can see it spin.",
+    "In a calm moment, model three slow breaths with the pinwheel spinning. Let the learner watch, try or pass.",
+  ], CTX),
+  play({
+    id: "sel-prek-breath-guided", title: "Breathe with me",
+    skillId: breathing, type: "tap", phase: "guided_practice", difficulty: "intro",
+    assetRefs: ["breath-strip"],
+    prompt: "Adult: hold the pinwheel in front of the child. 'Smell the flower... blow the pinwheel.' Breathe together for three breaths. Then ask 'What made the pinwheel spin?'",
+    choices: choices(["Blowing out", "Smelling in"], 0),
+  }, [
+    "Adult: pinwheel in front of the child; breathe together three times. 'What made it spin?'",
+    "Adult: 'Smell. Blow.' Together.",
+    "Adult: hold the pinwheel close; the spin shows the breath; a look at the pinwheel counts.",
+    "Hold the pinwheel close and breathe alongside; record whether the learner's breath moved it.",
+  ], CTX),
+  play({
+    id: "sel-prek-breath-independent", title: "Three breaths after the model",
+    skillId: breathing, type: "tap", phase: "independent_practice", difficulty: "core",
+    assetRefs: ["breath-strip"],
+    prompt: "Adult, calm moment: model one slow breath with the flower and pinwheel, then hold the pinwheel out and wait. Record independent when the child copies three slow breaths shown by the pinwheel moving or a hand on the belly rising, after the single model.",
+    choices: choices(["Three slow breaths alone", "Breaths with me breathing alongside", "Not today"], 0),
+  }, [
+    "Adult: model once, then hold the pinwheel out. Wait for three breaths.",
+    "Adult: 'Smell. Blow.' Your turn.",
+    "Adult: pinwheel in reach of the breath; the spin is the evidence.",
+    "Model once and hold the pinwheel close; count the spins. Record the level.",
+  ], CTX),
+  play({
+    id: "sel-prek-breath-independent-order", title: "Which comes first?",
+    skillId: breathing, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
+    assetRefs: ["breath-strip"],
+    prompt: "Adult: hold out the flower and the pinwheel. 'Which do we do first?' Wait for a point, look or tap.",
+    choices: choices(["Smell the flower", "Blow the pinwheel"], 0),
+  }, [
+    "Adult: flower and pinwheel. 'First?' Wait.",
+    "Adult: 'First?'",
+    "Adult: both in fixed places; a look or reach is the answer.",
+    "Hold both out and wait for a reach. Record the level.",
+  ], CTX),
+  play({
+    id: "sel-prek-breath-formative", title: "Did the pinwheel spin three times?",
+    skillId: breathing, type: "multiple_choice", phase: "formative_check", difficulty: "core",
+    assetRefs: ["breath-strip"],
+    prompt: "Adult: model once and wait. Three spins alone means the calm-space routine comes next. Fewer, or only alongside you, means more pinwheel play when calm. This records a learned strategy, never the child's calm. Record the observation level.",
+    choices: choices(["Three spins alone", "Spins only with me", "No spins today"], 0),
+    rubric: observationRubric(
+      ["copies slow breathing in a calm moment", "Three slow breaths, shown by the pinwheel or a belly hand, after one model", "With the adult breathing alongside and holding the pinwheel."],
+      ["breaths", "Slow breaths observed.", "None.", "One or two.", "Three."],
+    ),
+  }, [
+    "Adult: model once. Wait. Count spins.",
+    "Adult: 'Your turn.'",
+    "Adult: pinwheel close; count spins.",
+    "Model once; hold the pinwheel close; count. Record the level.",
+  ], CTX),
+  play({
+    id: "sel-prek-breath-reteach", title: "Blow the feather",
+    skillId: breathing, type: "narration", phase: "reteach", difficulty: "intro",
+    assetRefs: ["breath-strip"],
+    prompt: "Adult: if the pinwheel needs too strong a breath, use a feather on a flat palm. 'Smell the flower... blow the feather.' The lightest breath lifts it. Then a cotton ball across the table, then back to the pinwheel. Make the breath easy to see before making it long.",
+  }, [
+    "Adult: feather on your palm. Smell, then blow the feather. Then a cotton ball. Then the pinwheel.",
+    "Adult: 'Blow the feather.'",
+    "Adult: hold the feather close; the lift shows the breath.",
+    "Hold a feather on your palm near the learner and model; wait for a breath that lifts it. Record engagement.",
+  ], CTX),
+  play({
+    id: "sel-prek-breath-transfer", title: "Blow the bubbles slowly",
+    skillId: breathing, type: "tap", phase: "transfer", difficulty: "stretch",
+    tags: ["context:home-bubbles"],
+    assetRefs: ["breath-strip"],
+    prompt: "Adult, at home with bubbles: 'Smell the flower... blow the bubbles.' A slow breath makes big bubbles. Wait for three.",
+    choices: choices(["Three slow bubble breaths", "Quick puffs", "Not today"], 0),
+  }, [
+    "Adult: bubble wand. 'Smell... blow.' Wait for three slow breaths.",
+    "Adult: 'Blow slow.'",
+    "Adult: hold the wand close; bubbles show the breath.",
+    "Hold the wand close and model once; count slow breaths. Record the level.",
+  ], CTX),
+  play({
+    id: "sel-prek-breath-summative", title: "Slow breaths on three calm days",
+    skillId: breathing, type: "tap", phase: "summative", difficulty: "core",
+    assetRefs: ["breath-strip"],
+    prompt: "Adult: on three calm days, model one breath and hold out the pinwheel. Three slow breaths after the single model on two of three days is the skill demonstrated. Record the observation level for the set.",
+    choices: choices(["Three breaths on two or three days", "Three breaths once", "Only alongside me"], 0),
+    rubric: observationRubric(
+      ["copies slow breathing across calm days", "Three slow breaths after one model on two or three of three days", "With the adult breathing alongside."],
+      ["days", "Days with three slow breaths.", "None.", "One.", "Two or three."],
+    ),
+  }, [
+    "Adult: three calm days, model once, wait.",
+    "Adult: 'Your turn.' Three days.",
+    "Adult: pinwheel close each day.",
+    "Model once each calm day; count spins; record each level.",
+  ], CTX),
+];
 
 const draft: Omit<ContentPack, "review"> = {
   id: "sel-prek-fall-2026",
-  title: "Social-Emotional Learning · PreK · Fall 2026",
+  title: "SEL · PreK · Fall 2026",
   version: "1.0.0",
   schemaVersion: 1,
   subject: "sel",
@@ -69,380 +377,12 @@ const draft: Omit<ContentPack, "review"> = {
   skillGraphRefs: ["k12w5-prek-social"],
   publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivolearning.com" },
   license: "CC-BY-4.0",
-  publishedAt: PREK_K12W5_DATE,
-  defaultAdaptations: PREK_DEFAULT_ADAPTATIONS,
-  levelAdaptations: preKLevelAdaptations({
-    STANDARD: {
-      description: "An adult runs the puppet play with the real puppet, feeling photos and toy car beside the screen, which mirrors them; the child answers by pointing, waving, handing over a toy or saying a word. Evidence is recorded on the observation ladder as the move the child made, never as a judgement of how the child feels.",
-      supports: ["adult-voiced puppet with real feeling photos beside the screen", "waving, nodding, pointing and handing over accepted in place of spoken answers"],
-    },
-    SUPPORTED: {
-      description: "One puppet feeling, one hello or one toy at a time, with the adult modeling once before each new kind of task and then waiting; cards never exceed three and the puppet repeats a feeling or a hello on request.",
-      supports: ["model-then-wait on every new task type", "one card or toy at a time with unlimited repeats"],
-    },
-    LOW_VERBAL: {
-      description: "Pointing, a wave, a nod or one word ('sad', 'hi', 'car') is a complete answer; the adult names the cards before the child responds and never asks for a sentence or for eye contact.",
-      supports: ["single-word, gesture or pointing answers", "adult names each card first"],
-    },
-    NON_VERBAL: {
-      description: "Every item is answerable by pointing, eye gaze, reaching, a wave, handing over a toy or pressing a picture or greeting on AAC; nothing requires speech or eye contact, and the cards and toys stay in fixed places.",
-      supports: ["eye gaze, reaching and waving recorded as answers", "AAC buttons for happy, sad, mad, hi and 'your turn'"],
-    },
-    PRE_SYMBOLIC: {
-      description: "A facilitator voices the large puppet with big feeling photos and a chunky toy car on the mat; the screen only mirrors the table. The learner's reach, gaze, touch, hand-over or vocalization is the response; the facilitator records independent, prompted, partner-assisted or not observed before offering any help, and a pass is always available. Regulation is never scored.",
-      supports: ["large puppet, big feeling photos and chunky toy laid out before each prompt", "observation level recorded before modeling; pass card in reach"],
-    },
-  }),
+  publishedAt: PREK_DATE,
+  defaultAdaptations: { maxOnScreenChoices: 3, extraThinkingTimeMs: 12000, forceSubtitles: true, reducedMotion: true },
+  levelAdaptations: prekLevelAdaptations("Circle Time with Pip", "the Pip puppet, feeling photo cards, a pinwheel, a feather and a hello button"),
   assets,
-  activities: [
-    // ── Orientation probe ──
-    play({
-      id: "sel-prek-orient", title: "Welcome, Puppet Friends",
-      skillId: feelingFaces, type: "narration", phase: "instruction", difficulty: "intro",
-      tags: [PREK_ORIENTATION_TAG, "context:puppet-friends"],
-      assetRefs: ["bear-puppet", "feeling-cards"],
-      prompt: "Bear the puppet is here to play. Adult: this first lesson only watches what the child already does. Bring out Bear, the three feeling cards and the toy car. Watch for three things: does the child match a feeling card to Bear's face, answer when Bear says hello, and pass a toy back and forth during play? Record each as independent, prompted, partner-assisted or not observed. Not observed is a fact about today, not about the child.",
-    }, [
-      "Adult: bring out Bear, the feeling cards and the car. Say 'Bear came to play'. Today we only watch what the child already does.",
-      "Adult: 'Bear! Cards. Car.' Bring them out and watch.",
-      "Adult: place Bear, the cards and the car within reach and let the child look, reach or touch. Nothing to answer yet.",
-      "Set the large puppet, the big feeling photos and the chunky car on the mat and let the learner explore. Record engagement as observed or not observed; nothing else is recorded here.",
-    ]),
-
-    // ── Skill 1 · match feeling faces ──
-    play({
-      id: "sel-prek-faces-instruction", title: "Bear feels happy, sad, mad",
-      skillId: feelingFaces, type: "narration", phase: "instruction", difficulty: "intro",
-      assetRefs: ["bear-puppet", "feeling-cards"],
-      prompt: "Adult: make Bear bounce and smile: 'Bear is happy!' Hold the happy card next to Bear's face: 'Same face. Happy.' Make Bear droop: 'Bear is sad.' Hold the sad card beside him: 'Same face. Sad.' Make Bear stamp: 'Bear is mad.' Mad card: 'Same face.' Say: 'We look at the face, we find the card with the same face. Every feeling is okay.'",
-    }, [
-      "Adult: Bear bounces, 'happy!', happy card beside his face. Bear droops, 'sad', sad card. Bear stamps, 'mad', mad card. 'Same face, same card.'",
-      "Adult: Bear happy. Card. Bear sad. Card. Bear mad. Card.",
-      "Adult: make each face with Bear slowly and hold the matching card beside it, pointing from face to card. No words needed from the child.",
-      "Make each feeling with the large puppet and set the big matching photo beside its face. Offer the puppet to the learner's hands between feelings. The learner watches, reaches or passes.",
-    ]),
-    play({
-      id: "sel-prek-faces-guided", title: "Bear is sad: which card?",
-      skillId: feelingFaces, type: "tap", phase: "guided_practice", difficulty: "intro",
-      assetRefs: ["bear-puppet", "feeling-cards"],
-      prompt: "Adult: make Bear droop and sniff. Say: 'Bear is sad. Which card has the sad face?' Point along the three cards. The child taps, points to or looks at the sad card.",
-      choices: preKChoices(["Sad", "Happy", "Mad"], 0),
-    }, [
-      "Adult: Bear droops. 'Bear is sad. Which card is sad?' Point along the cards.",
-      "Adult: Bear sad. 'Sad card?' Point along.",
-      "Adult: hold Bear's sad face steady and the three cards in fixed places; wait for a reach, gaze or AAC 'sad'.",
-      "Droop the large puppet and set the three big photos within reach. Record the reach or gaze before naming a card.",
-    ]),
-    play({
-      id: "sel-prek-faces-independent", title: "Bear is mad: find the same face",
-      skillId: feelingFaces, type: "tap", phase: "independent_practice", difficulty: "core",
-      assetRefs: ["bear-puppet", "feeling-cards"],
-      prompt: "Adult: make Bear stamp and huff, without naming the feeling. Say only: 'Find the same face.' Record independent if the child indicates the mad card with no cue; prompted if you had to say 'Bear is mad' first.",
-      choices: preKChoices(["Happy", "Mad", "Sad"], 1),
-    }, [
-      "Adult: Bear stamps. 'Find the same face.' Wait. Say 'Bear is mad' only if needed and record prompted.",
-      "Adult: Bear mad. 'Same face?' Wait.",
-      "Adult: Bear's mad face steady, cards in fixed places; wait for a reach, gaze or button press.",
-      "Make the puppet stamp and set the three photos in reach. Record the response level first; name the feeling only afterward if asked.",
-    ]),
-    play({
-      id: "sel-prek-faces-formative", title: "Bear is happy: same face",
-      skillId: feelingFaces, type: "multiple_choice", phase: "formative_check", difficulty: "core",
-      assetRefs: ["bear-puppet", "feeling-cards"],
-      prompt: "Adult: make Bear bounce and grin, then say 'find the same face' and wait. If the child indicates the happy card with no cue, the next step is a feeling check-in board. If the child needs the feeling named, more puppet-face play with two cards comes next. Record the observation level.",
-      choices: preKChoices(["Happy", "Sad", "Mad"], 0),
-      rubric: {
-        criteria: [
-          preKObservationCriterion("matches a feeling card to the puppet's expression", "Picks the card with the same feeling as the puppet's face from three cards after 'find the same face' alone", "Picks the matching card after the adult names the feeling."),
-          preKAccuracyCriterion("same-face", "The card chosen shows the same expression as the puppet.", "No card chosen, or a card chosen without looking at the puppet.", "A card chosen after a second look or a second showing.", "The matching card chosen after one showing."),
-        ],
-      },
-    }, [
-      "Adult: Bear bounces and grins. 'Find the same face.' Wait. Name the feeling only if needed.",
-      "Adult: Bear happy. 'Same face?' Wait.",
-      "Adult: Bear's happy face steady, cards fixed; wait for a reach, gaze or button press.",
-      "Make the puppet grin and set the photos in reach. Record the level before any help. Not observed is a valid record.",
-    ]),
-    play({
-      id: "sel-prek-faces-reteach", title: "Mirror faces",
-      skillId: feelingFaces, type: "narration", phase: "reteach", difficulty: "intro",
-      assetRefs: ["feeling-cards"],
-      prompt: "Adult: if the cards are hard to match, use your own face and a mirror. Hold the sad card, make a sad face in the mirror together: 'Sad face. Same as the card.' Then the happy card and a big grin. Faces that move, in a mirror, are easier to match than a still puppet. Then bring Bear back with two cards only.",
-    }, [
-      "Adult: mirror. Sad card, sad face together: 'same as the card'. Happy card, big grin. Then Bear with two cards.",
-      "Adult: mirror. Sad face. Card. Happy face. Card. Then Bear.",
-      "Adult: make each face in the mirror beside the card, pointing from your face to the card. The child watches or copies.",
-      "Hold a large unbreakable mirror and one big photo at a time, making the face beside it. Offer the mirror to the learner. Record watching or copying; nothing is scored.",
-    ]),
-    play({
-      id: "sel-prek-faces-transfer", title: "How does the rabbit in the book feel?",
-      skillId: feelingFaces, type: "tap", phase: "transfer", difficulty: "stretch",
-      tags: ["context:storybook"],
-      assetRefs: ["feeling-cards"],
-      prompt: "Adult, at story time: open to a page where a character looks clearly sad or happy. 'Find the same face.' The child points to, looks at or presses the matching card.",
-      choices: preKChoices(["Sad", "Happy"], 0),
-    }, [
-      "Adult: storybook page with a sad rabbit. 'Find the same face.' Wait.",
-      "Adult: page. 'Same face?' Wait.",
-      "Adult: page held steady, two cards fixed; wait for a reach, gaze or button press.",
-      "Open a thick-page book to a clearly sad character and set two big photos in reach. Record the reach or gaze before helping.",
-    ]),
-    play({
-      id: "sel-prek-faces-summative", title: "Four Bear faces",
-      skillId: feelingFaces, type: "tap", phase: "summative", difficulty: "core",
-      assetRefs: ["bear-puppet", "feeling-cards"],
-      prompt: "Adult: Bear shows four feelings in turn (mad, happy, sad, happy), each followed by 'find the same face' and a wait. Record the observation level for the set; three of four matched with no cue is the skill demonstrated.",
-      choices: preKChoices(["Mad", "Happy"], 0),
-      rubric: {
-        criteria: [
-          preKObservationCriterion("matches feeling cards to four puppet faces", "Picks the matching card for at least three of four puppet faces after 'find the same face' alone", "Picks matching cards after the adult names the feeling."),
-          preKAccuracyCriterion("four-faces", "The card chosen matches the puppet's expression each time.", "Fewer than two of four matched.", "Two of four matched.", "Three or four of four matched."),
-        ],
-      },
-    }, [
-      "Adult: four Bear faces, one at a time. 'Find the same face.' Wait and record each; name the feeling only if needed.",
-      "Adult: Bear face. 'Same face?' Wait. Four times.",
-      "Adult: each face held steady, cards fixed; wait for a reach, gaze or button press each time.",
-      "Four puppet faces in turn with the big photos in reach. Record the level for each before any help. Stop when the learner signals done.",
-    ]),
-
-    // ── Skill 2 · answer a hello ──
-    play({
-      id: "sel-prek-hello-instruction", title: "Bear says hello",
-      skillId: greeting, type: "narration", phase: "instruction", difficulty: "intro",
-      assetRefs: ["bear-puppet", "hello-card"],
-      prompt: "Adult: have Bear turn to you. Bear: 'Hello!' You wave back: 'Hello, Bear!' Bear turns to the AAC button; you press it: 'HI.' Bear nods; you nod back. Say: 'When someone says hello, we can wave, nod, look at them, make a sound or press the hi button. Any of those is a hello back.' Then Bear turns toward the child and waits.",
-    }, [
-      "Adult: Bear says 'hello'. You wave back. Bear nods, you nod. You press the hi button. 'Wave, nod, look, sound or button: any one is a hello back.'",
-      "Adult: Bear: 'Hello!' Wave. Nod. Press hi.",
-      "Adult: Bear says hello, you wave back slowly, nod, then press the hi button, pointing to each way. No words needed from the child.",
-      "Have the large puppet greet you; wave, nod and press the big hi button in turn. Then turn the puppet toward the learner and wait. The learner watches, reaches or passes.",
-    ]),
-    play({
-      id: "sel-prek-hello-guided", title: "How can you say hello back?",
-      skillId: greeting, type: "tap", phase: "guided_practice", difficulty: "intro",
-      assetRefs: ["hello-card"],
-      prompt: "Adult: Bear says hello to the child and the adult models a wave. Ask: 'How can you say hello back?' Any of the ways is right; the child waves, nods, presses the button or taps a picture of one.",
-      choices: [
-        { id: "hello-wave", label: "Wave", correct: true },
-        { id: "hello-nod", label: "Nod", correct: true },
-        { id: "hello-button", label: "Press the hi button", correct: true },
-      ],
-    }, [
-      "Adult: Bear says hello, you wave. 'How can you say hello back?' Any way counts.",
-      "Adult: Bear: 'Hello.' Wave. 'Your hello?'",
-      "Adult: Bear says hello, you wave slowly, then hold the hi button and the wave picture steady; any gesture, look, sound or press counts.",
-      "Have the puppet greet the learner and model a wave, with the big hi button in reach. Record any directed response: reach, look, sound or press. Eye contact is not required.",
-    ]),
-    play({
-      id: "sel-prek-hello-independent", title: "Bear says hello to you",
-      skillId: greeting, type: "tap", phase: "independent_practice", difficulty: "core",
-      assetRefs: ["bear-puppet", "hello-card"],
-      prompt: "Adult: Bear turns to the child and says 'Hello, [name]!' and then nothing else. Wait, in the child's own time. Record independent if the child waves, nods, looks toward Bear, makes a sound or presses the hi button with no model; prompted if you modelled a wave or tapped the button first.",
-      choices: [
-        { id: "back-wave", label: "Wave", correct: true },
-        { id: "back-look", label: "Look or sound", correct: true },
-        { id: "back-button", label: "Hi button", correct: true },
-      ],
-    }, [
-      "Adult: Bear: 'Hello, [name]!' Then wait. Model a wave only if needed and record prompted.",
-      "Adult: Bear: 'Hello!' Wait.",
-      "Adult: Bear says hello and waits with the hi button in reach; any wave, look, sound or press counts.",
-      "Have the puppet greet the learner by name and wait, with the big hi button in reach. Record any directed response before modeling. Not observed is a valid record.",
-    ]),
-    play({
-      id: "sel-prek-hello-independent-match", title: "Hello back, bye back",
-      skillId: greeting, type: "match", phase: "independent_practice", difficulty: "core",
-      assetRefs: ["hello-card", "bear-puppet"],
-      prompt: "Adult: Bear says 'hello' then later 'bye-bye'. Say only: 'Answer Bear.' The child matches each greeting with a hello-back or a bye-back (wave, nod, button), on the screen or in real life. Record independent when both are answered with no model.",
-      choices: [
-        { id: "match-hello", label: "Bear says hello", value: "Hello back (wave, nod or HI button)", correct: true },
-        { id: "match-bye", label: "Bear says bye-bye", value: "Bye back (wave or BYE button)", correct: true },
-      ],
-    }, [
-      "Adult: Bear says hello, later bye-bye. 'Answer Bear.' Wait each time; model only if needed and record prompted.",
-      "Adult: 'Hello.' Wait. 'Bye-bye.' Wait.",
-      "Adult: Bear greets, then later says bye, with the hi and bye buttons in fixed places; any directed response counts.",
-      "Have the puppet say hello and later bye-bye, with the big buttons in reach. Record any directed response each time before modeling.",
-    ]),
-    play({
-      id: "sel-prek-hello-formative", title: "Did a hello come back?",
-      skillId: greeting, type: "multiple_choice", phase: "formative_check", difficulty: "core",
-      assetRefs: ["hello-card"],
-      prompt: "Adult: a familiar adult greets the child by name during the real arrival routine. If a wave, nod, look, sound or button press comes back with no model, the next step is passing a toy during play. If the child answers only after a modelled wave, more hello play with Bear comes next. Record the observation level.",
-      choices: preKChoices(["Waved, nodded, looked, sounded or pressed hi", "Answered after a wave was modelled", "Did not respond today"], 0),
-      rubric: {
-        criteria: [
-          preKObservationCriterion("responds to a greeting", "Responds to 'hello, [name]' with a wave, nod, sign, vocalization, look toward the greeter or AAC greeting, within their own time and with no model", "Responds after the adult models a wave or taps the button."),
-          preKAccuracyCriterion("directed-response", "The response is directed toward the greeter in some way.", "No response, or a response not directed at the greeter.", "A response after the greeting is repeated.", "A directed response after one greeting."),
-        ],
-      },
-    }, [
-      "Adult: real hello at arrival, by name. Wait. Did a hello come back without a model?",
-      "Adult: 'Hello, [name].' Wait. Watch.",
-      "Adult: greet by name with the hi button in reach; wait for any wave, look, sound or press.",
-      "Greet the learner by name at arrival with the big hi button in reach and wait. Record any directed response before modeling. Not observed is a valid record.",
-    ]),
-    play({
-      id: "sel-prek-hello-reteach", title: "Hello with a bounce",
-      skillId: greeting, type: "narration", phase: "reteach", difficulty: "intro",
-      assetRefs: ["bear-puppet"],
-      prompt: "Adult: if hellos go unanswered, add something the child loves to the hello. Bear says 'Hello!' and bounces into the child's lap, or the hi button makes a favorite sound. The hello becomes the start of a fun thing, so answering it starts to matter. Pair every hello with the bounce for a while; then let the bounce fade.",
-    }, [
-      "Adult: Bear says 'hello!' and bounces into the lap, or the hi button plays a favorite sound. Pair every hello with the fun thing for a while.",
-      "Adult: Bear: 'Hello!' Bounce! Again.",
-      "Adult: Bear says hello and bounces gently toward the child; the hi button plays a favorite sound. The child watches, reaches or presses.",
-      "Have the puppet say hello and bounce gently onto the learner's lap or hands, with the big hi button set to a favorite sound. Record watching, reaching or pressing; nothing is scored.",
-    ]),
-    play({
-      id: "sel-prek-hello-transfer", title: "Hello at the door",
-      skillId: greeting, type: "tap", phase: "transfer", difficulty: "stretch",
-      tags: ["context:home-doorway"],
-      assetRefs: ["hello-card"],
-      prompt: "Adult, when a family member comes through the door: they say 'Hello, [name]!' and wait. The child waves, nods, looks, makes a sound or presses the hi button.",
-      choices: [
-        { id: "door-wave", label: "Wave", correct: true },
-        { id: "door-button", label: "Hi button", correct: true },
-      ],
-    }, [
-      "Adult: family member at the door: 'Hello, [name]!' Wait. Model a wave only if needed.",
-      "Adult: 'Hello!' Wait.",
-      "Adult: greeting at the door with the hi button in reach; any directed response counts.",
-      "A family member greets by name at the door with the big hi button in reach and waits. Record any directed response before helping.",
-    ]),
-    play({
-      id: "sel-prek-hello-summative", title: "Three hellos today",
-      skillId: greeting, type: "tap", phase: "summative", difficulty: "core",
-      assetRefs: ["bear-puppet", "hello-card"],
-      prompt: "Adult: three greetings across the day from familiar people (arrival, after nap, a peer at the table), each by name with a wait. Record the observation level for the set; two of three answered with a wave, nod, look, sound or button press and no model is the skill demonstrated.",
-      choices: [
-        { id: "sum-wave", label: "Wave or nod", correct: true },
-        { id: "sum-look", label: "Look or sound", correct: true },
-        { id: "sum-button", label: "Hi button", correct: true },
-      ],
-      rubric: {
-        criteria: [
-          preKObservationCriterion("responds to three greetings across the day", "Responds with a directed wave, nod, sign, sound, look or AAC greeting to at least two of three greetings with no model", "Responds after the adult models a wave or taps the button."),
-          preKAccuracyCriterion("three-hellos", "Each greeting gets a directed response in the learner's own time.", "No greeting answered.", "One of three answered.", "Two or three of three answered."),
-        ],
-      },
-    }, [
-      "Adult: three real greetings today, by name, then wait. Model only if needed and record prompted.",
-      "Adult: 'Hello, [name].' Wait. Three times.",
-      "Adult: each greeting with the hi button in reach; any directed response counts.",
-      "Three greetings across the day with the big hi button in reach. Record any directed response each time before modeling. Stop if the learner signals done.",
-    ]),
-
-    // ── Skill 3 · pass a toy during play ──
-    play({
-      id: "sel-prek-toy-instruction", title: "Here you go, your turn",
-      skillId: exchange, type: "narration", phase: "instruction", difficulty: "intro",
-      assetRefs: ["side-by-side-play", "toy-car"],
-      prompt: "Adult: sit beside Bear with the toy car. Roll it once: 'Vroom.' Hold it out to Bear: 'Here you go, Bear.' Bear takes it and rolls it. Bear holds it out to you: 'Here you go.' You take it: 'Thank you!' Say: 'When we play side by side, we can hand a toy over and take a toy a friend holds out. Giving and taking, that is playing together.'",
-    }, [
-      "Adult: roll the car, hold it out to Bear: 'here you go'. Bear rolls it, holds it out to you, you take it: 'thank you'. 'Give and take.'",
-      "Adult: 'Here you go.' Bear takes. Bear gives. 'Thank you.'",
-      "Adult: hand the car to Bear slowly, then have Bear hold it out and take it back, pointing to each hand-over. No words needed from the child.",
-      "Sit beside the large puppet with the chunky car. Hand it over, have the puppet hand it back, twice. Then hold the car out toward the learner and wait. The learner watches, reaches or passes.",
-    ]),
-    play({
-      id: "sel-prek-toy-guided", title: "Who gets the car now?",
-      skillId: exchange, type: "tap", phase: "guided_practice", difficulty: "intro",
-      assetRefs: ["side-by-side-play", "toy-car"],
-      prompt: "Adult: the child has the car; Bear holds out his paws. Ask: 'Bear's paws are out. Who gets the car now?' The child hands the car to Bear, points to Bear or taps Bear on the screen.",
-      choices: preKChoices(["Bear", "Me"], 0),
-    }, [
-      "Adult: Bear's paws out. 'Who gets the car now?' Wait.",
-      "Adult: paws out. 'Car to who?'",
-      "Adult: Bear's paws held out steady; a hand-over, a reach toward Bear, a gaze or AAC 'Bear' all count.",
-      "Hold the puppet's paws out toward the learner holding the chunky car and wait. Record the hand-over, reach or gaze before guiding.",
-    ]),
-    play({
-      id: "sel-prek-toy-independent", title: "Play side by side with the car",
-      skillId: exchange, type: "drag_drop", phase: "independent_practice", difficulty: "core",
-      assetRefs: ["side-by-side-play", "toy-car"],
-      prompt: "Adult: the child and a peer (or Bear) sit side by side with the car and a second toy. Say only: 'Play together.' Then wait and watch for at least two exchanges: handing a toy over, or taking a toy the friend holds out. Record independent if an exchange happens with no adult word or gesture; prompted if you said 'give one to Ana'.",
-      choices: [
-        { id: "car-to-friend", label: "Toy car", value: "friend's hands", correct: true },
-        { id: "toy-from-friend", label: "Friend's toy", value: "my hands", correct: true },
-      ],
-    }, [
-      "Adult: side by side with two toys. 'Play together.' Wait. Say 'give one to Ana' only if needed and record prompted.",
-      "Adult: two toys. 'Play together.' Wait.",
-      "Adult: toys within reach of both children; handing over, taking an offered toy, or pointing toy-then-friend for you to pass all count.",
-      "Seat the learner beside the puppet or a peer with two chunky toys and wait. Record a hand-over or a take from an offered hand before guiding; hand-guided passing is partner-assisted.",
-    ]),
-    play({
-      id: "sel-prek-toy-formative", title: "Was there a give or a take?",
-      skillId: exchange, type: "multiple_choice", phase: "formative_check", difficulty: "core",
-      assetRefs: ["side-by-side-play"],
-      prompt: "Adult: watch a few minutes of side-by-side play. If the child handed a toy over or took an offered toy with no adult word, the next step is rolling a ball back and forth. If exchanges only happened after 'give one to Ana', more side-by-side play with Bear comes next. Record the observation level. The exchange, not the smile or the look, is the evidence.",
-      choices: preKChoices(["Handed a toy over or took an offered toy", "Exchanged after the adult said give one", "Kept all the toys today"], 0),
-      rubric: {
-        criteria: [
-          preKObservationCriterion("exchanges a toy during side-by-side play", "Hands a toy to a peer or takes a toy the peer holds out, at least twice in a session, with no adult word or gesture", "Exchanges after the adult says 'give one to Ana' or guides the peer to offer."),
-          preKAccuracyCriterion("exchange-happened", "At least two exchanges happened in the session.", "No exchange in the session.", "One exchange in the session.", "Two or more exchanges in the session."),
-        ],
-      },
-    }, [
-      "Adult: watch side-by-side play. A give or a take with no word from you?",
-      "Adult: watch. Give? Take?",
-      "Adult: toys within reach of both; watch for a hand-over or a take from an offered hand.",
-      "Seat the learner beside the puppet or a peer with chunky toys and wait. Record any give or take before any help. Not observed is a valid record.",
-    ]),
-    play({
-      id: "sel-prek-toy-reteach", title: "Bear's paws are open",
-      skillId: exchange, type: "narration", phase: "reteach", difficulty: "intro",
-      assetRefs: ["bear-puppet", "toy-car"],
-      prompt: "Adult: if toys are not passing, make the give tiny and the take easy. Bear holds out open paws right under the child's car and waits, saying nothing. When the car touches the paws, Bear cheers and hands it straight back. A give that comes right back is a safe give. Do it many times; then let Bear keep the car for one little roll before giving it back.",
-    }, [
-      "Adult: Bear's open paws right under the car, silent. Car touches paws: Bear cheers and gives it straight back. Many times, then one little roll first.",
-      "Adult: paws under the car. Wait. Cheer. Give back. Again.",
-      "Adult: hold Bear's open paws just under the child's toy and wait; when it touches, cheer and return it at once. The child watches or releases.",
-      "Hold the puppet's open paws right under the chunky car in the learner's hands and wait. Cheer at any release and return it at once. Record releasing or watching; nothing is scored.",
-    ]),
-    play({
-      id: "sel-prek-toy-transfer", title: "Sandbox shovels",
-      skillId: exchange, type: "match", phase: "transfer", difficulty: "stretch",
-      tags: ["context:sandbox"],
-      assetRefs: ["side-by-side-play"],
-      prompt: "Adult, at the sandbox: the child and a friend each have a tool. Say only: 'Dig together.' Watch for a hand-over of a shovel or a take of a bucket a friend holds out; on the screen the child matches each toy to the hands it moves to.",
-      choices: [
-        { id: "sand-shovel", label: "My shovel", value: "Friend's hands", correct: true },
-        { id: "sand-bucket", label: "Friend's bucket", value: "My hands", correct: true },
-      ],
-    }, [
-      "Adult: sandbox, two tools. 'Dig together.' Wait; say 'give one' only if needed.",
-      "Adult: sandbox. 'Dig together.' Wait.",
-      "Adult: tools within reach of both; a hand-over, a take, or pointing tool-then-friend counts.",
-      "Seat the learner beside a peer at the sand table with chunky tools and wait. Record a give or take before helping.",
-    ]),
-    play({
-      id: "sel-prek-toy-summative", title: "Two play times, two friends",
-      skillId: exchange, type: "drag_drop", phase: "summative", difficulty: "core",
-      assetRefs: ["side-by-side-play", "toy-car"],
-      prompt: "Adult: two side-by-side play times, with a different peer or puppet each time, each with only 'play together'. Record the observation level for the set; at least two exchanges in each play time with no adult word or gesture is the skill demonstrated.",
-      choices: [
-        { id: "sum-give", label: "My toy", value: "friend's hands", correct: true },
-        { id: "sum-take", label: "Offered toy", value: "my hands", correct: true },
-      ],
-      rubric: {
-        criteria: [
-          preKObservationCriterion("exchanges toys across two play times", "Hands over or takes an offered toy at least twice in each of two play times with no adult word or gesture", "Exchanges after the adult says 'give one' or guides the peer to offer."),
-          preKAccuracyCriterion("two-play-times", "Each play time has at least two exchanges.", "No exchange in either play time.", "Two exchanges in one play time.", "Two or more exchanges in both play times."),
-        ],
-      },
-    }, [
-      "Adult: two play times, different friend each time. 'Play together.' Wait; say 'give one' only if needed and record prompted.",
-      "Adult: 'Play together.' Wait. Two play times.",
-      "Adult: toys within reach of both children each time; gives, takes and pointing toy-then-friend all count.",
-      "Two play times beside the puppet or a peer with chunky toys. Wait, record gives and takes each time before any help. Stop when the learner signals done.",
-    ]),
-  ],
+  activities,
 };
 
-export const selPreKFall2026: ContentPack = sealPreKPack(
-  draft,
-  [feelingFaces, greeting, exchange],
-  "K12-5 B09: first PRE_K-labelled Harmony pack. Teaches matching feeling cards to a puppet's face, answering a hello and passing a toy during side-by-side play through the Puppet Friends routine, with observation-ladder rubrics (independent / prompted / partner-assisted / not observed) in place of quiz scoring; no task requires eye contact and no child's feeling or regulation is scored. Anchored on the draft k12w5-prek-social graph; early-childhood specialist review pending.",
-);
+export const selPreKFall2026: ContentPack = sealPreKPack(draft, [faces, breathing, greeting],
+  "K12-5: first PRE_K-labelled Harmony pack. Circle Time with Pip: answering a hello, matching feeling faces, copying slow breathing in calm moments; observation-ladder rubrics, no feeling ever scored wrong, no eye contact or stillness required.");

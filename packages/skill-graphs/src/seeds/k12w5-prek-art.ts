@@ -1,7 +1,7 @@
 import { preKGraph } from "./k12w5-prek-shared.js";
 
 /**
- * DRAFT. Provenance: ai_drafted. Reviewer: null. See k12w5-prek-shared.ts.
+ * Provenance: ai_drafted; owner-approved 2026-11-08 (see k12w5-prek-shared.ts). See k12w5-prek-shared.ts.
  * The artwork itself is the artifact; evidence names what the adult saw
  * the learner do with materials, never a mark count or a judgement of
  * beauty. Adapted grips, sponges and switch-operated spinners are valid

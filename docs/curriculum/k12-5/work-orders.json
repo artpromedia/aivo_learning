@@ -63,21 +63,6 @@
    }
   },
   {
-   "shard": "art/PreK",
-   "subject": "art",
-   "gradeGroup": "PreK",
-   "tutor": "muse",
-   "owner": "curriculum-art (subject specialist) with muse renderer owner",
-   "rows": 12,
-   "file": "work-orders/art.json",
-   "byClassification": {
-    "full_gap": 0,
-    "mapping_only": 9,
-    "partial_loop": 0,
-    "loop_bound": 3
-   }
-  },
-  {
    "shard": "coding/3-5",
    "subject": "coding",
    "gradeGroup": "3-5",
@@ -135,21 +120,6 @@
     "mapping_only": 16,
     "partial_loop": 0,
     "loop_bound": 0
-   }
-  },
-  {
-   "shard": "coding/PreK",
-   "subject": "coding",
-   "gradeGroup": "PreK",
-   "tutor": "pixel",
-   "owner": "curriculum-coding (subject specialist) with pixel renderer owner",
-   "rows": 12,
-   "file": "work-orders/coding.json",
-   "byClassification": {
-    "full_gap": 0,
-    "mapping_only": 9,
-    "partial_loop": 0,
-    "loop_bound": 3
    }
   },
   {
@@ -213,21 +183,6 @@
    }
   },
   {
-   "shard": "engineering/PreK",
-   "subject": "engineering",
-   "gradeGroup": "PreK",
-   "tutor": "forge",
-   "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
-   "rows": 9,
-   "file": "work-orders/engineering.json",
-   "byClassification": {
-    "full_gap": 0,
-    "mapping_only": 6,
-    "partial_loop": 0,
-    "loop_bound": 3
-   }
-  },
-  {
    "shard": "executive-function/3-5",
    "subject": "executive-function",
    "gradeGroup": "3-5",
@@ -285,21 +240,6 @@
     "mapping_only": 42,
     "partial_loop": 0,
     "loop_bound": 0
-   }
-  },
-  {
-   "shard": "executive-function/PreK",
-   "subject": "executive-function",
-   "gradeGroup": "PreK",
-   "tutor": "compass",
-   "owner": "curriculum-executive-function (subject specialist) with compass renderer owner",
-   "rows": 14,
-   "file": "work-orders/executive-function.json",
-   "byClassification": {
-    "full_gap": 0,
-    "mapping_only": 11,
-    "partial_loop": 0,
-    "loop_bound": 3
    }
   },
   {
@@ -363,21 +303,6 @@
    }
   },
   {
-   "shard": "geography/PreK",
-   "subject": "geography",
-   "gradeGroup": "PreK",
-   "tutor": "atlas",
-   "owner": "curriculum-geography (subject specialist) with atlas renderer owner",
-   "rows": 18,
-   "file": "work-orders/geography.json",
-   "byClassification": {
-    "full_gap": 0,
-    "mapping_only": 15,
-    "partial_loop": 0,
-    "loop_bound": 3
-   }
-  },
-  {
    "shard": "life/3-5",
    "subject": "life",
    "gradeGroup": "3-5",
@@ -435,21 +360,6 @@
     "mapping_only": 61,
     "partial_loop": 0,
     "loop_bound": 0
-   }
-  },
-  {
-   "shard": "life/PreK",
-   "subject": "life",
-   "gradeGroup": "PreK",
-   "tutor": "compass",
-   "owner": "curriculum-life (subject specialist) with compass renderer owner",
-   "rows": 13,
-   "file": "work-orders/life.json",
-   "byClassification": {
-    "full_gap": 0,
-    "mapping_only": 10,
-    "partial_loop": 0,
-    "loop_bound": 3
    }
   },
   {
@@ -513,21 +423,6 @@
    }
   },
   {
-   "shard": "math/PreK",
-   "subject": "math",
-   "gradeGroup": "PreK",
-   "tutor": "nova",
-   "owner": "curriculum-math (subject specialist) with nova renderer owner",
-   "rows": 16,
-   "file": "work-orders/math.json",
-   "byClassification": {
-    "full_gap": 0,
-    "mapping_only": 13,
-    "partial_loop": 0,
-    "loop_bound": 3
-   }
-  },
-  {
    "shard": "music/3-5",
    "subject": "music",
    "gradeGroup": "3-5",
@@ -585,21 +480,6 @@
     "mapping_only": 51,
     "partial_loop": 0,
     "loop_bound": 0
-   }
-  },
-  {
-   "shard": "music/PreK",
-   "subject": "music",
-   "gradeGroup": "PreK",
-   "tutor": "cadence",
-   "owner": "curriculum-music (subject specialist) with cadence renderer owner",
-   "rows": 12,
-   "file": "work-orders/music.json",
-   "byClassification": {
-    "full_gap": 0,
-    "mapping_only": 9,
-    "partial_loop": 0,
-    "loop_bound": 3
    }
   },
   {
@@ -663,21 +543,6 @@
    }
   },
   {
-   "shard": "physical-education/PreK",
-   "subject": "physical-education",
-   "gradeGroup": "PreK",
-   "tutor": "vigor",
-   "owner": "curriculum-physical-education (subject specialist) with vigor renderer owner",
-   "rows": 9,
-   "file": "work-orders/physical-education.json",
-   "byClassification": {
-    "full_gap": 0,
-    "mapping_only": 6,
-    "partial_loop": 0,
-    "loop_bound": 3
-   }
-  },
-  {
    "shard": "reading/3-5",
    "subject": "reading",
    "gradeGroup": "3-5",
@@ -735,21 +600,6 @@
     "mapping_only": 122,
     "partial_loop": 7,
     "loop_bound": 0
-   }
-  },
-  {
-   "shard": "reading/PreK",
-   "subject": "reading",
-   "gradeGroup": "PreK",
-   "tutor": "sage",
-   "owner": "curriculum-reading (subject specialist) with sage renderer owner",
-   "rows": 15,
-   "file": "work-orders/reading.json",
-   "byClassification": {
-    "full_gap": 0,
-    "mapping_only": 12,
-    "partial_loop": 0,
-    "loop_bound": 3
    }
   },
   {
@@ -813,21 +663,6 @@
    }
   },
   {
-   "shard": "science/PreK",
-   "subject": "science",
-   "gradeGroup": "PreK",
-   "tutor": "spark",
-   "owner": "curriculum-science (subject specialist) with spark renderer owner",
-   "rows": 13,
-   "file": "work-orders/science.json",
-   "byClassification": {
-    "full_gap": 0,
-    "mapping_only": 10,
-    "partial_loop": 0,
-    "loop_bound": 3
-   }
-  },
-  {
    "shard": "social-studies/3-5",
    "subject": "social-studies",
    "gradeGroup": "3-5",
@@ -885,21 +720,6 @@
     "mapping_only": 106,
     "partial_loop": 4,
     "loop_bound": 0
-   }
-  },
-  {
-   "shard": "social-studies/PreK",
-   "subject": "social-studies",
-   "gradeGroup": "PreK",
-   "tutor": "chrono",
-   "owner": "curriculum-social-studies (subject specialist) with chrono renderer owner",
-   "rows": 13,
-   "file": "work-orders/social-studies.json",
-   "byClassification": {
-    "full_gap": 0,
-    "mapping_only": 10,
-    "partial_loop": 0,
-    "loop_bound": 3
    }
   },
   {
@@ -963,21 +783,6 @@
    }
   },
   {
-   "shard": "social/PreK",
-   "subject": "social",
-   "gradeGroup": "PreK",
-   "tutor": "harmony",
-   "owner": "curriculum-social (subject specialist) with harmony renderer owner",
-   "rows": 15,
-   "file": "work-orders/social.json",
-   "byClassification": {
-    "full_gap": 0,
-    "mapping_only": 12,
-    "partial_loop": 0,
-    "loop_bound": 3
-   }
-  },
-  {
    "shard": "speech/3-5",
    "subject": "speech",
    "gradeGroup": "3-5",
@@ -1033,21 +838,6 @@
    "byClassification": {
     "full_gap": 0,
     "mapping_only": 62,
-    "partial_loop": 0,
-    "loop_bound": 0
-   }
-  },
-  {
-   "shard": "speech/PreK",
-   "subject": "speech",
-   "gradeGroup": "PreK",
-   "tutor": "echo",
-   "owner": "curriculum-speech (subject specialist) with echo renderer owner",
-   "rows": 21,
-   "file": "work-orders/speech.json",
-   "byClassification": {
-    "full_gap": 0,
-    "mapping_only": 21,
     "partial_loop": 0,
     "loop_bound": 0
    }
@@ -1113,21 +903,6 @@
    }
   },
   {
-   "shard": "world-languages/PreK",
-   "subject": "world-languages",
-   "gradeGroup": "PreK",
-   "tutor": "lingua",
-   "owner": "curriculum-world-languages (subject specialist) with lingua renderer owner",
-   "rows": 7,
-   "file": "work-orders/world-languages.json",
-   "byClassification": {
-    "full_gap": 0,
-    "mapping_only": 4,
-    "partial_loop": 0,
-    "loop_bound": 3
-   }
-  },
-  {
    "shard": "writing/3-5",
    "subject": "writing",
    "gradeGroup": "3-5",
@@ -1184,21 +959,6 @@
     "full_gap": 0,
     "mapping_only": 75,
     "partial_loop": 2,
-    "loop_bound": 0
-   }
-  },
-  {
-   "shard": "writing/PreK",
-   "subject": "writing",
-   "gradeGroup": "PreK",
-   "tutor": "sage",
-   "owner": "curriculum-writing (subject specialist) with sage renderer owner",
-   "rows": 7,
-   "file": "work-orders/writing.json",
-   "byClassification": {
-    "full_gap": 0,
-    "mapping_only": 7,
-    "partial_loop": 0,
     "loop_bound": 0
    }
   }

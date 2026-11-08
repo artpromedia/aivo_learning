@@ -1,0 +1,48 @@
+/** PreK observation protocols — physical education and health (k12w5-prek-physical-education). Any mode of travel counts; an adult is always within reach; nothing is timed. */
+export const protocols = {
+  "fast-slow-cues": {
+    easier: { prompt: "While the child travels in their own way, show the rabbit picture with the fast hand signal and say 'fast'; then the turtle with 'slow'.", exemplar: "Speeds up and slows down with the cues.", criteria: ["Independent: changes from the picture, signal and word together on 3 of 4 changes.", "Prompted: changes after the adult also models.", "Speed is relative to the child's own pace."] },
+    on_level: { prompt: "Show the rabbit picture or fast signal, then the turtle picture or slow signal, without words; four changes.", exemplar: "Changes pace with the visual cue.", criteria: ["Independent: changes from the visual cue alone on 3 of 4.", "Prompted: after the word and a model are added.", "Any mode of travel counts."] },
+    harder: { prompt: "Show the cues while the child travels in a group with others moving at their own pace.", exemplar: "Follows the cue despite the group.", criteria: ["Independent: changes from the visual cue alone on 3 of 4.", "Prompted: after the word is added.", "The moving group is the difficulty."] },
+  },
+  "hold-steady-balance": {
+    easier: { prompt: "On the child's chosen base, with a visual anchor to look at, count slowly to two.", exemplar: "Holds the position through the count.", criteria: ["Independent: held through the count with no touch.", "Prompted: held with the adult's hand hovering nearby.", "Only the base the care plan allows is observed."] },
+    on_level: { prompt: "On the chosen base (feet together, wobble cushion, hands and knees), count slowly to three.", exemplar: "Steady through the count.", criteria: ["Independent: held through the count with no touch.", "Prompted: with a hovering hand or a visual anchor.", "Light hand support is partner-assisted."] },
+    harder: { prompt: "On the chosen base, count slowly to three while the child holds a beanbag on an open palm.", exemplar: "Steady while holding something.", criteria: ["Independent: held through the count with no touch.", "Prompted: with a hovering hand.", "The beanbag is the difficulty."] },
+  },
+  "roll-ball-target": {
+    easier: { prompt: "Seated half a metre from a wide target or a partner's open legs, hand over a large ball.", exemplar: "Rolls or pushes toward the target.", criteria: ["Independent: 2 of 3 rolls travel toward the target with no cue.", "Prompted: after a point to the target and 'roll to me'.", "A ramp the child releases is a valid form."] },
+    on_level: { prompt: "About a metre from a partner or wide target; hands, feet or a ramp.", exemplar: "Rolls travel toward the target on most tries.", criteria: ["Independent: 2 of 3 toward the target with no cue.", "Prompted: after a point and 'roll to me'.", "Accuracy beyond 'toward' is not scored."] },
+    harder: { prompt: "About a metre and a half from a narrower target (two cones).", exemplar: "Rolls toward a narrower, farther target.", criteria: ["Independent: 2 of 3 toward the target with no cue.", "Prompted: after a point.", "Distance and a narrower target are the difficulty."] },
+  },
+  "stay-inside-boundaries": {
+    easier: { prompt: "Free movement in a small cone-marked area with bright cones, the adult at the edge.", exemplar: "Stays inside, glancing at cones when near.", criteria: ["Independent: stays inside with the markers alone.", "Prompted: returns after the adult points to a cone.", "The markers are a teaching cue, not the safety measure."] },
+    on_level: { prompt: "Free movement inside a cone- or tape-marked area for most of the activity.", exemplar: "Stays inside for most of the activity.", criteria: ["Independent: stays inside with the markers alone.", "Prompted: after a point to a cone.", "Adult walking the boundary is partner-assisted."] },
+    harder: { prompt: "A larger tape-marked area with other children also moving; the adult watches from a distance.", exemplar: "Stays inside a larger shared area.", criteria: ["Independent: stays inside with the markers alone.", "Prompted: after a point to the line.", "The larger shared space is the difficulty."] },
+  },
+  "stay-personal-space": {
+    easier: { prompt: "A group movement song with spot markers set far apart and the adult on a neighbouring spot.", exemplar: "Moves on or near the marker.", criteria: ["Independent: stays near the marker with the music and group alone.", "Prompted: returns after the adult points to the marker.", "Movement style is the child's own."] },
+    on_level: { prompt: "A group movement song, each child on a spot marker at normal spacing.", exemplar: "Moves near their own marker without crowding a neighbour for most of the song.", criteria: ["Independent: stays near the marker with the music and group alone.", "Prompted: after a point to the marker.", "Adult beside the child is partner-assisted."] },
+    harder: { prompt: "A group movement song with the markers removed after the first verse.", exemplar: "Keeps a space without a marker.", criteria: ["Independent: keeps space with the music and group alone.", "Prompted: after a gesture to spread out.", "No marker is the difficulty."] },
+  },
+  "stop-look-adult": {
+    easier: { prompt: "During active play, give the agreed stop signal and the child's name together.", exemplar: "Stops and turns toward the adult.", criteria: ["Independent: stops and orients on 3 of 4 signals with signal and name.", "Prompted: after the adult moves into the child's line of sight.", "Eye contact is not required."] },
+    on_level: { prompt: "During active play, give the agreed stop signal (raised hand, drum beat or flashed light) alone; four signals.", exemplar: "Stops within a few seconds and orients toward the adult.", criteria: ["Independent: stops and orients on 3 of 4 with the signal alone.", "Prompted: after the child's name is added.", "Orienting the body or gaze counts."] },
+    harder: { prompt: "Give the stop signal outdoors during a running game.", exemplar: "Stops and orients outdoors.", criteria: ["Independent: stops and orients on 3 of 4 with the signal alone.", "Prompted: after the name is added.", "The outdoor setting is the difficulty (transfer)."] },
+  },
+  "take-turn-equipment": {
+    easier: { prompt: "A pair with one ball; the adult is the partner and gives the signal after a short turn.", exemplar: "Passes the ball at the signal.", criteria: ["Independent: passes at the signal with no additional word on 2 of 3 turns.", "Prompted: after the adult gestures for the ball.", "Distress at handing over is a regulation note."] },
+    on_level: { prompt: "A small group with one piece of equipment; the adult signals each change of turn.", exemplar: "Takes a turn and passes to the next child at the signal.", criteria: ["Independent: passes at the signal with no additional word on 2 of 3.", "Prompted: after the next child is named and a gesture given.", "Hand guided to pass is partner-assisted."] },
+    harder: { prompt: "A group of four with one piece of equipment; the signal comes from a peer holding the turn card.", exemplar: "Passes at a peer's signal and waits through three turns.", criteria: ["Independent: passes at the signal with no adult word on 2 of 3.", "Prompted: after the adult names the next child.", "A peer signal and a longer wait are the difficulty."] },
+  },
+  "travel-open-space": {
+    easier: { prompt: "An open area with two soft obstacles; travel from one marked spot to another.", exemplar: "Crosses without touching the obstacles.", criteria: ["Independent: 2 of 3 crossings with no contact and no cue.", "Prompted: after the adult points out the clear path.", "Observed by an adult, never inferred from a device."] },
+    on_level: { prompt: "An open area with three or four other children or soft obstacles; travel between marked spots.", exemplar: "Crosses in their own way without colliding.", criteria: ["Independent: 2 of 3 crossings with no contact and no cue.", "Prompted: after the clear path is pointed out.", "Adult's hand on the chair or shoulder is partner-assisted."] },
+    harder: { prompt: "An open area with six other children moving in different directions.", exemplar: "Crosses a busier space without colliding.", criteria: ["Independent: 2 of 3 crossings with no contact and no cue.", "Prompted: after the path is pointed out.", "More movers is the difficulty."] },
+  },
+  "wait-go-signal": {
+    easier: { prompt: "At the slide, the waiting spot marked and the adult standing on it with the child; give the go signal after a very short wait.", exemplar: "Waits and starts on the signal.", criteria: ["Independent: waits and starts on the signal alone on 3 of 4 turns.", "Prompted: waits with the adult's hand on the equipment until the signal.", "The wait is kept short and predictable."] },
+    on_level: { prompt: "At playground or gym equipment, the agreed waiting spot marked; give the go signal (thumbs up, 'go' card or word).", exemplar: "Waits at the spot and starts only after the signal.", criteria: ["Independent: waits and starts on the signal alone on 3 of 4.", "Prompted: with a hand on the equipment until the signal.", "Waiting is never extended as a test."] },
+    harder: { prompt: "At the equipment with another child ahead in the queue; give the signal after their turn.", exemplar: "Waits through another child's turn.", criteria: ["Independent: waits and starts on the signal alone on 3 of 4.", "Prompted: with a hand on the equipment.", "Waiting behind another child is the difficulty."] },
+  },
+};

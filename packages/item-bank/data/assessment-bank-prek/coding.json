@@ -1,0 +1,726 @@
+{
+ "bankId": "assessment-bank-prek",
+ "subject": "coding",
+ "items": [
+  {
+   "itemKey": "prek.obs.aivo.coding.prek.activate-cause-effect-toy.e0.easier",
+   "skillId": "aivo.coding.prek.activate-cause-effect-toy",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "coding",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A switch-adapted toy with a big, bright effect in reach. Wait.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Presses, watches the effect, presses again.",
+    "criteria": [
+     "Independent: 2 purposeful presses each followed by attention to the effect, no cue.",
+     "Prompted: after the adult taps the button.",
+     "Hand guided to the switch is partner-assisted."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.coding.prek.activate-cause-effect-toy.e0.on_level",
+   "skillId": "aivo.coding.prek.activate-cause-effect-toy",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "coding",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A cause-and-effect toy or switch-adapted toy within reach. Wait.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Two purposeful presses with attention to the effect.",
+    "criteria": [
+     "Independent: 2 purposeful presses with attention to the effect, no cue.",
+     "Prompted: after a tap on the button.",
+     "Hand, head switch or foot are all the child's own method."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.coding.prek.activate-cause-effect-toy.e0.harder",
+   "skillId": "aivo.coding.prek.activate-cause-effect-toy",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "coding",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A new toy with a smaller button or a different switch position. Wait.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Finds and presses the new control twice with attention.",
+    "criteria": [
+     "Independent: 2 purposeful presses with attention, no cue.",
+     "Prompted: after a tap on the button.",
+     "The unfamiliar control is the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.coding.prek.copy-action-pattern.e0.easier",
+   "skillId": "aivo.coding.prek.copy-action-pattern",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "coding",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Model one action (tap drum) and say 'your turn'; then model two actions (tap drum, shake bell) once.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Both actions in order after the two-action model.",
+    "criteria": [
+     "Independent: correct order after a single model.",
+     "Prompted: after the adult points to the first instrument.",
+     "Hand-under-hand is partner-assisted."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.coding.prek.copy-action-pattern.e0.on_level",
+   "skillId": "aivo.coding.prek.copy-action-pattern",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "coding",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Model a two-action sequence (tap drum, shake bell) once; say 'your turn', then 'again'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Correct order on both performances.",
+    "criteria": [
+     "Independent: correct order on both performances after a single model.",
+     "Prompted: after a point to the first instrument.",
+     "Any two distinct actions the child can make are acceptable substitutes."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.coding.prek.copy-action-pattern.e0.harder",
+   "skillId": "aivo.coding.prek.copy-action-pattern",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "coding",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Model a three-action sequence (tap, shake, clap) once; say 'your turn'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Three actions in order.",
+    "criteria": [
+     "Independent: correct order after a single model.",
+     "Prompted: after a point to the first instrument.",
+     "Three actions is the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.coding.prek.find-the-go-part.e0.easier",
+   "skillId": "aivo.coding.prek.find-the-go-part",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "coding",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A toy the child has just used, with one large obvious button. Ask 'what makes it go?'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Points to, looks at or touches the button.",
+    "criteria": [
+     "Independent: the control found on 3 of 4 devices with no cue.",
+     "Prompted: after the adult moves a hand near the control.",
+     "Eye gaze counts as pointing."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.coding.prek.find-the-go-part.e0.on_level",
+   "skillId": "aivo.coding.prek.find-the-go-part",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "coding",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Four familiar toys or devices, one at a time. Ask 'what makes it go?'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "The button, switch or screen found on most.",
+    "criteria": [
+     "Independent: found on 3 of 4 devices with no cue.",
+     "Prompted: after a hand is moved near the control.",
+     "The device must be one the child has used."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.coding.prek.find-the-go-part.e0.harder",
+   "skillId": "aivo.coding.prek.find-the-go-part",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "coding",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Four devices including two the child has watched but not used. Ask 'what makes it go?'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Controls found on devices only watched.",
+    "criteria": [
+     "Independent: found on 3 of 4 with no cue.",
+     "Prompted: after a hand is moved near the control.",
+     "Devices only watched are the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.coding.prek.follow-two-step-cards.e0.easier",
+   "skillId": "aivo.coding.prek.follow-two-step-cards",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "coding",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Two picture cards (get cup, pour water) with the adult tapping each card as it is laid.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Both steps done in order.",
+    "criteria": [
+     "Independent: both steps in order after the cards are laid, no further cue.",
+     "Prompted: after the adult points to the next card.",
+     "A tray and a small amount of water are used."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.coding.prek.follow-two-step-cards.e0.on_level",
+   "skillId": "aivo.coding.prek.follow-two-step-cards",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "coding",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Two picture cards left to right for a familiar routine. Say 'do the steps'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Both steps done or directed in order from the cards alone.",
+    "criteria": [
+     "Independent: both steps in order with the cards alone.",
+     "Prompted: after a point to the next card.",
+     "Hand-under-hand is partner-assisted."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.coding.prek.follow-two-step-cards.e0.harder",
+   "skillId": "aivo.coding.prek.follow-two-step-cards",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "coding",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Two picture cards for a less familiar routine (get paper, put it in the tray). Say 'do the steps'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Both steps in order for a new routine.",
+    "criteria": [
+     "Independent: both steps in order with the cards alone.",
+     "Prompted: after a point to the next card.",
+     "The less familiar routine is the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.coding.prek.handle-device-gently.e0.easier",
+   "skillId": "aivo.coding.prek.handle-device-gently",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "coding",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "At the end of a tablet turn, the storage spot is beside the child. Say 'all done'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Places the tablet in the spot with two hands or directs a partner.",
+    "criteria": [
+     "Independent: placed securely with no cue beyond 'all done'.",
+     "Prompted: after the adult points to the spot.",
+     "Directing the return counts as independent direction."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.coding.prek.handle-device-gently.e0.on_level",
+   "skillId": "aivo.coding.prek.handle-device-gently",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "coding",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "At the end of a tablet turn, the storage spot is across the room. Say 'all done'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Carries with two hands or a lap tray and places it in the spot.",
+    "criteria": [
+     "Independent: carried securely and placed with no cue.",
+     "Prompted: after a point to the spot.",
+     "Adult's hands under the child's is partner-assisted."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.coding.prek.handle-device-gently.e0.harder",
+   "skillId": "aivo.coding.prek.handle-device-gently",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "coding",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "At the end of a turn in a new room, with the storage spot shown once beforehand. Say 'all done'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Carries and places it in the newly shown spot.",
+    "criteria": [
+     "Independent: carried securely and placed with no cue.",
+     "Prompted: after a point to the spot.",
+     "The new room is the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.coding.prek.match-device-to-use.e0.easier",
+   "skillId": "aivo.coding.prek.match-device-to-use",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "coding",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Two device pictures (phone, camera) and two use pictures (someone talking, a photo). Say 'match them'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Both uses next to their device.",
+    "criteria": [
+     "Independent: both matched with no cue.",
+     "Prompted: after the adult mimes each use.",
+     "Hand guided to the match is partner-assisted."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.coding.prek.match-device-to-use.e0.on_level",
+   "skillId": "aivo.coding.prek.match-device-to-use",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "coding",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Three device pictures and three use pictures mixed. Say 'match them'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "All three uses placed beside the right device.",
+    "criteria": [
+     "Independent: all three matched with no cue.",
+     "Prompted: after each use is mimed.",
+     "Pointing for a partner to place counts."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.coding.prek.match-device-to-use.e0.harder",
+   "skillId": "aivo.coding.prek.match-device-to-use",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "coding",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Three devices, three uses and one distractor use picture (someone eating). Say 'match them'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Three matched and the distractor left aside.",
+    "criteria": [
+     "Independent: all three matched with the distractor aside, no cue.",
+     "Prompted: after a mime.",
+     "The distractor is the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.coding.prek.match-identical-pairs.e0.easier",
+   "skillId": "aivo.coding.prek.match-identical-pairs",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "coding",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Four objects forming two identical pairs. Say 'find the same'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Both pairs placed together.",
+    "criteria": [
+     "Independent: both pairs matched with no cue.",
+     "Prompted: after the adult holds up one item and asks 'where is the other one?'.",
+     "Hand guided to the match is partner-assisted."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.coding.prek.match-identical-pairs.e0.on_level",
+   "skillId": "aivo.coding.prek.match-identical-pairs",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "coding",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Six objects or picture cards forming three identical pairs, mixed. Say 'find the same'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "All three pairs matched.",
+    "criteria": [
+     "Independent: all three pairs matched with no cue.",
+     "Prompted: after one item is held up with 'where is the other one?'.",
+     "Order is not scored."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.coding.prek.match-identical-pairs.e0.harder",
+   "skillId": "aivo.coding.prek.match-identical-pairs",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "coding",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Eight cards forming four pairs where two pairs are similar (red car, blue car). Say 'find the same'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "All four pairs, with the similar ones kept apart.",
+    "criteria": [
+     "Independent: all four pairs matched with no cue.",
+     "Prompted: after one item is held up.",
+     "Similar pairs are the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.coding.prek.order-routine-cards.e0.easier",
+   "skillId": "aivo.coding.prek.order-routine-cards",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "coding",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Two cards (wet hands, dry) and a first-last strip. Say 'put them in order'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Wet first, dry last.",
+    "criteria": [
+     "Independent: both in order with no cue.",
+     "Prompted: after the adult places the first card or mimes the routine.",
+     "Pointing for a partner to place counts."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.coding.prek.order-routine-cards.e0.on_level",
+   "skillId": "aivo.coding.prek.order-routine-cards",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "coding",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Three cards (wet, rub with soap, dry) and a first-next-last strip. Say 'put them in order'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "All three in the order the routine happens.",
+    "criteria": [
+     "Independent: all three in order with no cue.",
+     "Prompted: after the first card is placed or the routine mimed.",
+     "Hand-under-hand is partner-assisted."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.coding.prek.order-routine-cards.e0.harder",
+   "skillId": "aivo.coding.prek.order-routine-cards",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "coding",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Three routine cards plus one card from a different routine. Say 'put the hand-washing ones in order'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Three in order with the odd card aside.",
+    "criteria": [
+     "Independent: correct three in order with the distractor aside, no cue.",
+     "Prompted: after the first card is placed.",
+     "The distractor is the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.coding.prek.point-to-more.e0.easier",
+   "skillId": "aivo.coding.prek.point-to-more",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "coding",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Two groups of the same object, 1 and 5, spread out. Ask 'which has more?'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Points to, looks at or taps the group of 5.",
+    "criteria": [
+     "Independent: correct on 3 of 4 pairs with no cue.",
+     "Prompted: correct after the adult spreads each group into a line.",
+     "Eye gaze counts as pointing."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.coding.prek.point-to-more.e0.on_level",
+   "skillId": "aivo.coding.prek.point-to-more",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "coding",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Two groups with a clear difference (1 and 4, or 2 and 5). Ask 'which has more?' four times.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "The larger group indicated on most pairs.",
+    "criteria": [
+     "Independent: correct on 3 of 4 pairs with no cue.",
+     "Prompted: after each group is spread into a line.",
+     "Counting is not required."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.coding.prek.point-to-more.e0.harder",
+   "skillId": "aivo.coding.prek.point-to-more",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "coding",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Two groups with a smaller difference (2 and 4, or 3 and 5), the smaller group spread wider. Ask 'which has more?'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Picks the group with more, not the one spread wider.",
+    "criteria": [
+     "Independent: correct on 3 of 4 pairs with no cue.",
+     "Prompted: after each group is lined up.",
+     "The misleading spread is the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.coding.prek.sort-by-one-feature.e0.easier",
+   "skillId": "aivo.coding.prek.sort-by-one-feature",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "coding",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Four objects in two colours and two bins each with an example. Say 'sort them'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "All four in the right bin.",
+    "criteria": [
+     "Independent: all four correct with no cue.",
+     "Prompted: after the adult holds one object beside each bin.",
+     "Items left unsorted are not yet, not wrong."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.coding.prek.sort-by-one-feature.e0.on_level",
+   "skillId": "aivo.coding.prek.sort-by-one-feature",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "coding",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Six objects differing in one clear feature (colour, or big and small) and two bins with examples. Say 'sort them'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "All six sorted or directed into a bin.",
+    "criteria": [
+     "Independent: all six correct with no cue.",
+     "Prompted: after one object is held beside each bin.",
+     "Hand guided to the bin is partner-assisted."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.coding.prek.sort-by-one-feature.e0.harder",
+   "skillId": "aivo.coding.prek.sort-by-one-feature",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "coding",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Eight objects differing in one feature, with a second varying feature that does not matter (mixed shapes). Say 'sort by colour'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "All eight sorted by colour despite shape differences.",
+    "criteria": [
+     "Independent: all eight correct with no cue.",
+     "Prompted: after one object is held beside each bin.",
+     "The irrelevant feature is the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.coding.prek.take-device-turns.e0.easier",
+   "skillId": "aivo.coding.prek.take-device-turns",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "coding",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A shared tablet with the child's favourite adult, a turn card flipped after a short turn.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Hands over or sets down the device when the card flips.",
+    "criteria": [
+     "Independent: hands over at the signal on 2 of 3 turns with no additional word.",
+     "Prompted: after 'turn is done' and an open hand.",
+     "Distress at hand-over is a regulation note, never a score."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.coding.prek.take-device-turns.e0.on_level",
+   "skillId": "aivo.coding.prek.take-device-turns",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "coding",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A shared tablet or toy with a peer and a visual turn signal in view.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Hands over at the signal.",
+    "criteria": [
+     "Independent: hands over at the signal on 2 of 3 turns with no additional adult word.",
+     "Prompted: after 'turn is done' and an open hand.",
+     "The turn length is set for the child, never stretched."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.coding.prek.take-device-turns.e0.harder",
+   "skillId": "aivo.coding.prek.take-device-turns",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "coding",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A shared tablet among three children with the signal passing around the group.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Hands over at the signal and waits through two turns.",
+    "criteria": [
+     "Independent: hands over at the signal on 2 of 3 turns with no additional word.",
+     "Prompted: after 'turn is done' and an open hand.",
+     "Waiting through two turns is the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.coding.prek.tap-screen-on-purpose.e0.easier",
+   "skillId": "aivo.coding.prek.tap-screen-on-purpose",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "coding",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A touch app with one very large target that pops or changes. Wait.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Taps the target and looks at the change, three times.",
+    "criteria": [
+     "Independent: 3 purposeful taps each followed by looking at the result, no cue.",
+     "Prompted: after the adult points to the target.",
+     "Stylus, switch-scanning or eye-gaze selection are equivalent forms."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.coding.prek.tap-screen-on-purpose.e0.on_level",
+   "skillId": "aivo.coding.prek.tap-screen-on-purpose",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "coding",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A touch app with large targets (balloons pop, shapes change colour). Wait.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Three purposeful taps or swipes, each followed by attention to the change.",
+    "criteria": [
+     "Independent: 3 purposeful taps with attention to the result, no cue.",
+     "Prompted: after a point to the target.",
+     "Access method is the child's own."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.coding.prek.tap-screen-on-purpose.e0.harder",
+   "skillId": "aivo.coding.prek.tap-screen-on-purpose",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "coding",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A touch app with medium targets that move slowly. Wait.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Three purposeful taps on moving targets.",
+    "criteria": [
+     "Independent: 3 purposeful taps with attention, no cue.",
+     "Prompted: after a point to the target.",
+     "Smaller, moving targets are the difficulty."
+    ]
+   }
+  }
+ ]
+}

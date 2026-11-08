@@ -13,7 +13,7 @@
      "id": "aivo.music.prek.copy-loud-quiet",
      "label": "Play loud and quiet",
      "graph": "k12w5-prek-music",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.music.prek.copy-one-move"
@@ -24,168 +24,16 @@
    "templates": [],
    "boundPackIds": [
     "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
    ],
    "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.music.prek.copy-loud-quiet#0:easier",
-     "aivo.music.prek.copy-loud-quiet#0:on_level",
-     "aivo.music.prek.copy-loud-quiet#0:harder"
-    ],
-    "missingCount": 3
-   },
-   "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
-    "draftPhases": [],
-    "boundPackLoops": []
-   },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)"
-   ]
-  },
-  {
-   "id": "u.music.aivo.dynamics-expression.prek.move-to-volume",
-   "subject": "music",
-   "grade": "PreK",
-   "subDomain": "dynamics-expression",
-   "tutor": "cadence",
-   "skills": [
-    {
-     "id": "aivo.music.prek.move-to-volume",
-     "label": "Big moves for loud, small moves for quiet",
-     "graph": "k12w5-prek-music",
-     "graphStatus": "draft",
-     "evidenceStatements": 1,
-     "prerequisites": [
-      "aivo.music.prek.copy-loud-quiet",
-      "aivo.music.prek.move-fast-slow"
-     ],
-     "entryPoint": false
-    }
-   ],
-   "templates": [],
-   "boundPackIds": [
-    "music-prek-fall-2026",
-    "music-k-fall-2026",
-    "music-k2-fall-2026",
-    "cadence-music-k2-starter"
-   ],
-   "boundExactGrade": true,
-   "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.music.prek.move-to-volume#0:easier",
-     "aivo.music.prek.move-to-volume#0:on_level",
-     "aivo.music.prek.move-to-volume#0:harder"
-    ],
-    "missingCount": 3
-   },
-   "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
-    "draftPhases": [],
-    "boundPackLoops": []
-   },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)"
-   ]
-  },
-  {
-   "id": "u.music.aivo.dynamics-expression.prek.stop-start-play",
-   "subject": "music",
-   "grade": "PreK",
-   "subDomain": "dynamics-expression",
-   "tutor": "cadence",
-   "skills": [
-    {
-     "id": "aivo.music.prek.stop-start-play",
-     "label": "Start and stop with the music",
-     "graph": "k12w5-prek-music",
-     "graphStatus": "draft",
-     "evidenceStatements": 1,
-     "prerequisites": [
-      "aivo.music.prek.move-and-freeze"
-     ],
-     "entryPoint": false
-    }
-   ],
-   "templates": [],
-   "boundPackIds": [
-    "music-prek-fall-2026",
-    "music-k-fall-2026",
-    "music-k2-fall-2026",
-    "cadence-music-k2-starter"
-   ],
-   "boundExactGrade": true,
-   "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.music.prek.stop-start-play#0:easier",
-     "aivo.music.prek.stop-start-play#0:on_level",
-     "aivo.music.prek.stop-start-play#0:harder"
-    ],
-    "missingCount": 3
-   },
-   "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
-    "draftPhases": [],
-    "boundPackLoops": []
-   },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)"
-   ]
-  },
-  {
-   "id": "u.music.aivo.listening.prek.find-the-sound",
-   "subject": "music",
-   "grade": "PreK",
-   "subDomain": "listening",
-   "tutor": "cadence",
-   "skills": [
-    {
-     "id": "aivo.music.prek.find-the-sound",
-     "label": "Find where the sound is",
-     "graph": "k12w5-prek-music",
-     "graphStatus": "draft",
-     "evidenceStatements": 1,
-     "prerequisites": [],
-     "entryPoint": true
-    }
-   ],
-   "templates": [],
-   "boundPackIds": [
-    "music-prek-fall-2026",
-    "music-k-fall-2026",
-    "music-k2-fall-2026",
-    "cadence-music-k2-starter"
-   ],
-   "boundExactGrade": true,
-   "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.music.prek.find-the-sound#0:easier",
-     "aivo.music.prek.find-the-sound#0:on_level",
-     "aivo.music.prek.find-the-sound#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
     "reviewedPhasesAnywhere": [
@@ -198,13 +46,243 @@
      "summative"
     ],
     "reviewedPacksAnywhere": [
-     "music-prek-fall-2026"
+     "music-prek-protocols-fall-2026"
     ],
     "draftPhases": [],
     "boundPackLoops": [
      {
-      "packId": "music-prek-fall-2026",
-      "source": "default:music-prek-fall-2026",
+      "packId": "music-prek-protocols-fall-2026",
+      "source": "default:music-prek-protocols-fall-2026",
+      "skillId": "aivo.music.prek.copy-loud-quiet",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
+   },
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
+  },
+  {
+   "id": "u.music.aivo.dynamics-expression.prek.move-to-volume",
+   "subject": "music",
+   "grade": "PreK",
+   "subDomain": "dynamics-expression",
+   "tutor": "cadence",
+   "skills": [
+    {
+     "id": "aivo.music.prek.move-to-volume",
+     "label": "Big moves for loud, small moves for quiet",
+     "graph": "k12w5-prek-music",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.music.prek.copy-loud-quiet",
+      "aivo.music.prek.move-fast-slow"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
+    "music-k-fall-2026",
+    "music-k2-fall-2026",
+    "cadence-music-k2-starter"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "music-prek-protocols-fall-2026"
+    ],
+    "draftPhases": [],
+    "boundPackLoops": [
+     {
+      "packId": "music-prek-protocols-fall-2026",
+      "source": "default:music-prek-protocols-fall-2026",
+      "skillId": "aivo.music.prek.move-to-volume",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
+   },
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
+  },
+  {
+   "id": "u.music.aivo.dynamics-expression.prek.stop-start-play",
+   "subject": "music",
+   "grade": "PreK",
+   "subDomain": "dynamics-expression",
+   "tutor": "cadence",
+   "skills": [
+    {
+     "id": "aivo.music.prek.stop-start-play",
+     "label": "Start and stop with the music",
+     "graph": "k12w5-prek-music",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [
+      "aivo.music.prek.move-and-freeze"
+     ],
+     "entryPoint": false
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
+    "music-k-fall-2026",
+    "music-k2-fall-2026",
+    "cadence-music-k2-starter"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "music-prek-protocols-fall-2026"
+    ],
+    "draftPhases": [],
+    "boundPackLoops": [
+     {
+      "packId": "music-prek-protocols-fall-2026",
+      "source": "default:music-prek-protocols-fall-2026",
+      "skillId": "aivo.music.prek.stop-start-play",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
+   },
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
+  },
+  {
+   "id": "u.music.aivo.listening.prek.find-the-sound",
+   "subject": "music",
+   "grade": "PreK",
+   "subDomain": "listening",
+   "tutor": "cadence",
+   "skills": [
+    {
+     "id": "aivo.music.prek.find-the-sound",
+     "label": "Find where the sound is",
+     "graph": "k12w5-prek-music",
+     "graphStatus": "reviewed",
+     "evidenceStatements": 1,
+     "prerequisites": [],
+     "entryPoint": true
+    }
+   ],
+   "templates": [],
+   "boundPackIds": [
+    "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
+    "music-k-fall-2026",
+    "music-k2-fall-2026",
+    "cadence-music-k2-starter"
+   ],
+   "boundExactGrade": true,
+   "items": {
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
+   },
+   "teaching": {
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "music-prek-protocols-fall-2026"
+    ],
+    "draftPhases": [],
+    "boundPackLoops": [
+     {
+      "packId": "music-prek-protocols-fall-2026",
+      "source": "default:music-prek-protocols-fall-2026",
       "skillId": "aivo.music.prek.find-the-sound",
       "phases": [
        "instruction",
@@ -223,45 +301,13 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound",
-      "packGradeBand": "PRE_K",
-      "exactGrade": true,
-      "review": {
-       "reviewerId": "curriculum-review@aivolearning.com",
-       "reviewedAt": "2026-11-08T00:00:00Z"
-      },
-      "responseModes": [
-       "aac_symbol",
-       "eye_gaze",
-       "gesture",
-       "manipulation",
-       "pointing",
-       "selection",
-       "single_word",
-       "verbal"
-      ],
-      "activityTypes": [
-       "match",
-       "multiple_choice",
-       "narration",
-       "tap"
-      ],
-      "scorers": {
-       "choiceKeyed": 6,
-       "voiceKeyed": 0,
-       "rubric": 2,
-       "freeForm": 0,
-       "activities": 8
-      }
+      "plannerStandard": "bound"
      }
     ]
    },
-   "graphServable": false,
-   "classification": "loop_bound",
-   "missing": [
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.music.aivo.listening.prek.match-sound-instrument",
@@ -274,7 +320,7 @@
      "id": "aivo.music.prek.match-sound-instrument",
      "label": "Which one made the sound?",
      "graph": "k12w5-prek-music",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.music.prek.find-the-sound"
@@ -285,33 +331,60 @@
    "templates": [],
    "boundPackIds": [
     "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
    ],
    "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.music.prek.match-sound-instrument#0:easier",
-     "aivo.music.prek.match-sound-instrument#0:on_level",
-     "aivo.music.prek.match-sound-instrument#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "music-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "music-prek-protocols-fall-2026",
+      "source": "default:music-prek-protocols-fall-2026",
+      "skillId": "aivo.music.prek.match-sound-instrument",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.music.aivo.listening.prek.move-and-freeze",
@@ -324,7 +397,7 @@
      "id": "aivo.music.prek.move-and-freeze",
      "label": "Move and freeze",
      "graph": "k12w5-prek-music",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.music.prek.find-the-sound"
@@ -335,19 +408,16 @@
    "templates": [],
    "boundPackIds": [
     "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
    ],
    "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.music.prek.move-and-freeze#0:easier",
-     "aivo.music.prek.move-and-freeze#0:on_level",
-     "aivo.music.prek.move-and-freeze#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
     "reviewedPhasesAnywhere": [
@@ -385,46 +455,13 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound",
-      "packGradeBand": "PRE_K",
-      "exactGrade": true,
-      "review": {
-       "reviewerId": "curriculum-review@aivolearning.com",
-       "reviewedAt": "2026-11-08T00:00:00Z"
-      },
-      "responseModes": [
-       "aac_symbol",
-       "eye_gaze",
-       "gesture",
-       "manipulation",
-       "pointing",
-       "selection",
-       "single_word",
-       "verbal"
-      ],
-      "activityTypes": [
-       "drag_drop",
-       "match",
-       "multiple_choice",
-       "narration",
-       "tap"
-      ],
-      "scorers": {
-       "choiceKeyed": 5,
-       "voiceKeyed": 0,
-       "rubric": 2,
-       "freeForm": 0,
-       "activities": 7
-      }
+      "plannerStandard": "bound"
      }
     ]
    },
-   "graphServable": false,
-   "classification": "loop_bound",
-   "missing": [
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.music.aivo.pitch-melody.prek.match-high-low-picture",
@@ -437,7 +474,7 @@
      "id": "aivo.music.prek.match-high-low-picture",
      "label": "Point to the bird or the bear",
      "graph": "k12w5-prek-music",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.music.prek.show-high-low"
@@ -448,33 +485,60 @@
    "templates": [],
    "boundPackIds": [
     "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
    ],
    "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.music.prek.match-high-low-picture#0:easier",
-     "aivo.music.prek.match-high-low-picture#0:on_level",
-     "aivo.music.prek.match-high-low-picture#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "music-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "music-prek-protocols-fall-2026",
+      "source": "default:music-prek-protocols-fall-2026",
+      "skillId": "aivo.music.prek.match-high-low-picture",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.music.aivo.pitch-melody.prek.show-high-low",
@@ -487,7 +551,7 @@
      "id": "aivo.music.prek.show-high-low",
      "label": "Reach high and crouch low",
      "graph": "k12w5-prek-music",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [],
      "entryPoint": true
@@ -496,33 +560,60 @@
    "templates": [],
    "boundPackIds": [
     "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
    ],
    "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.music.prek.show-high-low#0:easier",
-     "aivo.music.prek.show-high-low#0:on_level",
-     "aivo.music.prek.show-high-low#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "music-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "music-prek-protocols-fall-2026",
+      "source": "default:music-prek-protocols-fall-2026",
+      "skillId": "aivo.music.prek.show-high-low",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.music.aivo.pitch-melody.prek.trace-sound-direction",
@@ -535,7 +626,7 @@
      "id": "aivo.music.prek.trace-sound-direction",
      "label": "Trace the siren in the air",
      "graph": "k12w5-prek-music",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.music.prek.show-high-low"
@@ -546,33 +637,60 @@
    "templates": [],
    "boundPackIds": [
     "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
    ],
    "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.music.prek.trace-sound-direction#0:easier",
-     "aivo.music.prek.trace-sound-direction#0:on_level",
-     "aivo.music.prek.trace-sound-direction#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "music-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "music-prek-protocols-fall-2026",
+      "source": "default:music-prek-protocols-fall-2026",
+      "skillId": "aivo.music.prek.trace-sound-direction",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.music.aivo.rhythm-meter.prek.copy-one-move",
@@ -585,7 +703,7 @@
      "id": "aivo.music.prek.copy-one-move",
      "label": "Copy one clap",
      "graph": "k12w5-prek-music",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [],
      "entryPoint": true
@@ -594,19 +712,16 @@
    "templates": [],
    "boundPackIds": [
     "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
    ],
    "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.music.prek.copy-one-move#0:easier",
-     "aivo.music.prek.copy-one-move#0:on_level",
-     "aivo.music.prek.copy-one-move#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
     "reviewedPhasesAnywhere": [
@@ -644,44 +759,13 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound",
-      "packGradeBand": "PRE_K",
-      "exactGrade": true,
-      "review": {
-       "reviewerId": "curriculum-review@aivolearning.com",
-       "reviewedAt": "2026-11-08T00:00:00Z"
-      },
-      "responseModes": [
-       "aac_symbol",
-       "eye_gaze",
-       "gesture",
-       "manipulation",
-       "pointing",
-       "selection",
-       "single_word",
-       "verbal"
-      ],
-      "activityTypes": [
-       "multiple_choice",
-       "narration",
-       "tap"
-      ],
-      "scorers": {
-       "choiceKeyed": 5,
-       "voiceKeyed": 0,
-       "rubric": 2,
-       "freeForm": 0,
-       "activities": 8
-      }
+      "plannerStandard": "bound"
      }
     ]
    },
-   "graphServable": false,
-   "classification": "loop_bound",
-   "missing": [
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.music.aivo.rhythm-meter.prek.move-fast-slow",
@@ -694,7 +778,7 @@
      "id": "aivo.music.prek.move-fast-slow",
      "label": "Move fast and slow with the music",
      "graph": "k12w5-prek-music",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.music.prek.pat-steady-beat"
@@ -705,33 +789,60 @@
    "templates": [],
    "boundPackIds": [
     "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
    ],
    "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.music.prek.move-fast-slow#0:easier",
-     "aivo.music.prek.move-fast-slow#0:on_level",
-     "aivo.music.prek.move-fast-slow#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "music-prek-protocols-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "music-prek-protocols-fall-2026",
+      "source": "default:music-prek-protocols-fall-2026",
+      "skillId": "aivo.music.prek.move-fast-slow",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.music.aivo.rhythm-meter.prek.pat-steady-beat",
@@ -744,7 +855,7 @@
      "id": "aivo.music.prek.pat-steady-beat",
      "label": "Pat the beat",
      "graph": "k12w5-prek-music",
-     "graphStatus": "draft",
+     "graphStatus": "reviewed",
      "evidenceStatements": 1,
      "prerequisites": [
       "aivo.music.prek.copy-one-move"
@@ -755,33 +866,60 @@
    "templates": [],
    "boundPackIds": [
     "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
    ],
    "boundExactGrade": true,
    "items": {
-    "complete": false,
-    "missingSlots": [
-     "aivo.music.prek.pat-steady-beat#0:easier",
-     "aivo.music.prek.pat-steady-beat#0:on_level",
-     "aivo.music.prek.pat-steady-beat#0:harder"
-    ],
-    "missingCount": 3
+    "complete": true,
+    "missingSlots": [],
+    "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "music-prek-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "music-prek-fall-2026",
+      "source": "default:music-prek-fall-2026",
+      "skillId": "aivo.music.prek.pat-steady-beat",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
-   "graphServable": false,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
-    "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)"
-   ]
+   "graphServable": true,
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.music.aivo.composition.k.create-sound-pattern",
@@ -807,6 +945,7 @@
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "cadence-music-k2-starter"
    ],
    "boundExactGrade": true,
@@ -851,6 +990,7 @@
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "cadence-music-k2-starter"
    ],
    "boundExactGrade": true,
@@ -893,6 +1033,7 @@
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "cadence-music-k2-starter"
    ],
    "boundExactGrade": true,
@@ -937,6 +1078,7 @@
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "cadence-music-k2-starter"
    ],
    "boundExactGrade": true,
@@ -981,6 +1123,7 @@
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "cadence-music-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1025,6 +1168,7 @@
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "cadence-music-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1067,6 +1211,7 @@
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "cadence-music-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1109,6 +1254,7 @@
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "cadence-music-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1154,6 +1300,7 @@
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "cadence-music-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1198,6 +1345,7 @@
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "cadence-music-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1240,6 +1388,7 @@
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "cadence-music-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1284,6 +1433,7 @@
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "cadence-music-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1328,6 +1478,7 @@
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "cadence-music-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1373,6 +1524,7 @@
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "cadence-music-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1415,6 +1567,7 @@
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "cadence-music-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1457,6 +1610,7 @@
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "cadence-music-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1500,6 +1654,7 @@
    "templates": [],
    "boundPackIds": [
     "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -1544,6 +1699,7 @@
    "templates": [],
    "boundPackIds": [
     "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -1588,6 +1744,7 @@
    "templates": [],
    "boundPackIds": [
     "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -1633,6 +1790,7 @@
    "templates": [],
    "boundPackIds": [
     "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -1677,6 +1835,7 @@
    "templates": [],
    "boundPackIds": [
     "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -1722,6 +1881,7 @@
    "templates": [],
    "boundPackIds": [
     "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -1767,6 +1927,7 @@
    "templates": [],
    "boundPackIds": [
     "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -1811,6 +1972,7 @@
    "templates": [],
    "boundPackIds": [
     "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -1856,6 +2018,7 @@
    "templates": [],
    "boundPackIds": [
     "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -1901,6 +2064,7 @@
    "templates": [],
    "boundPackIds": [
     "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -1945,6 +2109,7 @@
    "templates": [],
    "boundPackIds": [
     "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -1989,6 +2154,7 @@
    "templates": [],
    "boundPackIds": [
     "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -2033,6 +2199,7 @@
    "templates": [],
    "boundPackIds": [
     "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -2077,6 +2244,7 @@
    "templates": [],
    "boundPackIds": [
     "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -2122,6 +2290,7 @@
    "templates": [],
    "boundPackIds": [
     "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -2166,6 +2335,7 @@
    "templates": [],
    "boundPackIds": [
     "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -2211,6 +2381,7 @@
    "templates": [],
    "boundPackIds": [
     "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -2256,6 +2427,7 @@
    "templates": [],
    "boundPackIds": [
     "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -2301,6 +2473,7 @@
    "templates": [],
    "boundPackIds": [
     "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -2346,6 +2519,7 @@
    "templates": [],
    "boundPackIds": [
     "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -2390,6 +2564,7 @@
    "templates": [],
    "boundPackIds": [
     "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -2435,6 +2610,7 @@
    "templates": [],
    "boundPackIds": [
     "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -2480,6 +2656,7 @@
    "templates": [],
    "boundPackIds": [
     "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -2525,6 +2702,7 @@
    "templates": [],
    "boundPackIds": [
     "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -2569,6 +2747,7 @@
    "templates": [],
    "boundPackIds": [
     "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -2614,6 +2793,7 @@
    "templates": [],
    "boundPackIds": [
     "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -2658,6 +2838,7 @@
    "templates": [],
    "boundPackIds": [
     "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -2704,6 +2885,7 @@
    "templates": [],
    "boundPackIds": [
     "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -2749,6 +2931,7 @@
    "templates": [],
    "boundPackIds": [
     "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -2793,6 +2976,7 @@
    "templates": [],
    "boundPackIds": [
     "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -2838,6 +3022,7 @@
    "templates": [],
    "boundPackIds": [
     "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -2882,6 +3067,7 @@
    "templates": [],
    "boundPackIds": [
     "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -2926,6 +3112,7 @@
    "templates": [],
    "boundPackIds": [
     "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -2970,6 +3157,7 @@
    "templates": [],
    "boundPackIds": [
     "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -3015,6 +3203,7 @@
    "templates": [],
    "boundPackIds": [
     "music-prek-fall-2026",
+    "music-prek-protocols-fall-2026",
     "music-k-fall-2026",
     "music-k2-fall-2026",
     "cadence-music-k2-starter"
@@ -3685,32 +3874,7 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound",
-      "packGradeBand": "3",
-      "exactGrade": true,
-      "review": {
-       "reviewerId": "curriculum-review@aivolearning.com",
-       "reviewedAt": "2026-11-07T00:00:00Z"
-      },
-      "responseModes": [
-       "drawing",
-       "eye_gaze",
-       "pointing",
-       "selection"
-      ],
-      "activityTypes": [
-       "draw",
-       "multiple_choice",
-       "narration",
-       "tap"
-      ],
-      "scorers": {
-       "choiceKeyed": 5,
-       "voiceKeyed": 0,
-       "rubric": 2,
-       "freeForm": 0,
-       "activities": 8
-      }
+      "plannerStandard": "bound"
      }
     ]
    },
@@ -4160,32 +4324,7 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound",
-      "packGradeBand": "3",
-      "exactGrade": false,
-      "review": {
-       "reviewerId": "curriculum-review@aivolearning.com",
-       "reviewedAt": "2026-11-07T00:00:00Z"
-      },
-      "responseModes": [
-       "drawing",
-       "eye_gaze",
-       "pointing",
-       "selection"
-      ],
-      "activityTypes": [
-       "draw",
-       "multiple_choice",
-       "narration",
-       "tap"
-      ],
-      "scorers": {
-       "choiceKeyed": 5,
-       "voiceKeyed": 0,
-       "rubric": 2,
-       "freeForm": 0,
-       "activities": 8
-      }
+      "plannerStandard": "bound"
      }
     ]
    },
@@ -5013,32 +5152,7 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound",
-      "packGradeBand": "3",
-      "exactGrade": false,
-      "review": {
-       "reviewerId": "curriculum-review@aivolearning.com",
-       "reviewedAt": "2026-11-07T00:00:00Z"
-      },
-      "responseModes": [
-       "drawing",
-       "eye_gaze",
-       "pointing",
-       "selection"
-      ],
-      "activityTypes": [
-       "draw",
-       "multiple_choice",
-       "narration",
-       "tap"
-      ],
-      "scorers": {
-       "choiceKeyed": 5,
-       "voiceKeyed": 0,
-       "rubric": 2,
-       "freeForm": 0,
-       "activities": 8
-      }
+      "plannerStandard": "bound"
      }
     ]
    },
@@ -5937,35 +6051,7 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content",
-      "packGradeBand": "6",
-      "exactGrade": true,
-      "review": {
-       "reviewerId": "curriculum-review@aivolearning.com",
-       "reviewedAt": "2026-11-07T00:00:00Z"
-      },
-      "responseModes": [
-       "drawing",
-       "eye_gaze",
-       "gesture",
-       "manipulation",
-       "pointing",
-       "selection",
-       "single_word",
-       "verbal"
-      ],
-      "activityTypes": [
-       "draw",
-       "narration",
-       "tap"
-      ],
-      "scorers": {
-       "choiceKeyed": 1,
-       "voiceKeyed": 0,
-       "rubric": 1,
-       "freeForm": 0,
-       "activities": 3
-      }
+      "plannerStandard": "no_usable_content"
      }
     ]
    },
@@ -6613,35 +6699,7 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content",
-      "packGradeBand": "6",
-      "exactGrade": true,
-      "review": {
-       "reviewerId": "curriculum-review@aivolearning.com",
-       "reviewedAt": "2026-11-07T00:00:00Z"
-      },
-      "responseModes": [
-       "drawing",
-       "eye_gaze",
-       "gesture",
-       "manipulation",
-       "pointing",
-       "selection",
-       "single_word",
-       "verbal"
-      ],
-      "activityTypes": [
-       "multiple_choice",
-       "narration",
-       "tap"
-      ],
-      "scorers": {
-       "choiceKeyed": 2,
-       "voiceKeyed": 0,
-       "rubric": 0,
-       "freeForm": 0,
-       "activities": 3
-      }
+      "plannerStandard": "no_usable_content"
      }
     ]
    },
@@ -6747,34 +6805,7 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content",
-      "packGradeBand": "6",
-      "exactGrade": true,
-      "review": {
-       "reviewerId": "curriculum-review@aivolearning.com",
-       "reviewedAt": "2026-11-07T00:00:00Z"
-      },
-      "responseModes": [
-       "drawing",
-       "eye_gaze",
-       "gesture",
-       "manipulation",
-       "pointing",
-       "selection",
-       "single_word",
-       "verbal"
-      ],
-      "activityTypes": [
-       "multiple_choice",
-       "narration"
-      ],
-      "scorers": {
-       "choiceKeyed": 2,
-       "voiceKeyed": 0,
-       "rubric": 0,
-       "freeForm": 0,
-       "activities": 4
-      }
+      "plannerStandard": "no_usable_content"
      }
     ]
    },
@@ -6963,34 +6994,7 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content",
-      "packGradeBand": "6",
-      "exactGrade": false,
-      "review": {
-       "reviewerId": "curriculum-review@aivolearning.com",
-       "reviewedAt": "2026-11-07T00:00:00Z"
-      },
-      "responseModes": [
-       "drawing",
-       "eye_gaze",
-       "gesture",
-       "manipulation",
-       "pointing",
-       "selection",
-       "single_word",
-       "verbal"
-      ],
-      "activityTypes": [
-       "match",
-       "voice"
-      ],
-      "scorers": {
-       "choiceKeyed": 0,
-       "voiceKeyed": 0,
-       "rubric": 2,
-       "freeForm": 2,
-       "activities": 3
-      }
+      "plannerStandard": "no_usable_content"
      }
     ]
    },
@@ -7514,34 +7518,7 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content",
-      "packGradeBand": "6",
-      "exactGrade": false,
-      "review": {
-       "reviewerId": "curriculum-review@aivolearning.com",
-       "reviewedAt": "2026-11-07T00:00:00Z"
-      },
-      "responseModes": [
-       "drawing",
-       "eye_gaze",
-       "gesture",
-       "manipulation",
-       "pointing",
-       "selection",
-       "single_word",
-       "verbal"
-      ],
-      "activityTypes": [
-       "multiple_choice",
-       "narration"
-      ],
-      "scorers": {
-       "choiceKeyed": 2,
-       "voiceKeyed": 0,
-       "rubric": 0,
-       "freeForm": 0,
-       "activities": 3
-      }
+      "plannerStandard": "no_usable_content"
      }
     ]
    },
@@ -7693,35 +7670,7 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content",
-      "packGradeBand": "6",
-      "exactGrade": false,
-      "review": {
-       "reviewerId": "curriculum-review@aivolearning.com",
-       "reviewedAt": "2026-11-07T00:00:00Z"
-      },
-      "responseModes": [
-       "drawing",
-       "eye_gaze",
-       "gesture",
-       "manipulation",
-       "pointing",
-       "selection",
-       "single_word",
-       "verbal"
-      ],
-      "activityTypes": [
-       "drag_drop",
-       "multiple_choice",
-       "narration"
-      ],
-      "scorers": {
-       "choiceKeyed": 3,
-       "voiceKeyed": 0,
-       "rubric": 1,
-       "freeForm": 0,
-       "activities": 6
-      }
+      "plannerStandard": "no_usable_content"
      }
     ]
    },
@@ -7825,32 +7774,7 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content",
-      "packGradeBand": "6",
-      "exactGrade": false,
-      "review": {
-       "reviewerId": "curriculum-review@aivolearning.com",
-       "reviewedAt": "2026-11-07T00:00:00Z"
-      },
-      "responseModes": [
-       "drawing",
-       "manipulation",
-       "pointing",
-       "selection",
-       "single_word",
-       "verbal"
-      ],
-      "activityTypes": [
-       "multiple_choice",
-       "voice"
-      ],
-      "scorers": {
-       "choiceKeyed": 1,
-       "voiceKeyed": 0,
-       "rubric": 1,
-       "freeForm": 1,
-       "activities": 2
-      }
+      "plannerStandard": "no_usable_content"
      }
     ]
    },
@@ -8247,33 +8171,7 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content",
-      "packGradeBand": "6",
-      "exactGrade": false,
-      "review": {
-       "reviewerId": "curriculum-review@aivolearning.com",
-       "reviewedAt": "2026-11-07T00:00:00Z"
-      },
-      "responseModes": [
-       "drawing",
-       "eye_gaze",
-       "gesture",
-       "manipulation",
-       "pointing",
-       "selection",
-       "single_word",
-       "verbal"
-      ],
-      "activityTypes": [
-       "multiple_choice"
-      ],
-      "scorers": {
-       "choiceKeyed": 2,
-       "voiceKeyed": 0,
-       "rubric": 0,
-       "freeForm": 0,
-       "activities": 2
-      }
+      "plannerStandard": "no_usable_content"
      }
     ]
    },
@@ -8792,33 +8690,7 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound",
-      "packGradeBand": "9",
-      "exactGrade": true,
-      "review": {
-       "reviewerId": "curriculum-review@aivolearning.com",
-       "reviewedAt": "2026-11-07T00:00:00Z"
-      },
-      "responseModes": [
-       "drawing",
-       "eye_gaze",
-       "manipulation",
-       "selection"
-      ],
-      "activityTypes": [
-       "draw",
-       "match",
-       "multiple_choice",
-       "narration",
-       "tap"
-      ],
-      "scorers": {
-       "choiceKeyed": 5,
-       "voiceKeyed": 0,
-       "rubric": 2,
-       "freeForm": 0,
-       "activities": 9
-      }
+      "plannerStandard": "bound"
      }
     ]
    },
@@ -9264,33 +9136,7 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound",
-      "packGradeBand": "9",
-      "exactGrade": false,
-      "review": {
-       "reviewerId": "curriculum-review@aivolearning.com",
-       "reviewedAt": "2026-11-07T00:00:00Z"
-      },
-      "responseModes": [
-       "drawing",
-       "eye_gaze",
-       "manipulation",
-       "selection"
-      ],
-      "activityTypes": [
-       "draw",
-       "match",
-       "multiple_choice",
-       "narration",
-       "tap"
-      ],
-      "scorers": {
-       "choiceKeyed": 5,
-       "voiceKeyed": 0,
-       "rubric": 2,
-       "freeForm": 0,
-       "activities": 9
-      }
+      "plannerStandard": "bound"
      }
     ]
    },
@@ -10199,33 +10045,7 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound",
-      "packGradeBand": "9",
-      "exactGrade": false,
-      "review": {
-       "reviewerId": "curriculum-review@aivolearning.com",
-       "reviewedAt": "2026-11-07T00:00:00Z"
-      },
-      "responseModes": [
-       "drawing",
-       "eye_gaze",
-       "manipulation",
-       "selection"
-      ],
-      "activityTypes": [
-       "draw",
-       "match",
-       "multiple_choice",
-       "narration",
-       "tap"
-      ],
-      "scorers": {
-       "choiceKeyed": 5,
-       "voiceKeyed": 0,
-       "rubric": 2,
-       "freeForm": 0,
-       "activities": 9
-      }
+      "plannerStandard": "bound"
      }
     ]
    },
@@ -10888,33 +10708,7 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound",
-      "packGradeBand": "9",
-      "exactGrade": false,
-      "review": {
-       "reviewerId": "curriculum-review@aivolearning.com",
-       "reviewedAt": "2026-11-07T00:00:00Z"
-      },
-      "responseModes": [
-       "drawing",
-       "eye_gaze",
-       "manipulation",
-       "selection"
-      ],
-      "activityTypes": [
-       "draw",
-       "match",
-       "multiple_choice",
-       "narration",
-       "tap"
-      ],
-      "scorers": {
-       "choiceKeyed": 5,
-       "voiceKeyed": 0,
-       "rubric": 2,
-       "freeForm": 0,
-       "activities": 9
-      }
+      "plannerStandard": "bound"
      }
     ]
    },

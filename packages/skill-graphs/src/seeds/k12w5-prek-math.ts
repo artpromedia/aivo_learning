@@ -1,7 +1,7 @@
 import { preKGraph } from "./k12w5-prek-shared.js";
 
 /**
- * DRAFT. Provenance: ai_drafted. Reviewer: null. See k12w5-prek-shared.ts
+ * Provenance: ai_drafted; owner-approved 2026-11-08 (see k12w5-prek-shared.ts). See k12w5-prek-shared.ts
  * for the observation ladder every evidence statement is recorded against.
  * Quantities stay at 1–3 (subitizing range) except where the universe entry
  * says 4; no counting is timed.

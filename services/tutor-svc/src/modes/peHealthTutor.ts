@@ -28,8 +28,7 @@ export const peHealthTutor: TutorDefinition = defineTutor({
   gradeBands: ["PRE_K", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
   functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"],
   skillGraphRefs: [
-    // K12-5 PreK repair graph (draft until early-childhood review); gives the
-    // planner the PreK objectives the PRE_K pack teaches.
+    // K12-5 PreK repair graph(s), owner-approved 2026-11-08.
     "k12w5-prek-physical-education",
     "prek-pe-health-foundations",
     "shape-pe-health-k2",
@@ -39,10 +38,9 @@ export const peHealthTutor: TutorDefinition = defineTutor({
     "k12w2-physical-education-9-12",
   ],
   defaultContentPackRefs: [
-    // K12-5 B09: the PRE_K-labelled pack leads for PreK learners; the K-2 packs
-    // remain the in-group fallback and are never relabelled as PreK.
-    // coverageMatrix.PRE_K stays scaffold until the graph is reviewed.
-    "pe-health-prek-fall-2026",
+    // K12-5: PRE_K-labelled pack(s) lead for PreK learners; the K-2 packs stay as
+    // the in-group fallback and are never relabelled as PreK.
+    "pe-health-prek-fall-2026", "pe-health-prek-protocols-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
     "pe-health-3-5-fall-2026",
@@ -58,7 +56,7 @@ export const peHealthTutor: TutorDefinition = defineTutor({
   // the 0.1.0-draft foundations graph. Provenance + operator-ratification
   // posture: docs/quality/tutor-k12-completion-program.md.
   coverageMatrix: {
-    PRE_K: "scaffold",
+    PRE_K: "authored",
     K: "authored",
     "1": "authored",
     "2": "authored",

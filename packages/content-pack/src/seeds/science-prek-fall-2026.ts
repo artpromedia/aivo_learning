@@ -1,60 +1,377 @@
 /**
- * Science, PreK — Fall 2026 (K12-5 B09, Spark).
+ * Science, PreK — Fall 2026 (K12-5, Spark).
  *
- * First PRE_K-labelled Spark pack, on the draft `k12w5-prek-science` repair
- * graph (early-childhood specialist review pending). One play routine, the
- * Feely Tray and Roll Table: a tray of safe materials (sandpaper square,
- * silk scrap, pine cone, smooth stone), two sorting trays, a big ball, a
- * toy car and a soft block, and three outcome cards.
- *
+ * The Discovery Tray: a low tray of safe materials (a smooth stone, a
+ * pine cone, a sandpaper square, a silk scrap), a ball, a toy car, a soft
+ * block, and picture cards. Three skills from `k12w5-prek-science`:
  *   1. aivo.science.prek.explore-with-senses — handle a material with two
- *      senses, then put it in the rough or smooth tray;
- *   2. aivo.science.prek.push-pull-and-watch — push, pull, roll or drop a
- *      safe object and show what it did with an outcome card;
- *   3. aivo.science.prek.sort-by-feel — sort six everyday objects into the
- *      hard bin and the soft bin.
+ *      senses and place it in the rough or smooth tray;
+ *   2. aivo.science.prek.push-pull-and-watch — push, pull, roll or drop an
+ *      object and show what it did;
+ *   3. aivo.science.prek.sort-living-not-living — sort picture cards into
+ *      living and not-living.
  *
- * Every prompt is read aloud by an adult beside real objects; the screen
- * mirrors the table. Checks are observations on the PreK ladder (see
- * prek-shared.ts); the learner's own observation is recorded and the adult
- * never records a result the learner did not indicate. Declining to touch
- * a material is "not observed", never failure. Nothing is timed.
+ * Observations are the learner's own: the adult never records a result the
+ * learner did not indicate. All materials are non-toxic and above choke size.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
-import {
-  PREK_DEFAULT_ADAPTATIONS,
-  PREK_K12W5_DATE,
-  PREK_ORIENTATION_TAG,
-  preKAccuracyCriterion,
-  preKChoices,
-  preKLevelAdaptations,
-  preKObservationCriterion,
-  preKPlayFactory,
-  sealPreKPack,
-} from "./prek-shared.js";
+import { PREK_DATE, choices, labeledCards, observationRubric, play, prekLevelAdaptations, sceneBoard, sealPreKPack } from "./prek-shared.js";
 
 const senses = "aivo.science.prek.explore-with-senses";
 const pushPull = "aivo.science.prek.push-pull-and-watch";
-const sortFeel = "aivo.science.prek.sort-by-feel";
-
-const TRAYS_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 120"><rect width="320" height="120" fill="#fff"/><rect x="10" y="20" width="140" height="80" rx="10" fill="#f6e7c1" stroke="#8a6d3b" stroke-width="3"/><rect x="170" y="20" width="140" height="80" rx="10" fill="#dcecf9" stroke="#3b6d8a" stroke-width="3"/><g fill="#8a6d3b"><circle cx="40" cy="50" r="3"/><circle cx="60" cy="70" r="3"/><circle cx="90" cy="45" r="3"/><circle cx="110" cy="75" r="3"/><circle cx="75" cy="58" r="3"/><circle cx="125" cy="55" r="3"/></g><path d="M190 60 q30 -20 60 0 t60 0" stroke="#3b6d8a" stroke-width="3" fill="none"/></svg>`;
-const MATERIALS_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 110"><rect width="320" height="110" fill="#fff"/><rect x="15" y="25" width="60" height="60" fill="#c9a66b" stroke="#6b4e1e" stroke-width="2"/><g fill="#6b4e1e"><circle cx="30" cy="40" r="2"/><circle cx="50" cy="55" r="2"/><circle cx="65" cy="40" r="2"/><circle cx="35" cy="70" r="2"/><circle cx="60" cy="75" r="2"/></g><path d="M95 30 q30 -15 60 0 q-10 30 0 55 q-30 15 -60 0 q10 -25 0 -55z" fill="#d8b4e2" stroke="#7a4e8a" stroke-width="2"/><path d="M200 85 l25 -60 l25 60z" fill="#8b5a2b" stroke="#4a2e10" stroke-width="2"/><g fill="#5c3a16"><circle cx="225" cy="55" r="4"/><circle cx="215" cy="70" r="4"/><circle cx="235" cy="70" r="4"/></g><ellipse cx="285" cy="62" rx="25" ry="18" fill="#9aa5ad" stroke="#4d5861" stroke-width="2"/></svg>`;
-const ROLL_TOYS_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 110"><rect width="320" height="110" fill="#fff"/><circle cx="60" cy="60" r="34" fill="#e05252" stroke="#8a2a2a" stroke-width="3"/><path d="M30 50 q30 20 60 0" stroke="#8a2a2a" stroke-width="3" fill="none"/><rect x="120" y="48" width="80" height="30" rx="6" fill="#4a90d9" stroke="#1f4e85" stroke-width="3"/><rect x="138" y="30" width="44" height="20" rx="4" fill="#9cc4ee" stroke="#1f4e85" stroke-width="3"/><circle cx="140" cy="82" r="10" fill="#333"/><circle cx="180" cy="82" r="10" fill="#333"/><rect x="235" y="30" width="60" height="60" rx="12" fill="#f4d35e" stroke="#9a7b10" stroke-width="3"/></svg>`;
-const OUTCOME_CARDS_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 120"><rect width="330" height="120" fill="#fff"/><g stroke="#333" stroke-width="2"><rect x="10" y="10" width="100" height="100" rx="8" fill="#fff"/><rect x="115" y="10" width="100" height="100" rx="8" fill="#fff"/><rect x="220" y="10" width="100" height="100" rx="8" fill="#fff"/></g><circle cx="40" cy="60" r="14" fill="#e05252"/><path d="M60 60 h30" stroke="#333" stroke-width="3"/><path d="M85 52 l10 8 l-10 8" stroke="#333" stroke-width="3" fill="none"/><circle cx="150" cy="60" r="14" fill="#4a90d9"/><rect x="185" y="30" width="8" height="60" fill="#333"/><rect x="255" y="30" width="30" height="30" rx="6" fill="#f4d35e"/><path d="M270 65 v25" stroke="#333" stroke-width="3"/><path d="M262 82 l8 10 l8 -10" stroke="#333" stroke-width="3" fill="none"/></svg>`;
-const BINS_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 120"><rect width="320" height="120" fill="#fff"/><path d="M20 30 h120 l-10 80 h-100z" fill="#b8c4ce" stroke="#4d5861" stroke-width="3"/><rect x="55" y="48" width="50" height="30" rx="4" fill="#5c6f7f" stroke="#2d3a44" stroke-width="2"/><path d="M180 30 h120 l-10 80 h-100z" fill="#f7d9e3" stroke="#8a3b5a" stroke-width="3"/><ellipse cx="240" cy="65" rx="32" ry="18" fill="#f2a7c0" stroke="#8a3b5a" stroke-width="2"/></svg>`;
+const living = "aivo.science.prek.sort-living-not-living";
+const CTX = "discovery-tray";
 
 const assets: Asset[] = [
-  { id: "rough-smooth-trays", kind: "inline_svg", src: TRAYS_SVG, alt: "Two sorting trays side by side: a tan tray dotted with grit for rough things, and a pale blue tray with a smooth wave for smooth things." },
-  { id: "feely-materials", kind: "inline_svg", src: MATERIALS_SVG, alt: "Four safe materials in a row: a sandpaper square, a purple silk scrap, a brown pine cone and a grey smooth stone." },
-  { id: "roll-toys", kind: "inline_svg", src: ROLL_TOYS_SVG, alt: "Three toys in a row: a big red ball, a blue toy car and a yellow soft block." },
-  { id: "outcome-cards", kind: "inline_svg", src: OUTCOME_CARDS_SVG, alt: "Three outcome cards: a ball with an arrow for rolled, a ball against a wall for stopped, and a block with a down arrow for fell." },
-  { id: "hard-soft-bins", kind: "inline_svg", src: BINS_SVG, alt: "Two bins: a grey bin with a picture of a hard block, and a pink bin with a picture of a soft cushion." },
+  labeledCards("materials", [{ label: "Stone", fill: "#cfd3d8" }, { label: "Pine cone", fill: "#c98b4a" }, { label: "Sandpaper", fill: "#e9d2b4" }, { label: "Silk", fill: "#e2c2f0" }], "Four safe materials on the discovery tray: a smooth stone, a pine cone, a sandpaper square and a silk scrap."),
+  sceneBoard("rough-smooth", "Rough or smooth?", [{ label: "Rough", fill: "#f3e3c3" }, { label: "Smooth", fill: "#dce9f7" }], "Two sorting trays labeled Rough and Smooth."),
+  labeledCards("movers", [{ label: "Ball", fill: "#e05252" }, { label: "Car", fill: "#4a90d9" }, { label: "Soft block", fill: "#9c6" }], "Three things to move: a ball, a toy car and a soft block."),
+  labeledCards("what-happened", [{ label: "Rolled", fill: "#eef4f1" }, { label: "Stopped", fill: "#eef4f1" }, { label: "Fell", fill: "#eef4f1" }], "Three outcome cards: rolled, stopped, fell."),
+  sceneBoard("living-sort", "Living or not living?", [{ label: "Living", fill: "#d4edda" }, { label: "Not living", fill: "#e8e8e8" }], "Two sorting mats labeled Living and Not living."),
+  labeledCards("sort-cards", [{ label: "Bird", fill: "#d4edda" }, { label: "Rock", fill: "#e8e8e8" }, { label: "Plant", fill: "#d4edda" }, { label: "Cup", fill: "#e8e8e8" }], "Four picture cards: a bird, a rock, a plant and a cup."),
 ];
 
-const play = preKPlayFactory({
-  contextTag: "context:feely-tray",
-  realObjects: "Real sandpaper, silk, a pine cone, a smooth stone, a big ball, a toy car and a soft block too large to swallow are laid out on the mat before each prompt",
-});
+const activities: Activity[] = [
+  play({
+    id: "science-prek-orient", title: "Welcome to the discovery tray",
+    skillId: senses, type: "narration", phase: "instruction", difficulty: "intro",
+    assetRefs: ["materials"],
+    prompt: "Adult: set the tray in front of the child. 'These are things to explore. You can touch, look and listen.' Today you only watch: does the child handle a material with more than one sense and put it in a tray, make an object move and show what it did, and sort living from not-living pictures? Record independent, prompted, partner-assisted or not observed. Not observed describes today, not the child.",
+  }, [
+    "Adult: tray in front of the child. 'Touch, look, listen.' Today we only watch.",
+    "Adult: 'Explore.' Tray in reach.",
+    "Adult: tray within reach; let the child touch or look. Nothing to answer yet.",
+    "Set the tray on the mat and let the learner explore any material. Record engagement only.",
+  ], CTX),
+
+  // ── explore with senses ──
+  play({
+    id: "science-prek-senses-instruction", title: "Look, touch, listen, then sort",
+    skillId: senses, type: "narration", phase: "instruction", difficulty: "intro",
+    assetRefs: ["materials", "rough-smooth"],
+    prompt: "Adult: pick up the sandpaper. 'I look: it is speckled. I touch: scratchy! I listen: scritch-scratch when I rub it.' Put it in the Rough tray. Pick up the stone. 'I look: shiny. I touch: slippery and smooth. I listen: quiet.' Smooth tray. 'Two senses, then a tray.'",
+  }, [
+    "Adult: sandpaper: look, touch, listen, Rough tray. Stone: look, touch, listen, Smooth tray.",
+    "Adult: 'Scratchy. Rough.' 'Smooth.'",
+    "Adult: rub each material on your own hand, then place it in a tray, slowly.",
+    "Rub the sandpaper and stone on your own hand, then place each in its tray. Offer each to the learner's hand only if they reach. Record engagement.",
+  ], CTX),
+  play({
+    id: "science-prek-senses-guided", title: "Feel the pine cone",
+    skillId: senses, type: "tap", phase: "guided_practice", difficulty: "intro",
+    assetRefs: ["materials", "rough-smooth"],
+    prompt: "Adult: hand over the pine cone and say 'Feel it. Which tray?' Wait. If needed, rub it gently on the child's hand and name the feel, then record prompted.",
+    choices: choices(["Rough", "Smooth"], 0),
+  }, [
+    "Adult: pine cone in hand. 'Which tray?' Wait. Rub and name only if needed.",
+    "Adult: 'Feel. Which tray?'",
+    "Adult: pine cone in the child's hand or lap; a look or reach toward a tray is the answer.",
+    "Place the pine cone in reach; after the learner touches it, wait for a reach toward a tray. Record the level.",
+  ], CTX),
+  play({
+    id: "science-prek-senses-independent", title: "Sort four materials",
+    skillId: senses, type: "tap", phase: "independent_practice", difficulty: "core",
+    assetRefs: ["materials", "rough-smooth"],
+    prompt: "Adult: offer the four materials one at a time with only 'Which tray?' Record independent when the child explores each with two senses and places three of four correctly with no cue. Then ask which was the smoothest.",
+    choices: choices(["Silk", "Pine cone", "Sandpaper"], 0),
+  }, [
+    "Adult: one material at a time. 'Which tray?' Wait.",
+    "Adult: 'Which tray?' Four times.",
+    "Adult: each material in reach, trays fixed; reach or gaze toward a tray counts.",
+    "Offer each material in turn and wait for a reach toward a tray. Record each level.",
+  ], CTX),
+  play({
+    id: "science-prek-senses-independent-match", title: "Match the feel word",
+    skillId: senses, type: "match", phase: "independent_practice", difficulty: "core",
+    assetRefs: ["materials"],
+    prompt: "Adult: after exploring, say a feel word, 'scratchy', 'soft', 'hard', and let the child place or point to the material that feels that way.",
+    choices: [
+      { id: "f-sand", label: "Scratchy", value: "Sandpaper", correct: true },
+      { id: "f-silk", label: "Soft", value: "Silk", correct: true },
+      { id: "f-stone", label: "Hard", value: "Stone", correct: true },
+    ],
+  }, [
+    "Adult: 'Scratchy. Which one?' Then soft, then hard.",
+    "Adult: 'Scratchy?'",
+    "Adult: materials in fixed places; a reach or look is the answer.",
+    "Say each feel word and wait for a reach toward a material. Record each level.",
+  ], CTX),
+  play({
+    id: "science-prek-senses-formative", title: "Two senses, then a tray?",
+    skillId: senses, type: "multiple_choice", phase: "formative_check", difficulty: "core",
+    assetRefs: ["rough-smooth"],
+    prompt: "Adult: hand over the silk and wait. If the child looks and touches, then places it in Smooth alone, push-and-pull play comes next. If it goes in a tray without exploring, more sensory tray time first. Record the observation level.",
+    choices: choices(["Explored, then Smooth alone", "Placed after I named the feel", "Did not touch it today"], 0),
+    rubric: observationRubric(
+      ["explores a material and sorts it by feel", "Handles or examines with two senses and places in the correct tray after 'which tray?' alone", "Places correctly after the adult rubs the material on their hand and names the feel."],
+      ["sorted", "Materials placed in the matching tray.", "Fewer than two of four.", "Two of four.", "Three or four of four."],
+    ),
+  }, [
+    "Adult: silk. 'Which tray?' Wait.",
+    "Adult: 'Which tray?'",
+    "Adult: silk in reach; wait for a reach toward a tray.",
+    "Offer the silk and wait. Record the level.",
+  ], CTX),
+  play({
+    id: "science-prek-senses-reteach", title: "Feel with your cheek",
+    skillId: senses, type: "narration", phase: "reteach", difficulty: "intro",
+    assetRefs: ["materials"],
+    prompt: "Adult: if hands are not telling the difference, try the cheek or the arm, where skin is more sensitive. Gently touch the silk to your own cheek: 'Smooth.' Then the sandpaper, lightly, to your arm: 'Rough.' Offer the same to the child, only if they lean in. Then back to hands and trays.",
+  }, [
+    "Adult: silk on your cheek, 'smooth'. Sandpaper on your arm, 'rough'. Offer only if the child leans in.",
+    "Adult: cheek. 'Smooth.' Arm. 'Rough.'",
+    "Adult: model cheek and arm slowly; offer without touching unless the child leans in.",
+    "Touch each material to your own cheek or arm and name it; offer to the learner's arm only on their lean-in. Record engagement.",
+  ], CTX),
+  play({
+    id: "science-prek-senses-transfer", title: "Rough or smooth at the park",
+    skillId: senses, type: "tap", phase: "transfer", difficulty: "stretch",
+    tags: ["context:park-walk"],
+    assetRefs: ["rough-smooth"],
+    prompt: "Adult, on a walk: touch tree bark and a smooth bench together. 'Rough or smooth?' Wait for the child to say, sign or point to the matching card.",
+    choices: choices(["Rough", "Smooth"], 0),
+  }, [
+    "Adult: bark. 'Rough or smooth?' Wait.",
+    "Adult: 'Bark. Rough? Smooth?'",
+    "Adult: two cards in hand; a look or reach is the answer.",
+    "Guide to the bark only if the learner reaches; wait for a reach toward a card. Record the level.",
+  ], CTX),
+  play({
+    id: "science-prek-senses-summative", title: "Sort the whole tray",
+    skillId: senses, type: "tap", phase: "summative", difficulty: "core",
+    assetRefs: ["materials", "rough-smooth"],
+    prompt: "Adult: offer all four materials one at a time with only 'Which tray?' Explored with two senses and three of four placed correctly with no cue is the skill demonstrated. Record the observation level for the set.",
+    choices: choices(["Three or four sorted alone", "Two sorted", "Sorted only after I named the feel"], 0),
+    rubric: observationRubric(
+      ["explores and sorts the tray's materials", "Explores each with two senses and places three or four of four correctly after 'which tray?' alone", "Places correctly after the adult names the feel."],
+      ["placed", "Materials in the matching tray.", "Fewer than two.", "Two.", "Three or four."],
+    ),
+  }, [
+    "Adult: four materials, one at a time. Wait each time.",
+    "Adult: 'Which tray?' Four times.",
+    "Adult: each in reach, trays fixed.",
+    "Offer each in turn and wait; record each level. Stop when the learner signals done.",
+  ], CTX),
+
+  // ── push, pull and watch ──
+  play({
+    id: "science-prek-push-instruction", title: "Push it and watch",
+    skillId: pushPull, type: "narration", phase: "instruction", difficulty: "intro",
+    assetRefs: ["movers", "what-happened"],
+    prompt: "Adult: put the ball on the table. 'I push.' Push it gently. 'It rolled!' Hold up the Rolled card. Put the soft block on the edge. 'I push.' It drops. 'It fell!' Fell card. Pull the car with a string. 'It came to me and stopped.' Stopped card. 'Make it move, then show what it did.'",
+  }, [
+    "Adult: push the ball, 'rolled', card. Push the block off the edge, 'fell', card. Pull the car, 'stopped', card.",
+    "Adult: 'Push. Rolled!' 'Push. Fell!'",
+    "Adult: do each action slowly and hold up the matching card each time.",
+    "Push the ball, drop the block, pull the car, holding up each outcome card. Let the learner watch, reach or pass.",
+  ], CTX),
+  play({
+    id: "science-prek-push-guided", title: "What did the ball do?",
+    skillId: pushPull, type: "tap", phase: "guided_practice", difficulty: "intro",
+    assetRefs: ["what-happened"],
+    prompt: "Adult: let the child push the ball (or push it together). 'What did it do?' Hold out the three cards and wait.",
+    choices: choices(["Rolled", "Stopped", "Fell"], 0),
+  }, [
+    "Adult: push the ball together. 'What did it do?' Three cards.",
+    "Adult: 'Push.' 'What did it do?'",
+    "Adult: the ball is pushed; cards in fixed places; a look or reach is the answer.",
+    "Place the ball under the learner's hand and let it roll; hold out the three cards and wait. Record the level.",
+  ], CTX),
+  play({
+    id: "science-prek-push-independent", title: "Move it and tell me",
+    skillId: pushPull, type: "tap", phase: "independent_practice", difficulty: "core",
+    assetRefs: ["movers", "what-happened"],
+    prompt: "Adult: set out the ball, the car and the block and say only 'Make one move. Then show me what it did.' Record independent when the child acts on an object and picks the card that matches what happened, with no cue, on two of three objects.",
+    choices: choices(["Fell", "Rolled", "Stopped"], 0),
+  }, [
+    "Adult: 'Make one move. Show me what it did.' Wait. Repeat the action slowly only if needed and record prompted.",
+    "Adult: 'Move it. What did it do?'",
+    "Adult: objects and cards in reach; action plus a look at a card counts.",
+    "Objects in reach; wait for an action, then hold out the cards. Record the level.",
+  ], CTX),
+  play({
+    id: "science-prek-push-independent-match", title: "Match each thing to what it did",
+    skillId: pushPull, type: "match", phase: "independent_practice", difficulty: "core",
+    assetRefs: ["movers", "what-happened"],
+    prompt: "Adult: after the child has moved all three, lay out the outcome cards and let the child place each object (or its picture) on the card for what it did.",
+    choices: [
+      { id: "mv-ball", label: "Ball", value: "Rolled", correct: true },
+      { id: "mv-block", label: "Soft block (off the edge)", value: "Fell", correct: true },
+      { id: "mv-car", label: "Car (pulled to me)", value: "Stopped", correct: true },
+    ],
+  }, [
+    "Adult: 'The ball... what did it do?' Place it on a card. Then the block and the car.",
+    "Adult: 'Ball. Which card?'",
+    "Adult: the child drags or points object-then-card for you to place.",
+    "Lay the three outcome cards; offer each object and wait for a reach toward a card. Record each level.",
+  ], CTX),
+  play({
+    id: "science-prek-push-formative", title: "Own action, own card?",
+    skillId: pushPull, type: "multiple_choice", phase: "formative_check", difficulty: "core",
+    assetRefs: ["what-happened"],
+    prompt: "Adult: hand over the car and wait. If the child pushes or pulls it and picks the matching card alone, light-and-shadow play comes next. If the card does not match, more move-and-watch turns first. Record the observation level.",
+    choices: choices(["Moved it and matched the card alone", "Matched after I repeated the action", "Did not move it today"], 0),
+    rubric: observationRubric(
+      ["moves an object and shows what it did", "Acts on the object and selects the matching outcome card after 'show me' alone", "Selects the matching card after the adult repeats the action slowly."],
+      ["match", "The card matches what the object did.", "No card or an unrelated card.", "Matches on one of three objects.", "Matches on two or three."],
+    ),
+  }, [
+    "Adult: car. Wait. 'What did it do?'",
+    "Adult: 'Car. What did it do?'",
+    "Adult: car in reach; cards fixed.",
+    "Car in reach; wait for an action, then the cards. Record the level.",
+  ], CTX),
+  play({
+    id: "science-prek-push-reteach", title: "Slow it down on the ramp",
+    skillId: pushPull, type: "narration", phase: "reteach", difficulty: "intro",
+    assetRefs: ["movers"],
+    prompt: "Adult: if it happens too fast to see, slow it down. Prop a board as a low ramp. Set the ball at the top and let go: it rolls slowly to the bottom and stops. 'Rolled... stopped.' Do it twice, then let the child release the ball. The ramp makes the rolling long enough to watch and name.",
+  }, [
+    "Adult: low ramp. Ball rolls slowly, stops. 'Rolled... stopped.' Twice. Then the child's turn.",
+    "Adult: ramp. 'Rolled. Stopped.'",
+    "Adult: release the ball slowly on the ramp twice, then set it under the child's hand at the top.",
+    "Set a low ramp and release the ball twice, naming each phase; then place the ball under the learner's hand at the top. Record engagement.",
+  ], CTX),
+  play({
+    id: "science-prek-push-transfer", title: "Push the cart at the shop",
+    skillId: pushPull, type: "tap", phase: "transfer", difficulty: "stretch",
+    tags: ["context:home-shopping-cart"],
+    assetRefs: ["what-happened"],
+    prompt: "Adult, at the shop or with a toy cart: let the child push the cart and stop. 'What did it do?' Rolled, stopped or fell, by word, sign or card.",
+    choices: choices(["Rolled", "Fell", "Stopped"], 2),
+  }, [
+    "Adult: push the cart. 'What did it do?'",
+    "Adult: 'Cart. What did it do?'",
+    "Adult: two cards in hand; a look is the answer.",
+    "Let the learner push a toy cart; hold out the cards and wait. Record the level.",
+  ], CTX),
+  play({
+    id: "science-prek-push-summative", title: "Three movers, three outcomes",
+    skillId: pushPull, type: "tap", phase: "summative", difficulty: "core",
+    assetRefs: ["movers", "what-happened"],
+    prompt: "Adult: ball, car, block, one at a time: 'Make it move. Show me what it did.' An action and a matching card on two of three with no cue is the skill demonstrated. Record the observation level for the set.",
+    choices: choices(["Two or three matched alone", "One matched", "Matched only after my repeat"], 0),
+    rubric: observationRubric(
+      ["acts on objects and shows the outcomes", "Acts on each object and selects the matching card on two or three of three after 'show me' alone", "Matches after the adult repeats the action."],
+      ["matches", "Objects whose outcome card matched.", "None.", "One.", "Two or three."],
+    ),
+  }, [
+    "Adult: three objects, one at a time. Wait each time.",
+    "Adult: 'Move it. What did it do?' Three times.",
+    "Adult: each object in reach, cards fixed.",
+    "Offer each object, wait for the action, hold out the cards; record each level. Stop when the learner signals done.",
+  ], CTX),
+
+  // ── living or not living ──
+  play({
+    id: "science-prek-living-instruction", title: "Does it grow or eat?",
+    skillId: living, type: "narration", phase: "instruction", difficulty: "intro",
+    assetRefs: ["sort-cards", "living-sort"],
+    prompt: "Adult: hold the bird card. 'A bird eats. A bird grows. A bird is living.' Living mat. Hold the rock. 'A rock does not eat. It does not grow. Not living.' Not-living mat. 'If it grows or eats, it goes on the Living mat.' Do the plant and the cup the same way.",
+  }, [
+    "Adult: bird: eats, grows, Living. Rock: no, Not living. Plant and cup the same way.",
+    "Adult: 'Bird. Living.' 'Rock. Not living.'",
+    "Adult: place each card slowly on its mat while saying one reason.",
+    "Place each of the four cards on its mat slowly with one reason each. Let the learner watch, reach or pass.",
+  ], CTX),
+  play({
+    id: "science-prek-living-guided", title: "Where does the plant go?",
+    skillId: living, type: "tap", phase: "guided_practice", difficulty: "intro",
+    assetRefs: ["living-sort"],
+    prompt: "Adult: hand over the plant card. 'Does a plant grow? Which mat?' Wait. If needed, point to the plant on the windowsill and record prompted.",
+    choices: choices(["Living", "Not living"], 0),
+  }, [
+    "Adult: plant card. 'Does it grow? Which mat?' Wait.",
+    "Adult: 'Plant. Which mat?'",
+    "Adult: card in hand, mats fixed; a look or reach toward a mat is the answer.",
+    "Place the plant card in reach beside the two mats and wait for a reach. Record the level.",
+  ], CTX),
+  play({
+    id: "science-prek-living-independent", title: "Sort four cards",
+    skillId: living, type: "tap", phase: "independent_practice", difficulty: "core",
+    assetRefs: ["sort-cards", "living-sort"],
+    prompt: "Adult: hand over the four cards one at a time with only 'Which mat?' Record independent when three of four land correctly with no cue. Then ask which card was the one that eats.",
+    choices: choices(["Bird", "Cup", "Rock"], 0),
+  }, [
+    "Adult: one card at a time. 'Which mat?' Wait. Ask 'does it grow or eat?' only if needed and record prompted.",
+    "Adult: 'Which mat?' Four times.",
+    "Adult: cards in reach, mats fixed; reach or gaze counts.",
+    "Offer each card and wait for a reach toward a mat. Record each level.",
+  ], CTX),
+  play({
+    id: "science-prek-living-independent-sort", title: "Drag them to the mats",
+    skillId: living, type: "drag_drop", phase: "independent_practice", difficulty: "core",
+    assetRefs: ["sort-cards", "living-sort"],
+    prompt: "Adult: on the screen, say only 'Sort them.' The child drags each card to a mat.",
+    choices: [
+      { id: "l-bird", label: "Bird", value: "living", correct: true },
+      { id: "l-plant", label: "Plant", value: "living", correct: true },
+      { id: "l-rock", label: "Rock", value: "not-living", correct: true },
+      { id: "l-cup", label: "Cup", value: "not-living", correct: true },
+    ],
+  }, [
+    "Adult: 'Sort them.' Wait. Ask about one card only if needed.",
+    "Adult: 'Sort.'",
+    "Adult: the child drags, or points card-then-mat for you to move.",
+    "Cards and mats on the table; wait for reaches. Record each level.",
+  ], CTX),
+  play({
+    id: "science-prek-living-formative", title: "Did the plant land on Living?",
+    skillId: living, type: "multiple_choice", phase: "formative_check", difficulty: "core",
+    assetRefs: ["living-sort"],
+    prompt: "Adult: watch where the plant card goes. Living, alone, means animal families come next. Not living means more growing-and-eating talk at the class plant first. Record the observation level.",
+    choices: choices(["Plant on Living alone", "Plant on Living after my question", "Plant on Not living"], 0),
+    rubric: observationRubric(
+      ["sorts pictures into living and not living", "Places three or four of four cards correctly after 'which mat?' alone", "Places correctly after the adult asks 'does it grow or eat?'"],
+      ["sorted", "Cards on the right mat.", "Fewer than two.", "Two.", "Three or four."],
+    ),
+  }, [
+    "Adult: plant card. 'Which mat?' Wait.",
+    "Adult: 'Plant?'",
+    "Adult: card in reach, mats fixed.",
+    "Offer the plant card and wait. Record the level.",
+  ], CTX),
+  play({
+    id: "science-prek-living-reteach", title: "Real plant, real rock",
+    skillId: living, type: "narration", phase: "reteach", difficulty: "intro",
+    assetRefs: ["living-sort"],
+    prompt: "Adult: if pictures are too far from life, use the real things. Bring the class plant and a big smooth rock to the mats. Water the plant: 'It drinks. It grows.' Put it on Living. Hold the rock: 'No drinking. No growing.' Not living. Then back to the picture cards, starting with the plant and the rock pictures.",
+  }, [
+    "Adult: real plant drinks and grows, Living. Real rock, Not living. Then the pictures.",
+    "Adult: 'Plant drinks. Living.' 'Rock. Not living.'",
+    "Adult: water the plant and place it; place the rock; then offer the two matching picture cards.",
+    "Bring the real plant and a large rock to the mats, water the plant, place both. Offer the matching cards. Record engagement.",
+  ], CTX),
+  play({
+    id: "science-prek-living-transfer", title: "Living things at the park",
+    skillId: living, type: "tap", phase: "transfer", difficulty: "stretch",
+    tags: ["context:park-walk"],
+    assetRefs: ["living-sort"],
+    prompt: "Adult, at the park: point to a dog, then a bench. 'Which one is living?' Wait for a point, word or sign.",
+    choices: choices(["Dog", "Bench"], 0),
+  }, [
+    "Adult: dog and bench. 'Which one is living?' Wait.",
+    "Adult: 'Dog? Bench? Living?'",
+    "Adult: two cards in hand; a look is the answer.",
+    "Hold out a dog card and a bench card and wait. Record the level.",
+  ], CTX),
+  play({
+    id: "science-prek-living-summative", title: "Sort six cards",
+    skillId: living, type: "tap", phase: "summative", difficulty: "core",
+    assetRefs: ["sort-cards", "living-sort"],
+    prompt: "Adult: six cards (bird, plant, child, rock, cup, car), one at a time, 'Which mat?' Five of six correct with no cue is the skill demonstrated. Record the observation level for the set.",
+    choices: choices(["Five or six sorted alone", "Three or four sorted", "Sorted only after my questions"], 0),
+    rubric: observationRubric(
+      ["sorts living and not-living pictures", "Five or six of six cards placed correctly after 'which mat?' alone", "Placed correctly after the adult asks 'does it grow or eat?'"],
+      ["correct", "Cards on the right mat.", "Fewer than three.", "Three or four.", "Five or six."],
+    ),
+  }, [
+    "Adult: six cards, one at a time. Wait each time.",
+    "Adult: 'Which mat?' Six times.",
+    "Adult: each card in reach, mats fixed.",
+    "Offer each card and wait; record each level. Stop when the learner signals done.",
+  ], CTX),
+];
 
 const draft: Omit<ContentPack, "review"> = {
   id: "science-prek-fall-2026",
@@ -66,380 +383,12 @@ const draft: Omit<ContentPack, "review"> = {
   skillGraphRefs: ["k12w5-prek-science"],
   publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivolearning.com" },
   license: "CC-BY-4.0",
-  publishedAt: PREK_K12W5_DATE,
-  defaultAdaptations: PREK_DEFAULT_ADAPTATIONS,
-  levelAdaptations: preKLevelAdaptations({
-    STANDARD: {
-      description: "An adult reads every prompt aloud at the feely tray while the screen mirrors the real materials, toys and cards; the child answers by touching, placing, pointing or saying a word. Evidence is recorded on the observation ladder and the child's own observation is what gets recorded.",
-      supports: ["adult-read prompts with real materials beside the screen", "outcome cards accepted in place of spoken descriptions"],
-    },
-    SUPPORTED: {
-      description: "One material or toy at a time, with the adult modeling the action once before each new kind of task and then waiting; choices never exceed three and any action can be repeated on request.",
-      supports: ["model-then-wait on every new task type", "one material at a time with unlimited repeats"],
-    },
-    LOW_VERBAL: {
-      description: "Pointing to a tray, bin or card or saying one word ('rough', 'soft', 'fell') is a complete answer; the adult names the choices before the child responds and never asks for a sentence.",
-      supports: ["single-word or pointing answers", "adult names each choice first"],
-    },
-    NON_VERBAL: {
-      description: "Every item is answerable by placing an object, pointing, eye gaze, reaching or pressing a picture on AAC; nothing requires speech and the trays, bins and cards stay in fixed places.",
-      supports: ["eye gaze and reaching recorded as pointing", "AAC buttons for rough, smooth, hard, soft, rolled, stopped, fell"],
-    },
-    PRE_SYMBOLIC: {
-      description: "A facilitator runs the tray with large, mouth-safe materials and the screen only mirrors the table. The learner's reach, touch, push or placement is the response; the facilitator records independent, prompted, partner-assisted or not observed before offering any help, and declining to touch is recorded as not observed.",
-      supports: ["large mouth-safe materials and toys laid out before each prompt", "observation level recorded before modeling; pass card in reach"],
-    },
-  }),
+  publishedAt: PREK_DATE,
+  defaultAdaptations: { maxOnScreenChoices: 3, extraThinkingTimeMs: 12000, forceSubtitles: true, reducedMotion: true },
+  levelAdaptations: prekLevelAdaptations("the Discovery Tray", "safe textured materials, a ball, a toy car, a soft block, sorting mats and picture cards"),
   assets,
-  activities: [
-    // ── Orientation probe ──
-    play({
-      id: "science-prek-orient", title: "Welcome to the feely tray",
-      skillId: senses, type: "narration", phase: "instruction", difficulty: "intro",
-      tags: [PREK_ORIENTATION_TAG, "context:feely-tray"],
-      assetRefs: ["feely-materials", "roll-toys"],
-      prompt: "Today we touch, roll and sort. Adult: this first lesson only watches what the child already does in play. Set out the sandpaper, silk, pine cone and stone, then the ball, car and block. Watch for three things: does the child explore a material with more than one sense, make a toy move and look at what happened, and put things into bins by how they feel? Record each as independent, prompted, partner-assisted or not observed. Not observed is a fact about today, not about the child.",
-    }, [
-      "Adult: set out the four materials and the three toys. Say 'touch, roll, sort'. Today we only watch what the child already does.",
-      "Adult: 'Feely tray. Touch. Roll. Sort.' Set things out and watch.",
-      "Adult: place the materials and toys within reach and let the child look, reach or touch. Nothing to answer yet.",
-      "Set the large materials and toys on the mat and let the learner explore. Record engagement as observed or not observed; nothing else is recorded here.",
-    ]),
-
-    // ── Skill 1 · explore with my senses ──
-    play({
-      id: "science-prek-senses-instruction", title: "Look, touch, listen, then choose a tray",
-      skillId: senses, type: "narration", phase: "instruction", difficulty: "intro",
-      assetRefs: ["feely-materials", "rough-smooth-trays"],
-      prompt: "Adult: pick up the sandpaper. Look at it closely: 'I see little bumps.' Rub it: 'It feels rough. Scratchy.' Hold it by your ear and rub it: 'I hear it scratch.' Put it in the rough tray. Now the silk: 'I see it shine. It feels smooth. Quiet.' Put it in the smooth tray. Tell the child: 'Your eyes, hands and ears can all find out about things. Then we choose a tray.'",
-    }, [
-      "Adult: show the sandpaper, rub it, say 'rough', put it in the rough tray. Then the silk: 'smooth', smooth tray. 'Eyes, hands, ears find out.'",
-      "Adult: rub. 'Rough.' Rough tray. Rub. 'Smooth.' Smooth tray.",
-      "Adult: rub each material slowly against your hand and then place it in its tray, pointing to the tray picture. No words needed from the child.",
-      "Lay the two trays on the mat. Rub the sandpaper on your own palm, then on the back of the learner's hand if they allow it, and place it in the rough tray. Repeat with the silk. The learner watches, reaches or passes.",
-    ]),
-    play({
-      id: "science-prek-senses-guided", title: "Which tray for the pine cone?",
-      skillId: senses, type: "tap", phase: "guided_practice", difficulty: "intro",
-      assetRefs: ["rough-smooth-trays"],
-      prompt: "Adult: hand the child the pine cone. 'Look at it. Touch it. Which tray does it go in?' Let the child feel it, then tap the tray on the screen or place it in the real tray.",
-      choices: preKChoices(["Rough tray", "Smooth tray"], 0),
-    }, [
-      "Adult: give the pine cone. 'Feel it. Which tray?' Point to the two trays.",
-      "Adult: pine cone. 'Feel. Which tray?'",
-      "Adult: put the pine cone in the child's hand or on the mat, then hold the two trays steady. Reach, gaze or AAC 'rough' all count.",
-      "Offer the pine cone to the learner's hand. Slide the two trays within reach and record the reach, gaze or hand-over before naming a tray.",
-    ]),
-    play({
-      id: "science-prek-senses-independent", title: "Where does the stone go?",
-      skillId: senses, type: "tap", phase: "independent_practice", difficulty: "core",
-      assetRefs: ["rough-smooth-trays"],
-      prompt: "Adult: put the smooth stone in front of the child and say only: 'Find out about it, then choose a tray.' Record independent if the child explores it with two senses and places it in the smooth tray with no cue; prompted if you had to rub it on their hand and name the feel.",
-      choices: preKChoices(["Smooth tray", "Rough tray"], 0),
-    }, [
-      "Adult: stone in front of the child. 'Find out, then choose a tray.' Wait. Rub it on their hand only if needed and record prompted.",
-      "Adult: stone. 'Feel. Tray?' Wait.",
-      "Adult: stone within reach, two trays in fixed places. Wait for a placement, reach, gaze or button press.",
-      "Place the large smooth stone in reach and wait. Record the exploring touch and the placement level before any help.",
-    ]),
-    play({
-      id: "science-prek-senses-formative", title: "Two senses, then a tray",
-      skillId: senses, type: "multiple_choice", phase: "formative_check", difficulty: "core",
-      assetRefs: ["feely-materials", "rough-smooth-trays"],
-      prompt: "Adult: offer the silk scrap and say 'find out about it'. Watch what the child does before choosing a tray. If the child looks and touches (or touches and listens) and places it in the smooth tray, the next step is pushing and rolling. If the child only glances or will not touch, more feely play with favorite textures comes next. Record the observation level.",
-      choices: preKChoices(["Looked and touched, then smooth tray", "Glanced only, then rough tray", "Did not touch it today"], 0),
-      rubric: {
-        criteria: [
-          preKObservationCriterion("explores a material with two senses and chooses a tray", "Handles or examines the material with at least two senses and places it in the matching tray after 'find out about it' alone", "Places it in the matching tray after the adult rubs the material on the learner's hand and names the feel."),
-          preKAccuracyCriterion("two-senses", "The material was explored with at least two senses before the tray was chosen.", "The material was not explored, or only glanced at.", "One sense was used (touch only or look only).", "Two or more senses were used before the tray choice."),
-        ],
-      },
-    }, [
-      "Adult: offer the silk. 'Find out about it.' Watch for look-and-touch, then the tray choice.",
-      "Adult: silk. 'Find out.' Watch. Tray?",
-      "Adult: silk within reach, trays steady. Watch for touch and look, then a reach, gaze or button press toward a tray.",
-      "Offer the silk to the learner's hand and wait. Record touching and looking, then the placement level, before any help. Not observed is a valid record.",
-    ]),
-    play({
-      id: "science-prek-senses-reteach", title: "Feely bag peek",
-      skillId: senses, type: "narration", phase: "reteach", difficulty: "intro",
-      assetRefs: ["feely-materials"],
-      prompt: "Adult: if touching is hard, make it a game with a bag. Put the stone in a cloth bag. Reach in: 'Ooh, smooth and cool!' Peek: 'A stone!' Hold it to the child's cheek if they like. Then the sandpaper: 'Scratchy!' Peek. Reaching into a bag makes one sense come first, then the eyes check. Then try the tray again with the stone.",
-    }, [
-      "Adult: stone in a cloth bag. Reach in, 'smooth!', peek, 'a stone!'. Then sandpaper, 'scratchy!'. Then try the tray again.",
-      "Adult: bag. Reach. 'Smooth.' Peek. 'Scratchy.' Peek. Then the tray.",
-      "Adult: reach into the bag, show your surprised face, then peek and point to the matching tray. The child watches, reaches or feels.",
-      "Use a large cloth bag with the stone inside. Reach in and show the stone, then offer the bag to the learner's hand. Record reaching and watching; nothing is scored.",
-    ]),
-    play({
-      id: "science-prek-senses-transfer", title: "Rough or smooth on our walk?",
-      skillId: senses, type: "tap", phase: "transfer", difficulty: "stretch",
-      tags: ["context:outdoor-walk"],
-      assetRefs: ["rough-smooth-trays"],
-      prompt: "Adult, on a walk or in the garden: find tree bark and a smooth leaf. 'Find out about the bark.' The child looks and touches, then shows rough or smooth by pointing to a tray card, saying the word or pressing a button.",
-      choices: preKChoices(["Rough", "Smooth"], 0),
-    }, [
-      "Adult: tree bark. 'Find out about it.' Wait. 'Rough or smooth? Show me.'",
-      "Adult: bark. 'Feel. Rough or smooth?'",
-      "Adult: guide the child's hand near the bark and wait for a touch; then hold the two tray cards steady for a reach, gaze or button press.",
-      "Bring a large piece of bark and a big smooth leaf to the learner. Offer each to the hand and record touching, then the reach or gaze toward a tray card.",
-    ]),
-    play({
-      id: "science-prek-senses-summative", title: "Four materials, four trays",
-      skillId: senses, type: "tap", phase: "summative", difficulty: "core",
-      assetRefs: ["feely-materials", "rough-smooth-trays"],
-      prompt: "Adult: offer the four materials one at a time (sandpaper, silk, pine cone, stone) with only 'find out about it, then choose a tray'. Wait each time. Record the observation level for the set; three of four explored with two senses and placed in the matching tray independently is the skill demonstrated.",
-      choices: preKChoices(["Rough tray", "Smooth tray"], 1),
-      rubric: {
-        criteria: [
-          preKObservationCriterion("explores and sorts four materials by feel", "Explores at least three of four materials with two senses and places each in the matching tray after 'find out about it' alone", "Places materials after the adult rubs each on the learner's hand and names the feel."),
-          preKAccuracyCriterion("tray-matches", "The tray chosen matches how the material feels.", "Fewer than two of four in the matching tray.", "Two of four in the matching tray.", "Three or four of four in the matching tray."),
-        ],
-      },
-    }, [
-      "Adult: four materials, one at a time. 'Find out, then choose a tray.' Wait and record each; cue only if needed.",
-      "Adult: material. 'Feel. Tray?' Wait. Four times.",
-      "Adult: each material within reach in turn, trays in fixed places; wait for a placement, reach, gaze or button press each time.",
-      "Offer the four large materials one at a time and wait. Record exploring and placement level for each before any help. Stop whenever the learner signals done.",
-    ]),
-
-    // ── Skill 2 · push, pull and watch ──
-    play({
-      id: "science-prek-push-instruction", title: "Push the ball, watch what happens",
-      skillId: pushPull, type: "narration", phase: "instruction", difficulty: "intro",
-      assetRefs: ["roll-toys", "outcome-cards"],
-      prompt: "Adult: put the ball on the floor. 'Watch.' Push it gently: 'It rolled!' Hold up the rolled card. Push the car into the wall: 'It stopped!' Hold up the stopped card. Lift the soft block and let go: 'It fell!' Hold up the fell card. Say: 'When we push, pull or drop something, we watch. Then we show what happened with a card.'",
-    }, [
-      "Adult: push the ball, 'rolled!', show the card. Car into the wall, 'stopped!', card. Drop the block, 'fell!', card. 'We watch, then we show.'",
-      "Adult: push. 'Rolled.' Card. Push. 'Stopped.' Card. Drop. 'Fell.' Card.",
-      "Adult: do each action slowly and hold up the matching outcome card right after, pointing from the toy to the card.",
-      "Roll the big ball across the mat, stop the car at a block wall, drop the soft block, holding up the matching card each time. Offer the ball to the learner's hands. Record watching or joining; nothing is scored.",
-    ]),
-    play({
-      id: "science-prek-push-guided", title: "What did the ball do?",
-      skillId: pushPull, type: "tap", phase: "guided_practice", difficulty: "intro",
-      assetRefs: ["outcome-cards"],
-      prompt: "Adult: push the ball together, hand over hand if the child likes. 'Watch it go.' When it stops, ask: 'What did the ball do?' The child taps the card, points to it or presses the button.",
-      choices: preKChoices(["Rolled", "Stopped", "Fell"], 0),
-    }, [
-      "Adult: push the ball together. 'What did it do?' Point to the three cards.",
-      "Adult: push together. 'Ball did what?' Cards.",
-      "Adult: push the ball together, then hold the three cards in fixed places and wait for a reach, gaze or button press.",
-      "Guide the learner's hands on the ball for one push, then slide the three large cards within reach and record the reach or gaze before naming a card.",
-    ]),
-    play({
-      id: "science-prek-push-independent", title: "Drop the block and show me",
-      skillId: pushPull, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
-      assetRefs: ["roll-toys", "outcome-cards"],
-      prompt: "Adult: hand the child the soft block and say only: 'Make it do something, then show me what happened.' Record independent if the child acts on the block and chooses the card that matches with no cue; prompted if you had to redo the action slowly before the card was chosen.",
-      choices: preKChoices(["Fell", "Rolled", "Stopped"], 0),
-    }, [
-      "Adult: give the soft block. 'Make it do something. Show me what happened.' Wait. Redo the action slowly only if needed and record prompted.",
-      "Adult: block. 'Do something. Show me.' Wait.",
-      "Adult: block within reach, cards in fixed places; the child drops or pushes, then reaches, looks or presses.",
-      "Place the large soft block in the learner's hands and wait. Record the action and the card reach or gaze before any help.",
-    ]),
-    play({
-      id: "science-prek-push-independent-cards", title: "A card for each toy",
-      skillId: pushPull, type: "drag_drop", phase: "independent_practice", difficulty: "core",
-      assetRefs: ["roll-toys", "outcome-cards"],
-      prompt: "Adult: after the child has rolled the ball, pushed the car to the wall and dropped the block, say only: 'Put the card with the toy that did it.' The child drags or places each outcome card next to its toy. Record the observation level.",
-      choices: [
-        { id: "card-rolled", label: "Rolled card", value: "ball", correct: true },
-        { id: "card-stopped", label: "Stopped card", value: "car", correct: true },
-        { id: "card-fell", label: "Fell card", value: "block", correct: true },
-      ],
-    }, [
-      "Adult: 'Put the card with the toy that did it.' Wait. Point to a toy without a card only if needed and record prompted.",
-      "Adult: 'Card to toy.' Wait.",
-      "Adult: keep the toys in fixed places; the child drags, or points card-then-toy for you to move.",
-      "Lay the three large cards beside the three toys and wait. The learner places, hands over or passes; record the level before guiding.",
-    ]),
-    play({
-      id: "science-prek-push-formative", title: "Car into the wall",
-      skillId: pushPull, type: "multiple_choice", phase: "formative_check", difficulty: "core",
-      assetRefs: ["outcome-cards"],
-      prompt: "Adult: set the car in front of the block wall. 'Push the car. Then show me what happened.' If the child pushes and chooses the stopped card, the next step is sorting by feel. If the child pushes but chooses no card, or chooses one before looking, more push-and-watch play with one toy comes next. Record the observation level.",
-      choices: preKChoices(["Stopped", "Rolled", "Fell"], 0),
-      rubric: {
-        criteria: [
-          preKObservationCriterion("acts on an object and shows what it did", "Pushes, pulls, rolls or drops the object and then chooses the matching outcome card after 'show me what happened' alone", "Chooses the matching card after the adult repeats the action slowly."),
-          preKAccuracyCriterion("own-observation", "The card chosen matches what the object actually did, and the learner looked at the result before choosing.", "No card chosen, or chosen without looking at the result.", "Looked at the result but chose a card that does not match.", "Looked at the result and chose the matching card."),
-        ],
-      },
-    }, [
-      "Adult: car at the wall. 'Push. Then show me.' Watch for the look, then the card.",
-      "Adult: 'Push. Show me.' Watch. Card?",
-      "Adult: car within reach, cards steady; watch for the push and the look, then a reach, gaze or button press.",
-      "Set the car and the block wall in reach and wait. Record the push, the look and the card reach before any help. Not observed is a valid record.",
-    ]),
-    play({
-      id: "science-prek-push-reteach", title: "Ramp time",
-      skillId: pushPull, type: "narration", phase: "reteach", difficulty: "intro",
-      assetRefs: ["roll-toys"],
-      prompt: "Adult: if watching is hard, make the result bigger and slower. Prop a board into a ramp. Set the car at the top and let it go: 'Down, down, down... stopped!' Hold the stopped card at the bottom where the car ends. Do it with the ball: 'Rolled all the way!' A ramp gives the eyes time to follow. Then try the push without the ramp.",
-    }, [
-      "Adult: make a ramp. Let the car go: 'down... stopped!'. Hold the card where it ends. Then the ball. Then try without the ramp.",
-      "Adult: ramp. Car. 'Stopped.' Ball. 'Rolled.' Then no ramp.",
-      "Adult: release each toy down the ramp slowly and hold the matching card where it ends, pointing from toy to card.",
-      "Use a wide ramp and the big ball. Guide the learner's hand to release the ball, then hold the rolled card where it ends. Record watching and releasing; nothing is scored.",
-    ]),
-    play({
-      id: "science-prek-push-transfer", title: "The orange on the kitchen floor",
-      skillId: pushPull, type: "tap", phase: "transfer", difficulty: "stretch",
-      tags: ["context:home-kitchen"],
-      assetRefs: ["outcome-cards"],
-      prompt: "Adult, at home: put an orange on the floor and say 'push it, then show me what happened'. The child pushes, watches, then points to a card, says the word or presses a button.",
-      choices: preKChoices(["Rolled", "Fell"], 0),
-    }, [
-      "Adult: orange on the floor. 'Push it. Show me what happened.' Wait.",
-      "Adult: orange. 'Push. Show me.' Wait.",
-      "Adult: orange within reach, two cards steady; wait for the push and then a reach, gaze or button press.",
-      "Set a large orange in reach on the floor and wait. Record the push and the card reach before helping.",
-    ]),
-    play({
-      id: "science-prek-push-summative", title: "Three toys, three happenings",
-      skillId: pushPull, type: "drag_drop", phase: "summative", difficulty: "core",
-      assetRefs: ["roll-toys", "outcome-cards"],
-      prompt: "Adult: three turns. Ball: 'make it go, then show me'. Car at the wall: the same. Soft block held up: the same. Wait each time and record the observation level for the set; two of three turns with the action done and the matching card chosen independently is the skill demonstrated.",
-      choices: [
-        { id: "sum-rolled", label: "Rolled card", value: "ball", correct: true },
-        { id: "sum-stopped", label: "Stopped card", value: "car", correct: true },
-        { id: "sum-fell", label: "Fell card", value: "block", correct: true },
-      ],
-      rubric: {
-        criteria: [
-          preKObservationCriterion("acts on three objects and shows what each did", "Acts on each object and places the matching card for at least two of three with no cue", "Places matching cards after the adult repeats an action slowly."),
-          preKAccuracyCriterion("three-turns", "Each turn ends with an action and a matching card.", "No turn ends with a matching card.", "One turn ends with a matching card.", "Two or three turns end with a matching card."),
-        ],
-      },
-    }, [
-      "Adult: ball, car, block. 'Make it go, then show me.' Wait each time; redo slowly only if needed and record prompted.",
-      "Adult: ball. Car. Block. 'Go. Show me.' Wait.",
-      "Adult: each toy within reach in turn, cards steady; the child acts, then places or points card-then-toy.",
-      "Three turns with the large toys. Offer each, wait, record the action and the card level before any help. Stop when the learner signals done.",
-    ]),
-
-    // ── Skill 3 · sort hard and soft ──
-    play({
-      id: "science-prek-sort-instruction", title: "Hard bin, soft bin",
-      skillId: sortFeel, type: "narration", phase: "instruction", difficulty: "intro",
-      assetRefs: ["hard-soft-bins"],
-      prompt: "Adult: show the two bins. Tap the grey bin: 'Hard things go here.' Squeeze the pink cushion on the pink bin: 'Soft things go here.' Pick up a wooden block, press it to your palm: 'Hard. It does not squish.' Drop it in the grey bin. Pick up a sock, squeeze it: 'Soft. It squishes.' Pink bin. 'We feel, then we choose a bin.'",
-    }, [
-      "Adult: tap the grey bin, 'hard things here'. Squeeze the cushion on the pink bin, 'soft things here'. Block: 'hard', grey. Sock: 'soft', pink.",
-      "Adult: 'Hard bin.' 'Soft bin.' Block, 'hard'. Sock, 'soft'.",
-      "Adult: press each object to your palm, then place it in its bin, pointing to the bin picture. No words needed from the child.",
-      "Set the two large bins on the mat. Press the block to your palm and then to the back of the learner's hand if allowed, place it in the grey bin; squeeze the sock and place it in the pink bin. The learner watches, reaches or passes.",
-    ]),
-    play({
-      id: "science-prek-sort-guided", title: "Is the spoon hard or soft?",
-      skillId: sortFeel, type: "tap", phase: "guided_practice", difficulty: "intro",
-      assetRefs: ["hard-soft-bins"],
-      prompt: "Adult: hand the child a metal spoon. 'Feel it. Hard or soft?' Let the child squeeze or tap it, then tap a bin on the screen or drop it in the real bin.",
-      choices: preKChoices(["Hard bin", "Soft bin"], 0),
-    }, [
-      "Adult: give the spoon. 'Feel it. Hard or soft?' Point to the two bins.",
-      "Adult: spoon. 'Feel. Hard? Soft?'",
-      "Adult: spoon in the child's hand or on the mat, two bins steady. Reach, gaze or AAC 'hard' all count.",
-      "Offer the big-handled spoon to the learner's hand. Slide the two bins within reach and record the reach, gaze or hand-over before naming a bin.",
-    ]),
-    play({
-      id: "science-prek-sort-independent", title: "Sort all six",
-      skillId: sortFeel, type: "drag_drop", phase: "independent_practice", difficulty: "core",
-      assetRefs: ["hard-soft-bins"],
-      prompt: "Adult: put six objects on the mat (block, spoon, stone, sock, cushion, pom-pom) and say only: 'Feel each one and put it in a bin.' Wait. Record independent if all six are felt and placed with no cue; prompted if you had to press an object to the child's hand and name hard or soft.",
-      choices: [
-        { id: "item-block", label: "Block", value: "hard", correct: true },
-        { id: "item-spoon", label: "Spoon", value: "hard", correct: true },
-        { id: "item-stone", label: "Stone", value: "hard", correct: true },
-        { id: "item-sock", label: "Sock", value: "soft", correct: true },
-        { id: "item-cushion", label: "Cushion", value: "soft", correct: true },
-        { id: "item-pompom", label: "Pom-pom", value: "soft", correct: true },
-      ],
-    }, [
-      "Adult: six objects on the mat. 'Feel each one and put it in a bin.' Wait. Press one to their hand only if needed and record prompted.",
-      "Adult: six things. 'Feel. Bin.' Wait.",
-      "Adult: objects within reach, bins in fixed places; the child places, or points object-then-bin for you to move.",
-      "Set six large objects beside the two bins and wait. The learner places, hands over or passes; record the level before guiding. Objects the learner will not touch are recorded as not observed.",
-    ]),
-    play({
-      id: "science-prek-sort-formative", title: "Did every object get a bin by feel?",
-      skillId: sortFeel, type: "multiple_choice", phase: "formative_check", difficulty: "core",
-      assetRefs: ["hard-soft-bins"],
-      prompt: "Adult: after the child sorts, look at the bins together. If every object is in a bin and the bins match hard and soft, the child is ready for new materials next time. If objects were sorted by color, or some stayed on the mat, more feel-first play with two objects comes next. Record the observation level.",
-      choices: preKChoices(["All six in a bin, sorted by feel", "Some objects left on the mat", "Sorted by color instead of feel"], 0),
-      rubric: {
-        criteria: [
-          preKObservationCriterion("sorts six objects into hard and soft bins by feel", "Feels each of six objects and places it in the matching bin after 'feel each one and put it in a bin' alone", "Places objects after the adult presses each to the learner's hand and names hard or soft."),
-          preKAccuracyCriterion("by-feel", "Every object is in a bin and the bins match hard and soft.", "Objects left on the mat, or bins mixed throughout.", "Four or five of six in the matching bin.", "All six in the matching bin."),
-        ],
-      },
-    }, [
-      "Adult: look at the bins together. Every object in a bin? Hard with hard, soft with soft?",
-      "Adult: bins. All in? Hard here, soft here?",
-      "Adult: point to each bin slowly and wait for a nod, a gaze at a stray object, or a tap on the yes or no cards.",
-      "Touch each bin and each remaining object in turn and wait. Record the learner's reach or gaze toward any stray object; nothing is required.",
-    ]),
-    play({
-      id: "science-prek-sort-reteach", title: "Squish test",
-      skillId: sortFeel, type: "narration", phase: "reteach", difficulty: "intro",
-      assetRefs: ["hard-soft-bins"],
-      prompt: "Adult: if the bins get mixed, slow it down to one question: does it squish? Hold the sock, squeeze it big in front of the child: 'Squish! Soft!' Pink bin. Hold the block, squeeze hard, nothing moves: 'No squish. Hard!' Grey bin. Let the child squeeze each one with you. One squeeze, one question, one bin. Then try two objects alone.",
-    }, [
-      "Adult: squeeze the sock, 'squish, soft!', pink bin. Squeeze the block, 'no squish, hard!', grey bin. Squeeze together. Then two objects alone.",
-      "Adult: 'Squish? Soft.' 'No squish? Hard.' Together. Then alone.",
-      "Adult: squeeze each object with a big gesture, then place it in its bin while pointing. The child watches, squeezes or points.",
-      "Use the large sock and block. Squeeze each in front of the learner, then guide a squeeze hand-under-hand if they reach. Record watching or joining.",
-    ]),
-    play({
-      id: "science-prek-sort-transfer", title: "Hard and soft at bath time",
-      skillId: sortFeel, type: "match", phase: "transfer", difficulty: "stretch",
-      tags: ["context:bath-time"],
-      assetRefs: ["hard-soft-bins"],
-      prompt: "Adult, at bath time: a plastic cup, a sponge, a rubber duck and a washcloth. Say only: 'Feel it, then hard side or soft side.' The child places or points each item to the hard side or the soft side of the tub edge.",
-      choices: [
-        { id: "bath-cup", label: "Plastic cup", value: "Hard side", correct: true },
-        { id: "bath-sponge", label: "Sponge", value: "Soft side", correct: true },
-        { id: "bath-duck", label: "Rubber duck", value: "Hard side", correct: true },
-        { id: "bath-cloth", label: "Washcloth", value: "Soft side", correct: true },
-      ],
-    }, [
-      "Adult: cup, sponge, duck, washcloth. 'Feel it, then hard side or soft side.' Wait; squeeze one with them only if needed.",
-      "Adult: four things. 'Feel. Hard side? Soft side?' Wait.",
-      "Adult: items within reach, two sides marked with the bin pictures; placing or pointing item-then-side both count.",
-      "Offer each bath item to the learner's hand and wait. Record the squeeze and the placement or reach before helping.",
-    ]),
-    play({
-      id: "science-prek-sort-summative", title: "New things for the bins",
-      skillId: sortFeel, type: "drag_drop", phase: "summative", difficulty: "core",
-      assetRefs: ["hard-soft-bins", "feely-materials"],
-      prompt: "Adult: six objects the child has not sorted before (a key, a bottle cap, a crayon, a mitten, a teddy, a scarf). Say only: 'Feel each one and put it in a bin.' Wait and record the observation level; all six felt and placed in the matching bin independently is the skill demonstrated.",
-      choices: [
-        { id: "new-key", label: "Key", value: "hard", correct: true },
-        { id: "new-cap", label: "Bottle cap", value: "hard", correct: true },
-        { id: "new-crayon", label: "Crayon", value: "hard", correct: true },
-        { id: "new-mitten", label: "Mitten", value: "soft", correct: true },
-        { id: "new-teddy", label: "Teddy", value: "soft", correct: true },
-        { id: "new-scarf", label: "Scarf", value: "soft", correct: true },
-      ],
-      rubric: {
-        criteria: [
-          preKObservationCriterion("sorts six new objects by feel", "Feels each of six new objects and places it in the matching bin with no cue", "Places objects after the adult presses one to the learner's hand and names hard or soft."),
-          preKAccuracyCriterion("new-objects", "The new objects end in the bins that match how they feel.", "Fewer than four of six in the matching bin.", "Four or five of six in the matching bin.", "All six in the matching bin."),
-        ],
-      },
-    }, [
-      "Adult: six new objects. 'Feel each one and put it in a bin.' Wait; cue only if needed and record prompted.",
-      "Adult: new things. 'Feel. Bin.' Wait.",
-      "Adult: set the new objects in reach and wait; placing or pointing counts.",
-      "Six large new objects beside the bins. Set out, wait, record the level for each before any help. Stop when the learner signals done.",
-    ]),
-  ],
+  activities,
 };
 
-export const sciencePreKFall2026: ContentPack = sealPreKPack(
-  draft,
-  [senses, pushPull, sortFeel],
-  "K12-5 B09: first PRE_K-labelled Spark pack. Teaches exploring with two senses, push-pull-and-watch with outcome cards, and sorting hard and soft by feel through the Feely Tray and Roll Table play routine, with observation-ladder rubrics (independent / prompted / partner-assisted / not observed) in place of quiz scoring. Anchored on the draft k12w5-prek-science graph; early-childhood specialist review pending.",
-);
+export const sciencePreKFall2026: ContentPack = sealPreKPack(draft, [senses, pushPull, living],
+  "K12-5: first PRE_K-labelled Spark pack. The Discovery Tray: explore with two senses and sort by feel, make objects move and show the outcome, sort living from not living; observation-ladder rubrics, learner-indicated observations only.");

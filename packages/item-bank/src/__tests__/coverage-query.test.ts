@@ -26,6 +26,12 @@ describe("gradeBandForItem", () => {
     expect(gradeBandForItem({ skillId: "prek.executive-function.follow-routine" })).toBe("PRE_K");
   });
 
+  it("maps K12-5 PreK repair skillIds (aivo.<subject>.prek.<slug>) to PRE_K", () => {
+    expect(gradeBandForItem({ skillId: "aivo.math.prek.subitize-to-three" })).toBe("PRE_K");
+    expect(gradeBandForItem({ skillId: "aivo.executive-function.prek.follow-one-step" })).toBe("PRE_K");
+    expect(gradeBandForItem({ skillId: "aivo.world-languages.prek.respond-to-greeting-word" })).toBe("PRE_K");
+  });
+
   it("returns null for undecodable skillIds rather than guessing", () => {
     expect(gradeBandForItem({ skillId: "" })).toBeNull();
     expect(gradeBandForItem({ skillId: "mystery.skill.no-grade" })).toBeNull();

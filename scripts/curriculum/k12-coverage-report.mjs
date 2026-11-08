@@ -75,12 +75,13 @@
  *   pnpm --dir services/tutor-svc exec tsx ../../scripts/curriculum/k12-coverage-report.mjs [--check] [--ratchet]
  */
 import { renderTranslationCoverageMarkdown, translationCoverageSection } from "./k12-translation-coverage.mjs";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { readBankV3 } from "./item-bank-v3.mjs";
 import { validateDraftBank } from "./k12-3-validate-bank.mjs";
 import { buildObjectiveDepthLedger } from "./k12-5-objective-depth.mjs";
+import { readPreKBank, validatePreKBank } from "./k12-5-validate-prek-bank.mjs";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const UNIVERSE_DIR = join(REPO_ROOT, "packages/skill-graphs/data/k12-universe");
@@ -91,6 +92,7 @@ const BANK_V1 = join(REPO_ROOT, "packages/item-bank/data/assessment-bank-v1.json
 const BANK_V2 = join(REPO_ROOT, "packages/item-bank/data/assessment-bank-v2.json");
 const PROPOSED = join(REPO_ROOT, "packages/skill-graphs/data/k12-exclusions.proposed.json");
 const APPROVED = join(REPO_ROOT, "packages/skill-graphs/data/k12-exclusions.approved.json");
+const DEPTH_DIR = join(REPO_ROOT, "docs/curriculum/k12-5/objective-depth");
 const OUT_DIR = join(REPO_ROOT, "docs/curriculum");
 const OUT_JSON = join(OUT_DIR, "k12-coverage-report.json");
 const OUT_MD = join(OUT_DIR, "k12-coverage-report.md");
@@ -255,6 +257,15 @@ async function main() {
     const errors = validateDraftBank(draftBank, catalogue);
     if (errors.length) throw new Error(errors.join("\n"));
   }
+  // K12-5: the PRE_K observation bank (adult-run protocols on the ladder
+  // independent / prompted / partner-assisted / not observed) fills the
+  // evidence slots of PreK repair skills. The v3 bank is K-12 only by
+  // contract, so without this the 206 PreK skills could never complete.
+  const prekBank = readPreKBank(REPO_ROOT);
+  if (prekBank) {
+    const errors = validatePreKBank(REPO_ROOT, catalogue);
+    if (errors.length) throw new Error(errors.join("\n"));
+  }
   const skills = catalogue.skills ?? catalogue;
   const skillsByUniverseRef = new Map();
   const skillsById = new Map();
@@ -277,6 +288,7 @@ async function main() {
   // evidence slots. The legacy assessment banks keep their existing uses.
   const itemsBySkill = new Map();
   const coverageBanks = draftBank ? [draftBank] : [readJsonIf(BANK_V1), readJsonIf(BANK_V2)];
+  if (prekBank) coverageBanks.push(prekBank);
   for (const bank of coverageBanks) {
     for (const item of bank?.items ?? []) {
       const raw = item.skillId ?? item.skill_id ?? item.skill;
@@ -292,6 +304,20 @@ async function main() {
   const templates = ls.getAllTemplates();
   const templateById = new Map(templates.map((t) => [t.id, t]));
   const qualityVerdicts = readJsonIf(QUALITY_VERDICTS)?.verdicts ?? {};
+
+  // K12-5 objective-depth shards: per universe entry, the reviewed packs the
+  // REAL runtime resolver serves at the entry's grade and whether the REAL
+  // planner composes a full loop for a covering skill (STANDARD level).
+  const depthLoops = new Map();
+  if (existsSync(DEPTH_DIR)) {
+    for (const file of readdirSync(DEPTH_DIR).sort()) {
+      if (!file.endsWith(".json")) continue;
+      for (const row of readJson(join(DEPTH_DIR, file)).entries ?? []) {
+        const bound = (row.teaching?.boundPackLoops ?? []).filter((l) => (l.plannerLoopLevels ?? []).includes("STANDARD"));
+        if (bound.length) depthLoops.set(row.id, bound.map((l) => `${l.packId}:${l.skillId}`));
+      }
+    }
+  }
 
   const allEntries = [];
   const universes = new Map();
@@ -369,10 +395,10 @@ async function main() {
       for (const skill of covering) {
         const items = itemsBySkill.get(skill.id) ?? [];
         for (const [index, statement] of (skill.evidenceStatements ?? []).entries()) {
-          const forStatement = items.filter((item) => draftBank
+          const forStatement = items.filter((item) => draftBank || item.gradeBand === "PRE_K"
             ? item.evidenceStatement === index
             : item.evidenceStatement === undefined || item.evidenceStatement === index || item.evidenceStatement === statement);
-          const slots = new Set(forStatement.map(draftBank ? (item) => item.difficulty : difficultySlot));
+          const slots = new Set(forStatement.map((item) => draftBank || item.gradeBand === "PRE_K" ? item.difficulty : difficultySlot(item)));
           for (const slot of ["easier", "on_level", "harder"]) {
             if (!slots.has(slot)) missing.push(`${skill.id}#${index}:${slot}`);
           }
@@ -428,7 +454,11 @@ async function main() {
       for (const s of depthRow?.skills ?? []) {
         if (s.graphStatus === "draft") reviewIssues.push(`${s.id}: graph ${s.graph ?? "?"} is draft (not servable)`);
       }
-      if (!bankReviewed) reviewIssues.push("item source is not a reviewed bank");
+      // PreK evidence slots are filled by the PreK observation bank (the v3
+      // bank is K-12 only), so the reviewed layer judges THAT bank's status
+      // for PreK entries and the v3 bank's for every other grade.
+      const entryBankReviewed = entry.grade === "PreK" ? prekBank?.status === "reviewed" : bankReviewed;
+      if (!entryBankReviewed) reviewIssues.push(entry.grade === "PreK" ? "PreK observation bank is missing or not reviewed" : "item source is not a reviewed bank");
       for (const l of creditedLoops) if (!l.review) reviewIssues.push(`${l.packId}: no review attestation`);
       layers.reviewed = reviewIssues.length === 0
         ? {
@@ -552,7 +582,7 @@ async function main() {
   const report = {
     kind: "aivo.k12-coverage-report/2",
     note: "Generated by scripts/curriculum/k12-coverage-report.mjs — do not hand-edit. 'complete' means EVERY layer (catalogue, skill, prerequisites, instruction, items, renderer, scoring, reviewed, runtime, quality) passes for the universe entry; a pass in one layer never substitutes for another. The instruction layer's binding is a distinct value (template | pack_bound | template_and_pack | none); pack_bound reuses the K12-5 objective-depth join (real resolver + real planner). PreK is credited only through PRE_K-labelled packs. Approved exclusions are counted separately and never as complete. 'layers.lesson' is the legacy template-only view.",
-    ...(draftBank ? { itemCoverageSource: `v3 ${draftBank.status} bank (${draftBank.status === "reviewed" ? `reviewer ${draftBank.reviewer}` : "unreviewed"}), using exact skill IDs, evidence indices, and difficulty slots. Bank coverage does not qualify items for serving: import, calibration and runtime delivery are separate decisions.` } : {}),
+    ...(draftBank ? { itemCoverageSource: `v3 ${draftBank.status} bank (${draftBank.status === "reviewed" ? `reviewer ${draftBank.reviewer}` : "unreviewed"}), using exact skill IDs, evidence indices, and difficulty slots${prekBank ? `; PRE_K skills from the ${prekBank.status} PreK observation bank (reviewer ${prekBank.reviewer}, ${prekBank.items.length} protocols)` : ""}. Bank coverage does not qualify items for serving: import, calibration and runtime delivery are separate decisions.` } : {}),
     totals,
     bySubject: rollup((r) => r.subject),
     byGrade: rollup((r) => `${r.subject}|${r.grade}`),

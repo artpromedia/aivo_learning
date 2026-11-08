@@ -1,7 +1,7 @@
 import { preKGraph } from "./k12w5-prek-shared.js";
 
 /**
- * DRAFT. Provenance: ai_drafted. Reviewer: null (adapted-PE specialist
+ * Provenance: ai_drafted; owner-approved 2026-11-08 (see k12w5-prek-shared.ts) (adapted-PE specialist
  * review pending). See k12w5-prek-shared.ts. Every movement statement
  * names the learner's own mode of travel (walking, crawling, wheeling,
  * supported standing) as the form; nothing is inferred from a screen tap,

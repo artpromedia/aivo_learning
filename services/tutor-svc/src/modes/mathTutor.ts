@@ -43,7 +43,7 @@ export const mathTutor: TutorDefinition = defineTutor({
   defaultContentPackRefs: [
     // K12-5: the PRE_K-labelled pack leads for PreK learners; the K-2 packs
     // remain the in-group fallback and are never relabelled as PreK.
-    "math-prek-fall-2026",
+    "math-prek-fall-2026", "math-prek-protocols-fall-2026",
     "math-k-fall-2026",
     "math-1-fall-2026",
     "math-2-fall-2026",
@@ -62,7 +62,7 @@ export const mathTutor: TutorDefinition = defineTutor({
   // foundations graph. Provenance + operator-ratification posture:
   // docs/quality/tutor-k12-completion-program.md.
   coverageMatrix: {
-    PRE_K: "scaffold",
+    PRE_K: "authored",
     K: "authored",
     "1": "authored",
     "2": "authored",

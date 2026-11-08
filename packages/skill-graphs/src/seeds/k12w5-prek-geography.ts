@@ -1,7 +1,7 @@
 import { preKGraph } from "./k12w5-prek-shared.js";
 
 /**
- * DRAFT. Provenance: ai_drafted. Reviewer: null. See k12w5-prek-shared.ts.
+ * Provenance: ai_drafted; owner-approved 2026-11-08 (see k12w5-prek-shared.ts). See k12w5-prek-shared.ts.
  * PreK geography is the learner's own room, school and outdoors; photos
  * and symbols stand in for maps, and every "go to" task has a point-to or
  * carry-the-photo alternative for learners who do not move independently.

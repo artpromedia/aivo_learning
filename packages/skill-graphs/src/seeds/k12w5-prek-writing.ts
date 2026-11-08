@@ -1,7 +1,7 @@
 import { preKGraph } from "./k12w5-prek-shared.js";
 
 /**
- * DRAFT. Provenance: ai_drafted. Reviewer: null. See k12w5-prek-shared.ts.
+ * Provenance: ai_drafted; owner-approved 2026-11-08 (see k12w5-prek-shared.ts). See k12w5-prek-shared.ts.
  * Mark-making is recorded on the learner's own motor terms: adapted grips,
  * slant boards, switch or large-key access and AAC composition are all
  * valid forms of the behaviour; dictation is recorded as dictation.

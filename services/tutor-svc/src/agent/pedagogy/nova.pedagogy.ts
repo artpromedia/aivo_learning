@@ -1078,7 +1078,7 @@ export const novaPedagogyPack: TutorPedagogyPack = {
       "is recorded so diagnosis resumes when the tool returns.",
     onContentUnavailable:
       "Refuse to improvise curriculum. When no reviewed activity exists " +
-      "for the target skill/band (e.g. scaffold-status PRE_K or 9–12 " +
+      "for the target skill/band (e.g. scaffold-status 9–12 " +
       "content), Nova says so honestly, requests a replan to the nearest " +
       "authored prerequisite in the signed skill graph, or falls back to " +
       "the plan's pinned deterministic content pack — and never generates " +

@@ -1,0 +1,38 @@
+/** PreK observation protocols — writing (k12w5-prek-writing). Grip, neatness and speed are never scored. */
+export const protocols = {
+  "make-purposeful-marks": {
+    easier: { prompt: "Big paper taped down, one chunky crayon. Say 'make some marks' and wait.", exemplar: "Three separate marks made while looking at the paper.", criteria: ["Independent: three or more separate marks while looking, no model.", "Prompted: after the adult makes one mark first.", "A tool held in a fist is recorded as independent with a grip note."] },
+    on_level: { prompt: "Big paper, chunky crayon or marker with adapted grip. Say 'make some marks' and wait.", exemplar: "At least three dots or lines made while looking at the paper.", criteria: ["Independent: three or more marks while looking at the paper, no model.", "Prompted: after one modelled mark.", "Hand-under-hand is partner-assisted."] },
+    harder: { prompt: "Smaller paper (A4) and a regular crayon. Say 'make some marks' and wait.", exemplar: "Three or more marks kept on the smaller page while looking.", criteria: ["Independent: three or more marks on the page while looking, no model.", "Prompted: after one modelled mark.", "Smaller surface is the difficulty."] },
+  },
+  "imitate-basic-strokes": {
+    easier: { prompt: "Draw one stroke (a line down) on the child's paper and say 'your turn'. Repeat for a line across.", exemplar: "Marks in the same general direction after each model.", criteria: ["Independent: both strokes imitated in direction with no physical help.", "Prompted: after a second model or a start dot.", "Neatness is not scored."] },
+    on_level: { prompt: "Draw a line down, a line across and a circle, each followed by 'your turn'.", exemplar: "All three imitated in direction or roundness.", criteria: ["Independent: all three imitated right after one model each.", "Prompted: after a second model or start dot.", "Finger paint or a stylus counts."] },
+    harder: { prompt: "Draw a cross (two strokes) and a circle, each followed by 'your turn'.", exemplar: "A two-stroke cross and a round shape imitated.", criteria: ["Independent: both imitated with no physical help.", "Prompted: after a second model.", "The two-stroke shape is the difficulty."] },
+  },
+  "mark-for-name": {
+    easier: { prompt: "Ask the child to put their name on a piece of work; a name stamp or AAC name button is in reach.", exemplar: "Stamps or presses the name, or makes a consistent personal mark.", criteria: ["Independent: name mark, stamp or button used with no cue.", "Prompted: after the adult shows an earlier piece with the mark.", "A stamp or button is a valid form, recorded as such."] },
+    on_level: { prompt: "Ask the child to put their name on their work.", exemplar: "Makes the same personal mark or letter-like shape used on two earlier pieces.", criteria: ["Independent: a consistent mark made with no cue.", "Prompted: after an earlier piece is shown.", "Consistency across pieces is the evidence."] },
+    harder: { prompt: "Ask the child to put their name on work, then on a second piece the next day, without showing earlier pieces.", exemplar: "The same mark on both pieces across days.", criteria: ["Independent: consistent mark on both days with no cue.", "Prompted: after an earlier piece is shown.", "Consistency across days is the difficulty."] },
+  },
+  "tap-large-keys": {
+    easier: { prompt: "A screen with two very large keys (or two switches). Name or show a target and wait.", exemplar: "Taps the intended target.", criteria: ["Independent: 4 of 5 targets hit with no gesture from the adult.", "Prompted: after the adult points to the target.", "Any access method counts."] },
+    on_level: { prompt: "A screen with 2 to 4 large keys sized to the access profile. Name or show a target and wait.", exemplar: "Lands on the intended key.", criteria: ["Independent: 4 of 5 targets hit with no point from the adult.", "Prompted: after the adult points to the target.", "Finger, stylus, head switch or eye gaze all count."] },
+    harder: { prompt: "A screen with 6 medium keys. Name or show a target and wait.", exemplar: "Lands on the intended key among six.", criteria: ["Independent: 4 of 5 targets hit with no cue.", "Prompted: after a point.", "More, smaller targets are the difficulty."] },
+  },
+  "combine-two-symbols": {
+    easier: { prompt: "At snack with one action symbol (EAT) and two thing symbols in reach, wait with an expectant look.", exemplar: "Selects EAT then APPLE, or says or signs 'eat apple'.", criteria: ["Independent: a two-part message on 2 of 3 opportunities with no model.", "Prompted: after the adult models once or offers the first symbol.", "Single-word messages are recorded as not yet."] },
+    on_level: { prompt: "During a routine with action and thing symbols in reach, wait.", exemplar: "Combines an action and a thing by speech, sign or two symbols in sequence.", criteria: ["Independent: two-part message on 2 of 3 opportunities, no model.", "Prompted: after a modelled two-symbol message or the first symbol offered.", "Never recorded as wrong."] },
+    harder: { prompt: "A new routine (outdoor play) with symbols the child has used indoors. Wait.", exemplar: "Combines two symbols in the new setting ('go outside', 'want ball').", criteria: ["Independent: two-part message on 2 of 3 opportunities in the new setting, no model.", "Prompted: after a model.", "The new setting is the difficulty (transfer)."] },
+  },
+  "order-message-cards": {
+    easier: { prompt: "Two picture cards (a person, an action) for something that just happened. Say 'put them in order'.", exemplar: "Person then action, left to right.", criteria: ["Independent: both in sensible order with no cue.", "Prompted: after the adult places the first card.", "Pointing for a partner to place counts."] },
+    on_level: { prompt: "Three cards (who, action, what) for something that just happened and a strip. Say 'put them in order'.", exemplar: "Who, action, what, left to right.", criteria: ["Independent: all three in a sensible order on 2 of 3 messages, no cue.", "Prompted: after the first card is placed.", "Hand-under-hand is partner-assisted."] },
+    harder: { prompt: "Three cards plus one distractor card for something that just happened. Say 'put the right ones in order'.", exemplar: "Leaves the distractor aside and orders the three.", criteria: ["Independent: correct three in order with the distractor aside, no cue.", "Prompted: after the first card is placed.", "The distractor is the difficulty."] },
+  },
+  "three-word-message": {
+    easier: { prompt: "At snack, with a three-symbol strip pre-arranged (want / more / juice), wait.", exemplar: "Selects the three symbols in sequence or says or signs the three words.", criteria: ["Independent: a three-part message on 2 of 3 opportunities with no model.", "Prompted: after the adult models once or supplies the first word.", "Articulation is not scored."] },
+    on_level: { prompt: "In a real routine (snack, play, clean-up) with symbols in reach, wait.", exemplar: "Produces a three-word message ('want more juice') by speech, sign or three symbols.", criteria: ["Independent: three-part message on 2 of 3 opportunities, no model.", "Prompted: after a model or the first word.", "The three-part structure and fit to the situation are the evidence."] },
+    harder: { prompt: "In a new routine (outdoors) with the symbol board, wait.", exemplar: "A three-part message that fits the new moment ('go on swing').", criteria: ["Independent: three-part message on 2 of 3 opportunities with no model.", "Prompted: after a model.", "The new setting is the difficulty."] },
+  },
+};
