@@ -24,9 +24,22 @@ import {
 } from "@aivo/lesson-shell";
 import { scoreRhythmTiming } from "./entry-check/policy.js";
 import { isNonEnglishNumeralContext, localeNumeralsEqual, type NumeralLocaleContext } from "@aivo/i18n-contract/numerals";
+import {
+  codeRunSourceDigest,
+  isCodeRunLanguage,
+  judgeCodeRunReceipt,
+  normalizeDeclaredCases,
+  parseCodeRunReceipt,
+} from "@aivo/security";
 
-/** v2: adds the P8 whole-learner families and the `not_yet` result. */
-export const SCORER_VERSION = "domain-scorer@v2";
+/**
+ * v3 (B10): adds PIXEL-CODE@v1 — scored from a verified assessed-code
+ * receipt, never from execution output alone. v2 added the P8 whole-learner
+ * families and the `not_yet` result.
+ */
+export const SCORER_VERSION = "domain-scorer@v3";
+
+export const PIXEL_CODE_SCHEMA = "PIXEL-CODE@v1";
 
 export type DomainScoreResult =
   | "correct"
@@ -229,6 +242,42 @@ const echoComm: DomainScorer = (value, key) => {
   return submitted === expected ? "correct" : "incorrect";
 };
 
+/**
+ * PIXEL-CODE (B10): the item's SERVER-SIDE key declares
+ * `tests: [{ caseId, stdin?, expectedStdout | expectedTokens }]` (and
+ * optionally `language`). The scored value is the learner's `program` plus
+ * the receipt the bank layer obtained from tutor-svc's sandboxed runner for
+ * THIS submission (`receipt`, @aivo/security assessed-code-receipt). Rules:
+ *
+ *   key without valid tests                              → invalid
+ *   no program / no receipt / receipt fails its digest /
+ *   receipt is for other source or another language     → malformed
+ *   runner unavailable (bank marks `runnerUnavailable`)  → inconclusive
+ *   every declared case recorded, none timed out, every
+ *   recorded output matches                             → correct
+ *   a recorded output does not match                    → incorrect
+ *   a declared case timed out (no definite miss)        → inconclusive
+ *
+ * The verdict is recomputed from the receipt's recorded outputs with the
+ * shared comparison rule; a runner `passed` flag that disagrees is
+ * malformed, never trusted. Binding to the task/item/version/session is
+ * checked by the bank layer, which knows the scope; the scorer is pure.
+ */
+const pixelCode: DomainScorer = (value, key) => {
+  const declared = normalizeDeclaredCases(key.tests);
+  if (!declared) return "invalid";
+  if (typeof key.language === "string" && !isCodeRunLanguage(key.language)) return "invalid";
+  if (!isRecord(value)) return "malformed";
+  if (value.runnerUnavailable === true) return "inconclusive";
+  if (typeof value.program !== "string" || value.program.trim() === "") return "malformed";
+  const receipt = parseCodeRunReceipt(value.receipt);
+  if (!receipt) return "malformed";
+  if (receipt.sourceDigest !== codeRunSourceDigest(value.program)) return "malformed";
+  if (typeof key.language === "string" && receipt.language !== key.language) return "malformed";
+  if (typeof value.language === "string" && receipt.language !== value.language) return "malformed";
+  return judgeCodeRunReceipt(receipt, declared);
+};
+
 const WHOLE_LEARNER_ALWAYS_UNSCORED: ReadonlySet<string> = new Set(WHOLE_LEARNER_UNSCORED);
 
 /**
@@ -259,7 +308,7 @@ export const DOMAIN_SCORERS: Record<string, DomainScorer> = {
   "SAGE-COMP@v1": sageComp,
   "HAR-ID@v1": harId,
   "ECHO-COMM@v1": echoComm,
-  // PIXEL-CODE@v1: delivered with section B (sandboxed program scoring).
+  [PIXEL_CODE_SCHEMA]: pixelCode,
 };
 
 export function domainScorerFor(schema: string): DomainScorer | null {

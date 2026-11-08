@@ -38,7 +38,7 @@ test("scorer registry covers the §A auto families and returns the closed result
   for (const schema of ["CHR-SEQ@v1", "ATL-MAP@v1", "CAD-BEAT@v1", "CAD-NOTE@v1", "NOVA-RATIO@v1", "SAGE-COMP@v1", "HAR-ID@v1", "ECHO-COMM@v1"]) {
     assert.ok(domainScorerFor(schema), `missing scorer for ${schema}`);
   }
-  assert.equal(domainScorerFor("PIXEL-CODE@v1"), null); // ships with §B
+  assert.ok(domainScorerFor("PIXEL-CODE@v1"), "B10: PIXEL-CODE scores from a verified assessed-code receipt");
 });
 
 test("CHR-SEQ: exact order → correct; wrong order → incorrect; bad shape → malformed; bad key → invalid", () => {

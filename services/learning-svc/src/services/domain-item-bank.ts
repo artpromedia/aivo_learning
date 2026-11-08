@@ -31,8 +31,17 @@ import {
   domainResponseReviews,
   isWholeLearnerSensitiveTopic,
 } from "@aivo/db";
-import { domainScorerFor, SCORER_VERSION, type DomainScoreResult } from "./domain-scorers.js";
+import { domainScorerFor, PIXEL_CODE_SCHEMA, SCORER_VERSION, type DomainScoreResult } from "./domain-scorers.js";
 import type { NumeralLocaleContext } from "@aivo/i18n-contract/numerals";
+import {
+  codeRunBindingEquals,
+  codeRunSourceDigest,
+  isCodeRunLanguage,
+  normalizeDeclaredCases,
+  parseCodeRunReceipt,
+  type CodeRunBinding,
+} from "@aivo/security";
+import type { CodeRunnerClient } from "./code-run-client.js";
 
 export interface WholeLearnerItemIssue {
   code: "policy_topic_required" | "policy_topic_mismatch";
@@ -129,7 +138,49 @@ export interface DomainScoreOutcome {
   correct: boolean | null;
   replayed: boolean;
   responseId: string;
+  /**
+   * B10: the persisted `domain_item_responses.evidence` for this attempt —
+   * for PIXEL-CODE the verified assessed-code receipt (or the typed reason
+   * none could be obtained). Undefined for schemas without evidence.
+   */
+  evidence?: unknown;
 }
+
+/** B10: the `evidence` column payload an assessed-code attempt persists. */
+export const ASSESSED_CODE_EVIDENCE_VERSION = "assessed-code-evidence@v1";
+export type AssessedCodeEvidence =
+  | {
+      kind: "code_run_receipt";
+      evidenceVersion: typeof ASSESSED_CODE_EVIDENCE_VERSION;
+      itemId: string;
+      itemKey: string;
+      itemVersion: number;
+      runnerVersion: string;
+      receiptId: string;
+      receiptDigest: string;
+      sourceDigest: string;
+      binding: CodeRunBinding;
+      /** The full verified receipt (inputs + recorded outputs per case). */
+      receipt: unknown;
+    }
+  | {
+      kind: "code_run";
+      evidenceVersion: typeof ASSESSED_CODE_EVIDENCE_VERSION;
+      itemId: string;
+      itemKey: string;
+      itemVersion: number;
+      /**
+       * no_program — the submission carried no program text;
+       * language_undeclared — neither the submission nor the key names a runner language;
+       * runner_unavailable — tutor-svc's fail-closed runner (or topology) refused → inconclusive;
+       * receipt_unverifiable — the returned receipt failed its digest/shape check;
+       * binding_mismatch — the receipt was issued for another task/item/version/session;
+       * source_mismatch — the receipt ran a different program than submitted.
+       */
+      status: "no_program" | "language_undeclared" | "runner_unavailable" | "receipt_unverifiable" | "binding_mismatch" | "source_mismatch";
+      reason?: string;
+      detail?: string;
+    };
 
 const CALIBRATION_MIN_ATTEMPTS = 30;
 const CALIBRATION_LOW = 0.1;
@@ -230,13 +281,19 @@ export async function scoreBankedDomainResponse(
     idempotencyKey: string;
     /** K-T3: the answer locale and the learner's response language (typed numeric cells). */
     numeralLocale?: NumeralLocaleContext;
+    /**
+     * B10: the sandboxed runner a PIXEL-CODE item's declared tests run
+     * through (tutor-svc internal route). Absent → the runner is treated as
+     * unavailable and the attempt is recorded `inconclusive`, never scored.
+     */
+    codeRunner?: CodeRunnerClient;
   },
 ): Promise<DomainScoreOutcome> {
   // Scoped replay: the client-chosen idempotency key (attempt clientEventId)
   // is only authoritative within its (tenant, session, step) — the same key
   // from another learner's session is a different attempt entirely.
   const [prior] = await db
-    .select({ id: domainItemResponses.id, result: domainItemResponses.result, itemId: domainItemResponses.itemId, scorerVersion: domainItemResponses.scorerVersion, itemVersion: domainItemResponses.itemVersion })
+    .select({ id: domainItemResponses.id, result: domainItemResponses.result, itemId: domainItemResponses.itemId, scorerVersion: domainItemResponses.scorerVersion, itemVersion: domainItemResponses.itemVersion, evidence: domainItemResponses.evidence })
     .from(domainItemResponses)
     .where(and(
       eq(domainItemResponses.tenantId, input.tenantId),
@@ -256,11 +313,12 @@ export async function scoreBankedDomainResponse(
       correct: result === "correct" ? true : result === "incorrect" ? false : null,
       replayed: true,
       responseId: prior.id,
+      ...(prior.evidence != null ? { evidence: prior.evidence } : {}),
     };
   }
 
   const item = await loadDomainItem(db, input.itemKey, input.itemVersion);
-  const record = async (result: DomainScoreOutcome["result"], scorerVersion: string | null, scoredAt: Date | null) => {
+  const record = async (result: DomainScoreOutcome["result"], scorerVersion: string | null, scoredAt: Date | null, evidence?: unknown) => {
     const [row] = await db
       .insert(domainItemResponses)
       .values({
@@ -275,6 +333,7 @@ export async function scoreBankedDomainResponse(
         result,
         scoredAt,
         idempotencyKey: input.idempotencyKey,
+        ...(evidence !== undefined ? { evidence } : {}),
       })
       .returning({ id: domainItemResponses.id });
     return row.id as string;
@@ -316,9 +375,33 @@ export async function scoreBankedDomainResponse(
     return { itemId: item.id, itemVersion: item.version, scorerVersion: null, result: "recorded", feedsMastery: false, correct: null, replayed: false, responseId };
   }
 
-  const result = scorer(input.response, item.answerKey as Record<string, unknown>, input.numeralLocale);
+  // B10: a PIXEL-CODE submission is scored from a receipt the RUNNER issued
+  // for this exact program, under this exact task binding — obtained here,
+  // server-side, from the item's server-only declared tests. The client's
+  // own execution output (or any receipt it sends) is never what is scored.
+  let scoredValue: unknown = input.response;
+  let evidence: AssessedCodeEvidence | undefined;
+  if (item.schema === PIXEL_CODE_SCHEMA) {
+    const prepared = await prepareAssessedCodeResponse(
+      input.response,
+      item,
+      {
+        tenantId: input.tenantId,
+        learnerId: input.learnerId,
+        sessionId: input.sessionId,
+        stepId: input.stepId,
+        itemKey: input.itemKey,
+        itemVersion: input.itemVersion,
+      },
+      input.codeRunner ?? null,
+    );
+    scoredValue = prepared.value;
+    evidence = prepared.evidence;
+  }
+
+  const result = scorer(scoredValue, item.answerKey as Record<string, unknown>, input.numeralLocale);
   const feedsMastery = result === "correct" || result === "incorrect";
-  const responseId = await record(result, SCORER_VERSION, new Date());
+  const responseId = await record(result, SCORER_VERSION, new Date(), evidence);
   if (feedsMastery) await updateCalibrationStats(db, item, result === "correct");
   return {
     itemId: item.id,
@@ -329,6 +412,92 @@ export async function scoreBankedDomainResponse(
     correct: feedsMastery ? result === "correct" : null,
     replayed: false,
     responseId,
+    ...(evidence !== undefined ? { evidence } : {}),
+  };
+}
+
+/**
+ * B10 — obtain and verify the assessed-code receipt for one PIXEL-CODE
+ * submission. Returns the value the scorer reads (the submission with the
+ * verified `receipt` attached, or marked `runnerUnavailable`) and the
+ * evidence row payload. Nothing here decides correctness: the scorer judges
+ * the receipt's recorded outputs against the key's declared cases.
+ *
+ *   - no `program` string → the scorer's `malformed` (evidence no_program);
+ *   - no runner language on the submission or the key → malformed;
+ *   - invalid declared tests on the key → the scorer's `invalid` (no run);
+ *   - runner absent/unavailable/unreachable → `inconclusive`;
+ *   - a receipt whose digest, binding or source digest does not match →
+ *     the scorer's `malformed` (the receipt is dropped, its reason kept).
+ */
+async function prepareAssessedCodeResponse(
+  value: unknown,
+  item: DomainItemRow,
+  binding: CodeRunBinding,
+  runner: CodeRunnerClient | null,
+): Promise<{ value: unknown; evidence: AssessedCodeEvidence }> {
+  const base = { evidenceVersion: ASSESSED_CODE_EVIDENCE_VERSION, itemId: item.id, itemKey: item.itemKey, itemVersion: item.version } as const;
+  const submitted = isRecord(value) ? value : {};
+  const program = typeof submitted.program === "string" && submitted.program.trim() !== "" ? submitted.program : null;
+  if (!program) {
+    return { value: { ...submitted, receipt: null }, evidence: { kind: "code_run", ...base, status: "no_program" } };
+  }
+  const key = isRecord(item.answerKey) ? item.answerKey : {};
+  const language = isCodeRunLanguage(submitted.language) ? submitted.language : isCodeRunLanguage(key.language) ? key.language : null;
+  if (!language) {
+    return { value: { ...submitted, receipt: null }, evidence: { kind: "code_run", ...base, status: "language_undeclared" } };
+  }
+  const declared = normalizeDeclaredCases(key.tests);
+  if (!declared) {
+    // The scorer reports the key defect (`invalid`); nothing is run for it.
+    return { value: { ...submitted, receipt: null }, evidence: { kind: "code_run", ...base, status: "runner_unavailable", reason: "key_tests_invalid" } };
+  }
+  if (!runner) {
+    return {
+      value: { ...submitted, receipt: null, runnerUnavailable: true },
+      evidence: { kind: "code_run", ...base, status: "runner_unavailable", reason: "no_runner_configured" },
+    };
+  }
+  let outcome: Awaited<ReturnType<CodeRunnerClient["run"]>>;
+  try {
+    outcome = await runner.run({ language, source: program, binding, cases: declared });
+  } catch (err) {
+    outcome = { ok: false, code: "code_runner_unreachable", detail: err instanceof Error ? err.message : String(err) };
+  }
+  if (!outcome.ok) {
+    return {
+      value: { ...submitted, receipt: null, runnerUnavailable: true },
+      evidence: {
+        kind: "code_run",
+        ...base,
+        status: "runner_unavailable",
+        reason: outcome.code,
+        ...(outcome.detail ? { detail: outcome.detail.slice(0, 300) } : {}),
+      },
+    };
+  }
+  const receipt = parseCodeRunReceipt(outcome.receipt);
+  if (!receipt) {
+    return { value: { ...submitted, receipt: null }, evidence: { kind: "code_run", ...base, status: "receipt_unverifiable" } };
+  }
+  if (!codeRunBindingEquals(receipt.binding, binding)) {
+    return { value: { ...submitted, receipt: null }, evidence: { kind: "code_run", ...base, status: "binding_mismatch" } };
+  }
+  if (receipt.sourceDigest !== codeRunSourceDigest(program) || receipt.language !== language) {
+    return { value: { ...submitted, receipt: null }, evidence: { kind: "code_run", ...base, status: "source_mismatch" } };
+  }
+  return {
+    value: { ...submitted, language, receipt },
+    evidence: {
+      kind: "code_run_receipt",
+      ...base,
+      runnerVersion: receipt.runnerVersion,
+      receiptId: receipt.receiptId,
+      receiptDigest: receipt.digest,
+      sourceDigest: receipt.sourceDigest,
+      binding: receipt.binding,
+      receipt,
+    },
   };
 }
 

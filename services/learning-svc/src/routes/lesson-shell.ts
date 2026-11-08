@@ -153,6 +153,7 @@ import {
 } from "@aivo/entitlement-runtime";
 import { requireLearnerAccess } from "../lib/tenant.js";
 import { countNotYetResponses, hydrateDomainItemPayloads, loadDomainItem, scoreBankedDomainResponse, updateCalibrationStats, type DomainScoreOutcome } from "../services/domain-item-bank.js";
+import { defaultCodeRunnerClient } from "../services/code-run-client.js";
 import {
   assistanceForAttempt,
   bindTaskSupportStep,
@@ -4590,6 +4591,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             persistedResponse: submittedDomainResponse,
             idempotencyKey: attemptKey,
             numeralLocale,
+            // B10: PIXEL-CODE items run their server-side declared tests
+            // through tutor-svc's sandboxed runner and score from the
+            // verified receipt (fail-closed → inconclusive, never a verdict).
+            codeRunner: defaultCodeRunnerClient(),
           });
         }
         // BH-02 (P8 whole-learner): `not_yet` keeps the learner's work and

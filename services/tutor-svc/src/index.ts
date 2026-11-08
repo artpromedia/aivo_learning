@@ -30,6 +30,7 @@ import { registerTutorOpsStatusRoutes } from "./routes/tutorOpsStatus.js";
 import { registerReceiptConfirmationRoute } from "./routes/receiptConfirmation.js";
 import { registerTutorSurfaceSubmitRoute } from "./routes/surfaceSubmit.js";
 import { registerInternalRepresentationRoutes } from "./routes/internalRepresentations.js";
+import { registerInternalCodeRunRoutes } from "./routes/internalCodeRuns.js";
 import { registerTutorRecommendationCandidatesRoute } from "./routes/recommendationCandidates.js";
 import { registerTestHelperRoutes } from "./routes/test-helpers.js";
 import { registerAuthHook } from "./lib/tenant.js";
@@ -128,6 +129,10 @@ export async function buildApp() {
   // delegates generation here (named internal service call) so interest
   // stop/pause/caution/fatigue are decided in exactly one place.
   registerInternalRepresentationRoutes(app, db);
+  // B10: assessed-code receipts for Pixel — learning-svc runs an item's
+  // declared test cases through the real sandboxed runner here and scores
+  // from the versioned receipt (fail-closed without CODE_RUNNER_MODE).
+  registerInternalCodeRunRoutes(app);
   registerTutorRecommendationCandidatesRoute(app, db);
   await registerSpeechBuddyRoutes(app, db);
   // Test-only fixture helpers (no-op unless TUTOR_TEST_MODE=1 outside
