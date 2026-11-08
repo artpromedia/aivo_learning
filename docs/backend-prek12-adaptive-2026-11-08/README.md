@@ -73,6 +73,7 @@ services/tutor-svc    (legacy route) grade-5 band → math-k pack; agent open: r
 | family-svc `quiz-submission-integrity`, `teacher-quiz-question-builder`, `teacher-quizzes`, `learner-quizzes`, `teacher-quiz-submission-review`, `quiz-fixture-helper` | 32 pass / 0 fail |
 | family-svc full `test/*.test.ts` (first run, no RLS role) | 862 tests: 853 pass, 4 fail (3 prerequisite failures = missing `AIVO_RLS_RUNTIME_DATABASE_URL`; 1 = `quiz-fixture-helper` answering "true" to a multiple-choice question, now answers per type), 5 subtests counted twice by the reporter |
 | family-svc RLS-dependent suites with the provisioned role (`care-support-evidence`, `role-task-http`, `teacher-quiz-submission-review`, `quiz-submission-integrity`) | 31 pass / 0 fail |
+| family-svc full `test/*.test.ts` with the provisioned `app_runtime` role (second run, after the fixture fix) | 862 tests: 857 pass, 0 fail, 5 skipped (declared skips) — exit 0 |
 | learning-svc `domain-item-scoring`, `domain-review-integrity`, `nova-ratio-equivalence` | 32 pass / 0 fail |
 | tutor-svc full `tests/*.test.ts` | 1600 tests: 1599 pass, 1 fail — `tests/e3-homework-problem-session-complete.test.ts`, which fails identically on the baseline (verified with tutor-svc src stashed); unrelated to this branch |
 | apps/shop `node --test tests/*.test.mjs` | 16 pass |
@@ -81,7 +82,7 @@ services/tutor-svc    (legacy route) grade-5 band → math-k pack; agent open: r
 | Typecheck (`tsc --noEmit`): packages/db, family-svc, learning-svc, tutor-svc, apps/shop, apps/help-center | clean |
 | family-svc `check:openapi-coverage` | 257/318 covered; 61 uncovered (baseline lowered 65 → 61) |
 
-learning-svc full suite: see §4.4 (long-running; recorded when complete).
+learning-svc full suite: see §4.4.
 
 ### 4.3 Repository gates (`pnpm -w run …` at this branch head)
 
@@ -103,7 +104,15 @@ learning-svc full suite: see §4.4 (long-running; recorded when complete).
 ### 4.4 Long-running suites
 
 - learning-svc `bash tests/run-tests.sh tests/*.test.ts src/routes/__tests__/*.test.ts` against the
-  local database: result appended below when the run completes.
+  local database (with `AIVO_MASTERY_MODEL_ENABLED` unset except where a suite sets it): explainer lane
+  11/11; main lane 1158 tests — 1156 pass, 2 fail, both resolved after the run:
+  - `tests/kt3-language-services.test.ts` "English is unchanged — a typed string cell is incorrect"
+    pinned the pre-B12 behaviour; the case now asserts the B12 contract (typed English numerals and
+    fractions read; comma decimals and prose stay incorrect) and passes together with
+    `nova-ratio-equivalence` (11/11).
+  - `tests/problem-session-ledger-service-auth.test.ts` failed at load with
+    `ERR_MODULE_NOT_FOUND … @aivo/audit-svc/dist/index.js` — an unbuilt workspace package in this
+    container, not a code failure; after `pnpm --filter @aivo/audit-svc build` it passes (4/4).
 
 ## 5. Not done in this PR — explicit gaps with owners
 
@@ -136,4 +145,6 @@ process; no live learner's level or mastery was imported, calibrated or changed.
 bb65c903 feat(contracts): quiz builder, rational scoring, verified shop and help-center receipts
 7fa487af docs(audit): backend contracts, migration 0388 plan, runtime band matrix; schema + allowlist
 ```
-(plus the final docs/test commit that adds this report)
+2e071bf9 docs(audit): backend workstream report; quiz fixture answers per question type
+2de0625a test(learning-svc): K-T3 English NOVA-RATIO case follows the B12 equivalence contract
+(plus the final report update commit)
