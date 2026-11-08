@@ -29829,7 +29829,6 @@
       "start": "요청 시작",
       "history": "요청 기록",
       "noHistory": "아직 연속성 요청이 없습니다.",
-      "schoolLookupUnavailable": "대상 학교를 확인할 방법이 없어 여기서 이 요청을 시작할 수 없습니다.",
       "noActiveLink": "종료할 활성 학교 연결이 없습니다."
     },
     "kinds": {
@@ -29858,7 +29857,9 @@
       "activeLinkChoice": "활성 학교 연결 {number}",
       "householdTarget": "가정이 결제 책임을 맡습니다.",
       "householdPayer": "Aivo 가정",
-      "sponsorUnavailable": "학교 후원 결제 변경에는 수신 학교 디렉터리가 필요합니다."
+      "sponsorUnavailable": "학교 후원 결제 변경에는 수신 학교 디렉터리가 필요합니다.",
+      "scopeHeading": "공유할 정보",
+      "scopeHelp": "선택한 기록만 공유할 수 있습니다. 대화는 절대 공유되지 않습니다."
     },
     "states": {
       "loading": "연속성 정보 불러오는 중",
@@ -29986,6 +29987,29 @@
       "commitPending": "요청을 적용하고 있습니다. 이 페이지에서 최종 영수증을 확인합니다.",
       "commitFailed": "완료되지 않은 작업이 있어 요청이 중지되었습니다. 재개하기 전에 각 영수증을 확인하세요.",
       "previewPending": "미리 보기가 아직 생성되지 않았습니다. 생성하면 무엇이 바뀌는지 확인할 수 있습니다."
+    },
+    "destinations": {
+      "heading": "대상 학교 또는 학군",
+      "searchLabel": "학교 또는 학군 이름으로 검색",
+      "searchPlaceholder": "2자 이상 입력하세요",
+      "idle": "학교 디렉터리를 검색하려면 2자 이상 입력하세요.",
+      "loading": "학교 디렉터리를 검색하는 중…",
+      "empty": "이 검색과 일치하는 연결 가능한 학교 또는 학군이 없습니다.",
+      "error": "학교 검색을 완료할 수 없습니다. 다시 시도하세요.",
+      "unavailable": "현재 학교 검색을 사용할 수 없어 여기에서 이 요청을 시작할 수 없습니다. 아무것도 요청되지 않았습니다.",
+      "forbidden": "이 학습자의 대상을 검색할 수 없습니다.",
+      "kindDistrict": "학군",
+      "kindSchool": "학교",
+      "current": "현재 학교 시스템",
+      "selected": "선택한 대상",
+      "change": "대상 변경",
+      "schoolChoice": "학교",
+      "anySchool": "전체 프로그램(특정 학교 없음)",
+      "schoolRequired": "현재 학교 시스템 내의 학교를 선택하세요.",
+      "more": "결과 더 보기",
+      "inboxNote": "대상의 관리자는 연속성 받은편지함에서 이 요청을 받으며, 어떤 것도 공유되기 전에 승인해야 합니다.",
+      "required": "초안을 만들기 전에 대상을 선택하세요.",
+      "retry": "다시 검색"
     }
   },
   "supportCases": {

@@ -231,6 +231,7 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "POST", pattern: "/api/family/collaboration/invite/:param/respond" },
     { method: "POST", pattern: "/api/family/collaboration/invites/:param/:param/resend" },
     { method: "GET", pattern: "/api/family/collaboration/pending-invites" },
+    { method: "GET", pattern: "/api/family/continuity/destinations" },
     { method: "GET", pattern: "/api/family/continuity/inbox" },
     { method: "GET", pattern: "/api/family/continuity/links" },
     { method: "GET", pattern: "/api/family/continuity/transitions" },

@@ -29829,7 +29829,6 @@
       "start": "Créer une demande",
       "history": "Historique des demandes",
       "noHistory": "Aucune demande de continuité pour le moment.",
-      "schoolLookupUnavailable": "Cette demande ne peut pas être lancée ici, car aucun moyen ne permet d'identifier l'établissement de destination.",
       "noActiveLink": "Aucun lien scolaire actif à terminer."
     },
     "kinds": {
@@ -29858,7 +29857,9 @@
       "activeLinkChoice": "Lien scolaire actif {number}",
       "householdTarget": "Le foyer prendra en charge les paiements.",
       "householdPayer": "Foyer Aivo",
-      "sponsorUnavailable": "Les changements de paiement parrainés par un établissement nécessitent un annuaire scolaire destinataire."
+      "sponsorUnavailable": "Les changements de paiement parrainés par un établissement nécessitent un annuaire scolaire destinataire.",
+      "scopeHeading": "Informations à partager",
+      "scopeHelp": "Seuls les dossiers sélectionnés peuvent être partagés. Les conversations ne sont jamais partagées."
     },
     "states": {
       "loading": "Chargement des informations de continuité",
@@ -29986,6 +29987,29 @@
       "commitPending": "La demande est en cours d'application. Cette page vérifiera les reçus finaux.",
       "commitFailed": "La demande s'est arrêtée avec des actions incomplètes. Examinez chaque reçu avant de reprendre.",
       "previewPending": "L’aperçu n’a pas encore été généré. Générez-le pour voir ce qui changerait."
+    },
+    "destinations": {
+      "heading": "Établissement ou district de destination",
+      "searchLabel": "Rechercher par nom d'établissement ou de district",
+      "searchPlaceholder": "Saisissez au moins 2 caractères",
+      "idle": "Saisissez au moins 2 caractères pour rechercher dans l'annuaire scolaire.",
+      "loading": "Recherche dans l'annuaire scolaire…",
+      "empty": "Aucun établissement ni district pouvant être lié ne correspond à cette recherche.",
+      "error": "La recherche d'établissement n'a pas pu aboutir. Réessayez.",
+      "unavailable": "La recherche d'établissement est indisponible pour le moment ; cette demande ne peut donc pas être lancée ici. Rien n'a été demandé.",
+      "forbidden": "Vous ne pouvez pas rechercher de destinations pour cet apprenant.",
+      "kindDistrict": "District",
+      "kindSchool": "Établissement",
+      "current": "Système scolaire actuel",
+      "selected": "Destination sélectionnée",
+      "change": "Changer de destination",
+      "schoolChoice": "Établissement",
+      "anySchool": "Programme entier (aucun établissement précis)",
+      "schoolRequired": "Choisissez un établissement au sein du système scolaire actuel.",
+      "more": "Afficher plus de résultats",
+      "inboxNote": "Les administrateurs de la destination reçoivent cette demande dans leur boîte de continuité et doivent l'approuver avant tout partage.",
+      "required": "Choisissez une destination avant de créer le brouillon.",
+      "retry": "Relancer la recherche"
     }
   },
   "supportCases": {

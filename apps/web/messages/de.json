@@ -29829,7 +29829,6 @@
       "start": "Anfrage starten",
       "history": "Anfrageverlauf",
       "noHistory": "Es gibt noch keine Kontinuitätsanfragen.",
-      "schoolLookupUnavailable": "Diese Anfrage kann hier nicht gestartet werden, da sich keine Zielschule bestimmen lässt.",
       "noActiveLink": "Es gibt keine aktive Schulverknüpfung zum Beenden."
     },
     "kinds": {
@@ -29858,7 +29857,9 @@
       "activeLinkChoice": "Aktive Schulverknüpfung {number}",
       "householdTarget": "Der Haushalt übernimmt die Zahlungsverantwortung.",
       "householdPayer": "Aivo-Haushalt",
-      "sponsorUnavailable": "Änderungen bei schulfinanzierten Zahlungen benötigen ein Verzeichnis der empfangenden Schule."
+      "sponsorUnavailable": "Änderungen bei schulfinanzierten Zahlungen benötigen ein Verzeichnis der empfangenden Schule.",
+      "scopeHeading": "Zu teilende Informationen",
+      "scopeHelp": "Nur die ausgewählten Datensätze können geteilt werden. Gespräche werden nie geteilt."
     },
     "states": {
       "loading": "Kontinuitätsinformationen werden geladen",
@@ -29986,6 +29987,29 @@
       "commitPending": "Die Anfrage wird angewendet. Diese Seite prüft die abschließenden Belege.",
       "commitFailed": "Die Anfrage wurde mit unvollständigen Aktionen angehalten. Prüfen Sie jeden Beleg, bevor Sie fortfahren.",
       "previewPending": "Die Vorschau wurde noch nicht erstellt. Erstellen Sie sie, um zu sehen, was sich ändern würde."
+    },
+    "destinations": {
+      "heading": "Zielschule oder Zielbezirk",
+      "searchLabel": "Nach Schul- oder Bezirksnamen suchen",
+      "searchPlaceholder": "Mindestens 2 Zeichen eingeben",
+      "idle": "Geben Sie mindestens 2 Zeichen ein, um das Schulverzeichnis zu durchsuchen.",
+      "loading": "Schulverzeichnis wird durchsucht…",
+      "empty": "Keine verknüpfbare Schule und kein Bezirk passt zu dieser Suche.",
+      "error": "Die Schulsuche konnte nicht abgeschlossen werden. Versuchen Sie es erneut.",
+      "unavailable": "Die Schulsuche ist derzeit nicht verfügbar, daher kann diese Anfrage hier nicht gestartet werden. Es wurde nichts angefragt.",
+      "forbidden": "Sie können für diesen Lernenden keine Ziele suchen.",
+      "kindDistrict": "Bezirk",
+      "kindSchool": "Schule",
+      "current": "Aktuelles Schulsystem",
+      "selected": "Ausgewähltes Ziel",
+      "change": "Ziel ändern",
+      "schoolChoice": "Schule",
+      "anySchool": "Gesamtes Programm (keine bestimmte Schule)",
+      "schoolRequired": "Wählen Sie eine Schule innerhalb des aktuellen Schulsystems.",
+      "more": "Weitere Ergebnisse anzeigen",
+      "inboxNote": "Die Verwaltung des Ziels erhält diese Anfrage in ihrem Kontinuitäts-Posteingang und muss sie genehmigen, bevor etwas geteilt wird.",
+      "required": "Wählen Sie ein Ziel, bevor Sie den Entwurf erstellen.",
+      "retry": "Suche erneut versuchen"
     }
   },
   "supportCases": {

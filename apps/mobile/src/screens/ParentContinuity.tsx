@@ -2,7 +2,20 @@ import * as React from "react";
 import { ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { ParentPressable as Pressable } from "@mobile/components/mobile-parent";
 import { api } from "@mobile/shared";
-import type { ContinuityEnvelope, LearnerContinuityTransitionKind, LearnerRecordLink } from "@/lib/contracts/continuity";
+import {
+  DESTINATION_QUERY_MIN,
+  LINKABLE_CONTINUITY_SCOPES,
+  destinationSearchStateFromResult,
+  destinationSelectionComplete,
+  type ContinuityDestination,
+  type ContinuityEnvelope,
+  type DestinationLookupKind,
+  type DestinationSearchState,
+  type DestinationSelection,
+  type LearnerContinuityTransitionKind,
+  type LearnerRecordLink,
+  type LearnerRecordLinkScope,
+} from "@/lib/contracts/continuity";
 import { useApp, useRouteIntent } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
@@ -17,6 +30,9 @@ const KINDS: LearnerContinuityTransitionKind[] = [
 ];
 const SCOPE_KEYS = ["profile_basics", "progress_summary", "mastery_estimates", "accommodations_active", "assessment_history", "iep_documents"] as const;
 const TRANSITION_STATUSES = new Set(["drafted", "previewed", "awaiting_decisions", "authorized", "committing", "failed"]);
+/** The server's default link scope (family-svc DEFAULT_LINK_SCOPE), offered pre-selected. */
+const DEFAULT_LINK_SCOPE: readonly LearnerRecordLinkScope[] = ["profile_basics", "progress_summary", "mastery_estimates", "accommodations_active"];
+const DESTINATION_SEARCH_DELAY_MS = 250;
 
 function makeIntent(screen: string, path: string, params: Record<string, string>, query: Record<string, string> = {}) {
   return {
@@ -165,20 +181,15 @@ export function ParentContinuityOverview() {
       </Card> : null}
       {links.status === "success" ? <Card>
         <Heading>{t("overview.start")}</Heading>
-        {KINDS.map((kind) => {
-          const blocked = kind === "family_to_school_link" || kind === "school_change";
-          return (
-            <View key={kind} style={s.row}>
-              <Text style={s.cardTitle}>{t(`kinds.${kind}.title`)}</Text>
-              <Text style={s.body}>{t(`kinds.${kind}.description`)}</Text>
-              {blocked
-                ? <Text style={s.body}>{t("overview.schoolLookupUnavailable")}</Text>
-                : kind === "school_programme_exit" && activeLinks.length === 0
-                  ? <Text style={s.body}>{t("overview.noActiveLink")}</Text>
-                  : <Button label={t("actions.start")} onPress={() => goDraft(kind)} />}
-            </View>
-          );
-        })}
+        {KINDS.map((kind) => (
+          <View key={kind} style={s.row}>
+            <Text style={s.cardTitle}>{t(`kinds.${kind}.title`)}</Text>
+            <Text style={s.body}>{t(`kinds.${kind}.description`)}</Text>
+            {kind === "school_programme_exit" && activeLinks.length === 0
+              ? <Text style={s.body}>{t("overview.noActiveLink")}</Text>
+              : <Button label={t("actions.start")} onPress={() => goDraft(kind)} />}
+          </View>
+        ))}
       </Card> : null}
       {transitions.status === "success" ? <Card>
         <Heading>{t("overview.history")}</Heading>
@@ -193,7 +204,148 @@ export function ParentContinuityOverview() {
   );
 }
 
-export function ParentContinuityDraft() {
+/**
+ * B16 — destination search + selection (family_to_school_link / school_change).
+ * Typed states: idle, loading, empty, error (retryable), forbidden,
+ * unavailable (the service refused / is unreachable — the ONLY state that
+ * says the request cannot be started here), success.
+ */
+export function DestinationPicker({
+  learnerId,
+  kind,
+  selection,
+  onSelect,
+  searchDelayMs = DESTINATION_SEARCH_DELAY_MS,
+}: {
+  learnerId: string;
+  kind: DestinationLookupKind;
+  selection: DestinationSelection | null;
+  onSelect: (selection: DestinationSelection | null) => void;
+  searchDelayMs?: number;
+}) {
+  const t = useTranslations("continuity");
+  const [query, setQuery] = React.useState("");
+  const [state, setState] = React.useState<DestinationSearchState>({ kind: "idle" });
+  const [attempt, setAttempt] = React.useState(0);
+  const seq = React.useRef(0);
+
+  React.useEffect(() => {
+    const q = query.trim();
+    if (q.length < DESTINATION_QUERY_MIN) {
+      setState({ kind: "idle" });
+      return;
+    }
+    const mine = ++seq.current;
+    setState({ kind: "loading" });
+    const timer = setTimeout(() => {
+      void api.searchContinuityDestinations({ learnerId, q, kind }).then((result) => {
+        if (mine !== seq.current) return;
+        setState(destinationSearchStateFromResult(q, result));
+      });
+    }, searchDelayMs);
+    return () => clearTimeout(timer);
+  }, [query, learnerId, kind, attempt, searchDelayMs]);
+
+  const loadMore = async () => {
+    if (state.kind !== "success" || !state.nextCursor) return;
+    const current = state;
+    const result = await api.searchContinuityDestinations({ learnerId, q: current.query, kind, cursor: current.nextCursor });
+    const next = destinationSearchStateFromResult(current.query, result);
+    if (next.kind === "success") setState({ ...next, destinations: [...current.destinations, ...next.destinations] });
+    else if (next.kind !== "empty") setState(next);
+    else setState({ ...current, hasMore: false, nextCursor: null });
+  };
+
+  const choose = (destination: ContinuityDestination) => {
+    const onlySchool = destination.schools.length === 1 ? destination.schools[0] : null;
+    onSelect({
+      tenantId: destination.tenantId,
+      tenantName: destination.name,
+      current: destination.current,
+      schoolId: onlySchool?.id ?? null,
+      schoolName: onlySchool?.name ?? null,
+    });
+  };
+
+  if (selection) {
+    const chosen = state.kind === "success" ? state.destinations.find((d) => d.tenantId === selection.tenantId) ?? null : null;
+    const schools = chosen?.schools ?? [];
+    const needsSchool = kind === "school_change" && selection.current && !selection.schoolId;
+    return (
+      <Card>
+        <Heading>{t("destinations.selected")}</Heading>
+        <Text style={s.cardTitle}>{selection.tenantName}</Text>
+        {selection.current ? <Text style={s.body}>{t("destinations.current")}</Text> : null}
+        {schools.length > 0 ? (
+          <View style={s.row}>
+            <Text style={s.cardTitle}>{t("destinations.schoolChoice")}</Text>
+            <Pressable accessibilityRole="radio" accessibilityState={{ checked: !selection.schoolId }} onPress={() => onSelect({ ...selection, schoolId: null, schoolName: null })} style={s.row}>
+              <Text style={s.body}>{t("destinations.anySchool")}</Text>
+            </Pressable>
+            {schools.map((school) => (
+              <Pressable key={school.id} accessibilityRole="radio" accessibilityState={{ checked: selection.schoolId === school.id }} onPress={() => onSelect({ ...selection, schoolId: school.id, schoolName: school.name })} style={s.row}>
+                <Text style={s.body}>{school.name}{school.city || school.state ? ` — ${[school.city, school.state].filter(Boolean).join(", ")}` : ""}</Text>
+              </Pressable>
+            ))}
+          </View>
+        ) : selection.schoolName ? <Text style={s.body}>{selection.schoolName}</Text> : null}
+        {needsSchool ? <Text accessibilityRole="alert" style={s.error}>{t("destinations.schoolRequired")}</Text> : null}
+        <Text style={s.body}>{t("destinations.inboxNote")}</Text>
+        <Button label={t("destinations.change")} onPress={() => onSelect(null)} secondary />
+      </Card>
+    );
+  }
+
+  return (
+    <Card>
+      <Heading>{t("destinations.heading")}</Heading>
+      <Text style={s.cardTitle}>{t("destinations.searchLabel")}</Text>
+      <TextInput
+        value={query}
+        onChangeText={setQuery}
+        placeholder={t("destinations.searchPlaceholder")}
+        accessibilityLabel={t("destinations.searchLabel")}
+        autoCapitalize="words"
+        autoCorrect={false}
+        style={s.input}
+      />
+      {state.kind === "idle" ? <Text style={s.body}>{t("destinations.idle")}</Text> : null}
+      {state.kind === "loading" ? <Text style={s.body}>{t("destinations.loading")}</Text> : null}
+      {state.kind === "empty" ? <Text style={s.body}>{t("destinations.empty")}</Text> : null}
+      {state.kind === "forbidden" ? <Text accessibilityRole="alert" style={s.error}>{t("destinations.forbidden")}</Text> : null}
+      {state.kind === "error" ? (
+        <View style={s.banner}>
+          <Text accessibilityRole="alert" style={s.error}>{t("destinations.error")}</Text>
+          <Button label={t("destinations.retry")} onPress={() => setAttempt((n) => n + 1)} secondary />
+        </View>
+      ) : null}
+      {state.kind === "unavailable" ? (
+        <View style={s.banner}>
+          <Text style={s.cardTitle}>{t("states.unavailable")}</Text>
+          <Text style={s.body}>{t("destinations.unavailable")}</Text>
+          <Button label={t("destinations.retry")} onPress={() => setAttempt((n) => n + 1)} secondary />
+        </View>
+      ) : null}
+      {state.kind === "success" ? (
+        <View accessibilityRole="list">
+          {state.destinations.map((destination) => (
+            <Pressable key={destination.tenantId} accessibilityRole="button" onPress={() => choose(destination)} style={s.row}>
+              <Text style={s.cardTitle}>{destination.name}</Text>
+              <Text style={s.body}>
+                {destination.kind === "district" ? t("destinations.kindDistrict") : t("destinations.kindSchool")}
+                {destination.current ? ` · ${t("destinations.current")}` : ""}
+                {destination.schools.length > 0 ? ` · ${destination.schools.map((school) => school.name).join(", ")}` : ""}
+              </Text>
+            </Pressable>
+          ))}
+          {state.hasMore ? <Button label={t("destinations.more")} onPress={() => void loadMore()} secondary /> : null}
+        </View>
+      ) : null}
+    </Card>
+  );
+}
+
+export function ParentContinuityDraft({ searchDelayMs }: { searchDelayMs?: number } = {}) {
   const t = useTranslations("continuity");
   const intent = useRouteIntent("parent-continuity-draft");
   const learnerId = intent?.params.learnerId ?? "";
@@ -201,45 +353,92 @@ export function ParentContinuityDraft() {
   const { navigate } = useApp();
   const links = useData(() => api.listContinuityLinks(learnerId), [learnerId], []);
   const [selectedTenant, setSelectedTenant] = React.useState("");
+  const [destination, setDestination] = React.useState<DestinationSelection | null>(null);
+  const [scope, setScope] = React.useState<LearnerRecordLinkScope[]>([...DEFAULT_LINK_SCOPE]);
   const [pending, setPending] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const idempotencyKey = React.useRef(`continuity-${Date.now()}-${Math.random().toString(36).slice(2)}`);
   const activeLinks = (links.data ?? []).filter((link: LearnerRecordLink) => link.status === "active");
+  const destinationKind: DestinationLookupKind | null = kind === "family_to_school_link" || kind === "school_change" ? kind : null;
+
+  const toggleScope = (value: LearnerRecordLinkScope) =>
+    setScope((current) => (current.includes(value) ? current.filter((v) => v !== value) : [...current, value]));
+
+  const goDetail = (transitionId: string) => {
+    const path = `/parent/learners/${encodeURIComponent(learnerId)}/continuity/${encodeURIComponent(transitionId)}`;
+    navigate("parent-continuity-detail", {
+      detail: { kind: "learner", id: learnerId, title: "" },
+      intent: makeIntent("parent-continuity-detail", path, { learnerId, transitionId }),
+    });
+  };
 
   const create = async () => {
     if (!kind) return;
+    if (destinationKind && !destinationSelectionComplete(destinationKind, destination)) {
+      setError("DESTINATION_REQUIRED");
+      return;
+    }
     setPending(true);
     setError(null);
-    const result = await api.createContinuityTransition({
-      learnerId,
-      kind,
-      destinationTenantId: kind === "school_programme_exit" ? selectedTenant || (activeLinks.length === 1 ? activeLinks[0].linkedTenantId : undefined) : undefined,
-      request: kind === "school_programme_exit" ? {} : { toProviderOwnership: "aivo:household" },
-      idempotencyKey: idempotencyKey.current,
-    });
-    setPending(false);
+    const result = await api.createContinuityTransition(
+      destinationKind
+        ? {
+            learnerId,
+            kind: destinationKind,
+            destinationTenantId: destination!.tenantId,
+            ...(destination!.schoolId ? { destinationSchoolId: destination!.schoolId } : {}),
+            request: destinationKind === "school_change"
+              ? { ...(destination!.schoolId ? { toSchoolId: destination!.schoolId } : {}), scope }
+              : { scope },
+            idempotencyKey: idempotencyKey.current,
+          }
+        : {
+            learnerId,
+            kind,
+            destinationTenantId: kind === "school_programme_exit" ? selectedTenant || (activeLinks.length === 1 ? activeLinks[0].linkedTenantId : undefined) : undefined,
+            request: kind === "school_programme_exit" ? {} : { toProviderOwnership: "aivo:household" },
+            idempotencyKey: idempotencyKey.current,
+          },
+    );
     if (result.status === "success" && result.data) {
-      const transitionId = result.data.transition.id;
-      const path = `/parent/learners/${encodeURIComponent(learnerId)}/continuity/${encodeURIComponent(transitionId)}`;
-      navigate("parent-continuity-detail", {
-        detail: { kind: "learner", id: learnerId, title: "" },
-        intent: makeIntent("parent-continuity-detail", path, { learnerId, transitionId }),
-      });
+      const created = result.data.transition;
+      // The destination's admins see the request once it is previewed; a
+      // preview failure is not a draft failure (the detail screen offers it).
+      if (destinationKind) await api.previewContinuityTransition(created.id, created.version);
+      setPending(false);
+      goDetail(created.id);
     } else {
+      setPending(false);
       setError(result.error?.code ?? "CONTINUITY_UNAVAILABLE");
     }
   };
 
   if (!kind || !KINDS.includes(kind)) return <EmptyState title={t("states.unavailable")} body={t("draft.unknownKind")} />;
-  if (kind === "family_to_school_link" || kind === "school_change") return <EmptyState title={t("states.unavailable")} body={t("overview.schoolLookupUnavailable")} />;
   if (links.status === "loading") return <Loading />;
   if (links.status === "error") return <View style={s.banner}><Text style={s.error}>{errorMessage(t, links.error?.code)}</Text><Button label={t("actions.reload")} onPress={links.reload} secondary /></View>;
   if (kind === "school_programme_exit" && activeLinks.length === 0) return <EmptyState title={t("states.empty")} body={t("overview.noActiveLink")} />;
+  const createDisabled =
+    pending ||
+    (kind === "school_programme_exit" && activeLinks.length > 1 && !selectedTenant) ||
+    (destinationKind !== null && (!destinationSelectionComplete(destinationKind, destination) || scope.length === 0));
   return (
     <ScrollView contentContainerStyle={s.container}>
       <Text style={s.title}>{t("kinds." + kind + ".title")}</Text>
       <Text style={s.body}>{t(`kinds.${kind}.description`)}</Text>
-      {kind === "school_programme_exit" ? (
+      {destinationKind ? (
+        <>
+          <DestinationPicker learnerId={learnerId} kind={destinationKind} selection={destination} onSelect={setDestination} searchDelayMs={searchDelayMs} />
+          <Card>
+            <Heading>{t("draft.scopeHeading")}</Heading>
+            <Text style={s.body}>{t("draft.scopeHelp")}</Text>
+            {LINKABLE_CONTINUITY_SCOPES.map((value) => (
+              <Pressable key={value} accessibilityRole="checkbox" accessibilityState={{ checked: scope.includes(value) }} onPress={() => toggleScope(value)} style={s.row}>
+                <Text style={s.body}>{scope.includes(value) ? "☑ " : "☐ "}{t(`scopes.${value}`)}</Text>
+              </Pressable>
+            ))}
+          </Card>
+        </>
+      ) : kind === "school_programme_exit" ? (
         <Card>
           <Heading>{t("draft.activeLink")}</Heading>
           {activeLinks.length > 1 ? activeLinks.map((link, index) => (
@@ -251,8 +450,8 @@ export function ParentContinuityDraft() {
       ) : (
         <Card><Heading>{t("headings.paymentResponsibility")}</Heading><Text style={s.body}>{t("draft.householdTarget")}</Text><Text style={s.cardTitle}>{t("draft.householdPayer")}</Text><Text style={s.body}>{t("draft.sponsorUnavailable")}</Text></Card>
       )}
-      {error ? <Text accessibilityRole="alert" style={s.error}>{errorMessage(t, error)}</Text> : null}
-      <Button label={pending ? t("states.pending") : t("actions.createDraft")} onPress={() => void create()} disabled={pending || (kind === "school_programme_exit" && activeLinks.length > 1 && !selectedTenant)} />
+      {error ? <Text accessibilityRole="alert" style={s.error}>{error === "DESTINATION_REQUIRED" ? t("destinations.required") : errorMessage(t, error)}</Text> : null}
+      <Button label={pending ? t("states.pending") : t("actions.createDraft")} onPress={() => void create()} disabled={createDisabled} />
     </ScrollView>
   );
 }

@@ -55,6 +55,8 @@ import type {
   ContinuityPreview,
   ContinuityReceipt,
   ContinuityTransitionsResponse,
+  ContinuityDestinationsQuery,
+  ContinuityDestinationsResponse,
   CreateContinuityTransitionInput,
   LearnerRecordLink,
 } from "../contracts/continuity";
@@ -1913,6 +1915,20 @@ export const listContinuityLinks = (learnerId: string) =>
     (wire) => wire.links,
     () => unavailable<LearnerRecordLink[]>("CONTINUITY_UNAVAILABLE", "Continuity links are unavailable.", "AIVO-FAMILY-503"),
   );
+
+// B16: destination-school lookup for family_to_school_link / school_change
+// drafts (guardian / co-parent / platform only; display fields only).
+export const searchContinuityDestinations = (input: ContinuityDestinationsQuery) => {
+  const params = new URLSearchParams({ learnerId: input.learnerId, q: input.q, kind: input.kind });
+  if (input.cursor) params.set("cursor", input.cursor);
+  if (input.limit) params.set("limit", String(input.limit));
+  return viaService<ContinuityDestinationsResponse, ContinuityDestinationsResponse>(
+    "family",
+    `/api/family/continuity/destinations?${params.toString()}`,
+    (wire) => wire,
+    () => unavailable<ContinuityDestinationsResponse>("CONTINUITY_UNAVAILABLE", "The school directory is unavailable.", "AIVO-FAMILY-503"),
+  );
+};
 
 export const getContinuityTransition = (transitionId: string) =>
   viaService<ContinuityEnvelope, ContinuityEnvelope>(

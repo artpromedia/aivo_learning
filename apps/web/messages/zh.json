@@ -29829,7 +29829,6 @@
       "start": "发起请求",
       "history": "请求历史",
       "noHistory": "目前没有连续性请求.",
-      "schoolLookupUnavailable": "此处无法发起此请求，因为没有可用于识别目标学校的方式.",
       "noActiveLink": "没有可结束的有效学校关联."
     },
     "kinds": {
@@ -29858,7 +29857,9 @@
       "activeLinkChoice": "有效的学校关联 {number}",
       "householdTarget": "家庭将承担付款责任.",
       "householdPayer": "Aivo 家庭",
-      "sponsorUnavailable": "学校赞助付款变更需要接收学校目录."
+      "sponsorUnavailable": "学校赞助付款变更需要接收学校目录.",
+      "scopeHeading": "要共享的信息",
+      "scopeHelp": "只能共享所选记录。对话永远不会被共享。"
     },
     "states": {
       "loading": "正在加载连续性信息",
@@ -29986,6 +29987,29 @@
       "commitPending": "正在应用请求.此页面将检查最终收据.",
       "commitFailed": "请求因部分操作未完成而停止.继续前请检查每项收据.",
       "previewPending": "预览尚未生成。生成后可查看将发生的变化。"
+    },
+    "destinations": {
+      "heading": "目标学校或学区",
+      "searchLabel": "按学校或学区名称搜索",
+      "searchPlaceholder": "请输入至少 2 个字符",
+      "idle": "请输入至少 2 个字符以搜索学校目录。",
+      "loading": "正在搜索学校目录…",
+      "empty": "没有可关联的学校或学区与该搜索匹配。",
+      "error": "学校搜索无法完成。请重试。",
+      "unavailable": "学校查询目前不可用，因此无法在此处发起该请求。尚未提交任何请求。",
+      "forbidden": "您无法为该学习者搜索目标。",
+      "kindDistrict": "学区",
+      "kindSchool": "学校",
+      "current": "当前学校系统",
+      "selected": "已选目标",
+      "change": "更改目标",
+      "schoolChoice": "学校",
+      "anySchool": "整个项目（不指定学校）",
+      "schoolRequired": "请选择当前学校系统内的一所学校。",
+      "more": "显示更多结果",
+      "inboxNote": "目标方的管理员会在其连续性收件箱中收到此请求，并且必须在共享任何内容之前批准。",
+      "required": "创建草稿前请先选择目标。",
+      "retry": "重新搜索"
     }
   },
   "supportCases": {

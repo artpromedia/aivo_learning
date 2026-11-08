@@ -29829,7 +29829,6 @@
       "start": "Iniciar solicitação",
       "history": "Histórico de solicitações",
       "noHistory": "Ainda não há solicitações de continuidade.",
-      "schoolLookupUnavailable": "Não é possível iniciar esta solicitação aqui porque não há como identificar a escola de destino.",
       "noActiveLink": "Não há vínculo escolar ativo para encerrar."
     },
     "kinds": {
@@ -29858,7 +29857,9 @@
       "activeLinkChoice": "Vínculo escolar ativo {number}",
       "householdTarget": "A família assumirá a responsabilidade pelos pagamentos.",
       "householdPayer": "Família Aivo",
-      "sponsorUnavailable": "Mudanças em pagamentos patrocinados por escolas precisam de um diretório escolar de destino."
+      "sponsorUnavailable": "Mudanças em pagamentos patrocinados por escolas precisam de um diretório escolar de destino.",
+      "scopeHeading": "Informações a compartilhar",
+      "scopeHelp": "Somente os registros selecionados podem ser compartilhados. Conversas nunca são compartilhadas."
     },
     "states": {
       "loading": "Carregando informações de continuidade",
@@ -29986,6 +29987,29 @@
       "commitPending": "A solicitação está sendo aplicada. Esta página verificará os recibos finais.",
       "commitFailed": "A solicitação parou com ações incompletas. Revise cada recibo antes de continuar.",
       "previewPending": "A pré-visualização ainda não foi gerada. Gere-a para ver o que mudaria."
+    },
+    "destinations": {
+      "heading": "Escola ou distrito de destino",
+      "searchLabel": "Pesquisar pelo nome da escola ou do distrito",
+      "searchPlaceholder": "Digite pelo menos 2 caracteres",
+      "idle": "Digite pelo menos 2 caracteres para pesquisar no diretório escolar.",
+      "loading": "Pesquisando no diretório escolar…",
+      "empty": "Nenhuma escola ou distrito vinculável corresponde a essa pesquisa.",
+      "error": "Não foi possível concluir a pesquisa de escolas. Tente novamente.",
+      "unavailable": "A pesquisa de escolas está indisponível no momento, portanto esta solicitação não pode ser iniciada aqui. Nada foi solicitado.",
+      "forbidden": "Você não pode pesquisar destinos para este aluno.",
+      "kindDistrict": "Distrito",
+      "kindSchool": "Escola",
+      "current": "Sistema escolar atual",
+      "selected": "Destino selecionado",
+      "change": "Alterar destino",
+      "schoolChoice": "Escola",
+      "anySchool": "Programa inteiro (sem escola específica)",
+      "schoolRequired": "Escolha uma escola dentro do sistema escolar atual.",
+      "more": "Mostrar mais resultados",
+      "inboxNote": "Os administradores do destino recebem esta solicitação na caixa de continuidade deles e precisam aprová-la antes que algo seja compartilhado.",
+      "required": "Escolha um destino antes de criar o rascunho.",
+      "retry": "Tentar a pesquisa novamente"
     }
   },
   "supportCases": {

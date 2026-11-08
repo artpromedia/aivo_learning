@@ -29827,7 +29827,6 @@
       "start": "Start a request",
       "history": "Request history",
       "noHistory": "There are no continuity requests yet.",
-      "schoolLookupUnavailable": "This request cannot be started here because there is no way to identify a destination school.",
       "noActiveLink": "There is no active school link to end."
     },
     "kinds": {
@@ -29856,7 +29855,9 @@
       "activeLinkChoice": "Active school link {number}",
       "householdTarget": "The household will take payment responsibility.",
       "householdPayer": "Aivo household",
-      "sponsorUnavailable": "School-sponsored payment changes need a receiving school directory."
+      "sponsorUnavailable": "School-sponsored payment changes need a receiving school directory.",
+      "scopeHeading": "Information to share",
+      "scopeHelp": "Only the selected records can be shared. Conversations are never shared."
     },
     "states": {
       "loading": "Loading continuity information",
@@ -29984,6 +29985,29 @@
       "commitPending": "The request is being applied. This page will check for the final receipts.",
       "commitFailed": "The request stopped with one or more incomplete actions. Review each receipt before resuming.",
       "previewPending": "The preview hasn’t been generated yet. Generate it to see what would change."
+    },
+    "destinations": {
+      "heading": "Destination school or district",
+      "searchLabel": "Search by school or district name",
+      "searchPlaceholder": "Type at least 2 characters",
+      "idle": "Type at least 2 characters to search the school directory.",
+      "loading": "Searching the school directory…",
+      "empty": "No linkable school or district matches that search.",
+      "error": "The school search could not be completed. Try again.",
+      "unavailable": "School lookup is unavailable right now, so this request cannot be started here. Nothing has been requested.",
+      "forbidden": "You cannot search destinations for this learner.",
+      "kindDistrict": "District",
+      "kindSchool": "School",
+      "current": "Current school system",
+      "selected": "Selected destination",
+      "change": "Change destination",
+      "schoolChoice": "School",
+      "anySchool": "Whole programme (no specific school)",
+      "schoolRequired": "Choose a school within the current school system.",
+      "more": "Show more results",
+      "inboxNote": "The destination's administrators receive this request in their continuity inbox and must approve it before anything is shared.",
+      "required": "Choose a destination before creating the draft.",
+      "retry": "Try the search again"
     }
   },
   "supportCases": {
