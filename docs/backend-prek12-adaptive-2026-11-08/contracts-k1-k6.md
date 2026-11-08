@@ -582,3 +582,129 @@ title, status, independentCount, supportedCount, teacherChecked }] }] }`, subjec
   `TS2307 Cannot find module` errors across every mobile file, none specific to the S3 files); the S3 mobile files
   only use the shared web API modules and the existing native K components, both typechecked above.
 - Not run (no schema change in S3): `db:check:down`, `check:schema-drift`.
+
+### As built — S2 (K2, K5, stage)
+
+Branch `worktree-agent-a9e80caf2b0ccfaad` off `twf6vb-integration` (40170cf6). Nothing in learning-svc or
+assessment-svc was touched; K1/K3/K4/K6 are untouched except the K6 client stub noted below.
+
+**Tables — migration `0395_k_lesson_sessions`** (journal idx 395, when 1792526404506; down file
+`drizzle/down/0395_k_lesson_sessions.down.sql`; `destructive-exports.json` exports both tables; schema
+`packages/db/src/schema/k-lessons.ts` → `tutorKStepAnswers`, `tutorKTryAtHomeAcks`, exported from `@aivo/db`).
+
+- `tutor_k_step_answers` — `id, tenant_id, learner_id, session_id, plan_id, plan_version, step_id, activity_id,
+  content_pack_id, content_pack_version, skill_id, phase, interaction, attempt_no, result, supported, response jsonb,
+  response_digest, answered_at`; CHECK `result IN ('correct','incorrect','support','skipped')`, CHECK `attempt_no >= 1`,
+  unique `(session_id, step_id, attempt_no)`, indexes `(session_id, answered_at)` and `(tenant_id, learner_id,
+  skill_id, answered_at)`, `aivo_privacy_erasure_fence` trigger.
+- `tutor_k_try_at_home_acks` — `id, tenant_id, learner_id, task_id, outcome, acknowledged_by_user_id,
+  acknowledged_by_role, acknowledged_at`; CHECK `outcome IN ('tried','not_yet')`, unique `(tenant_id, learner_id,
+  task_id)`, erasure-fence trigger.
+
+**Routes** (`services/tutor-svc/src/routes/kLessons.ts`, `registerKLessonRoutes(app, db, { fetchBrainContext? })`,
+registered in `src/index.ts` after the learning-plan routes). All learner-facing routes go through
+`loadAuthorizedLearner`; sessions carry `sessionType: "k_lesson"` (the agentic flag / scorecard are never consulted).
+
+| Route | Response / errors |
+|---|---|
+| `GET /api/tutor/k-lessons/eligibility?learnerId=&tutorKey=` | `{ eligible, planningBand, planningBandSource }`; 400 missing params, 404 unknown tutor, 401/403/404 from the learner gate, 409/503 governed-profile refusals. Creates nothing. |
+| `POST /api/tutor/k-lessons/open` `{ learnerId, tutorKey }` | `{ contract: "k-lesson/1", sessionId, planId, planVersion, tutorKey, tutorName, functioningLevel, planningBand: "K", skill: { skillId, title }, firstStepId, steps: KStep[] }`. 409 `{ error: "not_k_band", planningBand, planningBandSource }`; 409 `functioning_level_unsupported`; planner refusals as `POST …/plan` maps them (409 `not_plannable` / `CONTENT_UNAVAILABLE` / `objective_unmapped` / `band_not_*`, 422 `no_usable_content` / `adaptive_state_invalid`) — the session row is closed (`completedAt`) when the plan cannot be composed, so it is never resumable. |
+| `GET /api/tutor/k-lessons/:sessionId/steps` | same projection; 404 unknown / non-K session, 403 not yours, 409 `session_closed`, 404 `no_plan`, 409 `CONTENT_UNAVAILABLE` (pinned pack gone). |
+| `POST …/:sessionId/steps/:stepId/answer` (`submissionFor()` body; `touchTrace` ≤ 200, `placements` ≤ 64) | `{ result: "correct"\|"incorrect"\|"support", nextStepId }`. 409 `{ error: "SURFACE_TASK_CHANGED", current: { taskId, taskVersion } }` on a stale `taskVersion` or a `taskId` that is not the step's activity; 400 malformed body / `answer_required`; 422 `interaction_unsupported` (voice; a drag_drop with no `value`s); 404 unknown step; 409 `session_closed`. |
+| `POST …/:sessionId/steps/:stepId/skip` | `{ nextStepId }`; row `result: "skipped"`. |
+| `POST …/:sessionId/complete` | `{ status: "completed", outcomes: KOutcome[], delivery: { state, rows, delivered, pending, retrying, deadLetter }, outcomeRecordId }`. Idempotent: a second call replays the final record (same outcome id) — the shared boundary's 409s (`outcome_already_final` with different receipts, `receipt_already_consumed`, `outcome_conflict`) and 422 `outcome_invalid` pass through. |
+| `GET …/:sessionId/receipt` | `{ sessionId, status: "open"\|"completed", outcomes, delivery }`. |
+| `GET /api/tutor/k-lessons/learners/:learnerId/try-at-home` | `{ learnerId, tasks: [{ taskId, title, body, skillId, subject, acknowledged: { outcome, at, byRole } \| null }] }`; LEARNER → 403 `adult_only`. |
+| `POST …/learners/:learnerId/try-at-home/ack` `{ taskId, outcome }` | `{ changed: false, taskId, outcome }` / `{ changed: true, taskId, outcome, previous? }`; 400 bad body; LEARNER → 403. No outbox row. |
+| `GET /api/tutor/internal/k-lessons/progress?tenantId=&learnerId=` | service role only (403 `service_token_required`), 400 non-uuid params, 404 learner not in tenant; `{ learnerId, skills: [{ skillId, subject, tutorKey, independentCount, supportedCount, attempts, sessions, lastAnsweredAt, transferServed }] }`. `subject` = `canonicalizeSubject(pack.subject)` of the exact seeded pack, else the tutor's canonical subject; `tutorKey` from the plan row. Not in the BFF allowlist. |
+
+**Step projection** (`src/lib/k-lesson-steps.ts`, pure): `projectKSteps(plan, pinnedPack, level)` → one `KStep` per
+(segment, activity) in plan order, `stepId = <segmentId>:<activityId>`, `taskVersion = planVersion`, `phase =
+activity.phase`, `interaction` (`match` → `drag_drop`, `audio`/`video` → `narration`), prompt/supports from
+`adaptations.variants[level]` else base prompt + `levelAdaptations[level].supports`, inline-SVG assets only when
+`sha256(src) === checksum` (mismatch/missing/unknown dropped and logged; CDN assets contribute alt text only), choices
+`{ id, label }`, `bins` = distinct `value`s (`bin-<n>`), `countTargets` for NON_VERBAL/LOW_VERBAL `tap` with ≥ 2
+choices, `readAloudSuppressed` for `construct:decoding` tags or a `phonics*` / `print-concepts*` skill sub-domain.
+Scoring (`scoreKAnswer`) reads the key once: choice id vs `correct`; drag_drop = every valued item in the bin whose
+label equals its `value`; narration = correct; draw = support (rubric-only); voice = 422. `resultFor`: guided miss →
+`support`, other miss → `incorrect`. Routing (`nextStepAfter`): plan order; a `support`/`incorrect` on
+guided/independent/formative routes to the skill's reteach step once (then resumes after the step that missed); the last
+step → `null`; skips never route. `supported` = guided phase, or a reteach row for the skill already exists in the session.
+Attempts: `attempt_no = count + 1` with a unique-violation retry. A `summative` answer (`multiple_choice`/`tap`/
+`drag_drop`) enqueues the K3 intake row on the same transaction (`src/lib/k-summative-intake.ts`:
+`eventType tutor.k_summative_review`, `aggregateType tutor_session`, `aggregateId sessionId`, `audience learning-svc`,
+`targetPath /api/learning/internal/k-summative-reviews`, idempotency key `k-summative:<sessionId>:<stepId>:<attemptNo>`,
+payload exactly as the K3 "Intake" block; `rubric.version = <packId>@<packVersion>:<activityId>`).
+
+**Completion** reuses the agent outcome boundary: the `POST …/outcome` body was factored into
+`recordSessionOutcome(db, request, { session, plan, observations, misconceptions, supportsUsed, pinnedPack, audit })`
+in `routes/learningPlan.ts` (same enrich-provisional / insert / receipt-claim / plan-completed / PreK-probe / audit
+transaction; the agent route now calls it and maps `{ ok, status, body }`). The K route builds one
+`SegmentObservationInput` per non-skipped answer row (`origin deterministic_scorer`, `receiptId` = row id, `isCorrect`,
+`hintsUsed = supported ? 1 : 0`, `responseMethod` from the served variant's response mode, linkage `verified` /
+`server_recorded` / `answerExposed false` / `receiptKey k_step:<rowId>` / `activityRef` / `contentPackRef`), then closes
+the session. `tutorOutboxDeliveryFreshness(db, sessionId)` (`src/lib/outbox-drain.ts`) mirrors learning-svc's
+`outboxDeliveryFreshness` over `source_service = 'tutor-svc'` rows. The drain now routes audience `learning-svc` through
+`LEARNING_SVC_URL` (dev default `http://localhost:3005`, production fail-closed `unroutable_audience:learning-svc`).
+
+**Stage mounting**: web `apps/web/src/components/learner/kindergarten/KStageClient.tsx` (+ `KStageSwitch.tsx`) mounted by
+`apps/web/src/app/learner/(app)/stage/[tutorId]/page.tsx`; mobile `apps/mobile/src/components/kindergarten/KStageNative.tsx`
+mounted by the new `TutorStage` wrapper in `apps/mobile/src/screens/TutorStage.tsx` (the former body is
+`LessonTutorStage`). API client `apps/web/src/lib/api/k-lessons.ts` (`getKLessonEligibility`, `openKLesson`,
+`getKLessonSteps`, `answerKStep` → `KResult`, `skipKStep`, `completeKLesson`, `getKLessonReceipt`, `getKTryAtHomeTasks`,
+`ackKTryAtHomeTask`, `deliveryStateFor`, `toKResult`). BFF allowlist: the nine learner-facing K routes under `tutor:`
+plus `POST /api/assessment/k/observations` under `assessment:` (no MANUAL_REVIEW entries were needed — every call site
+is a literal template the extractor resolves). `voiceState` from `GET /api/assessment/baseline/access-modes`
+(`modes.find(m => m.mode === "speech").state`); `onSpeak` via `useSpeech` (web) / `@mobile/speak`; `inkSurface` via the
+existing `InkLayer` (web; none on native); completion maps `none` → `delivered`, `dead_letter` → `retrying` and polls
+the receipt until `delivered`. No new i18n keys: the stage reuses `learner.kindergarten.*` and
+`learner.lesson.states.loadingTitle`.
+
+**Tests / results**
+
+- `services/tutor-svc/tests/k-lessons-route.test.ts` (real Postgres `aivo_test_k2`, migrated to 0395): 11/11 — non-K
+  learner 409 `not_k_band` with nothing created; K learner opens (`k_lesson` session, plan v1 on the hand-authored
+  `math-k-fall-2026` pack + its draft supplement, no key in the JSON, resume identical, 403/404 gates); variant
+  resolution at all five levels over `math-k-lessons-fall-2026` (prompts, supports, `Facilitator:` prefix,
+  `countTargets`, bins, verified assets, tampered asset dropped, match/voice/draw scoring); stale `taskVersion` / wrong
+  `taskId` 409; skip rows; guided miss = `support`; independent miss = `incorrect` + attempt 2; 400 on a missing choice
+  / oversized trace; exactly one `tutor.k_summative_review` row with the contract payload and key (second attempt → its
+  own key); complete writes the final outcome record (verified `k_step:` linkage, one receipt claim per scored answer,
+  plan `completed`, session closed, idempotent replay) and returns outcomes + `delivery: pending`; receipt; K5 list +
+  idempotent ack + LEARNER 403; internal progress counts + 403/404; the drain routes `learning-svc` with service auth
+  and fails closed in production; pure routing (reteach once, resume after the miss, last → null).
+- Full `services/tutor-svc` suite with `DATABASE_URL` (`tsx --test tests/*.test.ts`): 1628/1629 — the one failure,
+  `tests/e3-homework-problem-session-complete.test.ts`, is environmental (it imports problem-session-svc, whose
+  `@aivo/audit-svc/dist` is not built in this worktree: `ERR_MODULE_NOT_FOUND`) and unrelated to this stream; every
+  learning-plan / agent-session / PreK-probe / outbox suite that exercises the factored `recordSessionOutcome` passes.
+- Web vitest: `KStageClient.test.tsx` 3/3 (open → narration → step → 409 reload with the new `taskVersion` → summative →
+  complete → receipt poll flips saving → saved; skip of a voice-only step; failed open → retry), `kModel.test.ts` 8/8,
+  `KScreens.test.tsx` 12/12. Mobile `kindergarten-model.test.ts` 3/3 (kModel copies untouched, still byte-identical).
+- Gates: `services/tutor-svc tsc --noEmit` OK; `db:check:down` OK (411 down files); `check:schema-drift` OK (820
+  tables); `mastery:write-authority` PASS; `extract-bff-calls.mjs --check` OK (708 web call sites covered);
+  `apps/web` `tsc --noEmit` OK. `apps/mobile tsc --noEmit` could not be evaluated in this environment: `react-native`
+  and `react` are not installed under `apps/mobile/node_modules` (2,465 pre-existing `Cannot find module` errors across
+  the app; the only errors naming the new files are that class, e.g. the JSX `key` prop on `KLessonStepNative`).
+
+**Deviations from the design (and why)**
+
+- *Reteach as a routed-only step.* The planner never cites a `reteach` activity from a segment (concept segments take
+  `instruction[0]`), so "the skill's reteach step" is projected from the pack as `reteach:<activityId>`, attached to the
+  skill's concept segment, outside the main sequence; when the pinned pack has no reteach activity for the skill (the
+  hand-authored `math-k-fall-2026` lesson that leads for Nova at K), a miss continues in plan order.
+- *One step per activity.* The planner cites the same activity from two segments (concept/context, application/reflection);
+  a later citation is not re-served, so a learner never answers the same summative twice. Evidence lands on the first
+  citing segment.
+- *Narration is answered.* The K screens call `onContinue(null)` for narration; the stage posts a narration answer
+  (`correct`, no work) so the server records the step as served and decides the next step.
+- *PRE_SYMBOLIC steps.* The facilitator screen records the K6 observation (`recordKObservation`); the stage's "Next"
+  records the step itself as served (narration → answer, otherwise skip) so routing and progress stay server-held.
+- *Draw summatives* enqueue no K3 row (K3's `serverVerdict` is binary and a draw has none); no K pack that reaches the
+  planner has one.
+- *Stage switch.* Both stages ask the eligibility route from the client (`KStageSwitch` / the `TutorStage` wrapper)
+  through the BFF rather than a server-side fetch, so web and mobile share one path and the proxy's identity handling;
+  homework mode and deep-linked entries (assignment / intake / holiday item) always keep the lesson shell.
+- *K6 client stub.* `apps/web/src/lib/api/k-observations.ts` (`recordKObservation` only) was created because S1's file
+  is not in this worktree; the integrator reconciles it with S1's full client.
+- *Audit events* `TUTOR_K_LESSON_OPENED`, `TUTOR_K_STEP_ANSWERED`, `TUTOR_K_STEP_SKIPPED`, `TUTOR_K_LESSON_COMPLETED`,
+  `TUTOR_K_TRY_AT_HOME_ACK` were added to `TutorAuditEventType`.

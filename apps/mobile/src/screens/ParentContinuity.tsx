@@ -224,13 +224,13 @@ export function DestinationPicker({
   searchDelayMs?: number;
 }) {
   const t = useTranslations("continuity");
-  const [query, setQuery] = React.useState("");
+  const [searchText, setSearchText] = React.useState("");
   const [state, setState] = React.useState<DestinationSearchState>({ kind: "idle" });
   const [attempt, setAttempt] = React.useState(0);
   const seq = React.useRef(0);
 
   React.useEffect(() => {
-    const q = query.trim();
+    const q = searchText.trim();
     if (q.length < DESTINATION_QUERY_MIN) {
       setState({ kind: "idle" });
       return;
@@ -244,7 +244,7 @@ export function DestinationPicker({
       });
     }, searchDelayMs);
     return () => clearTimeout(timer);
-  }, [query, learnerId, kind, attempt, searchDelayMs]);
+  }, [searchText, learnerId, kind, attempt, searchDelayMs]);
 
   const loadMore = async () => {
     if (state.kind !== "success" || !state.nextCursor) return;
@@ -301,8 +301,8 @@ export function DestinationPicker({
       <Heading>{t("destinations.heading")}</Heading>
       <Text style={s.cardTitle}>{t("destinations.searchLabel")}</Text>
       <TextInput
-        value={query}
-        onChangeText={setQuery}
+        value={searchText}
+        onChangeText={setSearchText}
         placeholder={t("destinations.searchPlaceholder")}
         accessibilityLabel={t("destinations.searchLabel")}
         autoCapitalize="words"

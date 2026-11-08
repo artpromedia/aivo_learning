@@ -110,6 +110,7 @@ export * from "./status-page.js";
 export * from "./slo.js";
 export * from "./assessment-evidence.js";
 export * from "./prek-observation-evidence.js";
+export * from "./k-lessons.js";
 export * from "./content-variants.js";
 export * from "./baseline-readiness.js";
 export * from "./baseline-generated-items.js";

@@ -13,7 +13,7 @@ const base = { learnerId: "l1", baselineCompletedAt: null, placements: [] };
 describe("kPlacementSwitch", () => {
   it("prefers measuredBand, falls back to gradeBand, and never reads PreK as K", () => {
     expect(kPlacementSwitch(null)).toEqual({ isK: false, transitionedFromPreK: false });
-    expect(kPlacementSwitch({ ...base, gradeBand: "K" })).toEqual({ isK: true, transitionedFromPreK: false });
+    expect(kPlacementSwitch({ ...base, gradeBand: "K" } as never)).toEqual({ isK: true, transitionedFromPreK: false });
     expect(kPlacementSwitch({ ...base, gradeBand: "K", measuredBand: "PRE_K" } as never)).toEqual({ isK: false, transitionedFromPreK: false });
     expect(kPlacementSwitch({ ...base, gradeBand: "1", measuredBand: "K" } as never)).toEqual({ isK: true, transitionedFromPreK: false });
     expect(kPlacementSwitch({ ...base, gradeBand: "K", measuredBand: "K", transitionedFromPreK: { at: "x", prekObservationStatuses: {} } } as never)).toEqual({ isK: true, transitionedFromPreK: true });
@@ -34,7 +34,7 @@ describe("Result → KResult", () => {
     const body = { contract: "k-progress/1" as const, learnerId: "l1", measuredAt: "", source: { tutorEvidence: "unavailable" as const, reviews: "ok" as const }, subjects: [] };
     expect(kSubjectsResult({ status: "success", data: body })).toEqual({ ok: false, status: 503, error: "tutor_evidence_unavailable" });
     expect(kSubjectsResult({ status: "success", data: { ...body, source: { tutorEvidence: "ok", reviews: "ok" } } })).toEqual({ ok: true, data: [] });
-    expect(kPrekResult({ status: "success", data: { learnerId: "l1", evidenceCount: 1, statuses: { reading: "emerging", math: "not_measured" } } }, (s) => s.toUpperCase()))
+    expect(kPrekResult({ status: "success", data: { learnerId: "l1", evidenceCount: 1, statuses: { reading: "emerging", math: "not_measured" } } as never }, (s) => s.toUpperCase()))
       .toEqual({ ok: true, data: [{ subject: "math", title: "MATH", status: "not_measured" }, { subject: "reading", title: "READING", status: "emerging" }] });
     expect(kTryAtHomeResult({ status: "success", data: { tasks: [{ taskId: "t", title: "T", body: "B", skillId: "s", subject: "math", acknowledged: null }] } }))
       .toEqual({ ok: true, data: [{ taskId: "t", title: "T", body: "B" }] });

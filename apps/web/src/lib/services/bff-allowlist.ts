@@ -814,9 +814,18 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "POST", pattern: "/api/tutor/agent/session/open" }, // MANUAL_REVIEW
     { method: "GET", pattern: "/api/tutor/agent/sessions/:param/actions" },
     { method: "GET", pattern: "/api/tutor/agent/sessions/:param/evidence" },
-    // K5 try-at-home tasks on the parent K progress screen (S3 reads; S2 owns the routes).
+    // K2/K5: kindergarten lesson sessions (tutor-svc routes/kLessons.ts) — server-projected steps,
+    // server-scored answers, completion receipt; try-at-home tasks for adults. The internal
+    // progress feed (/api/tutor/internal/...) is service-token only and is NOT listed here.
+    { method: "GET", pattern: "/api/tutor/k-lessons/eligibility" },
     { method: "GET", pattern: "/api/tutor/k-lessons/learners/:param/try-at-home" },
     { method: "POST", pattern: "/api/tutor/k-lessons/learners/:param/try-at-home/ack" },
+    { method: "POST", pattern: "/api/tutor/k-lessons/open" },
+    { method: "POST", pattern: "/api/tutor/k-lessons/:param/complete" },
+    { method: "GET", pattern: "/api/tutor/k-lessons/:param/receipt" },
+    { method: "GET", pattern: "/api/tutor/k-lessons/:param/steps" },
+    { method: "POST", pattern: "/api/tutor/k-lessons/:param/steps/:param/answer" },
+    { method: "POST", pattern: "/api/tutor/k-lessons/:param/steps/:param/skip" },
     // RT D02 scoring (REAL, tutor-svc routes ebd6ff6e/30a1355e): pinned idempotent submit, recovery read, adult confirmation.
     { method: "GET", pattern: "/api/tutor/surface-submissions/:param" },
     { method: "POST", pattern: "/api/tutor/surface-submit" },

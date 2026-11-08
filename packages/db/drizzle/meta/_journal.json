@@ -2759,6 +2759,13 @@
       "when": 1792526404505,
       "tag": "0394_k_facilitator_observations",
       "breakpoints": true
+    },
+    {
+      "idx": 395,
+      "version": "7",
+      "when": 1792526404506,
+      "tag": "0395_k_lesson_sessions",
+      "breakpoints": true
     }
   ]
 }

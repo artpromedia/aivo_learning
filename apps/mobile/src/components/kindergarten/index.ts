@@ -6,3 +6,4 @@ export { KFacilitatorObservationNative, type KFacilitatorObservationNativeProps 
 export { KParentProgressNative, type KParentProgressNativeProps, type KProgressSection } from "./KParentProgressNative";
 export { KRubricReviewNative, type KRubricReviewNativeProps, type KReviewDecision } from "./KRubricReviewNative";
 export { KParentProgressMountNative } from "./KParentProgressMountNative";
+export { KStageNative, type KStageNativeProps } from "./KStageNative";

@@ -22,6 +22,7 @@ import { registerEfRoutes } from "./routes/ef.js";
 import { registerTutorSessionRoutes } from "./routes/tutorSession.js";
 import { registerAgentSessionRoutes } from "./routes/agentSession.js";
 import { registerLearningPlanRoutes } from "./routes/learningPlan.js";
+import { registerKLessonRoutes } from "./routes/kLessons.js";
 import { registerAgentOpsRoutes } from "./routes/agentOps.js";
 import { registerAgentAvailabilityRoute } from "./routes/agentAvailability.js";
 import { registerTutorSurfaceRoutes } from "./routes/tutorSurface.js";
@@ -116,6 +117,10 @@ export async function buildApp() {
   // 14-Tutor Agentic Completeness: pre-session learning plans, the
   // server-authoritative replan, and post-session outcome records.
   registerLearningPlanRoutes(app, db);
+  // K2/K5: kindergarten lesson sessions — deterministic authored K content
+  // served step by step (server-scored), try-at-home tasks, and the
+  // internal progress feed learning-svc's K projection reads.
+  registerKLessonRoutes(app, db);
   // All-Tutors program: per-tutor ops (readiness matrix, pause/kill,
   // trace review) + the availability probe lesson-shell prepare consults.
   registerAgentOpsRoutes(app, db);

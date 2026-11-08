@@ -15,6 +15,14 @@
       ]
     }
   ],
+  "0395_k_lesson_sessions": [
+    {
+      "table": "tutor_k_step_answers"
+    },
+    {
+      "table": "tutor_k_try_at_home_acks"
+    }
+  ],
   "0393_baseline_access_preferences_version": [
     {
       "table": "learner_accessibility_prefs",

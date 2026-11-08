@@ -1045,30 +1045,81 @@ export function registerLearningPlanRoutes(app: FastifyInstance, db: any): void 
     const pinnedPack =
       (await resolvePinnedContentPackWithCms(db, plan.tutorKey, plan.provenance.contentPackRefs[0])) ??
       undefined;
-    const priorExposedActivityIds = await loadPriorExposures(db, session.learnerId, plan.tutorKey, sessionId);
+    const recorded = await recordSessionOutcome(db, request, {
+      session,
+      plan,
+      observations,
+      misconceptions,
+      supportsUsed,
+      pinnedPack,
+      audit: { receiptBackedObservations: parsed.refs.length, adultObservations: adultRaw.length },
+    });
+    if (!recorded.ok) return reply.code(recorded.status).send(recorded.body);
+    return recorded.body;
+  });
+}
 
-    let record: TutorOutcomeRecordV1;
-    try {
-      record = composeOutcomeRecord({
-        plan,
-        sessionId,
-        observations,
-        misconceptions,
-        supportsUsed,
-        contentPack: pinnedPack,
-        priorExposedActivityIds,
-        completeness: "final",
-      });
-    } catch (err) {
-      if (err instanceof OutcomeError) {
-        return reply.code(422).send({ error: err.message, code: "outcome_invalid" });
-      }
-      throw err;
+/** What `recordSessionOutcome` needs beyond the composed observations. */
+export interface RecordSessionOutcomeInput {
+  session: { id: string; tenantId: string; learnerId: string };
+  plan: TutorLearningPlanV2;
+  observations: SegmentObservationInput[];
+  misconceptions: MisconceptionObservationInput[];
+  supportsUsed: string[];
+  /** The pinned pack (PF05 metadata; B07 PreK probes). */
+  pinnedPack: ContentPack | undefined;
+  /** Audit facts the caller already knows. */
+  audit: { receiptBackedObservations: number; adultObservations: number };
+}
+
+export type RecordSessionOutcomeResult =
+  | { ok: true; body: Record<string, unknown> }
+  | { ok: false; status: 409 | 422; body: Record<string, unknown> };
+
+/**
+ * PF06 finalization boundary, shared by `POST …/outcome` (agent sessions)
+ * and the K lesson completion (`POST /api/tutor/k-lessons/:id/complete`):
+ * compose the FINAL record over the plan, enrich a provisional close record
+ * in place (history kept, review anchor kept) or insert the first record,
+ * claim every receipt exactly once, mark the plan completed, enqueue PreK
+ * probe observations for a PRE_K pack, and audit — all in one transaction.
+ * A final record replays idempotently for the same receipts; new evidence
+ * after finalization is refused (correction review owns it).
+ */
+export async function recordSessionOutcome(
+  db: any,
+  request: FastifyRequest,
+  input: RecordSessionOutcomeInput,
+): Promise<RecordSessionOutcomeResult> {
+  const { session, plan, observations, misconceptions, supportsUsed, pinnedPack } = input;
+  const sessionId = session.id;
+  const receiptKeys = observations
+    .map((o) => o.linkage?.receiptKey)
+    .filter((k): k is string => typeof k === "string");
+  const priorExposedActivityIds = await loadPriorExposures(db, session.learnerId, plan.tutorKey, sessionId);
+
+  let record: TutorOutcomeRecordV1;
+  try {
+    record = composeOutcomeRecord({
+      plan,
+      sessionId,
+      observations,
+      misconceptions,
+      supportsUsed,
+      contentPack: pinnedPack,
+      priorExposedActivityIds,
+      completeness: "final",
+    });
+  } catch (err) {
+    if (err instanceof OutcomeError) {
+      return { ok: false, status: 422, body: { error: err.message, code: "outcome_invalid" } };
     }
-    const segmentOf = new Map(observations.map((o) => [o.linkage?.receiptKey, o.segmentId]));
-    const unverifiedObservations = observations
-      .filter((o) => o.linkage && o.linkage.linkStatus !== "verified")
-      .map((o) => ({ segmentId: o.segmentId, reasons: o.linkage!.unverifiedReasons }));
+    throw err;
+  }
+  const segmentOf = new Map(observations.map((o) => [o.linkage?.receiptKey, o.segmentId]));
+  const unverifiedObservations = observations
+    .filter((o) => o.linkage && o.linkage.linkStatus !== "verified")
+    .map((o) => ({ segmentId: o.segmentId, reasons: o.linkage!.unverifiedReasons }));
 
     for (let attempt = 0; attempt < 3; attempt += 1) {
       const [existing] = await db
@@ -1101,19 +1152,26 @@ export function registerLearningPlanRoutes(app: FastifyInstance, db: any): void 
         if (same) {
           const doc = existing.document as TutorOutcomeRecordV1;
           return {
-            created: false,
-            replayed: true,
-            outcomeRecordId: existing.id,
-            completeness: "final",
-            masterySummary: summarizeMastery(doc, plan),
-            nextReviewAt: existing.nextReviewAt ? new Date(existing.nextReviewAt).toISOString() : null,
+            ok: true,
+            body: {
+              created: false,
+              replayed: true,
+              outcomeRecordId: existing.id,
+              completeness: "final",
+              masterySummary: summarizeMastery(doc, plan),
+              nextReviewAt: existing.nextReviewAt ? new Date(existing.nextReviewAt).toISOString() : null,
+            },
           };
         }
-        return reply.code(409).send({
-          error: "this session's outcome is already final; later evidence goes through correction review",
-          code: "outcome_already_final",
-          outcomeRecordId: existing.id,
-        });
+        return {
+          ok: false,
+          status: 409,
+          body: {
+            error: "this session's outcome is already final; later evidence goes through correction review",
+            code: "outcome_already_final",
+            outcomeRecordId: existing.id,
+          },
+        };
       }
 
       const anchoredAt = new Date(record.retentionSchedule.anchoredAt ?? Date.now());
@@ -1258,44 +1316,54 @@ export function registerLearningPlanRoutes(app: FastifyInstance, db: any): void 
               masteryEvidence: record.masteryEvidence.length,
               transferEvidence: record.transferEvidence.length,
               misconceptionEvidence: record.misconceptionEvidence.length,
-              receiptBackedObservations: parsed.refs.length,
+              receiptBackedObservations: input.audit.receiptBackedObservations,
               unverifiedObservations: unverifiedObservations.length,
-              adultObservations: adultRaw.length,
+              adultObservations: input.audit.adultObservations,
               ...(prekProbe ? { prekProbeObservations: prekProbe.observations, prekProbeSkills: prekProbe.skillIds, prekProbeRowsEnqueued: prekProbe.enqueued } : {}),
             },
           });
           return { outcomeRecordId, nextReviewAt, enriched, finalDoc, prekProbe };
         });
         return {
-          created: !result.enriched,
-          enriched: result.enriched,
-          completeness: "final",
-          outcomeRecordId: result.outcomeRecordId,
-          masterySummary: summarizeMastery(result.finalDoc, plan),
-          unverifiedObservations,
-          nextReviewAt: result.nextReviewAt?.toISOString() ?? null,
-          // B07: honest PreK evidence state — observations enqueued for
-          // assessment-svc, never a mastery or placement claim.
-          ...(result.prekProbe ? { prekProbeObservations: { skills: result.prekProbe.skillIds, observations: result.prekProbe.observations, enqueued: result.prekProbe.enqueued } } : {}),
+          ok: true,
+          body: {
+            created: !result.enriched,
+            enriched: result.enriched,
+            completeness: "final",
+            outcomeRecordId: result.outcomeRecordId,
+            masterySummary: summarizeMastery(result.finalDoc, plan),
+            unverifiedObservations,
+            nextReviewAt: result.nextReviewAt?.toISOString() ?? null,
+            // B07: honest PreK evidence state — observations enqueued for
+            // assessment-svc, never a mastery or placement claim.
+            ...(result.prekProbe ? { prekProbeObservations: { skills: result.prekProbe.skillIds, observations: result.prekProbe.observations, enqueued: result.prekProbe.enqueued } } : {}),
+          },
         };
       } catch (err) {
         if (err instanceof ReceiptAlreadyConsumed) {
-          return reply.code(409).send({
-            error: "a referenced receipt already backs another outcome record",
-            code: "receipt_already_consumed",
-            receiptKey: err.receiptKey,
-          });
+          return {
+            ok: false,
+            status: 409,
+            body: {
+              error: "a referenced receipt already backs another outcome record",
+              code: "receipt_already_consumed",
+              receiptKey: err.receiptKey,
+            },
+          };
         }
         if (err instanceof OutcomeRace || isUniqueViolation(err)) continue; // re-read and reconcile
         throw err;
       }
     }
-    return reply.code(409).send({
-      error: "the session outcome changed concurrently; retry",
-      code: "outcome_conflict",
-      retryable: true,
-    });
-  });
+    return {
+      ok: false,
+      status: 409,
+      body: {
+        error: "the session outcome changed concurrently; retry",
+        code: "outcome_conflict",
+        retryable: true,
+      },
+    };
 }
 
 /** A concurrent close/outcome changed the record under us — re-read. */

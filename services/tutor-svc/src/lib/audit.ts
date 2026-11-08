@@ -38,6 +38,12 @@ export type TutorAuditEventType =
   | "TUTOR_LEARNING_PLAN_CREATED"
   | "TUTOR_LEARNING_PLAN_REVISED"
   | "TUTOR_OUTCOME_RECORD_WRITTEN"
+  // K2/K5: kindergarten lesson sessions (routes/kLessons.ts).
+  | "TUTOR_K_LESSON_OPENED"
+  | "TUTOR_K_STEP_ANSWERED"
+  | "TUTOR_K_STEP_SKIPPED"
+  | "TUTOR_K_LESSON_COMPLETED"
+  | "TUTOR_K_TRY_AT_HOME_ACK"
   // D02 item 3: an adult confirmed a needs_confirmation scoring receipt.
   | "TUTOR_RECEIPT_CONFIRMED"
   | "TUTOR_EF_SESSION_OUTCOME_RECORDED"

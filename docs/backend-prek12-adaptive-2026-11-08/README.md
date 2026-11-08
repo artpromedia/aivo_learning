@@ -201,6 +201,29 @@ planner binds every skill; K now reads **346 of 356** complete (the 10 left map 
 and layered universe coverage **663 of 4,452**. **Human read-through of the generated content is pending** and
 stated in every pack. Details, evidence and open gates: [k-lessons-k12-6.md](./k-lessons-k12-6.md).
 
+## 6b. K1–K6 — kindergarten backend contracts and screen wiring
+
+The merged frontend branch shipped the K screens unmounted and asked for six backend contracts.
+All six are built and the screens are mounted, in three streams on the binding design in
+[contracts-k1-k6.md](./contracts-k1-k6.md) (as-built sections per stream):
+
+| Contract | Owner | Delivered |
+|---|---|---|
+| K1 placement provenance | assessment-svc | `measured_band_extended` → grade band with a `prek_transition` record on the first K baseline; `GET /api/baseline/:learnerId/placements` adds `measuredBand`, `deliveryLevelsStatus`, `transitionedFromPreK`, `placementSource` |
+| K2 K lesson steps | tutor-svc | `k_lesson` session type (no agentic gate): open, server-projected steps (resolved variant per functioning level, checksum-verified inline SVG, never a key), server-scored answers with reteach routing and 409 `SURFACE_TASK_CHANGED`, skip, completion through the shared outcome recording, delivery receipt; migration 0395 |
+| K3 rubric review | learning-svc | tutor → learning internal intake creates the `domain_items`/response/review rows for every K summative; queue rows carry `kind`, `rubric`, `answer`, `touches`; decide accepts `{ criteria, decision: confirm \| needs_another_look }` with `rubric_incomplete`, one mastery observation on confirm, 409 `review_already_decided` with `decidedBy` |
+| K4 progress projection | learning-svc | `GET /api/learning/learners/:learnerId/k-progress` from tutor-svc's internal K evidence feed + confirmed reviews; `not_started \| emerging \| developing \| secure`, never θ |
+| K5 try-at-home | tutor-svc | transfer tasks per reached skill; idempotent adult acknowledgement; never moves mastery |
+| K6 facilitator observations | assessment-svc | migration 0394 widens the observation table to K skills (`grade_band`); `POST/GET /api/assessment/k/observations` on the PreK ladder and rules, statuses per band, alignment never written for K |
+
+Mounts: learner stage switch (`KStageClient` / `KStageNative` when the planning band is K, else the
+lesson shell unchanged), teacher review queue (`KRubricReview`, mobile `TeacherHome`), parent learner
+pages (`KParentProgress` with PreK history only for transitioned learners, try-at-home). BFF allowlist
+entries, `journeys:inventory:write`, `route:audit`, `destinations:audit`, `check:mobile-web-parity`,
+`mobile:parity:strict`, `route-intent:contract`, `i18n:audit` and `i18n:call-sites` all pass on the merged
+head. Caveats: mobile `tsc` and Jest cannot run in this container (Expo / React Native packages are not
+installed); the K content itself still carries the pending human read-through from K12-6.
+
 ## 7. Branch layout
 
 `claude/new-session-twf6vb` (designated) is fast-forwarded to the integrated head; `twf6vb-integration`

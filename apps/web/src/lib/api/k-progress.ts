@@ -85,32 +85,8 @@ export type { ObservationSubjectStatus as PrekObservationStatus, ObservationsSum
 export { getPrekObservations } from "./k-observations";
 
 // ── K5 try-at-home tasks (tutor-svc) ────────────────────────────────────────
+// Owned by ./k-lessons (stream S2); re-exported under the names the parent
+// progress glue uses.
 
-export interface KTryAtHomeTaskWire {
-  taskId: string;
-  title: string;
-  body: string;
-  skillId: string;
-  subject: string;
-  acknowledged: { outcome: "tried" | "not_yet"; at: string; byRole: string } | null;
-}
-
-export const listKTryAtHome = (learnerId: ID): Promise<Result<{ learnerId: string; tasks: KTryAtHomeTaskWire[] }>> =>
-  viaService<{ learnerId?: string; tasks?: KTryAtHomeTaskWire[] }, { learnerId: string; tasks: KTryAtHomeTaskWire[] }>(
-    "tutor",
-    `/api/tutor/k-lessons/learners/${encodeURIComponent(learnerId)}/try-at-home`,
-    (w) => ({ learnerId: w?.learnerId ?? learnerId, tasks: Array.isArray(w?.tasks) ? w.tasks : [] }),
-    () => unavailable("SERVICE_UNAVAILABLE", "Try-at-home tasks are unavailable.", "AIVO-KTRYHOME-503"),
-  );
-
-export const ackKTryAtHome = (
-  learnerId: ID,
-  body: { taskId: string; outcome: "tried" | "not_yet" },
-): Promise<Result<{ changed: boolean; previous?: string }>> =>
-  viaServiceWrite<{ changed?: boolean; previous?: string }, { changed: boolean; previous?: string }>(
-    "tutor",
-    `/api/tutor/k-lessons/learners/${encodeURIComponent(learnerId)}/try-at-home/ack`,
-    { method: "POST", body },
-    (w) => ({ changed: w?.changed === true, ...(typeof w?.previous === "string" ? { previous: w.previous } : {}) }),
-    () => unavailable("SERVICE_UNAVAILABLE", "Try-at-home tasks are unavailable.", "AIVO-KTRYHOME-503"),
-  );
+export type { KTryAtHomeTaskWire } from "./k-lessons";
+export { getKTryAtHomeTasks as listKTryAtHome, ackKTryAtHomeTask as ackKTryAtHome } from "./k-lessons";
