@@ -11,10 +11,11 @@ type View=ReturnType<typeof orderStatusView>;
 const money=(c:number)=>`$${(c/100).toFixed(2)}`;
 
 async function readView(sessionId:string|undefined):Promise<View>{
- const ids=[...new Set((await cookies()).getAll().filter((c)=>isOrderCookie(c.name)).slice(0,10).map((c)=>openOrderToken(c.value)).filter((id):id is string=>Boolean(id)))];
+ const ids=[...new Set((await cookies()).getAll().filter((c)=>isOrderCookie(c.name)).map((c)=>openOrderToken(c.value)).filter((id):id is string=>Boolean(id)))];
  if(!ids.length)return orderStatusView({orderId:null,sessionId});
  try{
-  const rows=await Promise.all(ids.map(async(id)=>(await db()`SELECT o.id,o.status,o.subtotal_cents,o.total_cents,o.stripe_session_id,o.updated_at,f.processed_at AS fulfillment_processed_at FROM shop_orders o LEFT JOIN shop_fulfillment_outbox f ON f.order_id=o.id WHERE o.id=${id}`)[0]));
+  const sql=db();
+  const rows=await sql`SELECT o.id,o.status,o.subtotal_cents,o.total_cents,o.stripe_session_id,o.updated_at,f.processed_at AS fulfillment_processed_at FROM shop_orders o LEFT JOIN shop_fulfillment_outbox f ON f.order_id=o.id WHERE o.id IN ${sql(ids)}`;
   const row=selectOrderRow(rows,sessionId);
   return orderStatusView({orderId:row?.id??ids[0],sessionId,row});
  }catch{return orderStatusView({orderId:ids[0],sessionId,lookupFailed:true});}
