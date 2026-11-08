@@ -142,7 +142,21 @@ Stream suites on the integrated tree (see each contract document for the exact f
 | speech-eval-svc full | 54 pass / 0 fail |
 | packages/content-pack full (984), packages/skill-graphs (19) | pass |
 
-Full service suites: see 4.6 (recorded when the run completes).
+### 4.6 Phase 2 — full service suites on the integrated tree
+
+| Service (`tsx --test` over every suite; real Postgres, `app_runtime` role, v2 bank imported) | Result |
+|---|---|
+| family-svc `test/*.test.ts` | 874 tests: 869 pass, 0 fail, 5 declared skips |
+| learning-svc `bash tests/run-tests.sh tests/*.test.ts src/routes/__tests__/*.test.ts` | explainer lane 11/11; main lane 1198 pass, 0 fail |
+| tutor-svc `tests/*.test.ts` (incl. the pre-existing e3 homework suite, which passes once `@aivo/audit-svc` is built) | 1700 pass, 0 fail |
+| assessment-svc `test/*.test.ts` | 825 pass, 0 fail |
+| speech-eval-svc `tests/*.test.ts` | 54 pass, 0 fail |
+
+Two test-only fixes were needed for the integrated tree and are recorded as such: the reconciler suite
+now pins the mastery-model flag off and plants its session outside sibling suites' default scan
+window (cross-process interference on a shared database, not a product defect), and the K-T3 English
+NOVA-RATIO case follows the B12 equivalence contract.
+
 
 ## 5. Phase 2 — the items first reported as "not done", now delivered, and what remains
 
@@ -170,14 +184,13 @@ separate gates. Nothing in this PR relabels a deterministic test, an API payload
 count as any of them. The `AIVO_MASTERY_MODEL_ENABLED` flag is set only inside the learning-svc test
 process; no live learner's level or mastery was imported, calibrated or changed.
 
-## 7. Commits on this branch
+## 7. Branch layout
 
-```
-428f9496 fix(assessment): bind quiz submissions to identity and make adult review atomic
-7a11fa7b fix(tutor-svc): plan from one canonical per-subject teaching context
-bb65c903 feat(contracts): quiz builder, rational scoring, verified shop and help-center receipts
-7fa487af docs(audit): backend contracts, migration 0388 plan, runtime band matrix; schema + allowlist
-```
-2e071bf9 docs(audit): backend workstream report; quiz fixture answers per question type
-2de0625a test(learning-svc): K-T3 English NOVA-RATIO case follows the B12 equivalence contract
-(plus the final report update commit)
+`claude/new-session-twf6vb` (designated) is fast-forwarded to the integrated head; `twf6vb-integration`
+is the same history (kept while the seven Phase 2 streams were merged from their worktree branches).
+Phase 1 commits: `428f9496` (B01–B04), `7a11fa7b` (B05/B06), `bb65c903` (B12 scoring, B13, B15),
+`7fa487af` / `2e071bf9` / `2de0625a` / `f0459f45` (schemas, allowlist, docs, tests). Phase 2: the merge of
+`claude/new-session-ftvl6b` (K12-5 PreK repair) and one merge commit per stream (B16 `f4dd752c`, B07
+`70960432`, B12 `3198b4e8`, B14 `0d782c57`, B10 `83f40323`, B08/B11 `546d2c80`, B09 `40a94561`), plus the
+tutor-svc PreK probe producer (`c94dd6cb`), two test isolation fixes and the regenerated ledgers.
+No pull request was opened and nothing was deployed or pushed to main.
