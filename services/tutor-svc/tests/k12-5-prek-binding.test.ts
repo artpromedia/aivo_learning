@@ -147,7 +147,7 @@ describe("K12-5 PreK binding", () => {
     }
     const nova = k2.find((s) => s.tutorKey === "nova")!;
     assert.equal(nova.status, "covered");
-    assert.deepEqual(nova.grades.find((g) => g.gradeBand === "PRE_K")!.exactPackIds, [PREK_PACK]);
+    assert.deepEqual(nova.grades.find((g) => g.gradeBand === "PRE_K")!.exactPackIds, [PREK_PACK, "math-prek-protocols-fall-2026"]);
     const echo = k2.find((s) => s.tutorKey === "echo")!;
     assert.equal(echo.status, "covered");
     assert.equal(k2.filter((s) => s.status === "covered_except_prek").length, 0);

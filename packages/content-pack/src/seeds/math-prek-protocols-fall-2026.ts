@@ -14,6 +14,10 @@
  * ladder level (independent / prompted / partner-assisted / not observed).
  * Only an independent response is the skill demonstrated; nothing is timed;
  * not observed is a state, never a wrong answer.
+ *
+ * Human review: every generated activity in this pack was read through by the
+ * project owner and approved on 2026-11-08. A regeneration after a protocol
+ * edit produces new content that needs its own read-through.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import { PREK_DATE, choices, labeledCards, observationRubric, play, prekLevelAdaptations, sceneBoard, sequenceStrip, sealPreKPack } from "./prek-shared.js";
@@ -1477,4 +1481,4 @@ const draft: Omit<ContentPack, "review"> = {
 };
 
 export const mathPreKProtocolsFall2026: ContentPack = sealPreKPack(draft, [compareLengthDirectly, copyBlockStructure, copyTwoStepPattern, extendPatternNext, followPositionWords, fullEmptyContainers, matchShapesOutlines, pickHeavierObject, pointMoreFewer, showOneMore, sortByOneFeature, sortShapeBlocks, takeOneAway],
-  "K12-5: Nova PRE_K protocol-derived pack generated from the owner-approved observation protocols (2026-11-08) for the 13 math PreK repair skills without a hand-authored lesson. Adult-led, real objects, ladder-recorded; three independent observations across two days with one transfer setting demonstrate a skill (progression-policy/2).");
+  "K12-5: Nova PRE_K protocol-derived pack generated from the owner-approved observation protocols (2026-11-08) for the 13 math PreK repair skills without a hand-authored lesson. Adult-led, real objects, ladder-recorded; three independent observations across two days with one transfer setting demonstrate a skill (progression-policy/2). Every generated activity was read through by the project owner and approved on 2026-11-08.");

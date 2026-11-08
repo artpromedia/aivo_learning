@@ -128,7 +128,10 @@ with `objective-depth-ledger.md` (section "Per subject × exact level").
   plus a ladder-sorting step for the adult) → formative → reteach (back to the easier form) →
   transfer (harder form) → summative (three independent observations across two days with a transfer
   setting), at all five levels. They pass the full publish floor and the real planner composes the loop
-  for every PreK skill at every declared level.
+  for every PreK skill at every declared level. **All 1,264 generated activities have had a human
+  read-through by the project owner and are approved (2026-11-08)**; the approval is recorded in each
+  pack's release notes. Re-running the generator after a protocol edit produces new content that needs
+  its own read-through before it is approved.
 - **PRE_K is `authored` for all 14 tutors**, flipped only after `pnpm curriculum:coverage` reported
   every PRE_K cell promotable (≥ 3 production items, ≥ 1 per subject, plus a reviewed, attested graph);
   the gate now prints `✓` for all 14. Pedagogy-pack prose that called PRE_K "scaffold" was corrected.
