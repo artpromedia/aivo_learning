@@ -379,10 +379,21 @@ interface DbLike {
  * real level in the first lessons, exactly as for any unmeasured subject),
  * and the extended PRE_K band is recorded so nothing pretends the child is a
  * kindergartner. Pure; exported for tests.
+ *
+ * B07: when PreK observation evidence exists (`prek_observation_evidence`,
+ * the K12-5 four-state ladder), the patch ALSO carries the derived
+ * per-subject PreK status under the additive `prek_observation_*` keys —
+ * `not_measured` | `emerging` | `observed_independent`, keyed by the PreK
+ * universe subject token. That status is never a band and never changes
+ * `delivery_levels*` (still `not_measured` everywhere: no θ exists); it is
+ * the honest answer to "what has this child been seen to do". Without
+ * evidence every subject stays `not_measured`.
  */
 export function buildPrekObservationalAlignmentPatch(opts: {
   currentAlignment: unknown;
   now?: Date;
+  /** B07: derived PreK observation statuses (subject token → status) and the evidence count behind them. */
+  prekObservation?: { statuses: Record<string, string>; evidenceCount: number } | null;
 }): AlignmentPatch {
   const base: Record<string, unknown> =
     opts.currentAlignment && typeof opts.currentAlignment === "object"
@@ -419,6 +430,14 @@ export function buildPrekObservationalAlignmentPatch(opts: {
     delivery_levels_source: "prek_observational_interim",
     delivery_levels_updated_at: now,
   };
+  if (opts.prekObservation) {
+    // B07: additive, never a band. Keys mirror
+    // `applyPrekObservationStatusToAlignment` (prek-observation-evidence.ts).
+    alignment.prek_observation_status = { ...opts.prekObservation.statuses };
+    alignment.prek_observation_evidence_count = opts.prekObservation.evidenceCount;
+    alignment.prek_observation_status_source = "prek_observation_evidence_v1";
+    alignment.prek_observation_status_updated_at = now;
+  }
   return { alignment, gradeBand, deliveryLevel: gradeBand, deliveryLevels: levels };
 }
 
