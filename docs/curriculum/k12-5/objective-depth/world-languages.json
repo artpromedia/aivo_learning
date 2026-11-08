@@ -23,9 +23,10 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "world-languages-prek-fall-2026",
     "world-languages-k-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -46,8 +47,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -69,9 +69,10 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "world-languages-prek-fall-2026",
     "world-languages-k-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -92,8 +93,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -117,9 +117,10 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "world-languages-prek-fall-2026",
     "world-languages-k-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -130,18 +131,49 @@
     "missingCount": 3
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "world-languages-prek-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "world-languages-prek-fall-2026",
+      "source": "default:world-languages-prek-fall-2026",
+      "skillId": "aivo.world-languages.prek.hand-over-named-object",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
    "graphServable": false,
-   "classification": "mapping_only",
+   "classification": "loop_bound",
    "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -163,9 +195,10 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "world-languages-prek-fall-2026",
     "world-languages-k-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -176,18 +209,49 @@
     "missingCount": 3
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "world-languages-prek-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "world-languages-prek-fall-2026",
+      "source": "default:world-languages-prek-fall-2026",
+      "skillId": "aivo.world-languages.prek.respond-target-greeting",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
    "graphServable": false,
-   "classification": "mapping_only",
+   "classification": "loop_bound",
    "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -209,9 +273,10 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "world-languages-prek-fall-2026",
     "world-languages-k-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -222,18 +287,49 @@
     "missingCount": 3
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "world-languages-prek-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "world-languages-prek-fall-2026",
+      "source": "default:world-languages-prek-fall-2026",
+      "skillId": "aivo.world-languages.prek.orient-to-target-song",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
    "graphServable": false,
-   "classification": "mapping_only",
+   "classification": "loop_bound",
    "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -258,9 +354,10 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "world-languages-prek-fall-2026",
     "world-languages-k-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -281,8 +378,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -306,9 +402,10 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "world-languages-prek-fall-2026",
     "world-languages-k-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -329,8 +426,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -352,7 +448,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "world-languages-k-fall-2026"
+    "world-languages-k-fall-2026",
+    "world-languages-prek-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -391,7 +488,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "world-languages-k-fall-2026"
+    "world-languages-k-fall-2026",
+    "world-languages-prek-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -430,7 +528,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "world-languages-k-fall-2026"
+    "world-languages-k-fall-2026",
+    "world-languages-prek-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -469,7 +568,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "world-languages-k-fall-2026"
+    "world-languages-k-fall-2026",
+    "world-languages-prek-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -508,7 +608,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "world-languages-k-fall-2026"
+    "world-languages-k-fall-2026",
+    "world-languages-prek-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -547,7 +648,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "world-languages-k-fall-2026"
+    "world-languages-k-fall-2026",
+    "world-languages-prek-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -586,7 +688,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "world-languages-k-fall-2026"
+    "world-languages-k-fall-2026",
+    "world-languages-prek-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -625,7 +728,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "world-languages-k-fall-2026"
+    "world-languages-k-fall-2026",
+    "world-languages-prek-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -664,7 +768,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "world-languages-k-fall-2026"
+    "world-languages-k-fall-2026",
+    "world-languages-prek-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -703,7 +808,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "world-languages-k-fall-2026"
+    "world-languages-k-fall-2026",
+    "world-languages-prek-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -744,6 +850,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "world-languages-prek-fall-2026",
     "world-languages-k-fall-2026"
    ],
    "boundExactGrade": false,
@@ -785,6 +892,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "world-languages-prek-fall-2026",
     "world-languages-k-fall-2026"
    ],
    "boundExactGrade": false,
@@ -826,6 +934,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "world-languages-prek-fall-2026",
     "world-languages-k-fall-2026"
    ],
    "boundExactGrade": false,
@@ -867,6 +976,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "world-languages-prek-fall-2026",
     "world-languages-k-fall-2026"
    ],
    "boundExactGrade": false,
@@ -908,6 +1018,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "world-languages-prek-fall-2026",
     "world-languages-k-fall-2026"
    ],
    "boundExactGrade": false,
@@ -949,6 +1060,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "world-languages-prek-fall-2026",
     "world-languages-k-fall-2026"
    ],
    "boundExactGrade": false,
@@ -990,6 +1102,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "world-languages-prek-fall-2026",
     "world-languages-k-fall-2026"
    ],
    "boundExactGrade": false,
@@ -1031,6 +1144,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "world-languages-prek-fall-2026",
     "world-languages-k-fall-2026"
    ],
    "boundExactGrade": false,
@@ -1072,6 +1186,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "world-languages-prek-fall-2026",
     "world-languages-k-fall-2026"
    ],
    "boundExactGrade": false,
@@ -1113,6 +1228,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "world-languages-prek-fall-2026",
     "world-languages-k-fall-2026"
    ],
    "boundExactGrade": false,
@@ -1154,6 +1270,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "world-languages-prek-fall-2026",
     "world-languages-k-fall-2026"
    ],
    "boundExactGrade": false,
@@ -1195,6 +1312,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "world-languages-prek-fall-2026",
     "world-languages-k-fall-2026"
    ],
    "boundExactGrade": false,
@@ -1236,6 +1354,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "world-languages-prek-fall-2026",
     "world-languages-k-fall-2026"
    ],
    "boundExactGrade": false,
@@ -1277,6 +1396,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "world-languages-prek-fall-2026",
     "world-languages-k-fall-2026"
    ],
    "boundExactGrade": false,
@@ -1318,6 +1438,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "world-languages-prek-fall-2026",
     "world-languages-k-fall-2026"
    ],
    "boundExactGrade": false,
@@ -1357,6 +1478,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "world-languages-prek-fall-2026",
     "world-languages-k-fall-2026"
    ],
    "boundExactGrade": false,
@@ -1398,6 +1520,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "world-languages-prek-fall-2026",
     "world-languages-k-fall-2026"
    ],
    "boundExactGrade": false,
@@ -1439,6 +1562,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "world-languages-prek-fall-2026",
     "world-languages-k-fall-2026"
    ],
    "boundExactGrade": false,
@@ -1480,6 +1604,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "world-languages-prek-fall-2026",
     "world-languages-k-fall-2026"
    ],
    "boundExactGrade": false,
@@ -1521,6 +1646,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "world-languages-prek-fall-2026",
     "world-languages-k-fall-2026"
    ],
    "boundExactGrade": false,
@@ -1562,6 +1688,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "world-languages-prek-fall-2026",
     "world-languages-k-fall-2026"
    ],
    "boundExactGrade": false,
@@ -1603,6 +1730,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "world-languages-prek-fall-2026",
     "world-languages-k-fall-2026"
    ],
    "boundExactGrade": false,
@@ -1644,6 +1772,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "world-languages-prek-fall-2026",
     "world-languages-k-fall-2026"
    ],
    "boundExactGrade": false,
@@ -1685,6 +1814,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "world-languages-prek-fall-2026",
     "world-languages-k-fall-2026"
    ],
    "boundExactGrade": false,
@@ -1726,6 +1856,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "world-languages-prek-fall-2026",
     "world-languages-k-fall-2026"
    ],
    "boundExactGrade": false,
@@ -1767,6 +1898,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "world-languages-prek-fall-2026",
     "world-languages-k-fall-2026"
    ],
    "boundExactGrade": false,
@@ -1808,6 +1940,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "world-languages-prek-fall-2026",
     "world-languages-k-fall-2026"
    ],
    "boundExactGrade": false,
@@ -1849,6 +1982,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "world-languages-prek-fall-2026",
     "world-languages-k-fall-2026"
    ],
    "boundExactGrade": false,
@@ -1890,6 +2024,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "world-languages-prek-fall-2026",
     "world-languages-k-fall-2026"
    ],
    "boundExactGrade": false,
@@ -1931,6 +2066,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "world-languages-prek-fall-2026",
     "world-languages-k-fall-2026"
    ],
    "boundExactGrade": false,
@@ -1972,6 +2108,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "world-languages-prek-fall-2026",
     "world-languages-k-fall-2026"
    ],
    "boundExactGrade": false,
@@ -2013,6 +2150,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "world-languages-prek-fall-2026",
     "world-languages-k-fall-2026"
    ],
    "boundExactGrade": false,

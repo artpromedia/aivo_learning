@@ -64,15 +64,15 @@ classifications, and neither is quoted as the other.
 | PreK-12 universe entries | 4,421 | 4,428 (+7 world-languages PreK exposure) |
 | full gaps (no catalogue skill) | 199 | **0** |
 | PreK entries with a skill / evidence statements / prerequisites or entry point | 0 / 199 | **206 / 206** |
-| PreK entries with a PRE_K-labelled runtime-bound pack | 21 (speech) | 37 (speech + math) |
-| PreK entries with a planner loop bound | 0 | 3 (math, pending items + graph review) |
+| PreK entries with a PRE_K-labelled runtime-bound pack | 21 (speech) | 206 of 206 (B09: every tutor binds a PRE_K-labelled pack; this is the pack-binding layer, not "taught" — see loop-bound) |
+| PreK entries with a planner loop bound | 0 | 42 (math 3 + 13 B09 packs × 3; speech 0 and writing 0, pending items + graph review) |
 | executive-function grade 6 / 7 / 8 entries taught with a bound planner loop | 0 / 0 / 0 | 2 / 1 / 1 |
-| `complete` | 108 | 112 |
-| `mapping_only` | 3,944 | 4,143 (the 199 former gaps moved here honestly) |
+| `complete` | 108 | 112 (unchanged by B09: PreK has no items and draft graphs) |
+| `mapping_only` | 3,944 | 4,104 (the 199 former gaps moved here honestly; 39 then moved to `loop_bound`) |
 | catalogue skills | 4,485 | 4,691 |
-| seeded packs / activities | 78 / 1,994 | 80 / 2,053 |
-| skills taught with all seven phases (seeded packs) | 138 | 145 |
-| K12-4 ledger slices `covered` | 56 (PRE_K counted via K-2 fallback) | 44 `covered` + 12 `covered_except_prek` |
+| seeded packs / activities | 78 / 1,994 | 93 / 2,352 |
+| skills taught with all seven phases (seeded packs) | 138 | 184 |
+| K12-4 ledger slices `covered` | 56 (PRE_K counted via K-2 fallback) | 56 `covered` + 0 `covered_except_prek` (every K-2 slice now has a PRE_K-labelled pack; "covered" still says nothing about review, items or loop depth) |
 
 Per subject × exact level before/after tables: compare `baseline-0d6c415f/objective-depth-ledger.md`
 with `objective-depth-ledger.md` (section "Per subject × exact level").
@@ -103,6 +103,29 @@ with `objective-depth-ledger.md` (section "Per subject × exact level").
   PRE_SYMBOLIC). `coverageMatrix.PRE_K` stays `scaffold` because the graph is draft and the bank has
   no PreK items — see blockers.
 
+### B09 — a PRE_K-labelled pack for every tutor (after the repair above)
+- **13 more PRE_K packs**, one per remaining tutor subject (`ela`, `science`, `social-studies`,
+  `coding`, `sel`, `geography`, `music`, `pe-health`, `world-languages`, `stem-engineering`,
+  `life-skills`, `executive-function`, `creative-arts` `-prek-fall-2026`), each on its tutor's
+  `k12w5-prek-<subject>` graph and built on the Nova model through the shared contract
+  `packages/content-pack/src/seeds/prek-shared.ts`: an orientation probe first, three skills each
+  taught through the complete seven-phase loop, observation-ladder rubrics on every check, all five
+  levels authored with pointing / eye-gaze / AAC / partner-assisted forms, no reading demand, nothing
+  timed. Compass gets one pack per PreK graph subject. Each tutor lists its PRE_K pack first in
+  `defaultContentPackRefs` and its PreK graph in `skillGraphRefs`; K learners still get the K pack first.
+  **`coverageMatrix.PRE_K` stays `scaffold` for all 14 tutors**: the graphs are draft and the bank has
+  no PreK items, so production planning of PRE_K content remains refused (`band_not_authored`) and the
+  packs are rehearsable only in scaffold preview. Detail, per-tutor table and the still-open gates:
+  [`docs/backend-prek12-adaptive-2026-11-08/prek-packs-b09.md`](../../backend-prek12-adaptive-2026-11-08/prek-packs-b09.md).
+- **World-languages inventory** (blocker B6): `SUPPORTED_WORLD_LANGUAGES` in `@aivo/content-pack`,
+  typed per language × band group; Spanish is the only offered language (ACTFL novice-low claimed at
+  6-8 only), every other listed language is an explicit `not_authored` candidate pending a program
+  decision, and PreK is language-agnostic exposure. Exposed read-only as `worldLanguages` on
+  `GET /api/tutors/lingua`; a test enforces the inventory against the seed registry.
+- Runtime honesty kept while the PRE_K packs lead: the legacy plan route skips scaffold-band packs
+  when no planning band is known, and agent plan composition skips a scaffold-band pack that is only a
+  band-group / unknown-band candidate while still refusing a PRE_K learner's own scaffold band.
+
 ### Compass executive-function grades 6-8
 - `executive-function-6-8-fall-2026` (36 activities, 5 assets) teaches four reviewed
   `k12w2-executive-function-k-8` skills — grade 6 planning (`map-weekly-milestones`) and working
@@ -117,18 +140,24 @@ with `objective-depth-ledger.md` (section "Per subject × exact level").
   universe entry × covering skill with its evidence statements, missing slots and exact missing
   pieces; ADULT entries are excluded from the shards and listed separately.
 - `scripts/curriculum/k12-5-prek-review-sheet.mjs` (`pnpm k12:prek-sheet[:check]`).
-- `services/tutor-svc/tests/k12-5-prek-binding.test.ts` — PRE_K resolves the PRE_K pack first; K never
-  receives it as K content; the real planner binds every PreK skill at every declared level; D02
-  availability leads with the PRE_K source; the ledger names every slice still PreK-via-fallback.
-- `packages/content-pack/src/__tests__/k12-5-prek-pack.test.ts` — PRE_K packs teach PRE_K-graph
-  skills only, never score speed, and carry the four-state observation ladder.
+- `services/tutor-svc/tests/k12-5-prek-binding.test.ts` — for all 14 tutors: PRE_K resolves the PRE_K
+  pack(s) first; K never receives it as K content; the real planner binds every PreK skill at every
+  declared level and refuses PRE_K without the scaffold opt-in; D02 availability leads with the PRE_K
+  source; every graph is still draft and every `coverageMatrix.PRE_K` still `scaffold`; the ledger shows
+  no slice PreK-via-fallback.
+- `packages/content-pack/src/__tests__/k12-5-prek-pack.test.ts` — every PRE_K pack teaches PRE_K-graph
+  skills only and never scores speed; every K12-5 pack (one per tutor subject) opens with the
+  orientation probe, teaches three skills through all seven phases, carries the four-state ladder on
+  every check, authors all five levels with AAC / gaze / partner forms, and says specialist review is
+  pending. `world-languages-inventory.test.ts` checks the inventory against the seed registry.
+- `services/tutor-svc/scripts/runtime-band-matrix.ts` (`--check`) regenerates the runtime band matrix.
 - CI (`k12-curriculum-gates`): both K12-5 drift checks added.
 
 Gates run green on this branch: catalogue export check, universe build check and validator, quality
 check, coverage report check + ratchet, crosswalk check + ratchet, K12-2 manifests, K12-3 work order,
-lesson-coverage register, `curriculum:coverage`, skill-graphs tests (19), content-pack tests (804),
-tutor-svc K12-4/K12-5/band-group/draft tests (213), lesson-shell graph-id tests, integration-svc LTI
-catalog test, curriculum script tests.
+lesson-coverage register, `curriculum:coverage`, skill-graphs tests (19), content-pack tests (984 after
+B09), tutor-svc K12-4/K12-5/band-group/draft/route tests (323 after B09), lesson-shell graph-id tests,
+integration-svc LTI catalog test, curriculum script tests, runtime band matrix `--check`.
 
 ## 5. Work orders
 
@@ -149,11 +178,13 @@ central: alias/duplicate-prompt scans (`k12-quality-check.mjs`), cross-subject l
 |---|---|---|---|
 | B1 | PreK graphs are `draft`; PRE_K stays `scaffold` for every tutor, so production planning of PRE_K content is env-gated (`band_not_authored` unless scaffold allowed) | specialist review recorded on `k12w5-prek-*` (early-childhood; plus speech-language, adapted-PE, world-languages, SEL for their graphs), then `status: "reviewed"` and a reviewed baseline refresh | curriculum owner + named specialists |
 | B2 | PreK assessment evidence: 206 skills × evidence statements have **0** bank items; interim state is honestly `not_measured`, never coverage | a shared-contract decision: either a PreK *observation-protocol* item kind in the v3 bank (recording the four-state ladder, not a key) or a separate PreK evidence ledger; then author one protocol per statement | assessment workstream + content-pack contract owners |
-| B3 | 12 tutors remain `covered_except_prek` (sage, spark, chrono, pixel, harmony, atlas, cadence, vigor, lingua, forge, compass, muse) | one PRE_K-labelled pack per tutor on its `k12w5-prek-*` graph, modelled on `math-prek-fall-2026`; register in the tutor's `defaultContentPackRefs` and `skillGraphRefs` | each tutor's curriculum shard (`<subject>/PreK` in work-orders) |
+| B3 | **Closed by B09** for the 12 tutors (13 packs; 0 `covered_except_prek`). Still open: no PreK pack for Sage's second subject (`k12w5-prek-writing`, 7 skills) and Echo's PreK pack sits on `asha-speech-early`, not `k12w5-prek-speech` (21 skills untaught) | `writing-prek-fall-2026` and a ladder-based `speech-prek-fall-2026` on the same contract (`prek-shared.ts`) | writing and speech-language shards (`<subject>/PreK` in work-orders) |
 | B4 | Executive function 6-8: 4 of 42 reviewed skills taught; 38 remain `mapping_only` | rows in shard `executive-function/6-8`; extend `executive-function-6-8-fall-2026` or add a sibling pack per sub-domain | Compass curriculum |
 | B5 | 4,143 PreK-12 entries `mapping_only`, 170 `partial_loop` (bound pack present but no full planner loop for the skill, e.g. `math-k`, `writing-6-8`, `math-6-8`, `science-6-8`, `social-studies-6-8`, `creative-arts-6-8`) | per-shard authoring against work-orders; partial loops are the cheapest wins (add the missing phase for the same skill, never another skill's activity) | subject shards |
 | B6 | World-languages PreK: 7 exposure skills, no pack, only Spanish authored at novice-low | WL specialist review of the exposure scope and a program decision on supported target languages before any PreK Lingua pack | curriculum-languages |
 | B7 | ~~Universe/layer report's lesson layer reads lesson-shell templates only (23 complete)~~ **resolved (B08)**: `k12-coverage-report.mjs` imports `buildObjectiveDepthLedger` and credits a runtime-bound planner loop as `instruction.binding = pack_bound`, distinct from `template`; per subject × exact grade, PreK only through PRE_K packs | — | curriculum tooling |
+| B6 | World-languages: the supported-language inventory now exists (`SUPPORTED_WORLD_LANGUAGES`: Spanish offered, novice-low claimed at 6-8 only; nine candidate languages explicitly `not_authored`; PreK = language-agnostic exposure via `world-languages-prek-fall-2026`) and is served on `GET /api/tutors/lingua`. Still open: the program decision on which target languages to offer, and WL specialist review of the 7 exposure skills | flip `programDecision` per language after the decision; `authored` requires a seeded pack whose title names the language (test-enforced) | curriculum-languages |
+| B7 | Universe/layer report's lesson layer reads lesson-shell templates only (23 complete) | shared contract: let `k12-coverage-report.mjs` credit a reviewed pack the runtime binds with a planner loop (reuse this ledger's join) | renderer/runtime (Devin) + curriculum tooling |
 | B8 | 22 draft supplements (106 activities) pending human review | promote or delete per `draft-supplements.ts` promotion path | curriculum review |
 | B9 | Configurable, versioned transition rules, return-to-target bridges, delayed retrieval scheduling from real evidence | not changed in this program; current behaviour documented in `docs/adaptive-learning/` | backend adaptive workstream |
 | B10 | Real learner journeys across all domains and grade groups, browser/native evidence | **not executed here** (no running services, database or devices in this session; `lesson-coverage-report` shows `journeysExecuted: 0`). Required before any serving claim | QA + runtime owners |

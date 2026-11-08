@@ -21,12 +21,13 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "coding-prek-fall-2026",
     "coding-k2-fall-2026",
     "coding-1-fall-2026",
     "coding-2-fall-2026",
     "pixel-coding-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -37,18 +38,48 @@
     "missingCount": 3
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "coding-prek-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "coding-prek-fall-2026",
+      "source": "default:coding-prek-fall-2026",
+      "skillId": "aivo.coding.prek.copy-action-pattern",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
    "graphServable": false,
-   "classification": "mapping_only",
+   "classification": "loop_bound",
    "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -72,12 +103,13 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "coding-prek-fall-2026",
     "coding-k2-fall-2026",
     "coding-1-fall-2026",
     "coding-2-fall-2026",
     "pixel-coding-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -88,18 +120,48 @@
     "missingCount": 3
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "coding-prek-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "coding-prek-fall-2026",
+      "source": "default:coding-prek-fall-2026",
+      "skillId": "aivo.coding.prek.follow-two-step-cards",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
    "graphServable": false,
-   "classification": "mapping_only",
+   "classification": "loop_bound",
    "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -123,12 +185,13 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "coding-prek-fall-2026",
     "coding-k2-fall-2026",
     "coding-1-fall-2026",
     "coding-2-fall-2026",
     "pixel-coding-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -149,8 +212,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -172,12 +234,13 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "coding-prek-fall-2026",
     "coding-k2-fall-2026",
     "coding-1-fall-2026",
     "coding-2-fall-2026",
     "pixel-coding-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -188,18 +251,48 @@
     "missingCount": 3
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "coding-prek-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "coding-prek-fall-2026",
+      "source": "default:coding-prek-fall-2026",
+      "skillId": "aivo.coding.prek.activate-cause-effect-toy",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
    "graphServable": false,
-   "classification": "mapping_only",
+   "classification": "loop_bound",
    "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -223,12 +316,13 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "coding-prek-fall-2026",
     "coding-k2-fall-2026",
     "coding-1-fall-2026",
     "coding-2-fall-2026",
     "pixel-coding-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -249,8 +343,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -274,12 +367,13 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "coding-prek-fall-2026",
     "coding-k2-fall-2026",
     "coding-1-fall-2026",
     "coding-2-fall-2026",
     "pixel-coding-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -300,8 +394,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -323,12 +416,13 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "coding-prek-fall-2026",
     "coding-k2-fall-2026",
     "coding-1-fall-2026",
     "coding-2-fall-2026",
     "pixel-coding-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -349,8 +443,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -374,12 +467,13 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "coding-prek-fall-2026",
     "coding-k2-fall-2026",
     "coding-1-fall-2026",
     "coding-2-fall-2026",
     "pixel-coding-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -400,8 +494,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -425,12 +518,13 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "coding-prek-fall-2026",
     "coding-k2-fall-2026",
     "coding-1-fall-2026",
     "coding-2-fall-2026",
     "pixel-coding-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -451,8 +545,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -474,12 +567,13 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "coding-prek-fall-2026",
     "coding-k2-fall-2026",
     "coding-1-fall-2026",
     "coding-2-fall-2026",
     "pixel-coding-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -500,8 +594,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -525,12 +618,13 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "coding-prek-fall-2026",
     "coding-k2-fall-2026",
     "coding-1-fall-2026",
     "coding-2-fall-2026",
     "pixel-coding-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -551,8 +645,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -576,12 +669,13 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "coding-prek-fall-2026",
     "coding-k2-fall-2026",
     "coding-1-fall-2026",
     "coding-2-fall-2026",
     "pixel-coding-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -602,8 +696,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -638,6 +731,7 @@
    ],
    "boundPackIds": [
     "coding-k2-fall-2026",
+    "coding-prek-fall-2026",
     "coding-1-fall-2026",
     "coding-2-fall-2026",
     "pixel-coding-k2-starter"
@@ -874,6 +968,7 @@
    "templates": [],
    "boundPackIds": [
     "coding-k2-fall-2026",
+    "coding-prek-fall-2026",
     "coding-1-fall-2026",
     "coding-2-fall-2026",
     "pixel-coding-k2-starter"
@@ -920,6 +1015,7 @@
    ],
    "boundPackIds": [
     "coding-k2-fall-2026",
+    "coding-prek-fall-2026",
     "coding-1-fall-2026",
     "coding-2-fall-2026",
     "pixel-coding-k2-starter"
@@ -1103,6 +1199,7 @@
    "templates": [],
    "boundPackIds": [
     "coding-k2-fall-2026",
+    "coding-prek-fall-2026",
     "coding-1-fall-2026",
     "coding-2-fall-2026",
     "pixel-coding-k2-starter"
@@ -1147,6 +1244,7 @@
    "templates": [],
    "boundPackIds": [
     "coding-k2-fall-2026",
+    "coding-prek-fall-2026",
     "coding-1-fall-2026",
     "coding-2-fall-2026",
     "pixel-coding-k2-starter"
@@ -1189,6 +1287,7 @@
    "templates": [],
    "boundPackIds": [
     "coding-k2-fall-2026",
+    "coding-prek-fall-2026",
     "coding-1-fall-2026",
     "coding-2-fall-2026",
     "pixel-coding-k2-starter"
@@ -1233,6 +1332,7 @@
    "templates": [],
    "boundPackIds": [
     "coding-k2-fall-2026",
+    "coding-prek-fall-2026",
     "coding-1-fall-2026",
     "coding-2-fall-2026",
     "pixel-coding-k2-starter"
@@ -1413,6 +1513,7 @@
    "templates": [],
    "boundPackIds": [
     "coding-k2-fall-2026",
+    "coding-prek-fall-2026",
     "coding-1-fall-2026",
     "coding-2-fall-2026",
     "pixel-coding-k2-starter"
@@ -1457,6 +1558,7 @@
    "templates": [],
    "boundPackIds": [
     "coding-k2-fall-2026",
+    "coding-prek-fall-2026",
     "coding-1-fall-2026",
     "coding-2-fall-2026",
     "pixel-coding-k2-starter"
@@ -1499,6 +1601,7 @@
    "templates": [],
    "boundPackIds": [
     "coding-k2-fall-2026",
+    "coding-prek-fall-2026",
     "coding-1-fall-2026",
     "coding-2-fall-2026",
     "pixel-coding-k2-starter"
@@ -1544,6 +1647,7 @@
    "templates": [],
    "boundPackIds": [
     "coding-k2-fall-2026",
+    "coding-prek-fall-2026",
     "coding-1-fall-2026",
     "coding-2-fall-2026",
     "pixel-coding-k2-starter"
@@ -1595,6 +1699,7 @@
    "templates": [],
    "boundPackIds": [
     "coding-k2-fall-2026",
+    "coding-prek-fall-2026",
     "coding-1-fall-2026",
     "coding-2-fall-2026",
     "pixel-coding-k2-starter"
@@ -1639,6 +1744,7 @@
    "templates": [],
    "boundPackIds": [
     "coding-k2-fall-2026",
+    "coding-prek-fall-2026",
     "coding-1-fall-2026",
     "coding-2-fall-2026",
     "pixel-coding-k2-starter"
@@ -1683,6 +1789,7 @@
    "templates": [],
    "boundPackIds": [
     "coding-k2-fall-2026",
+    "coding-prek-fall-2026",
     "coding-1-fall-2026",
     "coding-2-fall-2026",
     "pixel-coding-k2-starter"
@@ -1727,6 +1834,7 @@
    "templates": [],
    "boundPackIds": [
     "coding-k2-fall-2026",
+    "coding-prek-fall-2026",
     "coding-1-fall-2026",
     "coding-2-fall-2026",
     "pixel-coding-k2-starter"
@@ -1771,6 +1879,7 @@
    "templates": [],
    "boundPackIds": [
     "coding-k2-fall-2026",
+    "coding-prek-fall-2026",
     "coding-1-fall-2026",
     "coding-2-fall-2026",
     "pixel-coding-k2-starter"
@@ -1815,6 +1924,7 @@
    "templates": [],
    "boundPackIds": [
     "coding-k2-fall-2026",
+    "coding-prek-fall-2026",
     "coding-1-fall-2026",
     "coding-2-fall-2026",
     "pixel-coding-k2-starter"
@@ -1859,6 +1969,7 @@
    "templates": [],
    "boundPackIds": [
     "coding-k2-fall-2026",
+    "coding-prek-fall-2026",
     "coding-1-fall-2026",
     "coding-2-fall-2026",
     "pixel-coding-k2-starter"

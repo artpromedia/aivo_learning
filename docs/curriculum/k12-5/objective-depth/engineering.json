@@ -23,9 +23,10 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "stem-engineering-prek-fall-2026",
     "stem-engineering-k-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -46,8 +47,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -69,9 +69,10 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "stem-engineering-prek-fall-2026",
     "stem-engineering-k-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -92,8 +93,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -115,9 +115,10 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "stem-engineering-prek-fall-2026",
     "stem-engineering-k-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -128,18 +129,50 @@
     "missingCount": 3
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "stem-engineering-prek-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "stem-engineering-prek-fall-2026",
+      "source": "default:stem-engineering-prek-fall-2026",
+      "skillId": "aivo.engineering.prek.spot-the-gap",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
    "graphServable": false,
-   "classification": "mapping_only",
+   "classification": "loop_bound",
    "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -163,9 +196,10 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "stem-engineering-prek-fall-2026",
     "stem-engineering-k-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -176,18 +210,50 @@
     "missingCount": 3
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "stem-engineering-prek-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "stem-engineering-prek-fall-2026",
+      "source": "default:stem-engineering-prek-fall-2026",
+      "skillId": "aivo.engineering.prek.choose-material-fix",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
    "graphServable": false,
-   "classification": "mapping_only",
+   "classification": "loop_bound",
    "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -211,9 +277,10 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "stem-engineering-prek-fall-2026",
     "stem-engineering-k-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -234,8 +301,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -260,9 +326,10 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "stem-engineering-prek-fall-2026",
     "stem-engineering-k-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -283,8 +350,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -308,9 +374,10 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "stem-engineering-prek-fall-2026",
     "stem-engineering-k-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -331,8 +398,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -356,9 +422,10 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "stem-engineering-prek-fall-2026",
     "stem-engineering-k-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -379,8 +446,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -402,9 +468,10 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "stem-engineering-prek-fall-2026",
     "stem-engineering-k-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -415,18 +482,50 @@
     "missingCount": 3
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "stem-engineering-prek-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "stem-engineering-prek-fall-2026",
+      "source": "default:stem-engineering-prek-fall-2026",
+      "skillId": "aivo.engineering.prek.stack-five-tower",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
    "graphServable": false,
-   "classification": "mapping_only",
+   "classification": "loop_bound",
    "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -459,7 +558,8 @@
     "forge.stage-handoff.v1"
    ],
    "boundPackIds": [
-    "stem-engineering-k-fall-2026"
+    "stem-engineering-k-fall-2026",
+    "stem-engineering-prek-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -574,7 +674,8 @@
     "forge.all-tutors.v1"
    ],
    "boundPackIds": [
-    "stem-engineering-k-fall-2026"
+    "stem-engineering-k-fall-2026",
+    "stem-engineering-prek-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -666,7 +767,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "stem-engineering-k-fall-2026"
+    "stem-engineering-k-fall-2026",
+    "stem-engineering-prek-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -707,7 +809,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "stem-engineering-k-fall-2026"
+    "stem-engineering-k-fall-2026",
+    "stem-engineering-prek-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -748,7 +851,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "stem-engineering-k-fall-2026"
+    "stem-engineering-k-fall-2026",
+    "stem-engineering-prek-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -800,7 +904,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "stem-engineering-k-fall-2026"
+    "stem-engineering-k-fall-2026",
+    "stem-engineering-prek-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -895,6 +1000,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "stem-engineering-prek-fall-2026",
     "stem-engineering-k-fall-2026"
    ],
    "boundExactGrade": false,
@@ -934,6 +1040,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "stem-engineering-prek-fall-2026",
     "stem-engineering-k-fall-2026"
    ],
    "boundExactGrade": false,
@@ -973,6 +1080,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "stem-engineering-prek-fall-2026",
     "stem-engineering-k-fall-2026"
    ],
    "boundExactGrade": false,
@@ -1014,6 +1122,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "stem-engineering-prek-fall-2026",
     "stem-engineering-k-fall-2026"
    ],
    "boundExactGrade": false,
@@ -1055,6 +1164,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "stem-engineering-prek-fall-2026",
     "stem-engineering-k-fall-2026"
    ],
    "boundExactGrade": false,
@@ -1096,6 +1206,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "stem-engineering-prek-fall-2026",
     "stem-engineering-k-fall-2026"
    ],
    "boundExactGrade": false,
@@ -1137,6 +1248,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "stem-engineering-prek-fall-2026",
     "stem-engineering-k-fall-2026"
    ],
    "boundExactGrade": false,
@@ -1178,6 +1290,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "stem-engineering-prek-fall-2026",
     "stem-engineering-k-fall-2026"
    ],
    "boundExactGrade": false,
@@ -1219,6 +1332,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "stem-engineering-prek-fall-2026",
     "stem-engineering-k-fall-2026"
    ],
    "boundExactGrade": false,
@@ -1260,6 +1374,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "stem-engineering-prek-fall-2026",
     "stem-engineering-k-fall-2026"
    ],
    "boundExactGrade": false,
@@ -1301,6 +1416,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "stem-engineering-prek-fall-2026",
     "stem-engineering-k-fall-2026"
    ],
    "boundExactGrade": false,
@@ -1342,6 +1458,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "stem-engineering-prek-fall-2026",
     "stem-engineering-k-fall-2026"
    ],
    "boundExactGrade": false,

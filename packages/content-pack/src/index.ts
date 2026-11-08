@@ -116,6 +116,26 @@ export {
 } from "./locale-certification.js";
 
 export {
+  PREK_EXPOSURE,
+  SUPPORTED_WORLD_LANGUAGES,
+  WORLD_LANGUAGE_AUTHORING_STATES,
+  WORLD_LANGUAGE_BAND_GROUPS,
+  WORLD_LANGUAGE_PROFICIENCY_CLAIMS,
+  summarizeWorldLanguageInventory,
+  validateWorldLanguageInventory,
+  worldLanguageInventoryPackIds,
+  type SupportedWorldLanguage,
+  type WorldLanguageAuthoringState,
+  type WorldLanguageBandGroup,
+  type WorldLanguageBandStatus,
+  type WorldLanguageInventorySummary,
+  type WorldLanguageProficiencyClaim,
+} from "./world-languages-inventory.js";
+
+/** K12-5 PreK pack authoring contract shared by every `k12w5-prek-*` pack. */
+export { PREK_K12W5_DATE, PREK_ORIENTATION_TAG } from "./seeds/prek-shared.js";
+
+export {
   SCENE_BANDS,
   SCENE_PRIMITIVES,
   SCENE_PRIMITIVE_TO_STEP_KIND,

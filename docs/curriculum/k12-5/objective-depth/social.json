@@ -23,11 +23,12 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -48,8 +49,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -73,11 +73,12 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -88,18 +89,50 @@
     "missingCount": 3
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "sel-prek-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "sel-prek-fall-2026",
+      "source": "default:sel-prek-fall-2026",
+      "skillId": "aivo.social.prek.exchange-toy-play",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
    "graphServable": false,
-   "classification": "mapping_only",
+   "classification": "loop_bound",
    "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -121,11 +154,12 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -136,18 +170,50 @@
     "missingCount": 3
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "sel-prek-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "sel-prek-fall-2026",
+      "source": "default:sel-prek-fall-2026",
+      "skillId": "aivo.social.prek.respond-to-greeting",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
    "graphServable": false,
-   "classification": "mapping_only",
+   "classification": "loop_bound",
    "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -169,11 +235,12 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -194,8 +261,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -219,11 +285,12 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -244,8 +311,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -269,11 +335,12 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -294,8 +361,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -317,11 +383,12 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -342,8 +409,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -367,11 +433,12 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -392,8 +459,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -415,11 +481,12 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -430,18 +497,50 @@
     "missingCount": 3
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "sel-prek-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "sel-prek-fall-2026",
+      "source": "default:sel-prek-fall-2026",
+      "skillId": "aivo.social.prek.match-feeling-faces",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
    "graphServable": false,
-   "classification": "mapping_only",
+   "classification": "loop_bound",
    "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -463,11 +562,12 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -488,8 +588,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -513,11 +612,12 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -538,8 +638,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -563,11 +662,12 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -588,8 +688,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -611,11 +710,12 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -636,8 +736,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -661,11 +760,12 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -686,8 +786,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -711,11 +810,12 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -736,8 +836,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -761,6 +860,7 @@
    "boundPackIds": [
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-prek-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": true,
@@ -804,6 +904,7 @@
    "boundPackIds": [
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-prek-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": true,
@@ -951,6 +1052,7 @@
    "boundPackIds": [
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-prek-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1096,6 +1198,7 @@
    "boundPackIds": [
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-prek-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1140,6 +1243,7 @@
    "boundPackIds": [
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-prek-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1276,6 +1380,7 @@
    "boundPackIds": [
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-prek-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1320,6 +1425,7 @@
    "boundPackIds": [
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-prek-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1460,6 +1566,7 @@
    "boundPackIds": [
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-prek-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1501,6 +1608,7 @@
    "boundPackIds": [
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-prek-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1542,6 +1650,7 @@
    "boundPackIds": [
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-prek-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1587,6 +1696,7 @@
    "boundPackIds": [
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-prek-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1737,6 +1847,7 @@
    "boundPackIds": [
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-prek-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1778,6 +1889,7 @@
    "boundPackIds": [
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-prek-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1821,6 +1933,7 @@
    "boundPackIds": [
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-prek-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1988,6 +2101,7 @@
    "boundPackIds": [
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-prek-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": true,
@@ -2029,6 +2143,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
@@ -2070,6 +2185,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
@@ -2113,6 +2229,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
@@ -2154,6 +2271,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
@@ -2197,6 +2315,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
@@ -2240,6 +2359,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
@@ -2283,6 +2403,7 @@
     "harmony.all-tutors.v1"
    ],
    "boundPackIds": [
+    "sel-prek-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
@@ -2326,6 +2447,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
@@ -2367,6 +2489,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
@@ -2410,6 +2533,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
@@ -2454,6 +2578,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
@@ -2497,6 +2622,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
@@ -2538,6 +2664,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
@@ -2581,6 +2708,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
@@ -2624,6 +2752,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
@@ -2667,6 +2796,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
@@ -2711,6 +2841,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
@@ -2754,6 +2885,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
@@ -2797,6 +2929,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
@@ -2840,6 +2973,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
@@ -2883,6 +3017,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
@@ -2926,6 +3061,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
@@ -2969,6 +3105,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
@@ -3012,6 +3149,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
@@ -3055,6 +3193,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
@@ -3098,6 +3237,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
@@ -3141,6 +3281,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
@@ -3184,6 +3325,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
@@ -3227,6 +3369,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"
@@ -3270,6 +3413,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "sel-prek-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
     "harmony-sel-k2-starter"

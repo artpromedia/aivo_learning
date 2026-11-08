@@ -23,11 +23,12 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "creative-arts-prek-fall-2026",
     "creative-arts-k-fall-2026",
     "creative-arts-k2-fall-2026",
     "muse-creative-arts-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -38,18 +39,50 @@
     "missingCount": 3
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "creative-arts-prek-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "creative-arts-prek-fall-2026",
+      "source": "default:creative-arts-prek-fall-2026",
+      "skillId": "aivo.art.prek.match-color-objects",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
    "graphServable": false,
-   "classification": "mapping_only",
+   "classification": "loop_bound",
    "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -71,11 +104,12 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "creative-arts-prek-fall-2026",
     "creative-arts-k-fall-2026",
     "creative-arts-k2-fall-2026",
     "muse-creative-arts-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -86,18 +120,50 @@
     "missingCount": 3
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "creative-arts-prek-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "creative-arts-prek-fall-2026",
+      "source": "default:creative-arts-prek-fall-2026",
+      "skillId": "aivo.art.prek.point-named-color",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
    "graphServable": false,
-   "classification": "mapping_only",
+   "classification": "loop_bound",
    "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -122,11 +188,12 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "creative-arts-prek-fall-2026",
     "creative-arts-k-fall-2026",
     "creative-arts-k2-fall-2026",
     "muse-creative-arts-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -147,8 +214,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -170,11 +236,12 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "creative-arts-prek-fall-2026",
     "creative-arts-k-fall-2026",
     "creative-arts-k2-fall-2026",
     "muse-creative-arts-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -195,8 +262,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -220,11 +286,12 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "creative-arts-prek-fall-2026",
     "creative-arts-k-fall-2026",
     "creative-arts-k2-fall-2026",
     "muse-creative-arts-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -245,8 +312,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -270,11 +336,12 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "creative-arts-prek-fall-2026",
     "creative-arts-k-fall-2026",
     "creative-arts-k2-fall-2026",
     "muse-creative-arts-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -295,8 +362,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -320,11 +386,12 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "creative-arts-prek-fall-2026",
     "creative-arts-k-fall-2026",
     "creative-arts-k2-fall-2026",
     "muse-creative-arts-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -345,8 +412,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -368,11 +434,12 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "creative-arts-prek-fall-2026",
     "creative-arts-k-fall-2026",
     "creative-arts-k2-fall-2026",
     "muse-creative-arts-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -393,8 +460,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -416,11 +482,12 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "creative-arts-prek-fall-2026",
     "creative-arts-k-fall-2026",
     "creative-arts-k2-fall-2026",
     "muse-creative-arts-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -441,8 +508,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -464,11 +530,12 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "creative-arts-prek-fall-2026",
     "creative-arts-k-fall-2026",
     "creative-arts-k2-fall-2026",
     "muse-creative-arts-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -479,18 +546,50 @@
     "missingCount": 3
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "creative-arts-prek-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "creative-arts-prek-fall-2026",
+      "source": "default:creative-arts-prek-fall-2026",
+      "skillId": "aivo.art.prek.mark-with-tools",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
    "graphServable": false,
-   "classification": "mapping_only",
+   "classification": "loop_bound",
    "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -512,11 +611,12 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "creative-arts-prek-fall-2026",
     "creative-arts-k-fall-2026",
     "creative-arts-k2-fall-2026",
     "muse-creative-arts-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -537,8 +637,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -562,11 +661,12 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "creative-arts-prek-fall-2026",
     "creative-arts-k-fall-2026",
     "creative-arts-k2-fall-2026",
     "muse-creative-arts-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -587,8 +687,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -612,6 +711,7 @@
    "boundPackIds": [
     "creative-arts-k-fall-2026",
     "creative-arts-k2-fall-2026",
+    "creative-arts-prek-fall-2026",
     "muse-creative-arts-k2-starter"
    ],
    "boundExactGrade": true,
@@ -653,6 +753,7 @@
    "boundPackIds": [
     "creative-arts-k-fall-2026",
     "creative-arts-k2-fall-2026",
+    "creative-arts-prek-fall-2026",
     "muse-creative-arts-k2-starter"
    ],
    "boundExactGrade": true,
@@ -694,6 +795,7 @@
    "boundPackIds": [
     "creative-arts-k-fall-2026",
     "creative-arts-k2-fall-2026",
+    "creative-arts-prek-fall-2026",
     "muse-creative-arts-k2-starter"
    ],
    "boundExactGrade": true,
@@ -735,6 +837,7 @@
    "boundPackIds": [
     "creative-arts-k-fall-2026",
     "creative-arts-k2-fall-2026",
+    "creative-arts-prek-fall-2026",
     "muse-creative-arts-k2-starter"
    ],
    "boundExactGrade": true,
@@ -778,6 +881,7 @@
    "boundPackIds": [
     "creative-arts-k-fall-2026",
     "creative-arts-k2-fall-2026",
+    "creative-arts-prek-fall-2026",
     "muse-creative-arts-k2-starter"
    ],
    "boundExactGrade": true,
@@ -821,6 +925,7 @@
    "boundPackIds": [
     "creative-arts-k-fall-2026",
     "creative-arts-k2-fall-2026",
+    "creative-arts-prek-fall-2026",
     "muse-creative-arts-k2-starter"
    ],
    "boundExactGrade": true,
@@ -862,6 +967,7 @@
    "boundPackIds": [
     "creative-arts-k-fall-2026",
     "creative-arts-k2-fall-2026",
+    "creative-arts-prek-fall-2026",
     "muse-creative-arts-k2-starter"
    ],
    "boundExactGrade": true,
@@ -905,6 +1011,7 @@
    "boundPackIds": [
     "creative-arts-k-fall-2026",
     "creative-arts-k2-fall-2026",
+    "creative-arts-prek-fall-2026",
     "muse-creative-arts-k2-starter"
    ],
    "boundExactGrade": true,
@@ -946,6 +1053,7 @@
    "boundPackIds": [
     "creative-arts-k-fall-2026",
     "creative-arts-k2-fall-2026",
+    "creative-arts-prek-fall-2026",
     "muse-creative-arts-k2-starter"
    ],
    "boundExactGrade": true,
@@ -987,6 +1095,7 @@
    "boundPackIds": [
     "creative-arts-k-fall-2026",
     "creative-arts-k2-fall-2026",
+    "creative-arts-prek-fall-2026",
     "muse-creative-arts-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1028,6 +1137,7 @@
    "boundPackIds": [
     "creative-arts-k-fall-2026",
     "creative-arts-k2-fall-2026",
+    "creative-arts-prek-fall-2026",
     "muse-creative-arts-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1069,6 +1179,7 @@
    "boundPackIds": [
     "creative-arts-k-fall-2026",
     "creative-arts-k2-fall-2026",
+    "creative-arts-prek-fall-2026",
     "muse-creative-arts-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1112,6 +1223,7 @@
    "boundPackIds": [
     "creative-arts-k-fall-2026",
     "creative-arts-k2-fall-2026",
+    "creative-arts-prek-fall-2026",
     "muse-creative-arts-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1153,6 +1265,7 @@
    "boundPackIds": [
     "creative-arts-k-fall-2026",
     "creative-arts-k2-fall-2026",
+    "creative-arts-prek-fall-2026",
     "muse-creative-arts-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1192,6 +1305,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "creative-arts-prek-fall-2026",
     "creative-arts-k-fall-2026",
     "creative-arts-k2-fall-2026",
     "muse-creative-arts-k2-starter"
@@ -1235,6 +1349,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "creative-arts-prek-fall-2026",
     "creative-arts-k-fall-2026",
     "creative-arts-k2-fall-2026",
     "muse-creative-arts-k2-starter"
@@ -1278,6 +1393,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "creative-arts-prek-fall-2026",
     "creative-arts-k-fall-2026",
     "creative-arts-k2-fall-2026",
     "muse-creative-arts-k2-starter"
@@ -1321,6 +1437,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "creative-arts-prek-fall-2026",
     "creative-arts-k-fall-2026",
     "creative-arts-k2-fall-2026",
     "muse-creative-arts-k2-starter"
@@ -1364,6 +1481,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "creative-arts-prek-fall-2026",
     "creative-arts-k-fall-2026",
     "creative-arts-k2-fall-2026",
     "muse-creative-arts-k2-starter"
@@ -1407,6 +1525,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "creative-arts-prek-fall-2026",
     "creative-arts-k-fall-2026",
     "creative-arts-k2-fall-2026",
     "muse-creative-arts-k2-starter"
@@ -1450,6 +1569,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "creative-arts-prek-fall-2026",
     "creative-arts-k-fall-2026",
     "creative-arts-k2-fall-2026",
     "muse-creative-arts-k2-starter"
@@ -1493,6 +1613,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "creative-arts-prek-fall-2026",
     "creative-arts-k-fall-2026",
     "creative-arts-k2-fall-2026",
     "muse-creative-arts-k2-starter"
@@ -1536,6 +1657,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "creative-arts-prek-fall-2026",
     "creative-arts-k-fall-2026",
     "creative-arts-k2-fall-2026",
     "muse-creative-arts-k2-starter"
@@ -1580,6 +1702,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "creative-arts-prek-fall-2026",
     "creative-arts-k-fall-2026",
     "creative-arts-k2-fall-2026",
     "muse-creative-arts-k2-starter"
@@ -1623,6 +1746,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "creative-arts-prek-fall-2026",
     "creative-arts-k-fall-2026",
     "creative-arts-k2-fall-2026",
     "muse-creative-arts-k2-starter"
@@ -1666,6 +1790,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "creative-arts-prek-fall-2026",
     "creative-arts-k-fall-2026",
     "creative-arts-k2-fall-2026",
     "muse-creative-arts-k2-starter"
@@ -1709,6 +1834,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "creative-arts-prek-fall-2026",
     "creative-arts-k-fall-2026",
     "creative-arts-k2-fall-2026",
     "muse-creative-arts-k2-starter"
@@ -1752,6 +1878,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "creative-arts-prek-fall-2026",
     "creative-arts-k-fall-2026",
     "creative-arts-k2-fall-2026",
     "muse-creative-arts-k2-starter"
@@ -1795,6 +1922,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "creative-arts-prek-fall-2026",
     "creative-arts-k-fall-2026",
     "creative-arts-k2-fall-2026",
     "muse-creative-arts-k2-starter"
@@ -1839,6 +1967,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "creative-arts-prek-fall-2026",
     "creative-arts-k-fall-2026",
     "creative-arts-k2-fall-2026",
     "muse-creative-arts-k2-starter"
@@ -1882,6 +2011,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "creative-arts-prek-fall-2026",
     "creative-arts-k-fall-2026",
     "creative-arts-k2-fall-2026",
     "muse-creative-arts-k2-starter"
@@ -1926,6 +2056,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "creative-arts-prek-fall-2026",
     "creative-arts-k-fall-2026",
     "creative-arts-k2-fall-2026",
     "muse-creative-arts-k2-starter"
@@ -1969,6 +2100,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "creative-arts-prek-fall-2026",
     "creative-arts-k-fall-2026",
     "creative-arts-k2-fall-2026",
     "muse-creative-arts-k2-starter"
@@ -2012,6 +2144,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "creative-arts-prek-fall-2026",
     "creative-arts-k-fall-2026",
     "creative-arts-k2-fall-2026",
     "muse-creative-arts-k2-starter"
@@ -2056,6 +2189,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "creative-arts-prek-fall-2026",
     "creative-arts-k-fall-2026",
     "creative-arts-k2-fall-2026",
     "muse-creative-arts-k2-starter"
@@ -2099,6 +2233,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "creative-arts-prek-fall-2026",
     "creative-arts-k-fall-2026",
     "creative-arts-k2-fall-2026",
     "muse-creative-arts-k2-starter"
@@ -2143,6 +2278,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "creative-arts-prek-fall-2026",
     "creative-arts-k-fall-2026",
     "creative-arts-k2-fall-2026",
     "muse-creative-arts-k2-starter"
@@ -2187,6 +2323,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "creative-arts-prek-fall-2026",
     "creative-arts-k-fall-2026",
     "creative-arts-k2-fall-2026",
     "muse-creative-arts-k2-starter"
@@ -2230,6 +2367,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "creative-arts-prek-fall-2026",
     "creative-arts-k-fall-2026",
     "creative-arts-k2-fall-2026",
     "muse-creative-arts-k2-starter"
@@ -2274,6 +2412,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "creative-arts-prek-fall-2026",
     "creative-arts-k-fall-2026",
     "creative-arts-k2-fall-2026",
     "muse-creative-arts-k2-starter"
@@ -2317,6 +2456,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "creative-arts-prek-fall-2026",
     "creative-arts-k-fall-2026",
     "creative-arts-k2-fall-2026",
     "muse-creative-arts-k2-starter"
@@ -2360,6 +2500,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "creative-arts-prek-fall-2026",
     "creative-arts-k-fall-2026",
     "creative-arts-k2-fall-2026",
     "muse-creative-arts-k2-starter"
@@ -2404,6 +2545,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "creative-arts-prek-fall-2026",
     "creative-arts-k-fall-2026",
     "creative-arts-k2-fall-2026",
     "muse-creative-arts-k2-starter"
@@ -2447,6 +2589,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "creative-arts-prek-fall-2026",
     "creative-arts-k-fall-2026",
     "creative-arts-k2-fall-2026",
     "muse-creative-arts-k2-starter"
@@ -2490,6 +2633,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "creative-arts-prek-fall-2026",
     "creative-arts-k-fall-2026",
     "creative-arts-k2-fall-2026",
     "muse-creative-arts-k2-starter"
@@ -2533,6 +2677,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "creative-arts-prek-fall-2026",
     "creative-arts-k-fall-2026",
     "creative-arts-k2-fall-2026",
     "muse-creative-arts-k2-starter"
@@ -2576,6 +2721,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "creative-arts-prek-fall-2026",
     "creative-arts-k-fall-2026",
     "creative-arts-k2-fall-2026",
     "muse-creative-arts-k2-starter"

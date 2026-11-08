@@ -23,11 +23,12 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "pe-health-prek-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -48,8 +49,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -73,11 +73,12 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "pe-health-prek-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -88,18 +89,50 @@
     "missingCount": 3
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-prek-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-prek-fall-2026",
+      "source": "default:pe-health-prek-fall-2026",
+      "skillId": "aivo.physical-education.prek.roll-ball-target",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
    "graphServable": false,
-   "classification": "mapping_only",
+   "classification": "loop_bound",
    "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -121,11 +154,12 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "pe-health-prek-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -136,18 +170,50 @@
     "missingCount": 3
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-prek-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-prek-fall-2026",
+      "source": "default:pe-health-prek-fall-2026",
+      "skillId": "aivo.physical-education.prek.travel-open-space",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
    "graphServable": false,
-   "classification": "mapping_only",
+   "classification": "loop_bound",
    "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -171,11 +237,12 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "pe-health-prek-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -186,18 +253,50 @@
     "missingCount": 3
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-prek-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-prek-fall-2026",
+      "source": "default:pe-health-prek-fall-2026",
+      "skillId": "aivo.physical-education.prek.fast-slow-cues",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound"
+     }
+    ]
    },
    "graphServable": false,
-   "classification": "mapping_only",
+   "classification": "loop_bound",
    "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -221,11 +320,12 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "pe-health-prek-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -246,8 +346,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -271,11 +370,12 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "pe-health-prek-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -296,8 +396,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -321,11 +420,12 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "pe-health-prek-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -346,8 +446,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -371,11 +470,12 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "pe-health-prek-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -396,8 +496,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -421,11 +520,12 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "pe-health-prek-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": false,
     "missingSlots": [
@@ -446,8 +546,7 @@
    "missing": [
     "reviewed teaching activities for the covering skill (no pack, no template)",
     "3 assessment slot(s) without a reviewed item",
-    "covering skill lives only in a draft graph (not servable)",
-    "no PRE_K-labelled pack: PreK is served only through K-2 fallback"
+    "covering skill lives only in a draft graph (not servable)"
    ]
   },
   {
@@ -471,6 +570,7 @@
    "boundPackIds": [
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-prek-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
    "boundExactGrade": true,
@@ -514,6 +614,7 @@
    "boundPackIds": [
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-prek-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
    "boundExactGrade": true,
@@ -555,6 +656,7 @@
    "boundPackIds": [
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-prek-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
    "boundExactGrade": true,
@@ -596,6 +698,7 @@
    "boundPackIds": [
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-prek-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
    "boundExactGrade": true,
@@ -637,6 +740,7 @@
    "boundPackIds": [
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-prek-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
    "boundExactGrade": true,
@@ -680,6 +784,7 @@
    "boundPackIds": [
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-prek-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
    "boundExactGrade": true,
@@ -723,6 +828,7 @@
    "boundPackIds": [
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-prek-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
    "boundExactGrade": true,
@@ -764,6 +870,7 @@
    "boundPackIds": [
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-prek-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
    "boundExactGrade": true,
@@ -807,6 +914,7 @@
    "boundPackIds": [
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-prek-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
    "boundExactGrade": true,
@@ -848,6 +956,7 @@
    "boundPackIds": [
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-prek-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
    "boundExactGrade": true,
@@ -889,6 +998,7 @@
    "boundPackIds": [
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-prek-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
    "boundExactGrade": true,
@@ -930,6 +1040,7 @@
    "boundPackIds": [
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-prek-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
    "boundExactGrade": true,
@@ -973,6 +1084,7 @@
    "boundPackIds": [
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-prek-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1016,6 +1128,7 @@
    "boundPackIds": [
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-prek-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1057,6 +1170,7 @@
    "boundPackIds": [
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-prek-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1098,6 +1212,7 @@
    "boundPackIds": [
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    "pe-health-prek-fall-2026",
     "vigor-pe-health-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1139,6 +1254,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "pe-health-prek-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
     "vigor-pe-health-k2-starter"
@@ -1182,6 +1298,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "pe-health-prek-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
     "vigor-pe-health-k2-starter"
@@ -1225,6 +1342,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "pe-health-prek-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
     "vigor-pe-health-k2-starter"
@@ -1268,6 +1386,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "pe-health-prek-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
     "vigor-pe-health-k2-starter"
@@ -1311,6 +1430,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "pe-health-prek-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
     "vigor-pe-health-k2-starter"
@@ -1354,6 +1474,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "pe-health-prek-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
     "vigor-pe-health-k2-starter"
@@ -1397,6 +1518,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "pe-health-prek-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
     "vigor-pe-health-k2-starter"
@@ -1440,6 +1562,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "pe-health-prek-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
     "vigor-pe-health-k2-starter"
@@ -1483,6 +1606,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "pe-health-prek-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
     "vigor-pe-health-k2-starter"
@@ -1526,6 +1650,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "pe-health-prek-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
     "vigor-pe-health-k2-starter"
@@ -1569,6 +1694,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "pe-health-prek-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
     "vigor-pe-health-k2-starter"
@@ -1612,6 +1738,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "pe-health-prek-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
     "vigor-pe-health-k2-starter"
@@ -1655,6 +1782,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "pe-health-prek-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
     "vigor-pe-health-k2-starter"
@@ -1698,6 +1826,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "pe-health-prek-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
     "vigor-pe-health-k2-starter"
@@ -1741,6 +1870,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "pe-health-prek-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
     "vigor-pe-health-k2-starter"
@@ -1784,6 +1914,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "pe-health-prek-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
     "vigor-pe-health-k2-starter"
@@ -1827,6 +1958,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "pe-health-prek-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
     "vigor-pe-health-k2-starter"
@@ -1870,6 +2002,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "pe-health-prek-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
     "vigor-pe-health-k2-starter"
@@ -1913,6 +2046,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "pe-health-prek-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
     "vigor-pe-health-k2-starter"
@@ -1956,6 +2090,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "pe-health-prek-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
     "vigor-pe-health-k2-starter"
@@ -1999,6 +2134,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "pe-health-prek-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
     "vigor-pe-health-k2-starter"
@@ -2042,6 +2178,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "pe-health-prek-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
     "vigor-pe-health-k2-starter"
@@ -2085,6 +2222,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "pe-health-prek-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
     "vigor-pe-health-k2-starter"
@@ -2129,6 +2267,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "pe-health-prek-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
     "vigor-pe-health-k2-starter"
@@ -2172,6 +2311,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "pe-health-prek-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
     "vigor-pe-health-k2-starter"
@@ -2215,6 +2355,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "pe-health-prek-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
     "vigor-pe-health-k2-starter"
@@ -2258,6 +2399,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "pe-health-prek-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
     "vigor-pe-health-k2-starter"
@@ -2301,6 +2443,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "pe-health-prek-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
     "vigor-pe-health-k2-starter"
@@ -2344,6 +2487,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "pe-health-prek-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
     "vigor-pe-health-k2-starter"
@@ -2387,6 +2531,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "pe-health-prek-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
     "vigor-pe-health-k2-starter"
@@ -2430,6 +2575,7 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "pe-health-prek-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
     "vigor-pe-health-k2-starter"

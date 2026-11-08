@@ -153,10 +153,37 @@ a human caller's pack is ignored and named in `ignoredClientFields`. Pack select
 level resolution by band tier. Additive response fields: `contentPackRef{id,version,gradeBand,subject}`,
 `instructionalLevel{subject,band,source,presentationGrade,planningBand,planningBandSource,governance}`.
 New non-success: `409 content_unavailable{planningBand, planningBandSource}`.
+B09: when no planning band is resolvable, a default pack whose band the tutor does not mark
+`authored` (every tutor's PRE_K pack is `scaffold`) is skipped unless `AIVO_ALLOW_SCAFFOLD_CONTENT=true`;
+`409 content_unavailable` is returned when nothing authored remains. With a band, the `planSession`
+coverage gate applies as before.
 
 ### POST `/api/tutor/agent/session/:sessionId/plan`
 `body.gradeBand` is read only from a service caller; otherwise the session's server-resolved
 delivery level plans. The plan audit carries `planningBand` and `planningBandSource`.
+B09: a scaffold-band pack that is only a band-group or unknown-band candidate is skipped (counted in
+`skippedPacksWithoutObjectiveLoop`); when the candidate is the learner's own band, `409 band_not_authored`
+stands — a PRE_K learner is never planned from the K pack as PreK and never from a scaffold pack in
+production.
+
+### GET `/api/tutors/:tutorKey`
+Returns the `TutorDefinition`. B09 (blocker B6): when the tutor's `subjects` include `world_languages`
+(Lingua) the response additionally carries the read-only supported-language inventory:
+```
+worldLanguages: {
+  schemaVersion: 1,
+  offered: ["es"],                       // the only language the program offers
+  candidates: ["fr", "zh", ...],         // listed so the gap is explicit; not_authored everywhere
+  proficiencyClaims: [{ code: "es", band: "6-8", claim: "actfl_novice_low", packIds: [...] }],
+  prek: { status: "exposure_language_agnostic", packIds: ["world-languages-prek-fall-2026"],
+          proficiencyClaim: "pre_novice_exposure", graphStatus: "draft", note },
+  languages: [{ code, name, nativeName, programDecision: "offered"|"pending",
+                bands: { PRE_K|"K-2"|"3-5"|"6-8"|"9-12": { status, packIds, proficiencyClaim, graphStatus } } }]
+}
+```
+Source of truth: `SUPPORTED_WORLD_LANGUAGES` in `@aivo/content-pack`, test-checked against the seed
+registry (`authored` requires a seeded world-languages pack whose title names the language). No other
+tutor carries the field. Instructional-locale certification is a separate contract.
 
 ---
 
