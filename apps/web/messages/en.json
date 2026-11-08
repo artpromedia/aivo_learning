@@ -30668,7 +30668,13 @@
         "revoked": "No longer shared"
       },
       "revoke": "Revoke",
-      "backToWork": "Go back to My work"
+      "backToWork": "Go back to My work",
+      "cardSaveConflict": "Saving your card didn't finish because it changed somewhere else. Your words are still here — check them, then save again.",
+      "cardSavedRefreshFailed": "Your card was saved, but we couldn't show the newest copy. Try again to refresh it.",
+      "revokeFailed": "That share couldn't be stopped yet. Try again.",
+      "loadUnavailable": "Goals and your support card aren't available right now.",
+      "loadDenied": "You don't have permission to open these goals and this support card.",
+      "loadFailed": "We couldn't load your goals and support card. Your work is still saved."
     },
     "entryPoints": {
       "helpChildLearn": "Help my child learn",

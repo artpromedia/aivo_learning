@@ -30670,7 +30670,13 @@
         "revoked": "已取消共享"
       },
       "revoke": "撤销共享",
-      "backToWork": "返回我的作品"
+      "backToWork": "返回我的作品",
+      "cardSaveConflict": "你的卡片没有保存成功，因为它在别处被修改了。你写的内容还在，检查后再保存一次。",
+      "cardSavedRefreshFailed": "你的卡片已保存，但我们无法显示最新版本。请重试以刷新。",
+      "revokeFailed": "暂时无法停止分享。请重试。",
+      "loadUnavailable": "目标和你的支持卡片现在无法使用。",
+      "loadDenied": "你没有权限打开这些目标和这张支持卡片。",
+      "loadFailed": "我们无法加载你的目标和支持卡片。你的内容仍然已保存。"
     },
     "entryPoints": {
       "helpChildLearn": "帮助孩子学习",

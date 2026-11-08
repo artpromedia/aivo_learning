@@ -30670,7 +30670,13 @@
         "revoked": "N’est plus partagée"
       },
       "revoke": "Révoquer",
-      "backToWork": "Retour à Mon travail"
+      "backToWork": "Retour à Mon travail",
+      "cardSaveConflict": "L'enregistrement de ta carte n'a pas abouti car elle a changé ailleurs. Tes mots sont toujours là : vérifie-les, puis enregistre à nouveau.",
+      "cardSavedRefreshFailed": "Ta carte est enregistrée, mais nous n'avons pas pu afficher la version la plus récente. Réessaie pour l'actualiser.",
+      "revokeFailed": "Le partage n'a pas encore pu être arrêté. Réessaie.",
+      "loadUnavailable": "Les objectifs et ta carte de soutien ne sont pas disponibles pour le moment.",
+      "loadDenied": "Tu n'as pas l'autorisation d'ouvrir ces objectifs et cette carte de soutien.",
+      "loadFailed": "Nous n'avons pas pu charger tes objectifs et ta carte de soutien. Ton travail est toujours enregistré."
     },
     "entryPoints": {
       "helpChildLearn": "Aider mon enfant à apprendre",

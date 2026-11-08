@@ -30670,7 +30670,13 @@
         "revoked": "Não é mais compartilhado"
       },
       "revoke": "Revogar",
-      "backToWork": "Voltar para Meu trabalho"
+      "backToWork": "Voltar para Meu trabalho",
+      "cardSaveConflict": "Seu cartão não terminou de salvar porque mudou em outro lugar. Suas palavras ainda estão aqui — confira e salve de novo.",
+      "cardSavedRefreshFailed": "Seu cartão foi salvo, mas não conseguimos mostrar a cópia mais recente. Tente de novo para atualizar.",
+      "revokeFailed": "Ainda não foi possível parar esse compartilhamento. Tente de novo.",
+      "loadUnavailable": "As metas e seu cartão de apoio não estão disponíveis agora.",
+      "loadDenied": "Você não tem permissão para abrir essas metas e este cartão de apoio.",
+      "loadFailed": "Não conseguimos carregar suas metas e seu cartão de apoio. Seu trabalho continua salvo."
     },
     "entryPoints": {
       "helpChildLearn": "Ajudar meu filho a aprender",

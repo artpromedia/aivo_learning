@@ -30670,7 +30670,13 @@
         "revoked": "공유 취소됨"
       },
       "revoke": "공유 취소",
-      "backToWork": "내 작업으로 돌아가기"
+      "backToWork": "내 작업으로 돌아가기",
+      "cardSaveConflict": "다른 곳에서 카드가 바뀌어서 저장이 끝나지 않았어요. 쓴 내용은 그대로 있어요. 확인한 뒤 다시 저장하세요.",
+      "cardSavedRefreshFailed": "카드는 저장됐지만 최신 내용을 보여 주지 못했어요. 다시 시도해서 새로 고치세요.",
+      "revokeFailed": "아직 공유를 멈추지 못했어요. 다시 시도하세요.",
+      "loadUnavailable": "목표와 지원 카드는 지금 사용할 수 없어요.",
+      "loadDenied": "이 목표와 지원 카드를 열 권한이 없어요.",
+      "loadFailed": "목표와 지원 카드를 불러오지 못했어요. 작업은 그대로 저장되어 있어요."
     },
     "entryPoints": {
       "helpChildLearn": "아이의 학습 돕기",

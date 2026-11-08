@@ -30670,7 +30670,13 @@
         "revoked": "Nicht mehr geteilt"
       },
       "revoke": "Widerrufen",
-      "backToWork": "Zurück zu Meine Arbeit"
+      "backToWork": "Zurück zu Meine Arbeit",
+      "cardSaveConflict": "Deine Karte wurde nicht gespeichert, weil sie woanders geändert wurde. Deine Worte sind noch da – prüfe sie und speichere erneut.",
+      "cardSavedRefreshFailed": "Deine Karte wurde gespeichert, aber wir konnten die neueste Fassung nicht anzeigen. Versuche es erneut, um sie zu aktualisieren.",
+      "revokeFailed": "Das Teilen konnte noch nicht beendet werden. Versuche es erneut.",
+      "loadUnavailable": "Ziele und deine Unterstützungskarte sind gerade nicht verfügbar.",
+      "loadDenied": "Du hast keine Berechtigung, diese Ziele und diese Unterstützungskarte zu öffnen.",
+      "loadFailed": "Wir konnten deine Ziele und deine Unterstützungskarte nicht laden. Deine Arbeit ist weiterhin gespeichert."
     },
     "entryPoints": {
       "helpChildLearn": "Mein Kind beim Lernen unterstützen",
