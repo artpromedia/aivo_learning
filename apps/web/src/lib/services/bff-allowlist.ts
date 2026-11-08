@@ -86,6 +86,8 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
   assessment: [
     // B14: baseline access-mode states + access preferences (optimistic concurrency).
     { method: "GET", pattern: "/api/assessment/baseline/access-modes" },
+    // K4 parent screen: PreK observation statuses shown beside K progress (S3; S1 adds the K/PreK writes).
+    { method: "GET", pattern: "/api/assessment/prek/observations" },
     { method: "PUT", pattern: "/api/assessment/baseline/access-preferences" },
     // K6: kindergarten facilitator observations + the PreK observation summary (B07).
     { method: "GET", pattern: "/api/assessment/k/observations" },
@@ -662,6 +664,7 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "PATCH", pattern: "/api/learning/learners/:param/entry-check/:param/access-check" },
     { method: "POST", pattern: "/api/learning/learners/:param/entry-check/:param/attempts" },
     { method: "GET", pattern: "/api/learning/learners/:param/holiday-today" },
+    { method: "GET", pattern: "/api/learning/learners/:param/k-progress" },
     { method: "GET", pattern: "/api/learning/learners/:param/mastery-evidence" },
     { method: "GET", pattern: "/api/learning/learners/:param/mission" },
     { method: "GET", pattern: "/api/learning/learners/:param/oversight" },
@@ -811,6 +814,9 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "POST", pattern: "/api/tutor/agent/session/open" }, // MANUAL_REVIEW
     { method: "GET", pattern: "/api/tutor/agent/sessions/:param/actions" },
     { method: "GET", pattern: "/api/tutor/agent/sessions/:param/evidence" },
+    // K5 try-at-home tasks on the parent K progress screen (S3 reads; S2 owns the routes).
+    { method: "GET", pattern: "/api/tutor/k-lessons/learners/:param/try-at-home" },
+    { method: "POST", pattern: "/api/tutor/k-lessons/learners/:param/try-at-home/ack" },
     // RT D02 scoring (REAL, tutor-svc routes ebd6ff6e/30a1355e): pinned idempotent submit, recovery read, adult confirmation.
     { method: "GET", pattern: "/api/tutor/surface-submissions/:param" },
     { method: "POST", pattern: "/api/tutor/surface-submit" },

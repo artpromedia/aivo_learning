@@ -12,6 +12,7 @@ import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
 import { LatestSessionEvidence } from "@/components/adaptive/LatestSessionEvidence";
 import { LevelVsGradeStrip } from "@/components/parent/LevelVsGradeStrip";
+import { KParentProgressMount } from "@/components/parent/KParentProgressMount";
 
 const SUBJECT_COLOR: Record<string, string> = {
   ela: "#075985", math: "#166534", science: "#166534", creative: "#92400E",
@@ -38,8 +39,17 @@ export function ParentProgressPanel({ learnerId }: { learnerId: string }) {
     return <ErrorState onRetry={mastery.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />;
   }
   const m = mastery.data;
+  const learnerName = learner.data?.firstName ?? tc("aLearner");
+  // K4: a Kindergarten learner's progress is the K projection (renders only
+  // for a K learner) — shown even when the mastery map has nothing yet.
+  const kProgress = <KParentProgressMount learnerId={learnerId} learnerName={learnerName} />;
   if (m.bySubject.length === 0) {
-    return <EmptyState title={t("empty")} illustration="coach" variant="compact" />;
+    return (
+      <div className="space-y-5">
+        {kProgress}
+        <EmptyState title={t("empty")} illustration="coach" variant="compact" />
+      </div>
+    );
   }
 
   const onGrade = m.skills.filter((s) => s.level === "on_grade" || s.level === "advanced").length;
@@ -55,9 +65,10 @@ export function ParentProgressPanel({ learnerId }: { learnerId: string }) {
     </header>
     <LevelVsGradeStrip
       learnerId={learnerId}
-      name={learner.data?.firstName ?? tc("aLearner")}
+      name={learnerName}
       recommendationsHref={`/parent/learners/${encodeURIComponent(learnerId)}#recommendations`}
     />
+    {kProgress}
     {/* WS8 F — independent / supported / uncertain, what changes next, lasting
         vs done, three permission lanes: read from the latest completed session. */}
     <LatestSessionEvidence learnerId={learnerId} />

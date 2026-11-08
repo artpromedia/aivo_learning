@@ -429,3 +429,156 @@ shared by mobile) carry them with safe defaults (`measuredBand` falls back to `g
 
 Not done by S1 (out of scope or other streams): the K stage / parent mounts that call the new client (S2/S3); the
 final-integration audits (`journeys:inventory:write`, `route:audit`, `destinations:audit`, parity, `i18n:audit`).
+
+### As built — S3 (K3, K4, adult mounts)
+
+Branch `s3-k3-k4-mounts` off `twf6vb-integration` (40170cf6). No migration: K3 lands on `domain_items` /
+`domain_item_responses` / `domain_response_reviews` exactly as designed (`domain_response_reviews.status` has no
+CHECK, so `needs_another_look` is a plain new value; `domain_item_responses.session_id` is a bare uuid, so a tutor
+session id is stored without a FK).
+
+#### K3 — learning-svc (`src/services/k-summative-reviews.ts`, `src/routes/domain-items.ts`)
+
+**Intake** `POST /api/learning/internal/k-summative-reviews` — service token only (`request.auth.role === "service"`,
+else `403 { error: "internal_route" }`; no token → 401 from the auth hook). Body as the contract; every field is
+validated (`tenantId` / `learnerId` / `sessionId` uuids, `taskVersion` integer, `answeredAt` parseable,
+`serverVerdict` `correct|incorrect`, `rubric.version` + ≥ 1 criterion each with ≥ 1 numeric-score level,
+`response.choiceLabel` string; `touchTrace` kept to 200 entries) → `400 { error: "invalid_intake", missing: [field] }`.
+Unknown learner in that tenant → `404 { error: "learner_not_found" }`. One transaction:
+- `domain_items` upsert on `(item_key, version)`: `item_key = "k-lesson:<packId>@<packVersion>:<taskId>"`, `version 1`,
+  `schema "k_summative"`, `construct = skillId`, `payload { title, prompt }`, `answer_key null`,
+  `scoring_mode "adult_review"`, `rubric` as received, `status "approved"`, `subject`, `grade "K"`,
+  `surface "k_lesson"`, `authored_by "tutor-svc"`;
+- `domain_item_responses` insert with `onConflictDoNothing` on `(tenant, session, step, idempotency_key)`;
+  `response = { ...response, serverVerdict, source: "k_lesson", taskId, taskVersion, answeredAt }`, `result
+  "pending_review"`, `item_version 1`;
+- `domain_response_reviews` insert `status "pending"`, `rubric_version = rubric.version`.
+Response `200 { responseId, reviewId, deduped }`; a replay (conflict on the response key) re-reads the existing
+response + review and answers `deduped: true` with no new rows. One audit row `K_SUMMATIVE_REVIEW_QUEUED` per new row.
+
+**Queue rows** `GET /api/learning/domain-reviews` — the select now `LEFT JOIN`s `domain_items` and every row gains
+`kind` (`"k_summative"` when the item schema is `k_summative`, else `"domain_item"`), `rubric`
+(`{ version, criteria } | null` from `domain_items.rubric`; a legacy rubric stub such as `{ version: "r@v1" }` reads
+`{ version: "r@v1", criteria: [] }`), `title`, `prompt` (from `payload`), `answer` (`response.choiceLabel`, K rows
+only), `touches` / `objects` (count / distinct `targetId`s of `response.touchTrace`, null without a trace),
+`subject`, `grade`. Every pre-existing field is unchanged (test-asserted).
+
+**Decide** `POST /api/learning/domain-reviews/:responseId/decide` — the body shape selects the path:
+`{ criteria: [{ id, score }], decision: "confirm" | "needs_another_look" }` is the K body; anything else is validated
+as the legacy body exactly as before. A K body on a non-K row, or a legacy body on a K row → `400 { error:
+"invalid_decision", detail }`. Then (same order as legacy) 404 `response_not_found`, reviewer authority
+(`reviewerCanAccess`: 401 / 403 `adult_review_authority_required` for parents / 403
+`active_learner_relationship_required`), 409 `response_tenant_mismatch`, and for an already-decided row
+`409 { error: "review_already_decided", decidedBy, decidedAt }` (K body; the legacy 409 body is unchanged). K row:
+- the rubric is the item's (`409 rubric_unavailable` if unusable); every criterion must carry one of its own level
+  scores (unknown ids ignored) → `400 { error: "rubric_incomplete", missing: [criterionId] }` — applied to BOTH
+  decisions, so a stored `score` is always a real rubric reading;
+- skill = `domain_items.construct` (`409 skill_binding_unresolved` if empty or equal to the step id); no lesson-shell
+  binding;
+- `decideKSummativeReview`: `SELECT … FOR UPDATE` + `UPDATE … WHERE status = 'pending'` (the B04 compare-and-set),
+  `score = { criteria: [{ id, score }] in rubric order, decision }`, `reviewer_id`, `reviewed_at`;
+  `confirm` → `status "confirmed"`, response `result = response.serverVerdict` (`scored_at` set) and ONE
+  `emitMasteryObservations` step: `skill_id = construct`, `source "adult_review"`, `correct = accuracy score ===
+  max(accuracy levels)`, `supported = independence score < max(independence levels)`, `subject = item.subject`,
+  `event_id "<sessionId>:step:<stepId>:review:<reviewId>"`, outbox key
+  `mastery-observations:<sessionId>:<learnerId>:review:<reviewId>`, meta `{ reviewerId, reviewId, responseId,
+  rubricVersion, skillBinding: "construct", criteria, serverVerdict, surface: "k_lesson" }`;
+  `needs_another_look` → `status "needs_another_look"`, response `result "recorded"`, nothing enqueued;
+- the CAS loser answers `409 { error: "review_already_decided", decidedBy, decidedAt }`;
+- response `{ ok: true, decision, reviewId, skillId, masteryEnqueued }` (`masteryEnqueued` false when the mastery
+  model flag is off); audit `DOMAIN_REVIEW_CONFIRMED` / `DOMAIN_REVIEW_NEEDS_ANOTHER_LOOK` with `kind: "k_summative"`.
+`decidedBy` = `users.name` by `reviewer_id` (the column is text; joined through `users.id::text`), falling back to
+`"service"` for a service decision, then the user's `role`, then `"reviewer"`.
+
+Deviations / interpretations: (1) a rubric without an `accuracy` criterion falls back to the server verdict for
+`correct`, and one without `independence` is `supported: false` (the K packs always carry both; documented in
+`kObservationSignals`). (2) `rubric_incomplete` is enforced for `needs_another_look` too (the contract names it for
+every criterion; a decision with an off-scale score would otherwise be stored as evidence of a reading nobody made).
+(3) The intake records `taskId` / `taskVersion` / `answeredAt` inside `response` (additive; the queue row keeps
+exposing the raw `response`).
+
+#### K4 — learning-svc (`src/services/k-progress.ts`, `src/routes/k-progress.ts`, registered in `src/index.ts`)
+
+`GET /api/learning/learners/:learnerId/k-progress?subject=` — `requireLearnerAccess(…, "read")` (the learner
+themself, any active adult relationship or linked class teacher, a named internal service; every denial is the shared
+`404 { error: "not_found" }`, no token 401). Response exactly `{ contract: "k-progress/1", learnerId, measuredAt,
+source: { tutorEvidence: "ok" | "unavailable", reviews: "ok" }, subjects: [{ subject, title, skills: [{ skillId,
+title, status, independentCount, supportedCount, teacherChecked }] }] }`, subjects and skills sorted by title.
+- Counts: `callInternalService` `GET <TUTOR_SVC_URL>/api/tutor/internal/k-lessons/progress?tenantId=&learnerId=`
+  (`audience "tutor-svc"`, the learner's tenant, 2.5 s timeout, 1 retry, typed parse). Base URL `tutorSvcBaseUrl()`:
+  `TUTOR_SVC_URL`, dev default `http://localhost:3006` (tutor-svc's `PORT` default), production fails closed
+  (`null` → unavailable). Network failure, non-2xx, an off-contract body or no base URL → `source.tutorEvidence:
+  "unavailable"`, `subjects: []`, HTTP 200. Tests inject `fetchImpl` / `tutorBaseUrl` through
+  `registerKProgressRoutes(app, db, deps)`.
+- `teacherChecked`: a `confirmed` review joined to a `k_summative` item for `(tenant, learner)` whose `construct` is
+  the skill.
+- `status`: `attempts === 0` → `not_started`; `independentCount === 0` → `emerging`; `independentCount >= 3 &&
+  sessions >= 2 && teacherChecked` → `secure`; else `developing` (verbatim; boundary-tested).
+- Titles: skill title from `@aivo/skill-graphs` `SEED_GRAPHS` (first graph that defines the id; the id itself when
+  unknown); subject title from `K_SUBJECT_TITLES`, a copy of the K12-6 `SUBJECTS` map (the script is an `.mjs`
+  outside the package graph; the key itself when unmapped).
+
+#### Web client (`apps/web/src/lib/api/`)
+
+- `index.ts`: `DomainReviewQueueItem` gains the optional K3 fields (`kind`, `rubric`, `title`, `prompt`, `answer`,
+  `touches`, `objects`, `subject`, `grade`), new types `DomainReviewRubricCriterion`, `DomainReviewLegacyDecision`,
+  `DomainReviewKDecision`, `DomainReviewLegacyOutcome`, `DomainReviewKOutcome`; `decideDomainReview` is now an
+  overloaded function (legacy body → legacy outcome, K body → K outcome; same route, same transport; a 409 keeps the
+  body in `error.details`).
+- `k-progress.ts` (new): `getKProgress(learnerId, subject?)`, plus the minimal typed reads the parent screen
+  composes with — `getPrekObservations` (S1 owns `k-observations.ts`; absent in this worktree) and
+  `listKTryAtHome` / `ackKTryAtHome` against `/api/tutor/k-lessons/learners/:learnerId/try-at-home[/ack]` (S2 owns
+  `k-lessons.ts`; absent). The integrator reconciles duplicates.
+- `k-review.ts` (new, shared with mobile): `toKRubricReviewItem(row)` (K row with a non-empty rubric →
+  `KRubricReviewItem`, else null), `decideKReview(responseId, scores, decision)` → `KResult`, `toKResult` (maps
+  `ref "AIVO-SVC-<n>"` to `status` and carries `details.decidedBy`).
+- `k-parent-progress.ts` (new, shared with mobile): `kPlacementSwitch` (`measuredBand === "K"` when the field exists,
+  else `gradeBand === "K"`; `transitionedFromPreK` only when the object is present), `kSubjectsResult` (an
+  `unavailable` tutor feed is the failed/retry state, never "no work yet"), `kPrekResult`, `kTryAtHomeResult`.
+- BFF allowlist: `GET learning /api/learning/learners/:param/k-progress`, `GET assessment
+  /api/assessment/prek/observations`, `GET tutor /api/tutor/k-lessons/learners/:param/try-at-home`, `POST tutor
+  …/try-at-home/ack` (S1/S2 add the same entries for their routes; duplicates are a one-line merge).
+- `kModel.ts` (web and mobile, identical): `KRubricCriterion.levels[].score` widened from `1 | 2 | 3` to `number` —
+  the K packs score 0 | 1 | 2 (`packages/content-pack/src/seeds/k-shared.ts`) and the server treats "top level" as
+  the criterion's maximum score.
+
+#### Mounts
+
+- Web `apps/web/src/app/teacher/review-queue/page.tsx`: a row with `toKRubricReviewItem(row) !== null` renders
+  `KRubricReview` (`onDecide` → `decideKReview`; success reloads the queue; 409 → read-only "already checked by").
+  Legacy rows render exactly as before.
+- Mobile `apps/mobile/src/screens/TeacherHome.tsx`: `firstPendingKSummativeReview(reviews)` renders
+  `KRubricReviewNative` inside the L1 slot in place of the web hand-off; a decision (or a 409) reloads the queue.
+  Legacy rows keep the web hand-off card.
+- Web parent: `apps/web/src/components/parent/KParentProgressMount.tsx` (new) reads `getBaselinePlacements`, mounts
+  `KParentProgress` only when `kPlacementSwitch(...).isK`, `subjects` from K4, `prek` only when
+  `transitionedFromPreK`, `tryAtHome` / `onTryAtHome` from the K5 client, `onRetry` per section. Mounted in
+  `app/parent/learners/[learnerId]/page.tsx` (under the level strip) and in `components/parent/views/ProgressView.tsx`
+  (also on the empty-mastery branch, so a K learner with no mastery map still sees K progress).
+- Mobile parent: `apps/mobile/src/components/kindergarten/KParentProgressMountNative.tsx` (new) does the same with
+  `KParentProgressNative`; mounted in `screens/LearnerDetail.tsx` on the overview and progress tabs for parent /
+  teacher roles.
+- No new visible copy: every string comes from the existing `learner.kindergarten` and `teacher.reviewQueue` keys
+  (`subjectNames` for the PreK panel titles), so no catalog changed.
+
+#### Tests and gates (run on 2026-11-08 in this worktree)
+
+- learning-svc `tests/k-summative-reviews.test.ts` (5 tests: intake auth/validation/create/replay/reuse/404; queue
+  rows K vs legacy; decide K confirm — rubric_incomplete, one observation `correct/supported` both ways, 409 with
+  `decidedBy`; needs_another_look + 3-round concurrent race; pure rules) and `tests/k-progress.test.ts` (3 tests:
+  ok feed with teacherChecked / titles / authorization / `?subject=`; unreachable, HTTP 500 and malformed feed →
+  unavailable; status rule boundaries + base URL fail-closed): **8/8 pass** on `aivo_test_k3`
+  (`AIVO_MASTERY_MODEL_ENABLED=true`). The RLS runtime role could not be provisioned ("learning-svc declares no
+  runtimeRole"), so the suites ran as `postgres`.
+- Existing domain suites `domain-review-integrity`, `domain-item-list-route`, `domain-item-list-query`,
+  `domain-item-scoring`, `banked-domain-answer-route`, `d02-domain-response`, `adaptive-domain-view`: **67/67 pass**.
+- learning-svc `tsc --noEmit`: clean. `pnpm -w run mastery:write-authority`: PASS (baseline HOLDs only).
+- Web vitest: `review-queue/__tests__/page.test.tsx` (3 legacy + 2 K), `components/parent/KParentProgressMount.test.tsx`
+  (6), `lib/api/k-parent-progress.test.ts` (4), `kindergarten/kModel.test.ts` (8), `kindergarten/KScreens.test.tsx`
+  (12): **35/35 pass**. Mobile `src/__tests__/kindergarten-model.test.ts` (kModel identity + catalogs): 3/3 pass.
+- `node apps/web/scripts/extract-bff-calls.mjs --check`: ok (702 web call sites covered). `pnpm -w run
+  i18n:call-sites`: 0 defects. `apps/web` `tsc --noEmit` (8 GB heap): clean. `apps/mobile` `tsc --noEmit` cannot run
+  in this worktree (the mobile `node_modules` have no react-native / expo packages after the offline install: 2,460
+  `TS2307 Cannot find module` errors across every mobile file, none specific to the S3 files); the S3 mobile files
+  only use the shared web API modules and the existing native K components, both typechecked above.
+- Not run (no schema change in S3): `db:check:down`, `check:schema-drift`.

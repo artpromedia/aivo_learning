@@ -54,6 +54,7 @@ import { registerLanguageCapabilityRoutes } from "./routes/language-capability.j
 import { registerSettlementRoutes } from "./routes/settlement.js";
 import { registerCorrectionRoutes } from "./routes/corrections.js";
 import { registerDomainItemRoutes } from "./routes/domain-items.js";
+import { registerKProgressRoutes } from "./routes/k-progress.js";
 import { registerTaskSupportRoutes } from "./routes/task-support.js";
 import { runPendingCorrectionJobsOnce } from "./services/corrections/jobs.js";
 import { registerTestHelperRoutes } from "./routes/test-helpers.js";
@@ -134,6 +135,8 @@ export async function buildApp() {
   registerCorrectionRoutes(app, db);
   // abc-design §A — domain item bank governance + adult review queue.
   registerDomainItemRoutes(app, db);
+  // K4 — Kindergarten progress projection over tutor-svc's K evidence + K3 reviews.
+  registerKProgressRoutes(app, db);
   registerTaskSupportRoutes(app, db);
   // Complete Learning Experience E1–E4 (docs/learning-experience/). Each
   // family is behind its own default-off rollout flag (new work only).

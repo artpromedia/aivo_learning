@@ -7590,7 +7590,35 @@ export interface DomainReviewQueueItem {
   createdAt: string;
   rubricVersion: string | null;
   aiSuggestion: unknown | null;
+  // ── K3 (contracts-k1-k6.md): every row carries these; a legacy row reads
+  // `kind: "domain_item"` with nulls for what its item never recorded.
+  /** A K summative checked against the pack rubric, or a legacy banked response. */
+  kind?: "k_summative" | "domain_item";
+  /** The item's rubric (`domain_items.rubric`); criteria empty for a legacy rubric stub. */
+  rubric?: { version: string | null; criteria: DomainReviewRubricCriterion[] } | null;
+  title?: string | null;
+  prompt?: string | null;
+  /** The learner's answer as shown to the adult (the choice label on K rows). */
+  answer?: string | null;
+  /** Touch-trace counts when the K step recorded one. */
+  touches?: number | null;
+  objects?: number | null;
+  subject?: string | null;
+  grade?: string | null;
 }
+
+export interface DomainReviewRubricCriterion {
+  id: string;
+  description: string;
+  levels: { score: number; label: string; descriptor: string }[];
+}
+
+/** Legacy boolean decision (banked lesson-shell responses). */
+export type DomainReviewLegacyDecision = { decision: "confirmed" | "rejected"; score?: { correct: boolean } };
+/** K3 rubric decision for `kind === "k_summative"` rows. */
+export type DomainReviewKDecision = { decision: "confirm" | "needs_another_look"; criteria: { id: string; score: number }[] };
+export type DomainReviewLegacyOutcome = { ok: true; confirmedResult: boolean | null };
+export type DomainReviewKOutcome = { ok: true; decision: "confirm" | "needs_another_look"; reviewId: string; skillId: string; masteryEnqueued: boolean };
 
 export const listDomainReviews = (learnerId?: string): Promise<Result<{ reviews: DomainReviewQueueItem[] }>> =>
   viaService<{ reviews: DomainReviewQueueItem[] }, { reviews: DomainReviewQueueItem[] }>(
@@ -7605,22 +7633,28 @@ export const listDomainReviews = (learnerId?: string): Promise<Result<{ reviews:
       ),
   );
 
-export const decideDomainReview = (
+export function decideDomainReview(responseId: string, input: DomainReviewLegacyDecision): Promise<Result<DomainReviewLegacyOutcome>>;
+export function decideDomainReview(responseId: string, input: DomainReviewKDecision): Promise<Result<DomainReviewKOutcome>>;
+export function decideDomainReview(
   responseId: string,
-  input: { decision: "confirmed" | "rejected"; score?: { correct: boolean } },
-): Promise<Result<{ ok: true; confirmedResult: boolean | null }>> =>
-  viaServiceWrite<{ ok: true; confirmedResult: boolean | null }, { ok: true; confirmedResult: boolean | null }>(
+  input: DomainReviewLegacyDecision | DomainReviewKDecision,
+): Promise<Result<DomainReviewLegacyOutcome | DomainReviewKOutcome>> {
+  // A 409 `review_already_decided` carries `decidedBy` / `decidedAt` in the
+  // error details (viaServiceWrite keeps the body), so the K review screen
+  // can name who checked it first.
+  return viaServiceWrite<DomainReviewLegacyOutcome | DomainReviewKOutcome, DomainReviewLegacyOutcome | DomainReviewKOutcome>(
     "learning",
     `/api/learning/domain-reviews/${encodeURIComponent(responseId)}/decide`,
     { method: "POST", body: input },
     (wire) => wire,
     () =>
-      unavailable<{ ok: true; confirmedResult: boolean | null }>(
+      unavailable<DomainReviewLegacyOutcome | DomainReviewKOutcome>(
         "SERVICE_UNAVAILABLE",
         "The review queue is unavailable.",
         "AIVO-DOMAINREVIEWS-503",
       ),
   );
+}
 
 export * from "./learning-experience/co-learning";
 export * from "./learning-experience/projects";
