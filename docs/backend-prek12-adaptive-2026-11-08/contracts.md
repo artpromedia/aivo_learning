@@ -168,6 +168,13 @@ PERSISTED (webhook-written) status. Rate limited per trusted client IP.
 200 `{ status:"success", data: { orderRef:"3F2B9D4E", status:"paid|payment_received_pending_confirmation|pending|expired", paidConfirmed:boolean, totalCents?:number, currency?:"usd", updatedAt:string|null, source:"persisted_order_record" } }`
 Non-success (`{status:"error", error:{code,message,ref}}`): `400 ORDER_REFERENCE_INVALID`, `403 ORDER_STATUS_FORBIDDEN`, `404 ORDER_NOT_FOUND`, `429 RATE_LIMITED`, `503 ORDER_STATUS_UNAVAILABLE`.
 
+## assessment-svc — PreK observation evidence (B07)
+`POST /api/assessment/prek/observations`, `GET /api/assessment/prek/observations?learnerId`,
+`POST /api/assessment/internal/prek-observations` and the learning-svc first-lesson probe producer
+are specified in [contracts-b07-prek-observation.md](./contracts-b07-prek-observation.md)
+(authorization, idempotency, every payload, the ladder → status derivation rules and the
+unchanged PRE_K serving gate).
+
 ## help-center — `/contact/success?id=…` (B13)
 A confirmation renders only when the signed owner cookie matches `id` AND a persisted request
 exists; otherwise the page renders the `unconfirmed` state (no "received" claim).
