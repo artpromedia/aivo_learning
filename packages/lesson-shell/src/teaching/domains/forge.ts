@@ -3,6 +3,7 @@ import type { TeachingSegment } from "../../teaching-segment.js";
 import { DESIGN_FOCUSES, designModelSchema } from "./forge-design.js";
 import { STRUCTURE_FOCUSES, structureModelSchema } from "./forge-structures.js";
 import { MECHANISM_FOCUSES, mechanismModelSchema } from "./forge-mechanisms.js";
+import { CIRCUIT_FOCUSES, circuitModelSchema } from "./forge-circuits.js";
 import { buildForgeModel, type ForgeFamily, type ForgeFocusTable, type ForgeGradeBand, type ForgeKind, type ForgeModel } from "./forge-schema.js";
 import { resolveForgeTopic, type ForgeTopicRow } from "./forge-topic-map.js";
 import type { TeachingAttachContext, TeachingDomainModule } from "./types.js";
@@ -13,6 +14,7 @@ export const FORGE_ENGINES: Partial<Record<ForgeKind, { table: ForgeFocusTable; 
   forge_design_cycle: { table: DESIGN_FOCUSES, family: "E01" },
   forge_structure: { table: STRUCTURE_FOCUSES, family: "E02" },
   forge_mechanism: { table: MECHANISM_FOCUSES, family: "E03" },
+  forge_circuit: { table: CIRCUIT_FOCUSES, family: "E04" },
 };
 export const FORGE_IMPLEMENTED_KINDS = Object.keys(FORGE_ENGINES) as ForgeKind[];
 
@@ -90,6 +92,6 @@ export function attachForgeTeachingSegments(lesson: Lesson, ctx: TeachingAttachC
 
 export const forgeTeachingDomain: TeachingDomainModule = {
   tutor: "forge",
-  modelSchemas: [designModelSchema, structureModelSchema, mechanismModelSchema],
+  modelSchemas: [designModelSchema, structureModelSchema, mechanismModelSchema, circuitModelSchema],
   attach: attachForgeTeachingSegments,
 };
