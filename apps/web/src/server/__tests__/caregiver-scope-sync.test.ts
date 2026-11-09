@@ -343,3 +343,31 @@ describe("caregiverHasAcceptedGrant", () => {
     expect(fetchSpy).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("guardian roster sync TTL", () => {
+  it("still mirrors a just-accepted learner after an earlier miss for a different learner", async () => {
+    process.env[ENV_KEY] = FAMILY_URL;
+    const parent: Actor = { id: "parent-scope-ttl-per-learner", role: "parent", tenantId: T };
+    const newLearnerId = "parent-scope-ttl-new-learner";
+    let roster: { id: string; name: string }[] = [];
+    const fetchSpy = vi.fn(async () => new Response(JSON.stringify({ learners: roster }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchSpy);
+
+    expect(await assertCanReadLearner(db, parent, "parent-scope-ttl-other-learner")).toBe(false);
+
+    roster = [{ id: newLearnerId, name: "New Learner" }];
+    expect(await assertCanReadLearner(db, parent, newLearnerId)).toBe(true);
+    expect((await localLearner(newLearnerId))?.guardianIds).toEqual([parent.id]);
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not re-fetch the roster for a repeated miss on the same learner within the TTL", async () => {
+    process.env[ENV_KEY] = FAMILY_URL;
+    const parent: Actor = { id: "parent-scope-ttl-repeat", role: "parent", tenantId: T };
+    const fetchSpy = stubAccessList({ learners: [] });
+
+    expect(await assertCanReadLearner(db, parent, "parent-scope-ttl-repeat-learner")).toBe(false);
+    expect(await assertCanReadLearner(db, parent, "parent-scope-ttl-repeat-learner")).toBe(false);
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+  });
+});

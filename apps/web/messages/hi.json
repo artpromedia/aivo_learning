@@ -7496,6 +7496,7 @@
       "assessmentBand": "मूल्यांकन बैंड",
       "targetCurriculumGrade": "लक्षित पाठ्यक्रम कक्षा",
       "notSet": "निर्धारित नहीं",
+      "gradeValue": "ग्रेड {grade}",
       "sourceReviewedBank": "समीक्षित आइटम बैंक",
       "sourceAiPersonalized": "AI-व्यक्तिगत",
       "sourceOther": "स्रोत: {mode}",

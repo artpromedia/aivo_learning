@@ -248,6 +248,18 @@ describe("FamilyLearningProfileView — honest labels", () => {
     expect(text()).toContain("Independent performance");
   });
 
+  it("labels a bare target grade code like the enrolled grade ('Grade 5', never a lone '5')", async () => {
+    getFamilyLearningProfile.mockResolvedValue({
+      status: "success",
+      data: view({ exactEnrolledGrade: "Grade 7", targetCurriculumGrade: "5" }),
+    });
+    await render(<FamilyLearningProfileView learnerId="l1" learnerName="Sam" />);
+    const facts = [...container!.querySelectorAll("dd")].map((d) => d.textContent);
+    expect(facts).toContain("Grade 7");
+    expect(facts).toContain("Grade 5");
+    expect(facts).not.toContain("5");
+  });
+
   it("retires the aggregate assessment-band header fact and shows Discovery coverage instead", async () => {
     getFamilyLearningProfile.mockResolvedValue({ status: "success", data: view() });
     await render(<FamilyLearningProfileView learnerId="l1" learnerName="Sam" />);

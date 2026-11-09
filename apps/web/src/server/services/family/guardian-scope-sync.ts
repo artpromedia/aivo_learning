@@ -27,7 +27,12 @@ interface FamilyLearner {
   name: string | null;
 }
 
-/** Per-parent sync rate limit so scope checks never hammer family-svc. */
+/**
+ * Per-(parent, learner) sync rate limit so scope checks never hammer
+ * family-svc. Keyed by the learner asked about, not just the parent: a guardian
+ * who accepts an invitation seconds after any other scope miss must still get
+ * the new learner mirrored instead of a 403 for the rest of the window.
+ */
 const SYNC_TTL_MS = 60_000;
 const lastSyncAt = new Map<string, number>();
 
@@ -82,15 +87,17 @@ export async function applyGuardianRoster(
 export async function syncGuardianLearnersFromFamilySvc(
   db: Db,
   actor: { id: string; tenantId: string },
+  learnerId?: string,
 ): Promise<boolean> {
   try {
     const { serviceBaseUrl, buildUpstreamUrl } = await import("@/lib/services/registry");
     const base = serviceBaseUrl("family");
     if (!base) return false;
 
-    const last = lastSyncAt.get(actor.id);
+    const ttlKey = learnerId ? `${actor.id}:${learnerId}` : actor.id;
+    const last = lastSyncAt.get(ttlKey);
     if (last && Date.now() - last < SYNC_TTL_MS) return false;
-    lastSyncAt.set(actor.id, Date.now());
+    lastSyncAt.set(ttlKey, Date.now());
 
     const { getSession } = await import("@/lib/auth/session");
     const session = await getSession();

@@ -7496,6 +7496,7 @@
       "assessmentBand": "评估区间",
       "targetCurriculumGrade": "目标课程年级",
       "notSet": "未设置",
+      "gradeValue": "{grade} 年级",
       "sourceReviewedBank": "已审核题库",
       "sourceAiPersonalized": "AI 个性化",
       "sourceOther": "来源：{mode}",

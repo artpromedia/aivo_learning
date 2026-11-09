@@ -7496,6 +7496,7 @@
       "assessmentBand": "نطاق التقييم",
       "targetCurriculumGrade": "صف المنهج المستهدف",
       "notSet": "غير محدَّد",
+      "gradeValue": "الصف {grade}",
       "sourceReviewedBank": "بنك أسئلة مراجَع",
       "sourceAiPersonalized": "مخصَّص بالذكاء الاصطناعي",
       "sourceOther": "المصدر: {mode}",

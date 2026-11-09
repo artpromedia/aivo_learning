@@ -7496,6 +7496,7 @@
       "assessmentBand": "アセスメントバンド",
       "targetCurriculumGrade": "目標カリキュラム学年",
       "notSet": "未設定",
+      "gradeValue": "{grade}年生",
       "sourceReviewedBank": "レビュー済み問題バンク",
       "sourceAiPersonalized": "AIパーソナライズ",
       "sourceOther": "ソース：{mode}",

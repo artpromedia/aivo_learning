@@ -7496,6 +7496,7 @@
       "assessmentBand": "평가 범위",
       "targetCurriculumGrade": "목표 교육과정 학년",
       "notSet": "설정되지 않음",
+      "gradeValue": "{grade}학년",
       "sourceReviewedBank": "검토된 문항 은행",
       "sourceAiPersonalized": "AI 맞춤 설정",
       "sourceOther": "출처: {mode}",
