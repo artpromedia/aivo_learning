@@ -1,5 +1,6 @@
 import { directionFits, directionMessage, semanticFits, sentenceFits, sentenceMessage, listeningFits, listeningMessage, type DirectionState, type SemanticState, type SentenceState, type ListeningState } from "./echo-language-engine.js";
 import { conversationMessage, conversationFits, storyMessage, storyFits, type ConversationState, type StoryState } from "./echo-discourse-engine.js";
+import { soundMessage, soundFits, contourMessage, contourFits, composerPreview, composerFits, type SoundState, type ContourState, type ComposerState } from "./echo-awareness-engine.js";
 
 export const ECHO_MODEL_KINDS = ["aac_board", "direction_scene", "semantic_map", "sentence_builder", "listening_timeline", "conversation_map", "story_sequence", "sound_contrast", "phrase_contour", "message_composer"] as const;
 export type EchoModelKind = typeof ECHO_MODEL_KINDS[number];
@@ -36,6 +37,9 @@ interface EchoEngine {
   claim: (state: unknown) => boolean;
 }
 const ECHO_ENGINES: Partial<Record<EchoModelKind, EchoEngine>> = {
+  sound_contrast: { message:s=>soundMessage(s as SoundState), satisfies:(t,r)=>soundFits(t as SoundState,r as SoundState), claim:s=>soundFits(s as SoundState,s as SoundState) },
+  phrase_contour: { message:s=>contourMessage(s as ContourState), satisfies:(t,r)=>contourFits(t as ContourState,r as ContourState), claim:s=>contourFits(s as ContourState,s as ContourState) },
+  message_composer: { message:s=>composerPreview(s as ComposerState), satisfies:(t,r)=>composerFits(t as ComposerState,r as ComposerState), claim:s=>composerFits(s as ComposerState,s as ComposerState) },
   conversation_map: {
     message: state => conversationMessage(state as ConversationState),
     satisfies: (task, response) => conversationFits(task as ConversationState, response as ConversationState),

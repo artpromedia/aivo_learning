@@ -14,7 +14,7 @@ const generate = () => {
 describe("echo teaching domain", () => {
   it("is registered", () => {
     expect(getTeachingDomain("echo")?.tutor).toBe("echo");
-    expect(getTeachingDomain("echo")?.modelSchemas).toHaveLength(7);
+    expect(getTeachingDomain("echo")?.modelSchemas).toHaveLength(10);
     expect(ECHO_MODEL_KINDS).toHaveLength(10);
   });
   it("generates deterministic schema-valid, renderable unscored teaching", () => {
@@ -43,7 +43,7 @@ describe("echo teaching domain", () => {
     if (mutation === "board") model.beats[0]!.state.selected = ["missing"];
     expect(aacBoardModelSchema.safeParse(model).success).toBe(false);
   });
-  it("fails closed for unsupported kinds and avoided demo tokens", () => {
+  it("fails closed for mismatched kinds and avoided demo tokens", () => {
     expect(generateEchoTeachingSegment("sound_contrast", row.spec!, { segmentId: "pending" })).toBeNull();
     expect(generateEchoTeachingSegment("aac_board", row.spec!, { segmentId: "avoid", avoid: ["BALL"] })).toBeNull();
     expect(resolveEchoTopic([])).toBeNull();

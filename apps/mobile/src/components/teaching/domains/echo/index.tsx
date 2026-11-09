@@ -11,7 +11,7 @@ type Stage = "model" | "guided" | "misconception" | "reteach" | "fresh" | "done"
 type Cursor = { stage: Stage; beat: number };
 const CURSORS = new Map<string, Cursor>();
 export function EchoTeachingStudio(props: TeachingStudioNativeProps) {
-  return ["aac_board", "direction_scene", "semantic_map", "sentence_builder", "listening_timeline", "conversation_map", "story_sequence"].includes((props.segment.model as { kind: string }).kind) ? <EchoPlayer {...props} /> : null;
+  return ["aac_board", "direction_scene", "semantic_map", "sentence_builder", "listening_timeline", "conversation_map", "story_sequence", "sound_contrast", "phrase_contour", "message_composer"].includes((props.segment.model as { kind: string }).kind) ? <EchoPlayer {...props} /> : null;
 }
 function EchoPlayer({ segment, interestSlug, large, awaitingNext, cursorKey, onDone }: TeachingStudioNativeProps) {
   const t = useTranslations("learner.lesson.teaching");
@@ -62,9 +62,9 @@ function EchoPlayer({ segment, interestSlug, large, awaitingNext, cursorKey, onD
       {(cursor.stage === "guided" || cursor.stage === "fresh") && <View style={s.root}><Text style={body}>{t("yourTurn")}</Text><Text style={body}>{guided.prompt}</Text><EchoSceneView state={guided.state} large={large} />
         {guided.choices.map((c, i) => <React.Fragment key={i}>{button(c.label, () => setChoice(i), `echo-choice-${i}`)}</React.Fragment>)}
         {choice !== null && <Text style={body} accessibilityLiveRegion="polite">{choice === guided.correct ? guided.right : guided.hints[0]}</Text>}
-        {choice !== null && (model.kind === "conversation_map" || model.kind === "story_sequence") && <View testID="echo-response"><EchoSceneView state={guided.choices[choice]!.state} large={large} /></View>}
+        {choice !== null && (["conversation_map", "story_sequence", "sound_contrast", "phrase_contour", "message_composer"].includes(model.kind)) && <View testID="echo-response"><EchoSceneView state={guided.choices[choice]!.state} large={large} /></View>}
         {choice === guided.correct && button(t("next"), () => move(cursor.stage === "fresh" ? "done" : "misconception"), "echo-guided-next")}
-        {(model.kind === "conversation_map" || model.kind === "story_sequence") && button(t("skipTogether"), () => move(cursor.stage === "fresh" ? "done" : "misconception"))}
+        {(["conversation_map", "story_sequence", "sound_contrast", "phrase_contour", "message_composer"].includes(model.kind)) && button(t("skipTogether"), () => move(cursor.stage === "fresh" ? "done" : "misconception"))}
       </View>}
       {cursor.stage === "misconception" && <View style={s.root}><Text style={body}>{model.misconception.prompt}</Text><EchoSceneView state={model.misconception.state} large={large} />{button(t("yesItIs"), () => setClaim(true))}{button(t("noItIsNot"), () => setClaim(false))}
         {claim !== null && <><Text style={body} accessibilityLiveRegion="polite">{claim ? model.misconception.feedbackYes : model.misconception.feedbackNo}</Text>{button(t("showWhy"), () => move("reteach"))}</>}

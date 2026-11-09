@@ -9,6 +9,9 @@ describe("Echo full speech crosswalk", () => {
   it("preserves every canonical skill and its actual universe refs", () => {
     const skills = catalogue.skills.filter(s => s.subject === "speech");
     expect(ECHO_TOPIC_MAP).toHaveLength(261);
+    expect(IMPLEMENTED_FAMILIES).toHaveLength(10);
+    expect(ECHO_TOPIC_MAP.filter(r => r.binding === "pending_studio")).toHaveLength(0);
+    expect(ECHO_TOPIC_MAP.every(r => r.binding === "mapped")).toBe(true);
     expect(new Set(ECHO_TOPIC_MAP.map(r => r.skillId)).size).toBe(261);
     expect(ECHO_TOPIC_MAP.map(r => r.skillId).sort()).toEqual(skills.map(s => s.id).sort());
     for (const skill of skills) {

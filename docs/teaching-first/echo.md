@@ -1,6 +1,34 @@
-# Echo teaching studio — batches 1–3
+# Echo teaching studio — final frontend scope
 
-The speech crosswalk preserves 261 canonical skills and source universe references. Missing references remain unresolved independently of family assignment. Families echo-01 through echo-07 generate models; other families have `pending_studio` bindings and null specs, not substitute lessons. Counts: 34 AAC, 1 direction, 4 semantic, 5 sentence, 21 listening, 65 conversation, 37 story; 167 mapped, 94 pending. All 33 missing universe references remain explicitly unresolved.
+All 261 canonical speech skills are mapped to implemented studios, with zero pending_studio or binding-unresolved rows. The 33 missing universe references remain explicitly unresolved, independently of studio mapping. Coverage asserts all ten families, zero pending rows and schema-valid renderable generation for every skill. Mapping and automated renderability are not independent mastery or complete clinical implementation.
+
+| Family | Kind | Mapped | Studio | Tested |
+| --- | --- | ---: | --- | --- |
+| echo-01 | aac_board | 34 | Web/native | Package + guided web/native |
+| echo-02 | direction_scene | 1 | Web/native | Package + guided web/native |
+| echo-03 | semantic_map | 4 | Web/native | Package + guided web/native |
+| echo-04 | sentence_builder | 5 | Web/native | Package + guided web/native |
+| echo-05 | listening_timeline | 21 | Web/native | Package + guided web/native |
+| echo-06 | conversation_map | 65 | Web/native | Package + guided web/native |
+| echo-07 | story_sequence | 37 | Web/native | Package + guided web/native |
+| echo-08 | sound_contrast | 34 | Web/native | Package + guided web/native |
+| echo-09 | phrase_contour | 52 | Web/native | Package + guided web/native |
+| echo-10 | message_composer | 8 | Web/native | Package + guided web/native |
+| Total | Ten kinds | 261 | Web/native | One guided render case per kind/platform |
+
+## Final batch: awareness, choice and privacy
+
+The remaining 94 labels, summaries and evidence statements were rechecked without changing assignments: sound/word awareness and clarity in echo-08; fluency, voice and prosody choices in echo-09; mock calls, transactions and post-school support messages in echo-10. Historical production-oriented ASHA labels do not authorize this frontend to judge articulation, fluency or voice identity.
+
+Sound models use the bounded ECHO_REVIEWED_WORDS inventory in echo-awareness-engine.ts. The existing repository inventory, apps/web/src/server/services/special-needs/phonemes.ts, supplies fourteen exemplars from moon through thumb. These are reused as local text data with descriptive rather than imperative mouth cues. Its acquisition ages, errors, scoring, mastery and ASR hooks are not imported. Supplemental words, phonemic segmentations, syllable chunks and descriptions are authored and text-reviewed for this teaching implementation because that inventory lacks blends and course vocabulary: bath, chip, jam, stop, frog, plane, banana, butterfly, dinosaur, telescope, volcano, habitat, computer, vocabulary, refrigerator, information, evaporation and photosynthesis. These illustrative English models allow variation in rhoticity, vowels and syllabification. They are not dialect norms or an assertion of external SLP approval. Clinical use requires content-review sign-off below.
+
+The sound engine derives target positions, segment differences (including the ship/chip contrast) and syllable counts from that inventory, never from a recording. Written words, syllable dots/chunks, phoneme labels and mouth descriptions provide a complete non-audio path. Repair examples compare intended written words, not the learner's pronunciation. Optional production rehearsal is unobserved and unscored; neither a microphone nor hearing is required.
+
+Phrase models derive stress-associated example meanings, written pause groups and rise/fall labels from explicit plans. Context can support other interpretations. Other rows teach a fictional speaker's stated access or comfort preference, including declining a technique, taking time, keeping a check-in private, using text/AAC or requesting SLP guidance. Voice-care information is optional. Discomfort leads to rest/access choices or qualified advice, not diagnosis or a prescribed exercise. Nothing scores or attempts to fix stuttering, voice identity, speed, accent or visible behaviors. Technique exploration is SLP-guided and assent-based; declining is valid.
+
+Message models have fictional role recipients, a purpose, required slots, parts and private flags. Engines derive previews, missing slots and selected privacy flags. Schemas require simulation=true, privacy=fictional_only and delivery=preview_only; contact details are rejected. A private placeholder remains flagged even if its boolean is tampered with. No network delivery, microphone, contact lookup or send operation exists. Optional free-text rehearsal stays in component state, is not persisted as an artifact or attached as evidence, and displays the fictional-information warning. Do not enter real personal information. Guided and fresh comparisons can be skipped without penalty.
+
+The full 261-script dump is self-audited for concrete examples, demo/guided/fresh separation, explanations, autonomy and privacy; schemas and copy checks complement that review. Browser/device visual verification, including 390px readability, remains open. Automated rendering is not visual sign-off.
 
 ## Batch 3 assignment review and autonomy
 
@@ -32,6 +60,32 @@ Language examples are bounded teaching models, not automatic natural-language gr
 
 Conversation and story examples likewise teach bounded planning decisions, not unconstrained role-play grading. Partner replies and evidence annotations are authored, and engines select/check them deterministically. Media examples use captioned cards rather than a recording editor or generated artwork. Extended standards may require independent source research, multi-turn contributions or learner-created recordings beyond these unscored examples. Renderability is not a claim of curriculum mastery.
 
-Public exports and native Jest discovery requests are in `~/echo-work/shared-file-requests.md`; shared files were not edited. Studios currently import tutor-owned source modules directly.
+## Backend dependencies, open scope and blockers
+
+| Area | Current boundary / blocker | Owner |
+| --- | --- | --- |
+| Server cursor | Web session-storage and native in-process cursors only; cross-device resume needs versioning, stale-version recovery and idempotent updates. | Lesson runtime/backend owners |
+| Evidence | Teaching completion is acknowledgement and a practice tap is participation, not speech evidence. Independent accessible evidence needs a separate authorized contract. | Evidence/assessment backend owners |
+| Artifacts | No recordings or uploads; future optional artifacts need consent, private access, retention/deletion. Preview drafts must never be sent or silently persisted. | Artifact/privacy backend owners |
+| Review queues | Supplemental word models, dialect alternatives, mouth cues, care information and individual strategy suitability need qualified review. Clinical production assessment stays outside this UI. | SLP/content-review owners |
+| Curriculum identifiers | 33 missing universe references remain unresolved rather than guessed. | Skill-graph/content owners |
+| Shared APIs/types | Direct tutor-owned imports and Echo casts remain; registered-validator imports cause an initialization cycle. | Shared lesson-shell owners |
+| Existing gates | Native Jest needs an explicit Echo test-match override. Full lesson-shell has two existing entry-point failures; native design has 49 existing non-Echo raw-color findings, reproduced on base 63962e96e. | Mobile harness, lesson-shell and shared/Nova theme owners |
+| Visual/accessibility sign-off | No browser/device screenshots, 390px visual sign-off or hardware/assistive-technology verification. | Frontend QA/accessibility owners |
+
+Specialized AAC device navigation, prediction, editable layouts and phrase libraries remain open. Media creation, independent research, unconstrained multi-turn role-play and opt-in private sample review are not replaced by bounded choices. Standards requesting production accuracy, disfluency reduction or clinical measurements require qualified separate assessment, never teaching scores. No blocker is hidden by the zero-pending studio count.
+
+## Final shared-file request list
+
+- Shared lesson-shell owners: export Echo model types, engines, generators and topic map through supported client/root APIs; generalize shared teaching-model types and provide a cycle-safe registered-schema accessor. Until then, retain tutor-owned imports, casts and local strict validation plus registered-schema coverage tests.
+- Mobile test-harness owners: include tutor-owned Echo test paths in Jest discovery; until then, use the explicit Echo test-match override.
+- Lesson runtime/backend owners: provide versioned, idempotent server cursor storage with stale-version recovery for cross-device continuation; never store optional practice drafts in the cursor.
+- Evidence/assessment backend owners: keep teaching acknowledgement and practice participation separate from independent accessible evidence and mastery; production judgments require a separately authorized qualified assessment path.
+- Artifact/privacy backend owners: define opt-in consent, private artifact access, retention and deletion before adding recording or uploads; simulated message previews must never be sent or silently persisted.
+- SLP/content-review owners: provide approval queues and provenance/versioning for supplemental word models, dialect alternatives, mouth cues, optional voice-care information and assent-based strategies before clinical use.
+- Skill-graph/content owners: resolve the 33 missing speech universe references without inventing crosswalk identifiers.
+
+The same list is retained in ~/echo-work/shared-file-requests.md. No shared implementation files were edited for these requests.
+
 
 Run `ECHO_DUMP=1 pnpm --filter @aivo/lesson-shell exec vitest run tests/domains/echo-dump.test.ts` to write `~/echo-work/echo-scripts-dump.txt` for review.

@@ -14,12 +14,12 @@ export function generateEchoLanguageSegment(spec: EchoLanguageSpec, options: { s
   });
   const guided = task(spec.guided, "together");
   const fresh = task(spec.fresh, "new-scene");
-  const strategy = { direction_scene: "I ask for the missing information", semantic_map: "I compare the word meanings", sentence_builder: "I arrange the words to show the intended meaning", listening_timeline: "I check the captioned sources before choosing a meaning", conversation_map: "For this chosen goal, I add a message linked to my partner's turn", story_sequence: "I check how the events, details and audience fit this plan" }[kind];
+  const strategy = { direction_scene: "I ask for the missing information", semantic_map: "I compare the word meanings", sentence_builder: "I arrange the words to show the intended meaning", listening_timeline: "I check the captioned sources before choosing a meaning", conversation_map: "For this chosen goal, I add a message linked to my partner's turn", story_sequence: "I check how the events, details and audience fit this plan", sound_contrast: "I compare the reviewed written models, not someone’s production", phrase_contour: "I explore a meaning or access choice without judging a voice", message_composer: "I preview a fictional message; nothing is sent" }[kind];
   const demoAnswer = message(spec.demo);
   const demoCaption = `${strategy}: “${demoAnswer}”${/[.!?]$/.test(demoAnswer) ? "" : "."}`;
   const demoCopy = JSON.stringify([spec.demo.state, spec.demo.target, spec.demo.why, demoCaption]).toLowerCase();
   if ((options.avoid ?? []).some(token => token.trim() && demoCopy.includes(token.trim().toLowerCase()))) return null;
-  const family = { direction_scene: "echo-02", semantic_map: "echo-03", sentence_builder: "echo-04", listening_timeline: "echo-05", conversation_map: "echo-06", story_sequence: "echo-07" }[kind];
+  const family = { direction_scene: "echo-02", semantic_map: "echo-03", sentence_builder: "echo-04", listening_timeline: "echo-05", conversation_map: "echo-06", story_sequence: "echo-07", sound_contrast: "echo-08", phrase_contour: "echo-09", message_composer: "echo-10" }[kind];
   const result = echoTeachingSegmentSchema.safeParse({
     version: "teaching-segment/v1", segmentId: options.segmentId, domain: "communication",
     model: {
@@ -35,7 +35,7 @@ export function generateEchoLanguageSegment(spec: EchoLanguageSpec, options: { s
         feedbackYes: spec.guided.contrast, feedbackNo: spec.guided.contrast,
         reteach: [{ id: "recheck", caption: spec.guided.contrast, why: spec.guided.why, state: spec.guided.target }], fresh,
       },
-      practice: { prompt: "Try another example in writing, or rehearse in a way that works for you. Practice is optional.", modes: ["typed", "spoken"] },
+      practice: { prompt: kind === "message_composer" ? "Use fictional roles and details only. Preview a draft in writing or another mode. Nothing is sent; practice is optional." : "Try another example in writing, or rehearse in a way that works for you. Practice is optional.", modes: ["typed", "spoken"] },
       bridges: [{ interest: "trains", caption: "Like checking a train route, check each part of a message before deciding how it fits together." }],
     },
   });

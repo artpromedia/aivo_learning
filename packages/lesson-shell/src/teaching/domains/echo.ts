@@ -15,6 +15,11 @@ export * from "./echo-discourse-engine.js";
 export * from "./echo-discourse-state.js";
 export * from "./echo-conversation-specs.js";
 export * from "./echo-story-specs.js";
+export * from "./echo-awareness-engine.js";
+export * from "./echo-awareness-state.js";
+export * from "./echo-sound-specs.js";
+export * from "./echo-contour-specs.js";
+export * from "./echo-composer-specs.js";
 
 export const echoTeachingDomain: TeachingDomainModule = {
   tutor: "echo",

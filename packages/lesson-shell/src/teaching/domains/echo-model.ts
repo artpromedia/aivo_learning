@@ -3,6 +3,8 @@ import { DIRECTION_MISCONCEPTIONS, SEMANTIC_MISCONCEPTIONS, SENTENCE_MISCONCEPTI
 import { directionStateSchema, semanticStateSchema, sentenceStateSchema, listeningStateSchema } from "./echo-language-state.js";
 import { conversationStateSchema, storyStateSchema } from "./echo-discourse-state.js";
 import { CONVERSATION_MISCONCEPTIONS, STORY_MISCONCEPTIONS } from "./echo-discourse-engine.js";
+import { soundStateSchema, contourStateSchema, composerStateSchema } from "./echo-awareness-state.js";
+import { SOUND_MISCONCEPTIONS, CONTOUR_MISCONCEPTIONS, COMPOSER_MISCONCEPTIONS } from "./echo-awareness-engine.js";
 import { AAC_MISCONCEPTIONS, echoMessage, echoChoiceSatisfies, echoClaimHolds, type EchoFamilyId, type EchoModelKind } from "./echo-engine.js";
 
 const text = (max: number) => z.string().min(1).max(max);
@@ -55,7 +57,10 @@ export const sentenceBuilderModelSchema = echoSceneSchemaForKind("sentence_build
 export const listeningTimelineModelSchema = echoSceneSchemaForKind("listening_timeline", "echo-05", listeningStateSchema, LISTENING_MISCONCEPTIONS);
 export const conversationMapModelSchema = echoSceneSchemaForKind("conversation_map", "echo-06", conversationStateSchema, CONVERSATION_MISCONCEPTIONS);
 export const storySequenceModelSchema = echoSceneSchemaForKind("story_sequence", "echo-07", storyStateSchema, STORY_MISCONCEPTIONS);
-export const ECHO_MODEL_SCHEMAS = [aacBoardModelSchema, directionSceneModelSchema, semanticMapModelSchema, sentenceBuilderModelSchema, listeningTimelineModelSchema, conversationMapModelSchema, storySequenceModelSchema] as const;
+export const soundContrastModelSchema = echoSceneSchemaForKind("sound_contrast", "echo-08", soundStateSchema, SOUND_MISCONCEPTIONS);
+export const phraseContourModelSchema = echoSceneSchemaForKind("phrase_contour", "echo-09", contourStateSchema, CONTOUR_MISCONCEPTIONS);
+export const messageComposerModelSchema = echoSceneSchemaForKind("message_composer", "echo-10", composerStateSchema, COMPOSER_MISCONCEPTIONS);
+export const ECHO_MODEL_SCHEMAS = [aacBoardModelSchema, directionSceneModelSchema, semanticMapModelSchema, sentenceBuilderModelSchema, listeningTimelineModelSchema, conversationMapModelSchema, storySequenceModelSchema, soundContrastModelSchema, phraseContourModelSchema, messageComposerModelSchema] as const;
 export const echoModelSchema = z.union(ECHO_MODEL_SCHEMAS);
 export const echoTeachingSegmentSchema = z.object({ version: z.literal("teaching-segment/v1"), segmentId: text(80), domain: z.literal("communication"), model: echoModelSchema }).strict();
 export type EchoSceneModel = z.infer<typeof echoModelSchema>;

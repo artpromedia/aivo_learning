@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { aacMessage, type AacState } from "../../../../../../../../../packages/lesson-shell/src/teaching/domains/echo-engine";
 import { directionAction, directionMessage, directionResult, sentenceMessage, listeningEvidence, listeningMessage, type EchoLanguageState } from "../../../../../../../../../packages/lesson-shell/src/teaching/domains/echo-language-engine";
 import { conversationTurn, conversationMessage, storyPlan, storyMessage } from "../../../../../../../../../packages/lesson-shell/src/teaching/domains/echo-discourse-engine";
+import { ECHO_REVIEWED_WORDS, soundPositions, soundDifference, soundMessage, contourPlan, contourGroups, contourMessage, composerPreview, composerMissing, composerPrivate } from "../../../../../../../../../packages/lesson-shell/src/teaching/domains/echo-awareness-engine";
 
 export function EchoSceneView({ state, onPick }: { state: AacState | EchoLanguageState; onPick?: (id: string) => void }) {
   const t = useTranslations("learner.lesson.teaching.domains.echo");
@@ -19,8 +20,25 @@ export function EchoSceneView({ state, onPick }: { state: AacState | EchoLanguag
 
 function LanguageScene({ state }: { state: EchoLanguageState }) {
   const t = useTranslations("learner.lesson.teaching.domains.echo");
-  const title = "instructions" in state ? "directions" : "features" in state ? "semantic" : "units" in state ? "sentence" : "turns" in state ? "conversation" : "events" in state ? "story" : "listening";
+  const title = "wordIds" in state ? "sound" : "phraseWords" in state ? "contour" : "requiredSlots" in state ? "composer" : "instructions" in state ? "directions" : "features" in state ? "semantic" : "units" in state ? "sentence" : "turns" in state ? "conversation" : "events" in state ? "story" : "listening";
   const frame = (content: React.ReactNode) => <section aria-label={t(title)} data-testid="echo-scene" className="min-w-0 space-y-3 break-words rounded-xl border p-3"><h4>{t(title)}</h4><p>{state.situation}</p>{content}</section>;
+  if ("wordIds" in state) return frame(<>
+    <p>{t("visualOnly")}</p><p>{t("sounds")}: /{state.targetSound}/ — {t(state.position)}</p>
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">{state.wordIds.map(id=>{const w=ECHO_REVIEWED_WORDS[id]!;return <article className="rounded border p-3" key={id}><h5>{w.word}</h5><p>{t("sounds")}: /{w.segments.join(" / ")}/</p><p>{t("syllables")}: {w.syllables.join(" · ")} ({w.syllables.length}) <span aria-hidden="true">{"● ".repeat(w.syllables.length)}</span></p><p>{t("mouth")}: {w.mouth}</p><p>{t("positions")}: {soundPositions(id,state.targetSound).map(i=>i+1).join(", ")||t("none")}</p></article>;})}</div>
+    <p>{t("differences")}: {soundDifference(state.wordIds[0]!,state.wordIds[1]!).map(i=>i+1).join(", ")||t("none")}</p>
+    <p aria-live="polite">{t("response")}: {soundMessage(state)||t("empty")}</p>
+  </>);
+  if ("phraseWords" in state) {const plan=contourPlan(state);return frame(<>
+    <p>{t("optionalVoice")}</p><p>{state.phraseWords.map((word,i)=><React.Fragment key={i}>{i>0&&" "}{plan?.stressIndex===i?<strong>{word}</strong>:word}</React.Fragment>)}</p>
+    {state.meanings.map(m=><p key={m.stressIndex}>{t("stress")}: {state.phraseWords[m.stressIndex]} — {m.text}</p>)}
+    {plan&&<><p>{t("pauses")}: {contourGroups(state).join(" / ")}</p><p>{t(plan.ending)}</p></>}
+    <p aria-live="polite">{t("response")}: {contourMessage(state)||t("empty")}</p>
+  </>);}
+  if ("requiredSlots" in state) return frame(<>
+    <p>{t("previewOnly")}</p><p>{t("privacyOnly")}</p><p>{t("recipient")}: {state.recipient}</p><p>{t("purpose")}: {state.purpose}</p>
+    <ul>{state.parts.map(part=><li key={part.id}>{part.text}{part.private&&` — ${t("privateFlags")}`}</li>)}</ul>
+    <p aria-live="polite">{t("message")}: {composerPreview(state)}</p><p>{t("missing")}: {composerMissing(state).join(", ")||t("none")}</p><p>{t("privateFlags")}: {composerPrivate(state).length}</p>
+  </>);
   if ("instructions" in state) return frame(<>
     <p>{t(state.connector === "first-then" ? "firstThen" : state.connector)}{state.connector === "if" && `: ${t(state.condition ? "conditionMet" : "conditionNotMet")}`}</p>
     <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">{directionResult(state).map(o => <div className="rounded border p-2" key={o.id}>{o.name}: {o.color}, {t(o.size)}, {o.position}</div>)}</div>

@@ -1,4 +1,5 @@
 import type { ConversationState, StoryState } from "./echo-discourse-engine.js";
+import type { SoundState, ContourState, ComposerState } from "./echo-awareness-engine.js";
 
 export const DIRECTION_MISCONCEPTIONS = ["guess_missing_detail", "reverse_action_order", "ignore_condition"] as const;
 export const SEMANTIC_MISCONCEPTIONS = ["one_feature_is_enough", "ignore_defining_feature", "opposite_means_same", "topic_is_definition"] as const;
@@ -145,5 +146,5 @@ export function listeningFits(task: ListeningState, response: ListeningState): b
   return sameContext(task, response, ["selectedMeaning"]) && !!response.selectedMeaning && listeningEvidence(task, response.selectedMeaning).length >= task.goal.minimumSources;
 }
 export function listeningMessage(s: ListeningState): string { return s.meanings.find(m => m.id === s.selectedMeaning)?.text ?? ""; }
-export type EchoLanguageKind = "direction_scene" | "semantic_map" | "sentence_builder" | "listening_timeline" | "conversation_map" | "story_sequence";
-export type EchoLanguageState = DirectionState | SemanticState | SentenceState | ListeningState | ConversationState | StoryState;
+export type EchoLanguageKind = "direction_scene" | "semantic_map" | "sentence_builder" | "listening_timeline" | "conversation_map" | "story_sequence" | "sound_contrast" | "phrase_contour" | "message_composer";
+export type EchoLanguageState = DirectionState | SemanticState | SentenceState | ListeningState | ConversationState | StoryState | SoundState | ContourState | ComposerState;

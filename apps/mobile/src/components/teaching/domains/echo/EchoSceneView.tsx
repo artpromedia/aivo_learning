@@ -5,6 +5,7 @@ import { C, FONT, RADIUS } from "@mobile/theme";
 import { aacMessage, type AacState } from "../../../../../../../packages/lesson-shell/src/teaching/domains/echo-engine";
 import { directionAction, directionMessage, directionResult, sentenceMessage, listeningEvidence, listeningMessage, type EchoLanguageState } from "../../../../../../../packages/lesson-shell/src/teaching/domains/echo-language-engine";
 import { conversationTurn, conversationMessage, storyPlan, storyMessage } from "../../../../../../../packages/lesson-shell/src/teaching/domains/echo-discourse-engine";
+import { ECHO_REVIEWED_WORDS, soundPositions, soundDifference, soundMessage, contourPlan, contourGroups, contourMessage, composerPreview, composerMissing, composerPrivate } from "../../../../../../../packages/lesson-shell/src/teaching/domains/echo-awareness-engine";
 
 export function EchoSceneView({ state, onPick, large }: { state: AacState | EchoLanguageState; onPick?: (id: string) => void; large?: boolean }) {
   const t = useTranslations("learner.lesson.teaching.domains.echo");
@@ -19,8 +20,26 @@ function LanguageScene({ state, large }: { state: EchoLanguageState; large?: boo
   const t = useTranslations("learner.lesson.teaching.domains.echo");
   const style = [s.text, large && s.large];
   const line = (text: string, key?: string | number) => <Text style={style} key={key}>{text}</Text>;
-  const title = "instructions" in state ? "directions" : "features" in state ? "semantic" : "units" in state ? "sentence" : "turns" in state ? "conversation" : "events" in state ? "story" : "listening";
+  const title = "wordIds" in state ? "sound" : "phraseWords" in state ? "contour" : "requiredSlots" in state ? "composer" : "instructions" in state ? "directions" : "features" in state ? "semantic" : "units" in state ? "sentence" : "turns" in state ? "conversation" : "events" in state ? "story" : "listening";
   const frame = (content: React.ReactNode) => <View style={s.board} testID="echo-scene" accessibilityLabel={t(title)}>{line(t(title))}{line(state.situation)}{content}</View>;
+  if ("wordIds" in state) return frame(<>
+    {line(t("visualOnly"))}{line(`${t("sounds")}: /${state.targetSound}/ — ${t(state.position)}`)}
+    {state.wordIds.map(id=>{const w=ECHO_REVIEWED_WORDS[id]!;return <View key={id} style={s.cell}>{line(w.word)}{line(`${t("sounds")}: /${w.segments.join(" / ")}/`)}{line(`${t("syllables")}: ${w.syllables.join(" · ")} (${w.syllables.length}) ${"● ".repeat(w.syllables.length)}`)}{line(`${t("mouth")}: ${w.mouth}`)}{line(`${t("positions")}: ${soundPositions(id,state.targetSound).map(i=>i+1).join(", ")||t("none")}`)}</View>;})}
+    {line(`${t("differences")}: ${soundDifference(state.wordIds[0]!,state.wordIds[1]!).map(i=>i+1).join(", ")||t("none")}`)}
+    <Text style={style} accessibilityLiveRegion="polite">{t("response")}: {soundMessage(state)||t("empty")}</Text>
+  </>);
+  if ("phraseWords" in state) {const plan=contourPlan(state);return frame(<>
+    {line(t("optionalVoice"))}{line(state.phraseWords.join(" "))}
+    {state.meanings.map(m=>line(`${t("stress")}: ${state.phraseWords[m.stressIndex]} — ${m.text}`,m.stressIndex))}
+    {plan&&<>{line(`${t("stress")}: ${state.phraseWords[plan.stressIndex]}`)}{line(`${t("pauses")}: ${contourGroups(state).join(" / ")}`)}{line(t(plan.ending))}</>}
+    <Text style={style} accessibilityLiveRegion="polite">{t("response")}: {contourMessage(state)||t("empty")}</Text>
+  </>);}
+  if ("requiredSlots" in state) return frame(<>
+    {line(t("previewOnly"))}{line(t("privacyOnly"))}{line(`${t("recipient")}: ${state.recipient}`)}{line(`${t("purpose")}: ${state.purpose}`)}
+    {state.parts.map(part=>line(`${part.text}${part.private?` — ${t("privateFlags")}`:""}`,part.id))}
+    <Text style={style} accessibilityLiveRegion="polite">{t("message")}: {composerPreview(state)}</Text>
+    {line(`${t("missing")}: ${composerMissing(state).join(", ")||t("none")}`)}{line(`${t("privateFlags")}: ${composerPrivate(state).length}`)}
+  </>);
   if ("instructions" in state) return frame(<>
     {line(`${t(state.connector === "first-then" ? "firstThen" : state.connector)}${state.connector === "if" ? `: ${t(state.condition ? "conditionMet" : "conditionNotMet")}` : ""}`)}
     <View style={s.grid}>{directionResult(state).map(o => <View style={s.cell} key={o.id}>{line(`${o.name}: ${o.color}, ${t(o.size)}, ${o.position}`)}</View>)}</View>
