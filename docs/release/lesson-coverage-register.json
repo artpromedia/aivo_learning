@@ -420,7 +420,7 @@
               "ccss-math.K.OA.A.5",
               "prek.math.notice-quantity"
             ],
-            "contentHash": "sha256:188b073cb7e0eeaf"
+            "contentHash": "sha256:2669fbb11e3bad1c"
           },
           {
             "templateId": "nova.all-tutors.v1",
@@ -430,7 +430,7 @@
               "ccss-math.K.CC.A.1",
               "prek.math.notice-quantity"
             ],
-            "contentHash": "sha256:650ac485349f582f"
+            "contentHash": "sha256:fbedf556db780aa0"
           }
         ]
       },
@@ -484,7 +484,7 @@
               "ccss-math.K.OA.A.5",
               "prek.math.notice-quantity"
             ],
-            "contentHash": "sha256:188b073cb7e0eeaf"
+            "contentHash": "sha256:2669fbb11e3bad1c"
           },
           {
             "templateId": "nova.all-tutors.v1",
@@ -494,7 +494,7 @@
               "ccss-math.K.CC.A.1",
               "prek.math.notice-quantity"
             ],
-            "contentHash": "sha256:650ac485349f582f"
+            "contentHash": "sha256:fbedf556db780aa0"
           }
         ]
       },
@@ -548,7 +548,7 @@
               "ccss-math.K.OA.A.5",
               "prek.math.notice-quantity"
             ],
-            "contentHash": "sha256:188b073cb7e0eeaf"
+            "contentHash": "sha256:2669fbb11e3bad1c"
           },
           {
             "templateId": "nova.all-tutors.v1",
@@ -558,7 +558,7 @@
               "ccss-math.K.CC.A.1",
               "prek.math.notice-quantity"
             ],
-            "contentHash": "sha256:650ac485349f582f"
+            "contentHash": "sha256:fbedf556db780aa0"
           }
         ]
       },
@@ -611,7 +611,7 @@
             "objectiveIds": [
               "ccss-math.3.NF.A.1"
             ],
-            "contentHash": "sha256:5d2c74085cc8396f"
+            "contentHash": "sha256:2dab2f055263a56d"
           },
           {
             "templateId": "nova.fractions-number-line.v1",

@@ -86,7 +86,13 @@ jobs:
           set -euo pipefail
           npm ci
 
+      # The tsconfig alias pulls shared web source (incl. the per-locale message
+      # catalogs and the lesson-shell topic maps) into this program; it now peaks
+      # ~2.6 GB, past Node's default ~2 GB old-space, and aborts with a heap OOM.
+      # Same ceiling as the root typecheck in ci.yml.
       - name: Typecheck (blocking)
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
         run: |
           set -euo pipefail
           npm run typecheck

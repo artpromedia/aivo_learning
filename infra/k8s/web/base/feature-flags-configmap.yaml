@@ -110,6 +110,9 @@ data:
   AIVO_FEATURE_HOLIDAY_PLANS: "false"
   AIVO_FEATURE_DISTRICT_READINESS_CENTER: "false"
   AIVO_FEATURE_TEACHER_WILL_TEACH_PREVIEW: "false"
+  # Teacher-only Nova topic browser / generated TeachingStudio preview: the
+  # code default is ON outside production; production stays dark until enabled.
+  AIVO_FEATURE_TEACHER_TEACHING_PREVIEW: "false"
   # Planning Assistant program (dark launch; kill switches derive as
   # AIVO_KILL_<NAME> and are honored by the base resolver).
   AIVO_FEATURE_PLANNING_ASSISTANT: "false"

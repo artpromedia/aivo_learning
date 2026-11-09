@@ -165,8 +165,12 @@ jobs:
       - name: Install (clean, lockfile-pinned)
         run: npm ci
 
+      # Shared web source (message catalogs, lesson-shell topic maps) pushes this
+      # program past Node's default ~2 GB old-space; see mobile-build.yml.
       - name: Typecheck
         run: npm run typecheck
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
 
       # ESLint flat config (apps/mobile/eslint.config.mjs). apps/mobile is outside
       # the pnpm workspace, so root turbo lint never covered it. BLOCKING.
