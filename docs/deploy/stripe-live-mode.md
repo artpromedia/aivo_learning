@@ -13,6 +13,15 @@ contract (`services/billing-svc/.env.example`). Product, price, tax, and
 Customer-Portal configuration happens **in the Stripe Dashboard, not in this
 repo** — the repo only consumes the resulting ids and keys.
 
+**Production (primary topology).** The live Stripe webhook endpoint is
+`https://app.aivolearning.com/api/billing/webhooks/stripe` (billing-svc),
+pinned to API version `2025-01-27.acacia` (the version
+`services/billing-svc/src/lib/stripe.ts` sends) and subscribed to exactly the
+event types `dispatch()` in `services/billing-svc/src/routes/webhooks.ts`
+handles. Its signing secret is `STRIPE_WEBHOOK_SECRET` in Vault
+`secret/aivo-prod/billing`; the price ids and default return URLs are in
+`infra/helm/aivo-service/values-production.yaml`.
+
 ---
 
 ## 1. Required environment variables

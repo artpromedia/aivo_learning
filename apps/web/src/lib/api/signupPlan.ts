@@ -10,9 +10,11 @@
  *     catalog data in the self-contained topology). Never hardcodes prices.
  *   - `activateFreePlan()`  → POST /api/billing/free/activate {tenantId}
  *     (records the Free selection + triggers the welcome email).
- *   - `startSignupCheckout()` → POST /api/billing/checkout/session with
- *     termsAccepted:true → { checkoutUrl } (Stripe-hosted; trial length and
- *     card policy come from PLAN_CATALOG — never a constant here).
+ *   - `startSignupCheckout()` → POST billing-svc /api/billing/checkout/session
+ *     through the BFF (falling back to the web app's own Stripe route only
+ *     when billing-svc is not deployed) with termsAccepted:true →
+ *     { checkoutUrl } (Stripe-hosted; trial length and card policy come from
+ *     PLAN_CATALOG — never a constant here).
  *
  * All calls are same-origin fetches with credentials (the httpOnly
  * `aivo_session` cookie), mirroring how the rest of the client data layer
@@ -264,6 +266,14 @@ export async function fetchSignupPlans(): Promise<{
 /** Envelope both the Next BFF routes and billing-svc responses can be read from. */
 async function readResult<T>(res: Response, pick: (body: Record<string, unknown>) => T | null): Promise<Result<T>> {
   const body = (await res.json().catch(() => null)) as Record<string, unknown> | null;
+  return resultFromBody(res, body, pick);
+}
+
+function resultFromBody<T>(
+  res: Response,
+  body: Record<string, unknown> | null,
+  pick: (body: Record<string, unknown>) => T | null,
+): Result<T> {
   if (res.ok && body) {
     // { status: "success", data: {...} } (web BFF) or the native service shape.
     const data =
@@ -399,30 +409,57 @@ export async function startSignupCheckout(args: {
   successUrl: string;
   cancelUrl: string;
 }): Promise<Result<{ checkoutUrl: string }>> {
-  let res: Response;
-  try {
-    res = await fetch(apiUrl("/api/billing/checkout/session"), {
-      method: "POST",
-      credentials: "same-origin",
-      headers: { accept: "application/json", "content-type": "application/json", ...authHeaders() },
-      body: JSON.stringify({
-        ...(args.tenantId ? { tenantId: args.tenantId } : {}),
-        planId: args.planId,
-        learnerId: args.learnerId,
-        termsAccepted: true,
-        successUrl: args.successUrl,
-        cancelUrl: args.cancelUrl,
-      }),
-    });
-  } catch {
-    return {
-      status: "error",
-      error: { code: "NETWORK", message: "Could not reach checkout.", ref: "AIVO-CHECKOUT-NET" },
-    };
+  const body = JSON.stringify({
+    ...(args.tenantId ? { tenantId: args.tenantId } : {}),
+    planId: args.planId,
+    learnerId: args.learnerId,
+    termsAccepted: true,
+    successUrl: args.successUrl,
+    cancelUrl: args.cancelUrl,
+  });
+  // billing-svc (through the BFF) first, like startLearnerCheckout. The web
+  // app's own Stripe route is only the self-contained fallback: where
+  // billing-svc is deployed the web app carries no Stripe key, so going there
+  // first answered every paid signup with 503 CHECKOUT_UNCONFIGURED.
+  const paths = ["/api/bff/billing/api/billing/checkout/session", "/api/billing/checkout/session"];
+  let last: Result<{ checkoutUrl: string }> = {
+    status: "error",
+    error: { code: "NETWORK", message: "Could not reach checkout.", ref: "AIVO-CHECKOUT-NET" },
+  };
+  for (const path of paths) {
+    const isBff = path.startsWith("/api/bff/");
+    let res: Response;
+    try {
+      res = await fetch(apiUrl(path), {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { accept: "application/json", "content-type": "application/json", ...authHeaders() },
+        body,
+      });
+    } catch {
+      continue;
+    }
+    const payload = (await res.json().catch(() => null)) as Record<string, unknown> | null;
+    if (isBff && isBillingTopologyMiss(res, payload)) continue;
+    last = resultFromBody<{ checkoutUrl: string }>(res, payload, (data) =>
+      typeof data.checkoutUrl === "string" && data.checkoutUrl ? { checkoutUrl: data.checkoutUrl } : null,
+    );
+    return last;
   }
-  return readResult<{ checkoutUrl: string }>(res, (data) =>
-    typeof data.checkoutUrl === "string" && data.checkoutUrl ? { checkoutUrl: data.checkoutUrl } : null,
-  );
+  return last;
+}
+
+/**
+ * The BFF answered "billing-svc is not part of this deployment" (no URL, not
+ * reachable, or no proxied route), as opposed to billing-svc's own answer.
+ */
+function isBillingTopologyMiss(res: Response, payload: Record<string, unknown> | null): boolean {
+  const err = payload?.error as { code?: unknown; ref?: unknown } | undefined;
+  const code = typeof err === "object" && err ? err.code : undefined;
+  if (res.status === 404 || res.status === 405) {
+    return payload === null || (typeof err === "object" && err?.ref === "AIVO-BFF-404");
+  }
+  return code === "SERVICE_UNCONFIGURED" || code === "SERVICE_UNREACHABLE";
 }
 
 /** Re-exported so plan UIs can stamp the catalog version they rendered from. */
