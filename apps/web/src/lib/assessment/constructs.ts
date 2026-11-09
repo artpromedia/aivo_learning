@@ -61,6 +61,8 @@ export interface ConstructAnswer {
 
 export type RoleAssessmentAnswers = Record<string, ConstructAnswer>;
 
+export type LearnerAgeBand = "early_childhood" | "elementary" | "middle" | "high";
+
 export interface ConstructQuestion {
   /** Construct-registry id — the cross-role join key (e.g. "EF-01"). */
   id: string;
@@ -73,8 +75,12 @@ export interface ConstructQuestion {
   optLabels?: Record<string, string>;
   /** Domain the construct rolls up to in the profile. */
   domain: string;
-  /** When false the question may be left blank without a knowledge state. */
+  /** When true the question may be left blank without a knowledge state. */
   optional?: boolean;
+  /** Optional conditional predicate: when present, the question is shown only when `when(answers)` is true. */
+  when?: (answers: RoleAssessmentAnswers) => boolean;
+  /** Optional age-band filter (`early_childhood` | `elementary` | `middle` | `high`). */
+  ageBands?: LearnerAgeBand[];
 }
 
 export interface ConstructSection {
@@ -110,6 +116,32 @@ export const SUPPORT_OPTIONS = [
 ];
 
 const n = (stem: string, name: string) => stem.replaceAll("{name}", name);
+
+function hasSelectedOption(
+  answers: RoleAssessmentAnswers,
+  key: string,
+  matchers: readonly string[],
+): boolean {
+  const cell = answers[key];
+  if (!cell || cell.k || cell.v == null) return false;
+  const values = Array.isArray(cell.v) ? cell.v : [cell.v];
+  return values.some((v) => matchers.includes(v));
+}
+
+/** True when a construct question is active for the current answer state and age band. */
+export function isQuestionVisible(
+  q: ConstructQuestion,
+  answers: RoleAssessmentAnswers,
+  ageBand?: LearnerAgeBand,
+): boolean {
+  if (q.ageBands && q.ageBands.length > 0 && (!ageBand || !q.ageBands.includes(ageBand))) {
+    return false;
+  }
+  if (q.when) {
+    return q.when(answers);
+  }
+  return true;
+}
 
 /**
  * Education-context capture (CTX program) — the Parent Assessment OWNS the
@@ -224,9 +256,69 @@ function coreSections(role: AssessorRole, name: string): ConstructSection[] {
           opts: ["Spoken words", "AAC device or app", "Sign language", "Gestures & pointing", "Pictures or symbols", "Typing or writing", "Shows me through behavior"],
         },
         {
+          id: "COM-AAC-01",
+          label: "AAC system & layout",
+          type: "multi",
+          domain: "communication",
+          optional: true,
+          when: (ans) =>
+            hasSelectedOption(ans, "communication.COM-01", ["AAC device or app", "Pictures or symbols"]) ||
+            hasSelectedOption(ans, "communicationMode.mode", ["aac_device"]),
+          stem: n("Which AAC setup or vocabulary layout does {name} use?", name),
+          opts: [
+            "Dedicated speech-generating device",
+            "Tablet AAC app (Proloquo2Go / TouchChat / TD Snap)",
+            "Core word board (low-tech)",
+            "Picture exchange (PECS)",
+            "2–4 symbol grid",
+            "8–15 symbol grid",
+            "High-density robust vocabulary (20+ symbols)",
+          ],
+        },
+        {
           id: "ACC-01", label: "Response & access methods", type: "multi", domain: "access",
           stem: stem({ any: "Which ways of responding work best for {name}?" }),
           opts: ["Touchscreen", "Mouse & keyboard", "Speaking answers", "Switch access", "Eye gaze", "With a partner's help"],
+        },
+        {
+          id: "ACC-SW-01",
+          label: "Switch & eye-gaze access parameters",
+          type: "multi",
+          domain: "access",
+          optional: true,
+          when: (ans) =>
+            hasSelectedOption(ans, "communication.ACC-01", ["Switch access", "Eye gaze"]) ||
+            hasSelectedOption(ans, "deviceInteraction.mode", ["switch_access", "eye_gaze"]) ||
+            hasSelectedOption(ans, "responseMethod.method", ["switch_scan", "eye_gaze"]),
+          stem: n("Which scanning or dwell settings work best for {name}?", name),
+          opts: [
+            "Single-switch auto-scan",
+            "Two-switch step scan",
+            "Slow scan speed (2+ seconds)",
+            "Standard scan speed",
+            "Short eye-gaze dwell (0.5–0.8s)",
+            "Extended eye-gaze dwell (1.0s+)",
+            "Auditory scan cues",
+          ],
+        },
+        {
+          id: "ACC-PARTNER-01",
+          label: "Partner-assisted response protocol",
+          type: "multi",
+          domain: "access",
+          optional: true,
+          when: (ans) =>
+            hasSelectedOption(ans, "communication.ACC-01", ["With a partner's help"]) ||
+            hasSelectedOption(ans, "deviceInteraction.mode", ["partner_assisted", "hand_over_hand"]) ||
+            hasSelectedOption(ans, "responseMethod.method", ["partner_response"]),
+          stem: n("How does a partner support {name} when recording responses?", name),
+          opts: [
+            "Partner reads options aloud and waits for signal",
+            "Partner points/scans while learner confirms (yes/no)",
+            "Learner points/gazes and partner enters selection",
+            "Physical steadying of hand/arm only",
+            "Hand-under-hand guidance",
+          ],
         },
       ],
     },
@@ -254,13 +346,53 @@ function coreSections(role: AssessorRole, name: string): ConstructSection[] {
           stem: stem({ any: "Which supports actually help {name} settle and re-focus?" }),
           opts: ["Movement breaks", "Quiet space", "Visual timer", "First–then board", "Fidget tool", "Music or headphones", "Deep pressure", "Warning before changes"],
         },
+        {
+          id: "SEN-01",
+          label: "Sensory presentation preferences",
+          type: "multi",
+          domain: "sensory",
+          optional: true,
+          when: (ans) =>
+            hasSelectedOption(ans, "attention.REG-01", ["Quiet space", "Music or headphones", "Movement breaks", "Deep pressure"]) ||
+            hasSelectedOption(ans, "home.HIS-01", ["Sensory processing", "Autism spectrum"]),
+          stem: n("Which screen or audio adjustments help {name} stay comfortable?", name),
+          opts: [
+            "Reduced motion & calm animations",
+            "Lower volume / gentle audio cues",
+            "High-contrast visuals",
+            "Uncluttered screen (fewer items at once)",
+            "No timed countdown visuals",
+          ],
+        },
       ],
     },
   ];
 }
 
 /** Role modules — questions only that role can meaningfully answer. */
-function roleModuleSections(role: AssessorRole, name: string): ConstructSection[] {
+function roleModuleSections(role: AssessorRole, name: string, ageBand?: LearnerAgeBand): ConstructSection[] {
+  const transitionQuestions: ConstructQuestion[] =
+    ageBand === "middle" || ageBand === "high"
+      ? [
+          {
+            id: "TRAN-01",
+            label: "Self-advocacy & transition readiness",
+            type: "multi",
+            domain: "transition",
+            optional: true,
+            ageBands: ["middle", "high"],
+            stem: n("How does {name} participate in requesting supports or planning next steps?", name),
+            opts: [
+              "Asks for breaks or accommodations independently",
+              "Uses a checklist or planner to track assignments",
+              "Participates in goal-setting / IEP discussions",
+              "Identifies post-school or career interests",
+              "Building self-advocacy with adult coaching",
+            ],
+          },
+        ]
+      : [];
+
   switch (role) {
     case "parent":
       return [
@@ -276,6 +408,7 @@ function roleModuleSections(role: AssessorRole, name: string): ConstructSection[
             { id: "REG-02", label: "Strategies at home", type: "multi", domain: "regulation", stem: "Which strategies work at home?", opts: ["Set routines", "A choice between two options", "Countdown warnings", "Breaks before hard tasks", "Praise & rewards", "Doing it together first"] },
             { id: "PRI-01", label: "Family priorities", type: "multi", domain: "priorities", stem: "What matters most to your family this year?", opts: ["Reading confidence", "Enjoying math", "Making friends", "Independence", "Communication growth", "Less frustration"] },
             { id: "HIS-01", label: "Reported context (optional)", type: "multi", domain: "reported_history", optional: true, stem: n("Has {name} received any of these? Optional — always labeled “parent reported.”", name), opts: ["Autism spectrum", "ADHD", "Dyslexia", "Speech-language services", "Occupational therapy", "Sensory processing", "Anxiety", "Prefer not to say"] },
+            ...transitionQuestions,
           ],
         },
       ];
@@ -292,6 +425,7 @@ function roleModuleSections(role: AssessorRole, name: string): ConstructSection[
             { id: "ADL-02", label: "Transitions", type: "freq", domain: "adaptive", stem: n("{name} manages transitions between activities when I give a heads-up.", name), opts: [...FREQ_SCALE], optLabels: FREQ_LABELS },
             { id: "COM-03", label: "Communication in familiar settings", type: "freq", domain: "communication", stem: n("{name} lets me know what they need (words, AAC, gestures) in familiar places.", name), opts: [...FREQ_SCALE], optLabels: FREQ_LABELS },
             { id: "REG-02", label: "Strategies that work", type: "multi", domain: "regulation", stem: "Which strategies work during your time together?", opts: ["Set routines", "A choice between two options", "Countdown warnings", "Breaks before hard tasks", "Praise & rewards", "Doing it together first"] },
+            ...transitionQuestions,
           ],
         },
       ];
@@ -310,6 +444,7 @@ function roleModuleSections(role: AssessorRole, name: string): ConstructSection[
             { id: "ACM-01", label: "Accommodations tried", type: "multi", domain: "accommodations", stem: "Which accommodations have you tried this year?", opts: ["Extended time", "Read-aloud directions", "Preferential seating", "Chunked assignments", "Visual schedule", "Movement breaks", "Speech-to-text", "None yet"] },
             { id: "RTI-01", label: "Response to support", type: "single", domain: "response_to_support", stem: n("If extra support was tried, how did {name} respond?", name), opts: ["Strong response", "Some response", "Little response so far", "Not tried yet"] },
             { id: "CTX-01", label: "Language of instruction", type: "single", domain: "context", stem: n("What language is {name} instructed in?", name), opts: ["English", "Spanish", "Bilingual", "Other"] },
+            ...transitionQuestions,
           ],
         },
       ];
@@ -327,7 +462,71 @@ function roleModuleSections(role: AssessorRole, name: string): ConstructSection[
             { id: "SVC-02", label: "Service setting", type: "single", domain: "service", stem: n("Where do you usually see {name}?", name), opts: ["School therapy room", "Push-in classroom", "Clinic", "Home", "Telehealth"] },
             { id: "REG-03", label: "Prompting level", type: "single", domain: "prompting", stem: "Typical prompting level for a new task to succeed:", opts: ["Independent", "Gesture or visual cue", "Verbal model", "Step-by-step guidance", "Hand-under-hand"] },
             { id: "ACM-02", label: "Recommended accommodations", type: "multi", domain: "accommodations", stem: "Which accommodations do you recommend for learning time?", opts: ["Extended time", "Read-aloud", "Visual supports", "Movement breaks", "Reduced choices", "AAC always available", "Sensory breaks"] },
+            {
+              id: "SVC-SLP-01",
+              label: "Speech-language focus areas",
+              type: "multi",
+              domain: "communication",
+              optional: true,
+              when: (ans) => hasSelectedOption(ans, "service.SVC-01", ["Speech-language"]),
+              stem: n("Which speech-language focus areas apply in your sessions with {name}?", name),
+              opts: [
+                "Receptive language & multi-step directions",
+                "Expressive syntax & vocabulary",
+                "AAC navigation & pragmatic functions",
+                "Phonological awareness & speech sound production",
+                "Social-pragmatic communication",
+              ],
+            },
+            {
+              id: "SVC-OT-01",
+              label: "Occupational therapy access & sensory focus",
+              type: "multi",
+              domain: "access",
+              optional: true,
+              when: (ans) => hasSelectedOption(ans, "service.SVC-01", ["Occupational therapy"]),
+              stem: n("Which fine-motor or sensory-motor supports help {name} access digital tasks?", name),
+              opts: [
+                "Larger tap targets & tap-instead-of-drag",
+                "Stylus or keyguard support",
+                "Seated positioning & postural support",
+                "Proprioceptive / vestibular warm-up before table tasks",
+                "Visual-motor integration scaffolds",
+              ],
+            },
+            {
+              id: "SVC-PT-01",
+              label: "Physical therapy positioning & endurance",
+              type: "multi",
+              domain: "access",
+              optional: true,
+              when: (ans) => hasSelectedOption(ans, "service.SVC-01", ["Physical therapy"]),
+              stem: n("Which positioning or endurance considerations apply to {name}'s learning sessions?", name),
+              opts: [
+                "Adaptive seating or stander schedule",
+                "Switch mount / device angle positioning",
+                "Frequent gross-motor position changes",
+                "Fatigue monitoring during extended seated work",
+              ],
+            },
+            {
+              id: "SVC-BCBA-01",
+              label: "Behavioral & reinforcement supports",
+              type: "multi",
+              domain: "regulation",
+              optional: true,
+              when: (ans) => hasSelectedOption(ans, "service.SVC-01", ["Behavior (BCBA)", "Counseling"]),
+              stem: n("Which antecedent or reinforcement strategies support {name}'s task engagement?", name),
+              opts: [
+                "Token economy / visual progress tracker",
+                "High-probability request sequence (momentum)",
+                "Non-contingent scheduled breaks",
+                "Choice of task order",
+                "Clear functional communication alternative for escape/help",
+              ],
+            },
             { id: "MEAS-01", label: "Formal measures (optional)", type: "text", domain: "service", optional: true, stem: "If you used a formal instrument, note it here." },
+            ...transitionQuestions,
           ],
         },
       ];
@@ -480,10 +679,14 @@ function educationContextSection(name: string): ConstructSection {
  * education-context section — the single initial capture surface for the
  * canonical learner context (CTX non-duplication mandate).
  */
-export function roleInstrument(role: AssessorRole, learnerName = "your learner"): ConstructSection[] {
+export function roleInstrument(
+  role: AssessorRole,
+  learnerName = "your learner",
+  options?: { ageBand?: LearnerAgeBand },
+): ConstructSection[] {
   const education = role === "parent" ? [educationContextSection(learnerName)] : [];
   const core = coreSections(role, learnerName);
-  const mods = roleModuleSections(role, learnerName);
+  const mods = roleModuleSections(role, learnerName, options?.ageBand);
   const access = role === "parent" || role === "caregiver" ? accessIntakeSections(learnerName) : [];
   return [...education, ...core, ...mods, ...access];
 }
@@ -511,7 +714,7 @@ export interface SubmissionValidation {
 }
 
 /**
- * Submission gate: every non-optional question must be answered or carry an
+ * Submission gate: every non-optional visible question must be answered or carry an
  * explicit knowledge state. “Not observed / doesn't apply / unsure” are
  * complete answers — nobody is forced to guess.
  */
@@ -519,11 +722,13 @@ export function validateRoleSubmission(
   role: AssessorRole,
   answers: RoleAssessmentAnswers,
   learnerName = "",
+  options?: { ageBand?: LearnerAgeBand },
 ): SubmissionValidation {
   const missing: string[] = [];
-  for (const section of roleInstrument(role, learnerName || "the learner")) {
+  for (const section of roleInstrument(role, learnerName || "the learner", options)) {
     for (const q of section.questions) {
       if (q.optional) continue;
+      if (!isQuestionVisible(q, answers, options?.ageBand)) continue;
       const a = answers[`${section.key}.${q.id}`];
       if (!isConstructAnswered(q, a)) missing.push(`${section.key}.${q.id}`);
     }

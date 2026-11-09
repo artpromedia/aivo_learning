@@ -69,18 +69,36 @@ export function resolveGradeTargets(opts: {
       a.delivery_levels && typeof a.delivery_levels === "object"
         ? (a.delivery_levels as Record<string, unknown>)
         : null;
+    const statuses =
+      a.delivery_levels_status && typeof a.delivery_levels_status === "object"
+        ? (a.delivery_levels_status as Record<string, unknown>)
+        : null;
     // BX02 item 8: an umbrella subject (Sage's "Reading & Writing", Compass's
     // "Executive Function & Life Skills") spans several measured curricula —
     // its delivery band is the LOWER of the constituent bands present, so the
     // writing band that WAS measured actually gates writing-heavy work
     // instead of being ignored in favour of delivery_levels.reading alone.
+    // PI-03: inspect `delivery_levels_status` when present so an enrolled-grade
+    // policy backfill (`not_measured` / `insufficient_items`) is never reported
+    // as a measured `alignment_subject` placement.
     let subjectBand: GradeBand | null = null;
+    let backfillBand: GradeBand | null = null;
     if (levels) {
       const keys = opts.subject ? umbrellaSubjectKeys(opts.subject) : subjectKey ? [subjectKey] : [];
       for (const key of keys.length > 0 ? keys : subjectKey ? [subjectKey] : []) {
         const band =
           typeof levels[key] === "string" ? normalizeGradeBand(levels[key] as string) : null;
-        if (band && (subjectBand === null || gradeBandIndex(band) < gradeBandIndex(subjectBand))) {
+        if (!band) continue;
+        const status = statuses && typeof statuses[key] === "string" ? (statuses[key] as string) : null;
+        const isUnmeasuredBackfill =
+          status === "not_measured" || status === "insufficient_items" || status === "not_assessed";
+        if (isUnmeasuredBackfill) {
+          if (backfillBand === null || gradeBandIndex(band) < gradeBandIndex(backfillBand)) {
+            backfillBand = band;
+          }
+          continue;
+        }
+        if (subjectBand === null || gradeBandIndex(band) < gradeBandIndex(subjectBand)) {
           subjectBand = band;
         }
       }
@@ -91,6 +109,14 @@ export function resolveGradeTargets(opts: {
         gradeTarget: gradeBand,
         deliveryLevel: subjectBand,
         source: "alignment_subject",
+      };
+    }
+    if (backfillBand) {
+      return {
+        ok: true,
+        gradeTarget: gradeBand,
+        deliveryLevel: backfillBand,
+        source: "alignment_partial",
       };
     }
   }

@@ -2907,13 +2907,27 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         .where(districtLearner(tid));
       const total = Number(totalRow.count) || 1;
 
+      const MIN_COHORT_CELL_SIZE = 5;
       return {
-        cohorts: flCounts.map((c: any) => ({
-          level: c.level,
-          count: Number(c.count),
-          pct: Math.round((Number(c.count) / total) * 100),
-        })),
+        cohorts: flCounts.map((c: any) => {
+          const n = Number(c.count);
+          const smallCell = n > 0 && n < MIN_COHORT_CELL_SIZE;
+          return {
+            level: c.level,
+            count: n,
+            pct: Math.round((n / total) * 100),
+            smallCell,
+            suppressionReason: smallCell ? "below_min_cell_size" : null,
+          };
+        }),
         total: Number(totalRow.count),
+        minCellSize: MIN_COHORT_CELL_SIZE,
+        metricDefinition: {
+          version: "district-cohorts.v2",
+          unit: "learners",
+          denominator: "district_active_learners",
+          minCellSize: MIN_COHORT_CELL_SIZE,
+        },
       };
     },
   );
@@ -2977,6 +2991,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
       const since = new Date(Date.now() - MASTERY_WINDOW_DAYS * 24 * 60 * 60 * 1000);
       const rows = await db
         .select({
+          learnerId: lessonSessions.learnerId,
           subject: lessonSessions.subject,
           masteryAfter: lessonSessions.masteryAfter,
           gradeLevel: learners.gradeLevel,
@@ -3001,6 +3016,14 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         bySchool: rollup.bySchool,
         windowDays: MASTERY_WINDOW_DAYS,
         totalSessions: rollup.totalSessions,
+        totalLearners: rollup.totalLearners ?? 0,
+        metricDefinition: {
+          version: "district-mastery.v2",
+          primaryWeighting: "session_weighted",
+          includesLearnerWeighted: true,
+          unit: "percent_0_100",
+          windowDays: MASTERY_WINDOW_DAYS,
+        },
       };
     },
   );

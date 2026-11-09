@@ -118,6 +118,7 @@ export interface AccessProfile {
   visualSupportLevel: "none" | "light" | "moderate" | "high";
   audioSupportRequired: boolean;
   responseMode: ResponseMode;
+  supportedResponseModes?: ResponseMode[];
   choiceCountMax: number;
   instructionChunkSize: "short" | "medium" | "long";
   processingTimeMultiplier: number;
@@ -137,6 +138,10 @@ export interface CognitiveLearningProfile {
   calmingStrategies: string[];
   motivationThemes: string[];
   specialInterests: string[];
+  /** True when cognitive defaults were emitted without direct/informant measurement (AA-05). */
+  isDefault?: boolean;
+  /** Specific cognitive fields populated via unmeasured platform defaults (AA-05). */
+  defaultedFields?: string[];
 }
 
 export interface AccommodationEntry {
@@ -241,6 +246,7 @@ export interface CommunicationProfile {
   bySetting: Array<{ setting: string; forms: string[]; sourceRole: EvidenceContributorRole }>;
   receptiveNotes?: string;
   languageOfInstruction?: string;
+  languagesOfInstruction?: string[];
   homeLanguage?: string;
 }
 
@@ -257,7 +263,14 @@ export interface ProfileContradiction {
   }>;
   /** Deterministic rule that classified this as a contradiction. */
   rule: string;
-  status: "open" | "explained_by_setting" | "resolved_by_review";
+  /** True only when conflicting observations come from distinct settings. */
+  settingDifference?: boolean;
+  status:
+    | "open"
+    | "explained_by_setting"
+    | "unresolved_context_difference"
+    | "unresolved_same_setting_conflict"
+    | "resolved_by_review";
 }
 
 /** A declared or detected coverage gap — never treated as "no need". */
