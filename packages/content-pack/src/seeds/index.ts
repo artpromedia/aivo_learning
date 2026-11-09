@@ -90,6 +90,39 @@ import { stemEngineering912Fall2026 } from "./stem-engineering-9-12-fall-2026.js
 import { worldLanguages912Fall2026 } from "./world-languages-9-12-fall-2026.js";
 import { lifeSkills912Fall2026 } from "./life-skills-9-12-fall-2026.js";
 import { executiveFunction912Fall2026 } from "./executive-function-9-12-fall-2026.js";
+import { executiveFunction68Fall2026 } from "./executive-function-6-8-fall-2026.js";
+import { mathPreKFall2026 } from "./math-prek-fall-2026.js";
+import { elaPreKFall2026 } from "./ela-prek-fall-2026.js";
+import { writingPreKFall2026 } from "./writing-prek-fall-2026.js";
+import { sciencePreKFall2026 } from "./science-prek-fall-2026.js";
+import { socialStudiesPreKFall2026 } from "./social-studies-prek-fall-2026.js";
+import { selPreKFall2026 } from "./sel-prek-fall-2026.js";
+import { codingPreKFall2026 } from "./coding-prek-fall-2026.js";
+import { speechPreKFall2026 } from "./speech-prek-fall-2026.js";
+import { geographyPreKFall2026 } from "./geography-prek-fall-2026.js";
+import { musicPreKFall2026 } from "./music-prek-fall-2026.js";
+import { peHealthPreKFall2026 } from "./pe-health-prek-fall-2026.js";
+import { worldLanguagesPreKFall2026 } from "./world-languages-prek-fall-2026.js";
+import { stemEngineeringPreKFall2026 } from "./stem-engineering-prek-fall-2026.js";
+import { lifeSkillsPreKFall2026 } from "./life-skills-prek-fall-2026.js";
+import { executiveFunctionPreKFall2026 } from "./executive-function-prek-fall-2026.js";
+import { creativeArtsPreKFall2026 } from "./creative-arts-prek-fall-2026.js";
+import { mathPreKProtocolsFall2026 } from "./math-prek-protocols-fall-2026.js";
+import { elaPreKProtocolsFall2026 } from "./ela-prek-protocols-fall-2026.js";
+import { writingPreKProtocolsFall2026 } from "./writing-prek-protocols-fall-2026.js";
+import { sciencePreKProtocolsFall2026 } from "./science-prek-protocols-fall-2026.js";
+import { socialStudiesPreKProtocolsFall2026 } from "./social-studies-prek-protocols-fall-2026.js";
+import { selPreKProtocolsFall2026 } from "./sel-prek-protocols-fall-2026.js";
+import { codingPreKProtocolsFall2026 } from "./coding-prek-protocols-fall-2026.js";
+import { speechPreKProtocolsFall2026 } from "./speech-prek-protocols-fall-2026.js";
+import { geographyPreKProtocolsFall2026 } from "./geography-prek-protocols-fall-2026.js";
+import { musicPreKProtocolsFall2026 } from "./music-prek-protocols-fall-2026.js";
+import { peHealthPreKProtocolsFall2026 } from "./pe-health-prek-protocols-fall-2026.js";
+import { worldLanguagesPreKProtocolsFall2026 } from "./world-languages-prek-protocols-fall-2026.js";
+import { stemEngineeringPreKProtocolsFall2026 } from "./stem-engineering-prek-protocols-fall-2026.js";
+import { executiveFunctionPreKProtocolsFall2026 } from "./executive-function-prek-protocols-fall-2026.js";
+import { lifeSkillsPreKProtocolsFall2026 } from "./life-skills-prek-protocols-fall-2026.js";
+import { creativeArtsPreKProtocolsFall2026 } from "./creative-arts-prek-protocols-fall-2026.js";
 
 export {
   mathKFall2026,
@@ -179,6 +212,39 @@ export const SEEDED_PACKS: Readonly<Record<string, ContentPack>> = {
   [worldLanguages912Fall2026.id]: worldLanguages912Fall2026,
   [lifeSkills912Fall2026.id]: lifeSkills912Fall2026,
   [executiveFunction912Fall2026.id]: executiveFunction912Fall2026,
+  [executiveFunction68Fall2026.id]: executiveFunction68Fall2026,
+  [mathPreKFall2026.id]: mathPreKFall2026,
+  [elaPreKFall2026.id]: elaPreKFall2026,
+  [writingPreKFall2026.id]: writingPreKFall2026,
+  [sciencePreKFall2026.id]: sciencePreKFall2026,
+  [socialStudiesPreKFall2026.id]: socialStudiesPreKFall2026,
+  [selPreKFall2026.id]: selPreKFall2026,
+  [codingPreKFall2026.id]: codingPreKFall2026,
+  [speechPreKFall2026.id]: speechPreKFall2026,
+  [geographyPreKFall2026.id]: geographyPreKFall2026,
+  [musicPreKFall2026.id]: musicPreKFall2026,
+  [peHealthPreKFall2026.id]: peHealthPreKFall2026,
+  [worldLanguagesPreKFall2026.id]: worldLanguagesPreKFall2026,
+  [stemEngineeringPreKFall2026.id]: stemEngineeringPreKFall2026,
+  [lifeSkillsPreKFall2026.id]: lifeSkillsPreKFall2026,
+  [executiveFunctionPreKFall2026.id]: executiveFunctionPreKFall2026,
+  [creativeArtsPreKFall2026.id]: creativeArtsPreKFall2026,
+  [mathPreKProtocolsFall2026.id]: mathPreKProtocolsFall2026,
+  [elaPreKProtocolsFall2026.id]: elaPreKProtocolsFall2026,
+  [writingPreKProtocolsFall2026.id]: writingPreKProtocolsFall2026,
+  [sciencePreKProtocolsFall2026.id]: sciencePreKProtocolsFall2026,
+  [socialStudiesPreKProtocolsFall2026.id]: socialStudiesPreKProtocolsFall2026,
+  [selPreKProtocolsFall2026.id]: selPreKProtocolsFall2026,
+  [codingPreKProtocolsFall2026.id]: codingPreKProtocolsFall2026,
+  [speechPreKProtocolsFall2026.id]: speechPreKProtocolsFall2026,
+  [geographyPreKProtocolsFall2026.id]: geographyPreKProtocolsFall2026,
+  [musicPreKProtocolsFall2026.id]: musicPreKProtocolsFall2026,
+  [peHealthPreKProtocolsFall2026.id]: peHealthPreKProtocolsFall2026,
+  [worldLanguagesPreKProtocolsFall2026.id]: worldLanguagesPreKProtocolsFall2026,
+  [stemEngineeringPreKProtocolsFall2026.id]: stemEngineeringPreKProtocolsFall2026,
+  [executiveFunctionPreKProtocolsFall2026.id]: executiveFunctionPreKProtocolsFall2026,
+  [lifeSkillsPreKProtocolsFall2026.id]: lifeSkillsPreKProtocolsFall2026,
+  [creativeArtsPreKProtocolsFall2026.id]: creativeArtsPreKProtocolsFall2026,
 };
 
 

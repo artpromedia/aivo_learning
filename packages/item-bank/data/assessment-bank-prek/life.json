@@ -1,0 +1,786 @@
+{
+ "bankId": "assessment-bank-prek",
+ "subject": "life",
+ "items": [
+  {
+   "itemKey": "prek.obs.aivo.life.prek.arms-through-sleeves.e0.easier",
+   "skillId": "aivo.life.prek.arms-through-sleeves",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "life",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "At dressing time, hold the coat open with one sleeve lined up to the child's hand and say 'arm in'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Pushes the arm through.",
+    "criteria": [
+     "Independent: the push with the adult only holding the garment, no guiding of the limb.",
+     "Prompted: after the adult taps the sleeve opening.",
+     "Adapted clothing and the care plan govern the form."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.life.prek.arms-through-sleeves.e0.on_level",
+   "skillId": "aivo.life.prek.arms-through-sleeves",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "life",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "At dressing time, hold the coat and then the shoes steady and wait.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Each arm through its sleeve and each foot into its shoe.",
+    "criteria": [
+     "Independent: all four pushes with the adult only holding, no guiding of the limb.",
+     "Prompted: after a tap on the opening.",
+     "Adult guiding the hand or foot is partner-assisted."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.life.prek.arms-through-sleeves.e0.harder",
+   "skillId": "aivo.life.prek.arms-through-sleeves",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "life",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "At dressing time, lay the coat on the table open and wait.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Finds the sleeves without the adult holding the coat.",
+    "criteria": [
+     "Independent: both arms through with the coat only laid out.",
+     "Prompted: after a tap on the opening.",
+     "The coat not being held is the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.life.prek.choose-between-two.e0.easier",
+   "skillId": "aivo.life.prek.choose-between-two",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "life",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Offer two real snacks, one a known favourite, and wait. Give the choice at once.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Points, reaches or looks at one.",
+    "criteria": [
+     "Independent: a clear choice on 3 of 4 offers with no cue.",
+     "Prompted: after the adult brings each item closer in turn.",
+     "Which item is chosen is never scored."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.life.prek.choose-between-two.e0.on_level",
+   "skillId": "aivo.life.prek.choose-between-two",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "life",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Offer two real items (snacks or toys) and wait. Give the choice at once.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "A clear indication of one.",
+    "criteria": [
+     "Independent: a clear choice on 3 of 4 offers with no cue.",
+     "Prompted: after each item is brought closer in turn.",
+     "Eye gaze counts."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.life.prek.choose-between-two.e0.harder",
+   "skillId": "aivo.life.prek.choose-between-two",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "life",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Offer two photos of snacks not in view and wait. Fetch the choice at once.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Chooses from photos.",
+    "criteria": [
+     "Independent: a clear choice on 3 of 4 offers with no cue.",
+     "Prompted: after each photo is brought closer.",
+     "Photos instead of real items are the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.life.prek.drink-open-cup.e0.easier",
+   "skillId": "aivo.life.prek.drink-open-cup",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "life",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "At snack, a small open cup a quarter full, the adult steadying it for the first lift.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Drinks and sets the cup down.",
+    "criteria": [
+     "Independent: drinks and sets down after the steadied start with no further help.",
+     "Prompted: after the adult guides the cup toward the mouth.",
+     "Feeding plans that exclude open cups mean not observed."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.life.prek.drink-open-cup.e0.on_level",
+   "skillId": "aivo.life.prek.drink-open-cup",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "life",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "At snack, a small open cup a quarter full (or an adapted cup per the care plan) on the table. Wait.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Lifts with two hands, drinks, sets down with only small spills.",
+    "criteria": [
+     "Independent: drinks and sets down with no help on 2 of 3 snacks.",
+     "Prompted: after the cup is steadied at the start.",
+     "Hand-under-hand is partner-assisted."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.life.prek.drink-open-cup.e0.harder",
+   "skillId": "aivo.life.prek.drink-open-cup",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "life",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "At snack, a small open cup half full on the table. Wait.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Manages a fuller cup.",
+    "criteria": [
+     "Independent: drinks and sets down with no help on 2 of 3 snacks.",
+     "Prompted: after the cup is steadied.",
+     "The fuller cup is the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.life.prek.first-then-board.e0.easier",
+   "skillId": "aivo.life.prek.first-then-board",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "life",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Show a first-then board (first one puzzle piece, then music) with the piece in the child's hand.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Puts the piece in and moves to or asks for music.",
+    "criteria": [
+     "Independent: both parts from the board alone.",
+     "Prompted: after the adult points to the 'then' picture.",
+     "The 'then' activity is never withheld to override distress."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.life.prek.first-then-board.e0.on_level",
+   "skillId": "aivo.life.prek.first-then-board",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "life",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Show a first-then board (first put the puzzle piece in, then music) and wait.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Completes the short first activity and moves to or asks for the second.",
+    "criteria": [
+     "Independent: both parts from the board alone.",
+     "Prompted: after a point to the 'then' picture when the first part ends.",
+     "An unmet access need is never overridden."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.life.prek.first-then-board.e0.harder",
+   "skillId": "aivo.life.prek.first-then-board",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "life",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Show a first-then board where the first part has two pieces (first two puzzle pieces, then music).",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Completes a slightly longer first part.",
+    "criteria": [
+     "Independent: both parts from the board alone.",
+     "Prompted: after a point to 'then'.",
+     "The longer first part is the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.life.prek.order-two-pictures.e0.easier",
+   "skillId": "aivo.life.prek.order-two-pictures",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "life",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Two photos of a routine done moments ago (wash hands, dry hands) and a first-next strip, the first photo already placed. Say 'what next?'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Places the second photo.",
+    "criteria": [
+     "Independent: correct order with no cue.",
+     "Prompted: after the adult points to the empty slot.",
+     "Pointing for a partner to place counts."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.life.prek.order-two-pictures.e0.on_level",
+   "skillId": "aivo.life.prek.order-two-pictures",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "life",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Two photos of a familiar routine and an empty first-next strip. Say 'put them in order'; three routines.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Correct order on most routines.",
+    "criteria": [
+     "Independent: correct order with no cue on 2 of 3 routines.",
+     "Prompted: after the first photo is placed.",
+     "Hand-under-hand is partner-assisted."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.life.prek.order-two-pictures.e0.harder",
+   "skillId": "aivo.life.prek.order-two-pictures",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "life",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Two photos of a routine not done that day. Say 'put them in order'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Orders a remembered routine.",
+    "criteria": [
+     "Independent: correct order with no cue on 2 of 3 routines.",
+     "Prompted: after the first photo is placed.",
+     "The remembered routine is the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.life.prek.remove-shoes-socks.e0.easier",
+   "skillId": "aivo.life.prek.remove-shoes-socks",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "life",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "At shoe-off time, fastenings undone and one shoe started off the heel. Point to the cubby.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Pulls off shoes and socks and puts them in the cubby.",
+    "criteria": [
+     "Independent: shoes and socks off and in the cubby with the start and the point only.",
+     "Prompted: after the adult starts the second shoe too.",
+     "Fastenings are a separate skill."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.life.prek.remove-shoes-socks.e0.on_level",
+   "skillId": "aivo.life.prek.remove-shoes-socks",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "life",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "At shoe-off time, fastenings undone. Point to the cubby and wait.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Both shoes and socks off and in or directed to the cubby.",
+    "criteria": [
+     "Independent: off and in the cubby with the point only.",
+     "Prompted: after one shoe is started off the heel.",
+     "Hand-under-hand is partner-assisted."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.life.prek.remove-shoes-socks.e0.harder",
+   "skillId": "aivo.life.prek.remove-shoes-socks",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "life",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "At shoe-off time, fastenings undone, the cubby across the room and not pointed to.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Removes and puts away without the point.",
+    "criteria": [
+     "Independent: off and in the cubby with no cue.",
+     "Prompted: after a point to the cubby.",
+     "No point is the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.life.prek.request-preferred-item.e0.easier",
+   "skillId": "aivo.life.prek.request-preferred-item",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "life",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "The favourite item in sight but out of reach, its picture card right beside the child's hand. Pause expectantly.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Points, exchanges the picture, signs or presses a button.",
+    "criteria": [
+     "Independent: a directed request on 3 of 4 opportunities with no cue.",
+     "Prompted: after the adult holds up the picture or touches the button.",
+     "Reaching alone is not yet and is always honoured."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.life.prek.request-preferred-item.e0.on_level",
+   "skillId": "aivo.life.prek.request-preferred-item",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "life",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A wanted item in sight but out of reach with the usual request tools in reach. Pause expectantly; four opportunities.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "A directed request on most opportunities.",
+    "criteria": [
+     "Independent: a directed request on 3 of 4 with no cue.",
+     "Prompted: after the picture is held up or the button touched.",
+     "Any modality counts."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.life.prek.request-preferred-item.e0.harder",
+   "skillId": "aivo.life.prek.request-preferred-item",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "life",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A wanted item put away in a closed clear box, request tools in reach. Pause expectantly.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Requests an item that must be opened.",
+    "criteria": [
+     "Independent: a directed request on 3 of 4 with no cue.",
+     "Prompted: after the picture is held up.",
+     "The closed box is the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.life.prek.signal-no-done.e0.easier",
+   "skillId": "aivo.life.prek.signal-no-done",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "life",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Offer a known non-preferred food with the 'all done' card in the child's hand. Wait.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Head shake, push-away, sign or symbol.",
+    "criteria": [
+     "Independent: the signal with no cue on 2 of 3 occasions.",
+     "Prompted: after the adult shows the 'all done' card.",
+     "The signal is honoured every time; never used to train compliance."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.life.prek.signal-no-done.e0.on_level",
+   "skillId": "aivo.life.prek.signal-no-done",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "life",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Offer a non-preferred item, or let an activity run long enough, with the 'all done' card in reach. Wait; three occasions.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "A no or all-done signal.",
+    "criteria": [
+     "Independent: the signal with no cue on 2 of 3.",
+     "Prompted: after the 'all done' card is shown.",
+     "Any modality counts."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.life.prek.signal-no-done.e0.harder",
+   "skillId": "aivo.life.prek.signal-no-done",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "life",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A peer offers a non-preferred toy; the adult watches only.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Signals no to a peer.",
+    "criteria": [
+     "Independent: the signal with no cue on 2 of 3.",
+     "Prompted: after the card is shown.",
+     "Signalling to a peer is the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.life.prek.stay-in-boundaries.e0.easier",
+   "skillId": "aivo.life.prek.stay-in-boundaries",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "life",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "An activity on a small carpet with a bright edge, the adult seated at the edge.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Stays on the carpet, glancing at the edge when near.",
+    "criteria": [
+     "Independent: stays inside with the markers alone.",
+     "Prompted: returns after the adult points to the line.",
+     "An adult is always within reach."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.life.prek.stay-in-boundaries.e0.on_level",
+   "skillId": "aivo.life.prek.stay-in-boundaries",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "life",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "An activity inside a marked boundary (carpet edge, taped line, fence) for most of the activity.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Stays inside, checking the boundary when near it.",
+    "criteria": [
+     "Independent: stays inside with the markers alone.",
+     "Prompted: after a point to the line.",
+     "Adult walking the boundary alongside is partner-assisted."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.life.prek.stay-in-boundaries.e0.harder",
+   "skillId": "aivo.life.prek.stay-in-boundaries",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "life",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "An activity inside a taped line in a new space (the hall) with other children.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Stays inside a new boundary.",
+    "criteria": [
+     "Independent: stays inside with the markers alone.",
+     "Prompted: after a point to the line.",
+     "The new space is the difficulty (transfer)."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.life.prek.stop-on-signal.e0.easier",
+   "skillId": "aivo.life.prek.stop-on-signal",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "life",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "During play, give the agreed stop word and the stop card together.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Stops moving within a few seconds.",
+    "criteria": [
+     "Independent: stops at the word and card on 3 of 4 signals.",
+     "Prompted: after the child's name is also said.",
+     "An adult stays within reach; the signal is a teaching cue."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.life.prek.stop-on-signal.e0.on_level",
+   "skillId": "aivo.life.prek.stop-on-signal",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "life",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "During play and on walks, give the agreed stop word or sign alone; four signals.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Stops within a few seconds.",
+    "criteria": [
+     "Independent: stops at the word or sign alone on 3 of 4.",
+     "Prompted: after the stop card is raised or the name said.",
+     "Adult's hand on shoulder or chair is partner-assisted."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.life.prek.stop-on-signal.e0.harder",
+   "skillId": "aivo.life.prek.stop-on-signal",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "life",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "On a walk outdoors, give the stop word or sign alone.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Stops outdoors on the signal.",
+    "criteria": [
+     "Independent: stops at the word or sign alone on 3 of 4.",
+     "Prompted: after the card or name.",
+     "The outdoor walk is the difficulty (transfer)."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.life.prek.two-step-routine.e0.easier",
+   "skillId": "aivo.life.prek.two-step-routine",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "life",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Two pictures (carry the cup to the table, sit down) with the adult tapping each as it is shown.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Both steps in order.",
+    "criteria": [
+     "Independent: both steps from the pictures alone after the taps on 2 of 3 routines.",
+     "Prompted: after the adult points to the second picture when the first is done.",
+     "Adult carrying the cup while the child points the way is partner-assisted."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.life.prek.two-step-routine.e0.on_level",
+   "skillId": "aivo.life.prek.two-step-routine",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "life",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Two pictures for a familiar routine shown together. Say 'do the steps'; three routines.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Both steps done or directed in order.",
+    "criteria": [
+     "Independent: both steps from the pictures alone on 2 of 3.",
+     "Prompted: after a point to the second picture.",
+     "Directing a partner counts."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.life.prek.two-step-routine.e0.harder",
+   "skillId": "aivo.life.prek.two-step-routine",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "life",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Two pictures for a less familiar routine (get a tissue, put it in the bin). Say 'do the steps'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Both steps of a newer routine.",
+    "criteria": [
+     "Independent: both steps from the pictures alone on 2 of 3.",
+     "Prompted: after a point to the second picture.",
+     "The less familiar routine is the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.life.prek.use-stair-railing.e0.easier",
+   "skillId": "aivo.life.prek.use-stair-railing",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "life",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Two steps the care plan permits, the adult alongside tapping the rail once before starting.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Holds the rail and takes the steps one at a time.",
+    "criteria": [
+     "Independent: rail held and one step at a time after the single tap.",
+     "Prompted: after the adult taps the rail again.",
+     "Ramp or lift users are recorded not observed, not not yet."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.life.prek.use-stair-railing.e0.on_level",
+   "skillId": "aivo.life.prek.use-stair-railing",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "life",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A short flight the care plan permits, the adult alongside without a reminder.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Rail held, one step at a time (two feet per step is fine).",
+    "criteria": [
+     "Independent: rail held and one step at a time with no reminder.",
+     "Prompted: after a tap on the rail.",
+     "Adult holding the other hand is partner-assisted."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.life.prek.use-stair-railing.e0.harder",
+   "skillId": "aivo.life.prek.use-stair-railing",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "life",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A short flight in a different part of the building, the adult alongside.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Uses the rail on unfamiliar stairs.",
+    "criteria": [
+     "Independent: rail held and one step at a time with no reminder.",
+     "Prompted: after a tap on the rail.",
+     "Unfamiliar stairs are the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.life.prek.wash-hands-pictures.e0.easier",
+   "skillId": "aivo.life.prek.wash-hands-pictures",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "life",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "At the sink with the three-picture strip, the adult tapping each picture as the step comes.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Wet, rub with soap, rinse.",
+    "criteria": [
+     "Independent: all three steps after the taps with no further cue.",
+     "Prompted: after the adult points to the next picture a second time.",
+     "Drying is encouraged but not part of this evidence."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.life.prek.wash-hands-pictures.e0.on_level",
+   "skillId": "aivo.life.prek.wash-hands-pictures",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "life",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "At the sink with the three-picture strip posted. Say 'wash hands' and wait.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "All three steps in order from the strip alone.",
+    "criteria": [
+     "Independent: all three steps from the strip alone.",
+     "Prompted: after a point to the next picture.",
+     "Hand-under-hand is partner-assisted."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.life.prek.wash-hands-pictures.e0.harder",
+   "skillId": "aivo.life.prek.wash-hands-pictures",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "life",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "At a different sink (the hall bathroom) with the same strip posted. Say 'wash hands'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "The routine at a new sink.",
+    "criteria": [
+     "Independent: all three steps from the strip alone.",
+     "Prompted: after a point to the next picture.",
+     "The new sink is the difficulty (transfer)."
+    ]
+   }
+  }
+ ]
+}

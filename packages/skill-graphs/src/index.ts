@@ -145,6 +145,29 @@ export { k12w2Speech9To12 } from "./seeds/k12w2-speech-9-12.js";
 export { k12w2WorldLanguagesK8 } from "./seeds/k12w2-world-languages-k-8.js";
 export { k12w2WorldLanguages9To12 } from "./seeds/k12w2-world-languages-9-12.js";
 export { k12w2Writing9To12 } from "./seeds/k12w2-writing-9-12.js";
+// K12-5 PreK repair graphs and the PreK observation ladder they record against.
+export { k12w5PreKMath } from "./seeds/k12w5-prek-math.js";
+export { k12w5PreKReading } from "./seeds/k12w5-prek-reading.js";
+export { k12w5PreKWriting } from "./seeds/k12w5-prek-writing.js";
+export { k12w5PreKScience } from "./seeds/k12w5-prek-science.js";
+export { k12w5PreKSocialStudies } from "./seeds/k12w5-prek-social-studies.js";
+export { k12w5PreKSocial } from "./seeds/k12w5-prek-social.js";
+export { k12w5PreKCoding } from "./seeds/k12w5-prek-coding.js";
+export { k12w5PreKSpeech } from "./seeds/k12w5-prek-speech.js";
+export { k12w5PreKGeography } from "./seeds/k12w5-prek-geography.js";
+export { k12w5PreKMusic } from "./seeds/k12w5-prek-music.js";
+export { k12w5PreKPhysicalEducation } from "./seeds/k12w5-prek-physical-education.js";
+export { k12w5PreKWorldLanguages } from "./seeds/k12w5-prek-world-languages.js";
+export { k12w5PreKEngineering } from "./seeds/k12w5-prek-engineering.js";
+export { k12w5PreKExecutiveFunction } from "./seeds/k12w5-prek-executive-function.js";
+export { k12w5PreKLife } from "./seeds/k12w5-prek-life.js";
+export { k12w5PreKArt } from "./seeds/k12w5-prek-art.js";
+export {
+  PREK_OBSERVATION_LEVELS,
+  PREK_OBSERVATION_LEVEL_DEFINITIONS,
+  PREK_SUBJECT_MAP,
+  type PreKObservationLevel,
+} from "./seeds/k12w5-prek-shared.js";
 
 import { ccssMathKindergarten } from "./seeds/ccss-math-k.js";
 import { ccssMath1To8 } from "./seeds/ccss-math-1-8.js";
@@ -251,6 +274,25 @@ import { k12w2WorldLanguagesK8 } from "./seeds/k12w2-world-languages-k-8.js";
 import { k12w2WorldLanguages9To12 } from "./seeds/k12w2-world-languages-9-12.js";
 import { k12w2Writing9To12 } from "./seeds/k12w2-writing-9-12.js";
 
+// K12-5 PreK repair: one draft graph per subject mapping every PreK
+// universe entry to a canonical skill (observation-ladder evidence).
+import { k12w5PreKMath } from "./seeds/k12w5-prek-math.js";
+import { k12w5PreKReading } from "./seeds/k12w5-prek-reading.js";
+import { k12w5PreKWriting } from "./seeds/k12w5-prek-writing.js";
+import { k12w5PreKScience } from "./seeds/k12w5-prek-science.js";
+import { k12w5PreKSocialStudies } from "./seeds/k12w5-prek-social-studies.js";
+import { k12w5PreKSocial } from "./seeds/k12w5-prek-social.js";
+import { k12w5PreKCoding } from "./seeds/k12w5-prek-coding.js";
+import { k12w5PreKSpeech } from "./seeds/k12w5-prek-speech.js";
+import { k12w5PreKGeography } from "./seeds/k12w5-prek-geography.js";
+import { k12w5PreKMusic } from "./seeds/k12w5-prek-music.js";
+import { k12w5PreKPhysicalEducation } from "./seeds/k12w5-prek-physical-education.js";
+import { k12w5PreKWorldLanguages } from "./seeds/k12w5-prek-world-languages.js";
+import { k12w5PreKEngineering } from "./seeds/k12w5-prek-engineering.js";
+import { k12w5PreKExecutiveFunction } from "./seeds/k12w5-prek-executive-function.js";
+import { k12w5PreKLife } from "./seeds/k12w5-prek-life.js";
+import { k12w5PreKArt } from "./seeds/k12w5-prek-art.js";
+
 /** All seed graphs that ship with this package, in registration order. */
 export const SEED_GRAPHS: readonly SkillGraph[] = [
   preKMathFoundations,
@@ -353,6 +395,23 @@ export const SEED_GRAPHS: readonly SkillGraph[] = [
   k12w2WorldLanguagesK8,
   k12w2WorldLanguages9To12,
   k12w2Writing9To12,
+  // K12-5 PreK repair: draft until early-childhood specialist review.
+  k12w5PreKMath,
+  k12w5PreKReading,
+  k12w5PreKWriting,
+  k12w5PreKScience,
+  k12w5PreKSocialStudies,
+  k12w5PreKSocial,
+  k12w5PreKCoding,
+  k12w5PreKSpeech,
+  k12w5PreKGeography,
+  k12w5PreKMusic,
+  k12w5PreKPhysicalEducation,
+  k12w5PreKWorldLanguages,
+  k12w5PreKEngineering,
+  k12w5PreKExecutiveFunction,
+  k12w5PreKLife,
+  k12w5PreKArt,
 ];
 
 // Pure helpers live in their own modules so `./client` can offer them

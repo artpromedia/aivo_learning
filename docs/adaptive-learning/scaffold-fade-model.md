@@ -75,7 +75,7 @@ A failed step is not one thing. The classifier distinguishes:
 ## Evidence-volume floor (R07, Oct 2026)
 
 Thresholds now live in `@aivo/pedagogy` `PROGRESSION_POLICY`
-(`progression-policy/1`, pending owner approval) and are mirrored in the
+(now `progression-policy/2`; the K-12 thresholds are unchanged and still pending owner approval, while the PreK observation rule added in version 2 — `classifyPreKEvidence`: three independent observations across two days with one transfer setting, prompted / partner-assisted never counted, `not_observed` never a failure — carries the owner's PreK approval of 2026-11-08) and are mirrored in the
 brain-svc owner fold (`inbox.py`): a session with fewer than
 `fadeMinItemsPerSession` (4) graded items is **insufficient** — it neither
 advances nor resets the streak — and a rung fades only when the qualifying

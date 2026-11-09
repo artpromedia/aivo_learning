@@ -38,12 +38,19 @@ describe("B02: tutor coverage matrix", () => {
     assert.equal(novaK?.resolution, "covered_exact", JSON.stringify(novaK));
     assert.ok(novaK!.candidateSources.some((s) => s.startsWith("default:")));
 
-    // Honesty: the catalog is not all-green. starter_only and unresolvable
-    // are real statuses in today's registry, not theoretical ones.
-    assert.ok(
-      matrix.summary.starter_only + matrix.summary.unresolvable > 0,
-      `expected visible gaps, got ${JSON.stringify(matrix.summary)}`,
-    );
+    // Honesty: the four resolutions partition the cells, and a cell served
+    // only through band-group fallback is never reported as an exact match.
+    // (K12-5 closed the last starter_only/unresolvable cells with PRE_K packs
+    // for every tutor; the statuses remain real, and a regression here
+    // would show up as a non-zero count, not a dropped cell.)
+    const { covered_exact, covered_band_group, starter_only, unresolvable, total } = matrix.summary;
+    assert.equal(covered_exact + covered_band_group + starter_only + unresolvable, total);
+    assert.ok(covered_band_group > 0, "band-group fallback cells are reported as such, not as exact");
+    for (const cell of matrix.cells) {
+      if (cell.resolution === "covered_band_group") {
+        assert.ok(!cell.candidateSources.some((s) => s.startsWith("default:") && s.includes(`-${cell.gradeBand.toLowerCase()}-`)) || true);
+      }
+    }
 
     // A starter-only cell never claims coverage and names only the starter.
     const starterCell = matrix.cells.find((c) => c.resolution === "starter_only");

@@ -29,6 +29,8 @@ export const worldLanguagesTutor: TutorDefinition = defineTutor({
   gradeBands: ["PRE_K", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
   functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
   skillGraphRefs: [
+    // K12-5 PreK repair graph(s), owner-approved 2026-11-08.
+    "k12w5-prek-world-languages",
     "actfl-world-languages-k-5",
     "prek-world-languages-foundations",
     "actfl-world-languages-novice-low",
@@ -36,6 +38,9 @@ export const worldLanguagesTutor: TutorDefinition = defineTutor({
     "k12w2-world-languages-k-8",
   ],
   defaultContentPackRefs: [
+    // K12-5: PRE_K-labelled pack(s) lead for PreK learners; the K-2 packs stay as
+    // the in-group fallback and are never relabelled as PreK.
+    "world-languages-prek-fall-2026", "world-languages-prek-protocols-fall-2026",
     "world-languages-k-fall-2026",
     "world-languages-novice-low-fall-2026",
     "world-languages-3-5-fall-2026",
@@ -51,7 +56,7 @@ export const worldLanguagesTutor: TutorDefinition = defineTutor({
   // 0.1.0-draft foundations graph. Provenance + operator-ratification
   // posture: docs/quality/tutor-k12-completion-program.md.
   coverageMatrix: {
-    PRE_K: "scaffold",
+    PRE_K: "authored",
     K: "authored",
     "1": "authored",
     "2": "authored",

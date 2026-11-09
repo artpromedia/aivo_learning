@@ -1,0 +1,5768 @@
+{
+ "kind": "aivo.k12-5-work-orders-shard/1",
+ "subject": "geography",
+ "shards": [
+  {
+   "shard": "geography/3-5",
+   "subject": "geography",
+   "gradeGroup": "3-5",
+   "tutor": "atlas",
+   "owner": "curriculum-geography (subject specialist) with atlas renderer owner",
+   "rows": [
+    {
+     "subject": "geography",
+     "level": "3",
+     "subDomain": "environment-society",
+     "universeEntry": "u.geography.aivo.environment-society.3.explain-dam-changes",
+     "skillId": "aivo.geography.3.explain-dam-changes",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Mark a reservoir and downstream reach on a river diagram, then connect one supplied flow or access change each to people, fish, and farms.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "3",
+     "subDomain": "environment-society",
+     "universeEntry": "u.geography.aivo.environment-society.3.match-homes-climate",
+     "skillId": "aivo.geography.3.match-homes-climate",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Match two building cross-sections with climate cards and use a diagram or short response to connect one feature to rain, cold, or heat.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "3",
+     "subDomain": "environment-society",
+     "universeEntry": "u.geography.aivo.environment-society.3.sort-renewable-nonrenewable",
+     "skillId": "aivo.geography.3.sort-renewable-nonrenewable",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Sort five named sources and use a supplied renewal or formation fact to justify one choice without assuming renewable means unlimited.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "3",
+     "subDomain": "human-systems",
+     "universeEntry": "u.geography.aivo.human-systems.3.map-community-land-use",
+     "skillId": "aivo.geography.3.map-community-land-use",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Place home, shop, field, and park markers on a model and support a busy-area choice with paths or a supplied observation count.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "3",
+     "subDomain": "human-systems",
+     "universeEntry": "u.geography.aivo.human-systems.3.sort-push-pull",
+     "skillId": "aivo.geography.3.sort-push-pull",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Classify reasons in three supplied migration stories as origin pressure, destination attraction, or both and link one to the relevant place.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "3",
+     "subDomain": "human-systems",
+     "universeEntry": "u.geography.aivo.human-systems.3.trace-culture-sharing",
+     "skillId": "aivo.geography.3.trace-culture-sharing",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "From a sourced story, mark an earlier and a later location, connect an intermediary person or route, and distinguish the documented path from an inferred one.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "3",
+     "subDomain": "physical-systems",
+     "universeEntry": "u.geography.aivo.physical-systems.3.compare-two-biomes",
+     "skillId": "aivo.geography.3.compare-two-biomes",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For two biome profiles, compare rainfall and temperature and match a documented organism to a suitable condition in each.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "3",
+     "subDomain": "physical-systems",
+     "universeEntry": "u.geography.aivo.physical-systems.3.explain-river-shaping",
+     "skillId": "aivo.geography.3.explain-river-shaping",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Mark an erosion site and a deposition site in a supplied river sequence, then link each process to a possible valley or delta shape.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "3",
+     "subDomain": "physical-systems",
+     "universeEntry": "u.geography.aivo.physical-systems.3.sort-weather-climate",
+     "skillId": "aivo.geography.3.sort-weather-climate",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Sort six cards that include dated events and multi-year summaries, then mark the time clue in one of each type.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "3",
+     "subDomain": "places-regions",
+     "universeEntry": "u.geography.aivo.places-regions.3.compare-home-region",
+     "skillId": "aivo.geography.3.compare-home-region",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Fill a two-column comparison with one land, climate, and daily-life fact per region, then connect a documented physical difference to a local activity.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "3",
+     "subDomain": "places-regions",
+     "universeEntry": "u.geography.aivo.places-regions.3.group-region-traits",
+     "skillId": "aivo.geography.3.group-region-traits",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For a small set of places with the same variables, define a trait such as a coastline, mark qualifying locations, and point to one excluded place.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "3",
+     "subDomain": "places-regions",
+     "universeEntry": "u.geography.aivo.places-regions.3.map-state-landforms",
+     "skillId": "aivo.geography.3.map-state-landforms",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "On a verified state map, mark two named landform areas and show how a color, contour, or tactile key helps find each one.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "3",
+     "subDomain": "uses-of-geography",
+     "universeEntry": "u.geography.aivo.uses-of-geography.3.choose-garden-site",
+     "skillId": "aivo.geography.3.choose-garden-site",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Compare two site profiles and mark at least two site features that support a choice for the plants given.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "3",
+     "subDomain": "uses-of-geography",
+     "universeEntry": "u.geography.aivo.uses-of-geography.3.explain-community-change",
+     "skillId": "aivo.geography.3.explain-community-change",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Compare two dated photos, maps, or accounts, name or mark one change, and identify the source detail that supports it.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "3",
+     "subDomain": "uses-of-geography",
+     "universeEntry": "u.geography.aivo.uses-of-geography.3.lay-out-event",
+     "skillId": "aivo.geography.3.lay-out-event",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "On a room or yard map, place three stations with a clear accessible route and justify one placement using space, access, or safety clues.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "3",
+     "subDomain": "world-in-spatial-terms",
+     "universeEntry": "u.geography.aivo.world-in-spatial-terms.3.compare-map-globe",
+     "skillId": "aivo.geography.3.compare-map-globe",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Locate one named landmass on both representations, identify one visible shape or edge difference, and note when the map seam is involved.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "3",
+     "subDomain": "world-in-spatial-terms",
+     "universeEntry": "u.geography.aivo.world-in-spatial-terms.3.compare-with-scale",
+     "skillId": "aivo.geography.3.compare-with-scale",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Measure two direct distances from a common starting point with an accessible tool, read each against the same scale, and order the distances.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "3",
+     "subDomain": "world-in-spatial-terms",
+     "universeEntry": "u.geography.aivo.world-in-spatial-terms.3.use-intermediate-directions",
+     "skillId": "aivo.geography.3.use-intermediate-directions",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For four clearly diagonal map pairs, select northeast, southeast, southwest, or northwest from a compass rose with the start and end in the stated order.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "4",
+     "subDomain": "environment-society",
+     "universeEntry": "u.geography.aivo.environment-society.4.link-trees-erosion",
+     "skillId": "aivo.geography.4.link-trees-erosion",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Compare runoff from equally sloped covered and bare model trays with equal water, identify the tray carrying more sediment, and describe one limit of the model.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "4",
+     "subDomain": "environment-society",
+     "universeEntry": "u.geography.aivo.environment-society.4.make-hazard-plan",
+     "skillId": "aivo.geography.4.make-hazard-plan",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "From a named hazard and official school guidance, make a picture or text plan with two appropriate supplies, a safe action, and an agreed contact or meeting point.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "4",
+     "subDomain": "environment-society",
+     "universeEntry": "u.geography.aivo.environment-society.4.read-resource-map",
+     "skillId": "aivo.geography.4.read-resource-map",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Use the map key to identify two products and mark a cluster of one product without treating symbol size as quantity unless the key says so.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "4",
+     "subDomain": "human-systems",
+     "universeEntry": "u.geography.aivo.human-systems.4.link-regions-trade",
+     "skillId": "aivo.geography.4.link-regions-trade",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Given matched production profiles, place two goods on arrows in the appropriate directions and link each flow to a resource, skill, or production condition.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "4",
+     "subDomain": "human-systems",
+     "universeEntry": "u.geography.aivo.human-systems.4.map-settlement-growth",
+     "skillId": "aivo.geography.4.map-settlement-growth",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Build a dated map sequence from regional sources showing an earlier Indigenous community or land use and a later settlement movement where relevant; connect one location to a documented reason.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "4",
+     "subDomain": "human-systems",
+     "universeEntry": "u.geography.aivo.human-systems.4.read-population-map",
+     "skillId": "aivo.geography.4.read-population-map",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Locate the high and low concentrations using a map key or table, then pair one difference with a relevant feature such as job centers or access routes.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "4",
+     "subDomain": "physical-systems",
+     "universeEntry": "u.geography.aivo.physical-systems.4.link-climate-foodweb",
+     "skillId": "aivo.geography.4.link-climate-foodweb",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "From a supplied food web with moisture and feeding notes, mark a change in plant growth, trace it through two species, and identify a relationship that could change the outcome.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "4",
+     "subDomain": "physical-systems",
+     "universeEntry": "u.geography.aivo.physical-systems.4.map-quake-volcano-pattern",
+     "skillId": "aivo.geography.4.map-quake-volcano-pattern",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Plot a provided set of Pacific events on a common map and trace one belt or arc of clustering; mark one event outside it.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "4",
+     "subDomain": "physical-systems",
+     "universeEntry": "u.geography.aivo.physical-systems.4.trace-watershed-drainage",
+     "skillId": "aivo.geography.4.trace-watershed-drainage",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Trace paths from three points on a relief model or raised map, mark their outlets, and use a ridge to separate two drainage areas.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "4",
+     "subDomain": "places-regions",
+     "universeEntry": "u.geography.aivo.places-regions.4.contrast-place-views",
+     "skillId": "aivo.geography.4.contrast-place-views",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "From two documented or hypothetical visitor goals, choose one local feature each person would value and tie it to a specific use without assuming a group always thinks alike.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "4",
+     "subDomain": "places-regions",
+     "universeEntry": "u.geography.aivo.places-regions.4.describe-cultural-region",
+     "skillId": "aivo.geography.4.describe-cultural-region",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Use at least two dated examples to describe a language, food, or tradition pattern, then identify one overlapping example or variation using provided sources.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "4",
+     "subDomain": "places-regions",
+     "universeEntry": "u.geography.aivo.places-regions.4.identify-country-regions",
+     "skillId": "aivo.geography.4.identify-country-regions",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Locate each region in a supplied regional scheme and match it to a physical or human trait, noting that a different scheme could draw other boundaries.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "4",
+     "subDomain": "uses-of-geography",
+     "universeEntry": "u.geography.aivo.uses-of-geography.4.compare-past-present-maps",
+     "skillId": "aivo.geography.4.compare-past-present-maps",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Align two maps at stable points, mark two genuine changes, and support a plausible cause for one with a dated note or photo.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "4",
+     "subDomain": "uses-of-geography",
+     "universeEntry": "u.geography.aivo.uses-of-geography.4.explain-settlement-sites",
+     "skillId": "aivo.geography.4.explain-settlement-sites",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Find two documented settlements and connect one site's choice or growth to a local geographic feature and a dated source.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "4",
+     "subDomain": "uses-of-geography",
+     "universeEntry": "u.geography.aivo.uses-of-geography.4.plan-trip-route",
+     "skillId": "aivo.geography.4.plan-trip-route",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Sequence three stops, estimate leg distances from the map and travel times from stated rates or schedules, and show one check for total trip time.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "4",
+     "subDomain": "world-in-spatial-terms",
+     "universeEntry": "u.geography.aivo.world-in-spatial-terms.4.estimate-distance-scale",
+     "skillId": "aivo.geography.4.estimate-distance-scale",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Measure a straight line and scale bar in the same map units, use their ratio to estimate actual distance, and label the result with the correct unit.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "4",
+     "subDomain": "world-in-spatial-terms",
+     "universeEntry": "u.geography.aivo.world-in-spatial-terms.4.name-hemispheres",
+     "skillId": "aivo.geography.4.name-hemispheres",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Mark a continent's position relative to the equator and to the prime-meridian and antimeridian split, including more than one hemisphere when it crosses a boundary.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "4",
+     "subDomain": "world-in-spatial-terms",
+     "universeEntry": "u.geography.aivo.world-in-spatial-terms.4.pick-right-map",
+     "skillId": "aivo.geography.4.pick-right-map",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For three questions, select the map with the useful layer and point to a key or feature that supports one choice.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "5",
+     "subDomain": "environment-society",
+     "universeEntry": "u.geography.aivo.environment-society.5.describe-land-reclamation",
+     "skillId": "aivo.geography.5.describe-land-reclamation",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Using dated maps or a restoration diagram for one documented case, identify the initial condition, two physical changes, and one requirement for the work.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "5",
+     "subDomain": "environment-society",
+     "universeEntry": "u.geography.aivo.environment-society.5.explain-resource-trade",
+     "skillId": "aivo.geography.5.explain-resource-trade",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "On supplied production and use maps, mark one exporting and one using region, draw a plausible route, and link the trade to a difference in supply or demand.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "5",
+     "subDomain": "environment-society",
+     "universeEntry": "u.geography.aivo.environment-society.5.weigh-farming-impacts",
+     "skillId": "aivo.geography.5.weigh-farming-impacts",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For one irrigation or fertilizer case, connect the practice to a crop benefit and one documented off-site or soil cost, then choose a feasible way to reduce that cost.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "5",
+     "subDomain": "human-systems",
+     "universeEntry": "u.geography.aivo.human-systems.5.compare-immigration-waves",
+     "skillId": "aivo.geography.5.compare-immigration-waves",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Using dated maps or sources for two waves, compare origins, at least one documented reason, and one settlement location for each without treating group motives as uniform.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "5",
+     "subDomain": "human-systems",
+     "universeEntry": "u.geography.aivo.human-systems.5.explain-city-growth",
+     "skillId": "aivo.geography.5.explain-city-growth",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "From two dated population observations and contextual maps or records, support two plausible growth factors and mark the dates of those factors.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "5",
+     "subDomain": "human-systems",
+     "universeEntry": "u.geography.aivo.human-systems.5.track-cultural-diffusion",
+     "skillId": "aivo.geography.5.track-cultural-diffusion",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Mark at least three documented locations or dates for a practice and distinguish one transmission mechanism such as migration, touring, or media.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "5",
+     "subDomain": "physical-systems",
+     "universeEntry": "u.geography.aivo.physical-systems.5.classify-earth-processes",
+     "skillId": "aivo.geography.5.classify-earth-processes",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Sort five location-specific processes, including deposition and erosion, by local gain or loss; use arrows, an annotation, or AAC to show where moved material goes.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "5",
+     "subDomain": "physical-systems",
+     "universeEntry": "u.geography.aivo.physical-systems.5.relate-latitude-climate",
+     "skillId": "aivo.geography.5.relate-latitude-climate",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Rank four cities by absolute latitude and multi-year average temperature, describe the broad relationship, and mark one exception supported by elevation or another control.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "5",
+     "subDomain": "physical-systems",
+     "universeEntry": "u.geography.aivo.physical-systems.5.trace-ocean-currents",
+     "skillId": "aivo.geography.5.trace-ocean-currents",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "On a labeled or tactile ocean map, trace two current arrows in their proper direction and match each to a coast with a supplied temperature or climate observation.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "5",
+     "subDomain": "places-regions",
+     "universeEntry": "u.geography.aivo.places-regions.5.compare-region-traits",
+     "skillId": "aivo.geography.5.compare-region-traits",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Using matched fact tables and maps, compare two physical traits and one daily-life pattern and tie one contrast to specific evidence.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "5",
+     "subDomain": "places-regions",
+     "universeEntry": "u.geography.aivo.places-regions.5.explain-fuzzy-boundaries",
+     "skillId": "aivo.geography.5.explain-fuzzy-boundaries",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Overlay two legitimate region definitions, mark an overlapping place, and identify the separate criterion each map used to include it.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "5",
+     "subDomain": "places-regions",
+     "universeEntry": "u.geography.aivo.places-regions.5.locate-world-regions",
+     "skillId": "aivo.geography.5.locate-world-regions",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For a supplied map scheme, locate three named world regions, match two countries to each, and note one boundary case if the scheme identifies one.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "5",
+     "subDomain": "uses-of-geography",
+     "universeEntry": "u.geography.aivo.uses-of-geography.5.link-geography-history",
+     "skillId": "aivo.geography.5.link-geography-history",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Mark a relevant location or terrain feature and use a source to explain its effect on an action or outcome without treating geography as the only cause.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "5",
+     "subDomain": "uses-of-geography",
+     "universeEntry": "u.geography.aivo.uses-of-geography.5.rate-park-sites",
+     "skillId": "aivo.geography.5.rate-park-sites",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Score two or three sites on at least two agreed criteria, such as accessible routes and shade, then link the recommendation to the scores.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "5",
+     "subDomain": "world-in-spatial-terms",
+     "universeEntry": "u.geography.aivo.world-in-spatial-terms.5.read-elevation-map",
+     "skillId": "aivo.geography.5.read-elevation-map",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Trace both routes and identify their maximum mapped elevations or intervals, then name the higher route with evidence from the key.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "5",
+     "subDomain": "world-in-spatial-terms",
+     "universeEntry": "u.geography.aivo.world-in-spatial-terms.5.sketch-mental-map",
+     "skillId": "aivo.geography.5.sketch-mental-map",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Draw, arrange, or describe five named features with correct broad relative positions, then compare against a reference and fix one misplaced feature if needed.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-3-5-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "5",
+     "subDomain": "world-in-spatial-terms",
+     "universeEntry": "u.geography.aivo.world-in-spatial-terms.5.use-latitude-longitude",
+     "skillId": "aivo.geography.5.use-latitude-longitude",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Plot three coordinates in degrees on a graticule or coordinate table, keeping latitude and longitude in order and locating each within the supplied grid interval.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-3-5-fall-2026"
+     ],
+     "templates": []
+    }
+   ]
+  },
+  {
+   "shard": "geography/6-8",
+   "subject": "geography",
+   "gradeGroup": "6-8",
+   "tutor": "atlas",
+   "owner": "curriculum-geography (subject specialist) with atlas renderer owner",
+   "rows": [
+    {
+     "subject": "geography",
+     "level": "6",
+     "subDomain": "environment-society",
+     "universeEntry": "u.geography.aivo.environment-society.6.apply-carrying-capacity",
+     "skillId": "aivo.geography.6.apply-carrying-capacity",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Using a real grazing or fishery time series, compare a use measure with regeneration or stock evidence and use an annotated graph or AAC to explain one condition that shifts the sustainable level.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "6",
+     "subDomain": "environment-society",
+     "universeEntry": "u.geography.aivo.environment-society.6.compare-arid-adaptations",
+     "skillId": "aivo.geography.6.compare-arid-adaptations",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Using sources from two documented dryland communities, show a water supply and a conservation technique for each, then connect one contrast to a physical or social constraint.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "6",
+     "subDomain": "environment-society",
+     "universeEntry": "u.geography.aivo.environment-society.6.debate-land-use",
+     "skillId": "aivo.geography.6.debate-land-use",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For a proposal and a site map, present one sourced reason for developing and one for conserving; attach each to a measurable effect or a named affected group.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "6",
+     "subDomain": "human-systems",
+     "universeEntry": "u.geography.aivo.human-systems.6.analyze-migration-case",
+     "skillId": "aivo.geography.6.analyze-migration-case",
+     "graphStatus": "reviewed",
+     "classification": "partial_loop",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Code a real case's excerpts for one origin pressure, destination attraction, and barrier; attach a source excerpt or reference to each.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "bound pack lacks a full planner loop: geography-6-8-fall-2026:no_usable_content"
+     ],
+     "reviewedTeachingPacks": [
+      "geography-6-8-fall-2026"
+     ],
+     "boundPackIds": [
+      "geography-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "6",
+     "subDomain": "human-systems",
+     "universeEntry": "u.geography.aivo.human-systems.6.calculate-population-density",
+     "skillId": "aivo.geography.6.calculate-population-density",
+     "graphStatus": "reviewed",
+     "classification": "partial_loop",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Use matched country population and land area to compute people per square kilometre; give one possible service implication and one internal distribution the averages hide.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "bound pack lacks a full planner loop: geography-6-8-fall-2026:no_usable_content"
+     ],
+     "reviewedTeachingPacks": [
+      "geography-6-8-fall-2026"
+     ],
+     "boundPackIds": [
+      "geography-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "6",
+     "subDomain": "human-systems",
+     "universeEntry": "u.geography.aivo.human-systems.6.classify-settlement-patterns",
+     "skillId": "aivo.geography.6.classify-settlement-patterns",
+     "graphStatus": "reviewed",
+     "classification": "partial_loop",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Classify three settlement maps using the location of buildings and connect one pattern to a supplied feature such as road access or a narrow valley.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "bound pack lacks a full planner loop: geography-6-8-fall-2026:no_usable_content"
+     ],
+     "reviewedTeachingPacks": [
+      "geography-6-8-fall-2026"
+     ],
+     "boundPackIds": [
+      "geography-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "6",
+     "subDomain": "physical-systems",
+     "universeEntry": "u.geography.aivo.physical-systems.6.explain-biome-location",
+     "skillId": "aivo.geography.6.explain-biome-location",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Use monthly temperature and precipitation data to compare a region with two biome profiles; point to, label, or use AAC to identify one heat clue and one moisture clue supporting a match.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "6",
+     "subDomain": "physical-systems",
+     "universeEntry": "u.geography.aivo.physical-systems.6.link-plates-landforms",
+     "skillId": "aivo.geography.6.link-plates-landforms",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Match a spreading ridge, a subduction trench, and a continental collision range to movement diagrams and show one motion-to-feature link.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "6",
+     "subDomain": "physical-systems",
+     "universeEntry": "u.geography.aivo.physical-systems.6.read-climate-graph",
+     "skillId": "aivo.geography.6.read-climate-graph",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Read matching graph or table values, identify the highest precipitation month, and subtract the minimum monthly average temperature from the maximum.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "6",
+     "subDomain": "places-regions",
+     "universeEntry": "u.geography.aivo.places-regions.6.classify-region-types",
+     "skillId": "aivo.geography.6.classify-region-types",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For a formal, functional, and perceptual example, use map overlays or AAC to identify which evidence sets each region’s edges and choose the matching category.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "6",
+     "subDomain": "places-regions",
+     "universeEntry": "u.geography.aivo.places-regions.6.describe-functional-region",
+     "skillId": "aivo.geography.6.describe-functional-region",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Using route or service records, map a central place and its service zone, and mark one edge based on a stated threshold for access or connection.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "6",
+     "subDomain": "places-regions",
+     "universeEntry": "u.geography.aivo.places-regions.6.track-boundary-change",
+     "skillId": "aivo.geography.6.track-boundary-change",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Align two maps using common landmarks, mark a gained or lost area, and use a dated source to distinguish a boundary change from a change in map design.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "6",
+     "subDomain": "uses-of-geography",
+     "universeEntry": "u.geography.aivo.uses-of-geography.6.combine-source-types",
+     "skillId": "aivo.geography.6.combine-source-types",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Use one relevant detail from each source type to answer a bounded question, refer to all three, and distinguish a measured value from a visible clue.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "6",
+     "subDomain": "uses-of-geography",
+     "universeEntry": "u.geography.aivo.uses-of-geography.6.explain-trade-route",
+     "skillId": "aivo.geography.6.explain-trade-route",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "On a dated map, compare the known route with one plausible alternative and identify two barriers or cost differences supported by a source.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "6",
+     "subDomain": "uses-of-geography",
+     "universeEntry": "u.geography.aivo.uses-of-geography.6.recommend-school-fix",
+     "skillId": "aivo.geography.6.recommend-school-fix",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Identify a location with a documented issue, propose one feasible fix tied to its map pattern, and name a count to take afterward to check improvement.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "6",
+     "subDomain": "world-in-spatial-terms",
+     "universeEntry": "u.geography.aivo.world-in-spatial-terms.6.compare-projections",
+     "skillId": "aivo.geography.6.compare-projections",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Compare two named projections with a globe or known area ratios, then mark a region whose relative size or shape changes on each projection.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "6",
+     "subDomain": "world-in-spatial-terms",
+     "universeEntry": "u.geography.aivo.world-in-spatial-terms.6.plot-coordinate-route",
+     "skillId": "aivo.geography.6.plot-coordinate-route",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "List and plot at least four coordinate pairs in travel order, checking direction signs or hemispheres and matching each pair to its intended location.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "6",
+     "subDomain": "world-in-spatial-terms",
+     "universeEntry": "u.geography.aivo.world-in-spatial-terms.6.read-density-map",
+     "skillId": "aivo.geography.6.read-density-map",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Locate high and low concentration using dot density or an area-normalized shaded map; explain what one dot or shading interval represents.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "7",
+     "subDomain": "environment-society",
+     "universeEntry": "u.geography.aivo.environment-society.7.analyze-water-scarcity",
+     "skillId": "aivo.geography.7.analyze-water-scarcity",
+     "graphStatus": "reviewed",
+     "classification": "partial_loop",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For a named region, pair a rainfall or runoff measure with a population, infrastructure, or allocation measure and identify one physical and one human driver.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "bound pack lacks a full planner loop: geography-6-8-fall-2026:no_usable_content"
+     ],
+     "reviewedTeachingPacks": [
+      "geography-6-8-fall-2026"
+     ],
+     "boundPackIds": [
+      "geography-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "7",
+     "subDomain": "environment-society",
+     "universeEntry": "u.geography.aivo.environment-society.7.compare-energy-choices",
+     "skillId": "aivo.geography.7.compare-energy-choices",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Compare two sources at a common delivered-energy scale on cost, availability when needed, and one environmental effect; use an annotated comparison or AAC to justify a choice for a named setting.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "7",
+     "subDomain": "environment-society",
+     "universeEntry": "u.geography.aivo.environment-society.7.map-stakeholder-conflict",
+     "skillId": "aivo.geography.7.map-stakeholder-conflict",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Identify three stakeholders from case materials, record one documented interest and risk for each, and mark which groups lack decision authority or representation.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "7",
+     "subDomain": "human-systems",
+     "universeEntry": "u.geography.aivo.human-systems.7.compare-urbanization-rates",
+     "skillId": "aivo.geography.7.compare-urbanization-rates",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Calculate percentage-point change over equal periods for three countries, check their urban definitions, and connect one difference to a plausible driver from the sources.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "7",
+     "subDomain": "human-systems",
+     "universeEntry": "u.geography.aivo.human-systems.7.read-population-pyramid",
+     "skillId": "aivo.geography.7.read-population-pyramid",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Compare two age-group shares from a population pyramid, support a classification, and identify one likely planning issue without treating the current chart as a forecast.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "7",
+     "subDomain": "human-systems",
+     "universeEntry": "u.geography.aivo.human-systems.7.sort-economic-sectors",
+     "skillId": "aivo.geography.7.sort-economic-sectors",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Sort six job examples by activity and interpret a country's three-sector employment shares, distinguishing employment share from share of output.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "7",
+     "subDomain": "physical-systems",
+     "universeEntry": "u.geography.aivo.physical-systems.7.analyze-river-system",
+     "skillId": "aivo.geography.7.analyze-river-system",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Use profiles, channel photos, and sediment observations from source to mouth to identify one net erosion and one net deposition reach and support each with local evidence.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "7",
+     "subDomain": "physical-systems",
+     "universeEntry": "u.geography.aivo.physical-systems.7.explain-storm-formation",
+     "skillId": "aivo.geography.7.explain-storm-formation",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "On a given frontal diagram, show which air rises, mark cooling and condensation, and use supplied moisture or instability evidence to distinguish a likely storm from a front without one.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "7",
+     "subDomain": "physical-systems",
+     "universeEntry": "u.geography.aivo.physical-systems.7.predict-ecosystem-cascade",
+     "skillId": "aivo.geography.7.predict-ecosystem-cascade",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Given a supported food web and a predator decline, trace two effects, mark directions, and identify one assumption such as the absence of a replacement predator.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "7",
+     "subDomain": "places-regions",
+     "universeEntry": "u.geography.aivo.places-regions.7.compare-regions-data",
+     "skillId": "aivo.geography.7.compare-regions-data",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Prepare a table with comparable units or ratios for each topic; identify the strongest contrast by a stated criterion and point to the supporting values.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "7",
+     "subDomain": "places-regions",
+     "universeEntry": "u.geography.aivo.places-regions.7.explain-regional-identity",
+     "skillId": "aivo.geography.7.explain-regional-identity",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Link a dated example to an observed identity marker and show how at least one group or location within the region differs.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "7",
+     "subDomain": "places-regions",
+     "universeEntry": "u.geography.aivo.places-regions.7.test-region-claim",
+     "skillId": "aivo.geography.7.test-region-claim",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Choose a broad claim, compare values from at least three internal places using a consistent cutoff, and mark one supported area and one counterexample if present.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "7",
+     "subDomain": "uses-of-geography",
+     "universeEntry": "u.geography.aivo.uses-of-geography.7.analyze-border-change",
+     "skillId": "aivo.geography.7.analyze-border-change",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Mark a documented change on two aligned maps, cite the relevant treaty or event, and distinguish de facto control from a formal boundary where sources differ.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "7",
+     "subDomain": "uses-of-geography",
+     "universeEntry": "u.geography.aivo.uses-of-geography.7.evaluate-siting-decision",
+     "skillId": "aivo.geography.7.evaluate-siting-decision",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For a named project, map the site and two affected groups, then use a source to compare one benefit and one burden without inferring individual effects from area averages.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "7",
+     "subDomain": "uses-of-geography",
+     "universeEntry": "u.geography.aivo.uses-of-geography.7.propose-local-solution",
+     "skillId": "aivo.geography.7.propose-local-solution",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Use a dated observation and a location map or model to recommend a specific change; mark its expected service area and one group or site it could miss.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "7",
+     "subDomain": "world-in-spatial-terms",
+     "universeEntry": "u.geography.aivo.world-in-spatial-terms.7.explain-gps-location",
+     "skillId": "aivo.geography.7.explain-gps-location",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Use circles or spheres to show how known ranges constrain a position, then use labels or AAC to distinguish this simplified model from GPS positioning, where an additional signal lets the receiver estimate its clock offset.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "7",
+     "subDomain": "world-in-spatial-terms",
+     "universeEntry": "u.geography.aivo.world-in-spatial-terms.7.interpret-choropleth",
+     "skillId": "aivo.geography.7.interpret-choropleth",
+     "graphStatus": "reviewed",
+     "classification": "partial_loop",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Using a choropleth and its values, rank five areas on one rate, identify an outlier by a stated rule, and mark where a shared class conceals differences.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "bound pack lacks a full planner loop: geography-6-8-fall-2026:no_usable_content"
+     ],
+     "reviewedTeachingPacks": [
+      "geography-6-8-fall-2026"
+     ],
+     "boundPackIds": [
+      "geography-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "7",
+     "subDomain": "world-in-spatial-terms",
+     "universeEntry": "u.geography.aivo.world-in-spatial-terms.7.match-map-purpose",
+     "skillId": "aivo.geography.7.match-map-purpose",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Match an area-comparison and a constant-bearing navigation task to suitable projections and justify each choice with the preserved property and one trade-off.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "8",
+     "subDomain": "environment-society",
+     "universeEntry": "u.geography.aivo.environment-society.8.analyze-impact-data",
+     "skillId": "aivo.geography.8.analyze-impact-data",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Read a dated series with a policy or activity timeline, mark the direction and timing of a trend, and state one alternative driver or missing comparison.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "8",
+     "subDomain": "environment-society",
+     "universeEntry": "u.geography.aivo.environment-society.8.assess-technology-limits",
+     "skillId": "aivo.geography.8.assess-technology-limits",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For a documented desalination or drip-irrigation proposal, quantify or compare one water gain and one energy, cost, or waste burden from supplied data.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "8",
+     "subDomain": "environment-society",
+     "universeEntry": "u.geography.aivo.environment-society.8.compare-footprints",
+     "skillId": "aivo.geography.8.compare-footprints",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Compare totals and at least three components with matching units, periods, and population basis, and identify the component responsible for the largest absolute gap.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "8",
+     "subDomain": "human-systems",
+     "universeEntry": "u.geography.aivo.human-systems.8.analyze-industry-location",
+     "skillId": "aivo.geography.8.analyze-industry-location",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "From a named industry and two candidate places, weigh resource, labor, and transport access with three sourced indicators and highlight or name the strongest location factor with supporting evidence.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "8",
+     "subDomain": "human-systems",
+     "universeEntry": "u.geography.aivo.human-systems.8.map-migration-flows",
+     "skillId": "aivo.geography.8.map-migration-flows",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Use comparable counts to map at least two regional flows and support one economic reason and one safety-related reason while distinguishing stocks from flows.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "8",
+     "subDomain": "human-systems",
+     "universeEntry": "u.geography.aivo.human-systems.8.read-cultural-landscape",
+     "skillId": "aivo.geography.8.read-cultural-landscape",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "From photos or descriptions, mark two observable landscape clues, infer a plausible land use or public activity, and test it against a source that describes the place.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "8",
+     "subDomain": "physical-systems",
+     "universeEntry": "u.geography.aivo.physical-systems.8.analyze-hazard-patterns",
+     "skillId": "aivo.geography.8.analyze-hazard-patterns",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For one dated hazard record, compare event rates or mapped counts with coverage noted, identify a cluster, and connect it to a relevant plate, weather, or drainage feature.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "8",
+     "subDomain": "physical-systems",
+     "universeEntry": "u.geography.aivo.physical-systems.8.compare-climate-controls",
+     "skillId": "aivo.geography.8.compare-climate-controls",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Compare same-latitude sites using matched climate records and elevation, ocean-current, or coastal-distance data, then support one plausible mechanism for the observed difference.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "8",
+     "subDomain": "physical-systems",
+     "universeEntry": "u.geography.aivo.physical-systems.8.model-monsoon-cycle",
+     "skillId": "aivo.geography.8.model-monsoon-cycle",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For a selected monsoon region, use paired seasonal pressure and wind maps to draw different surface wind directions and link moisture transport to the regional rain pattern.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "8",
+     "subDomain": "places-regions",
+     "universeEntry": "u.geography.aivo.places-regions.8.analyze-region-change",
+     "skillId": "aivo.geography.8.analyze-region-change",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Use matched regional indicators and dated records to support two plausible drivers, and distinguish one structural shift from a short-lived change.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "8",
+     "subDomain": "places-regions",
+     "universeEntry": "u.geography.aivo.places-regions.8.compare-territory-views",
+     "skillId": "aivo.geography.8.compare-territory-views",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Using documented accounts and a common base map, mark overlap and difference, attach a reason to each definition, and label disputed claims as claims.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "8",
+     "subDomain": "places-regions",
+     "universeEntry": "u.geography.aivo.places-regions.8.profile-unfamiliar-region",
+     "skillId": "aivo.geography.8.profile-unfamiliar-region",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Create a profile with one supported finding per topic and identify one contrast inside the region or one limitation of the supplied data.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "8",
+     "subDomain": "uses-of-geography",
+     "universeEntry": "u.geography.aivo.uses-of-geography.8.argue-geographic-evidence",
+     "skillId": "aivo.geography.8.argue-geographic-evidence",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Attach three independently interpretable geographic facts to a specific claim and address one plausible competing explanation from the historical record.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "8",
+     "subDomain": "uses-of-geography",
+     "universeEntry": "u.geography.aivo.uses-of-geography.8.forecast-development-effects",
+     "skillId": "aivo.geography.8.forecast-development-effects",
+     "graphStatus": "reviewed",
+     "classification": "partial_loop",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Using a site plan and baseline maps or data, trace two likely changes across traffic, businesses, or housing and identify one assumption behind each.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "bound pack lacks a full planner loop: geography-6-8-fall-2026:no_usable_content"
+     ],
+     "reviewedTeachingPacks": [
+      "geography-6-8-fall-2026"
+     ],
+     "boundPackIds": [
+      "geography-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "8",
+     "subDomain": "uses-of-geography",
+     "universeEntry": "u.geography.aivo.uses-of-geography.8.simulate-planning-hearing",
+     "skillId": "aivo.geography.8.simulate-planning-hearing",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In a simulated or asynchronous hearing, submit a clear position with two relevant spatial facts and respond to one objection while respecting turn choices.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "8",
+     "subDomain": "world-in-spatial-terms",
+     "universeEntry": "u.geography.aivo.world-in-spatial-terms.8.build-thematic-map",
+     "skillId": "aivo.geography.8.build-thematic-map",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Map one comparable variable with appropriate symbols or rate classes, provide a legend and units, and verify at least two mapped areas against the input.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "8",
+     "subDomain": "world-in-spatial-terms",
+     "universeEntry": "u.geography.aivo.world-in-spatial-terms.8.combine-two-layers",
+     "skillId": "aivo.geography.8.combine-two-layers",
+     "graphStatus": "reviewed",
+     "classification": "partial_loop",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Align two layers at a common scale and unit, mark the intersection that satisfies a stated question, and note one mismatch in timing or geographic coverage if present.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "bound pack lacks a full planner loop: geography-6-8-fall-2026:no_usable_content"
+     ],
+     "reviewedTeachingPacks": [
+      "geography-6-8-fall-2026"
+     ],
+     "boundPackIds": [
+      "geography-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "8",
+     "subDomain": "world-in-spatial-terms",
+     "universeEntry": "u.geography.aivo.world-in-spatial-terms.8.critique-map-choices",
+     "skillId": "aivo.geography.8.critique-map-choices",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Use the underlying data or a second version to show how one palette, class break, or crop changes the reading; revise that choice and annotate or explain the difference.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-6-8-fall-2026"
+     ],
+     "templates": []
+    }
+   ]
+  },
+  {
+   "shard": "geography/9-12",
+   "subject": "geography",
+   "gradeGroup": "9-12",
+   "tutor": "atlas",
+   "owner": "curriculum-geography (subject specialist) with atlas renderer owner",
+   "rows": [
+    {
+     "subject": "geography",
+     "level": "9",
+     "subDomain": "environment-society",
+     "universeEntry": "u.geography.aivo.environment-society.9.analyze-exposure-inequity",
+     "skillId": "aivo.geography.9.analyze-exposure-inequity",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Using supplied estimates of exposed and total residents for two blocks and the underlying hazard overlay, compute the share exposed in each, compare the estimates and distinguish mapped exposure from observed health outcomes.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "9",
+     "subDomain": "environment-society",
+     "universeEntry": "u.geography.aivo.environment-society.9.evaluate-farm-systems",
+     "skillId": "aivo.geography.9.evaluate-farm-systems",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "From two comparable farm profiles with different strengths, compare harvest per hectare, one common soil measure and irrigation per hectare; mark or explain a recommendation and where the alternative scores better.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "9",
+     "subDomain": "environment-society",
+     "universeEntry": "u.geography.aivo.environment-society.9.explain-commons-problem",
+     "skillId": "aivo.geography.9.explain-commons-problem",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "From documented catch limits and stock estimates for one fishery, diagram how individual catch incentives can exceed renewal, then assess the rule against one recovery measure and one enforcement constraint.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "9",
+     "subDomain": "human-systems",
+     "universeEntry": "u.geography.aivo.human-systems.9.analyze-boundary-dispute",
+     "skillId": "aivo.geography.9.analyze-boundary-dispute",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "From two dated statements and a common map, mark the claimed extents and link each position to a feature such as a watershed, corridor, settlement, or resource without equating a mapped claim with legal recognition.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "9",
+     "subDomain": "human-systems",
+     "universeEntry": "u.geography.aivo.human-systems.9.apply-demographic-transition",
+     "skillId": "aivo.geography.9.apply-demographic-transition",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Given matched birth and death rates from more than one year for two countries, assign plausible stages with a trend for each and note when migration or a recent shock limits what the model says.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "9",
+     "subDomain": "human-systems",
+     "universeEntry": "u.geography.aivo.human-systems.9.trace-supply-chain",
+     "skillId": "aivo.geography.9.trace-supply-chain",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Using traceable records, draw a route with at least three countries, label what happens at each stop, and distinguish a documented stage from a gap in the records.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "9",
+     "subDomain": "physical-systems",
+     "universeEntry": "u.geography.aivo.physical-systems.9.analyze-biodiversity-gradient",
+     "skillId": "aivo.geography.9.analyze-biodiversity-gradient",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Using richness records for the same taxon and comparable survey effort, compare two latitudes, connect two candidate mechanisms to the records, and identify one region or group that weakens a blanket rule.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "9",
+     "subDomain": "physical-systems",
+     "universeEntry": "u.geography.aivo.physical-systems.9.explain-soil-formation",
+     "skillId": "aivo.geography.9.explain-soil-formation",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Given paired profiles with parent material and climate notes, compare two observable soil properties and trace each difference to a plausible process while naming a factor that is held similar or remains uncertain.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "9",
+     "subDomain": "physical-systems",
+     "universeEntry": "u.geography.aivo.physical-systems.9.trace-energy-circulation",
+     "skillId": "aivo.geography.9.trace-energy-circulation",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "On a latitude cross-section, mark relative solar heating, zones of rising and sinking air, and the direction of two surface wind belts in the correct hemispheres.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "9",
+     "subDomain": "places-regions",
+     "universeEntry": "u.geography.aivo.places-regions.9.critique-regionalization",
+     "skillId": "aivo.geography.9.critique-regionalization",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For a commonly used region and two possible grouping variables, compare the boundary each yields, then mark one clear fit and one disputed or mixed case.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "9",
+     "subDomain": "places-regions",
+     "universeEntry": "u.geography.aivo.places-regions.9.map-cultural-realms",
+     "skillId": "aivo.geography.9.map-cultural-realms",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "From two dated language, religion, or migration layers, propose two boundary placements, cite evidence for each, and mark one transition area rather than implying uniform communities.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "9",
+     "subDomain": "places-regions",
+     "universeEntry": "u.geography.aivo.places-regions.9.show-nested-regions",
+     "skillId": "aivo.geography.9.show-nested-regions",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Start with a town and label the larger areas that contain it, up to a worldwide view. Annotate one issue on two views to show a detail each view makes visible.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "9",
+     "subDomain": "uses-of-geography",
+     "universeEntry": "u.geography.aivo.uses-of-geography.9.apply-models-history",
+     "skillId": "aivo.geography.9.apply-models-history",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For a dated settlement or diffusion pattern, map a model's expected pattern against observed locations and use one fit and one exception to judge its explanatory value.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "9",
+     "subDomain": "uses-of-geography",
+     "universeEntry": "u.geography.aivo.uses-of-geography.9.build-future-scenarios",
+     "skillId": "aivo.geography.9.build-future-scenarios",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For one place with dated population, land, or service trends, produce two coherent scenarios with different assumptions and one measurable early signal for each.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "9",
+     "subDomain": "uses-of-geography",
+     "universeEntry": "u.geography.aivo.uses-of-geography.9.reframe-news-spatially",
+     "skillId": "aivo.geography.9.reframe-news-spatially",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "From a dated article and map, state a testable spatial question, mark the area directly described, and identify an affected group or nearby area whose data would help answer it.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "9",
+     "subDomain": "world-in-spatial-terms",
+     "universeEntry": "u.geography.aivo.world-in-spatial-terms.9.frame-spatial-question",
+     "skillId": "aivo.geography.9.frame-spatial-question",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Use a brief, annotated map or AAC to pose a local question with a bounded area and measurable outcome, then link two needed layers to their geographic units and roles.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "9",
+     "subDomain": "world-in-spatial-terms",
+     "universeEntry": "u.geography.aivo.world-in-spatial-terms.9.interpret-satellite-image",
+     "skillId": "aivo.geography.9.interpret-satellite-image",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Mark forest, cropland, and built land in a labeled-band image or accessible equivalent, use two visible cues, and flag one patch needing a ground reference.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "10",
+     "subDomain": "environment-society",
+     "universeEntry": "u.geography.aivo.environment-society.10.analyze-resource-dependence",
+     "skillId": "aivo.geography.10.analyze-resource-dependence",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Using a dated country series for commodity price or output, export share, and government revenue, identify one relevant change, trace its plausible budget or income channel, and identify an alternative explanation the series cannot exclude.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "10",
+     "subDomain": "environment-society",
+     "universeEntry": "u.geography.aivo.environment-society.10.classify-adapt-mitigate",
+     "skillId": "aivo.geography.10.classify-adapt-mitigate",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For two regional profiles and four response cards, classify each response by whether it changes harm, emissions or sinks, or both; support one placement in each region with a local constraint.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "10",
+     "subDomain": "environment-society",
+     "universeEntry": "u.geography.aivo.environment-society.10.evaluate-coastal-defense",
+     "skillId": "aivo.geography.10.evaluate-coastal-defense",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Given two shoreline sections and comparable cost, erosion, and habitat estimates, use the same criteria to compare a barrier and a living shoreline; show who or what remains exposed with the selected design.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "10",
+     "subDomain": "human-systems",
+     "universeEntry": "u.geography.aivo.human-systems.10.compare-urban-models",
+     "skillId": "aivo.geography.10.compare-urban-models",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Using one real city map, sketch the expected land uses from ring and sector models, compare at least two locations against one model's prediction, and mark one exception.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "10",
+     "subDomain": "human-systems",
+     "universeEntry": "u.geography.aivo.human-systems.10.project-population-change",
+     "skillId": "aivo.geography.10.project-population-change",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Using a population pyramid with stated fertility, survival, and migration assumptions, age cohorts forward ten years and connect two resulting age-group changes to separate service implications.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "10",
+     "subDomain": "physical-systems",
+     "universeEntry": "u.geography.aivo.physical-systems.10.analyze-coastal-processes",
+     "skillId": "aivo.geography.10.analyze-coastal-processes",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "From dated shoreline positions and wave, current, and sediment-source notes, mark one gain and loss, then support a plausible direction of sediment transport.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "10",
+     "subDomain": "physical-systems",
+     "universeEntry": "u.geography.aivo.physical-systems.10.diagram-cycle-coupling",
+     "skillId": "aivo.geography.10.diagram-cycle-coupling",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In a watershed diagram, connect a water movement to a carbon transfer or storage process and show two human changes, such as removing vegetation and draining peat, with arrows marking the direction of effect.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "10",
+     "subDomain": "physical-systems",
+     "universeEntry": "u.geography.aivo.physical-systems.10.explain-enso-effects",
+     "skillId": "aivo.geography.10.explain-enso-effects",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For one documented event, calculate or read seasonal anomalies for sites on two continents, annotate how each compares with the supplied Pacific-linked pattern, and identify one limit on attributing a local anomaly to that event.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "10",
+     "subDomain": "places-regions",
+     "universeEntry": "u.geography.aivo.places-regions.10.analyze-supranational-region",
+     "skillId": "aivo.geography.10.analyze-supranational-region",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "From a founding provision and comparable member data, link one shared rule to a benefit and identify one documented difference that strains cooperation.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "10",
+     "subDomain": "places-regions",
+     "universeEntry": "u.geography.aivo.places-regions.10.compare-mental-maps",
+     "skillId": "aivo.geography.10.compare-mental-maps",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "With consent and no private addresses, compare two sketches or place lists for the same public area, mark a shared feature and two differences, and support one interpretation with what participants said about their use of the place.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "10",
+     "subDomain": "places-regions",
+     "universeEntry": "u.geography.aivo.places-regions.10.probe-region-averages",
+     "skillId": "aivo.geography.10.probe-region-averages",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For one regional headline statistic, chart values for its districts, recompute the mean with the appropriate weighting, and name one area where the headline is misleading.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "10",
+     "subDomain": "uses-of-geography",
+     "universeEntry": "u.geography.aivo.uses-of-geography.10.conduct-field-survey",
+     "skillId": "aivo.geography.10.conduct-field-survey",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "At approved public locations or in a supplied field simulation, collect counts with equal observation windows and no identifiers, map comparable rates, and name one sampling limit.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "10",
+     "subDomain": "uses-of-geography",
+     "universeEntry": "u.geography.aivo.uses-of-geography.10.evaluate-policy-spatially",
+     "skillId": "aivo.geography.10.evaluate-policy-spatially",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For before-and-after service areas and consistent population records, compare access for two groups or neighborhoods and note one barrier that straight-line proximity cannot capture.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "10",
+     "subDomain": "uses-of-geography",
+     "universeEntry": "u.geography.aivo.uses-of-geography.10.run-site-selection",
+     "skillId": "aivo.geography.10.run-site-selection",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For public candidate locations, put criteria on comparable scales before weighting, show the ranking in a table or via AAC and rerun it after a plausible change to one weight.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "10",
+     "subDomain": "world-in-spatial-terms",
+     "universeEntry": "u.geography.aivo.world-in-spatial-terms.10.apply-buffer-analysis",
+     "skillId": "aivo.geography.10.apply-buffer-analysis",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Apply a 500-metre buffer using a suitable projected map or distance table, adopt a boundary rule, and tally homes once each with the rule recorded.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "10",
+     "subDomain": "world-in-spatial-terms",
+     "universeEntry": "u.geography.aivo.world-in-spatial-terms.10.classify-distribution-pattern",
+     "skillId": "aivo.geography.10.classify-distribution-pattern",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Label three point maps with matched scales, use relative positions as evidence, and give one testable explanation per map while separating a pattern from its cause.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "10",
+     "subDomain": "world-in-spatial-terms",
+     "universeEntry": "u.geography.aivo.world-in-spatial-terms.10.compare-density-totals",
+     "skillId": "aivo.geography.10.compare-density-totals",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Calculate people per square kilometre for several areas and find a ranking that changes from raw totals, then choose the measure that answers a stated question.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "11",
+     "subDomain": "environment-society",
+     "universeEntry": "u.geography.aivo.environment-society.11.audit-sustainability-claims",
+     "skillId": "aivo.geography.11.audit-sustainability-claims",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For a published index with disclosed components, reproduce one part of its score, identify one omitted impact, and show how an alternative measure could alter the comparison.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "11",
+     "subDomain": "environment-society",
+     "universeEntry": "u.geography.aivo.environment-society.11.model-land-scenarios",
+     "skillId": "aivo.geography.11.model-land-scenarios",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For a documented parcel and two plausible zoning layouts, use the same base map and horizon to estimate a water, habitat, and employment outcome for each; mark the assumptions behind the estimates.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "11",
+     "subDomain": "environment-society",
+     "universeEntry": "u.geography.aivo.environment-society.11.run-cost-benefit",
+     "skillId": "aivo.geography.11.run-cost-benefit",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Using a supplied schedule of benefits and costs, tally results by year and stakeholder, and show whether the choice changes when one uncertain value or discount assumption changes.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "11",
+     "subDomain": "human-systems",
+     "universeEntry": "u.geography.aivo.human-systems.11.analyze-urban-change",
+     "skillId": "aivo.geography.11.analyze-urban-change",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For a consistent district boundary, compare rents, incomes, and move-in or move-out measures across dates; annotate or describe one supported pattern and one distinction the data cannot make about displacement.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "11",
+     "subDomain": "human-systems",
+     "universeEntry": "u.geography.aivo.human-systems.11.assess-resource-geopolitics",
+     "skillId": "aivo.geography.11.assess-resource-geopolitics",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "From a verified resource map and country records, trace a dependency in each direction, then identify a physical or economic constraint on the government that controls access.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "11",
+     "subDomain": "human-systems",
+     "universeEntry": "u.geography.aivo.human-systems.11.evaluate-migration-policy",
+     "skillId": "aivo.geography.11.evaluate-migration-policy",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For a dated rule and a flow or outcome series, compare before and after measures with a relevant baseline or comparator; propose a change and identify an outside event that may have influenced the result.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "11",
+     "subDomain": "physical-systems",
+     "universeEntry": "u.geography.aivo.physical-systems.11.analyze-feedback-loops",
+     "skillId": "aivo.geography.11.analyze-feedback-loops",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For an ice-albedo diagram and a temperature-to-outgoing-infrared diagram, mark the direction of each link and show whether the final effect reinforces or counteracts the initial warming.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "11",
+     "subDomain": "physical-systems",
+     "universeEntry": "u.geography.aivo.physical-systems.11.evaluate-climate-evidence",
+     "skillId": "aivo.geography.11.evaluate-climate-evidence",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For instrumental temperature and ice-core records with metadata, rank their usefulness for a recent trend and for a long baseline, and justify the ranking with coverage and proxy limitations.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "11",
+     "subDomain": "physical-systems",
+     "universeEntry": "u.geography.aivo.physical-systems.11.model-hazard-risk",
+     "skillId": "aivo.geography.11.model-hazard-risk",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Apply a supplied scoring rule to two neighborhoods using probability, exposure, and vulnerability inputs; then vary one input and show whether the ranking changes.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "11",
+     "subDomain": "places-regions",
+     "universeEntry": "u.geography.aivo.places-regions.11.analyze-place-branding",
+     "skillId": "aivo.geography.11.analyze-place-branding",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Match two claims or themes in a city campaign to comparable local indicators, identify an omission or mismatch, and use an annotation or AAC to connect the campaign’s emphasis to its audience.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "11",
+     "subDomain": "places-regions",
+     "universeEntry": "u.geography.aivo.places-regions.11.debate-region-definition",
+     "skillId": "aivo.geography.11.debate-region-definition",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "From two proposed boundaries and a common set of layers, support one boundary with mapped features, acknowledge a group or area it splits, and answer one credible objection by brief, diagram, or AAC.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "11",
+     "subDomain": "places-regions",
+     "universeEntry": "u.geography.aivo.places-regions.11.diagram-regional-linkages",
+     "skillId": "aivo.geography.11.diagram-regional-linkages",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Draw separate flow lines for goods, people, and media from a comparable set of regional records, then identify a weak link using the scale and coverage of the data.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "11",
+     "subDomain": "uses-of-geography",
+     "universeEntry": "u.geography.aivo.uses-of-geography.11.critique-published-forecast",
+     "skillId": "aivo.geography.11.critique-published-forecast",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Identify one published model assumption and compare a prior projection with matched observed data; use a marked comparison table or AAC to explain whether the resulting error matters for the decision.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "11",
+     "subDomain": "uses-of-geography",
+     "universeEntry": "u.geography.aivo.uses-of-geography.11.design-geographic-inquiry",
+     "skillId": "aivo.geography.11.design-geographic-inquiry",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Outline a bounded spatial question in an annotated plan or AAC response, link a sampling decision and an analytical method to it, and specify one result that would weaken the proposed claim.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "11",
+     "subDomain": "uses-of-geography",
+     "universeEntry": "u.geography.aivo.uses-of-geography.11.test-historical-whatif",
+     "skillId": "aivo.geography.11.test-historical-whatif",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For a dated route or facility, map a feasible alternative using contemporary constraints, compare travel or access costs, and separate documented conditions from hypothetical effects.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "11",
+     "subDomain": "world-in-spatial-terms",
+     "universeEntry": "u.geography.aivo.world-in-spatial-terms.11.evaluate-map-bias",
+     "skillId": "aivo.geography.11.evaluate-map-bias",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Compare a published map with an alternative view or its source data, identify one design choice and the reading it overemphasizes, and make a defensible revision.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "11",
+     "subDomain": "world-in-spatial-terms",
+     "universeEntry": "u.geography.aivo.world-in-spatial-terms.11.join-attribute-data",
+     "skillId": "aivo.geography.11.join-attribute-data",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Join a district table using stable keys, report unmatched and duplicate records, and chart a rate using a denominator that describes the same area and period.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "12",
+     "subDomain": "environment-society",
+     "universeEntry": "u.geography.aivo.environment-society.12.defend-project-position",
+     "skillId": "aivo.geography.12.defend-project-position",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Assemble a decision brief from at least four attributable sources; attach a different relevant finding to the case for and against the proposal and answer one counterargument with evidence or a stated limitation.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "12",
+     "subDomain": "environment-society",
+     "universeEntry": "u.geography.aivo.environment-society.12.design-sustainability-plan",
+     "skillId": "aivo.geography.12.design-sustainability-plan",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For a community's published baseline, create a plan naming at least two measurable targets, a responsible party, a feasible action, a data source, and a reporting date for each.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "12",
+     "subDomain": "environment-society",
+     "universeEntry": "u.geography.aivo.environment-society.12.evaluate-global-agreement",
+     "skillId": "aivo.geography.12.evaluate-global-agreement",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For one agreement, contrast a commitment with documented implementation or outcomes, distinguish missing data from failure, and propose a change aimed at one identified shortfall.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "12",
+     "subDomain": "human-systems",
+     "universeEntry": "u.geography.aivo.human-systems.12.critique-development-indicators",
+     "skillId": "aivo.geography.12.critique-development-indicators",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Using matched years and units for at least three indicators in one country, annotate the conclusion each supports and one gap for each, including a distribution a national average conceals.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "12",
+     "subDomain": "human-systems",
+     "universeEntry": "u.geography.aivo.human-systems.12.forecast-urban-futures",
+     "skillId": "aivo.geography.12.forecast-urban-futures",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For a named metro, map a baseline and two demographic or employment trends, connect each forecast to a local land or service consequence, and mark one plausible alternative scenario.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "12",
+     "subDomain": "human-systems",
+     "universeEntry": "u.geography.aivo.human-systems.12.judge-cooperation-case",
+     "skillId": "aivo.geography.12.judge-cooperation-case",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For one documented cooperation case, identify a reciprocal benefit and a test of the agreement, then annotate or use AAC to explain whether reporting, enforcement, or a dispute procedure helped it hold.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "12",
+     "subDomain": "physical-systems",
+     "universeEntry": "u.geography.aivo.physical-systems.12.critique-model-forecast",
+     "skillId": "aivo.geography.12.critique-model-forecast",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "From a forecast with two scenarios or parameter settings, annotate one input that changed, compare a resulting output, and flag an unsupported use given the model’s scale or uncertainty.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "12",
+     "subDomain": "physical-systems",
+     "universeEntry": "u.geography.aivo.physical-systems.12.defend-risk-argument",
+     "skillId": "aivo.geography.12.defend-risk-argument",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Compare two hazards using three documented indicators drawn from distinct Earth systems, apply a stated ranking rule, and show how one uncertain input affects the case.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "12",
+     "subDomain": "physical-systems",
+     "universeEntry": "u.geography.aivo.physical-systems.12.synthesize-region-systems",
+     "skillId": "aivo.geography.12.synthesize-region-systems",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For a documented region, use maps or tables to support two linked process chains that together connect relief, climate, water, and ecosystems; mark one relationship that changes by season or elevation.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "12",
+     "subDomain": "places-regions",
+     "universeEntry": "u.geography.aivo.places-regions.12.argue-place-distinctiveness",
+     "skillId": "aivo.geography.12.argue-place-distinctiveness",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Compare a place with a named peer and support a specific difference using at least three attributable sources; reconcile one finding that is similar across the two places.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "12",
+     "subDomain": "places-regions",
+     "universeEntry": "u.geography.aivo.places-regions.12.construct-own-regions",
+     "skillId": "aivo.geography.12.construct-own-regions",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Use at least three variables at consistent units, document scaling and grouping rules, map the resulting regions, and show one boundary that shifts under another reasonable rule.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "12",
+     "subDomain": "places-regions",
+     "universeEntry": "u.geography.aivo.places-regions.12.forecast-region-futures",
+     "skillId": "aivo.geography.12.forecast-region-futures",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For a named region, connect at least two dated trends to conditional twenty-year outcomes and identify an early indicator or event that would support a different outcome.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "12",
+     "subDomain": "uses-of-geography",
+     "universeEntry": "u.geography.aivo.uses-of-geography.12.brief-decision-makers",
+     "skillId": "aivo.geography.12.brief-decision-makers",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Produce a plain-language brief, annotated map, or AAC presentation with one action, a referenced spatial finding, and a limitation relevant to the decision.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "12",
+     "subDomain": "uses-of-geography",
+     "universeEntry": "u.geography.aivo.uses-of-geography.12.run-capstone-inquiry",
+     "skillId": "aivo.geography.12.run-capstone-inquiry",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For a documented client or public audience, deliver the question, reproducible data and method notes, results tied to places, a justified recommendation, and one limitation.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "12",
+     "subDomain": "uses-of-geography",
+     "universeEntry": "u.geography.aivo.uses-of-geography.12.weigh-geospatial-ethics",
+     "skillId": "aivo.geography.12.weigh-geospatial-ethics",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For a location-data practice, map the collection and sharing steps, identify who could be recognized or harmed, and propose two practical safeguards with the decision trade-off for each.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "12",
+     "subDomain": "world-in-spatial-terms",
+     "universeEntry": "u.geography.aivo.world-in-spatial-terms.12.design-gis-workflow",
+     "skillId": "aivo.geography.12.design-gis-workflow",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Given a bounded question, specify datasets and keys, order the join, filter, or overlay operations, define an output, and include one validation step for units or missing records.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "12",
+     "subDomain": "world-in-spatial-terms",
+     "universeEntry": "u.geography.aivo.world-in-spatial-terms.12.present-spatial-findings",
+     "skillId": "aivo.geography.12.present-spatial-findings",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Prepare a short report, annotation set, or AAC briefing with two claims tied to specific mapped or tabulated values, plus a data limitation and text descriptions for visual evidence.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-9-12-fall-2026"
+     ],
+     "templates": []
+    }
+   ]
+  },
+  {
+   "shard": "geography/K-2",
+   "subject": "geography",
+   "gradeGroup": "K-2",
+   "tutor": "atlas",
+   "owner": "curriculum-geography (subject specialist) with atlas renderer owner",
+   "rows": [
+    {
+     "subject": "geography",
+     "level": "K",
+     "subDomain": "environment-society",
+     "universeEntry": "u.geography.aivo.environment-society.k.show-water-uses",
+     "skillId": "aivo.geography.k.show-water-uses",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Match three water-action cards to a cup, a wash basin, and a dry plant by pointing, placing, or device selection.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-k-fall-2026",
+      "geography-k2-fall-2026",
+      "geography-prek-fall-2026",
+      "geography-prek-protocols-fall-2026",
+      "atlas-geography-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "K",
+     "subDomain": "environment-society",
+     "universeEntry": "u.geography.aivo.environment-society.k.sort-reuse-throw",
+     "skillId": "aivo.geography.k.sort-reuse-throw",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Sort a clean jar, a usable scrap of paper, and two unusable-item pictures by placing or selecting the correct tray.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-k-fall-2026",
+      "geography-k2-fall-2026",
+      "geography-prek-fall-2026",
+      "geography-prek-protocols-fall-2026",
+      "atlas-geography-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "K",
+     "subDomain": "environment-society",
+     "universeEntry": "u.geography.aivo.environment-society.k.tend-class-garden",
+     "skillId": "aivo.geography.k.tend-class-garden",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "With adult support, place a seed in a prepared pot, match the water step to the pot, and pass the turn card when finished.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-k-fall-2026",
+      "geography-k2-fall-2026",
+      "geography-prek-fall-2026",
+      "geography-prek-protocols-fall-2026",
+      "atlas-geography-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "K",
+     "subDomain": "human-systems",
+     "universeEntry": "u.geography.aivo.human-systems.k.match-food-source",
+     "skillId": "aivo.geography.k.match-food-source",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Match milk to a dairy farm, an apple to an orchard, and bread to a bakery using picture or object cards.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-k-fall-2026",
+      "geography-k2-fall-2026",
+      "geography-prek-fall-2026",
+      "geography-prek-protocols-fall-2026",
+      "atlas-geography-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "K",
+     "subDomain": "human-systems",
+     "universeEntry": "u.geography.aivo.human-systems.k.sort-home-types",
+     "skillId": "aivo.geography.k.sort-home-types",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Sort pictured apartments and houses by a visible feature and match one to a familiar or teacher-supplied home without sharing a home address.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-k-fall-2026",
+      "geography-k2-fall-2026",
+      "geography-prek-fall-2026",
+      "geography-prek-protocols-fall-2026",
+      "atlas-geography-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "K",
+     "subDomain": "human-systems",
+     "universeEntry": "u.geography.aivo.human-systems.k.sort-transport-modes",
+     "skillId": "aivo.geography.k.sort-transport-modes",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Place a bus, ferry, and airplane model on their matching scene or select three paired symbols.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-k-fall-2026",
+      "geography-k2-fall-2026",
+      "geography-prek-fall-2026",
+      "geography-prek-protocols-fall-2026",
+      "atlas-geography-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "K",
+     "subDomain": "physical-systems",
+     "universeEntry": "u.geography.aivo.physical-systems.k.chart-daily-weather",
+     "skillId": "aivo.geography.k.chart-daily-weather",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Place one agreed weather symbol in the correct space on each of five observed days, using touch, point, or device selection.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-k-fall-2026",
+      "geography-k2-fall-2026",
+      "geography-prek-fall-2026",
+      "geography-prek-protocols-fall-2026",
+      "atlas-geography-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "K",
+     "subDomain": "physical-systems",
+     "universeEntry": "u.geography.aivo.physical-systems.k.sort-hot-cold-places",
+     "skillId": "aivo.geography.k.sort-hot-cold-places",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Sort four labeled or tactile scenes using a visible or supplied clue such as ice or a measured temperature; select one clue card.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-k-fall-2026",
+      "geography-k2-fall-2026",
+      "geography-prek-fall-2026",
+      "geography-prek-protocols-fall-2026",
+      "atlas-geography-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "K",
+     "subDomain": "physical-systems",
+     "universeEntry": "u.geography.aivo.physical-systems.k.sort-landform-water",
+     "skillId": "aivo.geography.k.sort-landform-water",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For four models or pictures, point to the named feature and place its marker with ground or water; use the feature marker rather than sorting the entire scene.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-k-fall-2026",
+      "geography-k2-fall-2026",
+      "geography-prek-fall-2026",
+      "geography-prek-protocols-fall-2026",
+      "atlas-geography-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "K",
+     "subDomain": "places-regions",
+     "universeEntry": "u.geography.aivo.places-regions.k.sort-land-water",
+     "skillId": "aivo.geography.k.sort-land-water",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Sort four scene cards by their main surface, including one of each with a small area of the other, by placement or selection.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-k-fall-2026",
+      "geography-k2-fall-2026",
+      "geography-prek-fall-2026",
+      "geography-prek-protocols-fall-2026",
+      "atlas-geography-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "K",
+     "subDomain": "places-regions",
+     "universeEntry": "u.geography.aivo.places-regions.k.spot-neighborhood-places",
+     "skillId": "aivo.geography.k.spot-neighborhood-places",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Select the matching photo or model for three named public places, using pictures with visible place clues and no home addresses.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-k-fall-2026",
+      "geography-k2-fall-2026",
+      "geography-prek-fall-2026",
+      "geography-prek-protocols-fall-2026",
+      "atlas-geography-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "K",
+     "subDomain": "places-regions",
+     "universeEntry": "u.geography.aivo.places-regions.k.touch-globe-land-water",
+     "skillId": "aivo.geography.k.touch-globe-land-water",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "On a colored or textured globe, identify two land points and two water points by touch, pointer, or selected symbols.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-k-fall-2026",
+      "geography-k2-fall-2026",
+      "geography-prek-fall-2026",
+      "geography-prek-protocols-fall-2026",
+      "atlas-geography-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "K",
+     "subDomain": "uses-of-geography",
+     "universeEntry": "u.geography.aivo.uses-of-geography.k.find-with-class-map",
+     "skillId": "aivo.geography.k.find-with-class-map",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Find a marked object in a safe classroom or tabletop setup by matching the map location and indicating the corresponding place.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-k-fall-2026",
+      "geography-k2-fall-2026",
+      "geography-prek-fall-2026",
+      "geography-prek-protocols-fall-2026",
+      "atlas-geography-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "K",
+     "subDomain": "uses-of-geography",
+     "universeEntry": "u.geography.aivo.uses-of-geography.k.move-story-route",
+     "skillId": "aivo.geography.k.move-story-route",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "From a short story with two stops, move a token in the correct order or select the matching map path.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-k-fall-2026",
+      "geography-k2-fall-2026",
+      "geography-prek-fall-2026",
+      "geography-prek-protocols-fall-2026",
+      "atlas-geography-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "K",
+     "subDomain": "uses-of-geography",
+     "universeEntry": "u.geography.aivo.uses-of-geography.k.sequence-daily-places",
+     "skillId": "aivo.geography.k.sequence-daily-places",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Arrange three picture cards from a supplied routine in time order and point to the place that comes next.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-k-fall-2026",
+      "geography-k2-fall-2026",
+      "geography-prek-fall-2026",
+      "geography-prek-protocols-fall-2026",
+      "atlas-geography-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "K",
+     "subDomain": "world-in-spatial-terms",
+     "universeEntry": "u.geography.aivo.world-in-spatial-terms.k.build-room-model",
+     "skillId": "aivo.geography.k.build-room-model",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Place three furniture pieces relative to fixed doorway or wall markers, or select their locations on a tactile plan.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-k-fall-2026",
+      "geography-k2-fall-2026",
+      "geography-prek-fall-2026",
+      "geography-prek-protocols-fall-2026",
+      "atlas-geography-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "K",
+     "subDomain": "world-in-spatial-terms",
+     "universeEntry": "u.geography.aivo.world-in-spatial-terms.k.follow-two-step-route",
+     "skillId": "aivo.geography.k.follow-two-step-route",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "With adult support or a model, indicate the first and second landmarks in order while traveling or moving a token.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-k-fall-2026",
+      "geography-k2-fall-2026",
+      "geography-prek-fall-2026",
+      "geography-prek-protocols-fall-2026",
+      "atlas-geography-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "K",
+     "subDomain": "world-in-spatial-terms",
+     "universeEntry": "u.geography.aivo.world-in-spatial-terms.k.place-beside-between",
+     "skillId": "aivo.geography.k.place-beside-between",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Place or select a target in three requested positions using stable reference objects and a modeled gesture if needed.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-k-fall-2026",
+      "geography-k2-fall-2026",
+      "geography-prek-fall-2026",
+      "geography-prek-protocols-fall-2026",
+      "atlas-geography-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "1",
+     "subDomain": "environment-society",
+     "universeEntry": "u.geography.aivo.environment-society.1.do-conservation-action",
+     "skillId": "aivo.geography.1.do-conservation-action",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Choose one action from picture cards and place a mark after each completed action across five class days, leaving a blank when it did not happen.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-prek-fall-2026",
+      "geography-prek-protocols-fall-2026",
+      "geography-k-fall-2026",
+      "geography-k2-fall-2026",
+      "atlas-geography-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "1",
+     "subDomain": "environment-society",
+     "universeEntry": "u.geography.aivo.environment-society.1.match-nature-materials",
+     "skillId": "aivo.geography.1.match-nature-materials",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Match an untreated wooden block, a wool swatch, and a clay cup to tree, sheep, and clay-source pictures by touch or selection.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-prek-fall-2026",
+      "geography-prek-protocols-fall-2026",
+      "geography-k-fall-2026",
+      "geography-k2-fall-2026",
+      "atlas-geography-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "1",
+     "subDomain": "environment-society",
+     "universeEntry": "u.geography.aivo.environment-society.1.show-weather-choices",
+     "skillId": "aivo.geography.1.show-weather-choices",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For a hot, rainy, and snowy scene, select suitable gear and match one feasible activity to each scene.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-prek-fall-2026",
+      "geography-prek-protocols-fall-2026",
+      "geography-k-fall-2026",
+      "geography-k2-fall-2026",
+      "atlas-geography-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "1",
+     "subDomain": "human-systems",
+     "universeEntry": "u.geography.aivo.human-systems.1.explain-towns-near-water",
+     "skillId": "aivo.geography.1.explain-towns-near-water",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "On a town-and-water model, place a picture for a plausible use such as boat travel or water supply at the water and match it to its reason card.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-prek-fall-2026",
+      "geography-prek-protocols-fall-2026",
+      "geography-k-fall-2026",
+      "geography-k2-fall-2026",
+      "atlas-geography-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "1",
+     "subDomain": "human-systems",
+     "universeEntry": "u.geography.aivo.human-systems.1.match-transport-trip",
+     "skillId": "aivo.geography.1.match-transport-trip",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For two picture trips with different distance or water constraints, select a workable vehicle and match a reason icon to one choice.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-prek-fall-2026",
+      "geography-prek-protocols-fall-2026",
+      "geography-k-fall-2026",
+      "geography-k2-fall-2026",
+      "atlas-geography-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "1",
+     "subDomain": "human-systems",
+     "universeEntry": "u.geography.aivo.human-systems.1.sort-goods-services",
+     "skillId": "aivo.geography.1.sort-goods-services",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Sort an apple, a shoe, a haircut, and a bus ride into goods and services by moving or selecting cards.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-prek-fall-2026",
+      "geography-prek-protocols-fall-2026",
+      "geography-k-fall-2026",
+      "geography-k2-fall-2026",
+      "atlas-geography-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "1",
+     "subDomain": "physical-systems",
+     "universeEntry": "u.geography.aivo.physical-systems.1.match-season-changes",
+     "skillId": "aivo.geography.1.match-season-changes",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For a supplied set of local seasonal scenes, match two characteristic clues and one activity per scene, with an option to place or select cards.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-prek-fall-2026",
+      "geography-prek-protocols-fall-2026",
+      "geography-k-fall-2026",
+      "geography-k2-fall-2026",
+      "atlas-geography-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "1",
+     "subDomain": "physical-systems",
+     "universeEntry": "u.geography.aivo.physical-systems.1.name-basic-landforms",
+     "skillId": "aivo.geography.1.name-basic-landforms",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Locate four features on a raised or picture map and trace or select the edge or shape that distinguishes an island from a lake.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-prek-fall-2026",
+      "geography-prek-protocols-fall-2026",
+      "geography-k-fall-2026",
+      "geography-k2-fall-2026",
+      "atlas-geography-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "1",
+     "subDomain": "physical-systems",
+     "universeEntry": "u.geography.aivo.physical-systems.1.observe-water-flow",
+     "skillId": "aivo.geography.1.observe-water-flow",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Mark a starting point, trace the downhill path after a small pour, and point to the low place where water collects.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-prek-fall-2026",
+      "geography-prek-protocols-fall-2026",
+      "geography-k-fall-2026",
+      "geography-k2-fall-2026",
+      "atlas-geography-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "1",
+     "subDomain": "places-regions",
+     "universeEntry": "u.geography.aivo.places-regions.1.compare-city-farm",
+     "skillId": "aivo.geography.1.compare-city-farm",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Place four supplied feature cards in appropriate scenes and point to a detail that supports one placement, allowing a justified match in both.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-prek-fall-2026",
+      "geography-prek-protocols-fall-2026",
+      "geography-k-fall-2026",
+      "geography-k2-fall-2026",
+      "atlas-geography-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "1",
+     "subDomain": "places-regions",
+     "universeEntry": "u.geography.aivo.places-regions.1.describe-own-place",
+     "skillId": "aivo.geography.1.describe-own-place",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Choose three accurate features of a familiar or supplied town and assemble a labeled picture row, tactile panel, or AAC response that shows each.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-prek-fall-2026",
+      "geography-prek-protocols-fall-2026",
+      "geography-k-fall-2026",
+      "geography-k2-fall-2026",
+      "atlas-geography-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "1",
+     "subDomain": "places-regions",
+     "universeEntry": "u.geography.aivo.places-regions.1.locate-town-state",
+     "skillId": "aivo.geography.1.locate-town-state",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "On a tactile or print map, point to or select the chosen town dot and trace or select the state that contains it.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-prek-fall-2026",
+      "geography-prek-protocols-fall-2026",
+      "geography-k-fall-2026",
+      "geography-k2-fall-2026",
+      "atlas-geography-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "1",
+     "subDomain": "uses-of-geography",
+     "universeEntry": "u.geography.aivo.uses-of-geography.1.compare-then-now-photos",
+     "skillId": "aivo.geography.1.compare-then-now-photos",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Pair a then-and-now photo using a stable feature, then mark one changed feature with a sticker, pointer, or device.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-prek-fall-2026",
+      "geography-prek-protocols-fall-2026",
+      "geography-k-fall-2026",
+      "geography-k2-fall-2026",
+      "atlas-geography-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "1",
+     "subDomain": "uses-of-geography",
+     "universeEntry": "u.geography.aivo.uses-of-geography.1.plan-playground-route",
+     "skillId": "aivo.geography.1.plan-playground-route",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "On an accessible playground map or model, show a route, select two landmarks in order, and confirm each with an adult-guided walk or token simulation.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-prek-fall-2026",
+      "geography-prek-protocols-fall-2026",
+      "geography-k-fall-2026",
+      "geography-k2-fall-2026",
+      "atlas-geography-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "1",
+     "subDomain": "uses-of-geography",
+     "universeEntry": "u.geography.aivo.uses-of-geography.1.site-class-item",
+     "skillId": "aivo.geography.1.site-class-item",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Place an item marker at a feasible site, then select a reason card about space, quiet, or access or trace an unobstructed path.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-prek-fall-2026",
+      "geography-prek-protocols-fall-2026",
+      "geography-k-fall-2026",
+      "geography-k2-fall-2026",
+      "atlas-geography-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "1",
+     "subDomain": "world-in-spatial-terms",
+     "universeEntry": "u.geography.aivo.world-in-spatial-terms.1.find-symbol-key",
+     "skillId": "aivo.geography.1.find-symbol-key",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Match three key symbols to features on an accessible map and point to or select each mapped location.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-prek-fall-2026",
+      "geography-prek-protocols-fall-2026",
+      "geography-k-fall-2026",
+      "geography-k2-fall-2026",
+      "atlas-geography-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "1",
+     "subDomain": "world-in-spatial-terms",
+     "universeEntry": "u.geography.aivo.world-in-spatial-terms.1.make-simple-map",
+     "skillId": "aivo.geography.1.make-simple-map",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Build or draw three symbols in recognizable positions and pair each with its matching object or label in a key.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-prek-fall-2026",
+      "geography-prek-protocols-fall-2026",
+      "geography-k-fall-2026",
+      "geography-k2-fall-2026",
+      "atlas-geography-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "1",
+     "subDomain": "world-in-spatial-terms",
+     "universeEntry": "u.geography.aivo.world-in-spatial-terms.1.use-left-right",
+     "skillId": "aivo.geography.1.use-left-right",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Take or trace a two-turn path, then place directional arrows in order for a partner; indicate turns from the traveler's facing direction.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-prek-fall-2026",
+      "geography-prek-protocols-fall-2026",
+      "geography-k-fall-2026",
+      "geography-k2-fall-2026",
+      "atlas-geography-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "2",
+     "subDomain": "environment-society",
+     "universeEntry": "u.geography.aivo.environment-society.2.find-resources-in-objects",
+     "skillId": "aivo.geography.2.find-resources-in-objects",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "On a labeled bike or other familiar object, point to three parts and connect them to supplied source cards, distinguishing natural rubber from a synthetic alternative if shown.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-prek-fall-2026",
+      "geography-prek-protocols-fall-2026",
+      "geography-k-fall-2026",
+      "geography-k2-fall-2026",
+      "atlas-geography-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "2",
+     "subDomain": "environment-society",
+     "universeEntry": "u.geography.aivo.environment-society.2.plan-class-saving",
+     "skillId": "aivo.geography.2.plan-class-saving",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Choose two feasible class changes by pointing to icons or selecting them with AAC, attach a tally symbol to each, and compare the two totals after five class days.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-prek-fall-2026",
+      "geography-prek-protocols-fall-2026",
+      "geography-k-fall-2026",
+      "geography-k2-fall-2026",
+      "atlas-geography-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "2",
+     "subDomain": "environment-society",
+     "universeEntry": "u.geography.aivo.environment-society.2.spot-land-changes",
+     "skillId": "aivo.geography.2.spot-land-changes",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In a matched photo pair, place markers on two changes such as a road or building and select a clue that distinguishes one from a seasonal change.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-prek-fall-2026",
+      "geography-prek-protocols-fall-2026",
+      "geography-k-fall-2026",
+      "geography-k2-fall-2026",
+      "atlas-geography-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "2",
+     "subDomain": "human-systems",
+     "universeEntry": "u.geography.aivo.human-systems.2.compare-culture-traditions",
+     "skillId": "aivo.geography.2.compare-culture-traditions",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Using a family-approved example or supplied story, select or present one practice, match a similar practice in a second documented example, and mark one feature they share.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-prek-fall-2026",
+      "geography-prek-protocols-fall-2026",
+      "geography-k-fall-2026",
+      "geography-k2-fall-2026",
+      "atlas-geography-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "2",
+     "subDomain": "human-systems",
+     "universeEntry": "u.geography.aivo.human-systems.2.explain-town-location",
+     "skillId": "aivo.geography.2.explain-town-location",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "On a picture map, mark where two routes meet and select a card for a reason people would stop, exchange goods, or build there.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-prek-fall-2026",
+      "geography-prek-protocols-fall-2026",
+      "geography-k-fall-2026",
+      "geography-k2-fall-2026",
+      "atlas-geography-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "2",
+     "subDomain": "human-systems",
+     "universeEntry": "u.geography.aivo.human-systems.2.trace-product-journey",
+     "skillId": "aivo.geography.2.trace-product-journey",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Arrange source, processing, sale, and home cards for a documented product and point to where its form changes.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-prek-fall-2026",
+      "geography-prek-protocols-fall-2026",
+      "geography-k-fall-2026",
+      "geography-k2-fall-2026",
+      "atlas-geography-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "2",
+     "subDomain": "physical-systems",
+     "universeEntry": "u.geography.aivo.physical-systems.2.demo-erosion-model",
+     "skillId": "aivo.geography.2.demo-erosion-model",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Mark a groove and a deposit on before-and-after tray pictures or the model itself; place arrows showing the direction of movement.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-prek-fall-2026",
+      "geography-prek-protocols-fall-2026",
+      "geography-k-fall-2026",
+      "geography-k2-fall-2026",
+      "atlas-geography-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "2",
+     "subDomain": "physical-systems",
+     "universeEntry": "u.geography.aivo.physical-systems.2.match-habitat-needs",
+     "skillId": "aivo.geography.2.match-habitat-needs",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Match three species cards to supplied habitat scenes and connect each to a correct need with water, food, or shelter icons as appropriate.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-prek-fall-2026",
+      "geography-prek-protocols-fall-2026",
+      "geography-k-fall-2026",
+      "geography-k2-fall-2026",
+      "atlas-geography-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "2",
+     "subDomain": "physical-systems",
+     "universeEntry": "u.geography.aivo.physical-systems.2.sequence-water-cycle",
+     "skillId": "aivo.geography.2.sequence-water-cycle",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Arrange four supplied water-cycle stages with arrows that return to the starting place and match the warming symbol to evaporation.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-prek-fall-2026",
+      "geography-prek-protocols-fall-2026",
+      "geography-k-fall-2026",
+      "geography-k2-fall-2026",
+      "atlas-geography-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "2",
+     "subDomain": "places-regions",
+     "universeEntry": "u.geography.aivo.places-regions.2.compare-two-communities",
+     "skillId": "aivo.geography.2.compare-two-communities",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Use matched city and rural community profiles to place one shared feature and two differences in a chart or sort, with each tied to a pictured or listed clue.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-prek-fall-2026",
+      "geography-prek-protocols-fall-2026",
+      "geography-k-fall-2026",
+      "geography-k2-fall-2026",
+      "atlas-geography-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "2",
+     "subDomain": "places-regions",
+     "universeEntry": "u.geography.aivo.places-regions.2.name-continents-oceans",
+     "skillId": "aivo.geography.2.name-continents-oceans",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Place seven continent labels and five ocean labels on the class globe or an accessible map using the agreed model of the world, through touch, symbol selection or AAC.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-prek-fall-2026",
+      "geography-prek-protocols-fall-2026",
+      "geography-k-fall-2026",
+      "geography-k2-fall-2026",
+      "atlas-geography-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "2",
+     "subDomain": "places-regions",
+     "universeEntry": "u.geography.aivo.places-regions.2.sort-community-types",
+     "skillId": "aivo.geography.2.sort-community-types",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Sort supplied examples using evidence such as building spacing or a location relative to a city, and select the supporting clue for one clear case.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-prek-fall-2026",
+      "geography-prek-protocols-fall-2026",
+      "geography-k-fall-2026",
+      "geography-k2-fall-2026",
+      "atlas-geography-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "2",
+     "subDomain": "uses-of-geography",
+     "universeEntry": "u.geography.aivo.uses-of-geography.2.ask-place-history",
+     "skillId": "aivo.geography.2.ask-place-history",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Ask or select two place-history questions for a consenting adult or provided interview, and share one answer by matching a quote, placing a picture, or using AAC.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-prek-fall-2026",
+      "geography-prek-protocols-fall-2026",
+      "geography-k-fall-2026",
+      "geography-k2-fall-2026",
+      "atlas-geography-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "2",
+     "subDomain": "uses-of-geography",
+     "universeEntry": "u.geography.aivo.uses-of-geography.2.sequence-place-changes",
+     "skillId": "aivo.geography.2.sequence-place-changes",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Order three dated or clue-rich scenes of one site and mark the earliest image and one visible or dated clue.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-prek-fall-2026",
+      "geography-prek-protocols-fall-2026",
+      "geography-k-fall-2026",
+      "geography-k2-fall-2026",
+      "atlas-geography-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "2",
+     "subDomain": "uses-of-geography",
+     "universeEntry": "u.geography.aivo.uses-of-geography.2.test-shorter-route",
+     "skillId": "aivo.geography.2.test-shorter-route",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Trace both map routes, compare lengths with equal steps or a strip, and confirm the shorter route in a supervised walk or scaled simulation.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-prek-fall-2026",
+      "geography-prek-protocols-fall-2026",
+      "geography-k-fall-2026",
+      "geography-k2-fall-2026",
+      "atlas-geography-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "2",
+     "subDomain": "world-in-spatial-terms",
+     "universeEntry": "u.geography.aivo.world-in-spatial-terms.2.locate-grid-square",
+     "skillId": "aivo.geography.2.locate-grid-square",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For three given grid addresses, locate the correct cells and identify one feature in a cell by touch, point, or device selection.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-prek-fall-2026",
+      "geography-prek-protocols-fall-2026",
+      "geography-k-fall-2026",
+      "geography-k2-fall-2026",
+      "atlas-geography-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "2",
+     "subDomain": "world-in-spatial-terms",
+     "universeEntry": "u.geography.aivo.world-in-spatial-terms.2.trace-neighborhood-route",
+     "skillId": "aivo.geography.2.trace-neighborhood-route",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Connect two marked destinations, record at least two turns in order, and confirm the arrow sequence leads to the end from the given start.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-prek-fall-2026",
+      "geography-prek-protocols-fall-2026",
+      "geography-k-fall-2026",
+      "geography-k2-fall-2026",
+      "atlas-geography-k2-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "geography",
+     "level": "2",
+     "subDomain": "world-in-spatial-terms",
+     "universeEntry": "u.geography.aivo.world-in-spatial-terms.2.use-cardinal-directions",
+     "skillId": "aivo.geography.2.use-cardinal-directions",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Use a labeled compass rose to select the main direction for three clearly aligned point pairs on a tactile or picture map.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "geography-prek-fall-2026",
+      "geography-prek-protocols-fall-2026",
+      "geography-k-fall-2026",
+      "geography-k2-fall-2026",
+      "atlas-geography-k2-starter"
+     ],
+     "templates": []
+    }
+   ]
+  }
+ ]
+}

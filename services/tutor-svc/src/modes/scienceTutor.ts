@@ -29,6 +29,8 @@ export const scienceTutor: TutorDefinition = defineTutor({
   gradeBands: ["PRE_K", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
   functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"],
   skillGraphRefs: [
+    // K12-5 PreK repair graph(s), owner-approved 2026-11-08.
+    "k12w5-prek-science",
     "prek-science-foundations",
     "ngss-k2-physical-science",
     "ngss-science-3-8",
@@ -38,6 +40,9 @@ export const scienceTutor: TutorDefinition = defineTutor({
   // Sprint 05: science-k-fall-2026 is the REAL hand-authored pack (5
   // activities); the previous ref pointed at the 3-activity template stub.
   defaultContentPackRefs: [
+    // K12-5: PRE_K-labelled pack(s) lead for PreK learners; the K-2 packs stay as
+    // the in-group fallback and are never relabelled as PreK.
+    "science-prek-fall-2026", "science-prek-protocols-fall-2026",
     "science-k-fall-2026",
     "science-k2-fall-2026",
     "science-3-5-fall-2026",
@@ -52,7 +57,7 @@ export const scienceTutor: TutorDefinition = defineTutor({
   // stays scaffold on the 0.1.0-draft foundations graph. Provenance +
   // ratification posture: docs/quality/tutor-k12-completion-program.md.
   coverageMatrix: {
-    PRE_K: "scaffold",
+    PRE_K: "authored",
     K: "authored",
     "1": "authored",
     "2": "authored",

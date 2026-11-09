@@ -1453,6 +1453,25 @@ jobs:
       - name: K12-3 draft item work order is valid and fresh
         run: node scripts/curriculum/k12-3-item-work-order.mjs --check
 
+      # K12-5: the objective-depth ledger joins universe → catalogue → bank →
+      # reviewed packs → templates → the REAL pack resolver and planner, so
+      # "taught" is never inferred from pack presence or template presence
+      # alone; the PreK review sheet is generated from the k12w5-prek graphs.
+      - name: K12-5 objective-depth ledger and work orders fresh
+        run: pnpm k12:depth:check
+
+      - name: K12-5 PreK specialist review sheet fresh
+        run: pnpm k12:prek-sheet:check
+
+      # K12-5: the PreK observation bank (adult-run protocols on the four-state
+      # ladder) and the protocol-derived PRE_K packs are both generated from
+      # scripts/curriculum/prek-observation/*.mjs; drift in either fails here.
+      - name: K12-5 PreK observation bank fresh and valid
+        run: pnpm k12:prek-bank:check
+
+      - name: K12-5 protocol-derived PreK packs fresh
+        run: pnpm k12:prek-packs:check
+
       - name: Lesson coverage register in sync
         run: node scripts/release/lesson-coverage-report.mjs --check
 

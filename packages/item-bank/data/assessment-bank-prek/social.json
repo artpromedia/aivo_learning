@@ -1,0 +1,906 @@
+{
+ "bankId": "assessment-bank-prek",
+ "subject": "social",
+ "items": [
+  {
+   "itemKey": "prek.obs.aivo.social.prek.back-and-forth-turns.e0.easier",
+   "skillId": "aivo.social.prek.back-and-forth-turns",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "social",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Facing a familiar adult about half a metre apart, roll a large ball and cheer each return.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Rolls the ball back for at least two exchanges.",
+    "criteria": [
+     "Independent: 2 exchanges with encouragement only.",
+     "Prompted: after 'roll it to me' and a tap on the ball.",
+     "Aim is not scored."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social.prek.back-and-forth-turns.e0.on_level",
+   "skillId": "aivo.social.prek.back-and-forth-turns",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "social",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Facing a partner about a metre apart, roll or push a large ball and cheer each turn.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "At least three exchanges.",
+    "criteria": [
+     "Independent: 3 exchanges with encouragement only.",
+     "Prompted: after 'roll it to me' and a tap on the ball.",
+     "Hand-under-hand roll is partner-assisted."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social.prek.back-and-forth-turns.e0.harder",
+   "skillId": "aivo.social.prek.back-and-forth-turns",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "social",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Facing a peer about a metre apart; the adult only watches.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Three exchanges with a peer.",
+    "criteria": [
+     "Independent: 3 exchanges with no adult word.",
+     "Prompted: after the adult says 'roll it to Sam'.",
+     "A peer partner is the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social.prek.caring-pretend-play.e0.easier",
+   "skillId": "aivo.social.prek.caring-pretend-play",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "social",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Model feeding a doll with a toy spoon, then hand the spoon and doll over and wait.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Feeds the doll with the spoon.",
+    "criteria": [
+     "Independent: a caring action performed after one model, no physical help.",
+     "Prompted: after the adult hands over the spoon and points to the doll's mouth.",
+     "Hand-under-hand is partner-assisted."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social.prek.caring-pretend-play.e0.on_level",
+   "skillId": "aivo.social.prek.caring-pretend-play",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "social",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Model one caring action (feed, pat, cover with a blanket) with a stuffed animal and wait.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Copies the action or does a different caring action.",
+    "criteria": [
+     "Independent: a caring action after one model, no physical help.",
+     "Prompted: after the spoon or blanket is handed over.",
+     "Any caring action counts, not only the modelled one."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social.prek.caring-pretend-play.e0.harder",
+   "skillId": "aivo.social.prek.caring-pretend-play",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "social",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Place a doll and props (spoon, blanket, bandage) in reach with no model and say 'baby is sad'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Performs a caring action without a model.",
+    "criteria": [
+     "Independent: a caring action with no model.",
+     "Prompted: after one action is modelled.",
+     "No model is the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social.prek.choose-between-two.e0.easier",
+   "skillId": "aivo.social.prek.choose-between-two",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "social",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Offer two real items, one a known favourite, and wait.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Reaches, points or looks at one.",
+    "criteria": [
+     "Independent: a clear choice with no cue on 3 of 4 offers.",
+     "Prompted: after the adult brings each item closer in turn.",
+     "The choice is honoured immediately and never scored."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social.prek.choose-between-two.e0.on_level",
+   "skillId": "aivo.social.prek.choose-between-two",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "social",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Offer two real items or two symbol cards (snack, song, activity) and wait.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Indicates one by pointing, reaching, gaze or placing a card.",
+    "criteria": [
+     "Independent: a clear choice with no cue on 3 of 4 offers.",
+     "Prompted: after each item is brought closer in turn.",
+     "Which item is chosen is never scored."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social.prek.choose-between-two.e0.harder",
+   "skillId": "aivo.social.prek.choose-between-two",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "social",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Offer two symbol cards for activities not in view (outside, music) and wait.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Chooses a symbol for something not present.",
+    "criteria": [
+     "Independent: a clear choice with no cue on 3 of 4 offers.",
+     "Prompted: after each card is brought closer.",
+     "Choosing from symbols alone is the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social.prek.cleanup-when-cued.e0.easier",
+   "skillId": "aivo.social.prek.cleanup-when-cued",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "social",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "One picture-labelled bin and two toys beside it. Start the clean-up song.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Both toys go in the bin.",
+    "criteria": [
+     "Independent: starts during the song and places toys with no further cue.",
+     "Prompted: after one toy is handed over and the bin tapped.",
+     "Carrying toys to a partner who places them counts."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social.prek.cleanup-when-cued.e0.on_level",
+   "skillId": "aivo.social.prek.cleanup-when-cued",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "social",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A picture-labelled bin and toys spread nearby. Start the clean-up song or signal.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "At least two toys placed in the bin.",
+    "criteria": [
+     "Independent: starts within the song and places toys with no further cue.",
+     "Prompted: after one toy is handed over and the bin tapped.",
+     "Hand-under-hand is partner-assisted."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social.prek.cleanup-when-cued.e0.harder",
+   "skillId": "aivo.social.prek.cleanup-when-cued",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "social",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Toys spread across the room, bin on the far side. Start the clean-up signal.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Toys carried across the room to the bin.",
+    "criteria": [
+     "Independent: starts and places toys with no further cue.",
+     "Prompted: after one toy is handed over.",
+     "Distance is the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social.prek.copy-slow-breathing.e0.easier",
+   "skillId": "aivo.social.prek.copy-slow-breathing",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "social",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Calm moment. Model 'smell the flower, blow the pinwheel' twice, then hold the pinwheel out.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Slow breaths that move the pinwheel.",
+    "criteria": [
+     "Independent: 3 breaths copied after the models only.",
+     "Prompted: with the adult breathing alongside and holding the pinwheel.",
+     "This records a learned strategy, not the child's calm."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social.prek.copy-slow-breathing.e0.on_level",
+   "skillId": "aivo.social.prek.copy-slow-breathing",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "social",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Calm moment. Model 'smell the flower, blow the pinwheel' once and hold the pinwheel out.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Three slow breaths shown by the pinwheel or a belly hand.",
+    "criteria": [
+     "Independent: 3 breaths after the first model only.",
+     "Prompted: with the adult breathing alongside.",
+     "Never observed during distress."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social.prek.copy-slow-breathing.e0.harder",
+   "skillId": "aivo.social.prek.copy-slow-breathing",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "social",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Calm moment. Show the 'flower and pinwheel' picture card without a model.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Three slow breaths from the picture alone.",
+    "criteria": [
+     "Independent: 3 breaths after the picture, no model.",
+     "Prompted: after one model.",
+     "The picture alone is the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social.prek.exchange-toy-play.e0.easier",
+   "skillId": "aivo.social.prek.exchange-toy-play",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "social",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Side-by-side play with a familiar adult who holds out a toy, then later holds out a hand.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Takes the offered toy and later hands one over.",
+    "criteria": [
+     "Independent: an exchange with no adult word or gesture beyond the offer.",
+     "Prompted: after 'give me one'.",
+     "The exchange, not a smile or look, is the evidence."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social.prek.exchange-toy-play.e0.on_level",
+   "skillId": "aivo.social.prek.exchange-toy-play",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "social",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Side-by-side play with a peer and a shared set of toys. Watch for exchanges.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Hands a toy to the peer or takes one the peer holds out, twice.",
+    "criteria": [
+     "Independent: an exchange with no adult word or gesture.",
+     "Prompted: after 'give one to Ana' or the peer is guided to offer.",
+     "Hand guided to give or take is partner-assisted."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social.prek.exchange-toy-play.e0.harder",
+   "skillId": "aivo.social.prek.exchange-toy-play",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "social",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Play with two peers and a limited set of toys. Watch for exchanges.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Exchanges with more than one peer.",
+    "criteria": [
+     "Independent: 2 exchanges with no adult word or gesture.",
+     "Prompted: after 'give one to Ana'.",
+     "Two peers and fewer toys are the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social.prek.favorite-activity-photo.e0.easier",
+   "skillId": "aivo.social.prek.favorite-activity-photo",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "social",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Offer two activity photos and ask 'which do you like?' on three separate days.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Points, reaches or looks at one each day.",
+    "criteria": [
+     "Independent: a choice made with no cue.",
+     "Prompted: after the adult holds each photo closer in turn.",
+     "Consistency across days is information, not a score."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social.prek.favorite-activity-photo.e0.on_level",
+   "skillId": "aivo.social.prek.favorite-activity-photo",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "social",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Offer a board of three or four activity photos and ask 'what do you like?' on three days.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "The same one or two photos chosen across days.",
+    "criteria": [
+     "Independent: a choice made with no cue.",
+     "Prompted: after two photos are offered at a time.",
+     "Eye gaze counts as pointing."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social.prek.favorite-activity-photo.e0.harder",
+   "skillId": "aivo.social.prek.favorite-activity-photo",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "social",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Offer a board of six activity photos and ask 'what do you like?' on three days.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "A choice from six, consistent across days.",
+    "criteria": [
+     "Independent: a choice made with no cue.",
+     "Prompted: after two photos at a time.",
+     "Six photos is the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social.prek.feeling-symbol-checkin.e0.easier",
+   "skillId": "aivo.social.prek.feeling-symbol-checkin",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "social",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "At check-in, offer happy and sad symbols plus 'don't know'. Ask 'how are you?'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Points to or places a symbol.",
+    "criteria": [
+     "Independent: a symbol chosen with no further cue.",
+     "Prompted: after the board is held closer.",
+     "The feeling chosen is never scored; using the symbol is the evidence."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social.prek.feeling-symbol-checkin.e0.on_level",
+   "skillId": "aivo.social.prek.feeling-symbol-checkin",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "social",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "At check-in, offer happy, sad and mad symbols plus 'something else' or 'don't know'. Ask 'how are you?'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "A symbol chosen to communicate.",
+    "criteria": [
+     "Independent: a symbol chosen with no further cue.",
+     "Prompted: after the board is held closer or two symbols offered.",
+     "Never scored right or wrong."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social.prek.feeling-symbol-checkin.e0.harder",
+   "skillId": "aivo.social.prek.feeling-symbol-checkin",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "social",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "At a non-routine moment (after outdoor play) offer the feeling board and ask 'how are you?'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Uses the board outside the check-in routine.",
+    "criteria": [
+     "Independent: a symbol chosen with no further cue.",
+     "Prompted: after two symbols are offered.",
+     "The new moment is the difficulty (transfer)."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social.prek.follow-safety-cue.e0.easier",
+   "skillId": "aivo.social.prek.follow-safety-cue",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "social",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A red stop sign posted at the classroom door with the adult standing beside it during transitions.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Stops before the sign and looks to the adult.",
+    "criteria": [
+     "Independent: stops at the sign on 3 of 4 approaches with no adult word.",
+     "Prompted: stops after 'stop sign' and a point.",
+     "An adult stays within reach; the sign is never the only safety measure."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social.prek.follow-safety-cue.e0.on_level",
+   "skillId": "aivo.social.prek.follow-safety-cue",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "social",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A red stop sign posted at a door or area edge; the adult is nearby but not at the sign.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Stops before the sign and looks to an adult.",
+    "criteria": [
+     "Independent: stops on 3 of 4 approaches with no adult word.",
+     "Prompted: after 'stop sign' and a point.",
+     "Adult's hand on the shoulder is partner-assisted."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social.prek.follow-safety-cue.e0.harder",
+   "skillId": "aivo.social.prek.follow-safety-cue",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "social",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "The stop sign posted at a new location (the gym door) the child has not seen it at.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Stops at the sign in the new place.",
+    "criteria": [
+     "Independent: stops on 3 of 4 approaches with no adult word.",
+     "Prompted: after 'stop sign' and a point.",
+     "The new location is the difficulty (transfer)."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social.prek.match-feeling-faces.e0.easier",
+   "skillId": "aivo.social.prek.match-feeling-faces",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "social",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A puppet shows a clear happy or sad face. Offer two photo cards and ask 'which is the same?'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Picks the card with the same feeling.",
+    "criteria": [
+     "Independent: 3 of 4 matches correct with no cue.",
+     "Prompted: correct after the adult names the feeling.",
+     "The child's own feeling is never asked."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social.prek.match-feeling-faces.e0.on_level",
+   "skillId": "aivo.social.prek.match-feeling-faces",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "social",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A puppet or book character shows happy, sad or mad. Offer three photo cards and ask 'which is the same?'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "The matching card picked by point, gaze or AAC.",
+    "criteria": [
+     "Independent: 3 of 4 correct with no cue.",
+     "Prompted: after the feeling is named.",
+     "Expression matching only."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social.prek.match-feeling-faces.e0.harder",
+   "skillId": "aivo.social.prek.match-feeling-faces",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "social",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A character shows happy, sad, mad or scared. Offer four photo cards and ask 'which is the same?'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Matches among four, including scared.",
+    "criteria": [
+     "Independent: 3 of 4 correct with no cue.",
+     "Prompted: after the feeling is named.",
+     "Four feelings is the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social.prek.point-to-feeling-child.e0.easier",
+   "skillId": "aivo.social.prek.point-to-feeling-child",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "social",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A photo of two children, one clearly happy and one clearly sad. Ask 'who looks sad?'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Points to or looks at the sad child.",
+    "criteria": [
+     "Independent: 3 of 4 correct with no cue.",
+     "Prompted: correct after the adult makes the expression.",
+     "No real classmate's feelings are judged."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social.prek.point-to-feeling-child.e0.on_level",
+   "skillId": "aivo.social.prek.point-to-feeling-child",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "social",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A photo of two or three children with different expressions. Ask who looks happy, sad or mad.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "The right child indicated for each feeling asked.",
+    "criteria": [
+     "Independent: 3 of 4 correct with no cue.",
+     "Prompted: after the adult makes the expression.",
+     "Photos show expressions only."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social.prek.point-to-feeling-child.e0.harder",
+   "skillId": "aivo.social.prek.point-to-feeling-child",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "social",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A photo of four children with different expressions. Ask about three feelings.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "The right child found among four.",
+    "criteria": [
+     "Independent: 3 of 4 correct with no cue.",
+     "Prompted: after the expression is modelled.",
+     "Four children is the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social.prek.respond-to-greeting.e0.easier",
+   "skillId": "aivo.social.prek.respond-to-greeting",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "social",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "At arrival, the child's favourite adult greets them by name, close and at eye level, and waits.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "A wave, nod, sign, sound, look or button press.",
+    "criteria": [
+     "Independent: responds to the greeting alone on 2 of 3 greetings.",
+     "Prompted: after the adult models a wave or taps the button.",
+     "Eye contact is not required."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social.prek.respond-to-greeting.e0.on_level",
+   "skillId": "aivo.social.prek.respond-to-greeting",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "social",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A familiar adult or peer greets the child by name and waits.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Any directed response within the child's own time.",
+    "criteria": [
+     "Independent: responds to the greeting alone on 2 of 3 greetings.",
+     "Prompted: after a modelled wave or a tap on the button.",
+     "Any directed response counts."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social.prek.respond-to-greeting.e0.harder",
+   "skillId": "aivo.social.prek.respond-to-greeting",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "social",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A less familiar adult (a visitor) greets the child by name and waits.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Responds to the less familiar greeter.",
+    "criteria": [
+     "Independent: responds to the greeting alone on 2 of 3 greetings.",
+     "Prompted: after a modelled wave.",
+     "The less familiar greeter is the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social.prek.return-dropped-toy.e0.easier",
+   "skillId": "aivo.social.prek.return-dropped-toy",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "social",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A familiar adult drops a toy right beside the child and says 'oh, I dropped it'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Picks up or pushes the toy toward the adult.",
+    "criteria": [
+     "Independent: toy returned after the pointing out only.",
+     "Prompted: after 'give it to me' and a gesture.",
+     "Hand guided to pass is partner-assisted."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social.prek.return-dropped-toy.e0.on_level",
+   "skillId": "aivo.social.prek.return-dropped-toy",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "social",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A peer drops a toy nearby; the adult points it out ('Look, Sam dropped the car').",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Picks up, pushes toward or points to the toy for the peer.",
+    "criteria": [
+     "Independent: returned after the adult's pointing out only.",
+     "Prompted: after 'give it to Sam' and a gesture.",
+     "Pointing to the toy for the peer counts."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social.prek.return-dropped-toy.e0.harder",
+   "skillId": "aivo.social.prek.return-dropped-toy",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "social",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A peer drops a toy nearby; the adult says nothing and waits.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Returns the toy without the adult pointing it out.",
+    "criteria": [
+     "Independent: returned with no adult word.",
+     "Prompted: after the adult points it out.",
+     "Noticing without a cue is the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social.prek.use-calm-space.e0.easier",
+   "skillId": "aivo.social.prek.use-calm-space",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "social",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "At a naturally occurring big feeling, hold out the child's favourite sensory tool and gesture to the calm space.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Reaches for the tool or moves toward the space.",
+    "criteria": [
+     "Independent: moves or reaches after the offer or gesture alone.",
+     "Prompted: after the adult walks alongside or places the tool in reach.",
+     "How long the feeling lasts is never scored."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social.prek.use-calm-space.e0.on_level",
+   "skillId": "aivo.social.prek.use-calm-space",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "social",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "At a naturally occurring big feeling, gesture to the calm space or hold out a sensory tool.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Moves toward the calm space or reaches for the tool.",
+    "criteria": [
+     "Independent: after the adult simply holds out the tool or gestures.",
+     "Prompted: after the adult walks alongside.",
+     "Nothing is staged; recorded as a strategy used."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social.prek.use-calm-space.e0.harder",
+   "skillId": "aivo.social.prek.use-calm-space",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "social",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "At a naturally occurring big feeling in a new room, with the calm space photo card shown.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Moves toward the calm space or asks for a tool from the card.",
+    "criteria": [
+     "Independent: after the card is shown alone.",
+     "Prompted: after the adult walks alongside.",
+     "The new room is the difficulty (transfer)."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social.prek.wait-with-sand-timer.e0.easier",
+   "skillId": "aivo.social.prek.wait-with-sand-timer",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "social",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "During play, start a very short sand glass (about ten seconds) and narrate 'the sand is going... almost your turn'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Stays near and takes the turn when the sand runs out.",
+    "criteria": [
+     "Independent: stays and takes the turn with narration only.",
+     "Prompted: stays with the adult also offering a squeeze toy or a hand.",
+     "Leaving and returning is information; the wait is never stretched."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social.prek.wait-with-sand-timer.e0.on_level",
+   "skillId": "aivo.social.prek.wait-with-sand-timer",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "social",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "During play, start a short sand glass (about thirty seconds) and narrate.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Stays near the activity and takes the turn when the sand runs out.",
+    "criteria": [
+     "Independent: stays and takes the turn with narration only.",
+     "Prompted: with a squeeze toy or a hand also offered.",
+     "The length is adjusted to the child, never extended as a test."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social.prek.wait-with-sand-timer.e0.harder",
+   "skillId": "aivo.social.prek.wait-with-sand-timer",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "social",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "During play, start the short sand glass and narrate only once at the start.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Stays with less narration and takes the turn when the sand runs out.",
+    "criteria": [
+     "Independent: stays and takes the turn with a single narration.",
+     "Prompted: with ongoing narration or a hand.",
+     "Less narration is the difficulty."
+    ]
+   }
+  }
+ ]
+}

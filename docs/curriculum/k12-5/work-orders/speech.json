@@ -1,0 +1,5834 @@
+{
+ "kind": "aivo.k12-5-work-orders-shard/1",
+ "subject": "speech",
+ "shards": [
+  {
+   "shard": "speech/3-5",
+   "subject": "speech",
+   "gradeGroup": "3-5",
+   "tutor": "echo",
+   "owner": "curriculum-speech (subject specialist) with echo renderer owner",
+   "rows": [
+    {
+     "subject": "speech",
+     "level": "3",
+     "subDomain": "aac",
+     "universeEntry": "u.speech.aivo.aac.3.add-word-endings",
+     "skillId": "aivo.speech.3.add-word-endings",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Builds AAC messages for one plural and one ongoing-action example, chooses the matching inflected forms, and checks that the endings change the intended meaning.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-3-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "3",
+     "subDomain": "aac",
+     "universeEntry": "u.speech.aivo.aac.3.ask-questions-device",
+     "skillId": "aivo.speech.3.ask-questions-device",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Builds two AAC questions with different question words for two pictured information gaps and identifies the answer each should get.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-3-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "3",
+     "subDomain": "aac",
+     "universeEntry": "u.speech.aivo.aac.3.stay-on-topic-turns",
+     "skillId": "aivo.speech.3.stay-on-topic-turns",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Uses AAC for two or three relevant turns, including one follow-up that responds to the partner's actual comment rather than repeating an opening.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-3-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "3",
+     "subDomain": "articulation-phonology",
+     "universeEntry": "u.speech.aivo.articulation-phonology.3.multisyllable-words",
+     "skillId": "aivo.speech.3.multisyllable-words",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Orders three- and four-syllable chunks in supplied course words by pointing, text, or AAC; in individualized speech practice produces a selected word with syllables in order.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-3-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "3",
+     "subDomain": "articulation-phonology",
+     "universeEntry": "u.speech.aivo.articulation-phonology.3.sounds-in-reading",
+     "skillId": "aivo.speech.3.sounds-in-reading",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Given accessible sound models, marks one example of each selected sound in a short passage. In consented SLP practice, may read or repeat selected words at the learner's own pace; sound production is assessed separately.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-3-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "3",
+     "subDomain": "articulation-phonology",
+     "universeEntry": "u.speech.aivo.articulation-phonology.3.tally-own-accuracy",
+     "skillId": "aivo.speech.3.tally-own-accuracy",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Matches three modeled examples to the target marker and uses a private tally for match or check-again; in approved practice, the learner and SLP can use their own attempts.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-3-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "3",
+     "subDomain": "expressive-language",
+     "universeEntry": "u.speech.ccss.sl-3-4",
+     "skillId": "ccss.ela.3.sl.4",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Organizes and presents a brief text, topic, or experience report through speech, sign, or AAC with an opening, a relevant fact, and a descriptive detail; uses own-pace pauses if helpful.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-3-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "3",
+     "subDomain": "expressive-language",
+     "universeEntry": "u.speech.ccss.sl-3-5",
+     "skillId": "ccss.ela.3.sl.5",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Records or assembles speech, AAC, or other accessible audio in meaningful phrases, and links a visual to a specific fact or detail; assesses phrasing from memory or an efficient strategy, at the learner's own pace.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-3-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "3",
+     "subDomain": "expressive-language",
+     "universeEntry": "u.speech.ccss.sl-3-6",
+     "skillId": "ccss.ela.3.sl.6",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For a brief answer and a fuller classroom explanation, selects the format that fits each and produces a complete sentence with a pertinent detail through speech, sign, text, or AAC.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-3-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "3",
+     "subDomain": "fluency",
+     "universeEntry": "u.speech.aivo.fluency.3.name-disfluency-types",
+     "skillId": "aivo.speech.3.name-disfluency-types",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Given approved fictional speech samples or accessible transcripts, identifies a repetition and a block or prolongation by matching each to its definition.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-3-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "3",
+     "subDomain": "fluency",
+     "universeEntry": "u.speech.aivo.fluency.3.phrase-pausing",
+     "skillId": "aivo.speech.3.phrase-pausing",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Uses slashes, AAC segments, signs, or optional speech to mark two meaningful phrase boundaries in a short retell; compares where a pause or segment helps.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-3-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "3",
+     "subDomain": "fluency",
+     "universeEntry": "u.speech.aivo.fluency.3.tools-in-answers",
+     "skillId": "aivo.speech.3.tools-in-answers",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Uses one optional pause, prepare card, speech tool, or AAC message to answer an on-topic question and identifies whether the support fit.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-3-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "3",
+     "subDomain": "pragmatics-social-communication",
+     "universeEntry": "u.speech.ccss.sl-3-1",
+     "skillId": "ccss.ela.3.sl.1",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Across discussion formats, contributes a prepared text-linked point and builds on a peer's idea with a relevant example through speech, sign, text, or AAC.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-3-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "3",
+     "subDomain": "pragmatics-social-communication",
+     "universeEntry": "u.speech.ccss.sl-3-1a",
+     "skillId": "ccss.ela.3.sl.1a",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Before a discussion, marks a detail from a read, heard, or otherwise accessible assigned text. During discussion, uses a preferred mode to connect that detail to relevant prior knowledge or an example.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-3-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "3",
+     "subDomain": "pragmatics-social-communication",
+     "universeEntry": "u.speech.ccss.sl-3-1b",
+     "skillId": "ccss.ela.3.sl.1b",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "During a group discussion uses the agreed turn cue in a preferred mode, keeps the contribution about the topic, and passes the floor with the group cue.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-3-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "3",
+     "subDomain": "pragmatics-social-communication",
+     "universeEntry": "u.speech.ccss.sl-3-1c",
+     "skillId": "ccss.ela.3.sl.1c",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Identifies a peer's point, makes a checking question, and adds a related example or comment using a preferred communication mode.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-3-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "3",
+     "subDomain": "pragmatics-social-communication",
+     "universeEntry": "u.speech.ccss.sl-3-1d",
+     "skillId": "ccss.ela.3.sl.1d",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Communicates a conclusion or understanding via speech, text, sign, or AAC and connects it to one specific contribution from the discussion.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-3-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "3",
+     "subDomain": "receptive-language",
+     "universeEntry": "u.speech.ccss.sl-3-2",
+     "skillId": "ccss.ela.3.sl.2",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Selects or communicates a main idea and links two accurate supporting details from a supplied accessible presentation with speech, sign, text, or AAC.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-3-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "3",
+     "subDomain": "receptive-language",
+     "universeEntry": "u.speech.ccss.sl-3-3",
+     "skillId": "ccss.ela.3.sl.3",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "After an accessible short talk, asks one on-topic question and answers another using a relevant elaboration through speech, sign, text, or AAC.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-3-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "3",
+     "subDomain": "voice",
+     "universeEntry": "u.speech.aivo.voice.3.breath-groups-reading",
+     "skillId": "aivo.speech.3.breath-groups-reading",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Marks two thought-group boundaries in a short passage and shares it with preferred speech, AAC segments, or model cards, choosing a stop or alternate mode if effort rises.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-3-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "3",
+     "subDomain": "voice",
+     "universeEntry": "u.speech.aivo.voice.3.vocal-care-checklist",
+     "skillId": "aivo.speech.3.vocal-care-checklist",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Uses a supplied or self-selected approved checklist to track two possible supports in sample or private entries and identifies one situation where either was useful.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-3-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "4",
+     "subDomain": "aac",
+     "universeEntry": "u.speech.aivo.aac.4.longer-conversations",
+     "skillId": "aivo.speech.4.longer-conversations",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Uses AAC in at least four connected turns, including two replies that pick up a new detail from the partner's previous message.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-3-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "4",
+     "subDomain": "aac",
+     "universeEntry": "u.speech.aivo.aac.4.retell-with-device",
+     "skillId": "aivo.speech.4.retell-with-device",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Builds three AAC messages for beginning, change, and outcome and delivers them in sequence with a time word or connector where useful.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-3-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "4",
+     "subDomain": "aac",
+     "universeEntry": "u.speech.aivo.aac.4.spell-missing-words",
+     "skillId": "aivo.speech.4.spell-missing-words",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In a practice message, identifies a missing symbol, enters the intended word through an accessible keyboard or alphabet board, and checks whether the partner recognizes it.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-3-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "4",
+     "subDomain": "articulation-phonology",
+     "universeEntry": "u.speech.aivo.articulation-phonology.4.fix-own-errors",
+     "skillId": "aivo.speech.4.fix-own-errors",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Identifies a mismatch in an example sentence independently and chooses to repeat, display, or rephrase the target; in approved own-speech practice the SLP can provide optional production examples.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-3-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "4",
+     "subDomain": "articulation-phonology",
+     "universeEntry": "u.speech.aivo.articulation-phonology.4.targets-in-retell",
+     "skillId": "aivo.speech.4.targets-in-retell",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In a three-event retell, identifies chosen sound examples in context using text, speech, sign, or AAC, or demonstrates individualized production in the linked sentences with an SLP.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-3-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "4",
+     "subDomain": "expressive-language",
+     "universeEntry": "u.speech.ccss.sl-4-4",
+     "skillId": "ccss.ela.4.sl.4",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Produces an own-pace report or retell with organized main points and supporting details, then uses an outline or audience check to verify the sequence through a preferred mode.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-3-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "4",
+     "subDomain": "expressive-language",
+     "universeEntry": "u.speech.ccss.sl-4-5",
+     "skillId": "ccss.ela.4.sl.5",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Selects or makes an accessible audio or visual element, adds it to a presentation at the relevant point, and explains how it reinforces a main idea.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-3-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "4",
+     "subDomain": "expressive-language",
+     "universeEntry": "u.speech.ccss.sl-4-6",
+     "skillId": "ccss.ela.4.sl.6",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Matches two settings to a fitting register and rewrites or delivers the same idea for the formal setting using a preferred mode without treating dialect as an error.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-3-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "4",
+     "subDomain": "fluency",
+     "universeEntry": "u.speech.aivo.fluency.4.easy-redo-after-stutter",
+     "skillId": "aivo.speech.4.easy-redo-after-stutter",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In a fictional or optional SLP-led exchange, identifies a moment when a redo may be useful, then selects or optionally demonstrates the gentle retry at their own pace.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-3-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "4",
+     "subDomain": "fluency",
+     "universeEntry": "u.speech.aivo.fluency.4.pullouts-in-conversation",
+     "skillId": "aivo.speech.4.pullouts-in-conversation",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Uses a model to identify the technique or, with assent and SLP supervision, tries it in a low-pressure conversation turn; selects another support if preferred.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-3-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "4",
+     "subDomain": "pragmatics-social-communication",
+     "universeEntry": "u.speech.ccss.sl-4-1",
+     "skillId": "ccss.ela.4.sl.1",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In partner, group, and teacher-led formats, makes a relevant contribution, connects one claim to a cited detail, and responds to a partner's reasoning through a preferred mode.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-3-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "4",
+     "subDomain": "pragmatics-social-communication",
+     "universeEntry": "u.speech.ccss.sl-4-1a",
+     "skillId": "ccss.ela.4.sl.1a",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Brings a source-linked detail from the assigned material and uses it alongside relevant prior knowledge to explain through a preferred mode whether a specific idea raised during discussion fits.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-3-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "4",
+     "subDomain": "pragmatics-social-communication",
+     "universeEntry": "u.speech.ccss.sl-4-1b",
+     "skillId": "ccss.ela.4.sl.1b",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Demonstrates an agreed participation routine and fulfills a specific accessible role such as inviting turns, tracking ideas, or summarizing, with a brief handoff.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-3-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "4",
+     "subDomain": "pragmatics-social-communication",
+     "universeEntry": "u.speech.ccss.sl-4-1c",
+     "skillId": "ccss.ela.4.sl.1c",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Using speech, sign, text, or AAC, asks and answers a specific follow-up and makes a comment that links to the peer's point and adds useful information.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-3-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "4",
+     "subDomain": "pragmatics-social-communication",
+     "universeEntry": "u.speech.ccss.sl-4-1d",
+     "skillId": "ccss.ela.4.sl.1d",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Summarizes at least two key ideas, then explains one personal understanding, change, or question tied to the discussion through a preferred mode.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-3-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "4",
+     "subDomain": "receptive-language",
+     "universeEntry": "u.speech.ccss.sl-4-2",
+     "skillId": "ccss.ela.4.sl.2",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Paraphrases a selected segment of an accessible presentation, preserving the relationship among its key details and distinguishing the new wording from a quotation.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-3-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "4",
+     "subDomain": "receptive-language",
+     "universeEntry": "u.speech.ccss.sl-4-3",
+     "skillId": "ccss.ela.4.sl.3",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In a supplied talk, maps a particular point to one reason and one supporting detail using arrows, speech, text, or AAC.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-3-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "4",
+     "subDomain": "voice",
+     "universeEntry": "u.speech.aivo.voice.4.project-with-breath",
+     "skillId": "aivo.speech.4.project-with-breath",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In a room simulation, chooses an approved comfortable voice cue, a closer position, a microphone, or AAC output and checks whether the back-row listener can get the message.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-3-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "4",
+     "subDomain": "voice",
+     "universeEntry": "u.speech.aivo.voice.4.spot-vocal-fatigue",
+     "skillId": "aivo.speech.4.spot-vocal-fatigue",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "From two supplied voice scenarios, identifies an observable or reported tiredness cue and selects an approved rest or communication option without diagnosing a cause.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-3-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "5",
+     "subDomain": "aac",
+     "universeEntry": "u.speech.aivo.aac.5.add-own-words",
+     "skillId": "aivo.speech.5.add-own-words",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "With an approved mock or learner-authorized device setup, selects a personally useful word, chooses a meaningful symbol and location, and confirms it works in a message.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-3-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "5",
+     "subDomain": "aac",
+     "universeEntry": "u.speech.aivo.aac.5.answer-in-class",
+     "skillId": "aivo.speech.5.answer-in-class",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In two distinct subject prompts, uses AAC to send an answer and one relevant reason, number, or text detail that supports it.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-3-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "5",
+     "subDomain": "aac",
+     "universeEntry": "u.speech.aivo.aac.5.speed-up-messages",
+     "skillId": "aivo.speech.5.speed-up-messages",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Builds the same intended AAC message with and without a preferred stored phrase or prediction tool, checks its meaning, and compares the number of selections without timing the learner.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-3-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "5",
+     "subDomain": "articulation-phonology",
+     "universeEntry": "u.speech.aivo.articulation-phonology.5.academic-word-clarity",
+     "skillId": "aivo.speech.5.academic-word-clarity",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Marks difficult clusters and syllable boundaries in two course terms; chooses speech, text, or AAC to share each term and repairs a mistaken interpretation if needed.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-3-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "5",
+     "subDomain": "articulation-phonology",
+     "universeEntry": "u.speech.aivo.articulation-phonology.5.targets-in-conversation",
+     "skillId": "aivo.speech.5.targets-in-conversation",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Uses selected target words across several self-paced conversational turns, identifying their sounds through text or AAC or practicing selected productions with an SLP; checks one listener interpretation.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-3-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "5",
+     "subDomain": "expressive-language",
+     "universeEntry": "u.speech.ccss.sl-5-4",
+     "skillId": "ccss.ela.5.sl.4",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Presents an own-pace report or opinion through a preferred mode with a logical sequence and at least two facts or details that clearly support the main point.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-3-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "5",
+     "subDomain": "expressive-language",
+     "universeEntry": "u.speech.ccss.sl-5-5",
+     "skillId": "ccss.ela.5.sl.5",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Includes at least two complementary accessible media elements and identifies what each clarifies about the main idea, such as a relationship and an example.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-3-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "5",
+     "subDomain": "expressive-language",
+     "universeEntry": "u.speech.ccss.sl-5-6",
+     "skillId": "ccss.ela.5.sl.6",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Shares the same accurate idea in two contexts, uses fitting formal-English language choices when called for, and identifies two changes without judging home language varieties.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-3-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "5",
+     "subDomain": "fluency",
+     "universeEntry": "u.speech.aivo.fluency.5.face-avoided-words",
+     "skillId": "aivo.speech.5.face-avoided-words",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Using fictional examples or a private list, identifies one avoided word or situation and selects a voluntary action, which may include supported use of the word in a low-risk context with assent.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-3-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "5",
+     "subDomain": "fluency",
+     "universeEntry": "u.speech.aivo.fluency.5.strategies-in-reports",
+     "skillId": "aivo.speech.5.strategies-in-reports",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Selects an own-pace tool such as planned pauses, a phrase card, or AAC, shares a coherent report, and identifies one place where the tool helped the message reach the group.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-3-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "5",
+     "subDomain": "pragmatics-social-communication",
+     "universeEntry": "u.speech.ccss.sl-5-1",
+     "skillId": "ccss.ela.5.sl.1",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Across paired, group, and teacher-led settings, states a source-linked point, responds directly to another view, and contributes an example or question that helps the group advance.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-3-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "5",
+     "subDomain": "pragmatics-social-communication",
+     "universeEntry": "u.speech.ccss.sl-5-1a",
+     "skillId": "ccss.ela.5.sl.1a",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Uses a prepared detail from assigned material and relevant background knowledge, distinguishing the sources, to show how they support, limit, or complicate a claim made in discussion through a preferred mode.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-3-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "5",
+     "subDomain": "pragmatics-social-communication",
+     "universeEntry": "u.speech.ccss.sl-5-1b",
+     "skillId": "ccss.ela.5.sl.1b",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Applies agreed turn and topic routines, completes an assigned accessible role, and makes a handoff that lets a new group member continue the work.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-3-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "5",
+     "subDomain": "pragmatics-social-communication",
+     "universeEntry": "u.speech.ccss.sl-5-1c",
+     "skillId": "ccss.ela.5.sl.1c",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Asks and answers specific questions, then links a follow-up comment to prior remarks and contributes a new pertinent fact or example via a preferred mode.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-3-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "5",
+     "subDomain": "pragmatics-social-communication",
+     "universeEntry": "u.speech.ccss.sl-5-1d",
+     "skillId": "ccss.ela.5.sl.1d",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Summarizes key points from more than one contributor and draws a conclusion that follows from them, marking which points support it through text, speech, sign, or AAC.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-3-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "5",
+     "subDomain": "receptive-language",
+     "universeEntry": "u.speech.ccss.sl-5-2",
+     "skillId": "ccss.ela.5.sl.2",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Creates a concise summary of a supplied accessible source, retains the central idea and the essential supporting details, and omits one interesting but nonessential detail.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-3-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "5",
+     "subDomain": "receptive-language",
+     "universeEntry": "u.speech.ccss.sl-5-3",
+     "skillId": "ccss.ela.5.sl.3",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Summarizes at least two points from a supplied talk and makes a claim-to-support map that distinguishes a reason from an example or evidence through a preferred mode.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-3-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "5",
+     "subDomain": "voice",
+     "universeEntry": "u.speech.aivo.voice.5.plan-for-loud-events",
+     "skillId": "aivo.speech.5.plan-for-loud-events",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For a chosen loud event, plans one setup change and one alternate output, then describes or records what worked after a voluntary practice or simulated trial.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-3-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "5",
+     "subDomain": "voice",
+     "universeEntry": "u.speech.aivo.voice.5.vary-pitch-loudness",
+     "skillId": "aivo.speech.5.vary-pitch-loudness",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Highlights two important details in a short presentation with comfortable pitch or loudness change, AAC emphasis, text, or visual cues; checks which detail an audience member noticed.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-3-fall-2026"
+     ],
+     "templates": []
+    }
+   ]
+  },
+  {
+   "shard": "speech/6-8",
+   "subject": "speech",
+   "gradeGroup": "6-8",
+   "tutor": "echo",
+   "owner": "curriculum-speech (subject specialist) with echo renderer owner",
+   "rows": [
+    {
+     "subject": "speech",
+     "level": "6",
+     "subDomain": "aac",
+     "universeEntry": "u.speech.aivo.aac.6.join-group-discussion",
+     "skillId": "aivo.speech.6.join-group-discussion",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Sends two on-topic AAC messages in one group discussion, one contributing a new point and one addressing a peer's prior message.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-6-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "6",
+     "subDomain": "aac",
+     "universeEntry": "u.speech.aivo.aac.6.mix-stored-and-fresh",
+     "skillId": "aivo.speech.6.mix-stored-and-fresh",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Chooses a stored AAC greeting and composes a new reply that addresses what a partner just said, from memory or an efficient strategy, at the learner's own pace.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-6-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "6",
+     "subDomain": "aac",
+     "universeEntry": "u.speech.aivo.aac.6.use-all-modes",
+     "skillId": "aivo.speech.6.use-all-modes",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In two context examples, selects an effective mode for each and demonstrates one intentional switch when the setting or partner changes.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-6-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "6",
+     "subDomain": "articulation-phonology",
+     "universeEntry": "u.speech.aivo.articulation-phonology.6.clear-group-presenting",
+     "skillId": "aivo.speech.6.clear-group-presenting",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In an own-pace group presentation, marks two likely challenging terms, uses a preferred clarity support for each, and checks a partner's interpretation of one term.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-6-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "6",
+     "subDomain": "articulation-phonology",
+     "universeEntry": "u.speech.aivo.articulation-phonology.6.review-own-recording",
+     "skillId": "aivo.speech.6.review-own-recording",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "From a supplied or opt-in recording, locates two words for clarification and practices an accessible repair; an SLP may separately check selected speech-production targets.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-6-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "6",
+     "subDomain": "expressive-language",
+     "universeEntry": "u.speech.ccss.sl-6-4",
+     "skillId": "ccss.ela.6.sl.4",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Presents a claim and relevant details in a planned sequence, highlights a key idea, and checks audience access using speech, sign, text, AAC, or an agreed attention cue, with eye contact optional.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-6-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "6",
+     "subDomain": "expressive-language",
+     "universeEntry": "u.speech.ccss.sl-6-5",
+     "skillId": "ccss.ela.6.sl.5",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Adds a labeled display and a second accessible medium, such as a captioned clip, to a short presentation; identifies a specific detail each helps the audience understand.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-6-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "6",
+     "subDomain": "expressive-language",
+     "universeEntry": "u.speech.ccss.sl-6-6",
+     "skillId": "ccss.ela.6.sl.6",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Composes or delivers two versions of a message and identifies two appropriate formal-English choices for the public version in a preferred mode, without treating home dialect as an error.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-6-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "6",
+     "subDomain": "fluency",
+     "universeEntry": "u.speech.aivo.fluency.6.resist-time-pressure",
+     "skillId": "aivo.speech.6.resist-time-pressure",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In a low-pressure simulation, chooses a wait request, pause, or AAC tool and completes the intended message from memory or an efficient strategy, at the learner's own pace.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-6-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "6",
+     "subDomain": "fluency",
+     "universeEntry": "u.speech.aivo.fluency.6.self-disclosure-line",
+     "skillId": "aivo.speech.6.self-disclosure-line",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Composes an optional disclosure and a support-only version in a preferred mode, then selects which to use in a fictional introduction without being required to disclose.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-6-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "6",
+     "subDomain": "pragmatics-social-communication",
+     "universeEntry": "u.speech.ccss.sl-6-1",
+     "skillId": "ccss.ela.6.sl.1",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Explains a position on a grade 6 text or issue in a partner exchange, then connects it to someone else's idea in a small group and gives a relevant reason in a teacher-guided discussion through speech, sign, text, or AAC.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-6-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "6",
+     "subDomain": "pragmatics-social-communication",
+     "universeEntry": "u.speech.ccss.sl-6-1a",
+     "skillId": "ccss.ela.6.sl.1a",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Studies supplied material, locates relevant evidence, and uses it explicitly to probe a discussion claim in a preferred communication mode.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-6-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "6",
+     "subDomain": "pragmatics-social-communication",
+     "universeEntry": "u.speech.ccss.sl-6-1b",
+     "skillId": "ccss.ela.6.sl.1b",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Follows a participation agreement during an accessible discussion and helps the group record an observable outcome, an assignment for anyone who needs a role, and a flexible point to check progress.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-6-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "6",
+     "subDomain": "pragmatics-social-communication",
+     "universeEntry": "u.speech.ccss.sl-6-1c",
+     "skillId": "ccss.ela.6.sl.1c",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Asks one focused question, responds to another with relevant elaboration, and ties the added detail to the class text or issue using a preferred mode.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-6-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "6",
+     "subDomain": "pragmatics-social-communication",
+     "universeEntry": "u.speech.ccss.sl-6-1d",
+     "skillId": "ccss.ela.6.sl.1d",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Accurately paraphrases two key views in an accessible mode and identifies a substantive point of difference without assigning a view to the wrong speaker.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-6-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "6",
+     "subDomain": "receptive-language",
+     "universeEntry": "u.speech.ccss.sl-6-2",
+     "skillId": "ccss.ela.6.sl.2",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Interprets an accurate point from two media sources and explains what each contributes to understanding the issue through a preferred mode.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-6-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "6",
+     "subDomain": "receptive-language",
+     "universeEntry": "u.speech.ccss.sl-6-3",
+     "skillId": "ccss.ela.6.sl.3",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Maps a talk's main position and at least two supporting points, marking which point has a stated reason or source and which point has no support in the talk.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-6-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "6",
+     "subDomain": "voice",
+     "universeEntry": "u.speech.aivo.voice.6.track-voice-habits",
+     "skillId": "aivo.speech.6.track-voice-habits",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Compares one week of sample or opt-in entries on water opportunities, rest, and perceived comfort, and identifies a recurring pattern without attributing cause.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-6-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "6",
+     "subDomain": "voice",
+     "universeEntry": "u.speech.aivo.voice.6.warmup-before-performing",
+     "skillId": "aivo.speech.6.warmup-before-performing",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Builds and models a short approved preparation sequence using comfortable hums or pitch movement if chosen, or presents the sequence visually and chooses a nonvoiced preparation option.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-6-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "7",
+     "subDomain": "aac",
+     "universeEntry": "u.speech.aivo.aac.7.jokes-and-opinions",
+     "skillId": "aivo.speech.7.jokes-and-opinions",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Uses AAC to send one chosen joke and one reasoned opinion in suitable contexts, then makes an optional follow-up if the partner did not get the intended meaning.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-6-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "7",
+     "subDomain": "aac",
+     "universeEntry": "u.speech.aivo.aac.7.match-message-style",
+     "skillId": "aivo.speech.7.match-message-style",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Builds a casual and a formal AAC version of the same request, identifying one change in greeting, wording, or detail appropriate to each recipient.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-6-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "7",
+     "subDomain": "aac",
+     "universeEntry": "u.speech.aivo.aac.7.preload-key-messages",
+     "skillId": "aivo.speech.7.preload-key-messages",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For two predictable situations, selects and stores or models two learner-chosen AAC messages and retrieves one in an own-pace practice exchange, with an option to personalize it.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-6-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "7",
+     "subDomain": "articulation-phonology",
+     "universeEntry": "u.speech.aivo.articulation-phonology.7.all-day-carryover",
+     "skillId": "aivo.speech.7.all-day-carryover",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Uses a private or sample log with three distinct check-ins to record whether an agreed speech or multimodal cue conveyed the intended words and identifies one setting where a repair helped.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-6-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "7",
+     "subDomain": "articulation-phonology",
+     "universeEntry": "u.speech.aivo.articulation-phonology.7.formal-precision",
+     "skillId": "aivo.speech.7.formal-precision",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Marks two potentially unclear terms, presents them through speech, text, or AAC in an own-pace announcement, and checks whether a partner identifies each one accurately.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-6-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "7",
+     "subDomain": "expressive-language",
+     "universeEntry": "u.speech.ccss.sl-7-4",
+     "skillId": "ccss.ela.7.sl.4",
+     "graphStatus": "legacy",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Presents one claim from a supplied project using two pertinent findings and links each finding to the claim through speech, sign, or an AAC device.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-6-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "7",
+     "subDomain": "expressive-language",
+     "universeEntry": "u.speech.ccss.sl-7-4",
+     "skillId": "ccss.ela.7.sl.4.delivery",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Delivers a focused finding through an accessible mode, signals at least one key point using wording, a visual cue, AAC emphasis, or optional eye contact, and checks whether the audience understood it.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-6-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "7",
+     "subDomain": "expressive-language",
+     "universeEntry": "u.speech.ccss.sl-7-5",
+     "skillId": "ccss.ela.7.sl.5",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Pairs a captioned or otherwise accessible media element with a visual display in a presentation, positions both near the finding they support, and identifies what each adds to the audience's understanding.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-6-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "7",
+     "subDomain": "expressive-language",
+     "universeEntry": "u.speech.ccss.sl-7-6",
+     "skillId": "ccss.ela.7.sl.6",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Communicates one explanation in two different contexts, uses formal-English wording when called for, and identifies an audience-driven change in style and detail.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-6-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "7",
+     "subDomain": "fluency",
+     "universeEntry": "u.speech.aivo.fluency.7.reduce-secondaries",
+     "skillId": "aivo.speech.7.reduce-secondaries",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "With an SLP, identifies one self-reported effort cue in a consented or fictional example and selects a comfort or access support if desired; no visible behavior is scored for reduction.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-6-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "7",
+     "subDomain": "fluency",
+     "universeEntry": "u.speech.aivo.fluency.7.strategy-phone-calls",
+     "skillId": "aivo.speech.7.strategy-phone-calls",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In an approved mock call, uses a planned pause, clarification cue, captions, text, or AAC, and describes perceived effort and whether the message got through without rating speech speed.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-6-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "7",
+     "subDomain": "pragmatics-social-communication",
+     "universeEntry": "u.speech.ccss.sl-7-1",
+     "skillId": "ccss.ela.7.sl.1",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Across partner, small-group, and teacher-led discussion, contributes a source-linked point and adapts one answer in response to a peer's substantive question or example.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-6-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "7",
+     "subDomain": "pragmatics-social-communication",
+     "universeEntry": "u.speech.ccss.sl-7-1a",
+     "skillId": "ccss.ela.7.sl.1a",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Brings two relevant details from reading or research, identifies their sources, and uses one to probe or refine an idea heard in the discussion.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-6-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "7",
+     "subDomain": "pragmatics-social-communication",
+     "universeEntry": "u.speech.ccss.sl-7-1b",
+     "skillId": "ccss.ela.7.sl.1b",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Uses an agreed participation routine during an accessible discussion, marks a contribution or role on the group's tracker, and names the next action after comparing progress with the group's flexible checkpoints.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-6-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "7",
+     "subDomain": "pragmatics-social-communication",
+     "universeEntry": "u.speech.ccss.sl-7-1c",
+     "skillId": "ccss.ela.7.sl.1c",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Uses a preferred mode to ask a detail-seeking question, responds to another idea with an observation, and explicitly relates it to the discussion focus.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-6-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "7",
+     "subDomain": "pragmatics-social-communication",
+     "universeEntry": "u.speech.ccss.sl-7-1d",
+     "skillId": "ccss.ela.7.sl.1d",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Accurately acknowledges a peer's new information and explains an evidence-based revision or reason for retaining the original view through a preferred mode.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-6-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "7",
+     "subDomain": "receptive-language",
+     "universeEntry": "u.speech.ccss.sl-7-2",
+     "skillId": "ccss.ela.7.sl.2",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Identifies the central idea and specific details from two accessible media formats, comparing how the formats or details clarify different aspects of one issue.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-6-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "7",
+     "subDomain": "receptive-language",
+     "universeEntry": "u.speech.ccss.sl-7-3",
+     "skillId": "ccss.ela.7.sl.3",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Maps a speaker's claim and reasoning, evaluates one piece of evidence for relevance and sufficiency, and indicates whether a reasoning link holds using a preferred mode.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-6-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "7",
+     "subDomain": "voice",
+     "universeEntry": "u.speech.aivo.voice.7.hear-own-strain",
+     "skillId": "aivo.speech.7.hear-own-strain",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In a fictional or optional consented sample, locates a change in sound such as roughness or breathiness and identifies a suitable break, access option, or adult support from supplied choices.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-6-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "7",
+     "subDomain": "voice",
+     "universeEntry": "u.speech.aivo.voice.7.switch-voice-modes",
+     "skillId": "aivo.speech.7.switch-voice-modes",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In two simulated contexts, chooses a comfortable voice, amplifier, alternate output, or closer positioning, and checks whether the listener can access each message.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-6-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "8",
+     "subDomain": "aac",
+     "universeEntry": "u.speech.aivo.aac.8.enter-conversations",
+     "skillId": "aivo.speech.8.enter-conversations",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In a group practice conversation, chooses an accessible attention signal, identifies an agreed entry point, and adds a relevant AAC turn without a time limit.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-6-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "8",
+     "subDomain": "aac",
+     "universeEntry": "u.speech.aivo.aac.8.present-with-device",
+     "skillId": "aivo.speech.8.present-with-device",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Shares prepared AAC segments with an opening and finding, then adjusts a pause or playback cue after an audience check, without a speech-rate score.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-6-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "8",
+     "subDomain": "articulation-phonology",
+     "universeEntry": "u.speech.aivo.articulation-phonology.8.rate-own-intelligibility",
+     "skillId": "aivo.speech.8.rate-own-intelligibility",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Uses sample or opt-in recordings from two check-ins and listener feedback to identify a repeated missed detail, then chooses a suitable target pattern or repair with an SLP if relevant.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-6-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "8",
+     "subDomain": "articulation-phonology",
+     "universeEntry": "u.speech.aivo.articulation-phonology.8.repair-for-strangers",
+     "skillId": "aivo.speech.8.repair-for-strangers",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In two mock interactions with a consenting unfamiliar partner, restates or displays a misheard word through speech, spelling, or AAC and checks that the partner now identifies it.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-6-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "8",
+     "subDomain": "expressive-language",
+     "universeEntry": "u.speech.ccss.sl-8-4",
+     "skillId": "ccss.ela.8.sl.4",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Presents a claim, sound reasoning, and relevant evidence through a preferred mode; emphasizes a key point and verifies audience access with optional eye contact or another agreed cue.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-6-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "8",
+     "subDomain": "expressive-language",
+     "universeEntry": "u.speech.ccss.sl-8-5",
+     "skillId": "ccss.ela.8.sl.5",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Places a visual display where it clarifies evidence and a second accessible medium where it calls attention to a key part of the claim. Explains what each contributes and supplies text alternatives or captions as needed.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-6-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "8",
+     "subDomain": "expressive-language",
+     "universeEntry": "u.speech.ccss.sl-8-6",
+     "skillId": "ccss.ela.8.sl.6",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Presents or composes a qualified claim for two audiences, chooses fitting formal English for the designated context, and verifies that the same meaning is retained in both versions.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-6-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "8",
+     "subDomain": "fluency",
+     "universeEntry": "u.speech.aivo.fluency.8.chart-own-sample",
+     "skillId": "aivo.speech.8.chart-own-sample",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Uses fictional or opt-in private samples from two check-ins to mark examples of repetition, prolongation, or blocking and chart counts for observation without a reduction target.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-6-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "8",
+     "subDomain": "fluency",
+     "universeEntry": "u.speech.aivo.fluency.8.request-accommodation",
+     "skillId": "aivo.speech.8.request-accommodation",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For a supplied or chosen task, identifies an access barrier, drafts or sends a specific request through speech, note, sign, or AAC, and proposes a fallback if needed.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-6-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "8",
+     "subDomain": "pragmatics-social-communication",
+     "universeEntry": "u.speech.ccss.sl-8-1",
+     "skillId": "ccss.ela.8.sl.1",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Uses a preferred mode to connect two viewpoints about a grade 8 text or issue and make a proposal supported by evidence, carrying that reasoning from a partner exchange to a small group and then to a teacher-guided discussion.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-6-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "8",
+     "subDomain": "pragmatics-social-communication",
+     "universeEntry": "u.speech.ccss.sl-8-1a",
+     "skillId": "ccss.ela.8.sl.1a",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Prepares identified evidence from reading or research and uses it during discussion to test a specific alternative or reflect on what remains uncertain.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-6-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "8",
+     "subDomain": "pragmatics-social-communication",
+     "universeEntry": "u.speech.ccss.sl-8-1b",
+     "skillId": "ccss.ela.8.sl.1b",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Follows the group's participation agreement, records progress toward a shared outcome at flexible checkpoints, and shows how the group's agreed decision method produced the final choice through a preferred mode.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-6-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "8",
+     "subDomain": "pragmatics-social-communication",
+     "universeEntry": "u.speech.ccss.sl-8-1c",
+     "skillId": "ccss.ela.8.sl.1c",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Identifies contributions from at least two participants, asks a connecting question, and responds with one relevant observation or evidence detail in a preferred mode.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-6-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "8",
+     "subDomain": "pragmatics-social-communication",
+     "universeEntry": "u.speech.ccss.sl-8-1d",
+     "skillId": "ccss.ela.8.sl.1d",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Accurately acknowledges another person's evidence, then qualifies the scope of a position or justifies retaining it with a reason that directly addresses the new evidence.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-6-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "8",
+     "subDomain": "receptive-language",
+     "universeEntry": "u.speech.ccss.sl-8-2",
+     "skillId": "ccss.ela.8.sl.2",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Analyzes two differently formatted sources on one issue, identifies the purpose or possible social, commercial, or political motive for each, and supports each inference with an observable source cue.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-6-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "8",
+     "subDomain": "receptive-language",
+     "universeEntry": "u.speech.ccss.sl-8-3",
+     "skillId": "ccss.ela.8.sl.3",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Identifies the claim and reasoning, evaluates evidence for relevance and sufficiency, and points to one irrelevant detail with a clear reason it does not support the claim.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-6-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "8",
+     "subDomain": "voice",
+     "universeEntry": "u.speech.aivo.voice.8.ride-voice-change",
+     "skillId": "aivo.speech.8.ride-voice-change",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Uses an approved example to describe one possible pubertal voice change without assuming it happens to everyone, then chooses a comfortable pitch, break, text, or AAC alternative in a simulated situation.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-6-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "8",
+     "subDomain": "voice",
+     "universeEntry": "u.speech.aivo.voice.8.safe-cheering",
+     "skillId": "aivo.speech.8.safe-cheering",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In a mock event, chooses an accessible cheering method, uses an approved comfortable voice cue if voicing, and signals when they would rest or switch methods.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-6-fall-2026"
+     ],
+     "templates": []
+    }
+   ]
+  },
+  {
+   "shard": "speech/9-12",
+   "subject": "speech",
+   "gradeGroup": "9-12",
+   "tutor": "echo",
+   "owner": "curriculum-speech (subject specialist) with echo renderer owner",
+   "rows": [
+    {
+     "subject": "speech",
+     "level": "9",
+     "subDomain": "aac",
+     "universeEntry": "u.speech.aivo.aac.9.explain-own-system",
+     "skillId": "aivo.speech.9.explain-own-system",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Uses their preferred AAC or multimodal system to demonstrate one way they send a message, then indicates a specific partner support such as asking before assisting or waiting for a reply.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-9-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "9",
+     "subDomain": "aac",
+     "universeEntry": "u.speech.aivo.aac.9.organize-own-pages",
+     "skillId": "aivo.speech.9.organize-own-pages",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Rearranges two frequently used words on a mock page or learner-approved editable copy while preserving useful navigation patterns, then locates the words and uses them to complete a practice message.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-9-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "9",
+     "subDomain": "articulation-phonology",
+     "universeEntry": "u.speech.aivo.articulation-phonology.9.intelligible-presentation",
+     "skillId": "aivo.speech.9.intelligible-presentation",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In a brief low-stakes presentation, a consenting unfamiliar listener identifies the central point and two key details from speech or multimodal output; the learner repairs a missed detail with a preferred support.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-9-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "9",
+     "subDomain": "articulation-phonology",
+     "universeEntry": "u.speech.aivo.articulation-phonology.9.pace-technical-terms",
+     "skillId": "aivo.speech.9.pace-technical-terms",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Marks all syllable chunks in two supplied course terms and then presents the terms with intelligible chunking by speech or demonstrates their divisions with AAC or syllable markers; no elapsed-time criterion.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-9-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "9",
+     "subDomain": "expressive-language",
+     "universeEntry": "u.speech.ccss-ela.sl-9-10-4",
+     "skillId": "ccss.ela.sl.9-10.4",
+     "graphStatus": "legacy",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Presents a finding and evidence in a sequence the audience can follow, uses pauses or AAC pacing, and checks understanding by an agreed gesture, text, AAC or another chosen cue. Eye contact is optional.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-9-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "9",
+     "subDomain": "expressive-language",
+     "universeEntry": "u.speech.ccss-ela.sl-9-10-4",
+     "skillId": "ccss.ela.sl.9-10.4.adaptation",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Creates two accessible presentation outlines from the same findings, selects evidence appropriate to each purpose and audience, and demonstrates one deliberate change in order, level of detail, or style.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-9-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "9",
+     "subDomain": "expressive-language",
+     "universeEntry": "u.speech.ccss-ela.sl-9-10-5",
+     "skillId": "ccss.ela.sl.9-10.5",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Adds one captioned digital graphic, short clip, or equivalent with accessible text, then identifies the finding or reasoning step it clarifies and explains why it belongs at that point.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-9-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "9",
+     "subDomain": "expressive-language",
+     "universeEntry": "u.speech.ccss-ela.sl-9-10-6",
+     "skillId": "ccss.ela.sl.9-10.6",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Presents or composes the same idea in two formats through speech, sign, text, or AAC and identifies at least two style or language choices made for the formal setting without treating home dialect as an error.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-9-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "9",
+     "subDomain": "fluency",
+     "universeEntry": "u.speech.aivo.fluency.9.speak-in-debate",
+     "skillId": "aivo.speech.9.speak-in-debate",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In a low-pressure discussion, takes a turn from memory or an efficient strategy, at the learner's own pace, and offers a position with one reason through speech, sign, text, or AAC. Chooses a support such as preparation, a pause, or an access cue.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-9-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "9",
+     "subDomain": "fluency",
+     "universeEntry": "u.speech.aivo.fluency.9.voluntary-stuttering",
+     "skillId": "aivo.speech.9.voluntary-stuttering",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In an SLP-led, assent-based session, identifies the purpose of the modeled technique and, if they choose to practice, demonstrates it at their own pace; a learner who declines identifies a different support without penalty.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-9-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "9",
+     "subDomain": "pragmatics-social-communication",
+     "universeEntry": "u.speech.ccss-ela.sl-9-10-1",
+     "skillId": "ccss.ela.sl.9-10.1",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In paired, small-group and facilitated discussions of a grade-band text, starts or extends a thread with a claim and reason and connects a response to a peer's actual point through speech, sign, text, or AAC.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-9-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "9",
+     "subDomain": "pragmatics-social-communication",
+     "universeEntry": "u.speech.ccss-ela.sl-9-10-1a",
+     "skillId": "ccss.ela.sl.9-10.1a",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Uses an identified source from prep to introduce a finding or quotation, explains its connection to the topic, and poses a focused follow-up through a preferred mode.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-9-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "9",
+     "subDomain": "pragmatics-social-communication",
+     "universeEntry": "u.speech.ccss-ela.sl-9-10-1b",
+     "skillId": "ccss.ela.sl.9-10.1b",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Before the discussion, co-creates an agreement naming what the group will decide or produce, who will handle each task and when the group will check progress. Marks a way to take a turn or request a change using an accessible channel.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-9-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "9",
+     "subDomain": "pragmatics-social-communication",
+     "universeEntry": "u.speech.ccss-ela.sl-9-10-1c",
+     "skillId": "ccss.ela.sl.9-10.1c",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Uses speech, sign, text, or AAC to ask one question that links an idea to a larger theme, verifies or challenges a claim, and offers an accessible chance for another participant to reply.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-9-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "9",
+     "subDomain": "pragmatics-social-communication",
+     "universeEntry": "u.speech.ccss-ela.sl-9-10-1d",
+     "skillId": "ccss.ela.sl.9-10.1d",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In a discussion record, identifies one agreement and one disagreement, then uses one cited reason to qualify or defend a position through a preferred communication mode.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-9-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "9",
+     "subDomain": "receptive-language",
+     "universeEntry": "u.speech.ccss-ela.sl-9-10-2",
+     "skillId": "ccss.ela.sl.9-10.2",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Combines relevant details from two different media into one conclusion and evaluates each with a source cue and an accuracy check such as comparing the figure to the underlying data.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-9-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "9",
+     "subDomain": "receptive-language",
+     "universeEntry": "u.speech.ccss-ela.sl-9-10-3",
+     "skillId": "ccss.ela.sl.9-10.3",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Marks a speaker's position, traces one reasoning link, and identifies a distortion, exaggeration, or fallacy by pointing to the exact claim or comparison and explaining its effect in an accessible mode.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-9-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "9",
+     "subDomain": "voice",
+     "universeEntry": "u.speech.aivo.voice.9.sustain-projection",
+     "skillId": "aivo.speech.9.sustain-projection",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In a low-stakes rehearsal, uses an agreed setup, amplification, AAC output, or comfortable voicing and checks whether the audience can receive the message from the opening through the closing.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-9-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "9",
+     "subDomain": "voice",
+     "universeEntry": "u.speech.aivo.voice.9.use-amplification",
+     "skillId": "aivo.speech.9.use-amplification",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Compares two room setups and chooses an accessible way to deliver the same message without strain, then checks with a listener that the message reached them.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-9-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "10",
+     "subDomain": "aac",
+     "universeEntry": "u.speech.aivo.aac.10.calls-with-device",
+     "skillId": "aivo.speech.10.calls-with-device",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In a supported mock call, uses device speech, chat, captions, or a relay option to greet, communicate one purpose, check one detail, and close the exchange.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-9-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "10",
+     "subDomain": "aac",
+     "universeEntry": "u.speech.aivo.aac.10.community-transactions",
+     "skillId": "aivo.speech.10.community-transactions",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In an accessible mock shop or community service scenario, uses AAC to communicate a choice, ask one relevant question, and confirm the transaction amount or outcome without sharing actual financial information.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-9-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "10",
+     "subDomain": "articulation-phonology",
+     "universeEntry": "u.speech.aivo.articulation-phonology.10.clear-in-discussion",
+     "skillId": "aivo.speech.10.clear-in-discussion",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "During group discussion, conveys a message whose ending changes its meaning from memory or an efficient strategy, at the learner's own pace. Checks the partner's interpretation and repairs it if needed by repeating, marking, or displaying the ending.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-9-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "10",
+     "subDomain": "articulation-phonology",
+     "universeEntry": "u.speech.aivo.articulation-phonology.10.personal-drill-list",
+     "skillId": "aivo.speech.10.personal-drill-list",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Builds a learner-chosen list from coursework or interests, marks one challenging sound sequence on each of three words, and rehearses by production, segmentation, or AAC-supported analysis at their own pace.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-9-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "10",
+     "subDomain": "fluency",
+     "universeEntry": "u.speech.aivo.fluency.10.manage-q-and-a",
+     "skillId": "aivo.speech.10.manage-q-and-a",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "After a practice presentation, responds to one unplanned question through speech, sign, text, or AAC, uses an available pause or clarification cue, and checks that the response addresses the question.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-9-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "10",
+     "subDomain": "fluency",
+     "universeEntry": "u.speech.aivo.fluency.10.teach-about-stuttering",
+     "skillId": "aivo.speech.10.teach-about-stuttering",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Uses an approved information card to share two accurate facts and demonstrate two listener choices such as waiting for completion and asking before helping, using a preferred mode and fictional examples if desired.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-9-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "10",
+     "subDomain": "voice",
+     "universeEntry": "u.speech.aivo.voice.10.budget-voice-day",
+     "skillId": "aivo.speech.10.budget-voice-day",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Marks high-demand periods in a fictional or private schedule, places two feasible rest or alternate communication opportunities, and selects one room setup change if useful.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-9-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "10",
+     "subDomain": "voice",
+     "universeEntry": "u.speech.aivo.voice.10.compare-voice-states",
+     "skillId": "aivo.speech.10.compare-voice-states",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Using approved sample clips or optional private recordings, marks two observable differences such as pitch, volume, or roughness with speech, text, or AAC and avoids diagnosing a cause.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-9-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "11",
+     "subDomain": "aac",
+     "universeEntry": "u.speech.aivo.aac.11.interview-with-device",
+     "skillId": "aivo.speech.11.interview-with-device",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In a mock interview, uses one stored AAC response, composes one context-specific answer, and requests time or clarification if desired before confirming both answers fit the questions.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-9-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "11",
+     "subDomain": "aac",
+     "universeEntry": "u.speech.aivo.aac.11.use-backup-system",
+     "skillId": "aivo.speech.11.use-backup-system",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In a simulated device outage, retrieves a learner-approved low-tech or alternate system and uses it to relay the missing detail, checking that the communication partner got it.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-9-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "11",
+     "subDomain": "articulation-phonology",
+     "universeEntry": "u.speech.aivo.articulation-phonology.11.explain-speech-needs",
+     "skillId": "aivo.speech.11.explain-speech-needs",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Through speech, text, sign, or AAC, prepares and rehearses a specific support request and checks that a partner understands how to use it; personal diagnosis or speech history is optional.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-9-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "11",
+     "subDomain": "articulation-phonology",
+     "universeEntry": "u.speech.aivo.articulation-phonology.11.interview-clarity",
+     "skillId": "aivo.speech.11.interview-clarity",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In a mock interview, a partner identifies the main point and one concrete detail from an answer, then the learner chooses a repair such as pausing, repeating, or displaying a key term.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-9-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "11",
+     "subDomain": "expressive-language",
+     "universeEntry": "u.speech.ccss-ela.sl-11-12-4",
+     "skillId": "ccss.ela.sl.11-12.4",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Uses a preferred presentation mode to state a position, support it with pertinent evidence, and respond to an accurately framed alternative; identifies one audience-specific organization choice.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-9-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "11",
+     "subDomain": "expressive-language",
+     "universeEntry": "u.speech.ccss-ela.sl-11-12-5",
+     "skillId": "ccss.ela.sl.11-12.5",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Compares two accessible media options for a contested evidence point, embeds the stronger one with text alternatives or captions as needed, and uses audience feedback to revise its placement or annotation.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-9-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "11",
+     "subDomain": "expressive-language",
+     "universeEntry": "u.speech.ccss-ela.sl-11-12-6",
+     "skillId": "ccss.ela.sl.11-12.6",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Adapts an explanation for two contexts with different levels of formality, then revises it for an unexpected audience shift and explains a style choice without treating dialect as a defect.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-9-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "11",
+     "subDomain": "fluency",
+     "universeEntry": "u.speech.aivo.fluency.11.interview-with-plan",
+     "skillId": "aivo.speech.11.interview-with-plan",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Selects a preferred support and optional disclosure choice, answers two mock questions using a preferred mode, and identifies one adjustment after the practice exchange.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-9-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "11",
+     "subDomain": "fluency",
+     "universeEntry": "u.speech.aivo.fluency.11.self-practice-routine",
+     "skillId": "aivo.speech.11.self-practice-routine",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Plans a brief set of voluntary practice opportunities or uses a fictional schedule, records strategy choice in at least two instances, and revises one step based on comfort or access.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-9-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "11",
+     "subDomain": "pragmatics-social-communication",
+     "universeEntry": "u.speech.ccss-ela.sl-11-12-1",
+     "skillId": "ccss.ela.sl.11-12.1",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In paired, small-group and facilitated discussions of a grade-band issue, starts or extends a thread with evidence and develops or qualifies the position in response to a specific competing interpretation through speech, sign, text, or AAC.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-9-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "11",
+     "subDomain": "pragmatics-social-communication",
+     "universeEntry": "u.speech.ccss-ela.sl-11-12-1a",
+     "skillId": "ccss.ela.sl.11-12.1a",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Brings two pertinent source details, explains which interpretation each bears on, and introduces the evidence at a moment it tests or advances an idea the group is discussing.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-9-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "11",
+     "subDomain": "pragmatics-social-communication",
+     "universeEntry": "u.speech.ccss-ela.sl-11-12-1b",
+     "skillId": "ccss.ela.sl.11-12.1b",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Co-designs a discussion plan with a shared outcome, task responsibilities, a flexible checkpoint and a way to settle a disagreement. Uses a check of who can contribute to revise one participation rule or channel.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-9-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "11",
+     "subDomain": "pragmatics-social-communication",
+     "universeEntry": "u.speech.ccss-ela.sl-11-12-1c",
+     "skillId": "ccss.ela.sl.11-12.1c",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "During a discussion, uses a preferred mode to question a premise or source, invites an unrepresented view in an accessible way, and offers an alternative the group can test.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-9-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "11",
+     "subDomain": "pragmatics-social-communication",
+     "universeEntry": "u.speech.ccss-ela.sl-11-12-1d",
+     "skillId": "ccss.ela.sl.11-12.1d",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Summarizes support on each side of a disagreement, identifies a contradiction and whether the available evidence resolves it, then proposes a researchable follow-up question.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-9-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "11",
+     "subDomain": "receptive-language",
+     "universeEntry": "u.speech.ccss-ela.sl-11-12-2",
+     "skillId": "ccss.ela.sl.11-12.2",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Combines information from at least two distinct sources presented in different media. Documents a discrepancy, uses an authority clue and an accuracy check for each source, then explains how the usable evidence affects a practical decision.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-9-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "11",
+     "subDomain": "receptive-language",
+     "universeEntry": "u.speech.ccss-ela.sl-11-12-3",
+     "skillId": "ccss.ela.sl.11-12.3",
+     "graphStatus": "legacy",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For a supplied speech excerpt, marks the speaker’s position and a premise, judges whether the cited evidence supports that premise, and traces a reasoning link from premise to conclusion. Identifies how one word choice, point of emphasis, or tone cue shapes that link.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-9-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "11",
+     "subDomain": "voice",
+     "universeEntry": "u.speech.aivo.voice.11.activity-voice-routine",
+     "skillId": "aivo.speech.11.activity-voice-routine",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Creates an activity-specific plan with a comfortable preparation, a break or alternate output option, and an agreed point to stop or ask for support.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-9-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "11",
+     "subDomain": "voice",
+     "universeEntry": "u.speech.aivo.voice.11.know-when-to-seek-help",
+     "skillId": "aivo.speech.11.know-when-to-seek-help",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Matches supplied scenarios about persistent hoarseness or concerning symptoms to the adult or clinician contact pathway in a current approved reference, without attempting diagnosis.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-9-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "12",
+     "subDomain": "aac",
+     "universeEntry": "u.speech.aivo.aac.12.full-conversation-control",
+     "skillId": "aivo.speech.12.full-conversation-control",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Uses preferred AAC or multimodal tools to open, add a follow-up, and close in exchanges with a familiar partner and a new consenting partner, requesting access time when needed.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-9-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "12",
+     "subDomain": "aac",
+     "universeEntry": "u.speech.aivo.aac.12.train-new-partners",
+     "skillId": "aivo.speech.12.train-new-partners",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Through modeling, a card, or AAC, teaches a consenting partner three specific support actions and checks their use during one exchange, correcting one action if needed.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-9-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "12",
+     "subDomain": "articulation-phonology",
+     "universeEntry": "u.speech.aivo.articulation-phonology.12.adult-setting-clarity",
+     "skillId": "aivo.speech.12.adult-setting-clarity",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Across three mock settings, uses a preferred speech or multimodal strategy so a partner can confirm an essential detail, then repairs one actual or simulated misunderstanding.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-9-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "12",
+     "subDomain": "articulation-phonology",
+     "universeEntry": "u.speech.aivo.articulation-phonology.12.maintenance-plan",
+     "skillId": "aivo.speech.12.maintenance-plan",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Creates a plan with a learner-selected communication goal, a repeatable access check, and a person or resource to contact, then rehearses one part in a simulated adult setting.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-9-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "12",
+     "subDomain": "fluency",
+     "universeEntry": "u.speech.aivo.fluency.12.post-school-fluency-plan",
+     "skillId": "aivo.speech.12.post-school-fluency-plan",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Names two relevant post-school contexts, a likely access barrier in each, two voluntary supports, and an accessible way to request one when needed.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-9-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "12",
+     "subDomain": "fluency",
+     "universeEntry": "u.speech.aivo.fluency.12.real-world-calls",
+     "skillId": "aivo.speech.12.real-world-calls",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Completes a consented independent practice or appropriate real exchange with safeguards, confirms the outcome, and identifies which support helped or what they would change next time.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-9-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "12",
+     "subDomain": "voice",
+     "universeEntry": "u.speech.aivo.voice.12.independent-voice-routine",
+     "skillId": "aivo.speech.12.independent-voice-routine",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Uses or demonstrates a learner-selected preparation, water access, and rest option across a practice schedule and identifies a stop-or-support decision without individualized prompting.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-9-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "12",
+     "subDomain": "voice",
+     "universeEntry": "u.speech.aivo.voice.12.plan-career-voice-care",
+     "skillId": "aivo.speech.12.plan-career-voice-care",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Compares two communication demands in a chosen role, identifies one likely barrier, and plans two realistic supports such as room setup, amplification, text, AAC, or scheduled breaks.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-9-fall-2026"
+     ],
+     "templates": []
+    }
+   ]
+  },
+  {
+   "shard": "speech/K-2",
+   "subject": "speech",
+   "gradeGroup": "K-2",
+   "tutor": "echo",
+   "owner": "curriculum-speech (subject specialist) with echo renderer owner",
+   "rows": [
+    {
+     "subject": "speech",
+     "level": "K",
+     "subDomain": "aac",
+     "universeEntry": "u.speech.aivo.aac.k.refuse-with-words",
+     "skillId": "aivo.speech.k.refuse-with-words",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In a chosen play routine, uses a stop, no, or all-done symbol, sign, or device message to refuse or end one offered action; the partner honors it.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-k-fall-2026",
+      "speech-prek-fall-2026",
+      "speech-prek-protocols-fall-2026",
+      "speech-early-fall-2026",
+      "echo-speech-early-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "K",
+     "subDomain": "aac",
+     "universeEntry": "u.speech.aivo.aac.k.two-symbol-messages",
+     "skillId": "aivo.speech.k.two-symbol-messages",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Builds one two-symbol AAC request with a general word plus an item or action and checks whether the partner acts on the intended request.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-k-fall-2026",
+      "speech-prek-fall-2026",
+      "speech-prek-protocols-fall-2026",
+      "speech-early-fall-2026",
+      "echo-speech-early-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "K",
+     "subDomain": "aac",
+     "universeEntry": "u.speech.aivo.aac.k.use-core-words",
+     "skillId": "aivo.speech.k.use-core-words",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "On a familiar AAC home page or board, selects the symbol for go, more, or stop when the matching action is wanted in play.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-k-fall-2026",
+      "speech-prek-fall-2026",
+      "speech-prek-protocols-fall-2026",
+      "speech-early-fall-2026",
+      "echo-speech-early-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "K",
+     "subDomain": "articulation-phonology",
+     "universeEntry": "u.speech.aivo.articulation-phonology.k.keep-both-syllables",
+     "skillId": "aivo.speech.k.keep-both-syllables",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Matches two counters to the syllables in three familiar two-syllable words and optionally produces both beats in a spoken practice word using an agreed model.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-k-fall-2026",
+      "speech-prek-fall-2026",
+      "speech-prek-protocols-fall-2026",
+      "speech-early-fall-2026",
+      "echo-speech-early-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "K",
+     "subDomain": "articulation-phonology",
+     "universeEntry": "u.speech.aivo.articulation-phonology.k.produce-k-g-f",
+     "skillId": "aivo.speech.k.produce-k-g-f",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "With an accessible model, identifies /k/, /g/, /f/, and /t/ at the start of familiar picture words by pointing or selecting; an opted-in SLP practice response may produce each selected initial sound.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-k-fall-2026",
+      "speech-prek-fall-2026",
+      "speech-prek-protocols-fall-2026",
+      "speech-early-fall-2026",
+      "echo-speech-early-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "K",
+     "subDomain": "articulation-phonology",
+     "universeEntry": "u.speech.aivo.articulation-phonology.k.sort-beginning-sounds",
+     "skillId": "aivo.speech.k.sort-beginning-sounds",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "With familiar spoken or accessible sound models, sorts four pictures into two onset groups by pointing, matching, or AAC.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-k-fall-2026",
+      "speech-prek-fall-2026",
+      "speech-prek-protocols-fall-2026",
+      "speech-early-fall-2026",
+      "echo-speech-early-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "K",
+     "subDomain": "expressive-language",
+     "universeEntry": "u.speech.ccss.sl-k-4",
+     "skillId": "ccss.ela.k.sl.4",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Using pictures, objects, signs, speech, or AAC, identifies a familiar person, place, thing, or event and supplies an accurate feature after a prompt.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-k-fall-2026",
+      "speech-prek-fall-2026",
+      "speech-prek-protocols-fall-2026",
+      "speech-early-fall-2026",
+      "echo-speech-early-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "K",
+     "subDomain": "expressive-language",
+     "universeEntry": "u.speech.ccss.sl-k-5",
+     "skillId": "ccss.ela.k.sl.5",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Chooses, draws, or builds a visual feature that adds a new detail to a familiar description and indicates which part of the message it shows.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-k-fall-2026",
+      "speech-prek-fall-2026",
+      "speech-prek-protocols-fall-2026",
+      "speech-early-fall-2026",
+      "echo-speech-early-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "K",
+     "subDomain": "expressive-language",
+     "universeEntry": "u.speech.ccss.sl-k-6",
+     "skillId": "ccss.ela.k.sl.6",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Shares one thought or feeling by comfortable speech, sign, picture, or AAC and checks whether the partner can identify the message.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-k-fall-2026",
+      "speech-prek-fall-2026",
+      "speech-prek-protocols-fall-2026",
+      "speech-early-fall-2026",
+      "echo-speech-early-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "K",
+     "subDomain": "fluency",
+     "universeEntry": "u.speech.aivo.fluency.k.easy-first-sounds",
+     "skillId": "aivo.speech.k.easy-first-sounds",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "After an approved model, identifies the gentle start by matching or may try it on a chosen word with the SLP; takes the time needed and may pass.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-k-fall-2026",
+      "speech-prek-fall-2026",
+      "speech-prek-protocols-fall-2026",
+      "speech-early-fall-2026",
+      "echo-speech-early-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "K",
+     "subDomain": "fluency",
+     "universeEntry": "u.speech.aivo.fluency.k.pacing-board-phrases",
+     "skillId": "aivo.speech.k.pacing-board-phrases",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Maps each word in an untimed short phrase to a separate place on a visual or tactile board using pointing, speech, or AAC, from memory or an efficient strategy, at the learner's own pace.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-k-fall-2026",
+      "speech-prek-fall-2026",
+      "speech-prek-protocols-fall-2026",
+      "speech-early-fall-2026",
+      "echo-speech-early-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "K",
+     "subDomain": "fluency",
+     "universeEntry": "u.speech.aivo.fluency.k.spot-own-bumps",
+     "skillId": "aivo.speech.k.spot-own-bumps",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "After a voluntary speaking turn or supplied model, selects an easy, bumpy, or unsure card by pointing, signing, or AAC without assigning the card a good or bad score.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-k-fall-2026",
+      "speech-prek-fall-2026",
+      "speech-prek-protocols-fall-2026",
+      "speech-early-fall-2026",
+      "echo-speech-early-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "K",
+     "subDomain": "pragmatics-social-communication",
+     "universeEntry": "u.speech.ccss.sl-k-1",
+     "skillId": "ccss.ela.k.sl.1",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In two kindergarten topic activities, takes one relevant turn with a peer in a pair and one with an adult in a larger group by pointing, signing, speaking, or sending a device message.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-k-fall-2026",
+      "speech-prek-fall-2026",
+      "speech-prek-protocols-fall-2026",
+      "speech-early-fall-2026",
+      "echo-speech-early-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "K",
+     "subDomain": "pragmatics-social-communication",
+     "universeEntry": "u.speech.ccss.sl-k-1a",
+     "skillId": "ccss.ela.k.sl.1a",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In a group reading or picture activity, recognizes two discussion cues, leaves room for another person's turn, and uses their own turn through an accessible signal.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-k-fall-2026",
+      "speech-prek-fall-2026",
+      "speech-prek-protocols-fall-2026",
+      "speech-early-fall-2026",
+      "echo-speech-early-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "K",
+     "subDomain": "pragmatics-social-communication",
+     "universeEntry": "u.speech.ccss.sl-k-1b",
+     "skillId": "ccss.ela.k.sl.1b",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Makes two related responses in a back-and-forth exchange using speech, gesture, sign, or AAC after a familiar topic prompt.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-k-fall-2026",
+      "speech-prek-fall-2026",
+      "speech-prek-protocols-fall-2026",
+      "speech-early-fall-2026",
+      "echo-speech-early-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "K",
+     "subDomain": "receptive-language",
+     "universeEntry": "u.speech.ccss.sl-k-2",
+     "skillId": "ccss.ela.k.sl.2",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "After an accessible read-aloud or clip, selects a pictured detail that occurred and uses speech, sign, or AAC to ask about one unclear part.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-k-fall-2026",
+      "speech-prek-fall-2026",
+      "speech-prek-protocols-fall-2026",
+      "speech-early-fall-2026",
+      "echo-speech-early-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "K",
+     "subDomain": "receptive-language",
+     "universeEntry": "u.speech.ccss.sl-k-3",
+     "skillId": "ccss.ela.k.sl.3",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Uses a question card, sign, or AAC to request help or information in a familiar situation and points to or sends an answer to a follow-up question.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-k-fall-2026",
+      "speech-prek-fall-2026",
+      "speech-prek-protocols-fall-2026",
+      "speech-early-fall-2026",
+      "echo-speech-early-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "K",
+     "subDomain": "voice",
+     "universeEntry": "u.speech.aivo.voice.k.gentle-voice-start",
+     "skillId": "aivo.speech.k.gentle-voice-start",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Selects the relaxed start in two examples and demonstrates a comfortable breath and short message by speech if chosen, or indicates the sequence on cards or AAC.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-k-fall-2026",
+      "speech-prek-fall-2026",
+      "speech-prek-protocols-fall-2026",
+      "speech-early-fall-2026",
+      "echo-speech-early-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "K",
+     "subDomain": "voice",
+     "universeEntry": "u.speech.aivo.voice.k.sort-voice-habits",
+     "skillId": "aivo.speech.k.sort-voice-habits",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Given illustrated situations, chooses available options like a quiet break or water rather than sustained yelling when appropriate, by pointing, signing, or AAC.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-k-fall-2026",
+      "speech-prek-fall-2026",
+      "speech-prek-protocols-fall-2026",
+      "speech-early-fall-2026",
+      "echo-speech-early-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "K",
+     "subDomain": "voice",
+     "universeEntry": "u.speech.aivo.voice.k.voice-level-chart",
+     "skillId": "aivo.speech.k.voice-level-chart",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Matches library, classroom, and playground pictures to suitable chart choices and tries or indicates one fitting voice, AAC setting, or alternative.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-k-fall-2026",
+      "speech-prek-fall-2026",
+      "speech-prek-protocols-fall-2026",
+      "speech-early-fall-2026",
+      "echo-speech-early-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "1",
+     "subDomain": "aac",
+     "universeEntry": "u.speech.aivo.aac.1.answer-with-device",
+     "skillId": "aivo.speech.1.answer-with-device",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Uses preferred AAC to give a yes-or-no response and to select an item or action that answers a nearby what question.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-prek-fall-2026",
+      "speech-prek-protocols-fall-2026",
+      "speech-k-fall-2026",
+      "speech-early-fall-2026",
+      "echo-speech-early-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "1",
+     "subDomain": "aac",
+     "universeEntry": "u.speech.aivo.aac.1.comment-not-just-request",
+     "skillId": "aivo.speech.1.comment-not-just-request",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "During a shared activity, uses a two- or three-part AAC message that gives an observation or opinion without requiring a request.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-prek-fall-2026",
+      "speech-prek-protocols-fall-2026",
+      "speech-k-fall-2026",
+      "speech-early-fall-2026",
+      "echo-speech-early-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "1",
+     "subDomain": "aac",
+     "universeEntry": "u.speech.aivo.aac.1.navigate-to-folders",
+     "skillId": "aivo.speech.1.navigate-to-folders",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Uses a preferred device or practice board to select a category, locate one item within it, and return to the main page without a speed criterion.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-prek-fall-2026",
+      "speech-prek-protocols-fall-2026",
+      "speech-k-fall-2026",
+      "speech-early-fall-2026",
+      "echo-speech-early-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "1",
+     "subDomain": "articulation-phonology",
+     "universeEntry": "u.speech.aivo.articulation-phonology.1.produce-s-z-l",
+     "skillId": "aivo.speech.1.produce-s-z-l",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For chosen /s/, /z/, or /l/ examples, selects onset, middle, or ending markers by point or AAC; in consented SLP practice produces the target in selected positions.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-prek-fall-2026",
+      "speech-prek-protocols-fall-2026",
+      "speech-k-fall-2026",
+      "speech-early-fall-2026",
+      "echo-speech-early-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "1",
+     "subDomain": "articulation-phonology",
+     "universeEntry": "u.speech.aivo.articulation-phonology.1.produce-sh-ch-j",
+     "skillId": "aivo.speech.1.produce-sh-ch-j",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Matches three familiar picture names to modeled /ʃ/, /tʃ/, and /dʒ/ by pointing or AAC; in consented practice, attempts selected single-word targets with an SLP.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-prek-fall-2026",
+      "speech-prek-protocols-fall-2026",
+      "speech-k-fall-2026",
+      "speech-early-fall-2026",
+      "echo-speech-early-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "1",
+     "subDomain": "articulation-phonology",
+     "universeEntry": "u.speech.aivo.articulation-phonology.1.say-blends-whole",
+     "skillId": "aivo.speech.1.say-blends-whole",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Matches two sounds to two markers in each supplied cluster and, where appropriate in SLP practice, produces both in a chosen word at an unhurried pace.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-prek-fall-2026",
+      "speech-prek-protocols-fall-2026",
+      "speech-k-fall-2026",
+      "speech-early-fall-2026",
+      "echo-speech-early-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "1",
+     "subDomain": "expressive-language",
+     "universeEntry": "u.speech.ccss.sl-1-4",
+     "skillId": "ccss.ela.1.sl.4",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Uses pictures, sign, speech, or AAC to share two relevant details about a familiar topic and one connected idea or feeling.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-prek-fall-2026",
+      "speech-prek-protocols-fall-2026",
+      "speech-k-fall-2026",
+      "speech-early-fall-2026",
+      "echo-speech-early-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "1",
+     "subDomain": "expressive-language",
+     "universeEntry": "u.speech.ccss.sl-1-5",
+     "skillId": "ccss.ela.1.sl.5",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Adds a selected or drawn visual to a short description and indicates by pointing, matching, sign, or AAC which detail the visual makes clearer.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-prek-fall-2026",
+      "speech-prek-protocols-fall-2026",
+      "speech-k-fall-2026",
+      "speech-early-fall-2026",
+      "echo-speech-early-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "1",
+     "subDomain": "expressive-language",
+     "universeEntry": "u.speech.ccss.sl-1-6",
+     "skillId": "ccss.ela.1.sl.6",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For an illustrated situation that needs a full explanation, assembles or delivers a complete simple sentence through picture words, sign, speech, or AAC.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-prek-fall-2026",
+      "speech-prek-protocols-fall-2026",
+      "speech-k-fall-2026",
+      "speech-early-fall-2026",
+      "echo-speech-early-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "1",
+     "subDomain": "fluency",
+     "universeEntry": "u.speech.aivo.fluency.1.easy-onset-sentences",
+     "skillId": "aivo.speech.1.easy-onset-sentences",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "After a modeled sentence, identifies the gentle beginning using cards or AAC or tries it on a short self-chosen sentence with the SLP at their own pace.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-prek-fall-2026",
+      "speech-prek-protocols-fall-2026",
+      "speech-k-fall-2026",
+      "speech-early-fall-2026",
+      "echo-speech-early-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "1",
+     "subDomain": "fluency",
+     "universeEntry": "u.speech.aivo.fluency.1.find-tension-spots",
+     "skillId": "aivo.speech.1.find-tension-spots",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "After an optional speaking turn or a model scenario, indicates a location, none, or unsure on a body diagram without an adult guessing the learner's sensation.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-prek-fall-2026",
+      "speech-prek-protocols-fall-2026",
+      "speech-k-fall-2026",
+      "speech-early-fall-2026",
+      "echo-speech-early-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "1",
+     "subDomain": "fluency",
+     "universeEntry": "u.speech.aivo.fluency.1.light-contact-sounds",
+     "skillId": "aivo.speech.1.light-contact-sounds",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Uses picture or AAC choices to distinguish gentle and firm contact models or tries a learner-selected word with the SLP, without a smooth-speech requirement.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-prek-fall-2026",
+      "speech-prek-protocols-fall-2026",
+      "speech-k-fall-2026",
+      "speech-early-fall-2026",
+      "echo-speech-early-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "1",
+     "subDomain": "pragmatics-social-communication",
+     "universeEntry": "u.speech.ccss.sl-1-1",
+     "skillId": "ccss.ela.1.sl.1",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Uses pictures, sign, speech, or AAC to share a story detail in a pair and contribute a relevant idea in a larger group with an adult.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-prek-fall-2026",
+      "speech-prek-protocols-fall-2026",
+      "speech-k-fall-2026",
+      "speech-early-fall-2026",
+      "echo-speech-early-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "1",
+     "subDomain": "pragmatics-social-communication",
+     "universeEntry": "u.speech.ccss.sl-1-1a",
+     "skillId": "ccss.ela.1.sl.1a",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In an illustrated text discussion, matches two agreement cues to actions such as wait and stay on topic and follows them in speech, sign, gesture, or AAC.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-prek-fall-2026",
+      "speech-prek-protocols-fall-2026",
+      "speech-k-fall-2026",
+      "speech-early-fall-2026",
+      "echo-speech-early-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "1",
+     "subDomain": "pragmatics-social-communication",
+     "universeEntry": "u.speech.ccss.sl-1-1b",
+     "skillId": "ccss.ela.1.sl.1b",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Across two exchanges, points to or names the part of the partner's message they are responding to, then offers a new example or detail using pictures, sign, speech, or AAC.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-prek-fall-2026",
+      "speech-prek-protocols-fall-2026",
+      "speech-k-fall-2026",
+      "speech-early-fall-2026",
+      "echo-speech-early-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "1",
+     "subDomain": "pragmatics-social-communication",
+     "universeEntry": "u.speech.ccss.sl-1-1c",
+     "skillId": "ccss.ela.1.sl.1c",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Uses a question starter with a selected detail from the discussion through speech, sign, pointing to choices, or AAC and checks the clarified detail.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-prek-fall-2026",
+      "speech-prek-protocols-fall-2026",
+      "speech-k-fall-2026",
+      "speech-early-fall-2026",
+      "echo-speech-early-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "1",
+     "subDomain": "receptive-language",
+     "universeEntry": "u.speech.ccss.sl-1-2",
+     "skillId": "ccss.ela.1.sl.2",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "After an accessible presentation, uses pointing, matching, sign, or AAC to answer a key detail question and construct one question about information presented.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-prek-fall-2026",
+      "speech-prek-protocols-fall-2026",
+      "speech-k-fall-2026",
+      "speech-early-fall-2026",
+      "echo-speech-early-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "1",
+     "subDomain": "receptive-language",
+     "universeEntry": "u.speech.ccss.sl-1-3",
+     "skillId": "ccss.ela.1.sl.3",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "After a short shared explanation, uses speech, sign, picture cues, or AAC to request one missing fact and correctly answers a question about the clarified information.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-prek-fall-2026",
+      "speech-prek-protocols-fall-2026",
+      "speech-k-fall-2026",
+      "speech-early-fall-2026",
+      "echo-speech-early-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "1",
+     "subDomain": "voice",
+     "universeEntry": "u.speech.aivo.voice.1.gentle-throat-clear",
+     "skillId": "aivo.speech.1.gentle-throat-clear",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In a fictional scenario, selects an approved comfortable option such as a sip if safe, a rest, or asking an adult, through point, sign, or AAC.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-prek-fall-2026",
+      "speech-prek-protocols-fall-2026",
+      "speech-k-fall-2026",
+      "speech-early-fall-2026",
+      "echo-speech-early-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "1",
+     "subDomain": "voice",
+     "universeEntry": "u.speech.aivo.voice.1.hold-inside-voice",
+     "skillId": "aivo.speech.1.hold-inside-voice",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Uses the class chart to select an agreed comfortable voice or device setting at the start and in another turn, with text or gesture available without prompts.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-prek-fall-2026",
+      "speech-prek-protocols-fall-2026",
+      "speech-k-fall-2026",
+      "speech-early-fall-2026",
+      "echo-speech-early-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "1",
+     "subDomain": "voice",
+     "universeEntry": "u.speech.aivo.voice.1.track-own-shouting",
+     "skillId": "aivo.speech.1.track-own-shouting",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Using a fictional classroom log or a voluntary private record, marks two examples of raised volume, tallies them, and chooses a cue that could help in one of those settings.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-prek-fall-2026",
+      "speech-prek-protocols-fall-2026",
+      "speech-k-fall-2026",
+      "speech-early-fall-2026",
+      "echo-speech-early-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "2",
+     "subDomain": "aac",
+     "universeEntry": "u.speech.aivo.aac.2.core-plus-fringe",
+     "skillId": "aivo.speech.2.core-plus-fringe",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In two school routines, combines three symbols or words, including at least one reusable core word and a context-specific word, in the intended message.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-prek-fall-2026",
+      "speech-prek-protocols-fall-2026",
+      "speech-k-fall-2026",
+      "speech-early-fall-2026",
+      "echo-speech-early-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "2",
+     "subDomain": "aac",
+     "universeEntry": "u.speech.aivo.aac.2.repair-misunderstood",
+     "skillId": "aivo.speech.2.repair-misunderstood",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "After a staged misunderstanding, uses AAC, pointing, or signs to repeat or change the message and checks that the intended meaning reached the partner.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-prek-fall-2026",
+      "speech-prek-protocols-fall-2026",
+      "speech-k-fall-2026",
+      "speech-early-fall-2026",
+      "echo-speech-early-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "2",
+     "subDomain": "aac",
+     "universeEntry": "u.speech.aivo.aac.2.share-daily-news",
+     "skillId": "aivo.speech.2.share-daily-news",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Chooses an actual, fictional, or supplied news item and sends one meaningful detail through AAC to a partner who can identify what happened.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-prek-fall-2026",
+      "speech-prek-protocols-fall-2026",
+      "speech-k-fall-2026",
+      "speech-early-fall-2026",
+      "echo-speech-early-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "2",
+     "subDomain": "articulation-phonology",
+     "universeEntry": "u.speech.aivo.articulation-phonology.2.produce-r-words",
+     "skillId": "aivo.speech.2.produce-r-words",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Matches a modeled initial /r/ or r-colored vowel to its position using picture choices; where relevant, practices one individualized word target with an SLP at their own pace.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-prek-fall-2026",
+      "speech-prek-protocols-fall-2026",
+      "speech-k-fall-2026",
+      "speech-early-fall-2026",
+      "echo-speech-early-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "2",
+     "subDomain": "articulation-phonology",
+     "universeEntry": "u.speech.aivo.articulation-phonology.2.produce-th-words",
+     "skillId": "aivo.speech.2.produce-th-words",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Sorts familiar models of voiced and voiceless th by pointing, marking, or AAC; in selected SLP practice attempts the relevant production contrast without a speed score.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-prek-fall-2026",
+      "speech-prek-protocols-fall-2026",
+      "speech-k-fall-2026",
+      "speech-early-fall-2026",
+      "echo-speech-early-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "2",
+     "subDomain": "articulation-phonology",
+     "universeEntry": "u.speech.aivo.articulation-phonology.2.targets-in-sentences",
+     "skillId": "aivo.speech.2.targets-in-sentences",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In short sentence examples, locates the word with the selected sound by pointing, matching, or AAC. If individualized speech production is practiced with assent, an SLP separately records each production attempt and applies the learner's agreed target criterion.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-prek-fall-2026",
+      "speech-prek-protocols-fall-2026",
+      "speech-k-fall-2026",
+      "speech-early-fall-2026",
+      "echo-speech-early-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "2",
+     "subDomain": "expressive-language",
+     "universeEntry": "u.speech.ccss.sl-2-4",
+     "skillId": "ccss.ela.2.sl.4",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Uses a picture sequence, sign, speech, or AAC to recount two events in connected messages and adds a true detail that helps the listener follow what happened.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-prek-fall-2026",
+      "speech-prek-protocols-fall-2026",
+      "speech-k-fall-2026",
+      "speech-early-fall-2026",
+      "echo-speech-early-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "2",
+     "subDomain": "expressive-language",
+     "universeEntry": "u.speech.ccss.sl-2-5",
+     "skillId": "ccss.ela.2.sl.5",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Creates or assembles a short recorded rendition through speech or accessible audio output, then adds a visual that clarifies a story event or feeling and indicates the connection.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-prek-fall-2026",
+      "speech-prek-protocols-fall-2026",
+      "speech-k-fall-2026",
+      "speech-early-fall-2026",
+      "echo-speech-early-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "2",
+     "subDomain": "expressive-language",
+     "universeEntry": "u.speech.ccss.sl-2-6",
+     "skillId": "ccss.ela.2.sl.6",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "After an accessible prompt, assembles or sends a complete sentence through picture words, sign, speech, or AAC that includes the requested detail or simple explanation.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-prek-fall-2026",
+      "speech-prek-protocols-fall-2026",
+      "speech-k-fall-2026",
+      "speech-early-fall-2026",
+      "echo-speech-early-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "2",
+     "subDomain": "fluency",
+     "universeEntry": "u.speech.aivo.fluency.2.chart-easy-hard-talks",
+     "skillId": "aivo.speech.2.chart-easy-hard-talks",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Sorts two or more pictured situations into personal categories and uses a feeling symbol, sign, or device to show one reason or feeling for each category.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-prek-fall-2026",
+      "speech-prek-protocols-fall-2026",
+      "speech-k-fall-2026",
+      "speech-early-fall-2026",
+      "echo-speech-early-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "2",
+     "subDomain": "fluency",
+     "universeEntry": "u.speech.aivo.fluency.2.ease-out-of-stuck",
+     "skillId": "aivo.speech.2.ease-out-of-stuck",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In a fictional example or an optional SLP turn, identifies a low-pressure support by pointing, sign, or AAC, and tries the selected release or pauses if desired.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-prek-fall-2026",
+      "speech-prek-protocols-fall-2026",
+      "speech-k-fall-2026",
+      "speech-early-fall-2026",
+      "echo-speech-early-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "2",
+     "subDomain": "fluency",
+     "universeEntry": "u.speech.aivo.fluency.2.stretch-in-reading",
+     "skillId": "aivo.speech.2.stretch-in-reading",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "On a short passage, points to or marks each sentence start and uses a preferred own-pace reading or AAC mode; demonstrates a gentle first-word start only in optional SLP-directed practice.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-prek-fall-2026",
+      "speech-prek-protocols-fall-2026",
+      "speech-k-fall-2026",
+      "speech-early-fall-2026",
+      "echo-speech-early-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "2",
+     "subDomain": "pragmatics-social-communication",
+     "universeEntry": "u.speech.ccss.sl-2-1",
+     "skillId": "ccss.ela.2.sl.1",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In paired and larger-group discussions that include peers and an adult, uses preferred AAC, sign, pictures, or speech to add a relevant contribution and link one to a peer's idea.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-prek-fall-2026",
+      "speech-prek-protocols-fall-2026",
+      "speech-k-fall-2026",
+      "speech-early-fall-2026",
+      "echo-speech-early-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "2",
+     "subDomain": "pragmatics-social-communication",
+     "universeEntry": "u.speech.ccss.sl-2-1a",
+     "skillId": "ccss.ela.2.sl.1a",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "During a staged discussion, signals a turn with gesture, picture, device, or speech, waits for the agreed cue, and signals attention to another contributor.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-prek-fall-2026",
+      "speech-prek-protocols-fall-2026",
+      "speech-k-fall-2026",
+      "speech-early-fall-2026",
+      "echo-speech-early-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "2",
+     "subDomain": "pragmatics-social-communication",
+     "universeEntry": "u.speech.ccss.sl-2-1b",
+     "skillId": "ccss.ela.2.sl.1b",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Uses speech, sign, text, pictures, or AAC to indicate a peer's prior idea and add one non-repeated fact or example that links to it.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-prek-fall-2026",
+      "speech-prek-protocols-fall-2026",
+      "speech-k-fall-2026",
+      "speech-early-fall-2026",
+      "echo-speech-early-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "2",
+     "subDomain": "pragmatics-social-communication",
+     "universeEntry": "u.speech.ccss.sl-2-1c",
+     "skillId": "ccss.ela.2.sl.1c",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Uses a chosen clarification prompt via point, sign, speech, or AAC to request more explanation and indicates whether the new information resolved the question.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-prek-fall-2026",
+      "speech-prek-protocols-fall-2026",
+      "speech-k-fall-2026",
+      "speech-early-fall-2026",
+      "echo-speech-early-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "2",
+     "subDomain": "receptive-language",
+     "universeEntry": "u.speech.ccss.sl-2-2",
+     "skillId": "ccss.ela.2.sl.2",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Uses pictures, sign, speech, or AAC to put two important ideas or events from an accessible presentation in order or group them, then tells or shows a relationship between them.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-prek-fall-2026",
+      "speech-prek-protocols-fall-2026",
+      "speech-k-fall-2026",
+      "speech-early-fall-2026",
+      "echo-speech-early-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "2",
+     "subDomain": "receptive-language",
+     "universeEntry": "u.speech.ccss.sl-2-3",
+     "skillId": "ccss.ela.2.sl.3",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "After a short explanation, gives one accurate answer and poses a related follow-up through picture choices, sign, speech, or AAC to check or extend understanding.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-prek-fall-2026",
+      "speech-prek-protocols-fall-2026",
+      "speech-k-fall-2026",
+      "speech-early-fall-2026",
+      "echo-speech-early-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "2",
+     "subDomain": "voice",
+     "universeEntry": "u.speech.aivo.voice.2.belly-breath-speaking",
+     "skillId": "aivo.speech.2.belly-breath-speaking",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Chooses a breath cue, observes a comfortable breath before an optional spoken turn, or places picture steps in order and identifies the comfortable option via AAC.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-prek-fall-2026",
+      "speech-prek-protocols-fall-2026",
+      "speech-k-fall-2026",
+      "speech-early-fall-2026",
+      "echo-speech-early-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "2",
+     "subDomain": "voice",
+     "universeEntry": "u.speech.aivo.voice.2.hum-into-words",
+     "skillId": "aivo.speech.2.hum-into-words",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Orders hum and word cue cards with point or AAC or demonstrates a comfortable hum-to-word transition in an approved opt-in practice at a self-selected pace.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-prek-fall-2026",
+      "speech-prek-protocols-fall-2026",
+      "speech-k-fall-2026",
+      "speech-early-fall-2026",
+      "echo-speech-early-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "speech",
+     "level": "2",
+     "subDomain": "voice",
+     "universeEntry": "u.speech.aivo.voice.2.rate-daily-voice",
+     "skillId": "aivo.speech.2.rate-daily-voice",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Uses picture, sign, or AAC choices such as comfortable, scratchy, or unsure on two example days, with sample entries or opt-in private self-report.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "speech-prek-fall-2026",
+      "speech-prek-protocols-fall-2026",
+      "speech-k-fall-2026",
+      "speech-early-fall-2026",
+      "echo-speech-early-starter"
+     ],
+     "templates": []
+    }
+   ]
+  }
+ ]
+}

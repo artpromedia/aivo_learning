@@ -364,14 +364,16 @@ describe("composeLearningPlan", () => {
   });
 
   it("refuses to plan a scaffold band without the explicit affordance", () => {
-    // PRE_K stays deliberately scaffold (0.1.0-draft foundations graph) —
-    // the honest-coverage posture this test pins.
+    // Pin the honest-coverage posture on a synthetic scaffold band: nova's
+    // real PRE_K cell became authored in K12-5 (owner-approved PreK graph +
+    // production PreK items), so the test declares its own scaffold cell.
     const pack = { ...getStarterContentPack("nova")!, gradeBand: "PRE_K" as const };
+    const scaffoldDef = { ...mathTutor, coverageMatrix: { ...mathTutor.coverageMatrix, PRE_K: "scaffold" as const } };
     assert.throws(
       () =>
         composeLearningPlan({
           tutorKey: "nova",
-          def: mathTutor,
+          def: scaffoldDef,
           pedagogyPack: novaPedagogyPack,
           contentPack: pack,
           adaptiveState: makeState(),

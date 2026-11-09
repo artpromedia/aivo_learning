@@ -33,13 +33,15 @@ export const speechTutor: TutorDefinition = defineTutor({
   gradeBands: ["PRE_K", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
   functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"],
   skillGraphRefs: [
+    // K12-5 PreK repair graph(s), owner-approved 2026-11-08.
+    "k12w5-prek-speech",
     "prek-speech-foundations",
     "asha-speech-early",
     "asha-speech-school-age",
     "asha-speech-9-12",
     "asha-speech-k-2",
   ],
-  defaultContentPackRefs: ["speech-k-fall-2026", "speech-3-fall-2026", "speech-6-fall-2026", "speech-9-fall-2026", "speech-early-fall-2026"],
+  defaultContentPackRefs: ["speech-prek-fall-2026", "speech-prek-protocols-fall-2026", "speech-k-fall-2026", "speech-3-fall-2026", "speech-6-fall-2026", "speech-9-fall-2026", "speech-early-fall-2026"],
   // Honest coverage (remediation Sprint 01): a band is "authored" only when
   // ≥3 real production items back it AND a signed, non-draft skill graph
   // covers it — machine-checked by `pnpm curriculum:coverage`.
@@ -52,7 +54,7 @@ export const speechTutor: TutorDefinition = defineTutor({
   // curriculum:coverage) and the signed asha-speech early/school-age/9-12
   // graphs. PRE_K stays scaffold on the 0.1.0-draft foundations graph.
   coverageMatrix: {
-    PRE_K: "scaffold",
+    PRE_K: "authored",
     K: "authored",
     "1": "authored",
     "2": "authored",

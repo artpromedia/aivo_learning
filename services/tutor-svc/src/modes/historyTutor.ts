@@ -28,6 +28,8 @@ export const historyTutor: TutorDefinition = defineTutor({
   gradeBands: ["PRE_K", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
   functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
   skillGraphRefs: [
+    // K12-5 PreK repair graph(s), owner-approved 2026-11-08.
+    "k12w5-prek-social-studies",
     "prek-social-studies-foundations",
     "c3-social-studies-k2",
     "c3-social-studies-3-8",
@@ -35,6 +37,9 @@ export const historyTutor: TutorDefinition = defineTutor({
     "social-studies-k12-depth",
   ],
   defaultContentPackRefs: [
+    // K12-5: PRE_K-labelled pack(s) lead for PreK learners; the K-2 packs stay as
+    // the in-group fallback and are never relabelled as PreK.
+    "social-studies-prek-fall-2026", "social-studies-prek-protocols-fall-2026",
     "social-studies-k-fall-2026",
     "history-3-5-fall-2026",
     "social-studies-6-8-fall-2026",
@@ -49,7 +54,7 @@ export const historyTutor: TutorDefinition = defineTutor({
   // the 0.1.0-draft foundations graph. Provenance + operator-ratification
   // posture: docs/quality/tutor-k12-completion-program.md.
   coverageMatrix: {
-    PRE_K: "scaffold",
+    PRE_K: "authored",
     K: "authored",
     "1": "authored",
     "2": "authored",

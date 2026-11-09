@@ -1,0 +1,31 @@
+{
+ "bankId": "assessment-bank-prek",
+ "version": 1,
+ "status": "reviewed",
+ "provenance": "ai_drafted",
+ "reviewer": "owner-approved:2026-11-08",
+ "ladder": [
+  "independent",
+  "prompted",
+  "partner_assisted",
+  "not_observed"
+ ],
+ "subjects": [
+  "art",
+  "coding",
+  "engineering",
+  "executive-function",
+  "geography",
+  "life",
+  "math",
+  "music",
+  "physical-education",
+  "reading",
+  "science",
+  "social",
+  "social-studies",
+  "speech",
+  "world-languages",
+  "writing"
+ ]
+}

@@ -3,6 +3,48 @@
   "subject": "world-languages",
   "entries": [
     {
+      "id": "u.world-languages.aivo.interpersonal-communication.prek.respond-target-greeting",
+      "subDomain": "interpersonal-communication",
+      "grade": "PreK",
+      "descriptor": "Respond to a familiar adult's target-language greeting in the arrival routine with a wave, look, sign, AAC button or sound (pre-novice exposure)"
+    },
+    {
+      "id": "u.world-languages.aivo.interpersonal-communication.prek.hand-over-named-object",
+      "subDomain": "interpersonal-communication",
+      "grade": "PreK",
+      "descriptor": "Hand over or reach for a familiar toy when its target-language word is said while the toy is shown, during play (pre-novice exposure)"
+    },
+    {
+      "id": "u.world-languages.aivo.interpretive-listening.prek.orient-to-target-song",
+      "subDomain": "interpretive-listening",
+      "grade": "PreK",
+      "descriptor": "Turn toward, settle or move along when a familiar target-language song or rhyme starts (pre-novice exposure)"
+    },
+    {
+      "id": "u.world-languages.aivo.interpretive-listening.prek.point-two-target-words",
+      "subDomain": "interpretive-listening",
+      "grade": "PreK",
+      "descriptor": "Point to one of two familiar objects when its target-language word is spoken with a gesture cue, after repeated play exposure (pre-novice exposure)"
+    },
+    {
+      "id": "u.world-languages.aivo.presentational-speaking.prek.join-target-song-gesture",
+      "subDomain": "presentational-speaking",
+      "grade": "PreK",
+      "descriptor": "Join a target-language action song by copying one gesture or making a sound at the repeated line (pre-novice exposure)"
+    },
+    {
+      "id": "u.world-languages.aivo.culture.prek.explore-culture-objects",
+      "subDomain": "culture",
+      "grade": "PreK",
+      "descriptor": "Explore everyday objects, music or picture books from the target-language community offered in play, choosing one to spend longer with (pre-novice exposure)"
+    },
+    {
+      "id": "u.world-languages.aivo.connections-comparisons-communities.prek.notice-two-ways-to-say",
+      "subDomain": "connections-comparisons-communities",
+      "grade": "PreK",
+      "descriptor": "Notice that a familiar thing has a word in two languages by looking or pointing when both words are said with the object (pre-novice exposure)"
+    },
+    {
       "id": "u.world-languages.aivo.interpersonal-communication.k.exchange-greetings-goodbyes",
       "subDomain": "interpersonal-communication",
       "grade": "K",
@@ -1215,5 +1257,6 @@
       "descriptor": "Compare the target script with other writing systems (alphabet, syllabary, logographic) in a short mini-lesson (intermediate-high)"
     }
   ],
-  "gaps": []
+  "gaps": [],
+  "prekScopeNote": "PreK entries (K12-5) are pre-novice EXPOSURE objectives for whichever target language a program offers; they claim no ACTFL proficiency level, never assume a learner's home language from nationality or family name, and remain proposed pending early-childhood and world-languages specialist review."
 }

@@ -1,0 +1,786 @@
+{
+ "bankId": "assessment-bank-prek",
+ "subject": "social-studies",
+ "items": [
+  {
+   "itemKey": "prek.obs.aivo.social-studies.prek.baby-now-sort.e0.easier",
+   "skillId": "aivo.social-studies.prek.baby-now-sort",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "social-studies",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Two consented photos (one baby, one now) and the 'baby' and 'now' boards. Say 'where does this one go?' for each.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Both photos placed on the matching board.",
+    "criteria": [
+     "Independent: both sorted with no cue.",
+     "Prompted: after the adult points to a size or clothing difference.",
+     "Record not observed, never not yet, if photos are not available or consented."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social-studies.prek.baby-now-sort.e0.on_level",
+   "skillId": "aivo.social-studies.prek.baby-now-sort",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "social-studies",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Four consented photos (two baby, two now) mixed, with the 'baby' and 'now' boards. Say 'sort them'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "All four on the correct board.",
+    "criteria": [
+     "Independent: all four sorted with no cue.",
+     "Prompted: after the adult points to a size or clothing difference.",
+     "Stock photos are used where a family prefers; recorded as such."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social-studies.prek.baby-now-sort.e0.harder",
+   "skillId": "aivo.social-studies.prek.baby-now-sort",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "social-studies",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Six photos (three baby, three now, including one of a classmate the child does not know well). Say 'sort them'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "All six sorted, including the less familiar person.",
+    "criteria": [
+     "Independent: all six sorted with no cue.",
+     "Prompted: after one difference is pointed out.",
+     "Less familiar faces are the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social-studies.prek.choose-and-give-up.e0.easier",
+   "skillId": "aivo.social-studies.prek.choose-and-give-up",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "social-studies",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Offer two real snacks on a tray. After the child picks one, move the other out of sight.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Picks one and settles with it.",
+    "criteria": [
+     "Independent: choice made and the removed item not requested on 2 of 3 trials, no cue.",
+     "Prompted: choice made after the adult offers each item in turn.",
+     "Changing the mind once is information, not failure."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social-studies.prek.choose-and-give-up.e0.on_level",
+   "skillId": "aivo.social-studies.prek.choose-and-give-up",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "social-studies",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A two-item choice board (snacks, songs or toys). Wait; after the pick, remove the other.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Points, reaches or places a card, then stays with the choice.",
+    "criteria": [
+     "Independent: choice made and the removed item not requested on 2 of 3 trials, no cue.",
+     "Prompted: after the adult offers each item in turn.",
+     "The choice itself is never scored."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social-studies.prek.choose-and-give-up.e0.harder",
+   "skillId": "aivo.social-studies.prek.choose-and-give-up",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "social-studies",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A two-item board where both items are favourites. Wait; after the pick, remove the other and begin the chosen activity.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Picks and stays with the choice although the other was also wanted.",
+    "criteria": [
+     "Independent: choice made and the removed item not requested on 2 of 3 trials, no cue.",
+     "Prompted: after the adult offers each item in turn.",
+     "Two favourites is the difficulty; distress is a regulation note."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social-studies.prek.cleanup-matching-bins.e0.easier",
+   "skillId": "aivo.social-studies.prek.cleanup-matching-bins",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "social-studies",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "One bin with a picture label and two matching items on the floor. Start the clean-up song.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Both items go into the labelled bin.",
+    "criteria": [
+     "Independent: items placed after the signal with no cue.",
+     "Prompted: after the adult hands one item and points to the bin.",
+     "Carrying items to a partner who places them counts."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social-studies.prek.cleanup-matching-bins.e0.on_level",
+   "skillId": "aivo.social-studies.prek.cleanup-matching-bins",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "social-studies",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Two labelled bins and at least two items of each kind out. Start the clean-up song.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "At least two items placed in the bins with matching labels.",
+    "criteria": [
+     "Independent: items in the correct bins after the signal with no cue.",
+     "Prompted: after one item is handed over and its bin pointed to.",
+     "Hand-under-hand is partner-assisted."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social-studies.prek.cleanup-matching-bins.e0.harder",
+   "skillId": "aivo.social-studies.prek.cleanup-matching-bins",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "social-studies",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Three labelled bins and items mixed across the room. Start the clean-up song.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Items from different places sorted into three correct bins.",
+    "criteria": [
+     "Independent: items in the correct bins with no cue.",
+     "Prompted: after one item is handed over.",
+     "Three bins and a spread of items are the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social-studies.prek.follow-picture-rules.e0.easier",
+   "skillId": "aivo.social-studies.prek.follow-picture-rules",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "social-studies",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "At circle time, one rule picture posted (sit on the rug). Point to it and wait.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Does the pictured action in a way that suits their body.",
+    "criteria": [
+     "Independent: rule followed after the point with no word or touch.",
+     "Prompted: followed after the adult names and models the rule.",
+     "Alternative seating is honoured, never recorded as not following."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social-studies.prek.follow-picture-rules.e0.on_level",
+   "skillId": "aivo.social-studies.prek.follow-picture-rules",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "social-studies",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Two rule pictures posted (sit on the rug, hands to self). Point to each and wait.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Both rules followed in the child's own way.",
+    "criteria": [
+     "Independent: both followed after the point with no word or touch.",
+     "Prompted: after the adult names and models the rule.",
+     "Wheelchair at the rug edge or a wobble seat count fully."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social-studies.prek.follow-picture-rules.e0.harder",
+   "skillId": "aivo.social-studies.prek.follow-picture-rules",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "social-studies",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Two rule pictures posted; a visitor is leading circle. The visitor points to each picture.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Both rules followed for the unfamiliar leader.",
+    "criteria": [
+     "Independent: both followed after the point alone.",
+     "Prompted: after the familiar adult names the rule.",
+     "The unfamiliar leader is the difficulty (transfer)."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social-studies.prek.match-worker-products.e0.easier",
+   "skillId": "aivo.social-studies.prek.match-worker-products",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "social-studies",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Two worker cards (baker, farmer) and two product cards (bread, vegetables). Say 'who makes this?' for each product.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Both products placed on their worker.",
+    "criteria": [
+     "Independent: both matched with no cue.",
+     "Prompted: after the adult names each worker and what they do.",
+     "Hand guided to the match is partner-assisted."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social-studies.prek.match-worker-products.e0.on_level",
+   "skillId": "aivo.social-studies.prek.match-worker-products",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "social-studies",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Three worker cards laid out and three product cards mixed. Say 'match them'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Bread to baker, vegetables to farmer, house to builder.",
+    "criteria": [
+     "Independent: all three matched with no cue.",
+     "Prompted: after the adult names each worker's job.",
+     "Order of matching is not scored."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social-studies.prek.match-worker-products.e0.harder",
+   "skillId": "aivo.social-studies.prek.match-worker-products",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "social-studies",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Three workers, three products and one distractor product (a toy). Say 'match them'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Three matched and the toy left aside.",
+    "criteria": [
+     "Independent: all three matched with the distractor aside, no cue.",
+     "Prompted: after one worker's job is named.",
+     "The distractor is the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social-studies.prek.move-toy-directions.e0.easier",
+   "skillId": "aivo.social-studies.prek.move-toy-directions",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "social-studies",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A toy and an open box. Show the 'in' and 'out' pictures each with a gesture, one at a time.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Toy moved in, then out.",
+    "criteria": [
+     "Independent: both directions followed from picture and gesture with no physical help.",
+     "Prompted: after the adult moves a second toy as a model.",
+     "Hand-under-hand is partner-assisted."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social-studies.prek.move-toy-directions.e0.on_level",
+   "skillId": "aivo.social-studies.prek.move-toy-directions",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "social-studies",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A toy and an open box. Show up, down, in and out pictures each with a gesture.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "All four directions followed.",
+    "criteria": [
+     "Independent: all four followed from picture and gesture only.",
+     "Prompted: after a second toy is moved as a model.",
+     "Directing a partner to move the toy counts."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social-studies.prek.move-toy-directions.e0.harder",
+   "skillId": "aivo.social-studies.prek.move-toy-directions",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "social-studies",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A toy and a box. Show the four direction pictures without a gesture.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "All four followed from the picture alone.",
+    "criteria": [
+     "Independent: all four followed from the picture with no gesture or help.",
+     "Prompted: after the gesture is added.",
+     "No gesture is the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social-studies.prek.object-box-explore.e0.easier",
+   "skillId": "aivo.social-studies.prek.object-box-explore",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "social-studies",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A box with two safe objects (keys, spoon). After exploring, ask 'show me what opens a door'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Holds up, points to or looks at the keys.",
+    "criteria": [
+     "Independent: 2 of 2 questions answered with no cue.",
+     "Prompted: after the adult holds the two objects side by side.",
+     "Exploring first is participation."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social-studies.prek.object-box-explore.e0.on_level",
+   "skillId": "aivo.social-studies.prek.object-box-explore",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "social-studies",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A box with three or four safe real objects. Ask three or four show-me questions.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "The answering object found for most questions.",
+    "criteria": [
+     "Independent: 3 of 4 questions answered with no cue.",
+     "Prompted: after the adult removes one distractor.",
+     "Eye gaze counts as pointing."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social-studies.prek.object-box-explore.e0.harder",
+   "skillId": "aivo.social-studies.prek.object-box-explore",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "social-studies",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A box with five objects including two that are similar (a spoon and a fork). Ask four show-me questions.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "The right object found among similar ones.",
+    "criteria": [
+     "Independent: 3 of 4 answered with no cue.",
+     "Prompted: after one distractor is removed.",
+     "Similar objects are the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social-studies.prek.order-daily-photos.e0.easier",
+   "skillId": "aivo.social-studies.prek.order-daily-photos",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "social-studies",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Two photos (arriving, going home) and a first-last strip. Say 'put them in order'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Arriving first, going home last.",
+    "criteria": [
+     "Independent: both in order with no cue.",
+     "Prompted: after the adult places the first photo.",
+     "Pointing for a partner to place counts."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social-studies.prek.order-daily-photos.e0.on_level",
+   "skillId": "aivo.social-studies.prek.order-daily-photos",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "social-studies",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Three routine photos (arriving, playing, going home) and a first-next-last strip. Say 'put them in order'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "All three in order.",
+    "criteria": [
+     "Independent: all three in order with no cue.",
+     "Prompted: after the first photo is placed.",
+     "Hand-under-hand is partner-assisted."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social-studies.prek.order-daily-photos.e0.harder",
+   "skillId": "aivo.social-studies.prek.order-daily-photos",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "social-studies",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Four routine photos (arriving, snack, playing, going home) and a four-slot strip. Say 'put them in order'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "All four in order.",
+    "criteria": [
+     "Independent: all four in order with no cue.",
+     "Prompted: after the first photo is placed.",
+     "Four steps is the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social-studies.prek.point-activity-places.e0.easier",
+   "skillId": "aivo.social-studies.prek.point-activity-places",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "social-studies",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Two photos of school spaces (lunch area, rest area). Ask 'where do we eat?' and 'where do we rest?'.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Points to or looks at the matching place.",
+    "criteria": [
+     "Independent: 2 of 2 correct with no cue.",
+     "Prompted: correct after the adult mimes the activity.",
+     "School spaces are used so no home arrangement is assumed."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social-studies.prek.point-activity-places.e0.on_level",
+   "skillId": "aivo.social-studies.prek.point-activity-places",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "social-studies",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Three room photos (lunch area, rest area, playground). Name three activities, one at a time, on two sessions.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "The right place for each activity on both sessions.",
+    "criteria": [
+     "Independent: 3 of 3 correct with no cue on 2 sessions.",
+     "Prompted: correct after the adult mimes the activity.",
+     "Eye gaze counts as pointing."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social-studies.prek.point-activity-places.e0.harder",
+   "skillId": "aivo.social-studies.prek.point-activity-places",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "social-studies",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Four room photos including two similar indoor spaces (lunch area, art table). Name four activities.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Each activity placed in its space, including the similar ones.",
+    "criteria": [
+     "Independent: 4 of 4 correct with no cue.",
+     "Prompted: after a mime.",
+     "Similar indoor spaces are the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social-studies.prek.point-past-events.e0.easier",
+   "skillId": "aivo.social-studies.prek.point-past-events",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "social-studies",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A class photo book page with one event photo and one blank side. Name the event and wait.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Points to, looks at or touches the photo.",
+    "criteria": [
+     "Independent: 3 of 4 events found with no cue.",
+     "Prompted: found after the adult describes one detail in the photo.",
+     "Class events only; no family history is assumed."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social-studies.prek.point-past-events.e0.on_level",
+   "skillId": "aivo.social-studies.prek.point-past-events",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "social-studies",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A two-photo page of class events. Name one event and wait; repeat for four events.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "The named event's photo found on most pages.",
+    "criteria": [
+     "Independent: 3 of 4 found with no cue.",
+     "Prompted: after one detail is described.",
+     "Eye gaze counts as pointing."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social-studies.prek.point-past-events.e0.harder",
+   "skillId": "aivo.social-studies.prek.point-past-events",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "social-studies",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A three-photo page of class events from earlier in the term. Name one event and wait; repeat for four.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "The right photo among three, for older events.",
+    "criteria": [
+     "Independent: 3 of 4 found with no cue.",
+     "Prompted: after one detail is described.",
+     "Three photos and older events are the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social-studies.prek.point-photo-answers.e0.easier",
+   "skillId": "aivo.social-studies.prek.point-photo-answers",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "social-studies",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A class photo with two children. Ask 'who is holding the ball?' and wait.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Points to or looks at the child with the ball.",
+    "criteria": [
+     "Independent: 3 of 4 questions answered with no cue.",
+     "Prompted: after the adult covers half the photo.",
+     "Eye gaze counts as pointing."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social-studies.prek.point-photo-answers.e0.on_level",
+   "skillId": "aivo.social-studies.prek.point-photo-answers",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "social-studies",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A class photo. Ask four who or where questions ('Where is the slide?') and wait after each.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "The detail that answers each question indicated.",
+    "criteria": [
+     "Independent: 3 of 4 answered with no cue.",
+     "Prompted: after half the photo is covered.",
+     "The answer is a point or look, not a word."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social-studies.prek.point-photo-answers.e0.harder",
+   "skillId": "aivo.social-studies.prek.point-photo-answers",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "social-studies",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "A busy class photo (whole group outdoors). Ask four who or where questions.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Details found in a crowded picture.",
+    "criteria": [
+     "Independent: 3 of 4 answered with no cue.",
+     "Prompted: after half the photo is covered.",
+     "The busy picture is the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social-studies.prek.take-turns-signal.e0.easier",
+   "skillId": "aivo.social-studies.prek.take-turns-signal",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "social-studies",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Shared play with a 'my turn / your turn' card and a favourite adult partner. Flip the card after a short turn.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Hands over or releases the toy when the card flips.",
+    "criteria": [
+     "Independent: hands over at the signal on 2 of 3 turns with no additional word.",
+     "Prompted: after the adult says 'turn is done' and holds out a hand.",
+     "Distress at hand-over is a regulation note, never refusal."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social-studies.prek.take-turns-signal.e0.on_level",
+   "skillId": "aivo.social-studies.prek.take-turns-signal",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "social-studies",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Shared play with a peer, using a visual sand glass or a turn card. Give the signal after each turn.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Hands over or releases the toy at the signal.",
+    "criteria": [
+     "Independent: hands over at the signal on 2 of 3 turns with no additional adult word.",
+     "Prompted: after 'turn is done' and an open hand.",
+     "The turn length is adjusted to the child, never stretched."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social-studies.prek.take-turns-signal.e0.harder",
+   "skillId": "aivo.social-studies.prek.take-turns-signal",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "social-studies",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Shared play with two peers, one toy, and the turn card passing around the group.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Hands over at the signal and waits through two others' turns.",
+    "criteria": [
+     "Independent: hands over at the signal on 2 of 3 turns with no additional word.",
+     "Prompted: after 'turn is done' and an open hand.",
+     "Waiting through two turns is the difficulty."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social-studies.prek.token-for-item.e0.easier",
+   "skillId": "aivo.social-studies.prek.token-for-item",
+   "evidenceStatement": 0,
+   "difficulty": "easier",
+   "gradeBand": "PRE_K",
+   "subject": "social-studies",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Pretend store with one large token and one item. The shopkeeper waits with an open hand near the item.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Hands the token, then takes the item.",
+    "criteria": [
+     "Independent: token given before taking the item on 2 of 3 purchases with no cue.",
+     "Prompted: after the shopkeeper holds out a hand.",
+     "Taking the item first is recorded as not yet."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social-studies.prek.token-for-item.e0.on_level",
+   "skillId": "aivo.social-studies.prek.token-for-item",
+   "evidenceStatement": 0,
+   "difficulty": "on_level",
+   "gradeBand": "PRE_K",
+   "subject": "social-studies",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Pretend store with large tokens and several items. The shopkeeper (adult or peer) waits.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "Token given, one item taken, on most purchases.",
+    "criteria": [
+     "Independent: token before item on 2 of 3 purchases, no cue.",
+     "Prompted: after an open hand is offered.",
+     "Hand guided to give the token is partner-assisted."
+    ]
+   }
+  },
+  {
+   "itemKey": "prek.obs.aivo.social-studies.prek.token-for-item.e0.harder",
+   "skillId": "aivo.social-studies.prek.token-for-item",
+   "evidenceStatement": 0,
+   "difficulty": "harder",
+   "gradeBand": "PRE_K",
+   "subject": "social-studies",
+   "provenance": "ai_drafted",
+   "reviewer": "owner-approved:2026-11-08",
+   "prompt": "Pretend store where a peer is shopkeeper and two items are wanted; two tokens are given.",
+   "response": {
+    "kind": "observation",
+    "exemplar": "One token per item, given before each item is taken.",
+    "criteria": [
+     "Independent: token before each item on 2 of 3 purchases, no cue.",
+     "Prompted: after an open hand.",
+     "Two exchanges with a peer is the difficulty."
+    ]
+   }
+  }
+ ]
+}

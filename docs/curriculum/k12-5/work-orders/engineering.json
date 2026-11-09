@@ -1,0 +1,2849 @@
+{
+ "kind": "aivo.k12-5-work-orders-shard/1",
+ "subject": "engineering",
+ "shards": [
+  {
+   "shard": "engineering/3-5",
+   "subject": "engineering",
+   "gradeGroup": "3-5",
+   "tutor": "forge",
+   "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
+   "rows": [
+    {
+     "subject": "engineering",
+     "level": "3",
+     "subDomain": "circuits",
+     "universeEntry": "u.engineering.aivo.circuits.3.build-paperclip-switch",
+     "skillId": "aivo.engineering.3.build-paperclip-switch",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Place a hinged clip between two terminals in a low-voltage bulb loop and mark the touching and separated positions against their on and off results.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-3-5-fall-2026",
+      "forge-engineering-3-5-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "3",
+     "subDomain": "circuits",
+     "universeEntry": "u.engineering.aivo.circuits.3.light-first-bulb",
+     "skillId": "aivo.engineering.3.light-first-bulb",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "On a teacher-provided low-voltage bulb and cell holder, connect the cell's opposite terminals to the bulb's base tip and metal side so the bulb lights.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-3-5-fall-2026",
+      "forge-engineering-3-5-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "3",
+     "subDomain": "circuits",
+     "universeEntry": "u.engineering.aivo.circuits.3.sort-conductors",
+     "skillId": "aivo.engineering.3.sort-conductors",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Check the low-voltage tester first with a known metal link, then bridge its gap with each dry object and sort the tested objects by the bulb outcome.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-3-5-fall-2026",
+      "forge-engineering-3-5-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "3",
+     "subDomain": "defining-problems",
+     "universeEntry": "u.engineering.ngss.3-5-ets1-1",
+     "skillId": "ngss.eng.3-5.ets1-1",
+     "graphStatus": "legacy",
+     "classification": "partial_loop",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Given a play-space user request, state the specific obstacle and distinguish a workable condition from a limit on materials or cost using a labeled brief or AAC.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "bound pack lacks a full planner loop: stem-engineering-3-5-fall-2026:no_usable_content; forge-engineering-3-5-starter:no_usable_content"
+     ],
+     "reviewedTeachingPacks": [
+      "forge-engineering-3-5-starter",
+      "stem-engineering-3-5-fall-2026"
+     ],
+     "boundPackIds": [
+      "stem-engineering-3-5-fall-2026",
+      "forge-engineering-3-5-starter"
+     ],
+     "templates": [
+      "forge.build-a-strong-bridge.v1"
+     ]
+    },
+    {
+     "subject": "engineering",
+     "level": "3",
+     "subDomain": "developing-solutions",
+     "universeEntry": "u.engineering.ngss.3-5-ets1-2",
+     "skillId": "ngss.eng.3-5.ets1-2",
+     "graphStatus": "legacy",
+     "classification": "partial_loop",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Develop two solutions for protecting a model object in transit, then compare the designs using the same two given success measures and a material limit in an annotated chart or AAC response.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "bound pack lacks a full planner loop: stem-engineering-3-5-fall-2026:no_usable_content; forge-engineering-3-5-starter:no_usable_content"
+     ],
+     "reviewedTeachingPacks": [
+      "forge-engineering-3-5-starter",
+      "stem-engineering-3-5-fall-2026"
+     ],
+     "boundPackIds": [
+      "stem-engineering-3-5-fall-2026",
+      "forge-engineering-3-5-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "3",
+     "subDomain": "developing-solutions",
+     "universeEntry": "u.engineering.ngss.3-5-ets1-2",
+     "skillId": "ngss.eng.depth.4.compare-solutions",
+     "graphStatus": "reviewed",
+     "classification": "partial_loop",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Use the same success thresholds and size limit to compare three candidate model ramps, identifying with an annotated grid or AAC which expected feature helps each meet a threshold.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "bound pack lacks a full planner loop: stem-engineering-3-5-fall-2026:no_usable_content; forge-engineering-3-5-starter:no_usable_content"
+     ],
+     "reviewedTeachingPacks": [
+      "forge-engineering-3-5-starter",
+      "stem-engineering-3-5-fall-2026"
+     ],
+     "boundPackIds": [
+      "stem-engineering-3-5-fall-2026",
+      "forge-engineering-3-5-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "3",
+     "subDomain": "developing-solutions",
+     "universeEntry": "u.engineering.ngss.3-5-ets1-2",
+     "skillId": "ngss.eng.depth.5.communicate-solution",
+     "graphStatus": "reviewed",
+     "classification": "partial_loop",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Choose between two tested model filters and cite a recorded outcome and a stated limit supporting that choice in a short explanation, annotation or AAC response.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "bound pack lacks a full planner loop: stem-engineering-3-5-fall-2026:no_usable_content; forge-engineering-3-5-starter:no_usable_content"
+     ],
+     "reviewedTeachingPacks": [
+      "forge-engineering-3-5-starter",
+      "stem-engineering-3-5-fall-2026"
+     ],
+     "boundPackIds": [
+      "stem-engineering-3-5-fall-2026",
+      "forge-engineering-3-5-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "3",
+     "subDomain": "simple-machines",
+     "universeEntry": "u.engineering.aivo.simple-machines.3.label-six-machines",
+     "skillId": "aivo.engineering.3.label-six-machines",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "From diagrams of a pry bar, bicycle wheel, loading ramp, flagpole pulley, axe, and jar lid, label the working part with the six different machine types.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-3-5-fall-2026",
+      "forge-engineering-3-5-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "3",
+     "subDomain": "simple-machines",
+     "universeEntry": "u.engineering.aivo.simple-machines.3.measure-ramp-force",
+     "skillId": "aivo.engineering.3.measure-ramp-force",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "With a spring scale aligned to motion, record the steady force for one small load moved up a ramp and lifted vertically to the same height, in newtons.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-3-5-fall-2026",
+      "forge-engineering-3-5-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "3",
+     "subDomain": "simple-machines",
+     "universeEntry": "u.engineering.aivo.simple-machines.3.record-lever-force",
+     "skillId": "aivo.engineering.3.record-lever-force",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For three marked load positions, hold pivot and effort point fixed, record the scale force as the load just rises, and plot effort against load distance from pivot.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-3-5-fall-2026",
+      "forge-engineering-3-5-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "3",
+     "subDomain": "structures",
+     "universeEntry": "u.engineering.aivo.structures.3.plan-then-build",
+     "skillId": "aivo.engineering.3.plan-then-build",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Before assembling a block tower, sketch and label the base, upright support and cap, then match each part in the build to its position in the plan.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-3-5-fall-2026",
+      "forge-engineering-3-5-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "3",
+     "subDomain": "structures",
+     "universeEntry": "u.engineering.aivo.structures.3.reinforce-weak-point",
+     "skillId": "aivo.engineering.3.reinforce-weak-point",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Load a small straw structure behind a clear screen in equal steps until the first joint or member visibly deforms, add a local brace, and compare the onset of deformation in a repeat trial.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-3-5-fall-2026",
+      "forge-engineering-3-5-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "3",
+     "subDomain": "structures",
+     "universeEntry": "u.engineering.aivo.structures.3.span-stick-bridge",
+     "skillId": "aivo.engineering.3.span-stick-bridge",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Build a stick deck for the given 30-centimeter span, set it on the marked supports over a catch tray and record whether it carries a 200-gram test mass at the marked point.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-3-5-fall-2026",
+      "forge-engineering-3-5-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "3",
+     "subDomain": "testing-optimizing",
+     "universeEntry": "u.engineering.ngss.3-5-ets1-3",
+     "skillId": "ngss.eng.3-5.ets1-3.iterate",
+     "graphStatus": "legacy",
+     "classification": "partial_loop",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "From two supplied bridge test records, choose one revision tied to the recorded weak spot and sketch how the change addresses it.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "bound pack lacks a full planner loop: stem-engineering-3-5-fall-2026:no_usable_content; forge-engineering-3-5-starter:no_usable_content; stem-engineering-3-5-fall-2026:no_usable_content; forge-engineering-3-5-starter:no_usable_content"
+     ],
+     "reviewedTeachingPacks": [
+      "forge-engineering-3-5-starter",
+      "stem-engineering-3-5-fall-2026"
+     ],
+     "boundPackIds": [
+      "stem-engineering-3-5-fall-2026",
+      "forge-engineering-3-5-starter"
+     ],
+     "templates": [
+      "forge.bridge-test-lab.v1"
+     ]
+    },
+    {
+     "subject": "engineering",
+     "level": "3",
+     "subDomain": "testing-optimizing",
+     "universeEntry": "u.engineering.ngss.3-5-ets1-3",
+     "skillId": "ngss.eng.3-5.ets1-3.test",
+     "graphStatus": "legacy",
+     "classification": "partial_loop",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Plan a comparison of two deck thicknesses with equal span and load placement; identify thickness as the only planned change.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "bound pack lacks a full planner loop: stem-engineering-3-5-fall-2026:no_usable_content; forge-engineering-3-5-starter:no_usable_content; stem-engineering-3-5-fall-2026:no_usable_content; forge-engineering-3-5-starter:no_usable_content"
+     ],
+     "reviewedTeachingPacks": [
+      "forge-engineering-3-5-starter",
+      "stem-engineering-3-5-fall-2026"
+     ],
+     "boundPackIds": [
+      "stem-engineering-3-5-fall-2026",
+      "forge-engineering-3-5-starter"
+     ],
+     "templates": [
+      "forge.bridge-test-lab.v1"
+     ]
+    },
+    {
+     "subject": "engineering",
+     "level": "3",
+     "subDomain": "testing-optimizing",
+     "universeEntry": "u.engineering.ngss.3-5-ets1-3",
+     "skillId": "ngss.eng.depth.4.controlled-test",
+     "graphStatus": "reviewed",
+     "classification": "partial_loop",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For two roof models, lay out a trial that changes the bracing and holds material and applied load constant.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "bound pack lacks a full planner loop: stem-engineering-3-5-fall-2026:no_usable_content; forge-engineering-3-5-starter:no_usable_content; stem-engineering-3-5-fall-2026:no_usable_content; forge-engineering-3-5-starter:no_usable_content"
+     ],
+     "reviewedTeachingPacks": [
+      "forge-engineering-3-5-starter",
+      "stem-engineering-3-5-fall-2026"
+     ],
+     "boundPackIds": [
+      "stem-engineering-3-5-fall-2026",
+      "forge-engineering-3-5-starter"
+     ],
+     "templates": [
+      "forge.bridge-test-lab.v1"
+     ]
+    },
+    {
+     "subject": "engineering",
+     "level": "3",
+     "subDomain": "testing-optimizing",
+     "universeEntry": "u.engineering.ngss.3-5-ets1-3",
+     "skillId": "ngss.eng.depth.4.failure-points",
+     "graphStatus": "reviewed",
+     "classification": "partial_loop",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Mark where a model joint is likely to open under load, inspect the joint during a guarded test and record whether the first observed change agrees.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "bound pack lacks a full planner loop: stem-engineering-3-5-fall-2026:no_usable_content; forge-engineering-3-5-starter:no_usable_content; stem-engineering-3-5-fall-2026:no_usable_content; forge-engineering-3-5-starter:no_usable_content"
+     ],
+     "reviewedTeachingPacks": [
+      "forge-engineering-3-5-starter",
+      "stem-engineering-3-5-fall-2026"
+     ],
+     "boundPackIds": [
+      "stem-engineering-3-5-fall-2026",
+      "forge-engineering-3-5-starter"
+     ],
+     "templates": [
+      "forge.bridge-test-lab.v1"
+     ]
+    },
+    {
+     "subject": "engineering",
+     "level": "3",
+     "subDomain": "testing-optimizing",
+     "universeEntry": "u.engineering.ngss.3-5-ets1-3",
+     "skillId": "ngss.eng.depth.5.evidence-improve",
+     "graphStatus": "reviewed",
+     "classification": "partial_loop",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "From a common-protocol set of prototype results, choose a part to revise and link the choice to a specific failed measurement in a diagram or AAC response.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "bound pack lacks a full planner loop: stem-engineering-3-5-fall-2026:no_usable_content; forge-engineering-3-5-starter:no_usable_content; stem-engineering-3-5-fall-2026:no_usable_content; forge-engineering-3-5-starter:no_usable_content"
+     ],
+     "reviewedTeachingPacks": [
+      "forge-engineering-3-5-starter",
+      "stem-engineering-3-5-fall-2026"
+     ],
+     "boundPackIds": [
+      "stem-engineering-3-5-fall-2026",
+      "forge-engineering-3-5-starter"
+     ],
+     "templates": [
+      "forge.bridge-test-lab.v1"
+     ]
+    },
+    {
+     "subject": "engineering",
+     "level": "3",
+     "subDomain": "testing-optimizing",
+     "universeEntry": "u.engineering.ngss.3-5-ets1-3",
+     "skillId": "ngss.eng.depth.5.full-cycle",
+     "graphStatus": "reviewed",
+     "classification": "partial_loop",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Take a tabletop prototype through a controlled trial with one change and record the test result and a revision based on that result.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "bound pack lacks a full planner loop: stem-engineering-3-5-fall-2026:no_usable_content; forge-engineering-3-5-starter:no_usable_content; stem-engineering-3-5-fall-2026:no_usable_content; forge-engineering-3-5-starter:no_usable_content"
+     ],
+     "reviewedTeachingPacks": [
+      "forge-engineering-3-5-starter",
+      "stem-engineering-3-5-fall-2026"
+     ],
+     "boundPackIds": [
+      "stem-engineering-3-5-fall-2026",
+      "forge-engineering-3-5-starter"
+     ],
+     "templates": [
+      "forge.bridge-test-lab.v1"
+     ]
+    },
+    {
+     "subject": "engineering",
+     "level": "4",
+     "subDomain": "circuits",
+     "universeEntry": "u.engineering.aivo.circuits.4.compare-series-parallel",
+     "skillId": "aivo.engineering.4.compare-series-parallel",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Construct one single-path and one branch-path circuit with matched lamps, remove one lamp in each with power off, then compare the remaining lamp after reconnecting power.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-3-5-fall-2026",
+      "forge-engineering-3-5-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "4",
+     "subDomain": "circuits",
+     "universeEntry": "u.engineering.aivo.circuits.4.draw-then-build",
+     "skillId": "aivo.engineering.4.draw-then-build",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Use standard cell, lamp and switch symbols with connection lines for one loop, then wire a low-voltage build matching each drawn connection and test both switch positions.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-3-5-fall-2026",
+      "forge-engineering-3-5-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "4",
+     "subDomain": "circuits",
+     "universeEntry": "u.engineering.aivo.circuits.4.find-circuit-fault",
+     "skillId": "aivo.engineering.4.find-circuit-fault",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In a low-voltage lamp circuit with one planted fault, log results as you replace each suspected part with a known good one, one at a time, and identify the change that restores the lamp.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-3-5-fall-2026",
+      "forge-engineering-3-5-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "4",
+     "subDomain": "simple-machines",
+     "universeEntry": "u.engineering.aivo.simple-machines.4.build-lever-classes",
+     "skillId": "aivo.engineering.4.build-lever-classes",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Build three tabletop lever layouts with pivot, load and effort in the middle respectively, and match them to tool diagrams with the same middle part.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-3-5-fall-2026",
+      "forge-engineering-3-5-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "4",
+     "subDomain": "simple-machines",
+     "universeEntry": "u.engineering.aivo.simple-machines.4.halve-pull-pulley",
+     "skillId": "aivo.engineering.4.halve-pull-pulley",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "With one moving pulley supported by two rope sections and a fixed anchor, compare steady spring-scale readings with a direct lift of the same mass and compare the observed ratio with the ideal one-half.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-3-5-fall-2026",
+      "forge-engineering-3-5-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "4",
+     "subDomain": "simple-machines",
+     "universeEntry": "u.engineering.aivo.simple-machines.4.wrap-ramp-screw",
+     "skillId": "aivo.engineering.4.wrap-ramp-screw",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Mark the sloped edge of a paper triangle, wrap its vertical edge along a dowel, and trace the marked edge as a helix next to a screw-thread diagram.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-3-5-fall-2026",
+      "forge-engineering-3-5-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "4",
+     "subDomain": "structures",
+     "universeEntry": "u.engineering.aivo.structures.4.compare-load-positions",
+     "skillId": "aivo.engineering.4.compare-load-positions",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Measure vertical deflection from a fixed ruler with the same mass at the midpoint and at equal offsets near each support of a symmetric beam, then identify the largest measured sag.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-3-5-fall-2026",
+      "forge-engineering-3-5-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "4",
+     "subDomain": "structures",
+     "universeEntry": "u.engineering.aivo.structures.4.measure-bracing-gain",
+     "skillId": "aivo.engineering.4.measure-bracing-gain",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Increment a horizontal load on an otherwise matched pair of square frames and report the force needed to reach the same sideways deflection in each.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-3-5-fall-2026",
+      "forge-engineering-3-5-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "4",
+     "subDomain": "structures",
+     "universeEntry": "u.engineering.aivo.structures.4.tallest-straw-tower",
+     "skillId": "aivo.engineering.4.tallest-straw-tower",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Measure the upright height of two tower layouts under the same setup. Pick the taller stable layout after checking each uses no more than 20 straws and 100 centimeters of tape.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-3-5-fall-2026",
+      "forge-engineering-3-5-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "5",
+     "subDomain": "circuits",
+     "universeEntry": "u.engineering.aivo.circuits.5.test-polarity",
+     "skillId": "aivo.engineering.5.test-polarity",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Use a teacher-approved motor and buzzer in separate current-limited circuits, disconnecting the supply before lead changes. Compare each approved trial with an arrow, a diagram or AAC; simulate reverse polarity if a part cannot safely accept it.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-3-5-fall-2026",
+      "forge-engineering-3-5-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "5",
+     "subDomain": "circuits",
+     "universeEntry": "u.engineering.aivo.circuits.5.wind-electromagnet",
+     "skillId": "aivo.engineering.5.wind-electromagnet",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "With adult guidance, wind two approved coils with different turn counts on matching iron cores. Use the same safe current for each brief trial and tally how many matching clips each coil lifts.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-3-5-fall-2026",
+      "forge-engineering-3-5-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "5",
+     "subDomain": "circuits",
+     "universeEntry": "u.engineering.aivo.circuits.5.wire-quiz-board",
+     "skillId": "aivo.engineering.5.wire-quiz-board",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "From a learner-made low-voltage schematic, build two contact paths so the lamp turns on for the intended matching pair and remains off for the distractor pair.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-3-5-fall-2026",
+      "forge-engineering-3-5-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "5",
+     "subDomain": "simple-machines",
+     "universeEntry": "u.engineering.aivo.simple-machines.5.build-compound-machine",
+     "skillId": "aivo.engineering.5.build-compound-machine",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Build a tabletop device in which a ramp, lever, or pulley moves a small load into the next machine's working position, then trace both stages as the load clears a marked barrier.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-3-5-fall-2026",
+      "forge-engineering-3-5-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "5",
+     "subDomain": "simple-machines",
+     "universeEntry": "u.engineering.aivo.simple-machines.5.compute-ramp-advantage",
+     "skillId": "aivo.engineering.5.compute-ramp-advantage",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Divide ramp length by rise for the ideal advantage, then divide the load's weight by its measured steady uphill pull and compare the ideal and measured ratios.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-3-5-fall-2026",
+      "forge-engineering-3-5-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "5",
+     "subDomain": "simple-machines",
+     "universeEntry": "u.engineering.aivo.simple-machines.5.show-force-distance-trade",
+     "skillId": "aivo.engineering.5.show-force-distance-trade",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Mark rope travel and the change in basket height during a steady lift with two supporting rope sections, then compare the distances with the direct-lift case.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-3-5-fall-2026",
+      "forge-engineering-3-5-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "5",
+     "subDomain": "structures",
+     "universeEntry": "u.engineering.aivo.structures.5.build-to-budget",
+     "skillId": "aivo.engineering.5.build-to-budget",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Use a price list for sticks and tape, total the materials on two bridge plans, then build the affordable plan and record whether it carries the specified mass.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-3-5-fall-2026",
+      "forge-engineering-3-5-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "5",
+     "subDomain": "structures",
+     "universeEntry": "u.engineering.aivo.structures.5.graph-beam-sag",
+     "skillId": "aivo.engineering.5.graph-beam-sag",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Measure unloaded and loaded center heights for four safe load steps at a fixed point, then graph deflection in millimeters against load in newtons.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-3-5-fall-2026",
+      "forge-engineering-3-5-starter"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "5",
+     "subDomain": "structures",
+     "universeEntry": "u.engineering.aivo.structures.5.rank-bridge-types",
+     "skillId": "aivo.engineering.5.rank-bridge-types",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Build beam, arch and truss models with the same span and weigh each. In guarded equal-step tests, compare the greatest supported load per gram, labeling any result that reaches the safe test cap as a lower bound.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-3-5-fall-2026",
+      "forge-engineering-3-5-starter"
+     ],
+     "templates": []
+    }
+   ]
+  },
+  {
+   "shard": "engineering/6-8",
+   "subject": "engineering",
+   "gradeGroup": "6-8",
+   "tutor": "forge",
+   "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
+   "rows": [
+    {
+     "subject": "engineering",
+     "level": "6",
+     "subDomain": "circuits",
+     "universeEntry": "u.engineering.aivo.circuits.6.predict-bulb-brightness",
+     "skillId": "aivo.engineering.6.predict-bulb-brightness",
+     "graphStatus": "reviewed",
+     "classification": "partial_loop",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Use identical lamps and the same regulated low-voltage supply, predict each lamp's brightness in one-lamp, two-in-series and two-in-parallel layouts, then compare readings from a fixed-distance light sensor.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "bound pack lacks a full planner loop: stem-engineering-6-8-fall-2026:no_usable_content"
+     ],
+     "reviewedTeachingPacks": [
+      "stem-engineering-6-8-fall-2026"
+     ],
+     "boundPackIds": [
+      "stem-engineering-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "6",
+     "subDomain": "circuits",
+     "universeEntry": "u.engineering.aivo.circuits.6.spot-electrical-hazards",
+     "skillId": "aivo.engineering.6.spot-electrical-hazards",
+     "graphStatus": "reviewed",
+     "classification": "partial_loop",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For picture cases with a damaged cord, water near a powered device, and too many loads on an outlet, select stop, keep clear and alert an adult without handling the equipment.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "bound pack lacks a full planner loop: stem-engineering-6-8-fall-2026:no_usable_content"
+     ],
+     "reviewedTeachingPacks": [
+      "stem-engineering-6-8-fall-2026"
+     ],
+     "boundPackIds": [
+      "stem-engineering-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "6",
+     "subDomain": "circuits",
+     "universeEntry": "u.engineering.aivo.circuits.6.use-multimeter",
+     "skillId": "aivo.engineering.6.use-multimeter",
+     "graphStatus": "reviewed",
+     "classification": "partial_loop",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In a teacher-approved low-voltage resistor loop, place the meter across the resistor for voltage, then turn power off to insert a fused meter in series for current and record units for each.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "bound pack lacks a full planner loop: stem-engineering-6-8-fall-2026:no_usable_content"
+     ],
+     "reviewedTeachingPacks": [
+      "stem-engineering-6-8-fall-2026"
+     ],
+     "boundPackIds": [
+      "stem-engineering-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "6",
+     "subDomain": "developing-solutions",
+     "universeEntry": "u.engineering.ngss.ms-ets1-4",
+     "skillId": "ngss.ms-ets1-4",
+     "graphStatus": "legacy",
+     "classification": "partial_loop",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Run successive trials with an existing catchment model, change one feature after the first result, and record whether the revision meets the performance target under the same conditions.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "bound pack lacks a full planner loop: stem-engineering-6-8-fall-2026:no_usable_content"
+     ],
+     "reviewedTeachingPacks": [
+      "stem-engineering-6-8-fall-2026"
+     ],
+     "boundPackIds": [
+      "stem-engineering-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "6",
+     "subDomain": "developing-solutions",
+     "universeEntry": "u.engineering.ngss.ms-ets1-4",
+     "skillId": "ngss.ms-ets1-4.data-model",
+     "graphStatus": "reviewed",
+     "classification": "partial_loop",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Build a tabletop runoff model with a replaceable surface and collection cup, log runoff under matched trials for two surfaces, and justify the next adjustment by reference to the measured goal.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "bound pack lacks a full planner loop: stem-engineering-6-8-fall-2026:no_usable_content"
+     ],
+     "reviewedTeachingPacks": [
+      "stem-engineering-6-8-fall-2026"
+     ],
+     "boundPackIds": [
+      "stem-engineering-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "6",
+     "subDomain": "simple-machines",
+     "universeEntry": "u.engineering.aivo.simple-machines.6.compare-ideal-actual",
+     "skillId": "aivo.engineering.6.compare-ideal-actual",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Compute ideal lever advantage from arm lengths and ideal pulley advantage from rope count, then calculate each measured load-to-effort ratio and connect a difference to an observed loss or measurement limit.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "6",
+     "subDomain": "simple-machines",
+     "universeEntry": "u.engineering.aivo.simple-machines.6.compute-ramp-efficiency",
+     "skillId": "aivo.engineering.6.compute-ramp-efficiency",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Calculate work done by the pull and work done against gravity from a steady ramp trial, report their output-to-input ratio as a percent and annotate the record with one loss or measurement explanation.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "6",
+     "subDomain": "simple-machines",
+     "universeEntry": "u.engineering.aivo.simple-machines.6.predict-gear-train",
+     "skillId": "aivo.engineering.6.predict-gear-train",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Assemble three external gears in a row. Use the tooth counts to predict each gear’s rotation and direction, then turn the input by a known amount and compare the marked positions with the prediction.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "6",
+     "subDomain": "structures",
+     "universeEntry": "u.engineering.aivo.structures.6.build-cantilever",
+     "skillId": "aivo.engineering.6.build-cantilever",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Secure a model over a catch tray with an overhang of 20 centimeters, then apply the specified small load at its marked tip and check that the anchor stays put.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "6",
+     "subDomain": "structures",
+     "universeEntry": "u.engineering.aivo.structures.6.label-tension-compression",
+     "skillId": "aivo.engineering.6.label-tension-compression",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For a specified triangular truss with labeled supports and load, predict tension and compression at each member and use a taut string or shortened flexible straw member to check one of each.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "6",
+     "subDomain": "structures",
+     "universeEntry": "u.engineering.aivo.structures.6.predict-tipping-point",
+     "skillId": "aivo.engineering.6.predict-tipping-point",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Mark the estimated center of mass of a model, predict the tilt angle at which its vertical projection leaves the footprint, and compare that estimate with a measured tilt on a nonslip platform.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "6",
+     "subDomain": "testing-optimizing",
+     "universeEntry": "u.engineering.ngss.ms-ets1-2",
+     "skillId": "ngss.ms-ets1-2",
+     "graphStatus": "legacy",
+     "classification": "partial_loop",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Compare two roof layouts by filling the same scoring grid for load capacity and stability and use the totals to explain a relative ranking by annotation or AAC.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "bound pack lacks a full planner loop: stem-engineering-6-8-fall-2026:no_usable_content"
+     ],
+     "reviewedTeachingPacks": [
+      "stem-engineering-6-8-fall-2026"
+     ],
+     "boundPackIds": [
+      "stem-engineering-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "6",
+     "subDomain": "testing-optimizing",
+     "universeEntry": "u.engineering.ngss.ms-ets1-2",
+     "skillId": "ngss.ms-ets1-2.constraint-screen",
+     "graphStatus": "reviewed",
+     "classification": "partial_loop",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Given bridge options with a fixed material budget and load requirement, eliminate any that fail either limit, then rank the remaining candidates using the same performance scale and explain the ranking by annotation or AAC.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "bound pack lacks a full planner loop: stem-engineering-6-8-fall-2026:no_usable_content"
+     ],
+     "reviewedTeachingPacks": [
+      "stem-engineering-6-8-fall-2026"
+     ],
+     "boundPackIds": [
+      "stem-engineering-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "6",
+     "subDomain": "testing-optimizing",
+     "universeEntry": "u.engineering.ngss.ms-ets1-3",
+     "skillId": "ngss.ms-ets1-3",
+     "graphStatus": "legacy",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "From a table comparing three tabletop heat shields, select separately the features most strongly supported for strength and insulation, then combine the features and predict whether the new configuration can meet both targets.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "7",
+     "subDomain": "circuits",
+     "universeEntry": "u.engineering.aivo.circuits.7.build-voltage-divider",
+     "skillId": "aivo.engineering.7.build-voltage-divider",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Build an unloaded two-resistor divider with measured resistor values, calculate the midpoint potential relative to ground, and check against a high-impedance voltmeter.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "7",
+     "subDomain": "circuits",
+     "universeEntry": "u.engineering.aivo.circuits.7.dim-with-resistance",
+     "skillId": "aivo.engineering.7.dim-with-resistance",
+     "graphStatus": "reviewed",
+     "classification": "partial_loop",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Wire a potentiometer as a variable resistor with a separate current-limiting resistor and approved low-voltage LED, then record current and brightness at three settings and connect the trend to resistance.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "bound pack lacks a full planner loop: stem-engineering-6-8-fall-2026:no_usable_content"
+     ],
+     "reviewedTeachingPacks": [
+      "stem-engineering-6-8-fall-2026"
+     ],
+     "boundPackIds": [
+      "stem-engineering-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "7",
+     "subDomain": "circuits",
+     "universeEntry": "u.engineering.aivo.circuits.7.verify-ohms-law",
+     "skillId": "aivo.engineering.7.verify-ohms-law",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "At safe power with stable temperature, measure current at four settings, graph voltage versus current, and compare the slope in ohms with the resistor rating and tolerance.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "7",
+     "subDomain": "simple-machines",
+     "universeEntry": "u.engineering.aivo.simple-machines.7.analyze-bicycle-gears",
+     "skillId": "aivo.engineering.7.analyze-bicycle-gears",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "On a static bicycle diagram or secured trainer, mark a brake lever and wheel-and-axle example. Use the chainring and rear sprocket tooth counts to predict rear-wheel turns for one crank turn with the freewheel engaged.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "7",
+     "subDomain": "simple-machines",
+     "universeEntry": "u.engineering.aivo.simple-machines.7.chain-three-machines",
+     "skillId": "aivo.engineering.7.chain-three-machines",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Build three linked simple-machine stages from a sketch, then trace how each stage transfers motion to the next in a marble trial and mark the first failed transfer if the marble misses.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "7",
+     "subDomain": "simple-machines",
+     "universeEntry": "u.engineering.aivo.simple-machines.7.measure-torque-arm",
+     "skillId": "aivo.engineering.7.measure-torque-arm",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Using the same resisting torque, pull at right angles with a scale first at one marked distance and then at twice that distance. Compare the two forces and check the products of force and lever arm.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "7",
+     "subDomain": "structures",
+     "universeEntry": "u.engineering.aivo.structures.7.compare-column-sections",
+     "skillId": "aivo.engineering.7.compare-column-sections",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Form equal-height paper columns from equal sheets with the same support conditions, add equal centered load steps behind a screen and record the first visible sideways buckle of each.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "7",
+     "subDomain": "structures",
+     "universeEntry": "u.engineering.aivo.structures.7.raise-strength-ratio",
+     "skillId": "aivo.engineering.7.raise-strength-ratio",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Record mass and largest supported load for a baseline model and a revised model tested at the same span and loading point, then compute both load-to-mass ratios.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "7",
+     "subDomain": "structures",
+     "universeEntry": "u.engineering.aivo.structures.7.survive-shake-table",
+     "skillId": "aivo.engineering.7.survive-shake-table",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Compare matched tower builds on the same shake setting, log top displacement or failure for each, and connect a controlled base or bracing change to the observed difference.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "8",
+     "subDomain": "circuits",
+     "universeEntry": "u.engineering.aivo.circuits.8.build-sensor-circuit",
+     "skillId": "aivo.engineering.8.build-sensor-circuit",
+     "graphStatus": "reviewed",
+     "classification": "partial_loop",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Use a light-dependent resistor or a thermistor in a low-voltage comparator module, predict how the sensor signal changes, and record whether the output switches on each side of the set threshold.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "bound pack lacks a full planner loop: stem-engineering-6-8-fall-2026:no_usable_content"
+     ],
+     "reviewedTeachingPacks": [
+      "stem-engineering-6-8-fall-2026"
+     ],
+     "boundPackIds": [
+      "stem-engineering-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "8",
+     "subDomain": "circuits",
+     "universeEntry": "u.engineering.aivo.circuits.8.compute-equivalent-resistance",
+     "skillId": "aivo.engineering.8.compute-equivalent-resistance",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Calculate the equivalent resistance of the same resistor pair in a series layout and a parallel layout, then verify the terminal readings with the supply disconnected.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "8",
+     "subDomain": "circuits",
+     "universeEntry": "u.engineering.aivo.circuits.8.size-led-resistor",
+     "skillId": "aivo.engineering.8.size-led-resistor",
+     "graphStatus": "reviewed",
+     "classification": "partial_loop",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Given a regulated supply, LED forward voltage and maximum current, choose a standard series resistor that keeps estimated current within the limit, then verify the current with a fused meter.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "bound pack lacks a full planner loop: stem-engineering-6-8-fall-2026:no_usable_content"
+     ],
+     "reviewedTeachingPacks": [
+      "stem-engineering-6-8-fall-2026"
+     ],
+     "boundPackIds": [
+      "stem-engineering-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "8",
+     "subDomain": "simple-machines",
+     "universeEntry": "u.engineering.aivo.simple-machines.8.judge-machine-designs",
+     "skillId": "aivo.engineering.8.judge-machine-designs",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Given performance tests and purchase costs for three lifting machines, rule out any that violate the safety requirement, then justify one remaining option in an annotated comparison table or by AAC.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "8",
+     "subDomain": "simple-machines",
+     "universeEntry": "u.engineering.aivo.simple-machines.8.multiply-stage-advantage",
+     "skillId": "aivo.engineering.8.multiply-stage-advantage",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For a lever pulling a two-section pulley through a specified force path, compute each ideal advantage, multiply the stage ratios and trace the direction of force through the connection.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "8",
+     "subDomain": "simple-machines",
+     "universeEntry": "u.engineering.aivo.simple-machines.8.spec-predict-verify",
+     "skillId": "aivo.engineering.8.spec-predict-verify",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For a stated load, rise and hand-force limit, sketch a lifting device and predict its advantage. Build or direct a classroom prototype, then record its lifted load, rise and input force against all three requirements.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "8",
+     "subDomain": "structures",
+     "universeEntry": "u.engineering.aivo.structures.8.meet-three-constraints",
+     "skillId": "aivo.engineering.8.meet-three-constraints",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Measure height and supported load for two tower builds and total each materials list. Use a table or AAC to check all three limits on the same build and choose a revision if neither build passes.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "8",
+     "subDomain": "structures",
+     "universeEntry": "u.engineering.aivo.structures.8.sketch-beam-forces",
+     "skillId": "aivo.engineering.8.sketch-beam-forces",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Mark a beam's point load, weight and candidate support reactions on a free-body sketch, then select support locations that maintain balance and predict the more heavily loaded support.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-6-8-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "8",
+     "subDomain": "structures",
+     "universeEntry": "u.engineering.aivo.structures.8.trace-load-path",
+     "skillId": "aivo.engineering.8.trace-load-path",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "On a labeled bridge diagram or clear photograph, draw a continuous arrow path from a designated deck load through the relevant beams, supports and foundation into the ground.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-6-8-fall-2026"
+     ],
+     "templates": []
+    }
+   ]
+  },
+  {
+   "shard": "engineering/9-12",
+   "subject": "engineering",
+   "gradeGroup": "9-12",
+   "tutor": "forge",
+   "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
+   "rows": [
+    {
+     "subject": "engineering",
+     "level": "9",
+     "subDomain": "circuits",
+     "universeEntry": "u.engineering.aivo.circuits.9.breadboard-from-schematic",
+     "skillId": "aivo.engineering.9.breadboard-from-schematic",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Build a low-voltage resistor-switch-lamp circuit from a diagram, use unpowered continuity checks for intended nodes and verify that the supply rails are not shorted.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "9",
+     "subDomain": "circuits",
+     "universeEntry": "u.engineering.aivo.circuits.9.check-power-ratings",
+     "skillId": "aivo.engineering.9.check-power-ratings",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "From a circuit diagram and part ratings, calculate power dissipated by each resistor using its voltage and current, flag any part over its permitted rating and select a suitable replacement before power-up.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "9",
+     "subDomain": "circuits",
+     "universeEntry": "u.engineering.aivo.circuits.9.graph-capacitor-charge",
+     "skillId": "aivo.engineering.9.graph-capacitor-charge",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "In a low-voltage RC simulation or teacher-approved setup, start near zero capacitor voltage and graph its rise toward the steady reading. Find the time to about 63 percent of the total rise and compare it with the resistance–capacitance product.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "9",
+     "subDomain": "developing-solutions",
+     "universeEntry": "u.engineering.ngss.hs-ets1-2",
+     "skillId": "ngss.hs-ets1-2.integrated-design",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Break a complex design problem into smaller problems, specify how the parts connect, and combine compatible component designs into a complete solution that meets stated requirements.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "9",
+     "subDomain": "structures",
+     "universeEntry": "u.engineering.aivo.structures.9.rank-tensile-strength",
+     "skillId": "aivo.engineering.9.rank-tensile-strength",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Collect or use guarded test records for paper, plastic and cloth strips under matched grips. Divide peak pulling force by original cross-sectional area for each, rank the nominal peak stresses and mark one measurement limitation.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "9",
+     "subDomain": "structures",
+     "universeEntry": "u.engineering.aivo.structures.9.resolve-member-forces",
+     "skillId": "aivo.engineering.9.resolve-member-forces",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Given a truss-member force and its angle from horizontal, compute signed horizontal and vertical components and check that the vector they make has the original magnitude and direction.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "9",
+     "subDomain": "structures",
+     "universeEntry": "u.engineering.aivo.structures.9.size-roof-truss",
+     "skillId": "aivo.engineering.9.size-roof-truss",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Use a supplied model design table or triangle geometry to size members for a fixed span and rise, then build and check that both supports and the ridge align with the drawing.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "10",
+     "subDomain": "circuits",
+     "universeEntry": "u.engineering.aivo.circuits.10.apply-kirchhoff-laws",
+     "skillId": "aivo.engineering.10.apply-kirchhoff-laws",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Write signed junction and loop equations for a two-loop resistor circuit, solve them, and compare selected measured drops and currents against the signs and values predicted.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "10",
+     "subDomain": "circuits",
+     "universeEntry": "u.engineering.aivo.circuits.10.solve-resistor-networks",
+     "skillId": "aivo.engineering.10.solve-resistor-networks",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For a low-voltage series-parallel network, calculate total resistance and work backward to each branch current and component voltage, then verify within meter and resistor tolerances.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "10",
+     "subDomain": "circuits",
+     "universeEntry": "u.engineering.aivo.circuits.10.transistor-as-switch",
+     "skillId": "aivo.engineering.10.transistor-as-switch",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Using a rated low-voltage motor, driver transistor and flyback diode, label the control and load paths and check that both command states produce the expected motor state within part ratings.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "10",
+     "subDomain": "structures",
+     "universeEntry": "u.engineering.aivo.structures.10.apply-safety-factor",
+     "skillId": "aivo.engineering.10.apply-safety-factor",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "List model dead and live load assumptions, multiply the design load by two for the target capacity, then compare that target with a calculated or tested model capacity.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "10",
+     "subDomain": "structures",
+     "universeEntry": "u.engineering.aivo.structures.10.compute-column-stress",
+     "skillId": "aivo.engineering.10.compute-column-stress",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "From a shielded tabletop test, calculate nominal axial stress at the first failure load and compare it with the supplied material crushing limit. Use the observed shape change to distinguish buckling from crushing.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "10",
+     "subDomain": "structures",
+     "universeEntry": "u.engineering.aivo.structures.10.method-of-joints",
+     "skillId": "aivo.engineering.10.method-of-joints",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For a statically determinate planar model, calculate support reactions and solve both equilibrium equations at each joint with two or fewer unknowns, then label each member's tension or compression sign.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "11",
+     "subDomain": "circuits",
+     "universeEntry": "u.engineering.aivo.circuits.11.read-scope-waveform",
+     "skillId": "aivo.engineering.11.read-scope-waveform",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Using an isolated low-voltage signal or simulator, use the horizontal and vertical scales to measure amplitude and period, then calculate frequency and distinguish amplitude from peak-to-peak voltage.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "11",
+     "subDomain": "circuits",
+     "universeEntry": "u.engineering.aivo.circuits.11.simulate-then-build",
+     "skillId": "aivo.engineering.11.simulate-then-build",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Simulate a resistor-transistor circuit with specified model assumptions, build the low-voltage version, compare node readings to tolerance, and test one plausible explanation for any larger discrepancy.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "11",
+     "subDomain": "circuits",
+     "universeEntry": "u.engineering.aivo.circuits.11.verify-gate-truth-tables",
+     "skillId": "aivo.engineering.11.verify-gate-truth-tables",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Connect rated AND, OR and NOT ICs with a common ground and no floating inputs, test all binary input cases and compare measured logic states against each predicted truth table.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "11",
+     "subDomain": "structures",
+     "universeEntry": "u.engineering.aivo.structures.11.draw-moment-diagrams",
+     "skillId": "aivo.engineering.11.draw-moment-diagrams",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For a simply supported beam with a specified point load, construct signed shear and moment diagrams, identify the largest absolute moment, and state the section and failure assumptions before predicting failure.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "11",
+     "subDomain": "structures",
+     "universeEntry": "u.engineering.aivo.structures.11.estimate-environment-loads",
+     "skillId": "aivo.engineering.11.estimate-environment-loads",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Use supplied educational load and span tables to estimate wind and snow forces for a model shelter, identify the controlling specified load case and choose the matching model member size.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "11",
+     "subDomain": "structures",
+     "universeEntry": "u.engineering.aivo.structures.11.simulate-bridge-designs",
+     "skillId": "aivo.engineering.11.simulate-bridge-designs",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Enter two model designs under equal span, support and load assumptions, compare predicted deflection and maximum member force, and use a hand equilibrium check to flag an implausible output.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "12",
+     "subDomain": "circuits",
+     "universeEntry": "u.engineering.aivo.circuits.12.capstone-electronic-device",
+     "skillId": "aivo.engineering.12.capstone-electronic-device",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Use a written low-voltage brief to draw and build a device with an input, a decision and an output. Submit the schematic, control logic and test results for normal, boundary and input-fault cases.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "12",
+     "subDomain": "circuits",
+     "universeEntry": "u.engineering.aivo.circuits.12.debug-systematically",
+     "skillId": "aivo.engineering.12.debug-systematically",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For a low-voltage circuit with a planted fault, record a ranked fault hypothesis, expected meter or scope reading and actual result at each step until the bad node is isolated and repaired.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "12",
+     "subDomain": "circuits",
+     "universeEntry": "u.engineering.aivo.circuits.12.program-microcontroller-io",
+     "skillId": "aivo.engineering.12.program-microcontroller-io",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Map input and output pins, implement a threshold with readings on both sides of it, and submit wiring, code and a trace showing the output states agree with the program.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "12",
+     "subDomain": "structures",
+     "universeEntry": "u.engineering.aivo.structures.12.capstone-structure-build",
+     "skillId": "aivo.engineering.12.capstone-structure-build",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "From a written model brief, draw and build the structure, document load assumptions and predicted capacity, then run a guarded load test and compare the result with the prediction and brief.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "12",
+     "subDomain": "structures",
+     "universeEntry": "u.engineering.aivo.structures.12.defend-design-review",
+     "skillId": "aivo.engineering.12.defend-design-review",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Use an annotated board, signed explanation or AAC presentation to connect one design choice to calculations and tests, then update a drawing in response to documented critique and explain the change.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-9-12-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "12",
+     "subDomain": "structures",
+     "universeEntry": "u.engineering.aivo.structures.12.optimize-weight-strength",
+     "skillId": "aivo.engineering.12.optimize-weight-strength",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Start with a design that meets its model load target, document successive material reductions and corresponding model or bench results, and retain the lightest trial that passes the same test.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-9-12-fall-2026"
+     ],
+     "templates": []
+    }
+   ]
+  },
+  {
+   "shard": "engineering/K-2",
+   "subject": "engineering",
+   "gradeGroup": "K-2",
+   "tutor": "forge",
+   "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
+   "rows": [
+    {
+     "subject": "engineering",
+     "level": "K",
+     "subDomain": "developing-solutions",
+     "universeEntry": "u.engineering.ngss.k-2-ets1-2",
+     "skillId": "ngss.engineering.1.ets1",
+     "graphStatus": "legacy",
+     "classification": "partial_loop",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Given a toy that needs to cross a gap, sketch one tool that could help, or place supplied shapes on a drawing surface to create the sketch.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "bound pack lacks a full planner loop: stem-engineering-k-fall-2026:no_usable_content"
+     ],
+     "reviewedTeachingPacks": [
+      "stem-engineering-k-fall-2026"
+     ],
+     "boundPackIds": [
+      "stem-engineering-k-fall-2026",
+      "stem-engineering-prek-fall-2026",
+      "stem-engineering-prek-protocols-fall-2026"
+     ],
+     "templates": [
+      "forge.all-tutors.v1"
+     ]
+    },
+    {
+     "subject": "engineering",
+     "level": "K",
+     "subDomain": "developing-solutions",
+     "universeEntry": "u.engineering.ngss.k-2-ets1-2",
+     "skillId": "ngss.k-2-ets1-2.shape-function",
+     "graphStatus": "reviewed",
+     "classification": "partial_loop",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "For a toy that slips from a flat tray, build or sketch a model with an added edge and use a gesture, label or device to connect that shape to keeping the toy in.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "bound pack lacks a full planner loop: stem-engineering-k-fall-2026:no_usable_content"
+     ],
+     "reviewedTeachingPacks": [
+      "stem-engineering-k-fall-2026"
+     ],
+     "boundPackIds": [
+      "stem-engineering-k-fall-2026",
+      "stem-engineering-prek-fall-2026",
+      "stem-engineering-prek-protocols-fall-2026"
+     ],
+     "templates": [
+      "forge.all-tutors.v1"
+     ]
+    },
+    {
+     "subject": "engineering",
+     "level": "K",
+     "subDomain": "structures",
+     "universeEntry": "u.engineering.aivo.structures.k.copy-structure-model",
+     "skillId": "aivo.engineering.k.copy-structure-model",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Given a side-view card for a four-block arch, position the feet and top so that the opening and relative positions match the card.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-k-fall-2026",
+      "stem-engineering-prek-fall-2026",
+      "stem-engineering-prek-protocols-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "K",
+     "subDomain": "structures",
+     "universeEntry": "u.engineering.aivo.structures.k.enclose-toy-animal",
+     "skillId": "aivo.engineering.k.enclose-toy-animal",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Make a block fence around a toy and move a size card around it to check that every section reaches the marked height and that no gap is wide enough for the toy to pass.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-k-fall-2026",
+      "stem-engineering-prek-fall-2026",
+      "stem-engineering-prek-protocols-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "K",
+     "subDomain": "structures",
+     "universeEntry": "u.engineering.aivo.structures.k.pick-steady-base",
+     "skillId": "aivo.engineering.k.pick-steady-base",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "With the same two-block top on two different bases, use an adult-set gentle tilt on a tray and match the steady-base card to the base that remains in its marked position.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-k-fall-2026",
+      "stem-engineering-prek-fall-2026",
+      "stem-engineering-prek-protocols-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "1",
+     "subDomain": "simple-machines",
+     "universeEntry": "u.engineering.aivo.simple-machines.1.lever-lift-books",
+     "skillId": "aivo.engineering.1.lever-lift-books",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Set a short board across a stable pivot, place a light book near one end, and point to the spot to push to make the book rise.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-prek-fall-2026",
+      "stem-engineering-prek-protocols-fall-2026",
+      "stem-engineering-k-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "1",
+     "subDomain": "simple-machines",
+     "universeEntry": "u.engineering.aivo.simple-machines.1.ramp-beats-lifting",
+     "skillId": "aivo.engineering.1.ramp-beats-lifting",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Move one small book to the same low shelf by each route with adult support and select which path takes a smaller steady pull with the supplied demonstration scale.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-prek-fall-2026",
+      "stem-engineering-prek-protocols-fall-2026",
+      "stem-engineering-k-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "1",
+     "subDomain": "simple-machines",
+     "universeEntry": "u.engineering.aivo.simple-machines.1.roll-on-rollers",
+     "skillId": "aivo.engineering.1.roll-on-rollers",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Move a light box from one mark to another with and without dowels beneath it on the same surface, then match a lower-effort picture card to the easier trial.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-prek-fall-2026",
+      "stem-engineering-prek-protocols-fall-2026",
+      "stem-engineering-k-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "1",
+     "subDomain": "structures",
+     "universeEntry": "u.engineering.aivo.structures.1.fold-standing-paper",
+     "skillId": "aivo.engineering.1.fold-standing-paper",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Fold card stock into a standing shape that holds a small counting toy without hand support, then point to a fold that helps it stay upright.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-prek-fall-2026",
+      "stem-engineering-prek-protocols-fall-2026",
+      "stem-engineering-k-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "1",
+     "subDomain": "structures",
+     "universeEntry": "u.engineering.aivo.structures.1.pass-shake-test",
+     "skillId": "aivo.engineering.1.pass-shake-test",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Build a tower above a supplied hand-height marker and use a fixed gentle wobble on a tray, then show with a card whether the tower remained upright.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-prek-fall-2026",
+      "stem-engineering-prek-protocols-fall-2026",
+      "stem-engineering-k-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "1",
+     "subDomain": "structures",
+     "universeEntry": "u.engineering.aivo.structures.1.triangle-vs-square",
+     "skillId": "aivo.engineering.1.triangle-vs-square",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "With bendable corner joints, push equally on a triangle and square made of equal-length craft sticks and match a picture of the changed outline to the correct frame.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-prek-fall-2026",
+      "stem-engineering-prek-protocols-fall-2026",
+      "stem-engineering-k-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "2",
+     "subDomain": "simple-machines",
+     "universeEntry": "u.engineering.aivo.simple-machines.2.compare-ramp-steepness",
+     "skillId": "aivo.engineering.2.compare-ramp-steepness",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Pull one toy steadily up two same-surface slopes to the same height with a marked rubber band, then select the trial that stretched the band farther.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-prek-fall-2026",
+      "stem-engineering-prek-protocols-fall-2026",
+      "stem-engineering-k-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "2",
+     "subDomain": "simple-machines",
+     "universeEntry": "u.engineering.aivo.simple-machines.2.find-best-pivot",
+     "skillId": "aivo.engineering.2.find-best-pivot",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Keep the book and hand positions fixed on a ruler, move its pivot to each marked spot, then select the pivot position with the smallest scale reading.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-prek-fall-2026",
+      "stem-engineering-prek-protocols-fall-2026",
+      "stem-engineering-k-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "2",
+     "subDomain": "simple-machines",
+     "universeEntry": "u.engineering.aivo.simple-machines.2.raise-with-pulley",
+     "skillId": "aivo.engineering.2.raise-with-pulley",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Use a secured classroom pulley to raise a light basket to the marked height. From the safe side, pull the free end or direct a helper with a picture or AAC while keeping hands clear of the spool.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-prek-fall-2026",
+      "stem-engineering-prek-protocols-fall-2026",
+      "stem-engineering-k-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "2",
+     "subDomain": "structures",
+     "universeEntry": "u.engineering.aivo.structures.2.fold-paper-bridge",
+     "skillId": "aivo.engineering.2.fold-paper-bridge",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Span the same gap with flat and folded copies of one sheet, then place ten equal coins one by one and select the deck that holds the set without touching the table.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-prek-fall-2026",
+      "stem-engineering-prek-protocols-fall-2026",
+      "stem-engineering-k-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "2",
+     "subDomain": "structures",
+     "universeEntry": "u.engineering.aivo.structures.2.test-base-width",
+     "skillId": "aivo.engineering.2.test-base-width",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "With the same material and height, tip each model on a board and mark the board angle at its first tip, then point to the larger angle.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-prek-fall-2026",
+      "stem-engineering-prek-protocols-fall-2026",
+      "stem-engineering-k-fall-2026"
+     ],
+     "templates": []
+    },
+    {
+     "subject": "engineering",
+     "level": "2",
+     "subDomain": "structures",
+     "universeEntry": "u.engineering.aivo.structures.2.tube-column-book",
+     "skillId": "aivo.engineering.2.tube-column-book",
+     "graphStatus": "reviewed",
+     "classification": "mapping_only",
+     "evidence": [
+      {
+       "index": 0,
+       "text": "Tape three equal-height paper tubes into a stable set and place a provided light hardcover across their tops without allowing a tube to collapse or lean.",
+       "slotsMissing": []
+      }
+     ],
+     "missing": [
+      "reviewed teaching activities for the covering skill (no pack, no template)"
+     ],
+     "reviewedTeachingPacks": [],
+     "boundPackIds": [
+      "stem-engineering-prek-fall-2026",
+      "stem-engineering-prek-protocols-fall-2026",
+      "stem-engineering-k-fall-2026"
+     ],
+     "templates": []
+    }
+   ]
+  }
+ ]
+}
