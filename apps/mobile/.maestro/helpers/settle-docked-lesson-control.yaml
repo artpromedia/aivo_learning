@@ -1,0 +1,53 @@
+# Settle a column-ending lesson control clear of the docked Support bar.
+#
+# Phones dock Support BELOW the lesson scroll column (PhoneLessonFrame's
+# lesson-support-fab-slot), so the column's visible bottom is the slot's top
+# edge, not the screen's. iOS keeps rows clipped behind that edge in the
+# accessibility tree and reports them visible, so every visibility-gated
+# reveal is skipped and the tap lands on the bar. Exact-release run
+# 42525438724 (ios small-iphone, 375x667): the Teach card's lesson-advance
+# sat at [35,657][340,716] beneath the slot's top (y=587); 37 "completed"
+# taps advanced nothing until the flow hit its 1200 s cap.
+#
+# Maestro's relative filters compare TOP edges, so `below` the slot catches a
+# clipped control but not one straddling the edge. lesson-next and
+# lesson-advance end the lesson column, and band-check ends its band card
+# (only feedback follows it), so the safe settle is the column's end: drag
+# until the control's top clears the slot, then once more. At the end,
+# PhoneLessonFrame's end padding keeps the whole control above the slot.
+# Slow drags in the column's right gutter avoid momentum and never start on
+# a stage scene or band line. Android reports clipped bounds and tablets
+# render no slot, so the guard runs on iOS phones only.
+appId: com.aivo.mobile
+---
+- runFlow:
+    when:
+      platform: iOS
+      visible:
+        id: "lesson-support-fab-slot"
+    commands:
+      - runFlow:
+          when:
+            visible:
+              id: "(lesson-next|lesson-advance|band-check)"
+          commands:
+            - repeat:
+                while:
+                  visible:
+                    id: "(lesson-next|lesson-advance|band-check)"
+                    below:
+                      id: "lesson-support-fab-slot"
+                times: 8
+                commands:
+                  - swipe:
+                      start: "97%, 75%"
+                      end: "97%, 45%"
+                      duration: 1500
+            - swipe:
+                start: "97%, 75%"
+                end: "97%, 45%"
+                duration: 1500
+            - assertNotVisible:
+                id: "(lesson-next|lesson-advance|band-check)"
+                below:
+                  id: "lesson-support-fab-slot"

@@ -288,6 +288,67 @@ test("all lesson walks submit native band controls initially and after a server 
 });
 
 /**
+ * Exact-release 42525438724 (ios small-iphone, 375x667): the Teach card's
+ * lesson-advance sat at [35,657][340,716], under the docked Support slot's
+ * top edge (y=587). iOS reports clipped scroll rows as visible, so every
+ * visibility-gated reveal was skipped and 37 taps landed on the bar. On iOS
+ * phones, walks settle these column-ending controls above the slot first.
+ */
+test("iOS phone lesson walks settle column-ending controls clear of the docked Support bar before tapping", () => {
+  const helper = read("apps/mobile/.maestro/helpers/settle-docked-lesson-control.yaml");
+  const controls = String.raw`"\(lesson-next\|lesson-advance\|band-check\)"`;
+  assert.match(helper, /when:\s*\n\s*platform: iOS\s*\n\s*visible:\s*\n\s*id: "lesson-support-fab-slot"/);
+  assert.match(
+    helper,
+    new RegExp(String.raw`repeat:\s*\n\s*while:\s*\n\s*visible:\s*\n\s*id: ${controls}\s*\n\s*below:\s*\n\s*id: "lesson-support-fab-slot"\s*\n\s*times: 8`),
+    "drag while a control's top is under the slot, bounded",
+  );
+  const drag = /- swipe:\s*\n\s*start: "97%, 75%"\s*\n\s*end: "97%, 45%"\s*\n\s*duration: 1500/g;
+  assert.equal(helper.match(drag)?.length, 2, "slow right-gutter drags: one per loop pass plus one to clear a straddling control");
+  assert.match(
+    helper,
+    new RegExp(String.raw`assertNotVisible:\s*\n\s*id: ${controls}\s*\n\s*below:\s*\n\s*id: "lesson-support-fab-slot"`),
+  );
+  assert.doesNotMatch(helper, /tapOn|childOf|platform: Android/);
+
+  for (const name of ["learner-lesson-complete", "learner-lesson-complete-recovery", "learner-lesson-lock"]) {
+    const flow = read(`apps/mobile/.maestro/flows/${name}.yaml`);
+    const advanceTaps = flow.match(/- tapOn:\s*\n\s*id: "lesson-advance"/g)?.length ?? 0;
+    const settledTaps =
+      flow.match(/- runFlow:\s*\n\s*file: \.\.\/helpers\/settle-docked-lesson-control\.yaml\s*\n\s*- tapOn:\s*\n\s*id: "lesson-advance"/g)?.length ?? 0;
+    assert.ok(advanceTaps > 0, `${name} must tap lesson-advance`);
+    assert.equal(settledTaps, advanceTaps, `${name}: every lesson-advance tap must follow the docked-Support settle`);
+  }
+  assert.match(
+    read("apps/mobile/.maestro/helpers/submit-lesson-band.yaml"),
+    /id: "band-check"\s*\n\s*enabled: true\s*\n\s*commands:\s*\n(?:\s*#[^\n]*\n)*\s*- runFlow:\s*\n\s*file: settle-docked-lesson-control\.yaml/,
+    "the band branch must settle band-check before its increment and check taps",
+  );
+
+  // Dragging to the column end is only safe because these controls END it.
+  assert.match(
+    read("apps/mobile/src/components/PhoneLessonFrame.tsx"),
+    /testID="lesson-phone-column"[\s\S]*<\/KeyboardAwareScrollView>[\s\S]*testID="lesson-support-fab-slot"/,
+    "the Support slot must dock below (outside) the lesson scroll column",
+  );
+  assert.match(
+    read("apps/mobile/src/components/lessonShell.tsx"),
+    /testID="lesson-advance"[\s\S]{0,300}<\/Pressable>\s*<\/ScanTarget>\s*<\/View>\s*\);\s*\}/,
+    "lesson-advance must stay the Teach card's last control",
+  );
+  const bandDir = "apps/mobile/src/components/stage/band";
+  const bandFiles = readdirSync(path.join(repo, bandDir)).filter((f) => f.endsWith(".tsx") && read(`${bandDir}/${f}`).includes('testID="band-check"'));
+  assert.ok(bandFiles.length >= 6, `band renderers with band-check: ${bandFiles.length}`);
+  for (const f of bandFiles) {
+    assert.match(
+      read(`${bandDir}/${f}`),
+      /testID="band-check"[\s\S]{0,900}?(?:\/>|<\/Pressable>)\s*(?:<\/View>\s*)+\);\s*\}/,
+      `${f}: band-check must stay the band card's last control`,
+    );
+  }
+});
+
+/**
  * P04 (nightly 35815707186): learner-lesson-complete sat on
  * lesson-root-error-recoverable while its loop kept tapping no-ops and its
  * completion wait burned another minute. The happy walk now stops at the

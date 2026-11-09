@@ -8,6 +8,10 @@ appId: com.aivo.mobile
         id: "band-check"
         enabled: true
     commands:
+      # band-check ends its card; on iOS phones it can sit clipped behind
+      # the docked Support bar while still reported visible.
+      - runFlow:
+          file: settle-docked-lesson-control.yaml
       - runFlow:
           when:
             visible:

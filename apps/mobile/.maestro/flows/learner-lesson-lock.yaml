@@ -188,6 +188,10 @@ tags:
                 id: "lesson-next"
                 optional: true
                 retryTapIfNoChange: false
+            # iOS phones report a Teach advance clipped behind the docked
+            # Support bar as visible; settle it above the bar before tapping.
+            - runFlow:
+                file: ../helpers/settle-docked-lesson-control.yaml
             - tapOn:
                 id: "lesson-advance"
                 optional: true

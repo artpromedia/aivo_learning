@@ -83,6 +83,9 @@ appId: com.aivo.mobile
 # in the same run went through the door fine. A dropped intent is not a
 # product failure, so try once more before failing; a door that is genuinely
 # broken still fails below, with the same name and hierarchy as before.
+# A door hidden behind iPadOS's late remote "Save Password?" prompt (run
+# 42525438724) is not a dropped intent: dismiss that first, and re-open only
+# when the card is still missing.
 - waitForAnimationToEnd:
     timeout: 5000
 - runFlow:
@@ -90,31 +93,51 @@ appId: com.aivo.mobile
       notVisible:
         id: "auth-legacy-screen"
     commands:
-      - openLink: "aivo://signin?method=legacy"
+      - runFlow:
+          file: dismiss-remote-save-password.yaml
       - runFlow:
           when:
-            platform: iOS
+            notVisible:
+              id: "auth-legacy-screen"
           commands:
-            - repeat:
-                times: 4
+            - openLink: "aivo://signin?method=legacy"
+            - runFlow:
+                when:
+                  platform: iOS
                 commands:
-                  - runFlow:
-                      when:
-                        visible: "Open in .*(AIVO|Aivo) Learning.*"
+                  - repeat:
+                      times: 4
                       commands:
-                        - tapOn: "Open"
-                  - waitForAnimationToEnd:
-                      timeout: 3000
+                        - runFlow:
+                            when:
+                              visible: "Open in .*(AIVO|Aivo) Learning.*"
+                            commands:
+                              - tapOn: "Open"
+                        - waitForAnimationToEnd:
+                            timeout: 3000
 # The legacy card. This is the ONLY place the suite waits on it after a door
 # change, so a door that fails to open fails here — loudly, once, and with a
 # name that says which door — instead of eighteen flows blaming a role screen.
 # The wait is the screen's stable ID (spec §6: auth-legacy-screen); the copy
 # assert after it is the ONE "Welcome back" canary the suite keeps, so a
 # reworded title fails here with a copy-drift name, not as a hang.
+# The prompt's presentation latency is unbounded, so it can also arrive
+# after the retry: give the card its 20 s, dismiss an obscuring prompt, and
+# only then hard-wait.
 - extendedWaitUntil:
     visible:
       id: "auth-legacy-screen"
     timeout: 20000
+    optional: true
+- runFlow:
+    when:
+      notVisible:
+        id: "auth-legacy-screen"
+    file: dismiss-remote-save-password.yaml
+- extendedWaitUntil:
+    visible:
+      id: "auth-legacy-screen"
+    timeout: 10000
 # Door-language normalization (nightly 34009744164, iOS shard 2: login-parent
 # signed in during shard 1's legitimate Español window of
 # language-settings-change and cached es; every later flow met "Bienvenido

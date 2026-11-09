@@ -538,6 +538,28 @@ test("the shared adult sign-in dismisses Save Password as text AND as an obscuri
   assert.match(login, /testID="auth-signed-out-root"/);
 });
 
+test("the legacy door dismisses a late remote Save Password prompt before re-opening or failing", () => {
+  const helper = commandsOf(readFileSync(join(HELPERS, "dismiss-remote-save-password.yaml"), "utf8"));
+  assert.match(helper, /^- runFlow:\s*\n\s*when:\s*\n\s*platform: iOS/m, "iOS only — Android never presents the prompt");
+  assert.match(helper, /visible: "Save Password\.\*"[\s\S]*tapOn: "\.\*Not Now\.\*"/);
+  const obscured =
+    /notVisible:\s*\n\s*id:\s*"auth-signed-\(in\|out\)-root"[\s\S]*?notVisible: "Open in \.\*\(AIVO\|Aivo\) Learning\.\*"[\s\S]*?point:\s*"(\d+)%,(\d+)%"/.exec(helper);
+  assert.ok(obscured, "the measured tap must require an obscured tree AND no pending Open-in confirmation (its left button is Cancel)");
+  assert.ok(Number(obscured![1]) < 50, "the fallback tap must stay on the LEFT (dismissive) half — never Save");
+  assert.doesNotMatch(helper, /tapOn:\s*"Save"/);
+
+  // Failure paths only: a passing door never evaluates the extra lookups.
+  const door = commandsOf(readFileSync(join(HELPERS, "legacy-door.yaml"), "utf8"));
+  const retry =
+    /- runFlow:\n {4}when:\n {6}notVisible:\n {8}id: "auth-legacy-screen"\n {4}commands:\n {6}- runFlow:\n {10}file: dismiss-remote-save-password\.yaml\n {6}- runFlow:\n {10}when:\n {12}notVisible:\n {14}id: "auth-legacy-screen"\n {10}commands:\n {12}- openLink: "aivo:\/\/signin\?method=legacy"/.exec(door);
+  assert.ok(retry, "the bounded retry must dismiss an obscuring prompt first and re-open only if the card is still missing");
+  const finalWait =
+    /- extendedWaitUntil:\n {4}visible:\n {6}id: "auth-legacy-screen"\n {4}timeout: 20000\n {4}optional: true\n- runFlow:\n {4}when:\n {6}notVisible:\n {8}id: "auth-legacy-screen"\n {4}file: dismiss-remote-save-password\.yaml\n- extendedWaitUntil:\n {4}visible:\n {6}id: "auth-legacy-screen"\n {4}timeout: 10000\n/.exec(door);
+  assert.ok(finalWait, "a prompt arriving after the retry must be dismissed before the door's hard wait");
+  assert.ok(retry!.index < finalWait!.index);
+  assert.doesNotMatch(door.slice(finalWait!.index + finalWait![0].length), /auth-legacy-screen"\n {4}timeout: \d+\n {4}optional: true/, "the door's last wait must stay a hard failure");
+});
+
 test("the shared adult sign-in retypes once when the CTA is idle without an error banner", () => {
   const helper = readFileSync(join(HELPERS, "adult-sign-in.yaml"), "utf8");
   const bannerGuardIndex = helper.indexOf(

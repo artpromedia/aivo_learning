@@ -96,6 +96,23 @@ header while still reporting it visible. `helpers/assert-lesson-tutor-unlocked.y
 uses the same bounded viewport guard as the learner-chip helper before checking
 entitlement; keep it immediately before the card tap.
 
+Phones dock Support below the lesson column (`lesson-support-fab-slot`), and iOS
+reports column rows clipped behind it as visible, so a bare tap lands on the bar.
+Every `lesson-advance` tap, and the band helper's `band-check` branch, first runs
+`helpers/settle-docked-lesson-control.yaml`. It drags the column's right gutter
+until the control's top clears the slot, then once more. That is safe only
+because `lesson-next`, `lesson-advance` and `band-check` end their content. The
+helper runs on iOS only, and only when the slot is visible.
+
+## Auth doors
+
+iPadOS can show "Save Password?" long after a password submit, as a remote alert
+that hides the app's whole accessibility tree. `helpers/legacy-door.yaml` runs
+`helpers/dismiss-remote-save-password.yaml` before its retry re-opens the door,
+and again before its final hard wait. The helper taps the alert's left
+(dismissive) button only when neither auth root is visible and no "Open in"
+confirmation is pending.
+
 ## Required environment variables
 
 Placeholders only — **never commit real credentials**. Pass them with `-e` (or export
