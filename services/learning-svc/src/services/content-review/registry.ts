@@ -17,8 +17,19 @@ import { PROJECT_TEMPLATES, SHIPPED_RUBRICS, type ProjectRubric, type ProjectTem
 import { OFFSCREEN_TEMPLATES, type OffscreenTemplate } from "../co-learning/offscreen-templates.js";
 import { CO_LEARNING_GENERIC_CUE_SET, DEFAULT_GENERIC_CUE, GENERIC_CUE } from "../co-learning/cues.js";
 import { EXPLANATION_EXTENSIONS, type AuthoredExplanationExtension } from "@aivo/lesson-shell";
+import { noBridgeItem, relationItems } from "./cross-domain-items.js";
 
-export const CONTENT_REVIEW_KINDS = ["project_template", "project_rubric", "co_learning_followup", "co_learning_cue_set", "explanation_extension"] as const;
+export const CONTENT_REVIEW_KINDS = [
+  "project_template",
+  "project_rubric",
+  "co_learning_followup",
+  "co_learning_cue_set",
+  "explanation_extension",
+  // Cross-domain learning (migration 0389): typed relations and per-skill
+  // no-valid-bridge decisions — see cross-domain-items.ts.
+  "cross_domain_relation",
+  "cross_domain_no_bridge",
+] as const;
 export type ContentReviewKind = (typeof CONTENT_REVIEW_KINDS)[number];
 
 export const REVIEWER_QUALIFICATIONS = [
@@ -44,6 +55,8 @@ export interface RequiredReviewGroup {
   label: string;
   anyOf: readonly ReviewerQualification[];
   why: string;
+  /** Subject the reviewer must be registered for (queue routing); absent = any. */
+  subjectKey?: string;
 }
 
 export interface ReviewableItem {
@@ -236,9 +249,12 @@ export function listReviewableItems(): ReviewableItem[] {
       }),
     );
   }
+  items.push(...relationItems());
   return items;
 }
 
 export function findReviewableItem(kind: string, key: string): ReviewableItem | null {
+  // Per-skill decisions are resolved on demand: 4,485 skills are never listed.
+  if (kind === "cross_domain_no_bridge") return noBridgeItem(key);
   return listReviewableItems().find((i) => i.kind === kind && i.key === key) ?? null;
 }

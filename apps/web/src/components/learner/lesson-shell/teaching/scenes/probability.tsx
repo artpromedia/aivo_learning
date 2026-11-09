@@ -1,12 +1,6 @@
-import * as React from "react";
+import { SceneGeometryView } from "./SceneGeometryView";
 import type { BatchTwoSceneProps } from "./sceneTypes";
-export function ProbabilityScene({state:raw,mini=false}:BatchTwoSceneProps){
-  const s=raw as Record<string,unknown>,focus=String(s.focus??s.view??"sample_space"),a=Math.max(2,Math.min(8,Number(s.a??6))),b=Math.max(1,Math.min(a,Number(s.b??2))),n=Math.max(1,Number(s.n??5)),r=Math.max(1,Number(s.r??2));
-  return <svg viewBox="0 0 320 180" role="img" aria-label={`Probability ${focus} model`} data-testid="probability-scene" className="h-auto w-full">
-    {focus==="venn"?<><circle cx="127" cy="92" r="48" fill="#c4b5fd66" stroke="#6d28d9" strokeWidth="2"/><circle cx="193" cy="92" r="48" fill="#93c5fd66" stroke="#2563eb" strokeWidth="2"/><text x="112" y="40" textAnchor="middle">A</text><text x="208" y="40" textAnchor="middle">B</text><text x="160" y="96" textAnchor="middle">{s.showAnswer===true?String(s.answer??""):"A ∩ B"}</text></>
-    :focus==="tree"?<><circle cx="38" cy="90" r="10" fill="#ddd6fe"/>{[0,1].map((i)=><g key={i}><line x1="48" y1="90" x2="146" y2={55+i*70} stroke="#64748b"/><circle cx="150" cy={55+i*70} r="9" fill="#dbeafe"/><text x="94" y={48+i*70} fontSize="12">{i?"not A":"A"}</text><line x1="159" y1={55+i*70} x2="260" y2={35+i*95} stroke="#64748b"/><line x1="159" y1={55+i*70} x2="260" y2={75+i*65} stroke="#64748b"/></g>)}</>
-    :focus==="two_way"?<><rect x="44" y="45" width="232" height="100" fill="white" stroke="#475569"/>{[1,2].map(i=><line key={i} x1={44+i*77} y1="45" x2={44+i*77} y2="145" stroke="#475569"/>)}{[1,2].map(i=><line key={i} x1="44" y1={45+i*33} x2="276" y2={45+i*33} stroke="#475569"/>)}<rect x="44" y="78" width="232" height="34" fill="#c4b5fd" fillOpacity=".4"/><text x="160" y="70" textAnchor="middle">Given group</text></>
-    :focus==="counting"?<>{Array.from({length:Math.min(12,n*r)},(_,i)=><g key={i}><rect x={34+(i%6)*43} y={50+Math.floor(i/6)*39} width="36" height="30" rx="5" fill={i<r?"#c4b5fd":"#ede9fe"} stroke="#7c3aed"/><text x={52+(i%6)*43} y={69+Math.floor(i/6)*39} textAnchor="middle" fontSize="10">{i+1}</text></g>)}<text x="160" y="143" textAnchor="middle">{n} × {r} slots · order does not matter</text></>
-    :<><text x="160" y="22" textAnchor="middle" fontSize="13" fontWeight="700">{focus==="spinner"?"Equal spinner sectors":focus==="simulation"?"Observed trial grid":"Sample-space outcomes"}</text>{Array.from({length:a},(_,i)=><g key={i}><rect x={26+(i%4)*67} y={39+Math.floor(i/4)*39} width="55" height="31" rx="3" fill={i<b?"#c4b5fd":"#f8fafc"} stroke="#64748b"/><text x={53+(i%4)*67} y={59+Math.floor(i/4)*39} textAnchor="middle" fontSize={mini?10:12}>{i+1}</text></g>)}</>}
-  </svg>;
+
+export function ProbabilityScene(props: BatchTwoSceneProps) {
+  return <SceneGeometryView kind="probability" {...props} />;
 }

@@ -1,8 +1,10 @@
 import * as React from "react";
 import { fireEvent, render } from "@testing-library/react-native";
-import { getTemplateById, MATH_TOPIC_MAP, NOVA_PROPOSED_TOPICS, topicTeachingSpec, type Step } from "@aivo/lesson-shell";
-import { generateTeachingSegment } from "@aivo/lesson-shell/client";
+import { getTemplateById, MATH_TOPIC_MAP, NOVA_PROPOSED_TOPICS, proposedTopicTeachingSpec, topicTeachingSpec, type Step } from "@aivo/lesson-shell";
+import { generateTeachingSegment, sceneGeometryForState } from "@aivo/lesson-shell/client";
 import { StepActivity, type StepActivityProps } from "../../components/lessonShell";
+import { BATCH_TWO_NATIVE_SCENES } from "../../components/teaching-scenes";
+import type { BatchTwoSceneKind } from "../../components/teaching-scenes/types";
 import { tutor } from "./band-native-test-utils";
 
 jest.mock("@mobile/crashReport", () => ({ reportError: jest.fn(), reportBoundaryError: jest.fn(), noteScreenContext: jest.fn() }));
@@ -42,6 +44,39 @@ function renderTeach(overrides: Partial<StepActivityProps> = {}) {
 }
 
 describe("TeachingStudioNative (teaching-segment/v1)", () => {
+  it("renders a state-bound native SVG workspace for every kind and focus", () => {
+    const fixtures = new Map<string, { kind: BatchTwoSceneKind; state: Record<string, unknown> }>();
+    for (const row of MATH_TOPIC_MAP) {
+      const spec = topicTeachingSpec(row);
+      if (!spec || !(row.kind in BATCH_TWO_NATIVE_SCENES)) continue;
+      const segment = generateTeachingSegment(spec, { segmentId: `native-geometry-${row.key}` });
+      if (!segment || segment.model.kind === "fraction_area") continue;
+      const state = segment.model.beats[0]!.state as unknown as Record<string, unknown>;
+      fixtures.set(`${row.kind}/${String(state.focus ?? state.view ?? state.op)}`, { kind: row.kind as BatchTwoSceneKind, state });
+    }
+    for (const topic of NOVA_PROPOSED_TOPICS) {
+      const segment = generateTeachingSegment(proposedTopicTeachingSpec(topic), { segmentId: `native-geometry-${topic.id}` });
+      if (!segment || segment.model.kind === "fraction_area") continue;
+      const state = segment.model.beats[0]!.state as unknown as Record<string, unknown>;
+      fixtures.set(`${topic.kind}/${String(state.focus)}`, { kind: topic.kind as BatchTwoSceneKind, state });
+    }
+    for (const fixture of fixtures.values()) {
+      const Scene = BATCH_TWO_NATIVE_SCENES[fixture.kind];
+      const api = render(<Scene state={{ ...fixture.state, showAnswer: false, answer: "UNREVEALED_SECRET" }} mini />);
+      expect(api.getByLabelText(new RegExp(`${fixture.kind.replaceAll("_", " ")} workspace`))).toBeTruthy();
+      const firstShape = sceneGeometryForState(fixture.kind, fixture.state, { mini: true }).shapes[0];
+      expect(firstShape?.id).toBeTruthy();
+      expect(api.getByTestId(firstShape!.id!)).toBeTruthy();
+      expect(api.queryByText("UNREVEALED_SECRET")).toBeNull();
+      if (fixture.kind === "vector_plane") {
+        expect(api.getByTestId("vector-a-arrowhead")).toBeTruthy();
+        expect(api.getByTestId("vector-b-arrowhead")).toBeTruthy();
+      }
+      api.unmount();
+    }
+    expect(fixtures.size).toBeGreaterThanOrEqual(50);
+  });
+
   it("renders all ten batch-one topic models in the native studio", () => {
     for (const kind of TOPIC_KINDS) {
       const teaching = teachingForKind(kind, `native-studio-${kind}`);

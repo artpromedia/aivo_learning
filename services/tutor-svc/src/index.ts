@@ -30,6 +30,7 @@ import { registerTutorOpsStatusRoutes } from "./routes/tutorOpsStatus.js";
 import { registerReceiptConfirmationRoute } from "./routes/receiptConfirmation.js";
 import { registerTutorSurfaceSubmitRoute } from "./routes/surfaceSubmit.js";
 import { registerInternalRepresentationRoutes } from "./routes/internalRepresentations.js";
+import { registerInternalLessonPersonalizationRoutes } from "./routes/internalLessonPersonalization.js";
 import { registerTutorRecommendationCandidatesRoute } from "./routes/recommendationCandidates.js";
 import { registerTestHelperRoutes } from "./routes/test-helpers.js";
 import { registerAuthHook } from "./lib/tenant.js";
@@ -128,6 +129,7 @@ export async function buildApp() {
   // delegates generation here (named internal service call) so interest
   // stop/pause/caution/fatigue are decided in exactly one place.
   registerInternalRepresentationRoutes(app, db);
+  registerInternalLessonPersonalizationRoutes(app, db);
   registerTutorRecommendationCandidatesRoute(app, db);
   await registerSpeechBuddyRoutes(app, db);
   // Test-only fixture helpers (no-op unless TUTOR_TEST_MODE=1 outside

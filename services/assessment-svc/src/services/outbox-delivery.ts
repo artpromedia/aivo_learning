@@ -44,14 +44,20 @@ export async function deliverAssessmentOutboxRow(
     try {
       const { getRealtimeBus } = await import("../realtime/bus.js");
       const bus = await getRealtimeBus();
+      const occurredAt =
+        typeof (row.payload as Record<string, unknown> | undefined)?.completedAt === "string"
+          ? ((row.payload as Record<string, unknown>).completedAt as string)
+          : new Date().toISOString();
       await bus.publish(subject, {
+        id: row.id ?? row.idempotencyKey,
         type: row.eventType,
         tenantId: row.tenantId,
         learnerId: row.learnerId,
         payload: row.payload,
         idempotencyKey: row.idempotencyKey,
         correlationId: row.correlationId,
-        at: new Date().toISOString(),
+        occurredAt,
+        at: occurredAt,
       });
       return { ok: true };
     } catch (err) {
@@ -130,6 +136,53 @@ export async function deliverAssessmentOutboxRow(
       body: row.payload,
     });
     return result.ok ? { ok: true } : { ok: false, error: result.error, retryable: lmsIntakeRetryable(result) };
+  }
+  if (row.audience === "iep-svc") {
+    const iepBaseUrl = process.env.IEP_SVC_URL?.trim()?.replace(/\/+$/, "");
+    if (!iepBaseUrl) {
+      return { ok: false, error: "iep_svc_url_unset", retryable: true };
+    }
+    if (!row.targetPath) {
+      return { ok: false, error: "missing_target_path", retryable: false };
+    }
+    const token = process.env.INTERNAL_SERVICE_TOKEN;
+    if (!token) {
+      return { ok: false, error: "internal_service_token_unset", retryable: true };
+    }
+    const occurredAt =
+      typeof (row.payload as Record<string, unknown> | undefined)?.completedAt === "string"
+        ? ((row.payload as Record<string, unknown>).completedAt as string)
+        : undefined;
+    try {
+      const res = await fetch(`${iepBaseUrl}${row.targetPath}`, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-service-token": token,
+          "x-internal-service": "assessment-svc",
+          "x-idempotency-key": row.idempotencyKey,
+          ...(row.correlationId ? { "x-correlation-id": row.correlationId } : {}),
+        },
+        body: JSON.stringify({
+          eventType: row.eventType,
+          tenantId: row.tenantId,
+          learnerId: row.learnerId,
+          idempotencyKey: row.idempotencyKey,
+          ...(occurredAt ? { occurredAt } : {}),
+          payload: row.payload,
+        }),
+      });
+      if (!res.ok) {
+        return { ok: false, error: `iep_http_${res.status}`, retryable: res.status >= 500 || res.status === 408 || res.status === 429 };
+      }
+      return { ok: true };
+    } catch (err) {
+      return {
+        ok: false,
+        error: err instanceof Error ? err.message : String(err),
+        retryable: true,
+      };
+    }
   }
   if (row.audience !== "brain-svc") {
     // No other audience is produced by this service; an unknown one is a

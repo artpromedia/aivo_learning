@@ -117,27 +117,45 @@ export interface RawAssessmentInput {
   sections?: Partial<CanonicalParentAssessment> | null;
 }
 
+function unwrapCell(v: unknown): unknown {
+  if (v && typeof v === "object" && !Array.isArray(v)) {
+    const cell = v as { v?: unknown; k?: unknown };
+    if ("v" in cell || "k" in cell) {
+      if (cell.k && (cell.v === undefined || cell.v === null || (Array.isArray(cell.v) && cell.v.length === 0))) {
+        return undefined;
+      }
+      return cell.v;
+    }
+  }
+  return v;
+}
+
 function readKey(bag: Bag, ...keys: string[]): unknown {
   for (const k of keys) {
-    if (bag[k] !== undefined && bag[k] !== null) return bag[k];
+    const val = unwrapCell(bag[k]);
+    if (val !== undefined && val !== null) return val;
   }
   return undefined;
 }
 function asString(v: unknown): string | undefined {
-  return typeof v === "string" && v.trim() ? v : undefined;
+  const u = unwrapCell(v);
+  return typeof u === "string" && u.trim() ? u : undefined;
 }
 function asStringArray(v: unknown): string[] | undefined {
-  if (Array.isArray(v)) {
-    const out = v.filter((x): x is string => typeof x === "string");
+  const u = unwrapCell(v);
+  if (Array.isArray(u)) {
+    const out = u.filter((x): x is string => typeof x === "string" && x.trim().length > 0);
     return out.length ? out : undefined;
   }
   return undefined;
 }
 function asBool(v: unknown): boolean | undefined {
-  return typeof v === "boolean" ? v : undefined;
+  const u = unwrapCell(v);
+  return typeof u === "boolean" ? u : undefined;
 }
 function asNumber(v: unknown): number | undefined {
-  return typeof v === "number" && Number.isFinite(v) ? v : undefined;
+  const u = unwrapCell(v);
+  return typeof u === "number" && Number.isFinite(u) ? u : undefined;
 }
 function orUndef<T>(v: T | null | undefined): T | undefined {
   return v == null ? undefined : v;
@@ -148,14 +166,23 @@ function joinArray(v: unknown): string | undefined {
   return arr && arr.length ? arr.join(", ") : undefined;
 }
 
-/** attentionSpan enum → endurance bucket. */
+/** attentionSpan or EF-01 frequency enum → endurance bucket. */
 function endurance(span?: string | null): "short" | "moderate" | "long" | undefined {
   switch (span) {
     case "short":
     case "very_short":
+    case "rarely":
+    case "Rarely":
+    case "sometimes":
+    case "Sometimes":
       return "short";
     case "typical":
+    case "often":
+    case "Often":
       return "moderate";
+    case "almost_always":
+    case "Almost always":
+      return "long";
     default:
       return undefined;
   }
@@ -189,19 +216,31 @@ export function normalizeToCanonical(raw: RawAssessmentInput): CanonicalParentAs
   const base: Partial<CanonicalParentAssessment> = raw.sections ? { ...raw.sections } : {};
   const bag: Bag = (raw.responses ?? {}) as Bag;
 
+  const comForms = asStringArray(readKey(bag, "communication.COM-01"));
+  const regSupports = asStringArray(readKey(bag, "attention.REG-01", "home.REG-02", "routines.REG-02"));
+  const knownAcc = asStringArray(
+    readKey(bag, "accommodations.known", "classroom.ACM-01", "service.ACM-02"),
+  )?.filter((x) => x !== "None yet");
+  const reportedHis = asStringArray(readKey(bag, "home.HIS-01"))?.filter(
+    (x) => x !== "Prefer not to say",
+  );
+
   const a: CanonicalParentAssessment = {
     submitterRelationship: raw.submitterRelationship ?? base.submitterRelationship ?? "parent",
     diagnoses:
       asStringArray(raw.diagnoses) ??
       base.diagnoses ??
       asStringArray(readKey(bag, "diagnoses.list", "diagnoses.primary", "diagnoses")) ??
+      reportedHis ??
       [],
     services: base.services ?? asStringArray(readKey(bag, "services.current", "background.services", "services")),
-    goals: base.goals ?? asStringArray(readKey(bag, "goals.goals", "goals")),
-    interests: base.interests ?? asStringArray(readKey(bag, "interests.interests", "interests")),
+    goals: base.goals ?? asStringArray(readKey(bag, "goals.goals", "goals", "home.PRI-01")),
+    interests:
+      base.interests ??
+      asStringArray(readKey(bag, "interests.interests", "interests", "strengths.INT-01", "preferredThemes")),
     strengths: base.strengths ?? {
       loves: asString(readKey(bag, "strengths.loves")),
-      goodAt: asStringArray(readKey(bag, "strengths.goodAt")),
+      goodAt: asStringArray(readKey(bag, "strengths.goodAt", "strengths.STR-01")),
       motivates: asString(readKey(bag, "strengths.motivates")),
     },
     reading: base.reading ?? {
@@ -228,11 +267,12 @@ export function normalizeToCanonical(raw: RawAssessmentInput): CanonicalParentAs
       aacUsed:
         raw.communicationMode === "aac_device" ||
         readKey(bag, "communicationMode.mode") === "aac_device" ||
-        readKey(bag, "communication.mode") === "aac_device"
+        readKey(bag, "communication.mode") === "aac_device" ||
+        comForms?.some((f) => /\baac\b/i.test(f)) === true
           ? true
           : asBool(readKey(bag, "communication.aacUsed")),
       receptive: asString(readKey(bag, "communication.receptive")),
-      expressive: asString(readKey(bag, "communication.expressive")),
+      expressive: asString(readKey(bag, "communication.expressive")) ?? joinArray(comForms),
       pragmatic: asString(readKey(bag, "communication.pragmatic")),
       notes: asString(readKey(bag, "communication.notes")),
     },
@@ -249,28 +289,43 @@ export function normalizeToCanonical(raw: RawAssessmentInput): CanonicalParentAs
     motorAccess:
       base.motorAccess ?? (asString(readKey(bag, "motorAccess.rating")) as SupportRating | undefined),
     attention: base.attention ?? {
-      sustained: endurance(raw.attentionSpan),
+      sustained: endurance(raw.attentionSpan ?? asString(readKey(bag, "attention.EF-01"))),
       focusWindowMinutes: asNumber(readKey(bag, "attention.focusWindowMinutes")),
-      breakStyle: asString(readKey(bag, "attention.breakStyle")),
-      movementHelps: asBool(readKey(bag, "attention.movementHelps")),
+      breakStyle:
+        asString(readKey(bag, "attention.breakStyle")) ??
+        joinArray(readKey(bag, "attention.REG-01")),
+      movementHelps:
+        asBool(readKey(bag, "attention.movementHelps")) ??
+        (regSupports?.some((r) => /movement|fidget/i.test(r)) ? true : undefined),
     },
     frustration: base.frustration ?? {
       triggers: asStringArray(readKey(bag, "frustration.triggers")),
-      calmingStrategies: asStringArray(readKey(bag, "frustration.calmingStrategies")),
+      calmingStrategies:
+        asStringArray(readKey(bag, "frustration.calmingStrategies")) ?? regSupports,
     },
     motivation: base.motivation ?? {
       rewardsThatHelp: asStringArray(readKey(bag, "motivation.rewardsThatHelp")),
       avoidanceFactors: asStringArray(readKey(bag, "motivation.avoidanceFactors")),
     },
     sensory: base.sensory ?? {
-      sensitivities: asStringArray(readKey(bag, "sensory.sensory", "sensory.sensitivities")),
+      sensitivities: asStringArray(
+        readKey(bag, "sensory.sensory", "sensory.sensitivities", "sensoryProfile"),
+      ),
       seekingOrAvoiding: asString(readKey(bag, "sensory.seekingOrAvoiding")),
     },
     accommodations: base.accommodations ?? {
-      known: asStringArray(readKey(bag, "accommodations.known")),
-      extendedTime: asBool(readKey(bag, "accommodations.extendedTime")),
-      readAloud: asBool(readKey(bag, "accommodations.readAloud")),
-      speechToText: asBool(readKey(bag, "accommodations.speechToText")),
+      known: knownAcc,
+      extendedTime:
+        asBool(readKey(bag, "accommodations.extendedTime")) ??
+        (knownAcc?.some((x) => /extended time|extra time/i.test(x)) ? true : undefined),
+      readAloud:
+        asBool(readKey(bag, "accommodations.readAloud")) ??
+        (knownAcc?.some((x) => /read[\s-]?aloud|text[\s-]?to[\s-]?speech|\btts\b/i.test(x))
+          ? true
+          : undefined),
+      speechToText:
+        asBool(readKey(bag, "accommodations.speechToText")) ??
+        (knownAcc?.some((x) => /speech[\s-]?to[\s-]?text/i.test(x)) ? true : undefined),
     },
     pace: base.pace ?? (asString(readKey(bag, "pace.preferred", "pace")) as CanonicalParentAssessment["pace"]),
     routines: base.routines ?? {

@@ -1,5 +1,6 @@
 export * from "./muse-registration.js";
-import { registerMuseAttach } from "./muse-registration.js";
+import { museTeachingDomain as museRegistrationDomain } from "./muse-registration.js";
+import type { TeachingDomainModule } from "./types.js";
 import { generateCompositionModel, COMPOSITION_FOCUSES, COMPOSITION_SCENARIOS } from "./muse-composition.js";
 import { generateColorModel, COLOR_FOCUSES, COLOR_SCENARIOS } from "./muse-color.js";
 import { generateDrawingModel, DRAWING_FOCUSES } from "./muse-drawing.js";
@@ -51,7 +52,7 @@ export function generateMuseSegment(row: MuseTopicRow | MuseBoundSpec, options: 
   }
   return null;
 }
-registerMuseAttach((lesson, ctx) => {
+const attachMuseTeachingSegments: NonNullable<TeachingDomainModule["attach"]> = (lesson, ctx) => {
   if (ctx.tutorSlug !== "muse") return lesson;
   const index = lesson.steps.findIndex(s => s.stage === "learn" && s.kind === "teach" && !s.teaching && !("teachingModel" in s) && !s.id.includes("~reteach") && !/~a\d+(?:-|$)/.test(s.id));
   if (index < 0) return lesson;
@@ -62,4 +63,10 @@ registerMuseAttach((lesson, ctx) => {
   if (!teaching) return lesson;
   const steps = lesson.steps.slice(); steps[index] = { ...step, teaching };
   return { ...lesson, steps };
-});
+};
+/**
+ * Side-effect-free (entry-points audit): the domain carries its generator
+ * directly instead of registering it at import time, so tree-shaking can
+ * never drop the registration and importing this module runs nothing.
+ */
+export const museTeachingDomain: TeachingDomainModule = { ...museRegistrationDomain, attach: attachMuseTeachingSegments };

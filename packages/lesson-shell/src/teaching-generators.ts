@@ -999,6 +999,10 @@ export function deriveTeachingSpec(lesson: Lesson): TeachingSpec | null {
 }
 
 export function attachTeachingSegments(lesson: Lesson, ctx: TeachingAttachContext): Lesson {
+  // teaching-program/v1: a lesson compiled from a server teaching program
+  // already carries its own worked-model demonstration (`teachingModel`), so
+  // no generated segment is attached: the demonstration is never shown twice.
+  if (lesson.teaching || lesson.steps.some((s) => s.teachingModel)) return lesson;
   if (ctx.tutorSlug === "nova") registerNovaTeachingAttach(attachNovaTeachingSegments);
   const domain = TEACHING_DOMAIN_REGISTRY[ctx.tutorSlug];
   return domain?.attach?.(lesson, ctx) ?? lesson;

@@ -59,12 +59,18 @@ test("computes hint dependence rate", () => {
   assert.equal(s.hintDependenceRate, 0.5);
 });
 
-test("flags fine-motor concern when drag precision is low", () => {
-  const signals: SurfaceSignal[] = [
+test("flags fine-motor concern only when >= 3 drag precision samples are low (T06)", () => {
+  const twoSamples: SurfaceSignal[] = [
     { activityId: "a1", domain: "math", interaction: "drag_sort", dragPrecision: 0.4 },
     { activityId: "a2", domain: "math", interaction: "drag_sort", dragPrecision: 0.5 },
   ];
-  const s = summariseSurfaceSignals(signals);
+  assert.equal(summariseSurfaceSignals(twoSamples).fineMotorDragConcern, false);
+
+  const threeSamples: SurfaceSignal[] = [
+    ...twoSamples,
+    { activityId: "a3", domain: "math", interaction: "drag_sort", dragPrecision: 0.45 },
+  ];
+  const s = summariseSurfaceSignals(threeSamples);
   assert.equal(s.fineMotorDragConcern, true);
 });
 

@@ -239,15 +239,49 @@ export function registerReadModelRoutes(app: FastifyInstance, db: Database): voi
       if (!plan) return reply.status(404).send({ error: "Not found" });
 
       let versionSummary: { id: string; versionNumber: number; effectiveStart: string | null; effectiveEnd: string | null } | null = null;
-      let goalsWithProgress: { id: string; statement: string; domain: string; progress: string }[] = [];
+      let goalsWithProgress: {
+        id: string;
+        statement: string;
+        domain: string;
+        progress: string;
+        snapshotAsOf: string | null;
+        latestObservationAt: string | null;
+        snapshotStale: boolean;
+      }[] = [];
       if (plan.activeVersionId) {
         const [version] = await db.select({ id: spedIepVersions.id, versionNumber: spedIepVersions.versionNumber, effectiveStart: spedIepVersions.effectiveStart, effectiveEnd: spedIepVersions.effectiveEnd }).from(spedIepVersions).where(eq(spedIepVersions.id, plan.activeVersionId));
         versionSummary = version ?? null;
         const goals = await db.select({ id: spedGoals.id, statement: spedGoals.statement, domain: spedGoals.domain }).from(spedGoals).where(eq(spedGoals.versionId, plan.activeVersionId));
         goalsWithProgress = await Promise.all(
           goals.map(async (g) => {
-            const [snapshot] = await db.select({ status: spedProgressSnapshots.status }).from(spedProgressSnapshots).where(eq(spedProgressSnapshots.goalId, g.id)).orderBy(desc(spedProgressSnapshots.computedAt)).limit(1);
-            return { ...g, progress: snapshot ? wordedProgressStatus(snapshot.status as never) : "no progress data has been recorded yet" };
+            const [snapshot] = await db
+              .select({
+                status: spedProgressSnapshots.status,
+                dataFreshAsOf: spedProgressSnapshots.dataFreshAsOf,
+                computedAt: spedProgressSnapshots.computedAt,
+              })
+              .from(spedProgressSnapshots)
+              .where(eq(spedProgressSnapshots.goalId, g.id))
+              .orderBy(desc(spedProgressSnapshots.computedAt))
+              .limit(1);
+            const [latestObs] = await db
+              .select({ observedAt: spedGoalObservations.observedAt })
+              .from(spedGoalObservations)
+              .where(and(eq(spedGoalObservations.goalId, g.id), isNull(spedGoalObservations.excludedAt)))
+              .orderBy(desc(spedGoalObservations.observedAt))
+              .limit(1);
+            const snapshotWatermark = snapshot?.dataFreshAsOf ?? snapshot?.computedAt ?? null;
+            const latestObsDate = latestObs?.observedAt ?? null;
+            const snapshotStale = Boolean(
+              latestObsDate && (!snapshotWatermark || latestObsDate.getTime() > snapshotWatermark.getTime()),
+            );
+            return {
+              ...g,
+              progress: snapshot ? wordedProgressStatus(snapshot.status as never) : "no progress data has been recorded yet",
+              snapshotAsOf: snapshotWatermark ? snapshotWatermark.toISOString() : null,
+              latestObservationAt: latestObsDate ? latestObsDate.toISOString() : null,
+              snapshotStale,
+            };
           }),
         );
       }

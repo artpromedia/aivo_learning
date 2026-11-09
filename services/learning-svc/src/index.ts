@@ -61,6 +61,7 @@ import { registerOfflinePackageRoutes } from "./routes/offline-packages.js";
 import { registerClassroomLiveRoutes } from "./routes/classroom-live.js";
 import { registerCoLearningRoutes } from "./routes/co-learning.js";
 import { registerContentReviewRoutes } from "./routes/content-reviews.js";
+import { registerCrossDomainRoutes } from "./routes/cross-domain.js";
 import { registerProjectRoutes } from "./routes/projects.js";
 import { registerPortfolioRoutes } from "./routes/portfolio.js";
 import { MEDIA_DELETION_DRAIN_JOB, drainMediaDeletionTasksOnce } from "./services/projects/media-deletion.js";
@@ -140,6 +141,7 @@ export async function buildApp() {
   registerCoLearningRoutes(app, db);
   // Qualified human review of E1/E2 instructional content (master prompt §9).
   registerContentReviewRoutes(app, db);
+  registerCrossDomainRoutes(app, db);
   registerProjectRoutes(app, db);
   registerPortfolioRoutes(app, db);
   registerClassroomLiveRoutes(app, db);

@@ -40,6 +40,7 @@ import {
   SUPPORT_OPTIONS,
   WHEN_OPTIONS,
   isConstructAnswered,
+  isQuestionVisible,
   optSlug,
   roleInstrument,
   validateRoleSubmission,
@@ -47,6 +48,7 @@ import {
   type ConstructAnswer,
   type ConstructQuestion,
   type ConstructSection,
+  type LearnerAgeBand,
   type RoleAssessmentAnswers,
 } from "@/lib/assessment/constructs";
 import {
@@ -61,6 +63,8 @@ export interface RoleAssessmentRunnerProps {
   learnerId: string;
   learnerName: string;
   role: AssessorRole;
+  /** Optional learner age band (`early_childhood` | `elementary` | `middle` | `high`) for age-specific prompts. */
+  ageBand?: LearnerAgeBand;
   /** Where "Save & exit" links. */
   saveExitHref: string;
   /** Called after a successful submit (the submitted panel shows first). */
@@ -95,13 +99,17 @@ export function RoleAssessmentRunner({
   learnerId,
   learnerName,
   role,
+  ageBand,
   saveExitHref,
   onDone,
   onContinue,
 }: RoleAssessmentRunnerProps) {
   const t = useTranslations("assessmentEcosystem.roleRunner");
   const ti = useTranslations("assessmentEcosystem.instrument");
-  const sections = React.useMemo(() => roleInstrument(role, learnerName), [role, learnerName]);
+  const sections = React.useMemo(
+    () => roleInstrument(role, learnerName, { ageBand }),
+    [role, learnerName, ageBand],
+  );
   const totalSteps = sections.length + 1; // + review
 
   const loaded = useResult(() => api.getOrCreateParentAssessment(learnerId), [learnerId]);
@@ -154,6 +162,7 @@ export function RoleAssessmentRunner({
     // `${section}.${id}`. Values are the full ConstructAnswer cells.
     const body: Record<string, ConstructAnswer> = {};
     for (const q of sec.questions) {
+      if (!isQuestionVisible(q, answers, ageBand)) continue;
       const cell = getCell(sec.key, q.id);
       if (Object.keys(cell).length > 0) body[q.id] = cell;
     }
@@ -331,10 +340,12 @@ export function RoleAssessmentRunner({
     );
   }
 
+  const visibleQuestionsOf = (sec: ConstructSection) =>
+    sec.questions.filter((q) => isQuestionVisible(q, answers, ageBand));
   const answeredCount = (sec: ConstructSection) =>
-    sec.questions.filter((q) => isConstructAnswered(q, getCell(sec.key, q.id))).length;
+    visibleQuestionsOf(sec).filter((q) => isConstructAnswered(q, getCell(sec.key, q.id))).length;
 
-  const validation = validateRoleSubmission(role, answers, learnerName);
+  const validation = validateRoleSubmission(role, answers, learnerName, { ageBand });
 
   return (
     <div data-workspace-theme="warm" className={`${styles.surface} font-sans flex min-h-screen flex-col bg-canvas text-ink`}>
@@ -370,6 +381,7 @@ export function RoleAssessmentRunner({
                 sections={sections}
                 answers={answers}
                 role={role}
+                ageBand={ageBand}
                 learnerName={learnerName}
                 attested={attested}
                 onAttest={() => setAttested((a) => !a)}
@@ -411,6 +423,8 @@ export function RoleAssessmentRunner({
                 <SectionPane
                   section={section}
                   role={role}
+                  ageBand={ageBand}
+                  answers={answers}
                   learnerName={learnerName}
                   getCell={getCell}
                   setCell={setCell}
@@ -445,7 +459,8 @@ export function RoleAssessmentRunner({
             </div>
             <nav className="w-[300px] rounded-lg bg-white p-4 " aria-label={t("sectionsNav")}>
               {sections.map((sec, i) => {
-                const done = answeredCount(sec) === sec.questions.length;
+                const visibleLen = visibleQuestionsOf(sec).length;
+                const done = answeredCount(sec) === visibleLen;
                 return (
                   <button
                     key={sec.key}
@@ -458,7 +473,7 @@ export function RoleAssessmentRunner({
                   >
                     <span>{ti(`sections.${role}.${sec.key}.eyebrow`, { name: learnerName })}</span>
                     <span className={cn("text-xs", done ? "text-emerald-700" : "text-muted")}>
-                      {answeredCount(sec)}/{sec.questions.length}
+                      {answeredCount(sec)}/{visibleLen}
                     </span>
                   </button>
                 );
@@ -544,6 +559,8 @@ export function RoleAssessmentRunner({
 function SectionPane({
   section,
   role,
+  ageBand,
+  answers,
   learnerName,
   getCell,
   setCell,
@@ -552,6 +569,8 @@ function SectionPane({
 }: {
   section: ConstructSection;
   role: AssessorRole;
+  ageBand?: LearnerAgeBand;
+  answers: RoleAssessmentAnswers;
   learnerName: string;
   getCell: (sectionKey: string, qId: string) => ConstructAnswer;
   setCell: (sectionKey: string, qId: string, patch: Partial<ConstructAnswer>) => void;
@@ -560,6 +579,7 @@ function SectionPane({
 }) {
   const ti = useTranslations("assessmentEcosystem.instrument");
   const sk = (field: string) => ti(`sections.${role}.${section.key}.${field}`, { name: learnerName });
+  const visibleQuestions = section.questions.filter((q) => isQuestionVisible(q, answers, ageBand));
   return (
     <div>
       <span className="mb-5 inline-block rounded-sm bg-teal-50 px-[18px] py-2 text-sm font-bold text-action">
@@ -576,7 +596,7 @@ function SectionPane({
         </div>
       )}
 
-      {section.questions.map((q) => (
+      {visibleQuestions.map((q) => (
         <ConstructCard
           key={q.id}
           sectionKey={section.key}
@@ -623,6 +643,7 @@ function ConstructCard({
   const ti = useTranslations("assessmentEcosystem.instrument");
   const multi = q.type === "multi";
   const vals = multi ? ((cell.v as string[]) ?? []) : cell.v;
+  const isConditional = Boolean(q.when || (q.ageBands && q.ageBands.length > 0));
 
   const pick = (opt: string) => {
     if (multi) {
@@ -636,19 +657,24 @@ function ConstructCard({
   const hasContext =
     (cell.settings?.length ?? 0) > 0 || !!cell.when || !!cell.support || !!cell.example;
 
+  const qLabel = isConditional
+    ? q.label
+    : ti(`q.${role}.${sectionKey}.${q.id}.label`, { name: learnerName });
+  const qStem = isConditional
+    ? q.stem
+    : ti(`q.${role}.${sectionKey}.${q.id}.stem`, { name: learnerName });
+  const optText = (opt: string) =>
+    isConditional ? (q.optLabels?.[opt] ?? opt) : ti(`opts.${optSlug(opt)}`);
+
   return (
-    <div className="mb-7 rounded-lg border border-subtle bg-white p-6 ">
+    <div className="mb-7 rounded-lg border border-subtle bg-white p-6 " data-construct-id={q.id}>
       <div className="mb-2 flex items-center gap-2.5">
         <span className="rounded-md bg-surface px-2 py-0.5 font-mono text-xs font-bold text-action">
           {q.id}
         </span>
-        <span className="text-sm font-bold text-muted">
-          {ti(`q.${role}.${sectionKey}.${q.id}.label`, { name: learnerName })}
-        </span>
+        <span className="text-sm font-bold text-muted">{qLabel}</span>
       </div>
-      <h3 className="font-heading text-xl font-semibold leading-snug text-ink">
-        {ti(`q.${role}.${sectionKey}.${q.id}.stem`, { name: learnerName })}
-      </h3>
+      <h3 className="font-heading text-xl font-semibold leading-snug text-ink">{qStem}</h3>
 
       {q.type === "text" ? (
         <textarea
@@ -682,7 +708,7 @@ function ConstructCard({
                 >
                   {selected && <Check className="size-3 text-white" strokeWidth={3.5} aria-hidden />}
                 </span>
-                {ti(`opts.${optSlug(opt)}`)}
+                {optText(opt)}
               </button>
             );
           })}
@@ -800,6 +826,7 @@ function ReviewPane({
   sections,
   answers,
   role,
+  ageBand,
   learnerName,
   attested,
   onAttest,
@@ -809,6 +836,7 @@ function ReviewPane({
   sections: ConstructSection[];
   answers: RoleAssessmentAnswers;
   role: AssessorRole;
+  ageBand?: LearnerAgeBand;
   learnerName: string;
   attested: boolean;
   onAttest: () => void;
@@ -819,7 +847,8 @@ function ReviewPane({
   const ti = useTranslations("assessmentEcosystem.instrument");
   const te = useTranslations("assessmentEcosystem.educationSection");
   const missingSet = new Set(missing);
-  const displayOpt = (q: ConstructQuestion, v: string) => ti(`opts.${optSlug(v)}`);
+  const displayOpt = (q: ConstructQuestion, v: string) =>
+    q.when || (q.ageBands && q.ageBands.length > 0) ? (q.optLabels?.[v] ?? v) : ti(`opts.${optSlug(v)}`);
 
   /** Structured education-context cells review as human summaries, not JSON. */
   const structuredDisplay = (secKey: string, qId: string, v: unknown): string | null => {
@@ -847,47 +876,51 @@ function ReviewPane({
         {t("reviewSub", { provenance: t(`provenance.${role}`), name: learnerName })}
       </p>
 
-      {sections.map((sec, idx) => (
-        <div key={sec.key} className="mb-4 rounded-lg border border-subtle bg-white p-5">
-          <div className="mb-2 flex items-center justify-between">
-            <h3 className="font-heading text-lg font-semibold text-ink">
-              {ti(`sections.${role}.${sec.key}.eyebrow`, { name: learnerName })}
-            </h3>
-            <button
-              type="button"
-              onClick={() => onEdit(idx)}
-              className="flex items-center gap-1.5 text-sm font-bold text-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
-            >
-              <Pencil className="size-3.5" aria-hidden /> {t("edit")}
-            </button>
+      {sections.map((sec, idx) => {
+        const visibleQs = sec.questions.filter((q) => isQuestionVisible(q, answers, ageBand));
+        return (
+          <div key={sec.key} className="mb-4 rounded-lg border border-subtle bg-white p-5">
+            <div className="mb-2 flex items-center justify-between">
+              <h3 className="font-heading text-lg font-semibold text-ink">
+                {ti(`sections.${role}.${sec.key}.eyebrow`, { name: learnerName })}
+              </h3>
+              <button
+                type="button"
+                onClick={() => onEdit(idx)}
+                className="flex items-center gap-1.5 text-sm font-bold text-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
+              >
+                <Pencil className="size-3.5" aria-hidden /> {t("edit")}
+              </button>
+            </div>
+            {visibleQs.map((q) => {
+              const cell = answers[`${sec.key}.${q.id}`] ?? {};
+              const isMissing = missingSet.has(`${sec.key}.${q.id}`);
+              const isCond = Boolean(q.when || (q.ageBands && q.ageBands.length > 0));
+              const display = cell.k
+                ? ti(`knowledge.${cell.k}`)
+                : (structuredDisplay(sec.key, q.id, cell.v) ??
+                  (Array.isArray(cell.v)
+                    ? cell.v.map((v) => displayOpt(q, v)).join(", ")
+                    : cell.v
+                      ? q.type === "text"
+                        ? String(cell.v)
+                        : displayOpt(q, String(cell.v))
+                      : "—"));
+              return (
+                <div key={q.id} className="flex items-start justify-between gap-4 border-t border-subtle py-2.5 first:border-t-0">
+                  <span className="flex items-center gap-2 text-sm font-bold text-muted">
+                    <span className="rounded bg-surface px-1.5 py-0.5 font-mono text-xs text-action">{q.id}</span>
+                    {isCond ? q.label : ti(`q.${role}.${sec.key}.${q.id}.label`, { name: learnerName })}
+                  </span>
+                  <span className={cn("max-w-[55%] text-right text-sm font-semibold", isMissing ? "text-[var(--journey-status-failure-fg)]" : cell.k ? "italic text-muted" : "text-ink")}>
+                    {isMissing ? t("needsAnswer") : display}
+                  </span>
+                </div>
+              );
+            })}
           </div>
-          {sec.questions.map((q) => {
-            const cell = answers[`${sec.key}.${q.id}`] ?? {};
-            const isMissing = missingSet.has(`${sec.key}.${q.id}`);
-            const display = cell.k
-              ? ti(`knowledge.${cell.k}`)
-              : (structuredDisplay(sec.key, q.id, cell.v) ??
-                (Array.isArray(cell.v)
-                  ? cell.v.map((v) => displayOpt(q, v)).join(", ")
-                  : cell.v
-                    ? q.type === "text"
-                      ? String(cell.v)
-                      : displayOpt(q, String(cell.v))
-                    : "—"));
-            return (
-              <div key={q.id} className="flex items-start justify-between gap-4 border-t border-subtle py-2.5 first:border-t-0">
-                <span className="flex items-center gap-2 text-sm font-bold text-muted">
-                  <span className="rounded bg-surface px-1.5 py-0.5 font-mono text-xs text-action">{q.id}</span>
-                  {ti(`q.${role}.${sec.key}.${q.id}.label`, { name: learnerName })}
-                </span>
-                <span className={cn("max-w-[55%] text-right text-sm font-semibold", isMissing ? "text-[var(--journey-status-failure-fg)]" : cell.k ? "italic text-muted" : "text-ink")}>
-                  {isMissing ? t("needsAnswer") : display}
-                </span>
-              </div>
-            );
-          })}
-        </div>
-      ))}
+        );
+      })}
 
       {/* AttestationBar — gates submit. */}
       <label className="mt-6 flex cursor-pointer items-start gap-3.5 rounded-lg border border-subtle bg-white p-5">

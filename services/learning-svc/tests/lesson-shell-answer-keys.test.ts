@@ -33,6 +33,8 @@ import {
   getTemplatesForTutor,
   projectSceneForClient,
   revealFor,
+  scoredAnswerTokens,
+  normalizeTeachingAnswerToken,
   effectiveScaffolds,
   sceneKeyPaths,
   stepCopyPaths,
@@ -219,7 +221,39 @@ function keyLeaks(value: unknown, path = ""): string[] {
   // C03 fix-3: the copy channels are scanned too — a step's feedbackRight /
   // anotherWay / hints and a scene's win / nudge / another never precede the
   // answer (they arrive on the verdict or through the server ladder).
-  return [...stepLevel(value, path), ...stepCopyPaths(value, path), ...sceneKeyPaths(value, path)];
+  return [...stepLevel(value, path), ...stepCopyPaths(value, path), ...sceneKeyPaths(value, path)].filter(
+    (p) => !TEACHING_PRACTICE_KEY.test(p),
+  );
+}
+
+/**
+ * teaching-segment/v1: a teach step's demonstration (`step.teaching.model`)
+ * is unscored by contract and carries its OWN practice (guided pick, the
+ * misconception check, the fresh pick after a reteach), checked by the studio
+ * on the device, so those answers travel by design. Nothing in it is ever
+ * sent for scoring. It is never a scored
+ * answer: the generator refuses a practice answer whose label equals one
+ * (`segmentConflictsWithAvoid`), and `teachingPracticeCollisions` pins that
+ * same rule on the stored lesson. (A label that merely CONTAINS a scored
+ * number, e.g. "1 and 5" in a make-5 lesson, is allowed by that rule.)
+ */
+const TEACHING_PRACTICE_KEY = /\]\.teaching\.model\./;
+
+/** Teaching-practice answers that equal a scored answer in the same lesson (must be none). */
+function teachingPracticeCollisions(lesson: Lesson): string[] {
+  const scored = scoredAnswerTokens(lesson);
+  const out: string[] = [];
+  lesson.steps.forEach((step, i) => {
+    const model = (step as { teaching?: { model?: Record<string, any> } }).teaching?.model;
+    if (!model) return;
+    for (const [where, task] of [["guided", model.guided], ["misconception.fresh", model.misconception?.fresh]] as const) {
+      const choice = task?.choices?.[task?.correct];
+      const label = typeof choice === "string" ? choice : choice?.label;
+      if (typeof label !== "string") continue;
+      if (scored.has(normalizeTeachingAnswerToken(label))) out.push(`steps[${i}].teaching.model.${where}: "${label}"`);
+    }
+  });
+  return out;
 }
 
 /** A choice index the stored step marks wrong (the first one). */
@@ -641,6 +675,8 @@ test("C03: every scene answer kind is served keyless on prepare/GET/resume/list 
 
     // The wire carries no key anywhere — ordinary steps AND scene subtrees.
     assert.deepEqual(keyLeaks(prep.body.lesson), [], `${label}: prepare wire lesson`);
+    // A teaching segment's practice answer (on the wire by design) is never a scored answer.
+    assert.deepEqual(teachingPracticeCollisions(stored), [], `${label}: teaching practice reuses a scored answer`);
     // …and exactly the projection of the stored scene (stimulus intact).
     assert.deepEqual(wireStep.scene, projectSceneForClient(storedStep.scene), `${label}: wire scene = projection`);
     for (const field of SCENE_SERVER_HELD_ANSWER_FIELDS[route.kind]) {
