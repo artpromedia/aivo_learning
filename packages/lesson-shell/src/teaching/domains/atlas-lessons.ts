@@ -16,7 +16,7 @@ export function atlasLessonCopy(kind: AtlasModelKind, state: AtlasState): AtlasL
       const s = state as AtlasStates["atlas_place_sort"], card = s.cards.find(c => c.id === s.target)!;
       if (s.rule.mode === "sequence") {
         const ordered = orderAtlasCards(s);
-        return make(placeSortQuestion(s), `Compare the time or step clues on each card. Start with the earliest required event.`, s.why,
+        return make(placeSortQuestion(s), s.focus === "public_geography" ? "Underline 'contains' on each card. Compare the named areas, not their screen positions." : `Compare the time or step clues on each card. Start with the earliest required event.`, s.why,
           [`Look at ${s.cards.map(c => c.label).join(", ")}.`, s.rule.explanation, ordered.map(c => `${c.label}: ${c.attributes[s.rule.mode === "sequence" ? s.rule.orderKey : ""]}`).join("; ") + ".", `Follow this order: ${answer}.`], ordered.map(c => `${c.attributes[s.rule.mode === "sequence" ? s.rule.orderKey : ""]} | ${c.label}`));
       }
       return make(placeSortQuestion(s), `Read the clue on ${card.label}. Compare it with the stated category definitions.`, s.why,

@@ -57,10 +57,17 @@ function buildSegment(spec: AtlasTopicSpec, states: [AtlasState, AtlasState, Atl
     sorted_by_size: "The rule uses the card's clue, not its size.",
     service_as_object: "Using a tool does not mean the customer buys it.",
   };
-  const explanation = `${refutations[wrong.misconceptionId] ?? copy.why} ${copy.captions[2]} ${copy.captions[3]}`;
+  const reason = refutations[wrong.misconceptionId] ?? copy.why;
+  const explanation = [`${reason} ${copy.captions[2]} ${copy.captions[3]}`, `${reason} ${copy.captions[3]}`, `${reason} ${copy.captions[2]}`, `${copy.captions[2]} ${copy.captions[3]}`, copy.captions[2]].find(text => text.length <= 280)!;
   const preferredView = ["atlas_route", "atlas_flow_chain", "atlas_elevation"].includes(spec.kind) ? "steps" : "table";
   const view = demo.view === preferredView ? (preferredView === "steps" ? "table" : "steps") : preferredView;
   const alternate = { ...demo, view } as AtlasState;
+  const alternateCaptions: string[] = [];
+  for (const row of copy.rows.slice(0, 4)) {
+    const last = alternateCaptions.at(-1);
+    if (last && `${last}; ${row}`.length < 271) alternateCaptions[alternateCaptions.length - 1] = `${last}; ${row}`;
+    else alternateCaptions.push(row);
+  }
   let claimPrompt = `Sam says, “${wrong.label}. ${wrong.reasoning}” Check ${atlasStateAnchor(spec.kind, demo)}. Do you agree?`;
   if (["PRE_K", "K", "1"].includes(spec.grade ?? "")) {
     if (spec.kind === "atlas_place_sort") {
@@ -76,9 +83,7 @@ function buildSegment(spec: AtlasTopicSpec, states: [AtlasState, AtlasState, Atl
       prompt: claimPrompt,
       state: demo, claim: wrong.label, claimHolds: atlasAnswer(spec.kind, demo) === wrong.label,
       feedbackYes: explanation, feedbackNo: explanation,
-      reteach: copy.rows.length <= 2
-        ? [{ id: "alternate-read", caption: copy.rows.join("; ") + ".", why: copy.why, state: alternate }]
-        : [{ id: "alternate-read", caption: copy.rows.slice(0, 2).join("; ") + ".", state: alternate }, { id: "alternate-work", caption: copy.rows.slice(2, 4).join("; ") + ".", why: copy.why, state: alternate }],
+      reteach: alternateCaptions.map((caption, i) => ({ id: `alternate-${i + 1}`, caption: `${view === "table" ? "Table" : "Steps"}: ${caption}.`, ...(i === alternateCaptions.length - 1 ? { why: copy.why } : {}), state: alternate })),
       fresh: f,
     },
   };

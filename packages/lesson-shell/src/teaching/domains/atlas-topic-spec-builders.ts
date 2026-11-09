@@ -11,9 +11,14 @@ export const sortTopic = (focus: AtlasPlaceSortState["focus"], family: AtlasFami
 
 type Value = string | number | boolean;
 type FactCard = [name: string, description: string, value: Value];
-export function atlasFactSort(focus: AtlasPlaceSortState["focus"], family: AtlasFamilyId, title: string, context: string, why: string, attribute: string, groups: [string, Value][], cards: FactCard[], source?: string): AtlasTopicSpec {
+export function atlasSequence(focus: AtlasPlaceSortState["focus"], family: AtlasFamilyId, title: string, rule: string, why: string, question: string, sets: [string, string][][], source?: string): AtlasTopicSpec {
+  if (sets.length !== 3) throw new Error("Sequence authoring needs three examples");
+  const states = sets.map((cards): AtlasStates["atlas_place_sort"] => ({ focus, setting: title.slice(0, 60), question, why, target: "card1", rule: { mode: "sequence", explanation: rule, orderKey: "order" }, cards: cards.map(([label, description], i) => ({ id: `card${i + 1}`, label, description, attributes: { order: i + 1 } })), ...(source ? { source } : {}) })) as [AtlasStates["atlas_place_sort"], AtlasStates["atlas_place_sort"], AtlasStates["atlas_place_sort"]];
+  return { kind: "atlas_place_sort", focus, family, title, context: rule, states };
+}
+export function atlasFactSort(focus: AtlasPlaceSortState["focus"], family: AtlasFamilyId, title: string, context: string, why: string, attribute: string, groups: [string, Value][], cards: FactCard[], source?: string, question?: string): AtlasTopicSpec {
   const state: AtlasStates["atlas_place_sort"] = {
-    focus, setting: title.slice(0, 60), why,
+    focus, setting: title.slice(0, 60), why, ...(question ? { question } : {}),
     rule: { mode: "classify", explanation: context, categories: groups.map(([label, equals]) => ({ label, attribute, equals })) },
     cards: cards.map(([label, description, value], i) => ({ id: `card${i + 1}`, label, description, attributes: { [attribute]: value }, colour: (["blue", "green", "red"] as const)[i % 3]!, size: (["large", "small", "medium"] as const)[i % 3]! })),
     target: "card1", ...(source ? { source } : {}),
@@ -41,4 +46,3 @@ export function atlasContinentHemispheres(): AtlasTopicSpec {
   const states = [0, 1, 2].map(i => ({ ...atlasExample("atlas_lat_long", "hemisphere"), points: structuredClone(points), to: points[i]!.id, from: points[(i + 1) % 3]!.id, baseMap: "world" as const, source: "Simplified bounding ranges for these classroom outlines. Use the whole outline, not the interior marker." })) as [AtlasStates["atlas_lat_long"], AtlasStates["atlas_lat_long"], AtlasStates["atlas_lat_long"]];
   return { kind: "atlas_lat_long", focus: "hemisphere", family: "ATL-01", title: "Find all hemispheres a continent occupies", context: "Use the equator and prime-meridian/antimeridian split. Africa crosses both 0° lines; a continent need not fit one half.", states };
 }
-
