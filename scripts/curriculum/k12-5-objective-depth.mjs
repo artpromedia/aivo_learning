@@ -440,8 +440,9 @@ async function main() {
     }
   }
 
+  // Content hashes only: the checked-out ref differs per branch/CI checkout,
+  // so recording it would make --check fail everywhere but the generating branch.
   const sources = {
-    gitHead: (() => { try { return readFileSync(join(REPO_ROOT, ".git/HEAD"), "utf8").trim(); } catch { return null; } })(),
     catalogue: sha256(readFileSync(CATALOGUE)),
     universe: hashTree(UNIVERSE_DIR, (p) => p.endsWith(".json")),
     bank: hashTree(join(REPO_ROOT, "packages/item-bank/data/assessment-bank-v3"), (p) => p.endsWith(".json")),
@@ -604,7 +605,7 @@ function renderMarkdown(r) {
   L.push("");
   L.push("## Sources");
   L.push("");
-  L.push(`git HEAD: \`${r.sources.gitHead}\` · catalogue sha256 \`${r.sources.catalogue}\` · bank ${r.sources.bankStatus ? `${r.sources.bankStatus.status} (${r.sources.bankStatus.reviewer}, ${r.sources.bankStatus.items} items)` : "absent"}. Every seed, universe and bank file hash is in objective-depth-ledger.json#sources.`);
+  L.push(`Catalogue sha256 \`${r.sources.catalogue}\` · bank ${r.sources.bankStatus ? `${r.sources.bankStatus.status} (${r.sources.bankStatus.reviewer}, ${r.sources.bankStatus.items} items)` : "absent"}. Every seed, universe and bank file hash is in objective-depth-ledger.json#sources.`);
   return L.join("\n") + "\n";
 }
 

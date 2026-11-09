@@ -26627,7 +26627,6 @@
   }
  ],
  "sources": {
-  "gitHead": "ref: refs/heads/claude/new-session-ftvl6b",
   "catalogue": "43ca9007fd152b42a577d0b73d2f18a42f8fb880a93a5ddf591b4a9a10f6bbe9",
   "universe": {
    "packages/skill-graphs/data/k12-universe/art.json": "34efe9d28316208a784ce22585f668aa05d1a496ff159bfeac80e2dc6d35d249",
@@ -26836,6 +26835,7 @@
   },
   "starterPacks": {
    "services/tutor-svc/src/content-packs/atlas.pack.ts": "16af91c37f2ff8e06a97d9b1da0c7ddb34240a3b294725c9623c1791bb179efa",
+   "services/tutor-svc/src/content-packs/band-preference.ts": "06a3b92bf9bfd56b811d1353420cd436f0ddef3f7e95378039e4325d00689260",
    "services/tutor-svc/src/content-packs/cadence.pack.ts": "94d43fd18808fd17bb2c91f0d3caeacdfa06b412a5bf07ed281b9692cec5bca6",
    "services/tutor-svc/src/content-packs/chrono.pack.ts": "876976a2b1d90b090a7ab02d7542669bf8a59d703056e6d1c26de5cccd363c7f",
    "services/tutor-svc/src/content-packs/compass.pack.ts": "7e97c7fb9344e98974ccf4a018d19ffb7d6d4d9c21a99f1bad65b30aea18bad0",
