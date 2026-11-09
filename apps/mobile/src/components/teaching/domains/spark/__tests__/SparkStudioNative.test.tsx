@@ -6,10 +6,38 @@ import type { SparkModel } from "../FairTestViewNative";
 import type { MeasurementState } from "../MeasurementViewNative";
 import type { MatterState } from "../MatterViewNative";
 import type { ReactionState } from "../ReactionViewNative";
+import type { WaveState, CircuitState } from "./../SignalViewNative";
 import type { ForceState, EnergyState } from "../PhysicsViewNative";
 
 jest.mock("@mobile/speak", () => ({ speak: jest.fn() }));
 describe("SparkStudioNative registry", () => {
+  it("renders the engine waveform and completes its guided check", () => {
+    const teaching = generateSparkSegment({ focus: "wave", scenario: "2-m-wavelength-at-3-hz", gradeBand: "68" }, { segmentId: "native-waveform" })!;
+    const model = teaching.model as unknown as SparkModel<WaveState>;
+    const { getByTestId, props } = setup({ segment: teaching, interestSlug: undefined });
+    expect(getByTestId("waveform")).toBeTruthy();
+    fireEvent.press(getByTestId("teaching-skip")); fireEvent.press(getByTestId(`teaching-choice-${(model.guided.correct + 1) % 3}`));
+    expect(getByTestId("teaching-hint")).toBeTruthy(); fireEvent.press(getByTestId(`teaching-choice-${model.guided.correct}`)); fireEvent.press(getByTestId("teaching-guided-next"));
+    expect(getByTestId("teaching-studio-misconception")).toBeTruthy(); expect(props.onDone).not.toHaveBeenCalled();
+  });
+  it("renders the engine ray-diagram and completes its guided check", () => {
+    const teaching = generateSparkSegment({ focus: "reflection", scenario: "thirty-degree-ray", gradeBand: "68" }, { segmentId: "native-ray-diagram" })!;
+    const model = teaching.model as unknown as SparkModel<WaveState>;
+    const { getByTestId, props } = setup({ segment: teaching, interestSlug: undefined });
+    expect(getByTestId("ray-diagram")).toBeTruthy();
+    fireEvent.press(getByTestId("teaching-skip")); fireEvent.press(getByTestId(`teaching-choice-${(model.guided.correct + 1) % 3}`));
+    expect(getByTestId("teaching-hint")).toBeTruthy(); fireEvent.press(getByTestId(`teaching-choice-${model.guided.correct}`)); fireEvent.press(getByTestId("teaching-guided-next"));
+    expect(getByTestId("teaching-studio-misconception")).toBeTruthy(); expect(props.onDone).not.toHaveBeenCalled();
+  });
+  it("renders the engine circuit-diagram and completes its guided check", () => {
+    const teaching = generateSparkSegment({ focus: "parallel", scenario: "six-volt-parallel-branches", gradeBand: "68" }, { segmentId: "native-circuit-diagram" })!;
+    const model = teaching.model as unknown as SparkModel<CircuitState>;
+    const { getByTestId, props } = setup({ segment: teaching, interestSlug: undefined });
+    expect(getByTestId("circuit-diagram")).toBeTruthy();
+    fireEvent.press(getByTestId("teaching-skip")); fireEvent.press(getByTestId(`teaching-choice-${(model.guided.correct + 1) % 3}`));
+    expect(getByTestId("teaching-hint")).toBeTruthy(); fireEvent.press(getByTestId(`teaching-choice-${model.guided.correct}`)); fireEvent.press(getByTestId("teaching-guided-next"));
+    expect(getByTestId("teaching-studio-misconception")).toBeTruthy(); expect(props.onDone).not.toHaveBeenCalled();
+  });
   it("renders the supplied motion graph and its static distance-time record", () => {
     const teaching = generateSparkSegment({ focus: "motion_graph", scenario: "cart-speeding-up-record", gradeBand: "35" }, { segmentId: "native-graph" })!;
     const { getByTestId, getAllByText } = setup({ segment: teaching, interestSlug: undefined });

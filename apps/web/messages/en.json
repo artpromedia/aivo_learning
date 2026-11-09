@@ -7467,7 +7467,12 @@
           "energyBars": "Energy-store account",
           "beforeEnergy": "Inside before",
           "afterEnergy": "Inside after",
-          "surroundingsEnergy": "To surroundings"
+          "surroundingsEnergy": "To surroundings",
+          "waveform": "Waveform",
+          "rayDiagram": "Light ray diagram",
+          "circuitDiagram": "Virtual circuit diagram",
+          "currentLabel": "Current",
+          "virtualCircuit": "Virtual low-voltage simulation only."
         },
         "chrono": {},
         "atlas": {},

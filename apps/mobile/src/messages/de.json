@@ -1112,7 +1112,12 @@
           "energyBars": "Bilanz der Energiespeicher",
           "beforeEnergy": "Im System vorher",
           "afterEnergy": "Im System nachher",
-          "surroundingsEnergy": "An die Umgebung"
+          "surroundingsEnergy": "An die Umgebung",
+          "waveform": "Wellenform",
+          "rayDiagram": "Lichtstrahlendiagramm",
+          "circuitDiagram": "Virtueller Schaltplan",
+          "currentLabel": "Stromstärke",
+          "virtualCircuit": "Nur eine virtuelle Kleinspannungs-Simulation."
         },
         "chrono": {},
         "atlas": {},

@@ -1112,7 +1112,12 @@
           "energyBars": "Bilan des réserves d’énergie",
           "beforeEnergy": "À l’intérieur avant",
           "afterEnergy": "À l’intérieur après",
-          "surroundingsEnergy": "Vers le milieu extérieur"
+          "surroundingsEnergy": "Vers le milieu extérieur",
+          "waveform": "Forme d’onde",
+          "rayDiagram": "Schéma des rayons lumineux",
+          "circuitDiagram": "Schéma du circuit virtuel",
+          "currentLabel": "Courant",
+          "virtualCircuit": "Simulation virtuelle à basse tension uniquement."
         },
         "chrono": {},
         "atlas": {},

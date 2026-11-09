@@ -1,4 +1,6 @@
 export * from "./spark-registration.js";
+import { WAVE_SCENARIOS, generateWaveModel, type WaveSpec } from "./spark-waves.js";
+import { CIRCUIT_SCENARIOS, generateCircuitModel, type CircuitSpec } from "./spark-circuits.js";
 import { FORCE_SCENARIOS, generateForceModel, type ForceSpec } from "./spark-forces.js";
 import { ENERGY_SCENARIOS, generateEnergyModel, type EnergySpec } from "./spark-energy.js";
 import { registerSparkAttach } from "./spark-registration.js";
@@ -24,10 +26,28 @@ export function structuredSparkSpec(_lesson: Lesson): FairTestSpec | null {
   return null;
 }
 
-export function generateSparkSegment(rowOrSpec: SparkTopicRow | FairTestSpec | MeasurementSpec | MatterSpec | ReactionSpec | ForceSpec | EnergySpec, options: { segmentId: string; avoid?: ReadonlySet<string> }): TeachingSegment | null {
+export function generateSparkSegment(rowOrSpec: SparkTopicRow | FairTestSpec | MeasurementSpec | MatterSpec | ReactionSpec | ForceSpec | EnergySpec | WaveSpec | CircuitSpec, options: { segmentId: string; avoid?: ReadonlySet<string> }): TeachingSegment | null {
   try {
-    if ("status" in rowOrSpec && (rowOrSpec.status !== "mapped" || !["fair_test", "measurement_lab", "particle_matter", "reaction_ledger", "force_motion", "energy_bar"].includes(rowOrSpec.kind ?? ""))) return null;
+    if ("status" in rowOrSpec && (rowOrSpec.status !== "mapped" || !["fair_test", "measurement_lab", "particle_matter", "reaction_ledger", "force_motion", "energy_bar", "wave_lab", "circuit_bench"].includes(rowOrSpec.kind ?? ""))) return null;
     const spec = "status" in rowOrSpec ? rowOrSpec.spec : rowOrSpec;
+    const wave = spec && Object.hasOwn(WAVE_SCENARIOS, spec.focus) && WAVE_SCENARIOS[(spec as WaveSpec).focus].includes(spec.scenario) && (!("status" in rowOrSpec) || rowOrSpec.kind === "wave_lab");
+    const circuit = spec && Object.hasOwn(CIRCUIT_SCENARIOS, spec.focus) && CIRCUIT_SCENARIOS[(spec as CircuitSpec).focus].includes(spec.scenario) && (!("status" in rowOrSpec) || rowOrSpec.kind === "circuit_bench");
+    if (spec && (wave || circuit)) {
+      const candidates = wave ? WAVE_SCENARIOS[(spec as WaveSpec).focus] : CIRCUIT_SCENARIOS[(spec as CircuitSpec).focus];
+      const scenarios = [spec.scenario, ...candidates.filter(s => s !== spec.scenario)];
+      const avoid = new Set([...(options.avoid ?? [])].map(normalizeSparkAnswerToken));
+      for (const scenario of scenarios) for (const fresh of spec.gradeBand === "68" || spec.gradeBand === "912" ? [...candidates].reverse() : candidates) {
+        if (scenario === fresh) continue;
+        try {
+          const model = wave ? generateWaveModel(spec as WaveSpec, scenario, fresh, options.segmentId) : generateCircuitModel(spec as CircuitSpec, scenario, fresh, options.segmentId);
+          const answers = [model.guided, model.misconception.fresh].map(t => t.choices[t.correct]!.label);
+          answers.push(...[...model.beats, ...model.misconception.reteach].flatMap(b => b.state.derived.display.results.map(r => r.value)));
+          if (answers.some(a => avoid.has(normalizeSparkAnswerToken(a)))) continue;
+          return { version: "teaching-segment/v1", segmentId: options.segmentId, domain: "science", model } as unknown as TeachingSegment;
+        } catch { continue; }
+      }
+      return null;
+    }
     const force = spec && Object.hasOwn(FORCE_SCENARIOS, spec.focus) && FORCE_SCENARIOS[(spec as ForceSpec).focus].includes(spec.scenario) && (!("status" in rowOrSpec) || rowOrSpec.kind === "force_motion");
     const energy = spec && Object.hasOwn(ENERGY_SCENARIOS, spec.focus) && ENERGY_SCENARIOS[(spec as EnergySpec).focus].includes(spec.scenario) && (!("status" in rowOrSpec) || rowOrSpec.kind === "energy_bar");
     if (spec && (force || energy)) {

@@ -3716,7 +3716,12 @@
           "energyBars": "能量储存收支",
           "beforeEnergy": "变化前系统内",
           "afterEnergy": "变化后系统内",
-          "surroundingsEnergy": "传递给周围环境"
+          "surroundingsEnergy": "传递给周围环境",
+          "waveform": "波形",
+          "rayDiagram": "光线图",
+          "circuitDiagram": "虚拟电路图",
+          "currentLabel": "电流",
+          "virtualCircuit": "仅限低电压虚拟模拟。"
         },
         "chrono": {},
         "atlas": {},

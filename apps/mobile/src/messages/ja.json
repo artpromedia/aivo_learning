@@ -1112,7 +1112,12 @@
           "energyBars": "エネルギー貯蔵の収支",
           "beforeEnergy": "変化前の系の内部",
           "afterEnergy": "変化後の系の内部",
-          "surroundingsEnergy": "周囲への移動"
+          "surroundingsEnergy": "周囲への移動",
+          "waveform": "波形",
+          "rayDiagram": "光線図",
+          "circuitDiagram": "仮想回路図",
+          "currentLabel": "電流",
+          "virtualCircuit": "低電圧の仮想シミュレーションのみです。"
         },
         "chrono": {},
         "atlas": {},

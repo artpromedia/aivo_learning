@@ -1112,7 +1112,12 @@
           "energyBars": "حساب مخازن الطاقة",
           "beforeEnergy": "داخل النظام قبل التغير",
           "afterEnergy": "داخل النظام بعد التغير",
-          "surroundingsEnergy": "إلى المحيط"
+          "surroundingsEnergy": "إلى المحيط",
+          "waveform": "شكل الموجة",
+          "rayDiagram": "مخطط أشعة الضوء",
+          "circuitDiagram": "مخطط الدائرة الافتراضية",
+          "currentLabel": "التيار",
+          "virtualCircuit": "محاكاة افتراضية بجهد منخفض فقط."
         },
         "chrono": {},
         "atlas": {},

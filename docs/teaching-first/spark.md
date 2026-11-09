@@ -12,7 +12,7 @@ S04 (`reaction_ledger`) parses element subscripts and parenthesized groups, chec
 
 Misconception generation favors demonstrated counterexamples; copy lint requires at least 80% false claims per implemented kind and an explicit limit for any true boundary case. Factor labels carry authored noun phrases for use inside sentences.
 
-`spark-topic-map.ts` includes all 252 science catalogue skills, canonical/universe identifiers, grades, subdomains and concrete specifications. Nine engineering practices remain unresolved for Forge/curriculum review. S07–S14 are assigned but not implemented; coverage explicitly tracks their kinds in `PENDING_KINDS`. Pending/unresolved topics retain authored teaching unchanged.
+`spark-topic-map.ts` includes all 252 science catalogue skills, canonical/universe identifiers, grades, subdomains and concrete specifications. Nine engineering practices remain unresolved for Forge/curriculum review. S09–S14 are assigned but not implemented; coverage explicitly tracks their kinds in `PENDING_KINDS`. Pending/unresolved topics retain authored teaching unchanged.
 
 Attachment selects the first eligible learn/teach step, preserves existing teaching, excludes adaptive/reteach IDs, and resolves canonical or universe IDs. The structured-science hook currently returns null because templates carry no supported structured science specification. Scored answer collisions select alternate scenarios; exhaustion returns the unchanged lesson.
 
@@ -28,7 +28,7 @@ S05 (`force_motion`) combines signed two-dimensional forces, mass and accelerati
 
 S06 (`energy_bar`) accounts for all eight named stores inside a stated boundary and transfers to the surroundings. It derives ½mv², mgh with 9.8 N/kg, useful/input efficiency, liquid-water Q=mcΔT with c=4.18 J/g°C, temperature rise, insulated mass-weighted mixing and hot-to-cold conduction. Bar geometry comes from the engine; every generated account reconciles exactly across the stated boundary. Heating/mixing exclude phase change and container heat capacity. Equal temperatures mean no **net** thermal transfer, not zero microscopic energy. Young learners compare sunlight, rubbing and faster motion with word-level copy.
 
-All six registered kinds generate demonstrated false misconception claims. Dump-wide copy lint limits each hint/construct/why to three distinct topic rows, counts repeated uses within one topic once, and rejects the banned generic language. Earlier-family copy uses catalogue teaching goals so a repeated scientific principle remains tied to a specific learning objective. Formula-display tokens are generated alongside parsed element counts; both renderers format numeric tokens as subscripts without importing chemistry solvers.
+All eight registered kinds generate demonstrated false misconception claims. Dump-wide copy lint limits each hint/construct/why to three distinct topic rows, counts repeated uses within one topic once, and rejects the banned generic language. Earlier-family copy uses catalogue teaching goals so a repeated scientific principle remains tied to a specific learning objective. Formula-display tokens are generated alongside parsed element counts; both renderers format numeric tokens as subscripts without importing chemistry solvers.
 
 ## Batch 4 S03/S04 skill-label review
 
@@ -63,3 +63,38 @@ All 27 rows were checked against their catalogue labels. “Changed” includes 
 | `ngss.ms-ps1-4.g6` | Particles, heat, and states of matter | `particle_model` | Retained: representation fits the named idea |
 | `ngss.ms-ps1-5.g6` | Atoms in, atoms out | `balance` | Retained: representation fits the named idea |
 | `ngss.ms-ps1-6.g6` | Design with chemistry's heat | `bond_energy` | Retained: representation fits the named idea |
+
+## Wave and circuit studios
+
+S07 (`wave_lab`) derives speed and period with exact rational display rounding, samples spatial waveforms and time-based speaker comparisons, separates frequency/pitch from amplitude/loudness, and models transmission, absorption, scattering and reflection. Reflection angles are measured from the normal. Digital receivers threshold each noisy level and count actual bit mismatches. Sound uses 343/1480/5960 m/s for air/water/steel, with no propagation in vacuum. Early-primary focuses use vibrating drum skins, source–object–eye paths, shadows and a shared flash code. High-school extensions distinguish interference and discrete photon evidence and compare absorbed photon energies at matched photon counts.
+
+S08 (`circuit_bench`) derives series/parallel load resistance, closed paths, source and per-path currents, lit bulbs and VI power. An open branch does not disable other parallel paths. Ideal shorts have no finite ideal source current; the virtual simulator blocks them, with zero load-path currents rather than an invented resistance or current. Sources and induced voltages are limited to 12 V. Current/voltage/resistance remain distinct; a complete outward and return path is necessary. Electromagnet rankings compare exact turns-times-current with matched geometry; iron strengthens an otherwise matched energized coil, but unequal cores and unequal ampere-turns require more data rather than an arbitrary iron multiplier. Zero-current coils have equal zero modeled strength. Signed flux changes induce opposing currents and fields; steady flux does not sustain induced current. These are virtual records only, never building procedures.
+
+Both clients render engine-supplied waveform samples, ray coordinates and circuit layouts, with current labels and equivalent accessible records. Guided circuit tasks hide computed currents and results. Chrome is translated in all 20 locale files. Physics scenarios have explicit sentence subjects; titles remain headings. Grade 3–5 force records omit numerical acceleration, and their energy copy avoids advanced equations. Copy lint covers tuple-like captions, lowercase title insertion, grade-band exclusions and single-sentence misconception explanations.
+
+## Batch 5 S07/S08 skill-label review
+
+All 20 rows were checked against the catalogue labels. “Changed” includes scenario-only changes. The field/induction and light-model extensions are necessary to fit the actual mapped skills instead of routing every row into a generic pole or material task.
+
+| Skill | Catalogue label | Focus / scenario | Review |
+| --- | --- | --- | --- |
+| `ngss.1-ps4-1` | Vibrations make sound | `vibration` / vibrating model drum | Changed |
+| `ngss.1-ps4-2` | Light is needed to see objects | `visibility` / lit block and eye | Changed |
+| `ngss.1-ps4-3` | Light passes through, around, or off materials | `material` / transparent sheet | Retained |
+| `ngss.1-ps4-4` | Communicate over a distance with light or sound | `communication` / shared flash code | Changed |
+| `ngss.3-ps2-3` | Ask how magnets and static act at a distance | `magnetism` / facing poles across a gap | Retained |
+| `ngss.3-ps2-4` | A problem magnets could solve | `magnetism` / magnetic door latch | Changed scenario |
+| `ngss.4-ps4-1` | Model a wave | `wave` / amplitude and spatial pattern | Retained |
+| `ngss.4-ps4-2` | How light lets us see | `visibility` / source–block–sheet–eye | Changed |
+| `ngss.4-ps4-3` | Send a message in code | `digital` / optical receiver | Retained |
+| `ngss.hs-ps2-5` | Make a field with a current and a current with a changing field | `induction` / changing flux and opposing current field | Changed |
+| `ngss.hs-ps4-1` | Apply the wave equation to mechanical and electromagnetic waves | `wave` / wavelength and frequency | Retained |
+| `ngss.hs-ps4-2` | Test what a digital signal preserves | `digital` / threshold recovery | Retained |
+| `ngss.hs-ps4-3` | Choose a wave or photon model for a result | `spectrum` / interference and discrete events | Changed |
+| `ngss.hs-ps4-4` | Check a claim about absorbed radiation | `radiation` / matched absorbed-photon counts | Changed |
+| `ngss.hs-ps4-5` | Trace what a wave-based device sends and receives | `digital` / LED and optical detector | Changed |
+| `ngss.ms-ps2-3.g6` | What strengthens electric and magnetic forces? | `electromagnet` / current, turns and core | Changed |
+| `ngss.ms-ps2-5.g6` | Force fields are real | `field` / interaction across a gap | Changed |
+| `ngss.ms-ps4-1.g6` | Wave math | `wave` / wavelength and frequency | Retained |
+| `ngss.ms-ps4-2.g6` | Reflect, absorb, or pass through | `material` / transparent sheet | Retained |
+| `ngss.ms-ps4-3.g6` | Why digital signals travel well | `digital` / threshold recovery | Retained |

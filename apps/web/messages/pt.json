@@ -3716,7 +3716,12 @@
           "energyBars": "Balanço dos armazenamentos de energia",
           "beforeEnergy": "Dentro antes",
           "afterEnergy": "Dentro depois",
-          "surroundingsEnergy": "Para o ambiente"
+          "surroundingsEnergy": "Para o ambiente",
+          "waveform": "Forma de onda",
+          "rayDiagram": "Diagrama de raios de luz",
+          "circuitDiagram": "Esquema do circuito virtual",
+          "currentLabel": "Corrente",
+          "virtualCircuit": "Apenas simulação virtual de baixa tensão."
         },
         "chrono": {},
         "atlas": {},

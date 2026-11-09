@@ -1112,7 +1112,12 @@
           "energyBars": "에너지 저장량 수지",
           "beforeEnergy": "변화 전 계 내부",
           "afterEnergy": "변화 후 계 내부",
-          "surroundingsEnergy": "주변으로 전달"
+          "surroundingsEnergy": "주변으로 전달",
+          "waveform": "파형",
+          "rayDiagram": "빛의 광선 그림",
+          "circuitDiagram": "가상 회로도",
+          "currentLabel": "전류",
+          "virtualCircuit": "저전압 가상 시뮬레이션만 사용합니다."
         },
         "chrono": {},
         "atlas": {},

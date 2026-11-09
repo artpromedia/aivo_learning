@@ -11,6 +11,7 @@ import type { SparkModel } from "./FairTestView";
 import type { MeasurementState } from "./MeasurementView";
 import type { MatterState } from "./MatterView";
 import type { ReactionState } from "./ReactionView";
+import type { WaveState, CircuitState } from "./SignalView";
 import type { ForceState, EnergyState } from "./PhysicsView";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -36,6 +37,34 @@ function render(overrides: Partial<TeachingStudioProps> = {}) {
   return { props, model: props.segment.model as unknown as SparkModel };
 }
 describe("SparkStudio registry", () => {
+  it("renders the engine waveform and completes its guided check", () => {
+    const segment = generateSparkSegment({ focus: "wave", scenario: "2-m-wavelength-at-3-hz", gradeBand: "68" }, { segmentId: "web-waveform" })!;
+    const model = segment.model as unknown as SparkModel<WaveState>;
+    const { props } = render({ segment, interestSlug: undefined });
+    expect(q("waveform")).toBeTruthy();
+    expect(q("waveform").querySelector("polyline")!.getAttribute("points")).toBe(model.beats[0]!.state.derived.display.waveforms[0]!.points.map(p => `${p.x},${p.y}`).join(" "));
+    click("teaching-skip"); click(`teaching-choice-${(model.guided.correct + 1) % 3}`); expect(q("teaching-guided-next").disabled).toBe(true);
+    click(`teaching-choice-${model.guided.correct}`); click("teaching-guided-next"); expect(q("teaching-studio").dataset.stage).toBe("misconception"); expect(props.onDone).not.toHaveBeenCalled();
+  });
+  it("renders the engine ray-diagram and completes its guided check", () => {
+    const segment = generateSparkSegment({ focus: "reflection", scenario: "thirty-degree-ray", gradeBand: "68" }, { segmentId: "web-ray-diagram" })!;
+    const model = segment.model as unknown as SparkModel<WaveState>;
+    const { props } = render({ segment, interestSlug: undefined });
+    expect(q("ray-diagram")).toBeTruthy();
+    expect(q("ray-diagram").querySelectorAll("line")).toHaveLength(model.beats[0]!.state.derived.display.rays.length);
+    click("teaching-skip"); click(`teaching-choice-${(model.guided.correct + 1) % 3}`); expect(q("teaching-guided-next").disabled).toBe(true);
+    click(`teaching-choice-${model.guided.correct}`); click("teaching-guided-next"); expect(q("teaching-studio").dataset.stage).toBe("misconception"); expect(props.onDone).not.toHaveBeenCalled();
+  });
+  it("renders the engine circuit-diagram and completes its guided check", () => {
+    const segment = generateSparkSegment({ focus: "parallel", scenario: "six-volt-parallel-branches", gradeBand: "68" }, { segmentId: "web-circuit-diagram" })!;
+    const model = segment.model as unknown as SparkModel<CircuitState>;
+    const { props } = render({ segment, interestSlug: undefined });
+    expect(q("circuit-diagram")).toBeTruthy();
+    expect(host.textContent).toContain(model.beats[0]!.state.derived.display.parts[0]!.currentLabel);
+    click("teaching-skip"); click(`teaching-choice-${(model.guided.correct + 1) % 3}`); expect(q("teaching-guided-next").disabled).toBe(true);
+    expect(q("circuit-diagram").querySelector("text")).toBeNull();
+    click(`teaching-choice-${model.guided.correct}`); click("teaching-guided-next"); expect(q("teaching-studio").dataset.stage).toBe("misconception"); expect(props.onDone).not.toHaveBeenCalled();
+  });
   it("plots the supplied distance-time points rather than solving in the renderer", () => {
     const segment = generateSparkSegment({ focus: "motion_graph", scenario: "cart-speeding-up-record", gradeBand: "35" }, { segmentId: "web-graph" })!;
     const model = segment.model as unknown as SparkModel<ForceState>;

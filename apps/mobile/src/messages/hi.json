@@ -1112,7 +1112,12 @@
           "energyBars": "ऊर्जा भंडारों का लेखा",
           "beforeEnergy": "पहले तंत्र के अंदर",
           "afterEnergy": "बाद में तंत्र के अंदर",
-          "surroundingsEnergy": "परिवेश को"
+          "surroundingsEnergy": "परिवेश को",
+          "waveform": "तरंग का आकार",
+          "rayDiagram": "प्रकाश किरण आरेख",
+          "circuitDiagram": "आभासी परिपथ आरेख",
+          "currentLabel": "विद्युत धारा",
+          "virtualCircuit": "केवल कम वोल्टेज वाला आभासी अनुकरण।"
         },
         "chrono": {},
         "atlas": {},

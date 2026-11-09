@@ -5,7 +5,7 @@ import { generateSparkSegment } from "../../src/teaching/domains/spark.js";
 import { teachingSegmentSchema, isRenderableTeachingSegment } from "../../src/teaching-segment.js";
 import type { SparkKind } from "../../src/teaching/domains/spark-schema.js";
 
-export const PENDING_KINDS = new Set<SparkKind>(["wave_lab", "circuit_bench", "life_process", "inheritance_lab", "food_web", "rock_record", "sky_model", "earth_cycle"]);
+export const PENDING_KINDS = new Set<SparkKind>(["life_process", "inheritance_lab", "food_web", "rock_record", "sky_model", "earth_cycle"]);
 const UNRESOLVED = ["ngss.3-5-ets1-1", "ngss.hs-ets1-1", "ngss.hs-ets1-2", "ngss.hs-ets1-4", "ngss.k-2-ets1-1", "ngss.k-2-ets1-2", "ngss.ms-ets1-1.g6", "ngss.ms-ets1-3.g6", "ngss.ms-ets1-4.g6"];
 describe("SPARK catalogue crosswalk", () => {
   it("matches all 252 science catalogue skills and universe references exactly", () => {
@@ -38,11 +38,11 @@ describe("SPARK catalogue crosswalk", () => {
       if (row.status === "unresolved") continue;
       expect(row.spec).not.toBeNull();
       if (PENDING_KINDS.has(row.kind!)) { expect(generateSparkSegment(row, { segmentId: "pending" })).toBeNull(); continue; }
-      expect(["fair_test", "measurement_lab", "particle_matter", "reaction_ledger", "force_motion", "energy_bar"]).toContain(row.kind);
+      expect(["fair_test", "measurement_lab", "particle_matter", "reaction_ledger", "force_motion", "energy_bar", "wave_lab", "circuit_bench"]).toContain(row.kind);
       const segment = generateSparkSegment(row, { segmentId: `coverage:${row.skillId}`.slice(0, 80) });
       expect(segment, row.skillId).not.toBeNull();
       expect(teachingSegmentSchema.safeParse(segment).success, row.skillId).toBe(true);
-      expect(isRenderableTeachingSegment(segment, ["fair_test", "measurement_lab", "particle_matter", "reaction_ledger", "force_motion", "energy_bar"]), row.skillId).toBe(true);
+      expect(isRenderableTeachingSegment(segment, ["fair_test", "measurement_lab", "particle_matter", "reaction_ledger", "force_motion", "energy_bar", "wave_lab", "circuit_bench"]), row.skillId).toBe(true);
     }
   });
 });
