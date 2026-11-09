@@ -221,6 +221,14 @@ test("every id selector a flow uses exists as a testID in the app source", () =>
       const stem = parts.slice(0, i).join("-");
       if (src.includes(`\`${stem}-\${`)) return true;
     }
+    // Composed wildcard (band-adjuster-.*-increment): a literal testID with
+    // the prefix is passed to a component that renders `${testID}-suffix`.
+    const composed = /^([a-z0-9-]+-)\.\*(-[a-z0-9-]+)$/.exec(id);
+    if (composed) {
+      const [, prefix, suffix] = composed;
+      const literal = new RegExp(`testID="${prefix}[a-z0-9-]+"`).test(src);
+      if (literal && src.includes(`\${testID}${suffix}\``)) return true;
+    }
     return false;
   };
 
