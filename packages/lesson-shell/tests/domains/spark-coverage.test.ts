@@ -27,6 +27,14 @@ describe("SPARK catalogue crosswalk", () => {
     }
     expect(resolveSparkTopic(["unknown"])).toBeNull();
     expect(resolveSparkTopic([])).toBeNull();
+    const universe = JSON.parse(readFileSync(new URL("../../../skill-graphs/data/k12-universe/science.json", import.meta.url), "utf8"));
+    const refs = science.flatMap((s: { universeRefs?: string[] }) => s.universeRefs ?? []);
+    const ids = new Set<string>(universe.entries.map((e: { id: string }) => e.id));
+    expect(refs).toHaveLength(249); expect(new Set(refs).size).toBe(242); expect(ids.size).toBe(257);
+    expect(refs.every((ref: string) => ids.has(ref))).toBe(true);
+    expect(universe.entries.filter((e: { id: string }) => !refs.includes(e.id))).toHaveLength(15);
+    expect(science.filter((s: { universeRefs?: string[] }) => !s.universeRefs?.length).map((s: { id: string }) => s.id).sort()).toEqual(["ngss.hs-ets1-2", "ngss.hs-ets1-3", "prek.science.observe"]);
+    expect(Object.fromEntries(Array.from({ length: 14 }, (_, i) => { const family = `S${String(i + 1).padStart(2, "0")}`; return [family, SPARK_TOPIC_MAP.filter(r => r.family === family).length]; }))).toEqual({ S01: 36, S02: 9, S03: 15, S04: 12, S05: 13, S06: 16, S07: 15, S08: 5, S09: 21, S10: 23, S11: 23, S12: 15, S13: 10, S14: 30 });
   });
   it("pins unresolved rows and the curriculum-review owner", () => {
     const unresolved = SPARK_TOPIC_MAP.filter(r => r.status === "unresolved");

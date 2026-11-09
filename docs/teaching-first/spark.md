@@ -1,5 +1,64 @@
 # SPARK science teaching
 
+## Delivery status and scope boundary
+
+This run ends with S01–S08. **S09–S14 are mapped only; their studios will not be implemented in this run.** Counts below are catalogue rows, not distinct universe entries. “Tested” for an implemented family means package domain coverage plus web/native studio tests; it does not mean visual approval.
+
+| Family | Kind | Rows mapped | Studio implemented | Tested |
+| --- | --- | ---: | --- | --- |
+| S01 | `fair_test` | 36 | Yes | Yes |
+| S02 | `measurement_lab` | 9 | Yes | Yes |
+| S03 | `particle_matter` | 15 | Yes | Yes |
+| S04 | `reaction_ledger` | 12 | Yes | Yes |
+| S05 | `force_motion` | 13 | Yes | Yes |
+| S06 | `energy_bar` | 16 | Yes | Yes |
+| S07 | `wave_lab` | 15 | Yes | Yes |
+| S08 | `circuit_bench` | 5 | Yes | Yes |
+| S09 | `life_process` | 21 | Pending | Crosswalk only; studio pending |
+| S10 | `inheritance_lab` | 23 | Pending | Crosswalk only; studio pending |
+| S11 | `food_web` | 23 | Pending | Crosswalk only; studio pending |
+| S12 | `rock_record` | 15 | Pending | Crosswalk only; studio pending |
+| S13 | `sky_model` | 10 | Pending | Crosswalk only; studio pending |
+| S14 | `earth_cycle` | 30 | Pending | Crosswalk only; studio pending |
+| **Total mapped** | | **243** | **121 implemented rows; 122 pending rows** | |
+
+Canonical totals: **252 science catalogue rows = 243 mapped + 9 unresolved**. The nine unresolved IDs are `ngss.3-5-ets1-1`, `ngss.hs-ets1-1`, `ngss.hs-ets1-2`, `ngss.hs-ets1-4`, `ngss.k-2-ets1-1`, `ngss.k-2-ets1-2`, `ngss.ms-ets1-1.g6`, `ngss.ms-ets1-3.g6`, and `ngss.ms-ets1-4.g6`. Each carries the exact reason **“engineering design practice outside SPARK families; owner: forge/curriculum review”**. No speculative SPARK studio substitutes for those rows.
+
+### Verified universe accounting
+
+The crosswalk carries each catalogue row’s `universeRefs` unchanged as `universeIds`, including empty arrays and repeated references across grade-specific catalogue rows. Verification uses `packages/skill-graphs/data/catalogue.generated.json`, `packages/skill-graphs/data/k12-universe/science.json`, and the package coverage test:
+
+- 249 carried references resolve to **242 distinct science universe IDs**; all references exist in the science universe.
+- The proposed science universe contains **257 entries**. **15 entries are not referenced by any science catalogue row**: 13 proposed AIVO PreK entries plus `u.science.ngss.hs-ets1-2` and `u.science.ngss.hs-ets1-3`.
+- **3 catalogue skills have no `universeRefs`**: `ngss.hs-ets1-2`, `ngss.hs-ets1-3`, and `prek.science.observe`. Their crosswalk arrays remain empty; references are not invented from similar names.
+- These are separate accounting gaps, not extra unresolved SPARK rows. Reconciliation belongs to **forge/curriculum review** and the catalogue/universe owners; the proposed universe is not a claim of approved curriculum completeness.
+
+### Open scope, dependencies and owners
+
+Open scope after this delivery: the 122 mapped-only S09–S14 rows; curriculum/content QA; the nine unresolved engineering rows; universe reconciliation; production backend integration; shared exports/test discovery; and visual review. Pending/unresolved rows retain their authored teaching unchanged. No backend, shared registry, public type, generated catalogue or shared test configuration is changed by this finishing batch.
+
+Backend dependencies — **owner: backend/Claude**. These are integration requirements; server implementation was not audited in this frontend run:
+
+| Dependency | Required boundary / acceptance |
+| --- | --- |
+| Server-side teaching cursor persistence | Persist and resume learner/lesson/segment stage, beat and participation cursor; version the cursor and isolate learner access. Current client cursor retention is not evidence of server persistence. |
+| Evidence boundary keeping teaching unscored | Enforce server-side separation of teaching participation/cursor events from assessment, score and mastery evidence; Done acknowledges participation only. |
+| Artifact storage for learner data tables | Store learner-authored tables with ownership, access control, provenance and versioning; distinguish learner observations from simulated authored records. |
+| Review queues | Provide queues and review status for unresolved rows and content QA, with assignment to forge/curriculum reviewers and auditable approval. |
+
+Shared-file requests remain open, not implemented here:
+
+- **Shared package owner:** re-export SPARK schemas, types, generators and topic map from `packages/lesson-shell/src/client.ts`; coordinate public science typing. Owned studios currently use local structural display types and runtime schema registration.
+- **Mobile test/config owner:** add `src/components/teaching/domains/spark/**/*.test.tsx` to the default `testMatch` in `apps/mobile/jest.config.cjs`. The explicit native SPARK Jest command remains required today.
+
+Blockers/ownership: production persistence, evidence enforcement, artifact storage and review infrastructure → **backend/Claude**; unresolved content/universe reconciliation → **forge/curriculum review + catalogue/universe owners**; public exports → **shared package owner**; default native test discovery → **mobile test/config owner**. Future S09–S14 studios require a separate curriculum/frontend scope, not continuation of this run.
+
+**UI is not visually verified at 390px**, on web or native. Render/guided tests do not substitute for screenshots or device/browser layout review; visual sign-off remains with **frontend QA**.
+
+### Final copy audit
+
+S07/S08 claims are constrained by exported focus→allowed-claims tables and schema checks, with same-focus counterexamples and named (not numbered) scenarios. Steady-flux induction explicitly states no induced voltage or current while preserving the stationary magnet’s own field. Other-family zero-case review covered tied data, neutral buoyancy/charge, balanced forces/rest, zero energy/temperature change, equal-temperature mixing/conduction and zero reaction rates. Corrections also remove “four times, not twice” at zero kinetic energy, “not 0 J” for zero heating, transfer language for equal-temperature water, weaker-force language at unchanged magnet separation, ongoing-process language at zero reaction rates, and faster-language for tied completion times.
+
 `spark-schema.ts` owns the data-only contract. State facts, task answers and claim truth are rechecked against the deterministic engine. Wrong options require example-specific feedback; correct options have none. Participation never creates score or mastery evidence.
 
 S01 (`fair_test`) provides notebook observations/inferences, controlled two-setup comparisons, repeated trials, one-decimal means, ranges, conservative conclusions, claim evidence, and threshold-based design comparisons. Overlapping trial spread remains inconclusive. Authored data are simulated, never observations attributed to the learner. Physical scenarios are virtual. Questions focus uses a measurable-question task; age bands control narration and chrome. Choice positions hash the segment and task identifiers, and feedback explains each misconception separately.
