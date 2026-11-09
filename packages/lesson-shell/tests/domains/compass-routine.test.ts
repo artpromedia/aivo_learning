@@ -56,6 +56,12 @@ describe("compass routine models", () => {
   it("uses concrete worked copy and distinct, non-revealing misconceptions in every scenario", () => {
     for (const gradeBand of COMPASS_GRADE_BANDS) for (const scenario of ROUTINE_SCENARIOS) for (const focus of ROUTINE_FOCUSES) {
       const model = generateRoutineModel({ gradeBand, scenario, focus }, "copy");
+      const guidedAnswer = routineAnswer(model.guided.state, focus);
+      for (const beat of model.beats) {
+        expect(model.guided.state).not.toEqual(beat.state);
+        expect(beat.caption).not.toContain(guidedAnswer);
+      }
+      for (const beat of model.misconception.reteach) expect(model.beats.map(b => b.caption)).not.toContain(beat.caption);
       expect(model.beats.length).toBeGreaterThanOrEqual(3);
       expect(model.beats.length).toBeLessThanOrEqual(6);
       for (const [i, beat] of model.beats.entries()) {

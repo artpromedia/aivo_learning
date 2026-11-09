@@ -55,6 +55,13 @@ describe("compass timeline models", () => {
   it("uses concrete worked copy and distinct, non-revealing misconceptions in every scenario", () => {
     for (const gradeBand of COMPASS_GRADE_BANDS) for (const scenario of TIMELINE_SCENARIOS) for (const focus of TIMELINE_FOCUSES) {
       const model = generateTimelineModel({ gradeBand, scenario, focus }, "copy");
+      const guidedAnswer = timelineAnswer(model.guided.state, focus);
+      for (const beat of model.beats) {
+        expect(model.guided.state).not.toEqual(beat.state);
+        expect(beat.caption).not.toContain(guidedAnswer);
+      }
+      for (const beat of model.misconception.reteach) expect(model.beats.map(b => b.caption)).not.toContain(beat.caption);
+      for (const state of [...model.beats.map(b => b.state), model.guided.state, model.misconception.fresh.state]) expect(new Set([...state.tasks, ...(state.breaks ?? [])].map(p => p.minutes)).size).toBeGreaterThan(state.tasks.length + (state.breaks?.length ?? 0) > 1 ? 1 : 0);
       expect(model.beats.length).toBeGreaterThanOrEqual(3);
       expect(model.beats.length).toBeLessThanOrEqual(6);
       for (const [i, beat] of model.beats.entries()) {

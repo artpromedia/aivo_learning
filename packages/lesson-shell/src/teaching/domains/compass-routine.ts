@@ -72,6 +72,16 @@ export function generateRoutineModel(spec: CompassSpec, segmentId: string, varia
   const alternative = scenes.find(s => s.family === row.family && s.id !== row.id)!;
   const a = scene(row.id, spec.gradeBand, variant), b = scene(alternative.id, spec.gradeBand, variant + 1);
   const young = spec.gradeBand === "prek2";
+  const changed = (state: RoutineState, person: string): RoutineState => {
+    const copy = structuredClone(state), first = copy.steps.find(p => p.label === copy.derived.firstStep)!;
+    const added = { id: "new-card", label: `${focus === "blocked_step" ? "Put away" : "Read"} ${person}'s new card`, needs: focus === "first_step" ? [] : [focus === "blocked_step" ? copy.steps.find(p => p.label === copy.derived.validOrder.at(-1))!.id : first.id] };
+    if (focus === "first_step") { first.needs = [added.id]; copy.done = []; }
+    if (focus === "next_after_pause") copy.steps.find(p => p.label === copy.derived.nextStep)!.needs = [added.id];
+    if (focus === "blocked_step") { copy.steps.unshift(added); copy.proposedOrder.unshift(added.id); }
+    else { copy.steps.push(added); copy.proposedOrder.push(added.id); }
+    return { ...copy, derived: deriveRoutine(copy) };
+  };
+  const guided = changed(a, row.person), fresh = changed(b, alternative.person);
   const chain = [...a.steps].sort((x, y) => a.derived.validOrder.indexOf(x.label) - a.derived.validOrder.indexOf(y.label));
   const beats = chain.map((step, i) => {
     const raw = { ...a, done: chain.slice(0, i).map(p => p.id) }, state = { ...raw, derived: deriveRoutine(raw) };
@@ -99,7 +109,11 @@ export function generateRoutineModel(spec: CompassSpec, segmentId: string, varia
     : `“${target.label}” needs “${a.steps.find(p => p.id === target.needs[0])!.label}” first. That need is not done yet.`;
   return routineModelSchema.parse({ kind: "compass_routine_sequence", family: row.family, focus, construct: young ? "Use a picture plan. Find what comes next." : "Use needs arrows and saved progress to explain a workable sequence.",
     beats,
-    guided: task(a, "guided"), misconception: { id: "check", prompt: `${row.person} says the step “${target.label}” ${focus === "blocked_step" ? "is still waiting" : focus === "first_step" ? "can be the very first step" : "can come next"}. Is that true for this plan?`, state: a, claim, claimHolds: routineClaim(a, claim), feedbackYes: `Look again at ${row.person}'s plan. ${explanation}`, feedbackNo: explanation, reteach: beats.slice(0, 3).map((beat, i) => ({ ...beat, id: `retry-${i}` })), fresh: task(b, "fresh") },
+    guided: task(guided, "guided"), misconception: { id: "check", prompt: `${row.person} says the step “${target.label}” ${focus === "blocked_step" ? "is still waiting" : focus === "first_step" ? "can be the very first step" : "can come next"}. Is that true for this plan?`, state: a, claim, claimHolds: routineClaim(a, claim), feedbackYes: `Look again at ${row.person}'s plan. ${explanation}`, feedbackNo: explanation, reteach: [
+      { id: "check-done", state: a, caption: `Use a checklist for ${row.person}. Is “${chain[0]!.label}” marked done? Yes. Keep that mark.` },
+      { id: "check-arrows", state: a, caption: `Check every arrow from “${chain[1]!.label}”. Each points to a done step. This step is ready.`, why: `“${chain[1]!.label}” passes the all-needs-done check. A place near the top of the list is not enough.` },
+      { id: "check-wait", state: a, caption: `Check “${chain[2]!.label}”. Its arrow points to “${chain[1]!.label}”, which is not done. Leave it waiting.` },
+    ], fresh: task(fresh, "fresh") },
     apply: { prompt: young ? "Make a plan for tomorrow. Pick an idea to change. You can ask someone to help." : "Make your own plan for getting ready tomorrow. Pick a starting routine to change; either can work. Add the support or pause you want.", options: [{ id: "one", label: row.plan, state: a }, { id: "two", label: alternative.plan, state: b }], reflectionStems: ["One step that must come first is…", "If I stop here, I will mark…"] }, themes: [{ variant: "plain", label: "Everyday plans", nouns: {} }],
   });
 }

@@ -56,7 +56,7 @@ const scenes = [
   { id: "display-milestones", family: "COM-E10", person: "Rae", title: "Rae plans a class display", plan: "Leave time to review the display before sharing", labels: ["Choose a topic", "Make a picture", "Share the picture", "Draft a caption", "Request display feedback", "Revise for the display"] },
   { id: "study-break", family: "COM-E11", person: "Luca", title: "Luca reads and takes a break", plan: "Keep a rest break in the reading plan", labels: ["Choose a book", "Rest break", "Read together", "Note a question", "Discuss the question", "Save a reading note"] },
   { id: "practice-break", family: "COM-E11", person: "Tess", title: "Tess draws and takes a break", plan: "Leave a rest pause between drawing tasks", labels: ["Choose a drawing tool", "Rest pause", "Draw together", "Try another outline", "Compare the outlines", "Save a next-step note"] },
-  { id: "bus-transfer", family: "COM-L08", person: "Leo", title: "Leo's bus trip to the library", plan: "Take an earlier bus and keep the transfer wait", labels: ["Ride to the town stop", "Wait for the transfer", "Ride to the library", "Walk with agreed support", "Pause at the meeting point", "Check in with the group"] },
+  { id: "bus-transfer", family: "COM-L08", person: "Leo", title: "Leo's bus trip to the library", plan: "Take an earlier bus and keep the transfer wait", labels: ["Ride to the town stop", "Wait for the transfer", "Ride to the library", "Walk with Mom to the door", "Pause at the meeting point", "Check in with the group"] },
   { id: "train-delay", family: "COM-L08", person: "Aria", title: "Aria's train trip to the museum", plan: "Plan extra time for a train delay", labels: ["Ride to the station", "Wait during the delay", "Ride to the museum stop", "Meet the agreed supporter", "Follow the access route", "Join the group at reception"] },
   { id: "pathway-visit", family: "COM-L12", person: "Alex", title: "Alex explores a college visit", plan: "Explore a college visit with chosen support", labels: ["Choose a visit picture", "List a question", "Share the question", "Explore a course option", "Discuss access with a supporter", "Record a learner-chosen next step"] },
   { id: "role-explore", family: "COM-L12", person: "Jo", title: "Jo explores a studio visit", plan: "Explore a studio visit and keep other paths open", labels: ["Choose a role picture", "Draw a question", "Talk about the role", "Compare training options", "Discuss chosen support", "Record an option to explore later"] },
@@ -67,8 +67,16 @@ function scene(scenario: string, band: CompassSpec["gradeBand"], variant: number
   if (!row) throw new Error("Unsupported timeline scenario");
   const count = { prek2: 3, "35": 4, "68": 5, "912": 6 }[band];
   if (!count) throw new Error("Unsupported timeline band");
-  const unit = { prek2: 60, "35": 10, "68": 15, "912": 17 }[band], offset = variant % 2;
-  const legs = row.labels.slice(0, count).map((label, i) => ({ id: `leg${i + 1}`, label, minutes: unit + (i === count - 1 ? offset * unit : 0), ...(i ? { after: `leg${i}` } : {}) }));
+  const durations: Record<string, number[]> = {
+    "homework-evening": [5, 12, 8, 20, 7, 3], "library-time": [6, 18, 9, 15, 4, 5],
+    "poster-plan": [8, 25, 6, 10, 12, 15], "garden-plan": [7, 22, 8, 12, 6, 14],
+    "project-milestones": [10, 18, 12, 25, 15, 8], "display-milestones": [9, 24, 7, 14, 11, 16],
+    "study-break": [5, 10, 20, 7, 12, 3], "practice-break": [4, 8, 18, 12, 6, 5],
+    "bus-transfer": [22, 8, 14, 6, 5, 3], "train-delay": [18, 12, 25, 5, 8, 4],
+    "pathway-visit": [8, 12, 6, 25, 20, 10], "role-explore": [7, 15, 10, 22, 18, 8],
+  };
+  const offset = variant % 2;
+  const legs = row.labels.slice(0, count).map((label, i) => ({ id: `leg${i + 1}`, label, minutes: (band === "prek2" ? (i === 1 ? 60 : 120) : durations[row.id]![i]!) + (i === count - 1 ? offset * (band === "prek2" ? 60 : 7) : 0), ...(i ? { after: `leg${i}` } : {}) }));
   const raw = { title: row.title, startTime: (band === "prek2" ? 8 : 15) * 60 + offset * 60, deadline: (band === "prek2" ? 12 : 18) * 60, tasks: row.family === "COM-E11" ? legs.filter((_, i) => i !== 1) : legs, ...(row.family === "COM-E11" ? { breaks: [legs[1]!] } : {}) };
   return { ...raw, derived: deriveTimeline(raw) };
 }
@@ -85,6 +93,11 @@ export function generateTimelineModel(spec: CompassSpec, segmentId: string, vari
   const young = spec.gradeBand === "prek2";
   const ordered = (s: TimelineState) => [...s.tasks, ...(s.breaks ?? [])].sort((x, y) => s.derived.schedule.find(t => t.id === x.id)!.start - s.derived.schedule.find(t => t.id === y.id)!.start);
   const parts = ordered(a);
+  const changed = (state: TimelineState, extra: number): TimelineState => {
+    const copy = structuredClone(state), last = ordered(copy).at(-1)!;
+    last.minutes += extra;
+    return { ...copy, derived: deriveTimeline(copy) };
+  };
   const beats = parts.map((part, i) => {
     const included = parts.slice(0, i + 1);
     const raw = { ...a, tasks: included.filter(t => !a.breaks?.some(b => b.id === t.id)), ...(a.breaks ? { breaks: included.filter(t => a.breaks!.some(b => b.id === t.id)) } : {}) };
@@ -92,6 +105,11 @@ export function generateTimelineModel(spec: CompassSpec, segmentId: string, vari
     const compare = i === parts.length - 1 ? ` Finish: ${state.derived.finishText} Due: ${state.derived.deadlineText} ${timelineAnswer(state, "buffer")}.` : "";
     return { id: `place-${i}`, state, caption: `${row.person} adds “${part.label}”: ${slot.startText} + ${part.minutes} minutes = ${slot.finishText}${compare}`, ...(i === 1 ? { why: `“${part.label}” takes ${part.minutes} minutes after “${parts[0]!.label}”. ${row.person} must leave that time on the clock before the next part can start.` } : {}) };
   });
+  const increment = young ? 60 : 11;
+  let extra = increment, guided = changed(a, extra);
+  while (beats.some(beat => beat.caption.includes(timelineAnswer(guided, focus)))) { extra += increment; guided = changed(a, extra); }
+  let fresh = changed(b, increment);
+  for (let delay = increment * 2; timelineAnswer(fresh, focus) === timelineAnswer(guided, focus); delay += increment) fresh = changed(b, delay);
   const evidence = (s: TimelineState) => {
     const d = deriveTimeline(s);
     return `${s.title}. Start: ${d.startText} All parts take ${d.totalMinutes} minutes. Finish: ${d.finishText} Due: ${d.deadlineText}`;
@@ -116,8 +134,12 @@ export function generateTimelineModel(spec: CompassSpec, segmentId: string, vari
   const claim = { type: focus, params: { answer: mistakes(a)[0]!.label } };
   const explanation = `“${parts[1]!.label}” takes ${parts[1]!.minutes} minutes. ${row.person} left it out. Keep it between “${parts[0]!.label}” and “${parts[2]!.label}”, then check the clock again.`;
   return timelineModelSchema.parse({ kind: "compass_plan_timeline", family: row.family, focus, construct: spec.gradeBand === "prek2" ? "Follow the plan from one clock time to the next." : "Account for linked tasks, waits and breaks when checking a deadline.",
-    beats, guided: task(a, "guided"),
-    misconception: { id: "check", prompt: `${row.person} skips “${parts[1]!.label}” in the sum and says ${focus === "buffer" ? "there will be" : focus === "finish_time" ? "the finish will be" : "the latest start will be"} ${claim.params.answer}. Does that count the whole plan?`, state: a, claim, claimHolds: timelineClaim(a, claim), feedbackYes: `Check the missing part. ${explanation}`, feedbackNo: explanation, reteach: [beats[0]!, beats[1]!, beats.at(-1)!].map((beat, i) => ({ ...beat, id: `retry-${i}` })), fresh: task(b, "fresh") },
+    beats, guided: task(guided, "guided"),
+    misconception: { id: "check", prompt: `${row.person} skips “${parts[1]!.label}” in the sum and says ${focus === "buffer" ? "there will be" : focus === "finish_time" ? "the finish will be" : "the latest start will be"} ${claim.params.answer}. Does that count the whole plan?`, state: a, claim, claimHolds: timelineClaim(a, claim), feedbackYes: `Check the missing part. ${explanation}`, feedbackNo: explanation, reteach: [
+      { id: "sum", state: a, caption: `Try a minutes list for ${row.person}: ${parts.map(p => p.minutes).join(" + ")} = ${a.derived.totalMinutes} minutes. Include “${parts[1]!.label}”.` },
+      { id: "add-start", state: a, caption: `Now add the whole ${a.derived.totalMinutes}-minute block to ${a.derived.startText} It ends at ${a.derived.finishText}`, why: `The ${parts[1]!.minutes} minutes for “${parts[1]!.label}” belong inside the total, even though they are not the main activity.` },
+      { id: "compare", state: a, caption: `Compare ${row.person}'s finish, ${a.derived.finishText} with the due time, ${a.derived.deadlineText} There are ${timelineAnswer(a, "buffer")}.` },
+    ], fresh: task(fresh, "fresh") },
     apply: { prompt: young ? "This is a pretend plan. Make your own. Pick an idea. What time would you start?" : row.family === "COM-L12" ? "Explore a visit you might choose, or choose neither. Pick an idea to change and include the support you want. No pathway is the required outcome." : "Make your own pretend afternoon or journey plan. Pick an idea to change. Keep time for waits and breaks; choose any support you want.", options: [{ id: "one", label: row.plan, state: a }, { id: "two", label: alternative.plan, state: b }], reflectionStems: young ? ["I will leave time for…", "I can ask for help with…"] : ["One part I must leave time for is…", "My backup plan if we finish late is…"] }, themes: [{ variant: "plain", label: "Pretend plans", nouns: {} }],
   });
 }
