@@ -21,12 +21,17 @@
  * list, profile revision or signal provenance is written to it.
  */
 import {
+  TEACHING_VARIANT_INTEREST_SLUGS,
+  initialTeachingVariant,
   qualifiedInterestSlugs,
   realizeTeachingTemplate,
   registerForGrade,
+  teachingVariantForInterest,
+  teachingVariantForRealizationContext,
   type InterestDecision,
   type LessonTemplate,
   type RealizationReason,
+  type TeachingVariantSelection,
 } from "@aivo/lesson-shell";
 
 export interface TeachingInterestRequest {
@@ -158,4 +163,47 @@ export async function realizeTeachingForLearner(input: {
       cacheKey: result.cacheKey,
     },
   };
+}
+
+// ---------------------------------------------------------------------------
+// teaching-runtime/v1 (frontend request 1): the picture a teaching segment
+// starts in. Same ownership as above: tutor-svc's constraint engine chooses
+// among a fixed slug vocabulary; this service only maps the answer.
+// ---------------------------------------------------------------------------
+
+/** Tutors whose lessons carry picture-variant teaching segments today. */
+export const TEACHING_PICTURE_TUTORS: ReadonlySet<string> = new Set(["nova"]);
+
+/**
+ * The initial picture for this prepare, or null when the lesson offers no
+ * picture choice. A server-realized teaching program reports the context it
+ * actually served; otherwise the engine picks among the picture vocabulary.
+ * An unavailable engine or an opt-out is `plain` (never a guess).
+ */
+export async function initialTeachingVariantFor(input: {
+  tenantId: string;
+  learnerId: string;
+  tutorSlug: string;
+  enrolledGrade: string | null;
+  realization: TeachingRealizationReceipt | null;
+}): Promise<TeachingVariantSelection | null> {
+  if (input.realization) {
+    const variantId = teachingVariantForRealizationContext(input.realization.contextId);
+    return { variantId, source: input.realization.reason === "interest_match" && variantId !== "plain" ? "profile_interest" : "plain", chosenAt: null };
+  }
+  if (!TEACHING_PICTURE_TUTORS.has(input.tutorSlug)) return null;
+  let decision: InterestDecision | null = null;
+  try {
+    decision = await resolver({
+      tenantId: input.tenantId,
+      learnerId: input.learnerId,
+      tutorSlug: input.tutorSlug,
+      gradeBand: input.enrolledGrade,
+      candidateSlugs: [...TEACHING_VARIANT_INTEREST_SLUGS],
+    });
+  } catch {
+    decision = null;
+  }
+  if (!decision || decision.optedOut) return initialTeachingVariant("plain");
+  return initialTeachingVariant(teachingVariantForInterest(decision.slug));
 }

@@ -76,3 +76,4 @@ export * from "./teaching/index.js";
 // Cross-domain learning support: apply a cross-domain-support-plan/v1 to a
 // composed lesson (presentation flags + reviewed bridge steps).
 export * from "./cross-domain.js";
+export * from "./teaching-runtime.js";

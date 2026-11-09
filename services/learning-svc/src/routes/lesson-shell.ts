@@ -18,7 +18,7 @@
  * The lesson script + shell state live in lesson_sessions.session_data under
  * the `lessonShell` key, so all existing session reads/rollups keep working.
  */
-import { realizeTeachingForLearner } from "../services/teaching-personalization.js";
+import { initialTeachingVariantFor, realizeTeachingForLearner, type TeachingRealizationReceipt } from "../services/teaching-personalization.js";
 import { emitTransferTrials, planCrossDomainForPrepare, type CrossDomainReceipt } from "../services/cross-domain-support.js";
 import { createHash } from "node:crypto";
 import { coLearningPracticeForStep } from "../services/co-learning/practice.js";
@@ -93,6 +93,11 @@ import {
   adaptiveLedgerOf,
   applyAdaptation,
   isItemExposed,
+  applyTeachingEvent,
+  isTeachingShellEventType,
+  teachingLedgerOf,
+  teachingWireOf,
+  validateTeachingEvent,
   composeAdaptation,
   inPlaceTextOf,
   itemHistoryFor,
@@ -116,6 +121,9 @@ import {
   type Lesson,
   type LessonShellState,
   type PrepareLessonResponse,
+  type ResumeUnavailableReason,
+  type ResumeUnavailableRefusal,
+  RESUME_UNAVAILABLE_CODE,
   type RenderProfile,
   type ResponseMethod,
   type Step,
@@ -620,6 +628,29 @@ function publishShellCoview(learnerId: string, event: "created" | "updated" | "c
  * data and go through `recordShellEventStrict` inside the answer transaction
  * (C04, lib/lesson-shell-answer-persistence.ts) — never through here.
  */
+const RESUME_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * teaching-runtime/v1 (request 5): why a requested session cannot be resumed.
+ * Another learner's session reads exactly like an unknown id (`not_found`),
+ * so the refusal never confirms that someone else's session exists.
+ */
+async function resumeMissReason(
+  db: any,
+  input: { sessionId: string; learnerId: string; tutorSku: string; mode: string },
+): Promise<ResumeUnavailableReason> {
+  if (!RESUME_ID_RE.test(input.sessionId)) return "not_found";
+  const [r] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, input.sessionId)).limit(1);
+  if (!r || r.learnerId !== input.learnerId) return "not_found";
+  const s = shellOf(r);
+  if (!s) return "not_found";
+  if (r.tutorSku !== input.tutorSku) return "different_tutor";
+  if (r.status === "COMPLETED" || s.state.completedAt) return "completed";
+  if (r.status !== "CONTENT_READY" && r.status !== "IN_PROGRESS") return "ended";
+  if (s.mode !== input.mode) return "different_mode";
+  return "expired";
+}
+
 export async function logShellEvent(
   db: any,
   args: {
@@ -1524,6 +1555,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           lesson: projectLessonForClient(withholdWholeLearnerSteps(await hydrate(replaySession.shell.lesson), await servePolicyFor()), replaySession.shell.renderProfile),
           renderProfile: replaySession.shell.renderProfile,
           shellState: pickShellState(replaySession.shell.state),
+          ...teachingWireOf(replaySession.shell.state),
           entry: replaySession.shell.entry ?? null,
           progress: progressFor(replaySession.shell),
           stepIndex: replaySession.shell.state.stepIndex ?? 0,
@@ -1663,6 +1695,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             lesson: projectLessonForClient(withholdWholeLearnerSteps(await hydrate(existingShell.lesson), await servePolicyFor()), existingShell.renderProfile),
             renderProfile: existingShell.renderProfile,
             shellState: pickShellState(existingShell.state),
+            ...teachingWireOf(existingShell.state),
             stepIndex: existingShell.state.stepIndex ?? 0,
             replayed: true,
           });
@@ -1986,6 +2019,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       return s && s.mode === mode && isResumable(s.state, s.lesson, now);
     });
 
+    // teaching-runtime/v1 (request 5): a requested resume that did not happen.
+    let resumeMiss: { requestedSessionId: string; reason: ResumeUnavailableReason } | null = null;
     if (body.resumeSessionId) {
       // EXACT target only (D2 deep link). The former `?? resumable` fallback
       // meant a stale link silently resumed a DIFFERENT session than the one
@@ -2110,16 +2145,31 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           reconciliation: resumeReconciliation(resumed.governingProfileRevisionId, approvedRevision?.id ?? null, requiredAccommodations),
           supports: resumed.supportLedger ? projectSupportsForClient(resumed.supportLedger) : null,
           planVersion: resumed.state.adaptive?.planVersion ?? 0,
+          // teaching-runtime/v1: the saved picture, demonstration position and help history.
+          ...teachingWireOf(resumed.state),
           // task-support@v1: saved partial work + served supports (classes only).
           taskSupport: taskSupportWire(resumed.state),
           agentic: await agenticProbe,
         });
       }
-      // Fall through to fresh prepare when the resume target evaporated.
+      // The resume target cannot be resumed. A client that opted into
+      // `resume_unavailable` is told so and nothing is prepared; any other
+      // client keeps the earlier fresh lesson, which now says (resumeOutcome)
+      // that the requested session was not resumed.
+      const reason = await resumeMissReason(db, { sessionId: body.resumeSessionId, learnerId, tutorSku, mode });
+      resumeMiss = { requestedSessionId: body.resumeSessionId, reason };
       request.log.info(
-        { event: "lesson_shell.resume_target_missing", learnerId, tutorSlug, resumeSessionId: body.resumeSessionId },
-        "requested resume session is not an active candidate; preparing a fresh lesson",
+        { event: "lesson_shell.resume_target_missing", learnerId, tutorSlug, resumeSessionId: body.resumeSessionId, reason },
+        "requested resume session is not resumable",
       );
+      if (Array.isArray(body.acceptsStatuses) && body.acceptsStatuses.includes(RESUME_UNAVAILABLE_CODE)) {
+        const refusal: ResumeUnavailableRefusal = {
+          error: RESUME_UNAVAILABLE_CODE,
+          code: RESUME_UNAVAILABLE_CODE,
+          resumeUnavailable: { requestedSessionId: body.resumeSessionId, reason, recovery: { action: "start_fresh" } },
+        };
+        return reply.code(409).send(refusal);
+      }
     } else if (resumable && !body.startFresh) {
       const s = shellOf(resumable)!;
       return state("resume", {
@@ -2324,6 +2374,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     let effectiveSkillCode = "";
     /** BX01: the served template's declared skill-graph ids (evidence keys). */
     let servedGraphSkillIds: string[] = [];
+    // teaching-runtime/v1: the realization a teaching program actually served (its picture).
+    let servedTeachingReceipt: TeachingRealizationReceipt | null = null;
     /** The band a placement probe is served at (IX02): persisted on the
      * session so a GENERATED probe lesson (no registry span) can still
      * write its band at completion. */
@@ -3475,6 +3527,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         });
         if (realized) {
           template = realized.template;
+          servedTeachingReceipt = realized.receipt;
           provenance = {
             ...provenance,
             qualityGateResult: mergeServeExtras(provenance.qualityGateResult, { teachingRealization: realized.receipt }),
@@ -3851,7 +3904,20 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // the brain clone template's 0.0 seed).
     const masteryStartBasis: MasteryStartBasis =
       servedSkillPrior !== null ? "skill_evidence" : subjectAggregate !== null ? "subject_aggregate" : "neutral_prior";
-    const shellState = initShellState({ now, mode, masteryStart });
+    // teaching-runtime/v1 (request 1): the picture the teaching segment
+    // starts in, decided by the constraint engine, saved on the session so a
+    // resume (or another device) shows the same one.
+    const initialTeachingPicture = await initialTeachingVariantFor({
+      tenantId,
+      learnerId,
+      tutorSlug,
+      enrolledGrade: adaptation.gradeLevel ?? null,
+      realization: servedTeachingReceipt,
+    }).catch(() => null);
+    const shellState = {
+      ...initShellState({ now, mode, masteryStart }),
+      ...(initialTeachingPicture ? { teaching: { variant: initialTeachingPicture, cursor: null, assistance: {} } } : {}),
+    };
 
     const sessionData: ShellSessionData = {
       lessonShell: {
@@ -4316,6 +4382,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // placement and the baseline is asked for again once it can.
     return state(servedStatus, {
       ...(placementDeferral ? { placementDeferral: placementDeferralWire(placementDeferral) } : {}),
+      ...(resumeMiss ? { resumeOutcome: { requestedSessionId: resumeMiss.requestedSessionId, status: "not_resumed" as const, reason: resumeMiss.reason } } : {}),
+      ...teachingWireOf(shellState),
       sessionId: session.id,
       // The stored lesson (sessionData.lessonShell.lesson) keeps every answer
       // key because the answer route grades from it; the learner client only
@@ -5003,6 +5071,15 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     const parsed = shellEventRequestSchema.safeParse(request.body);
     if (!parsed.success) return reply.code(400).send({ error: "invalid_event", issues: parsed.error.issues });
     const body = parsed.data;
+    // teaching-runtime/v1: teaching events carry a typed payload; a wrong one
+    // is refused before anything is read, and only the sanitized payload is
+    // ever stored.
+    let teachingPayload: Record<string, unknown> | null = null;
+    if (isTeachingShellEventType(body.eventType)) {
+      const checked = validateTeachingEvent(body.eventType, body.stepId ?? null, body.payload);
+      if (!checked.ok) return reply.code(400).send({ error: "invalid_event", code: "invalid_teaching_payload", issues: checked.issues });
+      teachingPayload = checked.payload;
+    }
 
     const [row] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
     if (!row) return reply.code(404).send({ error: "Session not found" });
@@ -5021,6 +5098,38 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       let state = shellData.state;
       let supportText: string | null = null;
       let supportKind: string | null = null;
+
+      // teaching-runtime/v1: the event row is written IN this transaction and
+      // the ledger moves only when that row is new, so an outbox replay of the
+      // same clientEventId never double-counts help or rewinds the cursor.
+      if (teachingPayload && isTeachingShellEventType(body.eventType)) {
+        const stepId = body.stepId ?? null;
+        const step = stepId ? shellData.lesson.steps.find((s) => s.id === stepId) : null;
+        if (stepId && !step) return { refused: "unknown_step" as const };
+        if (body.eventType === "speak_model_revealed" && step?.kind !== "speak") return { refused: "not_a_speak_step" as const };
+        const inserted = await tx
+          .insert(lessonShellEvents)
+          .values({
+            lessonSessionId: sessionId, tenantId: access.tenantId, learnerId: row.learnerId, tutorSlug: shellData.tutorSlug,
+            eventType: body.eventType, stepId, payload: teachingPayload, clientEventId: body.clientEventId,
+          })
+          .onConflictDoNothing()
+          .returning({ id: lessonShellEvents.id });
+        if (inserted.length === 0) return { replayed: true as const, state, tutorSlug: shellData.tutorSlug };
+        state = { ...state, teaching: applyTeachingEvent(teachingLedgerOf(state), body.eventType, stepId, teachingPayload, now.toISOString()) };
+        if (body.eventType === "speak_model_revealed" && step) {
+          // Request 4: the example was shown, so an answer to this speak step
+          // is modelled practice from now on (¼ "shown" credit, guided,
+          // `answer_exposed_by_support`), across resumes, never independent.
+          const ledger = adaptiveLedgerOf(state);
+          if (!ledger.exposedItemIds.includes(step.id)) {
+            state = { ...state, adaptive: { ...ledger, exposedItemIds: [...ledger.exposedItemIds, step.id] } };
+          }
+        }
+        state = tickClock(state, now);
+        await saveShell(tx, sessionId, locked, { ...shellData, state });
+        return { state, supportText: null, supportKind: null, tutorSlug: shellData.tutorSlug, teachingLogged: true as const };
+      }
 
       switch (body.eventType) {
         case "break_started":
@@ -5116,17 +5225,30 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       return { state, supportText, supportKind, tutorSlug: shellData.tutorSlug };
     });
     if (!applied) return reply.code(409).send({ error: "not_a_lesson_shell_session" });
+    if ("refused" in applied) {
+      return reply.code(409).send(
+        applied.refused === "unknown_step"
+          ? { error: "unknown_step", code: "unknown_step", message: "stepId is not a step of this lesson" }
+          : { error: "not_a_speak_step", code: "not_a_speak_step", message: "speak_model_revealed is only valid on a speak step" },
+      );
+    }
+    if ("replayed" in applied) {
+      return { accepted: true, replayed: true, support: null, shellState: pickShellState(applied.state), ...teachingWireOf(applied.state) };
+    }
     const { state, supportText, supportKind } = applied;
-    await logShellEvent(db, {
-      sessionId, tenantId: access.tenantId, learnerId: row.learnerId, tutorSlug: applied.tutorSlug,
-      eventType: body.eventType, stepId: body.stepId ?? null, clientEventId: body.clientEventId,
-      payload: body.payload,
-    });
+    if (!("teachingLogged" in applied)) {
+      await logShellEvent(db, {
+        sessionId, tenantId: access.tenantId, learnerId: row.learnerId, tutorSlug: applied.tutorSlug,
+        eventType: body.eventType, stepId: body.stepId ?? null, clientEventId: body.clientEventId,
+        payload: body.payload,
+      });
+    }
 
     return {
       accepted: true,
       support: supportText ? { kind: supportKind, text: supportText } : null,
       shellState: pickShellState(state),
+      ...(teachingPayload ? teachingWireOf(state) : {}),
     };
   });
 

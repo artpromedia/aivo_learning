@@ -19,6 +19,7 @@ import type { SceneResponse } from "@aivo/content-pack/scene-answer";
 import type { ClientSceneSpec } from "@aivo/content-pack/scene-client";
 import type { LessonExplainerDescriptor } from "@aivo/lesson-media";
 import type { LessonSupportsWire } from "./support-wire.js";
+import type { TeachingCursor, TeachingShellLedger, TeachingStepAssistance, TeachingVariantSelection } from "./teaching-runtime.js";
 import { answerPinsSchema } from "./support-wire.js";
 import {
   domainTaskSupportBindingSchema,
@@ -806,6 +807,13 @@ export interface LessonShellState {
    * nothing served).
    */
   taskSupport?: TaskSupportLedger;
+  /**
+   * teaching-runtime/v1: the session's teaching picture (server pick or the
+   * learner's own choice), the durable demonstration cursor, and the
+   * unscored per-step help history. Optional for sessions persisted before
+   * it (absent = nothing recorded yet).
+   */
+  teaching?: TeachingShellLedger;
 }
 
 /** Durable per-session record of adaptive actions (server-owned). */
@@ -874,6 +882,35 @@ export const PREPARE_STATUSES = [
 
 /** Prepare statuses a client must opt into via the prepare body's `acceptsStatuses`. */
 export const OPT_IN_PREPARE_STATUSES = ["placement_deferred"] as const satisfies readonly PrepareStatus[];
+
+/**
+ * teaching-runtime/v1 (frontend request 5): the prepare named a
+ * `resumeSessionId` that cannot be resumed (unknown, not this learner's,
+ * another tutor, finished, or expired).
+ *
+ * A client that lists `"resume_unavailable"` in the prepare body's
+ * `acceptsStatuses` gets HTTP 409 `{ error: "resume_unavailable", code:
+ * "resume_unavailable", resumeUnavailable }` and NOTHING is prepared. Any
+ * other client keeps the earlier behaviour (a fresh lesson), and that `ready`
+ * response carries `resumeOutcome` saying the requested session was not
+ * resumed, so it is never silent. It is a refusal code, not a
+ * PrepareStatus, so no existing status switch changes.
+ */
+export const RESUME_UNAVAILABLE_CODE = "resume_unavailable" as const;
+export interface ResumeUnavailableRefusal {
+  error: typeof RESUME_UNAVAILABLE_CODE;
+  code: typeof RESUME_UNAVAILABLE_CODE;
+  resumeUnavailable: ResumeUnavailable;
+}
+
+/** Why a requested resume could not happen (teaching-runtime/v1). */
+export const RESUME_UNAVAILABLE_REASONS = ["not_found", "different_tutor", "different_mode", "completed", "ended", "expired"] as const;
+export type ResumeUnavailableReason = (typeof RESUME_UNAVAILABLE_REASONS)[number];
+export interface ResumeUnavailable {
+  requestedSessionId: string;
+  reason: ResumeUnavailableReason;
+  recovery: { action: "start_fresh" };
+}
 export type PrepareStatus = (typeof PREPARE_STATUSES)[number];
 
 /**
@@ -965,6 +1002,22 @@ export interface LessonGoal {
 
 export interface PrepareLessonResponse {
   status: PrepareStatus;
+  /**
+   * A fresh lesson served although `resumeSessionId` was sent (client did not
+   * opt into the `resume_unavailable` refusal): which session was asked for and why it
+   * was not resumed. Absent when no resume was requested or it succeeded.
+   */
+  resumeOutcome?: { requestedSessionId: string; status: "not_resumed"; reason: ResumeUnavailableReason } | null;
+  /**
+   * teaching-runtime/v1: the picture the teaching segment starts in (the
+   * server's pick from the learner's permitted interests, or the learner's
+   * saved choice on resume). Null when the lesson offers no picture choice.
+   */
+  teachingVariant?: TeachingVariantSelection | null;
+  /** Resume: where the learner was in the demonstration (null = not started). */
+  teachingCursor?: TeachingCursor | null;
+  /** Resume: unscored help history per step. */
+  teachingAssistance?: Record<string, TeachingStepAssistance>;
   /** B01: when this outcome was computed (ISO). Clients drop stale responses. */
   asOf?: string;
   /** B01: content tag over the outcome; changes when any readiness input changes. */
@@ -1415,6 +1468,19 @@ export const SHELL_EVENT_TYPES = [
   // on a task-support step. Runtime-owned: the classification is the
   // server's, so a client can never post or forge it.
   "task_support_served",
+  // teaching-runtime/v1 (teaching-first frontend requests 1–4): durable
+  // demonstration cursor, the learner's picture choice, and the unscored
+  // help history. Client-postable; payloads are validated and sanitized by
+  // `validateTeachingEvent`. `speak_model_revealed` also marks the speak step
+  // as modelled, so its answer is never independent evidence.
+  "teaching_cursor",
+  "teaching_variant_chosen",
+  "teaching_beat_viewed",
+  "teaching_guided_attempt",
+  "teaching_misconception_answered",
+  "teaching_reteach_viewed",
+  "teaching_skipped",
+  "speak_model_revealed",
 ] as const;
 export type ShellEventType = (typeof SHELL_EVENT_TYPES)[number];
 

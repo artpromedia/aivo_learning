@@ -81,6 +81,7 @@ export * from "./homework-journey.js";
 export * from "./support-wire.js";
 export * from "./oversight-wire.js";
 export * from "./workbench/index.js";
+export * from "./teaching-runtime.js";
 export * from "./bidi.js";
 export * from "./science/index.js";
 export * from "./teaching/client.js";
