@@ -1,129 +1,55 @@
-# dependencies (any depth in the monorepo)
-node_modules/
-.pnp
-.pnp.*
-.pnpm-store/
+# See https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
 
-# turbo
-.turbo/
-
-# next.js / builds (any depth)
-.next/
-out/
-build/
-# ...but an App Router ROUTE SEGMENT named build/ is source code, not build
-# output. Without this negation, `git add` silently skipped
-# apps/web/src/app/api/brain/[learnerId]/build/route.ts — the file existed
-# locally (so every local run passed) while CI had no such route.
-!apps/web/src/app/**/build/
-!apps/web/src/app/**/build/**
-# Same trap, AivoOS edition: os/aivoos/build/ holds the AOSP build CONTAINER
-# and entrypoint (source the dockerfile-lint gate reads), not build output.
-!os/aivoos/build/
-!os/aivoos/build/**
-dist/
-.build-lock/
-dist-test/
-next-env.d.ts
-
-# typescript
+# compiled output
+dist
+tmp
+out-tsc
 *.tsbuildinfo
+.expo
+.expo-shared
+.next
+.turbo
+.svelte-kit
+.nuxt
+.output
+.vercel
 
-# migration-cycle evidence reports (CI artifact, migrations.yml)
-cycle-evidence/
+# dependencies
+node_modules
 
-# Clerk adult-user migration CLI reports (ADR 0022 — PII-minimized but still
-# operational data; never committed)
-migration-reports/
+# IDEs and editors
+/.idea
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
 
-# test / coverage
-coverage/
-!ml/evals/coverage/
-ml/evals/coverage/*
-!ml/evals/coverage/supported-matrix.json
-# …but NOT Next.js route directories that are legitimately named "coverage"
-# (the baseline-policy coverage BFF proxy). Without this negation the route
-# file silently never reaches git — which is exactly how the coverage seam
-# went missing while its client + upstream both existed.
-!apps/web/src/app/api/admin/baseline-policies/\[templateId\]/coverage/
-
-# python (services: ai-svc, brain-svc, curriculum-svc)
-__pycache__/
-*.py[cod]
-*.egg-info/
-*.egg
-.venv/
-.venv-test/
-.coverage
-.pytest_cache/
-htmlcov/
-
-# local PGlite data dir (default backend store when DATABASE_URL is unset)
-.aivo-data/
-
-# env files (keep .env.example tracked)
-.env
-.env*.local
+# IDE - VSCode
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
 
 # misc
+/.sass-cache
+/connect.lock
+/coverage
+/libpeerconnection.log
+npm-debug.log
+yarn-error.log
+testem.log
+/typings
+
+# System Files
 .DS_Store
-*.pem
-npm-debug.log*
-.pnpm-debug.log*
+Thumbs.db
 
-# editor
-.vscode/*
-!.vscode/extensions.json
-.idea
+.cursor/rules/nx-rules.mdc
+.github/instructions/nx.instructions.md
 
-# service runtime/test artifacts (generated, not source)
-services/*/data/
-.keys/
-
-# Local dev-stack runtime state (keys, pids, logs)
+# Replit
+.cache/
 .local/
-
-# Platform-wide audit sweep working state (deliverables go to docs/platform-clean-sweep.*)
-.sweep/
-
-# local dev secrets/keys for adaptive-baseline wiring (never commit)
-.localdev/
-migrations-audit/
-# CI-time release artifacts land at the REPO ROOT only (release/release-manifest.json,
-# release/digests, release/certification — see build-artifacts.yml). Anchored so
-# committed docs/release/** (store-submission checklist of record) is not swallowed.
-/release/
-*.rendered.yaml
-.data/
-
-# Terraform working directories (provider binaries, module cache) — never
-# committed; state lives in the configured remote backend.
-**/.terraform/
-*.tfstate
-*.tfstate.*
-
-# Local object-storage fallback for syllabus/curriculum uploads (dev/test)
-/data/
-.next-degraded/
-
-# Downloaded CI evidence (JUnit, hierarchies, screenshots, logcat) pulled for
-# failure classification. Screenshots may show seeded learner names/emails —
-# never committed; the machine-readable classification report of record lives
-# at docs/e2e-closure/ instead.
-/e2e-evidence/
-
-# Local device-debug captures and operator scratch (simulator logs exceed
-# GitHub's 100MB limit; scratch scripts carry ad-hoc prod SQL the gates forbid)
-scripts/ops/tmp-iosdbg/
-scripts/ops/tmp-*
-
-# Destructive-rollback safety exports (src/migrate-down.ts writes row dumps
-# here before applying a down migration that destroys data)
-packages/db/.rollback-exports/
-
-# Written into repository archives by the runpod-repository-upload workflow only
-/REVISION
-
-# JVM crash/replay artifacts — never commit
-hs_err_pid*.log
-replay_pid*.log
