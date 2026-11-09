@@ -11,6 +11,7 @@ import { generateChronoCivicModel } from "./chrono-civic-process.js";
 import { CHRONO_CIVIC_TOPICS } from "./chrono-civic-topics.js";
 import { generateChronoEconomicModel } from "./chrono-economic-choice.js";
 import { CHRONO_ECONOMIC_TOPICS } from "./chrono-economic-topics.js";
+import { presentChronoModel } from "./chrono-presentation.js";
 
 export interface ChronoSceneOptions { segmentId: string; avoid?: ReadonlySet<string>; gradeBand?: string }
 
@@ -30,7 +31,7 @@ export function chronoSceneSegment(model: ReturnType<typeof generateChronoSource
     version: "teaching-segment/v1" as const, segmentId: options.segmentId,
     domain: "social_studies" as const,
     path: "First we will work through the evidence together. Then you will try different content without a score.",
-    model,
+    model: presentChronoModel(model),
   };
 }
 

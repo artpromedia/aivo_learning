@@ -1,8 +1,10 @@
 import { z } from "zod";
+import { chronoDisplaySchema, chronoTaskPresentationSchema } from "./chrono-display-schema.js";
 
 const text = z.string().trim().min(1).max(1600);
 const tactics = z.enum(["urgency", "popularity", "guaranteed-return", "credential-request", "checkable-detail"]);
 export const chronoClaimStateSchema = z.object({
+  display: chronoDisplaySchema.optional(),
   title: text, context: text,
   records: z.array(z.object({ id: z.string().min(1), sender: text, date: text, original: text, citation: text,
     role: z.enum(["campaign", "advocacy", "reporting", "seller", "unverified"]), tactics: z.array(tactics).min(1),
@@ -45,7 +47,7 @@ export function chronoClaimFeedback(input: ChronoClaimState, choice: string) {
       : `“${record.original}” is not proof of the sender's identity. Stop before sending money or private details. Use a known official website or contact route independently; do not use the supplied link or assume a familiar logo verifies it.` };
 }
 const beat = z.object({ id: z.string().min(1), caption: text, why: text.optional(), state: chronoClaimStateSchema }).strict();
-const task = z.object({ id: z.string().min(1), action: z.enum(["identify-tactic", "identify-role", "choose-verification"]), prompt: text, state: chronoClaimStateSchema, hints: z.tuple([text, text]) }).strict().superRefine((entry, ctx) => {
+const task = z.object({ presentation: chronoTaskPresentationSchema.optional(), id: z.string().min(1), action: z.enum(["identify-tactic", "identify-role", "choose-verification"]), prompt: text, state: chronoClaimStateSchema, hints: z.tuple([text, text]) }).strict().superRefine((entry, ctx) => {
   if (entry.state.view !== "messages" || entry.action !== entry.state.action) ctx.addIssue({ code: "custom", message: "A task must hide the analysis and match its question" });
 });
 export const chronoClaimModelSchema = z.object({

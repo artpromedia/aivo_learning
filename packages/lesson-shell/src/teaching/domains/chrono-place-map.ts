@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { chronoDisplaySchema, chronoTaskPresentationSchema } from "./chrono-display-schema.js";
 
 const text = z.string().trim().min(1).max(1200);
 export const chronoMapQuestionSchema = z.object({
@@ -6,6 +7,7 @@ export const chronoMapQuestionSchema = z.object({
   prompt: text, symbol: z.enum(["settlement", "water", "land", "service"]).optional(), region: text.optional(),
 }).strict();
 export const chronoMapStateSchema = z.object({
+  display: chronoDisplaySchema.optional(),
   title: text, context: text, scaleKm: z.number().positive().max(10000),
   places: z.array(z.object({ id: z.string().min(1), label: text, x: z.number().min(0).max(100), y: z.number().min(0).max(100), symbol: z.enum(["settlement", "water", "land", "service"]), layer: text, value: z.number().finite().optional(), earlierValue: z.number().finite().optional(), region: text.optional(), earlierRegion: text.optional() }).strict()).min(3).max(20),
   routes: z.array(z.object({ from: z.string().min(1), to: z.string().min(1), mode: text, evidence: text }).strict()).max(12),
@@ -109,7 +111,7 @@ export function chronoMapFindingIds(input: ChronoMapState): string[] {
   return state.places.filter((_, index) => values[index] === target).map((place) => place.id);
 }
 const beat = z.object({ id: z.string().min(1), caption: text, why: text.optional(), state: chronoMapStateSchema }).strict();
-const task = z.object({ id: z.string().min(1), action: z.enum(["choose-direction", "choose-map-finding", "read-symbol", "direction", "change", "flow", "region", "pattern", "compare-values"]), prompt: text, state: chronoMapStateSchema, hints: z.tuple([text, text]) }).strict().superRefine((entry, ctx) => {
+const task = z.object({ presentation: chronoTaskPresentationSchema.optional(), id: z.string().min(1), action: z.enum(["choose-direction", "choose-map-finding", "read-symbol", "direction", "change", "flow", "region", "pattern", "compare-values"]), prompt: text, state: chronoMapStateSchema, hints: z.tuple([text, text]) }).strict().superRefine((entry, ctx) => {
   if (entry.state.view !== "map") ctx.addIssue({ code: "custom", message: "Choice states must not show the derived direction" });
   if (entry.state.question ? entry.action !== entry.state.question.kind : (entry.action === "choose-map-finding") !== !!entry.state.measure) ctx.addIssue({ code: "custom", message: "The action must match the map question" });
 });

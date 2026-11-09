@@ -1,8 +1,9 @@
 import { z } from "zod";
+import { chronoDisplaySchema, chronoTaskPresentationSchema } from "./chrono-display-schema.js";
 
 const text = z.string().trim().min(1).max(2200);
 const money = z.number().int().nonnegative().max(1_000_000_000_000);
-const common = z.object({ title: text, context: text, unit: z.enum(["USD", "tokens"]), view: z.enum(["inputs", "worked"]) });
+const common = z.object({ display: chronoDisplaySchema.optional(), title: text, context: text, unit: z.enum(["USD", "tokens"]), view: z.enum(["inputs", "worked"]) });
 const item = z.object({ id: z.string().min(1), label: text, cost: money, quantity: z.number().positive().finite(), rank: z.number().int().nonnegative(), need: z.boolean() }).strict();
 const allocation = z.object({ label: text, amount: money, category: z.enum(["need", "want", "saving", "giving"]) }).strict();
 const schedule = z.array(z.object({ price: money, supply: z.number().int().nonnegative(), demand: z.number().int().nonnegative() }).strict()).min(3).max(12);
@@ -305,7 +306,7 @@ export function chronoEconomicFeedback(state: ChronoEconomicState, choice: strin
   return { accepted: result.options.some((entry) => entry.id === choice) && result.supportedIds.includes(choice), explanation: result.options.some((entry) => entry.id === choice) ? result.explanation : "Choose one of the economic-model options provided." };
 }
 const beat = z.object({ id: z.string().min(1), caption: text, why: text.optional(), state: chronoEconomicStateSchema }).strict();
-const task = z.object({ id: z.string().min(1), action: text, prompt: text, state: chronoEconomicStateSchema, hints: z.tuple([text, text]) }).strict().superRefine((entry, ctx) => {
+const task = z.object({ presentation: chronoTaskPresentationSchema.optional(), id: z.string().min(1), action: text, prompt: text, state: chronoEconomicStateSchema, hints: z.tuple([text, text]) }).strict().superRefine((entry, ctx) => {
   if (entry.state.view !== "inputs" || entry.action !== entry.state.query) ctx.addIssue({ code: "custom", message: "Economic tasks must hide results and match their query" });
 });
 export const chronoEconomicModelSchema = z.object({
@@ -313,7 +314,7 @@ export const chronoEconomicModelSchema = z.object({
   misconception: z.object({ name: z.literal("misreading-model"), claim: text, explanation: text, reteach: z.array(beat).min(1).max(3) }).strict(),
 }).strict().superRefine((model, ctx) => {
   if (!model.beats.some((entry) => entry.why)) ctx.addIssue({ code: "custom", message: "An economic model needs a key explanation" });
-  const content = (state: ChronoEconomicState) => JSON.stringify({ ...state, title: "", context: "", view: "inputs" });
+  const content = (state: ChronoEconomicState) => JSON.stringify({ ...state, display: undefined, title: "", context: "", view: "inputs" });
   if (model.beats.some((entry) => content(entry.state) === content(model.fresh.state))) ctx.addIssue({ code: "custom", message: "Fresh economic content must differ, not only the title" });
 });
 export type ChronoEconomicModel = z.infer<typeof chronoEconomicModelSchema>;

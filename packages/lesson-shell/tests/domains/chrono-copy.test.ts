@@ -6,7 +6,7 @@ import { chronoSourceTaskChoices, chronoSourceTaskFeedback } from "../../src/tea
 import { chronoCauseTaskChoices, chronoCauseTaskFeedback } from "../../src/teaching/domains/chrono-cause-consequence.js";
 import { chronoTimelineFacts } from "../../src/teaching/domains/chrono-timeline.js";
 
-const copyKeys = new Set(["title", "context", "question", "prompt", "caption", "why", "claim", "explanation", "hints", "label", "date", "dates", "author", "audience", "original", "supportedReading", "citation", "quote", "interpretation", "unknown", "statement", "mechanism", "evidence", "source", "limit", "mode", "region", "earlierRegion"]);
+const copyKeys = new Set(["title", "context", "question", "prompt", "caption", "why", "claim", "explanation", "hints", "label", "date", "dates", "author", "audience", "original", "supportedReading", "citation", "quote", "interpretation", "unknown", "statement", "mechanism", "evidence", "source", "limit", "mode", "region", "earlierRegion", "notes", "detail", "byline", "north", "scale", "status", "bridge"]);
 const sharedConstructPrompts = new Set(["chrono-timeline/chronological-order/pick-earliest"]);
 function copyStrings(value: unknown, parent = ""): string[] {
   if (typeof value === "string") return copyKeys.has(parent) ? [value] : [];

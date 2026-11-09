@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { chronoDisplaySchema, chronoTaskPresentationSchema } from "./chrono-display-schema.js";
 
 const text = z.string().trim().min(1).max(1200);
 export const chronoSourceSchema = z.object({
@@ -9,6 +10,8 @@ export const chronoSourceSchema = z.object({
   if (source.provenance === "composed" && !/made-up|composed/i.test(source.citation)) ctx.addIssue({ code: "custom", message: "Composed sources must be labelled" });
 });
 export const chronoSourceStateSchema = z.object({
+  display: chronoDisplaySchema.optional(),
+  interestBridge: z.string().trim().min(1).max(1200).optional(),
   title: text, question: text, sources: z.array(chronoSourceSchema).min(1).max(6),
   detail: z.object({ sourceId: z.string().min(1), quote: text }).strict(),
   interpretation: text, unknown: text,
@@ -67,6 +70,7 @@ export function chronoSourceFeedback(state: ChronoSourceState, statement: string
 }
 
 export const chronoSourceTaskSchema = z.object({
+  presentation: chronoTaskPresentationSchema.optional(),
   id: z.string().min(1), prompt: text, state: chronoSourceStateSchema,
   action: z.enum(["classify-statement", "choose-support", "identify-limit", "choose-follow-up", "read-provenance"]), statement: text,
   hints: z.tuple([text, text]),

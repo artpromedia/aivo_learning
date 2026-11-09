@@ -1,9 +1,11 @@
 import { z } from "zod";
+import { chronoDisplaySchema, chronoTaskPresentationSchema } from "./chrono-display-schema.js";
 
 const text = z.string().trim().min(1).max(1800);
 const purpose = z.enum(["safety", "fairness", "rights", "coordination"]);
 const action = z.enum(["match-actor", "next-step", "find-block", "count-vote", "match-purpose", "compare-policy", "match-provision", "choose-participation", "follow-rule"]);
 export const chronoCivicStateSchema = z.object({
+  display: chronoDisplaySchema.optional(),
   title: text, context: text, jurisdiction: text, action,
   languageStyle: z.enum(["early", "standard"]),
   actors: z.array(z.object({ id: z.string().min(1), label: text, powers: z.array(text).min(1), limits: z.array(text).min(1) }).strict()).min(2).max(8),
@@ -79,7 +81,7 @@ export function chronoCivicFeedback(input: ChronoCivicState, choice: string) {
   return { accepted: option.accessible && option.publicRecord && option.acceptsDissent, explanation: `For “${state.title}”, the stated participation criteria are accessible contributions, a record of reasons and permission to dissent. “${option.label}” ${option.accessible && option.publicRecord && option.acceptsDissent ? "meets all three" : "does not meet all three"}. Agreement is not required before someone's contribution can be heard and recorded.` };
 }
 const beat = z.object({ id: z.string().min(1), caption: text, why: text.optional(), state: chronoCivicStateSchema }).strict();
-const task = z.object({ id: z.string().min(1), action, prompt: text, state: chronoCivicStateSchema, hints: z.tuple([text, text]) }).strict().superRefine((entry, ctx) => {
+const task = z.object({ presentation: chronoTaskPresentationSchema.optional(), id: z.string().min(1), action, prompt: text, state: chronoCivicStateSchema, hints: z.tuple([text, text]) }).strict().superRefine((entry, ctx) => {
   if (entry.state.view !== "setup" || entry.action !== entry.state.action) ctx.addIssue({ code: "custom", message: "Civic tasks must hide derived decisions and match their action" });
 });
 export const chronoCivicModelSchema = z.object({

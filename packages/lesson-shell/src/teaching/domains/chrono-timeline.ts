@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { chronoDisplaySchema, chronoTaskPresentationSchema } from "./chrono-display-schema.js";
 
 const text = z.string().trim().min(1).max(240);
 export const chronoEventSchema = z.object({
@@ -10,6 +11,7 @@ export const chronoEventSchema = z.object({
 }).strict();
 
 export const chronoTimelineStateSchema = z.object({
+  display: chronoDisplaySchema.optional(),
   title: text,
   context: z.string().trim().min(1).max(1200),
   unit: z.enum(["school-day", "year"]),
@@ -79,6 +81,7 @@ const beatSchema = z.object({
   id: z.string().min(1), caption: z.string().trim().min(1).max(1200), why: text.optional(), state: chronoTimelineStateSchema,
 }).strict();
 const taskSchema = z.object({
+  presentation: chronoTaskPresentationSchema.optional(),
   id: z.string().min(1), prompt: text, state: chronoTimelineStateSchema,
   action: z.literal("pick-earliest"), hints: z.tuple([text, text]),
 }).strict();

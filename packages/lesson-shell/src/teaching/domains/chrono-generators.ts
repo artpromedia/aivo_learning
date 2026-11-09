@@ -3,6 +3,7 @@ import type { TeachingAttachContext } from "./types.js";
 import type { ChronoWorkedExample } from "./chrono-examples.js";
 import { chronoWorkedExample, resolveChronoTopic } from "./chrono-topic-map.js";
 import type { ChronoTopicRow } from "./chrono-topic-map.js";
+import { presentChronoModel } from "./chrono-presentation.js";
 import { generateChronoMapTopic, generateChronoSourceTopic, generateChronoCauseTopic, generateChronoClaimTopic, generateChronoCivicTopic, generateChronoEconomicTopic, type ChronoSceneOptions } from "./chrono-scene-generators.js";
 import {
   chronoTimelineFacts, chronoTimelineSegmentSchema,
@@ -41,7 +42,7 @@ export function generateChronoTimeline(
     prompt: early ? `In “${state.title}”, which happened first?` : `Use the dates in “${state.title}”: which event happened earliest?`,
     hints: ["Read the date on each card.", "Find the earliest date. A card shown first may not have happened first."] as [string, string],
   });
-  return chronoTimelineSegmentSchema.parse({
+  const segment = chronoTimelineSegmentSchema.parse({
     version: "teaching-segment/v1", segmentId: options.segmentId, domain: "social_studies",
     path: "First we will put dated events in time order. Then you will try new event cards.",
     model: {
@@ -73,6 +74,7 @@ export function generateChronoTimeline(
       fresh: task("fresh", example.fresh),
     },
   });
+  return { ...segment, model: presentChronoModel(segment.model) };
 }
 
 function scoredContent(lesson: Lesson): ReadonlySet<string> {

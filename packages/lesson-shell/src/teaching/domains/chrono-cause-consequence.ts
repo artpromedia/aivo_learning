@@ -1,7 +1,10 @@
 import { z } from "zod";
+import { chronoDisplaySchema, chronoTaskPresentationSchema } from "./chrono-display-schema.js";
+import { presentChronoModel } from "./chrono-presentation.js";
 
 const text = z.string().trim().min(1).max(1200);
 export const chronoCauseStateSchema = z.object({
+  display: chronoDisplaySchema.optional(),
   title: text, context: text,
   events: z.array(z.object({ id: z.string().min(1), label: text, date: text, role: z.enum(["condition", "trigger", "outcome", "consequence", "comparison"]) }).strict()).min(3).max(12),
   links: z.array(z.object({
@@ -57,6 +60,7 @@ export function chronoCauseFeedback(input: ChronoCauseState, linkIndex: number, 
 }
 
 const task = z.object({
+  presentation: chronoTaskPresentationSchema.optional(),
   id: z.string().min(1), action: z.enum(["classify-connection", "choose-cause", "trace-effect", "choose-condition"]), prompt: text, state: chronoCauseStateSchema,
   linkIndex: z.number().int().min(0), hints: z.tuple([text, text]),
 }).strict().superRefine((entry, ctx) => {
@@ -118,7 +122,7 @@ export function generateChronoCauseModel(example: ChronoCauseExample): ChronoCau
   const sequence = demo.links[sequenceIndex]!;
   const from = demo.events.find((event) => event.id === sequence.from)!.label;
   const to = demo.events.find((event) => event.id === sequence.to)!.label;
-  return chronoCauseModelSchema.parse({
+  return presentChronoModel(chronoCauseModelSchema.parse({
     kind: "chrono-cause-consequence", construct: example.construct,
     beats: [
       { id: "context", caption: demo.context, state: { ...demo, view: "events" } },
@@ -132,5 +136,5 @@ export function generateChronoCauseModel(example: ChronoCauseExample): ChronoCau
       reteach: [{ id: "test-mechanism", caption: contrast, why: "Keep the order of events, but leave the causal connection unproved until evidence shows a mechanism.", state: { ...demo, view: "limits", focusLink: sequenceIndex } }],
     },
     fresh: taskFor("fresh", example.fresh, example.freshLink, example.freshAction),
-  });
+  }));
 }
