@@ -11,9 +11,9 @@ jest.mock("@mobile/speak", () => ({ speak: jest.fn() }));
 const skills: Record<ChronoKind, string> = {
   "chrono-timeline": "aivo.social-studies.1.biography-story-strip", "chrono-civic-process": "aivo.social-studies.1.helpers-solve-problems", "chrono-place-map": "aivo.social-studies.1.hot-cold-places-sort", "chrono-economic-choice": "aivo.social-studies.1.needs-first-shopping", "chrono-source-inquiry": "aivo.social-studies.1.school-then-now", "chrono-cause-consequence": "aivo.social-studies.10.decolonization-paths", "chrono-claim-check": "aivo.social-studies.4.ad-tricks-spot",
 };
-function generated(kind: ChronoKind): TeachingSegment {
+function generated(kind: ChronoKind, skillId = skills[kind]): TeachingSegment {
   const lesson = { title: "Social studies practice", steps: [{ id: "teach", stage: "learn", kind: "teach", prompt: "Look at the supplied example." }] } as Lesson;
-  return getTeachingDomain("chrono")!.attach!(lesson, { tutorSlug: "chrono", templateId: "native-studio", graphSkillIds: [skills[kind]] })!.steps[0]!.teaching!;
+  return getTeachingDomain("chrono")!.attach!(lesson, { tutorSlug: "chrono", templateId: "native-studio", graphSkillIds: [skillId] })!.steps[0]!.teaching!;
 }
 const fixtures = Object.fromEntries(CHRONO_KINDS.map((kind) => [kind, generated(kind)])) as Record<ChronoKind, TeachingSegment>;
 async function mount(segment = fixtures["chrono-timeline"], overrides: Partial<TeachingStudioNativeProps> = {}) {
@@ -25,6 +25,13 @@ async function mount(segment = fixtures["chrono-timeline"], overrides: Partial<T
 beforeEach(() => { jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockResolvedValue(true); });
 afterEach(() => { jest.restoreAllMocks(); jest.useRealTimers(); });
 describe("native Chrono studios with generated domain segments", () => {
+  it("renders the civic evidence-case variant without an early evaluated reading", async () => {
+    const segment = generated("chrono-civic-process", "aivo.social-studies.5.constitution-purpose"); const model = segment.model as unknown as ChronoModel; const ui = await mount(segment);
+    expect(ui.getByText(model.beats[0]!.state.display.sources[0]!.original)).toBeTruthy();
+    fireEvent.press(ui.getByRole("button", { name: "Your turn" }));
+    expect(ui.getByText(model.guided.prompt)).toBeTruthy(); expect(ui.queryByTestId("chrono-feedback")).toBeNull();
+    fireEvent.press(ui.getByTestId("chrono-choice-0")); expect(ui.getByTestId("chrono-feedback").props.children).toContain(model.guided.presentation.responses[0]!.explanation);
+  });
   for (const kind of CHRONO_KINDS) it(`${kind}: model, guided choice, misconception, reteach and fresh task stay unscored`, async () => {
     const segment = fixtures[kind]; const model = segment.model as unknown as ChronoModel; const ui = await mount(segment);
     const press = (name: string) => fireEvent.press(ui.getByRole("button", { name }));

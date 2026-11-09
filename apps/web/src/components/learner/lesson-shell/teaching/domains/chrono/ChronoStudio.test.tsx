@@ -25,9 +25,9 @@ const skills: Record<ChronoKind, string> = {
   "chrono-cause-consequence": "aivo.social-studies.10.decolonization-paths",
   "chrono-claim-check": "aivo.social-studies.4.ad-tricks-spot",
 };
-function generated(kind: ChronoKind): TeachingSegment {
+function generated(kind: ChronoKind, skillId = skills[kind]): TeachingSegment {
   const lesson = { title: "Social studies practice", steps: [{ id: "teach", stage: "learn", kind: "teach", prompt: "Look at the supplied example." }] } as Lesson;
-  return getTeachingDomain("chrono")!.attach!(lesson, { tutorSlug: "chrono", templateId: "web-studio", graphSkillIds: [skills[kind]] })!.steps[0]!.teaching!;
+  return getTeachingDomain("chrono")!.attach!(lesson, { tutorSlug: "chrono", templateId: "web-studio", graphSkillIds: [skillId] })!.steps[0]!.teaching!;
 }
 const fixtures = Object.fromEntries(CHRONO_KINDS.map((kind) => [kind, generated(kind)])) as Record<ChronoKind, TeachingSegment>;
 const modelOf = (segment: TeachingSegment) => segment.model as unknown as ChronoModel;
@@ -46,6 +46,14 @@ const choose = () => click(host.querySelector<HTMLElement>("[data-testid=chrono-
 afterEach(() => { if (root) act(() => root!.unmount()); root = null; host?.remove(); window.sessionStorage.clear(); vi.useRealTimers(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
 describe("Chrono web studios with built-package teaching segments", () => {
+  it("renders a civic evidence case and defers its evaluated reading until selection", () => {
+    const segment = generated("chrono-civic-process", "aivo.social-studies.5.constitution-purpose"); const model = modelOf(segment);
+    render(segment);
+    expect(host.textContent).toContain(model.beats[0]!.state.display.sources[0]!.original);
+    click(button("Your turn")); expect(host.textContent).toContain(model.guided.prompt);
+    expect(host.querySelector("[data-testid=chrono-feedback]")).toBeNull();
+    choose(); expect(host.querySelector("[data-testid=chrono-feedback]")?.textContent).toContain(model.guided.presentation.responses[0]!.explanation);
+  });
   for (const kind of CHRONO_KINDS) it(`${kind}: render, guided choice, misconception, reteach and fresh task without scoring`, () => {
     const segment = fixtures[kind]; const model = modelOf(segment); const props = render(segment);
     expect(chronoTeachingDomain.kinds).toContain(kind);

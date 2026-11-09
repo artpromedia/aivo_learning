@@ -5,6 +5,7 @@ import { CHRONO_HISTORY_TOPICS } from "./chrono-history-topics.js";
 import { CHRONO_CLAIM_TOPICS } from "./chrono-claim-topics.js";
 import { CHRONO_CIVIC_TOPICS } from "./chrono-civic-topics.js";
 import { CHRONO_ECONOMIC_TOPICS } from "./chrono-economic-topics.js";
+import { CHRONO_CASE_TOPICS } from "./chrono-case-topics.js";
 
 interface ChronoTopicBase {
   canonicalSkillId: string;
@@ -4523,6 +4524,10 @@ const timelineRows: readonly ChronoTopicRow[] = [
 ];
 
 export const CHRONO_TOPIC_MAP: readonly ChronoTopicRow[] = timelineRows.map((row): ChronoTopicRow => {
+  const caseTopic = CHRONO_CASE_TOPICS[row.canonicalSkillId];
+  if (caseTopic) return caseTopic.kind === "chrono-civic-process"
+    ? { canonicalSkillId: row.canonicalSkillId, universeRefs: row.universeRefs, gradeBand: row.gradeBand, status: "mapped", familyId: "CHR-09", kind: "chrono-civic-process", exampleKey: row.canonicalSkillId }
+    : { canonicalSkillId: row.canonicalSkillId, universeRefs: row.universeRefs, gradeBand: row.gradeBand, status: "mapped", familyId: "CHR-10", kind: "chrono-economic-choice", exampleKey: row.canonicalSkillId };
   const economic = CHRONO_ECONOMIC_TOPICS[row.canonicalSkillId];
   if (economic) return { canonicalSkillId: row.canonicalSkillId, universeRefs: row.universeRefs, gradeBand: row.gradeBand, status: "mapped", familyId: economic.familyId, kind: "chrono-economic-choice", exampleKey: row.canonicalSkillId };
   const civic = CHRONO_CIVIC_TOPICS[row.canonicalSkillId];

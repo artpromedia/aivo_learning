@@ -6,14 +6,16 @@ import { chronoCauseFacts, chronoCauseTaskChoices, chronoCauseTaskFeedback, type
 import { chronoCivicFacts, chronoCivicChoices, chronoCivicFeedback, type ChronoCivicModel, type ChronoCivicState } from "./chrono-civic-process.js";
 import { chronoEconomicFacts, chronoEconomicChoices, chronoEconomicFeedback, type ChronoEconomicModel, type ChronoEconomicState } from "./chrono-economic-choice.js";
 import { chronoClaimFacts, chronoClaimChoices, chronoClaimFeedback, type ChronoClaimModel, type ChronoClaimState } from "./chrono-claim-check.js";
+import { chronoCaseDisplay, chronoCaseChoices, chronoCaseFeedback, type ChronoCaseModel } from "./chrono-case-reasoning.js";
 
-type Model = ChronoTimelineModel | ChronoSourceModel | ChronoMapModel | ChronoCauseModel | ChronoCivicModel | ChronoEconomicModel | ChronoClaimModel;
+type Model = ChronoTimelineModel | ChronoSourceModel | ChronoMapModel | ChronoCauseModel | ChronoCivicModel | ChronoEconomicModel | ChronoClaimModel | ChronoCaseModel;
 type State = Model["guided"]["state"];
 type Task = Model["guided"];
 const glyphs = { settlement: "□", water: "≈", land: "△", service: "+" };
 const rows = (labels: string[]) => labels.filter(Boolean).map((text) => { const at = text.indexOf(":"); return { label: at < 0 ? text : text.slice(0, at), detail: at < 0 ? "" : text.slice(at + 1).trim() }; });
 
 function displayFor(kind: Model["kind"], input: State): ChronoDisplay {
+  if ("caseRecord" in input) return chronoCaseDisplay(input.caseRecord, input.view);
   const display: ChronoDisplay = { title: input.title, notes: [], rows: [], sources: [], lanes: [] };
   if (kind === "chrono-timeline") {
     const state = input as ChronoTimelineState;
@@ -67,6 +69,11 @@ function displayFor(kind: Model["kind"], input: State): ChronoDisplay {
 }
 
 function interactionFor(kind: Model["kind"], task: Task) {
+  if ("caseRecord" in task.state) {
+    const record = task.state.caseRecord;
+    const choices = chronoCaseChoices(record);
+    return chronoTaskPresentationSchema.parse({ choices, responses: choices.map((choice) => ({ id: choice.id, explanation: chronoCaseFeedback(record, choice.id).explanation })) });
+  }
   const choices = kind === "chrono-timeline" ? chronoTimelineFacts(task.state as ChronoTimelineState).events.map(({ id, label }) => ({ id, label }))
     : kind === "chrono-source-inquiry" ? chronoSourceTaskChoices(task as ChronoSourceTask)
     : kind === "chrono-place-map" ? chronoMapChoices(task.state as ChronoMapState)

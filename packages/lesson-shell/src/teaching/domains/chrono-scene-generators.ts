@@ -12,10 +12,12 @@ import { CHRONO_CIVIC_TOPICS } from "./chrono-civic-topics.js";
 import { generateChronoEconomicModel } from "./chrono-economic-choice.js";
 import { CHRONO_ECONOMIC_TOPICS } from "./chrono-economic-topics.js";
 import { presentChronoModel } from "./chrono-presentation.js";
+import { CHRONO_CASE_TOPICS } from "./chrono-case-topics.js";
+import { generateChronoCaseModel, type ChronoCaseModel } from "./chrono-case-reasoning.js";
 
 export interface ChronoSceneOptions { segmentId: string; avoid?: ReadonlySet<string>; gradeBand?: string }
 
-export function chronoSceneSegment(model: ReturnType<typeof generateChronoSourceModel> | ReturnType<typeof generateChronoMapModel> | ReturnType<typeof generateChronoCauseModel> | ReturnType<typeof generateChronoClaimModel> | ReturnType<typeof generateChronoCivicModel> | ReturnType<typeof generateChronoEconomicModel>, options: ChronoSceneOptions) {
+export function chronoSceneSegment(model: ReturnType<typeof generateChronoSourceModel> | ReturnType<typeof generateChronoMapModel> | ReturnType<typeof generateChronoCauseModel> | ReturnType<typeof generateChronoClaimModel> | ReturnType<typeof generateChronoCivicModel> | ReturnType<typeof generateChronoEconomicModel> | ChronoCaseModel, options: ChronoSceneOptions) {
   const strings: string[] = [];
   const visit = (value: unknown): void => {
     if (typeof value === "string" || typeof value === "number") strings.push(String(value).normalize("NFKC").toLowerCase());
@@ -53,11 +55,15 @@ export function generateChronoClaimTopic(canonicalSkillId: string, options: Chro
 }
 
 export function generateChronoCivicTopic(canonicalSkillId: string, options: ChronoSceneOptions) {
+  const caseTopic = CHRONO_CASE_TOPICS[canonicalSkillId];
+  if (caseTopic?.kind === "chrono-civic-process") return chronoSceneSegment(generateChronoCaseModel(caseTopic), options);
   const topic = CHRONO_CIVIC_TOPICS[canonicalSkillId];
   return topic ? chronoSceneSegment(generateChronoCivicModel(topic.example), options) : null;
 }
 
 export function generateChronoEconomicTopic(canonicalSkillId: string, options: ChronoSceneOptions) {
+  const caseTopic = CHRONO_CASE_TOPICS[canonicalSkillId];
+  if (caseTopic?.kind === "chrono-economic-choice") return chronoSceneSegment(generateChronoCaseModel(caseTopic), options);
   const topic = CHRONO_ECONOMIC_TOPICS[canonicalSkillId];
   return topic ? chronoSceneSegment(generateChronoEconomicModel(topic.example), options) : null;
 }
