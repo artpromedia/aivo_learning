@@ -110,11 +110,65 @@ describe("useLessonSession — placement_deferred serves the lesson", () => {
   it("opts into the status, then starts the served lesson like ready with the deferral block, no gate card", async () => {
     api.prepareLessonShell.mockResolvedValue(ok({ status: "placement_deferred", ...SERVED, placementDeferral: DEFERRAL }));
     await mount();
-    expect(api.prepareLessonShell.mock.calls[0]![0]).toMatchObject({ acceptsStatuses: ["placement_deferred"] });
+    expect(api.prepareLessonShell.mock.calls[0]![0]).toMatchObject({ acceptsStatuses: ["placement_deferred", "resume_unavailable"] });
     expect(view.status).toBe("inStep");
     expect(view.systemState).toBeNull();
     expect(view.step?.id).toBe(lesson.steps[0].id);
     expect(view.placementDeferral).toEqual(DEFERRAL);
+  });
+
+  it("opts into resume_unavailable and exposes the server's refusal reason", async () => {
+    const refusal = {
+      requestedSessionId: "old-session",
+      reason: "expired",
+      recovery: { action: "start_fresh" },
+    } as const;
+    api.prepareLessonShell.mockResolvedValue({
+      status: "error",
+      error: { code: "SVC_409", details: { code: "resume_unavailable", resumeUnavailable: refusal } },
+    });
+    await mount();
+    expect(api.prepareLessonShell.mock.calls[0]![0]).toMatchObject({
+      acceptsStatuses: ["placement_deferred", "resume_unavailable"],
+    });
+    expect(view.status).toBe("error");
+    expect(view.resumeUnavailable).toEqual(refusal);
+  });
+
+  it("keeps the not-resumed outcome from a ready fallback", async () => {
+    const resumeOutcome = { requestedSessionId: "old-session", status: "not_resumed", reason: "expired" } as const;
+    api.prepareLessonShell.mockResolvedValue(ok({ status: "ready", ...SERVED, resumeOutcome }));
+    await mount();
+    expect(view.resumeOutcome).toEqual(resumeOutcome);
+  });
+
+  it("starts fresh without resending the refused resume id", async () => {
+    api.prepareLessonShell
+      .mockResolvedValueOnce({
+        status: "error",
+        error: {
+          code: "SVC_409",
+          details: {
+            code: "resume_unavailable",
+            resumeUnavailable: {
+              requestedSessionId: "old-session",
+              reason: "not_found",
+              recovery: { action: "start_fresh" },
+            },
+          },
+        },
+      })
+      .mockResolvedValueOnce(ok({ status: "ready", ...SERVED }));
+    await mount();
+    await act(async () => {
+      view.start({ startFresh: true });
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(api.prepareLessonShell).toHaveBeenCalledTimes(2);
+    expect(api.prepareLessonShell.mock.calls[1]![0]).toMatchObject({ startFresh: true });
+    expect(api.prepareLessonShell.mock.calls[1]![0].resumeSessionId).toBeUndefined();
+    expect(view.status).toBe("inStep");
   });
 
   it("an ordinary ready serve carries no deferral; a ready serve WITH the block keeps it; baseline_required stays a gate", async () => {

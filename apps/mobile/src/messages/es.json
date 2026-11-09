@@ -1,4 +1,20 @@
 {
+  "teachingRuntime": {
+    "pictureChosenForYou": "Elegimos una imagen para ti.",
+    "resumeOutcomeNotResumed": "No pudimos reanudar esa lección, así que tienes una nueva lista.",
+    "resumeUnavailable": {
+      "title": "No se puede reanudar esa lección.",
+      "startFresh": "Empezar una lección nueva",
+      "reason": {
+        "not_found": "No encontramos esa lección guardada.",
+        "completed": "Esa lección ya está completa.",
+        "expired": "Esa lección guardada ha caducado.",
+        "ended": "Esa lección ha terminado.",
+        "different_tutor": "Esa lección pertenece a otro tutor.",
+        "different_mode": "Esa lección se inició en un modo distinto."
+      }
+    }
+  },
   "mobileParent": {
     "common": {
       "unavailable": "No disponible"

@@ -1,4 +1,20 @@
 {
+  "teachingRuntime": {
+    "pictureChosenForYou": "Escolhemos uma imagem para você.",
+    "resumeOutcomeNotResumed": "Não foi possível retomar essa aula, então uma nova está pronta.",
+    "resumeUnavailable": {
+      "title": "Não é possível retomar essa aula.",
+      "startFresh": "Começar uma nova aula",
+      "reason": {
+        "not_found": "Não encontramos essa aula salva.",
+        "completed": "Essa aula já foi concluída.",
+        "expired": "Essa aula salva expirou.",
+        "ended": "Essa aula foi encerrada.",
+        "different_tutor": "Essa aula pertence a outro tutor.",
+        "different_mode": "Essa aula foi iniciada em outro modo."
+      }
+    }
+  },
   "mobileParent": {
     "common": {
       "unavailable": "Indisponível"

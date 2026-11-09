@@ -12,6 +12,7 @@ let host: HTMLDivElement;
 afterEach(() => {
   act(() => root?.unmount());
   host?.remove();
+  vi.unstubAllGlobals();
 });
 
 function Actions() {
@@ -50,8 +51,11 @@ describe("TeachingTelemetry", () => {
     expect(onTeachingEvent).toHaveBeenCalledWith("teaching_guided_attempt", "step", expect.objectContaining({ pickedCount: 1, correct: false }));
   });
 
-  it("is a no-op without a provider, as in teacher preview", () => {
+  it("posts nothing without a provider, as in teacher preview", () => {
+    const fetch = vi.fn();
+    vi.stubGlobal("fetch", fetch);
     mount(<Actions />);
     expect(() => act(() => host.querySelector("button")!.click())).not.toThrow();
+    expect(fetch).not.toHaveBeenCalled();
   });
 });

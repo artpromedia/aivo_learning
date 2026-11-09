@@ -1,4 +1,20 @@
 {
+  "teachingRuntime": {
+    "pictureChosenForYou": "Ein Bild wurde für dich ausgewählt.",
+    "resumeOutcomeNotResumed": "Wir konnten diese Lektion nicht fortsetzen. Eine neue Lektion ist bereit.",
+    "resumeUnavailable": {
+      "title": "Diese Lektion kann nicht fortgesetzt werden.",
+      "startFresh": "Eine neue Lektion beginnen",
+      "reason": {
+        "not_found": "Wir haben diese gespeicherte Lektion nicht gefunden.",
+        "completed": "Diese Lektion ist bereits abgeschlossen.",
+        "expired": "Diese gespeicherte Lektion ist abgelaufen.",
+        "ended": "Diese Lektion wurde beendet.",
+        "different_tutor": "Diese Lektion gehört zu einer anderen Lehrkraft.",
+        "different_mode": "Diese Lektion wurde in einem anderen Modus begonnen."
+      }
+    }
+  },
   "tutorAvailability": {
     "available": "Bereit zum Lernen",
     "locked_by_plan": "Bitte einen Erwachsenen um Freischaltung",
@@ -9336,6 +9352,7 @@
       "learnerJourney": "Lernendenablauf",
       "notRun": "Nicht ausgeführt",
       "blockedBackend": "Blockiert: Backend-Lektionsstart erforderlich",
+      "serverProgramGatedOff": "Server-Unterrichtsprogramm nicht freigeschaltet",
       "unavailable": "Für dieses Thema konnte kein Unterrichtsabschnitt erstellt werden."
     },
     "assistant": {

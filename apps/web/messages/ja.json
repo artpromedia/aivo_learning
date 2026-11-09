@@ -1,4 +1,20 @@
 {
+  "teachingRuntime": {
+    "pictureChosenForYou": "あなたに合わせて画像を選びました。",
+    "resumeOutcomeNotResumed": "レッスンを再開できなかったため、新しいレッスンを用意しました。",
+    "resumeUnavailable": {
+      "title": "このレッスンは再開できません。",
+      "startFresh": "新しいレッスンを始める",
+      "reason": {
+        "not_found": "保存したレッスンが見つかりません。",
+        "completed": "このレッスンはすでに完了しています。",
+        "expired": "保存したレッスンの期限が切れています。",
+        "ended": "このレッスンは終了しました。",
+        "different_tutor": "このレッスンは別の先生のものです。",
+        "different_mode": "このレッスンは別のモードで始まりました。"
+      }
+    }
+  },
   "tutorAvailability": {
     "available": "学ぶ準備ができています",
     "locked_by_plan": "大人の人に利用できるようお願いしよう",
@@ -9336,6 +9352,7 @@
       "learnerJourney": "学習者の手順",
       "notRun": "未実行",
       "blockedBackend": "ブロック中：バックエンドでのレッスン開始が必要",
+      "serverProgramGatedOff": "サーバーの授業プログラムは未有効です",
       "unavailable": "このトピックの授業セグメントを生成できませんでした。"
     },
     "assistant": {

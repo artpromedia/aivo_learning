@@ -1,4 +1,20 @@
 {
+  "teachingRuntime": {
+    "pictureChosenForYou": "اخترنا لك صورة.",
+    "resumeOutcomeNotResumed": "تعذّر استئناف ذلك الدرس، لذا أصبح درس جديد جاهزًا.",
+    "resumeUnavailable": {
+      "title": "لا يمكن استئناف ذلك الدرس.",
+      "startFresh": "ابدأ درسًا جديدًا",
+      "reason": {
+        "not_found": "لم نعثر على ذلك الدرس المحفوظ.",
+        "completed": "اكتمل ذلك الدرس بالفعل.",
+        "expired": "انتهت صلاحية ذلك الدرس المحفوظ.",
+        "ended": "انتهى ذلك الدرس.",
+        "different_tutor": "ذلك الدرس يخص معلّمًا آخر.",
+        "different_mode": "بدأ ذلك الدرس في وضع مختلف."
+      }
+    }
+  },
   "tutorAvailability": {
     "available": "جاهز للتعلّم",
     "locked_by_plan": "اطلب من شخص بالغ فتحه",
@@ -9336,6 +9352,7 @@
       "learnerJourney": "مسار المتعلم",
       "notRun": "لم يُشغّل",
       "blockedBackend": "محظور: يتطلب بدء درس من الخادم",
+      "serverProgramGatedOff": "برنامج التدريس على الخادم غير مفعّل",
       "unavailable": "تعذر إنشاء مقطع تدريس لهذا الموضوع."
     },
     "assistant": {
