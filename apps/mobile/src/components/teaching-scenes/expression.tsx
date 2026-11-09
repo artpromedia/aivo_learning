@@ -1,4 +1,4 @@
 import * as React from "react";
-import { BatchTwoSceneNative } from "./BatchTwoSceneNative";
+import { G, Rect, Text } from "react-native-svg";
 import type { BatchTwoNativeSceneProps } from "./types";
-export function ExpressionSceneNative(props: BatchTwoNativeSceneProps) { return <BatchTwoSceneNative {...props} kind="expression" />; }
+export function ExpressionSceneNative({state:raw,mini=false}:BatchTwoNativeSceneProps){const s=raw as Record<string,unknown>,focus=String(s.focus??"combine_like"),area=focus==="polynomial_multiply"||focus==="difference_squares";return <G testID="expression-scene">{area?<><Rect x="70" y="45" width="180" height="94" fill="#DDD6FE" stroke="#5B21B6"/><Rect x="70" y="45" width="90" height="47" fill="#A78BFA" stroke="#5B21B6"/><Text x="115" y="75" textAnchor="middle">x²</Text><Text x="205" y="75" textAnchor="middle">x</Text><Text x="115" y="120" textAnchor="middle">x</Text><Text x="205" y="120" textAnchor="middle">1</Text></>:<>{[0,1,2].map(i=><G key={i}><Rect x={25+i*92} y="52" width="76" height="38" fill={i===1?"#DC2626":"#2563EB"}/><Text x={63+i*92} y="77" fill="white" textAnchor="middle" fontSize={mini?13:16}>{i===0?"x²":i===1?"−x":"1"}</Text></G>)}</>}</G>}

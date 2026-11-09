@@ -22,13 +22,13 @@ export function LogicGraphSceneNative({ state: raw, mini = false }: BatchTwoNati
       const inA = value % 2 === 0; const inB = value % 3 === 0;
       const region = inA && inB ? "both" : inA ? "a" : inB ? "b" : "outside";
       const x = { outside: 42, a: 103, both: 160, b: 217 }[region];
-      return <SvgText key={value} x={x} y={73 + counts[region]++ * 20} textAnchor="middle" fontSize={size}>{value}</SvgText>;
+      return <SvgText key={value} x={x} y={86 + counts[region]++ * 14} textAnchor="middle" fontSize={size}>{value}</SvgText>;
     });
   })() : null;
   if (detail.focus === "venn_sets") return <Svg viewBox="0 0 320 180" width="100%" height={mini ? 90 : 180} accessibilityRole="image" accessibilityLabel={t("vennWorkspace")}>
     <Rect x="10" y="20" width="300" height="145" rx="10" fill="#f8fafc" stroke="#475569" /><SvgText x="160" y="38" textAnchor="middle" fontSize={size}>Universe 1–{a}</SvgText>
     <Circle cx="128" cy="100" r="48" fill="#c4b5fd55" stroke="#6d28d9" strokeWidth="2" /><Circle cx="192" cy="100" r="48" fill="#93c5fd55" stroke="#1d4ed8" strokeWidth="2" />
-    <SvgText x="100" y="57" textAnchor="middle" fontSize={size}>A: even</SvgText><SvgText x="220" y="57" textAnchor="middle" fontSize={size}>B: ×3</SvgText>
+    <SvgText x="45" y="62" textAnchor="middle" fontSize={size}>A: even</SvgText><SvgText x="275" y="62" textAnchor="middle" fontSize={size}>B: ×3</SvgText>
     {vennElements}
     <SvgText x="160" y="155" textAnchor="middle" fontSize={size}>{show ? `A ∩ B = ${result}` : "Place values in both sets"}</SvgText>
   </Svg>;

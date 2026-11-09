@@ -7,6 +7,11 @@ import type { BatchTwoNativeSceneProps } from "./types";
 type Detail = Parameters<typeof financeLedgerResult>[0];
 type State = { finance?: Detail; showAnswer?: boolean };
 const money = (cents: number) => `${cents < 0 ? "−" : ""}$${Math.floor(Math.abs(cents) / 100)}.${String(Math.abs(cents) % 100).padStart(2, "0")}`;
+const titles: Record<string, string> = {
+  make_change: "Making change", budget: "Budget", discount_tax: "Discount and tax",
+  simple_interest: "Simple interest", compound_interest: "Compound interest",
+  loan_total: "Loan repayment", inflation: "Inflation", insurance_ev: "Insurance and expected loss",
+};
 export function FinanceLedgerSceneNative({ state: raw, mini = false }: BatchTwoNativeSceneProps) {
   const t = useTranslations("learner.lesson.teaching.domains.nova");
   const state = raw as State;
@@ -24,7 +29,7 @@ export function FinanceLedgerSceneNative({ state: raw, mini = false }: BatchTwoN
     const timeline = financeLedgerTimeline(detail);
     const shown = timeline.length > 5 ? [...timeline.slice(0, 2), ...timeline.slice(-3)] : timeline;
     return <Svg viewBox="0 0 320 180" width="100%" height={mini ? 90 : 180} accessibilityRole="image" accessibilityLabel={t("balanceTimelineWorkspace")}>
-      <SvgText x="160" y="23" textAnchor="middle" fontSize={size + 2}>{detail.focus === "loan_total" ? "Repayment balance" : "Balance over time"}</SvgText>
+      <SvgText x="160" y="23" textAnchor="middle" fontSize={size + 2}>{titles[detail.focus] ?? "Money timeline"}</SvgText>
       <SvgText x="160" y="40" textAnchor="middle" fontSize={size}>Start {money(a)} · rate {b / 100}%</SvgText>
       {shown.map((point, index) => row(`${detail.focus === "loan_total" ? "Payment" : "Year"} ${point.period}`, show ? money(point.balanceCents) : point.period === 0 ? money(a) : "—", index))}
       {detail.focus === "loan_total" && <SvgText x="160" y="169" textAnchor="middle" fontSize={size}>{c} payments · total {show ? money(result) : "?"}</SvgText>}
@@ -36,7 +41,7 @@ export function FinanceLedgerSceneNative({ state: raw, mini = false }: BatchTwoN
     const leftValue = detail.focus === "discount_tax" ? a : result;
     const rightValue = detail.focus === "discount_tax" ? result : c;
     return <Svg viewBox="0 0 320 180" width="100%" height={mini ? 90 : 180} accessibilityRole="image" accessibilityLabel={t("scenarioComparisonWorkspace")}>
-      <SvgText x="160" y="28" textAnchor="middle" fontSize={size + 2}>Compare the scenarios</SvgText>
+      <SvgText x="160" y="28" textAnchor="middle" fontSize={size + 2}>{titles[detail.focus] ?? "Compare scenarios"}</SvgText>
       {[{ x: 22, label: leftLabel, value: leftValue }, { x: 166, label: rightLabel, value: rightValue }].map((item) => <React.Fragment key={item.label}>
         <Rect x={item.x} y="55" width="132" height="82" rx="8" fill="#f8fafc" stroke="#64748b" />
         <SvgText x={item.x + 66} y="82" textAnchor="middle" fontSize={size}>{item.label}</SvgText>
@@ -55,7 +60,7 @@ export function FinanceLedgerSceneNative({ state: raw, mini = false }: BatchTwoN
           ? [["Loss if event occurs", money(a)], ["Probability", `${b / 100}%`], ["Expected loss", show ? money(result) : "—"], ["Premium", money(c)]]
           : [["Principal", money(a)], ["Rate", `${b / 100}%`], ["Time", `${c} years`], ["Result", show ? money(result) : "—"]];
   return <Svg viewBox="0 0 320 180" width="100%" height={mini ? 90 : 180} accessibilityRole="image" accessibilityLabel={t("moneyLedgerWorkspace")}>
-    <SvgText x="160" y="25" textAnchor="middle" fontSize={size + 2}>Amounts tracked in exact cents</SvgText>
+    <SvgText x="160" y="25" textAnchor="middle" fontSize={size + 2}>{titles[detail.focus] ?? "Money plan"}</SvgText>
     {lines.slice(0, 6).map(([label, value], index) => row(label, value, index))}
   </Svg>;
 }

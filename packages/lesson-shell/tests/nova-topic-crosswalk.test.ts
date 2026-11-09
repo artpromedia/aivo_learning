@@ -69,7 +69,7 @@ describe("Nova canonical topic crosswalk", () => {
       expect(teachingSegmentSchema.safeParse(segment).success, topic.id).toBe(true);
       const model = segment!.model as unknown as {
         guided: { choices: { label: string; state?: { showAnswer?: boolean } }[]; correct: number; prompt: string; right: string; hints: string[]; state: { logic?: { focus: string; values: number[]; nodes: string[]; edges: [string, string, number][] }; finance?: { focus: string; values: number[] } } };
-        beats: { caption: string; why?: string }[];
+        beats: { caption: string; why?: string; state?: { showAnswer?: boolean } }[];
         misconception: { prompt: string; feedbackYes: string; feedbackNo: string; fresh: { choices: { label: string; state?: { showAnswer?: boolean } }[]; correct: number; prompt: string; right: string; hints: string[]; state: { logic?: { focus: string; values: number[]; nodes: string[]; edges: [string, string, number][] }; finance?: { focus: string; values: number[] } } }; state: Record<string, unknown>; reteach: { caption: string; why?: string }[] };
       };
       const copy = [
@@ -81,10 +81,23 @@ describe("Nova canonical topic crosswalk", () => {
         model.misconception.fresh.prompt, model.misconception.fresh.right, ...model.misconception.fresh.hints,
         ...model.misconception.fresh.choices.map((choice) => choice.label),
       ].join(" ");
+      expect(model.beats[0]?.state?.showAnswer, topic.id).not.toBe(true);
+      const captions = [
+        ...model.beats.map((beat) => beat.caption),
+        ...model.misconception.reteach.map((beat) => beat.caption),
+      ];
+      const whys = [
+        ...model.beats.map((beat) => beat.why),
+        ...model.misconception.reteach.map((beat) => beat.why),
+      ].filter((why): why is string => Boolean(why));
+      expect(captions.some((caption) => whys.includes(caption)), topic.id).toBe(false);
       expect(copy).not.toMatch(/result of|\(s\)|\+ -| - -/i);
       expect(copy).not.toMatch(/Read every value from the task state\.|Use the engine result for this exact state\.|Use the same rule to check each part of the logic state\.|The displayed numbers come from the task state\.|Check the stated values before accepting that claim\./i);
       expect(copy).not.toMatch(/\$\d{4,}\.\d{2}/);
-      expect(model.beats.map((beat) => beat.why ?? "").join(" ")).not.toMatch(/^\s*(Right|No)\b/im);
+      expect([
+        ...model.beats.map((beat) => beat.why ?? ""),
+        ...model.misconception.reteach.map((beat) => beat.why ?? ""),
+      ].join(" ")).not.toMatch(/^\s*(Right|No)\b/im);
       for (const task of [model.guided, model.misconception.fresh]) {
         const choiceCount = task.state.finance?.focus === "loan_total" ? 4 : 3;
         expect(task.choices).toHaveLength(choiceCount);

@@ -15,7 +15,7 @@ import {
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const evidenceDir = "/home/ubuntu/math_map/preview-evidence";
-const screenshotDir = path.join(evidenceDir, "screenshots");
+const screenshotDir = path.join(evidenceDir, "screenshots", "kinds");
 const indexPath = path.join(evidenceDir, "index.json");
 const baseUrl = process.env.TEACHER_PREVIEW_BASE_URL ?? "http://localhost:3000";
 const lessonShellSha = execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim();
@@ -147,10 +147,14 @@ async function runTopic(page, topic, viewport, screenshotTaken) {
     await waitForHydration(page);
     const model = topic.segment.model;
 
-    if (!screenshotTaken.has(topic.family)) {
-      const file = path.join(screenshotDir, `${topic.family}-${viewport.name}.png`);
+    const firstState = model.beats[0]?.state ?? {};
+    const focus = String(firstState.focus ?? firstState.view ?? firstState.op ?? firstState.theorem ?? "default");
+    const screenshotKey = `${model.kind}-${focus}`;
+    if (!screenshotTaken.has(screenshotKey)) {
+      const safeKey = screenshotKey.replaceAll(/[^a-z0-9-]/gi, "-");
+      const file = path.join(screenshotDir, `${safeKey}-${viewport.name}.png`);
       await page.getByTestId("teaching-studio").screenshot({ path: file });
-      screenshotTaken.add(topic.family);
+      screenshotTaken.add(screenshotKey);
       result.screenshots.push(file);
     }
 

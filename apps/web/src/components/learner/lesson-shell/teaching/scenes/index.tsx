@@ -1,5 +1,5 @@
 import type * as React from "react";
-import type { BatchTwoSceneKind, BatchTwoSceneProps } from "./BatchTwoScene";
+import type { BatchTwoSceneKind, BatchTwoSceneProps } from "./sceneTypes";
 import { RatioTableScene } from "./ratio_table";
 import { ExpressionScene } from "./expression";
 import { FunctionFamilyScene } from "./function_family";

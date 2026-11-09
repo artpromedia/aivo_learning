@@ -570,16 +570,22 @@ function generateSpecialMathScene(spec: TopicSpec, segmentId: string): TeachingS
       specialHints(kind, d));
   };
   const misconceptionCopy = specialMisconception(kind, demo);
-  const claimState = modelState(0, true, `${focus.replaceAll("_", "-")}-claim`);
+  const claimState = modelState(0, false, `${focus.replaceAll("_", "-")}-claim`);
   const claimCheck = batchTwoClaimHolds(kind, claimState as BatchTwoState);
   const strategy = specialStrategy(kind, demo);
   const worked = specialWorkedExplanation(kind, demo);
+  const principle = kind === "logic_graph"
+    ? "A valid conclusion follows from the rule and all relevant cases, not from a convenient example."
+    : "Track each amount in cents and apply each rate to the balance named by the situation.";
+  const generalisation = kind === "logic_graph"
+    ? "For a new logic problem, state the rule, test its cases, and distinguish evidence from proof."
+    : "For any money decision, identify the starting amount, each change, and the order in which changes apply.";
   return segment(segmentId, {
     kind, construct: focus,
     beats: [
-      beat("model", specialPrompt(kind, demo), modelState(0, true), strategy),
-      beat("result", worked, modelState(0, true), specialRight(kind, demo)),
-      beat("strategy", strategy, modelState(0, true), worked),
+      beat("model", specialPrompt(kind, demo), modelState(0, false), strategy),
+      beat("result", worked, modelState(0, true), principle),
+      beat("generalisation", generalisation, modelState(0, false)),
     ],
     guided: taskFor("guided", 1, guided),
     misconception: {
@@ -843,7 +849,7 @@ function generateBatchTwoMathScene(spec: TopicSpec, segmentId: string): Teaching
     if (showAnswer) state.answer = batchTwoResult(kind, state);
     return state;
   };
-  const demo = stateFor(0, true);
+  const demo = stateFor(0, false);
   const guided = stateFor(1, false);
   const fresh = stateFor(4, false);
   const result = (s: BatchTwoState) => batchTwoResult(kind, s);

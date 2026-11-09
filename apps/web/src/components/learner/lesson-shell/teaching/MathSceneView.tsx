@@ -29,7 +29,7 @@ import {
 } from "@aivo/lesson-shell/client";
 import { cn } from "@/lib/cn";
 import { BATCH_TWO_SCENES } from "./scenes";
-import type { BatchTwoSceneKind } from "./scenes/BatchTwoScene";
+import type { BatchTwoSceneKind } from "./scenes/sceneTypes";
 
 type MathKind = Extract<MathSceneModel["kind"], string>;
 type StateFor<K extends MathKind> = Extract<MathSceneModel, { kind: K }>["beats"][number]["state"];
@@ -252,9 +252,17 @@ export function MathSceneView({ kind, state: raw, mini = false, reducedMotion, l
   } else if (kind in BATCH_TWO_SCENES) {
     const BatchTwoRenderer = BATCH_TWO_SCENES[kind as BatchTwoSceneKind];
     const state = raw as Record<string, unknown>;
-    aria = state.showAnswer === true ? `Math model, answer ${String(state.answer ?? "")}` : "Math model with values to explore";
+    const detail = (state.logic ?? state.finance ?? state) as Record<string, unknown>;
+    const focus = String(state.focus ?? detail.focus ?? "model");
+    const facts = [detail.a, detail.b, detail.c, detail.values]
+      .filter((value) => value !== undefined)
+      .map((value) => Array.isArray(value) ? value.flat().join(", ") : String(value))
+      .join("; ");
+    aria = state.showAnswer === true
+      ? `${kind} ${focus} workspace; revealed result ${String(state.answer ?? "")}`
+      : `${kind} workspace for ${focus}${facts ? `; values ${facts}` : ""}`;
     content = <BatchTwoRenderer state={raw} mini={mini} largeText={largeText} />;
-  } else {
+  } else if (kind === "array") {
     const state = raw as StateFor<"array">;
     const equation = arrayLabel(state);
     aria = state.showEquation && equation
@@ -267,6 +275,9 @@ export function MathSceneView({ kind, state: raw, mini = false, reducedMotion, l
       {state.showEquation && arrayLabel(state) && <text x="160" y="166" textAnchor="middle" fill={accent} fontSize={miniFontSize(17)} fontWeight="700" data-testid="array-equation">{arrayLabel(state)}</text>}
       <text x="160" y="18" textAnchor="middle" fill={muted} fontSize={miniFontSize(12)} data-filled-cells={dotCount}>{state.filledRows} of {state.rows} rows</text>
     </>;
+  } else {
+    aria = "Unsupported math scene";
+    content = null;
   }
 
   return <svg {...common} aria-label={aria} data-kind={kind} data-testid="math-scene-view" data-scale={scale}>{content}</svg>;

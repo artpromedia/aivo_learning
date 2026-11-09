@@ -1,6 +1,6 @@
 import * as React from "react";
 import { logicGraphResult } from "@aivo/lesson-shell/client";
-import type { BatchTwoSceneProps } from "./BatchTwoScene";
+import type { BatchTwoSceneProps } from "./sceneTypes";
 
 type Detail = Parameters<typeof logicGraphResult>[0];
 type State = { logic?: Detail; showAnswer?: boolean };
@@ -20,7 +20,7 @@ export function LogicGraphScene({ state: raw, mini = false }: Omit<BatchTwoScene
       const inB = value % 3 === 0;
       const region = inA && inB ? "both" : inA ? "a" : inB ? "b" : "outside";
       const x = { outside: 42, a: 103, both: 160, b: 217 }[region];
-      const y = 73 + counts[region]++ * 20;
+      const y = 86 + counts[region]++ * 14;
       return <text key={value} x={x} y={y} textAnchor="middle" fontSize={font}>{value}</text>;
     }) : null;
     return <svg viewBox="0 0 320 180" role="img" aria-label="Venn diagram workspace" className="h-auto w-full">
@@ -28,7 +28,7 @@ export function LogicGraphScene({ state: raw, mini = false }: Omit<BatchTwoScene
       <text x="160" y="38" textAnchor="middle" fontSize={font}>Universe: 1–{a}</text>
       <circle cx="128" cy="100" r="48" fill="#c4b5fd55" stroke="#6d28d9" strokeWidth="2" />
       <circle cx="192" cy="100" r="48" fill="#93c5fd55" stroke="#1d4ed8" strokeWidth="2" />
-      <text x="100" y="57" textAnchor="middle" fontSize={font}>A: even</text><text x="220" y="57" textAnchor="middle" fontSize={font}>B: ×3</text>
+      <text x="45" y="62" textAnchor="middle" fontSize={font}>A: even</text><text x="275" y="62" textAnchor="middle" fontSize={font}>B: ×3</text>
       {elements}<text x="160" y="155" textAnchor="middle" fontSize={font}>{show ? `A ∩ B = ${result}` : "Place values in both sets."}</text>
     </svg>;
   }
