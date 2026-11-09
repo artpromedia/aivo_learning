@@ -1,0 +1,98 @@
+import type { Lesson, Step } from "../../types.js";
+import type { TeachingAttachContext } from "./types.js";
+import type { ChronoWorkedExample } from "./chrono-examples.js";
+import { chronoWorkedExample, resolveChronoTopic } from "./chrono-topic-map.js";
+import {
+  chronoTimelineFacts, chronoTimelineSegmentSchema,
+  type ChronoTimelineSegment, type ChronoTimelineState,
+} from "./chrono-timeline.js";
+
+function normalized(value: string | number): string {
+  return String(value).normalize("NFKC").trim().toLowerCase().replace(/[.!?]+$/g, "").replace(/\s+/g, " ");
+}
+
+export function generateChronoTimeline(
+  example: ChronoWorkedExample,
+  options: { segmentId: string; avoid?: ReadonlySet<string> },
+): ChronoTimelineSegment | null {
+  const avoid = new Set([...(options.avoid ?? [])].map(normalized));
+  const states = [example.demo, example.guided, example.fresh];
+  if (states.some((state) => state.events.some((event) => avoid.has(normalized(event.label)) || avoid.has(normalized(event.time))))) return null;
+  const demo = structuredClone(example.demo);
+  const facts = chronoTimelineFacts(demo);
+  const first = facts.events.find((event) => event.id === facts.earliest[0])!;
+  const last = facts.events.find((event) => event.id === facts.latest[0])!;
+  const displayedFirst = facts.events[0]!;
+  const ordered: ChronoTimelineState = { ...demo, view: "ordered", focus: first.id };
+  const task = (id: string, state: ChronoTimelineState) => ({
+    id, state: { ...structuredClone(state), view: "cards" as const, focus: undefined },
+    action: "pick-earliest" as const,
+    prompt: "Which event comes first in time? Choose its card.",
+    hints: ["Read the date on each card.", "Find the earliest date. A card shown first may not have happened first."] as [string, string],
+  });
+  return chronoTimelineSegmentSchema.parse({
+    version: "teaching-segment/v1", segmentId: options.segmentId, domain: "social_studies",
+    path: "First we will put dated events in time order. Then you will try new event cards.",
+    model: {
+      kind: "chrono-timeline", construct: "chronological-order",
+      beats: [
+        { id: "inspect", caption: demo.context, state: { ...demo, view: "cards" } },
+        {
+          id: "find-first", caption: `“${first.label}” comes first. Its date is ${first.dateLabel}.`,
+          why: "The earliest date belongs first, even when its card is shown in the middle. Dates tell us the time order.",
+          state: ordered,
+        },
+        {
+          id: "compare", caption: `“${last.label}” comes last on this timeline, at ${last.dateLabel}.`,
+          why: "A timeline shows when events happen. Being earlier does not by itself prove that one event caused another.",
+          state: { ...ordered, focus: last.id },
+        },
+      ],
+      guided: task("guided", example.guided),
+      misconception: {
+        name: "card-order-is-time-order",
+        claim: `The first card shown, “${displayedFirst.label}”, must come first in time.`,
+        explanation: `Card order is not time order. “${displayedFirst.label}” is dated ${displayedFirst.dateLabel}, but “${first.label}” is earlier, at ${first.dateLabel}.`,
+        reteach: [{
+          id: "use-dates", caption: `Move the card “${first.label}” to the start of the timeline.`,
+          why: `Its date, ${first.dateLabel}, is earlier than the other dates. We use that evidence to order the cards.`,
+          state: ordered,
+        }],
+      },
+      fresh: task("fresh", example.fresh),
+    },
+  });
+}
+
+function scoredContent(lesson: Lesson): ReadonlySet<string> {
+  const tokens = new Set<string>();
+  const visit = (value: unknown): void => {
+    if (typeof value === "string" || typeof value === "number") {
+      tokens.add(normalized(value));
+      if (typeof value === "string") for (const match of value.matchAll(/-?\d+/g)) tokens.add(normalized(match[0]));
+    } else if (Array.isArray(value)) value.forEach(visit);
+    else if (value && typeof value === "object") Object.values(value).forEach(visit);
+  };
+  for (const step of lesson.steps) {
+    if (step.stage !== "learn" && step.stage !== "ready" && step.kind !== "teach") visit(step);
+  }
+  return tokens;
+}
+
+export function attachChronoTeaching(lesson: Lesson, ctx: TeachingAttachContext): Lesson {
+  if (ctx.tutorSlug !== "chrono") return lesson;
+  const index = lesson.steps.findIndex((step) => step.stage === "learn" && step.kind === "teach" && !step.teaching && !/~reteach|~a\d+(?:-|$)/.test(step.id));
+  if (index < 0) return lesson;
+  const row = resolveChronoTopic([...(ctx.graphSkillIds ?? []), ...(ctx.skillCode ? [ctx.skillCode] : [])]);
+  const example = row && chronoWorkedExample(row);
+  if (!example) return lesson;
+  const segment = generateChronoTimeline(example, {
+    segmentId: `${ctx.templateId}#${lesson.steps[index]!.id}/chrono`.slice(0, 80),
+    avoid: scoredContent(lesson),
+  });
+  if (!segment) return lesson;
+  const steps = lesson.steps.slice();
+  // The shared wire validator accepts registered domain models; Step's static type is Nova-only.
+  steps[index] = { ...steps[index]!, teaching: segment as unknown as Step["teaching"] };
+  return { ...lesson, steps };
+}
