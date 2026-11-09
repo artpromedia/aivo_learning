@@ -148,9 +148,14 @@ export const FORGE_UNIVERSE_ONLY: readonly ForgeUniverseOnlyRow[] = [
   {universeId: "u.engineering.aivo.structures.prek.stack-five-tower",grade: "PreK",subDomain: "structures",family: "E02",kind: "forge_structure",spec: {focus: "stability",scenario: "block-tower-feet",gradeBand: "prek2"},status: "mapped"},
 ];
 
-const BY_ID = new Map<string, ForgeTopicRow>();
-for (const row of FORGE_TOPIC_MAP) for (const id of [row.skillId, ...row.universeIds]) if (!BY_ID.has(id.toLowerCase())) BY_ID.set(id.toLowerCase(), row);
+let BY_ID: Map<string, ForgeTopicRow> | null = null;
+function byId(): Map<string, ForgeTopicRow> {
+  if (BY_ID) return BY_ID;
+  BY_ID = new Map();
+  for (const row of FORGE_TOPIC_MAP) for (const id of [row.skillId, ...row.universeIds]) if (!BY_ID.has(id.toLowerCase())) BY_ID.set(id.toLowerCase(), row);
+  return BY_ID;
+}
 export function resolveForgeTopic(ids: readonly string[]): ForgeTopicRow | null {
-  for (const id of ids) { const row = BY_ID.get(id.trim().toLowerCase()); if (row) return row; }
+  for (const id of ids) { const row = byId().get(id.trim().toLowerCase()); if (row) return row; }
   return null;
 }
