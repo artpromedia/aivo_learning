@@ -5,12 +5,16 @@ import { isRenderableTeachingSegment, teachingSegmentSchema } from "../../src/te
 import { getTemplateById } from "../../src/index.js";
 
 const row = ECHO_TOPIC_MAP.find(r => r.skillId === "aivo.speech.k.two-symbol-messages")!;
-const generate = () => generateEchoTeachingSegment("aac_board", row.spec!, { segmentId: "echo-test" })!;
+const generate = () => {
+  const segment = generateEchoTeachingSegment("aac_board", row.spec!, { segmentId: "echo-test" })!;
+  if (segment.model.kind !== "aac_board") throw new Error("Expected AAC model");
+  return { ...segment, model: segment.model };
+};
 
 describe("echo teaching domain", () => {
   it("is registered", () => {
     expect(getTeachingDomain("echo")?.tutor).toBe("echo");
-    expect(getTeachingDomain("echo")?.modelSchemas).toHaveLength(1);
+    expect(getTeachingDomain("echo")?.modelSchemas).toHaveLength(5);
     expect(ECHO_MODEL_KINDS).toHaveLength(10);
   });
   it("generates deterministic schema-valid, renderable unscored teaching", () => {

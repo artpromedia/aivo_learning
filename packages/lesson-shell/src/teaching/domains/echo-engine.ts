@@ -1,3 +1,5 @@
+import { directionFits, directionMessage, semanticFits, sentenceFits, sentenceMessage, listeningFits, listeningMessage, type DirectionState, type SemanticState, type SentenceState, type ListeningState } from "./echo-language-engine.js";
+
 export const ECHO_MODEL_KINDS = ["aac_board", "direction_scene", "semantic_map", "sentence_builder", "listening_timeline", "conversation_map", "story_sequence", "sound_contrast", "phrase_contour", "message_composer"] as const;
 export type EchoModelKind = typeof ECHO_MODEL_KINDS[number];
 export const ECHO_FAMILIES = ["echo-01", "echo-02", "echo-03", "echo-04", "echo-05", "echo-06", "echo-07", "echo-08", "echo-09", "echo-10"] as const;
@@ -33,6 +35,26 @@ interface EchoEngine {
   claim: (state: unknown) => boolean;
 }
 const ECHO_ENGINES: Partial<Record<EchoModelKind, EchoEngine>> = {
+  direction_scene: {
+    message: state => directionMessage(state as DirectionState),
+    satisfies: (task, response) => directionFits(task as DirectionState, response as DirectionState),
+    claim: state => directionFits(state as DirectionState, state as DirectionState),
+  },
+  semantic_map: {
+    message: state => (state as SemanticState).selectedWord ?? "",
+    satisfies: (task, response) => semanticFits(task as SemanticState, response as SemanticState),
+    claim: state => semanticFits(state as SemanticState, state as SemanticState),
+  },
+  sentence_builder: {
+    message: state => sentenceMessage(state as SentenceState),
+    satisfies: (task, response) => sentenceFits(task as SentenceState, response as SentenceState),
+    claim: state => sentenceFits(state as SentenceState, state as SentenceState),
+  },
+  listening_timeline: {
+    message: state => listeningMessage(state as ListeningState),
+    satisfies: (task, response) => listeningFits(task as ListeningState, response as ListeningState),
+    claim: state => listeningFits(state as ListeningState, state as ListeningState),
+  },
   aac_board: {
     message: state => aacMessage(state as AacState),
     satisfies: (task, response) => aacFitsGoal(task as AacState, response as AacState),

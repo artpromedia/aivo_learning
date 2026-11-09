@@ -8,6 +8,9 @@ export * from "./echo-engine.js";
 export * from "./echo-model.js";
 export * from "./echo-generator.js";
 export * from "./echo-topic-map.js";
+export * from "./echo-language-engine.js";
+export * from "./echo-language-state.js";
+export * from "./echo-language-specs.js";
 
 export const echoTeachingDomain: TeachingDomainModule = {
   tutor: "echo",

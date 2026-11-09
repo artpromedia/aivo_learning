@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { DIRECTION_MISCONCEPTIONS, SEMANTIC_MISCONCEPTIONS, SENTENCE_MISCONCEPTIONS, LISTENING_MISCONCEPTIONS } from "./echo-language-engine.js";
+import { directionStateSchema, semanticStateSchema, sentenceStateSchema, listeningStateSchema } from "./echo-language-state.js";
 import { AAC_MISCONCEPTIONS, echoMessage, echoChoiceSatisfies, echoClaimHolds, type EchoFamilyId, type EchoModelKind } from "./echo-engine.js";
 
 const text = (max: number) => z.string().min(1).max(max);
@@ -16,6 +18,7 @@ export function echoSceneSchemaForKind<K extends EchoModelKind, F extends EchoFa
   const beat = z.object({ id: text(40), caption: text(280), why: text(200).optional(), state: stateSchema }).strict();
   const choice = z.object({ label: text(60), state: stateSchema, misconception: z.enum(misconceptions).optional() }).strict();
   const guided = z.object({ id: text(40), prompt: text(200), state: stateSchema, choices: z.array(choice).min(2).max(4), correct: z.number().int().nonnegative(), hints: z.array(text(200)).min(1).max(3), right: text(200) }).strict().superRefine((g, ctx) => {
+    if (!stateSchema.safeParse(g.state).success || g.choices.some(c => !stateSchema.safeParse(c.state).success)) return;
     const hits = g.choices.map((c, i) => echoChoiceSatisfies(kind, g.state, c) ? i : -1).filter(i => i >= 0);
     if (hits.length !== 1 || hits[0] !== g.correct) ctx.addIssue({ code: "custom", message: "Choice must match engine" });
     g.choices.forEach((c, i) => {
@@ -31,6 +34,7 @@ export function echoSceneSchemaForKind<K extends EchoModelKind, F extends EchoFa
   }).strict().superRefine((m, ctx) => {
     const fail = (message: string) => ctx.addIssue({ code: "custom", message });
     if (!m.guided || !m.misconception || !m.misconception.fresh) { fail("Guided, misconception and fresh tasks are required"); return; }
+    if ([...m.beats.map(b => b.state), m.misconception.state].some(state => !stateSchema.safeParse(state).success)) return;
     if (!m.beats.some(b => b.why)) fail("A key beat needs why");
     if (new Set(m.beats.map(b => b.id)).size !== m.beats.length) fail("Duplicate beat id");
     if (m.misconception.claimHolds !== echoClaimHolds(kind, m.misconception.state)) fail("Claim must match engine");
@@ -43,7 +47,12 @@ export function echoSceneSchemaForKind<K extends EchoModelKind, F extends EchoFa
   });
 }
 export const aacBoardModelSchema = echoSceneSchemaForKind("aac_board", "echo-01", aacStateSchema, AAC_MISCONCEPTIONS);
-export const ECHO_MODEL_SCHEMAS = [aacBoardModelSchema] as const;
-export const echoTeachingSegmentSchema = z.object({ version: z.literal("teaching-segment/v1"), segmentId: text(80), domain: z.literal("communication"), model: aacBoardModelSchema }).strict();
-export type EchoSceneModel = z.infer<typeof aacBoardModelSchema>;
+export const directionSceneModelSchema = echoSceneSchemaForKind("direction_scene", "echo-02", directionStateSchema, DIRECTION_MISCONCEPTIONS);
+export const semanticMapModelSchema = echoSceneSchemaForKind("semantic_map", "echo-03", semanticStateSchema, SEMANTIC_MISCONCEPTIONS);
+export const sentenceBuilderModelSchema = echoSceneSchemaForKind("sentence_builder", "echo-04", sentenceStateSchema, SENTENCE_MISCONCEPTIONS);
+export const listeningTimelineModelSchema = echoSceneSchemaForKind("listening_timeline", "echo-05", listeningStateSchema, LISTENING_MISCONCEPTIONS);
+export const ECHO_MODEL_SCHEMAS = [aacBoardModelSchema, directionSceneModelSchema, semanticMapModelSchema, sentenceBuilderModelSchema, listeningTimelineModelSchema] as const;
+export const echoModelSchema = z.union(ECHO_MODEL_SCHEMAS);
+export const echoTeachingSegmentSchema = z.object({ version: z.literal("teaching-segment/v1"), segmentId: text(80), domain: z.literal("communication"), model: echoModelSchema }).strict();
+export type EchoSceneModel = z.infer<typeof echoModelSchema>;
 export type EchoTeachingSegment = { version: "teaching-segment/v1"; segmentId: string; domain: "communication"; model: EchoSceneModel };

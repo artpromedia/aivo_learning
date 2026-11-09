@@ -3,14 +3,46 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslations } from "@mobile/i18n";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { aacMessage, type AacState } from "../../../../../../../packages/lesson-shell/src/teaching/domains/echo-engine";
+import { directionAction, directionMessage, directionResult, sentenceMessage, listeningEvidence, listeningMessage, type EchoLanguageState } from "../../../../../../../packages/lesson-shell/src/teaching/domains/echo-language-engine";
 
-export function EchoSceneView({ state, onPick, large }: { state: AacState; onPick?: (id: string) => void; large?: boolean }) {
+export function EchoSceneView({ state, onPick, large }: { state: AacState | EchoLanguageState; onPick?: (id: string) => void; large?: boolean }) {
   const t = useTranslations("learner.lesson.teaching.domains.echo");
+  if (!("cells" in state)) return <LanguageScene state={state} large={large} />;
   return <View style={s.board} testID="echo-scene" accessibilityLabel={t("board")}>
     <Text style={[s.text, large && s.large]}>{state.situation}</Text>
     <View style={s.grid}>{state.cells.map(cell => onPick ? <Pressable key={cell.id} style={s.cell} accessibilityRole="button" accessibilityLabel={cell.word} onPress={() => onPick(cell.id)}><Text style={[s.text, large && s.large]}>{cell.word}</Text></Pressable> : <View key={cell.id} style={s.cell}><Text style={[s.text, large && s.large]}>{cell.word}</Text></View>)}</View>
     <Text style={[s.text, large && s.large]} accessibilityLiveRegion="polite">{t("message")}: {aacMessage(state) || t("empty")}</Text>
   </View>;
+}
+function LanguageScene({ state, large }: { state: EchoLanguageState; large?: boolean }) {
+  const t = useTranslations("learner.lesson.teaching.domains.echo");
+  const style = [s.text, large && s.large];
+  const line = (text: string, key?: string | number) => <Text style={style} key={key}>{text}</Text>;
+  const title = "instructions" in state ? "directions" : "features" in state ? "semantic" : "units" in state ? "sentence" : "listening";
+  const frame = (content: React.ReactNode) => <View style={s.board} testID="echo-scene" accessibilityLabel={t(title)}>{line(t(title))}{line(state.situation)}{content}</View>;
+  if ("instructions" in state) return frame(<>
+    {line(`${t(state.connector === "first-then" ? "firstThen" : state.connector)}${state.connector === "if" ? `: ${t(state.condition ? "conditionMet" : "conditionNotMet")}` : ""}`)}
+    <View style={s.grid}>{directionResult(state).map(o => <View style={s.cell} key={o.id}>{line(`${o.name}: ${o.color}, ${t(o.size)}, ${o.position}`)}</View>)}</View>
+    {state.instructions.map((_, i) => line(`${i + 1}. ${directionAction(state, i)}`, i))}
+    <Text style={style} accessibilityLiveRegion="polite">{t("response")}: {state.question || state.selectedOrder.length ? directionMessage(state) : t("empty")}</Text>
+  </>);
+  if ("features" in state) return frame(<>
+    {line(`${state.targetWord} — ${t(state.relation === "category" ? "features" : state.relation)}`)}
+    {state.focus.map(key => line(`${t(key)}: ${state.features[key]}`, key))}
+    <View style={s.grid}>{state.candidates.map(candidate => <View style={s.cell} key={candidate.word}>{line(candidate.word)}{state.focus.map(key => line(`${t(key)}: ${candidate.features[key]}`, key))}</View>)}</View>
+    <Text style={style} accessibilityLiveRegion="polite">{t("response")}: {state.selectedWord ?? t("empty")}</Text>
+  </>);
+  if ("units" in state) return frame(<>
+    {line(`${t(state.time)} · ${t(state.number)}${state.connectorMeaning ? ` · ${t(state.connectorMeaning)}` : ""}`)}
+    <View style={s.grid}>{state.units.map(unit => <View key={unit.id} style={s.cell}>{line(unit.text)}</View>)}</View>
+    <Text style={style} accessibilityLiveRegion="polite">{t("response")}: {sentenceMessage(state) || t("empty")}</Text>
+  </>);
+  const evidence = state.selectedMeaning ? listeningEvidence(state, state.selectedMeaning) : [];
+  return frame(<>
+    {state.segments.map((segment, i) => <View style={s.cell} key={segment.id}>{line(`${i + 1}. ${segment.speaker}`)}{line(segment.text)}{line(t(segment.checked ? "checked" : "unchecked"))}</View>)}
+    <Text style={style} accessibilityLiveRegion="polite">{t("response")}: {listeningMessage(state) || t("empty")}</Text>
+    {state.selectedMeaning && line(`${t("evidence")}: ${evidence.length ? evidence.map(id => state.segments.find(s => s.id === id)!.speaker).join(", ") : t("empty")}`)}
+  </>);
 }
 const s = StyleSheet.create({
   board: { padding: 12, gap: 12, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, backgroundColor: C.bg },

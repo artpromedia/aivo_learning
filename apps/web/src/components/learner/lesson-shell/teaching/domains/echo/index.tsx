@@ -17,9 +17,9 @@ function restore(key: string | null | undefined): Cursor {
   return { stage: "model", beat: 0 };
 }
 export function EchoTeachingStudio(props: TeachingStudioProps) {
-  return (props.segment.model as { kind: string }).kind === "aac_board" ? <EchoAacPlayer {...props} /> : null;
+  return ["aac_board", "direction_scene", "semantic_map", "sentence_builder", "listening_timeline"].includes((props.segment.model as { kind: string }).kind) ? <EchoPlayer {...props} /> : null;
 }
-function EchoAacPlayer({ segment, interestSlug, largeText, reducedMotion, awaitingNext, cursorKey, onSpeak, onDone }: TeachingStudioProps) {
+function EchoPlayer({ segment, interestSlug, largeText, reducedMotion, awaitingNext, cursorKey, onSpeak, onDone }: TeachingStudioProps) {
   const t = useTranslations("learner.lesson.teaching");
   const e = useTranslations("learner.lesson.teaching.domains.echo");
   const model = segment.model as unknown as EchoSceneModel;
@@ -29,8 +29,8 @@ function EchoAacPlayer({ segment, interestSlug, largeText, reducedMotion, awaiti
   const [choice, setChoice] = React.useState<number | null>(null);
   const [claim, setClaim] = React.useState<boolean | null>(null);
   const [plain, setPlain] = React.useState(false);
-  const [mode, setMode] = React.useState<"aac" | "typed" | "spoken">("aac");
-  const [draft, setDraft] = React.useState<AacState>({ ...model.guided.state, selected: [] });
+  const [mode, setMode] = React.useState<"aac" | "typed" | "spoken">(model.kind === "aac_board" ? "aac" : "typed");
+  const [draft, setDraft] = React.useState<AacState | null>(model.kind === "aac_board" ? { ...model.guided.state, selected: [] } : null);
   const [participated, setParticipated] = React.useState(false);
   const acknowledged = React.useRef(false);
   const player = cursor.stage === "model" || cursor.stage === "reteach";
@@ -79,7 +79,7 @@ function EchoAacPlayer({ segment, interestSlug, largeText, reducedMotion, awaiti
     </>}
     {model.practice && <details><summary>{e("practice")}</summary><p>{model.practice.prompt}</p>
       <div className="flex flex-wrap gap-3">{model.practice.modes.map(m => <button type="button" aria-pressed={mode === m} key={m} onClick={() => setMode(m)}>{m === "aac" ? "AAC" : e(m)}</button>)}</div>
-      {mode === "aac" && <><EchoSceneView state={draft} onPick={id => setDraft({ ...draft, selected: [...draft.selected, id] })} /><button type="button" onClick={() => setDraft({ ...draft, selected: draft.selected.slice(0, -1) })}>{t("back")}</button><button type="button" onClick={() => setDraft({ ...draft, selected: [] })}>{e("clear")}</button></>}
+      {mode === "aac" && draft && <><EchoSceneView state={draft} onPick={id => setDraft({ ...draft, selected: [...draft.selected, id] })} /><button type="button" onClick={() => setDraft({ ...draft, selected: draft.selected.slice(0, -1) })}>{t("back")}</button><button type="button" onClick={() => setDraft({ ...draft, selected: [] })}>{e("clear")}</button></>}
       {mode === "typed" && <label>{e("typed")}<textarea className="w-full rounded border p-2" /></label>}
       {mode === "spoken" && <p>{e("noRecording")}</p>}
       <button type="button" onClick={() => setParticipated(true)}>{e("practised")}</button>{participated && <p role="status">{e("participation")}</p>}

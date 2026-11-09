@@ -9,9 +9,9 @@ import { ECHO_TOPIC_MAP, generateEchoTeachingSegment } from "../../../../../../.
 
 vi.mock("next-intl", () => ({ useTranslations: () => (key: string) => key }));
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-it("renders AAC, guides, reteaches and acknowledges without scoring", () => {
-  const row = ECHO_TOPIC_MAP.find(r => r.skillId === "aivo.speech.k.two-symbol-messages")!;
-  const segment = generateEchoTeachingSegment("aac_board", row.spec!, { segmentId: "web" })!;
+it.each(["aivo.speech.k.two-symbol-messages", "ccss.ela.k.sl.3", "asha.speech.k.vocabulary", "asha.speech.1.grammar", "ccss.ela.2.sl.2"])("renders and guides %s through a fresh unscored turn", skillId => {
+  const row = ECHO_TOPIC_MAP.find(r => r.skillId === skillId)!;
+  const segment = generateEchoTeachingSegment(row.kind!, row.spec!, { segmentId: "web" })!;
   const onDone = vi.fn();
   const host = document.createElement("div"); document.body.appendChild(host);
   const root = createRoot(host);
@@ -20,8 +20,9 @@ it("renders AAC, guides, reteaches and acknowledges without scoring", () => {
   const click = (selector: string) => act(() => { const node = host.querySelector(selector) as HTMLButtonElement; expect(node, selector).toBeTruthy(); node.click(); });
   const textButton = (text: string) => act(() => { const node = [...host.querySelectorAll("button")].find(b => b.textContent === text)!; expect(node).toBeTruthy(); node.click(); });
   expect(host.querySelector("[data-testid=echo-scene]")).toBeTruthy();
-  expect(host.textContent).toContain("train map"); textButton("plain"); expect(host.textContent).not.toContain("train map");
-  textButton("allSteps"); expect(host.textContent).toContain("want ball"); textButton("backToPlayer");
+  const bridge = row.kind === "aac_board" ? "train map" : "train route";
+  expect(host.textContent).toContain(bridge); textButton("plain"); expect(host.textContent).not.toContain(bridge);
+  textButton("allSteps"); expect(host.textContent).toContain(segment.model.beats[1]!.caption); textButton("backToPlayer");
   click("[data-testid=echo-next]"); click("[data-testid=echo-next]");
   click("[data-testid=echo-choice-0]"); expect(onDone).not.toHaveBeenCalled();
   click("[data-testid=echo-choice-1]"); click("[data-testid=echo-guided-next]");

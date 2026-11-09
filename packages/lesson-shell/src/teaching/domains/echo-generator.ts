@@ -1,6 +1,8 @@
 import type { AacState, CommunicationFunction, EchoModelKind } from "./echo-engine.js";
 import { aacFunction, aacMessage } from "./echo-engine.js";
 import { aacBoardModelSchema, type EchoSceneModel, type EchoTeachingSegment } from "./echo-model.js";
+import { generateEchoLanguageSegment } from "./echo-language-generator.js";
+import type { EchoLanguageSpec } from "./echo-language-specs.js";
 
 export interface AacExample {
   situation: string;
@@ -15,7 +17,7 @@ export interface EchoAacSpec {
   fresh: AacExample;
   why: string;
 }
-export type EchoSpec<K extends EchoModelKind = EchoModelKind> = K extends "aac_board" ? EchoAacSpec : never;
+export type EchoSpec<K extends EchoModelKind = EchoModelKind> = K extends "aac_board" ? EchoAacSpec : Extract<EchoLanguageSpec["kind"], K> extends never ? never : EchoLanguageSpec;
 
 function board(example: AacExample): AacState {
   const words = [...new Set([...example.words, ...example.alternative])];
@@ -28,7 +30,7 @@ function board(example: AacExample): AacState {
 function select(state: AacState, words: string[]): AacState {
   return { ...state, selected: words.map(word => state.cells.find(c => c.word === word)!.id) };
 }
-function task(example: AacExample, id: string): EchoSceneModel["guided"] {
+function task(example: AacExample, id: string): Extract<EchoSceneModel, { kind: "aac_board" }>["guided"] {
   const state = board(example);
   const target = select(state, example.words);
   const distractor = select(state, example.alternative);
@@ -42,7 +44,8 @@ function task(example: AacExample, id: string): EchoSceneModel["guided"] {
     right: `The board says “${aacMessage(target)}”. That gives the partner the message needed here.`,
   };
 }
-export function generateEchoTeachingSegment(kind: EchoModelKind, spec: EchoAacSpec, options: { segmentId: string; avoid?: readonly string[] }): EchoTeachingSegment | null {
+export function generateEchoTeachingSegment(kind: EchoModelKind, spec: EchoAacSpec | EchoLanguageSpec, options: { segmentId: string; avoid?: readonly string[] }): EchoTeachingSegment | null {
+  if ("kind" in spec) return kind === spec.kind ? generateEchoLanguageSegment(spec, options) : null;
   if (kind !== "aac_board") return null;
   const demoText = spec.demo.words.join(" ");
   const avoid = (options.avoid ?? []).map(token => token.trim().toLowerCase()).filter(Boolean);
