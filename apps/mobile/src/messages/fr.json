@@ -1059,7 +1059,16 @@
     "lesson": {
       "teaching": {
         "domains": {
-        "sage": {},
+        "sage": {
+          "englishStudy": "Étude des mots et de l’écrit en anglais",
+          "units": "Parties du mot",
+          "draftLabel": "Ton brouillon d’entraînement",
+          "localDraftNote": "Pour s’entraîner uniquement, sans envoi pour révision. La sauvegarde locale peut permettre de retrouver ce brouillon pendant cette session.",
+          "draftChecklist": "Relis ton brouillon",
+          "sourceLabel": "Source d’entraînement",
+          "beforeLabel": "Texte de départ",
+          "afterLabel": "Version travaillée"
+        },
         "spark": {},
         "atlas": {
           "studio": "Exemple guidé de géographie",

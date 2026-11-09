@@ -3662,7 +3662,16 @@
       "speakTapNote": "タップは{tutor}に、れんしゅうしたことをつたえます。ろくおんされた声ではありません。",
       "teaching": {
         "domains": {
-        "sage": {},
+        "sage": {
+          "englishStudy": "英語の単語と文字の学習",
+          "units": "単語の部分",
+          "draftLabel": "練習用の下書き",
+          "localDraftNote": "練習専用で、確認のために送信されません。端末内に保存できる場合は、このセッション中に下書きに戻れることがあります。",
+          "draftChecklist": "下書きを読み直そう",
+          "sourceLabel": "練習用の資料",
+          "beforeLabel": "はじめの文章",
+          "afterLabel": "作業後の例"
+        },
         "spark": {},
         "atlas": {
           "studio": "地理の解き方の例",

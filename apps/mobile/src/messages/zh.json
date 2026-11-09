@@ -1059,7 +1059,16 @@
     "lesson": {
       "teaching": {
         "domains": {
-        "sage": {},
+        "sage": {
+          "englishStudy": "英语单词与文字学习",
+          "units": "单词组成部分",
+          "draftLabel": "你的练习草稿",
+          "localDraftNote": "仅供练习，不会提交审核。如果可以在本地保存，你或许能在本次会话中返回这份草稿。",
+          "draftChecklist": "重读你的草稿",
+          "sourceLabel": "练习资料",
+          "beforeLabel": "初始文本",
+          "afterLabel": "处理后的示例"
+        },
         "spark": {},
         "atlas": {
           "studio": "地理讲解示例",

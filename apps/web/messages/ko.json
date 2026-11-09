@@ -3662,7 +3662,16 @@
       "speakTapNote": "탭은 {tutor}에게 연습했다고 알려 줘요. 녹음된 말소리는 아니에요.",
       "teaching": {
         "domains": {
-        "sage": {},
+        "sage": {
+          "englishStudy": "영어 단어와 글자 학습",
+          "units": "단어의 부분",
+          "draftLabel": "연습용 초안",
+          "localDraftNote": "연습용이며 검토를 위해 전송되지 않습니다. 로컬 저장이 가능하면 이 세션 중에 초안으로 돌아올 수 있습니다.",
+          "draftChecklist": "초안 다시 읽기",
+          "sourceLabel": "연습 자료",
+          "beforeLabel": "처음 글",
+          "afterLabel": "작업한 예시"
+        },
         "spark": {},
         "atlas": {
           "studio": "지리 풀이 예시",

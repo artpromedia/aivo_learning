@@ -3662,7 +3662,16 @@
       "speakTapNote": "Um toque avisa {tutor} que você praticou. Não é fala gravada.",
       "teaching": {
         "domains": {
-        "sage": {},
+        "sage": {
+          "englishStudy": "Estudo de palavras e escrita em inglês",
+          "units": "Partes da palavra",
+          "draftLabel": "Seu rascunho de prática",
+          "localDraftNote": "Apenas para praticar, sem envio para revisão. O salvamento local pode permitir que você volte a este rascunho durante esta sessão.",
+          "draftChecklist": "Releia seu rascunho",
+          "sourceLabel": "Fonte de prática",
+          "beforeLabel": "Texto inicial",
+          "afterLabel": "Versão trabalhada"
+        },
         "spark": {},
         "atlas": {
           "studio": "Exemplo resolvido de geografia",

@@ -1059,7 +1059,16 @@
     "lesson": {
       "teaching": {
         "domains": {
-        "sage": {},
+        "sage": {
+          "englishStudy": "Estudio de palabras y escritura en inglés",
+          "units": "Partes de la palabra",
+          "draftLabel": "Tu borrador de práctica",
+          "localDraftNote": "Solo para practicar; no se envía para revisión. El guardado local puede permitirte volver a este borrador durante esta sesión.",
+          "draftChecklist": "Relee tu borrador",
+          "sourceLabel": "Fuente de práctica",
+          "beforeLabel": "Texto inicial",
+          "afterLabel": "Versión trabajada"
+        },
         "spark": {},
         "atlas": {
           "studio": "Ejemplo resuelto de geografía",
