@@ -6,6 +6,7 @@ import { ATLAS_WORLD_FEATURES } from "./atlas-public-geography.js";
 import { atlasTopic, sortTopic, atlasFactSort, atlasWorldTopic, atlasContinentHemispheres } from "./atlas-topic-spec-builders.js";
 import { atlasDamChanges, atlasBoundaryCase, atlasSiteDecision, atlasComparison } from "./atlas-crosswalk-helpers.js";
 import { ATLAS_FAMILY_01 } from "./atlas-family-01.js";
+import { ATLAS_FAMILY_02_06 } from "./atlas-family-02-06.js";
 
 const early: Record<string, AtlasTopicSpec> = {
   "3.explain-dam-changes": atlasDamChanges(),
@@ -82,4 +83,4 @@ for (const [id, question] of Object.entries(questions)) {
   const spec = early[id]!;
   if (spec.kind === "atlas_place_sort") spec.states?.forEach(s => { s.question = question; });
 }
-export const ATLAS_AUTHORED_TOPICS: Readonly<Record<string, AtlasTopicSpec>> = Object.fromEntries(Object.entries({ ...early, ...ATLAS_FAMILY_01 }).map(([id, spec]) => [/^(?:\d+|k)\./.test(id) ? `aivo.geography.${id}` : id, spec]));
+export const ATLAS_AUTHORED_TOPICS: Readonly<Record<string, AtlasTopicSpec>> = Object.fromEntries(Object.entries({ ...early, ...ATLAS_FAMILY_01, ...ATLAS_FAMILY_02_06 }).map(([id, spec]) => [/^(?:\d+|k)\./.test(id) ? `aivo.geography.${id}` : id, spec]));

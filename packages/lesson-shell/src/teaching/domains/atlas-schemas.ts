@@ -2,10 +2,12 @@ import { z } from "zod";
 import { placeSortErrors } from "./atlas-place-sort.js";
 import { gridRangeCandidates, gridPlacement } from "./atlas-positioning.js";
 import { feedbackType } from "./atlas-flow-analysis.js";
+import { coordinateRoute, outsideBoundaryZones } from "./atlas-global-patterns.js";
 import { ATLAS_MODEL_KINDS, atlasAnswer, atlasStateSchemas, type AtlasModelKind, type AtlasStates, type AtlasFamilyId } from "./atlas-engines.js";
 
 export function atlasStateErrors<K extends AtlasModelKind>(kind: K, state: AtlasStates[K]): string[] {
   const errors: string[] = [];
+  if (kind === "atlas_lat_long") { const s = state as AtlasStates["atlas_lat_long"]; try { if (s.focus === "coordinate_route") coordinateRoute(s.points, s.routeCoordinates ?? []); if (s.focus === "belt_outlier") outsideBoundaryZones(s.points, s.boundaryZones ?? []); } catch (e) { errors.push((e as Error).message); } }
   const unique = (ids: string[]) => new Set(ids).size === ids.length;
   const refs = (ids: string[], ...values: string[]) => unique(ids) && values.every(id => ids.includes(id));
   switch (kind) {

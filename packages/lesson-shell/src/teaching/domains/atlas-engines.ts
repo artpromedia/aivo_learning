@@ -3,6 +3,7 @@ import { atlasPlaceSortStateSchema, placeSortAnswer } from "./atlas-place-sort.j
 import { atlasBeaconSchema, gridRangeCandidates, gridPlacement } from "./atlas-positioning.js";
 import { extentHemispheres } from "./atlas-public-geography.js";
 import { feedbackType } from "./atlas-flow-analysis.js";
+import { coordinateRoute, outsideBoundaryZones } from "./atlas-global-patterns.js";
 
 const text = z.string().min(1).max(60);
 const num = z.number().finite();
@@ -48,7 +49,9 @@ export const atlasStateSchemas = {
   }).strict(),
   atlas_route: withView(baseStateSchemas.atlas_route),
   atlas_lat_long: withView(baseStateSchemas.atlas_lat_long).extend({
-    focus: z.enum([...baseStateSchemas.atlas_lat_long.shape.focus.options, "named_place"]),
+    focus: z.enum([...baseStateSchemas.atlas_lat_long.shape.focus.options, "named_place", "coordinate_route", "belt_outlier"]),
+    routeCoordinates: z.array(z.object({ lat: num.min(-90).max(90), lon: num.min(-180).max(180) }).strict()).min(4).max(6).optional(),
+    boundaryZones: z.array(z.object({ south: num.min(-90).max(90), north: num.min(-90).max(90), west: num.min(-180).max(180), east: num.min(-180).max(180) }).strict()).min(1).max(8).optional(),
     coordinateMode: z.enum(["graticule", "continuous"]).optional(),
     /** A world outline is required behind the graticule for public place tasks. */
     baseMap: z.enum(["graticule", "world"]).optional(),
@@ -158,6 +161,8 @@ export function atlasAnswer<K extends AtlasModelKind>(kind: K, state: AtlasState
   if (kind === "atlas_lat_long") {
     const s = state as AtlasStates["atlas_lat_long"], point = s.points.find(p => p.id === s.to)!;
     if (s.focus === "named_place") return point.name;
+    if (s.focus === "coordinate_route") return coordinateRoute(s.points, s.routeCoordinates ?? []);
+    if (s.focus === "belt_outlier") return outsideBoundaryZones(s.points, s.boundaryZones ?? []);
     if (s.focus === "hemisphere" && point.extent) return extentHemispheres(point.extent);
   }
   if (kind === "atlas_grid_map" && state.focus === "gps_trilateration") {

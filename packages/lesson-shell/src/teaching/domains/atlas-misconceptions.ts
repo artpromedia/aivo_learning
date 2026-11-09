@@ -109,6 +109,8 @@ function coordinateMistakes(s: AtlasStates["atlas_lat_long"]): AtlasDistractor[]
   function last_label_assumed() { return mistake("last_label_assumed", s.points.at(-1)!.name); }
   function middle_label_assumed() { return mistake("middle_label_assumed", s.points[Math.floor(s.points.length / 2)]!.name); }
   switch (s.focus) {
+    case "coordinate_route": { const names = s.routeCoordinates!.map(p => s.points.find(q => q.lat === p.lat && q.lon === p.lon)!.name); return [{ misconceptionId: "route_order_reversed", label: [...names].reverse().join(" → "), reasoning: "The final waypoint must be the starting point, so travel order runs backwards." }, { misconceptionId: "first_two_stops_swapped", label: [names[1], names[0], ...names.slice(2)].join(" → "), reasoning: "The first two waypoints are interchangeable because both appear on the same map." }]; }
+    case "belt_outlier": return [{ misconceptionId: "east_means_outside", label: s.points[0]!.name, reasoning: "An eastern longitude puts an event outside every Pacific boundary belt." }, { misconceptionId: "north_means_outside", label: s.points[1]!.name, reasoning: "A northern latitude puts an event outside the Pacific boundary belt." }];
     case "named_place": return [first_label_assumed(), last_label_assumed(), middle_label_assumed(), ...s.points.map(p => mistake("nearby_label_assumed", p.name))];
     case "hemisphere": return [sign_reversed(), latitude_sign_reversed()];
     case "locate_point": return [...(Math.abs(b.lon) <= 90 ? [coordinates_swapped()] : []), coordinate_directions_reversed(), reference_coordinates()];
