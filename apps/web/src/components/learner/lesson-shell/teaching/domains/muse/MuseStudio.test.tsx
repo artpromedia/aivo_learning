@@ -1,3 +1,4 @@
+import { TeachingTelemetryProvider } from "../../TeachingTelemetry";
 // @vitest-environment jsdom
 import { museGuidedParticipation } from "./MuseEvidence";
 import * as React from "react";
@@ -152,4 +153,47 @@ it("classifies local guided records as participation without inventing a worked 
   for (const id of ["guided", "fresh"]) {
     expect(museGuidedParticipation({ id, stage: "guided", purpose: "practice" })).toEqual({ taskId: id, stage: "guided", purpose: "practice", kind: "participation", masteryEligible: false, practice: null });
   }
+});
+
+for (const provided of [false, true]) it(`telemetry provider ${provided}: emits one unscored event per action, or no events without a provider`, () => {
+  const segment = generateMuseSegment({ kind: "composition_canvas", focus: "overlap", scenario: "garden", gradeBand: "35" }, { segmentId: "muse-events" })!;
+  const m = segment.model as unknown as DisplayModel, send = vi.fn();
+  const studio = <MuseStudio segment={segment} tutor={getTutorShell("muse")!} reducedMotion interestSlug={null} largeText={false} awaitingNext={false} onDone={() => {}} />;
+  const tree = provided ? <TeachingTelemetryProvider stepId="art-step" onTeachingEvent={send}>{studio}</TeachingTelemetryProvider> : studio;
+  host = document.createElement("div"); document.body.append(host); root = createRoot(host); act(() => root.render(<React.StrictMode>{tree}</React.StrictMode>)); const press = click; const has = q;
+  const events = (name: string) => send.mock.calls.filter(args => args[0] === name);
+  expect(events("teaching_beat_viewed")).toHaveLength(provided ? 1 : 0);
+  while (has("teaching-next")) press("teaching-next");
+  press("teaching-skip");
+  press(`teaching-choice-${(m.guided.correct + 1) % 3}`);
+  press(`teaching-choice-${m.guided.correct}`);
+  press("teaching-guided-next");
+  press("teaching-claim-no"); press("teaching-claim-yes"); press("teaching-reteach");
+  while (has("teaching-next")) press("teaching-next");
+  press("teaching-your-turn");
+  press(`teaching-choice-${m.misconception.fresh.correct}`);
+  if (!provided) { expect(send).not.toHaveBeenCalled(); return; }
+  expect(events("teaching_skipped")).toEqual([["teaching_skipped", "art-step", { segmentId: segment.segmentId, stage: "model" }]]);
+  expect(events("teaching_guided_attempt").map(args => args[2])).toEqual([
+    { segmentId: segment.segmentId, taskId: m.guided.id, pickedCount: 1, correct: false, hintIndex: 1 },
+    { segmentId: segment.segmentId, taskId: m.guided.id, pickedCount: 1, correct: true, hintIndex: 1 },
+    { segmentId: segment.segmentId, taskId: m.misconception.fresh.id, pickedCount: 1, correct: true, hintIndex: 0 },
+  ]);
+  expect(events("teaching_misconception_answered").map(args => args[2].correct)).toEqual([!m.misconception.claimHolds, m.misconception.claimHolds]);
+  expect(events("teaching_reteach_viewed")).toHaveLength(1);
+  const views = events("teaching_beat_viewed").map(args => args[2]);
+  expect(views.map(p => p.beatId)).toEqual([...m.beats, ...m.misconception.reteach].map(b => b.id));
+  expect(views.map(p => p.beat)).toEqual(views.map((_, index) => index));
+  expect(send.mock.calls.every(args => args[1] === "art-step")).toBe(true);
+  expect(JSON.stringify(send.mock.calls)).not.toMatch(/mastery|score|reflection/);
+});
+it("reports every static model and reteach beat once without double counting the current beat", () => {
+  const segment = generateMuseSegment({ kind: "composition_canvas", focus: "overlap", scenario: "garden", gradeBand: "35" }, { segmentId: "muse-static-events" })!;
+  const m = segment.model as unknown as DisplayModel, send = vi.fn();
+  const tree = <TeachingTelemetryProvider stepId="static-step" onTeachingEvent={send}><MuseStudio segment={segment} tutor={getTutorShell("muse")!} reducedMotion interestSlug={null} largeText={false} awaitingNext={false} onDone={() => {}} /></TeachingTelemetryProvider>;
+  host = document.createElement("div"); document.body.append(host); root = createRoot(host); act(() => root.render(tree)); act(() => (Array.from(host.querySelectorAll("button")).find(b => b.textContent === "See all steps")!).click());
+  const views = send.mock.calls.filter(args => args[0] === "teaching_beat_viewed");
+  expect(views).toHaveLength(m.beats.length + m.misconception.reteach.length);
+  expect(new Set(views.map(args => args[2].beat)).size).toBe(views.length);
+  expect(send.mock.calls.filter(args => args[0] === "teaching_reteach_viewed")).toHaveLength(1);
 });

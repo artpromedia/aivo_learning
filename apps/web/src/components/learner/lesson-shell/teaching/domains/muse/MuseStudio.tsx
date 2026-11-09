@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { museGuidedParticipation } from "./MuseEvidence";
+import { useTeachingTelemetry } from "../../TeachingTelemetry";
 import { useTranslations } from "next-intl";
 import { useMediaFlag } from "@/hooks/useMediaFlag";
 import type { TeachingStudioProps } from "../../TeachingStudio";
@@ -12,6 +13,7 @@ const stages: Stage[] = ["model", "guided", "misconception", "reteach", "fresh",
 export function MuseStudio({ segment, tutor, interestSlug, largeText, reducedMotion, awaitingNext, cursorKey, onSpeak, onDone }: TeachingStudioProps) {
   const t = useTranslations("learner.lesson.teaching"), s = useTranslations("learner.lesson.teaching.domains.muse");
   const model = segment.model as unknown as DisplayModel;
+  const telemetry = useTeachingTelemetry();
   const [cursor, setCursor] = React.useState<{ stage: Stage; beat: number }>(() => {
     try {
       const saved = JSON.parse(cursorKey ? window.sessionStorage.getItem(cursorKey) ?? "null" : "null");
@@ -35,6 +37,18 @@ export function MuseStudio({ segment, tutor, interestSlug, largeText, reducedMot
   const move = (stage: Stage, beat = 0) => { setCursor({ stage, beat }); setPick(null); setClaim(null); setFails(0); setPlaying(false); };
   const beats = cursor.stage === "reteach" ? model.misconception.reteach : model.beats;
   const inPlayer = cursor.stage === "model" || cursor.stage === "reteach", beat = beats[cursor.beat]!;
+  React.useEffect(() => {
+    const view = (b: DisplayModel["beats"][number], index: number, stage: "model" | "reteach") => telemetry.beatViewed({ segmentId: segment.segmentId, beat: index + (stage === "reteach" ? model.beats.length : 0), beatId: b.id, stage });
+    if (showAll) {
+      model.beats.forEach((b, index) => view(b, index, "model"));
+      model.misconception.reteach.forEach((b, index) => view(b, index, "reteach"));
+    } else if (inPlayer) view(beat, cursor.beat, cursor.stage as "model" | "reteach");
+  }, [showAll, inPlayer, beat, cursor.beat, cursor.stage, model, segment.segmentId, telemetry]);
+  const reteachShown = showAll || cursor.stage === "reteach", wasReteaching = React.useRef(false);
+  React.useEffect(() => {
+    if (reteachShown && !wasReteaching.current) telemetry.reteachViewed({ segmentId: segment.segmentId, taskId: model.guided.id });
+    wasReteaching.current = reteachShown;
+  }, [reteachShown, segment.segmentId, model.guided.id, telemetry]);
   React.useEffect(() => { if (cursorKey) try { window.sessionStorage.setItem(cursorKey, JSON.stringify(cursor)); } catch { /* memory-only resume */ } }, [cursor, cursorKey]);
   React.useEffect(() => {
     if (!playing || reduced || !inPlayer || cursor.beat >= beats.length - 1) { setPlaying(false); return; }
@@ -55,19 +69,19 @@ export function MuseStudio({ segment, tutor, interestSlug, largeText, reducedMot
         {onSpeak && button(t("hearStep"), () => onSpeak(realize(beat.caption)))}
         {button(t("allSteps"), () => { setPlaying(false); setShowAll(true); })}
         {cursor.beat < beats.length - 1 ? button(t("next"), () => move(cursor.stage, cursor.beat + 1), "teaching-next") : button(t(cursor.stage === "model" ? "yourTurn" : "tryNewOne"), () => move(cursor.stage === "model" ? "guided" : "fresh"), "teaching-your-turn")}
-        {cursor.stage === "model" && button(t("skipToTurn"), () => move("guided"), "teaching-skip")}
+        {cursor.stage === "model" && button(t("skipToTurn"), () => { telemetry.skipped({ segmentId: segment.segmentId, stage: "model" }); move("guided"); }, "teaching-skip")}
       </div>
     </> : cursor.stage === "guided" || cursor.stage === "fresh" ? (() => {
       const task = cursor.stage === "guided" ? model.guided : model.misconception.fresh;
       const right = pick === task.correct;
       return <><p>{format(task.prompt, task.state)}</p><MuseStateView focus={model.focus} state={display(task.state)} task />
-        <div className="grid gap-2">{task.choices.map((c, i) => <React.Fragment key={i}>{button(realize(c.label), () => { setPick(i); if (i !== task.correct) setFails(n => n + 1); }, `teaching-choice-${i}`, right, task.state)}</React.Fragment>)}</div>
+        <div className="grid gap-2">{task.choices.map((c, i) => <React.Fragment key={i}>{button(realize(c.label), () => { telemetry.guidedAttempt({ segmentId: segment.segmentId, taskId: task.id, pickedCount: 1, correct: i === task.correct, hintIndex: Math.min(fails + (i === task.correct ? 0 : 1), task.hints.length) }); setPick(i); if (i !== task.correct) setFails(n => n + 1); }, `teaching-choice-${i}`, right, task.state)}</React.Fragment>)}</div>
         {pick !== null && <p role="status" data-testid={right ? "teaching-guided-right" : "teaching-hint"}>{format(right ? task.right : task.choices[pick]!.feedback ?? "", task.state)} {right ? t("practiceNote") : format(task.hints[Math.min(fails - 1, task.hints.length - 1)]!, task.state)}</p>}
         {button(t("next"), () => move(cursor.stage === "guided" ? "misconception" : "create"), "teaching-guided-next", !right)}
       </>;
     })() : cursor.stage === "misconception" ? <>
       <p>{format(model.misconception.prompt, model.misconception.state)}</p><MuseStateView focus={model.focus} state={display(model.misconception.state)} task />
-      <div className="flex flex-wrap gap-2">{button(t("yesItIs"), () => setClaim(true), "teaching-claim-yes")}{button(t("noItIsNot"), () => setClaim(false), "teaching-claim-no")}</div>
+      <div className="flex flex-wrap gap-2">{button(t("yesItIs"), () => { telemetry.misconceptionAnswered({ segmentId: segment.segmentId, correct: model.misconception.claimHolds }); setClaim(true); }, "teaching-claim-yes")}{button(t("noItIsNot"), () => { telemetry.misconceptionAnswered({ segmentId: segment.segmentId, correct: !model.misconception.claimHolds }); setClaim(false); }, "teaching-claim-no")}</div>
       {claim !== null && <p role="status">{format(claim ? model.misconception.feedbackYes : model.misconception.feedbackNo, model.misconception.state)}</p>}
       {button(t("showWhy"), () => move("reteach"), "teaching-reteach", claim === null)}
     </> : cursor.stage === "create" ? <>

@@ -1,5 +1,6 @@
 import * as React from "react";
 import { museGuidedParticipation } from "./MuseEvidence";
+import { useTeachingTelemetry, type TeachingCursorProps } from "../../TeachingTelemetry";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useTranslations } from "@mobile/i18n";
 import { C, FONT, RADIUS } from "@mobile/theme";
@@ -9,12 +10,19 @@ import { MuseStateView, type DisplayModel, type MuseState } from "./MuseStateVie
 
 type Stage = "model" | "guided" | "misconception" | "reteach" | "fresh" | "create" | "done";
 interface Cursor { stage: Stage; beat: number }
+const stages: readonly string[] = ["model", "guided", "misconception", "reteach", "fresh", "create", "done"];
+function restoreCursor(value: TeachingCursorProps["initialCursor"], model: DisplayModel): Cursor | null {
+  if (!value || !stages.includes(value.stage) || !Number.isInteger(value.beat)) return null;
+  const last = value.stage === "reteach" ? model.misconception.reteach.length - 1 : value.stage === "model" ? model.beats.length - 1 : 0;
+  return { stage: value.stage as Stage, beat: Math.max(0, Math.min(value.beat, last)) };
+}
 const ARTIFACTS = new Map<string, { pick: string; reflection: string; guidedEvidence: ReturnType<typeof museGuidedParticipation>[]; state?: MuseState }>();
 const CURSORS = new Map<string, Cursor>();
-export function MuseStudioNative({ segment, tutorName, interestSlug, large, awaitingNext, cursorKey, onDone }: TeachingStudioNativeProps) {
+export function MuseStudioNative({ segment, tutorName, interestSlug, large, awaitingNext, cursorKey, initialCursor, onCursorChange, onDone }: TeachingStudioNativeProps & TeachingCursorProps) {
   const t = useTranslations("learner.lesson.teaching"), s = useTranslations("learner.lesson.teaching.domains.muse");
   const model = segment.model as unknown as DisplayModel;
-  const [cursor, setCursor] = React.useState<Cursor>(() => cursorKey && CURSORS.get(cursorKey) || { stage: "model", beat: 0 });
+  const telemetry = useTeachingTelemetry();
+  const [cursor, setCursor] = React.useState<Cursor>(() => restoreCursor(initialCursor, model) ?? restoreCursor(cursorKey ? CURSORS.get(cursorKey) : null, model) ?? { stage: "model", beat: 0 });
   const [plain, setPlain] = React.useState(false), [showAll, setShowAll] = React.useState(false);
   const [pick, setPick] = React.useState<number | null>(null), [fails, setFails] = React.useState(0), [claim, setClaim] = React.useState<boolean | null>(null);
   const [artifactPick, setArtifactPick] = React.useState<string | null>(null), [reflection, setReflection] = React.useState(""), [saved, setSaved] = React.useState(false);
@@ -27,6 +35,21 @@ export function MuseStudioNative({ segment, tutorName, interestSlug, large, awai
   const move = (stage: Stage, beat = 0) => { const next = { stage, beat }; setCursor(next); if (cursorKey) CURSORS.set(cursorKey, next); setPick(null); setClaim(null); setFails(0); };
   const beats = cursor.stage === "reteach" ? model.misconception.reteach : model.beats;
   const inPlayer = cursor.stage === "model" || cursor.stage === "reteach", beat = beats[cursor.beat]!;
+  React.useEffect(() => {
+    const view = (b: DisplayModel["beats"][number], index: number, stage: "model" | "reteach") => telemetry.beatViewed({ segmentId: segment.segmentId, beat: index + (stage === "reteach" ? model.beats.length : 0), beatId: b.id, stage });
+    if (showAll) {
+      model.beats.forEach((b, index) => view(b, index, "model"));
+      model.misconception.reteach.forEach((b, index) => view(b, index, "reteach"));
+    } else if (inPlayer) view(beat, cursor.beat, cursor.stage as "model" | "reteach");
+  }, [showAll, inPlayer, beat, cursor.beat, cursor.stage, model, segment.segmentId, telemetry]);
+  const reteachShown = showAll || cursor.stage === "reteach", wasReteaching = React.useRef(false);
+  React.useEffect(() => {
+    if (reteachShown && !wasReteaching.current) telemetry.reteachViewed({ segmentId: segment.segmentId, taskId: model.guided.id });
+    wasReteaching.current = reteachShown;
+  }, [reteachShown, segment.segmentId, model.guided.id, telemetry]);
+  const reportCursor = React.useRef(onCursorChange);
+  reportCursor.current = onCursorChange;
+  React.useEffect(() => { reportCursor.current?.(cursor); }, [cursor]);
   const body = [styles.body, large && styles.large];
   const button = (label: string, fn: () => void, testID?: string, disabled = false, state?: DisplayModel["guided"]["state"]) => <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} onPress={fn} testID={testID} disabled={disabled} style={[styles.button, disabled && styles.disabled]}><Text style={body}>{state ? format(label, state) : label}</Text></Pressable>;
   return <View style={styles.wrap} testID={showAll ? "teaching-static" : `teaching-studio-${cursor.stage}${inPlayer ? `-${beat.id}` : cursor.stage === "guided" || cursor.stage === "fresh" ? `-${cursor.stage}` : ""}`}>
@@ -41,19 +64,19 @@ export function MuseStudioNative({ segment, tutorName, interestSlug, large, awai
         {button(t("hearStep"), () => speak(realize(beat.caption)))}
         {button(t("allSteps"), () => setShowAll(true))}
         {cursor.beat < beats.length - 1 ? button(t("next"), () => move(cursor.stage, cursor.beat + 1), "teaching-next") : button(t(cursor.stage === "model" ? "yourTurn" : "tryNewOne"), () => move(cursor.stage === "model" ? "guided" : "fresh"), "teaching-your-turn")}
-        {cursor.stage === "model" && button(t("skipToTurn"), () => move("guided"), "teaching-skip")}
+        {cursor.stage === "model" && button(t("skipToTurn"), () => { telemetry.skipped({ segmentId: segment.segmentId, stage: "model" }); move("guided"); }, "teaching-skip")}
       </View>
     </> : cursor.stage === "guided" || cursor.stage === "fresh" ? (() => {
       const task = cursor.stage === "guided" ? model.guided : model.misconception.fresh;
       const right = pick === task.correct;
       return <><Text style={body}>{format(task.prompt, task.state)}</Text><MuseStateView focus={model.focus} state={display(task.state)} task large={large} />
-        {task.choices.map((c, i) => <React.Fragment key={i}>{button(realize(c.label), () => { setPick(i); if (i !== task.correct) setFails(n => n + 1); }, `teaching-choice-${i}`, right, task.state)}</React.Fragment>)}
+        {task.choices.map((c, i) => <React.Fragment key={i}>{button(realize(c.label), () => { telemetry.guidedAttempt({ segmentId: segment.segmentId, taskId: task.id, pickedCount: 1, correct: i === task.correct, hintIndex: Math.min(fails + (i === task.correct ? 0 : 1), task.hints.length) }); setPick(i); if (i !== task.correct) setFails(n => n + 1); }, `teaching-choice-${i}`, right, task.state)}</React.Fragment>)}
         {pick !== null && <Text style={body} accessibilityLiveRegion="polite" testID={right ? "teaching-guided-right" : "teaching-hint"}>{format(right ? task.right : task.choices[pick]!.feedback ?? "", task.state)} {right ? t("practiceNote") : format(task.hints[Math.min(fails - 1, task.hints.length - 1)]!, task.state)}</Text>}
         {button(t("next"), () => move(cursor.stage === "guided" ? "misconception" : "create"), "teaching-guided-next", !right)}
       </>;
     })() : cursor.stage === "misconception" ? <>
       <Text style={body}>{format(model.misconception.prompt, model.misconception.state)}</Text><MuseStateView focus={model.focus} state={display(model.misconception.state)} task large={large} />
-      <View style={styles.row}>{button(t("yesItIs"), () => setClaim(true), "teaching-claim-yes")}{button(t("noItIsNot"), () => setClaim(false), "teaching-claim-no")}</View>
+      <View style={styles.row}>{button(t("yesItIs"), () => { telemetry.misconceptionAnswered({ segmentId: segment.segmentId, correct: model.misconception.claimHolds }); setClaim(true); }, "teaching-claim-yes")}{button(t("noItIsNot"), () => { telemetry.misconceptionAnswered({ segmentId: segment.segmentId, correct: !model.misconception.claimHolds }); setClaim(false); }, "teaching-claim-no")}</View>
       {claim !== null && <Text style={body} accessibilityLiveRegion="polite">{format(claim ? model.misconception.feedbackYes : model.misconception.feedbackNo, model.misconception.state)}</Text>}
       {button(t("showWhy"), () => move("reteach"), "teaching-reteach", claim === null)}
     </> : cursor.stage === "create" ? <>

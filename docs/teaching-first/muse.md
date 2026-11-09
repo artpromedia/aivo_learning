@@ -53,14 +53,14 @@ The examples teach consent, restricted-use checks and withdrawal rights. They ar
 
 ## Shared integration status
 
-All 14 studios share the same integration boundary:
+All 14 studios consume the shared `useTeachingTelemetry()` hook through their common web/native MUSE studio. It records each displayed model/reteach beat (including static all-steps), each guided/fresh check with a single picked choice, correctness and hints shown, misconception answers, reteach entry and explicit skip-to-turn actions. Calls without a provider are no-ops. Reteach beat numbers are offset after model beats so the shared provider's `(segmentId, beat)` debounce does not collapse different beats. Native `TeachingCursorProps` restore a supplied stage/beat before app-session memory; invalid stages/non-integer beats fail safely and out-of-range beats are clamped. Each cursor change is forwarded once through `onCursorChange`, without duplicating the shared wrapper's cursor events.
 
 | Studios | Server interaction telemetry | Native cursor props |
 | --- | --- | --- |
-| composition_canvas, color_lab | pending shared hook | pending shared hook |
-| drawing_stages, paint_layers, collage_board, print_matrix | pending shared hook | pending shared hook |
-| form_builder, weave_loom, frame_sequence, layout_hierarchy, plan_model | pending shared hook | pending shared hook |
-| artwork_context, critique_board, portfolio_curation | pending shared hook | pending shared hook |
+| composition_canvas, color_lab | delivered: shared hook | delivered: stage/beat restore and change callback |
+| drawing_stages, paint_layers, collage_board, print_matrix | delivered: shared hook | delivered: stage/beat restore and change callback |
+| form_builder, weave_loom, frame_sequence, layout_hierarchy, plan_model | delivered: shared hook | delivered: stage/beat restore and change callback |
+| artwork_context, critique_board, portfolio_curation | delivered: shared hook | delivered: stage/beat restore and change callback |
 
 The existing segment-realization guard suppresses client theme/plain replacement when server realization metadata is supplied. **Lesson-level realization lock remains pending shared-owner forwarding:** MUSE-owned props receive a segment and interest slug, not `lesson.teaching.realization`. Web/native shared wrappers must forward an explicit lock if that lesson-level condition is to be honored without guessing. No shared runtime, program/wire, worked-model or lesson-shell files are manually changed by MUSE.
 
@@ -71,7 +71,7 @@ The existing segment-realization guard suppresses client theme/plain replacement
 | Durable artifacts, secure teacher delivery and cross-device resume | Learning platform/artifact API owners: provide authenticated storage and retention contracts. |
 | Real sharing, consent changes, revocation and display permissions | Privacy/product and sharing API owners: define audience authorization and withdrawal semantics before exposing publication controls. |
 | Native durable local storage and resume | Mobile platform owners: provide persistence and recovery contracts beyond app-session memory. |
-| Server telemetry and native cursor forwarding | Shared teaching-runtime owners: publish the shared hook/cursor adapter; MUSE then consumes it without creating another hook. |
+| Server telemetry and native cursor forwarding | Delivered using the shared teaching-runtime provider/hook and native cursor adapter. Runtime owners continue to own event delivery, durable server storage and cross-device synchronization. |
 | Full lesson realization lock | Shared web/native teaching-wrapper owners: forward the lesson-level server lock through supported props. Existing segment guard remains active. |
 | Physical media/tool control, material compatibility, stability, finishing and venue accessibility | Curriculum/assessment and qualified educators: provide accessible physical observation and safety review. No screen result certifies these. |
 | Historical/cultural breadth and reliable community-informed interpretation | Art curriculum and cultural/community reviewers: qualify sources and expand beyond bounded fictional exercises and the three attributed descriptions. |
