@@ -4,7 +4,7 @@ import { teachingSegmentSchema, isRenderableTeachingSegment } from "../../src/te
 import { generateSageSegment, sageModel } from "../../src/teaching/domains/sage-generators.js";
 import { SAGE_TOPIC_MAP, resolveSageTopic } from "../../src/teaching/domains/sage-topic-map.js";
 import { SAGE_KINDS } from "../../src/teaching/domains/sage-engine.js";
-import { sageCopyIssues } from "../../src/teaching/domains/sage-copy-lint.js";
+import { sageCopyIssues, sageWhyIssues } from "../../src/teaching/domains/sage-copy-lint.js";
 
 export const PENDING_KINDS = new Set<string>();
 
@@ -12,6 +12,12 @@ export function lintSageCopy(segment: NonNullable<ReturnType<typeof generateSage
   const model = sageModel(segment);
   const tasks = [model.guided, model.misconception.fresh];
   const beats = [...model.beats, ...model.misconception.reteach];
+  expect(sageWhyIssues(beats)).toEqual([]);
+  for (const state of [...beats.map((beat) => beat.state), ...tasks.map((task) => task.state), ...(model.themes?.map((theme) => theme.state) ?? [])]) {
+    const board = state.board;
+    const displayed = [...(state.passages?.flatMap((passage) => [passage.title, ...passage.sentences]) ?? []), ...(board ? [board.heading, board.goal ?? "", ...board.rows.flatMap((row) => [row.label, row.text]), ...board.checklist, board.before ?? "", board.after ?? "", board.source?.title ?? "", board.source?.quote ?? ""] : [])];
+    for (const text of displayed) expect(sageCopyIssues(text)).toEqual([]);
+  }
   const copy = [...beats.flatMap((beat) => [beat.caption, beat.why ?? ""]), ...tasks.flatMap((task) => [task.prompt, task.right, ...task.hints, ...task.choices.map((choice) => choice.label)]), model.misconception.prompt, model.misconception.feedbackYes, model.misconception.feedbackNo];
   for (const text of copy) {
     expect(text).not.toMatch(/undefined|NaN|\[object|READ-\d|WRITE-\d|[a-z]_[a-z]|\b[a-z]+[A-Z][a-z]+\b|\b(?:score|points|mastered)\b/);

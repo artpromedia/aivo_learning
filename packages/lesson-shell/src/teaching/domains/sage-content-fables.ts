@@ -21,5 +21,5 @@ const tales: Record<string, [string, string, string]> = {
 export function sageFable(id: string): SagePassage {
   const sentences = tales[id];
   if (!sentences) throw new Error("Missing original fable counterpart");
-  return { title: "An original SAGE fable", sentences: [...sentences] };
+  return { title: "An original fable", sentences: [...sentences] };
 }

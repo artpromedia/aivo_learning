@@ -4,11 +4,13 @@ import { SAGE_KINDS, type SageKind, type SageState } from "../../src/teaching/do
 import { SAGE_LETTERS } from "../../src/teaching/domains/sage-content-writing.js";
 import { generateSageSegment, sageModel } from "../../src/teaching/domains/sage-generators.js";
 import { sageSceneSchemaForKind } from "../../src/teaching/domains/sage-schema.js";
-import { applyRevision, assemblePlan, revisionDiff, sentenceComplete, SAGE_WRITING_MODES, writingBoard, writingDraftSeed, writingQuestion } from "../../src/teaching/domains/sage-writing-engine.js";
-import { sageCopyIssues } from "../../src/teaching/domains/sage-copy-lint.js";
+import { applyRevision, assemblePlan, revisionDiff, sentenceComplete, singularPresent, SAGE_WRITING_MODES, writingBoard, writingDraftSeed, writingQuestion } from "../../src/teaching/domains/sage-writing-engine.js";
+import { sageCopyIssues, sageWhyIssues } from "../../src/teaching/domains/sage-copy-lint.js";
+import { bandPlan, writingGradeBand } from "../../src/teaching/domains/sage-content-writing-bands.js";
+import { SAGE_TOPIC_MAP } from "../../src/teaching/domains/sage-topic-map.js";
 
 const family = (kind: string, mode: string) => kind === "letter_formation" ? "WRITE-01" : kind === "sentence_builder" ? "WRITE-03" : kind === "revision_lab" ? "WRITE-12" : ({ plan: "WRITE-04", narrative: "WRITE-05", informational: "WRITE-06", procedural: "WRITE-06", opinion: "WRITE-07", argument: "WRITE-07", poetry: "WRITE-08", script: "WRITE-08", source_use: "WRITE-09", source_quote: "WRITE-09", source_paraphrase: "WRITE-09", source_citation: "WRITE-09", functional: "WRITE-10", multimodal: "WRITE-11" } as Record<string, string>)[mode]!;
-const cases = Object.entries(SAGE_WRITING_MODES).flatMap(([kind, modes]) => modes.flatMap((mode) => [0, 1, 2].flatMap((variant) => ["1", "11"].map((grade) => ({ kind, mode, variant, grade })))));
+const cases = Object.entries(SAGE_WRITING_MODES).flatMap(([kind, modes]) => modes.flatMap((mode) => [0, 1, 2].flatMap((variant) => ["1", "4", "7", "11"].map((grade) => ({ kind, mode, variant, grade })))));
 
 describe("Sage writing studios", () => {
   it.each(cases)("derives $kind/$mode example $variant at grade $grade", ({ kind, mode, variant, grade }) => {
@@ -17,6 +19,7 @@ describe("Sage writing studios", () => {
     expect(teachingSegmentSchema.safeParse(segment).success).toBe(true);
     expect(isRenderableTeachingSegment(segment, SAGE_KINDS)).toBe(true);
     const model = sageModel(segment!);
+    expect(sageWhyIssues([...model.beats, ...model.misconception.reteach])).toEqual([]);
     const copy = [...model.beats, ...model.misconception.reteach].flatMap((beat) => [beat.caption, beat.why ?? ""]);
     for (const task of [model.guided, model.misconception.fresh]) copy.push(task.prompt, task.right, ...task.hints, ...task.choices.map((choice) => choice.label));
     for (const text of copy) { expect(text.length).toBeLessThanOrEqual(280); expect(sageCopyIssues(text)).toEqual([]); expect(text).not.toContain('.”.'); expect(text).not.toMatch(/undefined|NaN|\[object|READ-\d|WRITE-\d|[a-z]_[a-z]|\b[a-z]+[A-Z][a-z]+\b/); }
@@ -43,6 +46,45 @@ describe("Sage writing studios", () => {
       const changed = structuredClone(model); changed.themes![1]!.state.board!.source = { title: "Invented source", quote: "Invented claim." };
       expect(sageSceneSchemaForKind("writing_planner").safeParse(changed).success).toBe(false);
     }
+  });
+  it("keeps every older sentence, planner and revision row out of the early corpus", () => {
+    const rows = SAGE_TOPIC_MAP.filter((row) => ["sentence_builder", "writing_planner", "revision_lab"].includes(row.kind) && Number(row.grade) >= 6);
+    expect(rows.length).toBeGreaterThan(0);
+    for (const row of rows) {
+      const segment = generateSageSegment(row.spec, { segmentId: row.skillId });
+      expect(segment, row.skillId).not.toBeNull();
+      const model = sageModel(segment!);
+      for (const state of [...model.beats.map((beat) => beat.state), model.guided.state, model.misconception.fresh.state, ...model.themes?.map((theme) => theme.state) ?? []]) expect(state.content.startsWith(`${writingGradeBand(row.grade)}:`), row.skillId).toBe(true);
+      const changed = structuredClone(model); changed.grade = "1";
+      expect(sageSceneSchemaForKind(row.kind as SageKind).safeParse(changed).success).toBe(false);
+    }
+  });
+  it("rejects internal names, quoted role enums and Why lines copied from captions", () => {
+    expect(sageCopyIssues("The SAGE practice card.")).toContain("internal-name");
+    expect(sageCopyIssues("Put it in “Reason”.")).toContain("quoted-slot-enum");
+    for (const quote of ["'Action'", '"Ending"', "‘Reason’"]) expect(sageCopyIssues(`Put it in ${quote}.`)).toContain("quoted-slot-enum");
+    expect(sageCopyIssues("Put it in the reason section.")).toEqual([]);
+    expect(sageWhyIssues([{ caption: "Add a place.", why: "Add a place." }])).toEqual(["why-repeats-caption"]);
+    expect(sageWhyIssues([{ caption: "First notice this.", why: "Then move it." }, { caption: "Then move it." }])).toEqual(["why-repeats-caption"]);
+    expect(sageWhyIssues([{ caption: "Add a place.", why: "Readers need to picture the location." }])).toEqual([]);
+  });
+  it("keeps banded source attribution, paraphrase meaning and revision rationale explicit", () => {
+    expect(writingGradeBand()).toBe("K-2");
+    expect(() => writingGradeBand("unknown")).toThrow();
+    expect(() => bandPlan("9-12", "invented", 0)).toThrow();
+    for (const band of ["3-5", "6-8", "9-12"] as const) for (const index of [0, 1, 2, 3]) {
+      const plan = bandPlan(band, "source_use", index);
+      expect(plan.source!.title).toMatch(/Fictional practice: .+, .+, \d{4}-\d{2}-\d{2}$/);
+      expect(plan.notes[2]).toContain("fictional practice source");
+      expect(plan.paraphrase).not.toBe(plan.source!.quote);
+    }
+    const pronoun = applyRevision({ content: "9-12:feedback_to_revision:0", mode: "feedback_to_revision" });
+    expect(pronoun.after).toMatch(/^After the review group met/);
+    expect(pronoun.why).toContain("either group");
+    const claim = applyRevision({ content: "9-12:word_choice:0", mode: "word_choice" });
+    expect(claim.before).toContain("Everyone agrees"); expect(claim.after).not.toContain("Everyone agrees");
+    expect(claim.why).toContain("consensus");
+    expect(["sketch", "assess", "study", "review"].map(singularPresent)).toEqual(["sketches", "assesses", "studies", "reviews"]);
   });
   it("derives starts, directions, completeness, plan order and actual revision differences", () => {
     for (const letter of SAGE_LETTERS) for (const stroke of letter.strokes) expect(stroke.start).toEqual(stroke.points[0]);

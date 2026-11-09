@@ -38,6 +38,13 @@ All ten kinds have registered strict state/model schemas. `PENDING_KINDS` is emp
 - `sage-content-writing.ts`: curated uppercase/lowercase stroke starts and
   paths, tagged sentence notes, and four original plans for each writing genre.
   Research cards are explicitly original practice sources, not external research.
+- `sage-content-writing-bands.ts`: distinct 3–5, 6–8 and 9–12 projects for
+  sentence, organizer and revision models, including each band's space theme.
+  Senior models use reflective scenes, civic objections/rebuttals, and explicitly
+  fictional source cards with author/title/date and faithful paraphrases.
+  Grade-prefixed content IDs are checked against the model's grade; older models
+  cannot silently fall back to the K–2 corpus. Senior revision also addresses
+  unsupported consensus claims and ambiguous pronoun references.
 - `sage-writing-engine.ts`: ordered strokes, spacing and input-tool functions,
   subject/predicate completeness, conventions, agreement, clause combination,
   organizer assembly, quotation/paraphrase/attribution, and revision operations
@@ -140,13 +147,17 @@ author-purpose, camera-adaptation and fable/modern-story operations rather than
 forcing everything into a problem or main-idea question. Broad catalogue
 objectives still require qualification beyond these worked examples.
 
-Writing tests exercise every operation with three example rotations at grades 1
-and 11, plus lowercase strokes, missing slots, invalid modes, answer/claim and
+Writing tests exercise every operation with three example rotations at grades 1,
+4, 7 and 11, plus lowercase strokes, missing slots, invalid modes, answer/claim and
 source/diff mutation, unsafe demonstrations, and theme/seed integrity. Web/native
 tests cover each kind's guided → repair → fresh draft → Done flow, empty/authored
 draft restoration, theme isolation and per-theme drafts. Web additionally covers
 unavailable storage and malformed cursor data. Browser/device appearance remains
 visually unverified; renderer tests are not visual evidence.
+Copy lint rejects the internal tutor acronym and quoted organizer enums in
+learner text, including displayed source cards and checklists. A script-level
+lint rejects any Why that is a verbatim copy of a beat caption; revision reasons
+explain the effect on readers rather than repeat the editing request.
 
 ## Family status
 

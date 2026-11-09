@@ -3,13 +3,14 @@ import type { SageKind, SageState } from "./sage-engine.js";
 import type { SageSpec } from "./sage-generators.js";
 import { sageSceneSchemaForKind } from "./sage-schema.js";
 import { SAGE_WRITING_MODES, writingBoard, writingDraftSeed, writingQuestion, writingReasoning, writingUnits } from "./sage-writing-engine.js";
+import { writingGradeBand } from "./sage-content-writing-bands.js";
 
 export function generateSageWritingSegment(spec: SageSpec, options: { segmentId: string; avoid?: readonly string[] }): TeachingSegment | null {
   const kind = spec.kind as SageKind;
   if (!Object.hasOwn(SAGE_WRITING_MODES, kind)) return null;
   try {
     const state = (index: number, reveal = false): SageState => {
-      const value: SageState = { content: `${spec.mode}:${index}`, mode: spec.mode, reveal, ...(kind === "writing_planner" && spec.slotIndex !== undefined ? { slotIndex: spec.slotIndex } : {}), ...(kind === "letter_formation" && spec.letterCase ? { letterCase: spec.letterCase } : {}) };
+      const value: SageState = { content: `${kind === "letter_formation" ? "" : writingGradeBand(spec.grade) + ":"}${spec.mode}:${index}`, mode: spec.mode, reveal, ...(kind === "writing_planner" && spec.slotIndex !== undefined ? { slotIndex: spec.slotIndex } : {}), ...(kind === "letter_formation" && spec.letterCase ? { letterCase: spec.letterCase } : {}) };
       value.units = writingUnits(kind, value);
       value.board = writingBoard(kind, value);
       return value;

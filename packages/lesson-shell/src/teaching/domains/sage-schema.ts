@@ -1,7 +1,8 @@
 import { z } from "zod";
 import { SAGE_KINDS, sageAnswer, sageClaimHolds, sageUnits, sageWord, type SageKind, type SageState } from "./sage-engine.js";
 import { readingPassages, readingQuestion, SAGE_READING_MODES } from "./sage-reading-engine.js";
-import { writingBoard, writingDraftSeed, SAGE_WRITING_MODES } from "./sage-writing-engine.js";
+import { writingBoard, writingContentBand, writingDraftSeed, SAGE_WRITING_MODES } from "./sage-writing-engine.js";
+import { writingGradeBand } from "./sage-content-writing-bands.js";
 
 const families = ["READ-01", "READ-02", "READ-03", "READ-04", "READ-05", "READ-06", "READ-07", "READ-08", "READ-09", "READ-10", "READ-11", "READ-12", "WRITE-01", "WRITE-02", "WRITE-03", "WRITE-04", "WRITE-05", "WRITE-06", "WRITE-07", "WRITE-08", "WRITE-09", "WRITE-10", "WRITE-11", "WRITE-12"] as const;
 const soundModes = ["rhyme", "syllables", "onset_rime", "phoneme_segment", "phoneme_blend", "phoneme_substitute", "cvc_blend", "digraph", "blend_cluster", "silent_e", "vowel_team", "r_controlled", "decodable_sentence", "encode_cvc", "encode_pattern", "spelling_rule"] as const;
@@ -117,6 +118,9 @@ export function sageSceneSchemaForKind(kind: SageKind) {
     if (new Set(ids).size !== ids.length) issue("Duplicate id");
     if (model.guided.state.content === m.fresh.state.content || model.beats.some((item) => item.state.content === m.fresh.state.content || item.state.content === model.guided.state.content)) issue("Demonstration, guided and fresh content must differ");
     const states = [...model.beats.map((item) => item.state), model.guided.state, m.state, ...m.reteach.map((item) => item.state), m.fresh.state, ...(model.themes?.map((theme) => theme.state) ?? []), ...[...model.guided.choices, ...m.fresh.choices].flatMap((choice) => choice.state ? [choice.state] : [])];
+    if (["sentence_builder", "writing_planner", "revision_lab"].includes(kind)) try {
+      if (states.some((value) => writingContentBand(value) !== writingGradeBand(model.grade))) issue("Writing examples must match the grade band");
+    } catch { issue("Writing grade must be supported"); }
     const transferMode = model.mode === "authored_clue" ? "context_clue" : model.mode === "authored_locate" ? "story_map" : model.mode;
     if (states.some((value) => value.mode !== (value.authored ? model.mode : transferMode) || Boolean(value.oral) !== (model.family === "READ-01"))) issue("State mode and oral presentation must match the family");
   });

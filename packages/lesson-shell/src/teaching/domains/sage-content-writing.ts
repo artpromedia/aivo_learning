@@ -14,9 +14,9 @@ export const SAGE_SENTENCE_NOTES = [
   { subject: "The dog", number: "singular", verb: "rest", past: "rested", other: "watched the gate", place: "near the gate", how: "calmly", adjective: "tired", reason: "the walk was long", detail: "in the shade of the gate", stronger: "settled", possession: "collar" },
   { subject: "The robins", number: "plural", verb: "sing", past: "sang", other: "watched the path", place: "above the path", how: "softly", adjective: "small", reason: "the rain had stopped", detail: "among the wet leaves", stronger: "trilled", possession: "nest" },
 ] as const;
-export interface SagePlan { topic: string; notes: string[]; source?: { title: string; quote: string } }
+export interface SagePlan { topic: string; notes: string[]; source?: { title: string; quote: string }; paraphrase?: string }
 const plan = (topic: string, ...notes: string[]): SagePlan => ({ topic, notes });
-const source = (topic: string, question: string, quote: string): SagePlan => ({ topic, notes: [question, quote, "The original SAGE practice card is the source of this information."], source: { title: "Original SAGE practice card — not external research", quote } });
+const source = (topic: string, question: string, quote: string): SagePlan => ({ topic, notes: [question, quote, "The original practice card is the source of this information."], source: { title: "Original practice card — not external research", quote } });
 export const SAGE_PLAN_ROLES: Record<string, string[]> = {
   plan: ["Purpose", "Audience", "Order"], narrative: ["Opening", "Action", "Ending"],
   informational: ["Topic", "Explanation", "Closing"], procedural: ["Materials", "First step", "Next step"],
