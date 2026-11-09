@@ -7,21 +7,23 @@ export function atlasComparison(family: AtlasFamilyId, title: string, context: s
   const states = tables.map((values, i) => {
     const s = atlasExample("atlas_region_compare", "sharpest_contrast", i);
     s.attributes = attributes.map(name => ({ name, unit: "percent" })); s.values = values;
+    s.contextNotes = [context, "Compare absolute percentage-point gaps on the stated common basis."];
     s.regions.forEach((r, j) => { r.name = regions[j]!; });
     return s;
   }) as [AtlasStates["atlas_region_compare"], AtlasStates["atlas_region_compare"], AtlasStates["atlas_region_compare"]];
-  return { kind: "atlas_region_compare", focus: "sharpest_contrast", family, title, context: `${context} Compare absolute percentage-point gaps on the stated common basis.`, states };
+  return { kind: "atlas_region_compare", focus: "sharpest_contrast", family, title, context: `${title}. Compare the stated common-basis percentage-point gaps.`, states };
 }
 
 export function atlasSiteDecision(family: AtlasFamilyId, title: string, context: string, options: [string, string, string], criteria: [string, string, string], ranking = false): AtlasTopicSpec {
   const states = [0, 1, 2].map(i => {
     const s = atlasExample("atlas_decision_matrix", ranking ? "rank_change_when_weights_change" : "weighted_total", i);
     s.options.forEach((o, j) => { o.name = options[j]!; });
+    s.contextNotes = [context, "Supplied classroom ratings use a common 0–5 scale; the second criterion is lower-is-better."];
     s.criteria = criteria.map((name, j) => ({ name, weight: [3, 1, 2][j]!, alternateWeight: [1, 4, 2][j]!, higherIsBetter: j !== 1 }));
-    s.scores = ranking ? options.map((_, j) => j === i ? [5, 0, 4] : [1, 4, 1]) : [[4, 2 + i, 3], [2, 1, 2], [3, 3, 4]];
+    s.scores = ranking ? options.map((_, j) => j === i ? [5, 4, 3] : j === (i + 1) % 3 ? [2, 0, 4] : [1, 5, 1]) : [[4, 2 + i, 3], [2, 1, 2], [3, 3, 4]];
     return s;
   }) as [AtlasStates["atlas_decision_matrix"], AtlasStates["atlas_decision_matrix"], AtlasStates["atlas_decision_matrix"]];
-  return { kind: "atlas_decision_matrix", focus: ranking ? "rank_change_when_weights_change" : "weighted_total", family, title, context: `${context} Supplied classroom ratings use a common 0–5 scale; the second criterion is lower-is-better.`, states };
+  return { kind: "atlas_decision_matrix", focus: ranking ? "rank_change_when_weights_change" : "weighted_total", family, title, context: `${title}. Apply the supplied priorities to common-basis ratings; lower cost is better.`, states };
 }
 
 export function atlasProcess(family: AtlasFamilyId, title: string, context: string, chains: string[][], notes?: string[]): AtlasTopicSpec {
@@ -49,8 +51,9 @@ export function atlasBoundaryCase(title: string, context: string): AtlasTopicSpe
   const states = [0, 1, 2].map(i => {
     const s = atlasExample("atlas_region_compare", "boundary_change", i);
     s.regions.forEach((r, j) => { r.name = ["Pine District", "Lake District"][j]!; });
+    s.contextNotes = ["Fictional 1980 and 2000 district maps: a supplied 2000 council agreement changes the formal district line.", context];
     s.regions[0]!.members.forEach((m, j) => { m.before = "Pine District"; m.after = j === i ? "Lake District" : "Pine District"; });
     return s;
   }) as [AtlasStates["atlas_region_compare"], AtlasStates["atlas_region_compare"], AtlasStates["atlas_region_compare"]];
-  return { kind: "atlas_region_compare", focus: "boundary_change", family: "ATL-09", title, context: `Fictional 1980 and 2000 district maps: a supplied 2000 council agreement changes the formal district line. ${context}`, states };
+  return { kind: "atlas_region_compare", focus: "boundary_change", family: "ATL-09", title, context: "Compare the fictional 1980 and 2000 formal district lines using the supplied council-agreement note.", states };
 }

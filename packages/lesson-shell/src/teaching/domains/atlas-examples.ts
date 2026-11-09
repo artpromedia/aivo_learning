@@ -50,7 +50,7 @@ export function atlasExample<K extends AtlasModelKind>(kind: K, focus: AtlasStat
       { id: "japan1", name: "Tohoku quake", lat: 38.3, lon: 142.4 }, { id: "japan2", name: "Kobe quake", lat: 34.6, lon: 135 }, { id: "japan3", name: "Hokkaido quake", lat: 42.8, lon: 144.1 }, { id: "chile", name: "Maule quake", lat: -35.9, lon: -72.7 },
       [{ id: "hawaii", name: "Hawaii eruption", lat: 19.4, lon: -155.3 }, { id: "hebgen", name: "Hebgen Lake quake", lat: 44.8, lon: -111.1 }, { id: "newmadrid", name: "New Madrid quake", lat: 36.6, lon: -89.6 }][v % 3]!,
     ];
-    const s: AtlasStates["atlas_lat_long"] = { step: 15, focus, points, from: points[0]!.id, to: points[1]!.id, coordinateMode: "continuous", baseMap: "world", source: "Approximate classroom coordinates. USGS event locations rounded to 0.1°; simplified boundary corridors are not complete tectonic boundaries." };
+    const s: AtlasStates["atlas_lat_long"] = { step: 15, focus, points, from: points[0]!.id, to: points[1]!.id, coordinateMode: "continuous", baseMap: "world", source: "Representative locations near known events, not epicentre fixes. Simplified boundary corridors are not complete tectonic boundaries." };
     if (focus === "coordinate_route") { s.routeCoordinates = [[0, 1, 2, 3], [1, 0, 3, 2], [2, 3, 0, 1]][v % 3]!.map(i => ({ lat: points[i]!.lat, lon: points[i]!.lon })); s.source = "Approximate public city coordinates; supplied fictional four-stop itineraries, not navigation instructions."; }
     else s.boundaryZones = [{ south: 30, north: 50, west: 130, east: 150 }, { south: -55, north: 0, west: -82, east: -65 }];
     return s as AtlasStates[K];

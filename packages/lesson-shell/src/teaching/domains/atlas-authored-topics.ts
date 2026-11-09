@@ -8,6 +8,7 @@ import { atlasDamChanges, atlasBoundaryCase, atlasSiteDecision, atlasComparison 
 import { ATLAS_FAMILY_01 } from "./atlas-family-01.js";
 import { ATLAS_FAMILY_02_06 } from "./atlas-family-02-06.js";
 import { ATLAS_FAMILY_07_09 } from "./atlas-family-07-09.js";
+import { ATLAS_FAMILY_10_11 } from "./atlas-family-10-11.js";
 
 const early: Record<string, AtlasTopicSpec> = {
   "3.explain-dam-changes": atlasDamChanges(),
@@ -84,4 +85,4 @@ for (const [id, question] of Object.entries(questions)) {
   const spec = early[id]!;
   if (spec.kind === "atlas_place_sort") spec.states?.forEach(s => { s.question = question; });
 }
-export const ATLAS_AUTHORED_TOPICS: Readonly<Record<string, AtlasTopicSpec>> = Object.fromEntries(Object.entries({ ...early, ...ATLAS_FAMILY_01, ...ATLAS_FAMILY_02_06, ...ATLAS_FAMILY_07_09 }).map(([id, spec]) => [/^(?:\d+|k)\./.test(id) ? `aivo.geography.${id}` : id, spec]));
+export const ATLAS_AUTHORED_TOPICS: Readonly<Record<string, AtlasTopicSpec>> = Object.fromEntries(Object.entries({ ...early, ...ATLAS_FAMILY_01, ...ATLAS_FAMILY_02_06, ...ATLAS_FAMILY_07_09, ...ATLAS_FAMILY_10_11 }).map(([id, spec]) => [/^(?:\d+|k)\./.test(id) ? `aivo.geography.${id}` : id, spec]));
