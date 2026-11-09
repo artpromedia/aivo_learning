@@ -1071,7 +1071,17 @@
         "vigor": {},
         "lingua": {},
         "compass": {},
-        "nova": {}
+        "nova": {
+          "vennWorkspace": "مساحة مخطط فن",
+          "truthTableWorkspace": "مساحة جدول الصواب",
+          "conditionalWorkspace": "مساحة العبارة الشرطية",
+          "weightedGraphWorkspace": "رسم بياني موزون مع مسار",
+          "recursionTraceWorkspace": "جدول تتبع الاستدعاء الذاتي",
+          "patternProofWorkspace": "مساحة الأنماط والبراهين",
+          "balanceTimelineWorkspace": "الخط الزمني للأرصدة والسداد",
+          "scenarioComparisonWorkspace": "مقارنة السيناريوهات المالية جنبًا إلى جنب",
+          "moneyLedgerWorkspace": "دفتر مالي بدقة السنت"
+        }
         }
       },
       "stage": {

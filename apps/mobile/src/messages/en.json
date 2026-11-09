@@ -1071,7 +1071,17 @@
         "vigor": {},
         "lingua": {},
         "compass": {},
-        "nova": {}
+        "nova": {
+          "vennWorkspace": "Venn diagram workspace",
+          "truthTableWorkspace": "Truth table workspace",
+          "conditionalWorkspace": "Conditional statement workspace",
+          "weightedGraphWorkspace": "Weighted graph with route workspace",
+          "recursionTraceWorkspace": "Recursion trace table",
+          "patternProofWorkspace": "Pattern and proof workspace",
+          "balanceTimelineWorkspace": "Balance and repayment timeline",
+          "scenarioComparisonWorkspace": "Side-by-side money scenario comparison",
+          "moneyLedgerWorkspace": "Exact-cents financial ledger"
+        }
         }
       },
       "stage": {

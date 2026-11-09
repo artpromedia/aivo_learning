@@ -231,7 +231,7 @@ function FractionTeachingStudio({
             </li>
           ))}
         </ol>
-        <button type="button" className={btn} style={btnStyle} onClick={() => setShowAll(false)}>
+        <button type="button" className={btn} style={btnStyle} data-testid="teaching-static-back" onClick={() => setShowAll(false)}>
           {t("backToPlayer")}
         </button>
       </section>
@@ -273,13 +273,13 @@ function FractionTeachingStudio({
               <Volume2 className="size-4" aria-hidden /> {t("hearStep")}
             </button>
           )}
-          <button type="button" className={cn(btn, "border-transparent")} style={{ color: tutor.color }} onClick={() => setShowAll(true)}>
+          <button type="button" className={cn(btn, "border-transparent")} style={{ color: tutor.color }} data-testid="teaching-show-all" onClick={() => setShowAll(true)}>
             {t("allSteps")}
           </button>
         </div>
         <div className="flex flex-wrap gap-2">
           {lastBeat ? (
-            <button type="button" className={cn("min-h-[52px] rounded-lg px-7 font-heading text-base font-bold text-white", FOCUS_RING)} style={PRIMARY_CTA_STYLE} onClick={afterPlayer}>
+            <button type="button" className={cn("min-h-[52px] rounded-lg px-7 font-heading text-base font-bold text-white", FOCUS_RING)} style={PRIMARY_CTA_STYLE} onClick={afterPlayer} data-testid="teaching-your-turn">
               {cursor.stage === "model" ? t("yourTurn") : t("tryNewOne")}
             </button>
           ) : (
@@ -430,6 +430,7 @@ function GuidedPick({
             disabled={result === "right"}
             className={cn(p.btn, picked.includes(i) && "text-white")}
             style={picked.includes(i) ? { ...p.btnStyle, background: p.btnStyle.borderColor as string, color: "#fff" } : p.btnStyle}
+            data-testid={`teaching-choice-part-${i}`}
             onClick={() => toggle(i)}
           >
             {t("pickPart", { n: i + 1, total: task.parts })}
@@ -448,7 +449,7 @@ function GuidedPick({
       )}
       <div className="flex flex-wrap gap-2">
         {result === "right" ? (
-          <button type="button" className={cn("min-h-[52px] rounded-lg px-7 font-heading text-base font-bold text-white", FOCUS_RING)} style={PRIMARY_CTA_STYLE} onClick={onContinue}>
+          <button type="button" className={cn("min-h-[52px] rounded-lg px-7 font-heading text-base font-bold text-white", FOCUS_RING)} style={PRIMARY_CTA_STYLE} onClick={onContinue} data-testid="teaching-guided-next">
             {t("next")}
           </button>
         ) : (
@@ -496,6 +497,7 @@ function MisconceptionCheck({
             aria-pressed={answer === a}
             className={p.btn}
             style={answer === a ? { ...p.btnStyle, background: p.btnStyle.borderColor as string, color: "#fff" } : p.btnStyle}
+            data-testid={`teaching-claim-${a}`}
             onClick={() => setAnswer(a)}
           >
             {a === "yes" ? t("yesItIs") : t("noItIsNot")}

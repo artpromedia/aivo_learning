@@ -79,7 +79,7 @@ export function MathSceneStudio({ segment, tutor, largeText, reducedMotion: redu
         <p className={body}>{item.caption}</p>
         {item.why && <p className="text-sm font-bold text-muted">{t("why", { text: item.why })}</p>}
       </li>)}</ol>
-      <button type="button" className={button} style={buttonStyle} onClick={() => setShowAll(false)}>{t("backToPlayer")}</button>
+      <button type="button" className={button} style={buttonStyle} data-testid="teaching-static-back" onClick={() => setShowAll(false)}>{t("backToPlayer")}</button>
     </section>
   );
 
@@ -97,7 +97,7 @@ export function MathSceneStudio({ segment, tutor, largeText, reducedMotion: redu
         {!reducedMotion && !last && <button type="button" className={button} style={buttonStyle} aria-pressed={playing} onClick={() => setPlaying((v) => !v)}>{playing ? <Pause className="size-4" aria-hidden /> : <Play className="size-4" aria-hidden />}{playing ? t("pause") : t("play")}</button>}
         <button type="button" className={button} style={buttonStyle} onClick={() => setCursor((c) => ({ ...c, beat: 0 }))} disabled={cursor.beat === 0}><RotateCcw className="size-4" aria-hidden />{t("replay")}</button>
         {onSpeak && <button type="button" className={button} style={buttonStyle} onClick={() => onSpeak(beat.caption)}><Volume2 className="size-4" aria-hidden />{t("hearStep")}</button>}
-        <button type="button" className={button} style={buttonStyle} onClick={() => setShowAll(true)}>{t("allSteps")}</button>
+        <button type="button" className={button} style={buttonStyle} data-testid="teaching-show-all" onClick={() => setShowAll(true)}>{t("allSteps")}</button>
       </div>
       <div className="flex flex-wrap gap-2">
         {last ? <button type="button" className={cn("min-h-[52px] rounded-lg px-7 font-heading text-base font-bold text-white", FOCUS_RING)} style={PRIMARY_CTA_STYLE} onClick={() => setStage(cursor.stage === "model" ? "guided" : "fresh")} data-testid="teaching-your-turn">{cursor.stage === "model" ? t("yourTurn") : t("tryNewOne")}</button> :

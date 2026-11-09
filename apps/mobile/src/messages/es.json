@@ -1071,7 +1071,17 @@
         "vigor": {},
         "lingua": {},
         "compass": {},
-        "nova": {}
+        "nova": {
+          "vennWorkspace": "Espacio de diagrama de Venn",
+          "truthTableWorkspace": "Espacio de tabla de verdad",
+          "conditionalWorkspace": "Espacio de enunciados condicionales",
+          "weightedGraphWorkspace": "Grafo ponderado con ruta",
+          "recursionTraceWorkspace": "Tabla de seguimiento recursivo",
+          "patternProofWorkspace": "Espacio de patrones y demostraciones",
+          "balanceTimelineWorkspace": "Cronología de saldos y pagos",
+          "scenarioComparisonWorkspace": "Comparación de escenarios financieros",
+          "moneyLedgerWorkspace": "Libro financiero en centavos exactos"
+        }
         }
       },
       "stage": {

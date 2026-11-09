@@ -1071,7 +1071,17 @@
         "vigor": {},
         "lingua": {},
         "compass": {},
-        "nova": {}
+        "nova": {
+          "vennWorkspace": "维恩图工作区",
+          "truthTableWorkspace": "真值表工作区",
+          "conditionalWorkspace": "条件命题工作区",
+          "weightedGraphWorkspace": "带路径的加权图",
+          "recursionTraceWorkspace": "递归跟踪表",
+          "patternProofWorkspace": "模式与证明工作区",
+          "balanceTimelineWorkspace": "余额与还款时间线",
+          "scenarioComparisonWorkspace": "并列比较财务方案",
+          "moneyLedgerWorkspace": "精确到美分的财务账本"
+        }
         }
       },
       "stage": {

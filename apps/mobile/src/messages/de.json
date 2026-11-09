@@ -1071,7 +1071,17 @@
         "vigor": {},
         "lingua": {},
         "compass": {},
-        "nova": {}
+        "nova": {
+          "vennWorkspace": "Arbeitsbereich für Venn-Diagramme",
+          "truthTableWorkspace": "Arbeitsbereich für Wahrheitstabellen",
+          "conditionalWorkspace": "Arbeitsbereich für Wenn-dann-Aussagen",
+          "weightedGraphWorkspace": "Gewichteter Graph mit Route",
+          "recursionTraceWorkspace": "Rekursionstabelle",
+          "patternProofWorkspace": "Arbeitsbereich für Muster und Beweise",
+          "balanceTimelineWorkspace": "Zeitachse für Salden und Rückzahlungen",
+          "scenarioComparisonWorkspace": "Finanzszenarien im Vergleich",
+          "moneyLedgerWorkspace": "Finanzbuch mit exakten Centbeträgen"
+        }
         }
       },
       "stage": {

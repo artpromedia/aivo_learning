@@ -1119,6 +1119,27 @@ export function financeLedgerResult(s: SpecialDetail): number {
   return total - a;
 }
 
+export function financeLedgerTimeline(s: SpecialDetail): { period: number; balanceCents: number }[] {
+  const [principal = 0, rate = 0, count = 0] = s.values;
+  if (s.focus === "loan_total") {
+    const factor = BigInt(10000 + rate) ** BigInt(count);
+    const payment = roundedRatio(BigInt(principal) * BigInt(rate) * factor, 10000n * (factor - 10000n ** BigInt(count)));
+    let balance = principal;
+    const timeline = [{ period: 0, balanceCents: balance }];
+    for (let period = 1; period <= count; period++) {
+      const accrued = roundedRatio(BigInt(balance) * BigInt(10000 + rate), 10000n);
+      balance = period === count ? 0 : Math.max(0, accrued - Number(payment));
+      timeline.push({ period, balanceCents: balance });
+    }
+    return timeline;
+  }
+  if (!["simple_interest", "compound_interest", "inflation"].includes(s.focus)) return [];
+  return Array.from({ length: count + 1 }, (_, period) => {
+    const balance = financeLedgerResult({ ...s, values: [principal, rate, period] });
+    return { period, balanceCents: s.focus === "simple_interest" ? principal + balance : balance };
+  });
+}
+
 export function financeLedgerAnswer(s: SpecialDetail): string {
   const answer = financeLedgerResult(s);
   const label = s.focus === "make_change" ? "Change" : s.focus === "budget" ? "Left after the savings goal"

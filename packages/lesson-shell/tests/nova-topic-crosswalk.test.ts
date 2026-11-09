@@ -12,6 +12,8 @@ import {
   topicTeachingSpec,
 } from "../src/index.js";
 import { generateTopicMathScene } from "../src/teaching-topic-generators.js";
+import { NOVA_PROPOSED_TOPICS as DIST_PROPOSED_TOPICS, proposedTopicTeachingSpec } from "../dist/index.js";
+import { generateTeachingSegment as generateFromDist, teachingSegmentSchema as distSegmentSchema } from "../dist/client.js";
 
 const catalogue = JSON.parse(readFileSync(new URL("../../skill-graphs/data/catalogue.generated.json", import.meta.url), "utf8")) as {
   skills: { id: string; subject: string }[];
@@ -143,6 +145,17 @@ describe("Nova canonical topic crosswalk", () => {
         }
       }
       }
+    }
+  });
+
+  it("generates all proposed topics through the public dist exports", () => {
+    expect(DIST_PROPOSED_TOPICS).toHaveLength(14);
+    for (const topic of DIST_PROPOSED_TOPICS) {
+      const spec = proposedTopicTeachingSpec(topic);
+      const segment = generateFromDist(spec, { segmentId: `dist-${topic.id}` });
+      expect(segment, topic.id).not.toBeNull();
+      expect(distSegmentSchema.safeParse(segment).success, topic.id).toBe(true);
+      expect(segment?.model.kind, topic.id).toBe(topic.kind);
     }
   });
 });

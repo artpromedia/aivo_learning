@@ -1071,7 +1071,17 @@
         "vigor": {},
         "lingua": {},
         "compass": {},
-        "nova": {}
+        "nova": {
+          "vennWorkspace": "ベン図のワークスペース",
+          "truthTableWorkspace": "真理値表のワークスペース",
+          "conditionalWorkspace": "条件文のワークスペース",
+          "weightedGraphWorkspace": "経路付き重み付きグラフ",
+          "recursionTraceWorkspace": "再帰トレース表",
+          "patternProofWorkspace": "パターンと証明のワークスペース",
+          "balanceTimelineWorkspace": "残高と返済のタイムライン",
+          "scenarioComparisonWorkspace": "金融シナリオの並列比較",
+          "moneyLedgerWorkspace": "セント単位の正確な金融台帳"
+        }
         }
       },
       "stage": {

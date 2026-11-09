@@ -999,6 +999,7 @@ export function deriveTeachingSpec(lesson: Lesson): TeachingSpec | null {
 }
 
 export function attachTeachingSegments(lesson: Lesson, ctx: TeachingAttachContext): Lesson {
+  if (ctx.tutorSlug === "nova") registerNovaTeachingAttach(attachNovaTeachingSegments);
   const domain = TEACHING_DOMAIN_REGISTRY[ctx.tutorSlug];
   return domain?.attach?.(lesson, ctx) ?? lesson;
 }
@@ -1032,5 +1033,3 @@ export function attachNovaTeachingSegments(lesson: Lesson, ctx: TeachingAttachCo
     return lesson;
   }
 }
-
-registerNovaTeachingAttach(attachNovaTeachingSegments);

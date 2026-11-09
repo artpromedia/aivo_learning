@@ -111,11 +111,14 @@ describe("@aivo/lesson-shell/client", () => {
     // Every root name is on the client or is one of the server-only names.
     const serverOnly = Object.keys(root).filter((name) => !(name in client)).sort();
     expect(serverOnly).toEqual([
-      "EXPLANATION_EXTENSIONS", "HOMEWORK_TEMPLATE", "MATH_TOPIC_KINDS", "MATH_TOPIC_MAP", "SELECTOR_MODEL", "allowedGradeRange",
+      "EXPLANATION_EXTENSIONS", "HOMEWORK_TEMPLATE", "MATH_TOPIC_KINDS", "MATH_TOPIC_MAP",
+      "NOVA_CANONICAL_SKILLS", "NOVA_PROPOSED_TOPICS", "NOVA_TOPIC_FAMILY_DEFINITIONS", "SELECTOR_MODEL",
+      "TEACHING_DOMAIN_MODULES", "TEACHING_DOMAIN_REGISTRY", "TEACHING_TUTORS", "allowedGradeRange",
       "correctAnswerFor", "correctSceneResponse", "explanationExtensionFor", "getAllTemplates",
-      "getTemplateById", "getTemplatesForTutor", "learnerSceneSkill", "normalizeMathSkillId", "projectLessonForClient",
-      "projectStepForClient", "projectStepsForClient", "resolveMathTopic", "revealFor", "selectLesson", "stepCopyPaths",
-      "templateBindsSkill", "topicTeachingSpec",
+      "getNovaFamilyReadiness", "getTeachingDomain", "getTeachingDomainModelSchemas",
+      "getTemplateById", "getTemplatesForTutor", "isTeachingTutor", "learnerSceneSkill", "normalizeMathSkillId",
+      "projectLessonForClient", "projectStepForClient", "projectStepsForClient", "proposedTopicTeachingSpec",
+      "resolveMathTopic", "revealFor", "selectLesson", "stepCopyPaths", "templateBindsSkill", "topicTeachingSpec",
     ]);
   });
 });

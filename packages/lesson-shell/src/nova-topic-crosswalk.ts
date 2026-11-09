@@ -1,4 +1,5 @@
 import type { MathTopicKind } from "./math-topic-map.js";
+import type { TeachingSpec } from "./teaching-generators.js";
 
 export interface NovaTopicFamilyDefinition {
   id: `M${string}`;
@@ -11432,3 +11433,7 @@ export const NOVA_PROPOSED_TOPICS = [
     }
   }
 ] as const satisfies readonly NovaProposedTopic[];
+
+export function proposedTopicTeachingSpec(topic: NovaProposedTopic): TeachingSpec {
+  return { kind: topic.kind, focus: topic.focus, ...topic.spec } as TeachingSpec;
+}

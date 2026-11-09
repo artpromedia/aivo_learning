@@ -1071,7 +1071,17 @@
         "vigor": {},
         "lingua": {},
         "compass": {},
-        "nova": {}
+        "nova": {
+          "vennWorkspace": "वेन आरेख कार्यक्षेत्र",
+          "truthTableWorkspace": "सत्य तालिका कार्यक्षेत्र",
+          "conditionalWorkspace": "सशर्त कथन कार्यक्षेत्र",
+          "weightedGraphWorkspace": "मार्ग सहित भारित ग्राफ",
+          "recursionTraceWorkspace": "पुनरावृत्ति ट्रेस तालिका",
+          "patternProofWorkspace": "पैटर्न और प्रमाण कार्यक्षेत्र",
+          "balanceTimelineWorkspace": "शेष राशि और भुगतान समयरेखा",
+          "scenarioComparisonWorkspace": "वित्तीय परिदृश्यों की साथ-साथ तुलना",
+          "moneyLedgerWorkspace": "सटीक सेंट वाला वित्तीय बहीखाता"
+        }
         }
       },
       "stage": {

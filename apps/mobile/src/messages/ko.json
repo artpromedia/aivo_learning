@@ -1071,7 +1071,17 @@
         "vigor": {},
         "lingua": {},
         "compass": {},
-        "nova": {}
+        "nova": {
+          "vennWorkspace": "벤 다이어그램 작업 공간",
+          "truthTableWorkspace": "진리표 작업 공간",
+          "conditionalWorkspace": "조건문 작업 공간",
+          "weightedGraphWorkspace": "경로가 표시된 가중 그래프",
+          "recursionTraceWorkspace": "재귀 추적 표",
+          "patternProofWorkspace": "패턴 및 증명 작업 공간",
+          "balanceTimelineWorkspace": "잔액 및 상환 일정",
+          "scenarioComparisonWorkspace": "금융 시나리오 나란히 비교",
+          "moneyLedgerWorkspace": "센트 단위의 정확한 금융 장부"
+        }
         }
       },
       "stage": {

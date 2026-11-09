@@ -69,6 +69,7 @@ export const ENTERPRISE_FLAG_ENV_VARS = {
   holidayPlans: "AIVO_FEATURE_HOLIDAY_PLANS",
   districtReadinessCenter: "AIVO_FEATURE_DISTRICT_READINESS_CENTER",
   teacherWillTeachPreview: "AIVO_FEATURE_TEACHER_WILL_TEACH_PREVIEW",
+  teacherTeachingPreview: "AIVO_FEATURE_TEACHER_TEACHING_PREVIEW",
   // Planning Assistant program: platform master + one flag per workflow.
   // Both workflows require planningAssistant AND their own flag; kill
   // switches derive automatically and are honored by this base resolver.
@@ -353,6 +354,11 @@ export function resolveEnterpriseFlags(
       source,
       ENTERPRISE_FLAG_ENV_VARS.teacherWillTeachPreview,
       false,
+    ),
+    teacherTeachingPreview: readBooleanFromSource(
+      source,
+      ENTERPRISE_FLAG_ENV_VARS.teacherTeachingPreview,
+      source.NODE_ENV !== "production",
     ),
     planningAssistant: readBooleanFromSource(
       source,
@@ -894,6 +900,16 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
     label: "Teacher will-teach-today preview",
     description:
       "The teacher workspace tab that previews exactly what AIVO will teach each learner today (per-learner delivery/adaptations/source/degradation, team-authorization gated). OFF → the tab is absent.",
+    surface: "ux",
+    riskBand: "low",
+    defaultValue: false,
+  },
+  teacherTeachingPreview: {
+    key: "teacherTeachingPreview",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.teacherTeachingPreview,
+    label: "Teacher teaching packet preview",
+    description:
+      "Teacher-only Nova topic browser and generated TeachingStudio preview. Absent → enabled in local/dev/test and disabled in production; an explicit environment value controls the gate.",
     surface: "ux",
     riskBand: "low",
     defaultValue: false,
