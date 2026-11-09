@@ -7415,7 +7415,13 @@
         "domains": {
         "sage": {
           "englishStudy": "English word and print study",
-          "units": "Word parts"
+          "units": "Word parts",
+          "draftLabel": "Your practice draft",
+          "localDraftNote": "Practice only, not sent for review. Local saving may let you return to this draft during this session.",
+          "draftChecklist": "Reread your draft",
+          "sourceLabel": "Practice source",
+          "beforeLabel": "Starting text",
+          "afterLabel": "Worked version"
         },
         "spark": {},
         "chrono": {},

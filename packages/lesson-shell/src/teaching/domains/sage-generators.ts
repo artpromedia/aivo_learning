@@ -3,9 +3,10 @@ import { SAGE_DECODABLE_SENTENCES, SAGE_MORPHEMES, SAGE_PRINT_TEXTS, SAGE_WORDS 
 import { plainSoundCopy, printWords, sageAnswer, sageMorphemes, sageUnits, sageWord, type SageKind, type SageState } from "./sage-engine.js";
 import { sageSceneSchemaForKind, type SageModel } from "./sage-schema.js";
 import { generateSageReadingSegment } from "./sage-reading-generators.js";
+import { generateSageWritingSegment } from "./sage-writing-generators.js";
 import type { SagePassage } from "./sage-content-reading.js";
 
-export interface SageSpec { kind: string; family: string; mode: string; grade?: string; variant?: number; genre?: "literary" | "informational"; readingMove?: string; source?: { passages: SagePassage[]; query: NonNullable<SageState["query"]>; sentenceNumbers?: number[] } }
+export interface SageSpec { kind: string; family: string; mode: string; grade?: string; variant?: number; slotIndex?: number; letterCase?: "upper" | "lower"; genre?: "literary" | "informational"; readingMove?: string; source?: { passages: SagePassage[]; query: NonNullable<SageState["query"]>; sentenceNumbers?: number[] } }
 
 function explanation(kind: SageKind, state: SageState): string {
   const answer = sageAnswer(kind, state);
@@ -144,6 +145,7 @@ function workedBeats(kind: SageKind, content: string, makeState: (content: strin
 }
 
 export function generateSageSegment(spec: SageSpec, options: { segmentId: string; avoid?: readonly string[] }): TeachingSegment | null {
+  if (["letter_formation", "sentence_builder", "writing_planner", "revision_lab"].includes(spec.kind)) return generateSageWritingSegment(spec, options);
   if (["phrase_reader", "word_meaning", "text_evidence"].includes(spec.kind)) {
     try { return generateSageReadingSegment(spec, options); } catch { return null; }
   }

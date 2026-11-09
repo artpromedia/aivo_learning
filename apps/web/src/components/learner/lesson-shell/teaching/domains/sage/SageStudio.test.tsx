@@ -21,10 +21,14 @@ const cases = [
   ["word_meaning", "READ-06", "context_clue"],
   ["text_evidence", "READ-07", "story_map"],
   ["text_evidence", "READ-11", "compare_texts"],
+  ["letter_formation", "WRITE-01", "stroke_order"],
+  ["sentence_builder", "WRITE-03", "complete_sentence"],
+  ["writing_planner", "WRITE-05", "narrative"],
+  ["revision_lab", "WRITE-12", "add_detail"],
 ];
 let root: ReturnType<typeof createRoot>;
 let host: HTMLElement;
-afterEach(() => { act(() => root?.unmount()); host?.remove(); window.sessionStorage.clear(); });
+afterEach(() => { act(() => root?.unmount()); host?.remove(); vi.restoreAllMocks(); window.sessionStorage.clear(); });
 it.each(cases)("renders %s %s through guided, repair and fresh without scoring", (kind, family, mode) => {
   const segment = generateSageSegment({ kind, family, mode }, { segmentId: "web-sage" })!;
   expect(segment).not.toBeNull();
@@ -40,7 +44,8 @@ it.each(cases)("renders %s %s through guided, repair and fresh without scoring",
   if (model.beats[0]!.state.passages) {
     expect(host.querySelector('[data-testid="sage-passage-0"]')?.textContent).toContain(model.beats[0]!.state.passages[0]!.sentences[0]);
     if (family === "READ-11") expect(host.querySelector('[data-testid="sage-passage-1"]')).not.toBeNull();
-  } else expect(host.querySelector('[aria-current="step"]')).not.toBeNull();
+  } else if (model.beats[0]!.state.board) expect(host.querySelector('[data-testid="sage-writing-plan"]')).not.toBeNull();
+  else expect(host.querySelector('[aria-current="step"]')).not.toBeNull();
   if (family === "READ-01") expect(host.querySelector('[data-testid="sage-scene-view"] ol')?.textContent).toBe("●");
   click("teaching-skip");
   click(`teaching-choice-${model.guided.correct}`);
@@ -49,12 +54,67 @@ it.each(cases)("renders %s %s through guided, repair and fresh without scoring",
   click("teaching-claim-no");
   click("teaching-reteach");
   click("teaching-your-turn");
-  click(`teaching-choice-${model.misconception.fresh.correct}`);
+  if (model.misconception.fresh.action === "draft") expect(host.querySelector('[data-testid="teaching-draft-input"]')).not.toBeNull();
+  else click(`teaching-choice-${model.misconception.fresh.correct}`);
   click("teaching-guided-next");
   expect(props.onDone).not.toHaveBeenCalled();
   click("teaching-done");
   click("teaching-done");
   expect(props.onDone).toHaveBeenCalledTimes(1);
+});
+
+function draftSetup(kind: string, family: string, mode: string, interestSlug: string | null = null) {
+  const segment = generateSageSegment({ kind, family, mode }, { segmentId: `draft-${kind}` })!;
+  const model = sageModel(segment);
+  host = document.createElement("div"); document.body.appendChild(host); root = createRoot(host);
+  const props: TeachingStudioProps = { segment, tutor: getTutorShell("sage")!, interestSlug, largeText: true, reducedMotion: true, awaitingNext: false, cursorKey: `draft-${kind}`, onDone: vi.fn() };
+  const mount = () => act(() => root.render(<SageStudio {...props} />));
+  const click = (id: string) => act(() => (host.querySelector(`[data-testid="${id}"]`) as HTMLButtonElement).click());
+  const input = () => host.querySelector('[data-testid="teaching-draft-input"]') as HTMLTextAreaElement;
+  const edit = (text: string) => act(() => { Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, "value")!.set!.call(input(), text); input().dispatchEvent(new Event("input", { bubbles: true })); });
+  const remount = () => { act(() => root.unmount()); root = createRoot(host); mount(); };
+  mount();
+  const fresh = () => { click("teaching-skip"); click(`teaching-choice-${model.guided.correct}`); click("teaching-guided-next"); click("teaching-claim-no"); click("teaching-reteach"); click("teaching-your-turn"); };
+  return { props, model, mount, click, input, edit, remount, fresh };
+}
+
+it.each(cases.slice(-4))("saves and restores empty and authored %s practice drafts without evaluating them", (kind, family, mode) => {
+  const api = draftSetup(kind, family, mode); api.fresh();
+  expect(api.input().value).toBe(api.model.misconception.fresh.draftSeed);
+  expect(host.querySelector('[data-testid="teaching-choice-0"]')).toBeNull();
+  expect(host.querySelector('[data-testid="teaching-draft-checklist"]')!.textContent).toContain(api.model.misconception.fresh.state.board!.checklist[0]);
+  api.edit(""); api.remount(); expect(api.input().value).toBe("");
+  api.edit("My own draft keeps my words."); api.remount(); expect(api.input().value).toBe("My own draft keeps my words.");
+  expect(api.props.onDone).not.toHaveBeenCalled();
+  api.click("teaching-guided-next"); api.click("teaching-done"); expect(api.props.onDone).toHaveBeenCalledTimes(1);
+});
+
+it("switches only the fresh writing topic and retains a separate draft for plain and interest themes", () => {
+  const api = draftSetup("writing_planner", "WRITE-07", "opinion", "space");
+  const unchanged = JSON.stringify(api.model.beats);
+  expect(host.querySelector('[data-testid="teaching-theme-space"]')).toBeNull();
+  api.fresh();
+  expect(api.input().value).toBe(api.model.themes![1]!.seed);
+  api.edit("My space draft."); api.click("teaching-theme-plain");
+  expect(api.input().value).toBe(api.model.themes![0]!.seed);
+  api.edit("My plain draft."); api.click("teaching-theme-space"); expect(api.input().value).toBe("My space draft.");
+  api.remount(); expect(api.input().value).toBe("My space draft.");
+  api.click("teaching-theme-plain"); expect(api.input().value).toBe("My plain draft.");
+  expect(JSON.stringify(api.model.beats)).toBe(unchanged);
+});
+
+it("keeps editing usable when local storage is unavailable", () => {
+  vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("Storage unavailable"); });
+  const api = draftSetup("revision_lab", "WRITE-12", "edit_conventions"); api.fresh();
+  api.edit("A writer can keep drafting."); expect(api.input().value).toBe("A writer can keep drafting.");
+  expect(host.querySelector('[data-testid="teaching-guided-next"]')!.hasAttribute("disabled")).toBe(false);
+});
+
+it("falls back safely from malformed cursor data without an interest selection", () => {
+  const api = draftSetup("letter_formation", "WRITE-01", "stroke_order");
+  act(() => root.unmount()); window.sessionStorage.setItem(api.props.cursorKey!, "{"); root = createRoot(host);
+  act(() => root.render(<SageStudio {...api.props} interestSlug={undefined} />));
+  expect(host.querySelector('[data-testid="teaching-studio"]')!.getAttribute("data-stage")).toBe("model");
 });
 it("keeps the local renderer kinds equal to the registered package kinds", () => {
   const schemas = getTeachingDomain("sage")!.modelSchemas;

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import type { TeachingSegment } from "@aivo/lesson-shell/client";
 import { useTranslations } from "@mobile/i18n";
 import { C, FONT, RADIUS } from "@mobile/theme";
@@ -8,21 +8,28 @@ import type { SageModel } from "./sage-types";
 import { SageSceneViewNative } from "./SageSceneViewNative";
 
 type Stage = "model" | "guided" | "misconception" | "reteach" | "fresh" | "done";
-interface Cursor { stage: Stage; beat: number }
+interface Cursor { stage: Stage; beat: number; segmentId: string; theme: string; drafts: Record<string, string> }
 const CURSORS = new Map<string, Cursor>();
 
-export function SageStudioNative({ segment, tutorName, tutorColor, large, awaitingNext, cursorKey, onDone }: {
+export function SageStudioNative({ segment, tutorName, tutorColor, large, awaitingNext, cursorKey, interestSlug, onDone }: {
   segment: TeachingSegment;
   tutorName: string;
   tutorColor: string;
   large: boolean;
   awaitingNext: boolean;
   cursorKey?: string | null;
+  interestSlug?: string | null;
   onDone: () => void;
 }) {
   const t = useTranslations("learner.lesson.teaching");
+  const sage = useTranslations("learner.lesson.teaching.domains.sage");
   const model = segment.model as unknown as SageModel;
-  const [cursor, setCursor] = React.useState<Cursor>(() => (cursorKey ? CURSORS.get(cursorKey) : undefined) ?? { stage: "model", beat: 0 });
+  const [cursor, setCursor] = React.useState<Cursor>(() => {
+    const saved = cursorKey ? CURSORS.get(cursorKey) : undefined;
+    const theme = model.themes?.some((item) => item.interest === interestSlug) ? interestSlug! : "plain";
+    return saved?.segmentId === segment.segmentId ? { ...saved, theme: saved.theme === "plain" || saved.theme === interestSlug ? saved.theme : theme } : { stage: "model", beat: 0, segmentId: segment.segmentId, theme, drafts: {} };
+  });
+  React.useEffect(() => { if (cursorKey) CURSORS.set(cursorKey, cursor); }, [cursorKey, cursor]);
   const [choice, setChoice] = React.useState<number | null>(null);
   const [fails, setFails] = React.useState(0);
   const [claim, setClaim] = React.useState<"yes" | "no" | null>(null);
@@ -30,7 +37,7 @@ export function SageStudioNative({ segment, tutorName, tutorColor, large, awaiti
   const doneCalled = React.useRef(false);
   const setStage = (stage: Stage, beat = 0) => {
     setChoice(null); setFails(0); setClaim(null);
-    const next = { stage, beat };
+    const next = { ...cursor, stage, beat };
     setCursor(next);
     if (cursorKey) CURSORS.set(cursorKey, next);
   };
@@ -87,21 +94,32 @@ export function SageStudioNative({ segment, tutorName, tutorColor, large, awaiti
 
   if (cursor.stage === "guided" || cursor.stage === "fresh") {
     const task = cursor.stage === "guided" ? model.guided : model.misconception?.fresh ?? model.guided;
+    const draft = task.action === "draft";
+    const theme = cursor.stage === "fresh" ? model.themes?.find((item) => item.interest === cursor.theme) ?? model.themes?.find((item) => item.interest === "plain") : undefined;
+    const draftKey = `${task.id}:${theme?.interest ?? "plain"}`;
+    const checklist = theme?.checklist ?? task.state.board?.checklist ?? [];
     const hint = fails > 0 ? task.hints[Math.min(fails - 1, task.hints.length - 1)] : undefined;
     return <View style={s.wrap} testID={`teaching-studio-${cursor.stage}-${task.id}`}>
       {badge(t("together"))}
       <Text style={[s.body, large && s.largeBody]}>{task.prompt}</Text>
-      {task.state ? <SageSceneViewNative kind={model.kind} state={task.state} large={large} /> : null}
-      {task.choices.map((item, i) => <Pressable key={`${item.label}-${i}`} testID={`teaching-choice-${i}`} accessibilityRole="button" accessibilityLabel={item.label} disabled={choice === task.correct} onPress={() => {
+      {draft && model.themes ? <View style={s.row}>{model.themes.filter((item) => item.interest === "plain" || item.interest === interestSlug).map((item) => <Button key={item.interest} label={item.interest === "plain" ? t("usePlain") : `${t("fromInterests")}: ${item.topic}`} selected={theme?.interest === item.interest} testID={`teaching-theme-${item.interest}`} onPress={() => setCursor((current) => ({ ...current, theme: item.interest }))} />)}</View> : null}
+      {task.state ? <SageSceneViewNative kind={model.kind} state={theme?.state ?? task.state} large={large} /> : null}
+      {draft ? <View style={s.card} testID="teaching-draft-panel">
+        <Text style={[s.body, large && s.largeBody]}>{sage("draftLabel")}</Text>
+        <TextInput multiline textAlignVertical="top" accessibilityLabel={sage("draftLabel")} testID="teaching-draft-input" style={[s.draft, large && s.largeBody]} maxLength={4000} value={cursor.drafts[draftKey] ?? theme?.seed ?? task.draftSeed ?? ""} onChangeText={(text) => setCursor((current) => ({ ...current, drafts: { ...current.drafts, [draftKey]: text } }))} />
+        <Text style={s.meta}>{sage("localDraftNote")}</Text>
+        <Text style={s.body} accessibilityRole="header">{sage("draftChecklist")}</Text>
+        <View style={s.card} testID="teaching-draft-checklist">{checklist.map((item, i) => <Text key={i} style={[s.body, large && s.largeBody]}>{item}</Text>)}</View>
+      </View> : task.choices.map((item, i) => <Pressable key={`${item.label}-${i}`} testID={`teaching-choice-${i}`} accessibilityRole="button" accessibilityLabel={item.label} disabled={choice === task.correct} onPress={() => {
         if (i === task.correct) setChoice(i);
         else setFails((n) => Math.min(n + 1, task.hints.length));
       }} style={[s.choice, { borderColor: tutorColor }]}>
         {item.state ? <SageSceneViewNative kind={model.kind} state={item.state} mini large={large} /> : null}
         <Text style={s.body}>{item.label}</Text>
       </Pressable>)}
-      {choice !== null ? <Text style={s.right} accessibilityLiveRegion="polite" testID="teaching-guided-right">{task.right} {t("practiceNote")}</Text> : hint ? <Text style={s.hint} accessibilityLiveRegion="polite" testID="teaching-hint">{hint}</Text> : null}
+      {!draft && choice !== null ? <Text style={s.right} accessibilityLiveRegion="polite" testID="teaching-guided-right">{task.right} {t("practiceNote")}</Text> : !draft && hint ? <Text style={s.hint} accessibilityLiveRegion="polite" testID="teaching-hint">{hint}</Text> : null}
       <View style={s.row}>
-        <Button primary label={t("next")} disabled={choice === null} onPress={() => setStage(cursor.stage === "guided" && model.misconception ? "misconception" : "done")} testID="teaching-guided-next" />
+        <Button primary label={t("next")} disabled={!draft && choice === null} onPress={() => setStage(cursor.stage === "guided" && model.misconception ? "misconception" : "done")} testID="teaching-guided-next" />
         <Button label={t("skipTogether")} onPress={() => setStage("done")} />
       </View>
     </View>;
@@ -138,6 +156,7 @@ export function SageStudioNative({ segment, tutorName, tutorColor, large, awaiti
 }
 
 const s = StyleSheet.create({
+  draft: { minHeight: 180, minWidth: 44, padding: 12, borderWidth: 2, borderColor: C.border, borderRadius: RADIUS.md, backgroundColor: C.bg, color: C.ink, fontFamily: FONT.body, fontSize: 16, lineHeight: 24 },
   wrap: { gap: 12 },
   row: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 },
   card: { gap: 8, padding: 12, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, backgroundColor: C.bg },

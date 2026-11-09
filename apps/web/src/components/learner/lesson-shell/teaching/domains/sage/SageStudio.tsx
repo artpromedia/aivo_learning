@@ -11,7 +11,7 @@ import type { SageModel } from "./sage-types";
 import { SageSceneView } from "./SageSceneView";
 
 type Stage = "model" | "guided" | "misconception" | "reteach" | "fresh" | "done";
-interface Cursor { stage: Stage; beat: number }
+interface Cursor { stage: Stage; beat: number; segmentId: string; theme: string; drafts: Record<string, string> }
 interface Props {
   segment: TeachingSegment;
   tutor: TutorShellIdentity;
@@ -19,6 +19,7 @@ interface Props {
   reducedMotion: boolean;
   awaitingNext: boolean;
   cursorKey?: string | null;
+  interestSlug?: string | null;
   onSpeak?: (text: string) => void;
   onDone: () => void;
 }
@@ -28,15 +29,21 @@ function restore(key?: string | null): Partial<Cursor> | null {
   try { return JSON.parse(window.sessionStorage.getItem(key) ?? "null") as Partial<Cursor> | null; } catch { return null; }
 }
 
-export function SageStudio({ segment, tutor, largeText, reducedMotion: reducedPref, awaitingNext, cursorKey, onSpeak, onDone }: Props) {
+export function SageStudio({ segment, tutor, largeText, reducedMotion: reducedPref, awaitingNext, cursorKey, interestSlug, onSpeak, onDone }: Props) {
   const t = useTranslations("learner.lesson.teaching");
+  const sage = useTranslations("learner.lesson.teaching.domains.sage");
   const osReduced = useMediaFlag("(prefers-reduced-motion: reduce)", false);
   const reducedMotion = reducedPref || osReduced;
   const model = segment.model as unknown as SageModel;
   const [cursor, setCursor] = React.useState<Cursor>(() => {
-    const saved = restore(cursorKey);
-    const stage = saved?.stage ?? "model";
-    return { stage, beat: Math.max(0, Math.min(saved?.beat ?? 0, stage === "reteach" ? (model.misconception?.reteach.length ?? 1) - 1 : model.beats.length - 1)) };
+    const stored = restore(cursorKey);
+    const saved = stored?.segmentId === segment.segmentId ? stored : null;
+    const stage = saved?.stage && ["model", "guided", "misconception", "reteach", "fresh", "done"].includes(saved.stage) ? saved.stage : "model";
+    const initialTheme = model.themes?.some((theme) => theme.interest === interestSlug) ? interestSlug! : "plain";
+    const savedTheme = saved?.theme;
+    const theme = savedTheme && (savedTheme === "plain" || savedTheme === interestSlug) ? savedTheme : initialTheme;
+    const drafts = Object.fromEntries(Object.entries(saved?.drafts ?? {}).filter(([, value]) => typeof value === "string" && value.length <= 4000));
+    return { stage, beat: Math.max(0, Math.min(typeof saved?.beat === "number" && Number.isFinite(saved.beat) ? saved.beat : 0, stage === "reteach" ? (model.misconception?.reteach.length ?? 1) - 1 : model.beats.length - 1)), segmentId: segment.segmentId, theme, drafts };
   });
   const [playing, setPlaying] = React.useState(false);
   const [showAll, setShowAll] = React.useState(false);
@@ -54,7 +61,7 @@ export function SageStudio({ segment, tutor, largeText, reducedMotion: reducedPr
     setChoice(null);
     setFails(0);
     setClaim(null);
-    setCursor({ stage, beat });
+    setCursor((current) => ({ ...current, stage, beat }));
   };
   const inPlayer = cursor.stage === "model" || cursor.stage === "reteach";
   const beats = cursor.stage === "reteach" ? (model.misconception?.reteach ?? []) : model.beats;
@@ -110,10 +117,20 @@ export function SageStudio({ segment, tutor, largeText, reducedMotion: reducedPr
 
   if (cursor.stage === "guided" || cursor.stage === "fresh") {
     const task = cursor.stage === "guided" ? model.guided : (model.misconception?.fresh ?? model.guided);
+    const draft = task.action === "draft";
+    const theme = cursor.stage === "fresh" ? model.themes?.find((item) => item.interest === cursor.theme) ?? model.themes?.find((item) => item.interest === "plain") : undefined;
+    const draftKey = `${task.id}:${theme?.interest ?? "plain"}`;
+    const checklist = theme?.checklist ?? task.state.board?.checklist ?? [];
     return <section className="space-y-4" data-testid="teaching-studio" data-stage={cursor.stage} data-task={task.id}>
       {header}<p className={body}>{task.prompt}</p>
-      {task.state && <SageSceneView kind={model.kind} state={task.state} reducedMotion={reducedMotion} largeText={largeText} />}
-      <div className="grid gap-2 sm:grid-cols-2">
+      {draft && model.themes && <div className="flex flex-wrap gap-2">{model.themes.filter((item) => item.interest === "plain" || item.interest === interestSlug).map((item) => <button key={item.interest} type="button" className={button} style={buttonStyle} data-testid={`teaching-theme-${item.interest}`} aria-pressed={theme?.interest === item.interest} onClick={() => setCursor((current) => ({ ...current, theme: item.interest }))}>{item.interest === "plain" ? t("usePlain") : `${t("fromInterests")}: ${item.topic}`}</button>)}</div>}
+      {task.state && <SageSceneView kind={model.kind} state={theme?.state ?? task.state} reducedMotion={reducedMotion} largeText={largeText} />}
+      {draft ? <div className="space-y-3" data-testid="teaching-draft-panel">
+        <label className="block space-y-2 font-bold">{sage("draftLabel")}<textarea data-testid="teaching-draft-input" aria-label={sage("draftLabel")} className={cn("min-h-44 w-full rounded-lg border-2 border-current bg-white p-3 font-body text-ink", FOCUS_RING)} maxLength={4000} value={cursor.drafts[draftKey] ?? theme?.seed ?? task.draftSeed ?? ""} onChange={(event) => { const text = event.target.value; setCursor((current) => ({ ...current, drafts: { ...current.drafts, [draftKey]: text } })); }} /></label>
+        <p className="text-sm">{sage("localDraftNote")}</p>
+        <h3 className="font-bold">{sage("draftChecklist")}</h3>
+        <ul className="list-disc space-y-2 pl-5" data-testid="teaching-draft-checklist">{checklist.map((item, i) => <li key={i}>{item}</li>)}</ul>
+      </div> : <div className="grid gap-2 sm:grid-cols-2">
         {task.choices.map((item, i) => <button key={`${item.label}-${i}`} type="button" className={cn(button, "min-h-20 flex-col")} style={buttonStyle} data-testid={`teaching-choice-${i}`} disabled={choice === task.correct} onClick={() => {
           if (i === task.correct) setChoice(i);
           else setFails((n) => Math.min(n + 1, task.hints.length));
@@ -121,11 +138,11 @@ export function SageStudio({ segment, tutor, largeText, reducedMotion: reducedPr
           {item.state && <SageSceneView kind={model.kind} state={item.state} mini reducedMotion={reducedMotion} largeText={largeText} />}
           <span>{item.label}</span>
         </button>)}
-      </div>
-      {choice !== null && <p role="status" className="rounded-lg bg-emerald-50 px-4 py-3 font-bold text-emerald-900" data-testid="teaching-guided-right">{task.right} {t("practiceNote")}</p>}
-      {choice === null && fails > 0 && task.hints[fails - 1] && <p role="status" className="rounded-lg bg-amber-50 px-4 py-3 font-bold text-amber-900" data-testid="teaching-hint">{task.hints[fails - 1]}</p>}
+      </div>}
+      {!draft && choice !== null && <p role="status" className="rounded-lg bg-emerald-50 px-4 py-3 font-bold text-emerald-900" data-testid="teaching-guided-right">{task.right} {t("practiceNote")}</p>}
+      {!draft && choice === null && fails > 0 && task.hints[fails - 1] && <p role="status" className="rounded-lg bg-amber-50 px-4 py-3 font-bold text-amber-900" data-testid="teaching-hint">{task.hints[fails - 1]}</p>}
       <div className="flex flex-wrap gap-2">
-        <button type="button" className={cn("min-h-[52px] rounded-lg px-7 font-heading text-base font-bold text-white", FOCUS_RING)} style={PRIMARY_CTA_STYLE} disabled={choice === null} data-testid="teaching-guided-next" onClick={() => setStage(cursor.stage === "guided" && model.misconception ? "misconception" : "done")}>{t("next")}</button>
+        <button type="button" className={cn("min-h-[52px] rounded-lg px-7 font-heading text-base font-bold text-white", FOCUS_RING)} style={PRIMARY_CTA_STYLE} disabled={!draft && choice === null} data-testid="teaching-guided-next" onClick={() => setStage(cursor.stage === "guided" && model.misconception ? "misconception" : "done")}>{t("next")}</button>
         <button type="button" className={button} style={buttonStyle} onClick={() => setStage("done")}>{t("skipTogether")}</button>
       </div>
     </section>;

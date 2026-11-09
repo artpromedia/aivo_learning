@@ -1,8 +1,9 @@
 import { SAGE_DECODABLE_SENTENCES, SAGE_MORPHEMES, SAGE_WORDS } from "./sage-content.js";
 import { readingQuestion, readingUnits, type SageHighlight } from "./sage-reading-engine.js";
 import type { SagePassage } from "./sage-content-reading.js";
+import { writingQuestion, writingUnits, type SageWritingBoard } from "./sage-writing-engine.js";
 
-export const SAGE_KINDS = ["sound_boxes", "print_tracker", "morpheme_builder", "phrase_reader", "word_meaning", "text_evidence"] as const;
+export const SAGE_KINDS = ["sound_boxes", "print_tracker", "morpheme_builder", "phrase_reader", "word_meaning", "text_evidence", "letter_formation", "sentence_builder", "writing_planner", "revision_lab"] as const;
 export type SageKind = typeof SAGE_KINDS[number];
 export interface SageState {
   content: string;
@@ -22,6 +23,9 @@ export interface SageState {
   phraseIndex?: number;
   readingMove?: string;
   genre?: "literary" | "informational";
+  slotIndex?: number;
+  board?: SageWritingBoard;
+  letterCase?: "upper" | "lower";
 }
 
 export function sageWord(content: string) {
@@ -41,6 +45,7 @@ export function validConstruction(parts: readonly string[]): boolean {
   return SAGE_MORPHEMES.some((entry) => entry.parts.join("|") === parts.join("|"));
 }
 export function sageAnswer(kind: SageKind, state: SageState): string {
+  if (["letter_formation", "sentence_builder", "writing_planner", "revision_lab"].includes(kind)) return writingQuestion(kind, state).answer;
   if (["phrase_reader", "word_meaning", "text_evidence"].includes(kind)) return readingQuestion(kind, state).answer;
   if (kind === "sound_boxes") {
     const word = sageWord(state.content);
@@ -75,6 +80,7 @@ export function sageClaimHolds(kind: SageKind, state: SageState): boolean {
   return state.claim === sageAnswer(kind, state);
 }
 export function sageUnits(kind: SageKind, state: SageState): string[] {
+  if (["letter_formation", "sentence_builder", "writing_planner", "revision_lab"].includes(kind)) return writingUnits(kind, state);
   if (["phrase_reader", "word_meaning", "text_evidence"].includes(kind)) return readingUnits(kind, state);
   if (kind === "sound_boxes") {
     const entry = sageWord(state.content);

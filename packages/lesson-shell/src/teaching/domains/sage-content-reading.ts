@@ -1,14 +1,15 @@
 import { SAGE_INFORMATION_TEXTS } from "./sage-content-information.js";
+import { sageFable } from "./sage-content-fables.js";
 
 export type SageGradeBand = "K-2" | "3-5" | "6-8" | "9-12";
 export interface SagePassage { title: string; sentences: string[] }
 export interface SageReadingText {
   id: string; band: SageGradeBand; passage: SagePassage; second: SagePassage;
-  inference: string; theme: string; genre: "literary" | "informational"; term?: { word: string; sentence: number };
+  inference: string; theme: string; genre: "literary" | "informational"; term?: { word: string; sentence: number }; fable?: SagePassage;
 }
 
 function text(band: SageGradeBand, id: string, title: string, sentences: string[], second: string[], inference: string, theme: string): SageReadingText {
-  return { id, band, genre: "literary", passage: { title, sentences }, second: { title: `${title}: another account`, sentences: second }, inference, theme };
+  return { id, band, genre: "literary", passage: { title, sentences }, second: { title: `${title}: another account`, sentences: second }, inference, theme, fable: sageFable(id) };
 }
 
 export const SAGE_LITERARY_TEXTS: readonly SageReadingText[] = [

@@ -95,7 +95,7 @@ describe("Sage copy safeguards", () => {
   it.each([
     ["ccss.ela.7.rl.7", "adaptation"], ["ccss.ela.3.ri.4", "vocabulary"],
     ["ccss.ela.2.ri.6", "author_purpose"], ["ccss.ela.l.9-10.4b", "word_form"],
-    ["ccss.ela.2.l.4e", "dictionary_check"], ["ccss.ela.l.9-10.5b", "connotation"],
+    ["ccss.ela.2.l.4e", "dictionary_check"], ["ccss.ela.l.9-10.5b", "connotation"], ["ccss.ela.8.rl.9", "retelling"],
   ])("selects the operation for %s from its curriculum topic", (id, mode) => {
     expect(SAGE_TOPIC_MAP.find((row) => row.skillId === id)!.mode).toBe(mode);
   });

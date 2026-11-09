@@ -6,7 +6,7 @@ import { SAGE_TOPIC_MAP, resolveSageTopic } from "../../src/teaching/domains/sag
 import { SAGE_KINDS } from "../../src/teaching/domains/sage-engine.js";
 import { sageCopyIssues } from "../../src/teaching/domains/sage-copy-lint.js";
 
-export const PENDING_KINDS = new Set(["letter_formation", "sentence_builder", "writing_planner", "revision_lab"]);
+export const PENDING_KINDS = new Set<string>();
 
 export function lintSageCopy(segment: NonNullable<ReturnType<typeof generateSageSegment>>) {
   const model = sageModel(segment);

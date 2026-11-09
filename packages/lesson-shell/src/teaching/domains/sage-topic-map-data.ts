@@ -13,14 +13,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     "frameworkRefs": [],
     "family": "WRITE-01",
     "kind": "letter_formation",
-    "mode": "stroke_order",
+    "mode": "letter_correction",
     "spec": {
       "kind": "letter_formation",
       "family": "WRITE-01",
-      "mode": "stroke_order",
-      "grade": "1"
+      "mode": "letter_correction",
+      "grade": "1",
+      "variant": 0
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -44,7 +45,9 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "letter_formation",
       "family": "WRITE-01",
       "mode": "stroke_order",
-      "grade": "1"
+      "grade": "1",
+      "variant": 1,
+      "letterCase": "upper"
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -65,14 +68,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     "frameworkRefs": [],
     "family": "WRITE-01",
     "kind": "letter_formation",
-    "mode": "stroke_order",
+    "mode": "spacing",
     "spec": {
       "kind": "letter_formation",
       "family": "WRITE-01",
-      "mode": "stroke_order",
-      "grade": "1"
+      "mode": "spacing",
+      "grade": "1",
+      "variant": 2
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -91,14 +95,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     "frameworkRefs": [],
     "family": "WRITE-01",
     "kind": "letter_formation",
-    "mode": "stroke_order",
+    "mode": "spacing",
     "spec": {
       "kind": "letter_formation",
       "family": "WRITE-01",
-      "mode": "stroke_order",
-      "grade": "1"
+      "mode": "spacing",
+      "grade": "1",
+      "variant": 3
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -122,7 +127,9 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "letter_formation",
       "family": "WRITE-01",
       "mode": "stroke_order",
-      "grade": "2"
+      "grade": "2",
+      "variant": 4,
+      "letterCase": "upper"
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -143,14 +150,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     "frameworkRefs": [],
     "family": "WRITE-01",
     "kind": "letter_formation",
-    "mode": "stroke_order",
+    "mode": "keyboarding",
     "spec": {
       "kind": "letter_formation",
       "family": "WRITE-01",
-      "mode": "stroke_order",
-      "grade": "2"
+      "mode": "keyboarding",
+      "grade": "2",
+      "variant": 5
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -174,7 +182,9 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "letter_formation",
       "family": "WRITE-01",
       "mode": "stroke_order",
-      "grade": "2"
+      "grade": "2",
+      "variant": 6,
+      "letterCase": "upper"
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -195,14 +205,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     "frameworkRefs": [],
     "family": "WRITE-01",
     "kind": "letter_formation",
-    "mode": "stroke_order",
+    "mode": "keyboarding",
     "spec": {
       "kind": "letter_formation",
       "family": "WRITE-01",
-      "mode": "stroke_order",
-      "grade": "3"
+      "mode": "keyboarding",
+      "grade": "3",
+      "variant": 7
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -226,7 +237,9 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "letter_formation",
       "family": "WRITE-01",
       "mode": "stroke_order",
-      "grade": "3"
+      "grade": "3",
+      "variant": 8,
+      "letterCase": "lower"
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -252,7 +265,9 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "letter_formation",
       "family": "WRITE-01",
       "mode": "stroke_order",
-      "grade": "3"
+      "grade": "3",
+      "variant": 9,
+      "letterCase": "upper"
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -273,14 +288,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     "frameworkRefs": [],
     "family": "WRITE-01",
     "kind": "letter_formation",
-    "mode": "stroke_order",
+    "mode": "keyboarding",
     "spec": {
       "kind": "letter_formation",
       "family": "WRITE-01",
-      "mode": "stroke_order",
-      "grade": "3"
+      "mode": "keyboarding",
+      "grade": "3",
+      "variant": 10
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -299,14 +315,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     "frameworkRefs": [],
     "family": "WRITE-01",
     "kind": "letter_formation",
-    "mode": "stroke_order",
+    "mode": "keyboarding",
     "spec": {
       "kind": "letter_formation",
       "family": "WRITE-01",
-      "mode": "stroke_order",
-      "grade": "4"
+      "mode": "keyboarding",
+      "grade": "4",
+      "variant": 11
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -330,7 +347,9 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "letter_formation",
       "family": "WRITE-01",
       "mode": "stroke_order",
-      "grade": "4"
+      "grade": "4",
+      "variant": 12,
+      "letterCase": "upper"
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -351,14 +370,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     "frameworkRefs": [],
     "family": "WRITE-01",
     "kind": "letter_formation",
-    "mode": "stroke_order",
+    "mode": "keyboarding",
     "spec": {
       "kind": "letter_formation",
       "family": "WRITE-01",
-      "mode": "stroke_order",
-      "grade": "4"
+      "mode": "keyboarding",
+      "grade": "4",
+      "variant": 13
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -382,7 +402,9 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "letter_formation",
       "family": "WRITE-01",
       "mode": "stroke_order",
-      "grade": "5"
+      "grade": "5",
+      "variant": 14,
+      "letterCase": "upper"
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -403,14 +425,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     "frameworkRefs": [],
     "family": "WRITE-01",
     "kind": "letter_formation",
-    "mode": "stroke_order",
+    "mode": "spacing",
     "spec": {
       "kind": "letter_formation",
       "family": "WRITE-01",
-      "mode": "stroke_order",
-      "grade": "5"
+      "mode": "spacing",
+      "grade": "5",
+      "variant": 15
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -434,9 +457,10 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "letter_formation",
       "family": "WRITE-01",
       "mode": "keyboarding",
-      "grade": "5"
+      "grade": "5",
+      "variant": 16
     },
-    "basis": "override",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -460,7 +484,9 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "letter_formation",
       "family": "WRITE-01",
       "mode": "stroke_order",
-      "grade": "K"
+      "grade": "K",
+      "variant": 17,
+      "letterCase": "upper"
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -486,7 +512,9 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "letter_formation",
       "family": "WRITE-01",
       "mode": "stroke_order",
-      "grade": "K"
+      "grade": "K",
+      "variant": 18,
+      "letterCase": "upper"
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -512,7 +540,9 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "letter_formation",
       "family": "WRITE-01",
       "mode": "stroke_order",
-      "grade": "K"
+      "grade": "K",
+      "variant": 19,
+      "letterCase": "upper"
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -533,14 +563,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     "frameworkRefs": [],
     "family": "WRITE-01",
     "kind": "letter_formation",
-    "mode": "stroke_order",
+    "mode": "keyboarding",
     "spec": {
       "kind": "letter_formation",
       "family": "WRITE-01",
-      "mode": "stroke_order",
-      "grade": "K"
+      "mode": "keyboarding",
+      "grade": "K",
+      "variant": 20
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -566,7 +597,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "1"
+      "grade": "1",
+      "variant": 0
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -5179,11 +5211,11 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-08",
     "kind": "text_evidence",
-    "mode": "theme",
+    "mode": "retelling",
     "spec": {
       "kind": "text_evidence",
       "family": "READ-08",
-      "mode": "theme",
+      "mode": "retelling",
       "grade": "4",
       "variant": 4,
       "genre": "literary"
@@ -8755,11 +8787,11 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-08",
     "kind": "text_evidence",
-    "mode": "theme",
+    "mode": "retelling",
     "spec": {
       "kind": "text_evidence",
       "family": "READ-08",
-      "mode": "theme",
+      "mode": "retelling",
       "grade": "8",
       "variant": 17,
       "genre": "literary"
@@ -10079,7 +10111,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-07",
       "mode": "opinion",
-      "grade": "K"
+      "grade": "K",
+      "variant": 0
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -10102,14 +10135,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-03",
     "kind": "sentence_builder",
-    "mode": "complete_sentence",
+    "mode": "clauses",
     "spec": {
       "kind": "sentence_builder",
       "family": "WRITE-03",
-      "mode": "complete_sentence",
-      "grade": "11"
+      "mode": "clauses",
+      "grade": "11",
+      "variant": 1
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -10130,14 +10164,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-03",
     "kind": "sentence_builder",
-    "mode": "complete_sentence",
+    "mode": "usage",
     "spec": {
       "kind": "sentence_builder",
       "family": "WRITE-03",
-      "mode": "complete_sentence",
-      "grade": "11"
+      "mode": "usage",
+      "grade": "11",
+      "variant": 2
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -10158,14 +10193,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-03",
     "kind": "sentence_builder",
-    "mode": "complete_sentence",
+    "mode": "usage",
     "spec": {
       "kind": "sentence_builder",
       "family": "WRITE-03",
-      "mode": "complete_sentence",
-      "grade": "11"
+      "mode": "usage",
+      "grade": "11",
+      "variant": 3
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -10186,14 +10222,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-03",
     "kind": "sentence_builder",
-    "mode": "complete_sentence",
+    "mode": "capitalization_punctuation",
     "spec": {
       "kind": "sentence_builder",
       "family": "WRITE-03",
-      "mode": "complete_sentence",
-      "grade": "11"
+      "mode": "capitalization_punctuation",
+      "grade": "11",
+      "variant": 4
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -10219,7 +10256,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "11"
+      "grade": "11",
+      "variant": 5
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -10247,7 +10285,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "11"
+      "grade": "11",
+      "variant": 6
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -10276,7 +10315,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "11"
+      "grade": "11",
+      "variant": 7
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -10306,7 +10346,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "11"
+      "grade": "11",
+      "variant": 8
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -10592,14 +10633,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-03",
     "kind": "sentence_builder",
-    "mode": "complete_sentence",
+    "mode": "clauses",
     "spec": {
       "kind": "sentence_builder",
       "family": "WRITE-03",
-      "mode": "complete_sentence",
-      "grade": "9"
+      "mode": "clauses",
+      "grade": "9",
+      "variant": 9
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -10625,7 +10667,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "9"
+      "grade": "9",
+      "variant": 10
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -10648,14 +10691,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-03",
     "kind": "sentence_builder",
-    "mode": "complete_sentence",
+    "mode": "capitalization_punctuation",
     "spec": {
       "kind": "sentence_builder",
       "family": "WRITE-03",
-      "mode": "complete_sentence",
-      "grade": "9"
+      "mode": "capitalization_punctuation",
+      "grade": "9",
+      "variant": 11
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -10681,7 +10725,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "9"
+      "grade": "9",
+      "variant": 12
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -10709,7 +10754,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "9"
+      "grade": "9",
+      "variant": 13
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -10737,7 +10783,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "9"
+      "grade": "9",
+      "variant": 14
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -10765,7 +10812,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "9"
+      "grade": "9",
+      "variant": 15
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -12409,14 +12457,16 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-07",
     "kind": "writing_planner",
-    "mode": "opinion",
+    "mode": "argument",
     "spec": {
       "kind": "writing_planner",
       "family": "WRITE-07",
-      "mode": "opinion",
-      "grade": "11"
+      "mode": "argument",
+      "grade": "11",
+      "variant": 1,
+      "slotIndex": 0
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -12442,7 +12492,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "revision_lab",
       "family": "WRITE-12",
       "mode": "add_detail",
-      "grade": "11"
+      "grade": "11",
+      "variant": 0
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -12470,7 +12521,9 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-07",
       "mode": "opinion",
-      "grade": "11"
+      "grade": "11",
+      "variant": 2,
+      "slotIndex": 0
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -12498,7 +12551,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-07",
       "mode": "opinion",
-      "grade": "11"
+      "grade": "11",
+      "variant": 3
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -12521,14 +12575,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-07",
     "kind": "writing_planner",
-    "mode": "opinion",
+    "mode": "argument",
     "spec": {
       "kind": "writing_planner",
       "family": "WRITE-07",
-      "mode": "opinion",
-      "grade": "11"
+      "mode": "argument",
+      "grade": "11",
+      "variant": 4
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -12549,14 +12604,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-07",
     "kind": "writing_planner",
-    "mode": "opinion",
+    "mode": "argument",
     "spec": {
       "kind": "writing_planner",
       "family": "WRITE-07",
-      "mode": "opinion",
-      "grade": "11"
+      "mode": "argument",
+      "grade": "11",
+      "variant": 5
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -12577,14 +12633,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-07",
     "kind": "writing_planner",
-    "mode": "opinion",
+    "mode": "argument",
     "spec": {
       "kind": "writing_planner",
       "family": "WRITE-07",
-      "mode": "opinion",
-      "grade": "11"
+      "mode": "argument",
+      "grade": "11",
+      "variant": 6
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -12610,7 +12667,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-06",
       "mode": "informational",
-      "grade": "11"
+      "grade": "11",
+      "variant": 0
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -12638,7 +12696,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-06",
       "mode": "informational",
-      "grade": "11"
+      "grade": "11",
+      "variant": 1
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -12666,7 +12725,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-06",
       "mode": "informational",
-      "grade": "11"
+      "grade": "11",
+      "variant": 2
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -12694,7 +12754,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-06",
       "mode": "informational",
-      "grade": "11"
+      "grade": "11",
+      "variant": 3
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -12722,7 +12783,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-06",
       "mode": "informational",
-      "grade": "11"
+      "grade": "11",
+      "variant": 4
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -12750,7 +12812,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-06",
       "mode": "informational",
-      "grade": "11"
+      "grade": "11",
+      "variant": 5
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -12778,7 +12841,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-06",
       "mode": "informational",
-      "grade": "11"
+      "grade": "11",
+      "variant": 6
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -12806,7 +12870,9 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-05",
       "mode": "narrative",
-      "grade": "11"
+      "grade": "11",
+      "variant": 0,
+      "slotIndex": 0
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -12834,7 +12900,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-05",
       "mode": "narrative",
-      "grade": "11"
+      "grade": "11",
+      "variant": 1
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -12862,7 +12929,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-05",
       "mode": "narrative",
-      "grade": "11"
+      "grade": "11",
+      "variant": 2
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -12890,7 +12958,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-05",
       "mode": "narrative",
-      "grade": "11"
+      "grade": "11",
+      "variant": 3
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -12918,7 +12987,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-05",
       "mode": "narrative",
-      "grade": "11"
+      "grade": "11",
+      "variant": 4
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -12946,7 +13016,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-05",
       "mode": "narrative",
-      "grade": "11"
+      "grade": "11",
+      "variant": 5
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -12974,7 +13045,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "revision_lab",
       "family": "WRITE-12",
       "mode": "add_detail",
-      "grade": "11"
+      "grade": "11",
+      "variant": 1
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -13002,7 +13074,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "revision_lab",
       "family": "WRITE-12",
       "mode": "add_detail",
-      "grade": "11"
+      "grade": "11",
+      "variant": 2
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -13025,14 +13098,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-12",
     "kind": "revision_lab",
-    "mode": "add_detail",
+    "mode": "feedback_to_revision",
     "spec": {
       "kind": "revision_lab",
       "family": "WRITE-12",
-      "mode": "add_detail",
-      "grade": "11"
+      "mode": "feedback_to_revision",
+      "grade": "11",
+      "variant": 3
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -13058,7 +13132,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-09",
       "mode": "source_use",
-      "grade": "12"
+      "grade": "12",
+      "variant": 0
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -13086,7 +13161,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-09",
       "mode": "source_use",
-      "grade": "11"
+      "grade": "11",
+      "variant": 1
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -13109,14 +13185,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-09",
     "kind": "writing_planner",
-    "mode": "source_use",
+    "mode": "source_citation",
     "spec": {
       "kind": "writing_planner",
       "family": "WRITE-09",
-      "mode": "source_use",
-      "grade": "11"
+      "mode": "source_citation",
+      "grade": "11",
+      "variant": 2
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -13142,7 +13219,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-09",
       "mode": "source_use",
-      "grade": "11"
+      "grade": "11",
+      "variant": 3
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -13170,7 +13248,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-09",
       "mode": "source_use",
-      "grade": "11"
+      "grade": "11",
+      "variant": 4
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -13198,7 +13277,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-09",
       "mode": "source_use",
-      "grade": "11"
+      "grade": "11",
+      "variant": 5
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -13221,14 +13301,16 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-07",
     "kind": "writing_planner",
-    "mode": "opinion",
+    "mode": "argument",
     "spec": {
       "kind": "writing_planner",
       "family": "WRITE-07",
-      "mode": "opinion",
-      "grade": "9"
+      "mode": "argument",
+      "grade": "9",
+      "variant": 7,
+      "slotIndex": 0
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -13254,7 +13336,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "revision_lab",
       "family": "WRITE-12",
       "mode": "add_detail",
-      "grade": "9"
+      "grade": "9",
+      "variant": 4
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -13282,7 +13365,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-07",
       "mode": "opinion",
-      "grade": "9"
+      "grade": "9",
+      "variant": 8
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -13305,14 +13389,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-07",
     "kind": "writing_planner",
-    "mode": "opinion",
+    "mode": "argument",
     "spec": {
       "kind": "writing_planner",
       "family": "WRITE-07",
-      "mode": "opinion",
-      "grade": "9"
+      "mode": "argument",
+      "grade": "9",
+      "variant": 9
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -13333,14 +13418,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-07",
     "kind": "writing_planner",
-    "mode": "opinion",
+    "mode": "argument",
     "spec": {
       "kind": "writing_planner",
       "family": "WRITE-07",
-      "mode": "opinion",
-      "grade": "9"
+      "mode": "argument",
+      "grade": "9",
+      "variant": 10
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -13361,14 +13447,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-07",
     "kind": "writing_planner",
-    "mode": "opinion",
+    "mode": "argument",
     "spec": {
       "kind": "writing_planner",
       "family": "WRITE-07",
-      "mode": "opinion",
-      "grade": "9"
+      "mode": "argument",
+      "grade": "9",
+      "variant": 11
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -13389,14 +13476,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-07",
     "kind": "writing_planner",
-    "mode": "opinion",
+    "mode": "argument",
     "spec": {
       "kind": "writing_planner",
       "family": "WRITE-07",
-      "mode": "opinion",
-      "grade": "9"
+      "mode": "argument",
+      "grade": "9",
+      "variant": 12
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -13422,7 +13510,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-06",
       "mode": "informational",
-      "grade": "9"
+      "grade": "9",
+      "variant": 7
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -13450,7 +13539,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-06",
       "mode": "informational",
-      "grade": "9"
+      "grade": "9",
+      "variant": 8
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -13478,7 +13568,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-06",
       "mode": "informational",
-      "grade": "9"
+      "grade": "9",
+      "variant": 9
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -13506,7 +13597,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-06",
       "mode": "informational",
-      "grade": "9"
+      "grade": "9",
+      "variant": 10
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -13534,7 +13626,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-06",
       "mode": "informational",
-      "grade": "9"
+      "grade": "9",
+      "variant": 11
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -13562,7 +13655,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-06",
       "mode": "informational",
-      "grade": "9"
+      "grade": "9",
+      "variant": 12
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -13590,7 +13684,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-06",
       "mode": "informational",
-      "grade": "9"
+      "grade": "9",
+      "variant": 13
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -13618,7 +13713,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-05",
       "mode": "narrative",
-      "grade": "9"
+      "grade": "9",
+      "variant": 6
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -13646,7 +13742,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-05",
       "mode": "narrative",
-      "grade": "9"
+      "grade": "9",
+      "variant": 7
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -13674,7 +13771,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-05",
       "mode": "narrative",
-      "grade": "9"
+      "grade": "9",
+      "variant": 8
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -13702,7 +13800,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-05",
       "mode": "narrative",
-      "grade": "9"
+      "grade": "9",
+      "variant": 9
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -13730,7 +13829,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-05",
       "mode": "narrative",
-      "grade": "9"
+      "grade": "9",
+      "variant": 10
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -13758,7 +13858,9 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-05",
       "mode": "narrative",
-      "grade": "9"
+      "grade": "9",
+      "variant": 11,
+      "slotIndex": 2
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -13786,7 +13888,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "revision_lab",
       "family": "WRITE-12",
       "mode": "add_detail",
-      "grade": "9"
+      "grade": "9",
+      "variant": 5
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -13814,7 +13917,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "revision_lab",
       "family": "WRITE-12",
       "mode": "add_detail",
-      "grade": "9"
+      "grade": "9",
+      "variant": 6
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -13842,7 +13946,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "revision_lab",
       "family": "WRITE-12",
       "mode": "add_detail",
-      "grade": "9"
+      "grade": "9",
+      "variant": 7
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -13870,7 +13975,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-09",
       "mode": "source_use",
-      "grade": "10"
+      "grade": "10",
+      "variant": 6
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -13898,7 +14004,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-09",
       "mode": "source_use",
-      "grade": "9"
+      "grade": "9",
+      "variant": 7
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -13921,14 +14028,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-09",
     "kind": "writing_planner",
-    "mode": "source_use",
+    "mode": "source_citation",
     "spec": {
       "kind": "writing_planner",
       "family": "WRITE-09",
-      "mode": "source_use",
-      "grade": "9"
+      "mode": "source_citation",
+      "grade": "9",
+      "variant": 8
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -13954,7 +14062,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-09",
       "mode": "source_use",
-      "grade": "9"
+      "grade": "9",
+      "variant": 9
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -13982,7 +14091,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-09",
       "mode": "source_use",
-      "grade": "9"
+      "grade": "9",
+      "variant": 10
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -14010,7 +14120,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-09",
       "mode": "source_use",
-      "grade": "9"
+      "grade": "9",
+      "variant": 11
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -14033,14 +14144,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-03",
     "kind": "sentence_builder",
-    "mode": "complete_sentence",
+    "mode": "usage",
     "spec": {
       "kind": "sentence_builder",
       "family": "WRITE-03",
-      "mode": "complete_sentence",
-      "grade": "1"
+      "mode": "usage",
+      "grade": "1",
+      "variant": 16
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -14066,7 +14178,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "1"
+      "grade": "1",
+      "variant": 17
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -14094,7 +14207,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "1"
+      "grade": "1",
+      "variant": 18
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -14122,7 +14236,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "1"
+      "grade": "1",
+      "variant": 19
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -14145,14 +14260,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-03",
     "kind": "sentence_builder",
-    "mode": "complete_sentence",
+    "mode": "usage",
     "spec": {
       "kind": "sentence_builder",
       "family": "WRITE-03",
-      "mode": "complete_sentence",
-      "grade": "1"
+      "mode": "usage",
+      "grade": "1",
+      "variant": 20
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -14178,7 +14294,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "1"
+      "grade": "1",
+      "variant": 21
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -14206,7 +14323,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "1"
+      "grade": "1",
+      "variant": 22
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -14234,7 +14352,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "1"
+      "grade": "1",
+      "variant": 23
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -14262,7 +14381,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "1"
+      "grade": "1",
+      "variant": 24
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -14290,7 +14410,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "1"
+      "grade": "1",
+      "variant": 25
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -14318,7 +14439,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "1"
+      "grade": "1",
+      "variant": 26
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -14369,14 +14491,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-03",
     "kind": "sentence_builder",
-    "mode": "complete_sentence",
+    "mode": "capitalization_punctuation",
     "spec": {
       "kind": "sentence_builder",
       "family": "WRITE-03",
-      "mode": "complete_sentence",
-      "grade": "1"
+      "mode": "capitalization_punctuation",
+      "grade": "1",
+      "variant": 27
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -14402,7 +14525,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "1"
+      "grade": "1",
+      "variant": 28
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -14430,7 +14554,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "1"
+      "grade": "1",
+      "variant": 29
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -14514,7 +14639,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-07",
       "mode": "opinion",
-      "grade": "1"
+      "grade": "1",
+      "variant": 13
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -14542,7 +14668,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-06",
       "mode": "informational",
-      "grade": "1"
+      "grade": "1",
+      "variant": 14
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -14570,7 +14697,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-05",
       "mode": "narrative",
-      "grade": "1"
+      "grade": "1",
+      "variant": 12
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -14593,14 +14721,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-12",
     "kind": "revision_lab",
-    "mode": "add_detail",
+    "mode": "feedback_to_revision",
     "spec": {
       "kind": "revision_lab",
       "family": "WRITE-12",
-      "mode": "add_detail",
-      "grade": "1"
+      "mode": "feedback_to_revision",
+      "grade": "1",
+      "variant": 8
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -14626,7 +14755,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "revision_lab",
       "family": "WRITE-12",
       "mode": "add_detail",
-      "grade": "1"
+      "grade": "1",
+      "variant": 9
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -14654,7 +14784,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-11",
       "mode": "multimodal",
-      "grade": "1"
+      "grade": "1",
+      "variant": 0
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -14682,7 +14813,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-09",
       "mode": "source_use",
-      "grade": "1"
+      "grade": "1",
+      "variant": 12
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -14710,7 +14842,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-09",
       "mode": "source_use",
-      "grade": "1"
+      "grade": "1",
+      "variant": 13
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -14738,7 +14871,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-04",
       "mode": "plan",
-      "grade": "10"
+      "grade": "10",
+      "variant": 0
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -14766,7 +14900,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "revision_lab",
       "family": "WRITE-12",
       "mode": "add_detail",
-      "grade": "11"
+      "grade": "11",
+      "variant": 10
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -14794,7 +14929,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-09",
       "mode": "source_use",
-      "grade": "12"
+      "grade": "12",
+      "variant": 14
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -14822,7 +14958,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "2"
+      "grade": "2",
+      "variant": 30
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -14850,7 +14987,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "2"
+      "grade": "2",
+      "variant": 31
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -14878,7 +15016,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "2"
+      "grade": "2",
+      "variant": 32
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -14901,14 +15040,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-03",
     "kind": "sentence_builder",
-    "mode": "complete_sentence",
+    "mode": "usage",
     "spec": {
       "kind": "sentence_builder",
       "family": "WRITE-03",
-      "mode": "complete_sentence",
-      "grade": "2"
+      "mode": "usage",
+      "grade": "2",
+      "variant": 33
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -14929,14 +15069,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-03",
     "kind": "sentence_builder",
-    "mode": "complete_sentence",
+    "mode": "agreement",
     "spec": {
       "kind": "sentence_builder",
       "family": "WRITE-03",
-      "mode": "complete_sentence",
-      "grade": "2"
+      "mode": "agreement",
+      "grade": "2",
+      "variant": 34
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -14962,7 +15103,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "2"
+      "grade": "2",
+      "variant": 35
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -14990,7 +15132,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "2"
+      "grade": "2",
+      "variant": 36
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -15013,14 +15156,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-03",
     "kind": "sentence_builder",
-    "mode": "complete_sentence",
+    "mode": "capitalization_punctuation",
     "spec": {
       "kind": "sentence_builder",
       "family": "WRITE-03",
-      "mode": "complete_sentence",
-      "grade": "2"
+      "mode": "capitalization_punctuation",
+      "grade": "2",
+      "variant": 37
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -15041,14 +15185,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-03",
     "kind": "sentence_builder",
-    "mode": "complete_sentence",
+    "mode": "capitalization_punctuation",
     "spec": {
       "kind": "sentence_builder",
       "family": "WRITE-03",
-      "mode": "complete_sentence",
-      "grade": "2"
+      "mode": "capitalization_punctuation",
+      "grade": "2",
+      "variant": 38
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -15069,14 +15214,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-03",
     "kind": "sentence_builder",
-    "mode": "complete_sentence",
+    "mode": "capitalization_punctuation",
     "spec": {
       "kind": "sentence_builder",
       "family": "WRITE-03",
-      "mode": "complete_sentence",
-      "grade": "2"
+      "mode": "capitalization_punctuation",
+      "grade": "2",
+      "variant": 39
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -15102,7 +15248,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "2"
+      "grade": "2",
+      "variant": 40
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -15186,7 +15333,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "2"
+      "grade": "2",
+      "variant": 41
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -15214,7 +15362,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "2"
+      "grade": "2",
+      "variant": 42
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -15242,7 +15391,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-07",
       "mode": "opinion",
-      "grade": "2"
+      "grade": "2",
+      "variant": 14
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -15270,7 +15420,9 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-07",
       "mode": "opinion",
-      "grade": "2"
+      "grade": "2",
+      "variant": 15,
+      "slotIndex": 2
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -15298,7 +15450,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-06",
       "mode": "informational",
-      "grade": "2"
+      "grade": "2",
+      "variant": 15
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -15326,7 +15479,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-05",
       "mode": "narrative",
-      "grade": "2"
+      "grade": "2",
+      "variant": 13
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -15349,14 +15503,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-12",
     "kind": "revision_lab",
-    "mode": "add_detail",
+    "mode": "edit_conventions",
     "spec": {
       "kind": "revision_lab",
       "family": "WRITE-12",
-      "mode": "add_detail",
-      "grade": "2"
+      "mode": "edit_conventions",
+      "grade": "2",
+      "variant": 11
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -15382,7 +15537,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-11",
       "mode": "multimodal",
-      "grade": "2"
+      "grade": "2",
+      "variant": 1
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -15410,7 +15566,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-09",
       "mode": "source_use",
-      "grade": "2"
+      "grade": "2",
+      "variant": 15
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -15438,7 +15595,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-09",
       "mode": "source_use",
-      "grade": "2"
+      "grade": "2",
+      "variant": 16
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -15461,14 +15619,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-03",
     "kind": "sentence_builder",
-    "mode": "complete_sentence",
+    "mode": "agreement",
     "spec": {
       "kind": "sentence_builder",
       "family": "WRITE-03",
-      "mode": "complete_sentence",
-      "grade": "3"
+      "mode": "agreement",
+      "grade": "3",
+      "variant": 43
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -15489,14 +15648,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-03",
     "kind": "sentence_builder",
-    "mode": "complete_sentence",
+    "mode": "expanding",
     "spec": {
       "kind": "sentence_builder",
       "family": "WRITE-03",
-      "mode": "complete_sentence",
-      "grade": "3"
+      "mode": "expanding",
+      "grade": "3",
+      "variant": 44
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -15522,7 +15682,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "3"
+      "grade": "3",
+      "variant": 45
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -15550,7 +15711,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "3"
+      "grade": "3",
+      "variant": 46
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -15578,7 +15740,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "3"
+      "grade": "3",
+      "variant": 47
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -15601,14 +15764,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-03",
     "kind": "sentence_builder",
-    "mode": "complete_sentence",
+    "mode": "agreement",
     "spec": {
       "kind": "sentence_builder",
       "family": "WRITE-03",
-      "mode": "complete_sentence",
-      "grade": "3"
+      "mode": "agreement",
+      "grade": "3",
+      "variant": 48
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -15629,14 +15793,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-03",
     "kind": "sentence_builder",
-    "mode": "complete_sentence",
+    "mode": "agreement",
     "spec": {
       "kind": "sentence_builder",
       "family": "WRITE-03",
-      "mode": "complete_sentence",
-      "grade": "3"
+      "mode": "agreement",
+      "grade": "3",
+      "variant": 49
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -15662,7 +15827,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "3"
+      "grade": "3",
+      "variant": 50
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -15690,7 +15856,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "3"
+      "grade": "3",
+      "variant": 51
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -15713,14 +15880,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-03",
     "kind": "sentence_builder",
-    "mode": "complete_sentence",
+    "mode": "clauses",
     "spec": {
       "kind": "sentence_builder",
       "family": "WRITE-03",
-      "mode": "complete_sentence",
-      "grade": "3"
+      "mode": "clauses",
+      "grade": "3",
+      "variant": 52
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -15741,14 +15909,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-03",
     "kind": "sentence_builder",
-    "mode": "complete_sentence",
+    "mode": "capitalization_punctuation",
     "spec": {
       "kind": "sentence_builder",
       "family": "WRITE-03",
-      "mode": "complete_sentence",
-      "grade": "3"
+      "mode": "capitalization_punctuation",
+      "grade": "3",
+      "variant": 53
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -15769,14 +15938,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-03",
     "kind": "sentence_builder",
-    "mode": "complete_sentence",
+    "mode": "capitalization_punctuation",
     "spec": {
       "kind": "sentence_builder",
       "family": "WRITE-03",
-      "mode": "complete_sentence",
-      "grade": "3"
+      "mode": "capitalization_punctuation",
+      "grade": "3",
+      "variant": 54
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -15802,7 +15972,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "3"
+      "grade": "3",
+      "variant": 55
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -15825,14 +15996,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-03",
     "kind": "sentence_builder",
-    "mode": "complete_sentence",
+    "mode": "capitalization_punctuation",
     "spec": {
       "kind": "sentence_builder",
       "family": "WRITE-03",
-      "mode": "complete_sentence",
-      "grade": "3"
+      "mode": "capitalization_punctuation",
+      "grade": "3",
+      "variant": 56
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -15853,14 +16025,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-03",
     "kind": "sentence_builder",
-    "mode": "complete_sentence",
+    "mode": "usage",
     "spec": {
       "kind": "sentence_builder",
       "family": "WRITE-03",
-      "mode": "complete_sentence",
-      "grade": "3"
+      "mode": "usage",
+      "grade": "3",
+      "variant": 57
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -15970,7 +16143,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "3"
+      "grade": "3",
+      "variant": 58
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -15998,7 +16172,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "3"
+      "grade": "3",
+      "variant": 59
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -16026,7 +16201,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "3"
+      "grade": "3",
+      "variant": 60
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -16054,7 +16230,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-07",
       "mode": "opinion",
-      "grade": "3"
+      "grade": "3",
+      "variant": 16
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -16082,7 +16259,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "revision_lab",
       "family": "WRITE-12",
       "mode": "add_detail",
-      "grade": "3"
+      "grade": "3",
+      "variant": 12
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -16110,7 +16288,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-04",
       "mode": "plan",
-      "grade": "3"
+      "grade": "3",
+      "variant": 1
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -16138,7 +16317,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-07",
       "mode": "opinion",
-      "grade": "3"
+      "grade": "3",
+      "variant": 17
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -16166,7 +16346,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-07",
       "mode": "opinion",
-      "grade": "3"
+      "grade": "3",
+      "variant": 18
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -16194,7 +16375,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-07",
       "mode": "opinion",
-      "grade": "3"
+      "grade": "3",
+      "variant": 19
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -16222,7 +16404,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-06",
       "mode": "informational",
-      "grade": "3"
+      "grade": "3",
+      "variant": 16
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -16250,7 +16433,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-06",
       "mode": "informational",
-      "grade": "3"
+      "grade": "3",
+      "variant": 17
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -16278,7 +16462,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-06",
       "mode": "informational",
-      "grade": "3"
+      "grade": "3",
+      "variant": 18
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -16306,7 +16491,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-06",
       "mode": "informational",
-      "grade": "3"
+      "grade": "3",
+      "variant": 19
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -16334,7 +16520,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-06",
       "mode": "informational",
-      "grade": "3"
+      "grade": "3",
+      "variant": 20
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -16362,7 +16549,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-05",
       "mode": "narrative",
-      "grade": "3"
+      "grade": "3",
+      "variant": 14
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -16390,7 +16578,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-05",
       "mode": "narrative",
-      "grade": "3"
+      "grade": "3",
+      "variant": 15
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -16418,7 +16607,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-05",
       "mode": "narrative",
-      "grade": "3"
+      "grade": "3",
+      "variant": 16
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -16446,7 +16636,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-05",
       "mode": "narrative",
-      "grade": "3"
+      "grade": "3",
+      "variant": 17
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -16474,7 +16665,9 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-05",
       "mode": "narrative",
-      "grade": "3"
+      "grade": "3",
+      "variant": 18,
+      "slotIndex": 2
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -16502,7 +16695,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "revision_lab",
       "family": "WRITE-12",
       "mode": "add_detail",
-      "grade": "3"
+      "grade": "3",
+      "variant": 13
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -16530,7 +16724,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-04",
       "mode": "plan",
-      "grade": "3"
+      "grade": "3",
+      "variant": 2
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -16558,7 +16753,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "revision_lab",
       "family": "WRITE-12",
       "mode": "add_detail",
-      "grade": "3"
+      "grade": "3",
+      "variant": 14
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -16586,7 +16782,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-09",
       "mode": "source_use",
-      "grade": "3"
+      "grade": "3",
+      "variant": 17
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -16614,7 +16811,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-09",
       "mode": "source_use",
-      "grade": "3"
+      "grade": "3",
+      "variant": 18
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -16637,14 +16835,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-03",
     "kind": "sentence_builder",
-    "mode": "complete_sentence",
+    "mode": "agreement",
     "spec": {
       "kind": "sentence_builder",
       "family": "WRITE-03",
-      "mode": "complete_sentence",
-      "grade": "4"
+      "mode": "agreement",
+      "grade": "4",
+      "variant": 61
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -16670,7 +16869,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "4"
+      "grade": "4",
+      "variant": 62
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -16693,14 +16893,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-03",
     "kind": "sentence_builder",
-    "mode": "complete_sentence",
+    "mode": "agreement",
     "spec": {
       "kind": "sentence_builder",
       "family": "WRITE-03",
-      "mode": "complete_sentence",
-      "grade": "4"
+      "mode": "agreement",
+      "grade": "4",
+      "variant": 63
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -16726,7 +16927,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "4"
+      "grade": "4",
+      "variant": 64
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -16749,14 +16951,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-03",
     "kind": "sentence_builder",
-    "mode": "complete_sentence",
+    "mode": "expanding",
     "spec": {
       "kind": "sentence_builder",
       "family": "WRITE-03",
-      "mode": "complete_sentence",
-      "grade": "4"
+      "mode": "expanding",
+      "grade": "4",
+      "variant": 65
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -16782,7 +16985,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "4"
+      "grade": "4",
+      "variant": 66
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -16810,7 +17014,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "4"
+      "grade": "4",
+      "variant": 67
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -16838,7 +17043,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "4"
+      "grade": "4",
+      "variant": 68
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -16889,14 +17095,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-03",
     "kind": "sentence_builder",
-    "mode": "complete_sentence",
+    "mode": "capitalization_punctuation",
     "spec": {
       "kind": "sentence_builder",
       "family": "WRITE-03",
-      "mode": "complete_sentence",
-      "grade": "4"
+      "mode": "capitalization_punctuation",
+      "grade": "4",
+      "variant": 69
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -16922,7 +17129,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "4"
+      "grade": "4",
+      "variant": 70
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -16950,7 +17158,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "4"
+      "grade": "4",
+      "variant": 71
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -17001,14 +17210,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-03",
     "kind": "sentence_builder",
-    "mode": "complete_sentence",
+    "mode": "capitalization_punctuation",
     "spec": {
       "kind": "sentence_builder",
       "family": "WRITE-03",
-      "mode": "complete_sentence",
-      "grade": "4"
+      "mode": "capitalization_punctuation",
+      "grade": "4",
+      "variant": 72
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -17034,7 +17244,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "4"
+      "grade": "4",
+      "variant": 73
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -17057,14 +17268,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-03",
     "kind": "sentence_builder",
-    "mode": "complete_sentence",
+    "mode": "capitalization_punctuation",
     "spec": {
       "kind": "sentence_builder",
       "family": "WRITE-03",
-      "mode": "complete_sentence",
-      "grade": "4"
+      "mode": "capitalization_punctuation",
+      "grade": "4",
+      "variant": 74
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -17090,7 +17302,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "4"
+      "grade": "4",
+      "variant": 75
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -17118,7 +17331,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-07",
       "mode": "opinion",
-      "grade": "4"
+      "grade": "4",
+      "variant": 20
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -17146,7 +17360,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "revision_lab",
       "family": "WRITE-12",
       "mode": "add_detail",
-      "grade": "4"
+      "grade": "4",
+      "variant": 15
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -17174,7 +17389,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-04",
       "mode": "plan",
-      "grade": "4"
+      "grade": "4",
+      "variant": 3
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -17202,7 +17418,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-07",
       "mode": "opinion",
-      "grade": "4"
+      "grade": "4",
+      "variant": 21
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -17230,7 +17447,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-07",
       "mode": "opinion",
-      "grade": "4"
+      "grade": "4",
+      "variant": 22
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -17258,7 +17476,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-07",
       "mode": "opinion",
-      "grade": "4"
+      "grade": "4",
+      "variant": 23
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -17287,7 +17506,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-06",
       "mode": "informational",
-      "grade": "4"
+      "grade": "4",
+      "variant": 21
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -17315,7 +17535,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-06",
       "mode": "informational",
-      "grade": "4"
+      "grade": "4",
+      "variant": 22
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -17343,7 +17564,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-04",
       "mode": "plan",
-      "grade": "4"
+      "grade": "4",
+      "variant": 4
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -17371,7 +17593,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-06",
       "mode": "informational",
-      "grade": "4"
+      "grade": "4",
+      "variant": 23
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -17399,7 +17622,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-06",
       "mode": "informational",
-      "grade": "4"
+      "grade": "4",
+      "variant": 24
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -17427,7 +17651,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-06",
       "mode": "informational",
-      "grade": "4"
+      "grade": "4",
+      "variant": 25
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -17455,7 +17680,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-05",
       "mode": "narrative",
-      "grade": "4"
+      "grade": "4",
+      "variant": 19
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -17483,7 +17709,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-05",
       "mode": "narrative",
-      "grade": "4"
+      "grade": "4",
+      "variant": 20
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -17511,7 +17738,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-05",
       "mode": "narrative",
-      "grade": "4"
+      "grade": "4",
+      "variant": 21
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -17539,7 +17767,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-05",
       "mode": "narrative",
-      "grade": "4"
+      "grade": "4",
+      "variant": 22
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -17567,7 +17796,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-05",
       "mode": "narrative",
-      "grade": "4"
+      "grade": "4",
+      "variant": 23
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -17595,7 +17825,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-05",
       "mode": "narrative",
-      "grade": "4"
+      "grade": "4",
+      "variant": 24
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -17623,7 +17854,9 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-04",
       "mode": "plan",
-      "grade": "4"
+      "grade": "4",
+      "variant": 5,
+      "slotIndex": 0
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -17651,7 +17884,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-04",
       "mode": "plan",
-      "grade": "4"
+      "grade": "4",
+      "variant": 6
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -17679,7 +17913,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "revision_lab",
       "family": "WRITE-12",
       "mode": "add_detail",
-      "grade": "4"
+      "grade": "4",
+      "variant": 16
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -17707,7 +17942,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-09",
       "mode": "source_use",
-      "grade": "4"
+      "grade": "4",
+      "variant": 19
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -17730,14 +17966,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-09",
     "kind": "writing_planner",
-    "mode": "source_use",
+    "mode": "source_citation",
     "spec": {
       "kind": "writing_planner",
       "family": "WRITE-09",
-      "mode": "source_use",
-      "grade": "4"
+      "mode": "source_citation",
+      "grade": "4",
+      "variant": 20
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -17763,7 +18000,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-09",
       "mode": "source_use",
-      "grade": "4"
+      "grade": "4",
+      "variant": 21
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -17786,12 +18024,13 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-08",
     "kind": "writing_planner",
-    "mode": "poetry",
+    "mode": "script",
     "spec": {
       "kind": "writing_planner",
       "family": "WRITE-08",
-      "mode": "poetry",
-      "grade": "4"
+      "mode": "script",
+      "grade": "4",
+      "variant": 0
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -17819,7 +18058,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-09",
       "mode": "source_use",
-      "grade": "4"
+      "grade": "4",
+      "variant": 22
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -17842,14 +18082,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-03",
     "kind": "sentence_builder",
-    "mode": "complete_sentence",
+    "mode": "agreement",
     "spec": {
       "kind": "sentence_builder",
       "family": "WRITE-03",
-      "mode": "complete_sentence",
-      "grade": "5"
+      "mode": "agreement",
+      "grade": "5",
+      "variant": 76
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -17875,7 +18116,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "5"
+      "grade": "5",
+      "variant": 77
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -17898,14 +18140,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-03",
     "kind": "sentence_builder",
-    "mode": "complete_sentence",
+    "mode": "agreement",
     "spec": {
       "kind": "sentence_builder",
       "family": "WRITE-03",
-      "mode": "complete_sentence",
-      "grade": "5"
+      "mode": "agreement",
+      "grade": "5",
+      "variant": 78
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -17926,14 +18169,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-03",
     "kind": "sentence_builder",
-    "mode": "complete_sentence",
+    "mode": "agreement",
     "spec": {
       "kind": "sentence_builder",
       "family": "WRITE-03",
-      "mode": "complete_sentence",
-      "grade": "5"
+      "mode": "agreement",
+      "grade": "5",
+      "variant": 79
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -17954,14 +18198,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-03",
     "kind": "sentence_builder",
-    "mode": "complete_sentence",
+    "mode": "agreement",
     "spec": {
       "kind": "sentence_builder",
       "family": "WRITE-03",
-      "mode": "complete_sentence",
-      "grade": "5"
+      "mode": "agreement",
+      "grade": "5",
+      "variant": 80
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -17987,7 +18232,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "5"
+      "grade": "5",
+      "variant": 81
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -18010,14 +18256,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-03",
     "kind": "sentence_builder",
-    "mode": "complete_sentence",
+    "mode": "capitalization_punctuation",
     "spec": {
       "kind": "sentence_builder",
       "family": "WRITE-03",
-      "mode": "complete_sentence",
-      "grade": "5"
+      "mode": "capitalization_punctuation",
+      "grade": "5",
+      "variant": 82
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -18038,14 +18285,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-03",
     "kind": "sentence_builder",
-    "mode": "complete_sentence",
+    "mode": "capitalization_punctuation",
     "spec": {
       "kind": "sentence_builder",
       "family": "WRITE-03",
-      "mode": "complete_sentence",
-      "grade": "5"
+      "mode": "capitalization_punctuation",
+      "grade": "5",
+      "variant": 83
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -18071,7 +18319,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "5"
+      "grade": "5",
+      "variant": 84
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -18099,7 +18348,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "5"
+      "grade": "5",
+      "variant": 85
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -18127,7 +18377,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "5"
+      "grade": "5",
+      "variant": 86
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -18183,7 +18434,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "5"
+      "grade": "5",
+      "variant": 87
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -18206,14 +18458,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-03",
     "kind": "sentence_builder",
-    "mode": "complete_sentence",
+    "mode": "combining",
     "spec": {
       "kind": "sentence_builder",
       "family": "WRITE-03",
-      "mode": "complete_sentence",
-      "grade": "5"
+      "mode": "combining",
+      "grade": "5",
+      "variant": 88
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -18239,7 +18492,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "5"
+      "grade": "5",
+      "variant": 89
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -18268,7 +18522,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-07",
       "mode": "opinion",
-      "grade": "5"
+      "grade": "5",
+      "variant": 24
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -18296,7 +18551,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-07",
       "mode": "opinion",
-      "grade": "5"
+      "grade": "5",
+      "variant": 25
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -18324,7 +18580,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-07",
       "mode": "opinion",
-      "grade": "5"
+      "grade": "5",
+      "variant": 26
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -18352,7 +18609,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "revision_lab",
       "family": "WRITE-12",
       "mode": "add_detail",
-      "grade": "5"
+      "grade": "5",
+      "variant": 17
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -18380,7 +18638,9 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-07",
       "mode": "opinion",
-      "grade": "5"
+      "grade": "5",
+      "variant": 27,
+      "slotIndex": 0
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -18408,7 +18668,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-07",
       "mode": "opinion",
-      "grade": "5"
+      "grade": "5",
+      "variant": 28
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -18436,7 +18697,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-06",
       "mode": "informational",
-      "grade": "5"
+      "grade": "5",
+      "variant": 26
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -18464,7 +18726,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-06",
       "mode": "informational",
-      "grade": "5"
+      "grade": "5",
+      "variant": 27
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -18492,7 +18755,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-06",
       "mode": "informational",
-      "grade": "5"
+      "grade": "5",
+      "variant": 28
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -18520,7 +18784,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-06",
       "mode": "informational",
-      "grade": "5"
+      "grade": "5",
+      "variant": 29
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -18548,7 +18813,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-06",
       "mode": "informational",
-      "grade": "5"
+      "grade": "5",
+      "variant": 30
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -18576,7 +18842,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-06",
       "mode": "informational",
-      "grade": "5"
+      "grade": "5",
+      "variant": 31
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -18604,7 +18871,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-05",
       "mode": "narrative",
-      "grade": "5"
+      "grade": "5",
+      "variant": 25
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -18632,7 +18900,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-05",
       "mode": "narrative",
-      "grade": "5"
+      "grade": "5",
+      "variant": 26
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -18660,7 +18929,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-05",
       "mode": "narrative",
-      "grade": "5"
+      "grade": "5",
+      "variant": 27
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -18688,7 +18958,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-05",
       "mode": "narrative",
-      "grade": "5"
+      "grade": "5",
+      "variant": 28
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -18716,7 +18987,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-05",
       "mode": "narrative",
-      "grade": "5"
+      "grade": "5",
+      "variant": 29
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -18744,7 +19016,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-05",
       "mode": "narrative",
-      "grade": "5"
+      "grade": "5",
+      "variant": 30
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -18767,14 +19040,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-12",
     "kind": "revision_lab",
-    "mode": "add_detail",
+    "mode": "reorder",
     "spec": {
       "kind": "revision_lab",
       "family": "WRITE-12",
-      "mode": "add_detail",
-      "grade": "5"
+      "mode": "reorder",
+      "grade": "5",
+      "variant": 18
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -18795,14 +19069,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-12",
     "kind": "revision_lab",
-    "mode": "add_detail",
+    "mode": "edit_conventions",
     "spec": {
       "kind": "revision_lab",
       "family": "WRITE-12",
-      "mode": "add_detail",
-      "grade": "5"
+      "mode": "edit_conventions",
+      "grade": "5",
+      "variant": 19
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -18828,7 +19103,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "revision_lab",
       "family": "WRITE-12",
       "mode": "add_detail",
-      "grade": "5"
+      "grade": "5",
+      "variant": 20
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -18856,7 +19132,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-09",
       "mode": "source_use",
-      "grade": "5"
+      "grade": "5",
+      "variant": 23
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -18879,14 +19156,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-09",
     "kind": "writing_planner",
-    "mode": "source_use",
+    "mode": "source_paraphrase",
     "spec": {
       "kind": "writing_planner",
       "family": "WRITE-09",
-      "mode": "source_use",
-      "grade": "5"
+      "mode": "source_paraphrase",
+      "grade": "5",
+      "variant": 24
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -18912,7 +19190,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-09",
       "mode": "source_use",
-      "grade": "5"
+      "grade": "5",
+      "variant": 25
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -18940,7 +19219,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-09",
       "mode": "source_use",
-      "grade": "5"
+      "grade": "5",
+      "variant": 26
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -18968,7 +19248,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-09",
       "mode": "source_use",
-      "grade": "5"
+      "grade": "5",
+      "variant": 27
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -18991,14 +19272,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-03",
     "kind": "sentence_builder",
-    "mode": "complete_sentence",
+    "mode": "usage",
     "spec": {
       "kind": "sentence_builder",
       "family": "WRITE-03",
-      "mode": "complete_sentence",
-      "grade": "6"
+      "mode": "usage",
+      "grade": "6",
+      "variant": 90
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -19019,14 +19301,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-03",
     "kind": "sentence_builder",
-    "mode": "complete_sentence",
+    "mode": "usage",
     "spec": {
       "kind": "sentence_builder",
       "family": "WRITE-03",
-      "mode": "complete_sentence",
-      "grade": "6"
+      "mode": "usage",
+      "grade": "6",
+      "variant": 91
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -19047,14 +19330,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-03",
     "kind": "sentence_builder",
-    "mode": "complete_sentence",
+    "mode": "usage",
     "spec": {
       "kind": "sentence_builder",
       "family": "WRITE-03",
-      "mode": "complete_sentence",
-      "grade": "6"
+      "mode": "usage",
+      "grade": "6",
+      "variant": 92
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -19075,14 +19359,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-03",
     "kind": "sentence_builder",
-    "mode": "complete_sentence",
+    "mode": "usage",
     "spec": {
       "kind": "sentence_builder",
       "family": "WRITE-03",
-      "mode": "complete_sentence",
-      "grade": "6"
+      "mode": "usage",
+      "grade": "6",
+      "variant": 93
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -19103,14 +19388,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-03",
     "kind": "sentence_builder",
-    "mode": "complete_sentence",
+    "mode": "usage",
     "spec": {
       "kind": "sentence_builder",
       "family": "WRITE-03",
-      "mode": "complete_sentence",
-      "grade": "6"
+      "mode": "usage",
+      "grade": "6",
+      "variant": 94
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -19131,14 +19417,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-03",
     "kind": "sentence_builder",
-    "mode": "complete_sentence",
+    "mode": "usage",
     "spec": {
       "kind": "sentence_builder",
       "family": "WRITE-03",
-      "mode": "complete_sentence",
-      "grade": "6"
+      "mode": "usage",
+      "grade": "6",
+      "variant": 95
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -19192,7 +19479,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "6"
+      "grade": "6",
+      "variant": 96
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -19243,14 +19531,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-03",
     "kind": "sentence_builder",
-    "mode": "complete_sentence",
+    "mode": "combining",
     "spec": {
       "kind": "sentence_builder",
       "family": "WRITE-03",
-      "mode": "complete_sentence",
-      "grade": "6"
+      "mode": "combining",
+      "grade": "6",
+      "variant": 97
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -19276,7 +19565,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "6"
+      "grade": "6",
+      "variant": 98
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -19304,7 +19594,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "6"
+      "grade": "6",
+      "variant": 99
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -19327,14 +19618,16 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-07",
     "kind": "writing_planner",
-    "mode": "opinion",
+    "mode": "argument",
     "spec": {
       "kind": "writing_planner",
       "family": "WRITE-07",
-      "mode": "opinion",
-      "grade": "6"
+      "mode": "argument",
+      "grade": "6",
+      "variant": 29,
+      "slotIndex": 0
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -19360,7 +19653,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "revision_lab",
       "family": "WRITE-12",
       "mode": "add_detail",
-      "grade": "6"
+      "grade": "6",
+      "variant": 21
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -19388,7 +19682,9 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-07",
       "mode": "opinion",
-      "grade": "6"
+      "grade": "6",
+      "variant": 30,
+      "slotIndex": 0
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -19416,7 +19712,9 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-07",
       "mode": "opinion",
-      "grade": "6"
+      "grade": "6",
+      "variant": 31,
+      "slotIndex": 0
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -19444,7 +19742,9 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-07",
       "mode": "opinion",
-      "grade": "6"
+      "grade": "6",
+      "variant": 32,
+      "slotIndex": 0
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -19467,14 +19767,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-07",
     "kind": "writing_planner",
-    "mode": "opinion",
+    "mode": "argument",
     "spec": {
       "kind": "writing_planner",
       "family": "WRITE-07",
-      "mode": "opinion",
-      "grade": "6"
+      "mode": "argument",
+      "grade": "6",
+      "variant": 33
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -19495,14 +19796,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-07",
     "kind": "writing_planner",
-    "mode": "opinion",
+    "mode": "argument",
     "spec": {
       "kind": "writing_planner",
       "family": "WRITE-07",
-      "mode": "opinion",
-      "grade": "6"
+      "mode": "argument",
+      "grade": "6",
+      "variant": 34
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -19529,7 +19831,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-06",
       "mode": "informational",
-      "grade": "6"
+      "grade": "6",
+      "variant": 32
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -19557,7 +19860,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-06",
       "mode": "informational",
-      "grade": "6"
+      "grade": "6",
+      "variant": 33
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -19585,7 +19889,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-04",
       "mode": "plan",
-      "grade": "6"
+      "grade": "6",
+      "variant": 7
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -19613,7 +19918,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-06",
       "mode": "informational",
-      "grade": "6"
+      "grade": "6",
+      "variant": 34
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -19641,7 +19947,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-06",
       "mode": "informational",
-      "grade": "6"
+      "grade": "6",
+      "variant": 35
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -19669,7 +19976,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-06",
       "mode": "informational",
-      "grade": "6"
+      "grade": "6",
+      "variant": 36
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -19697,7 +20005,9 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-06",
       "mode": "informational",
-      "grade": "6"
+      "grade": "6",
+      "variant": 37,
+      "slotIndex": 2
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -19725,7 +20035,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-05",
       "mode": "narrative",
-      "grade": "6"
+      "grade": "6",
+      "variant": 31
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -19753,7 +20064,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-05",
       "mode": "narrative",
-      "grade": "6"
+      "grade": "6",
+      "variant": 32
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -19781,7 +20093,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-05",
       "mode": "narrative",
-      "grade": "6"
+      "grade": "6",
+      "variant": 33
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -19809,7 +20122,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-05",
       "mode": "narrative",
-      "grade": "6"
+      "grade": "6",
+      "variant": 34
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -19837,7 +20151,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-05",
       "mode": "narrative",
-      "grade": "6"
+      "grade": "6",
+      "variant": 35
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -19865,7 +20180,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-05",
       "mode": "narrative",
-      "grade": "6"
+      "grade": "6",
+      "variant": 36
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -19888,14 +20204,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-12",
     "kind": "revision_lab",
-    "mode": "add_detail",
+    "mode": "reorder",
     "spec": {
       "kind": "revision_lab",
       "family": "WRITE-12",
-      "mode": "add_detail",
-      "grade": "6"
+      "mode": "reorder",
+      "grade": "6",
+      "variant": 22
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -19916,14 +20233,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-12",
     "kind": "revision_lab",
-    "mode": "add_detail",
+    "mode": "edit_conventions",
     "spec": {
       "kind": "revision_lab",
       "family": "WRITE-12",
-      "mode": "add_detail",
-      "grade": "6"
+      "mode": "edit_conventions",
+      "grade": "6",
+      "variant": 23
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -19949,7 +20267,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "revision_lab",
       "family": "WRITE-12",
       "mode": "add_detail",
-      "grade": "6"
+      "grade": "6",
+      "variant": 24
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -19977,7 +20296,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-09",
       "mode": "source_use",
-      "grade": "6"
+      "grade": "6",
+      "variant": 28
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -20000,14 +20320,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-09",
     "kind": "writing_planner",
-    "mode": "source_use",
+    "mode": "source_paraphrase",
     "spec": {
       "kind": "writing_planner",
       "family": "WRITE-09",
-      "mode": "source_use",
-      "grade": "6"
+      "mode": "source_paraphrase",
+      "grade": "6",
+      "variant": 29
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -20033,7 +20354,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-09",
       "mode": "source_use",
-      "grade": "6"
+      "grade": "6",
+      "variant": 30
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -20061,7 +20383,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-09",
       "mode": "source_use",
-      "grade": "6"
+      "grade": "6",
+      "variant": 31
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -20089,7 +20412,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-09",
       "mode": "source_use",
-      "grade": "6"
+      "grade": "6",
+      "variant": 32
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -20112,14 +20436,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-03",
     "kind": "sentence_builder",
-    "mode": "complete_sentence",
+    "mode": "clauses",
     "spec": {
       "kind": "sentence_builder",
       "family": "WRITE-03",
-      "mode": "complete_sentence",
-      "grade": "7"
+      "mode": "clauses",
+      "grade": "7",
+      "variant": 100
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -20140,14 +20465,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-03",
     "kind": "sentence_builder",
-    "mode": "complete_sentence",
+    "mode": "clauses",
     "spec": {
       "kind": "sentence_builder",
       "family": "WRITE-03",
-      "mode": "complete_sentence",
-      "grade": "7"
+      "mode": "clauses",
+      "grade": "7",
+      "variant": 101
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -20168,14 +20494,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-03",
     "kind": "sentence_builder",
-    "mode": "complete_sentence",
+    "mode": "clauses",
     "spec": {
       "kind": "sentence_builder",
       "family": "WRITE-03",
-      "mode": "complete_sentence",
-      "grade": "7"
+      "mode": "clauses",
+      "grade": "7",
+      "variant": 102
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -20201,7 +20528,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "7"
+      "grade": "7",
+      "variant": 103
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -20252,14 +20580,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-03",
     "kind": "sentence_builder",
-    "mode": "complete_sentence",
+    "mode": "expanding",
     "spec": {
       "kind": "sentence_builder",
       "family": "WRITE-03",
-      "mode": "complete_sentence",
-      "grade": "7"
+      "mode": "expanding",
+      "grade": "7",
+      "variant": 104
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -20313,7 +20642,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "7"
+      "grade": "7",
+      "variant": 105
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -20341,7 +20671,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "7"
+      "grade": "7",
+      "variant": 106
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -20365,14 +20696,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-07",
     "kind": "writing_planner",
-    "mode": "opinion",
+    "mode": "argument",
     "spec": {
       "kind": "writing_planner",
       "family": "WRITE-07",
-      "mode": "opinion",
-      "grade": "7"
+      "mode": "argument",
+      "grade": "7",
+      "variant": 35
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -20393,14 +20725,16 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-07",
     "kind": "writing_planner",
-    "mode": "opinion",
+    "mode": "argument",
     "spec": {
       "kind": "writing_planner",
       "family": "WRITE-07",
-      "mode": "opinion",
-      "grade": "7"
+      "mode": "argument",
+      "grade": "7",
+      "variant": 36,
+      "slotIndex": 0
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -20426,7 +20760,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "revision_lab",
       "family": "WRITE-12",
       "mode": "add_detail",
-      "grade": "7"
+      "grade": "7",
+      "variant": 25
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -20454,7 +20789,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-07",
       "mode": "opinion",
-      "grade": "7"
+      "grade": "7",
+      "variant": 37
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -20477,14 +20813,16 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-07",
     "kind": "writing_planner",
-    "mode": "opinion",
+    "mode": "argument",
     "spec": {
       "kind": "writing_planner",
       "family": "WRITE-07",
-      "mode": "opinion",
-      "grade": "7"
+      "mode": "argument",
+      "grade": "7",
+      "variant": 38,
+      "slotIndex": 0
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -20505,14 +20843,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-07",
     "kind": "writing_planner",
-    "mode": "opinion",
+    "mode": "argument",
     "spec": {
       "kind": "writing_planner",
       "family": "WRITE-07",
-      "mode": "opinion",
-      "grade": "7"
+      "mode": "argument",
+      "grade": "7",
+      "variant": 39
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -20533,14 +20872,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-07",
     "kind": "writing_planner",
-    "mode": "opinion",
+    "mode": "argument",
     "spec": {
       "kind": "writing_planner",
       "family": "WRITE-07",
-      "mode": "opinion",
-      "grade": "7"
+      "mode": "argument",
+      "grade": "7",
+      "variant": 40
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -20566,7 +20906,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-04",
       "mode": "plan",
-      "grade": "7"
+      "grade": "7",
+      "variant": 8
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -20594,7 +20935,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-06",
       "mode": "informational",
-      "grade": "7"
+      "grade": "7",
+      "variant": 38
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -20622,7 +20964,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-06",
       "mode": "informational",
-      "grade": "7"
+      "grade": "7",
+      "variant": 39
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -20678,7 +21021,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-10",
       "mode": "functional",
-      "grade": "7"
+      "grade": "7",
+      "variant": 0
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -20706,7 +21050,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-06",
       "mode": "informational",
-      "grade": "7"
+      "grade": "7",
+      "variant": 40
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -20734,7 +21079,9 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-06",
       "mode": "informational",
-      "grade": "7"
+      "grade": "7",
+      "variant": 41,
+      "slotIndex": 2
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -20762,7 +21109,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-05",
       "mode": "narrative",
-      "grade": "7"
+      "grade": "7",
+      "variant": 37
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -20790,7 +21138,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-05",
       "mode": "narrative",
-      "grade": "7"
+      "grade": "7",
+      "variant": 38
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -20818,7 +21167,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-05",
       "mode": "narrative",
-      "grade": "7"
+      "grade": "7",
+      "variant": 39
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -20846,7 +21196,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-05",
       "mode": "narrative",
-      "grade": "7"
+      "grade": "7",
+      "variant": 40
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -20874,7 +21225,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-05",
       "mode": "narrative",
-      "grade": "7"
+      "grade": "7",
+      "variant": 41
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -20902,7 +21254,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-05",
       "mode": "narrative",
-      "grade": "7"
+      "grade": "7",
+      "variant": 42
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -20925,14 +21278,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-12",
     "kind": "revision_lab",
-    "mode": "add_detail",
+    "mode": "reorder",
     "spec": {
       "kind": "revision_lab",
       "family": "WRITE-12",
-      "mode": "add_detail",
-      "grade": "7"
+      "mode": "reorder",
+      "grade": "7",
+      "variant": 26
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -20958,7 +21312,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "revision_lab",
       "family": "WRITE-12",
       "mode": "add_detail",
-      "grade": "7"
+      "grade": "7",
+      "variant": 27
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -20986,7 +21341,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "revision_lab",
       "family": "WRITE-12",
       "mode": "add_detail",
-      "grade": "7"
+      "grade": "7",
+      "variant": 28
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -21014,7 +21370,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-09",
       "mode": "source_use",
-      "grade": "7"
+      "grade": "7",
+      "variant": 33
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -21042,7 +21399,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-09",
       "mode": "source_use",
-      "grade": "7"
+      "grade": "7",
+      "variant": 34
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -21070,7 +21428,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-09",
       "mode": "source_use",
-      "grade": "7"
+      "grade": "7",
+      "variant": 35
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -21093,12 +21452,13 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-08",
     "kind": "writing_planner",
-    "mode": "poetry",
+    "mode": "script",
     "spec": {
       "kind": "writing_planner",
       "family": "WRITE-08",
-      "mode": "poetry",
-      "grade": "7"
+      "mode": "script",
+      "grade": "7",
+      "variant": 1
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -21126,7 +21486,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-09",
       "mode": "source_use",
-      "grade": "7"
+      "grade": "7",
+      "variant": 36
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -21154,7 +21515,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "8"
+      "grade": "8",
+      "variant": 107
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -21177,14 +21539,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-03",
     "kind": "sentence_builder",
-    "mode": "complete_sentence",
+    "mode": "agreement",
     "spec": {
       "kind": "sentence_builder",
       "family": "WRITE-03",
-      "mode": "complete_sentence",
-      "grade": "8"
+      "mode": "agreement",
+      "grade": "8",
+      "variant": 108
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -21210,7 +21573,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "8"
+      "grade": "8",
+      "variant": 109
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -21238,7 +21602,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "8"
+      "grade": "8",
+      "variant": 110
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -21266,7 +21631,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "8"
+      "grade": "8",
+      "variant": 111
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -21322,7 +21688,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "8"
+      "grade": "8",
+      "variant": 112
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -21350,7 +21717,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "8"
+      "grade": "8",
+      "variant": 113
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -21406,7 +21774,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "8"
+      "grade": "8",
+      "variant": 114
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -21434,7 +21803,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "8"
+      "grade": "8",
+      "variant": 115
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -21457,14 +21827,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-07",
     "kind": "writing_planner",
-    "mode": "opinion",
+    "mode": "argument",
     "spec": {
       "kind": "writing_planner",
       "family": "WRITE-07",
-      "mode": "opinion",
-      "grade": "8"
+      "mode": "argument",
+      "grade": "8",
+      "variant": 41
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -21490,7 +21861,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-04",
       "mode": "plan",
-      "grade": "8"
+      "grade": "8",
+      "variant": 9
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -21513,14 +21885,16 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-07",
     "kind": "writing_planner",
-    "mode": "opinion",
+    "mode": "argument",
     "spec": {
       "kind": "writing_planner",
       "family": "WRITE-07",
-      "mode": "opinion",
-      "grade": "8"
+      "mode": "argument",
+      "grade": "8",
+      "variant": 42,
+      "slotIndex": 0
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -21546,7 +21920,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-07",
       "mode": "opinion",
-      "grade": "8"
+      "grade": "8",
+      "variant": 43
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -21569,14 +21944,16 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-07",
     "kind": "writing_planner",
-    "mode": "opinion",
+    "mode": "argument",
     "spec": {
       "kind": "writing_planner",
       "family": "WRITE-07",
-      "mode": "opinion",
-      "grade": "8"
+      "mode": "argument",
+      "grade": "8",
+      "variant": 44,
+      "slotIndex": 0
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -21597,14 +21974,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-07",
     "kind": "writing_planner",
-    "mode": "opinion",
+    "mode": "argument",
     "spec": {
       "kind": "writing_planner",
       "family": "WRITE-07",
-      "mode": "opinion",
-      "grade": "8"
+      "mode": "argument",
+      "grade": "8",
+      "variant": 45
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -21625,14 +22003,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-07",
     "kind": "writing_planner",
-    "mode": "opinion",
+    "mode": "argument",
     "spec": {
       "kind": "writing_planner",
       "family": "WRITE-07",
-      "mode": "opinion",
-      "grade": "8"
+      "mode": "argument",
+      "grade": "8",
+      "variant": 46
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -21658,7 +22037,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-04",
       "mode": "plan",
-      "grade": "8"
+      "grade": "8",
+      "variant": 10
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -21686,7 +22066,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-04",
       "mode": "plan",
-      "grade": "8"
+      "grade": "8",
+      "variant": 11
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -21714,7 +22095,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-06",
       "mode": "informational",
-      "grade": "8"
+      "grade": "8",
+      "variant": 42
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -21742,7 +22124,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-06",
       "mode": "informational",
-      "grade": "8"
+      "grade": "8",
+      "variant": 43
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -21770,7 +22153,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-06",
       "mode": "informational",
-      "grade": "8"
+      "grade": "8",
+      "variant": 44
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -21798,7 +22182,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-06",
       "mode": "informational",
-      "grade": "8"
+      "grade": "8",
+      "variant": 45
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -21826,7 +22211,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-06",
       "mode": "informational",
-      "grade": "8"
+      "grade": "8",
+      "variant": 46
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -21854,7 +22240,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-05",
       "mode": "narrative",
-      "grade": "8"
+      "grade": "8",
+      "variant": 43
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -21882,7 +22269,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-05",
       "mode": "narrative",
-      "grade": "8"
+      "grade": "8",
+      "variant": 44
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -21910,7 +22298,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-05",
       "mode": "narrative",
-      "grade": "8"
+      "grade": "8",
+      "variant": 45
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -21938,7 +22327,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-05",
       "mode": "narrative",
-      "grade": "8"
+      "grade": "8",
+      "variant": 46
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -21966,7 +22356,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-05",
       "mode": "narrative",
-      "grade": "8"
+      "grade": "8",
+      "variant": 47
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -21994,7 +22385,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-05",
       "mode": "narrative",
-      "grade": "8"
+      "grade": "8",
+      "variant": 48
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -22022,7 +22414,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "revision_lab",
       "family": "WRITE-12",
       "mode": "add_detail",
-      "grade": "8"
+      "grade": "8",
+      "variant": 29
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -22050,7 +22443,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-04",
       "mode": "plan",
-      "grade": "8"
+      "grade": "8",
+      "variant": 12
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -22078,7 +22472,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-11",
       "mode": "multimodal",
-      "grade": "8"
+      "grade": "8",
+      "variant": 2
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -22106,7 +22501,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-09",
       "mode": "source_use",
-      "grade": "8"
+      "grade": "8",
+      "variant": 37
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -22129,14 +22525,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-09",
     "kind": "writing_planner",
-    "mode": "source_use",
+    "mode": "source_quote",
     "spec": {
       "kind": "writing_planner",
       "family": "WRITE-09",
-      "mode": "source_use",
-      "grade": "8"
+      "mode": "source_quote",
+      "grade": "8",
+      "variant": 38
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -22162,7 +22559,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-09",
       "mode": "source_use",
-      "grade": "8"
+      "grade": "8",
+      "variant": 39
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -22190,7 +22588,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-09",
       "mode": "source_use",
-      "grade": "8"
+      "grade": "8",
+      "variant": 40
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -22218,7 +22617,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-09",
       "mode": "source_use",
-      "grade": "8"
+      "grade": "8",
+      "variant": 41
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -22241,14 +22641,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-07",
     "kind": "writing_planner",
-    "mode": "opinion",
+    "mode": "argument",
     "spec": {
       "kind": "writing_planner",
       "family": "WRITE-07",
-      "mode": "opinion",
-      "grade": "9"
+      "mode": "argument",
+      "grade": "9",
+      "variant": 47
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -22274,7 +22675,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "K"
+      "grade": "K",
+      "variant": 116
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -22302,7 +22704,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "K"
+      "grade": "K",
+      "variant": 117
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -22330,7 +22733,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "K"
+      "grade": "K",
+      "variant": 118
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -22358,7 +22762,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "K"
+      "grade": "K",
+      "variant": 119
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -22386,7 +22791,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "K"
+      "grade": "K",
+      "variant": 120
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -22414,7 +22820,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "K"
+      "grade": "K",
+      "variant": 121
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -22442,7 +22849,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "K"
+      "grade": "K",
+      "variant": 122
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -22493,14 +22901,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "WRITE-03",
     "kind": "sentence_builder",
-    "mode": "complete_sentence",
+    "mode": "capitalization_punctuation",
     "spec": {
       "kind": "sentence_builder",
       "family": "WRITE-03",
-      "mode": "complete_sentence",
-      "grade": "K"
+      "mode": "capitalization_punctuation",
+      "grade": "K",
+      "variant": 123
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -22526,7 +22935,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "K"
+      "grade": "K",
+      "variant": 124
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -22554,7 +22964,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "sentence_builder",
       "family": "WRITE-03",
       "mode": "complete_sentence",
-      "grade": "K"
+      "grade": "K",
+      "variant": 125
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -22610,7 +23021,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-07",
       "mode": "opinion",
-      "grade": "K"
+      "grade": "K",
+      "variant": 48
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -22638,7 +23050,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-06",
       "mode": "informational",
-      "grade": "K"
+      "grade": "K",
+      "variant": 47
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -22666,7 +23079,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-05",
       "mode": "narrative",
-      "grade": "K"
+      "grade": "K",
+      "variant": 49
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -22694,7 +23108,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-05",
       "mode": "narrative",
-      "grade": "K"
+      "grade": "K",
+      "variant": 50
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -22722,7 +23137,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "revision_lab",
       "family": "WRITE-12",
       "mode": "add_detail",
-      "grade": "K"
+      "grade": "K",
+      "variant": 30
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -22750,7 +23166,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-11",
       "mode": "multimodal",
-      "grade": "K"
+      "grade": "K",
+      "variant": 3
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -22778,7 +23195,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-09",
       "mode": "source_use",
-      "grade": "K"
+      "grade": "K",
+      "variant": 42
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -22806,7 +23224,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "writing_planner",
       "family": "WRITE-09",
       "mode": "source_use",
-      "grade": "K"
+      "grade": "K",
+      "variant": 43
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -22861,7 +23280,9 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "letter_formation",
       "family": "WRITE-01",
       "mode": "stroke_order",
-      "grade": "PRE_K"
+      "grade": "PRE_K",
+      "variant": 21,
+      "letterCase": "upper"
     },
     "basis": "subdomain-rule",
     "unresolved": {

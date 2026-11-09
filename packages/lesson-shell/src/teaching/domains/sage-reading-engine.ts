@@ -4,7 +4,7 @@ import type { SageKind, SageState } from "./sage-engine.js";
 export const SAGE_READING_MODES = {
   phrase_reader: ["phrasing", "punctuation_prosody", "expression_dialogue", "rereading"],
   word_meaning: ["context_clue", "multiple_meaning", "figurative", "connotation", "word_relationships", "academic_word", "dictionary_check", "word_form", "authored_clue"],
-  text_evidence: ["literal", "story_map", "retell", "monitor_fixup", "inference", "theme", "character", "point_of_view", "main_idea", "text_structure", "text_features", "technical", "claim_evidence", "author_purpose", "source_credibility", "compare_texts", "synthesis", "strategy_choice", "vocabulary", "language_choice", "adaptation", "authored_locate"],
+  text_evidence: ["literal", "story_map", "retell", "monitor_fixup", "inference", "theme", "character", "point_of_view", "main_idea", "text_structure", "text_features", "technical", "claim_evidence", "author_purpose", "source_credibility", "compare_texts", "synthesis", "strategy_choice", "vocabulary", "language_choice", "adaptation", "retelling", "authored_locate"],
 } as const;
 export type SageReadingKind = keyof typeof SAGE_READING_MODES;
 export interface SageHighlight { passage: number; sentence: number; words?: number[] }
@@ -43,6 +43,7 @@ export function readingPassages(kind: SageKind, state: SageState): SagePassage[]
   if (!entry) throw new Error("Unknown reading text");
   if (state.genre && state.genre !== entry.genre) throw new Error("Passage genre does not match the operation");
   if (state.mode === "adaptation") return [entry.passage, { title: `${entry.passage.title}: planned screen adaptation`, sentences: ["The camera moves close to the speaker's face.", "A wide shot shows the setting before the speech.", "Music stops before the speaker begins the line."] }];
+  if (state.mode === "retelling") { if (!entry.fable) throw new Error("Retelling needs an original fable counterpart"); return [entry.passage, entry.fable]; }
   return [entry.passage, ...(["compare_texts", "synthesis"].includes(state.mode) ? [entry.second] : [])];
 }
 
@@ -108,6 +109,7 @@ function readingQuestionForText(kind: SageKind, state: SageState): SageReadingQu
   let misconception = "true-but-irrelevant-detail";
   let alternatives = [s[3]!, s[4]!];
   switch (state.mode) {
+    case "retelling": passageIndex = 1; answerIndex = 1; prompt = `Which fable action echoes Text 1's lesson: “${entry.theme}”?`; why = `“${passages[1]!.sentences[1]}” supports the shared lesson: ${entry.theme}`; alternatives = [passages[1]!.sentences[0]!, passages[1]!.sentences[2]!]; misconception = "matches-setting-not-story-pattern"; break;
     case "vocabulary": answerIndex = entry.term?.sentence ?? 1; prompt = `Which sentence helps explain “${entry.term?.word ?? "because"}” as used in this passage?`; why = "The surrounding facts explain the term's use here; an unrelated feature does not."; break;
     case "language_choice": answerIndex = 4; prompt = "Which sentence uses words that reveal a speaker's attitude, rather than just report an event?"; why = "The speaker's evaluative wording reveals an attitude; an observation does not express the same judgment."; alternatives = [s[2]!, s[3]!]; misconception = "misses-evaluative-language"; break;
     case "adaptation": passageIndex = 1; answerIndex = 0; prompt = "Which planned camera move could reveal a facial reaction that the written account leaves unstated?"; why = "A close view of a face can show a reaction. A wide setting shot supplies location, not the same facial detail."; alternatives = [passages[1]!.sentences[1]!, passages[1]!.sentences[2]!]; misconception = "confuses-setting-with-reaction"; break;
@@ -196,13 +198,15 @@ export function readingReasoning(kind: SageKind, state: SageState): [string, str
   }
   const entry = SAGE_READING_TEXTS.find((item) => item.id === state.content);
   const cause = quote.split(" because ");
-  const relation = state.mode === "compare_texts" || state.mode === "synthesis" ? `Text 1 says “${texts[0]!.sentences[2]}” Text 2 says “${quote}” The second account limits the first result; it does not erase it.`
+  const relation = state.mode === "retelling" ? `“${texts[0]!.sentences[1]!.split(" because ")[0]}” and “${quote}” show a shared choice in different settings. I compare the actions, not just the objects or characters.`
+    : state.mode === "compare_texts" || state.mode === "synthesis" ? `Text 1 says “${texts[0]!.sentences[2]}” Text 2 says “${quote}” The second account limits the first result; it does not erase it.`
     : state.mode === "adaptation" ? `“${texts[0]!.sentences[4]}” supplies speech but no facial detail. “${quote}” plans a close view that could add a visible reaction.`
     : state.mode === "inference" || state.mode === "character" || state.mode === "theme" ? `“${quote}” supports “${state.mode === "theme" ? entry!.theme : entry!.inference}”: the action, not a person's appearance, supplies the link.`
     : cause.length > 1 ? `“${cause[1]}” is the reason for “${cause[0]}”. The word “because” connects them, so this sentence explains the action.`
     : state.mode === "main_idea" || state.mode === "author_purpose" ? `“${quote}” connects the opening facts to this result: “${texts[0]!.sentences[2]}” That is more than one isolated detail.`
     : `“${quote}” answers the question with ${state.mode === "point_of_view" || state.mode === "expression_dialogue" ? "the speaker's own words, not a neutral observation" : "the stated information, not a guess about an unmentioned event"}.`;
-  const check = ["main_idea", "author_purpose"].includes(state.mode) ? `“${q.alternatives[0]}” leaves out this result: “${texts[0]!.sentences[2]}” A main idea needs that connection, not just one part.`
+  const check = state.mode === "retelling" ? `“${q.alternatives[0]}” sets up the fable's problem. “${quote}” is the action that changes it, so that is where I trace the shared lesson.`
+    : ["main_idea", "author_purpose"].includes(state.mode) ? `“${q.alternatives[0]}” leaves out this result: “${texts[0]!.sentences[2]}” A main idea needs that connection, not just one part.`
     : state.mode === "adaptation" ? `“${q.alternatives[0]}” shows the setting. A close view of the speaker's face, not that wide shot, could supply the reaction.`
     : ["inference", "character", "theme"].includes(state.mode) ? `“${q.alternatives[0]}” does not establish “${state.mode === "theme" ? entry!.theme : entry!.inference}”. I need the action in sentence 2 to support that connection.`
     : ["literal", "story_map", "retell"].includes(state.mode) ? `“${q.alternatives[0]}” describes ${state.readingMove === "problem" ? "a later result, not the opening situation" : "a result or incidental detail, not the action and its reason"}. I return to “${quote.split(" because ")[0]}”.`
