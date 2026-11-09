@@ -69,8 +69,8 @@ const compare = board({
     const top = best(b), r = b.rules, other = b.designs.find(d => d !== top && !meetsAll(b, d.values))!;
     const miss = (d: DesignBoard["designs"][number]) => r.find((x, k) => !passes(x, d.values[k]!))!;
     return [
-      { label: top.name, feedback: `${top.name} has the best ${r[0].name.toLowerCase()}, ${q(top.values[0], r[0].unit)}, but its ${miss(top).name.toLowerCase()} is ${q(top.values[r.indexOf(miss(top))], miss(top).unit)} and the ${word(g, miss(top))} says ${ruleText(miss(top))}.` },
-      { label: other.name, feedback: `${other.name} has ${q(other.values[r.indexOf(miss(other))], miss(other).unit)} for ${miss(other).name.toLowerCase()}, and the ${word(g, miss(other))} needs ${ruleText(miss(other))}.` },
+      { label: top.name, feedback: `${top.name} does best on ${r[0].name.toLowerCase()}, ${q(top.values[0], r[0].unit)}, but its ${miss(top).name.toLowerCase()} is ${q(top.values[r.indexOf(miss(top))], miss(top).unit)} and the ${word(g, miss(top))} says ${ruleText(miss(top))}.` },
+      { label: other.name, feedback: `${other.name} reaches only ${q(other.values[r.indexOf(miss(other))], miss(other).unit)} for ${miss(other).name.toLowerCase()}, but the ${word(g, miss(other))} needs ${ruleText(miss(other))}.` },
     ];
   },
   construct: g => simple(g) ? "Check each try against the job and the rule" : "Pick the design that meets every criterion and constraint",
