@@ -25,9 +25,13 @@ describe("chrono reviewed history examples", () => {
         }
         for (const task of [model.guided, model.fresh]) {
           expect(task.state.view).toBe("source");
+          if (task.action === "classify-statement" && task.statement) {
           const actual = chronoClassifySourceStatement(task.state, task.statement)!;
           expect(chronoSourceFeedback(task.state, task.statement, actual).accepted).toBe(true);
           expect(chronoSourceFeedback(task.state, task.statement, actual === "observation" ? "unknown" : "observation").accepted).toBe(false);
+          } else {
+            expect(task.statement).toBeUndefined();
+          }
         }
         expect(model.fresh.state.sources[0]!.original).not.toBe(model.beats[0]!.state.sources[0]!.original);
       }

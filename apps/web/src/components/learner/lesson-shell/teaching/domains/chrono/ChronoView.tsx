@@ -2,7 +2,7 @@ import * as React from "react";
 import type { ChronoKind, Display, Translate } from "./types";
 
 const card = "min-w-0 space-y-2 rounded-lg border border-ink/20 bg-surface p-4";
-interface Props { display: Display; t: Translate }
+interface Props { display: Display; t: Translate; task?: boolean }
 function Notes({ display }: Props) { return <div className="space-y-2">{display.notes.map((note, index) => <p key={index} className="whitespace-pre-wrap break-words">{note}</p>)}</div>; }
 function Rows({ display, ordered = false }: Props & { ordered?: boolean }) {
   const entries = display.rows.map((row, index) => <li key={index} className={card}><p className="font-bold">{row.label}</p>{row.detail && <p className="break-words">{row.detail}</p>}</li>);
@@ -11,7 +11,7 @@ function Rows({ display, ordered = false }: Props & { ordered?: boolean }) {
 function Sources({ display, t }: Props) {
   return <div className="grid min-w-0 gap-4">{display.sources.map((source, index) => <article key={index} className={card}>
     <h4 className="font-bold">{source.title}</h4>
-    <p className="font-semibold">{t("provenance")}</p><p>{source.byline}</p>{source.provenance && <p>{source.provenance}</p>}<p className="break-words">{source.citation}</p>
+    {!!source.byline && <p>{source.byline}</p>}{source.provenance && <p>{source.provenance}</p>}{!!source.citation && <><p className="font-semibold">{t("provenance")}</p><p className="break-words">{source.citation}</p></>}
     <p className="font-semibold">{t("original")}</p><blockquote className="whitespace-pre-wrap break-words border-l-4 border-ink/20 pl-3" data-testid="chrono-original">{source.original}</blockquote>
     {source.supportedReading && <aside className="space-y-1 border-t border-ink/20 pt-3"><h5 className="font-bold">{t("supportedReading")}</h5><p className="whitespace-pre-wrap break-words">{source.supportedReading}</p></aside>}
     {source.bridge && <aside className="space-y-1 border-t border-ink/20 pt-3"><h5 className="font-bold">{t("bridge")}</h5><p>{source.bridge}</p></aside>}
@@ -45,11 +45,11 @@ function MapView({ display, t }: Props) {
   </section>;
 }
 function CivicView(props: Props) { return <section aria-label={props.t("process")} className="space-y-3"><Rows {...props} ordered /><Sources {...props} /><Notes {...props} /></section>; }
-function EconomicView({ display, t }: Props) { return <section aria-label={t("economy")} className="min-w-0 space-y-3"><table className="w-full table-fixed border-collapse text-start"><caption className="mb-2 text-start font-bold">{display.title}</caption><thead><tr><th scope="col" className="border border-ink/20 p-2 text-start">{t("item")}</th><th scope="col" className="border border-ink/20 p-2 text-start">{t("detail")}</th></tr></thead><tbody>{display.rows.map((row, index) => <tr key={index}><th scope="row" className="break-words border border-ink/20 p-2 text-start font-semibold">{row.label}</th><td className="whitespace-pre-wrap break-words border border-ink/20 p-2 align-top">{row.detail}</td></tr>)}</tbody></table><Notes display={display} t={t} /></section>; }
+function EconomicView({ display, t, task }: Props) { return <section aria-label={t("economy")} className="min-w-0 space-y-3"><table aria-label={t("economy")} className="w-full table-fixed border-collapse text-start">{!task && <caption className="mb-2 text-start font-bold">{display.title}</caption>}<thead><tr><th scope="col" className="border border-ink/20 p-2 text-start">{t("item")}</th><th scope="col" className="border border-ink/20 p-2 text-start">{t("detail")}</th></tr></thead><tbody>{display.rows.map((row, index) => <tr key={index}><th scope="row" className="break-words border border-ink/20 p-2 text-start font-semibold">{row.label}</th><td className="whitespace-pre-wrap break-words border border-ink/20 p-2 align-top">{row.detail}</td></tr>)}</tbody></table><Notes display={display} t={t} /></section>; }
 function ClaimView(props: Props) { return <section aria-label={props.t("claims")} className="space-y-3"><Sources {...props} /><Notes {...props} /></section>; }
 
 const views = { "chrono-timeline": TimelineView, "chrono-source-inquiry": SourceView, "chrono-cause-consequence": CauseView, "chrono-place-map": MapView, "chrono-civic-process": CivicView, "chrono-economic-choice": EconomicView, "chrono-claim-check": ClaimView };
-export function ChronoView({ kind, display, t }: Props & { kind: ChronoKind }) {
+export function ChronoView({ kind, display, t, task }: Props & { kind: ChronoKind }) {
   const View = views[kind];
-  return <div className="min-w-0 space-y-3 break-words" data-testid={`chrono-view-${kind}`}><h3 className="font-bold">{display.title}</h3>{display.context && <p>{display.context}</p>}<View display={display} t={t} /></div>;
+  return <div className="min-w-0 space-y-3 break-words" data-testid={`chrono-view-${kind}`}>{!task && kind !== "chrono-source-inquiry" && <h3 className="font-bold">{display.title}</h3>}{display.context && <p>{display.context}</p>}<View display={display} t={t} task={task} /></div>;
 }

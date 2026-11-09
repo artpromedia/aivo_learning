@@ -1,4 +1,6 @@
 import * as React from "react";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { AccessibilityInfo } from "react-native";
 import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 import { getTeachingDomain, type Lesson, type TeachingSegment } from "@aivo/lesson-shell";
@@ -16,6 +18,26 @@ function generated(kind: ChronoKind, skillId = skills[kind]): TeachingSegment {
   return getTeachingDomain("chrono")!.attach!(lesson, { tutorSlug: "chrono", templateId: "native-studio", graphSkillIds: [skillId] })!.steps[0]!.teaching!;
 }
 const fixtures = Object.fromEntries(CHRONO_KINDS.map((kind) => [kind, generated(kind)])) as Record<ChronoKind, TeachingSegment>;
+it("keeps guided and fresh captions and headings free of choice text for every mapped skill", () => {
+  const catalogue = JSON.parse(readFileSync(resolve(process.cwd(), "../../packages/skill-graphs/data/catalogue.generated.json"), "utf8")) as { skills: { id: string; subject: string }[] };
+  let mapped = 0;
+  const kinds = new Set<string>();
+  for (const skill of catalogue.skills.filter((row) => row.subject === "social-studies")) {
+    const segment = generated("chrono-source-inquiry", skill.id);
+    if (!segment) continue;
+    mapped += 1;
+    const model = segment.model as unknown as ChronoModel;
+    kinds.add(model.kind);
+    for (const task of [model.guided, model.fresh]) {
+      const headings = [...task.state.display.sources.map((source) => source.title), ...task.state.display.lanes.map((lane) => lane.label), ...(task.statement ? [task.statement] : [])];
+      if (model.kind === "chrono-economic-choice") headings.push(task.state.display.title);
+      for (const heading of headings) for (const choice of task.presentation.choices) expect(heading.toLowerCase().includes(choice.label.toLowerCase())).toBe(false);
+      if (model.kind === "chrono-source-inquiry") expect(task.state.display.context).toBeUndefined();
+    }
+  }
+  expect(mapped).toBe(384);
+  expect(kinds.size).toBe(7);
+});
 async function mount(segment = fixtures["chrono-timeline"], overrides: Partial<TeachingStudioNativeProps> = {}) {
   const props: TeachingStudioNativeProps = { segment, tutorName: "Your guide", tutorColor: "unused", interestSlug: null, large: false, awaitingNext: false, onDone: jest.fn(), ...overrides };
   const ui = render(<ChronoTeachingStudioNative {...props} />);
@@ -41,6 +63,8 @@ describe("native Chrono studios with generated domain segments", () => {
     expect(ui.getByRole("button", { name: "Back" })).toBeDisabled();
     press("All steps"); for (const beat of [...model.beats, ...model.misconception.reteach]) expect(ui.getAllByText(beat.caption).length).toBeGreaterThan(0); press("Back to player");
     press("Your turn"); expect(ui.queryByTestId("chrono-feedback")).toBeNull(); expect(ui.getByRole("button", { name: "Continue" })).toBeDisabled();
+    expect(ui.getAllByText(model.guided.prompt)).toHaveLength(1);
+    for (const heading of ui.getAllByRole("header")) for (const choice of model.guided.presentation.choices) expect(String(heading.props.children).toLowerCase().includes(choice.label.toLowerCase())).toBe(false);
     press("Show a hint"); expect(ui.getByText(model.guided.hints[0]!)).toBeTruthy();
     expect(ui.getByTestId("chrono-choice-0").props.accessibilityState.selected).toBe(false);
     fireEvent.press(ui.getByTestId("chrono-choice-0")); expect(ui.getByTestId("chrono-feedback").props.children).toBe(model.guided.presentation.responses[0]!.explanation);

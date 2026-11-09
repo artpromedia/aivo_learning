@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 import * as React from "react";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -30,6 +32,26 @@ function generated(kind: ChronoKind, skillId = skills[kind]): TeachingSegment {
   return getTeachingDomain("chrono")!.attach!(lesson, { tutorSlug: "chrono", templateId: "web-studio", graphSkillIds: [skillId] })!.steps[0]!.teaching!;
 }
 const fixtures = Object.fromEntries(CHRONO_KINDS.map((kind) => [kind, generated(kind)])) as Record<ChronoKind, TeachingSegment>;
+it("keeps guided and fresh captions and headings free of choice text for every mapped skill", () => {
+  const catalogue = JSON.parse(readFileSync(resolve(process.cwd(), "../../packages/skill-graphs/data/catalogue.generated.json"), "utf8")) as { skills: { id: string; subject: string }[] };
+  let mapped = 0;
+  const kinds = new Set<string>();
+  for (const skill of catalogue.skills.filter((row) => row.subject === "social-studies")) {
+    const segment = generated("chrono-source-inquiry", skill.id);
+    if (!segment) continue;
+    mapped += 1;
+    const model = segment.model as unknown as ChronoModel;
+    kinds.add(model.kind);
+    for (const task of [model.guided, model.fresh]) {
+      const headings = [...task.state.display.sources.map((source) => source.title), ...task.state.display.lanes.map((lane) => lane.label), ...(task.statement ? [task.statement] : [])];
+      if (model.kind === "chrono-economic-choice") headings.push(task.state.display.title);
+      for (const heading of headings) for (const choice of task.presentation.choices) expect(heading.toLowerCase().includes(choice.label.toLowerCase())).toBe(false);
+      if (model.kind === "chrono-source-inquiry") expect(task.state.display.context).toBeUndefined();
+    }
+  }
+  expect(mapped).toBe(384);
+  expect(kinds.size).toBe(7);
+});
 const modelOf = (segment: TeachingSegment) => segment.model as unknown as ChronoModel;
 let root: Root | null = null;
 let host: HTMLDivElement;
@@ -62,6 +84,8 @@ describe("Chrono web studios with built-package teaching segments", () => {
     click(button("All steps"));
     for (const beat of [...model.beats, ...model.misconception.reteach]) expect(host.textContent).toContain(beat.caption);
     click(button("Back to player")); click(button("Your turn")); expect(stage()).toBe("guided");
+    expect(host.textContent!.split(model.guided.prompt)).toHaveLength(2);
+    for (const heading of host.querySelectorAll("h2, h3, h4, h5, caption, [data-testid=chrono-caption]")) for (const choice of model.guided.presentation.choices) expect(heading.textContent!.toLowerCase().includes(choice.label.toLowerCase())).toBe(false);
     expect(host.querySelector("[data-testid=chrono-feedback]")).toBeNull();
     expect(button("Continue").disabled).toBe(true);
     expect([...host.querySelectorAll("[data-testid=chrono-choice]")].every((choice) => choice.getAttribute("aria-pressed") === "false")).toBe(true);

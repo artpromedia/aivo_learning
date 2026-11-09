@@ -47,7 +47,7 @@ function ChronoPlayer({ model, ...props }: TeachingStudioProps & { model: Chrono
   const finish = () => { if (props.awaitingNext || done.current) return; done.current = true; move("done"); props.onDone(); };
   const button = `min-h-11 rounded-lg border-2 bg-surface px-4 py-2 font-bold ${FOCUS_RING}`;
   const style = { color: props.tutor.color, borderColor: props.tutor.border };
-  const view = (display: typeof beat.state.display) => <ChronoView kind={model.kind} display={display} t={t} />;
+  const view = (display: typeof beat.state.display) => <ChronoView kind={model.kind} display={display} t={t} task={cursor.stage === "guided" || cursor.stage === "fresh"} />;
   const all = [...model.beats, ...model.misconception.reteach];
   const stageTitle = cursor.stage === "model" ? t("showing", { tutor: props.tutor.name }) : cursor.stage === "fresh" ? t("fresh") : cursor.stage === "reteach" ? t("reteach") : cursor.stage === "misconception" ? t("explanation") : cursor.stage === "done" ? t("finished") : t("yourTurn");
   return <section className={`min-w-0 space-y-4 font-rounded leading-relaxed text-ink ${props.largeText ? "text-lg" : "text-base"}`} aria-label={t("title")} data-testid="chrono-studio" data-stage={cursor.stage}>

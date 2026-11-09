@@ -30,7 +30,7 @@ function ChronoPlayer({ model, ...props }: TeachingStudioNativeProps & { model: 
   React.useEffect(() => { if (!playing) return; if (reduced || !inPlayer || last || showAll) { setPlaying(false); return; } const id = setTimeout(() => setCursor((value) => ({ ...value, beat: value.beat + 1 })), 5000); return () => clearTimeout(id); }, [playing, reduced, inPlayer, last, showAll, cursor.beat]);
   const move = (stage: Stage) => { setPlaying(false); setChoice(null); setHints(0); setReflection(null); setCursor({ stage, beat: 0 }); };
   const finish = () => { if (done.current || props.awaitingNext) return; done.current = true; move("done"); props.onDone(); };
-  const view = (display: typeof beat.state.display) => <ChronoViewNative kind={model.kind} display={display} t={t} />;
+  const view = (display: typeof beat.state.display) => <ChronoViewNative kind={model.kind} display={display} t={t} task={cursor.stage === "guided" || cursor.stage === "fresh"} />;
   const title = showAll ? t("allSteps") : cursor.stage === "model" ? t("showing", { tutor: props.tutorName }) : cursor.stage === "guided" ? t("yourTurn") : cursor.stage === "fresh" ? t("fresh") : cursor.stage === "reteach" ? t("reteach") : cursor.stage === "done" ? t("finished") : t("explanation");
   return <LargeText.Provider value={props.large}><View style={s.stack} testID="chrono-studio"><Copy heading live>{title}</Copy><Copy>{t("practice")}</Copy>
     {showAll ? <>{[...model.beats, ...model.misconception.reteach].map((item, index) => <View key={`${item.id}-${index}`} style={s.card}>{view(item.state.display)}<Copy>{item.caption}</Copy>{!!item.why && <Copy>{t("why", { text: item.why })}</Copy>}</View>)}<Button label={t("backToPlayer")} onPress={() => setShowAll(false)} /></> : inPlayer ? <>

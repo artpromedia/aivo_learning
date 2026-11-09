@@ -1,12 +1,25 @@
 import { describe, expect, it } from "vitest";
 import { CHRONO_INQUIRY_TOPICS } from "../../src/teaching/domains/chrono-inquiry-topics.js";
-import { chronoClassifySourceStatement, chronoSourceFacts, chronoSourceFeedback, chronoSourceModelSchema, chronoSourceStateSchema, generateChronoSourceModel } from "../../src/teaching/domains/chrono-source-inquiry.js";
+import { chronoClassifySourceStatement, chronoSourceFacts, chronoSourceFeedback, chronoSourceModelSchema, chronoSourceStateSchema, chronoSourceTaskSchema, generateChronoSourceModel } from "../../src/teaching/domains/chrono-source-inquiry.js";
 import { generateChronoSourceTopic } from "../../src/teaching/domains/chrono-scene-generators.js";
 import { attachChronoTeaching } from "../../src/teaching/domains/chrono-generators.js";
 import { isRenderableTeachingSegment } from "../../src/teaching-segment.js";
 import type { Lesson } from "../../src/types.js";
 
 describe("chrono source inquiry", () => {
+  it("omits nonclassification statements and rejects both missing classification statements and exposed nonclassification statements", () => {
+    const example = Object.values(CHRONO_INQUIRY_TOPICS)[0]!.example;
+    const model = generateChronoSourceModel({ ...example, guidedAction: "choose-support" });
+    expect(model.guided.statement).toBeUndefined();
+    expect(chronoSourceTaskSchema.safeParse({ ...model.guided, statement: model.guided.state.interpretation }).success).toBe(false);
+    expect(chronoSourceTaskSchema.safeParse({ ...model.guided, action: "classify-statement" }).success).toBe(false);
+    const facts = chronoSourceFacts({ ...example.demo, sources: example.demo.sources.map((source) => ({ ...source, author: "Practice editor", date: "Practice edition", audience: "Learners comparing evidence" })) });
+    expect(facts.sources.every((source) => source.byline === "" && source.displayCitation === "" && source.provenanceLabel === "Made-up practice note written for this lesson")).toBe(true);
+    const real = chronoSourceFacts({ ...example.demo, sources: example.demo.sources.map((source) => ({ ...source, provenance: "public-domain", author: "An identified author", date: "1900", audience: "Local readers", citation: "A public-domain archive record" })) });
+    expect(real.sources[0]!.byline).toBe("An identified author · 1900 · For: Local readers");
+    expect(real.sources[0]!.displayCitation).toBe("A public-domain archive record");
+    expect(real.sources[0]!.original).toBe(example.demo.sources[0]!.original);
+  });
   for (const [id, topic] of Object.entries(CHRONO_INQUIRY_TOPICS)) {
     it(`${id}: preserves originals, separates interpretation, gives specific feedback and stays unscored`, () => {
       const segment = generateChronoSourceTopic(id, { segmentId: "source-test" })!;
@@ -21,10 +34,14 @@ describe("chrono source inquiry", () => {
       }
       for (const task of [segment.model.guided, segment.model.fresh]) {
         expect(task.state.view).toBe("source");
+        if (task.action === "classify-statement" && task.statement) {
         const actual = chronoClassifySourceStatement(task.state, task.statement)!;
         expect(chronoSourceFeedback(task.state, task.statement, actual).accepted).toBe(true);
         expect(chronoSourceFeedback(task.state, task.statement, actual === "unknown" ? "observation" : "unknown").accepted).toBe(false);
         expect(chronoSourceFeedback(task.state, task.statement, actual).explanation).toContain(task.state.detail.quote);
+        } else {
+          expect(task.statement).toBeUndefined();
+        }
         expect(task).not.toHaveProperty("correct");
         expect(task).not.toHaveProperty("answer");
       }

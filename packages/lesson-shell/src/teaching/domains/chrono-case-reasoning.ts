@@ -52,7 +52,7 @@ export function chronoCaseFeedback(input: ChronoCaseRecord, id: string) {
 }
 export function chronoCaseDisplay(input: ChronoCaseRecord, view: "inputs" | "worked"): ChronoDisplay {
   const supported = input.claims.find((claim) => chronoCaseFeedback(input, claim.id).accepted)!;
-  return chronoDisplaySchema.parse({ title: input.title, context: `${input.context} ${input.question}`, rows: input.givens.map((given) => ({ label: given.label, detail: `${given.value}${given.unit ? ` ${given.unit}` : ""}` })), notes: view === "worked" ? [chronoCaseFeedback(input, supported.id).explanation] : [], sources: input.sources.map((entry) => ({ title: entry.title, byline: entry.author, citation: entry.citation, original: entry.original, provenance: entry.provenance })), lanes: [] });
+  return chronoDisplaySchema.parse({ title: input.title, context: input.context, rows: input.givens.map((given) => ({ label: given.label, detail: `${given.value}${given.unit ? ` ${given.unit}` : ""}` })), notes: view === "worked" ? [chronoCaseFeedback(input, supported.id).explanation] : [], sources: input.sources.map((entry) => ({ title: entry.title, byline: entry.author, citation: entry.citation, original: entry.original, provenance: entry.provenance })), lanes: [] });
 }
 const state = z.object({ title: text, caseRecord: chronoCaseRecordSchema, view: z.enum(["inputs", "worked"]), display: chronoDisplaySchema.optional() }).strict();
 const beat = z.object({ id: text, caption: text, why: text.optional(), state }).strict();
@@ -60,7 +60,7 @@ const task = z.object({ id: text, action: z.literal("evaluate-evidence"), prompt
 export const chronoCaseModelSchema = z.object({ kind: z.enum(["chrono-civic-process", "chrono-economic-choice"]), construct: text, beats: z.array(beat).min(2).max(6), guided: task, fresh: task, misconception: z.object({ name: text, claim: text, explanation: text, reteach: z.array(beat).min(1).max(3) }).strict() }).strict().superRefine((model, ctx) => {
   if (!model.beats.some((entry) => entry.why)) ctx.addIssue({ code: "custom", message: "Case teaching requires a reason" });
   if (model.guided.state.view !== "inputs" || model.fresh.state.view !== "inputs") ctx.addIssue({ code: "custom", message: "Case choices must not expose evaluated readings" });
-  if (model.beats[0]?.state.caseRecord.question === model.fresh.state.caseRecord.question && JSON.stringify(model.beats[0]?.state.caseRecord.givens) === JSON.stringify(model.fresh.state.caseRecord.givens)) ctx.addIssue({ code: "custom", message: "Fresh case content must differ" });
+  if (JSON.stringify(model.beats[0]?.state.caseRecord.givens) === JSON.stringify(model.fresh.state.caseRecord.givens)) ctx.addIssue({ code: "custom", message: "Fresh case facts must differ" });
 });
 export type ChronoCaseModel = z.infer<typeof chronoCaseModelSchema>;
 export interface ChronoCaseExample { kind: ChronoCaseModel["kind"]; familyId: "CHR-09" | "CHR-10"; construct: string; cases: readonly [ChronoCaseRecord, ChronoCaseRecord, ChronoCaseRecord] }

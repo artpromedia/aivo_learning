@@ -14,7 +14,7 @@ export const chronoDisplaySchema: z.ZodType<ChronoDisplay> = z.object({
   context: text.optional(),
   notes: z.array(text),
   rows: z.array(row),
-  sources: z.array(z.object({ title: text, byline: text, citation: text, original: text, provenance: text.optional(), supportedReading: text.optional(), bridge: text.optional() }).strict()),
+  sources: z.array(z.object({ title: text, byline: z.string().max(12000), citation: z.string().max(12000), original: text, provenance: text.optional(), supportedReading: text.optional(), bridge: text.optional() }).strict()),
   lanes: z.array(z.object({ label: text, events: z.array(z.object({ label: text, date: text, status: text.optional() }).strict()) }).strict()),
   map: z.object({ north: text, scale: text, key: z.array(z.object({ glyph: text, label: text }).strict()), points: z.array(z.object({ x: z.number(), y: z.number(), glyph: text, marker: text, label: text, symbolLabel: text, positionLabel: text }).strict()), routes: z.array(z.object({ x1: z.number(), y1: z.number(), x2: z.number(), y2: z.number(), label: text }).strict()) }).strict().optional(),
 }).strict();

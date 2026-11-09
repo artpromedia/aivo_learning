@@ -27,7 +27,7 @@ function displayFor(kind: Model["kind"], input: State): ChronoDisplay {
     const state = input as ChronoSourceState;
     const facts = chronoSourceFacts(state);
     display.context = facts.question;
-    display.sources = facts.sources.map((source) => ({ title: source.title, byline: source.byline, citation: source.citation, original: source.original, provenance: source.provenanceLabel, ...(source.supportedReading ? { supportedReading: source.supportedReading } : {}), ...(state.interestBridge ? { bridge: state.interestBridge } : {}) }));
+    display.sources = facts.sources.map((source) => ({ title: source.displayTitle, byline: source.byline, citation: source.displayCitation, original: source.original, provenance: source.provenanceLabel, ...(source.supportedReading ? { supportedReading: source.supportedReading } : {}), ...(state.interestBridge ? { bridge: state.interestBridge } : {}) }));
     display.notes = state.view === "evidence" ? [`${facts.evidence.label}: ${facts.evidence.text}`] : state.view === "interpretation" ? [`${facts.interpretation.label}: ${facts.interpretation.text}`] : state.view === "limits" ? [`${facts.unknown.label}: ${facts.unknown.text}`] : [];
   } else if (kind === "chrono-place-map") {
     const state = input as ChronoMapState;
@@ -93,6 +93,13 @@ function interactionFor(kind: Model["kind"], task: Task) {
 
 export function presentChronoModel<T extends Model>(model: T): T {
   const stateFor = (state: State) => ({ ...state, display: displayFor(model.kind, state) });
-  const taskFor = (task: Task) => ({ ...task, state: stateFor(task.state), presentation: interactionFor(model.kind, task) });
+  const taskFor = (task: Task) => {
+    const state = stateFor(task.state);
+    if (model.kind === "chrono-source-inquiry") delete state.display.context;
+    const presentation = interactionFor(model.kind, task);
+    state.display.notes = state.display.notes.filter((note) => !task.prompt.includes(note));
+    state.display.sources = state.display.sources.map((source, index) => ({ ...source, title: presentation.choices.some((choice) => source.title.toLowerCase().includes(choice.label.toLowerCase())) ? `Original excerpt ${index + 1}` : source.title }));
+    return { ...task, state, presentation };
+  };
   return { ...model, beats: model.beats.map((beat) => ({ ...beat, state: stateFor(beat.state) })), guided: taskFor(model.guided), fresh: taskFor(model.fresh), misconception: { ...model.misconception, reteach: model.misconception.reteach.map((beat) => ({ ...beat, state: stateFor(beat.state) })) } } as T;
 }

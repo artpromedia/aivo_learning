@@ -6,15 +6,20 @@ export const operation = (op: Extract<CaseExpression, { op: string }>["op"], a: 
 type Source = ChronoCaseRecord["sources"][number];
 type Domain = "civic" | "economic";
 type Roles = readonly [readonly [string, string], readonly [string, string], readonly [string, string]];
-export function recordComparison(domain: Domain, construct: string, point: string, roles: Roles, questions: readonly [string, string, string], sources: readonly Source[] = []): ChronoCaseExample {
-  const cases = questions.map((question, phase): ChronoCaseRecord => ({
+type CaseRoles = readonly [Roles, Roles, Roles];
+function sharedRoles(roles: Roles | CaseRoles): roles is Roles { return typeof roles[0][0] === "string"; }
+export function recordComparison(domain: Domain, construct: string, point: string, roles: Roles | CaseRoles, questions: readonly [string, string, string], sources: readonly Source[] = []): ChronoCaseExample {
+  const cases = questions.map((question, phase): ChronoCaseRecord => {
+    const records = sharedRoles(roles) ? roles : roles[phase]!;
+    return {
     title: `${construct}: ${["worked case", "another case", "new case"][phase]}`,
     context: `Teaching notes and made-up practice cases. Read the information below.${sources.length ? " Original quotations are shown separately with their sources." : ""}`,
     question, point, limit: "Use the information in this example. Another example may be different.",
-    givens: roles.map(([label, value], index) => ({ id: `record-${index}`, label, value })),
-    claims: roles.map(([label, value], index) => ({ id: `reading-${index}`, label: [label], predicate: operation("eq", fact(`record-${index}`), literal(roles[phase]![1])), reason: [`${label}: ${value}. ${point}`], misconception: index === phase ? "reading-the-supplied-record" : "substituting-a-different-role-or-condition" })).sort((a, b) => (Number(a.id.slice(-1)) + phase) % 3 - (Number(b.id.slice(-1)) + phase) % 3),
+    givens: [{ id: "case-detail", label: "Information for this case", value: records[phase]![1] }],
+    claims: records.map(([label, value], index) => ({ id: `reading-${index}`, label: [label], predicate: operation("eq", literal(value), fact("case-detail")), reason: [`${label}: ${value}. ${point}`], misconception: index === phase ? "reading-the-supplied-record" : "substituting-a-different-role-or-condition" })).sort((a, b) => (Number(a.id.slice(-1)) + phase) % 3 - (Number(b.id.slice(-1)) + phase) % 3),
     sources: sources.map((source) => ({ ...source })),
-  })) as [ChronoCaseRecord, ChronoCaseRecord, ChronoCaseRecord];
+    };
+  }) as [ChronoCaseRecord, ChronoCaseRecord, ChronoCaseRecord];
   return { kind: domain === "civic" ? "chrono-civic-process" : "chrono-economic-choice", familyId: domain === "civic" ? "CHR-09" : "CHR-10", construct, cases };
 }
 export function numericalComparison(construct: string, question: string, point: string, labels: readonly string[], data: readonly [readonly number[], readonly number[], readonly number[]], calculation: CaseExpression, alternatives: readonly [CaseExpression, CaseExpression], unit: string, limit: string): ChronoCaseExample {

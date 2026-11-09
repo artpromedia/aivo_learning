@@ -13,6 +13,7 @@ describe("Chrono evidence and quantitative case reasoning", () => {
     expect(isRenderableTeachingSegment(segment, [example.kind])).toBe(true);
     expect(segment.model).toEqual(chronoSceneSegment(model, { segmentId: "case-test" })!.model);
     expect(model.fresh.prompt).not.toBe(model.guided.prompt);
+    expect(model.fresh.state.caseRecord.givens).not.toEqual(model.beats[0]!.state.caseRecord.givens);
     expect(model.fresh.prompt).not.toBe(model.beats[0]!.state.caseRecord.question);
     expect(model.misconception.claim).toMatch(/^Someone says: .*Is that right\?$/s);
     for (const task of [model.guided, model.fresh]) {

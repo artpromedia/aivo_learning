@@ -16,10 +16,10 @@ function sourceState(item: ChronoSourceCase, question: string): ChronoSourceStat
   return {
     title: item.title, question, view: "source",
     sources: [
-      { id: "account", title: item.title, author: item.author, date: item.date, audience: item.audience, original: item.original, provenance: "composed", citation: "Composed teaching text: a made-up account, not an original historical document." },
-      { id: "companion", title: "A second account to compare", author: "Practice editor", date: "Practice edition, 2026", audience: "Learners comparing evidence", original: item.companion, provenance: "composed", citation: "Composed teaching text: a made-up companion account for this practice investigation." },
+      { id: "account", title: item.title, author: item.author, date: item.date, audience: item.audience, original: item.original.replace(/\bmade-up /gi, ""), provenance: "composed", citation: "Composed teaching text: a made-up account, not an original historical document." },
+      { id: "companion", title: "A second account to compare", author: "Practice editor", date: "Practice edition, 2026", audience: "Learners comparing evidence", original: item.companion.replace(/^This is a composed companion note, not independent historical evidence\. /, "").replace(/\bmade-up /gi, ""), provenance: "composed", citation: "Composed teaching text: a made-up companion account for this practice investigation." },
     ],
-    detail: { sourceId: "account", quote: item.quote }, interpretation: item.interpretation, unknown: item.unknown,
+    detail: { sourceId: "account", quote: item.quote.replace(/\bmade-up /gi, "") }, interpretation: item.interpretation, unknown: item.unknown,
   };
 }
 
@@ -30,8 +30,8 @@ export function chronoSourceExample(
   return {
     construct, teachingPoint,
     demo: sourceState(cases[0], question),
-    guided: sourceState(cases[1], `New evidence: ${question}`),
-    fresh: sourceState(cases[2], `Try a new account: ${question}`),
+    guided: sourceState(cases[1], question),
+    fresh: sourceState(cases[2], question),
     guidedStatement: "interpretation", freshStatement: "unknown",
   };
 }
