@@ -28,9 +28,9 @@ export function atlasCopy(segment: AtlasTeachingSegment): string[] {
 export function atlasStateAnchor(kind: AtlasModelKind, state: AtlasState): string {
   switch (kind) {
     case "atlas_place_sort": { const s = state as AtlasStates["atlas_place_sort"]; return s.cards.find(c => c.id === s.target)!.label; }
-    case "atlas_grid_map": { const s = state as AtlasStates["atlas_grid_map"]; return s.features.find(f => f.id === s.to)!.name; }
+    case "atlas_grid_map": { const s = state as AtlasStates["atlas_grid_map"]; return s.focus === "gps_trilateration" ? `${s.beacons![0]!.name} at ${gridRef(s.beacons![0]!)}` : s.features.find(f => f.id === s.to)!.name; }
     case "atlas_route": { const s = state as AtlasStates["atlas_route"]; return s.nodes.find(f => f.id === s.from)!.name; }
-    case "atlas_lat_long": return (state as AtlasStates["atlas_lat_long"]).points[1]!.name;
+    case "atlas_lat_long": { const s = state as AtlasStates["atlas_lat_long"]; return s.points.find(p => p.id === s.to)!.name; }
     case "atlas_climate_chart": return "January–December";
     case "atlas_elevation": { const s = state as AtlasStates["atlas_elevation"]; return ["downhill_flow", "watershed_outlet", "contour_read"].includes(s.focus) ? `cell ${gridRef(s.start)}` : `the ${s.profile[0]!.distanceKm} km profile point`; }
     case "atlas_data_layers": return `the ${(state as AtlasStates["atlas_data_layers"]).cells.length} map cells`;
@@ -50,7 +50,12 @@ function buildSegment(spec: AtlasTopicSpec, states: [AtlasState, AtlasState, Atl
   };
   const g = guided("guided", guidedState), f = guided("fresh", freshState), wrong = atlasMisconceptions(spec.kind, demo)[0];
   if (!g || !f || !wrong) return null;
-  const explanation = `${copy.why} ${copy.captions[2]} ${copy.captions[3]}`;
+  const refutations: Record<string, string> = {
+    sorted_by_colour: "The rule uses the card's clue, not its colour.",
+    sorted_by_size: "The rule uses the card's clue, not its size.",
+    service_as_object: "Using a tool does not mean the customer buys it.",
+  };
+  const explanation = `${refutations[wrong.misconceptionId] ?? copy.why} ${copy.captions[2]} ${copy.captions[3]}`;
   const preferredView = ["atlas_route", "atlas_flow_chain", "atlas_elevation"].includes(spec.kind) ? "steps" : "table";
   const view = demo.view === preferredView ? (preferredView === "steps" ? "table" : "steps") : preferredView;
   const alternate = { ...demo, view } as AtlasState;

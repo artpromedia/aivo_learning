@@ -5,9 +5,9 @@ export const ATLAS_BANNED_PHRASES = ["this model gives", "the result is", "a rea
 
 function stateTokens(state: AtlasState): string[] {
   if ("cards" in state) return [state.setting, ...state.cards.map(c => c.label)];
-  if ("features" in state) return state.features.flatMap(f => [f.name, f.symbol, gridRef(f)]);
+  if ("features" in state) return [...state.features.flatMap(f => [f.name, f.symbol, gridRef(f)]), ...(state.beacons ?? []).flatMap(b => [b.name, gridRef(b)])];
   if ("edges" in state) return state.nodes.map(n => n.name);
-  if ("points" in state) return state.points.map(p => p.name);
+  if ("points" in state) return state.points.flatMap(p => [p.name, String(Math.abs(p.lat)), String(Math.abs(p.lon))]);
   if ("temps" in state) return ["January", "December", String(state.latitude), String(state.dailyTemp)];
   if ("elevations" in state) return [...state.profile.flatMap(p => [String(p.metres), String(p.distanceKm)]), ...state.elevations.flat().map(String)];
   if ("cells" in state) return [...state.requiredLayers, ...state.cells.map(c => c.key), String(state.cells.length), "A1"];

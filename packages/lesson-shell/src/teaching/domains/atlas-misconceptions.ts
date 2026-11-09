@@ -1,6 +1,7 @@
 import { atlasAnswer, climateStats, cellCount, compassDirection, downhillPath, elevationStats, gridRef, positionWord, round, routePath, topologicalOrder, weightedTotals, type AtlasModelKind, type AtlasState, type AtlasStates } from "./atlas-engines.js";
 import { atlasMisconceptionBelief } from "./atlas-beliefs.js";
 import { placeSortMisconceptions } from "./atlas-place-sort-misconceptions.js";
+import { gridRangeCandidates } from "./atlas-positioning.js";
 
 export type AtlasDistractor = { label: string; misconceptionId: string; reasoning: string };
 const mistake = (misconceptionId: string, label: string): AtlasDistractor => ({ misconceptionId, label, reasoning: atlasMisconceptionBelief(misconceptionId) });
@@ -31,7 +32,15 @@ export function correlation_is_cause(s: Climate): AtlasDistractor {
   return mistake("correlation_is_cause", a === b ? "same mean" : a < b ? "first chart warmer" : "second chart warmer");
 }
 
+export function gps_ignores_third_range(s: Grid): AtlasDistractor {
+  const answer = atlasAnswer("atlas_grid_map", s), candidates = gridRangeCandidates(s.cols, s.rows, s.beacons!.slice(0, 2));
+  return mistake("gps_ignores_third_range", gridRef(candidates.find(c => gridRef(c) !== answer) ?? candidates[0]!));
+}
+export function gps_uses_beacon_position(s: Grid): AtlasDistractor { return mistake("gps_uses_beacon_position", gridRef(s.beacons![0]!)); }
+export function gps_range_as_column(s: Grid): AtlasDistractor { return mistake("gps_range_as_column", gridRef({ col: Math.min(s.cols - 1, Math.floor(Math.sqrt(s.beacons![0]!.radiusSquared))), row: s.beacons![0]!.row })); }
+
 function gridMistakes(s: Grid): AtlasDistractor[] {
+  if (s.focus === "mental_map") return (s.placementClues ?? []).map((clue, i) => mistake(i === 0 ? "first_reference_is_target" : "second_reference_is_target", gridRef(s.features.find(f => f.id === clue.reference)!)));
   const [a, b] = places(s), other = s.features.find(f => f.id !== s.to && f.id !== s.from) ?? a;
   function reference_symbol() { return mistake("reference_symbol", a.symbol); }
   function neighbouring_symbol() { return mistake("neighbouring_symbol", other.symbol); }
@@ -47,6 +56,7 @@ function gridMistakes(s: Grid): AtlasDistractor[] {
   function other_place_not_water() { return mistake("other_place_not_water", other.name); }
   function compares_with_self() { return mistake("compares_with_self", "same place"); }
   switch (s.focus) {
+    case "gps_trilateration": return [gps_ignores_third_range(s), gps_uses_beacon_position(s), gps_range_as_column(s)];
     case "map_key": return [reference_symbol(), neighbouring_symbol()];
     case "position_words": return [direction_reversed(s), swaps_axes(), compares_with_self()];
     case "cardinal_direction": case "intermediate_direction": return [north_assumed_up(s), direction_reversed(s), compass_quarter_turn()];
@@ -95,9 +105,13 @@ function coordinateMistakes(s: AtlasStates["atlas_lat_long"]): AtlasDistractor[]
   function degrees_not_hours() { return mistake("degrees_not_hours", `${b.lon - a.lon} hours`); }
   function length_not_area() { return mistake("length_not_area", `${round(1 / Math.cos(b.lat * Math.PI / 180), 3)} times the area`); }
   function no_projection_distortion() { return mistake("no_projection_distortion", "1 times the area"); }
+  function first_label_assumed() { return mistake("first_label_assumed", s.points[0]!.name); }
+  function last_label_assumed() { return mistake("last_label_assumed", s.points.at(-1)!.name); }
+  function middle_label_assumed() { return mistake("middle_label_assumed", s.points[Math.floor(s.points.length / 2)]!.name); }
   switch (s.focus) {
+    case "named_place": return [first_label_assumed(), last_label_assumed(), middle_label_assumed(), ...s.points.map(p => mistake("nearby_label_assumed", p.name))];
     case "hemisphere": return [sign_reversed(), latitude_sign_reversed()];
-    case "locate_point": return [coordinates_swapped(), coordinate_directions_reversed(), reference_coordinates()];
+    case "locate_point": return [...(Math.abs(b.lon) <= 90 ? [coordinates_swapped()] : []), coordinate_directions_reversed(), reference_coordinates()];
     case "lat_difference": return [adds_latitudes(), longitude_not_latitude(), equator_not_reference()];
     case "time_zone": return [time_direction_reversed(), degrees_not_hours()];
     case "projection_stretch": return [length_not_area(), no_projection_distortion()];
@@ -210,7 +224,7 @@ function populationMistakes(s: AtlasStates["atlas_population"]): AtlasDistractor
   }
 }
 function flowMistakes(s: AtlasStates["atlas_flow_chain"]): AtlasDistractor[] {
-  const names = (ids: string[]) => ids.map(id => s.nodes.find(n => n.id === id)!.label).join(" → ") || "none";
+  const names = (ids: string[]) => ids.map(id => s.nodes.find(n => n.id === id)!.label).join(["disruption_effects", "cascade"].includes(s.focus) ? ", " : " → ") || "none";
   function arrows_reversed() { return mistake("arrows_reversed", names([...(topologicalOrder(s) ?? s.nodes.map(n => n.id))].reverse())); }
   function skips_middle_stage() { return mistake("skips_middle_stage", names([s.source, s.nodes.find(n => n.stage === "use")?.id ?? s.nodes.at(-1)!.id])); }
   function all_nodes_affected() { return mistake("all_nodes_affected", names(s.nodes.map(n => n.id))); }
@@ -222,7 +236,11 @@ function flowMistakes(s: AtlasStates["atlas_flow_chain"]): AtlasDistractor[] {
   function closure_always_cuts_all() { return mistake("closure_always_cuts_all", "all users cut off"); }
   function bypass_assumed() { return mistake("bypass_assumed", "some users still linked"); }
   function users_erased() { return mistake("users_erased", "no users in the model"); }
+  function feedback_always_amplifies() { return mistake("feedback_always_amplifies", "amplifying feedback"); }
+  function feedback_always_balances() { return mistake("feedback_always_balances", "balancing feedback"); }
+  function feedback_links_are_isolated() { return mistake("feedback_links_are_isolated", "no closed feedback"); }
   switch (s.focus) {
+    case "feedback_sign": return [feedback_always_amplifies(), feedback_always_balances(), feedback_links_are_isolated()];
     case "order_stages": return [arrows_reversed(), skips_middle_stage()];
     case "disruption_effects": case "cascade": return [removed_is_downstream(), all_nodes_affected(), ignores_propagation()];
     case "loop_check": return [touching_is_cycle(), ignores_return_arrow(), no_links_assumed()];
@@ -299,5 +317,5 @@ export function atlasMisconceptions(kind: AtlasModelKind, state: AtlasState): At
     case "atlas_decision_matrix": candidates = decisionMistakes(state as Decision); break;
   }
   const seen = new Set([atlasAnswer(kind, state)]);
-  return candidates.filter(c => { if (seen.has(c.label) || !c.label || /NaN|undefined/.test(c.label)) return false; seen.add(c.label); return true; });
+  return candidates.filter(c => { if (seen.has(c.label) || !c.label || /NaN|undefined|Infinity/.test(c.label)) return false; seen.add(c.label); return true; });
 }

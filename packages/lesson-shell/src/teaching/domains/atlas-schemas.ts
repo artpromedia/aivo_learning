@@ -1,5 +1,7 @@
 import { z } from "zod";
 import { placeSortErrors } from "./atlas-place-sort.js";
+import { gridRangeCandidates, gridPlacement } from "./atlas-positioning.js";
+import { feedbackType } from "./atlas-flow-analysis.js";
 import { ATLAS_MODEL_KINDS, atlasAnswer, atlasStateSchemas, type AtlasModelKind, type AtlasStates, type AtlasFamilyId } from "./atlas-engines.js";
 
 export function atlasStateErrors<K extends AtlasModelKind>(kind: K, state: AtlasStates[K]): string[] {
@@ -10,13 +12,26 @@ export function atlasStateErrors<K extends AtlasModelKind>(kind: K, state: Atlas
     case "atlas_place_sort": errors.push(...placeSortErrors(state as AtlasStates["atlas_place_sort"])); break;
     case "atlas_grid_map": { const s = state as AtlasStates["atlas_grid_map"]; if (!refs(s.features.map(f => f.id), s.from, s.to) || s.from === s.to || s.features.some(f => f.col >= s.cols || f.row >= s.rows)) errors.push("Invalid grid references"); if (s.positionRelation === "between" && (!s.between || !refs(s.features.map(f => f.id), s.between) || s.between === s.from || s.between === s.to)) errors.push("Between needs a distinct third reference place"); if (s.landWaterQuestion === "identify_water" && s.features.filter(f => ["river", "lake"].includes(f.symbol)).length !== 1) errors.push("Identify-water question needs exactly one water feature"); break; }
     case "atlas_route": { const s = state as AtlasStates["atlas_route"]; if (!refs(s.nodes.map(n => n.id), s.from, s.to, ...s.edges.flatMap(e => [e.from, e.to])) || s.from === s.to || s.removedEdge !== undefined && s.removedEdge >= s.edges.length) errors.push("Invalid network references"); break; }
-    case "atlas_lat_long": { const s = state as AtlasStates["atlas_lat_long"]; if (!refs(s.points.map(p => p.id), s.from, s.to) || s.from === s.to || s.points.some(p => p.lat % s.step || p.lon % s.step)) errors.push("Point is not on the graticule"); break; }
+    case "atlas_lat_long": { const s = state as AtlasStates["atlas_lat_long"]; if (!refs(s.points.map(p => p.id), s.from, s.to) || s.from === s.to || s.coordinateMode !== "continuous" && s.points.some(p => p.lat % s.step || p.lon % s.step) || s.points.some(p => p.extent && (p.extent.south > p.extent.north || p.extent.west > p.extent.east))) errors.push("Invalid coordinates, extents or graticule references"); break; }
     case "atlas_elevation": { const s = state as AtlasStates["atlas_elevation"]; if (s.elevations.some(row => row.length !== s.elevations[0]!.length) || s.elevations[s.start.row]?.[s.start.col] === undefined || s.profile.slice(1).some((p, i) => p.distanceKm <= s.profile[i]!.distanceKm)) errors.push("Invalid terrain dimensions or profile distances"); break; }
     case "atlas_data_layers": { const s = state as AtlasStates["atlas_data_layers"]; if (!unique(s.cells.map(c => c.key)) || !unique(s.records.map(r => r.key))) errors.push("Duplicate join keys"); if (s.focus === "choropleth_class" && !s.cells.some(c => typeof c.layers[s.requiredLayers[0]!] === "number")) errors.push("No numeric layer values"); break; }
     case "atlas_population": { const s = state as AtlasStates["atlas_population"]; if (s.series.some(p => p.urban > p.total) || s.series.slice(1).some((p, i) => p.year <= s.series[i]!.year) || !s.pyramid.some(p => p.male + p.female > 0)) errors.push("Invalid population totals or dates"); break; }
     case "atlas_flow_chain": { const s = state as AtlasStates["atlas_flow_chain"]; if (!refs(s.nodes.map(n => n.id), s.source, s.removed, ...s.links.flatMap(e => [e.from, e.to]))) errors.push("Invalid flow references"); break; }
     case "atlas_region_compare": { const s = state as AtlasStates["atlas_region_compare"]; if (s.target >= s.regions.length || s.values.length !== s.regions.length || s.values.some(row => row.length !== s.attributes.length) || s.focus === "average_hides_variation" && s.regions[s.target]!.members.some(m => typeof m.value !== "number")) errors.push("Invalid region matrix"); if (s.uniformQuestion === "counterexample" && s.regions[s.target]?.members.filter(m => m.value !== s.claim).length !== 1) errors.push("Counterexample question needs exactly one exception"); break; }
     case "atlas_decision_matrix": { const s = state as AtlasStates["atlas_decision_matrix"]; if (s.scores.length !== s.options.length || s.scores.some(row => row.length !== s.criteria.length)) errors.push("Invalid decision matrix"); break; }
+  }
+  if (kind === "atlas_grid_map") {
+    const s = state as AtlasStates["atlas_grid_map"];
+    if (s.focus === "mental_map") {
+      try {
+        const p = gridPlacement(s.features, s.placementClues ?? []), target = s.features.find(f => f.id === s.to)!;
+        if (s.features.length < 5 || s.hiddenFeature !== target.id || s.placementClues?.some(c => c.reference === target.id) || new Set(s.placementClues?.map(c => c.reference)).size < 2 || p.col !== target.col || p.row !== target.row) errors.push("Invalid mental-map placement");
+      } catch { errors.push("Inconsistent placement clues"); }
+    }
+    if (s.focus === "gps_trilateration" && (!s.beacons || s.beacons.some(b => b.col >= s.cols || b.row >= s.rows) || new Set(s.beacons.map(b => b.id)).size !== s.beacons.length || gridRangeCandidates(s.cols, s.rows, s.beacons).length !== 1)) errors.push("GPS grid needs valid distinct beacons and exactly one common grid intersection");
+  }
+  if (kind === "atlas_flow_chain" && state.focus === "feedback_sign") {
+    try { const s = state as AtlasStates["atlas_flow_chain"]; feedbackType(s.nodes, s.links); } catch { errors.push("Invalid signed feedback trace"); }
   }
   return errors;
 }

@@ -8,6 +8,8 @@ export const ATLAS_PLACE_SORT_FOCUSES = [
   "transport_mode_fit", "home_type_features", "city_farm_clues", "food_source", "water_uses",
   "reuse_sort", "garden_steps", "public_geography", "physical_human_features", "economic_sectors",
   "evidence_sort", "process_sequence", "inquiry_steps", "map_purpose",
+  "landform_shapes", "resource_materials", "habitat_needs", "community_types", "climate_home_features", "earth_processes",
+  "plate_boundaries", "adapt_mitigate", "spatial_patterns", "map_layers", "weather_records", "cultural_practices", "source_questions",
 ] as const;
 
 /** Cards carry observable or sourced attributes. Rules operate on attributes,

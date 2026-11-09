@@ -27,5 +27,5 @@ export function sequence_starts_at_second(s: AtlasPlaceSortState): AtlasDistract
 export function placeSortMisconceptions(s: AtlasPlaceSortState): AtlasDistractor[] {
   if (s.rule.mode === "sequence") return [reverse_time(s), sequence_starts_at_second(s)];
   const card = s.cards.find(c => c.id === s.target)!;
-  return [...(s.focus === "goods_services" && classifyAtlasCard(s, card) === "service" ? [service_as_object(s)] : []), ...(card.colour ? [sorted_by_colour(s)] : []), ...(card.size ? [sorted_by_size(s)] : []), two_groups_one_detail(), ...s.rule.categories.map(c => ({ misconceptionId: "setting_is_category", label: c.label, reasoning: `Every card in this setting belongs with ${c.label}, whatever its individual clue.` }))];
+  return [...(s.focus === "goods_services" && classifyAtlasCard(s, card) === "service" ? [service_as_object(s)] : []), ...(card.colour ? [sorted_by_colour(s)] : []), ...(card.size ? [sorted_by_size(s)] : []), ...s.rule.categories.map(c => ({ misconceptionId: "setting_is_category", label: c.label, reasoning: `Every card in this setting belongs with ${c.label}, whatever its individual clue.` })), two_groups_one_detail()];
 }

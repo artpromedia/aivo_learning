@@ -1,5 +1,8 @@
 import { z } from "zod";
 import { atlasPlaceSortStateSchema, placeSortAnswer } from "./atlas-place-sort.js";
+import { atlasBeaconSchema, gridRangeCandidates, gridPlacement } from "./atlas-positioning.js";
+import { extentHemispheres } from "./atlas-public-geography.js";
+import { feedbackType } from "./atlas-flow-analysis.js";
 
 const text = z.string().min(1).max(60);
 const num = z.number().finite();
@@ -35,16 +38,33 @@ function withView<T extends z.ZodRawShape>(schema: z.ZodObject<T, "strict">) {
 export const atlasStateSchemas = {
   atlas_place_sort: withView(baseStateSchemas.atlas_place_sort),
   atlas_grid_map: withView(baseStateSchemas.atlas_grid_map).extend({
+    focus: z.enum([...baseStateSchemas.atlas_grid_map.shape.focus.options, "gps_trilateration", "mental_map"]),
+    beacons: z.array(atlasBeaconSchema).min(3).max(6).optional(),
+    /** Hide this feature's position until a worked beat reveals it. */
+    hiddenFeature: text.optional(),
+    placementClues: z.array(z.object({ reference: text, deltaCol: z.number().int(), deltaRow: z.number().int() }).strict()).min(2).max(4).optional(),
     positionRelation: z.enum(["direction", "next_to", "between"]).optional(), between: text.optional(),
     landWaterQuestion: z.enum(["classify", "identify_water"]).optional(),
   }).strict(),
   atlas_route: withView(baseStateSchemas.atlas_route),
-  atlas_lat_long: withView(baseStateSchemas.atlas_lat_long),
+  atlas_lat_long: withView(baseStateSchemas.atlas_lat_long).extend({
+    focus: z.enum([...baseStateSchemas.atlas_lat_long.shape.focus.options, "named_place"]),
+    coordinateMode: z.enum(["graticule", "continuous"]).optional(),
+    /** A world outline is required behind the graticule for public place tasks. */
+    baseMap: z.enum(["graticule", "world"]).optional(),
+    source: z.string().min(1).max(200).optional(),
+    points: z.array(baseStateSchemas.atlas_lat_long.shape.points.element.extend({ extent: z.object({ south: num.min(-90).max(90), north: num.min(-90).max(90), west: num.min(-180).max(180), east: num.min(-180).max(180) }).strict().optional() }).strict()).min(2),
+  }).strict(),
   atlas_climate_chart: withView(baseStateSchemas.atlas_climate_chart),
   atlas_elevation: withView(baseStateSchemas.atlas_elevation),
   atlas_data_layers: withView(baseStateSchemas.atlas_data_layers),
   atlas_population: withView(baseStateSchemas.atlas_population),
-  atlas_flow_chain: withView(baseStateSchemas.atlas_flow_chain),
+  atlas_flow_chain: withView(baseStateSchemas.atlas_flow_chain).extend({
+    focus: z.enum([...baseStateSchemas.atlas_flow_chain.shape.focus.options, "feedback_sign"]),
+    links: z.array(baseStateSchemas.atlas_flow_chain.shape.links.element.extend({ sign: z.enum(["positive", "negative"]).optional() }).strict()),
+    notes: z.array(z.string().min(1).max(200)).max(8).optional(),
+    sourceNote: z.string().min(1).max(200).optional(),
+  }).strict(),
   atlas_region_compare: withView(baseStateSchemas.atlas_region_compare).extend({ uniformQuestion: z.enum(["check_all", "counterexample"]).optional() }).strict(),
   atlas_decision_matrix: withView(baseStateSchemas.atlas_decision_matrix),
 } as const;
@@ -123,6 +143,28 @@ export function weightedTotals(s: AtlasStates["atlas_decision_matrix"], alternat
 export function demandExceeds(s: AtlasStates["atlas_decision_matrix"]): number | null { for (let y = 0; y <= s.years; y++) if (s.demand * (1 + s.annualGrowth / 100) ** y > s.supply) return y; return null; }
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 export function atlasAnswer<K extends AtlasModelKind>(kind: K, state: AtlasStates[K]): string {
+  if (kind === "atlas_grid_map" && state.focus === "mental_map") {
+    const s = state as AtlasStates["atlas_grid_map"];
+    return gridRef(gridPlacement(s.features, s.placementClues ?? []));
+  }
+  if (kind === "atlas_flow_chain" && state.focus === "feedback_sign") {
+    const s = state as AtlasStates["atlas_flow_chain"];
+    return feedbackType(s.nodes, s.links);
+  }
+  if (kind === "atlas_flow_chain" && ["disruption_effects", "cascade"].includes(state.focus)) {
+    const s = state as AtlasStates["atlas_flow_chain"];
+    return downstream(s, s.removed).map(id => s.nodes.find(n => n.id === id)!.label).join(", ") || "none";
+  }
+  if (kind === "atlas_lat_long") {
+    const s = state as AtlasStates["atlas_lat_long"], point = s.points.find(p => p.id === s.to)!;
+    if (s.focus === "named_place") return point.name;
+    if (s.focus === "hemisphere" && point.extent) return extentHemispheres(point.extent);
+  }
+  if (kind === "atlas_grid_map" && state.focus === "gps_trilateration") {
+    const s = state as AtlasStates["atlas_grid_map"], candidates = gridRangeCandidates(s.cols, s.rows, s.beacons ?? []);
+    if (candidates.length !== 1) throw new Error("GPS grid must have one exact intersection");
+    return gridRef(candidates[0]!);
+  }
   switch (kind) {
     case "atlas_place_sort": return placeSortAnswer(state as AtlasStates["atlas_place_sort"]);
     case "atlas_grid_map": { const s = state as AtlasStates["atlas_grid_map"]; const a = s.features.find(f => f.id === s.from)!; const b = s.features.find(f => f.id === s.to)!; switch (s.focus) { case "position_words": return positionWord(a, b, s.positionRelation, s.features.find(f => f.id === s.between)); case "map_key": return keyLookup(b.symbol); case "grid_reference": case "relative_absolute": return gridRef(b); case "cardinal_direction": case "intermediate_direction": return compassDirection(a, b, s.northDegrees, s.focus === "intermediate_direction"); case "scale_distance": return `${mapDistance(a, b, s.kmPerCell)} km`; case "land_water": return s.landWaterQuestion === "identify_water" ? s.features.find(f => ["river", "lake"].includes(f.symbol))?.name ?? "none" : ["river", "lake"].includes(b.symbol) ? "water" : "land"; } }

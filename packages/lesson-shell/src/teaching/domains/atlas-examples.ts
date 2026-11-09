@@ -1,5 +1,6 @@
 import { gridRef, type AtlasModelKind, type AtlasStates } from "./atlas-engines.js";
 import { atlasPlaceSortExample } from "./atlas-place-sort-examples.js";
+import { ATLAS_PUBLIC_CITIES } from "./atlas-public-geography.js";
 
 export function atlasExample<K extends AtlasModelKind>(kind: K, focus: AtlasStates[K]["focus"], variant = 0): AtlasStates[K] {
   const v = variant;
@@ -19,8 +20,37 @@ export function atlasExample<K extends AtlasModelKind>(kind: K, focus: AtlasStat
   const state = { ...examples[kind], focus } as AtlasStates[K];
   if (kind === "atlas_place_sort") return atlasPlaceSortExample(focus as AtlasStates["atlas_place_sort"]["focus"], variant) as AtlasStates[K];
   const phase = v % 3;
+  if (kind === "atlas_grid_map" && focus === "mental_map") {
+    const s = state as AtlasStates["atlas_grid_map"];
+    s.cols = 9; s.rows = 7; s.northDegrees = 0;
+    s.features = [{ id: "a", name: "London", col: 5, row: 5, symbol: "station" }, { id: "b", name: "York", col: 3, row: 2, symbol: "station" }, { id: "c", name: "Norwich", col: 7, row: 4, symbol: "station" }, { id: "d", name: "Edinburgh", col: 2, row: 0, symbol: "station" }, { id: "e", name: "Cardiff", col: 1, row: 5, symbol: "station" }];
+    const target = s.features[[1, 2, 0][phase]!]!;
+    s.to = target.id; s.hiddenFeature = target.id;
+    const references = s.features.filter(f => f.id !== target.id).slice(0, 2);
+    s.from = references[0]!.id;
+    s.placementClues = references.map(r => ({ reference: r.id, deltaCol: target.col - r.col, deltaRow: target.row - r.row }));
+    return state;
+  }
+  if (kind === "atlas_flow_chain" && focus === "feedback_sign") {
+    const s = state as AtlasStates["atlas_flow_chain"];
+    const labels = [["Warming", "Ice loss", "Solar absorption"], ["Atmospheric CO₂", "Plant growth", "CO₂ removal"], ["Rainfall", "Soil moisture", "Plant growth"]][phase]!;
+    s.nodes.forEach((n, i) => { n.label = labels[i]!; n.stage = "natural"; });
+    s.links = [{ from: "a", to: "b", sign: "positive" }, { from: "b", to: "c", sign: "positive" }, ...(phase === 2 ? [] : [{ from: "c", to: "a", sign: phase === 1 ? "negative" as const : "positive" as const }])];
+    s.notes = ["Positive means change in the same direction; negative means an opposing change.", "Plant-growth examples assume sufficient water and nutrients. These are conceptual traces, not forecasts."];
+    return state;
+  }
+  if (kind === "atlas_lat_long" && focus === "named_place") {
+    const s = state as AtlasStates["atlas_lat_long"];
+    s.points = ATLAS_PUBLIC_CITIES.map(p => ({ ...p })); s.coordinateMode = "continuous"; s.baseMap = "world";
+    s.to = s.points[phase]!.id; s.from = s.points[(phase + 1) % 3]!.id;
+    s.source = "Approximate city-centre coordinates in decimal degrees, not navigation fixes.";
+  }
   if (kind === "atlas_grid_map") {
     const s = state as AtlasStates["atlas_grid_map"];
+    if (focus === "gps_trilateration") {
+      const receiver = [{ col: 2, row: 2 }, { col: 3, row: 1 }, { col: 4, row: 4 }][phase]!;
+      s.beacons = [{ id: "west", name: "West beacon", col: 1, row: 3 }, { id: "east", name: "East beacon", col: 5, row: 3 }, { id: "north", name: "North beacon", col: 1, row: 0 }].map(b => ({ ...b, radiusSquared: (receiver.col - b.col) ** 2 + (receiver.row - b.row) ** 2 }));
+    }
     s.features = [
       { id: "a", name: "Pine School", symbol: "school", col: 1, row: 2 },
       { id: "b", name: "Hill Library", symbol: "library", col: 4 + phase, row: 2 },

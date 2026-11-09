@@ -9,9 +9,9 @@ const geography = catalogue.skills.filter(s => s.subject === "geography");
 
 function promptFeatures(state: AtlasState): string[] {
   if ("cards" in state) return [state.setting, ...state.cards.map(c => c.label)];
-  if ("features" in state) return state.features.flatMap(f => [f.name, gridRef(f)]);
+  if ("features" in state) return [...state.features.flatMap(f => [f.name, gridRef(f)]), ...(state.beacons ?? []).flatMap(b => [b.name, gridRef(b)])];
   if ("edges" in state) return state.nodes.map(n => n.name);
-  if ("points" in state) return state.points.map(p => p.name);
+  if ("points" in state) return state.points.flatMap(p => [p.name, String(Math.abs(p.lat)), String(Math.abs(p.lon))]);
   if ("temps" in state) return ["January", "December", String(state.latitude), String(state.dailyTemp)];
   if ("elevations" in state) return [gridRef(state.start), ...state.profile.map(p => String(p.distanceKm))];
   if ("cells" in state) return [gridRef(state.cells[0]!), ...state.requiredLayers, ...state.cells.map(c => c.key), String(state.radiusKm)];
