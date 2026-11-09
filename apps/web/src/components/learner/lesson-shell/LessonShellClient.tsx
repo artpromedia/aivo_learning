@@ -1179,6 +1179,8 @@ export function LessonShellClient({
             hostUnavailable={attemptUnavailable}
             hostPending={attemptPending}
             teachingInterest={teachingInterest}
+            teaching={view.teaching}
+            onTeachingEvent={view.teachingEvent}
             reducedMotion={reducedMotion}
           />
         )}

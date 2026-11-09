@@ -1071,6 +1071,8 @@ export function TutorStage() {
         sessionId={session.sessionId}
         learnerId={learnerId}
         teachingInterest={teachingInterest}
+        teaching={session.teaching}
+        onTeachingEvent={session.teachingEvent}
       />
       )}
       </>

@@ -137,6 +137,15 @@ export function teachingVariantForRealizationContext(contextId: string | null | 
   return head === "trains" ? "train_cargo" : head === "oranges" ? "orange" : head === "apples" ? "apple" : "plain";
 }
 
+/**
+ * The interest slug a teaching-segment studio understands for a server
+ * picture (`variantForInterest` maps it back), or null for plain. Lets a
+ * client feed the server's choice into studios that take an interest slug.
+ */
+export function interestSlugForTeachingVariant(variantId: TeachingVariantId | null | undefined): string | null {
+  return variantId === "train_cargo" ? "trains" : variantId === "orange" ? "oranges" : variantId === "apple" ? "apples" : null;
+}
+
 export function initialTeachingVariant(variantId: TeachingVariantId): TeachingVariantSelection {
   return { variantId, source: variantId === "plain" ? "plain" : "profile_interest", chosenAt: null };
 }
@@ -149,7 +158,8 @@ export type TeachingPayloadResult =
   | { ok: true; payload: Record<string, unknown> }
   | { ok: false; issues: string[] };
 
-const ID_RE = /^[A-Za-z0-9][A-Za-z0-9._:~-]{0,127}$/;
+/** Ids as the teaching segments mint them (e.g. `nova.comparing-fractions.v1#n4/auto`). */
+const ID_RE = /^[A-Za-z0-9][A-Za-z0-9._:~#/-]{0,127}$/;
 const STAGE_RE = /^[a-z][a-z_]{0,31}$/;
 
 function optId(p: Record<string, unknown>, key: string, out: Record<string, unknown>, issues: string[]) {

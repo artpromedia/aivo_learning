@@ -11,6 +11,7 @@ import {
   teachingVariantForRealizationContext,
   teachingWireOf,
   validateTeachingEvent,
+  interestSlugForTeachingVariant,
   type Step,
 } from "../src/index.js";
 import * as client from "../src/client.js";
@@ -45,6 +46,13 @@ describe("interest → picture", () => {
     expect(teachingVariantForRealizationContext("oranges.sectors")).toBe("orange");
     expect(teachingVariantForRealizationContext("apples.tart")).toBe("apple");
     expect(teachingVariantForRealizationContext("neutral.bar")).toBe("plain");
+  });
+  it("maps a server picture back to the slug a studio understands (round trip)", () => {
+    for (const v of ["train_cargo", "orange", "apple"] as const) expect(teachingVariantForInterest(interestSlugForTeachingVariant(v))).toBe(v);
+    expect(interestSlugForTeachingVariant("plain")).toBeNull();
+  });
+  it("accepts the segment ids the studios mint", () => {
+    expect(validateTeachingEvent("teaching_cursor", "n4", { segmentId: "nova.comparing-fractions.v1#n4/auto", stage: "model", beat: 0 }).ok).toBe(true);
   });
 });
 

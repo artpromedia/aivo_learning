@@ -116,6 +116,29 @@ When prepare names a `resumeSessionId` that cannot be resumed:
 - It is a refusal code, not a `PrepareStatus`, so no existing status switch
   changes.
 
+## Frontend wiring (after merging `devin/teaching-batch-1`)
+
+- `useLessonSession` (shared by web and native) exposes `teaching` (the
+  server's picture, cursor and help history) and `teachingEvent(type, stepId,
+  payload)`. `teachingEvent` validates against the shared contract, applies
+  the event locally at once, and sends it through the durable event outbox.
+- **Web.** `teaching/ServerCursorBridge.tsx` wraps every studio:
+  - it seeds the studio's sessionStorage cursor from the server before
+    mount, and never overwrites what this tab already has;
+  - it posts cursor moves, picture changes, reteach and skip.
+  - `SpeakPanel` posts `speak_model_revealed`.
+- **Native.** `ServerTeachingStudio` (in `lessonShell.tsx`):
+  - it feeds the server picture and the cursor (`initialCursor`) into the
+    studio and posts `onCursorChange` moves;
+  - only the fraction and math-scene studios honour the cursor props so far;
+  - `SpeakCard` posts the speak reveal.
+- **Still open for the frontend:**
+  - per-studio `teaching_beat_viewed`, `teaching_guided_attempt` and
+    `teaching_misconception_answered`;
+  - native cursor props in the other subject studios;
+  - opting into `resume_unavailable`, which needs learner copy in the 10
+    locales.
+
 ## Where it lives
 
 | Piece | File |

@@ -10,18 +10,37 @@ type Stage = "model" | "guided" | "misconception" | "reteach" | "fresh" | "done"
 interface Cursor { stage: Stage; beat: number }
 const CURSORS = new Map<string, Cursor>();
 
-export function MathSceneStudioNative({ segment, tutorName, tutorColor, large, awaitingNext, cursorKey, onDone }: {
+const STAGES: readonly Stage[] = ["model", "guided", "misconception", "reteach", "fresh", "done"];
+
+export function MathSceneStudioNative({ segment, tutorName, tutorColor, large, awaitingNext, cursorKey, initialCursor, onCursorChange, onDone }: {
   segment: TeachingSegment;
   tutorName: string;
   tutorColor: string;
   large: boolean;
   awaitingNext: boolean;
   cursorKey?: string | null;
+  /** teaching-runtime/v1: the server's cursor when this app has none in memory. */
+  initialCursor?: { stage: string; beat: number } | null;
+  /** teaching-runtime/v1: every cursor change, for the durable server cursor. */
+  onCursorChange?: (cursor: { stage: string; beat: number }) => void;
   onDone: () => void;
 }) {
   const t = useTranslations("learner.lesson.teaching");
   const model = segment.model as MathSceneModel;
-  const [cursor, setCursor] = React.useState<Cursor>(() => (cursorKey ? CURSORS.get(cursorKey) : undefined) ?? { stage: "model", beat: 0 });
+  const [cursor, setCursor] = React.useState<Cursor>(
+    () =>
+      (cursorKey ? CURSORS.get(cursorKey) : undefined) ??
+      (initialCursor && (STAGES as readonly string[]).includes(initialCursor.stage)
+        ? { stage: initialCursor.stage as Stage, beat: Math.max(0, initialCursor.beat) }
+        : { stage: "model", beat: 0 }),
+  );
+  const report = React.useRef(onCursorChange);
+  report.current = onCursorChange;
+  const first = React.useRef(true);
+  React.useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    report.current?.({ stage: cursor.stage, beat: cursor.beat });
+  }, [cursor.stage, cursor.beat]);
   const [choice, setChoice] = React.useState<number | null>(null);
   const [fails, setFails] = React.useState(0);
   const [claim, setClaim] = React.useState<"yes" | "no" | null>(null);
