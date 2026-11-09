@@ -98,6 +98,10 @@ export function atlasExample<K extends AtlasModelKind>(kind: K, focus: AtlasStat
   }
   if (kind === "atlas_elevation") {
     const s = state as AtlasStates["atlas_elevation"];
+    if (focus === "highest_route") {
+      const heights = [[[100, 130, 110], [0, 120, 120], [30, 90, 75]], [[50, 120, 100], [100, 140, 110], [-100, 130, 130]], [[-100, 140, 140], [30, 130, 100], [100, 150, 120]]][phase]!;
+      s.routeProfiles = heights.map((hs, i) => ({ name: ["Creek route", "Ridge route", "Valley route"][i]!, profile: hs.map((metres, j) => ({ distanceKm: j, metres })) }));
+    }
     if (["downhill_flow", "watershed_outlet"].includes(focus)) { s.elevations = [[90, 90, 90], [40, 40, 40], [10, 10, 10]]; s.start = { col: phase, row: 0 }; }
     if (focus === "erosion_deposition") s.profile[1]!.metres = phase === 1 ? 20 : 50 + v * 10;
     if (focus === "steepest_segment") { const heights = [[10, 80, 70, 60], [10, 20, 90, 80], [10, 20, 30, 100]][phase]!; s.profile.forEach((p, i) => { p.metres = heights[i]!; }); }

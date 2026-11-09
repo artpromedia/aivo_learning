@@ -9,7 +9,7 @@ function stateTokens(state: AtlasState): string[] {
   if ("edges" in state) return state.nodes.map(n => n.name);
   if ("points" in state) return state.points.flatMap(p => [p.name, String(Math.abs(p.lat)), String(Math.abs(p.lon))]);
   if ("temps" in state) return ["January", "December", String(state.latitude), String(state.dailyTemp)];
-  if ("elevations" in state) return [...state.profile.flatMap(p => [String(p.metres), String(p.distanceKm)]), ...state.elevations.flat().map(String)];
+  if ("elevations" in state) return [...state.profile.flatMap(p => [String(p.metres), String(p.distanceKm)]), ...state.elevations.flat().map(String), ...(state.routeProfiles ?? []).map(r => r.name)];
   if ("cells" in state) return [...state.requiredLayers, ...state.cells.map(c => c.key), String(state.cells.length), "A1"];
   if ("series" in state) return [...state.series.flatMap(p => [String(p.year), String(p.total)]), ...state.zones.map(z => z.name), ...state.pyramid.map(p => p.ageBand), ...state.factors.map(f => f.label), String(state.birthRate)];
   if ("links" in state) return state.nodes.map(n => n.label);

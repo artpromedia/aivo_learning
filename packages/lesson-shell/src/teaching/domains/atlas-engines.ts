@@ -4,6 +4,7 @@ import { atlasBeaconSchema, gridRangeCandidates, gridPlacement } from "./atlas-p
 import { extentHemispheres } from "./atlas-public-geography.js";
 import { feedbackType } from "./atlas-flow-analysis.js";
 import { coordinateRoute, outsideBoundaryZones } from "./atlas-global-patterns.js";
+import { highestRoute } from "./atlas-elevation-routes.js";
 
 const text = z.string().min(1).max(60);
 const num = z.number().finite();
@@ -22,7 +23,7 @@ const baseStateSchemas = {
   atlas_route: z.object({ nodes: z.array(point).min(2), edges: z.array(z.object({ from: text, to: text, km: positive, minutes: positive, stepFree: z.boolean() }).strict()), focus: z.enum(["shortest_by_distance", "fewest_stops", "fastest", "accessible_route", "turn_sequence", "network_connectivity"]), from: text, to: text, removedEdge: z.number().int().nonnegative().optional() }).strict(),
   atlas_lat_long: z.object({ step: z.union([z.literal(15), z.literal(30)]), points: z.array(z.object({ id: text, name: text, lat: num.min(-90).max(90), lon: num.min(-180).max(180) }).strict()).min(2), focus: z.enum(["hemisphere", "locate_point", "lat_difference", "time_zone", "projection_stretch"]), from: text, to: text }).strict(),
   atlas_climate_chart: z.object({ temps: z.array(num.min(-100).max(70)).length(12), precip: z.array(num.nonnegative()).length(12), hemisphere: z.enum(["north", "south"]), latitude: num.min(-90).max(90), otherLatitude: num.min(-90).max(90), otherTemps: z.array(num).length(12), dailyTemp: num, focus: z.enum(["warmest_month", "wettest_month", "annual_range", "annual_total_precip", "weather_vs_climate", "latitude_warmth", "biome_match"]) }).strict(),
-  atlas_elevation: z.object({ elevations: z.array(z.array(num).min(2).max(10)).min(2).max(10), profile: z.array(z.object({ distanceKm: num.nonnegative(), metres: num }).strict()).min(2), contourInterval: positive, erosionThreshold: num.nonnegative(), start: z.object({ col: z.number().int().nonnegative(), row: z.number().int().nonnegative() }).strict(), focus: z.enum(["downhill_flow", "watershed_outlet", "total_climb", "steepest_segment", "erosion_deposition", "contour_read"]) }).strict(),
+  atlas_elevation: z.object({ elevations: z.array(z.array(num).min(2).max(10)).min(2).max(10), profile: z.array(z.object({ distanceKm: num.nonnegative(), metres: num }).strict()).min(2), routeProfiles: z.array(z.object({ name: text, profile: z.array(z.object({ distanceKm: num.nonnegative(), metres: num }).strict()).min(2) }).strict()).min(2).optional(), contourInterval: positive, erosionThreshold: num.nonnegative(), start: z.object({ col: z.number().int().nonnegative(), row: z.number().int().nonnegative() }).strict(), focus: z.enum(["downhill_flow", "watershed_outlet", "total_climb", "steepest_segment", "erosion_deposition", "contour_read", "highest_route"]) }).strict(),
   atlas_data_layers: z.object({ cells: z.array(z.object({ key: text, col: z.number().int().nonnegative(), row: z.number().int().nonnegative(), layers: z.record(z.union([num, z.boolean(), z.null()])), people: num.nonnegative(), areaKm2: positive, before: text, after: text }).strict()).min(3), requiredLayers: z.array(text).min(1), kmPerCell: positive, centre: z.object({ col: num, row: num }).strict(), radiusKm: num.nonnegative(), classes: z.number().int().min(2).max(6), coverageThreshold: num.min(0).max(1), records: z.array(z.object({ key: text, value: num }).strict()), focus: z.enum(["overlay_all_pass", "buffer_count", "choropleth_class", "density", "data_quality", "land_cover_change", "join_records"]) }).strict(),
   atlas_population: z.object({ series: z.array(z.object({ year: z.number().int(), total: positive, urban: num.nonnegative() }).strict()).min(2), pyramid: z.array(z.object({ ageBand: text, under15: z.boolean(), dependent: z.boolean(), male: num.nonnegative(), female: num.nonnegative() }).strict()).min(2), zones: z.array(z.object({ name: text, people: num.nonnegative(), areaKm2: positive }).strict()).min(2), birthRate: num.nonnegative(), deathRate: num.nonnegative(), factors: z.array(z.object({ label: text, tag: z.enum(["push", "pull"]) }).strict()).min(1), focus: z.enum(["growth_rate", "urban_share_change", "density", "pyramid_read", "transition_stage", "push_pull_sort"]) }).strict(),
   atlas_flow_chain: z.object({ nodes: z.array(z.object({ id: text, label: text, place: text.optional(), stage: z.enum(["raw", "processing", "transport", "use", "natural"]) }).strict()).min(3), links: z.array(z.object({ from: text, to: text }).strict()), source: text, removed: text, focus: z.enum(["order_stages", "disruption_effects", "loop_check", "chokepoint", "cascade"]) }).strict(),
@@ -44,7 +45,7 @@ export const atlasStateSchemas = {
     /** Hide this feature's position until a worked beat reveals it. */
     hiddenFeature: text.optional(),
     placementClues: z.array(z.object({ reference: text, deltaCol: z.number().int(), deltaRow: z.number().int() }).strict()).min(2).max(4).optional(),
-    positionRelation: z.enum(["direction", "next_to", "between"]).optional(), between: text.optional(),
+    positionRelation: z.enum(["direction", "next_to", "between", "reference_pair"]).optional(), between: text.optional(),
     landWaterQuestion: z.enum(["classify", "identify_water"]).optional(),
   }).strict(),
   atlas_route: withView(baseStateSchemas.atlas_route),
@@ -87,7 +88,8 @@ export function compassDirection(a: { col: number; row: number }, b: { col: numb
   return names[Math.round(angle / (360 / names.length)) % names.length]!;
 }
 export const mapDistance = (a: { col: number; row: number }, b: { col: number; row: number }, kmPerCell: number): number => round(Math.hypot(b.col - a.col, b.row - a.row) * kmPerCell);
-export function positionWord(a: { col: number; row: number }, b: { col: number; row: number }, relation: "direction" | "next_to" | "between" = "direction", other?: { col: number; row: number }): string {
+export function positionWord(a: { col: number; row: number }, b: { col: number; row: number }, relation: "direction" | "next_to" | "between" | "reference_pair" = "direction", other?: { col: number; row: number }): string {
+  if (relation === "reference_pair") return positionWord(a, b, "between", other) === "between" ? "between" : positionWord(a, b, "next_to") === "next to" ? "next to" : "neither";
   if (relation === "next_to") return Math.abs(b.col - a.col) + Math.abs(b.row - a.row) === 1 ? "next to" : "not next to";
   if (relation === "between") {
     if (!other) throw new Error("Between needs two reference places");
@@ -146,6 +148,7 @@ export function weightedTotals(s: AtlasStates["atlas_decision_matrix"], alternat
 export function demandExceeds(s: AtlasStates["atlas_decision_matrix"]): number | null { for (let y = 0; y <= s.years; y++) if (s.demand * (1 + s.annualGrowth / 100) ** y > s.supply) return y; return null; }
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 export function atlasAnswer<K extends AtlasModelKind>(kind: K, state: AtlasStates[K]): string {
+  if (kind === "atlas_elevation" && state.focus === "highest_route") return highestRoute((state as AtlasStates["atlas_elevation"]).routeProfiles ?? []);
   if (kind === "atlas_grid_map" && state.focus === "mental_map") {
     const s = state as AtlasStates["atlas_grid_map"];
     return gridRef(gridPlacement(s.features, s.placementClues ?? []));

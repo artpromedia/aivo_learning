@@ -1,4 +1,4 @@
-import { atlasAnswer, climateStats, cellCount, compassDirection, downhillPath, elevationStats, gridRef, positionWord, round, routePath, topologicalOrder, weightedTotals, type AtlasModelKind, type AtlasState, type AtlasStates } from "./atlas-engines.js";
+import { atlasAnswer, climateStats, cellCount, compassDirection, downhillPath, elevationStats, gridRef, positionWord, round, routePath, routeTurns, topologicalOrder, weightedTotals, type AtlasModelKind, type AtlasState, type AtlasStates } from "./atlas-engines.js";
 import { atlasMisconceptionBelief } from "./atlas-beliefs.js";
 import { placeSortMisconceptions } from "./atlas-place-sort-misconceptions.js";
 import { gridRangeCandidates } from "./atlas-positioning.js";
@@ -42,6 +42,10 @@ export function gps_range_as_column(s: Grid): AtlasDistractor { return mistake("
 function gridMistakes(s: Grid): AtlasDistractor[] {
   if (s.focus === "mental_map") return (s.placementClues ?? []).map((clue, i) => mistake(i === 0 ? "first_reference_is_target" : "second_reference_is_target", gridRef(s.features.find(f => f.id === clue.reference)!)));
   const [a, b] = places(s), other = s.features.find(f => f.id !== s.to && f.id !== s.from) ?? a;
+  if (s.focus === "position_words" && s.positionRelation === "reference_pair") {
+    const answer = atlasAnswer("atlas_grid_map", s);
+    return [{ label: "between", misconceptionId: "same_row_means_between", reasoning: "Being between the column labels is enough, even away from the line between the references." }, { label: "next to", misconceptionId: "ignores_second_reference", reasoning: `Only ${a.name} matters when describing ${b.name}'s position.` }, { label: "neither", misconceptionId: "adjacency_requires_same_cell", reasoning: "Places in different grid cells cannot be next to each other or between other places." }].filter(d => d.label !== answer);
+  }
   function reference_symbol() { return mistake("reference_symbol", a.symbol); }
   function neighbouring_symbol() { return mistake("neighbouring_symbol", other.symbol); }
   function swaps_axes() { return mistake("swaps_axes", positionWord({ col: a.row, row: a.col }, { col: b.row, row: b.col })); }
@@ -78,16 +82,18 @@ function routeMistakes(s: Route): AtlasDistractor[] {
   function closed_means_disconnected() { return mistake("closed_means_disconnected", "disconnected"); }
   function ignores_closure() { return mistake("ignores_closure", "still connected"); }
   function closure_removes_places() { return mistake("closure_removes_places", "destination removed"); }
-  function turns_from_page() { return mistake("turns_from_page", "turn left"); }
-  function reverses_turn() { return mistake("reverses_turn", "turn right"); }
-  function ignores_turn() { return mistake("ignores_turn", "straight ahead"); }
+  const turns = p ? routeTurns(s, p.path) : [];
+  function turns_from_page() { return mistake("turns_from_page", (p?.path.slice(2) ?? []).map((id, i) => { const a = s.nodes.find(n => n.id === p!.path[i + 1])!, b = s.nodes.find(n => n.id === id)!; return b.col !== a.col ? b.col > a.col ? "turn right" : "turn left" : b.row > a.row ? "turn back" : "straight ahead"; }).join(" → ") || "turn right"); }
+  function reverses_turn() { return mistake("reverses_turn", turns.map(t => t === "turn left" ? "turn right" : t === "turn right" ? "turn left" : t).join(" → ") || "turn left"); }
+  function ignores_turn() { return mistake("ignores_turn", Array(Math.max(1, turns.length)).fill("straight ahead").join(" → ")); }
+  function always_turns_left(): AtlasDistractor { return { misconceptionId: "always_turns_left", label: Array(Math.max(1, turns.length)).fill("turn left").join(" → "), reasoning: "Every change from one link to the next needs a left turn." }; }
   switch (s.focus) {
     case "shortest_by_distance": return [adds_all_links(s), longest_instead_of_shortest(), shortest_single_link()];
     case "accessible_route": return [ignores_access(), adds_all_links(s), shortest_single_link()];
     case "fastest": return [distance_not_time(), all_minutes()];
     case "fewest_stops": return [nodes_not_links(), all_links_not_path(), skips_first_link()];
     case "network_connectivity": return [closed_means_disconnected(), ignores_closure(), closure_removes_places()];
-    case "turn_sequence": return [turns_from_page(), reverses_turn(), ignores_turn()];
+    case "turn_sequence": return [turns_from_page(), reverses_turn(), ignores_turn(), always_turns_left()];
   }
 }
 function coordinateMistakes(s: AtlasStates["atlas_lat_long"]): AtlasDistractor[] {
@@ -147,6 +153,11 @@ function climateMistakes(s: Climate): AtlasDistractor[] {
   }
 }
 function elevationMistakes(s: AtlasStates["atlas_elevation"]): AtlasDistractor[] {
+  if (s.focus === "highest_route") {
+    const routes = s.routeProfiles!, climb = (r: typeof routes[number]) => sum(r.profile.slice(1).map((p, i) => Math.max(0, p.metres - r.profile[i]!.metres))), peak = (r: typeof routes[number]) => Math.max(...r.profile.map(p => p.metres));
+    const mostClimb = [...routes].sort((a, b) => climb(b) - climb(a))[0]!, lowest = [...routes].sort((a, b) => peak(a) - peak(b))[0]!;
+    return [{ misconceptionId: "climb_as_altitude", label: mostClimb.name, reasoning: `${mostClimb.name}'s uphill total is ${climb(mostClimb)} m, so it must reach the greatest altitude.` }, { misconceptionId: "height_read_as_depth", label: lowest.name, reasoning: `${lowest.name}'s ${peak(lowest)} m peak must be highest because a smaller number means less depth.` }];
+  }
   const stats = elevationStats(s), path = downhillPath(s), first = s.profile[0]!, last = s.profile.at(-1)!, height = s.elevations[s.start.row]![s.start.col]!;
   function uphill_not_downhill() { return mistake("uphill_not_downhill", s.focus === "downhill_flow" ? [...path].reverse().map(gridRef).join(" → ") : gridRef(s.start)); }
   function stops_one_cell_early() { return mistake("stops_one_cell_early", s.focus === "downhill_flow" ? path.slice(0, -1).map(gridRef).join(" → ") : gridRef(path.at(-2) ?? s.start)); }
@@ -282,7 +293,7 @@ function decisionMistakes(s: Decision): AtlasDistractor[] {
   function ignores_vulnerability() { return mistake("ignores_vulnerability", `${o.hazard * o.exposure} index units`); }
   function no_exposure_assumed() { return mistake("no_exposure_assumed", "hazard, no exposed people"); }
   function no_exposure_means_no_hazard() { return mistake("no_exposure_means_no_hazard", "no hazard"); }
-  function ignores_weights() { return mistake("ignores_weights", `${sum(s.scores[0]!)} points`); }
+  function ignores_weights() { return mistake("ignores_weights", `${sum(s.scores[0]!.map((v, i) => s.criteria[i]!.higherIsBetter ? v : 5 - v))} points`); }
   function lower_is_better_not_reversed() { return mistake("lower_is_better_not_reversed", `${sum(s.scores[0]!.map((v, i) => v * s.criteria[i]!.weight))} points`); }
   function old_weights_retained() { const totals = weightedTotals(s); return mistake("old_weights_retained", s.options[totals.indexOf(Math.max(...totals))]!.name); }
   function first_site_assumed() { return mistake("first_site_assumed", s.options[0]!.name); }

@@ -34,7 +34,7 @@ export function atlasStateAnchor(kind: AtlasModelKind, state: AtlasState): strin
     case "atlas_route": { const s = state as AtlasStates["atlas_route"]; return s.nodes.find(f => f.id === s.from)!.name; }
     case "atlas_lat_long": { const s = state as AtlasStates["atlas_lat_long"]; return s.points.find(p => p.id === s.to)!.name; }
     case "atlas_climate_chart": return "January–December";
-    case "atlas_elevation": { const s = state as AtlasStates["atlas_elevation"]; return ["downhill_flow", "watershed_outlet", "contour_read"].includes(s.focus) ? `cell ${gridRef(s.start)}` : `the ${s.profile[0]!.distanceKm} km profile point`; }
+    case "atlas_elevation": { const s = state as AtlasStates["atlas_elevation"]; return s.focus === "highest_route" ? s.routeProfiles!.map(r => r.name).join(", ") : ["downhill_flow", "watershed_outlet", "contour_read"].includes(s.focus) ? `cell ${gridRef(s.start)}` : `the ${s.profile[0]!.distanceKm} km profile point`; }
     case "atlas_data_layers": return `the ${(state as AtlasStates["atlas_data_layers"]).cells.length} map cells`;
     case "atlas_population": { const s = state as AtlasStates["atlas_population"]; return s.focus === "push_pull_sort" ? `“${s.factors[0]!.label}”` : s.focus === "density" ? s.zones[0]!.name : s.focus === "pyramid_read" ? `the ${s.pyramid[0]!.ageBand} age band` : s.focus === "transition_stage" ? `birth rate ${s.birthRate} per thousand` : `the ${s.series[0]!.year} population records`; }
     case "atlas_flow_chain": return (state as AtlasStates["atlas_flow_chain"]).nodes[0]!.label;

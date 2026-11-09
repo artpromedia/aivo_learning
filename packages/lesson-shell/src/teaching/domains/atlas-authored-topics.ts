@@ -9,6 +9,7 @@ import { ATLAS_FAMILY_01 } from "./atlas-family-01.js";
 import { ATLAS_FAMILY_02_06 } from "./atlas-family-02-06.js";
 import { ATLAS_FAMILY_07_09 } from "./atlas-family-07-09.js";
 import { ATLAS_FAMILY_10_11 } from "./atlas-family-10-11.js";
+import { ATLAS_SEMANTIC_OVERRIDES } from "./atlas-semantic-audit.js";
 
 const early: Record<string, AtlasTopicSpec> = {
   "3.explain-dam-changes": atlasDamChanges(),
@@ -81,8 +82,9 @@ const questions: Record<string, string> = {
   "1.locate-town-state": "Which supplied state contains this town?",
   "2.plan-class-saving": "Which action record matches this five-day tally?",
 };
-for (const [id, question] of Object.entries(questions)) {
-  const spec = early[id]!;
-  if (spec.kind === "atlas_place_sort") spec.states?.forEach(s => { s.question = question; });
+function withQuestion(id: string, spec: AtlasTopicSpec): AtlasTopicSpec {
+  const question = questions[id];
+  if (question && spec.kind === "atlas_place_sort" && spec.states) return { ...spec, states: spec.states.map(s => ({ ...s, question })) as typeof spec.states };
+  return spec;
 }
-export const ATLAS_AUTHORED_TOPICS: Readonly<Record<string, AtlasTopicSpec>> = Object.fromEntries(Object.entries({ ...early, ...ATLAS_FAMILY_01, ...ATLAS_FAMILY_02_06, ...ATLAS_FAMILY_07_09, ...ATLAS_FAMILY_10_11 }).map(([id, spec]) => [/^(?:\d+|k)\./.test(id) ? `aivo.geography.${id}` : id, spec]));
+export const ATLAS_AUTHORED_TOPICS: Readonly<Record<string, AtlasTopicSpec>> = Object.fromEntries(Object.entries({ ...early, ...ATLAS_FAMILY_01, ...ATLAS_FAMILY_02_06, ...ATLAS_FAMILY_07_09, ...ATLAS_FAMILY_10_11, ...ATLAS_SEMANTIC_OVERRIDES }).map(([id, spec]) => [/^(?:\d+|k)\./.test(id) ? `aivo.geography.${id}` : id, withQuestion(id, spec)]));

@@ -13,7 +13,7 @@ function promptFeatures(state: AtlasState): string[] {
   if ("edges" in state) return state.nodes.map(n => n.name);
   if ("points" in state) return state.points.flatMap(p => [p.name, String(Math.abs(p.lat)), String(Math.abs(p.lon))]);
   if ("temps" in state) return ["January", "December", String(state.latitude), String(state.dailyTemp)];
-  if ("elevations" in state) return [gridRef(state.start), ...state.profile.map(p => String(p.distanceKm))];
+  if ("elevations" in state) return [gridRef(state.start), ...state.profile.map(p => String(p.distanceKm)), ...(state.routeProfiles ?? []).map(r => r.name)];
   if ("cells" in state) return [gridRef(state.cells[0]!), ...state.requiredLayers, ...state.cells.map(c => c.key), String(state.radiusKm)];
   if ("series" in state) return [...state.series.map(p => String(p.year)), ...state.zones.map(z => z.name), ...state.pyramid.map(p => p.ageBand), ...state.factors.map(f => f.label), String(state.birthRate)];
   if ("links" in state) return state.nodes.map(n => n.label);
