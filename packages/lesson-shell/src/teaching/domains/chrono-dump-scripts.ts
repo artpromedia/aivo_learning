@@ -8,11 +8,19 @@ import { chronoTimelineFacts } from "./chrono-timeline.js";
 import { chronoCauseFacts, chronoCauseTaskChoices } from "./chrono-cause-consequence.js";
 import { chronoClaimFacts, chronoClaimChoices } from "./chrono-claim-check.js";
 import { chronoCivicFacts, chronoCivicChoices } from "./chrono-civic-process.js";
+import { chronoEconomicFacts, chronoEconomicChoices } from "./chrono-economic-choice.js";
 
 export function dumpChronoScripts(): string {
   return CHRONO_TOPIC_MAP.map((row) => {
     const header = `${row.canonicalSkillId} | grade ${row.gradeBand}`;
     const generated = generateChronoTopicSegment(row, { segmentId: "copy-audit" });
+    if (generated?.model.kind === "chrono-economic-choice") {
+      const model = generated.model;
+      const content = (state: typeof model.guided.state) => { const facts = chronoEconomicFacts(state); return [facts.context, ...facts.inputLabels, ...(facts.workedLabels ?? [])]; };
+      const beats = [...model.beats, ...model.misconception.reteach].map((beat) => [beat.caption, beat.why ?? "", ...content(beat.state)].filter(Boolean).join("\n"));
+      const tasks = [model.guided, model.fresh].map((task) => [task.prompt, ...task.hints, ...content(task.state), ...chronoEconomicChoices(task.state).map((choice) => choice.label)].join("\n"));
+      return [header, generated.path, ...beats, model.misconception.claim, model.misconception.explanation, ...tasks, ""].join("\n");
+    }
     if (generated?.model.kind === "chrono-civic-process") {
       const model = generated.model;
       const content = (state: typeof model.guided.state) => {

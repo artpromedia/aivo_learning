@@ -3,7 +3,7 @@ import type { TeachingAttachContext } from "./types.js";
 import type { ChronoWorkedExample } from "./chrono-examples.js";
 import { chronoWorkedExample, resolveChronoTopic } from "./chrono-topic-map.js";
 import type { ChronoTopicRow } from "./chrono-topic-map.js";
-import { generateChronoMapTopic, generateChronoSourceTopic, generateChronoCauseTopic, generateChronoClaimTopic, generateChronoCivicTopic, type ChronoSceneOptions } from "./chrono-scene-generators.js";
+import { generateChronoMapTopic, generateChronoSourceTopic, generateChronoCauseTopic, generateChronoClaimTopic, generateChronoCivicTopic, generateChronoEconomicTopic, type ChronoSceneOptions } from "./chrono-scene-generators.js";
 import {
   chronoTimelineFacts, chronoTimelineSegmentSchema,
   type ChronoTimelineSegment, type ChronoTimelineState,
@@ -96,6 +96,7 @@ export function generateChronoTopicSegment(row: ChronoTopicRow, options: ChronoS
   if (row.kind === "chrono-cause-consequence") return generateChronoCauseTopic(row.canonicalSkillId, options);
   if (row.kind === "chrono-claim-check") return generateChronoClaimTopic(row.canonicalSkillId, options);
   if (row.kind === "chrono-civic-process") return generateChronoCivicTopic(row.canonicalSkillId, options);
+  if (row.kind === "chrono-economic-choice") return generateChronoEconomicTopic(row.canonicalSkillId, options);
   if (row.kind === "chrono-place-map") return generateChronoMapTopic(row.canonicalSkillId, options);
   const example = chronoWorkedExample(row);
   return example ? generateChronoTimeline(example, { ...options, gradeBand: row.gradeBand }) : null;
