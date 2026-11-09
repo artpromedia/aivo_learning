@@ -1,9 +1,11 @@
 import { CHRONO_INQUIRY_TOPICS } from "./chrono-inquiry-topics.js";
 import { generateChronoSourceModel } from "./chrono-source-inquiry.js";
+import { CHRONO_GEOGRAPHY_TOPICS } from "./chrono-geography-topics.js";
+import { generateChronoMapModel } from "./chrono-place-map.js";
 
 export interface ChronoSceneOptions { segmentId: string; avoid?: ReadonlySet<string> }
 
-export function chronoSceneSegment(model: ReturnType<typeof generateChronoSourceModel>, options: ChronoSceneOptions) {
+export function chronoSceneSegment(model: ReturnType<typeof generateChronoSourceModel> | ReturnType<typeof generateChronoMapModel>, options: ChronoSceneOptions) {
   const strings: string[] = [];
   const visit = (value: unknown): void => {
     if (typeof value === "string" || typeof value === "number") strings.push(String(value).normalize("NFKC").toLowerCase());
@@ -26,4 +28,9 @@ export function chronoSceneSegment(model: ReturnType<typeof generateChronoSource
 export function generateChronoSourceTopic(canonicalSkillId: string, options: ChronoSceneOptions) {
   const topic = CHRONO_INQUIRY_TOPICS[canonicalSkillId];
   return topic ? chronoSceneSegment(generateChronoSourceModel(topic.example), options) : null;
+}
+
+export function generateChronoMapTopic(canonicalSkillId: string, options: ChronoSceneOptions) {
+  const topic = CHRONO_GEOGRAPHY_TOPICS[canonicalSkillId];
+  return topic ? chronoSceneSegment(generateChronoMapModel(topic.example), options) : null;
 }

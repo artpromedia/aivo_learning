@@ -36,8 +36,8 @@ describe("chrono crosswalk ledger (partial implementation, not full-topic accept
         mapped++;
       }
     }
-    expect(mapped).toBe(80);
-    expect(CHRONO_TOPIC_MAP.filter((row) => row.status === "unresolved")).toHaveLength(422);
+    expect(mapped).toBe(166);
+    expect(CHRONO_TOPIC_MAP.filter((row) => row.status === "unresolved")).toHaveLength(336);
   });
 
   it("does not guess unknown or ambiguous universe bindings", () => {

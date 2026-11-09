@@ -3,7 +3,7 @@ import type { TeachingAttachContext } from "./types.js";
 import type { ChronoWorkedExample } from "./chrono-examples.js";
 import { chronoWorkedExample, resolveChronoTopic } from "./chrono-topic-map.js";
 import type { ChronoTopicRow } from "./chrono-topic-map.js";
-import { generateChronoSourceTopic, type ChronoSceneOptions } from "./chrono-scene-generators.js";
+import { generateChronoMapTopic, generateChronoSourceTopic, type ChronoSceneOptions } from "./chrono-scene-generators.js";
 import {
   chronoTimelineFacts, chronoTimelineSegmentSchema,
   type ChronoTimelineSegment, type ChronoTimelineState,
@@ -84,6 +84,7 @@ function scoredContent(lesson: Lesson): ReadonlySet<string> {
 export function generateChronoTopicSegment(row: ChronoTopicRow, options: ChronoSceneOptions) {
   if (row.status === "unresolved") return null;
   if (row.kind === "chrono-source-inquiry") return generateChronoSourceTopic(row.canonicalSkillId, options);
+  if (row.kind === "chrono-place-map") return generateChronoMapTopic(row.canonicalSkillId, options);
   const example = chronoWorkedExample(row);
   return example ? generateChronoTimeline(example, options) : null;
 }

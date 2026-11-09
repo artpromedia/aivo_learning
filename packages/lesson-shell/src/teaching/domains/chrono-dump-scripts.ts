@@ -3,12 +3,19 @@ import { chronoWorkedExample, CHRONO_TOPIC_MAP } from "./chrono-topic-map.js";
 import { generateChronoTimeline } from "./chrono-generators.js";
 import { generateChronoTopicSegment } from "./chrono-generators.js";
 import { chronoSourceFacts } from "./chrono-source-inquiry.js";
+import { chronoMapFacts } from "./chrono-place-map.js";
 import { chronoTimelineFacts } from "./chrono-timeline.js";
 
 export function dumpChronoScripts(): string {
   return CHRONO_TOPIC_MAP.map((row) => {
     const header = `${row.canonicalSkillId} | grade ${row.gradeBand}`;
     const generated = generateChronoTopicSegment(row, { segmentId: "copy-audit" });
+    if (generated?.model.kind === "chrono-place-map") {
+      const model = generated.model;
+      const states = [...model.beats, ...model.misconception.reteach].map((beat) => [beat.caption, beat.why ?? "", ...chronoMapFacts(beat.state).places.map((place) => `${place.label}: ${place.symbolLabel}`), ...(chronoMapFacts(beat.state).valueLabels?.map((entry) => entry.label) ?? [])].filter(Boolean).join("\n"));
+      const tasks = [model.guided, model.fresh].map((task) => [task.prompt, task.state.context, ...task.hints, ...chronoMapFacts(task.state).places.map((place) => `${place.label}: ${place.symbolLabel}`), ...(chronoMapFacts(task.state).valueLabels?.map((entry) => entry.label) ?? [])].join("\n"));
+      return [header, generated.path, ...states, model.misconception.claim, model.misconception.explanation, ...tasks, ""].join("\n");
+    }
     if (generated?.model.kind === "chrono-source-inquiry") {
       const model = generated.model;
       const beats = [...model.beats, ...model.misconception.reteach].map((beat) => [
