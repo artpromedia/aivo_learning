@@ -2,10 +2,12 @@ import { CHRONO_INQUIRY_TOPICS } from "./chrono-inquiry-topics.js";
 import { generateChronoSourceModel } from "./chrono-source-inquiry.js";
 import { CHRONO_GEOGRAPHY_TOPICS } from "./chrono-geography-topics.js";
 import { generateChronoMapModel } from "./chrono-place-map.js";
+import { generateChronoCauseModel } from "./chrono-cause-consequence.js";
+import { CHRONO_HISTORY_TOPICS } from "./chrono-history-topics.js";
 
 export interface ChronoSceneOptions { segmentId: string; avoid?: ReadonlySet<string> }
 
-export function chronoSceneSegment(model: ReturnType<typeof generateChronoSourceModel> | ReturnType<typeof generateChronoMapModel>, options: ChronoSceneOptions) {
+export function chronoSceneSegment(model: ReturnType<typeof generateChronoSourceModel> | ReturnType<typeof generateChronoMapModel> | ReturnType<typeof generateChronoCauseModel>, options: ChronoSceneOptions) {
   const strings: string[] = [];
   const visit = (value: unknown): void => {
     if (typeof value === "string" || typeof value === "number") strings.push(String(value).normalize("NFKC").toLowerCase());
@@ -26,8 +28,15 @@ export function chronoSceneSegment(model: ReturnType<typeof generateChronoSource
 }
 
 export function generateChronoSourceTopic(canonicalSkillId: string, options: ChronoSceneOptions) {
+  const history = CHRONO_HISTORY_TOPICS[canonicalSkillId];
+  if (history?.kind === "chrono-source-inquiry") return chronoSceneSegment(generateChronoSourceModel(history.example), options);
   const topic = CHRONO_INQUIRY_TOPICS[canonicalSkillId];
   return topic ? chronoSceneSegment(generateChronoSourceModel(topic.example), options) : null;
+}
+
+export function generateChronoCauseTopic(canonicalSkillId: string, options: ChronoSceneOptions) {
+  const topic = CHRONO_HISTORY_TOPICS[canonicalSkillId];
+  return topic?.kind === "chrono-cause-consequence" ? chronoSceneSegment(generateChronoCauseModel(topic.example), options) : null;
 }
 
 export function generateChronoMapTopic(canonicalSkillId: string, options: ChronoSceneOptions) {

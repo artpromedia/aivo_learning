@@ -7,7 +7,7 @@ import { isRenderableTeachingSegment } from "../../src/teaching-segment.js";
 import { dumpChronoScripts } from "../../src/teaching/domains/chrono-dump-scripts.js";
 
 const catalogue = JSON.parse(readFileSync(new URL("../../../skill-graphs/data/catalogue.generated.json", import.meta.url), "utf8")) as {
-  skills: { id: string; subject: string; gradeBand: string; universeRefs?: string[] }[];
+  skills: { id: string; subject: string; subDomain: string; gradeBand: string; universeRefs?: string[] }[];
 };
 const universe = JSON.parse(readFileSync(new URL("../../../skill-graphs/data/k12-universe/social-studies.json", import.meta.url), "utf8")) as {
   entries: { id: string }[];
@@ -36,8 +36,13 @@ describe("chrono crosswalk ledger (partial implementation, not full-topic accept
         mapped++;
       }
     }
-    expect(mapped).toBe(166);
-    expect(CHRONO_TOPIC_MAP.filter((row) => row.status === "unresolved")).toHaveLength(336);
+    expect(mapped).toBe(265);
+    expect(CHRONO_TOPIC_MAP.filter((row) => row.status === "unresolved")).toHaveLength(237);
+    for (const [subDomain, count] of [["history", 103], ["inquiry-and-sources", 76], ["geography-in-social-studies", 86]] as const) {
+      const domainSkills = skills.filter((skill) => skill.subDomain === subDomain);
+      expect(domainSkills).toHaveLength(count);
+      expect(domainSkills.filter((skill) => resolveChronoTopic([skill.id])?.status !== "mapped")).toEqual([]);
+    }
   });
 
   it("does not guess unknown or ambiguous universe bindings", () => {
@@ -62,8 +67,10 @@ describe("chrono crosswalk ledger (partial implementation, not full-topic accept
       expect(copy).not.toMatch(/\b(?:undefined|NaN|mastered|score|correct answer|chronological-order|pick-earliest|event-\d+)\b|CHR-\d+|aivo\.|c3\./i);
       expect(model.beats.some((beat) => beat.why?.includes("earliest"))).toBe(true);
       expect(model.misconception.explanation).toContain(example.demo.events[0]!.label);
-      expect(model.guided.state.context).toMatch(/made-up/);
-      expect(model.fresh.state.context).toMatch(/made-up/);
+      if (["schoolYear", "personal", "familiar", "pastPresentFuture"].includes(row.status === "mapped" ? row.exampleKey : "")) {
+        expect(model.guided.state.context).toMatch(/made-up/);
+        expect(model.fresh.state.context).toMatch(/made-up/);
+      }
     }
     const dump = dumpChronoScripts();
     expect(dump).toContain("Maya is born");

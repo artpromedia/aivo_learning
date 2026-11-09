@@ -11,7 +11,7 @@ export const chronoEventSchema = z.object({
 
 export const chronoTimelineStateSchema = z.object({
   title: text,
-  context: text,
+  context: z.string().trim().min(1).max(1200),
   unit: z.enum(["school-day", "year"]),
   events: z.array(chronoEventSchema).min(3).max(12),
   focus: z.string().min(1).max(40).optional(),
@@ -75,7 +75,7 @@ export function chronoSequenceFeedback(state: ChronoTimelineState, picked: strin
 }
 
 const beatSchema = z.object({
-  id: z.string().min(1), caption: text, why: text.optional(), state: chronoTimelineStateSchema,
+  id: z.string().min(1), caption: z.string().trim().min(1).max(1200), why: text.optional(), state: chronoTimelineStateSchema,
 }).strict();
 const taskSchema = z.object({
   id: z.string().min(1), prompt: text, state: chronoTimelineStateSchema,

@@ -111,7 +111,7 @@ export function generateChronoSourceModel(example: ChronoSourceExample): ChronoS
     kind: "chrono-source-inquiry", construct: example.construct,
     beats: [
       { id: "read", caption: `${facts.sources[0]!.provenanceLabel}. ${state.question}`, state: { ...state, view: "source" } },
-      { id: "observe", caption: `The source says: “${facts.evidence.text}”.`, why: "Start with the original words. Keep any supported reading beside them; it is not the original source.", state: { ...state, view: "evidence" } },
+      { id: "observe", caption: `The source says: “${facts.evidence.text}”`, why: "Start with the original words. Keep any supported reading beside them; it is not the original source.", state: { ...state, view: "evidence" } },
       { id: "interpret", caption: facts.interpretation.text, why: example.teachingPoint, state: { ...state, view: "interpretation" } },
       { id: "limit", caption: facts.unknown.text, why: "A source answers some questions, not every question. Name the gap instead of filling it with a guess.", state: { ...state, view: "limits" } },
     ],

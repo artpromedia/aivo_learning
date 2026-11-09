@@ -3,7 +3,7 @@ import type { TeachingAttachContext } from "./types.js";
 import type { ChronoWorkedExample } from "./chrono-examples.js";
 import { chronoWorkedExample, resolveChronoTopic } from "./chrono-topic-map.js";
 import type { ChronoTopicRow } from "./chrono-topic-map.js";
-import { generateChronoMapTopic, generateChronoSourceTopic, type ChronoSceneOptions } from "./chrono-scene-generators.js";
+import { generateChronoMapTopic, generateChronoSourceTopic, generateChronoCauseTopic, type ChronoSceneOptions } from "./chrono-scene-generators.js";
 import {
   chronoTimelineFacts, chronoTimelineSegmentSchema,
   type ChronoTimelineSegment, type ChronoTimelineState,
@@ -24,6 +24,12 @@ export function generateChronoTimeline(
   const facts = chronoTimelineFacts(demo);
   const first = facts.events.find((event) => event.id === facts.earliest[0])!;
   const last = facts.events.find((event) => event.id === facts.latest[0])!;
+  const firstCaption = facts.earliest.length > 1
+    ? `${facts.events.filter((event) => facts.earliest.includes(event.id)).map((event) => `“${event.label}”`).join(" and ")} share the earliest date, ${first.dateLabel}.`
+    : `“${first.label}” comes first. Its date is ${first.dateLabel}.`;
+  const lastCaption = facts.latest.length > 1
+    ? `${facts.events.filter((event) => facts.latest.includes(event.id)).map((event) => `“${event.label}”`).join(" and ")} share the latest date, ${last.dateLabel}.`
+    : `“${last.label}” comes last on this timeline, at ${last.dateLabel}.`;
   const displayedFirst = facts.events[0]!;
   const ordered: ChronoTimelineState = { ...demo, view: "ordered", focus: first.id };
   const task = (id: string, state: ChronoTimelineState) => ({
@@ -40,12 +46,12 @@ export function generateChronoTimeline(
       beats: [
         { id: "inspect", caption: demo.context, state: { ...demo, view: "cards" } },
         {
-          id: "find-first", caption: `“${first.label}” comes first. Its date is ${first.dateLabel}.`,
+          id: "find-first", caption: firstCaption,
           why: "The earliest date belongs first, even when its card is shown in the middle. Dates tell us the time order.",
           state: ordered,
         },
         {
-          id: "compare", caption: `“${last.label}” comes last on this timeline, at ${last.dateLabel}.`,
+          id: "compare", caption: lastCaption,
           why: "A timeline shows when events happen. Being earlier does not by itself prove that one event caused another.",
           state: { ...ordered, focus: last.id },
         },
@@ -57,7 +63,7 @@ export function generateChronoTimeline(
         explanation: `Card order is not time order. “${displayedFirst.label}” is dated ${displayedFirst.dateLabel}, but “${first.label}” is earlier, at ${first.dateLabel}.`,
         reteach: [{
           id: "use-dates", caption: `Move the card “${first.label}” to the start of the timeline.`,
-          why: `Its date, ${first.dateLabel}, is earlier than the other dates. We use that evidence to order the cards.`,
+          why: `No event here has a date earlier than ${first.dateLabel}. We use the dates to order the cards.`,
           state: ordered,
         }],
       },
@@ -84,6 +90,7 @@ function scoredContent(lesson: Lesson): ReadonlySet<string> {
 export function generateChronoTopicSegment(row: ChronoTopicRow, options: ChronoSceneOptions) {
   if (row.status === "unresolved") return null;
   if (row.kind === "chrono-source-inquiry") return generateChronoSourceTopic(row.canonicalSkillId, options);
+  if (row.kind === "chrono-cause-consequence") return generateChronoCauseTopic(row.canonicalSkillId, options);
   if (row.kind === "chrono-place-map") return generateChronoMapTopic(row.canonicalSkillId, options);
   const example = chronoWorkedExample(row);
   return example ? generateChronoTimeline(example, options) : null;
