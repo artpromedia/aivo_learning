@@ -148,6 +148,13 @@ test("Baseline renders server-served choices and submits the selected choice", a
     expect.any(Number),
     false,
     "item-1",
+    // e0147b6eb: the response carries what the learner actually saw and used.
+    expect.objectContaining({
+      supportRendered: false,
+      supportUsed: false,
+      actualResponseMode: "touch",
+      telemetry: expect.objectContaining({ selectedResponseMode: "touch", partnerAssisted: false }),
+    }),
   );
   expect(screen.getByText("Answered 1 items")).toBeTruthy();
 });
