@@ -14,6 +14,7 @@ import type { Role } from "@/lib/contracts/types";
 import { roleHome } from "@/lib/auth/roles";
 import { writeContextMemory, clearContextMemory } from "@/lib/auth/context-memory";
 import { trackAuthEvent } from "@/lib/auth/analytics";
+import { documentNavigation } from "@/lib/auth/document-navigation";
 import { Banner } from "./Banner";
 import { ContextOption, type ContextTint } from "./ContextOption";
 import { FocusHeading } from "./FocusHeading";
@@ -96,7 +97,8 @@ export function ContextChooser({
     // memory (05: roles change capability; multi-role never auto-restores).
     clearContextMemory(adultUserId);
     if (ws.current) {
-      router.push(roleHome(ws.role));
+      // Full document load out of the auth surface (see WelcomeScreen).
+      documentNavigation.replace(roleHome(ws.role));
       return;
     }
     setSwitching(ws.tenantId);
@@ -114,7 +116,9 @@ export function ContextChooser({
       }
       const body = (await res.json()) as { data?: { role?: string } };
       const role = (body.data?.role ?? ws.role) as Role;
-      router.push(roleHome(role));
+      // The BFF just swapped the session cookie: a fresh document request
+      // evaluates it and ships the full app catalog.
+      documentNavigation.replace(roleHome(role));
     } catch {
       setSwitchError(true);
     } finally {

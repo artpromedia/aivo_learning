@@ -21,8 +21,13 @@ vi.mock("next-intl", () => {
   return { useTranslations: () => t };
 });
 
-const push = vi.fn();
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push, replace: vi.fn() }) }));
+// Continue leaves the auth surface with a FULL document load (the auth
+// document ships only the auth catalog; a soft docReplace kept it for the parent
+// shell, which then rendered raw keys).
+const docReplace = vi.fn();
+vi.mock("@/lib/auth/document-navigation", () => ({
+  documentNavigation: { replace: (url: string) => docReplace(url) },
+}));
 const recordOnboardingConfirmations = vi.fn();
 vi.mock("@/lib/api", () => ({
   recordOnboardingConfirmations: (...a: unknown[]) => recordOnboardingConfirmations(...a),
@@ -46,7 +51,7 @@ afterEach(() => {
   container?.remove();
   root = null;
   container = null;
-  push.mockReset();
+  docReplace.mockReset();
   recordOnboardingConfirmations.mockReset();
   window.sessionStorage.clear();
 });
@@ -79,7 +84,7 @@ describe("WelcomeScreen plan handoff", () => {
     await mount({ plan: "Aivo Pro", carriedPlan: "pro", maskedEmail: "j***@example.com" });
     expect(container!.textContent).toContain('planPreserved{"plan":"Aivo Pro"}');
     await consentAndContinue();
-    expect(push).toHaveBeenCalledWith("/onboarding/learner/new?plan=pro");
+    expect(docReplace).toHaveBeenCalledWith("/onboarding/learner/new?plan=pro");
     expect(window.sessionStorage.getItem(SIGNUP_PLAN_STORAGE_KEY)).toBe("pro");
   });
 
@@ -93,7 +98,7 @@ describe("WelcomeScreen plan handoff", () => {
     await mount({ plan: null, carriedPlan: null, maskedEmail: null });
     expect(container!.textContent).not.toContain("planPreserved");
     await consentAndContinue();
-    expect(push).toHaveBeenCalledWith("/parent/home");
+    expect(docReplace).toHaveBeenCalledWith("/parent/home");
     expect(window.sessionStorage.getItem(SIGNUP_PLAN_STORAGE_KEY)).toBeNull();
   });
 
@@ -101,7 +106,7 @@ describe("WelcomeScreen plan handoff", () => {
     await mount({ plan: "Aivo Pro", carriedPlan: "pro", maskedEmail: null });
     const button = Array.from(container!.querySelectorAll("button")).find((b) => b.textContent?.includes("cta"))!;
     await act(async () => button.click());
-    expect(push).not.toHaveBeenCalled();
+    expect(docReplace).not.toHaveBeenCalled();
     expect(container!.textContent).toContain("consentMissing");
     expect(recordOnboardingConfirmations).not.toHaveBeenCalled();
   });
@@ -120,7 +125,7 @@ describe("WelcomeScreen confirmation records", () => {
       { kind: "guardian_attestation", documentVersion: expect.stringMatching(/^guardian-attestation-[A-Za-z0-9._:+-]+$/) },
     ]);
     for (const body of bodies) expect(body).toHaveLength(1);
-    expect(push).toHaveBeenCalledWith("/parent/home");
+    expect(docReplace).toHaveBeenCalledWith("/parent/home");
   });
 
   it("stays on the screen with the error banner when a record fails, and a retry succeeds", async () => {
@@ -130,12 +135,12 @@ describe("WelcomeScreen confirmation records", () => {
       .mockResolvedValue({ status: "success", data: { confirmations: [] } });
     await mount({ plan: null, carriedPlan: null, maskedEmail: null });
     await consentAndContinue();
-    expect(push).not.toHaveBeenCalled();
+    expect(docReplace).not.toHaveBeenCalled();
     expect(container!.textContent).toContain("confirmSaveError");
     // The records are idempotent, so the same Continue retries safely.
     const button = Array.from(container!.querySelectorAll("button")).find((b) => b.textContent?.includes("cta"))!;
     await act(async () => button.click());
     expect(recordOnboardingConfirmations).toHaveBeenCalledTimes(4);
-    expect(push).toHaveBeenCalledWith("/parent/home");
+    expect(docReplace).toHaveBeenCalledWith("/parent/home");
   });
 });

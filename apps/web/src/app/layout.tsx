@@ -10,7 +10,12 @@ import { SITE_URL } from "@/lib/seo";
 import { clientAuthMode } from "@/lib/auth/provider-mode";
 import { resolveWorkspaceTheme } from "@/lib/theme/workspace-theme";
 import { dirForLocale, ogLocale } from "@/i18n/config";
-import { pickAuthClientMessages, pickMarketingClientMessages } from "@/lib/i18n/client-namespaces";
+import {
+  pickAuthClientMessages,
+  pickMarketingClientMessages,
+  type ClientSurface,
+} from "@/lib/i18n/client-namespaces";
+import { SurfaceMessagesGuard } from "@/components/i18n/SurfaceMessagesGuard";
 import { metadataRobotsForDeployEnv } from "@/lib/robots-policy";
 // Design tokens first: every variable globals.css and Tailwind read is defined
 // by @aivo/design-tokens, the same source apps/mobile compiles its theme from.
@@ -89,10 +94,11 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const locale = await getLocale();
   const messages = await getMessages();
   const surface = (await headers()).get("x-aivo-surface");
+  const shippedSurface: ClientSurface = surface === "marketing" || surface === "auth" ? surface : "app";
   const clientMessages =
-    surface === "marketing"
+    shippedSurface === "marketing"
       ? pickMarketingClientMessages(messages as Record<string, unknown>)
-      : surface === "auth"
+      : shippedSurface === "auth"
         ? pickAuthClientMessages(messages as Record<string, unknown>)
         : messages;
 
@@ -122,7 +128,9 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
               every surface announces through this pair of regions, so a change is spoken
               exactly once — never once per switcher, and never a toast plus a region. */}
           <LocaleLiveRegion>
-            <ToastProvider>{children}</ToastProvider>
+            <ToastProvider>
+              <SurfaceMessagesGuard surface={shippedSurface}>{children}</SurfaceMessagesGuard>
+            </ToastProvider>
           </LocaleLiveRegion>
         </NextIntlClientProvider>
       </body>

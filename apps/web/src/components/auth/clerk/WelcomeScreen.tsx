@@ -13,7 +13,6 @@
  */
 import * as React from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/primitives/Button";
@@ -23,6 +22,7 @@ import { FocusHeading } from "./FocusHeading";
 import { rememberSignupPlan, type SignupPlanId } from "@/lib/api/signupPlan";
 import { recordOnboardingConfirmations } from "@/lib/api";
 import { LEGAL_PUBLICATION } from "@/content/legal/publication";
+import { documentNavigation } from "@/lib/auth/document-navigation";
 
 /**
  * Document versions the records are bound to. Terms follow the published
@@ -57,7 +57,6 @@ export function WelcomeScreen({
   srEmailTail?: string;
 }) {
   const t = useTranslations("auth.bootstrap");
-  const router = useRouter();
   const [terms, setTerms] = React.useState(false);
   const [guardian, setGuardian] = React.useState(false);
   const [missing, setMissing] = React.useState(false);
@@ -89,7 +88,10 @@ export function WelcomeScreen({
     // legacy SignupForm uses, so plan selection preselects it even if the
     // query parameter is lost between steps.
     if (carriedPlan) rememberSignupPlan(carriedPlan);
-    router.push(welcomeContinueHref(carriedPlan));
+    // Leaving the auth surface is a FULL document load (as ExchangeRunner
+    // does): the auth document's client catalog carries only the auth
+    // namespaces, and a soft navigation would keep it for the parent shell.
+    documentNavigation.replace(welcomeContinueHref(carriedPlan));
   };
 
   return (
