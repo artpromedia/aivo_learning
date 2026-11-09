@@ -134,6 +134,150 @@ describe("lesson templates", () => {
     expect(nova.fields.some((f) => f.path.includes(".scene."))).toBe(false);
   });
 
+  it("teaching-program worked models: beat copy and skin nouns translate; the renderer's structure stays fixed", () => {
+    const unit = extractLessonUnit(
+      {
+        ...NOVA_LESSON,
+        teaching: { programId: "nova.unit-fractions" },
+        lesson: {
+          ...NOVA_LESSON.lesson,
+          teaching: {
+            schema: "teaching-program/v1",
+            programId: "nova.unit-fractions",
+            programVersion: 1,
+            programDigest: "sha256:abc",
+            compilerVersion: "teaching-compiler/1",
+            targetSkillId: "ccss-math.3.NF.A.1",
+            realization: { contextId: "neutral-bar", version: 1, register: "child", quiet: false, digest: "sha256:def" },
+          },
+          steps: [
+            {
+              id: "m1",
+              stage: "model",
+              kind: "explain",
+              prompt: "Watch the bar.",
+              teachingModel: {
+                schema: "worked-model/v1",
+                mode: "demonstration",
+                programId: "nova.unit-fractions",
+                programVersion: 1,
+                nodeId: "uf-model",
+                representation: "area_bar",
+                skin: { contextId: "neutral-bar", art: "plain", wholeNoun: "bar", partNoun: "part" },
+                beats: [
+                  {
+                    id: "uf-b1",
+                    action: "show_whole",
+                    state: { shape: "bar", parts: 1, shaded: [] },
+                    narration: "Here is one whole bar.",
+                    caption: "One whole",
+                    why: "Every fraction starts from one whole.",
+                    staticEquivalent: "A bar that is not cut.",
+                    focus: ["whole"],
+                  },
+                  {
+                    id: "uf-i1.s0",
+                    action: "show",
+                    state: { shape: "bar", parts: 4, shaded: [0] },
+                    tag: "A",
+                    narration: "",
+                    caption: "",
+                    why: "",
+                    staticEquivalent: "Bar A: one of four equal parts shaded.",
+                    focus: [],
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      } as LessonTemplateSource,
+      OPTIONS,
+    );
+    expect(unit.fields.filter((f) => f.role === "unclassified")).toEqual([]);
+    const model = "lesson.steps[#m1].teachingModel";
+    for (const path of [
+      `${model}.skin.wholeNoun`,
+      `${model}.skin.partNoun`,
+      `${model}.beats[#uf-b1].narration`,
+      `${model}.beats[#uf-b1].caption`,
+      `${model}.beats[#uf-b1].why`,
+      `${model}.beats[#uf-b1].staticEquivalent`,
+      `${model}.beats[#uf-i1.s0].tag`,
+    ]) {
+      expect(roleOf(unit, path), path).toBe("translatable");
+    }
+    for (const path of [
+      "teaching.programId",
+      "lesson.teaching.schema",
+      "lesson.teaching.programId",
+      "lesson.teaching.programDigest",
+      "lesson.teaching.compilerVersion",
+      "lesson.teaching.targetSkillId",
+      "lesson.teaching.realization.contextId",
+      "lesson.teaching.realization.register",
+      "lesson.teaching.realization.digest",
+      `${model}.schema`,
+      `${model}.mode`,
+      `${model}.programId`,
+      `${model}.nodeId`,
+      `${model}.representation`,
+      `${model}.skin.contextId`,
+      `${model}.skin.art`,
+      `${model}.beats[#uf-b1].id`,
+      `${model}.beats[#uf-b1].action`,
+      `${model}.beats[#uf-b1].state.shape`,
+      `${model}.beats[#uf-b1].focus[0]`,
+    ]) {
+      expect(roleOf(unit, path), path).toBe("fixed");
+    }
+  });
+
+  it("misconception reteach steps are classified by the step rules against the nested step", () => {
+    const unit = extractLessonUnit(
+      {
+        ...NOVA_LESSON,
+        lesson: {
+          ...NOVA_LESSON.lesson,
+          steps: [
+            {
+              id: "g2",
+              stage: "practice",
+              kind: "mcq",
+              prompt: "Which bar shows one fourth?",
+              choices: [{ t: "the first bar", correct: true }, { t: "the second bar" }],
+              misconceptionReteach: {
+                misconceptionId: "uf.unequal-parts",
+                steps: [
+                  {
+                    id: "g2~reteach-followup",
+                    stage: "practice",
+                    kind: "mcq",
+                    prompt: "Try again: which bar has equal parts?",
+                    hints: ["Equal parts are the same size."],
+                    choices: [{ t: "the top bar", correct: true }, { t: "the bottom bar" }],
+                    micSeed: "the top bar",
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      } as LessonTemplateSource,
+      OPTIONS,
+    );
+    expect(unit.fields.filter((f) => f.role === "unclassified")).toEqual([]);
+    const reteach = "lesson.steps[#g2].misconceptionReteach";
+    const nested = `${reteach}.steps[#g2~reteach-followup]`;
+    expect(roleOf(unit, `${reteach}.misconceptionId`)).toBe("fixed");
+    expect(roleOf(unit, `${nested}.id`)).toBe("fixed");
+    expect(roleOf(unit, `${nested}.kind`)).toBe("fixed");
+    expect(roleOf(unit, `${nested}.prompt`)).toBe("translatable");
+    expect(roleOf(unit, `${nested}.hints[0]`)).toBe("translatable");
+    expect(roleOf(unit, `${nested}.choices[0].t`)).toBe("translatable");
+    expect(roleOf(unit, `${nested}.micSeed`)).toBe("answer_bound");
+  });
+
   it("keeps the expected spoken answer and ids out of translation, and protects math", () => {
     expect(fieldOf(nova, "lesson.steps[#n2].micSeed")).toMatchObject({ role: "answer_bound" });
     expect(roleOf(nova, "lesson.skillCode")).toBe("fixed");

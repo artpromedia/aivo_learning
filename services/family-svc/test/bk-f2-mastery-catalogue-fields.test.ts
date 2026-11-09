@@ -84,11 +84,17 @@ test(
       assert.equal(body.skillCatalogue, "available");
 
       const counting = body.skills.find((s: any) => s.skill === "ccss-math.K.CC.A.1");
+      // e0147b6eb (PR-02): rows also carry the canonical-subject flag, the
+      // pct proficiency band and the grade alignment ("unmapped": this
+      // learner has no enrolled grade to align against).
       assert.deepEqual(counting, {
         skill: "ccss-math.K.CC.A.1",
         subject: "math",
+        subjectMapped: true,
         pct: 90,
         level: "advanced",
+        proficiencyBand: "strong",
+        gradeAlignment: "unmapped",
         label: "Count to 100 by ones and tens",
         catalogueSubject: "math",
         subDomain: "counting-cardinality",
@@ -104,7 +110,8 @@ test(
 
       const topic = body.skills.find((s: any) => s.skill === "fractions");
       assert.deepEqual(topic, {
-        skill: "fractions", subject: "math", pct: 40, level: "building",
+        skill: "fractions", subject: "math", subjectMapped: true, pct: 40, level: "building",
+        proficiencyBand: "developing", gradeAlignment: "unmapped",
         label: null, catalogueSubject: null, subDomain: null, gradeBand: null, frameworkRefs: null,
       });
 

@@ -81,3 +81,15 @@ CREATE TABLE IF NOT EXISTS "cross_domain_support_controls" (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS "cross_domain_support_controls_client_uq" ON "cross_domain_support_controls" ("learner_id","client_request_id");
 CREATE INDEX IF NOT EXISTS "cross_domain_support_controls_active_idx" ON "cross_domain_support_controls" ("tenant_id","learner_id") WHERE "revoked_at" IS NULL;
+
+-- Learner-keyed: writes for a subject under erasure are refused, like every
+-- other subject table (0353/0366/0373/0379/0381/0384/0387).
+DO $$ BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_trigger g JOIN pg_class r ON r.oid = g.tgrelid
+     WHERE r.relname = 'cross_domain_support_controls' AND g.tgname = 'aivo_privacy_erasure_fence'
+  ) THEN
+    CREATE TRIGGER aivo_privacy_erasure_fence BEFORE INSERT OR UPDATE ON public.cross_domain_support_controls
+      FOR EACH ROW EXECUTE FUNCTION public.aivo_check_privacy_fence();
+  END IF;
+END $$;

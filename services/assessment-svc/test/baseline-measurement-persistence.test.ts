@@ -1192,8 +1192,10 @@ test("re-baseline carries forward what the baseline does not measure: accommodat
     // θ-derived / telemetry: the new baseline re-measures these.
     readingAccessLevel: "prior-reading-level",
     languageComplexityLevel: "prior-language-level",
-    processingTimeMultiplier: 2,
     // Adult/synthesis-sourced presentation supports the baseline never measures.
+    // T01 / B2: processingTimeMultiplier is a documented/adult accommodation,
+    // never inferred from response latency.
+    processingTimeMultiplier: 2,
     visualSupportLevel: "high",
     audioSupportRequired: true,
     responseMode: "partner_assisted",
@@ -1268,10 +1270,14 @@ test("re-baseline carries forward what the baseline does not measure: accommodat
   // not an adult cap — retired, and this run's global band is recorded apart.
   assert.equal(ap.languageComplexityLevel, undefined, "a baseline language band is never carried as a language cap");
   assert.equal(typeof ap.baselineLanguageLevel, "string", "the global θ band is recorded as baselineLanguageLevel");
-  assert.equal(ap.processingTimeMultiplier, 1, "latency telemetry is re-measured");
+  assert.ok(
+    ["none", "moderate_pacing_observed", "may_benefit_from_extended_pacing"].includes(ap.pacingHypothesis),
+    "latency telemetry is re-measured as a pacing hypothesis",
+  );
   assert.equal(rev.academic_placements.math.source, "baseline", "placements are re-measured");
   // …and carries forward everything it does not measure.
   for (const key of [
+    "processingTimeMultiplier",
     "visualSupportLevel",
     "audioSupportRequired",
     "responseMode",

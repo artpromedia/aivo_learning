@@ -31,7 +31,7 @@ export function BridgeToolView({ tool, tutor, largeText }: { tool: BridgeTool; t
   const [sorted, setSorted] = React.useState<Record<number, "given" | "asked" | "extra">>({});
   const body = cn("font-rounded font-semibold leading-relaxed text-ink", largeText ? "text-lg" : "text-base");
   const chip = (on: boolean) =>
-    cn("min-h-11 rounded-lg border-2 px-3 py-2 text-left font-semibold", FOCUS_RING, on ? "bg-white" : "border-subtle bg-surface");
+    cn("min-h-11 rounded-lg border-2 px-3 py-2 text-left font-semibold", FOCUS_RING, on ? "bg-card" : "border-subtle bg-surface");
   const onStyle = (on: boolean) => (on ? { borderColor: tutor.color, color: tutor.color, ...ringStyle(tutor.color) } : ringStyle(tutor.color));
   const toggle = (i: number, single = false) =>
     setPicked((p) => (single ? [i] : p.includes(i) ? p.filter((x) => x !== i) : [...p, i]));
@@ -70,7 +70,7 @@ export function BridgeToolView({ tool, tutor, largeText }: { tool: BridgeTool; t
       {tool.kind === "given_unknown_sorter" && (
         <ul className="space-y-2">
           {tool.statements.map((statement, i) => (
-            <li key={i} className="rounded-lg border border-subtle bg-white px-3 py-2">
+            <li key={i} className="rounded-lg border border-subtle bg-card px-3 py-2">
               <p className={body}>{statement.text}</p>
               <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={statement.text}>
                 {(["given", "asked", "extra"] as const).map((role) => {
@@ -129,11 +129,11 @@ export function BridgeToolView({ tool, tutor, largeText }: { tool: BridgeTool; t
       <div aria-live="polite">{checked ? <p className={body} data-testid="bridge-explanation">{tool.explanation}</p> : null}</div>
       <div className="flex flex-wrap gap-2">
         {!checked ? (
-          <button type="button" className={cn("min-h-11 rounded-lg border-2 bg-white px-4 font-heading text-sm font-bold", FOCUS_RING)} style={{ borderColor: tutor.border, color: tutor.color, ...ringStyle(tutor.color) }} onClick={() => setChecked(true)}>
+          <button type="button" className={cn("min-h-11 rounded-lg border-2 bg-card px-4 font-heading text-sm font-bold", FOCUS_RING)} style={{ borderColor: tutor.border, color: tutor.color, ...ringStyle(tutor.color) }} onClick={() => setChecked(true)}>
             {t("bridgeCheck")}
           </button>
         ) : (
-          <button type="button" className={cn("min-h-11 rounded-lg border-2 bg-white px-4 font-heading text-sm font-bold", FOCUS_RING)} style={{ borderColor: tutor.border, color: tutor.color, ...ringStyle(tutor.color) }} onClick={reset}>
+          <button type="button" className={cn("min-h-11 rounded-lg border-2 bg-card px-4 font-heading text-sm font-bold", FOCUS_RING)} style={{ borderColor: tutor.border, color: tutor.color, ...ringStyle(tutor.color) }} onClick={reset}>
             {t("bridgeAgain")}
           </button>
         )}

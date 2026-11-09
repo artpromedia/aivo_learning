@@ -364,12 +364,24 @@ const STEP_TRANSLATABLE = new Set([
   "readAloud", "micLabel", "runLine", "mouthCue.tip", "visual.caption", "visual.bars[].label",
   "visual.numberline.fromLabel", "visual.numberline.toLabel", "visual.numberline.points[].label",
   "visual.terms[].gloss", "subjects[].t",
+  // teaching-program/v1 worked models: the beat copy a learner reads or hears
+  // (staticEquivalent is the figure's accessible text), a stimulus's letter tag
+  // (it matches the step's visual.bars[].label) and the skin's nouns.
+  "teachingModel.beats[].narration", "teachingModel.beats[].caption", "teachingModel.beats[].why",
+  "teachingModel.beats[].staticEquivalent", "teachingModel.beats[].tag", "teachingModel.skin.wholeNoun",
+  "teachingModel.skin.partNoun",
 ]);
 const STEP_FIXED = new Set([
   "id", "stage", "kind", "difficultyTier", "purpose", "constructId", "objectiveRole", "choices[].e", "items[].e",
   "subjects[].e", "visual.type", "visual.emoji", "visual.bars[].color", "visual.numberline.points[].color",
   "mouthCue.glyph", "speechTarget.lang", "speechTarget.voiceHint", "domainTask.schema", "domainTask.construct",
   "domainTask.itemRef.itemKey",
+  // Worked-model structure: the renderer draws from these semantic tokens, so
+  // translating them would break the drawing.
+  "teachingModel.schema", "teachingModel.mode", "teachingModel.programId", "teachingModel.nodeId",
+  "teachingModel.representation", "teachingModel.skin.contextId", "teachingModel.skin.art",
+  "teachingModel.beats[].id", "teachingModel.beats[].action", "teachingModel.beats[].focus[]",
+  "teachingModel.beats[].state.shape",
 ]);
 const STEP_TARGET_TEXT = new Set(["visual.sentences[]", "visual.words[]", "visual.terms[].term"]);
 
@@ -389,6 +401,28 @@ export function extractLessonUnit(template: LessonTemplateSource, options: Extra
     ctx.targetLanguage = baseLanguage(tag);
   }
   const scoped = ctx.literacy || ctx.worldLanguage;
+  // A misconception reteach holds whole steps: they are classified by the same
+  // step rules, against the nested step (each nesting adds the reteach object
+  // and the step to `objects`).
+  const RETEACH_STEPS = "misconceptionReteach.steps[].";
+  const classifyStep = (s: string, objects: Record<string, unknown>[], depth: number): Classification => {
+    if (s === "misconceptionReteach.misconceptionId") return fixed("identifier");
+    if (s.startsWith(RETEACH_STEPS)) return classifyStep(s.slice(RETEACH_STEPS.length), objects, depth + 2);
+    const step = objects[depth] ?? {};
+    if (STEP_FIXED.has(s) || s.startsWith("presentation.") || s.startsWith("taskUnderstanding.")) return fixed("identifier");
+    if (s.startsWith("domainTask.payload.")) return outOfScope("banked_item_payload");
+    if (STEP_TRANSLATABLE.has(s)) return translatable();
+    if (STEP_TARGET_TEXT.has(s)) return scoped ? learning("target_language_text") : translatable();
+    if (s === "choices[].t" || s === "items[].t") {
+      return ctx.literacy && SCORED_STEP_KINDS.has(String(step.kind)) ? learning("literacy_answer_option") : translatable();
+    }
+    if (s === "micSeed") {
+      const lang = isRecord(step.speechTarget) ? baseLanguage(step.speechTarget.lang) : null;
+      return scoped || lang ? learning("modelled_utterance", lang) : answerBound("expected_utterance");
+    }
+    if (s === "mouthCue.sound") return learning("articulation_target");
+    return UNCLASSIFIED;
+  };
   return buildUnit({
     domain: "lessons",
     unitId: template.id,
@@ -407,23 +441,11 @@ export function extractLessonUnit(template: LessonTemplateSource, options: Extra
     classify: (leaf) => {
       const p = leaf.pattern;
       if (LESSON_TOP_FIXED.has(p)) return fixed("identifier");
+      // teaching-program/v1 provenance (program, digests, realization): never copy.
+      if (p.startsWith("teaching.") || p.startsWith("lesson.teaching.")) return fixed("identifier");
       if (LESSON_TOP_TRANSLATABLE.has(p)) return translatable();
       if (!p.startsWith("lesson.steps[].")) return UNCLASSIFIED;
-      const s = p.slice("lesson.steps[].".length);
-      const step = leaf.objects[2] ?? {};
-      if (STEP_FIXED.has(s) || s.startsWith("presentation.") || s.startsWith("taskUnderstanding.")) return fixed("identifier");
-      if (s.startsWith("domainTask.payload.")) return outOfScope("banked_item_payload");
-      if (STEP_TRANSLATABLE.has(s)) return translatable();
-      if (STEP_TARGET_TEXT.has(s)) return scoped ? learning("target_language_text") : translatable();
-      if (s === "choices[].t" || s === "items[].t") {
-        return ctx.literacy && SCORED_STEP_KINDS.has(String(step.kind)) ? learning("literacy_answer_option") : translatable();
-      }
-      if (s === "micSeed") {
-        const lang = isRecord(step.speechTarget) ? baseLanguage(step.speechTarget.lang) : null;
-        return scoped || lang ? learning("modelled_utterance", lang) : answerBound("expected_utterance");
-      }
-      if (s === "mouthCue.sound") return learning("articulation_target");
-      return UNCLASSIFIED;
+      return classifyStep(p.slice("lesson.steps[].".length), leaf.objects, 2);
     },
   });
 }
