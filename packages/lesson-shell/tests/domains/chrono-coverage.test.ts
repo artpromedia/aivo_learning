@@ -36,8 +36,8 @@ describe("chrono crosswalk ledger (partial implementation, not full-topic accept
         mapped++;
       }
     }
-    expect(mapped).toBe(268);
-    expect(CHRONO_TOPIC_MAP.filter((row) => row.status === "unresolved")).toHaveLength(234);
+    expect(mapped).toBe(300);
+    expect(CHRONO_TOPIC_MAP.filter((row) => row.status === "unresolved")).toHaveLength(202);
     for (const [subDomain, count] of [["history", 103], ["inquiry-and-sources", 76], ["geography-in-social-studies", 86]] as const) {
       const domainSkills = skills.filter((skill) => skill.subDomain === subDomain);
       expect(domainSkills).toHaveLength(count);

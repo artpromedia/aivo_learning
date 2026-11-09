@@ -5,7 +5,7 @@ import { chronoCauseExample, CHRONO_CAUSE_PATHS, CHRONO_CAUSE_CONTRASTS } from "
 import { chronoSourceExample } from "./chrono-source-examples.js";
 import { CHRONO_HISTORY_SOURCE_CASES, CHRONO_HISTORY_TIMELINES } from "./chrono-history-examples.js";
 
-type HistoryFamily = "CHR-01" | "CHR-02" | "CHR-03" | "CHR-04" | "CHR-05" | "CHR-06" | "CHR-07" | "CHR-08";
+type HistoryFamily = "CHR-01" | "CHR-02" | "CHR-03" | "CHR-04" | "CHR-05" | "CHR-06" | "CHR-07" | "CHR-08" | "CHR-11";
 export type ChronoHistoryTopic = { familyId: HistoryFamily } & (
   | { kind: "chrono-source-inquiry"; example: ChronoSourceExample }
   | { kind: "chrono-cause-consequence"; example: ChronoCauseExample }
@@ -14,7 +14,7 @@ export type ChronoHistoryTopic = { familyId: HistoryFamily } & (
 
 type SourceRow = readonly [string, HistoryFamily, keyof typeof CHRONO_HISTORY_SOURCE_CASES, string, string];
 const sourceRows: readonly SourceRow[] = [
-  ["aivo.social-studies.k.celebration-match", "CHR-03", "celebrations", "What did this class do on its special day?", "Match the activity to this particular class note. People can celebrate differently or not celebrate; no one needs to share private family traditions."],
+  ["aivo.social-studies.k.celebration-match", "CHR-11", "celebrations", "What did this class do on its special day?", "Match the activity to this particular class note. People can celebrate differently or not celebrate; no one needs to share private family traditions."],
   ["aivo.social-studies.k.long-ago-today-objects", "CHR-03", "early", "Which writing tools appear in the older and newer notes?", "A slate belongs to the dated older account and a tablet to the newer one. People can still use old tools today, so use the source date rather than a rule that an object exists in only one time."],
   ["aivo.social-studies.1.school-then-now", "CHR-03", "early", "What changed between two school accounts?", "Compare writing tools and the way breaks are announced. A changed tool is evidence of one difference, not proof that every school changed in the same way."],
   ["aivo.social-studies.2.local-landmark-story", "CHR-03", "landmark", "Who or what does this fictional landmark honour?", "Use the plaque's wording to identify volunteer flood helpers. A commemoration tells us whom a community chose to remember, not every fact about the event."],

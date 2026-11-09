@@ -7,11 +7,25 @@ import { chronoMapFacts, chronoMapChoices } from "./chrono-place-map.js";
 import { chronoTimelineFacts } from "./chrono-timeline.js";
 import { chronoCauseFacts, chronoCauseTaskChoices } from "./chrono-cause-consequence.js";
 import { chronoClaimFacts, chronoClaimChoices } from "./chrono-claim-check.js";
+import { chronoCivicFacts, chronoCivicChoices } from "./chrono-civic-process.js";
 
 export function dumpChronoScripts(): string {
   return CHRONO_TOPIC_MAP.map((row) => {
     const header = `${row.canonicalSkillId} | grade ${row.gradeBand}`;
     const generated = generateChronoTopicSegment(row, { segmentId: "copy-audit" });
+    if (generated?.model.kind === "chrono-civic-process") {
+      const model = generated.model;
+      const content = (state: typeof model.guided.state) => {
+        const facts = chronoCivicFacts(state);
+        return [facts.jurisdiction, facts.scenario, ...facts.actors.flatMap((actor) => [actor.label, ...actor.powers, ...actor.limits]),
+          ...facts.steps.flatMap((step) => [step.label, step.actorLabel ?? "", step.reason ?? ""]),
+          ...(state.action === "count-vote" ? facts.voteLabels : []), ...(state.action === "compare-policy" ? [facts.policyCriteriaLabel!, ...facts.policyLabels!] : []),
+          ...(facts.provisions?.flatMap((provision) => [provision.label, provision.citation, provision.original]) ?? [])].filter(Boolean);
+      };
+      const beats = [...model.beats, ...model.misconception.reteach].map((beat) => [beat.caption, beat.why ?? "", ...content(beat.state)].filter(Boolean).join("\n"));
+      const tasks = [model.guided, model.fresh].map((task) => [task.prompt, ...task.hints, ...content(task.state), ...chronoCivicChoices(task.state).map((choice) => choice.label)].join("\n"));
+      return [header, generated.path, ...beats, model.misconception.claim, model.misconception.explanation, ...tasks, ""].join("\n");
+    }
     if (generated?.model.kind === "chrono-claim-check") {
       const model = generated.model;
       const content = (state: typeof model.guided.state) => chronoClaimFacts(state).records.flatMap((record) => [record.sender, record.date, record.citation, record.original, record.roleLabel ?? "", ...(record.tacticLabels ?? [])]);
