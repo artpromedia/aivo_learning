@@ -42,7 +42,7 @@ export function generateMuseSegment(row: MuseTopicRow | MuseBoundSpec, options: 
 }
 registerMuseAttach((lesson, ctx) => {
   if (ctx.tutorSlug !== "muse") return lesson;
-  const index = lesson.steps.findIndex(s => s.stage === "learn" && s.kind === "teach" && !s.teaching && !s.id.includes("~reteach") && !/~a\d+(?:-|$)/.test(s.id));
+  const index = lesson.steps.findIndex(s => s.stage === "learn" && s.kind === "teach" && !s.teaching && !("teachingModel" in s) && !s.id.includes("~reteach") && !/~a\d+(?:-|$)/.test(s.id));
   if (index < 0) return lesson;
   const topic = structuredMuseSpec(lesson) ?? resolveMuseTopic([...(ctx.graphSkillIds ?? []), ...(ctx.skillCode ? [ctx.skillCode] : [])]);
   if (!topic) return lesson;

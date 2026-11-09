@@ -37,6 +37,8 @@ export function museModelSchemaForKind<S extends z.ZodTypeAny>(kind: MuseKind, c
     const issue = (message: string) => ctx.addIssue({ code: "custom", message });
     try { if (t.choices[t.correct]?.label !== config.answer(t.state, t.ask)) issue("Correct choice must match engine"); } catch { issue("Invalid question"); }
     if (new Set(t.choices.map(c => c.label)).size !== 3) issue("Choices must differ");
+    const distractors = t.choices.filter((_, i) => i !== t.correct);
+    if (new Set(distractors.map(c => c.feedback)).size !== 2 || new Set(distractors.map(c => c.misconception)).size !== 2) issue("Distractors need distinct explanations and misconceptions");
     t.choices.forEach((c, i) => { if (i === t.correct ? c.feedback !== undefined || c.misconception !== undefined : !c.feedback || !c.misconception) issue("Only distractors need named misconceptions and feedback"); });
   });
   return z.object({ kind: z.literal(kind), family: z.literal(MUSE_FAMILIES[MUSE_KINDS.indexOf(kind)]!), focus: z.enum(config.focuses), construct: copy(160), beats: z.array(beat).min(2).max(8), guided: task,
@@ -50,8 +52,8 @@ export function museModelSchemaForKind<S extends z.ZodTypeAny>(kind: MuseKind, c
     const ids = [...m.beats, ...m.misconception.reteach].map(b => b.id);
     if (new Set(ids).size !== ids.length) issue("Beat ids must differ");
     try { if (config.claim(m.misconception.state, m.misconception.claim) !== m.misconception.claimHolds) issue("Claim must match engine"); } catch { issue("Invalid claim"); }
-    if (museEqual(m.guided.state, m.misconception.fresh.state) || config.answer(m.guided.state, m.guided.ask) === config.answer(m.misconception.fresh.state, m.misconception.fresh.ask)) issue("Fresh content and answer must differ");
+    try { if (museEqual(m.guided.state, m.misconception.fresh.state) || config.answer(m.guided.state, m.guided.ask) === config.answer(m.misconception.fresh.state, m.misconception.fresh.ask)) issue("Fresh content and answer must differ"); } catch { issue("Invalid task or create state"); }
     if (m.themes && (!m.themes.some(t => t.variant === "plain") || new Set(m.themes.map(t => t.variant)).size !== m.themes.length)) issue("Themes require unique plain variant");
-    if (new Set(m.create.options.map(o => o.id)).size !== m.create.options.length || m.create.options.some(o => !config.createValid(o.state, m.focus))) issue("Create options must satisfy technique");
+    try { if (new Set(m.create.options.map(o => o.id)).size !== m.create.options.length || m.create.options.some(o => !config.createValid(o.state, m.focus))) issue("Create options must satisfy technique"); } catch { issue("Invalid task or create state"); }
   }) as unknown as z.ZodType<MuseModel<z.infer<S>>>;
 }

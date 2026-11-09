@@ -37,12 +37,55 @@ for (const kind of ["composition_canvas", "color_lab"] as const) describe(kind, 
     mutate(m => { m.beats[0].state.derived["shapes" in m.beats[0].state ? "positive" : "contrast"] = 999; });
     mutate(m => { m.guided.correct = (m.guided.correct + 1) % 3; });
     mutate(m => { m.guided.choices[m.guided.correct].feedback = "No"; });
+    mutate(m => { const wrong = m.guided.choices.filter((_: unknown, i: number) => i !== m.guided.correct); wrong[1].feedback = wrong[0].feedback; });
+    mutate(m => { const wrong = m.guided.choices.filter((_: unknown, i: number) => i !== m.guided.correct); wrong[1].misconception = wrong[0].misconception; });
     mutate(m => { m.misconception.claimHolds = !m.misconception.claimHolds; });
     mutate(m => { m.misconception.fresh = m.guided; });
     mutate(m => { m.beats.forEach((b: any) => { delete b.why; }); });
     mutate(m => { m.themes = [{ variant: "flowers", label: "Flowers", nouns: {} }]; });
     mutate(m => { m.create.options[0].correct = true; });
   });
+});
+it("preserves valid creative alternatives across variants", () => {
+  for (const focus of COMPOSITION_FOCUSES) for (const variant of [0, 1, 2]) {
+    const model = generateCompositionModel({ focus, scenario: "garden", gradeBand: "35" }, "variants", variant);
+    expect(new Set(model.create.options.map(p => p.label)).size).toBe(2);
+  }
+});
+it("rejects invalid creative techniques even when their derived facts are recomputed", () => {
+  for (const focus of ["balance", "space"] as const) {
+    const model = generateCompositionModel({ focus, scenario: "garden", gradeBand: "35" }, "create");
+    const state = model.create.options[0]!.state;
+    if (focus === "balance") state.shapes[0]!.value = 0;
+    else { state.shapes[0]!.w = 8; state.shapes[0]!.h = 8; }
+    state.derived = deriveComposition(state);
+    expect(compositionModelSchema.safeParse(model).success).toBe(false);
+  }
+  for (const palette of [[], ["Red", "Green", "Blue"]] as const) {
+    const model = generateColorModel({ focus: "analogous", scenario: "garden", gradeBand: "35" }, "create");
+    model.create.options[0]!.state.palette = [...palette];
+    expect(colorModelSchema.safeParse(model).success).toBe(false);
+  }
+  const model = generateColorModel({ focus: "analogous", scenario: "garden", gradeBand: "35" }, "wrap");
+  expect(colorAnswer({ ...model.guided.state, palette: ["Red-violet", "Red", "Red-orange"] }, "analogous")).toBe("Three neighboring hues");
+});
+it("rejects ambiguous color plans and unordered value scales", () => {
+  for (const focus of ["palette_plan", "value_scale", "color_choice"] as const) {
+    const model = generateColorModel({ focus, scenario: "garden", gradeBand: "35" }, "ambiguous");
+    const state = model.guided.state;
+    if (focus === "palette_plan") state.palette = ["Red", "Green", "Blue"];
+    if (focus === "value_scale") state.samples = [1, 7, 3, 5, 9];
+    if (focus === "color_choice") state.assignments!.forEach(p => { p.hue = state.first; });
+    expect(colorModelSchema.safeParse(model).success).toBe(false);
+  }
+  const model = generateColorModel({ focus: "value_scale", scenario: "garden", gradeBand: "35" }, "ordered-create");
+  model.create.options[0]!.state.samples = [1, 7, 3, 5, 9];
+  expect(colorModelSchema.safeParse(model).success).toBe(false);
+  const monochrome = generateColorModel({ focus: "monochrome", scenario: "garden", gradeBand: "35" }, "flat");
+  monochrome.guided.state.samples = [5, 5, 5, 5, 5];
+  expect(colorModelSchema.safeParse(monochrome).success).toBe(false);
+  delete monochrome.guided.state.samples;
+  expect(colorModelSchema.safeParse(monochrome).success).toBe(false);
 });
 it("fails closed for unknown content and avoided answers", () => {
   const row = MUSE_TOPIC_MAP.find(r => r.kind === "color_lab")!;

@@ -7,7 +7,7 @@ import { getTutorShell } from "@aivo/lesson-shell";
 import { generateMuseSegment } from "../../../../../../../../../packages/lesson-shell/src/teaching/domains/muse";
 import { getTeachingStudioForKind } from "../registry";
 import { MuseStudio } from "./MuseStudio";
-import type { DisplayModel } from "./MuseStateView";
+import { MuseStateView, type DisplayModel } from "./MuseStateView";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 vi.mock("next-intl", async () => {
@@ -39,4 +39,41 @@ for (const kind of ["composition_canvas", "color_lab"] as const) it(`${kind}: mo
   expect(q("muse-create-next").disabled).toBe(true); click("muse-create-first"); click("muse-save");
   expect(JSON.parse(window.sessionStorage.getItem(`muse-artifact/${segment.segmentId}`)!)).toEqual({ pick: "first", reflection: "" });
   expect(onDone).not.toHaveBeenCalled(); click("muse-create-next"); click("teaching-done"); expect(onDone).toHaveBeenCalledOnce();
+});
+for (const realized of [false, true]) it(`server realization ${realized}: preserves picture ownership`, () => {
+  const generated = generateMuseSegment({ kind: "composition_canvas", focus: "overlap", scenario: "garden", gradeBand: "35" }, { segmentId: "realization" })!;
+  const model = generated.model as unknown as DisplayModel;
+  model.themes!.push({ variant: "cats", label: "Cats", nouns: { "I begin with": "Client theme marker" } });
+  const segment = { ...generated, ...(realized ? { realization: { variant: "server" } } : {}) };
+  host = document.createElement("div"); document.body.append(host); root = createRoot(host);
+  act(() => root.render(<MuseStudio segment={segment} tutor={{ name: "Muse" } as any} interestSlug="cats" largeText={false} reducedMotion awaitingNext={false} onDone={() => {}} />));
+  if (realized) { expect(q("teaching-use-plain")).toBeNull(); expect(q("teaching-caption")!.textContent).not.toContain("Client theme marker"); }
+  else { expect(q("teaching-caption")!.textContent).toContain("Client theme marker"); click("teaching-use-plain"); expect(q("teaching-caption")!.textContent).not.toContain("Client theme marker"); }
+});
+it("shows tint inputs without an unrelated parent paint, shadow or result", () => {
+  const segment = generateMuseSegment({ kind: "color_lab", focus: "tint", scenario: "garden", gradeBand: "35" }, { segmentId: "tint-inputs" })!;
+  const model = segment.model as unknown as DisplayModel;
+  host = document.createElement("div"); document.body.append(host); root = createRoot(host);
+  act(() => root.render(<MuseStateView state={model.guided.state} focus="tint" task />));
+  expect(q("muse-parent-swatches")!.textContent).toContain("Red");
+  expect(q("muse-parent-swatches")!.textContent).not.toContain("Yellow");
+  expect(q("muse-parent-swatches")!.querySelector("rect")!.getAttribute("fill")).toContain("30%");
+  expect(q("muse-light")).toBeNull(); expect(q("muse-facts")).toBeNull();
+  expect(host.textContent).toContain("white");
+});
+for (const focus of ["idea_variation", "analogous", "simultaneous_contrast", "value_scale", "monochrome"] as const) it(`${focus}: exposes source evidence without answer facts`, () => {
+  const kind = focus === "idea_variation" ? "composition_canvas" : "color_lab";
+  const segment = generateMuseSegment({ kind, focus, scenario: "garden", gradeBand: "35" }, { segmentId: focus })!;
+  const model = segment.model as unknown as DisplayModel;
+  host = document.createElement("div"); document.body.append(host); root = createRoot(host);
+  act(() => root.render(<MuseStateView state={model.guided.state} task />));
+  expect(q("muse-facts")).toBeNull();
+  if (focus === "idea_variation") {
+    expect(host.textContent).toContain("Draft two: Cat above Shed");
+    expect([...host.querySelectorAll('[data-testid="muse-plan"] circle')].map(p => p.getAttribute("cy"))).toEqual(["54", "16", "54"]);
+  }
+  if (focus === "analogous") expect(host.textContent).toContain("Red-orange");
+  if (focus === "simultaneous_contrast") expect(host.textContent).toContain("Red on Blue");
+  if (focus === "value_scale") expect(host.textContent).toContain("13579");
+  if (focus === "monochrome") { expect(host.textContent).toContain("13579"); expect(host.textContent).toContain("Red"); }
 });
