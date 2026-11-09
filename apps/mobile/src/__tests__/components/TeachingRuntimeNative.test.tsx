@@ -55,12 +55,13 @@ it("resumes at the server cursor for this step; 'Use plain' is a picture choice"
     onTeachingEvent,
   } as Partial<StepActivityProps>);
   expect(getByTestId("fraction-model-apple")).toBeTruthy();
-  expect(onTeachingEvent).not.toHaveBeenCalled();
+  expect(onTeachingEvent).toHaveBeenCalledTimes(1);
+  expect(onTeachingEvent).toHaveBeenCalledWith("teaching_beat_viewed", "n4", expect.objectContaining({ segmentId: expect.any(String), beat: 2, stage: "model" }));
   fireEvent.press(getByTestId("teaching-use-plain"));
   const types = onTeachingEvent.mock.calls.map((c) => c[0]);
-  expect(types).toEqual(["teaching_cursor", "teaching_variant_chosen"]);
-  expect(onTeachingEvent.mock.calls[0][2]).toMatchObject({ stage: "model", beat: 2, variant: "plain" });
-  expect(onTeachingEvent.mock.calls[1][2]).toMatchObject({ variantId: "plain" });
+  expect(types).toEqual(["teaching_beat_viewed", "teaching_cursor", "teaching_variant_chosen"]);
+  expect(onTeachingEvent.mock.calls[1][2]).toMatchObject({ stage: "model", beat: 2, variant: "plain" });
+  expect(onTeachingEvent.mock.calls[2][2]).toMatchObject({ variantId: "plain" });
 });
 
 it("choosing a check step's example is reported once", () => {

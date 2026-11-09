@@ -17,6 +17,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { AGENT_ACTION_STATUS_KEYS, type AgentStatusActionKind } from "@aivo/lesson-shell/client";
 import { interestSlugForTeachingVariant, isolateMathRuns, isRenderableTeachingSegment, type TeachingShellEventType, type TeachingWire } from "@aivo/lesson-shell/client";
 import type { TeachingStudioNativeProps } from "@mobile/components/TeachingStudioNative";
+import { TeachingTelemetryProvider } from "@mobile/components/teaching/TeachingTelemetry";
 import { getTeachingStudioForKind } from "@mobile/components/teaching/domains/registry";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
 // C03: the shell renders the WIRE lesson (`projectLessonForClient`) — no
@@ -531,12 +532,14 @@ function ServerTeachingStudio({
     [onTeachingEvent, segmentId, stepId],
   );
   return (
-    <Studio
-      {...rest}
-      interestSlug={serverPicture ? interestSlugForTeachingVariant(serverPicture.variantId) : interestSlug}
-      initialCursor={serverCursor ? { stage: serverCursor.stage, beat: serverCursor.beat, variant: serverCursor.variant ?? (serverPicture?.source === "learner_choice" ? serverPicture.variantId : null) } : null}
-      onCursorChange={onCursorChange}
-    />
+    <TeachingTelemetryProvider stepId={stepId} onTeachingEvent={onTeachingEvent}>
+      <Studio
+        {...rest}
+        interestSlug={serverPicture ? interestSlugForTeachingVariant(serverPicture.variantId) : interestSlug}
+        initialCursor={serverCursor ? { stage: serverCursor.stage, beat: serverCursor.beat, variant: serverCursor.variant ?? (serverPicture?.source === "learner_choice" ? serverPicture.variantId : null) } : null}
+        onCursorChange={onCursorChange}
+      />
+    </TeachingTelemetryProvider>
   );
 }
 
