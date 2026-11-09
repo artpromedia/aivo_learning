@@ -370,6 +370,22 @@ const STEP_TRANSLATABLE = new Set([
   "teachingModel.beats[].narration", "teachingModel.beats[].caption", "teachingModel.beats[].why",
   "teachingModel.beats[].staticEquivalent", "teachingModel.beats[].tag", "teachingModel.skin.wholeNoun",
   "teachingModel.skin.partNoun",
+  // teaching-segment/v1 (teaching-first frontend): the demonstration's path
+  // line, beat and reteach copy, the guided/fresh tries' prompt, hints,
+  // option labels (scored by index, never by label) and confirmation, the
+  // misconception check and its feedback, and each picture
+  // variant's label, intro and the nouns its {whole}/{part} placeholders take.
+  "teaching.path", "teaching.model.beats[].caption", "teaching.model.beats[].why",
+  "teaching.model.guided.prompt", "teaching.model.guided.hints[]", "teaching.model.guided.right",
+  "teaching.model.guided.choices[].label",
+  "teaching.model.misconception.prompt", "teaching.model.misconception.feedbackYes",
+  "teaching.model.misconception.feedbackNo", "teaching.model.misconception.reteach[].caption",
+  "teaching.model.misconception.reteach[].why", "teaching.model.misconception.fresh.prompt",
+  "teaching.model.misconception.fresh.hints[]", "teaching.model.misconception.fresh.right",
+  "teaching.model.misconception.fresh.choices[].label",
+  "teaching.model.variants[].label", "teaching.model.variants[].intro", "teaching.model.variants[].nouns.whole",
+  "teaching.model.variants[].nouns.wholes", "teaching.model.variants[].nouns.part",
+  "teaching.model.variants[].nouns.parts",
 ]);
 const STEP_FIXED = new Set([
   "id", "stage", "kind", "difficultyTier", "purpose", "constructId", "objectiveRole", "choices[].e", "items[].e",
@@ -382,6 +398,13 @@ const STEP_FIXED = new Set([
   "teachingModel.representation", "teachingModel.skin.contextId", "teachingModel.skin.art",
   "teachingModel.beats[].id", "teachingModel.beats[].action", "teachingModel.beats[].focus[]",
   "teachingModel.beats[].state.shape",
+  // teaching-segment/v1 structure: ids the runtime's cursor/ledger key on and
+  // the semantic tokens the studio renders from.
+  "teaching.version", "teaching.segmentId", "teaching.domain", "teaching.model.kind", "teaching.model.construct",
+  "teaching.model.beats[].id", "teaching.model.beats[].action", "teaching.model.guided.id",
+  "teaching.model.misconception.id", "teaching.model.misconception.reteach[].id",
+  "teaching.model.misconception.reteach[].action", "teaching.model.misconception.fresh.id",
+  "teaching.model.variants[].variant",
 ]);
 const STEP_TARGET_TEXT = new Set(["visual.sentences[]", "visual.words[]", "visual.terms[].term"]);
 

@@ -233,6 +233,57 @@ describe("lesson templates", () => {
     }
   });
 
+  it("teaching-segment/v1: demonstration, tries, misconception and picture-variant copy translate; ids and tokens stay fixed", () => {
+    const unit = extractLessonUnit(
+      {
+        ...NOVA_LESSON,
+        lesson: {
+          ...NOVA_LESSON.lesson,
+          steps: [
+            {
+              id: "n4",
+              stage: "teach",
+              kind: "teach",
+              teaching: {
+                version: "teaching-segment/v1",
+                segmentId: "nova.comparing-fractions.v1#n4/unit-fractions",
+                domain: "math",
+                path: "First we'll check equal parts.",
+                model: {
+                  kind: "fraction_area",
+                  construct: "area_part_whole",
+                  beats: [{ id: "split4", action: "split", wholes: [{ parts: 4, shaded: [] }], caption: "I split the {whole} into 4 equal {parts}.", why: "Fractions need equal parts." }],
+                  guided: { id: "make-third", prompt: "Choose one {part}.", parts: 3, hints: ["Any one is a third."], right: "Yes. That is 1/3.", choices: [{ label: "one part" }, { label: "two parts" }], correct: 0 },
+                  misconception: {
+                    id: "unequal-thirds",
+                    prompt: "Is the shaded {part} one third?",
+                    whole: { parts: 3, weights: [2, 1, 1], shaded: [1] },
+                    claimHolds: false,
+                    feedbackYes: "Look again: the parts are not equal.",
+                    feedbackNo: "Right. The parts are not equal.",
+                    reteach: [{ id: "fold-check", action: "compare", aligned: true, wholes: [], caption: "Equal {parts} are how we check.", why: "A third is one of three equal parts." }],
+                    fresh: { id: "make-quarter", prompt: "Choose one {part} to show a quarter.", parts: 4, hints: ["Pick any one."], right: "Yes. That is 1/4.", choices: [{ label: "one slice" }], correct: 0 },
+                  },
+                  variants: [{ variant: "orange", label: "Oranges", intro: "Here is one orange.", nouns: { whole: "orange", wholes: "oranges", part: "slice", parts: "slices" } }],
+                },
+              },
+            },
+          ],
+        },
+      } as LessonTemplateSource,
+      OPTIONS,
+    );
+    expect(unit.fields.filter((f) => f.role === "unclassified")).toEqual([]);
+    const t = "lesson.steps[#n4].teaching";
+    const m = `${t}.model`;
+    for (const p of [`${t}.version`, `${t}.segmentId`, `${t}.domain`, `${m}.kind`, `${m}.construct`, `${m}.beats[#split4].id`, `${m}.beats[#split4].action`, `${m}.guided.id`, `${m}.misconception.id`, `${m}.misconception.reteach[#fold-check].action`, `${m}.misconception.fresh.id`, `${m}.variants[0].variant`]) {
+      expect(roleOf(unit, p), p).toBe("fixed");
+    }
+    for (const p of [`${t}.path`, `${m}.beats[#split4].caption`, `${m}.beats[#split4].why`, `${m}.guided.prompt`, `${m}.guided.hints[0]`, `${m}.guided.right`, `${m}.guided.choices[1].label`, `${m}.misconception.prompt`, `${m}.misconception.feedbackYes`, `${m}.misconception.feedbackNo`, `${m}.misconception.reteach[#fold-check].caption`, `${m}.misconception.reteach[#fold-check].why`, `${m}.misconception.fresh.prompt`, `${m}.misconception.fresh.hints[0]`, `${m}.misconception.fresh.right`, `${m}.misconception.fresh.choices[0].label`, `${m}.variants[0].label`, `${m}.variants[0].intro`, `${m}.variants[0].nouns.whole`, `${m}.variants[0].nouns.wholes`, `${m}.variants[0].nouns.part`, `${m}.variants[0].nouns.parts`]) {
+      expect(roleOf(unit, p), p).toBe("translatable");
+    }
+  });
+
   it("misconception reteach steps are classified by the step rules against the nested step", () => {
     const unit = extractLessonUnit(
       {
