@@ -27,7 +27,7 @@ async function setup(focus: GridFocus = "follow-cards", cursorKey?: string, inte
 }
 describe("native pixel command grid", () => {
   it.each(GRID_FOCUSES)("%s renders and completes a guided, claim, reteach and fresh cycle without scoring", async focus => {
-    expect(pixelTeachingDomain.kinds).toEqual(["command_grid", "block_events", "text_trace", "debug_test"]);
+    expect(pixelTeachingDomain.kinds).toEqual(["command_grid", "block_events", "text_trace", "debug_test", "data_structure"]);
     const { view, model, onDone } = await setup(focus);
     const press = (id: string) => fireEvent.press(view.getByTestId(id));
     expect(view.getByTestId("pixel-state")).toBeTruthy();

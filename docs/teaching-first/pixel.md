@@ -1,8 +1,8 @@
 # PIXEL coding teaching — implemented studios and open scope
 
-**C01, C02, C03 and C06 implemented; ten kinds remain pending.** All 25 rows in
-these families generate schema-checked teaching on both clients: **25 / 124
-mapped rows implemented**. C04 and C05 are the next requested kinds. Pending topics do not
+**C01, C02, C03, C04 and C06 implemented; nine kinds remain pending.** All 33 rows in
+these families generate schema-checked teaching on both clients: **33 / 124
+mapped rows implemented**. C05 is the next requested kind. Pending topics do not
 receive a generic demo, and existing authored teaching segments are retained.
 
 ## Source and mapping
@@ -18,12 +18,13 @@ Family assignments use the C01–C14 taxonomy in the bundle's
 to `Canonical_Skill_Work_Order.csv`. Family assignment is not content
 qualification or completion of the skill's evidence statements. In particular,
 classification, hardware fault diagnosis and project artifacts
-need additional models beyond the four engine primitives here.
+need additional models beyond these teaching engines.
 
 Each implemented row identifies a real focus and scenario in `pixel-grid-scenarios.ts`,
-`pixel-event-scenarios.ts`, `pixel-trace-scenarios.ts` or `pixel-debug-scenarios.ts`.
+`pixel-event-scenarios.ts`, `pixel-trace-scenarios.ts`, `pixel-debug-scenarios.ts`
+or `pixel-structure-scenarios.ts`.
 The other families still use prospective planning specs: their `worked-example`
-scenario does not identify implemented scenario data. The four implemented kinds are
+scenario does not identify implemented scenario data. The five implemented kinds are
 removed from `PENDING_KINDS`; other kinds generate `null`.
 
 | Family | Kind | Mapped rows | Studio implemented (web/native) | Tested teaching cycle |
@@ -31,7 +32,7 @@ removed from `PENDING_KINDS`; other kinds generate `null`.
 | C01 | command_grid | 8 | yes / yes | package invariants and web/native guided-flow tests |
 | C02 | block_events | 3 | yes / yes | package invariants and web/native guided-flow tests |
 | C03 | text_trace | 6 | yes / yes | package invariants and web/native guided-flow tests |
-| C04 | data_structure | 8 | no / no | no |
+| C04 | data_structure | 8 | yes / yes | package invariants and web/native guided-flow tests |
 | C05 | algorithm_trace | 7 | no / no | no |
 | C06 | debug_test | 8 | yes / yes | package invariants and web/native guided-flow tests |
 | C07 | module_contract | 10 | no / no | no |
@@ -208,13 +209,38 @@ inputs and answers. All four focus flows are tested on both clients, with
 package tamper/avoidance/regression checks and a reviewed 25-topic script dump.
 New chrome is translated in all 20 catalogs. Visual/device checks remain open.
 
+## C04 implementation and limits
+
+The eight mapped rows use list indexing/updating, dictionary storage and lookup,
+value-copy/clear, unsigned binary place values, two-key encoding and a concrete
+stack/queue comparison. Six fixtures also support standalone stack and queue
+focuses. The typed interpreter snapshots every operation's logical contents,
+zero-based indices, dictionary entries and explicit memory references. Value
+copies allocate independent storage; reference copies share one location.
+Duplicate initial keys and invalid indices are rejected. Putting an existing
+key replaces its value; empty removals and missing lookups return ∅.
+
+Bit tables derive place weights and contributions; encoding keys explicitly map
+symbols to fixed-width codes. The same symbol is encoded under both keys.
+Task states contain only initial storage/input tables, with no future outputs
+or traces. Distractors cover first-item stack pops, newest-item queue removals,
+one-based indexing, lookup by value, aliasing and equal bit weights. Schema
+checks cover storage, pointers, indices, bit places, codebooks and trace output.
+All eight focus flows have web/native tests; coverage/copy lint/dump now include
+33 topics. New chrome is translated in all 20 catalogs.
+
+These are bounded in-memory teaching files and structures, not durable file I/O
+or a general storage-system comparison. Linked structures, trees, graphs and
+full structure-selection tradeoffs remain outside this implemented scope.
+Manual browser/device and 390px visual verification remain open.
+
 ## Open frontend work outside the implemented kinds
 
 Owner: **PIXEL frontend implementation**; these are unfinished work, not external
 blockers.
 
-1. Author concrete schemas and row-specific generators for C04, C05 and C07–C14.
-   The next requested kinds are C04 and C05.
+1. Author concrete schemas and row-specific generators for C05 and C07–C14.
+   The next requested kind is C05.
 2. Prefer real structured lesson content when an explicit supported contract exists;
    `structuredPixelSpec` currently returns `null`.
 3. Register remaining schemas and remove a pending kind only when both clients
@@ -283,6 +309,6 @@ git diff --check
 ```
 
 Package checks cover catalogue integrity, pending fallback, interpreter behavior,
-schema invariants and C01/C02/C03/C06 generation/avoidance/copy. Component tests cover
-all four kinds and their full unscored cycles for nineteen focuses. No app-root, browser,
+schema invariants and C01/C02/C03/C04/C06 generation/avoidance/copy. Component tests cover
+all five kinds and their full unscored cycles for twenty-seven focuses. No app-root, browser,
 iOS/Android visual, service journey or live-content qualification is claimed.
