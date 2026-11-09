@@ -10,7 +10,7 @@
  */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { describe, it } from "node:test";
+import { after, before, describe, it } from "node:test";
 import Fastify from "fastify";
 import { getSeededPack } from "@aivo/content-pack";
 import { getSeedGraph, isServableGraph, PREK_OBSERVATION_LEVELS } from "@aivo/skill-graphs";
@@ -20,6 +20,8 @@ import { composeLearningPlan, graphsForDefinition } from "../src/agent/planner.j
 import { getTutorDefinition } from "../src/modes/registry.js";
 import { resolvePlanContentPacks } from "../src/routes/learningPlan.js";
 import { registerTutorAvailabilityRoutes } from "../src/routes/tutorAvailability.js";
+import { registerTutorSessionRoutes } from "../src/routes/tutorSession.js";
+import { isPreKBand, pickDefaultPackForBand } from "../src/content-packs/band-preference.js";
 
 const DENY = { AIVO_DRAFT_TUTOR_CONTENT: "deny" } as const;
 const PREK_PACK = "math-prek-fall-2026";
@@ -156,5 +158,89 @@ describe("K12-5 PreK binding", () => {
       assert.ok(prek.exactPackIds.length > 0, `${slice.tutorKey} has an exact PRE_K pack`);
       assert.ok(prek.exactPackIds.some((id) => id.endsWith("-prek-fall-2026")), `${slice.tutorKey} ships a K12-5 PreK pack`);
     }
+  });
+});
+
+describe("K12-5 PreK packs never become a non-PreK learner's default", () => {
+  const TENANT = "33333333-3333-4333-8333-333333333333";
+  const LEARNER = "11111111-1111-4111-8111-111111111111";
+  const CONSENT = "consent-prek-default-test";
+  const priorEnv: Record<string, string | undefined> = {};
+
+  before(() => {
+    for (const key of ["TUTOR_DEV_CONSENTS", "AIVO_DRAFT_TUTOR_CONTENT"]) priorEnv[key] = process.env[key];
+    process.env.TUTOR_DEV_CONSENTS = `${TENANT}:${LEARNER}:${CONSENT}`;
+    process.env.AIVO_DRAFT_TUTOR_CONTENT = "deny";
+  });
+  after(() => {
+    for (const [key, value] of Object.entries(priorEnv)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  });
+
+  async function planActivityIds(gradeBand?: string): Promise<string[]> {
+    const app = Fastify({ logger: false });
+    app.addHook("onRequest", async (req) => {
+      (req as any).auth = { sub: "service", role: "service", tenantId: TENANT, serviceName: "web-bff" };
+    });
+    registerTutorSessionRoutes(app, {} as any);
+    try {
+      const res = await app.inject({
+        method: "POST",
+        url: "/api/tutors/nova/plan",
+        payload: {
+          learnerId: LEARNER,
+          tenantId: TENANT,
+          functioningLevel: "STANDARD",
+          consentRecordId: CONSENT,
+          ...(gradeBand ? { gradeBand } : {}),
+        },
+      });
+      assert.equal(res.statusCode, 200, res.body);
+      assert.equal(res.json().contentPackSource, "authored");
+      return res.json().activities.map((a: { id: string }) => a.id);
+    } finally {
+      await app.close();
+    }
+  }
+
+  it("the band preference helper keeps refs order within the learner's PreK-ness", () => {
+    const packs = [{ gradeBand: "PRE_K", id: "p" }, { gradeBand: "K", id: "k" }, { gradeBand: "1", id: "1" }];
+    assert.equal(pickDefaultPackForBand(packs, undefined)!.id, "k");
+    assert.equal(pickDefaultPackForBand(packs, "3")!.id, "k");
+    assert.equal(pickDefaultPackForBand(packs, "preK")!.id, "p");
+    assert.equal(pickDefaultPackForBand(packs, "PRE_K")!.id, "p");
+    assert.equal(pickDefaultPackForBand([{ gradeBand: "PRE_K", id: "p" }], "K")!.id, "p", "falls back when only PreK exists");
+    assert.equal(pickDefaultPackForBand([], "K"), undefined);
+    assert.equal(isPreKBand("pre-k"), true);
+    assert.equal(isPreKBand("K"), false);
+  });
+
+  it("a learner with no pinned band resolves a K-2 pack ahead of every PRE_K pack", () => {
+    const candidates = resolvePlanContentPacks("nova", undefined, undefined, DENY);
+    assert.notEqual(candidates[0]!.pack.gradeBand, "PRE_K");
+    const firstPreK = candidates.findIndex((c) => c.pack.gradeBand === "PRE_K");
+    assert.ok(firstPreK > 0, "the PreK packs remain reachable, after the K-2 default");
+    const lastNonPreKDefault = candidates.map((c) => c.pack.gradeBand !== "PRE_K" && c.source.startsWith("default:")).lastIndexOf(true);
+    assert.ok(lastNonPreKDefault < firstPreK, "every non-PreK default leads every PreK pack");
+  });
+
+  it("the generic plan route never serves the PreK pack to a learner with no band", async () => {
+    const ids = await planActivityIds();
+    assert.ok(ids.length > 0);
+    assert.ok(ids.every((id) => !id.startsWith("math-prek-")), ids.join(","));
+  });
+
+  it("the generic plan route never serves the PreK pack to a K learner", async () => {
+    const ids = await planActivityIds("K");
+    assert.ok(ids.length > 0);
+    assert.ok(ids.every((id) => !id.startsWith("math-prek-")), ids.join(","));
+  });
+
+  it("the generic plan route serves the PreK pack to a PRE_K learner", async () => {
+    const ids = await planActivityIds("PRE_K");
+    assert.ok(ids.length > 0);
+    assert.ok(ids.every((id) => id.startsWith("math-prek-")), ids.join(","));
   });
 });

@@ -62,6 +62,7 @@ import {
   themedSlugsOf,
 } from "../lib/interestLoader.js";
 import { getStarterContentPack } from "../content-packs/index.js";
+import { pickDefaultPackForBand } from "../content-packs/band-preference.js";
 import {
   citedDraftActivityIds,
   draftTutorContentDecision,
@@ -260,38 +261,6 @@ export function registerTutorSessionRoutes(app: FastifyInstance, db: any): void 
         }
       }
 
-      // The tutor's AUTHORED seeded pack (defaultContentPackRefs →
-      // @aivo/content-pack SEEDED_PACKS) is the default planSession source.
-      // Every seeded pack is guaranteed to clear the production-authoring
-      // floor; the registry throws at module load otherwise
-      // (assertSeedRegistryValid), so there is no runtime "real pack"
-      // allowlist. `getSeededPack` additionally date-gates serving:
-      // future-dated / unpublished packs are never returned. Starter packs
-      // remain only as the last fallback when no referenced pack resolves.
-      let contentPackSource: "request" | "authored" | "starter" = "request";
-      let contentPack = body.contentPack;
-      // Draft (pending human review) supplements layer ONLY on server-held
-      // packs and only when AIVO_DRAFT_TUTOR_CONTENT allows; a
-      // caller-supplied pack is used exactly as sent.
-      let draft: DraftSupplementProvenance | null = null;
-      if (!contentPack || !Array.isArray(contentPack.activities)) {
-        const draftDecision = draftTutorContentDecision();
-        const authored = def.defaultContentPackRefs
-          .map((ref) => getSeededPack(ref))
-          .find((pack) => pack && pack.activities.length > 0);
-        if (authored) {
-          ({ pack: contentPack, draft } = withDraftSupplements(authored, draftDecision));
-          contentPackSource = "authored";
-        } else {
-          const starter = getStarterContentPack(tutorKey);
-          if (!starter) {
-            return reply.code(400).send({ error: "contentPack with activities[] is required" });
-          }
-          ({ pack: contentPack, draft } = withDraftSupplements(starter, draftDecision));
-          contentPackSource = "starter";
-        }
-      }
-
       // Phase 5: generic family-consent gate. When the tutor's policy
       // demands consent it is ALWAYS verified server-side with family-svc
       // (dev short-circuit outside production only), in the tenant resolved
@@ -417,6 +386,43 @@ export function registerTutorSessionRoutes(app: FastifyInstance, db: any): void 
         });
       }
       const ctx: LearnerContext = { ...baseCtx, functioningLevel: negotiated };
+
+      // The tutor's AUTHORED seeded pack (defaultContentPackRefs →
+      // @aivo/content-pack SEEDED_PACKS) is the default planSession source.
+      // Every seeded pack is guaranteed to clear the production-authoring
+      // floor; the registry throws at module load otherwise
+      // (assertSeedRegistryValid), so there is no runtime "real pack"
+      // allowlist. `getSeededPack` additionally date-gates serving:
+      // future-dated / unpublished packs are never returned. Chosen after the
+      // learner's grade band is resolved so a PRE_K-labelled pack leads only
+      // for a PreK learner. Starter packs remain only as the last fallback
+      // when no referenced pack resolves.
+      let contentPackSource: "request" | "authored" | "starter" = "request";
+      let contentPack = body.contentPack;
+      // Draft (pending human review) supplements layer ONLY on server-held
+      // packs and only when AIVO_DRAFT_TUTOR_CONTENT allows; a
+      // caller-supplied pack is used exactly as sent.
+      let draft: DraftSupplementProvenance | null = null;
+      if (!contentPack || !Array.isArray(contentPack.activities)) {
+        const draftDecision = draftTutorContentDecision();
+        const authored = pickDefaultPackForBand(
+          def.defaultContentPackRefs
+            .map((ref) => getSeededPack(ref))
+            .filter((pack): pack is ContentPack => !!pack && pack.activities.length > 0),
+          gradeBand,
+        );
+        if (authored) {
+          ({ pack: contentPack, draft } = withDraftSupplements(authored, draftDecision));
+          contentPackSource = "authored";
+        } else {
+          const starter = getStarterContentPack(tutorKey);
+          if (!starter) {
+            return reply.code(400).send({ error: "contentPack with activities[] is required" });
+          }
+          ({ pack: contentPack, draft } = withDraftSupplements(starter, draftDecision));
+          contentPackSource = "starter";
+        }
+      }
 
       try {
         const plan = planSession(def, ctx, contentPack, {

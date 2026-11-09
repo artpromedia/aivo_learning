@@ -43,6 +43,7 @@ import { getTutorDefinition } from "../modes/registry.js";
 import { getTutorAgentProfile } from "../agent/profiles.js";
 import { getPedagogyPack } from "../agent/pedagogy/registry.js";
 import { getStarterContentPack } from "../content-packs/index.js";
+import { isPreKBand } from "../content-packs/band-preference.js";
 import {
   draftTutorContentDecision,
   resolvePinnedDraftSupplement,
@@ -213,7 +214,11 @@ function seededCandidateTiers(
   for (const ref of def?.defaultContentPackRefs ?? []) {
     const pack = getSeededPack(ref);
     if (!pack) continue;
-    if (!gradeBand || pack.gradeBand === gradeBand) {
+    if (!gradeBand) {
+      // No band pinned: the PRE_K-labelled packs that lead the refs for PreK
+      // learners never become an unknown learner's default; K-2 keeps leading.
+      (isPreKBand(pack.gradeBand) ? inGroup : exact).push(layered(pack, `default:${ref}`));
+    } else if (pack.gradeBand === gradeBand) {
       exact.push(layered(pack, `default:${ref}`));
     } else if (packCoversBand(pack.gradeBand, gradeBand)) {
       inGroup.push(layered(pack, `default:${ref}`));
