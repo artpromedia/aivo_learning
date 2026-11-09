@@ -22,7 +22,7 @@ describe("compass timeline models", () => {
             expect(choice.misconception).toBeUndefined();
           } else {
             expect(choice.misconception).toBeTruthy();
-            expect(choice.feedback).toContain(task.state.title.toLowerCase());
+            expect(choice.feedback!.toLowerCase()).toContain(task.state.title.toLowerCase());
           }
         });
       }
@@ -52,19 +52,50 @@ describe("compass timeline models", () => {
     const m = generateTimelineModel({ focus: TIMELINE_FOCUSES[0], scenario: TIMELINE_SCENARIOS[0], gradeBand: "35" }, "test");
     expect(() => timelineAnswer(m.guided.state, "unknown")).toThrow();
   });
+  it("uses concrete worked copy and distinct, non-revealing misconceptions in every scenario", () => {
+    for (const gradeBand of COMPASS_GRADE_BANDS) for (const scenario of TIMELINE_SCENARIOS) for (const focus of TIMELINE_FOCUSES) {
+      const model = generateTimelineModel({ gradeBand, scenario, focus }, "copy");
+      expect(model.beats.length).toBeGreaterThanOrEqual(3);
+      expect(model.beats.length).toBeLessThanOrEqual(6);
+      for (const [i, beat] of model.beats.entries()) {
+        expect(beat.state.title).not.toMatch(/fictional|bookmark|with support/i);
+        expect(beat.state.tasks.some(part => beat.caption.includes(part.label)) || (beat.state.breaks ?? []).some(part => beat.caption.includes(part.label))).toBe(true);
+        if (i) expect(beat.state).not.toEqual(model.beats[i - 1]!.state);
+      }
+      for (const task of [model.guided, model.misconception.fresh]) {
+        const answer = task.choices[task.correct]!.label.toLowerCase(), wrong = task.choices.filter((_, i) => i !== task.correct);
+        expect(new Set(wrong.map(c => c.misconception)).size).toBe(2);
+        for (const choice of wrong) expect(choice.feedback!.toLowerCase()).not.toContain(answer);
+      }
+      const repeated = structuredClone(model);
+      const wrong = repeated.guided.choices.filter((_, i) => i !== repeated.guided.correct);
+      wrong[1]!.misconception = wrong[0]!.misconception;
+      expect(timelineModelSchema.safeParse(repeated).success).toBe(false);
+      const leaked = structuredClone(model);
+      leaked.guided.choices[(leaked.guided.correct + 1) % 3]!.feedback = leaked.guided.choices[leaked.guided.correct]!.label;
+      expect(timelineModelSchema.safeParse(leaked).success).toBe(false);
+      if (gradeBand === "prek2") {
+        const copy = [model.construct, ...model.beats.flatMap(b => [b.caption, b.why ?? ""]), model.guided.prompt, ...model.guided.hints, ...model.guided.choices.map(c => c.feedback ?? ""), model.apply.prompt, ...model.apply.reflectionStems].join(" ");
+        expect(copy).not.toMatch(/bookmark|dependenc/i);
+      }
+    }
+  });
   it("schedules linked waits and independent tasks, including late and exact deadlines", () => {
     const raw = { title: "Fictional transfer", startTime: 480, deadline: 530, tasks: [{ id: "ride", label: "First bus", minutes: 20 }, { id: "next", label: "Second bus", minutes: 25, after: "wait" }, { id: "parallel", label: "Supporter prepares a map", minutes: 10 }], breaks: [{ id: "wait", label: "Transfer wait", minutes: 15, after: "ride" }] };
     const d = deriveTimeline(raw);
-    expect(d.schedule.map(t => [t.startText, t.finishText])).toEqual([["8:00", "8:20"], ["8:35", "9:00"], ["8:00", "8:10"], ["8:20", "8:35"]]);
-    expect(d).toMatchObject({ finishTime: 540, totalMinutes: 60, bufferMinutes: -10, fits: false, latestStart: 470, latestStartText: "7:50" });
+    expect(d.schedule.map(t => [t.startText, t.finishText])).toEqual([["8:00 a.m.", "8:20 a.m."], ["8:35 a.m.", "9:00 a.m."], ["8:00 a.m.", "8:10 a.m."], ["8:20 a.m.", "8:35 a.m."]]);
+    expect(d).toMatchObject({ finishTime: 540, totalMinutes: 60, bufferMinutes: -10, fits: false, latestStart: 470, latestStartText: "7:50 a.m." });
     expect(timelineAnswer({ ...raw, derived: d }, "buffer")).toBe("10 minutes late");
     expect(timelineAnswer({ ...raw, deadline: 541, derived: d }, "buffer")).toBe("1 minute left");
     expect(timelineAnswer({ ...raw, deadline: 539, derived: d }, "buffer")).toBe("1 minute late");
     expect(deriveTimeline({ ...raw, deadline: 540 })).toMatchObject({ bufferMinutes: 0, fits: true });
-    expect(deriveTimeline({ ...raw, breaks: [], tasks: [raw.tasks[0]!] }).finishText).toBe("8:20");
-    expect(formatCompassClock(520)).toBe("8:40");
-    expect(formatCompassClock(1445)).toBe("0:05 (next day)");
-    expect(formatCompassClock(-5)).toBe("23:55 (previous day)");
+    expect(deriveTimeline({ ...raw, breaks: [], tasks: [raw.tasks[0]!] }).finishText).toBe("8:20 a.m.");
+    expect(formatCompassClock(520)).toBe("8:40 a.m.");
+    expect(formatCompassClock(840)).toBe("2:00 p.m.");
+    expect(formatCompassClock(720)).toBe("12:00 p.m.");
+    expect(formatCompassClock(0)).toBe("12:00 a.m.");
+    expect(formatCompassClock(1445)).toBe("12:05 a.m. (next day)");
+    expect(formatCompassClock(-5)).toBe("11:55 p.m. (previous day)");
     expect(() => formatCompassClock(0.5)).toThrow();
   });
   it("rejects empty plans, dangling links, cycles, duplicate ids and invalid durations", () => {

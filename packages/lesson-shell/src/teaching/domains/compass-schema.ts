@@ -57,6 +57,10 @@ export function compassModelSchemaForKind<S extends z.ZodTypeAny>(kind: CompassK
       if ([t.prompt, ...t.hints].some(c => c.toLowerCase().includes(answer.toLowerCase()))) issue("Prompt and hints must not reveal answer");
     } catch { issue("Invalid question"); }
     if (new Set(t.choices.map(c => c.label)).size !== 3) issue("Choices must differ");
+    const distractors = t.choices.filter((_, i) => i !== t.correct);
+    if (new Set(distractors.map(c => c.misconception)).size !== 2) issue("Distractors need different misconceptions");
+    const answer = t.choices[t.correct]?.label.toLowerCase();
+    if (answer && distractors.some(c => c.feedback?.toLowerCase().includes(answer))) issue("Distractor feedback must not reveal the answer");
     t.choices.forEach((c, i) => { if (i === t.correct ? c.feedback !== undefined || c.misconception !== undefined : !c.feedback || !c.misconception) issue("Only distractors need named misconceptions and feedback"); });
   });
   return z.object({ kind: z.literal(kind), family: z.literal(family), focus: z.enum(config.focuses), construct: copy(160), beats: z.array(beat).min(2).max(8), guided: task,

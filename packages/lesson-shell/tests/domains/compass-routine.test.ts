@@ -22,7 +22,7 @@ describe("compass routine models", () => {
             expect(choice.misconception).toBeUndefined();
           } else {
             expect(choice.misconception).toBeTruthy();
-            expect(choice.feedback).toContain(task.state.title.toLowerCase());
+            expect(choice.feedback!.toLowerCase()).toContain(task.state.title.toLowerCase());
             if (focus === "blocked_step") expect(task.state.derived.blockedSteps).not.toContain(choice.label);
           }
         });
@@ -52,6 +52,34 @@ describe("compass routine models", () => {
     expect(() => generateRoutineModel({ focus: ROUTINE_FOCUSES[0], scenario: "unknown", gradeBand: "35" }, "bad")).toThrow();
     const m = generateRoutineModel({ focus: ROUTINE_FOCUSES[0], scenario: ROUTINE_SCENARIOS[0], gradeBand: "35" }, "test");
     expect(() => routineAnswer(m.guided.state, "unknown")).toThrow();
+  });
+  it("uses concrete worked copy and distinct, non-revealing misconceptions in every scenario", () => {
+    for (const gradeBand of COMPASS_GRADE_BANDS) for (const scenario of ROUTINE_SCENARIOS) for (const focus of ROUTINE_FOCUSES) {
+      const model = generateRoutineModel({ gradeBand, scenario, focus }, "copy");
+      expect(model.beats.length).toBeGreaterThanOrEqual(3);
+      expect(model.beats.length).toBeLessThanOrEqual(6);
+      for (const [i, beat] of model.beats.entries()) {
+        expect(beat.state.title).not.toMatch(/fictional|bookmark|with support/i);
+        expect(beat.state.steps.some(part => beat.caption.includes(part.label))).toBe(true);
+        if (i) expect(beat.state).not.toEqual(model.beats[i - 1]!.state);
+      }
+      for (const task of [model.guided, model.misconception.fresh]) {
+        const answer = task.choices[task.correct]!.label.toLowerCase(), wrong = task.choices.filter((_, i) => i !== task.correct);
+        expect(new Set(wrong.map(c => c.misconception)).size).toBe(2);
+        for (const choice of wrong) expect(choice.feedback!.toLowerCase()).not.toContain(answer);
+      }
+      const repeated = structuredClone(model);
+      const wrong = repeated.guided.choices.filter((_, i) => i !== repeated.guided.correct);
+      wrong[1]!.misconception = wrong[0]!.misconception;
+      expect(routineModelSchema.safeParse(repeated).success).toBe(false);
+      const leaked = structuredClone(model);
+      leaked.guided.choices[(leaked.guided.correct + 1) % 3]!.feedback = leaked.guided.choices[leaked.guided.correct]!.label;
+      expect(routineModelSchema.safeParse(leaked).success).toBe(false);
+      if (gradeBand === "prek2") {
+        const copy = [model.construct, ...model.beats.flatMap(b => [b.caption, b.why ?? ""]), model.guided.prompt, ...model.guided.hints, ...model.guided.choices.map(c => c.feedback ?? ""), model.apply.prompt, ...model.apply.reflectionStems].join(" ");
+        expect(copy).not.toMatch(/bookmark|dependenc/i);
+      }
+    }
   });
   it("uses listed-index ties, validates proposed orders and keeps completed bookmarks", () => {
     const raw = { title: "Picture cards", steps: [{ id: "last", label: "Share the cards", needs: ["a", "b"] }, { id: "a", label: "Choose a card", needs: [] }, { id: "b", label: "Find a partner", needs: [] }], done: [] as string[], proposedOrder: ["b", "a", "last"] };
