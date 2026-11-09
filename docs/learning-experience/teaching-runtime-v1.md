@@ -133,6 +133,16 @@ When prepare names a `resumeSessionId` that cannot be resumed:
 - `services/learning-svc/tests/teaching-runtime.integration.test.ts` (real Postgres, 4 cases)
 - `apps/web/src/server/__tests__/teaching-runtime-web-local.test.ts` (PGlite)
 
+Runs on 2026-11-09:
+
+| Command | Result |
+|---|---|
+| learning-svc full test list, fresh migrated Postgres 16 | 1212 / 1212 passed, 0 failed, 0 skipped |
+| `packages/lesson-shell` `vitest run` | 685 passed |
+| apps/web `vitest run src/lib/lesson-shell src/components/learner/lesson-shell src/server/__tests__` | 298 files · 3112 passed, 6 skipped (real-Postgres suites without `DATABASE_URL`) |
+| Typecheck: lesson-shell, learning-svc, web, mobile | clean |
+| `db-certification check-manifest` | pass (new suite registered) |
+
 ## Not done here
 
 - **Web prepare parity.** The web in-process prepare does not compute a
