@@ -147,6 +147,7 @@ const iterate = board({
     const t = b.designs[b.target]!, values = [t.values, ...[0, 1, 2].map(i => revised(b, i))];
     const base = boardDerived(b, reveal, [], "");
     return { rows: [...base.rows.slice(0, 2), { label: `${t.name} (tested)`, value: b.rules.map((r, k) => `${t.values[k]} ${r.unit}`).join(", "), result: false },
+      ...b.changes.map(c => ({ label: `Effect of: ${lower(c.change)}`, value: b.rules.map((r, k) => `${c.deltas[k]! >= 0 ? "+" : "−"}${Math.abs(c.deltas[k]!)} ${r.unit}`).join(", "), result: false })),
       ...b.changes.map((c, i) => ({ label: c.change, value: `predicted ${b.rules.map((r, k) => `${revised(b, i)[k]} ${r.unit}`).join(", ")}`, result: true }))],
       verdict: `${b.changes[fixes(b)[0]!]!.change} fixes the failing goal and stays inside the limit.`,
       figure: { alt: `${t.name} and three predicted revisions.`, shapes: grid(b, values, ["Tested", "Change 1", "Change 2", "Change 3"].slice(0, 4).map((n, i) => i ? `Change ${i}` : n), reveal).filter(s => s.t !== "text" || s.x < 330) } };
@@ -160,7 +161,7 @@ const iterate = board({
     }) as [{ label: string; feedback: string }, { label: string; feedback: string }];
   },
   construct: g => simple(g) ? "Use what the test showed to try a better fix" : "Use test data to choose the next revision",
-  prompt: b => `${b.designs[b.target]!.name} measured ${b.designs[b.target]!.values[0]} ${b.rules[0].unit} for ${b.rules[0].name.toLowerCase()}. Which change should we test next?`,
+  prompt: b => `${b.designs[b.target]!.name} was tested: ${b.rules[0].name.toLowerCase()} was ${b.designs[b.target]!.values[0]} ${b.rules[0].unit}, and the goal is ${ruleText(b.rules[0])}. Which change should we test next?`,
   hints: b => [`The failing goal is ${b.rules[0].name.toLowerCase()}: it must be ${ruleText(b.rules[0])}.`, `Check the prediction against the limit too: ${b.rules[1].name.toLowerCase()} ${ruleText(b.rules[1])}.`],
   right: b => `That change targets the failure and keeps ${b.rules[1].name.toLowerCase()} within ${ruleText(b.rules[1])}. Next we test it to see if the prediction holds.`,
   beats: (b, g) => [
@@ -170,7 +171,7 @@ const iterate = board({
   ],
   claim: { type: "change_fixes", holds: (b, p) => fixes(b).includes(Number(p.index)), make: b => {
     const i = [0, 1, 2].find(k => !fixes(b).includes(k) && passes(b.rules[0], revised(b, k)[0]))!;
-    return { params: { index: i }, prompt: `Someone says: “${b.changes[i]!.change} is the best next step because it gives the biggest jump in ${b.rules[0].name.toLowerCase()}.” Is that right?`,
+    return { params: { index: i }, prompt: `Someone says: “${b.changes[i]!.change} is the best next step because it improves ${b.rules[0].name.toLowerCase()}.” Is that right?`,
       yes: `No. It is predicted to reach ${revised(b, i)[1]} ${b.rules[1].unit} for ${b.rules[1].name.toLowerCase()}, and the limit is ${ruleText(b.rules[1])}.`,
       no: `Right. A bigger jump is no help when ${b.rules[1].name.toLowerCase()} goes to ${revised(b, i)[1]} ${b.rules[1].unit}, past ${ruleText(b.rules[1])}.` };
   } },
