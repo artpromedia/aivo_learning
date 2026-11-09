@@ -1,8 +1,8 @@
-# PIXEL coding teaching — command-grid checkpoint
+# PIXEL coding teaching — implemented studios and open scope
 
-**C01, C02 and C03 implemented; eleven kinds remain pending.** All eight C01,
-three C02 and six C03 rows generate schema-checked teaching on both clients.
-This is not completion of the original four-kind batch. Pending topics do not
+**C01, C02, C03 and C06 implemented; ten kinds remain pending.** All 25 rows in
+these families generate schema-checked teaching on both clients: **25 / 124
+mapped rows implemented**. C04 and C05 are the next requested kinds. Pending topics do not
 receive a generic demo, and existing authored teaching segments are retained.
 
 ## Source and mapping
@@ -21,9 +21,9 @@ classification, hardware fault diagnosis and project artifacts
 need additional models beyond the four engine primitives here.
 
 Each implemented row identifies a real focus and scenario in `pixel-grid-scenarios.ts`,
-`pixel-event-scenarios.ts` or `pixel-trace-scenarios.ts`.
+`pixel-event-scenarios.ts`, `pixel-trace-scenarios.ts` or `pixel-debug-scenarios.ts`.
 The other families still use prospective planning specs: their `worked-example`
-scenario does not identify implemented scenario data. The three implemented kinds are
+scenario does not identify implemented scenario data. The four implemented kinds are
 removed from `PENDING_KINDS`; other kinds generate `null`.
 
 | Family | Kind | Mapped rows | Studio implemented (web/native) | Tested teaching cycle |
@@ -33,7 +33,7 @@ removed from `PENDING_KINDS`; other kinds generate `null`.
 | C03 | text_trace | 6 | yes / yes | package invariants and web/native guided-flow tests |
 | C04 | data_structure | 8 | no / no | no |
 | C05 | algorithm_trace | 7 | no / no | no |
-| C06 | debug_test | 8 | no / no | no; test engine unit tests only |
+| C06 | debug_test | 8 | yes / yes | package invariants and web/native guided-flow tests |
 | C07 | module_contract | 10 | no / no | no |
 | C08 | ui_event_flow | 9 | no / no | no |
 | C09 | data_query | 7 | no / no | no |
@@ -163,9 +163,7 @@ renderer. The C02 package checks and all three focus flows pass on web/native;
 the full-script dump now contains eleven implemented topics. New event chrome
 is translated in all 20 catalogs. Visual/device verification is still pending.
 
-## Open frontend work outside the implemented kinds
-
-### C03 implementation and limits
+## C03 implementation and limits
 
 Six input fixtures back five concrete focuses: memory updates, branch paths,
 text versus number types, nested rules and fixed repeats with conditional
@@ -185,11 +183,38 @@ debugger chrome has real translations in all 20 catalogs. The teaching-language
 notation and generated teaching scripts remain English; this is not a real-code
 sandbox. Manual visual/device verification remains open.
 
+## C06 implementation and limits
+
+All eight rows use concrete focuses for finding a mismatching case, making a
+minimal repair, choosing the next checks and isolating one cause. Six fixtures
+include toy lamp/sensor simulations, explicitly not real hardware diagnoses.
+The requirement uses whole-number inputs and an inclusive boundary. Expected
+outputs come from an engine-run reference rule; actual outputs come from the
+buggy typed program. The bench rejects expectations inconsistent with that rule.
+
+Typed edit operations change a condition limit or an output expression. The
+repair engine reruns every case, counts edits and checks that every originally
+matching case stays matching. A symptom-line edit fixes the boundary example
+but breaks old behavior; a two-place edit works but is not minimal. The next
+check must cover both the repaired boundary and the earlier matching inputs.
+One matching test does not establish correctness for the other shown inputs,
+much less all possible behavior.
+
+Task states never select a repair or expose candidate results/minimal indexes.
+They show expected/actual comparisons without explicit correctness flags; next
+check tasks show only fixtures. Model/reteach states show interpreter-derived
+test outcomes, totals and preserved-old-test counts. Fresh fixtures change
+inputs and answers. All four focus flows are tested on both clients, with
+package tamper/avoidance/regression checks and a reviewed 25-topic script dump.
+New chrome is translated in all 20 catalogs. Visual/device checks remain open.
+
+## Open frontend work outside the implemented kinds
+
 Owner: **PIXEL frontend implementation**; these are unfinished work, not external
 blockers.
 
-1. Author concrete schemas and row-specific generators for C04–C14. The original
-   batch still needs C06 completed end-to-end.
+1. Author concrete schemas and row-specific generators for C04, C05 and C07–C14.
+   The next requested kinds are C04 and C05.
 2. Prefer real structured lesson content when an explicit supported contract exists;
    `structuredPixelSpec` currently returns `null`.
 3. Register remaining schemas and remove a pending kind only when both clients
@@ -258,6 +283,6 @@ git diff --check
 ```
 
 Package checks cover catalogue integrity, pending fallback, interpreter behavior,
-schema invariants and C01/C02/C03 generation/avoidance/copy. Component tests cover
-all three kinds and their full unscored cycles for fifteen focuses. No app-root, browser,
+schema invariants and C01/C02/C03/C06 generation/avoidance/copy. Component tests cover
+all four kinds and their full unscored cycles for nineteen focuses. No app-root, browser,
 iOS/Android visual, service journey or live-content qualification is claimed.

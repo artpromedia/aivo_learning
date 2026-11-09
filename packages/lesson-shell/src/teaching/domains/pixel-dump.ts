@@ -1,15 +1,16 @@
 import type { CommandGridModel } from "./pixel-grid-model.js";
 import type { EventModel } from "./pixel-event-model.js";
 import type { TraceModel } from "./pixel-trace-model.js";
+import type { DebugModel } from "./pixel-debug-model.js";
 
-export function pixelLearnerCopy(model: CommandGridModel | EventModel | TraceModel): string[] {
-  const taskCopy = (task: (CommandGridModel | EventModel | TraceModel)["guided"]) => [task.prompt, ...task.hints, task.right, ...task.choices.flatMap(c => [c.label, ...(c.feedback ? [c.feedback] : [])])];
+export function pixelLearnerCopy(model: CommandGridModel | EventModel | TraceModel | DebugModel): string[] {
+  const taskCopy = (task: (CommandGridModel | EventModel | TraceModel | DebugModel)["guided"]) => [task.prompt, ...task.hints, task.right, ...task.choices.flatMap(c => [c.label, ...(c.feedback ? [c.feedback] : [])])];
   return [model.construct, ...model.beats.flatMap(b => [b.caption, ...(b.why ? [b.why] : [])]),
     ...taskCopy(model.guided), model.misconception.prompt, model.misconception.feedbackYes, model.misconception.feedbackNo,
     ...model.misconception.reteach.flatMap(b => [b.caption, ...(b.why ? [b.why] : [])]), ...taskCopy(model.misconception.fresh)];
 }
 
-export function dumpPixelScript(model: CommandGridModel | EventModel | TraceModel): string {
+export function dumpPixelScript(model: CommandGridModel | EventModel | TraceModel | DebugModel): string {
   return [model.construct,
     ...model.beats.map(b => `MODEL: ${b.caption}\n${b.why ? `WHY: ${b.why}\n` : ""}STATE: ${JSON.stringify(b.state)}`),
     `GUIDED: ${JSON.stringify(model.guided)}`,
