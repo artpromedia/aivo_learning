@@ -45,6 +45,9 @@ import {
   recordUnmappedGroup,
   parseClassGroupName,
 } from "../services/roster-core.js";
+import { isPlatformRole } from "@aivo/security/platform";
+import { commitScimUserPatch, ScimUserWriteError } from "../lib/scim-user-write.js";
+import { scimUserPatch, scimUserReplacement } from "../lib/scim-user-command.js";
 import {
   getScimV2ServiceProviderConfigSchema,
   getScimV2SchemasSchema,
@@ -60,9 +63,8 @@ import {
 } from "./schemas.js";
 
 /**
- * Emit a SCIM audit event into the hash-chained admin audit log. Errors
- * are swallowed so a transient audit-write failure cannot break the
- * SCIM contract — the underlying user mutation has already committed.
+ * Emit into the hash-chained audit log. User mutations pass a transaction:
+ * audit failure must roll back the mutation and session invalidation.
  */
 async function emitScimAudit(
   db: any,
@@ -73,7 +75,6 @@ async function emitScimAudit(
   req: any,
   details: Record<string, any> = {},
 ) {
-  try {
     await appendAudit(db, "admin_audit_log", adminAuditLog, {
       action,
       actorId: ctx.tokenId,
@@ -88,9 +89,6 @@ async function emitScimAudit(
       userAgent: (req.headers["user-agent"] as string) || null,
       tenantId: ctx.tenantId,
     });
-  } catch {
-    // intentionally swallowed — SCIM audit best-effort, see comment above
-  }
 }
 
 const SCIM_PROVISIONABLE_ROLES = new Set(["DISTRICT_ADMIN", "TEACHER", "CAREGIVER", "THERAPIST"]);
@@ -147,10 +145,8 @@ function userToScim(u: any): any {
 }
 
 /**
- * Lightweight SCIM filter parser. Supports `eq`, `and`, `or`, plus
- * trivial parens. Returns a drizzle WHERE expression bound to `users`
- * already filtered by tenant. Unsupported attributes return `undefined`
- * so the list route falls back to "no extra filter".
+ * Supported filter subset: eq joined with and/or. Unsupported grammar
+ * fails rather than silently broadening an IdP's requested population.
  */
 function parseFilter(filter: string | undefined, tenantId: string): any {
   if (!filter) return eq(users.tenantId, tenantId);
@@ -172,13 +168,14 @@ function parseFilter(filter: string | undefined, tenantId: string): any {
     current += ch;
   }
   if (current) tokens.push(current);
+  if (inQuote || !tokens.length) throw new ScimUserWriteError(400, "Invalid filter", "invalidFilter");
 
   function consumeExpr(start: number): { expr: any; next: number } {
-    if (start + 2 >= tokens.length) return { expr: undefined, next: tokens.length };
+    if (start + 2 >= tokens.length) throw new ScimUserWriteError(400, "Incomplete filter", "invalidFilter");
     const attr = tokens[start];
     const op = tokens[start + 1].toLowerCase();
     const rawValue = tokens[start + 2];
-    if (op !== "eq") return { expr: undefined, next: start + 3 };
+    if (op !== "eq") throw new ScimUserWriteError(400, "Only eq filters are supported", "invalidFilter");
     const value = rawValue.replace(/^"|"$/g, "");
     let cond: any;
     switch (attr) {
@@ -188,6 +185,9 @@ function parseFilter(filter: string | undefined, tenantId: string): any {
         cond = eq(users.email, value.toLowerCase());
         break;
       case "active":
+        if (value !== "true" && value !== "false") {
+          throw new ScimUserWriteError(400, "active filter requires true or false", "invalidFilter");
+        }
         cond =
           value === "true" ? isNull(users.deactivatedAt) : sql`${users.deactivatedAt} IS NOT NULL`;
         break;
@@ -198,22 +198,31 @@ function parseFilter(filter: string | undefined, tenantId: string): any {
         cond = eq(users.id, value);
         break;
       default:
-        cond = undefined;
+        throw new ScimUserWriteError(400, "Unsupported filter attribute", "invalidFilter");
     }
     return { expr: cond, next: start + 3 };
   }
 
-  let { expr: lhs, next: i } = consumeExpr(0);
-  while (i < tokens.length && lhs !== undefined) {
-    const conj = tokens[i].toLowerCase();
-    const { expr: rhs, next } = consumeExpr(i + 1);
-    if (rhs === undefined) break;
-    if (conj === "and") lhs = and(lhs, rhs);
-    else if (conj === "or") lhs = or(lhs, rhs);
-    else break;
-    i = next;
+  let i = 0;
+  function conjunction(): any {
+    const first = consumeExpr(i);
+    let expression = first.expr;
+    i = first.next;
+    while (tokens[i]?.toLowerCase() === "and") {
+      const next = consumeExpr(i + 1);
+      expression = and(expression, next.expr);
+      i = next.next;
+    }
+    return expression;
   }
-  if (!lhs) return eq(users.tenantId, tenantId);
+  let lhs = conjunction();
+  while (i < tokens.length) {
+    if (tokens[i].toLowerCase() !== "or") {
+      throw new ScimUserWriteError(400, "Unsupported filter expression", "invalidFilter");
+    }
+    i++;
+    lhs = or(lhs, conjunction());
+  }
   return and(eq(users.tenantId, tenantId), lhs);
 }
 
@@ -232,6 +241,17 @@ export async function registerScimRoutes(app: FastifyInstance) {
     });
   }
   const db = (app as any).db;
+  const commitPatch = (original: any, patch: any, action: string, req: any, details: any) =>
+    commitScimUserPatch(db, original, patch, tx =>
+      emitScimAudit(tx, action, req.scim, "user", original.id, req, details));
+  const userErrorHandler = (error: any, req: any, reply: any) => {
+    if (error instanceof ScimUserWriteError) {
+      return scimError(reply, error.statusCode, error.message, error.scimType);
+    }
+    if (error.validation) return scimError(reply, 400, "Invalid SCIM request", "invalidValue");
+    req.log.error({ code: error.code, requestId: req.id }, "SCIM user transaction failed");
+    return scimError(reply, 500, "SCIM operation failed; no completion is confirmed");
+  };
 
   // Bearer auth: load token row by hash and bind tenantId on req.
   app.addHook("onRequest", async (req: any, reply: any) => {
@@ -255,8 +275,17 @@ export async function registerScimRoutes(app: FastifyInstance) {
       .from(scimTokens)
       .where(eq(scimTokens.tokenHash, tokenHash))
       .limit(1);
-    if (!row || row.revokedAt) {
+    const now = Date.now();
+    if (!row || row.revokedAt ||
+        (row.expiresAt && row.expiresAt.getTime() <= now) ||
+        (row.scheduledRevokeAt && row.scheduledRevokeAt.getTime() <= now)) {
       return scimError(reply, 401, "Invalid or revoked token");
+    }
+    const resource = url.split("?")[0].split("/")[3];
+    if (!["users", "groups", "both"].includes(row.scope) ||
+        (row.scope === "users" && resource !== "Users") ||
+        (row.scope === "groups" && resource !== "Groups")) {
+      return scimError(reply, 403, "Token does not authorize this resource");
     }
     // Touch lastUsedAt out of band; never block the request on this.
     db.update(scimTokens)
@@ -322,16 +351,21 @@ export async function registerScimRoutes(app: FastifyInstance) {
   }));
 
   // Users — list
-  app.get("/scim/v2/Users", { schema: getScimV2UsersSchema }, async (req: any, reply) => {
+  app.get("/scim/v2/Users", { schema: getScimV2UsersSchema, errorHandler: userErrorHandler }, async (req: any, reply) => {
     const { tenantId } = req.scim as ScimContext;
     const { filter, startIndex = "1", count = "100" } = req.query as any;
     const where = parseFilter(filter, tenantId);
-    const start = Math.max(1, parseInt(String(startIndex), 10));
-    const lim = Math.min(200, Math.max(1, parseInt(String(count), 10)));
+    const start = Number(startIndex);
+    const requestedCount = Number(count);
+    if (!Number.isSafeInteger(start) || start < 1 || !Number.isSafeInteger(requestedCount) || requestedCount < 0) {
+      return scimError(reply, 400, "Invalid startIndex or count", "invalidValue");
+    }
+    const lim = Math.min(200, requestedCount);
     const rows = await db
       .select()
       .from(users)
       .where(where)
+      .orderBy(users.id)
       .limit(lim)
       .offset(start - 1);
     const [{ total }] = await db
@@ -359,7 +393,7 @@ export async function registerScimRoutes(app: FastifyInstance) {
     reply.type("application/scim+json").send(userToScim(u));
   });
 
-  app.post("/scim/v2/Users", { schema: scimV2UsersSchema }, async (req: any, reply) => {
+  app.post("/scim/v2/Users", { schema: scimV2UsersSchema, errorHandler: userErrorHandler }, async (req: any, reply) => {
     const { tenantId } = req.scim as ScimContext;
     const body = req.body as any;
     const email: string = (body.userName || body.emails?.[0]?.value || "").toLowerCase().trim();
@@ -392,13 +426,27 @@ export async function registerScimRoutes(app: FastifyInstance) {
 
     // Apply through the shared roster core (Sprint B5) — the same write
     // path the SIS pipeline uses, so provisioning semantics can't drift.
-    const result = await applyUserUpsert(db, {
+    const result = await db.transaction(async (tx: any) => {
+      // Serialize account adoption for this tenant. POST must not silently
+      // overwrite an externalId match under a different email.
+      await tx.select({ id: tenants.id }).from(tenants)
+        .where(eq(tenants.id, tenantId)).for("update");
+      const [collision] = await tx.select({ id: users.id }).from(users).where(and(
+        eq(users.tenantId, tenantId),
+        externalId ? or(eq(users.email, email), eq(users.externalId, externalId)) : eq(users.email, email),
+      )).limit(1);
+      if (collision) throw new ScimUserWriteError(409, "User already exists", "uniqueness");
+      const result = await applyUserUpsert(tx, {
       tenantId,
       email,
       name,
       role,
       externalId,
       provisionedBy: "scim",
+      });
+      if (result.ok) await emitScimAudit(tx, "SCIM_USER_CREATED", req.scim, "user",
+        result.user.id, req, { email, role, externalId });
+      return result;
     });
     if (!result.ok) {
       // IX04: an externalId collision with a LEARNER / PARENT account is a
@@ -412,21 +460,12 @@ export async function registerScimRoutes(app: FastifyInstance) {
         result.error.code === "role_conflict" ? "uniqueness" : result.error.code,
       );
     }
-    await emitScimAudit(
-      db,
-      "SCIM_USER_CREATED",
-      req.scim as ScimContext,
-      "user",
-      result.user.id,
-      req,
-      { email, role, externalId },
-    );
     reply.status(201).type("application/scim+json").send(userToScim(result.user));
   });
 
   app.put(
     "/scim/v2/Users/:id",
-    { schema: updateScimV2UsersByIdSchema },
+    { schema: updateScimV2UsersByIdSchema, errorHandler: userErrorHandler },
     async (req: any, reply) => {
       const { tenantId } = req.scim as ScimContext;
       const { id } = req.params as { id: string };
@@ -437,41 +476,12 @@ export async function registerScimRoutes(app: FastifyInstance) {
         .where(and(eq(users.id, id), eq(users.tenantId, tenantId)))
         .limit(1);
       if (!u) return scimError(reply, 404, "User not found");
-      if (u.role === "PLATFORM_ADMIN") {
-        return scimError(reply, 403, "PLATFORM_ADMIN cannot be modified via SCIM", "noTarget");
+      if (isPlatformRole(u.role)) {
+        return scimError(reply, 403, "Internal staff must use managed operator lifecycle", "noTarget");
       }
 
-      const patch: any = {};
-      if (typeof body.userName === "string") patch.email = body.userName.toLowerCase();
-      if (typeof body.displayName === "string") patch.name = body.displayName;
-      if (body.name?.formatted) patch.name = body.name.formatted;
-      if (typeof body.active === "boolean") {
-        patch.deactivatedAt = body.active ? null : new Date();
-      }
-      if (typeof body.aivoRole === "string") {
-        // Reject role escalation explicitly. PLATFORM_ADMIN must never be
-        // assignable through any SCIM verb.
-        if (body.aivoRole === "PLATFORM_ADMIN") {
-          return scimError(reply, 403, "PLATFORM_ADMIN cannot be assigned via SCIM", "noTarget");
-        }
-        if (!SCIM_PROVISIONABLE_ROLES.has(body.aivoRole)) {
-          return scimError(
-            reply,
-            400,
-            `Role ${body.aivoRole} is not provisionable via SCIM`,
-            "invalidValue",
-          );
-        }
-        // IX04: never re-role a child's / family's account into staff.
-        if (body.aivoRole !== u.role && CHILD_ACCOUNT_ROLES.has(u.role)) {
-          return scimError(reply, 400, "This account's role cannot be changed via SCIM", "mutability");
-        }
-        patch.role = body.aivoRole;
-      }
-      patch.updatedAt = new Date();
-
-      const [updated] = await db.update(users).set(patch).where(eq(users.id, id)).returning();
-      await emitScimAudit(db, "SCIM_USER_REPLACED", req.scim as ScimContext, "user", id, req, {
+      const patch = scimUserReplacement(body);
+      const updated = await commitPatch(u, patch, "SCIM_USER_REPLACED", req, {
         changes: Object.keys(patch),
       });
       reply.type("application/scim+json").send(userToScim(updated));
@@ -480,7 +490,7 @@ export async function registerScimRoutes(app: FastifyInstance) {
 
   app.patch(
     "/scim/v2/Users/:id",
-    { schema: patchScimV2UsersByIdSchema },
+    { schema: patchScimV2UsersByIdSchema, errorHandler: userErrorHandler },
     async (req: any, reply) => {
       const { tenantId } = req.scim as ScimContext;
       const { id } = req.params as { id: string };
@@ -491,78 +501,12 @@ export async function registerScimRoutes(app: FastifyInstance) {
         .where(and(eq(users.id, id), eq(users.tenantId, tenantId)))
         .limit(1);
       if (!u) return scimError(reply, 404, "User not found");
-      if (u.role === "PLATFORM_ADMIN") {
-        return scimError(reply, 403, "PLATFORM_ADMIN cannot be modified via SCIM", "noTarget");
+      if (isPlatformRole(u.role)) {
+        return scimError(reply, 403, "Internal staff must use managed operator lifecycle", "noTarget");
       }
       const ops: any[] = body.Operations || [];
-      const patch: any = { updatedAt: new Date() };
-      // Entra sends booleans as the strings "True"/"False" in PatchOps;
-      // Okta sends real booleans (and omits `path`, nesting under value).
-      const coerceBool = (value: unknown): boolean | undefined => {
-        if (typeof value === "boolean") return value;
-        if (typeof value === "string") {
-          const lowered = value.toLowerCase();
-          if (lowered === "true") return true;
-          if (lowered === "false") return false;
-        }
-        return undefined;
-      };
-      for (const op of ops) {
-        const verb = String(op.op || "").toLowerCase();
-        const path = op.path as string | undefined;
-        const v = op.value;
-        if ((verb === "replace" || verb === "add") && (!path || path === "active")) {
-          const direct = coerceBool(v);
-          const nested = v && typeof v === "object" ? coerceBool((v as any).active) : undefined;
-          const active = direct ?? nested;
-          if (active !== undefined) patch.deactivatedAt = active ? null : new Date();
-        }
-        if (
-          (verb === "replace" || verb === "add") &&
-          path === "displayName" &&
-          typeof v === "string"
-        ) {
-          patch.name = v;
-        }
-        if (
-          (verb === "replace" || verb === "add") &&
-          path === "userName" &&
-          typeof v === "string"
-        ) {
-          patch.email = v.toLowerCase();
-        }
-        if ((verb === "replace" || verb === "add") && path?.startsWith("emails")) {
-          const email = typeof v === "string" ? v : Array.isArray(v) ? v[0]?.value : v?.value;
-          if (typeof email === "string") patch.email = email.toLowerCase();
-        }
-        // Block role-escalation attempts through PATCH. Both `aivoRole` and
-        // the enterprise `department` extension can carry the role value.
-        if (
-          (verb === "replace" || verb === "add") &&
-          (path === "aivoRole" ||
-            path === "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User:department")
-        ) {
-          const newRole = typeof v === "string" ? v : v?.value;
-          if (newRole === "PLATFORM_ADMIN") {
-            return scimError(reply, 403, "PLATFORM_ADMIN cannot be assigned via SCIM", "noTarget");
-          }
-          if (typeof newRole === "string" && !SCIM_PROVISIONABLE_ROLES.has(newRole)) {
-            return scimError(
-              reply,
-              400,
-              `Role ${newRole} is not provisionable via SCIM`,
-              "invalidValue",
-            );
-          }
-          // IX04: never re-role a child's / family's account into staff.
-          if (typeof newRole === "string" && newRole !== u.role && CHILD_ACCOUNT_ROLES.has(u.role)) {
-            return scimError(reply, 400, "This account's role cannot be changed via SCIM", "mutability");
-          }
-          if (typeof newRole === "string") patch.role = newRole;
-        }
-      }
-      const [updated] = await db.update(users).set(patch).where(eq(users.id, id)).returning();
-      await emitScimAudit(db, "SCIM_USER_PATCHED", req.scim as ScimContext, "user", id, req, {
+      const patch = scimUserPatch(ops);
+      const updated = await commitPatch(u, patch, "SCIM_USER_PATCHED", req, {
         operations: ops.map((o) => ({ op: o.op, path: o.path })),
       });
       reply.type("application/scim+json").send(userToScim(updated));
@@ -571,19 +515,24 @@ export async function registerScimRoutes(app: FastifyInstance) {
 
   app.delete(
     "/scim/v2/Users/:id",
-    { schema: deleteScimV2UsersByIdSchema },
+    { schema: deleteScimV2UsersByIdSchema, errorHandler: userErrorHandler },
     async (req: any, reply) => {
       const { tenantId } = req.scim as ScimContext;
       const { id } = req.params as { id: string };
       // Per RFC 7644 §3.6 we soft-delete (deactivate) — through the shared
       // roster core, which also owns the PLATFORM_ADMIN refusal.
-      const result = await applyUserDeactivate(db, { tenantId, userId: id });
+      const result = await db.transaction(async (tx: any) => {
+        const result = await applyUserDeactivate(tx, {
+          tenantId, userId: id,
+          refuseRoles: CHILD_ACCOUNT_ROLES,
+        });
+        if (result.ok) await emitScimAudit(tx, "SCIM_USER_DEACTIVATED", req.scim, "user",
+          id, req, { email: result.user.email });
+        return result;
+      });
       if (!result.ok) {
         return scimError(reply, result.error.status, result.error.message, result.error.code);
       }
-      await emitScimAudit(db, "SCIM_USER_DEACTIVATED", req.scim as ScimContext, "user", id, req, {
-        email: result.user.email,
-      });
       reply.status(204).send();
     },
   );

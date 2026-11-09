@@ -88,6 +88,59 @@ The original CSVs and audit evidence are preserved alongside this document.
 The generated `Current_*` CSVs retain every original row and mark partial
 coverage explicitly. They must not be interpreted as full acceptance passes.
 
+## Authority repair batch — partial implementation, not task completion
+
+Detailed command/evidence/blocker mapping:
+[`Evidence_Notes/authority-repair.md`](Evidence_Notes/authority-repair.md).
+
+- Native UUID-backed customer sessions now receive the same live session/user
+  checks as staff. Switched workspaces validate their active membership and
+  role rather than being mistaken for home-tenant sessions. Claimed additional
+  roles are intersected with current tenant-bound role rows; historical
+  extra-role records cannot cross the staff/customer boundary.
+- SCIM user creation, replacement, patch and deactivation commit their audit
+  with the user change. PUT/PATCH lock and compare the authorized user version.
+  Authority-changing writes revoke native login sessions; changed emails lose
+  their old verification. Shared roster writers reject internal staff and
+  non-provisionable account collisions, including parent/learner accounts.
+- SCIM checks token expiration, scheduled revocation and resource scope.
+  Pathless PatchOps and enterprise role attributes are parsed before writing.
+  Unsupported operations/attributes and malformed filters are refused instead
+  of silently succeeding or broadening the query. User pages have stable ID
+  ordering and count-only requests are supported.
+- Legacy generic user mutation aliases cannot update/deactivate/reactivate/reset
+  internal staff. Customer aliases return explicit safe DTOs and commit
+  mutation/session invalidation/audit together. Role and tenant moves are
+  refused pending the governed reconciliation flow; **this refusal is a
+  safety repair, not completed role or tenant migration**. Customer password
+  resets force rotation; reactivation now requires step-up.
+- Additional-role writes commit audit and session invalidation together,
+  serialize with identity changes, and avoid duplicate writes/audits on replay.
+  Granting internal staff roles through the additional-role alias is refused.
+  Delegated permission grants/revocations also commit their audit atomically,
+  serialize duplicate grants, and preserve the original revocation receipt.
+
+Evidence: `admin-saas-authority.test.ts` plus `admin-saas-regression.test.ts`
+ran together: **9 tests passed, 0 skipped**. They exercise canonical development
+database transactions and actual in-process service handlers. They are not
+browser, external IdP, provider, production, or full acceptance evidence.
+All fixture transactions roll back; no real customer billing/deletion was used.
+
+The identity service TypeScript check was attempted and **did not pass**:
+the imported workspace has conflicting Drizzle type versions and unresolved
+Fastify/pdf-parse declarations. Passing runtime regressions do not waive this
+compilation blocker.
+
+Still open in this authority workstream: older sid-less and external identity
+sessions, native-session validation in unrestored services, full
+suspension/released-family convergence, assignment/ownership/verification
+reconciliation for identity moves, complete school import/batch policies,
+SCIM group atomicity, scoped grant/role UI and all real authenticated
+step-up/retry/concurrency/browser acceptance. Other commerce, fleet, export,
+privacy, operations, integration and UI workstreams listed above are unchanged
+and remain open. The required **36 capability and 30 acceptance rows** are
+retained; none is promoted to a complete acceptance pass by this batch.
+
 ## Commands
 
 ```sh
@@ -101,6 +154,7 @@ node imported-packages/db/scripts/restore-development.mjs
 # platform-services
 
 pnpm --filter @workspace/scripts exec tsx --test src/admin-saas-regression.test.ts
+pnpm --filter @workspace/scripts exec tsx --test src/admin-saas-authority.test.ts src/admin-saas-regression.test.ts
 node --test scripts/src/migration-smoke.test.mjs
 pnpm --filter @workspace/scripts exec node src/staff-browser-smoke.mjs
 ```

@@ -49,6 +49,8 @@ import {
   DistrictInviteDeliveryError,
 } from "../lib/district-onboarding.js";
 import { platformCapabilityPreHandler } from "../lib/platform-authz.js";
+import { mutateLegacyCustomerUser } from "../lib/legacy-user-mutation.js";
+import { isPlatformRole } from "@aivo/security/platform";
 
 // Sprint 10: legacy admin reads now live behind admin-svc. Mark them
 // deprecated for one cycle (default 90 days). Mutations remain canonical
@@ -325,44 +327,9 @@ export async function registerAdminRoutes(app: FastifyInstance) {
       const { id } = req.params as { id: string };
       const body = req.body as any;
 
-      const [existing] = await db
-        .select({ id: users.id })
-        .from(users)
-        .where(eq(users.id, id))
-        .limit(1);
-      if (!existing) return reply.status(404).send({ error: "User not found" });
-
-      const allowedFields: Record<string, any> = {};
-      if (body.name !== undefined) allowedFields.name = body.name;
-      if (body.email !== undefined) allowedFields.email = body.email;
-      if (body.role !== undefined) allowedFields.role = body.role;
-      if (body.tenantId !== undefined) allowedFields.tenantId = body.tenantId || null;
-      if (body.avatarUrl !== undefined) allowedFields.avatarUrl = body.avatarUrl;
-
-      if (Object.keys(allowedFields).length === 0) {
-        return reply.status(400).send({ error: "No valid fields to update" });
-      }
-
-      allowedFields.updatedAt = new Date();
-
-      const [updated] = await db
-        .update(users)
-        .set(allowedFields)
-        .where(eq(users.id, id))
-        .returning();
-
-      await appendAudit(db, "admin_audit_log", adminAuditLog, {
-        action: "user.updated",
-        actorId: req.user.sub,
-        actorEmail: req.user.email || "",
-        actorRole: req.user.role,
-        onBehalfOfId: null,
-        resourceType: "user",
-        resourceId: id,
-        details: { changed: Object.keys(allowedFields).filter((k) => k !== "updatedAt") },
-        ipAddress: clientIp(req),
-        userAgent: (req.headers["user-agent"] as string) || null,
-        tenantId: updated.tenantId || null,
+      const updated = await mutateLegacyCustomerUser(db, {
+        id, actor: req.user, action: "update", patch: body,
+        ipAddress: clientIp(req), userAgent: req.headers["user-agent"] as string,
       });
 
       return { user: updated };
@@ -379,42 +346,9 @@ export async function registerAdminRoutes(app: FastifyInstance) {
       const { id } = req.params as { id: string };
       const adminUser = (req as any).user;
 
-      if (id === adminUser.sub) {
-        return reply.status(400).send({ error: "Cannot deactivate yourself" });
-      }
-
-      const [existing] = await db
-        .select({ id: users.id, deactivatedAt: users.deactivatedAt })
-        .from(users)
-        .where(eq(users.id, id))
-        .limit(1);
-      if (!existing) return reply.status(404).send({ error: "User not found" });
-
-      if (existing.deactivatedAt) {
-        return reply.status(400).send({ error: "User is already deactivated" });
-      }
-
-      const [updated] = await db
-        .update(users)
-        .set({
-          deactivatedAt: new Date(),
-          updatedAt: new Date(),
-        })
-        .where(eq(users.id, id))
-        .returning();
-
-      await appendAudit(db, "admin_audit_log", adminAuditLog, {
-        action: "user.deactivated",
-        actorId: adminUser.sub,
-        actorEmail: adminUser.email || "",
-        actorRole: adminUser.role,
-        onBehalfOfId: null,
-        resourceType: "user",
-        resourceId: id,
-        details: { deactivatedAt: updated.deactivatedAt },
-        ipAddress: clientIp(req),
-        userAgent: (req.headers["user-agent"] as string) || null,
-        tenantId: updated.tenantId || null,
+      const updated = await mutateLegacyCustomerUser(db, {
+        id, actor: adminUser, action: "deactivate",
+        ipAddress: clientIp(req), userAgent: req.headers["user-agent"] as string,
       });
 
       return { user: { id: updated.id, deactivatedAt: updated.deactivatedAt } };
@@ -423,40 +357,13 @@ export async function registerAdminRoutes(app: FastifyInstance) {
 
   app.post(
     "/api/admin/users/:id/reactivate",
-    { schema: adminUsersByIdReactivateSchema, preHandler: platformCapabilityPreHandler("users.manage") },
+    { schema: adminUsersByIdReactivateSchema, preHandler: [platformCapabilityPreHandler("users.manage"), requireStepUp("role:change")] },
     async (req: any, reply) => {
       const { id } = req.params as { id: string };
 
-      const [existing] = await db
-        .select({ id: users.id, deactivatedAt: users.deactivatedAt })
-        .from(users)
-        .where(eq(users.id, id))
-        .limit(1);
-      if (!existing) return reply.status(404).send({ error: "User not found" });
-      if (!existing.deactivatedAt)
-        return reply.status(400).send({ error: "User is not deactivated" });
-
-      const [updated] = await db
-        .update(users)
-        .set({
-          deactivatedAt: null,
-          updatedAt: new Date(),
-        })
-        .where(eq(users.id, id))
-        .returning();
-
-      await appendAudit(db, "admin_audit_log", adminAuditLog, {
-        action: "user.reactivated",
-        actorId: req.user.sub,
-        actorEmail: req.user.email || "",
-        actorRole: req.user.role,
-        onBehalfOfId: null,
-        resourceType: "user",
-        resourceId: id,
-        details: {},
-        ipAddress: clientIp(req),
-        userAgent: (req.headers["user-agent"] as string) || null,
-        tenantId: updated.tenantId || null,
+      const updated = await mutateLegacyCustomerUser(db, {
+        id, actor: req.user, action: "reactivate",
+        ipAddress: clientIp(req), userAgent: req.headers["user-agent"] as string,
       });
 
       return { user: { id: updated.id, deactivatedAt: updated.deactivatedAt } };
@@ -472,38 +379,14 @@ export async function registerAdminRoutes(app: FastifyInstance) {
     async (req: any, reply) => {
       const { id } = req.params as { id: string };
 
-      const [existing] = await db
-        .select({ id: users.id, email: users.email, tenantId: users.tenantId })
-        .from(users)
-        .where(eq(users.id, id))
-        .limit(1);
-      if (!existing) return reply.status(404).send({ error: "User not found" });
-
       const tempPassword = crypto.randomBytes(8).toString("base64url");
-
-      await db
-        .update(users)
-        .set({
-          passwordHash: await argon2.hash(tempPassword),
-          updatedAt: new Date(),
-        })
-        .where(eq(users.id, id));
-
-      await appendAudit(db, "admin_audit_log", adminAuditLog, {
-        action: "user.password_reset_by_admin",
-        actorId: req.user.sub,
-        actorEmail: req.user.email || "",
-        actorRole: req.user.role,
-        onBehalfOfId: null,
-        resourceType: "user",
-        resourceId: id,
-        details: { email: existing.email },
-        ipAddress: clientIp(req),
-        userAgent: (req.headers["user-agent"] as string) || null,
-        tenantId: existing.tenantId || null,
+      const updated = await mutateLegacyCustomerUser(db, {
+        id, actor: req.user, action: "reset-password",
+        patch: { passwordHash: await argon2.hash(tempPassword) },
+        ipAddress: clientIp(req), userAgent: req.headers["user-agent"] as string,
       });
 
-      return { temporaryPassword: tempPassword, email: existing.email };
+      return { temporaryPassword: tempPassword, email: updated.email };
     },
   );
 
@@ -1023,7 +906,7 @@ export async function registerAdminRoutes(app: FastifyInstance) {
         "DEVOPS",
         "PLATFORM_ADMIN",
       ];
-      if (INTERNAL_ROLES.includes(role)) {
+      if (isPlatformRole(role) || role === "DISTRICT_ADMIN") {
         return reply.status(409).send({
           error: "managed_operator_lifecycle_required",
           code: "managed_operator_lifecycle_required",

@@ -274,7 +274,24 @@ export async function registerAdminGrantRoutes(app: FastifyInstance) {
         return reply.code(409).send({ error: "An active grant for that capability already exists", grantId: active.id });
       }
 
-      const [grant] = await db
+      const grant = await db.transaction(async (tx: any) => {
+      // Serialize grants for this subject and recheck the authorized tenancy.
+      const [current] = await tx.select().from(users).where(eq(users.id, userId)).for("update");
+      if (!current || current.tenantId !== tenantId) {
+        throw Object.assign(new Error("User changed; reload before retrying"), { statusCode: 409 });
+      }
+      if (isPlatformOperatorRole(current.role)) {
+        throw Object.assign(new Error("managed_operator_lifecycle_required"), { statusCode: 409 });
+      }
+      const concurrent = await tx.select().from(delegatedAdminGrants).where(and(
+        eq(delegatedAdminGrants.tenantId, tenantId), eq(delegatedAdminGrants.userId, userId),
+        eq(delegatedAdminGrants.permission, permission), eq(delegatedAdminGrants.scopeType, scopeType),
+        eq(delegatedAdminGrants.scopeId, scopeId),
+      ));
+      if (concurrent.some((row: any) => grantIsActive(row))) {
+        throw Object.assign(new Error("An active grant already exists"), { statusCode: 409 });
+      }
+      const [grant] = await tx
         .insert(delegatedAdminGrants)
         .values({
           tenantId,
@@ -288,7 +305,7 @@ export async function registerAdminGrantRoutes(app: FastifyInstance) {
         .returning();
       // Audit append failure MUST fail the mutation (no try/catch) — same
       // contract as user-roles.ts ROLE_GRANTED.
-      await appendAudit(db, "admin_audit_log", adminAuditLog, {
+      await appendAudit(tx, "admin_audit_log", adminAuditLog, {
         action: "PERMISSION_GRANTED",
         actorId: admin.sub,
         actorEmail: admin.email || "",
@@ -306,6 +323,8 @@ export async function registerAdminGrantRoutes(app: FastifyInstance) {
         ipAddress: null,
         userAgent: (req.headers["user-agent"] as string) || null,
         tenantId,
+      });
+      return grant;
       });
 
       return reply.code(201).send({ grant: serializeGrant(grant) });
@@ -410,6 +429,10 @@ export async function registerAdminGrantRoutes(app: FastifyInstance) {
       if (!canManage(admin, grant.tenantId)) {
         return reply.code(403).send({ error: "Forbidden" });
       }
+      if (!(await actorHoldsPermissionAtScope(req, db, admin, grant.permission,
+        { scopeType: grant.scopeType, scopeId: grant.scopeId }, grant.tenantId))) {
+        return reply.code(403).send({ error: "You do not hold this permission at the grant scope" });
+      }
 
       // Idempotent: re-revoking an already-revoked grant succeeds without
       // rewriting the tombstone or double-logging the audit trail.
@@ -424,13 +447,17 @@ export async function registerAdminGrantRoutes(app: FastifyInstance) {
         return reply.code(400).send({ error: "reason is required to revoke a grant" });
       }
 
-      const [updated] = await db
+      const result = await db.transaction(async (tx: any) => {
+      const [current] = await tx.select().from(delegatedAdminGrants)
+        .where(eq(delegatedAdminGrants.id, id)).for("update");
+      if (current.revokedAt) return { grant: current, alreadyRevoked: true };
+      const [updated] = await tx
         .update(delegatedAdminGrants)
         .set({ revokedAt: new Date(), revokedBy: admin.sub, revokeReason: reason })
         .where(eq(delegatedAdminGrants.id, id))
         .returning();
       // Audit append failure MUST fail the mutation (no try/catch).
-      await appendAudit(db, "admin_audit_log", adminAuditLog, {
+      await appendAudit(tx, "admin_audit_log", adminAuditLog, {
         action: "PERMISSION_GRANT_REVOKED",
         actorId: admin.sub,
         actorEmail: admin.email || "",
@@ -449,8 +476,10 @@ export async function registerAdminGrantRoutes(app: FastifyInstance) {
         userAgent: (req.headers["user-agent"] as string) || null,
         tenantId: grant.tenantId,
       });
+      return { grant: updated, alreadyRevoked: false };
+      });
 
-      return { grant: serializeGrant(updated), revoked: true, alreadyRevoked: false };
+      return { grant: serializeGrant(result.grant), revoked: true, alreadyRevoked: result.alreadyRevoked };
     },
   );
 }

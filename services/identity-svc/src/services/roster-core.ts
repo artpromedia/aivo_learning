@@ -24,7 +24,9 @@ import {
   staffAssignments,
   scimUnmappedGroups,
   tenantStudentDataConsent,
+  sessions,
 } from "@aivo/db";
+import { isPlatformRole } from "@aivo/security/platform";
 import {
   alignmentAfterGradeChange,
   alignmentWithEnrolledGrade,
@@ -89,6 +91,10 @@ function refuse(status: number, code: string, message: string): RosterUserResult
 
 /** Create-or-update a tenant user. The single write path for all producers. */
 export async function applyUserUpsert(db: any, input: RosterUserInput): Promise<RosterUserResult> {
+  return db.transaction((tx: any) => applyUserUpsertInTransaction(tx, input));
+}
+
+async function applyUserUpsertInTransaction(db: any, input: RosterUserInput): Promise<RosterUserResult> {
   const email = input.email?.toLowerCase().trim();
   if (!email) return refuse(400, "invalidValue", "email is required");
   const role = input.role;
@@ -107,26 +113,28 @@ export async function applyUserUpsert(db: any, input: RosterUserInput): Promise<
       .select()
       .from(users)
       .where(and(eq(users.tenantId, input.tenantId), eq(users.externalId, input.externalId)))
-      .limit(1);
+      .limit(1).for("update");
   }
   if (!existing) {
     [existing] = await db
       .select()
       .from(users)
       .where(and(eq(users.tenantId, input.tenantId), eq(users.email, email)))
-      .limit(1);
+      .limit(1).for("update");
   }
 
   if (existing) {
-    if (existing.role === "PLATFORM_ADMIN") {
-      return refuse(403, "noTarget", "PLATFORM_ADMIN cannot be modified via rostering");
+    if (isPlatformRole(existing.role)) {
+      return refuse(403, "noTarget", "Internal staff cannot be modified via rostering");
     }
     // Never turn a child's (or a family's) account into staff.
     if (CHILD_ACCOUNT_ROLES.has(existing.role)) return roleConflict();
+    if (!PROVISIONABLE_ROLES.has(existing.role)) return roleConflict();
     const [updated] = await db
       .update(users)
       .set({
         email,
+        ...(email !== existing.email ? { emailVerified: false } : {}),
         name: input.name || existing.name,
         role,
         externalId: input.externalId ?? existing.externalId,
@@ -137,6 +145,9 @@ export async function applyUserUpsert(db: any, input: RosterUserInput): Promise<
       })
       .where(eq(users.id, existing.id))
       .returning();
+    if (role !== existing.role || email !== existing.email || existing.deactivatedAt) {
+      await db.delete(sessions).where(eq(sessions.userId, existing.id));
+    }
     return { ok: true, user: updated, created: false };
   }
 
@@ -174,37 +185,43 @@ export async function applyUserDeactivate(
   db: any,
   input: RosterDeactivateInput,
 ): Promise<RosterUserResult> {
+  return db.transaction((tx: any) => applyUserDeactivateInTransaction(tx, input));
+}
+
+async function applyUserDeactivateInTransaction(db: any, input: RosterDeactivateInput): Promise<RosterUserResult> {
   let row: any | undefined;
   if (input.userId) {
     [row] = await db
       .select()
       .from(users)
       .where(and(eq(users.id, input.userId), eq(users.tenantId, input.tenantId)))
-      .limit(1);
+      .limit(1).for("update");
   } else if (input.externalId) {
     [row] = await db
       .select()
       .from(users)
       .where(and(eq(users.tenantId, input.tenantId), eq(users.externalId, input.externalId)))
-      .limit(1);
+      .limit(1).for("update");
   } else if (input.email) {
     [row] = await db
       .select()
       .from(users)
       .where(and(eq(users.tenantId, input.tenantId), eq(users.email, input.email.toLowerCase())))
-      .limit(1);
+      .limit(1).for("update");
   }
   if (!row) return refuse(404, "noTarget", "User not found");
-  if (row.role === "PLATFORM_ADMIN") {
-    return refuse(403, "noTarget", "PLATFORM_ADMIN cannot be deactivated via rostering");
+  if (isPlatformRole(row.role)) {
+    return refuse(403, "noTarget", "Internal staff cannot be deactivated via rostering");
   }
   if (input.refuseRoles?.has(row.role)) return roleConflict();
+  if (!PROVISIONABLE_ROLES.has(row.role)) return roleConflict();
   if (row.deactivatedAt) return { ok: true, user: row, created: false };
   const [updated] = await db
     .update(users)
     .set({ deactivatedAt: new Date(), updatedAt: new Date() })
     .where(eq(users.id, row.id))
     .returning();
+  await db.delete(sessions).where(eq(sessions.userId, row.id));
   return { ok: true, user: updated, created: false };
 }
 

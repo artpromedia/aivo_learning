@@ -11,7 +11,7 @@
  */
 import type { FastifyInstance } from "fastify";
 import { and, eq } from "drizzle-orm";
-import { users, userRoles, adminAuditLog, appendAudit } from "@aivo/db";
+import { users, userRoles, sessions, adminAuditLog, appendAudit } from "@aivo/db";
 import { Permission, verifyJWT } from "@aivo/security";
 import { delegatedAdminRbacV2Enabled, requestPermissionForScope } from "../lib/permissions.js";
 import { requireStepUp } from "./step-up.js";
@@ -171,6 +171,9 @@ export async function registerUserRoleRoutes(app: FastifyInstance) {
       const admin = adminFromRequest(req);
       const { userId } = req.params as { userId: string };
       const role = String((req.body as any)?.role || "").toUpperCase();
+      if (isPlatformOperatorRole(role)) {
+        return reply.code(409).send({ error: "managed_operator_lifecycle_required" });
+      }
       if (!isGrantableRole(role)) {
         return reply.code(400).send({
           error: `role must be one of ${GRANTABLE_ROLES.join(", ")}`,
@@ -178,6 +181,9 @@ export async function registerUserRoleRoutes(app: FastifyInstance) {
       }
       const [user] = await db.select().from(users).where(eq(users.id, userId)).limit(1);
       if (!user) return reply.code(404).send({ error: "User not found" });
+      if (isPlatformOperatorRole(user.role)) {
+        return reply.code(409).send({ error: "managed_operator_lifecycle_required" });
+      }
       if (!canManage(admin, user.tenantId)) return reply.code(403).send({ error: "Forbidden" });
       if (!(await actorMayGrantRole(req, db, admin, role, user.tenantId))) {
         return reply.code(403).send({ error: "Forbidden" });
@@ -192,8 +198,17 @@ export async function registerUserRoleRoutes(app: FastifyInstance) {
         .where(and(eq(userRoles.userId, userId), eq(userRoles.role, role)))
         .limit(1);
       if (existing.length === 0) {
-        await db.insert(userRoles).values({ userId, tenantId: user.tenantId, role });
-        await appendAudit(db, "admin_audit_log", adminAuditLog, {
+        await db.transaction(async (tx: any) => {
+        // Serialize with other role changes and generic identity updates.
+        const [current] = await tx.select().from(users).where(eq(users.id, userId)).for("update");
+        if (!current || current.tenantId !== user.tenantId || current.role !== user.role) {
+          throw Object.assign(new Error("User changed; reload before retrying"), { statusCode: 409 });
+        }
+        const inserted = await tx.insert(userRoles).values({ userId, tenantId: user.tenantId, role })
+          .onConflictDoNothing().returning({ id: userRoles.id });
+        if (!inserted.length) return;
+        await tx.delete(sessions).where(eq(sessions.userId, userId));
+        await appendAudit(tx, "admin_audit_log", adminAuditLog, {
           action: "ROLE_GRANTED",
           actorId: admin.sub,
           actorEmail: admin.email || "",
@@ -205,6 +220,7 @@ export async function registerUserRoleRoutes(app: FastifyInstance) {
           ipAddress: null,
           userAgent: (req.headers["user-agent"] as string) || null,
           tenantId: user.tenantId,
+        });
         });
       }
       return reply.code(201).send({ userId, role, granted: true });
@@ -236,8 +252,16 @@ export async function registerUserRoleRoutes(app: FastifyInstance) {
         return reply.code(403).send({ error: "Forbidden" });
       }
 
-      await db.delete(userRoles).where(and(eq(userRoles.userId, userId), eq(userRoles.role, role)));
-      await appendAudit(db, "admin_audit_log", adminAuditLog, {
+      await db.transaction(async (tx: any) => {
+      const [current] = await tx.select().from(users).where(eq(users.id, userId)).for("update");
+      if (!current || current.tenantId !== user.tenantId || current.role !== user.role) {
+        throw Object.assign(new Error("User changed; reload before retrying"), { statusCode: 409 });
+      }
+      const removed = await tx.delete(userRoles)
+        .where(and(eq(userRoles.userId, userId), eq(userRoles.role, role))).returning({ id: userRoles.id });
+      if (!removed.length) return;
+      await tx.delete(sessions).where(eq(sessions.userId, userId));
+      await appendAudit(tx, "admin_audit_log", adminAuditLog, {
         action: "ROLE_REVOKED",
         actorId: admin.sub,
         actorEmail: admin.email || "",
@@ -249,6 +273,7 @@ export async function registerUserRoleRoutes(app: FastifyInstance) {
         ipAddress: null,
         userAgent: (req.headers["user-agent"] as string) || null,
         tenantId: user.tenantId,
+      });
       });
       return { userId, role, revoked: true };
     },
