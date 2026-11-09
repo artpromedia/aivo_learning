@@ -66,7 +66,7 @@ export function generateColorModel(spec: MuseSpec, segment: string, variant = 0)
   const focus = spec.focus as Focus, a = scene(spec, variant), b = scene({ ...spec, scenario: COLOR_SCENARIOS[(COLOR_SCENARIOS.indexOf(spec.scenario as typeof COLOR_SCENARIOS[number]) + 1) % 6]! }, variant + 1);
   const task = (state: ColorState, id: string): MuseTask<ColorState> => {
     const l = lesson(state, focus), answer = colorAnswer(state, focus), correct = museChoicePosition(segment, id);
-    const choices = l.wrong.filter(label => label !== answer).map((label, i) => { const wrong = distractor(state, focus, label, i); return { label, misconception: wrong.id, feedback: `${state.title}: “${label}” does not fit. ${wrong.reason}` }; });
+    const choices = l.wrong.filter(label => label !== answer).map((label, i) => { const wrong = distractor(state, focus, label, i); return { label, misconception: wrong.id, feedback: wrong.reason }; });
     choices.splice(correct, 0, { label: answer } as typeof choices[number]);
     return { id, state, ask: focus, prompt: l.prompt, choices, correct, hints: l.hints, right: l.model };
   };

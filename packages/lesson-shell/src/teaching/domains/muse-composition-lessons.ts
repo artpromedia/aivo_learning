@@ -112,7 +112,7 @@ export function generateCompositionModel(spec: MuseSpec, segment: string, varian
   if (focus === "overlap") { a.shapes[2]!.layer = 1; a.shapes[1]!.layer = 2; b.shapes[0]!.layer = 3; a.derived = deriveComposition(a); b.derived = deriveComposition(b); }
   const task = (state: CompositionState, id: string): MuseTask<CompositionState> => {
     const l = lesson(state, focus), answer = compositionAnswer(state, focus), correct = museChoicePosition(segment, id);
-    const choices = l.wrong.filter(label => label !== answer).slice(0, 2).map((label, i) => { const wrong = distractor(state, focus, label, i); return { label, misconception: wrong.id, feedback: `${state.title}: “${label}” does not match. ${wrong.reason}` }; });
+    const choices = l.wrong.filter(label => label !== answer).slice(0, 2).map((label, i) => { const wrong = distractor(state, focus, label, i); return { label, misconception: wrong.id, feedback: wrong.reason }; });
     choices.splice(correct, 0, { label: answer } as typeof choices[number]);
     return { id, state, ask: focus, prompt: l.prompt, choices, correct, hints: l.hints, right: l.model };
   };

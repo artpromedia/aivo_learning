@@ -90,6 +90,9 @@ for (const [kind, focus, studio] of [
   ["frame_sequence", "crop_subject", "photo"],
   ["layout_hierarchy", "contrast_access", "layout"],
   ["plan_model", "plan_check", "planning"],
+  ["artwork_context", "purpose", "context"],
+  ["critique_board", "observe_before_preference", "critique"],
+  ["portfolio_curation", "selection_criteria", "portfolio"],
 ] as const) it(kind + ": renders source evidence, guides recovery and saves a complete unscored plan", () => {
   const segment = generateMuseSegment({ kind, focus, scenario: "garden", gradeBand: "35" }, { segmentId: "batch-two-" + kind })!;
   const m = segment.model as unknown as DisplayModel, onDone = vi.fn();

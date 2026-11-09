@@ -2,7 +2,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 
 export interface WorkshopState {
-  studio: "drawing" | "painting" | "collage" | "printing" | "sculpture" | "craft" | "photo" | "layout" | "planning"; title: string;
+  studio: "drawing" | "painting" | "collage" | "printing" | "sculpture" | "craft" | "photo" | "layout" | "planning" | "context" | "critique" | "portfolio"; title: string;
   visual: { label: string; notes: string[]; marks: { type: string; x: number; y: number; w: number; h: number; fill: string; stroke: string; width: number; path: string; text?: string; fontSize?: number; clip?: { x: number; y: number; w: number; h: number } }[] }[];
   notes: string[]; derived: unknown;
 }

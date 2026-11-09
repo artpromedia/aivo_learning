@@ -15,7 +15,7 @@ it("tags every generated guided and fresh task as supported practice", () => {
       expect(task.purpose).toBe("practice");
     }
   }
-  expect(generated).toBe(135);
+  expect(generated).toBe(245);
 });
 
 it("normalizes legacy tasks and rejects empty or independent-purpose tags", () => {
