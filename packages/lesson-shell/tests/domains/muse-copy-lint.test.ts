@@ -10,9 +10,10 @@ it("keeps identifiers, placeholders, long copy and answers out of learner instru
     const copy = [m.construct, ...m.beats.flatMap(b => [b.caption, b.why ?? ""]), m.misconception.prompt, m.misconception.feedbackYes, m.misconception.feedbackNo, ...m.misconception.reteach.flatMap(b => [b.caption, b.why ?? ""]), m.create.prompt, ...m.create.options.map(o => o.label), ...m.create.reflectionStems];
     for (const t of [m.guided, m.misconception.fresh]) {
       copy.push(t.prompt, ...t.hints, t.right, ...t.choices.flatMap(c => [c.label, c.feedback ?? ""]));
-      for (const c of t.choices.filter((_, i) => i !== t.correct)) expect(c.feedback).toContain(t.state.title.toLowerCase());
+      for (const c of t.choices.filter((_, i) => i !== t.correct)) expect(c.feedback?.toLowerCase()).toContain(t.state.title.toLowerCase());
       const wrong = t.choices.filter((_, i) => i !== t.correct);
       expect(new Set(wrong.map(c => c.feedback)).size).toBe(2);
+      for (const c of wrong) expect(c.feedback).toMatch(/^\p{Lu}/u);
       expect(new Set(wrong.map(c => c.feedback?.replace(/“[^”]+”/g, ""))).size).toBe(2);
       for (const text of [t.prompt, ...t.hints]) expect(text.toLowerCase()).not.toContain(t.choices[t.correct]!.label.toLowerCase());
     }

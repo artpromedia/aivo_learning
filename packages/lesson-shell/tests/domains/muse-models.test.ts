@@ -22,7 +22,7 @@ for (const kind of ["composition_canvas", "color_lab"] as const) describe(kind, 
       expect(t.choices[t.correct]!.label).toBe(expected);
       expect(t.prompt.toLowerCase()).not.toContain(expected.toLowerCase());
       for (const h of t.hints) expect(h.toLowerCase()).not.toContain(expected.toLowerCase());
-      t.choices.forEach((c, i) => { if (i === t.correct) expect(c.feedback).toBeUndefined(); else { expect(c.feedback).toContain(t.state.title.toLowerCase()); expect(c.misconception).toBeTruthy(); } });
+      t.choices.forEach((c, i) => { if (i === t.correct) expect(c.feedback).toBeUndefined(); else { expect(c.feedback?.toLowerCase()).toContain(t.state.title.toLowerCase()); expect(c.misconception).toBeTruthy(); } });
     }
     const states = [...model.beats, ...model.misconception.reteach, model.guided, model.misconception.fresh, ...model.create.options].map(b => b.state);
     for (const state of states) expect(state.derived).toEqual("shapes" in state ? deriveComposition(state) : deriveColor(state));
@@ -93,6 +93,13 @@ it("fails closed for unknown content and avoided answers", () => {
   const avoid = new Set(["Orange", "Green", "Lighter value", "Darker value", "Warm group", "Cool group", "Strong value difference", "Small value difference", "Left side", "Right side", "Violet", "Red", "Blue", "Yellow"]);
   expect(generateMuseSegment({ kind: "color_lab", focus: "mix", scenario: "paint-swatches", gradeBand: "35" }, { segmentId: "avoid", avoid })).toBeNull();
   expect(generateMuseSegment({ kind: "color_lab", focus: "shadow", scenario: "paint-swatches", gradeBand: "35" }, { segmentId: "avoid-derived", avoid: new Set(["Orange"]) })).toBeNull();
+});
+it("ties hue misconceptions to the actual swatches rather than just the scene title", () => {
+  for (const focus of ["temperature", "color_mood", "monochrome", "complement"] as const) for (const variant of [0, 1]) {
+    const model = generateColorModel({ focus, scenario: "garden", gradeBand: "35" }, "hue-evidence", variant);
+    expect(colorModelSchema.safeParse(model).success).toBe(true);
+    for (const task of [model.guided, model.misconception.fresh]) for (const choice of task.choices.filter((_, i) => i !== task.correct)) expect(choice.feedback).toContain(task.state.first);
+  }
 });
 it("collects nested scored answers without using learning steps", () => {
   const lesson = { steps: [
