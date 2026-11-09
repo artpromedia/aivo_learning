@@ -83,3 +83,4 @@ export * from "./oversight-wire.js";
 export * from "./workbench/index.js";
 export * from "./bidi.js";
 export * from "./science/index.js";
+export * from "./teaching/client.js";

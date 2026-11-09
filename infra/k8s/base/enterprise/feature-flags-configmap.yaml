@@ -202,6 +202,9 @@ data:
   # only after the approved items for a scope pass the coverage matrix
   # (docs/learning-experience/task-support-handoff.md §Operator procedure).
   AIVO_FEATURE_TASK_SUPPORT_BINDING: "false"
+  # teaching-program/v1: target-bound teaching programs in lesson selection.
+  # Rollout gate, OFF until a tenant cohort is opted in.
+  AIVO_FEATURE_TEACHING_PROGRAMS: "false"
   # P8 whole-learner HEALTH and SEL content (Harmony HAR-* / Vigor VIG-*):
   # the release gate. OFF everywhere until the content is signed off —
   # learning-svc serves no health/SEL task to any tenant regardless of

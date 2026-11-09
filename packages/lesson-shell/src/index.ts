@@ -70,3 +70,6 @@ export * from "./templates/explanation-extensions.js";
 export * from "./workbench/index.js";
 export * from "./bidi.js";
 export * from "./science/index.js";
+// teaching-program/v1: target-bound teaching programs, gate, compiler,
+// profile-interest realization and teaching evidence classification.
+export * from "./teaching/index.js";

@@ -1268,6 +1268,10 @@
           "minCases": 2
         },
         {
+          "file": "tests/teaching-program-prepare.integration.test.ts",
+          "minCases": 3
+        },
+        {
           "file": "tests/ix01-contract-lesson-shell.test.ts",
           "minCases": 3
         },
