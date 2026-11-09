@@ -115,3 +115,18 @@ R = real routes on real Postgres (`services/learning-svc/tests/cross-domain-supp
 | Migration 0389: up → down (4 tables exported first) → up via the repo runner | pass |
 | `content-review:packet --check` · `cross-domain:coverage:check` · `k12:coverage:check` · `subject:coverage` · `adaptive:no-bypass` · `lesson:eval:test` · `db-certification check-manifest` | pass |
 
+### Follow-up run 2 (notifications, pre-review, draft bridges, mobile): fresh, migrated Postgres 16 databases
+
+| Command | Result |
+|---|---|
+| learning-svc: full test list (`tests/run-tests.sh tests/*.test.ts src/routes/__tests__/*.test.ts evals/__tests__/*.test.ts`) | 1207 / 1207 passed (11 + 1196), 0 failed, 0 skipped |
+| learning-svc `cross-domain-governance.integration.test.ts` | 5 / 5 passed (case 5 is new: notifications) |
+| comms-svc: full `node --test tests/*.test.ts` (real PG) | 385 passed, 0 failed, 3 skipped (env-gated, pre-existing) |
+| apps/mobile: `npm test` (node) · `jest` (components) | 1377 passed · 249 suites / 2424 tests passed |
+| apps/web: `vitest run` lesson-shell + cross-domain + learning-experience components | 69 files · 1229 passed |
+| packages/pedagogy · packages/lesson-shell | 182 · 674 passed |
+| Typecheck: learning-svc, comms-svc, pedagogy, lesson-shell, db, mobile | clean |
+| Migration 0390: up → down (contact column exported first) → up via the repo runner | pass |
+| `content-review:packet --check` · `cross-domain:coverage:check` · `adaptive:no-bypass` · `db-certification check-manifest` | pass |
+
+Known test-hygiene caveat: governance case 4 uses a fixed fixture key, so it needs a fresh database. Re-running it on a used database fails on leftover leases. Case 5 uses a per-run key.
