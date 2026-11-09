@@ -14,7 +14,7 @@ const generate = () => {
 describe("echo teaching domain", () => {
   it("is registered", () => {
     expect(getTeachingDomain("echo")?.tutor).toBe("echo");
-    expect(getTeachingDomain("echo")?.modelSchemas).toHaveLength(5);
+    expect(getTeachingDomain("echo")?.modelSchemas).toHaveLength(7);
     expect(ECHO_MODEL_KINDS).toHaveLength(10);
   });
   it("generates deterministic schema-valid, renderable unscored teaching", () => {

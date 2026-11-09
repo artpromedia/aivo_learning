@@ -11,6 +11,10 @@ export * from "./echo-topic-map.js";
 export * from "./echo-language-engine.js";
 export * from "./echo-language-state.js";
 export * from "./echo-language-specs.js";
+export * from "./echo-discourse-engine.js";
+export * from "./echo-discourse-state.js";
+export * from "./echo-conversation-specs.js";
+export * from "./echo-story-specs.js";
 
 export const echoTeachingDomain: TeachingDomainModule = {
   tutor: "echo",

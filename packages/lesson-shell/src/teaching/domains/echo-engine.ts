@@ -1,4 +1,5 @@
 import { directionFits, directionMessage, semanticFits, sentenceFits, sentenceMessage, listeningFits, listeningMessage, type DirectionState, type SemanticState, type SentenceState, type ListeningState } from "./echo-language-engine.js";
+import { conversationMessage, conversationFits, storyMessage, storyFits, type ConversationState, type StoryState } from "./echo-discourse-engine.js";
 
 export const ECHO_MODEL_KINDS = ["aac_board", "direction_scene", "semantic_map", "sentence_builder", "listening_timeline", "conversation_map", "story_sequence", "sound_contrast", "phrase_contour", "message_composer"] as const;
 export type EchoModelKind = typeof ECHO_MODEL_KINDS[number];
@@ -35,6 +36,16 @@ interface EchoEngine {
   claim: (state: unknown) => boolean;
 }
 const ECHO_ENGINES: Partial<Record<EchoModelKind, EchoEngine>> = {
+  conversation_map: {
+    message: state => conversationMessage(state as ConversationState),
+    satisfies: (task, response) => conversationFits(task as ConversationState, response as ConversationState),
+    claim: state => conversationFits(state as ConversationState, state as ConversationState),
+  },
+  story_sequence: {
+    message: state => storyMessage(state as StoryState),
+    satisfies: (task, response) => storyFits(task as StoryState, response as StoryState),
+    claim: state => storyFits(state as StoryState, state as StoryState),
+  },
   direction_scene: {
     message: state => directionMessage(state as DirectionState),
     satisfies: (task, response) => directionFits(task as DirectionState, response as DirectionState),

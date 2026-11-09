@@ -17,7 +17,7 @@ function restore(key: string | null | undefined): Cursor {
   return { stage: "model", beat: 0 };
 }
 export function EchoTeachingStudio(props: TeachingStudioProps) {
-  return ["aac_board", "direction_scene", "semantic_map", "sentence_builder", "listening_timeline"].includes((props.segment.model as { kind: string }).kind) ? <EchoPlayer {...props} /> : null;
+  return ["aac_board", "direction_scene", "semantic_map", "sentence_builder", "listening_timeline", "conversation_map", "story_sequence"].includes((props.segment.model as { kind: string }).kind) ? <EchoPlayer {...props} /> : null;
 }
 function EchoPlayer({ segment, interestSlug, largeText, reducedMotion, awaitingNext, cursorKey, onSpeak, onDone }: TeachingStudioProps) {
   const t = useTranslations("learner.lesson.teaching");
@@ -67,7 +67,9 @@ function EchoPlayer({ segment, interestSlug, largeText, reducedMotion, awaitingN
         <h3>{t("yourTurn")}</h3><p>{guided.prompt}</p><EchoSceneView state={guided.state} />
         <div className="flex flex-col gap-2">{guided.choices.map((c, i) => <button type="button" className="min-h-12 rounded-lg border p-3 text-left" key={i} data-testid={`echo-choice-${i}`} onClick={() => setChoice(i)}>{c.label}</button>)}</div>
         {choice !== null && <p role="status">{choice === guided.correct ? guided.right : guided.hints[0]}</p>}
+        {choice !== null && (model.kind === "conversation_map" || model.kind === "story_sequence") && <div data-testid="echo-response"><EchoSceneView state={guided.choices[choice]!.state} /></div>}
         {choice === guided.correct && <button type="button" data-testid="echo-guided-next" onClick={() => move(cursor.stage === "fresh" ? "done" : "misconception")}>{t("next")}</button>}
+        {(model.kind === "conversation_map" || model.kind === "story_sequence") && <button type="button" onClick={() => move(cursor.stage === "fresh" ? "done" : "misconception")}>{t("skipTogether")}</button>}
       </section>}
       {cursor.stage === "misconception" && <section>
         <p>{model.misconception.prompt}</p><EchoSceneView state={model.misconception.state} />

@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { DIRECTION_MISCONCEPTIONS, SEMANTIC_MISCONCEPTIONS, SENTENCE_MISCONCEPTIONS, LISTENING_MISCONCEPTIONS } from "./echo-language-engine.js";
 import { directionStateSchema, semanticStateSchema, sentenceStateSchema, listeningStateSchema } from "./echo-language-state.js";
+import { conversationStateSchema, storyStateSchema } from "./echo-discourse-state.js";
+import { CONVERSATION_MISCONCEPTIONS, STORY_MISCONCEPTIONS } from "./echo-discourse-engine.js";
 import { AAC_MISCONCEPTIONS, echoMessage, echoChoiceSatisfies, echoClaimHolds, type EchoFamilyId, type EchoModelKind } from "./echo-engine.js";
 
 const text = (max: number) => z.string().min(1).max(max);
@@ -51,7 +53,9 @@ export const directionSceneModelSchema = echoSceneSchemaForKind("direction_scene
 export const semanticMapModelSchema = echoSceneSchemaForKind("semantic_map", "echo-03", semanticStateSchema, SEMANTIC_MISCONCEPTIONS);
 export const sentenceBuilderModelSchema = echoSceneSchemaForKind("sentence_builder", "echo-04", sentenceStateSchema, SENTENCE_MISCONCEPTIONS);
 export const listeningTimelineModelSchema = echoSceneSchemaForKind("listening_timeline", "echo-05", listeningStateSchema, LISTENING_MISCONCEPTIONS);
-export const ECHO_MODEL_SCHEMAS = [aacBoardModelSchema, directionSceneModelSchema, semanticMapModelSchema, sentenceBuilderModelSchema, listeningTimelineModelSchema] as const;
+export const conversationMapModelSchema = echoSceneSchemaForKind("conversation_map", "echo-06", conversationStateSchema, CONVERSATION_MISCONCEPTIONS);
+export const storySequenceModelSchema = echoSceneSchemaForKind("story_sequence", "echo-07", storyStateSchema, STORY_MISCONCEPTIONS);
+export const ECHO_MODEL_SCHEMAS = [aacBoardModelSchema, directionSceneModelSchema, semanticMapModelSchema, sentenceBuilderModelSchema, listeningTimelineModelSchema, conversationMapModelSchema, storySequenceModelSchema] as const;
 export const echoModelSchema = z.union(ECHO_MODEL_SCHEMAS);
 export const echoTeachingSegmentSchema = z.object({ version: z.literal("teaching-segment/v1"), segmentId: text(80), domain: z.literal("communication"), model: echoModelSchema }).strict();
 export type EchoSceneModel = z.infer<typeof echoModelSchema>;

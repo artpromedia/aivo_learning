@@ -14,11 +14,12 @@ export function generateEchoLanguageSegment(spec: EchoLanguageSpec, options: { s
   });
   const guided = task(spec.guided, "together");
   const fresh = task(spec.fresh, "new-scene");
-  const strategy = { direction_scene: "I ask for the missing information", semantic_map: "I compare the word meanings", sentence_builder: "I arrange the words to show the intended meaning", listening_timeline: "I check the captioned sources before choosing a meaning" }[kind];
-  const demoCaption = `${strategy}: “${message(spec.demo)}”.`;
+  const strategy = { direction_scene: "I ask for the missing information", semantic_map: "I compare the word meanings", sentence_builder: "I arrange the words to show the intended meaning", listening_timeline: "I check the captioned sources before choosing a meaning", conversation_map: "For this chosen goal, I add a message linked to my partner's turn", story_sequence: "I check how the events, details and audience fit this plan" }[kind];
+  const demoAnswer = message(spec.demo);
+  const demoCaption = `${strategy}: “${demoAnswer}”${/[.!?]$/.test(demoAnswer) ? "" : "."}`;
   const demoCopy = JSON.stringify([spec.demo.state, spec.demo.target, spec.demo.why, demoCaption]).toLowerCase();
   if ((options.avoid ?? []).some(token => token.trim() && demoCopy.includes(token.trim().toLowerCase()))) return null;
-  const family = { direction_scene: "echo-02", semantic_map: "echo-03", sentence_builder: "echo-04", listening_timeline: "echo-05" }[kind];
+  const family = { direction_scene: "echo-02", semantic_map: "echo-03", sentence_builder: "echo-04", listening_timeline: "echo-05", conversation_map: "echo-06", story_sequence: "echo-07" }[kind];
   const result = echoTeachingSegmentSchema.safeParse({
     version: "teaching-segment/v1", segmentId: options.segmentId, domain: "communication",
     model: {

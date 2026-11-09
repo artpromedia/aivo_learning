@@ -9,7 +9,7 @@ import { ECHO_TOPIC_MAP, generateEchoTeachingSegment } from "../../../../../../.
 
 vi.mock("next-intl", () => ({ useTranslations: () => (key: string) => key }));
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-it.each(["aivo.speech.k.two-symbol-messages", "ccss.ela.k.sl.3", "asha.speech.k.vocabulary", "asha.speech.1.grammar", "ccss.ela.2.sl.2"])("renders and guides %s through a fresh unscored turn", skillId => {
+it.each(["aivo.speech.k.two-symbol-messages", "ccss.ela.k.sl.3", "asha.speech.k.vocabulary", "asha.speech.1.grammar", "ccss.ela.2.sl.2", "asha.school.prag.repair", "asha.school.narr.story"])("renders and guides %s through a fresh unscored turn", skillId => {
   const row = ECHO_TOPIC_MAP.find(r => r.skillId === skillId)!;
   const segment = generateEchoTeachingSegment(row.kind!, row.spec!, { segmentId: "web" })!;
   const onDone = vi.fn();
@@ -25,6 +25,7 @@ it.each(["aivo.speech.k.two-symbol-messages", "ccss.ela.k.sl.3", "asha.speech.k.
   textButton("allSteps"); expect(host.textContent).toContain(segment.model.beats[1]!.caption); textButton("backToPlayer");
   click("[data-testid=echo-next]"); click("[data-testid=echo-next]");
   click("[data-testid=echo-choice-0]"); expect(onDone).not.toHaveBeenCalled();
+  if (row.family === "echo-06" || row.family === "echo-07") expect(host.querySelector("[data-testid=echo-response]")?.textContent).toContain(segment.model.guided.choices[0]!.label);
   click("[data-testid=echo-choice-1]"); click("[data-testid=echo-guided-next]");
   textButton("noItIsNot"); textButton("showWhy"); click("[data-testid=echo-next]");
   click("[data-testid=echo-choice-1]"); click("[data-testid=echo-guided-next]");
@@ -35,5 +36,10 @@ it.each(["aivo.speech.k.two-symbol-messages", "ccss.ela.k.sl.3", "asha.speech.k.
   textButton("spoken"); expect(host.textContent).toContain("noRecording");
   textButton("practised"); expect(host.textContent).toContain("participation");
   expect(onDone).toHaveBeenCalledTimes(1);
+  if (row.family === "echo-06" || row.family === "echo-07") {
+    textButton("watchAgain"); click("[data-testid=echo-next]"); click("[data-testid=echo-next]"); textButton("skipTogether");
+    expect(host.textContent).toContain(segment.model.misconception.prompt);
+    expect(onDone).toHaveBeenCalledTimes(1);
+  }
   act(() => root.unmount()); host.remove();
 });
