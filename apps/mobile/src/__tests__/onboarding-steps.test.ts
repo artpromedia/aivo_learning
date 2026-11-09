@@ -158,6 +158,13 @@ test("(c) the contributors step reuses the invite+require saga with discipline +
   assert.match(contributorsSrc, /sagaOutcome\(/, "HTTP 207 results must be classified by the shared sagaOutcome");
   assert.match(contributorsSrc, /outcome\.kind === "partial" \? t\("invitePartial"\)/, "only a true partial shows the retry copy");
   assert.match(contributorsSrc, /thub\(outcome\.denialKey\)/, "a plan/policy refusal must show the denial copy, not the partial copy");
+  assert.match(
+    contributorsSrc,
+    /denialUpgradePrompt\(outcome\.denialKey, form\.role, outcome\.recommendedPlanId\)[\s\S]*kind: "upgrade"/,
+    "a role the plan doesn't include must become the upgrade prompt, not an error",
+  );
+  assert.match(contributorsSrc, /resolveDeepRoute\("parent", \["billing", "upgrade"\]/, "the upgrade CTA must route to Billing's upgrade intent");
+  assert.match(contributorsSrc, /onPress=\{\(\) => goUpgrade\(invite\.prompt\.plan\)\}/);
   assert.match(contributorsSrc, /buildSagaPayload/, "payload must come from the shared, unit-tested builder");
 });
 

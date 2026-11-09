@@ -1,6 +1,6 @@
 import * as React from "react";
 import { View, Text, TextInput, StyleSheet } from "react-native";
-import { C, FONT, useSizeClass } from "@mobile/theme";
+import { C, FONT, colorWithAlpha, useSizeClass } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { TeamMember, TeamEntitlements, CollaborationSeatRole, Learner } from "@mobile/shared";
 import type { BaselineReadiness, BaselineReadinessEntry } from "@/lib/api";
@@ -15,7 +15,8 @@ import { useTranslations } from "@mobile/i18n";
 import { RequirementChip, EvidenceStateBadge } from "@mobile/components/ReadinessKit";
 import { initialsFor } from "@mobile/presentation";
 import { consequencePreviewFor, entryForMember, isOrgSource } from "@/lib/readiness/model";
-import { sagaOutcome } from "@/lib/invites/send-outcome";
+import { denialUpgradePrompt, inviteUpgradePrompt, sagaOutcome, type InviteUpgradePrompt } from "@/lib/invites/send-outcome";
+import { resolveDeepRoute } from "@mobile/routeParity";
 import { orgLabelKeyFor, parseDueDateInput } from "@mobile/lib/readinessDisplay";
 import { ParentPressable as Pressable, ParentResultBoundary, ParentResultPanel, resultState, type ParentResult, ParentCard } from "@mobile/components/mobile-parent";
 import { MobileConnectionBanner, MobileButton } from "@mobile/components/mobile-foundation";
@@ -55,6 +56,7 @@ export function CareTeam({ tablet, sizeClass }: { tablet?: boolean; sizeClass?: 
   const tstep = useTranslations("parent.careTeam.step");
   const tct = useTranslations("parent.careTeam");
   const thub = useTranslations("team.hub");
+  const tseats = useTranslations("team.seats");
   // Learner in context, else the guardian's ACTIVE learner.
   //
   // The nav registry lists Care team as a learner-scoped parent destination, so
@@ -96,6 +98,29 @@ export function CareTeam({ tablet, sizeClass }: { tablet?: boolean; sizeClass?: 
   const readiness = readinessRes.status === "success" ? readinessRes.data ?? null : null;
   const seat = ent.data?.roles?.[role as CollaborationSeatRole] ?? null;
   const seatBlocked = ent.status === "success" && seat ? !seat.allowed : false;
+  // A role the plan doesn't include is an upgrade prompt into Billing, never
+  // an error (web team-hub parity): from the seat snapshot, or from a send the
+  // server refused (pinned to the role it was refused for).
+  const [sendUpgrade, setSendUpgrade] = React.useState<(InviteUpgradePrompt & { role: string }) | null>(null);
+  const seatUpgrade =
+    seatBlocked && seat && ent.data?.sponsorshipType !== "enterprise"
+      ? inviteUpgradePrompt({
+          role,
+          recommendedPlanId: seat.recommendedPlanId,
+          subscriptionInactive: seat.denialReason === "subscription_inactive",
+        })
+      : null;
+  const upgrade = seatUpgrade ?? (sendUpgrade?.role === role ? sendUpgrade : null);
+  const goUpgrade = (plan: string) => {
+    // Same ?learnerId&plan contract as web /parent/billing/upgrade, resolved
+    // through the parity table so Billing's useRouteIntent preselects both.
+    const resolved = resolveDeepRoute("parent", ["billing", "upgrade"], {
+      query: { learnerId: id, plan },
+      source: "internal_link",
+    });
+    if (resolved?.status === "match") navigate(resolved.intent.screen, { intent: resolved.intent });
+    else setScreen("billing");
+  };
   const roleLabel = t(ROLES.find((rr) => rr.id === role)?.labelKey ?? "roleTeacher");
   const SEAT_ROLES: CollaborationSeatRole[] = ["parent", "caregiver", "therapist", "teacher"];
   const occupied = (rs: { activeCount: number; pendingReservedCount: number; suspendedCount: number }) =>
@@ -124,6 +149,7 @@ export function CareTeam({ tablet, sizeClass }: { tablet?: boolean; sizeClass?: 
       return;
     }
     setDueError(false);
+    setSendUpgrade(null);
     setSending(true);
     // Invite-and-require composition (ADR 0014): one saga creates/reuses the
     // invitation AND anchors the baseline requirement, idempotent per leg.
@@ -138,9 +164,12 @@ export function CareTeam({ tablet, sizeClass }: { tablet?: boolean; sizeClass?: 
     setSending(false);
     if (outcome.kind === "failed") { flash(t("inviteFailed")); return; }
     if (outcome.kind === "denied") {
-      // Plan/policy refusal: nothing was created. Re-read the seat snapshot,
-      // which may have moved under us.
-      flash(thub(outcome.denialKey));
+      // Plan/policy refusal: nothing was created. A role an upgrade would add
+      // becomes the upgrade prompt; anything else keeps its denial copy. Re-read
+      // the seat snapshot, which may have moved under us.
+      const prompt = denialUpgradePrompt(outcome.denialKey, role, outcome.recommendedPlanId);
+      if (prompt) setSendUpgrade({ ...prompt, role });
+      else flash(thub(outcome.denialKey));
       ent.reload();
       return;
     }
@@ -297,16 +326,22 @@ export function CareTeam({ tablet, sizeClass }: { tablet?: boolean; sizeClass?: 
               <Text style={s.fieldError} testID="care-team-invite-error" accessibilityLiveRegion="polite">{t("dueInvalid")}</Text>
             ) : null}
 
-            {seatBlocked ? (
-              <View style={s.seatBlocked} accessibilityLiveRegion="polite">
-                <Text style={s.seatBlockedText}>
-                  {ent.data?.sponsorshipType === "enterprise"
-                    ? t("seatsNoneOrg", { role: roleLabel })
-                    : seat?.recommendedPlanId
-                      ? t("seatsUpgrade", { role: roleLabel, plan: seat.recommendedPlanId })
-                      : t("seatsFull", { role: roleLabel })}
-                </Text>
+            {upgrade ? (
+              <View style={s.upgrade} testID="care-team-invite-upgrade" accessibilityLiveRegion="polite">
+                <Text style={s.upgradeText}>{tseats(upgrade.messageKey, { role: roleLabel.toLowerCase() })}</Text>
+                <MobileButton testID="care-team-invite-upgrade-cta" label={tseats("upgrade.cta")} onPress={() => goUpgrade(upgrade.plan)} />
               </View>
+            ) : null}
+            {seatBlocked ? (
+              upgrade ? null : (
+                <View style={s.seatBlocked} accessibilityLiveRegion="polite">
+                  <Text style={s.seatBlockedText}>
+                    {ent.data?.sponsorshipType === "enterprise"
+                      ? t("seatsNoneOrg", { role: roleLabel })
+                      : t("seatsFull", { role: roleLabel })}
+                  </Text>
+                </View>
+              )
             ) : (
               <View style={{ marginTop: 12 }}>
                 <MobileButton testID="care-team-invite-send" label={sending ? tstep("sending") : t("sendInvite")} icon="messages" onPress={send} />
@@ -573,6 +608,8 @@ const s = StyleSheet.create({
   seatCount: { fontSize: 12, fontFamily: FONT.adultExtraBold, color: C.ink },
   seatBlocked: { marginTop: 12, borderWidth: 1, borderColor: C.warnBorderPeach, backgroundColor: C.warnWashPeach, borderRadius: 8, paddingHorizontal: 14, paddingVertical: 11 },
   seatBlockedText: { color: C.warnInk, fontFamily: FONT.adultBold, fontSize: 12, lineHeight: 18 },
+  upgrade: { marginTop: 12, gap: 10, borderWidth: 1, borderColor: colorWithAlpha(C.teal, 0.35), backgroundColor: C.tealWash, borderRadius: 8, paddingHorizontal: 14, paddingVertical: 12 },
+  upgradeText: { color: C.ink, fontFamily: FONT.adultBold, fontSize: 13, lineHeight: 19 },
   label: { fontFamily: FONT.adultExtraBold, fontSize: 12, color: C.ink2, marginTop: 15, marginBottom: 9 },
   role: { flexDirection: "row", alignItems: "center", gap: 11, borderWidth: 1, borderColor: C.border, borderRadius: 8, padding: 12 },
   roleActive: { borderColor: C.actionBg, backgroundColor: C.actionBg },

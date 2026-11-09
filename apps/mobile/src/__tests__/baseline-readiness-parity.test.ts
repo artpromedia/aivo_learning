@@ -275,6 +275,11 @@ test("(f) CareTeam joins the canonical readiness and invites through the saga wi
   assert.match(sendSrc, /sagaOutcome\(/);
   assert.match(sendSrc, /outcome\.kind === "partial"[\s\S]*invitePartialRetry/);
   assert.match(sendSrc, /outcome\.kind === "denied"[\s\S]*thub\(outcome\.denialKey\)/);
+  // …unless an upgrade would add the role: then it is the upgrade prompt
+  // (into Billing), never an error flash.
+  assert.match(sendSrc, /denialUpgradePrompt\(outcome\.denialKey, role, outcome\.recommendedPlanId\)[\s\S]*setSendUpgrade\(/);
+  assert.match(careTeamSrc, /testID="care-team-invite-upgrade"[\s\S]*goUpgrade\(upgrade\.plan\)/);
+  assert.match(careTeamSrc, /resolveDeepRoute\("parent", \["billing", "upgrade"\]/);
   assert.ok(!sendSrc.includes(".partial"), "a raw partial flag must not decide the invite copy");
   // Seat gating unchanged.
   assert.match(careTeamSrc, /seatBlocked \?/);

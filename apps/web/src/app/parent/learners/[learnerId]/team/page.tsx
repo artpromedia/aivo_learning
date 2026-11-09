@@ -5,7 +5,7 @@ import * as React from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useErrorText } from "@/lib/errors/useErrorText";
-import { GraduationCap, HeartHandshake, Brain, Send, Check, Bell, LockKeyhole, UserCheck, Clock, Ban, X, Users, type LucideIcon } from "lucide-react";
+import { GraduationCap, HeartHandshake, Brain, Send, Check, Bell, LockKeyhole, UserCheck, Clock, Ban, X, Users, ArrowUpCircle, type LucideIcon } from "lucide-react";
 import type { TeamMember, CollaborationSeatRole } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
@@ -19,7 +19,13 @@ import type { BaselineReadiness } from "@/lib/api";
 import { contributorRows, entryForMember } from "@/lib/readiness/model";
 import { mapContributorRow, memberStatusInputs } from "@/lib/journey/contributor-row";
 import { conflictValues, type InformantConflictWire } from "@/lib/api/wire/family";
-import { inviteSendDenialKey, type InviteSendDenialKey } from "@/lib/invites/send-outcome";
+import {
+  denialUpgradePrompt,
+  inviteSendDenialKey,
+  inviteUpgradePrompt,
+  type InviteSendDenialKey,
+  type InviteUpgradePrompt,
+} from "@/lib/invites/send-outcome";
 import { ContributorStatusPills } from "@/components/brain/state-kit";
 import { ContributionMeta } from "@/components/team/ContributionMeta";
 import { RequirementChip } from "@/components/parent/readiness/RequirementChip";
@@ -98,6 +104,9 @@ export default function TeamHubPage() {
   const [email, setEmail] = React.useState("");
   const [sentMsg, setSentMsg] = React.useState<string | null>(null);
   const [sendErr, setSendErr] = React.useState<string | null>(null);
+  // A send the plan refused but an upgrade would allow — shown as an upgrade
+  // prompt, never as an error. Pinned to the role it was refused for.
+  const [sendUpgrade, setSendUpgrade] = React.useState<(InviteUpgradePrompt & { role: TeamRole }) | null>(null);
   const [sending, setSending] = React.useState(false);
   const [reminded, setReminded] = React.useState<Record<string, boolean>>({});
   const [removing, setRemoving] = React.useState<TeamMember | null>(null);
@@ -107,6 +116,16 @@ export default function TeamHubPage() {
   // confirmed snapshot).
   const seat = ent.status === "success" ? (ent.data?.roles?.[role as CollaborationSeatRole] ?? null) : null;
   const seatBlocked = seat ? !seat.allowed : false;
+  const isEnterprise = ent.data?.sponsorshipType === "enterprise";
+  const seatUpgrade =
+    seatBlocked && seat && !isEnterprise
+      ? inviteUpgradePrompt({
+          role,
+          recommendedPlanId: seat.recommendedPlanId,
+          subscriptionInactive: seat.denialReason === "subscription_inactive",
+        })
+      : null;
+  const upgrade = seatUpgrade ?? (sendUpgrade?.role === role ? sendUpgrade : null);
 
   React.useEffect(() => {
     if (team.status === "success") setMembers(team.data ?? []);
@@ -121,12 +140,16 @@ export default function TeamHubPage() {
     }
     setSendErr(null);
     setSentMsg(null);
+    setSendUpgrade(null);
     setSending(true);
     const res = await api.sendInvite({ learnerId, inviteeEmail: addr, role });
     setSending(false);
     if (res.status !== "success") {
       const denial = inviteDenialKey(res.error);
-      setSendErr(denial ? t(denial) : errorText(res.error, tc("states.errorTitle")));
+      const recommendedPlanId = (res.error?.details as { recommendedPlanId?: unknown } | undefined)?.recommendedPlanId;
+      const prompt = denial ? denialUpgradePrompt(denial, role, recommendedPlanId) : null;
+      if (prompt) setSendUpgrade({ ...prompt, role });
+      else setSendErr(denial ? t(denial) : errorText(res.error, tc("states.errorTitle")));
       // A denial may mean seat usage moved under us — re-read the snapshot.
       if (denial) ent.reload();
       return;
@@ -244,22 +267,40 @@ export default function TeamHubPage() {
           </button>
         </div>
 
-        {/* Seat-blocked guidance — shown only after a server-confirmed snapshot
-            (never a dead button without explanation). */}
-        {seatBlocked && seat && (
-          <div className="mt-3 flex flex-wrap items-center gap-2 rounded-md border border-amber-200 bg-amber-50 px-3.5 py-2.5  font-semibold text-amber-800">
-            <span>{ts("full.title", { role: tr(role).toLowerCase() })}</span>
-            {ent.data?.sponsorshipType !== "enterprise" && seat.recommendedPlanId && (
-              <button
-                type="button"
-                onClick={() => goUpgrade(seat.recommendedPlanId, role)}
-                className="rounded-md bg-amber-600 px-2.5 py-1  font-extrabold text-white hover:bg-amber-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700"
-              >
-                {ts("upgrade.cta")}
-              </button>
-            )}
-            {ent.data?.sponsorshipType === "enterprise" && <span>{ts("enterprise.contactAdmin")}</span>}
+        {/* A role the plan doesn't include (from the server-confirmed seat
+            snapshot, or a send the server refused) is an upgrade prompt that
+            routes to the per-learner upgrade — never an error. */}
+        {upgrade ? (
+          <div
+            role="status"
+            data-testid="team-invite-upgrade"
+            className="mt-3 flex flex-wrap items-center gap-2.5 rounded-md border border-action/20 bg-action/5 px-3.5 py-2.5 font-semibold text-ink"
+          >
+            <ArrowUpCircle className="size-4 shrink-0 text-action" aria-hidden />
+            <span className="min-w-0 flex-1">{ts(upgrade.messageKey, { role: tr(role).toLowerCase() })}</span>
+            <button
+              type="button"
+              data-testid="team-invite-upgrade-cta"
+              onClick={() => goUpgrade(upgrade.plan, role)}
+              className="rounded-md bg-action px-3 py-1.5 font-extrabold text-white hover:bg-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
+            >
+              {ts("upgrade.cta")}
+            </button>
           </div>
+        ) : (
+          /* Seat-blocked guidance with no upgrade path — shown only after a
+             server-confirmed snapshot (never a dead button without explanation). */
+          seatBlocked &&
+          seat && (
+            <div className="mt-3 flex flex-wrap items-center gap-2 rounded-md border border-amber-200 bg-amber-50 px-3.5 py-2.5  font-semibold text-amber-800">
+              <span>{ts("full.title", { role: tr(role).toLowerCase() })}</span>
+              {isEnterprise ? (
+                <span>{ts("enterprise.contactAdmin")}</span>
+              ) : (
+                <span>{ts("full.replaceHint", { role: tr(role).toLowerCase() })}</span>
+              )}
+            </div>
+          )
         )}
 
         {sentMsg && (

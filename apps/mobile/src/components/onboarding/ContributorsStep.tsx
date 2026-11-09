@@ -1,6 +1,6 @@
 import * as React from "react";
 import { View, Text, Pressable, TextInput, StyleSheet } from "react-native";
-import { C, FONT, RADIUS, TARGET } from "@mobile/theme";
+import { C, FONT, RADIUS, TARGET, colorWithAlpha } from "@mobile/theme";
 import { Icon } from "@mobile/icons";
 import { useTranslations } from "@mobile/i18n";
 import { api } from "@mobile/shared";
@@ -13,7 +13,9 @@ import {
   isValidInviteEmail,
   type ContributorInviteForm,
 } from "@/lib/onboarding/contributor-step";
-import { sagaOutcome } from "@/lib/invites/send-outcome";
+import { denialUpgradePrompt, sagaOutcome, type InviteUpgradePrompt } from "@/lib/invites/send-outcome";
+import { useApp } from "@mobile/AppContext";
+import { resolveDeepRoute } from "@mobile/routeParity";
 import { journeyRoleFor } from "@/lib/journey/roles";
 import { RoleBadge } from "@mobile/components/journey/JourneyChips";
 import { parseDueDateInput } from "@mobile/lib/readinessDisplay";
@@ -37,7 +39,9 @@ import { MobileButton } from "@mobile/components/mobile-foundation";
  *   - HTTP 207 partial keeps the form values. A requirement-leg failure shows
  *     the honest retry copy (re-sending completes the saga idempotently); an
  *     invitation-leg plan/policy refusal shows the team.hub denial copy —
- *     nothing was created, so it is never called a half-finished invite.
+ *     nothing was created, so it is never called a half-finished invite. A
+ *     role the plan doesn't include (e.g. a teacher on Free) is instead an
+ *     upgrade prompt routing to Billing — never an error.
  */
 
 const ROLE_ICONS: Record<string, string> = { parent: "learners", teacher: "students", caregiver: "shield", therapist: "brain" };
@@ -54,7 +58,8 @@ type SendState =
   | { kind: "idle" }
   | { kind: "sending" }
   | { kind: "sent"; text: string }
-  | { kind: "error"; text: string };
+  | { kind: "error"; text: string }
+  | { kind: "upgrade"; prompt: InviteUpgradePrompt; role: string };
 
 export function ContributorsStep({
   learnerId,
@@ -69,6 +74,19 @@ export function ContributorsStep({
   const tr = useTranslations("team.roles");
   const tct = useTranslations("mobile.pages.careTeam");
   const thub = useTranslations("team.hub");
+  const tseats = useTranslations("team.seats");
+  const { navigate, setScreen } = useApp();
+
+  // Web /parent/billing/upgrade?learnerId&plan parity: Billing's
+  // useRouteIntent preselects the learner and the plan that adds the role.
+  const goUpgrade = (plan: string) => {
+    const resolved = resolveDeepRoute("parent", ["billing", "upgrade"], {
+      query: { learnerId, plan },
+      source: "internal_link",
+    });
+    if (resolved?.status === "match") navigate(resolved.intent.screen, { intent: resolved.intent });
+    else setScreen("billing");
+  };
 
   // The one legal starting state: nothing required, nothing pre-toggled.
   const [form, setForm] = React.useState<ContributorInviteForm>(() => emptyInviteForm());
@@ -107,6 +125,11 @@ export function ContributorsStep({
     if (outcome.kind !== "complete") {
       // The form KEEPS its values: a true partial completes idempotently on
       // retry; a denial needs a different role or plan first.
+      const prompt = outcome.kind === "denied" ? denialUpgradePrompt(outcome.denialKey, form.role, outcome.recommendedPlanId) : null;
+      if (prompt) {
+        setInvite({ kind: "upgrade", prompt, role: form.role });
+        return;
+      }
       const text =
         outcome.kind === "denied" ? thub(outcome.denialKey) : outcome.kind === "partial" ? t("invitePartial") : t("inviteFailed");
       setInvite({ kind: "error", text });
@@ -305,6 +328,17 @@ export function ContributorsStep({
       {invite.kind === "error" ? (
         <Text style={s.error} accessibilityLiveRegion="polite">{invite.text}</Text>
       ) : null}
+      {invite.kind === "upgrade" ? (
+        <View style={s.upgrade} testID="onboarding-contributors-upgrade" accessibilityLiveRegion="polite">
+          <Text style={s.upgradeText}>{tseats(invite.prompt.messageKey, { role: tr(invite.role).toLowerCase() })}</Text>
+          <MobileButton
+            testID="onboarding-contributors-upgrade-cta"
+            label={tseats("upgrade.cta")}
+            variant="outline"
+            onPress={() => goUpgrade(invite.prompt.plan)}
+          />
+        </View>
+      ) : null}
 
       {/* Continue / skip — the system minimum: "just you" is always enough. */}
       <View style={{ marginTop: 18 }}>
@@ -349,6 +383,8 @@ const s = StyleSheet.create({
   sentRow: { flexDirection: "row", alignItems: "center", gap: 7, marginTop: 12, backgroundColor: C.successWash, borderWidth: 1, borderColor: C.successBorder, borderRadius: RADIUS.row, paddingHorizontal: 13, paddingVertical: 10 },
   sentText: { flex: 1, color: C.successInk, fontFamily: FONT.adultBold, fontSize: 14 },
   error: { color: C.dangerInk, fontFamily: FONT.adultBold, fontSize: 13, marginTop: 12 },
+  upgrade: { gap: 10, marginTop: 12, backgroundColor: C.warmSoftBg, borderWidth: 1, borderColor: colorWithAlpha(C.actionBg, 0.25), borderRadius: RADIUS.row, paddingHorizontal: 13, paddingVertical: 12 },
+  upgradeText: { color: C.slateInk, fontFamily: FONT.adultBold, fontSize: 14, lineHeight: 19 },
   skipBtn: { alignItems: "center", padding: 14, minHeight: TARGET.min, justifyContent: "center" },
   skipText: { fontFamily: FONT.adultBold, fontSize: 14, color: C.slateMuted },
 });

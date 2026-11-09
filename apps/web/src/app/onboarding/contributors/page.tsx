@@ -20,7 +20,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ArrowRight, Check, GraduationCap, HeartHandshake, Brain, Loader2, UserPlus, Users, type LucideIcon } from "lucide-react";
+import { ArrowRight, ArrowUpCircle, Check, GraduationCap, HeartHandshake, Brain, Loader2, UserPlus, Users, type LucideIcon } from "lucide-react";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
@@ -35,7 +35,7 @@ import {
   type ContributorInviteForm,
   type ContributorSuggestion,
 } from "@/lib/onboarding/contributor-step";
-import { sagaOutcome, type SagaOutcome } from "@/lib/invites/send-outcome";
+import { denialUpgradePrompt, sagaOutcome, type InviteUpgradePrompt, type SagaOutcome } from "@/lib/invites/send-outcome";
 import { officialRecordStationUrl } from "@/lib/onboarding/official-record-station";
 import { journeyRoleFor } from "@/lib/journey/roles";
 import { RoleBadge } from "@/components/journey";
@@ -56,7 +56,8 @@ type SendState =
   | { kind: "idle" }
   | { kind: "sending" }
   | { kind: "sent"; text: string }
-  | { kind: "error"; text: string; upgradePlan?: string | null };
+  | { kind: "error"; text: string }
+  | { kind: "upgrade"; prompt: InviteUpgradePrompt; role: string };
 
 export default function ContributorsStepPage() {
   const t = useTranslations("parent.careTeam.step");
@@ -98,10 +99,12 @@ export default function ContributorsStepPage() {
   }, [router, learnerId, name]);
 
   /** A failed saga send → honest copy: a plan/policy refusal is a denial
-   * (nothing was created), never the "one step didn't finish" partial. */
-  const failureState = (outcome: Exclude<SagaOutcome, { kind: "complete" }>): SendState => {
+   * (nothing was created), never the "one step didn't finish" partial — and a
+   * role an upgrade would add is an upgrade prompt, not an error. */
+  const failureState = (outcome: Exclude<SagaOutcome, { kind: "complete" }>, role: string): SendState => {
     if (outcome.kind === "denied") {
-      return { kind: "error", text: thub(outcome.denialKey), upgradePlan: outcome.recommendedPlanId };
+      const prompt = denialUpgradePrompt(outcome.denialKey, role, outcome.recommendedPlanId);
+      return prompt ? { kind: "upgrade", prompt, role } : { kind: "error", text: thub(outcome.denialKey) };
     }
     return { kind: "error", text: outcome.kind === "partial" ? t("invitePartial") : t("inviteFailed") };
   };
@@ -119,7 +122,7 @@ export default function ContributorsStepPage() {
     if (outcome.kind !== "complete") {
       // The form keeps its values: a true partial completes idempotently on
       // retry; a denial needs the parent to change role or plan first.
-      setInvite(failureState(outcome));
+      setInvite(failureState(outcome, form.role));
       return;
     }
     setInvite({ kind: "sent", text: form.required ? t("invitedRequired", { email }) : t("invited", { email }) });
@@ -145,7 +148,7 @@ export default function ContributorsStepPage() {
           ),
         );
         if (outcome.kind !== "complete") {
-          setContinueState(failureState(outcome));
+          setContinueState(failureState(outcome, s.role));
           return;
         }
         setSuggestions((cur) => cur.map((x) => (x.memberId === s.memberId ? { ...x, selected: false } : x)));
@@ -397,19 +400,31 @@ export default function ContributorsStepPage() {
             {invite.kind === "error" && (
               <span role="alert" className="text-sm font-bold text-red-700">
                 {invite.text}
-                {invite.upgradePlan && <UpgradeLink learnerId={learnerId} plan={invite.upgradePlan} label={tseats("upgrade.cta")} />}
               </span>
             )}
           </div>
+          {invite.kind === "upgrade" && (
+            <UpgradePrompt
+              learnerId={learnerId}
+              plan={invite.prompt.plan}
+              text={tseats(invite.prompt.messageKey, { role: tr(invite.role).toLowerCase() })}
+              cta={tseats("upgrade.cta")}
+            />
+          )}
         </section>
 
         {continueState.kind === "error" && (
           <p role="alert" className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-bold text-red-700">
             {continueState.text}
-            {continueState.upgradePlan && (
-              <UpgradeLink learnerId={learnerId} plan={continueState.upgradePlan} label={tseats("upgrade.cta")} />
-            )}
           </p>
+        )}
+        {continueState.kind === "upgrade" && (
+          <UpgradePrompt
+            learnerId={learnerId}
+            plan={continueState.prompt.plan}
+            text={tseats(continueState.prompt.messageKey, { role: tr(continueState.role).toLowerCase() })}
+            cta={tseats("upgrade.cta")}
+          />
         )}
 
         <div className="mt-7 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-end">
@@ -503,13 +518,22 @@ function DueDateField({
   );
 }
 
-function UpgradeLink({ learnerId, plan, label }: { learnerId: string; plan: string; label: string }) {
+/** A role the learner's plan doesn't include → which plan adds it + the per-learner upgrade (never an error). */
+function UpgradePrompt({ learnerId, plan, text, cta }: { learnerId: string; plan: string; text: string; cta: string }) {
   return (
-    <Link
-      href={`/parent/billing/upgrade?learnerId=${encodeURIComponent(learnerId)}&plan=${encodeURIComponent(plan)}`}
-      className="ml-2 underline underline-offset-2"
+    <div
+      role="status"
+      data-testid="contributors-invite-upgrade"
+      className="mt-4 flex flex-wrap items-center gap-3 rounded-lg border border-action/20 bg-action/5 px-4 py-3 text-sm font-semibold text-ink"
     >
-      {label}
-    </Link>
+      <ArrowUpCircle className="size-4 shrink-0 text-action" aria-hidden />
+      <span className="min-w-0 flex-1">{text}</span>
+      <Link
+        href={`/parent/billing/upgrade?learnerId=${encodeURIComponent(learnerId)}&plan=${encodeURIComponent(plan)}`}
+        className="rounded-md bg-action px-3 py-1.5 font-extrabold text-white hover:bg-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
+      >
+        {cta}
+      </Link>
+    </div>
   );
 }

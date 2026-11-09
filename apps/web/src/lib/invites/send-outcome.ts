@@ -34,6 +34,61 @@ export function inviteSendDenialKey(code: unknown): InviteSendDenialKey | undefi
     : undefined;
 }
 
+/** Consumer plans an upgrade prompt may target — Enterprise is contract-provisioned, never self-serve. */
+export type UpgradePlanId = "pro" | "premium";
+
+/** `team.seats.*` copy for a care-team role the learner's plan does not (yet) admit. */
+export type InviteUpgradeMessageKey =
+  | "upgrade.toPro"
+  | "upgrade.toPremium"
+  | "upgrade.secondParentPremium"
+  | "errors.LEARNER_RELATIONSHIP_SUBSCRIPTION_INACTIVE";
+
+export interface InviteUpgradePrompt {
+  plan: UpgradePlanId;
+  messageKey: InviteUpgradeMessageKey;
+}
+
+/**
+ * A care-team role the plan does not include (e.g. a teacher on Free, a second
+ * parent below Premium) is an UPGRADE PROMPT, not an error: the parent is
+ * told which plan adds it and routed to the per-learner upgrade. Null when no
+ * consumer plan admits the role — Premium already full, an Enterprise
+ * contract/org routing (the server never recommends a consumer plan there) —
+ * so those keep their plain denial copy.
+ */
+export function inviteUpgradePrompt(input: {
+  role: string;
+  recommendedPlanId: unknown;
+  subscriptionInactive?: boolean;
+}): InviteUpgradePrompt | null {
+  const plan = input.recommendedPlanId;
+  if (plan !== "pro" && plan !== "premium") return null;
+  if (input.subscriptionInactive) return { plan, messageKey: "errors.LEARNER_RELATIONSHIP_SUBSCRIPTION_INACTIVE" };
+  if (input.role === "parent" && plan === "premium") return { plan, messageKey: "upgrade.secondParentPremium" };
+  return { plan, messageKey: plan === "pro" ? "upgrade.toPro" : "upgrade.toPremium" };
+}
+
+const PLAN_DENIALS: ReadonlySet<InviteSendDenialKey> = new Set([
+  "denySeatLimit",
+  "denyRoleNotIncluded",
+  "denySubscriptionInactive",
+]);
+
+/** A send denial → its upgrade prompt; scope/org refusals never become one. */
+export function denialUpgradePrompt(
+  denialKey: InviteSendDenialKey,
+  role: string,
+  recommendedPlanId: unknown,
+): InviteUpgradePrompt | null {
+  if (!PLAN_DENIALS.has(denialKey)) return null;
+  return inviteUpgradePrompt({
+    role,
+    recommendedPlanId,
+    subscriptionInactive: denialKey === "denySubscriptionInactive",
+  });
+}
+
 /**
  * What a saga response means for the parent. Only a REQUIREMENT-leg failure is
  * a true partial (the invite exists, the requirement anchor did not land); an

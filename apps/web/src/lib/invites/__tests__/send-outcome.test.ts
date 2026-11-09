@@ -3,8 +3,16 @@
  * denial (nothing was created), only a requirement-leg failure is a true
  * partial, and every family-svc denial code maps to team.hub copy.
  */
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
 import { describe, it, expect } from "vitest";
-import { inviteSendDenialKey, sagaOutcome } from "../send-outcome";
+import {
+  denialUpgradePrompt,
+  inviteSendDenialKey,
+  inviteUpgradePrompt,
+  sagaOutcome,
+  type InviteUpgradeMessageKey,
+} from "../send-outcome";
 
 describe("saga outcome → parent-facing state", () => {
   const skipped = { ok: false, error: "skipped_invitation_failed", retryable: true };
@@ -82,5 +90,68 @@ describe("invite send-denial codes", () => {
     expect(inviteSendDenialKey("toString")).toBeUndefined();
     expect(inviteSendDenialKey(409)).toBeUndefined();
     expect(inviteSendDenialKey(undefined)).toBeUndefined();
+  });
+});
+
+describe("plan denial → upgrade prompt (never an error)", () => {
+  it("a role the Free plan excludes routes to the recommended plan", () => {
+    expect(inviteUpgradePrompt({ role: "teacher", recommendedPlanId: "pro" })).toEqual({ plan: "pro", messageKey: "upgrade.toPro" });
+    expect(inviteUpgradePrompt({ role: "caregiver", recommendedPlanId: "premium" })).toEqual({
+      plan: "premium",
+      messageKey: "upgrade.toPremium",
+    });
+  });
+
+  it("a second parent is offered Premium with the dedicated copy", () => {
+    expect(inviteUpgradePrompt({ role: "parent", recommendedPlanId: "premium" })).toEqual({
+      plan: "premium",
+      messageKey: "upgrade.secondParentPremium",
+    });
+  });
+
+  it("a lapsed paid plan routes back to that plan with reactivation copy", () => {
+    expect(inviteUpgradePrompt({ role: "teacher", recommendedPlanId: "pro", subscriptionInactive: true })).toEqual({
+      plan: "pro",
+      messageKey: "errors.LEARNER_RELATIONSHIP_SUBSCRIPTION_INACTIVE",
+    });
+  });
+
+  it("no consumer recommendation (Premium full, Enterprise, unknown) is not an upgrade", () => {
+    expect(inviteUpgradePrompt({ role: "teacher", recommendedPlanId: null })).toBeNull();
+    expect(inviteUpgradePrompt({ role: "teacher", recommendedPlanId: "enterprise" })).toBeNull();
+    expect(inviteUpgradePrompt({ role: "teacher", recommendedPlanId: undefined })).toBeNull();
+  });
+
+  it("only plan denials become prompts — scope and org routing keep their denial copy", () => {
+    expect(denialUpgradePrompt("denyRoleNotIncluded", "therapist", "pro")).toEqual({ plan: "pro", messageKey: "upgrade.toPro" });
+    expect(denialUpgradePrompt("denySeatLimit", "parent", "premium")).toEqual({
+      plan: "premium",
+      messageKey: "upgrade.secondParentPremium",
+    });
+    expect(denialUpgradePrompt("denySubscriptionInactive", "teacher", "premium")?.messageKey).toBe(
+      "errors.LEARNER_RELATIONSHIP_SUBSCRIPTION_INACTIVE",
+    );
+    expect(denialUpgradePrompt("denyOrgAssignment", "teacher", "pro")).toBeNull();
+    expect(denialUpgradePrompt("denyNotAllowed", "teacher", "pro")).toBeNull();
+    expect(denialUpgradePrompt("denySeatLimit", "teacher", null)).toBeNull();
+  });
+
+  it("every prompt key resolves in every locale catalog (team.seats)", () => {
+    const keys: InviteUpgradeMessageKey[] = [
+      "upgrade.toPro",
+      "upgrade.toPremium",
+      "upgrade.secondParentPremium",
+      "errors.LEARNER_RELATIONSHIP_SUBSCRIPTION_INACTIVE",
+    ];
+    const dir = join(__dirname, "../../../../messages");
+    const catalogs = readdirSync(dir).filter((f) => f.endsWith(".json"));
+    expect(catalogs.length).toBeGreaterThanOrEqual(10);
+    for (const file of catalogs) {
+      const seats = (JSON.parse(readFileSync(join(dir, file), "utf8")) as { team: { seats: Record<string, unknown> } }).team.seats;
+      for (const key of [...keys, "upgrade.cta"]) {
+        const value = key.split(".").reduce<unknown>((node, part) => (node as Record<string, unknown> | undefined)?.[part], seats);
+        expect(typeof value, `${file} team.seats.${key}`).toBe("string");
+      }
+    }
   });
 });
