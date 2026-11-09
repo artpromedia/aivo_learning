@@ -1,0 +1,31 @@
+import * as React from "react";
+import { act, fireEvent, render } from "@testing-library/react-native";
+import { EchoTeachingStudio } from "../index";
+import type { TeachingStudioNativeProps } from "../../../../TeachingStudioNative";
+import { ECHO_TOPIC_MAP, generateEchoTeachingSegment } from "../../../../../../../../packages/lesson-shell/src/teaching/domains/echo";
+
+jest.mock("@mobile/i18n", () => ({ useTranslations: () => (key: string) => key }));
+it("renders AAC and guides through a fresh unscored turn", async () => {
+  const row = ECHO_TOPIC_MAP.find(r => r.skillId === "aivo.speech.k.two-symbol-messages")!;
+  const segment = generateEchoTeachingSegment("aac_board", row.spec!, { segmentId: "native" })!;
+  const onDone = jest.fn();
+  const props = { segment, interestSlug: null, large: true, awaitingNext: false, onDone } as unknown as TeachingStudioNativeProps;
+  const api = render(<EchoTeachingStudio {...props} />);
+  await act(async () => {});
+  expect(api.getByTestId("echo-scene")).toBeTruthy();
+  fireEvent.press(api.getByTestId("echo-next")); fireEvent.press(api.getByTestId("echo-next"));
+  fireEvent.press(api.getByTestId("echo-choice-0")); expect(onDone).not.toHaveBeenCalled();
+  fireEvent.press(api.getByTestId("echo-choice-1")); fireEvent.press(api.getByTestId("echo-guided-next"));
+  fireEvent.press(api.getByText("noItIsNot")); fireEvent.press(api.getByText("showWhy")); fireEvent.press(api.getByTestId("echo-next"));
+  fireEvent.press(api.getByTestId("echo-choice-1")); fireEvent.press(api.getByTestId("echo-guided-next"));
+  expect(onDone).not.toHaveBeenCalled();
+  fireEvent.press(api.getByText("readyToPractice")); fireEvent.press(api.getByText("readyToPractice"));
+  expect(onDone).toHaveBeenCalledTimes(1); expect(onDone).toHaveBeenCalledWith();
+  fireEvent.press(api.getByText("practice"));
+  fireEvent.press(api.getByText("spoken"));
+  expect(api.getByText("noRecording")).toBeTruthy();
+  fireEvent.press(api.getByText("practised"));
+  expect(api.getByText("participation")).toBeTruthy();
+  expect(onDone).toHaveBeenCalledTimes(1);
+  api.unmount();
+});

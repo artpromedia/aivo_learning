@@ -1,0 +1,52 @@
+export const ECHO_MODEL_KINDS = ["aac_board", "direction_scene", "semantic_map", "sentence_builder", "listening_timeline", "conversation_map", "story_sequence", "sound_contrast", "phrase_contour", "message_composer"] as const;
+export type EchoModelKind = typeof ECHO_MODEL_KINDS[number];
+export const ECHO_FAMILIES = ["echo-01", "echo-02", "echo-03", "echo-04", "echo-05", "echo-06", "echo-07", "echo-08", "echo-09", "echo-10"] as const;
+export type EchoFamilyId = typeof ECHO_FAMILIES[number];
+export const AAC_MISCONCEPTIONS = ["spoken_only_counts", "request_vs_comment", "core_word_order", "message_detail_mismatch"] as const;
+export type AacMisconception = typeof AAC_MISCONCEPTIONS[number];
+export type CommunicationFunction = "request" | "refuse" | "comment" | "question" | "greeting" | "repair";
+export interface AacState {
+  cells: { id: string; word: string; category: "core" | "fringe" | "social" | "question" }[];
+  selected: string[];
+  situation: string;
+  goal: { function: CommunicationFunction; words: string[] };
+}
+export function aacMessage(state: AacState): string {
+  return state.selected.map(id => state.cells.find(cell => cell.id === id)?.word ?? "").join(" ").trim();
+}
+export function aacFunction(state: AacState): CommunicationFunction {
+  const message = aacMessage(state).toLowerCase();
+  if (/^(no|stop|all done|not now)( |$)/.test(message)) return "refuse";
+  if (/^(who|what|where|when|why|how|is|can)( |$)/.test(message)) return "question";
+  if (/^(hello|hi|goodbye)( |$)/.test(message)) return "greeting";
+  if (/^(i mean|not that|let me show)( |$)/.test(message)) return "repair";
+  if (/^(want|more|go|help|please|i want|i need)( |$)/.test(message)) return "request";
+  return "comment";
+}
+export function aacFitsGoal(task: AacState, response: AacState): boolean {
+  return aacFunction(response) === task.goal.function &&
+    aacMessage(response) === task.goal.words.join(" ");
+}
+interface EchoEngine {
+  message: (state: unknown) => string;
+  satisfies: (task: unknown, response: unknown) => boolean;
+  claim: (state: unknown) => boolean;
+}
+const ECHO_ENGINES: Partial<Record<EchoModelKind, EchoEngine>> = {
+  aac_board: {
+    message: state => aacMessage(state as AacState),
+    satisfies: (task, response) => aacFitsGoal(task as AacState, response as AacState),
+    claim: state => aacFitsGoal(state as AacState, state as AacState),
+  },
+};
+export function echoMessage(kind: EchoModelKind, state: unknown): string {
+  const engine = ECHO_ENGINES[kind];
+  if (!engine) throw new Error(`Unsupported Echo engine: ${kind}`);
+  return engine.message(state);
+}
+export function echoChoiceSatisfies(kind: EchoModelKind, task: unknown, choice: { state?: unknown }): boolean {
+  return !!choice.state && (ECHO_ENGINES[kind]?.satisfies(task, choice.state) ?? false);
+}
+export function echoClaimHolds(kind: EchoModelKind, state: unknown): boolean {
+  return ECHO_ENGINES[kind]?.claim(state) ?? false;
+}
