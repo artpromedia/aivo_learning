@@ -58,6 +58,8 @@ describe("compass timeline models", () => {
     expect(d.schedule.map(t => [t.startText, t.finishText])).toEqual([["8:00", "8:20"], ["8:35", "9:00"], ["8:00", "8:10"], ["8:20", "8:35"]]);
     expect(d).toMatchObject({ finishTime: 540, totalMinutes: 60, bufferMinutes: -10, fits: false, latestStart: 470, latestStartText: "7:50" });
     expect(timelineAnswer({ ...raw, derived: d }, "buffer")).toBe("10 minutes late");
+    expect(timelineAnswer({ ...raw, deadline: 541, derived: d }, "buffer")).toBe("1 minute left");
+    expect(timelineAnswer({ ...raw, deadline: 539, derived: d }, "buffer")).toBe("1 minute late");
     expect(deriveTimeline({ ...raw, deadline: 540 })).toMatchObject({ bufferMinutes: 0, fits: true });
     expect(deriveTimeline({ ...raw, breaks: [], tasks: [raw.tasks[0]!] }).finishText).toBe("8:20");
     expect(formatCompassClock(520)).toBe("8:40");

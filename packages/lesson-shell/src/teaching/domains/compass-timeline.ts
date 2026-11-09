@@ -36,7 +36,7 @@ export function timelineAnswer(s: TimelineState, ask: string): string {
   const d = deriveTimeline(s);
   switch (ask) {
     case "finish_time": return d.finishText;
-    case "buffer": return d.bufferMinutes < 0 ? `${-d.bufferMinutes} minutes late` : `${d.bufferMinutes} minutes left`;
+    case "buffer": return `${Math.abs(d.bufferMinutes)} ${Math.abs(d.bufferMinutes) === 1 ? "minute" : "minutes"} ${d.bufferMinutes < 0 ? "late" : "left"}`;
     case "latest_start": return d.latestStartText;
     default: throw new Error("Unknown timeline question");
   }
