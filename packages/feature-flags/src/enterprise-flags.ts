@@ -133,6 +133,12 @@ export const ENTERPRISE_FLAG_ENV_VARS = {
   // Default OFF. Disabling stops new bindings only; already-bound sessions
   // keep scoring, drafts and receipts (work is preserved).
   taskSupportBinding: "AIVO_FEATURE_TASK_SUPPORT_BINDING",
+  // teaching-program/v1: target-bound teaching programs (explain → worked
+  // model → guided → reteach → fresh independent check) become eligible in
+  // lesson selection, realized per learner from the governed interest
+  // decision. Rollout gate, default OFF: OFF serves the registered authored
+  // rotation exactly as before; sessions already served keep their lesson.
+  teachingPrograms: "AIVO_FEATURE_TEACHING_PROGRAMS",
   // P8 whole-learner HEALTH and SEL content (Harmony HAR-* and Vigor VIG-*
   // families) — the release gate. Default OFF everywhere: learning-svc
   // serves no health/SEL task to any tenant, whatever the district's
@@ -398,6 +404,7 @@ export function resolveEnterpriseFlags(
     offlineLearningPackages: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.offlineLearningPackages, false),
     learnerVoice: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.learnerVoice, false),
     taskSupportBinding: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.taskSupportBinding, false),
+    teachingPrograms: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.teachingPrograms, false),
     wholeLearnerHealthSel: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.wholeLearnerHealthSel, false),
     iepCanonicalCutover: readBooleanFromSource(
       source,
@@ -1054,6 +1061,16 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
     label: "Task-understanding & expression support binding",
     description:
       "learning-svc lesson-shell prepare (task-support@v1). ON: one APPROVED domain item (NOVA-WP / LANG-SENT / LANG-TENSE) whose alignment matches the lesson's own skill code, subject, grade band and reviewed target language is bound into the lesson, scored per dimension. OFF (default): nothing new is bound; sessions already bound keep their drafts, supports and receipts. Unapproved (in_review) items never bind regardless of this flag.",
+    surface: "ux",
+    riskBand: "medium",
+    defaultValue: false,
+  },
+  teachingPrograms: {
+    key: "teachingPrograms",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.teachingPrograms,
+    label: "Teaching-first programs (teaching-program/v1)",
+    description:
+      "learning-svc lesson-shell prepare. ON: a compiled teaching program whose canonical target is the learner's validated objective (e.g. Nova unit fractions, 3.NF.A.1) is selected first and realized for the learner's qualified interest context via tutor-svc's interest constraint engine. OFF (default): teaching-program templates are not eligible and the authored rotation serves unchanged; sessions already served keep their lesson, state and receipts.",
     surface: "ux",
     riskBand: "medium",
     defaultValue: false,

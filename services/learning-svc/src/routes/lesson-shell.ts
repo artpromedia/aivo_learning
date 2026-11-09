@@ -18,6 +18,7 @@
  * The lesson script + shell state live in lesson_sessions.session_data under
  * the `lessonShell` key, so all existing session reads/rollups keep working.
  */
+import { realizeTeachingForLearner } from "../services/teaching-personalization.js";
 import { createHash } from "node:crypto";
 import { coLearningPracticeForStep } from "../services/co-learning/practice.js";
 import { FastifyInstance } from "fastify";
@@ -66,6 +67,7 @@ import {
   type AnswerResult,
   classifyPracticeEvidence,
   composeLesson,
+  teachingPracticeFor,
   deriveAdaptationProfile,
   subjectAggregateMastery,
   detectHomeworkTutor,
@@ -115,6 +117,7 @@ import {
   type RenderProfile,
   type ResponseMethod,
   type Step,
+  type PracticeGuidedReason,
   type TutorAdaptationProfile,
   scoreTaskSupportAttempt,
   scorerUnavailableReceipt,
@@ -330,6 +333,7 @@ import {
   explainerAdultRollupForSession,
   getExplainerForSession,
   lessonExplainersEnabledForTenant,
+  teachingProgramsEnabledForTenant,
   recordExplainerEvent,
 } from "../services/lesson-explainer.js";
 import { explainerEventRequestSchema, type LessonExplainerDescriptor } from "@aivo/lesson-media";
@@ -2929,6 +2933,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             },
           }
         : selectLesson({
+        // teaching-program/v1 rollout gate (per tenant, default OFF).
+        teachingPrograms: await teachingProgramsEnabledForTenant(db, tenantId),
         tutorSlug,
         adaptation,
         mode,
@@ -3448,6 +3454,30 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           effectiveSkillCode,
           adaptation.difficultyBand,
         );
+
+      // teaching-program/v1 (B7/I7): a teaching-program template is
+      // recompiled for THIS learner's qualified context — the theme decision
+      // comes from tutor-svc's interest constraint engine (never the request
+      // body), and the objective, items and keys never change with it. A
+      // failed decision serves the qualified neutral realization, honestly
+      // recorded; the receipt carries safe identities only.
+      if (template.teaching) {
+        const realized = await realizeTeachingForLearner({
+          template,
+          tenantId,
+          learnerId,
+          tutorSlug,
+          enrolledGrade: adaptation.gradeLevel ?? null,
+          log: request.log,
+        });
+        if (realized) {
+          template = realized.template;
+          provenance = {
+            ...provenance,
+            qualityGateResult: mergeServeExtras(provenance.qualityGateResult, { teachingRealization: realized.receipt }),
+          };
+        }
+      }
 
       // BX01: capture the SERVED template's graph-skill annotation for
       // conformance below and for the completion fold (persisted with the
@@ -4663,7 +4693,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           ? taskAttempt.practice
           : (await practiceEvidenceFor(tx, sessionId, lesson, step)) ??
           (isItemExposed(prior, step.id) ? { mode: "guided" as const, reason: "answer_exposed_by_support" as const } : null) ??
-          (await coLearningPracticeForStep(tx, sessionId, step.id));
+          (await coLearningPracticeForStep(tx, sessionId, step.id)) ??
+          // teaching-program/v1: a guided-phase task is guided practice by design.
+          teachingPracticeFor(step);
         const appliedRaw = applyAnswer({
           state: prior,
           lesson,
@@ -7196,7 +7228,7 @@ type TaskLadderOutcome = {
 
 interface TaskAttempt {
   outcome: TaskLadderOutcome;
-  practice: { mode: "guided"; reason: "worked_example_narrated" | "worked_example_served" | "answer_exposed_by_support" | "adult_co_learning" | "task_support_assistance" } | null;
+  practice: { mode: "guided"; reason: PracticeGuidedReason } | null;
   receipt: TaskEvidenceReceipt;
   validity: { validity: "valid" | "inconclusive" | "unscored"; reasonCode: string | null; countsTowardMastery: boolean };
   /** Assistance the verdict itself delivers (targeted feedback, a reveal), for the ledger. */

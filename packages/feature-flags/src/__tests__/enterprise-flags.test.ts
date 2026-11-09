@@ -123,6 +123,8 @@ describe("resolveEnterpriseFlags", () => {
       householdDiscountPolicy: true,
       // task-support@v1 binding: dark until approved content is qualified.
       taskSupportBinding: false,
+      // teaching-program/v1 selection: dark until a tenant opts in.
+      teachingPrograms: false,
       // P8 health/SEL release gate: OFF until the content is signed off.
       wholeLearnerHealthSel: false,
     });
