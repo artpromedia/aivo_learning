@@ -1130,6 +1130,9 @@
           "range": "संभावित सूचकांक: {low}–{high}",
           "interfaces": "प्रक्रिया इंटरफ़ेस",
           "objectState": "ऑब्जेक्ट की स्थिति",
+          "controls": "उदाहरण के नियंत्रण",
+          "uiPreview": "सिम्युलेट की गई प्रतिक्रिया",
+          "accessChecks": "सुगम्यता जाँचें",
           "currentBlock": "अभी का ब्लॉक: {line}"
         },
         "forge": {},

@@ -1130,6 +1130,9 @@
           "range": "候補の添字：{low}〜{high}",
           "interfaces": "手続きのインターフェース",
           "objectState": "オブジェクトの状態",
+          "controls": "模擬コントロール",
+          "uiPreview": "模擬フィードバック",
+          "accessChecks": "アクセシビリティの確認",
           "currentBlock": "今のブロック：{line}"
         },
         "forge": {},

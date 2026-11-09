@@ -1130,6 +1130,9 @@
           "range": "候选索引：{low}–{high}",
           "interfaces": "过程接口",
           "objectState": "对象状态",
+          "controls": "模拟控件",
+          "uiPreview": "模拟反馈",
+          "accessChecks": "无障碍检查",
           "currentBlock": "当前积木：{line}"
         },
         "forge": {},

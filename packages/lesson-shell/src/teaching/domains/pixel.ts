@@ -9,10 +9,11 @@ import { generateBlockEventsModel } from "./pixel-event-generator.js";
 import { generateTextTraceModel } from "./pixel-trace-generator.js";
 import { generateDebugTestModel } from "./pixel-debug-generator.js";
 import { generateDataStructureModel } from "./pixel-structure-generator.js";
+import { generateUiEventFlowModel } from "./pixel-ui-generator.js";
 import { generateModuleContractModel } from "./pixel-module-generator.js";
 import { generateAlgorithmTraceModel } from "./pixel-algorithm-generator.js";
 
-export const PENDING_KINDS: readonly PixelKind[] = PIXEL_KINDS.filter(kind => kind !== "command_grid" && kind !== "block_events" && kind !== "text_trace" && kind !== "debug_test" && kind !== "data_structure" && kind !== "algorithm_trace" && kind !== "module_contract");
+export const PENDING_KINDS: readonly PixelKind[] = PIXEL_KINDS.filter(kind => kind !== "command_grid" && kind !== "block_events" && kind !== "text_trace" && kind !== "debug_test" && kind !== "data_structure" && kind !== "algorithm_trace" && kind !== "module_contract" && kind !== "ui_event_flow");
 
 export function generatePixelSegment(
   rowOrSpec: PixelTopicRow | PixelSpec,
@@ -21,7 +22,7 @@ export function generatePixelSegment(
   if ("status" in rowOrSpec && rowOrSpec.status !== "mapped") return null;
   const spec = "status" in rowOrSpec ? rowOrSpec.spec : rowOrSpec;
   if (PENDING_KINDS.includes(spec.kind)) return null;
-  const model = spec.kind === "module_contract" ? generateModuleContractModel(spec, options.segmentId, options.avoid) : spec.kind === "algorithm_trace" ? generateAlgorithmTraceModel(spec, options.segmentId, options.avoid) : spec.kind === "data_structure" ? generateDataStructureModel(spec, options.segmentId, options.avoid) : spec.kind === "debug_test" ? generateDebugTestModel(spec, options.segmentId, options.avoid) : spec.kind === "text_trace" ? generateTextTraceModel(spec, options.segmentId, options.avoid) : spec.kind === "block_events" ? generateBlockEventsModel(spec, options.segmentId, options.avoid) : generateCommandGridModel(spec, options.segmentId, options.avoid);
+  const model = spec.kind === "ui_event_flow" ? generateUiEventFlowModel(spec, options.segmentId, options.avoid) : spec.kind === "module_contract" ? generateModuleContractModel(spec, options.segmentId, options.avoid) : spec.kind === "algorithm_trace" ? generateAlgorithmTraceModel(spec, options.segmentId, options.avoid) : spec.kind === "data_structure" ? generateDataStructureModel(spec, options.segmentId, options.avoid) : spec.kind === "debug_test" ? generateDebugTestModel(spec, options.segmentId, options.avoid) : spec.kind === "text_trace" ? generateTextTraceModel(spec, options.segmentId, options.avoid) : spec.kind === "block_events" ? generateBlockEventsModel(spec, options.segmentId, options.avoid) : generateCommandGridModel(spec, options.segmentId, options.avoid);
   return model ? { version: "teaching-segment/v1", segmentId: options.segmentId, domain: "coding", model } as unknown as TeachingSegment : null;
 }
 

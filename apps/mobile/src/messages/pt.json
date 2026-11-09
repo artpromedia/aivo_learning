@@ -1130,6 +1130,9 @@
           "range": "Índices candidatos: {low}–{high}",
           "interfaces": "Interfaces de procedimentos",
           "objectState": "Estado do objeto",
+          "controls": "Controles de exemplo",
+          "uiPreview": "Resposta simulada",
+          "accessChecks": "Verificações de acessibilidade",
           "currentBlock": "Bloco atual: {line}"
         },
         "forge": {},

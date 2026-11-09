@@ -3734,6 +3734,9 @@
             "range": "Indices candidats : de {low} à {high}",
             "interfaces": "Interfaces des procédures",
             "objectState": "État de l’objet",
+            "controls": "Commandes de simulation",
+            "uiPreview": "Réponse simulée",
+            "accessChecks": "Vérifications d’accessibilité",
             "currentBlock": "Bloc en cours : {line}"
           },
           "forge": {},

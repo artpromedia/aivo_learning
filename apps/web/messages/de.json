@@ -3734,6 +3734,9 @@
             "range": "Mögliche Indizes: {low}–{high}",
             "interfaces": "Prozedurschnittstellen",
             "objectState": "Objektzustand",
+            "controls": "Simulierte Bedienelemente",
+            "uiPreview": "Simulierte Rückmeldung",
+            "accessChecks": "Barrierefreiheitsprüfungen",
             "currentBlock": "Aktueller Baustein: {line}"
           },
           "forge": {},

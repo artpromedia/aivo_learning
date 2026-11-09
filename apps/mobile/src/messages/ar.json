@@ -1130,6 +1130,9 @@
           "range": "الفهارس المرشحة: {low}–{high}",
           "interfaces": "واجهات الإجراءات",
           "objectState": "حالة الكائن",
+          "controls": "عناصر تحكم المحاكاة",
+          "uiPreview": "استجابة محاكاة",
+          "accessChecks": "فحوص إمكانية الوصول",
           "currentBlock": "اللبنة الحالية: {line}"
         },
         "forge": {},

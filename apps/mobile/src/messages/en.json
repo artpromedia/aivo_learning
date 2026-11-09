@@ -1130,6 +1130,9 @@
           "range": "Candidate indices: {low}–{high}",
           "interfaces": "Procedure interfaces",
           "objectState": "Object state",
+          "controls": "Fixture controls",
+          "uiPreview": "Simulated feedback",
+          "accessChecks": "Accessibility checks",
           "currentBlock": "Current block: {line}"
         },
         "forge": {},
