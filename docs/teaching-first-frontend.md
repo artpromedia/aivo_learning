@@ -135,11 +135,13 @@ batch 1 into the backend branch:
 
 | # | Backend | Frontend wiring |
 |---|---|---|
-| 1 | Prepare/resume return `teachingVariant`; `teaching_variant_chosen` saves the learner's picture | Web and native: the server picture wins over the client `/learner-interests` read (a client read remains the fallback when the server sends none). A picture change in the studio is posted. |
-| 2 | `teaching_cursor` is durable and returned on resume | Web: `ServerCursorBridge` seeds each studio's sessionStorage cursor from the server and posts cursor moves (every studio that stores `{stage, beat, variant}`). Native: the fraction and math-scene studios take `initialCursor` / `onCursorChange`; other native studios are not synced yet. |
-| 3 | Help-history events, validated and replay-safe | Web bridge posts `teaching_reteach_viewed` and `teaching_skipped` from the studio cursor. **Not posted yet:** `teaching_beat_viewed`, `teaching_guided_attempt` and `teaching_misconception_answered`. These need per-studio calls to `view.teachingEvent(...)`. |
-| 4 | `speak_model_revealed` makes the check answer modelled; taps are `tap_attestation` | Web `SpeakPanel` and native `SpeakCard` post it once when a CHECK step's example is chosen (Hear it / Show the example). |
-| 5 | Unresumable `resumeSessionId` → opt-in `409 resume_unavailable`, else `resumeOutcome` on the fresh lesson | **Not wired:** the shell does not opt in yet, so it still gets a fresh lesson, now labelled `resumeOutcome`. Showing "that lesson can't be resumed" needs copy in the 10 locales. |
+| 1 | Prepare/resume return `teachingVariant`; `teaching_variant_chosen` saves the learner's picture | Delivered for server teaching-program lessons (feature-gated): Web/native seed from `teachingVariant`, hide the picker only when `lesson.teaching` is present, and suppress client interest reads for those lessons. Other lessons retain learner picture choice and post its event. Web in-process prepare does not yet provide the starting picture. |
+| 2 | `teaching_cursor` is durable and returned on resume | Delivered for Web and native studios using `initialCursor` / `onCursorChange`; server cursor is used where supplied. |
+| 3 | Help-history events, validated and replay-safe | Delivered by shared Web/native telemetry providers and Nova reference studios. Events are validated before posting and remain unscored. |
+| 4 | `speak_model_revealed` makes the check answer modelled; taps are `tap_attestation` | Delivered: Web `SpeakPanel` and native `SpeakCard` post the reveal once; answer copy uses only supported response evidence. |
+| 5 | Unresumable `resumeSessionId` → opt-in `409 resume_unavailable`, else `resumeOutcome` on the fresh lesson | Delivered in the Web/mobile shell with reason-specific recovery and a fresh-start action. The Web in-process prepare path does not yet return `resumeOutcome`. |
+| Reviewer queues | Reviewer assignment and review workflows | Not delivered for teaching content. |
+| Content invalidation | Invalidate/review served teaching content after authoring changes | Not delivered. |
 
 The original requests, for reference:
 

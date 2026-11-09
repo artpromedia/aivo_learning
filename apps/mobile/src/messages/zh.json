@@ -1,4 +1,20 @@
 {
+  "teachingRuntime": {
+    "pictureChosenForYou": "已为你选择图片。",
+    "resumeOutcomeNotResumed": "无法继续之前的课程，新的课程已准备好。",
+    "resumeUnavailable": {
+      "title": "无法继续这节课。",
+      "startFresh": "开始新课程",
+      "reason": {
+        "not_found": "找不到已保存的课程。",
+        "completed": "这节课已经完成。",
+        "expired": "已保存的课程已过期。",
+        "ended": "这节课已结束。",
+        "different_tutor": "这节课属于另一位导师。",
+        "different_mode": "这节课是在另一种模式下开始的。"
+      }
+    }
+  },
   "mobileParent": {
     "common": {
       "unavailable": "暂不可用"
@@ -1058,6 +1074,7 @@
   "learner": {
     "lesson": {
       "teaching": {
+        "sceneWorkspace": "{kind}数学工作区：{focus}",
         "domains": {
         "sage": {
           "englishStudy": "英语单词与文字学习",

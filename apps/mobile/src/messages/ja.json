@@ -1,4 +1,20 @@
 {
+  "teachingRuntime": {
+    "pictureChosenForYou": "あなたに合わせて画像を選びました。",
+    "resumeOutcomeNotResumed": "レッスンを再開できなかったため、新しいレッスンを用意しました。",
+    "resumeUnavailable": {
+      "title": "このレッスンは再開できません。",
+      "startFresh": "新しいレッスンを始める",
+      "reason": {
+        "not_found": "保存したレッスンが見つかりません。",
+        "completed": "このレッスンはすでに完了しています。",
+        "expired": "保存したレッスンの期限が切れています。",
+        "ended": "このレッスンは終了しました。",
+        "different_tutor": "このレッスンは別の先生のものです。",
+        "different_mode": "このレッスンは別のモードで始まりました。"
+      }
+    }
+  },
   "mobileParent": {
     "common": {
       "unavailable": "利用できません"
@@ -1058,6 +1074,7 @@
   "learner": {
     "lesson": {
       "teaching": {
+        "sceneWorkspace": "{kind}の数学ワークスペース：{focus}",
         "domains": {
         "sage": {
           "englishStudy": "英語の単語と文字の学習",

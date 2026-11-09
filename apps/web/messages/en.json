@@ -1,4 +1,20 @@
 {
+  "teachingRuntime": {
+    "pictureChosenForYou": "Picture chosen for you.",
+    "resumeOutcomeNotResumed": "We couldn't resume that lesson, so a new one is ready.",
+    "resumeUnavailable": {
+      "title": "That lesson can't be resumed.",
+      "startFresh": "Start a new lesson",
+      "reason": {
+        "not_found": "We couldn't find that saved lesson.",
+        "completed": "That lesson is already complete.",
+        "expired": "That saved lesson has expired.",
+        "ended": "That lesson has ended.",
+        "different_tutor": "That lesson belongs to a different tutor.",
+        "different_mode": "That lesson was started in a different mode."
+      }
+    }
+  },
   "tutorAvailability": {
     "available": "Ready to learn",
     "locked_by_plan": "Ask a grown-up to unlock",
@@ -9862,6 +9878,7 @@
       "learnerJourney": "Learner journey",
       "notRun": "Not run",
       "blockedBackend": "Blocked: backend lesson launch required",
+      "serverProgramGatedOff": "Server teaching program gated off",
       "unavailable": "A teaching segment could not be generated for this topic."
     },
     "assistant": {

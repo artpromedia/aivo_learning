@@ -1229,6 +1229,23 @@ describe("Nova teaching derivation", () => {
     expect(attachTeachingSegments(sage.lesson, { tutorSlug: "sage", templateId: sage.id })).toBe(sage.lesson);
   });
 
+  it("does not attach a second teaching model to the compiled Nova unit-fractions program", () => {
+    const source = getAllTemplates().find((template) => template.id === "nova.unit-fractions.v1")!;
+    expect(source.lesson.teaching?.programId).toBe("nova.unit-fractions");
+    expect(source.lesson.steps.some((step) => step.teachingModel?.mode === "demonstration")).toBe(true);
+    expect(attachTeachingSegments(source.lesson, { tutorSlug: "nova", templateId: source.id })).toBe(source.lesson);
+    expect(source.lesson.steps.every((step) => !step.teaching || Boolean(step.teachingModel))).toBe(true);
+  });
+
+  it("does not attach a teaching segment to a compiled step with a worked model", () => {
+    const source = getAllTemplates().find((template) => template.id === "nova.unit-fractions.v1")!;
+    const modelStepId = source.lesson.steps.find((step) => step.teachingModel)?.id;
+    expect(modelStepId).toBeTruthy();
+    const lesson = { ...source.lesson, teaching: undefined };
+    const attached = attachTeachingSegments(lesson, { tutorSlug: "nova", templateId: source.id });
+    expect(attached.steps.find((step) => step.id === modelStepId)?.teaching).toBeUndefined();
+  });
+
   it("resolves generated Nova lessons from graphSkillIds during shared composition", () => {
     const source = NOVA_TEMPLATES[0]!;
     const lesson = {

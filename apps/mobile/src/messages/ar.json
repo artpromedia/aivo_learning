@@ -1,4 +1,20 @@
 {
+  "teachingRuntime": {
+    "pictureChosenForYou": "اخترنا لك صورة.",
+    "resumeOutcomeNotResumed": "تعذّر استئناف ذلك الدرس، لذا أصبح درس جديد جاهزًا.",
+    "resumeUnavailable": {
+      "title": "لا يمكن استئناف ذلك الدرس.",
+      "startFresh": "ابدأ درسًا جديدًا",
+      "reason": {
+        "not_found": "لم نعثر على ذلك الدرس المحفوظ.",
+        "completed": "اكتمل ذلك الدرس بالفعل.",
+        "expired": "انتهت صلاحية ذلك الدرس المحفوظ.",
+        "ended": "انتهى ذلك الدرس.",
+        "different_tutor": "ذلك الدرس يخص معلّمًا آخر.",
+        "different_mode": "بدأ ذلك الدرس في وضع مختلف."
+      }
+    }
+  },
   "mobileParent": {
     "common": {
       "unavailable": "غير متاح"
@@ -1058,6 +1074,7 @@
   "learner": {
     "lesson": {
       "teaching": {
+        "sceneWorkspace": "مساحة عمل {kind} الرياضية: {focus}",
         "domains": {
         "sage": {
           "englishStudy": "دراسة الكلمات والكتابة بالإنجليزية",

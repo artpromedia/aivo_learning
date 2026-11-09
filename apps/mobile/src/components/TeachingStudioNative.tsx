@@ -9,6 +9,8 @@
  * Geometry and labels come from the shared math engine in @aivo/lesson-shell.
  */
 import * as React from "react";
+import type { TeachingCursorProps } from "@mobile/components/teaching/TeachingTelemetry";
+import { useTeachingTelemetry } from "@mobile/components/teaching/TeachingTelemetry";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import Svg, { Circle, Path, Rect } from "react-native-svg";
 import {
@@ -118,11 +120,12 @@ function ModelNative({ wholes, variant, picked, large }: { wholes: readonly Frac
   );
 }
 
-export interface TeachingStudioNativeProps {
+export interface TeachingStudioNativeProps extends TeachingCursorProps {
   segment: TeachingSegment;
   tutorName: string;
   tutorColor: string;
   interestSlug: string | null;
+  allowPictureChange?: boolean;
   large: boolean;
   awaitingNext: boolean;
   cursorKey?: string | null;
@@ -130,9 +133,6 @@ export interface TeachingStudioNativeProps {
    * teaching-runtime/v1: where the server says the learner was (another
    * device / a restart), used when this app has no in-memory cursor yet.
    */
-  initialCursor?: { stage: string; beat: number; variant?: string | null } | null;
-  /** teaching-runtime/v1: every cursor change, for the durable server cursor. */
-  onCursorChange?: (cursor: { stage: string; beat: number; variant?: string }) => void;
   onDone: () => void;
 }
 
@@ -145,7 +145,8 @@ export function TeachingStudioNative(props: TeachingStudioNativeProps) {
   return <FractionTeachingStudioNative {...props} segment={props.segment as FractionNativeSegment} />;
 }
 
-function FractionTeachingStudioNative({ segment, tutorName, tutorColor, interestSlug, large, awaitingNext, cursorKey, initialCursor, onCursorChange, onDone }: Omit<TeachingStudioNativeProps, "segment"> & { segment: FractionNativeSegment }) {
+function FractionTeachingStudioNative({ segment, tutorName, tutorColor, interestSlug, allowPictureChange = true, large, awaitingNext, cursorKey, initialCursor, onCursorChange, onDone }: Omit<TeachingStudioNativeProps, "segment"> & { segment: FractionNativeSegment }) {
+  const telemetry = useTeachingTelemetry();
   const t = useTranslations("learner.lesson.teaching");
   const model = segment.model;
   const interestVariant = React.useMemo(() => {
@@ -180,6 +181,14 @@ function FractionTeachingStudioNative({ segment, tutorName, tutorColor, interest
   const [result, setResult] = React.useState<"idle" | "right" | "hint">("idle");
   const [fails, setFails] = React.useState(0);
   const [claim, setClaim] = React.useState<"yes" | "no" | null>(null);
+  const activeBeats = cursor.stage === "reteach" ? model.misconception?.reteach ?? [] : model.beats;
+  const activeBeat = activeBeats[cursor.beat];
+  React.useEffect(() => {
+    if (activeBeat) telemetry.beatViewed({ segmentId: segment.segmentId, beat: cursor.beat, beatId: activeBeat.id, stage: cursor.stage });
+  }, [activeBeat, cursor.beat, cursor.stage, segment.segmentId, telemetry]);
+  React.useEffect(() => {
+    if (cursor.stage === "reteach") telemetry.reteachViewed({ segmentId: segment.segmentId });
+  }, [cursor.stage, segment.segmentId, telemetry]);
 
   const copy = variantCopy(model, cursor.variant);
   const say = (text: string) => realizeText(text, copy);
@@ -207,9 +216,9 @@ function FractionTeachingStudioNative({ segment, tutorName, tutorColor, interest
         {t("picture", { label: t(`variant.${cursor.variant}`) })}
         {interestVariant && cursor.variant === interestVariant ? ` · ${t("fromInterests")}` : ""}
       </Text>
-      {model.variants.length > 1 ? <Btn label={t("changePicture")} onPress={() => setThemeOpen((o) => !o)} /> : null}
-      {cursor.variant !== "plain" ? <Btn label={t("usePlain")} onPress={() => setCursor({ variant: "plain" })} testID="teaching-use-plain" /> : null}
-      {themeOpen ? (
+      {allowPictureChange && model.variants.length > 1 ? <Btn label={t("changePicture")} onPress={() => setThemeOpen((o) => !o)} /> : null}
+      {allowPictureChange && cursor.variant !== "plain" ? <Btn label={t("usePlain")} onPress={() => setCursor({ variant: "plain" })} testID="teaching-use-plain" /> : null}
+      {allowPictureChange && themeOpen ? (
         <View style={s.row} accessibilityRole="radiogroup">
           {model.variants.map((v) => (
             <Btn key={v.variant} label={t(`variant.${v.variant}`)} selected={cursor.variant === v.variant} onPress={() => { setCursor({ variant: v.variant }); setThemeOpen(false); }} />
@@ -250,7 +259,7 @@ function FractionTeachingStudioNative({ segment, tutorName, tutorColor, interest
             {last
               ? <Btn primary label={cursor.stage === "model" ? t("yourTurn") : t("tryNewOne")} onPress={leave} testID="teaching-your-turn" />
               : <Btn primary label={t("next")} onPress={() => setCursor({ beat: cursor.beat + 1 })} testID="teaching-next" />}
-            {cursor.stage === "model" && !last ? <Btn label={t("skipToTurn")} onPress={leave} testID="teaching-skip" /> : null}
+            {cursor.stage === "model" && !last ? <Btn label={t("skipToTurn")} onPress={() => { telemetry.skipped({ segmentId: segment.segmentId, stage: "model" }); leave(); }} testID="teaching-skip" /> : null}
           </View>
         </View>
       );
@@ -288,7 +297,9 @@ function FractionTeachingStudioNative({ segment, tutorName, tutorColor, interest
               disabled={picked.length === 0}
               testID="teaching-check"
               onPress={() => {
-                if (isUnitFractionPick(task.parts, picked)) setResult("right");
+                const correct = isUnitFractionPick(task.parts, picked);
+                telemetry.guidedAttempt({ segmentId: segment.segmentId, taskId: task.id, pickedCount: picked.length, correct, hintIndex: correct ? fails : fails + 1 });
+                if (correct) setResult("right");
                 else { setResult("hint"); setFails((f) => f + 1); }
               }}
             />
@@ -309,8 +320,8 @@ function FractionTeachingStudioNative({ segment, tutorName, tutorColor, interest
         <Text style={[s.body, large && s.bodyLarge]}>{say(m.prompt)}</Text>
         <ModelNative wholes={[m.whole]} variant={cursor.variant} large={large} />
         <View style={s.row}>
-          <Btn label={t("yesItIs")} selected={claim === "yes"} onPress={() => setClaim("yes")} testID="teaching-claim-yes" />
-          <Btn label={t("noItIsNot")} selected={claim === "no"} onPress={() => setClaim("no")} testID="teaching-claim-no" />
+          <Btn label={t("yesItIs")} selected={claim === "yes"} onPress={() => { telemetry.misconceptionAnswered({ segmentId: segment.segmentId, claimId: m.id, correct: m.claimHolds }); setClaim("yes"); }} testID="teaching-claim-yes" />
+          <Btn label={t("noItIsNot")} selected={claim === "no"} onPress={() => { telemetry.misconceptionAnswered({ segmentId: segment.segmentId, claimId: m.id, correct: !m.claimHolds }); setClaim("no"); }} testID="teaching-claim-no" />
         </View>
         {claim ? <Text style={correct ? s.right : s.hint} accessibilityLiveRegion="polite" testID="teaching-misconception-feedback">{say(claim === "yes" ? m.feedbackYes : m.feedbackNo)}</Text> : null}
         {claim ? (

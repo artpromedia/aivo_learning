@@ -577,6 +577,17 @@ const batchTwoStateSchema = z.object({
   theorem: z.string().min(1).max(60).optional(),
   axis: z.enum(["x", "y"]).optional(),
   unit: z.string().min(1).max(24).optional(),
+  quantityLabels: z.tuple([z.string().min(1).max(24), z.string().min(1).max(24)]).optional(),
+  tableCounts: z.tuple([
+    z.number().int().nonnegative(),
+    z.number().int().nonnegative(),
+    z.number().int().nonnegative().nullable(),
+    z.number().int().nonnegative().nullable(),
+  ]).optional(),
+  proofSteps: z.array(z.object({
+    statement: z.string().min(1).max(120),
+    reason: z.string().min(1).max(120),
+  }).strict()).max(8).optional(),
   a: z.union([batchTwoNumberSchema, batchTwoVectorSchema, batchTwoMatrixSchema]).optional(),
   b: z.union([batchTwoNumberSchema, batchTwoVectorSchema, batchTwoMatrixSchema]).optional(),
   c: batchTwoNumberSchema.optional(),

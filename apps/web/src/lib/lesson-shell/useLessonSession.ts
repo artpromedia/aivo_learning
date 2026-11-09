@@ -37,6 +37,8 @@ import {
   type TeachingShellEventType,
   type TeachingWire,
   OPT_IN_PREPARE_STATUSES,
+  RESUME_UNAVAILABLE_CODE,
+  RESUME_UNAVAILABLE_REASONS,
   type AgentStatusActionKind,
   type AnswerRequest,
   type AnswerResponse,
@@ -47,6 +49,8 @@ import {
   type ClientLesson as Lesson,
   type LessonExplainerDescriptor,
   type PrepareLessonResponse,
+  type ResumeUnavailable,
+  type ResumeUnavailableReason,
   type TaskBinding,
   type TaskDraftRequest,
   type TaskSupportResumeState,
@@ -175,7 +179,7 @@ export type PrepareResolverErrorCode =
   | "lesson_generation_unavailable"
   | "content_quarantined";
 
-export type LessonSessionErrorCode = "prepare" | "save" | "answer" | PrepareResolverErrorCode;
+export type LessonSessionErrorCode = "prepare" | "save" | "answer" | typeof RESUME_UNAVAILABLE_CODE | PrepareResolverErrorCode;
 
 const PREPARE_RESOLVER_ERROR_CODES: readonly PrepareResolverErrorCode[] = [
   "assignment_not_found",
@@ -192,6 +196,21 @@ export function prepareResolverErrorAction(
 ): "back" | "retry" | null {
   if (code === "lesson_generation_unavailable") return "retry";
   return PREPARE_RESOLVER_ERROR_CODES.includes(code as PrepareResolverErrorCode) ? "back" : null;
+}
+
+function readResumeUnavailable(value: unknown): ResumeUnavailable | null {
+  if (!value || typeof value !== "object") return null;
+  const raw = value as { requestedSessionId?: unknown; reason?: unknown };
+  if (
+    typeof raw.requestedSessionId !== "string" ||
+    typeof raw.reason !== "string" ||
+    !RESUME_UNAVAILABLE_REASONS.includes(raw.reason as ResumeUnavailableReason)
+  ) return null;
+  return {
+    requestedSessionId: raw.requestedSessionId,
+    reason: raw.reason as ResumeUnavailableReason,
+    recovery: { action: "start_fresh" },
+  };
 }
 
 /**
@@ -255,6 +274,10 @@ export interface LessonSessionView {
    * level and claims no measured level. Null for every other serve.
    */
   placementDeferral: PrepareLessonResponse["placementDeferral"] | null;
+  /** teaching-runtime/v1 refusal after opting into resume_unavailable. */
+  resumeUnavailable: ResumeUnavailable | null;
+  /** Fresh-prepare fallback when the server does not return the refusal. */
+  resumeOutcome: PrepareLessonResponse["resumeOutcome"] | null;
   stateContext: Record<string, string | number | null> | null;
   /** The server-decided support plan for this session; null when none was sent. */
   supports: LessonSupportsWire | null;
@@ -1290,6 +1313,8 @@ export function useLessonSession(options: {
   const [status, setStatus] = React.useState<LessonShellStatus>("loading");
   const [systemState, setSystemState] = React.useState<PrepareLessonResponse["status"] | null>(null);
   const [placementDeferral, setPlacementDeferral] = React.useState<PrepareLessonResponse["placementDeferral"] | null>(null);
+  const [resumeUnavailable, setResumeUnavailable] = React.useState<ResumeUnavailable | null>(null);
+  const [resumeOutcome, setResumeOutcome] = React.useState<PrepareLessonResponse["resumeOutcome"] | null>(null);
   const [stateContext, setStateContext] = React.useState<Record<string, string | number | null> | null>(null);
   /** D05 entry provenance progress + entry-resolution error (§16). */
   const [entryProgress, setEntryProgress] = React.useState<{
@@ -1821,6 +1846,8 @@ export function useLessonSession(options: {
     let cancelled = false;
     setStatus("loading");
     setErrorCode(null);
+    setResumeUnavailable(null);
+    setResumeOutcome(null);
     setSummary(null);
     setResume(null);
     setPhase("idle");
@@ -1882,8 +1909,22 @@ export function useLessonSession(options: {
       if (cancelled) return;
       startOptsRef.current = {};
       if (result.status !== "success" || !result.data) {
-        const d = result.error?.details as { code?: string; error?: { code?: string; currentVersion?: number }; currentVersion?: number } | undefined;
+        const d = result.error?.details as {
+          code?: string;
+          error?: { code?: string; currentVersion?: number; resumeUnavailable?: unknown };
+          currentVersion?: number;
+          resumeUnavailable?: unknown;
+        } | undefined;
         const code = d?.code ?? d?.error?.code;
+        if (code === RESUME_UNAVAILABLE_CODE) {
+          const refusal = readResumeUnavailable(d?.resumeUnavailable ?? d?.error?.resumeUnavailable);
+          if (refusal) {
+            setResumeUnavailable(refusal);
+            setErrorCode(RESUME_UNAVAILABLE_CODE);
+            setStatus("error");
+            return;
+          }
+        }
         setStatus("error");
         setErrorCode(
           PREPARE_RESOLVER_ERROR_CODES.includes(code as PrepareResolverErrorCode)
@@ -1919,6 +1960,8 @@ export function useLessonSession(options: {
       // The block is the truth on either served status (a server answering a
       // client that did not opt in sends `ready` with the same block).
       setPlacementDeferral(data.placementDeferral ?? null);
+      setResumeOutcome(data.resumeOutcome ?? null);
+      setResumeUnavailable(null);
       setSessionId(data.sessionId ?? null);
       // How the learner left this session answering (D1). Absent = they never
       // chose, and every step keeps offering exactly what it already offered.
@@ -3177,6 +3220,8 @@ export function useLessonSession(options: {
     status,
     systemState,
     placementDeferral,
+    resumeUnavailable,
+    resumeOutcome,
     stateContext,
     supports,
     reportSupport,

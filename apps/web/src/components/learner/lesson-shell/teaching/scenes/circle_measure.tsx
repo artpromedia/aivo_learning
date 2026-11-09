@@ -1,3 +1,6 @@
-import * as React from "react";
+import { SceneGeometryView } from "./SceneGeometryView";
 import type { BatchTwoSceneProps } from "./sceneTypes";
-export function CircleMeasureScene({state:raw,mini=false}:BatchTwoSceneProps){const s=raw as Record<string,unknown>,r=52,rawAngle=Number(s.b??90),deg=rawAngle>=30&&rawAngle<=360?rawAngle:90,rad=deg*Math.PI/180,x=160+r*Math.cos(rad),y=94-r*Math.sin(rad);return <svg viewBox="0 0 320 180" role="img" aria-label={`Circle with radius and ${deg} degree central angle`} data-testid="circle-measure-scene" className="h-auto w-full"><circle cx="160" cy="94" r={r} fill="#dbeafe" fillOpacity=".5" stroke="#2563eb" strokeWidth="3"/><path d={`M160 94 L212 94 A52 52 0 ${deg>180?1:0} 0 ${x} ${y} Z`} fill="#c4b5fd" stroke="#7c3aed" strokeWidth="2"/><line x1="160" y1="94" x2="212" y2="94" stroke="#dc2626" strokeWidth="3"/><line x1="160" y1="94" x2={x} y2={y} stroke="#7c3aed" strokeWidth="3"/><text x="185" y="85" fontSize={mini?10:12}>r={String(s.a??3)}</text><text x="181" y="117" fontSize="12">{deg}°</text><circle cx="160" cy="94" r="4" fill="#111827"/><text x="160" y="166" textAnchor="middle" fontSize={mini?10:12}>{String(s.focus??"circle measure").replaceAll("_"," ")}</text></svg>}
+
+export function CircleMeasureScene(props: BatchTwoSceneProps) {
+  return <SceneGeometryView kind="circle_measure" {...props} />;
+}
