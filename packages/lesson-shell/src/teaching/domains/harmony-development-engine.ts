@@ -43,10 +43,14 @@ export function goalIssues(s: GoalState): string[] {
   return issues;
 }
 export function goalMessage(s: GoalState): string {
-  const start = s.plan.steps.length ? `start day ${s.plan.steps[0]!.day}` : "no steps";
-  const review = s.plan.checkpoint === null ? "no review" : `review day ${s.plan.checkpoint}`;
-  const recovery = s.recoveryRequired ? s.plan.recoveryDays.length ? `; recovery day ${s.plan.recoveryDays.join(", ")}` : "; no recovery" : "";
-  return `${s.person}: ${start}; ${review}${recovery}`;
+  const start = s.plan.steps.length ? `starts ${goalDate(s.plan.steps[0]!.day)}` : "has no steps";
+  const review = s.plan.checkpoint === null ? "skips the progress check" : `checks progress ${goalDate(s.plan.checkpoint)}`;
+  const recovery = s.recoveryRequired ? s.plan.recoveryDays.length ? ` and rests ${s.plan.recoveryDays.map(goalDate).join(" and ")}` : " and leaves out rest" : "";
+  return `${s.person} ${start}, ${review}${recovery}.`;
+}
+export function goalDate(day: number): string {
+  const weekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+  return `${weekdays[day % 7]}${day >= 7 ? ` in week ${Math.floor(day / 7) + 1}` : ""}`;
 }
 export function goalSatisfies(t: GoalState, r: GoalState): boolean {
   return JSON.stringify([t.person, t.scene, t.goal, t.measure, t.deadline, t.recoveryRequired]) === JSON.stringify([r.person, r.scene, r.goal, r.measure, r.deadline, r.recoveryRequired]) && goalIssues(r).length === 0;

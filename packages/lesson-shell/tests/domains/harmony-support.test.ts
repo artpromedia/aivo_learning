@@ -28,7 +28,7 @@ describe("Harmony support menu", () => {
     const s = supportStateFor(spec.demo);
     expect(fittingStrategies(s)).toEqual(["matched"]);
     expect(supportSatisfies(s, { ...s, selectedId: "matched" })).toBe(true);
-    expect(supportSatisfies(s, { ...s, selectedId: "breathing" })).toBe(false);
+    expect(supportSatisfies(s, { ...s, selectedId: "earn" })).toBe(false);
     expect(supportSatisfies(s, { ...s, selectedId: "unavailable" })).toBe(false);
     expect(supportMessage({ ...s, selectedId: "opt-out" })).toBe(s.optOut);
     expect(supportSatisfies(s, { ...s, scene: "Another context", selectedId: "matched" })).toBe(false);
@@ -59,5 +59,13 @@ describe("Harmony support menu", () => {
   it("rejects empty and malformed strategy sets", () => {
     expect(supportStateSchema.safeParse({ ...supportStateFor(spec.demo), strategies: [] }).success).toBe(false);
     expect(generateHarmonyTeachingSegment("support_menu", { ...spec, guided: null! }, { segmentId: "bad" })).toBeNull();
+  });
+  it("uses plausible support comparisons and names the earned-support misconception", () => {
+    for (const spec of Object.values(HARMONY_SUPPORT_SPECS)) {
+      const segment = generate(spec);
+      expect(segment.model.guided.choices[2]!.misconception).toBe("support_must_be_earned");
+      expect(JSON.stringify(segment)).not.toMatch(/Walk out of school|Run outside alone|Try slow breathing/);
+      expect(segment.model.support).toBe("If there is danger, get a trusted adult now. You do not have to try a tool first.");
+    }
   });
 });

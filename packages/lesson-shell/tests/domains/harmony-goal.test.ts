@@ -19,6 +19,12 @@ describe("Harmony goal plan", () => {
     expect(segment.model.misconception.claimHolds).toBe(harmonyClaimHolds("goal_plan", segment.model.misconception.state));
     expect(JSON.stringify(segment)).not.toMatch(/"(?:score|mastery|credit|rubric)[^"]*"\s*:/i);
     expect(segment.model.practice?.skippable).toBe(true);
+    const copy = [segment.model.beats.map(b => b.caption), segment.model.guided.prompt, segment.model.guided.hints, segment.model.guided.right, segment.model.guided.choices.map(c => c.label), segment.model.misconception.feedbackYes, segment.model.misconception.reteach.map(b => b.caption)];
+    expect(JSON.stringify(copy)).not.toMatch(/day \d|a target of|\. day /);
+    for (const task of [segment.model.guided, segment.model.misconception.fresh]) {
+      expect(task.choices[1]!.label).toMatch(/starts Monday, checks progress/);
+      expect(task.state.plan.recoveryDays).not.toContain(task.state.plan.checkpoint);
+    }
     expect(generateHarmonyTeachingSegment("goal_plan", spec, { segmentId: "avoid", avoid: [spec.demo.goal.toUpperCase()] })).toBeNull();
     expect(generateHarmonyTeachingSegment("goal_plan", spec, { segmentId: "empty", avoid: ["", "unrelated answer"] })).not.toBeNull();
   });

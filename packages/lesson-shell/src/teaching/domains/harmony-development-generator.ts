@@ -1,4 +1,4 @@
-import { SUPPORT_ALLOWANCES, fittingStrategies, supportedStatements, goalIssues, goalMessage, type SupportState, type StrengthState, type GoalState } from "./harmony-development-engine.js";
+import { SUPPORT_ALLOWANCES, fittingStrategies, supportedStatements, goalIssues, goalMessage, goalDate, type SupportState, type StrengthState, type GoalState } from "./harmony-development-engine.js";
 import { harmonyTeachingSegmentSchema, type HarmonySceneModel, type HarmonyTeachingSegment } from "./harmony-model.js";
 import type { HarmonySupportSpec, SupportExample } from "./harmony-support-specs.js";
 import type { HarmonyStrengthSpec, StrengthExample } from "./harmony-strength-specs.js";
@@ -21,7 +21,7 @@ export function supportStateFor(e: SupportExample): SupportState {
     strategies: [
       { id: "matched", label: e.tool, requirements: /ask|show|request/i.test(e.tool) ? ["adult"] : ["materials"], helpsWith: [e.need], mode: e.immediateDanger ? "adult_help" : "other" },
       { id: "unavailable", label: e.blocked, requirements: [e.unavailable], helpsWith: [e.need], mode: "other" },
-      { id: "breathing", label: `Try slow breathing with ${e.person}`, requirements: [], helpsWith: ["a chosen breathing rhythm"], mode: "breathing" },
+      { id: "earn", label: `Finish work before asking for ${e.need}`, requirements: [], helpsWith: ["finishing work first"], mode: "other" },
     ], selectedId: "", fittingIds: [], optOut: `${e.person} may skip this tool or ask for another option.`,
     helpRoute: `${e.person} can ask a trusted adult for help now, without trying a tool first.`, immediateDanger: e.immediateDanger ?? false,
   };
@@ -36,7 +36,7 @@ function supportTask(e: SupportExample, id: string): SupportModel["guided"] {
     choices: [
       { label: e.blocked, state: select("unavailable"), misconception: "any_tool_fits" },
       { label: e.tool, state: select("matched") },
-      { label: `Try slow breathing with ${e.person}`, state: select("breathing"), misconception: "need_does_not_matter" },
+      { label: `Finish work before asking for ${e.need}`, state: select("earn"), misconception: "support_must_be_earned" },
     ], correct: 1,
     hints: [`Check ${e.person}'s need: ${e.need}. ${boundary}`, `Compare ${quote(e.tool)} with ${quote(e.blocked)}: which can ${e.person} use here?`],
     right: `${quote(e.tool)} fits ${e.person}'s request for ${e.need}. ${e.why} ${e.person} may pass or ask a trusted adult now.`,
@@ -67,7 +67,7 @@ export function generateHarmonySupportSegment(spec: HarmonySupportSpec, options:
       fresh: supportTask(spec.fresh, "new-scene"),
     },
     practice: { prompt: `Invent another option for ${e.person}, who wants ${e.need}, or skip. ${e.person} never has to earn a pause.`, modes: ["choose", "typed", "symbols"], skippable: true },
-    support: `For ${e.person}, ${g.person} or ${spec.fresh.person}: if danger is immediate, seek a trusted adult now and follow the local urgent-help route. Tools are optional, not a condition of help.`,
+    support: "If there is danger, get a trusted adult now. You do not have to try a tool first.",
   }, options);
 }
 export function strengthStateFor(e: StrengthExample): StrengthState {
@@ -117,7 +117,7 @@ export function generateHarmonyStrengthSegment(spec: HarmonyStrengthSpec, option
 export function goalStateFor(e: GoalExample): GoalState {
   const s: GoalState = {
     person: e.person, scene: e.scene, goal: e.goal, measure: { unit: e.unit, target: e.target }, deadline: e.deadline, recoveryRequired: e.recovery,
-    plan: { label: "", steps: e.actions.map((action, i) => ({ day: Math.floor(i * e.deadline / e.actions.length), action })), checkpoint: e.checkpoint, support: e.support, recoveryDays: e.recovery ? [Math.floor(e.deadline / 2)] : [] },
+    plan: { label: "", steps: e.actions.map((action, i) => ({ day: Math.floor(i * e.deadline / e.actions.length), action })), checkpoint: e.checkpoint, support: e.support, recoveryDays: e.recovery ? [Array.from({ length: e.deadline }, (_, i) => i).find(d => d !== e.checkpoint && !e.actions.some((_, i) => Math.floor(i * e.deadline / e.actions.length) === d)) ?? 0] : [] },
     planWorks: false, planIssues: [],
   };
   return updateGoalFacts(s);
@@ -129,18 +129,18 @@ function goalAlternatives(e: GoalExample): [GoalState, GoalState, GoalState] {
   const omitted = updateGoalFacts({ ...target, plan: { ...target.plan, checkpoint: e.recovery ? target.plan.checkpoint : null, recoveryDays: [] } });
   return [rushed, target, omitted];
 }
-function planDescription(s: GoalState): string { return s.plan.steps.map(step => `day ${step.day}: ${step.action}`).join("; "); }
+function planDescription(s: GoalState): string { return s.plan.steps.map(step => `${goalDate(step.day)}: ${step.action}`).join(". "); }
 function goalTask(e: GoalExample, id: string): GoalModel["guided"] {
   const [rushed, target, omitted] = goalAlternatives(e);
   return {
-    id, prompt: `${e.scene} ${e.person} plans to ${e.goal}. Track ${e.unit}: ${e.target}. Finish before day ${e.deadline}. Which plan gives ${e.person} steps, a check and help${e.recovery ? ", with recovery time" : ""}?`, state: target,
+    id, prompt: `${e.scene} ${e.person} plans to ${e.goal}. Finish before ${goalDate(e.deadline)}. Which plan gives ${e.person} steps, a check and help${e.recovery ? ", with recovery time" : ""}?`, state: target,
     choices: [
       { label: rushed.plan.label, state: rushed, misconception: "deadline_only" },
       { label: target.plan.label, state: target },
       { label: omitted.plan.label, state: omitted, misconception: e.recovery ? "erase_recovery" : "skip_checkpoint" },
     ], correct: 1,
-    hints: [`For ${e.person}, compare the first step with day ${e.deadline}: ${target.plan.steps[0]!.action}.`, `Look for ${e.person}'s day ${e.checkpoint} review${e.recovery ? ` and recovery on day ${target.plan.recoveryDays[0]}` : ""}. Support: ${e.support}.`],
-    right: `${e.person} will track ${e.unit}, aiming for ${e.target}. ${planDescription(target)}. Review on day ${e.checkpoint}${e.recovery ? `; protect recovery on day ${target.plan.recoveryDays[0]}` : ""}. ${e.support}.`,
+    hints: [`${e.person}'s first step is “${target.plan.steps[0]!.action}”. Does the plan begin before ${goalDate(e.deadline)}?`, `Look for ${e.person}'s progress check ${goalDate(e.checkpoint)}${e.recovery ? ` and rest ${goalDate(target.plan.recoveryDays[0]!)}` : ""}. Help: ${e.support}.`],
+    right: `${e.person}'s finish is to ${e.goal}. ${planDescription(target)}. Check progress ${goalDate(e.checkpoint)}${e.recovery ? `; protect rest ${goalDate(target.plan.recoveryDays[0]!)}` : ""}. ${e.support}.`,
   };
 }
 export function generateHarmonyGoalSegment(spec: HarmonyGoalSpec, options: HarmonyGenerationOptions): HarmonyTeachingSegment | null {
@@ -149,15 +149,15 @@ export function generateHarmonyGoalSegment(spec: HarmonyGoalSpec, options: Harmo
   return finish({
     kind: "goal_plan", family: "har-03", construct: spec.construct,
     beats: [
-      { id: "aim", caption: `${e.scene} I name ${e.person}'s finish: ${e.unit}, with a target of ${e.target} before day ${e.deadline}.`, state: draft },
-      { id: "sequence", caption: `I revise ${e.person}'s plan: ${planDescription(target)}. I review it on day ${e.checkpoint}.`, why: `${e.person}'s first step must come before day ${e.deadline}; the review leaves room to change the next step.`, state: target },
-      { id: "fallback", caption: `${e.person}'s support: ${e.support}.${e.recovery ? ` Recovery stays on day ${target.plan.recoveryDays[0]}; work does not replace it.` : ` ${e.person} can still pause or ask for help.`}`, state: target },
+      { id: "aim", caption: `${e.scene} ${e.person} plans to ${e.goal} before ${goalDate(e.deadline)}.`, state: draft },
+      { id: "sequence", caption: `I revise ${e.person}'s plan. ${planDescription(target)}. I check progress ${goalDate(e.checkpoint)}.`, why: `${e.person} needs time to begin before ${goalDate(e.deadline)}; the check leaves room to change the next step.`, state: target },
+      { id: "fallback", caption: `${e.person}'s support: ${e.support}.${e.recovery ? ` Rest stays on ${goalDate(target.plan.recoveryDays[0]!)}; work does not replace it.` : ` ${e.person} can still pause or ask for help.`}`, state: target },
     ], guided,
     misconception: {
       id: issue, prompt: `${g.person} plans to ${g.goal}. Does this uninterrupted plan work${g.recovery ? " when recovery is required" : " without a review point"}?`, state: wrong, claimHolds: false,
-      feedbackYes: `${g.person} aims to ${g.goal}, but this version ${g.recovery ? "removes the required recovery time" : "has no review before the finish"}. A day ${g.checkpoint} review${g.recovery ? " plus protected recovery" : ""} keeps ${g.person}'s plan adjustable.`,
+      feedbackYes: `${g.person} aims to ${g.goal}, but this version ${g.recovery ? "removes the required recovery time" : "has no review before the finish"}. Checking progress ${goalDate(g.checkpoint)}${g.recovery ? " and protecting rest" : ""} keeps ${g.person}'s plan adjustable.`,
       feedbackNo: `You noticed what ${g.person}'s plan omits: ${g.recovery ? "required recovery" : "a checkpoint"}. To ${g.goal}, ${g.person} needs a workable route, not just a promise to push through.`,
-      reteach: [{ id: "restore", caption: `For ${g.person}, restore the day ${g.checkpoint} review${g.recovery ? ` and day ${guided.choices[1]!.state.plan.recoveryDays[0]} recovery` : ""}. Then use this support: ${g.support}.`, why: `To ${g.goal}, ${g.person} needs a route that preserves these conditions.`, state: guided.choices[1]!.state }],
+      reteach: [{ id: "restore", caption: `For ${g.person}, check progress ${goalDate(g.checkpoint)}${g.recovery ? ` and protect rest ${goalDate(guided.choices[1]!.state.plan.recoveryDays[0]!)}` : ""}. Then use this support: ${g.support}.`, why: `To ${g.goal}, ${g.person} needs a route that preserves these conditions.`, state: guided.choices[1]!.state }],
       fresh: goalTask(spec.fresh, "new-scene"),
     },
     practice: { prompt: `Try another fictional route to ${e.goal}, or skip. Dates can be revised; a missed step is not a judgment of ${e.person}.`, modes: ["choose", "typed", "symbols"], skippable: true },
