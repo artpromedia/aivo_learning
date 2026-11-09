@@ -31,5 +31,5 @@ Relations: 3 total, 0 servable (reviewed). Validation: pass.
 | id | kind | source | target | review |
 |---|---|---|---|---|
 | XD-ELA-MATH-001 | reasoning_strategy | `ccss.ela.3.ri.1` | `ccss.math.3.oa.a.3` | proposed |
-| XD-ELA-SCI-001 | reasoning_strategy | `ccss.ela.3.l.4a` | `aivo.science.3.frame-testable-question` | proposed |
+| XD-ELA-SCI-001 | vocabulary_relation | `ccss.ela.3.l.4a` | `aivo.science.3.frame-testable-question` | proposed |
 | XD-ELA-SCI-002 | reasoning_strategy | `ccss.ela.3.ri.1` | `aivo.science.3.claim-because-evidence` | proposed |

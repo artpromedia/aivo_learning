@@ -30,6 +30,7 @@ import { and, eq, inArray, lt, sql } from "drizzle-orm";
 import { contentReviewAssignments, contentReviewers, learningContentReviews } from "@aivo/db";
 import { REVIEWER_QUALIFICATIONS, type ContentReviewKind, type RequiredReviewGroup, type ReviewableItem, type ReviewerQualification } from "./registry.js";
 import { deriveItemState, loadReviewerSubjects } from "./status.js";
+import { emptyCounts, notifyAssigned, notifyEscalated, notifyExpiringLeases, type NotificationCounts } from "./notifications.js";
 
 export const DEFAULT_LEASE_DAYS = 7;
 export const ESCALATE_AFTER_EXPIRIES = 2;
@@ -43,6 +44,8 @@ export interface ReviewerInput {
   subjectKeys: string[];
   maxOpenAssignments: number;
   active: boolean;
+  /** Where lease notifications go; null → reviewerId if it is an address. */
+  contactEmail: string | null;
 }
 
 export function validateReviewerInput(b: Record<string, any>): ReviewerInput | string[] {
@@ -56,6 +59,8 @@ export function validateReviewerInput(b: Record<string, any>): ReviewerInput | s
   if (b.subjectKeys !== undefined && subjects.length !== (b.subjectKeys?.length ?? -1)) fields.push("subjectKeys");
   const max = b.maxOpenAssignments ?? 5;
   if (!Number.isInteger(max) || max < 1 || max > 100) fields.push("maxOpenAssignments");
+  const contact = b.contactEmail === undefined || b.contactEmail === null || b.contactEmail === "" ? null : b.contactEmail;
+  if (contact !== null && (typeof contact !== "string" || contact.length > 320 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.trim()))) fields.push("contactEmail");
   if (fields.length) return fields;
   return {
     reviewerId: b.reviewerId.trim(),
@@ -65,6 +70,7 @@ export function validateReviewerInput(b: Record<string, any>): ReviewerInput | s
     subjectKeys: subjects,
     maxOpenAssignments: max,
     active: b.active !== false,
+    contactEmail: contact === null ? null : contact.trim(),
   };
 }
 
@@ -81,6 +87,7 @@ export async function upsertReviewer(db: any, input: ReviewerInput, actorUserId:
         subjectKeys: input.subjectKeys,
         maxOpenAssignments: input.maxOpenAssignments,
         active: input.active,
+        contactEmail: input.contactEmail,
         updatedAt: new Date(),
       },
     })
@@ -88,8 +95,13 @@ export async function upsertReviewer(db: any, input: ReviewerInput, actorUserId:
   return row;
 }
 
-/** Expire stale leases; flag escalation once a group's leases expired ESCALATE_AFTER_EXPIRIES times. */
-export async function sweepExpiredAssignments(db: any, now: Date = new Date()): Promise<{ expired: number; escalated: number }> {
+/**
+ * Expire stale leases; flag escalation once a group's leases expired
+ * ESCALATE_AFTER_EXPIRIES times (the flag and its operator notice commit
+ * together); announce leases that end soon (once per lease).
+ */
+export async function sweepExpiredAssignments(db: any, now: Date = new Date()): Promise<{ expired: number; escalated: number; notifications: NotificationCounts }> {
+  const notifications = emptyCounts();
   const expired: Array<Record<string, any>> = await db
     .update(contentReviewAssignments)
     .set({ status: "expired", statusReason: "lease_expired", updatedAt: now })
@@ -110,11 +122,19 @@ export async function sweepExpiredAssignments(db: any, now: Date = new Date()): 
         ),
       );
     if (n >= ESCALATE_AFTER_EXPIRIES) {
-      await db.update(contentReviewAssignments).set({ escalated: true }).where(eq(contentReviewAssignments.id, row.id));
+      const sent = await db.transaction(async (tx: any) => {
+        const [flagged] = await tx.update(contentReviewAssignments).set({ escalated: true }).where(eq(contentReviewAssignments.id, row.id)).returning();
+        return notifyEscalated(tx, flagged, n);
+      });
+      if (sent === "enqueued") notifications.escalated += 1;
+      else notifications.unrouted += 1;
       escalated += 1;
     }
   }
-  return { expired: expired.length, escalated };
+  const soon = await notifyExpiringLeases(db, now);
+  notifications.expiring += soon.expiring;
+  notifications.unrouted += soon.unrouted;
+  return { expired: expired.length, escalated, notifications };
 }
 
 type ReviewerRow = typeof contentReviewers.$inferSelect;
@@ -246,22 +266,27 @@ export async function assignReview(
     if (!chosen) return { status: "no_qualified_reviewer" };
   }
   const [{ n }] = await db.select({ n: sql<number>`count(*)::int` }).from(contentReviewAssignments).where(scope);
-  const rows = await db
-    .insert(contentReviewAssignments)
-    .values({
-      contentKind: input.item.kind,
-      contentKey: input.item.key,
-      contentVersion: input.item.version,
-      contentDigest: input.item.digest,
-      groupId: group.id,
-      reviewerId: chosen.reviewerId,
-      status: "assigned",
-      leaseExpiresAt: new Date(now.getTime() + (input.leaseDays ?? DEFAULT_LEASE_DAYS) * DAY),
-      assignedByUserId: input.actorUserId,
-      attempt: n + 1,
-    })
-    .onConflictDoNothing()
-    .returning();
+  // The lease and its "assigned" notice commit together.
+  const rows: AssignmentRow[] = await db.transaction(async (tx: any) => {
+    const inserted: AssignmentRow[] = await tx
+      .insert(contentReviewAssignments)
+      .values({
+        contentKind: input.item.kind,
+        contentKey: input.item.key,
+        contentVersion: input.item.version,
+        contentDigest: input.item.digest,
+        groupId: group.id,
+        reviewerId: chosen.reviewerId,
+        status: "assigned",
+        leaseExpiresAt: new Date(now.getTime() + (input.leaseDays ?? DEFAULT_LEASE_DAYS) * DAY),
+        assignedByUserId: input.actorUserId,
+        attempt: n + 1,
+      })
+      .onConflictDoNothing()
+      .returning();
+    if (inserted[0]) await notifyAssigned(tx, inserted[0]);
+    return inserted;
+  });
   if (rows.length === 0) {
     // A concurrent assignment won the partial unique index.
     const [winner] = await db.select().from(contentReviewAssignments).where(and(scope, eq(contentReviewAssignments.status, "assigned"))).limit(1);

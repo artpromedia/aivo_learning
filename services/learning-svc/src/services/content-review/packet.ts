@@ -109,7 +109,7 @@ function renderContent(item: ReviewableItem): string[] {
       out.push(`**Credit across subjects:** none (fixed). **Can block the target lesson:** ${c.blocking ? "only as advice to the target's own prerequisite rules" : "no"}`, "");
       if (c.bridge) {
         out.push(`**Bridge shown to the learner — "${c.bridge.title}":** "${c.bridge.learnerCue}"`, "", ...c.bridge.modelChunks.map((t: string, n: number) => `${n + 1}. ${t}`), "");
-        if (c.bridge.tool) out.push(`**Bridge tool:** ${c.bridge.tool.kind.replace(/_/g, " ")} — ${JSON.stringify(c.bridge.tool)}`, "");
+        if (c.bridge.tool) out.push(...bridgeToolLines(c.bridge.tool));
       } else out.push("**Bridge shown to the learner:** none authored yet — this relation will NOT be served until bridge wording is written and reviewed.", "");
       out.push(`**Origin:** ${c.provenance.origin.replace(/_/g, " ")} (${c.provenance.reference})`, "");
       break;
@@ -204,4 +204,26 @@ export function renderReviewPacketMarkdown(items: readonly ReviewableItem[]): st
     );
   });
   return lines.join("\n");
+}
+
+/** The try-it tool as a reviewer reads it: what the learner sees, and the model answer. */
+function bridgeToolLines(tool: any): string[] {
+  const out = [`**Try-it tool (${String(tool.kind).replace(/_/g, " ")}, unscored):** "${tool.instruction}"`, ""];
+  if (tool.kind === "evidence_highlighter") {
+    out.push(`Claim: "${tool.claim}"`, "", ...tool.sentences.map((t: string, i: number) => `${i + 1}. ${t}${tool.supportingIndexes.includes(i) ? " — **supports the claim (model answer)**" : ""}`), "");
+  } else if (tool.kind === "given_unknown_sorter") {
+    const label: Record<string, string> = { given: "what we know", asked: "what is asked", extra: "not needed" };
+    out.push("| Statement | Model answer |", "|---|---|", ...tool.statements.map((st: { text: string; role: string }) => `| ${st.text} | ${label[st.role] ?? st.role} |`), "");
+  } else if (tool.kind === "observation_table") {
+    out.push(
+      `Claim: "${tool.claim}"`,
+      "",
+      `| ${tool.columns.join(" | ")} | Model answer |`,
+      `|${tool.columns.map(() => "---|").join("")}---|`,
+      ...tool.rows.map((r: string[], i: number) => `| ${r.join(" | ")} | ${i === tool.supportingRowIndex ? "**backs the claim**" : ""} |`),
+      "",
+    );
+  }
+  out.push(`Shown after "Check my thinking": "${tool.explanation}"`, "");
+  return out;
 }

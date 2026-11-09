@@ -20,7 +20,7 @@
       },
       {
         "id": "XD-ELA-SCI-001",
-        "kind": "reasoning_strategy",
+        "kind": "vocabulary_relation",
         "source": "ccss.ela.3.l.4a",
         "target": "aivo.science.3.frame-testable-question",
         "review": "proposed"

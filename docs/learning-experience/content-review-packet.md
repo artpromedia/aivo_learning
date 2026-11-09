@@ -42,9 +42,9 @@ Until every listed group has approved an item, the product keeps showing it as *
 14. Expanded-explanation material (narrated to learners): **Expanded explanation material for spark.what-plants-need.v1** (`spark.what-plants-need.v1#explain/1` v1)
 15. Expanded-explanation material (narrated to learners): **Expanded explanation material for chrono.life-long-ago-vs-today.v1** (`chrono.life-long-ago-vs-today.v1#explain/1` v1)
 16. Expanded-explanation material (narrated to learners): **Expanded explanation material for atlas.continents-and-oceans.v1** (`atlas.continents-and-oceans.v1#explain/1` v1)
-17. Cross-domain relation (between two subjects): **reading → mathematics: reasoning strategy (ccss.ela.3.ri.1 → ccss.math.3.oa.a.3)** (`XD-ELA-MATH-001` v1)
-18. Cross-domain relation (between two subjects): **reading → science: reasoning strategy (ccss.ela.3.l.4a → aivo.science.3.frame-testable-question)** (`XD-ELA-SCI-001` v1)
-19. Cross-domain relation (between two subjects): **reading → science: reasoning strategy (ccss.ela.3.ri.1 → aivo.science.3.claim-because-evidence)** (`XD-ELA-SCI-002` v1)
+17. Cross-domain relation (between two subjects): **reading → mathematics: reasoning strategy (ccss.ela.3.ri.1 → ccss.math.3.oa.a.3)** (`XD-ELA-MATH-001` v2)
+18. Cross-domain relation (between two subjects): **reading → science: vocabulary relation (ccss.ela.3.l.4a → aivo.science.3.frame-testable-question)** (`XD-ELA-SCI-001` v2)
+19. Cross-domain relation (between two subjects): **reading → science: reasoning strategy (ccss.ela.3.ri.1 → aivo.science.3.claim-because-evidence)** (`XD-ELA-SCI-002` v2)
 
 ---
 
@@ -1438,7 +1438,7 @@ Answer said aloud: "Europe is the continent" — then: "Check the size: a contin
 
 ## 17. Cross-domain relation (between two subjects): reading → mathematics: reasoning strategy (ccss.ela.3.ri.1 → ccss.math.3.oa.a.3)
 
-`cross_domain_relation` · key `XD-ELA-MATH-001` · version 1 · fingerprint `b347b9923bb9fd54dabaed7bc79ee122bc3873e7f7df7911bbfd5e4894cca296`
+`cross_domain_relation` · key `XD-ELA-MATH-001` · version 2 · fingerprint `491e2d16974361301204af532e854bd1d9c5e125df2902836e3a427daa3d812d`
 
 **Where it is used:** When cross-domain support is enabled for a tenant, a REVIEWED relation may add a short bridge (or a construct-safe support) to the target lesson for a learner whose own source-subject evidence qualifies. It never credits, blocks or demotes; the target's fresh evidence decides whether it helped.
 
@@ -1448,7 +1448,7 @@ Answer said aloud: "Europe is the continent" — then: "Check the size: a contin
 
 **Why these skills connect:** Reuse the learner's successful way of locating what a question asks: in a fresh equal-groups story, separate what quantity is requested from how it will be modeled, without suggesting the operation.
 
-**When it applies:** Observed trouble interpreting task wording while a language-reduced check suggests relevant equal-group knowledge; target evidence insufficient. (source evidence needed: at least 2 independent correct answers within 90 days)
+**When it applies:** Runtime gate (checked): permitted, fresh non-conflicting source evidence, supports pass the target-construct check. Intended, not machine-checked: observed trouble interpreting task wording while a language-reduced check suggests relevant equal-group knowledge. (source evidence needed: at least 2 independent correct answers within 90 days)
 
 **Never applies when:**
 
@@ -1466,7 +1466,23 @@ Answer said aloud: "Europe is the continent" — then: "Check the size: a contin
 
 **Credit across subjects:** none (fixed). **Can block the target lesson:** no
 
-**Bridge shown to the learner:** none authored yet — this relation will NOT be served until bridge wording is written and reviewed.
+**Bridge shown to the learner — "Find what the question asks":** "In reading, you find the exact words that answer a question. In a math story, first find the exact words that say what we need to find."
+
+1. In reading, you point to the sentence that answers the question.
+2. In a math story, point to the sentence that asks the question. It tells what we need to find.
+3. Then find what the story tells us. Some sentences are not needed.
+4. Knowing what is asked comes first. You choose how to solve it after that.
+
+**Try-it tool (given unknown sorter, unscored):** "Sort each sentence: something we know, what we are asked, or not needed."
+
+| Statement | Model answer |
+|---|---|
+| Maya has 4 flower pots. | what we know |
+| The pots are painted blue. | not needed |
+| She plants 6 seeds in each pot. | what we know |
+| How many seeds does Maya plant? | what is asked |
+
+Shown after "Check my thinking": "The question sentence tells what we need to find: how many seeds Maya plants. The number of pots and the seeds in each pot are what we know. The color of the pots does not change the answer. Deciding how to solve it is your next step."
 
 **Origin:** evidence package proposal (PROPOSED-ELA-MATH-001)
 
@@ -1478,6 +1494,7 @@ Answer said aloud: "Europe is the continent" — then: "Check the size: a contin
 - [ ] The target check is a fresh target-domain task scored by the target skill's own evidence statements.
 - [ ] The forbidden inference is correct: no mastery, grade or prerequisite completion moves from the source subject.
 - [ ] Bridge copy (if present) is short, accurate in both subjects, age-appropriate, and never names a difficulty or diagnosis. A relation with no bridge copy can be approved for its semantics but will not be served until copy is authored and reviewed.
+- [ ] The try-it tool (if present) is in the target subject's own terms, its model answer is correct, and it neither reveals the target lesson's own items nor supplies what the target check asks the learner to do (e.g. the operation, the finished question, the supporting row).
 
 ### Sign-off
 
@@ -1524,11 +1541,11 @@ Answer said aloud: "Europe is the continent" — then: "Check the size: a contin
 
 ```json
 {
-  "clientRequestId": "review-XD-ELA-MATH-001-v1-<reviewer>",
+  "clientRequestId": "review-XD-ELA-MATH-001-v2-<reviewer>",
   "contentKind": "cross_domain_relation",
   "contentKey": "XD-ELA-MATH-001",
-  "contentVersion": 1,
-  "contentDigest": "b347b9923bb9fd54dabaed7bc79ee122bc3873e7f7df7911bbfd5e4894cca296",
+  "contentVersion": 2,
+  "contentDigest": "491e2d16974361301204af532e854bd1d9c5e125df2902836e3a427daa3d812d",
   "reviewer": {
     "id": "<reviewer email or SSO id>",
     "name": "<name>",
@@ -1545,19 +1562,19 @@ Answer said aloud: "Europe is the continent" — then: "Check the size: a contin
 
 ---
 
-## 18. Cross-domain relation (between two subjects): reading → science: reasoning strategy (ccss.ela.3.l.4a → aivo.science.3.frame-testable-question)
+## 18. Cross-domain relation (between two subjects): reading → science: vocabulary relation (ccss.ela.3.l.4a → aivo.science.3.frame-testable-question)
 
-`cross_domain_relation` · key `XD-ELA-SCI-001` · version 1 · fingerprint `93ab9e0a3b37e31c147edb24ddd6a59c23983e1d616e3e2d950da4f6187c6b1b`
+`cross_domain_relation` · key `XD-ELA-SCI-001` · version 2 · fingerprint `574844dcc8d9680c86a10f24e44798be65675943f5f3f19985f17cf580d7db95`
 
 **Where it is used:** When cross-domain support is enabled for a tenant, a REVIEWED relation may add a short bridge (or a construct-safe support) to the target lesson for a learner whose own source-subject evidence qualifies. It never credits, blocks or demotes; the target's fresh evidence decides whether it helped.
 
 ### Content
 
-**Kind:** reasoning strategy · **From:** `ccss.ela.3.l.4a` (reading) **to:** `aivo.science.3.frame-testable-question` (science)
+**Kind:** vocabulary relation · **From:** `ccss.ela.3.l.4a` (reading) **to:** `aivo.science.3.frame-testable-question` (science)
 
-**Why these skills connect:** Reuse the learner's demonstrated context-clue routine for the terms in a science question, and distinguish question grammar from scientific testability.
+**Why these skills connect:** In a science test, "change" names the one thing deliberately made different and "observe"/"check" names the result that is seen or measured. Reuse the learner's demonstrated context-clue routine to find those science meanings from the sentence, kept distinct from scientific testability, which the target lesson still teaches and checks.
 
-**When it applies:** The learner misreads change/observe/question terms or task wording; no conclusion about scientific inquiry mastery. (source evidence needed: at least 2 independent correct answers within 90 days)
+**When it applies:** Runtime gate (checked): permitted, fresh non-conflicting source evidence, supports pass the target-construct check. Intended, not machine-checked: the learner misreads change/observe/question terms or task wording; no conclusion about scientific inquiry mastery. (source evidence needed: at least 2 independent correct answers within 90 days)
 
 **Never applies when:**
 
@@ -1575,7 +1592,23 @@ Answer said aloud: "Europe is the continent" — then: "Check the size: a contin
 
 **Credit across subjects:** none (fixed). **Can block the target lesson:** no
 
-**Bridge shown to the learner:** none authored yet — this relation will NOT be served until bridge wording is written and reviewed.
+**Bridge shown to the learner — "What "change" means in a science test":** "In reading, the sentences around a word help you find what it means. In science, they show what "change" and "observe" mean in a test."
+
+1. In reading, a clue in the sentence tells you which meaning a word has.
+2. In a science test, "change" means the one thing we make different on purpose.
+3. "Observe" or "check" means the result we see, count or measure.
+4. Look for the sentence that tells what was made different. That is the clue.
+
+**Try-it tool (evidence highlighter, unscored):** "Tap the sentence that shows what the class changes."
+
+Claim: "In this test, the class changes how much air is in the ball."
+
+1. Kai's class drops two balls from the same height.
+2. One ball is pumped full of air, and the other is only half full. — **supports the claim (model answer)**
+3. They measure how high each ball bounces.
+4. Kai's favorite ball is red.
+
+Shown after "Check my thinking": "The second sentence is the clue: it tells what the class made different on purpose, the air in the ball. The third sentence tells what they observe: how high each ball bounces. The height they drop from stays the same. Using the sentence around a word to find its meaning is the clue routine you use in reading."
 
 **Origin:** evidence package proposal (PROPOSED-ELA-SCIENCE-001)
 
@@ -1587,6 +1620,7 @@ Answer said aloud: "Europe is the continent" — then: "Check the size: a contin
 - [ ] The target check is a fresh target-domain task scored by the target skill's own evidence statements.
 - [ ] The forbidden inference is correct: no mastery, grade or prerequisite completion moves from the source subject.
 - [ ] Bridge copy (if present) is short, accurate in both subjects, age-appropriate, and never names a difficulty or diagnosis. A relation with no bridge copy can be approved for its semantics but will not be served until copy is authored and reviewed.
+- [ ] The try-it tool (if present) is in the target subject's own terms, its model answer is correct, and it neither reveals the target lesson's own items nor supplies what the target check asks the learner to do (e.g. the operation, the finished question, the supporting row).
 
 ### Sign-off
 
@@ -1633,11 +1667,11 @@ Answer said aloud: "Europe is the continent" — then: "Check the size: a contin
 
 ```json
 {
-  "clientRequestId": "review-XD-ELA-SCI-001-v1-<reviewer>",
+  "clientRequestId": "review-XD-ELA-SCI-001-v2-<reviewer>",
   "contentKind": "cross_domain_relation",
   "contentKey": "XD-ELA-SCI-001",
-  "contentVersion": 1,
-  "contentDigest": "93ab9e0a3b37e31c147edb24ddd6a59c23983e1d616e3e2d950da4f6187c6b1b",
+  "contentVersion": 2,
+  "contentDigest": "574844dcc8d9680c86a10f24e44798be65675943f5f3f19985f17cf580d7db95",
   "reviewer": {
     "id": "<reviewer email or SSO id>",
     "name": "<name>",
@@ -1656,7 +1690,7 @@ Answer said aloud: "Europe is the continent" — then: "Check the size: a contin
 
 ## 19. Cross-domain relation (between two subjects): reading → science: reasoning strategy (ccss.ela.3.ri.1 → aivo.science.3.claim-because-evidence)
 
-`cross_domain_relation` · key `XD-ELA-SCI-002` · version 1 · fingerprint `e9e39b1cc917bc1e3f6d1800e1600858a6884b1d4070c91f1fb7e5a21c04eacf`
+`cross_domain_relation` · key `XD-ELA-SCI-002` · version 2 · fingerprint `aa5bc94df1a95b3ed890c8cdaa33671f8f8a3c7597b61a5ce6b1269e02704589`
 
 **Where it is used:** When cross-domain support is enabled for a tenant, a REVIEWED relation may add a short bridge (or a construct-safe support) to the target lesson for a learner whose own source-subject evidence qualifies. It never credits, blocks or demotes; the target's fresh evidence decides whether it helped.
 
@@ -1666,7 +1700,7 @@ Answer said aloud: "Europe is the continent" — then: "Check the size: a contin
 
 **Why these skills connect:** Offer the familiar point-to-the-proof strategy in a science investigation record, making explicit that text support becomes observational/data support and a claim must fit the recorded observation.
 
-**When it applies:** Reliable locating of textual support plus an observed mismatch between a science claim and investigation data. (source evidence needed: at least 2 independent correct answers within 90 days)
+**When it applies:** Runtime gate (checked): permitted, fresh non-conflicting source evidence, supports pass the target-construct check. Intended, not machine-checked: an observed mismatch between a science claim and investigation data. (source evidence needed: at least 2 independent correct answers within 90 days)
 
 **Never applies when:**
 
@@ -1684,7 +1718,24 @@ Answer said aloud: "Europe is the continent" — then: "Check the size: a contin
 
 **Credit across subjects:** none (fixed). **Can block the target lesson:** no
 
-**Bridge shown to the learner:** none authored yet — this relation will NOT be served until bridge wording is written and reviewed.
+**Bridge shown to the learner — "Point to the proof in the data":** "In reading, you point to the sentence that proves an answer. In science, you point to the recorded observation that proves a claim."
+
+1. In reading, the proof is a sentence in the text.
+2. In science, the proof is what we observed and wrote down.
+3. A claim is supported only when a recorded observation matches it.
+4. Some rows in a table do not back the claim. Check each row.
+
+**Try-it tool (observation table, unscored):** "Choose the recorded row that backs the claim."
+
+Claim: "The ice cube on the metal plate melted the fastest."
+
+| Plate the ice cube sat on | Minutes until fully melted | Model answer |
+|---|---|---|
+| Plastic | 15 |  |
+| Metal | 8 | **backs the claim** |
+| Wood | 17 |  |
+
+Shown after "Check my thinking": "The metal row is the proof: 8 minutes is the shortest melting time in the table, so it is the observation that backs the claim. The plastic and wood rows show slower melting; they are what the metal row is compared with, not the proof itself. In reading the proof is a sentence; here it is a recorded observation."
 
 **Origin:** evidence package proposal (PROPOSED-ELA-SCIENCE-002)
 
@@ -1696,6 +1747,7 @@ Answer said aloud: "Europe is the continent" — then: "Check the size: a contin
 - [ ] The target check is a fresh target-domain task scored by the target skill's own evidence statements.
 - [ ] The forbidden inference is correct: no mastery, grade or prerequisite completion moves from the source subject.
 - [ ] Bridge copy (if present) is short, accurate in both subjects, age-appropriate, and never names a difficulty or diagnosis. A relation with no bridge copy can be approved for its semantics but will not be served until copy is authored and reviewed.
+- [ ] The try-it tool (if present) is in the target subject's own terms, its model answer is correct, and it neither reveals the target lesson's own items nor supplies what the target check asks the learner to do (e.g. the operation, the finished question, the supporting row).
 
 ### Sign-off
 
@@ -1742,11 +1794,11 @@ Answer said aloud: "Europe is the continent" — then: "Check the size: a contin
 
 ```json
 {
-  "clientRequestId": "review-XD-ELA-SCI-002-v1-<reviewer>",
+  "clientRequestId": "review-XD-ELA-SCI-002-v2-<reviewer>",
   "contentKind": "cross_domain_relation",
   "contentKey": "XD-ELA-SCI-002",
-  "contentVersion": 1,
-  "contentDigest": "e9e39b1cc917bc1e3f6d1800e1600858a6884b1d4070c91f1fb7e5a21c04eacf",
+  "contentVersion": 2,
+  "contentDigest": "aa5bc94df1a95b3ed890c8cdaa33671f8f8a3c7597b61a5ce6b1269e02704589",
   "reviewer": {
     "id": "<reviewer email or SSO id>",
     "name": "<name>",

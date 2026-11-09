@@ -915,6 +915,8 @@ export const contentReviewers = pgTable(
     subjectKeys: jsonb("subject_keys").notNull().default(emptyArray),
     maxOpenAssignments: integer("max_open_assignments").notNull().default(5),
     active: boolean("active").notNull().default(true),
+    /** Where lease notifications go (0390); null → reviewer_id if it is an address, else not emailed. */
+    contactEmail: varchar("contact_email", { length: 320 }),
     registeredByUserId: uuid("registered_by_user_id").notNull(),
     createdAt: ts("created_at").notNull().defaultNow(),
     updatedAt: ts("updated_at").notNull().defaultNow(),

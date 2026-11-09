@@ -384,3 +384,89 @@ test("review queue: no reviewer → honest pending; register → assign → leas
     setRelationCatalogueForTests(null);
   }
 });
+
+test("reviewer notifications: assigned and due-soon go to the reviewer, escalation to the operator inbox, once each; no address → nothing enqueued", { skip: SKIP }, async () => {
+  const tag = randomUUID().slice(0, 8);
+  const key = `FIXTURE-NOTIFY-${tag}`;
+  setRelationCatalogueForTests([...CROSS_DOMAIN_RELATIONS, { ...UNDER_REVIEW, id: key }]);
+  const { adaptiveEventOutbox, contentReviewAssignments, contentReviewers } = await import("@aivo/db");
+  const { and, eq } = await import("drizzle-orm");
+  const savedInbox = process.env.CONTENT_REVIEW_ESCALATION_EMAIL;
+  delete process.env.CONTENT_REVIEW_ESCALATION_EMAIL;
+  await db.update(contentReviewers).set({ active: false });
+  try {
+    const op = await admin();
+    const reg = (reviewerId: string, contactEmail?: string) =>
+      inject(op, "POST", "/api/learning/content-reviewers", { reviewerId, reviewerName: `FIXTURE ${reviewerId}`, qualifications: ["sped_specialist"], qualificationDetail: "FIXTURE qualification", subjectKeys: [], maxOpenAssignments: 3, ...(contactEmail !== undefined ? { contactEmail } : {}) });
+    const bad = await reg(`bad-${tag}`, "not an address");
+    assert.equal(bad.status, 400);
+    assert.deepEqual(bad.body.error.fields ?? bad.body.fields, ["contactEmail"]);
+    assert.equal((await reg(`mail-${tag}`, `mail-${tag}@example.test`)).status, 201);
+    assert.equal((await reg(`nomail-${tag}`)).status, 201);
+
+    const assign = (reviewerId: string) =>
+      inject(op, "POST", "/api/learning/content-reviews/assignments", { contentKind: "cross_domain_relation", contentKey: key, groupId: "access_specialist", reviewerId });
+    const outboxFor = (assignmentId: string) => db.select().from(adaptiveEventOutbox).where(eq(adaptiveEventOutbox.aggregateId, assignmentId));
+    const queue = async () => {
+      const q = await inject(op, "GET", "/api/learning/content-reviews/queue?kind=cross_domain_relation");
+      assert.equal(q.status, 200, JSON.stringify(q.body));
+      return q.body;
+    };
+
+    // Assigned: one outbox row to comms-svc in the lease's transaction.
+    const a1 = await assign(`mail-${tag}`);
+    assert.equal(a1.status, 201, JSON.stringify(a1.body));
+    let rows = await outboxFor(a1.body.assignment.id);
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0].eventType, "content_review.assigned");
+    assert.equal(rows[0].audience, "comms-svc");
+    assert.equal(rows[0].targetPath, "/api/comms/internal/content-review-event");
+    assert.equal(rows[0].idempotencyKey, `content-review:${a1.body.assignment.id}:assigned`);
+    assert.equal(rows[0].learnerId, null, "curriculum content: no learner on the event");
+    assert.equal(rows[0].payload.to, `mail-${tag}@example.test`);
+    assert.equal(rows[0].payload.contentKey, key);
+    assert.equal(rows[0].payload.groupId, "access_specialist");
+    assert.ok(rows[0].payload.groupLabel);
+
+    // Due soon (a 7-day lease now inside the 48h window): once, however often the sweep runs.
+    const dayMs = 86_400_000;
+    await db.update(contentReviewAssignments).set({ createdAt: new Date(Date.now() - 6 * dayMs), leaseExpiresAt: new Date(Date.now() + dayMs) }).where(eq(contentReviewAssignments.id, a1.body.assignment.id));
+    await queue();
+    await queue();
+    rows = await outboxFor(a1.body.assignment.id);
+    assert.deepEqual(rows.map((r: any) => r.eventType).sort(), ["content_review.assigned", "content_review.lease_expiring"]);
+
+    // Expiry #1, then a reviewer with no address: the lease exists, nothing is enqueued.
+    await db.update(contentReviewAssignments).set({ leaseExpiresAt: new Date(Date.now() - 60_000) }).where(eq(contentReviewAssignments.id, a1.body.assignment.id));
+    await queue();
+    const a2 = await assign(`nomail-${tag}`);
+    assert.equal(a2.status, 201, JSON.stringify(a2.body));
+    assert.equal((await outboxFor(a2.body.assignment.id)).length, 0);
+
+    // Expiry #2 → escalated; with no operator inbox it is counted unrouted, not sent.
+    await db.update(contentReviewAssignments).set({ leaseExpiresAt: new Date(Date.now() - 60_000) }).where(eq(contentReviewAssignments.id, a2.body.assignment.id));
+    const body = await queue();
+    assert.ok(body.sweep.notifications.unrouted >= 1);
+    assert.equal((await outboxFor(a2.body.assignment.id)).length, 0);
+    assert.equal(body.queue.find((i: any) => i.key === key).groups.find((g: any) => g.groupId === "access_specialist").state, "escalated");
+
+    // With the operator inbox configured, the next escalation is sent once.
+    process.env.CONTENT_REVIEW_ESCALATION_EMAIL = `ops-${tag}@example.test`;
+    const a3 = await assign(`mail-${tag}`);
+    assert.equal(a3.status, 201, JSON.stringify(a3.body));
+    await db.update(contentReviewAssignments).set({ leaseExpiresAt: new Date(Date.now() - 60_000) }).where(eq(contentReviewAssignments.id, a3.body.assignment.id));
+    await queue();
+    await queue();
+    const esc = await db
+      .select()
+      .from(adaptiveEventOutbox)
+      .where(and(eq(adaptiveEventOutbox.eventType, "content_review.escalated"), eq(adaptiveEventOutbox.idempotencyKey, `content-review:escalated:cross_domain_relation:${key}:v${a3.body.assignment.contentVersion}:access_specialist`)));
+    assert.equal(esc.length, 1);
+    assert.equal(esc[0].payload.to, `ops-${tag}@example.test`);
+    assert.equal(esc[0].payload.expiredLeases, "3");
+  } finally {
+    if (savedInbox === undefined) delete process.env.CONTENT_REVIEW_ESCALATION_EMAIL;
+    else process.env.CONTENT_REVIEW_ESCALATION_EMAIL = savedInbox;
+    setRelationCatalogueForTests(null);
+  }
+});

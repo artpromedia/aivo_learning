@@ -51,6 +51,7 @@ export const RELATION_CHECKLIST = [
   "The target check is a fresh target-domain task scored by the target skill's own evidence statements.",
   "The forbidden inference is correct: no mastery, grade or prerequisite completion moves from the source subject.",
   "Bridge copy (if present) is short, accurate in both subjects, age-appropriate, and never names a difficulty or diagnosis. A relation with no bridge copy can be approved for its semantics but will not be served until copy is authored and reviewed.",
+  "The try-it tool (if present) is in the target subject's own terms, its model answer is correct, and it neither reveals the target lesson's own items nor supplies what the target check asks the learner to do (e.g. the operation, the finished question, the supporting row).",
 ];
 export const NO_BRIDGE_CHECKLIST = [
   "You looked for genuine prerequisite, representation, vocabulary, strategy, access and coordinated-goal links to other subjects for this skill.",

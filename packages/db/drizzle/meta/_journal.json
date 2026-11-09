@@ -2731,6 +2731,13 @@
       "when": 1792526404500,
       "tag": "0389_cross_domain_review_controls",
       "breakpoints": true
+    },
+    {
+      "idx": 390,
+      "version": "7",
+      "when": 1792526404501,
+      "tag": "0390_content_reviewer_contact",
+      "breakpoints": true
     }
   ]
 }

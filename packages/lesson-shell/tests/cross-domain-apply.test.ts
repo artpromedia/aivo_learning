@@ -34,12 +34,13 @@ const bridge: CrossDomainSupportPlan["actions"][number] = {
 };
 
 describe("applyCrossDomainPlan", () => {
-  it("a bridge tool rides on the bridge step, with a text fallback in its chunks", () => {
+  it("a bridge tool rides on the bridge step; its explanation is never in the chunks (no answer before the try-it)", () => {
     const tool = { kind: "observation_table" as const, instruction: "Pick the row that supports the claim.", claim: "Plants with light grew taller.", columns: ["Plant", "Light", "Height after 7 days (cm)"], rows: [["A", "yes", "9"], ["B", "no", "3"]], supportingRowIndex: 0, explanation: "Plant A had light and grew to 9 cm." };
     const out = applyCrossDomainPlan(lesson, standardRenderProfile(), basePlan([{ ...bridge, bridge: { ...bridge.bridge!, tool } }]));
     const step = out.lesson.steps.find((s) => s.id === "xd-FIXTURE-REL")!;
     expect(step.bridgeTool).toEqual(tool);
-    expect(step.chunks).toContain("Try it: Pick the row that supports the claim.");
+    expect(step.chunks).toEqual(["Find what we observed.", "Say how it shows the claim."]);
+    expect(JSON.stringify(step.chunks)).not.toContain(tool.explanation);
     expect(projectLessonForClient(out.lesson).steps.find((s) => s.id === "xd-FIXTURE-REL")!.bridgeTool).toEqual(tool);
   });
 

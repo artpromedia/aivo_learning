@@ -11,6 +11,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   CROSS_DOMAIN_RELATIONS,
+  bridgeToolIssues,
   bindArtifactFacets,
   expireHypothesis,
   planCrossDomainSupport,
@@ -79,14 +80,25 @@ describe("relation catalogue", () => {
   it("the shipped catalogue validates against the real canonical catalogue", () => {
     expect(validateRelationCatalogue(CROSS_DOMAIN_RELATIONS, CATALOGUE).issues).toEqual([]);
   });
-  it("every shipped relation is a proposal: unreviewed, no bridge copy, not servable, no credit", () => {
+  it("every shipped relation is a proposal: draft bridge copy authored, still unreviewed, not servable, no credit", () => {
     for (const r of CROSS_DOMAIN_RELATIONS) {
       expect(r.review.status).toBe("proposed");
       expect(r.review.reviewer).toBeNull();
-      expect(r.bridge).toBeNull();
+      // Draft copy + tool exist so a reviewer has the exact wording to judge;
+      // having them never makes a relation servable without the review.
+      expect(r.bridge?.learnerCue).toBeTruthy();
+      expect(r.bridge?.modelChunks.length).toBeGreaterThan(0);
+      expect(r.bridge?.tool && bridgeToolIssues(r.bridge.tool)).toEqual([]);
       expect(r.creditPolicy).toBe("none");
       expect(relationIsServable(r, NOW)).toBe(false);
     }
+  });
+  it("the draft bridges never name the target operation or reveal the target's own answer", () => {
+    const math = CROSS_DOMAIN_RELATIONS.find((r) => r.id === "XD-ELA-MATH-001")!;
+    const words = JSON.stringify(math.bridge).toLowerCase();
+    for (const w of ["multiply", "times", "divide", "×", "÷", "equation", "= 24", "24"]) expect(words).not.toContain(w);
+    // Trigger wording says what the runtime checks vs what it does not.
+    for (const r of CROSS_DOMAIN_RELATIONS) expect(r.applicability.triggerEvidence).toMatch(/not machine-checked/);
   });
   it("the catalogue's own prerequisite field has no cross-subject edges (audit agrees: zero)", () => {
     const subject = new Map(CATALOGUE.map((s) => [s.id, s.subject]));
@@ -101,7 +113,7 @@ describe("relation catalogue", () => {
     expect(codes([{ ...base, target: { skillId: "ccss.ela.3.l.4a", subject: "reading" } }])).toContain("not_cross_domain");
     expect(codes([{ ...base, creditPolicy: "target_mastery" as never }])).toContain("credit_not_none");
     expect(codes([{ ...base, blocking: true }])).toContain("soft_relation_blocks");
-    expect(codes([{ ...base, review: { status: "reviewed", reviewer: null, reviewBy: null } }])).toEqual(
+    expect(codes([{ ...base, bridge: null, review: { status: "reviewed", reviewer: null, reviewBy: null } }])).toEqual(
       expect.arrayContaining(["review_without_reviewer", "reviewed_without_bridge"]),
     );
     expect(codes([{ ...base, target: { skillId: base.target.skillId, subject: "science" } }])).toContain("subject_mismatch");

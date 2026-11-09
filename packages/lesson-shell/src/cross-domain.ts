@@ -48,7 +48,10 @@ export function applyCrossDomainPlan(lesson: Lesson, renderProfile: RenderProfil
       kind: "teach" as const,
       title: a.bridge!.title,
       prompt: a.bridge!.learnerCue,
-      chunks: [...a.bridge!.modelChunks, ...(a.bridge!.tool ? [`Try it: ${a.bridge!.tool.instruction}`, a.bridge!.tool.explanation] : [])],
+      // The model only: the try-it tool (and its explanation, shown after
+      // "Check my thinking") renders from `bridgeTool` on web and mobile —
+      // putting the explanation in the chunks would show the answer first.
+      chunks: [...a.bridge!.modelChunks],
       ...(a.bridge!.tool ? { bridgeTool: a.bridge!.tool as Step["bridgeTool"] } : {}),
       readAloud: [a.bridge!.learnerCue, ...a.bridge!.modelChunks].join(" "),
       hints: [],

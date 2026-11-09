@@ -30,6 +30,7 @@ import { C, FONT, GRADIENT_CTA, RADIUS, shadow } from "@mobile/theme";
 import { speak, stopSpeaking } from "@mobile/speak";
 import { speechTargetOf } from "@/lib/speech-target";
 import { ScanControlBar, ScanTarget } from "@mobile/components/SwitchScan";
+import { BridgeToolNative } from "@mobile/components/BridgeToolNative";
 import { CodeGridNative } from "@mobile/components/stage/CodeGridNative";
 import { InkCanvasNative } from "@mobile/components/stage/InkCanvasNative";
 import { RhythmPadsNative } from "@mobile/components/stage/RhythmPadsNative";
@@ -463,7 +464,7 @@ function WelcomeCard({ lesson, renderProfile, awaitingNext, onAnswer, onNext, on
 }
 
 function TeachCard(props: StepActivityProps) {
-  const { step, renderProfile, awaitingNext, onAnswer } = props;
+  const { step, renderProfile, awaitingNext, onAnswer, tutor } = props;
   const t = useTranslations("learner.lesson");
   const chunks = step.chunks ?? [];
   const paged = Boolean(renderProfile?.chunking) && chunks.length > 1;
@@ -494,6 +495,8 @@ function TeachCard(props: StepActivityProps) {
           <View style={s.chipRow}>{step.vocab.map((w) => <View key={w} style={s.vocabChip}><Text style={s.vocabChipText}>{w}</Text></View>)}</View>
         </View>
       ) : null}
+      {/* Cross-domain bridge try-it (unscored): shown once the model is read. */}
+      {step.bridgeTool && isLast ? <BridgeToolNative tool={step.bridgeTool} tutor={tutor} largeText={large} /> : null}
       <ScanTarget onActivate={advance} label={isLast ? t("gotItNext") : t("next")} enabled={!awaitingNext} radius={RADIUS.md}>
         <Pressable
           onPress={advance}
