@@ -1,5 +1,6 @@
 import type { AtlasFamilyId, AtlasModelKind } from "./atlas-engines.js";
 import type { AtlasTopicSpec } from "./atlas-generators.js";
+import { ATLAS_AUTHORED_TOPICS } from "./atlas-authored-topics.js";
 
 export interface AtlasTopicRow {
   skillId: string;
@@ -13,7 +14,7 @@ export interface AtlasTopicRow {
   reason?: string;
 }
 
-export const ATLAS_TOPIC_MAP: readonly AtlasTopicRow[] = [
+const catalogueTopics: readonly AtlasTopicRow[] = [
   {
     "skillId": "aivo.geography.1.compare-city-farm",
     "universeRefs": [
@@ -3920,6 +3921,11 @@ export const ATLAS_TOPIC_MAP: readonly AtlasTopicRow[] = [
     "reason": "Needs an authored scenario expressing: I can recognize and describe a familiar place. Existing numerical examples do not yet express this evidence without a generic substitution. Catalogue has no universeRefs; this row is tracked by canonical skill ID only."
   }
 ];
+
+export const ATLAS_TOPIC_MAP: readonly AtlasTopicRow[] = catalogueTopics.map(row => {
+  const spec = ATLAS_AUTHORED_TOPICS[row.skillId];
+  return spec ? { ...row, status: "mapped", kind: spec.kind, family: spec.family, spec, reason: row.universeRefs.length ? undefined : "Catalogue has no universeRefs; tracked by canonical skill ID." } : row;
+});
 
 export function resolveAtlasTopic(ids: readonly string[]): AtlasTopicRow | undefined {
   for (const id of ids) {
