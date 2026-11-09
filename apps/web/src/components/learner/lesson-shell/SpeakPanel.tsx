@@ -103,6 +103,8 @@ export function SpeakPanel({
 }: SpeakPanelProps) {
   const locale = useLocale();
   const t = useTranslations("learner.lesson");
+  const [modelShown, setModelShown] = React.useState(false);
+  const modelHidden = !!step.isCheck && !modelShown;
   const [typed, setTyped] = React.useState("");
   const [heard, setHeard] = React.useState<string | null>(null);
   const [dictated, setDictated] = React.useState(false);
@@ -245,7 +247,10 @@ export function SpeakPanel({
           {onHearModel && (
             <button
               type="button"
-              onClick={onHearModel}
+              onClick={() => {
+                setModelShown(true);
+                onHearModel();
+              }}
               className={cn(
                 "inline-flex min-h-[44px] items-center gap-2 rounded-pill border-2 px-5 font-heading font-semibold",
                 largeText ? "text-base" : "text-base",
@@ -256,7 +261,25 @@ export function SpeakPanel({
               <Volume2 className="size-4" aria-hidden /> {t("hearIt")}
             </button>
           )}
-          <p className="text-xs font-extrabold" style={{ color: INK_SOFT }}>{t("ccLine", { text: step.micSeed })}</p>
+          {/* Show What You Know: the expected line is the answer, so its
+              caption waits until the learner CHOOSES the example (Hear it or
+              Show the example), and is labelled as help, not their answer. */}
+          {!modelHidden ? (
+            <p className="text-xs font-extrabold" style={{ color: INK_SOFT }} data-testid="speak-model-caption">{t("ccLine", { text: step.micSeed })}</p>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setModelShown(true)}
+              data-testid="speak-show-example"
+              className={cn("min-h-[44px] rounded-pill px-4 text-xs font-extrabold underline", FOCUS_RING)}
+              style={{ color: INK_SOFT, ...ringStyle(tutor.color) }}
+            >
+              {t("speakShowExample")}
+            </button>
+          )}
+          {step.isCheck && !modelHidden && (
+            <p className="text-xs font-bold" style={{ color: INK_SOFT }} data-testid="speak-model-is-help">{t("speakModelIsHelp")}</p>
+          )}
         </div>
       )}
 
@@ -432,6 +455,7 @@ export function SpeakPanel({
           >
             {t("speakFallback")}
           </button>
+          <p className="max-w-[340px] text-center text-xs font-bold" style={{ color: INK_SOFT }}>{t("speakTapNote", { tutor: tutor.name })}</p>
         </>
       )}
 

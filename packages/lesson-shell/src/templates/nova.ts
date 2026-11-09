@@ -100,6 +100,110 @@ export const NOVA_TEMPLATES: LessonTemplate[] = [
           visual: { type: "bars", bars: [{ den: 3, fill: 1, label: "1/3" }, { den: 4, fill: 1, label: "1/4" }] },
           readAloud:
             "When we compare fractions, both wholes must be the same size. More pieces means each piece is smaller. So one third is bigger than one fourth.",
+          // teaching-segment/v1: Nova DEMONSTRATES before anyone is asked to
+          // answer. Starts from one whole (no assumed mastery of equal parts),
+          // builds 1/4 and 1/3 as unit fractions, then aligns the two same-size
+          // wholes to compare. Labels come from the math engine; captions name
+          // the change on screen. Guided picks are participation only.
+          teaching: {
+            version: "teaching-segment/v1",
+            segmentId: "nova.comparing-fractions.v1#n4/unit-fractions",
+            domain: "math",
+            path: "First we'll check equal parts, then we'll use them to compare fractions.",
+            model: {
+              kind: "fraction_area",
+              construct: "area_part_whole",
+              beats: [
+                {
+                  id: "whole", action: "show_whole",
+                  wholes: [{ parts: 1, shaded: [] }],
+                  caption: "Here is one whole {whole}. Everything today starts with one whole.",
+                },
+                {
+                  id: "split4", action: "split",
+                  wholes: [{ parts: 4, shaded: [] }],
+                  caption: "I split the {whole} into 4 equal {parts}. Equal means every {part} is exactly the same size.",
+                  why: "Fractions only work when the parts are equal.",
+                },
+                {
+                  id: "quarter", action: "highlight",
+                  wholes: [{ parts: 4, shaded: [0], label: true }],
+                  caption: "One of 4 equal {parts} is one quarter. We write 1/4: the 4 says how many equal {parts}, the 1 says how many we take.",
+                  why: "The bottom number counts the equal parts in one whole.",
+                },
+                {
+                  id: "split3", action: "split",
+                  wholes: [{ parts: 4, shaded: [0], label: true }, { parts: 3, shaded: [] }],
+                  caption: "Here is a second {whole}, exactly the same size. This time I split it into 3 equal {parts}.",
+                  why: "To compare, both wholes must be the same size.",
+                },
+                {
+                  id: "third", action: "highlight",
+                  wholes: [{ parts: 4, shaded: [0], label: true }, { parts: 3, shaded: [0], label: true }],
+                  caption: "One of 3 equal {parts} is one third, 1/3.",
+                },
+                {
+                  id: "align", action: "align", aligned: true,
+                  wholes: [{ parts: 4, shaded: [0], label: true }, { parts: 3, shaded: [0], label: true }],
+                  caption: "Line them up. Cutting into 3 makes bigger {parts} than cutting into 4, so 1/3 is bigger than 1/4.",
+                  why: "Same whole: fewer equal parts means bigger parts.",
+                },
+              ],
+              guided: {
+                id: "make-third",
+                prompt: "Your turn. This {whole} is split into 3 equal {parts}. Choose one {part} to show one third.",
+                parts: 3,
+                hints: ["Every {part} here is the same size, so any one of them is one third.", "Choose just one {part}."],
+                right: "Yes. One of 3 equal {parts} is 1/3.",
+              },
+              misconception: {
+                id: "unequal-thirds",
+                prompt: "Someone cut this {whole} into 3 {parts}. Is the shaded {part} one third?",
+                whole: { parts: 3, weights: [2, 1, 1], shaded: [1] },
+                claimHolds: false,
+                feedbackYes: "Look again: these {parts} are not the same size, so the shaded one is not one third.",
+                feedbackNo: "Right. The {parts} are not equal, so none of them is one third.",
+                reteach: [
+                  {
+                    id: "unequal-vs-equal", action: "overlay", aligned: true,
+                    wholes: [{ parts: 3, weights: [2, 1, 1], shaded: [1] }, { parts: 3, shaded: [0], label: true }],
+                    caption: "Put the two {wholes} side by side. On top the 3 {parts} are different sizes. Below, 3 equal {parts}: each one is 1/3.",
+                    why: "A third is one of three EQUAL parts.",
+                  },
+                  {
+                    id: "fold-check", action: "compare", aligned: true,
+                    wholes: [{ parts: 3, weights: [2, 1, 1], shaded: [0] }, { parts: 3, shaded: [0], label: true }],
+                    caption: "The big {part} on top covers more than 1/3. Equal {parts} are how we check.",
+                  },
+                ],
+                fresh: {
+                  id: "make-quarter",
+                  prompt: "Now a new one. This {whole} has 4 equal {parts}. Choose one {part} to show one quarter.",
+                  parts: 4,
+                  hints: ["All 4 {parts} are equal. Pick any one.", "Choose just one {part}."],
+                  right: "Yes. One of 4 equal {parts} is 1/4.",
+                },
+              },
+              variants: [
+                { variant: "plain", label: "Plain bars", nouns: { whole: "bar", wholes: "bars", part: "part", parts: "parts" } },
+                {
+                  variant: "train_cargo", label: "Train cargo",
+                  intro: "This train carries one long cargo panel. Let's share its space fairly.",
+                  nouns: { whole: "cargo panel", wholes: "cargo panels", part: "section", parts: "sections" },
+                },
+                {
+                  variant: "orange", label: "Oranges",
+                  intro: "Here is one orange, the same size every time.",
+                  nouns: { whole: "orange", wholes: "oranges", part: "slice", parts: "slices" },
+                },
+                {
+                  variant: "apple", label: "Apples",
+                  intro: "Here is one apple, the same size every time.",
+                  nouns: { whole: "apple", wholes: "apples", part: "slice", parts: "slices" },
+                },
+              ],
+            },
+          },
           hints: [],
           brainWhy: "Pictures first, then numbers — that order works well for you.",
         },

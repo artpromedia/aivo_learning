@@ -20,6 +20,8 @@
  * reaches one.
  */
 export * from "./types.js";
+export * from "./teaching-segment.js";
+export * from "./teaching-generators.js";
 export * from "./domain-tasks.js";
 export * from "./whole-learner/schemas.js";
 export * from "./whole-learner/rules.js";

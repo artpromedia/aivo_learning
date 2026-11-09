@@ -30,7 +30,8 @@ import {
 } from "./task-support/schemas.js";
 import type { ConstructRole, EvidenceDimension, DimensionStatus, TaskDemand } from "./task-support/vocabulary.js";
 import { taskUnderstandingSchema } from "./task-support/understanding.js";
-import { lessonTeachingSchema, workedModelSchema } from "./teaching/wire.js";
+import { lessonTeachingSchema, workedModelSchema, type LessonTeaching } from "./teaching/wire.js";
+import { teachingSegmentSchema } from "./teaching-segment.js";
 
 // ---------------------------------------------------------------------------
 // Lesson script schema (specs/03 §1)
@@ -228,6 +229,13 @@ export const stepSchema = z.object({
   /** Teach steps: one idea per chunk; chunked profiles page them one at a time. */
   chunks: z.array(z.string()).optional(),
   vocab: z.array(z.string()).optional(),
+  /**
+   * Teach steps (teaching-segment/v1): the teacher demonstration a renderer
+   * mounts in teacher-model mode, then hands to the learner. Unscored by
+   * construction; a client without a renderer for the model kind shows the
+   * authored chunks instead.
+   */
+  teaching: teachingSegmentSchema.optional(),
   choices: z.array(choiceSchema).optional(),
   /** Index subset rendered when the reducedChoices flag is on. */
   reduced: z.array(z.number().int().min(0)).optional(),
@@ -415,7 +423,23 @@ export const domainResponseBodySchema = z
   .optional();
 export type DomainResponseBody = z.infer<typeof domainResponseBodySchema>;
 
-export const lessonSchema = z
+export type Lesson = {
+  title: string;
+  objective: string;
+  why: string;
+  already: string[];
+  byEnd: string;
+  skillCode: string;
+  steps: Step[];
+  nextUp: string;
+  homeworkTie: string | null;
+  /** teaching-program/v1 public provenance; absent on legacy templates. */
+  teaching?: LessonTeaching;
+};
+
+type LessonInput = Omit<Lesson, "steps"> & { steps: z.input<typeof stepSchema>[] };
+
+export const lessonSchema: z.ZodType<Lesson, z.ZodTypeDef, LessonInput> = z
   .object({
     title: z.string().min(1),
     objective: z.string().min(1),
@@ -459,7 +483,6 @@ export const lessonSchema = z
       }
     }
   });
-export type Lesson = z.infer<typeof lessonSchema>;
 
 // ---------------------------------------------------------------------------
 // Client (wire) types — what a learner client receives (A06 / C03)

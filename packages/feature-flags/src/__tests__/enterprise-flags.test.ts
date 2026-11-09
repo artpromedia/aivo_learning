@@ -101,6 +101,7 @@ describe("resolveEnterpriseFlags", () => {
       dualModelRouting: false,
       districtReadinessCenter: false,
       teacherWillTeachPreview: false,
+      teacherTeachingPreview: true,
       // Personalized Lesson Explainer (ADR 0017): dark launch, OFF until
       // evaluation + operational readiness complete.
       personalizedLessonExplainers: false,
@@ -142,6 +143,16 @@ describe("resolveEnterpriseFlags", () => {
     for (const value of Object.values(flags)) {
       expect(value).toBe(true);
     }
+  });
+
+  it("enables the teacher teaching preview in local development but disables it in production by default", () => {
+    expect(resolveEnterpriseFlags({ NODE_ENV: "development" }).teacherTeachingPreview).toBe(true);
+    expect(resolveEnterpriseFlags({ NODE_ENV: "test" }).teacherTeachingPreview).toBe(true);
+    expect(resolveEnterpriseFlags({ NODE_ENV: "production" }).teacherTeachingPreview).toBe(false);
+    expect(resolveEnterpriseFlags({
+      NODE_ENV: "production",
+      [ENTERPRISE_FLAG_ENV_VARS.teacherTeachingPreview]: "true",
+    }).teacherTeachingPreview).toBe(true);
   });
 
   it("enables only the requested flag", () => {

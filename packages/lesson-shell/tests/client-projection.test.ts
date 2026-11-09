@@ -47,8 +47,8 @@ const SCENE_KINDS = Object.keys(SCENE_SERVER_HELD_ANSWER_FIELDS) as Array<SceneA
  * Deep scan for EVERY server-held field anywhere in a wire payload: the
  * step-level keys, the step's server-served scaffold copy (feedbackRight /
  * anotherWay / hints — C03 fix-3) plus, inside scene subtrees, the
- * kind-aware scene keys and the scene's win/nudge/another copy. No subtree
- * is skipped.
+ * kind-aware scene keys and the scene's win/nudge/another copy. Local answer
+ * indexes in unscored teaching choices are intentionally client-visible.
  */
 function keyLeaks(value: unknown, path = ""): string[] {
   const stepLevel = (v: unknown, p: string): string[] => {
@@ -62,7 +62,9 @@ function keyLeaks(value: unknown, path = ""): string[] {
         // `answer` and `correct` mean different things inside a scene.
         continue;
       }
-      if (k === "correct" || k === "answer" || k === "masteryDelta") found.push(here);
+      const localTeachingChoice = k === "correct" &&
+        /\.teaching\.model\.(?:guided|misconception\.fresh)\.correct$/.test(here);
+      if ((k === "correct" && !localTeachingChoice) || k === "answer" || k === "masteryDelta") found.push(here);
       found.push(...stepLevel(x, here));
     }
     return found;
@@ -95,6 +97,9 @@ describe("projectLessonForClient strips every server-held key, including inside 
         for (const field of STEP_SERVER_HELD_COPY_FIELDS) expect(field in step, `${template.id}/${step.id}: ${field}`).toBe(false);
         expect(typeof step.hintCount).toBe("number");
         expect(typeof step.hasAnotherWay).toBe("boolean");
+        if (step.teaching?.model.kind !== "fraction_area" && step.teaching) {
+          expect(Number.isInteger(step.teaching.model.guided.correct)).toBe(true);
+        }
         if (step.scene) {
           sceneSteps += 1;
           for (const field of SCENE_SERVER_HELD_ANSWER_FIELDS[step.scene.answer.kind]) {

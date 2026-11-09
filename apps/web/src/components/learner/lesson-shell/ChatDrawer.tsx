@@ -7,6 +7,7 @@ import { TutorAvatar } from "@/components/brand/TutorAvatar";
 import type { TutorShellIdentity } from "@aivo/lesson-shell/client";
 import * as api from "@/lib/api";
 import { cn } from "@/lib/cn";
+import { looksLikeAnswer } from "@/lib/lesson-shell/askRouting";
 import { FOCUS_RING, ringStyle, tutorInk } from "./identity";
 
 export interface ChatDrawerProps {
@@ -54,9 +55,16 @@ export function ChatDrawer({ tutor, learnerId, tutorSlug, mode, sessionId, stepI
     logRef.current?.scrollTo({ top: logRef.current.scrollHeight });
   }, [messages, thinking]);
 
-  const send = async (raw: string) => {
+  const [answerLike, setAnswerLike] = React.useState<string | null>(null);
+  const send = async (raw: string, asQuestion = false) => {
     const text = raw.trim();
     if (!text || thinking) return;
+    // An answer typed here would reach chat, not the scorer: say so instead.
+    if (!asQuestion && looksLikeAnswer(text)) {
+      setAnswerLike(text);
+      return;
+    }
+    setAnswerLike(null);
     setMessages((prev) => [...prev, { role: "user", text }]);
     setInput("");
     onLog(text);
@@ -151,6 +159,19 @@ export function ChatDrawer({ tutor, learnerId, tutorSlug, mode, sessionId, stepI
               </button>
             ))}
           </div>
+          {answerLike && (
+            <div role="status" data-testid="chat-answer-guard" className="mb-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm font-bold text-amber-900">
+              <p>{t("askLooksLikeAnswer", { tutor: tutor.name })}</p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <button type="button" onClick={onClose} className={cn("min-h-11 rounded-pill bg-white px-4 text-sm font-extrabold text-ink", FOCUS_RING)}>
+                  {t("askBackToStep")}
+                </button>
+                <button type="button" onClick={() => void send(answerLike, true)} className={cn("min-h-11 rounded-pill px-4 text-sm font-extrabold text-amber-900 underline", FOCUS_RING)}>
+                  {t("askSendAnyway")}
+                </button>
+              </div>
+            </div>
+          )}
           <form
             className="flex items-center gap-2"
             onSubmit={(event) => {
@@ -161,8 +182,8 @@ export function ChatDrawer({ tutor, learnerId, tutorSlug, mode, sessionId, stepI
             <input
               value={input}
               onChange={(event) => setInput(event.target.value)}
-              placeholder={t("talkPlaceholder", { tutor: tutor.name })}
-              aria-label={t("talkPlaceholder", { tutor: tutor.name })}
+              placeholder={t("askPlaceholder", { tutor: tutor.name })}
+              aria-label={t("askPlaceholder", { tutor: tutor.name })}
               className="h-11 min-w-0 flex-1 rounded-pill border border-subtle bg-white px-4 font-rounded text-sm text-ink outline-none placeholder:text-muted-faint focus-visible:ring-[3px]"
               style={ringStyle(tutor.color)}
             />

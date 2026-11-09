@@ -1,0 +1,69 @@
+import * as React from "react";
+import { AccessibilityInfo, View } from "react-native";
+import { useTranslations } from "@mobile/i18n";
+import { speak } from "@mobile/speak";
+import type { TeachingStudioNativeProps } from "../../../TeachingStudioNative";
+import { Scene } from "./Scene";
+import { Action, Copy, s } from "./ui";
+import type { AtlasSegment } from "./types";
+
+type Stage = "model" | "guided" | "misconception" | "reteach" | "fresh" | "done";
+interface Cursor { segmentId: string; stage: Stage; beat: number; variant: string }
+const CURSORS = new Map<string, Cursor>();
+
+export function AtlasTeachingStudio(props: TeachingStudioNativeProps) {
+  return <Studio key={props.segment.segmentId} {...props} />;
+}
+function Studio({ segment: raw, large, awaitingNext, cursorKey, onDone }: TeachingStudioNativeProps) {
+  const segment = raw as unknown as AtlasSegment, m = segment.model;
+  const t = useTranslations("learner.lesson.teaching.domains.atlas");
+  const [cursor, setCursor] = React.useState<Cursor>(() => {
+    const saved = cursorKey ? CURSORS.get(cursorKey) : undefined;
+    return saved?.segmentId === segment.segmentId ? saved : { segmentId: segment.segmentId, stage: "model", beat: 0, variant: "plain" };
+  });
+  const [all, setAll] = React.useState(false), [choice, setChoice] = React.useState<number | null>(null);
+  const [hint, setHint] = React.useState(false), [claim, setClaim] = React.useState<"yes" | "no" | null>(null);
+  const [reduced, setReduced] = React.useState(true), done = React.useRef(false);
+  React.useEffect(() => {
+    let mounted = true;
+    void AccessibilityInfo.isReduceMotionEnabled().then(value => { if (mounted) setReduced(value); }).catch(() => {});
+    const subscription = AccessibilityInfo.addEventListener("reduceMotionChanged", setReduced);
+    return () => { mounted = false; subscription.remove(); };
+  }, []);
+  React.useEffect(() => { if (cursorKey) CURSORS.set(cursorKey, cursor); }, [cursor, cursorKey]);
+  const variants = m.variants ?? [], variant = variants.find(v => v.variant === cursor.variant);
+  const beats = cursor.stage === "reteach" ? m.misconception.reteach : variant?.beats ?? m.beats;
+  const inPlayer = cursor.stage === "model" || cursor.stage === "reteach", beat = beats[Math.min(cursor.beat, beats.length - 1)]!;
+  const last = cursor.beat >= beats.length - 1;
+  const stage = (next: Stage) => { setChoice(null); setHint(false); setClaim(null); setCursor(c => ({ ...c, stage: next, beat: 0 })); };
+  const btn = (label: string, onPress: () => void, disabled = false, testID?: string) => <Action label={label} onPress={onPress} disabled={disabled} testID={testID} large={large} />;
+  const scene = (state: typeof m.guided.state, worked = false, key = cursor.stage as string) => <Scene key={key} kind={m.kind} state={state} large={large} worked={worked} />;
+  const currentState = inPlayer ? beat.state : cursor.stage === "misconception" ? m.misconception.state : cursor.stage === "fresh" ? m.misconception.fresh.state : m.guided.state;
+  return <View style={s.wrap} testID={`atlas-stage-${cursor.stage}`}>
+    <View testID={reduced ? "atlas-reduced" : "atlas-motion"} />
+    <Copy large={large} accessibilityRole="header" style={s.bold}>{m.construct}</Copy>
+    {segment.path && <Copy large={large}>{segment.path}</Copy>}
+    {variants.length > 0 && <View style={s.wrap}><Copy large={large}>{t("variant")}</Copy><Action label={t("plain")} selected={cursor.variant === "plain"} large={large} onPress={() => setCursor(c => ({ ...c, variant: "plain", beat: 0 }))} />{variants.map(v => <Action key={v.variant} label={v.label} selected={cursor.variant === v.variant} large={large} onPress={() => setCursor(c => ({ ...c, variant: v.variant, beat: 0 }))} />)}</View>}
+    {all ? <View testID="atlas-all" style={s.wrap}>{[...(variant?.beats ?? m.beats), ...m.misconception.reteach].map(b => <View key={b.id} style={s.panel}>{scene(b.state, true, b.id)}<Copy large={large}>{b.caption}</Copy>{b.why && <Copy large={large} style={s.bold}>{t("why", { text: b.why })}</Copy>}</View>)}{btn(t("backToPlayer"), () => setAll(false))}</View> : inPlayer ? <>
+      {scene(beat.state, true, `${cursor.stage}-${beat.id}`)}
+      <Copy large={large} testID="atlas-caption" accessibilityLiveRegion="polite">{beat.caption}</Copy>
+      {beat.why && <Copy large={large} style={s.bold}>{t("why", { text: beat.why })}</Copy>}
+      <Copy large={large}>{t("stepOf", { current: cursor.beat + 1, total: beats.length })}</Copy>
+      <View style={s.row}>{btn(t("back"), () => setCursor(c => ({ ...c, beat: Math.max(0, c.beat - 1) })), cursor.beat === 0)}{btn(t("replay"), () => setCursor(c => ({ ...c, beat: 0 })), cursor.beat === 0)}{btn(t("speak"), () => { void speak(beat.caption); })}{btn(t("allSteps"), () => setAll(true))}
+      {btn(last ? cursor.stage === "model" ? t("guided") : t("fresh") : t("next"), () => { if (last) stage(cursor.stage === "model" ? "guided" : "fresh"); else setCursor(c => ({ ...c, beat: c.beat + 1 })); }, false, "atlas-next")}</View>
+    </> : cursor.stage === "guided" || cursor.stage === "fresh" ? (() => {
+      const q = cursor.stage === "guided" ? m.guided : m.misconception.fresh;
+      return <View style={s.wrap}><Copy large={large}>{q.prompt}</Copy>{scene(q.state)}<View style={s.wrap}>{q.choices.map((c, i) => <Action key={i} testID={`atlas-choice-${i}`} label={c.label} selected={choice === i} large={large} onPress={() => setChoice(i)} />)}</View>
+        {btn(t("hint"), () => setHint(true))}{hint && q.hints.map(h => <Copy large={large} key={h}>{h}</Copy>)}
+        {choice !== null && <Copy large={large} testID="atlas-feedback" accessibilityLiveRegion="polite">{choice === q.correct ? t("notice") : t("lookAgain")} {q.right}</Copy>}
+        {btn(t("continue"), () => stage(cursor.stage === "guided" ? "misconception" : "done"), choice === null)}
+      </View>;
+    })() : cursor.stage === "misconception" ? <View style={s.wrap}><Copy large={large}>{m.misconception.prompt}</Copy>{scene(m.misconception.state)}{btn(t("yes"), () => setClaim("yes"))}{btn(t("no"), () => setClaim("no"))}{claim && <Copy large={large} accessibilityLiveRegion="polite">{claim === "yes" ? m.misconception.feedbackYes : m.misconception.feedbackNo}</Copy>}{btn(t("reteach"), () => stage("reteach"), claim === null)}</View> : <View style={s.wrap}><Copy large={large}>{t("doneNote")}</Copy>{btn(t("done"), () => { if (!awaitingNext && !done.current) { done.current = true; onDone(); } }, awaitingNext)}{btn(t("watchAgain"), () => { done.current = false; stage("model"); })}</View>}
+    {currentState.inputLabels?.map((label, i) => <Copy key={i} large={large}>{label}</Copy>)}
+  </View>;
+}
+
+export const atlasTeachingDomain = {
+  kinds: ["atlas_grid_map", "atlas_route", "atlas_lat_long", "atlas_climate_chart", "atlas_elevation", "atlas_data_layers", "atlas_population", "atlas_flow_chain", "atlas_region_compare", "atlas_decision_matrix", "atlas_place_sort"] as readonly string[],
+  Studio: AtlasTeachingStudio,
+} satisfies { kinds: readonly string[]; Studio: React.ComponentType<TeachingStudioNativeProps> };

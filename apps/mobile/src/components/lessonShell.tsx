@@ -15,7 +15,8 @@ import { AccessibilityInfo, AppState, findNodeHandle, Modal, Platform, Pressable
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { AGENT_ACTION_STATUS_KEYS, type AgentStatusActionKind } from "@aivo/lesson-shell/client";
-import { isolateMathRuns } from "@aivo/lesson-shell/client";
+import { isolateMathRuns, isRenderableTeachingSegment } from "@aivo/lesson-shell/client";
+import { getTeachingStudioForKind } from "@mobile/components/teaching/domains/registry";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
 // C03: the shell renders the WIRE lesson (`projectLessonForClient`) — no
 // answer key, no scene scoring rule — so the client shapes are what
@@ -75,6 +76,8 @@ export function PrimaryCtaLabel({ label }: { label: string }) {
 
 export interface StepActivityProps {
   step: Step;
+  /** Teach steps: the learner's usable profile-interest slug (null = none / not read). */
+  teachingInterest?: string | null;
   learnerAgeBand?: AgeBand | null;
   hideVisual?: boolean;
   lesson: Lesson;
@@ -228,6 +231,24 @@ export function StepActivity(rawProps: StepActivityProps) {
     case "welcome":
       return <WelcomeCard {...props} />;
     case "teach":
+      // teaching-segment/v1 demonstration when the shared renderer supports
+      // the model kind; otherwise the authored chunks (truthful fallback).
+      if (isRenderableTeachingSegment(step.teaching)) {
+        const Studio = getTeachingStudioForKind(step.teaching.model.kind);
+        if (!Studio) return <TeachCard {...props} />;
+        return (
+          <Studio
+            segment={step.teaching}
+            tutorName={props.tutor.name}
+            tutorColor={props.tutor.color}
+            interestSlug={props.teachingInterest ?? null}
+            large={Boolean(props.renderProfile?.largeText)}
+            awaitingNext={props.awaitingNext}
+            cursorKey={props.sessionId ? `${props.sessionId}:${step.id}` : null}
+            onDone={() => void props.onAnswer({ acknowledged: true }, "tap")}
+          />
+        );
+      }
       return <TeachCard {...props} />;
     case "checkin":
     case "reflect":
@@ -913,9 +934,14 @@ function SpeakCard(props: StepActivityProps) {
     if (awaitingNext) return;
     const target = speechTargetOf(step, speechTargetLanguage);
     modelSpeechStartedRef.current = true;
+    setModelShown(true);
     speak(hearLine, target ? { lang: target.lang } : undefined);
   };
   const attest = () => { if (!awaitingNext) void onAnswer({ saidAloud: true }, "tap"); };
+  // Show What You Know: the expected line is the answer, so its caption waits
+  // until the learner chooses the example, and is labelled as help.
+  const [modelShown, setModelShown] = React.useState(false);
+  const modelHidden = Boolean(step.isCheck) && !modelShown;
   return (
     <View style={s.card}>
       {prompt ? <Text style={[s.cardPrompt, large && s.largeText]}>{prompt}</Text> : null}
@@ -945,7 +971,13 @@ function SpeakCard(props: StepActivityProps) {
           <Text style={s.hearItBtnText}>🔊 {t("hearItFirst")}</Text>
         </Pressable>
       </ScanTarget>
-      {step.micSeed ? <Text style={s.ccLine}>{t("ccLine", { text: step.micSeed })}</Text> : null}
+      {step.micSeed && !modelHidden ? <Text style={s.ccLine} testID="speak-model-caption">{t("ccLine", { text: step.micSeed })}</Text> : null}
+      {step.micSeed && modelHidden ? (
+        <Pressable onPress={() => setModelShown(true)} accessibilityRole="button" testID="speak-show-example">
+          <Text style={s.ccLine}>{t("speakShowExample")}</Text>
+        </Pressable>
+      ) : null}
+      {step.isCheck && step.micSeed && !modelHidden ? <Text style={s.ccLine}>{t("speakModelIsHelp")}</Text> : null}
       {/* Say-it-aloud attestation, the primary path, never second-class. */}
       <Text style={[s.bodyLine, large && s.largeText]}>{t("sayItPractice")}</Text>
       <ScanTarget onActivate={attest} label={t("speakFallback")} enabled={!awaitingNext} radius={RADIUS.md}>
@@ -959,6 +991,7 @@ function SpeakCard(props: StepActivityProps) {
           <PrimaryCtaLabel label={t("speakFallback")} />
         </Pressable>
       </ScanTarget>
+      <Text style={s.ccLine}>{t("speakTapNote", { tutor: tutor.name })}</Text>
       {/* Equal-status type path (voice_fallback_used logs on actual use). */}
       <Text style={[s.smallStep, { marginTop: 12 }]}>{t("speakOrType")}</Text>
       <TextInput
