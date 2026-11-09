@@ -999,13 +999,21 @@ export function deriveTeachingSpec(lesson: Lesson): TeachingSpec | null {
 }
 
 export function attachTeachingSegments(lesson: Lesson, ctx: TeachingAttachContext): Lesson {
-  // teaching-program/v1: a lesson compiled from a server teaching program
-  // already carries its own worked-model demonstration (`teachingModel`), so
-  // no generated segment is attached: the demonstration is never shown twice.
-  if (lesson.teaching || lesson.steps.some((s) => s.teachingModel)) return lesson;
+  // teaching-program/v1 owns its complete lesson-level demonstration.
+  if (lesson.teaching) return lesson;
   if (ctx.tutorSlug === "nova") registerNovaTeachingAttach(attachNovaTeachingSegments);
   const domain = TEACHING_DOMAIN_REGISTRY[ctx.tutorSlug];
-  return domain?.attach?.(lesson, ctx) ?? lesson;
+  const modelSteps = new Map(lesson.steps.filter((step) => step.teachingModel).map((step) => [step.id, step]));
+  const attachable = modelSteps.size
+    ? { ...lesson, steps: lesson.steps.filter((step) => !step.teachingModel) }
+    : lesson;
+  const attached = domain?.attach?.(attachable, ctx) ?? attachable;
+  if (!modelSteps.size) return attached;
+  const originalIds = new Set(lesson.steps.map((step) => step.id));
+  const attachedById = new Map(attached.steps.map((step) => [step.id, step]));
+  const steps = lesson.steps.map((step) => modelSteps.get(step.id) ?? attachedById.get(step.id) ?? step);
+  steps.push(...attached.steps.filter((step) => !originalIds.has(step.id)));
+  return { ...attached, steps };
 }
 
 export function attachNovaTeachingSegments(lesson: Lesson, ctx: TeachingAttachContext): Lesson {
@@ -1014,6 +1022,7 @@ export function attachNovaTeachingSegments(lesson: Lesson, ctx: TeachingAttachCo
     s.stage === "learn" &&
     s.kind === "teach" &&
     !s.teaching &&
+    !s.teachingModel &&
     !s.id.includes("~reteach") &&
     !/~a\d+(?:-|$)/.test(s.id),
   );

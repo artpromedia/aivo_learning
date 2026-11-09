@@ -37,8 +37,13 @@ describe("Nova canonical topic crosswalk", () => {
       expect(skill).toMatchObject({
         mapped: true, compiled: true, semanticallyValidated: true,
         renderedWeb: true, renderedNative: true,
-        previewJourney: "not_run", learnerJourney: "blocked_backend",
+        previewJourney: "not_run",
+        learnerJourney: skill.canonicalSkillId === "ccss.math.3.nf.a.1" ? "server_program_gated_off" : "blocked_backend",
       });
+      if (skill.canonicalSkillId === "ccss.math.3.nf.a.1") {
+        expect(skill.learnerJourneyNote).toContain("nova.unit-fractions.v1");
+        expect(skill.learnerJourneyNote).toContain("AIVO_FEATURE_TEACHING_PROGRAMS");
+      }
     }
   });
 

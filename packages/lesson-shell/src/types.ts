@@ -903,8 +903,10 @@ export const PREPARE_STATUSES = [
   "placement_deferred",
 ] as const;
 
-/** Prepare statuses a client must opt into via the prepare body's `acceptsStatuses`. */
-export const OPT_IN_PREPARE_STATUSES = ["placement_deferred"] as const satisfies readonly PrepareStatus[];
+/** Prepare statuses and refusal codes a client opts into via `acceptsStatuses`. */
+export const RESUME_UNAVAILABLE_CODE = "resume_unavailable" as const;
+export type PrepareAcceptStatus = PrepareStatus | typeof RESUME_UNAVAILABLE_CODE;
+export const OPT_IN_PREPARE_STATUSES = ["placement_deferred", RESUME_UNAVAILABLE_CODE] as const satisfies readonly PrepareAcceptStatus[];
 
 /**
  * teaching-runtime/v1 (frontend request 5): the prepare named a
@@ -919,7 +921,6 @@ export const OPT_IN_PREPARE_STATUSES = ["placement_deferred"] as const satisfies
  * resumed, so it is never silent. It is a refusal code, not a
  * PrepareStatus, so no existing status switch changes.
  */
-export const RESUME_UNAVAILABLE_CODE = "resume_unavailable" as const;
 export interface ResumeUnavailableRefusal {
   error: typeof RESUME_UNAVAILABLE_CODE;
   code: typeof RESUME_UNAVAILABLE_CODE;

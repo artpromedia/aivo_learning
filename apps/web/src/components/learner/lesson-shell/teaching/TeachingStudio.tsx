@@ -38,6 +38,8 @@ export interface TeachingStudioProps {
   tutor: TutorShellIdentity;
   /** The learner's usable profile interest slug (fail-closed: null when unknown). */
   interestSlug: string | null;
+  /** False when a server-realized teaching program owns the picture choice. */
+  allowPictureChange?: boolean;
   largeText: boolean;
   reducedMotion: boolean;
   awaitingNext: boolean;
@@ -82,6 +84,7 @@ function FractionTeachingStudio({
   segment,
   tutor,
   interestSlug,
+  allowPictureChange = true,
   largeText,
   reducedMotion: reducedMotionPref,
   awaitingNext,
@@ -182,17 +185,17 @@ function FractionTeachingStudio({
         {t("picture", { label: t(`variant.${cursor.variant}`) })}
         {interestVariant && cursor.variant === interestVariant ? ` · ${t("fromInterests")}` : ""}
       </span>
-      {model.variants.length > 1 && (
+      {allowPictureChange && model.variants.length > 1 && (
         <button type="button" className={cn(btn, "min-h-9 px-3 text-xs")} style={btnStyle} aria-expanded={themeOpen} onClick={() => setThemeOpen((o) => !o)}>
           {t("changePicture")}
         </button>
       )}
-      {cursor.variant !== "plain" && (
+      {allowPictureChange && cursor.variant !== "plain" && (
         <button type="button" className={cn(btn, "min-h-9 px-3 text-xs")} style={btnStyle} onClick={() => update({ variant: "plain" })}>
           {t("usePlain")}
         </button>
       )}
-      {themeOpen && (
+      {allowPictureChange && themeOpen && (
         <div role="radiogroup" aria-label={t("changePicture")} className="flex w-full flex-wrap gap-2">
           {model.variants.map((v) => (
             <button

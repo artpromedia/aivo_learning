@@ -125,6 +125,7 @@ export interface TeachingStudioNativeProps extends TeachingCursorProps {
   tutorName: string;
   tutorColor: string;
   interestSlug: string | null;
+  allowPictureChange?: boolean;
   large: boolean;
   awaitingNext: boolean;
   cursorKey?: string | null;
@@ -144,7 +145,7 @@ export function TeachingStudioNative(props: TeachingStudioNativeProps) {
   return <FractionTeachingStudioNative {...props} segment={props.segment as FractionNativeSegment} />;
 }
 
-function FractionTeachingStudioNative({ segment, tutorName, tutorColor, interestSlug, large, awaitingNext, cursorKey, initialCursor, onCursorChange, onDone }: Omit<TeachingStudioNativeProps, "segment"> & { segment: FractionNativeSegment }) {
+function FractionTeachingStudioNative({ segment, tutorName, tutorColor, interestSlug, allowPictureChange = true, large, awaitingNext, cursorKey, initialCursor, onCursorChange, onDone }: Omit<TeachingStudioNativeProps, "segment"> & { segment: FractionNativeSegment }) {
   const telemetry = useTeachingTelemetry();
   const t = useTranslations("learner.lesson.teaching");
   const model = segment.model;
@@ -215,9 +216,9 @@ function FractionTeachingStudioNative({ segment, tutorName, tutorColor, interest
         {t("picture", { label: t(`variant.${cursor.variant}`) })}
         {interestVariant && cursor.variant === interestVariant ? ` · ${t("fromInterests")}` : ""}
       </Text>
-      {model.variants.length > 1 ? <Btn label={t("changePicture")} onPress={() => setThemeOpen((o) => !o)} /> : null}
-      {cursor.variant !== "plain" ? <Btn label={t("usePlain")} onPress={() => setCursor({ variant: "plain" })} testID="teaching-use-plain" /> : null}
-      {themeOpen ? (
+      {allowPictureChange && model.variants.length > 1 ? <Btn label={t("changePicture")} onPress={() => setThemeOpen((o) => !o)} /> : null}
+      {allowPictureChange && cursor.variant !== "plain" ? <Btn label={t("usePlain")} onPress={() => setCursor({ variant: "plain" })} testID="teaching-use-plain" /> : null}
+      {allowPictureChange && themeOpen ? (
         <View style={s.row} accessibilityRole="radiogroup">
           {model.variants.map((v) => (
             <Btn key={v.variant} label={t(`variant.${v.variant}`)} selected={cursor.variant === v.variant} onPress={() => { setCursor({ variant: v.variant }); setThemeOpen(false); }} />

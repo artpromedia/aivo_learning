@@ -129,7 +129,8 @@ export interface NovaCanonicalSkillCrosswalk {
   renderedWeb: boolean;
   renderedNative: boolean;
   previewJourney: "not_run";
-  learnerJourney: "blocked_backend";
+  learnerJourney: "blocked_backend" | "server_program_gated_off";
+  learnerJourneyNote?: string;
   zeroEvidenceStatements: boolean;
 }
 
@@ -2247,7 +2248,8 @@ export const NOVA_CANONICAL_SKILLS = [
     "renderedWeb": true,
     "renderedNative": true,
     "previewJourney": "not_run",
-    "learnerJourney": "blocked_backend",
+    "learnerJourney": "server_program_gated_off",
+    "learnerJourneyNote": "Compiled template nova.unit-fractions.v1 is gated by AIVO_FEATURE_TEACHING_PROGRAMS.",
     "zeroEvidenceStatements": false
   },
   {

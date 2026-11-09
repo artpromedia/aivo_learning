@@ -18,6 +18,7 @@ import { AGENT_ACTION_STATUS_KEYS, type AgentStatusActionKind } from "@aivo/less
 import { interestSlugForTeachingVariant, isolateMathRuns, isRenderableTeachingSegment, type TeachingShellEventType, type TeachingWire } from "@aivo/lesson-shell/client";
 import type { TeachingStudioNativeProps } from "@mobile/components/TeachingStudioNative";
 import { TeachingTelemetryProvider } from "@mobile/components/teaching/TeachingTelemetry";
+import { WorkedModelViewNative } from "@mobile/components/WorkedModelViewNative";
 import { getTeachingStudioForKind } from "@mobile/components/teaching/domains/registry";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
 // C03: the shell renders the WIRE lesson (`projectLessonForClient`) — no
@@ -231,6 +232,15 @@ export function StepActivity(rawProps: StepActivityProps) {
       rawProps.onAnswer(response, inputMode === "tap" ? pickMode : inputMode, opts),
   };
   const { step } = props;
+  if (step.teachingModel?.mode === "stimulus") {
+    const withoutStimulus = { ...step, teachingModel: undefined };
+    return (
+      <View style={{ gap: 12 }}>
+        <WorkedModelViewNative model={step.teachingModel} tutorColor={props.tutor.color} largeText={Boolean(props.renderProfile?.largeText)} />
+        <StepActivity {...props} step={withoutStimulus} />
+      </View>
+    );
+  }
   // Read before the switch narrows `step` to `never` in the default branch.
   const stepKind: unknown = step.kind;
   switch (step.kind) {
@@ -239,7 +249,7 @@ export function StepActivity(rawProps: StepActivityProps) {
     case "teach":
       // teaching-segment/v1 demonstration when the shared renderer supports
       // the model kind; otherwise the authored chunks (truthful fallback).
-      if (isRenderableTeachingSegment(step.teaching)) {
+      if (!step.teachingModel && isRenderableTeachingSegment(step.teaching)) {
         const Studio = getTeachingStudioForKind(step.teaching.model.kind);
         if (!Studio) return <TeachCard {...props} />;
         return (
@@ -253,6 +263,7 @@ export function StepActivity(rawProps: StepActivityProps) {
             tutorName={props.tutor.name}
             tutorColor={props.tutor.color}
             interestSlug={props.teachingInterest ?? null}
+            allowPictureChange={!Boolean(props.lesson.teaching?.realization)}
             large={Boolean(props.renderProfile?.largeText)}
             awaitingNext={props.awaitingNext}
             cursorKey={props.sessionId ? `${props.sessionId}:${step.id}` : null}
@@ -546,6 +557,7 @@ function ServerTeachingStudio({
 function TeachCard(props: StepActivityProps) {
   const { step, renderProfile, awaitingNext, onAnswer, tutor } = props;
   const t = useTranslations("learner.lesson");
+  const tTeachingRuntime = useTranslations("teachingRuntime");
   const chunks = step.chunks ?? [];
   const paged = Boolean(renderProfile?.chunking) && chunks.length > 1;
   const [page, setPage] = React.useState(0);
@@ -560,7 +572,9 @@ function TeachCard(props: StepActivityProps) {
   return (
     <View style={s.card}>
       {step.title ? <Text style={s.cardTitle}>{step.title}</Text> : null}
+      {props.lesson.teaching?.realization ? <Text testID="teaching-picture-chosen" style={s.smallStep}>{tTeachingRuntime("pictureChosenForYou")}</Text> : null}
       {prompt ? <Text style={[s.bodyLine, large && s.largeText]}>{prompt}</Text> : null}
+      {step.teachingModel?.mode === "demonstration" ? <WorkedModelViewNative model={step.teachingModel} tutorColor={tutor.color} largeText={large} /> : null}
       {paged ? (
         <>
           <Text style={s.smallStep}>{t("smallStep", { current: page + 1, total: chunks.length })}</Text>
