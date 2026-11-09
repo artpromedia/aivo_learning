@@ -65,6 +65,7 @@ import { LessonStateScreen } from "./LessonStateScreen";
 import { PreSymbolicLesson } from "./PreSymbolicLesson";
 import { StepActivity } from "./StepActivity";
 import { StepVisualView } from "./StepVisualView";
+import { WorkedModelView } from "./WorkedModelView";
 import { compatibleRepresentationMethods, ResponseMethodSwitcher } from "./ResponseMethodSwitcher";
 import { ScratchpadOverlay } from "./ScratchpadOverlay";
 import { SupportTray } from "./SupportTray";
@@ -935,7 +936,16 @@ export function LessonShellClient({
     ((step.kind === "mcq" || step.kind === "guided" || step.kind === "exit") && !!step.choices?.length) ||
     ((step.kind === "order" || step.kind === "pads") && !!step.items?.length);
 
-  const visualBlock = step.visual && (!view.representations?.applied || view.representations.applied.delivery.media.visual.kind === "image") ? (
+  // teaching-program/v1: a worked model's demonstration renders inside the
+  // teach panel; an item's stimulus pictures replace the legacy bars here.
+  const teachingModel = step.teachingModel;
+  const visualBlock = teachingModel && !view.representations?.applied ? (
+    teachingModel.mode === "stimulus" ? (
+      <div className="mt-4">
+        <WorkedModelView model={teachingModel} tutor={tutor} largeText={largeText} />
+      </div>
+    ) : null
+  ) : step.visual && (!view.representations?.applied || view.representations.applied.delivery.media.visual.kind === "image") ? (
     <div className="mt-4">
       <StepVisualView
         visual={step.visual}

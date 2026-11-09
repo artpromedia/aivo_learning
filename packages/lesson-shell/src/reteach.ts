@@ -36,6 +36,12 @@ export const CHECK_FAILURE_TYPES = [
   "concept_gap",
   /** Cruised earlier but missed the check — the representation didn't click. */
   "modality_mismatch",
+  /**
+   * teaching-program/v1: a guided task the learner did not get on the first
+   * try, whose authored misconception branch (`step.misconceptionReteach`)
+   * reteaches through a DIFFERENT model and a FRESH supported item.
+   */
+  "misconception",
 ] as const;
 export type CheckFailureType = (typeof CHECK_FAILURE_TYPES)[number];
 
@@ -209,6 +215,29 @@ export function composeReteachSteps(input: {
 }
 
 /**
+ * The authored misconception branch to insert after `step`, or null. Fires
+ * once per skill per session (the same fade rule as the check branch), only
+ * when the step was not answered correctly on the first try, and never when
+ * the branch's steps are already in the remaining script (a replayed answer).
+ */
+export function misconceptionBranchFor(
+  lesson: Lesson,
+  state: LessonShellState,
+  step: Step,
+  result: AnswerResult,
+): Step[] | null {
+  const plan = step.misconceptionReteach;
+  if (!plan?.steps.length || state.completedAt) return null;
+  if (hasReteachFor(state, lesson.skillCode)) return null;
+  const outcome = [...state.outcomes].reverse().find((o) => o.stepId === step.id);
+  const firstTry = result === "correct" && (outcome?.attempts ?? 1) <= 1;
+  if (firstTry || (result !== "correct" && result !== "support")) return null;
+  const steps = plan.steps as Step[];
+  if (lesson.steps.some((s) => steps.some((b) => b.id === s.id))) return null;
+  return steps;
+}
+
+/**
  * Adaptive continuation v1: after two solve-together results, remaining
  * unanswered challenge practice items are removed so a struggling learner
  * lands on the check having practiced the core path. Deterministic; callers
@@ -239,6 +268,31 @@ export function planContinuation(input: {
   now: Date;
 }): ContinuationPlan | null {
   const { lesson, state, step, result, now } = input;
+
+  // teaching-program/v1 contingent reteach: a guided task with an authored
+  // misconception branch that the learner did not get on the first try
+  // (solve-together, or correct only after a miss). The branch is a
+  // different representation then a FRESH item — never the same item again.
+  const branch = misconceptionBranchFor(lesson, state, step, result);
+  if (branch) {
+    const remaining = lesson.steps.slice(state.stepIndex);
+    const recheck = branch[branch.length - 1]!;
+    return {
+      kind: "reteach",
+      steps: [...branch, ...remaining],
+      diagnosis: {
+        type: "misconception",
+        evidence: `Missed ${step.id} on the first try (${step.misconceptionReteach!.misconceptionId}); retaught with a different model and a new item.`,
+      },
+      state: recordReteach(state, {
+        stepId: step.id,
+        skillCode: lesson.skillCode,
+        diagnosis: "misconception",
+        at: now.toISOString(),
+        recheckStepId: recheck.id,
+      }),
+    };
+  }
 
   // ADAPT/RETEACH: failed check (needed solve-together on an isCheck step),
   // not yet retaught for this skill, and not at the end of the lesson.

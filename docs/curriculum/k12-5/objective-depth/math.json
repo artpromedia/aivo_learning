@@ -5515,7 +5515,9 @@
      "entryPoint": true
     }
    ],
-   "templates": [],
+   "templates": [
+    "nova.unit-fractions.v1"
+   ],
    "boundPackIds": [
     "math-3-fall-2026",
     "math-4-fall-2026",
@@ -5534,9 +5536,9 @@
     "boundPackLoops": []
    },
    "graphServable": true,
-   "classification": "mapping_only",
+   "classification": "partial_loop",
    "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
+    "teaching exists (template only) but no runtime-bound pack at grade 3 carries the skill"
    ]
   },
   {

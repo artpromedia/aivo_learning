@@ -372,8 +372,8 @@
    "file": "work-orders/math.json",
    "byClassification": {
     "full_gap": 0,
-    "mapping_only": 99,
-    "partial_loop": 3,
+    "mapping_only": 98,
+    "partial_loop": 4,
     "loop_bound": 0
    }
   },

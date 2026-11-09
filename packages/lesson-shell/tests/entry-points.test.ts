@@ -110,11 +110,43 @@ describe("@aivo/lesson-shell/client", () => {
     }
     // Every root name is on the client or is one of the server-only names.
     const serverOnly = Object.keys(root).filter((name) => !(name in client)).sort();
+    // teaching-program/v1: the compiler, its cache, the program registry and
+    // the authored programs (item keys) are server-only like the templates.
     expect(serverOnly).toEqual([
-      "EXPLANATION_EXTENSIONS", "HOMEWORK_TEMPLATE", "SELECTOR_MODEL", "allowedGradeRange",
-      "correctAnswerFor", "correctSceneResponse", "explanationExtensionFor", "getAllTemplates",
-      "getTemplateById", "getTemplatesForTutor", "learnerSceneSkill", "projectLessonForClient",
-      "projectStepForClient", "projectStepsForClient", "revealFor", "selectLesson", "stepCopyPaths",
+      "EXPLANATION_EXTENSIONS",
+      "HOMEWORK_TEMPLATE",
+      "NOVA_UNIT_FRACTIONS_PROGRAM",
+      "NOVA_UNIT_FRACTIONS_REALIZATIONS",
+      "REALIZATION_REASONS",
+      "SELECTOR_MODEL",
+      "TeachingCompileError",
+      "allowedGradeRange",
+      "applyCrossDomainPlan",
+      "chooseRealization",
+      "clearTeachingCompileCache",
+      "compileTeachingLesson",
+      "compileTeachingLessonCached",
+      "contentDigest",
+      "correctAnswerFor",
+      "correctSceneResponse",
+      "explanationExtensionFor",
+      "getAllTemplates",
+      "getTeachingProgram",
+      "getTemplateById",
+      "getTemplatesForTutor",
+      "learnerSceneSkill",
+      "neutralRealization",
+      "projectLessonForClient",
+      "projectStepForClient",
+      "projectStepsForClient",
+      "qualifiedInterestSlugs",
+      "realizationCacheKey",
+      "realizeTeachingTemplate",
+      "registerForGrade",
+      "registerTeachingProgram",
+      "revealFor",
+      "selectLesson",
+      "stepCopyPaths",
       "templateBindsSkill",
     ]);
   });

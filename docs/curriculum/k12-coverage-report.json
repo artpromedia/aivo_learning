@@ -4,7 +4,7 @@
   "itemCoverageSource": "v3 reviewed bank (reviewer owner-attested:2026-11-06), using exact skill IDs, evidence indices, and difficulty slots; PRE_K skills from the reviewed PreK observation bank (reviewer owner-approved:2026-11-08, 618 protocols). Bank coverage does not qualify items for serving: import, calibration and runtime delivery are separate decisions.",
   "totals": {
     "entries": 4452,
-    "complete": 333,
+    "complete": 334,
     "approvedExclusions": 0,
     "proposedExclusions": 0,
     "descriptorPending": 0
@@ -41,7 +41,7 @@
       "excluded": 0
     },
     "math": {
-      "complete": 43,
+      "complete": 44,
       "total": 549,
       "excluded": 0
     },
@@ -498,7 +498,7 @@
       "excluded": 0
     },
     "math|3": {
-      "complete": 6,
+      "complete": 7,
       "total": 37,
       "excluded": 0
     },
@@ -1370,7 +1370,7 @@
       "excluded": 0
     },
     "math|fractions-decimals": {
-      "complete": 5,
+      "complete": 6,
       "total": 37,
       "excluded": 0
     },
@@ -1842,7 +1842,6 @@
     "u.math.ccss.2-nbt-b-7",
     "u.math.ccss.2-nbt-b-8",
     "u.math.ccss.2-nbt-b-9",
-    "u.math.ccss.3-nf-a-1",
     "u.math.ccss.3-nf-a-2a",
     "u.math.ccss.3-nf-a-3",
     "u.math.ccss.3-nf-a-3a",
@@ -5908,31 +5907,34 @@
       },
       "3": {
         "tutor": "nova",
-        "inGuardTemplates": 3,
+        "inGuardTemplates": 4,
         "templateIds": [
           "nova.comparing-fractions.v1",
           "nova.fractions-number-line.v1",
-          "nova.right-angles.v1"
+          "nova.right-angles.v1",
+          "nova.unit-fractions.v1"
         ],
         "readiness": "not evaluated (run under tsx to exercise decideLessonReadiness)"
       },
       "4": {
         "tutor": "nova",
-        "inGuardTemplates": 3,
+        "inGuardTemplates": 4,
         "templateIds": [
           "nova.comparing-fractions.v1",
           "nova.fractions-number-line.v1",
-          "nova.right-angles.v1"
+          "nova.right-angles.v1",
+          "nova.unit-fractions.v1"
         ],
         "readiness": "not evaluated (run under tsx to exercise decideLessonReadiness)"
       },
       "5": {
         "tutor": "nova",
-        "inGuardTemplates": 3,
+        "inGuardTemplates": 4,
         "templateIds": [
           "nova.comparing-fractions.v1",
           "nova.fractions-number-line.v1",
-          "nova.right-angles.v1"
+          "nova.right-angles.v1",
+          "nova.unit-fractions.v1"
         ],
         "readiness": "not evaluated (run under tsx to exercise decideLessonReadiness)"
       },
@@ -7665,7 +7667,7 @@
     "sourceUnits": {
       "skill_text": 4691,
       "items": 19131,
-      "lessons": 59
+      "lessons": 60
     },
     "unattributed": {
       "items": 0,
@@ -7684,64 +7686,64 @@
     ],
     "totals": {
       "ar": {
-        "units": 23881,
-        "missing": 23881,
+        "units": 23882,
+        "missing": 23882,
         "machineDraft": 0,
         "stale": 0,
         "reviewed": 0
       },
       "de": {
-        "units": 23881,
-        "missing": 23881,
+        "units": 23882,
+        "missing": 23882,
         "machineDraft": 0,
         "stale": 0,
         "reviewed": 0
       },
       "es": {
-        "units": 23881,
-        "missing": 23881,
+        "units": 23882,
+        "missing": 23882,
         "machineDraft": 0,
         "stale": 0,
         "reviewed": 0
       },
       "fr": {
-        "units": 23881,
-        "missing": 23881,
+        "units": 23882,
+        "missing": 23882,
         "machineDraft": 0,
         "stale": 0,
         "reviewed": 0
       },
       "hi": {
-        "units": 23881,
-        "missing": 23881,
+        "units": 23882,
+        "missing": 23882,
         "machineDraft": 0,
         "stale": 0,
         "reviewed": 0
       },
       "ja": {
-        "units": 23881,
-        "missing": 23881,
+        "units": 23882,
+        "missing": 23882,
         "machineDraft": 0,
         "stale": 0,
         "reviewed": 0
       },
       "ko": {
-        "units": 23881,
-        "missing": 23881,
+        "units": 23882,
+        "missing": 23882,
         "machineDraft": 0,
         "stale": 0,
         "reviewed": 0
       },
       "pt": {
-        "units": 23881,
-        "missing": 23881,
+        "units": 23882,
+        "missing": 23882,
         "machineDraft": 0,
         "stale": 0,
         "reviewed": 0
       },
       "zh": {
-        "units": 23881,
-        "missing": 23881,
+        "units": 23882,
+        "missing": 23882,
         "machineDraft": 0,
         "stale": 0,
         "reviewed": 0
@@ -7769,8 +7771,8 @@
               "reviewed": 0
             },
             "lessons": {
-              "units": 8,
-              "missing": 8,
+              "units": 9,
+              "missing": 9,
               "machineDraft": 0,
               "stale": 0,
               "reviewed": 0
@@ -8174,8 +8176,8 @@
               "reviewed": 0
             },
             "lessons": {
-              "units": 8,
-              "missing": 8,
+              "units": 9,
+              "missing": 9,
               "machineDraft": 0,
               "stale": 0,
               "reviewed": 0
@@ -8579,8 +8581,8 @@
               "reviewed": 0
             },
             "lessons": {
-              "units": 8,
-              "missing": 8,
+              "units": 9,
+              "missing": 9,
               "machineDraft": 0,
               "stale": 0,
               "reviewed": 0
@@ -8984,8 +8986,8 @@
               "reviewed": 0
             },
             "lessons": {
-              "units": 8,
-              "missing": 8,
+              "units": 9,
+              "missing": 9,
               "machineDraft": 0,
               "stale": 0,
               "reviewed": 0
@@ -9389,8 +9391,8 @@
               "reviewed": 0
             },
             "lessons": {
-              "units": 8,
-              "missing": 8,
+              "units": 9,
+              "missing": 9,
               "machineDraft": 0,
               "stale": 0,
               "reviewed": 0
@@ -9794,8 +9796,8 @@
               "reviewed": 0
             },
             "lessons": {
-              "units": 8,
-              "missing": 8,
+              "units": 9,
+              "missing": 9,
               "machineDraft": 0,
               "stale": 0,
               "reviewed": 0
@@ -10199,8 +10201,8 @@
               "reviewed": 0
             },
             "lessons": {
-              "units": 8,
-              "missing": 8,
+              "units": 9,
+              "missing": 9,
               "machineDraft": 0,
               "stale": 0,
               "reviewed": 0
@@ -10604,8 +10606,8 @@
               "reviewed": 0
             },
             "lessons": {
-              "units": 8,
-              "missing": 8,
+              "units": 9,
+              "missing": 9,
               "machineDraft": 0,
               "stale": 0,
               "reviewed": 0
@@ -11009,8 +11011,8 @@
               "reviewed": 0
             },
             "lessons": {
-              "units": 8,
-              "missing": 8,
+              "units": 9,
+              "missing": 9,
               "machineDraft": 0,
               "stale": 0,
               "reviewed": 0
@@ -13969,7 +13971,7 @@
       "grade": "3",
       "excludedApproved": false,
       "excludedProposed": false,
-      "complete": false,
+      "complete": true,
       "layers": {
         "skill": {
           "complete": true,
@@ -13981,8 +13983,11 @@
           "complete": true
         },
         "lesson": {
-          "complete": false,
-          "reason": "no authored template binds a covering skill and no runtime-bound reviewed pack composes a planner loop for it"
+          "complete": true,
+          "source": "lesson_shell_template",
+          "templateIds": [
+            "nova.unit-fractions.v1"
+          ]
         },
         "quality": {
           "complete": true

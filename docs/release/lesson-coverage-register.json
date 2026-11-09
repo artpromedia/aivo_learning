@@ -47,7 +47,7 @@
   "totals": {
     "cellsPerPlatform": 208,
     "cellsAllPlatforms": 624,
-    "registeredSubjectTemplates": 59,
+    "registeredSubjectTemplates": 60,
     "cellsWithAuthoredTemplate": 72,
     "cellsExpectedUnavailable": 136,
     "servingSupported": 0,
@@ -602,7 +602,7 @@
         "note": "capability metadata, not a qualification result"
       },
       "authored": {
-        "count": 2,
+        "count": 3,
         "templates": [
           {
             "templateId": "nova.comparing-fractions.v1",
@@ -621,6 +621,15 @@
               "ccss-math.3.NF.A.1"
             ],
             "contentHash": "sha256:8c5c791cf8a2a165"
+          },
+          {
+            "templateId": "nova.unit-fractions.v1",
+            "version": 1,
+            "gradeBand": "3",
+            "objectiveIds": [
+              "ccss-math.3.NF.A.1"
+            ],
+            "contentHash": "sha256:2d1ddaacc7232e09"
           }
         ]
       },

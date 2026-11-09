@@ -70,3 +70,9 @@ export * from "./templates/explanation-extensions.js";
 export * from "./workbench/index.js";
 export * from "./bidi.js";
 export * from "./science/index.js";
+// teaching-program/v1: target-bound teaching programs, gate, compiler,
+// profile-interest realization and teaching evidence classification.
+export * from "./teaching/index.js";
+// Cross-domain learning support: apply a cross-domain-support-plan/v1 to a
+// composed lesson (presentation flags + reviewed bridge steps).
+export * from "./cross-domain.js";

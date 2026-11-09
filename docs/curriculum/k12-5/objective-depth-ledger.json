@@ -16,33 +16,33 @@
   "seededSkillsWithSevenPhases": 348,
   "draftSupplements": 22,
   "draftActivities": 106,
-  "lessonTemplates": 61
+  "lessonTemplates": 62
  },
  "totals": {
   "full_gap": 0,
-  "mapping_only": 3940,
-  "partial_loop": 170,
+  "mapping_only": 3939,
+  "partial_loop": 171,
   "loop_bound": 0,
   "complete": 318,
   "entries": 4428,
   "skillMapped": 4428,
   "itemsComplete": 4428,
-  "taughtAnywhere": 488,
-  "templateBound": 23,
+  "taughtAnywhere": 489,
+  "templateBound": 24,
   "prekExactBound": 206
  },
  "bySubject": {
   "math": {
    "full_gap": 0,
-   "mapping_only": 470,
-   "partial_loop": 42,
+   "mapping_only": 469,
+   "partial_loop": 43,
    "loop_bound": 0,
    "complete": 37,
    "entries": 549,
    "skillMapped": 549,
    "itemsComplete": 549,
-   "taughtAnywhere": 79,
-   "templateBound": 6,
+   "taughtAnywhere": 80,
+   "templateBound": 7,
    "prekExactBound": 16
   },
   "reading": {
@@ -296,15 +296,15 @@
   },
   "math|3": {
    "full_gap": 0,
-   "mapping_only": 31,
-   "partial_loop": 0,
+   "mapping_only": 30,
+   "partial_loop": 1,
    "loop_bound": 0,
    "complete": 6,
    "entries": 37,
    "skillMapped": 37,
    "itemsComplete": 37,
-   "taughtAnywhere": 6,
-   "templateBound": 0,
+   "taughtAnywhere": 7,
+   "templateBound": 1,
    "prekExactBound": 0
   },
   "math|4": {
@@ -6283,7 +6283,7 @@
    "universeEntries": 37,
    "complete": 6,
    "loopBound": 6,
-   "mappingOnlyOrGap": 31
+   "mappingOnlyOrGap": 30
   },
   {
    "tutor": "nova",

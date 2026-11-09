@@ -12,7 +12,7 @@ Intended capability, authored inventory and serving qualification are separate c
 |---|---|
 | Grade x domain cells per platform | 208 |
 | Cells across web/iOS/Android | 624 |
-| Registered subject templates (excl. homework) | 59 |
+| Registered subject templates (excl. homework) | 60 |
 | Cells with at least one authored in-span template | 72 |
 | Cells that are expected-unavailable (no authored template) | 136 |
 | Serving cells supported / evaluated-limited / unsupported | 0 / 3 / 205 |

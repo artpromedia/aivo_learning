@@ -2686,6 +2686,13 @@
       "gotItNext": "Entendido — siguiente ▸",
       "letsTryIt": "Vamos a probarlo ▶",
       "smallStep": "Pasito {current} de {total}",
+      "modelStep": "Paso {current} de {total}",
+      "modelBack": "Atrás",
+      "modelNext": "Siguiente paso",
+      "modelReplay": "Repetir",
+      "modelHear": "Escuchar este paso",
+      "modelWhy": "Por qué:",
+      "modelPicture": "Imagen {tag}",
       "next": "Siguiente ▸",
       "tapToPlace": "Toca los bloques en orden",
       "resetOrder": "Empezar el orden de nuevo",
@@ -3651,7 +3658,16 @@
       "placementDeferred": {
         "note": "Empecemos por aquí. Un poco más adelante encontraremos tu nivel ideal."
       },
-      "voiceUnavailable": "La lectura en voz alta no está disponible en {language} en este dispositivo. El texto sigue en pantalla."
+      "voiceUnavailable": "La lectura en voz alta no está disponible en {language} en este dispositivo. El texto sigue en pantalla.",
+      "bridgeTryIt": "Pruébalo",
+      "bridgeCheck": "Revisar mi razonamiento",
+      "bridgeAgain": "Intentar de nuevo",
+      "bridgeGiven": "Lo que sabemos",
+      "bridgeAsked": "Lo que se pregunta",
+      "bridgeExtra": "No hace falta",
+      "bridgeClaim": "Afirmación",
+      "bridgeChoose": "Elegir",
+      "bridgePicked": "Elegida"
     },
     "scratchPad": {
       "toolbarLabel": "Herramientas de dibujo",
@@ -8198,6 +8214,35 @@
       "setupTitle": "Configuración de {name}",
       "genericLearner": "tu estudiante",
       "openFullList": "Abrir la lista completa"
+    },
+    "crossDomain": {
+      "title": "Apoyo de otras materias",
+      "intro": "El apoyo de otra materia solo cambia cómo se presenta una lección o agrega un breve puente. Nunca da crédito, nunca bloquea una lección y nunca cambia el nivel del estudiante.",
+      "stateOn": "Activado para {learner}",
+      "stateOff": "Desactivado para {learner}",
+      "reasons": {
+        "granted": "Permitido por tu configuración de consentimiento actual.",
+        "no_consent_record": "No se usa: no hay consentimiento registrado para el aprendizaje personalizado.",
+        "consent_declined_or_revoked": "No se usa: el consentimiento para el aprendizaje personalizado fue rechazado o retirado.",
+        "consent_expired": "No se usa: el consentimiento para el aprendizaje personalizado venció.",
+        "declined_by_learner_or_adult": "Desactivado por una decisión de abajo.",
+        "error": "No pudimos comprobar la configuración, así que no se usa nada de otras materias."
+      },
+      "turnOff": "Desactivar el apoyo de otras materias",
+      "declineSupport": "No usar: {support}",
+      "supports": {
+        "read_aloud": "leer en voz alta",
+        "chunking": "pasos más pequeños"
+      },
+      "declineBridge": "No usar este puente",
+      "withdraw": "Deshacer",
+      "decisions": "Decisiones",
+      "none": "Aún no hay decisiones.",
+      "decidedBy": "Decidido por: {who}",
+      "allScope": "Todo el apoyo de otras materias",
+      "saved": "Guardado.",
+      "failed": "No se pudo guardar. Inténtalo de nuevo.",
+      "unavailable": "Esto no está disponible ahora."
     }
   },
   "teacher": {
@@ -23229,7 +23274,8 @@
         "stale_evidence": "La evidencia está desactualizada",
         "rebaseline_due": "Toca una comprobación",
         "insufficient_evidence": "Todavía reuniendo evidencia",
-        "not_assessed": "Todavía sin evaluar"
+        "not_assessed": "Todavía sin evaluar",
+        "transfer_hypothesis": "Estrategia de otra materia (prueba)"
       }
     },
     "freshness": {
@@ -23295,6 +23341,7 @@
         "diagnosisConceptGap": "Vacío de concepto — la idea no había calado antes de la comprobación",
         "diagnosisHintDependent": "Dependencia de las pistas — la escalera de pistas sostuvo la comprobación",
         "diagnosisModalityMismatch": "Desajuste de modalidad — los pasos anteriores fueron autónomos, pero después la representación de la comprobación no encajó",
+        "diagnosisMisconception": "Concepto erróneo — eligió una respuesta que mostraba un malentendido concreto, así que se volvió a enseñar con otro modelo y una tarea nueva",
         "plan": "{tutor} volvió a enseñar {skill} de otra forma dentro de «{lesson}» y después comprobó de nuevo la misma habilidad.",
         "recheckPassed": "La nueva comprobación se superó de forma autónoma.",
         "recheckSupported": "La nueva comprobación aún necesitó el apoyo de resolverlo juntos.",
@@ -30691,6 +30738,20 @@
         "processing": "Revisando la foto",
         "ready": "Lista",
         "rejected": "Aún no se puede usar esta foto"
+      },
+      "goalReport": {
+        "title": "Objetivos de este proyecto",
+        "assigned": "Objetivo asignado",
+        "project": "Objetivo del proyecto",
+        "statuses": {
+          "met_independently": "Logrado por tu cuenta",
+          "met_with_support": "Logrado con ayuda",
+          "partially_met": "En parte",
+          "not_yet": "Todavía no",
+          "not_assessed": "Aún sin revisar"
+        },
+        "notCounted": "{count, plural, one {# revisión aún no cuenta} other {# revisiones aún no cuentan}}",
+        "note": "Cada objetivo muestra solo su propio trabajo revisado. Terminar el proyecto no significa que se lograron todos los objetivos."
       }
     },
     "voice": {

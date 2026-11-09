@@ -16,7 +16,7 @@
      "universeEntry": "u.math.ccss.3-nf-a-1",
      "skillId": "ccss.math.3.nf.a.1",
      "graphStatus": "legacy",
-     "classification": "mapping_only",
+     "classification": "partial_loop",
      "evidence": [
       {
        "index": 0,
@@ -30,7 +30,7 @@
       }
      ],
      "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
+      "teaching exists (template only) but no runtime-bound pack at grade 3 carries the skill"
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
@@ -38,7 +38,9 @@
       "math-4-fall-2026",
       "math-5-fall-2026"
      ],
-     "templates": []
+     "templates": [
+      "nova.unit-fractions.v1"
+     ]
     },
     {
      "subject": "math",

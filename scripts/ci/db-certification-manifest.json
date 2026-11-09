@@ -1268,6 +1268,18 @@
           "minCases": 2
         },
         {
+          "file": "tests/teaching-program-prepare.integration.test.ts",
+          "minCases": 3
+        },
+        {
+          "file": "tests/cross-domain-support.integration.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "tests/cross-domain-governance.integration.test.ts",
+          "minCases": 4
+        },
+        {
           "file": "tests/ix01-contract-lesson-shell.test.ts",
           "minCases": 3
         },

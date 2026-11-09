@@ -215,6 +215,8 @@
     "k12:quality": "node scripts/curriculum/k12-quality-check.mjs",
     "k12:coverage": "node scripts/curriculum/k12-coverage-report.mjs",
     "k12:coverage:check": "node scripts/curriculum/k12-coverage-report.mjs --check --ratchet",
+    "cross-domain:coverage": "node scripts/curriculum/cross-domain-coverage.mjs",
+    "cross-domain:coverage:check": "node scripts/curriculum/cross-domain-coverage.mjs --check",
     "k12:crosswalk": "node scripts/curriculum/build-skill-crosswalk.mjs",
     "k12:crosswalk:check": "node scripts/curriculum/build-skill-crosswalk.mjs --check --ratchet",
     "k12:depth": "pnpm --dir services/tutor-svc exec tsx ../../scripts/curriculum/k12-5-objective-depth.mjs",

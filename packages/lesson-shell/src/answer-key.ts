@@ -301,6 +301,10 @@ export function projectStepForClient(step: Step, opts: ClientProjectionOptions =
     subjects,
     scene,
     reduced,
+    // teaching-program/v1: the contingent reteach branch carries a keyed
+    // follow-up item — server-held until the branch is actually inserted
+    // (then it is projected like any other replacement step).
+    misconceptionReteach: _misconceptionReteach,
     ...rest
   } = step;
   // The ladder UI counts the rungs the SERVER will serve (the step's own,

@@ -298,6 +298,7 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     ["learner_id"],
     "review_required",
   ],
+  ["crossDomainSupportControls", "cross_domain_support_controls", ["learner_id"], "learning-svc/export+erase"],
   [
     "currencyTransactions",
     "currency_transactions",
