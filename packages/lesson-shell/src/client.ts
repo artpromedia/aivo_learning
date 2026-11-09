@@ -87,4 +87,5 @@ export * from "./workbench/index.js";
 export * from "./teaching-runtime.js";
 export * from "./bidi.js";
 export * from "./science/index.js";
+export * from "./teaching/domains/echo-client.js";
 export * from "./teaching/client.js";
