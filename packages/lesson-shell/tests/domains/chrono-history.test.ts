@@ -61,8 +61,8 @@ describe("chrono reviewed history examples", () => {
     expect(model.misconception.reteach[0]!.why).not.toContain("earlier than the other dates");
   });
 
-  it("keeps unreviewed subjects explicit rather than attaching a guessed history example", () => {
-    const row = CHRONO_TOPIC_MAP.find((entry) => entry.status === "unresolved")!;
+  it("keeps explicitly unresolved rows from attaching a guessed history example", () => {
+    const row = { ...CHRONO_TOPIC_MAP[0]!, canonicalSkillId: "unknown.review-needed", status: "unresolved" as const, reason: "This hypothetical skill has no reviewed worked-example binding." };
     expect(generateChronoTopicSegment(row, { segmentId: "unresolved" })).toBeNull();
   });
 });

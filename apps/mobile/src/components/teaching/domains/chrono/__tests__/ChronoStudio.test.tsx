@@ -35,7 +35,7 @@ it("keeps guided and fresh captions and headings free of choice text for every m
       if (model.kind === "chrono-source-inquiry") expect(task.state.display.context).toBeUndefined();
     }
   }
-  expect(mapped).toBe(410);
+  expect(mapped).toBe(502);
   expect(kinds.size).toBe(7);
 });
 async function mount(segment = fixtures["chrono-timeline"], overrides: Partial<TeachingStudioNativeProps> = {}) {

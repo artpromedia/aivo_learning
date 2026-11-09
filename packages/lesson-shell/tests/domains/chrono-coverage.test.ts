@@ -13,7 +13,7 @@ const universe = JSON.parse(readFileSync(new URL("../../../skill-graphs/data/k12
   entries: { id: string }[];
 };
 
-describe("chrono crosswalk ledger (partial implementation, not full-topic acceptance)", () => {
+describe("chrono crosswalk ledger and renderable defaults", () => {
   it("accounts for all canonical rows, preserves universe refs and validates every implemented segment", () => {
     const skills = catalogue.skills.filter((skill) => skill.subject === "social-studies");
     expect(skills).toHaveLength(502);
@@ -36,9 +36,9 @@ describe("chrono crosswalk ledger (partial implementation, not full-topic accept
         mapped++;
       }
     }
-    expect(mapped).toBe(410);
-    expect(CHRONO_TOPIC_MAP.filter((row) => row.status === "unresolved")).toHaveLength(92);
-    for (const [subDomain, count] of [["history", 103], ["inquiry-and-sources", 76], ["geography-in-social-studies", 86]] as const) {
+    expect(mapped).toBe(502);
+    expect(CHRONO_TOPIC_MAP.filter((row) => row.status === "unresolved")).toHaveLength(0);
+    for (const [subDomain, count] of [["history", 103], ["inquiry-and-sources", 76], ["geography-in-social-studies", 86], ["civics", 99], ["economics", 102], ["personal-finance", 36]] as const) {
       const domainSkills = skills.filter((skill) => skill.subDomain === subDomain);
       expect(domainSkills).toHaveLength(count);
       expect(domainSkills.filter((skill) => resolveChronoTopic([skill.id])?.status !== "mapped")).toEqual([]);
@@ -74,7 +74,7 @@ describe("chrono crosswalk ledger (partial implementation, not full-topic accept
     }
     const dump = dumpChronoScripts();
     expect(dump).toContain("Maya is born");
-    expect(dump).toContain("UNRESOLVED:");
+    expect(dump).not.toContain("UNRESOLVED:");
     expect(dump.match(/\| grade /g)).toHaveLength(502);
   });
 });

@@ -39,6 +39,15 @@ describe("Chrono evidence and quantitative case reasoning", () => {
     expect(() => evaluateChronoCase(fact("missing"), new Map())).toThrow("Unknown");
     expect(() => evaluateChronoCase(operation("and", literal(1), literal(0)), new Map())).toThrow("comparisons");
   });
+  it("computes all three pathway balances, financing needs and horizon-dependent comparisons", () => {
+    const example = CHRONO_CASE_TOPICS["aivo.social-studies.10.pathway-cost-compare"]!;
+    expect(example.cases.map((record) => chronoCaseChoices(record).find((reading) => chronoCaseFeedback(record, reading.id).accepted)!.id)).toEqual(["reading-0", "reading-1", "reading-2"]);
+    const comparison = chronoCaseFeedback(example.cases[0], "reading-0").explanation.replace(/,/g, "");
+    for (const amount of ["207988", "169180", "55272", "74000"]) expect(comparison).toContain(amount);
+    expect(example.cases[0].sources).toHaveLength(2);
+    expect(chronoCaseRecordSchema.safeParse({ ...example.cases[0], givens: [] }).success).toBe(false);
+    expect(chronoCaseFeedback(example.cases[0], "missing").accepted).toBe(false);
+  });
   it("rejects empty, answer-marked and invalid-expression records", () => {
     const input = Object.values(CHRONO_CASE_TOPICS)[0]!.cases[0];
     expect(chronoCaseRecordSchema.safeParse({ ...input, givens: [] }).success).toBe(false);
