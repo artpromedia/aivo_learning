@@ -108,11 +108,13 @@ async function buildAll() {
         setup(build) {
           const source = path.join(artifactDir, "imported");
           const compat = path.join(artifactDir, "src/compat");
-          build.onResolve({filter:/^@\//}, args => ({
-            path: path.join(source, args.path.slice(2)) + (
-              [".ts",".tsx","/index.ts","/index.tsx"].find(ext => globalThis.require("node:fs").existsSync(path.join(source,args.path.slice(2))+ext)) ?? ""
+          build.onResolve({filter:/^@\//}, args => {
+            const base = args.importer.includes("/staff/") ? path.join(artifactDir,"staff") : source;
+            return ({
+            path: path.join(base, args.path.slice(2)) + (
+              [".ts",".tsx","/index.ts","/index.tsx"].find(ext => globalThis.require("node:fs").existsSync(path.join(base,args.path.slice(2))+ext)) ?? ""
             ),
-          }));
+          }); });
           build.onResolve({filter:/^next\/(server|headers|navigation)$/}, args=>({
             path:path.join(compat, { "next/server":"server.ts","next/headers":"request-context.ts","next/navigation":"navigation.ts" }[args.path]),
           }));

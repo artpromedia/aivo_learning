@@ -1,0 +1,965 @@
+{
+  "$comment": "Rows a down migration DESTROYS (drops/deletes/detaches). src/migrate-down.ts exports every listed selection to JSONL under .rollback-exports/<timestamp>/ BEFORE applying any step, and refuses to roll back if an export fails \u2014 so a rollback is lossless-by-default without an operator remembering to dump tables first. Keys are journal tags; each entry is {table, columns?, where?}. Keep entries in sync with the corresponding .down.sql analysis comments.",
+  "0384_whole_learner_policy": [
+    {
+      "table": "learner_whole_learner_exclusions"
+    },
+    {
+      "table": "district_whole_learner_policies"
+    },
+    {
+      "table": "whole_learner_policy_packs"
+    },
+    {
+      "table": "district_settings",
+      "columns": [
+        "id",
+        "tenant_id",
+        "jurisdiction_country",
+        "jurisdiction_subdivision",
+        "jurisdiction_nces_id",
+        "jurisdiction_verified_at",
+        "jurisdiction_set_by",
+        "jurisdiction_set_at"
+      ],
+      "where": "jurisdiction_country IS NOT NULL"
+    }
+  ],
+  "0382_learner_dob_grade_placement": [
+    {
+      "table": "grade_rollovers"
+    },
+    {
+      "table": "user_onboarding_confirmations"
+    },
+    {
+      "table": "learners",
+      "columns": [
+        "id",
+        "grade_source",
+        "grade_school_year",
+        "grade_rule_version",
+        "grade_needs_confirmation"
+      ],
+      "where": "grade_source IS NOT NULL OR grade_school_year IS NOT NULL OR grade_rule_version IS NOT NULL OR grade_needs_confirmation IS NOT NULL"
+    }
+  ],
+  "0381_whole_learner_share_requests": [
+    {
+      "table": "whole_learner_share_requests"
+    }
+  ],
+  "0380_plan_brain_state_seq_pin": [
+    {
+      "table": "adaptive_next_action_decisions",
+      "columns": [
+        "id",
+        "brain_state_seq"
+      ],
+      "where": "brain_state_seq IS NOT NULL"
+    }
+  ],
+  "0378_sales_orders_fulfillment": [
+    {
+      "table": "sales_fulfillment_steps"
+    },
+    {
+      "table": "sales_orders"
+    }
+  ],
+  "0377_sales_deals_quotes": [
+    {
+      "table": "sales_quotes"
+    },
+    {
+      "table": "sales_deals"
+    }
+  ],
+  "0374_price_campaign_console": [
+    {
+      "table": "billing_price_campaigns"
+    },
+    {
+      "table": "billing_coupons",
+      "columns": [
+        "code",
+        "active"
+      ],
+      "where": "code IN (SELECT code FROM billing_price_campaigns)"
+    }
+  ],
+  "0370_email_outbox_retry_lineage": [
+    {
+      "table": "email_outbox",
+      "columns": [
+        "id",
+        "retry_of",
+        "superseded_by",
+        "retry_reason",
+        "retry_reference",
+        "retry_operation_id",
+        "retry_requested_by"
+      ],
+      "where": "retry_of IS NOT NULL OR superseded_by IS NOT NULL"
+    }
+  ],
+  "0369_collaboration_limit_change_metadata": [
+    {
+      "table": "enterprise_contracts",
+      "columns": [
+        "id",
+        "collaboration_limits_reason",
+        "collaboration_limits_reference",
+        "collaboration_limits_effective_at",
+        "collaboration_limits_updated_by",
+        "collaboration_limits_updated_at",
+        "collaboration_limits_operation_id"
+      ],
+      "where": "collaboration_limits_operation_id IS NOT NULL"
+    }
+  ],
+  "0372_ws2_job_run_requests": [
+    {
+      "table": "job_run_requests"
+    }
+  ],
+  "0348_ix04_lms_user_links": [
+    {
+      "table": "tenant_student_data_consent"
+    },
+    {
+      "table": "lms_user_links"
+    },
+    {
+      "table": "lms_course_links"
+    },
+    {
+      "table": "roster_entity_links"
+    }
+  ],
+  "0347_ix04_lms_assignments_passback": [
+    {
+      "table": "lms_assignments"
+    },
+    {
+      "table": "lms_passback_attempts"
+    }
+  ],
+  "0343_lesson_script_certification": [
+    {
+      "table": "generated_lesson_scripts",
+      "columns": [
+        "id",
+        "scorecard_sha256",
+        "scorecard_image_digest",
+        "certified_at",
+        "certified_by"
+      ],
+      "where": "scorecard_sha256 IS NOT NULL"
+    }
+  ],
+  "0341_email_suppressions": [
+    {
+      "table": "email_suppressions"
+    }
+  ],
+  "0300_speech_sel_profile_sections": [
+    {
+      "table": "learner_adaptive_profiles",
+      "columns": [
+        "id",
+        "tenant_id",
+        "learner_id",
+        "profile_version",
+        "speech_profile",
+        "sel_profile"
+      ],
+      "where": "speech_profile IS NOT NULL OR sel_profile IS NOT NULL"
+    }
+  ],
+  "0299_p04_instructional_context_provenance": [
+    {
+      "table": "homework_assignments",
+      "columns": [
+        "id",
+        "learner_id",
+        "profile_revision_id",
+        "instructional_context",
+        "instructional_context_fingerprint"
+      ],
+      "where": "profile_revision_id IS NOT NULL OR instructional_context IS NOT NULL OR instructional_context_fingerprint IS NOT NULL"
+    },
+    {
+      "table": "tutor_sessions",
+      "columns": [
+        "id",
+        "instructional_context_fingerprint"
+      ],
+      "where": "instructional_context_fingerprint IS NOT NULL"
+    },
+    {
+      "table": "homework_sessions",
+      "columns": [
+        "id",
+        "instructional_context_fingerprint"
+      ],
+      "where": "instructional_context_fingerprint IS NOT NULL"
+    },
+    {
+      "table": "generated_lesson_scripts",
+      "columns": [
+        "id",
+        "reading_demand"
+      ],
+      "where": "reading_demand IS NOT NULL"
+    }
+  ],
+  "0298_p02_measurement_scale_artifacts": [
+    {
+      "table": "measurement_scale_artifacts"
+    },
+    {
+      "table": "learner_profiles",
+      "columns": [
+        "id",
+        "tenant_id",
+        "learner_id",
+        "subject_estimates"
+      ],
+      "where": "subject_estimates IS NOT NULL"
+    }
+  ],
+  "0297_p01_discovery_bundle_sessions": [
+    {
+      "table": "adaptive_baseline_session_dedupes"
+    },
+    {
+      "table": "adaptive_baseline_sessions",
+      "columns": [
+        "id",
+        "tenant_id",
+        "learner_id",
+        "status",
+        "coverage",
+        "coverage_blueprint_version",
+        "paused_at",
+        "breaks_taken"
+      ],
+      "where": "coverage IS NOT NULL OR coverage_blueprint_version IS NOT NULL OR paused_at IS NOT NULL OR breaks_taken <> 0"
+    },
+    {
+      "table": "assessment_bank_items",
+      "columns": [
+        "id",
+        "bank_version_id",
+        "item_key",
+        "subject",
+        "measure",
+        "response_modes",
+        "content_language",
+        "rubric"
+      ],
+      "where": "measure IS NOT NULL OR response_modes IS NOT NULL OR content_language IS NOT NULL OR rubric IS NOT NULL"
+    }
+  ],
+  "0296_p03_profile_measurement_provenance": [
+    {
+      "table": "learner_adaptive_profiles",
+      "columns": [
+        "id",
+        "tenant_id",
+        "learner_id",
+        "profile_version",
+        "assessed_at",
+        "assessment_started_at",
+        "source_baseline_session_id",
+        "measured_from_revision_id",
+        "discovery_coverage",
+        "estimator_version",
+        "measurement_lineage"
+      ],
+      "where": "assessed_at IS NOT NULL OR assessment_started_at IS NOT NULL OR source_baseline_session_id IS NOT NULL OR measured_from_revision_id IS NOT NULL OR discovery_coverage IS NOT NULL OR estimator_version IS NOT NULL OR measurement_lineage IS NOT NULL"
+    }
+  ],
+  "0295_campaign_job_kind_progress": [
+    {
+      "table": "training_campaigns",
+      "columns": [
+        "id",
+        "campaign_name",
+        "job_kind",
+        "progress",
+        "candidate"
+      ],
+      "where": "job_kind <> 'track-b-pretrain' OR progress IS NOT NULL OR candidate IS NOT NULL"
+    }
+  ],
+  "0289_c07_sped_consent_version_content_hash": [
+    {
+      "table": "sped_consents",
+      "columns": [
+        "id",
+        "tenant_id",
+        "learner_id",
+        "plan_id",
+        "version_id",
+        "version_content_hash"
+      ],
+      "where": "version_content_hash IS NOT NULL"
+    }
+  ],
+  "0292_c06_observation_fingerprint_plan": [
+    {
+      "table": "sped_goal_observations",
+      "columns": [
+        "id",
+        "tenant_id",
+        "plan_id",
+        "input_fingerprint",
+        "input_fingerprint_plan_id"
+      ],
+      "where": "input_fingerprint_plan_id IS NOT NULL"
+    }
+  ],
+  "0283_c06_observation_event_binding": [
+    {
+      "table": "sped_goal_observations",
+      "columns": [
+        "id",
+        "tenant_id",
+        "recorded_event_id",
+        "input_fingerprint"
+      ],
+      "where": "recorded_event_id IS NOT NULL OR input_fingerprint IS NOT NULL"
+    }
+  ],
+  "0286_c12_lead_intake_handoff": [
+    {
+      "table": "lead_submissions",
+      "columns": [
+        "id",
+        "contact_submission_id",
+        "reference",
+        "request_fingerprint",
+        "owner_id",
+        "owner_email",
+        "assigned_at",
+        "handoff_status",
+        "handoff_attempts",
+        "handoff_last_error",
+        "handoff_last_attempt_at",
+        "handoff_delivered_at"
+      ],
+      "where": "contact_submission_id IS NOT NULL OR owner_id IS NOT NULL OR handoff_status <> 'not_requested'"
+    },
+    {
+      "table": "contact_submissions",
+      "columns": [
+        "id",
+        "request_fingerprint"
+      ],
+      "where": "request_fingerprint IS NOT NULL"
+    }
+  ],
+  "0284_c02_message_participant_access_cutoff": [
+    {
+      "table": "message_thread_participants",
+      "columns": [
+        "id",
+        "thread_id",
+        "user_id",
+        "access_ended_at",
+        "access_ended_reason",
+        "visibility_cutoff_at"
+      ],
+      "where": "access_ended_at IS NOT NULL"
+    }
+  ],
+  "0266_therapy_session_note_entries": [
+    {
+      "table": "therapy_session_note_entries"
+    }
+  ],
+  "0264_dual_model_routing_ledger": [
+    {
+      "table": "ai_routing_review_queue"
+    },
+    {
+      "table": "ai_routing_receipts",
+      "columns": [
+        "receipt_id",
+        "occurred_at",
+        "tenant_id",
+        "served_pool",
+        "routing",
+        "model_attribution",
+        "validation",
+        "escalation"
+      ],
+      "where": "routing IS NOT NULL OR model_attribution IS NOT NULL OR validation IS NOT NULL OR escalation IS NOT NULL OR served_pool IS NOT NULL"
+    }
+  ],
+  "0248_model_binding_invariants": [
+    {
+      "table": "model_binding_invariant_exceptions"
+    }
+  ],
+  "0246_accommodation_change_requests": [
+    {
+      "table": "accommodation_change_requests"
+    }
+  ],
+  "0245_learner_interest_controls": [
+    {
+      "table": "learner_interest_controls"
+    }
+  ],
+  "0243_learner_subject_programs": [
+    {
+      "table": "learner_subject_programs"
+    },
+    {
+      "table": "learners",
+      "columns": [
+        "id",
+        "schedule_rhythm"
+      ],
+      "where": "schedule_rhythm IS NOT NULL"
+    }
+  ],
+  "0242_planning_assistant": [
+    {
+      "table": "planning_assistant_sessions"
+    },
+    {
+      "table": "planning_assistant_turns"
+    },
+    {
+      "table": "planning_assistant_tool_runs"
+    },
+    {
+      "table": "planning_assistant_proposals"
+    },
+    {
+      "table": "planning_assistant_approvals"
+    }
+  ],
+  "0241_hierarchical_calendars_pacing_sync": [
+    {
+      "table": "school_calendars",
+      "where": "scope_type <> 'LEARNER' AND learner_id IS NULL"
+    },
+    {
+      "table": "school_calendar_terms",
+      "where": "calendar_id IN (SELECT id FROM school_calendars WHERE scope_type <> 'LEARNER' AND learner_id IS NULL)"
+    },
+    {
+      "table": "school_calendar_breaks",
+      "where": "calendar_id IN (SELECT id FROM school_calendars WHERE scope_type <> 'LEARNER' AND learner_id IS NULL)"
+    },
+    {
+      "table": "pacing_curriculum_event_log"
+    },
+    {
+      "table": "learner_pacing_plans",
+      "columns": [
+        "id",
+        "curriculum_assignment_id",
+        "curriculum_version_id",
+        "curriculum_authority",
+        "curriculum_synced_at",
+        "rebase_state"
+      ],
+      "where": "curriculum_assignment_id IS NOT NULL OR rebase_state <> 'in_sync'"
+    },
+    {
+      "table": "holiday_learning_plans",
+      "columns": [
+        "id",
+        "break_id",
+        "calendar_id"
+      ],
+      "where": "break_id IS NOT NULL OR calendar_id IS NOT NULL"
+    }
+  ],
+  "0240_holiday_learning_domain": [
+    {
+      "table": "holiday_learning_preferences"
+    },
+    {
+      "table": "holiday_learning_plans"
+    },
+    {
+      "table": "holiday_learning_plan_items"
+    },
+    {
+      "table": "holiday_learning_progress_events"
+    }
+  ],
+  "0273_dsar_erasure_fences": [
+    {
+      "table": "dsar_erasure_fences"
+    }
+  ],
+  "0274_task_request_completion_evidence": [
+    {
+      "table": "role_task_requests",
+      "columns": [
+        "id",
+        "completion_evidence_kind",
+        "completion_evidence_id"
+      ],
+      "where": "completion_evidence_kind IS NOT NULL OR completion_evidence_id IS NOT NULL"
+    }
+  ],
+  "0301_access_invitations_consumed_token_hash": [
+    {
+      "table": "access_invitations",
+      "columns": [
+        "id",
+        "consumed_token_hash"
+      ],
+      "where": "consumed_token_hash IS NOT NULL"
+    }
+  ],
+  "0304_classrooms_tenant_id": [
+    {
+      "table": "classrooms",
+      "columns": [
+        "id",
+        "school_id",
+        "tenant_id"
+      ]
+    }
+  ],
+  "0306_instruction_contract_grounding_key": [
+    {
+      "table": "generated_lesson_scripts",
+      "columns": [
+        "id",
+        "grounding_key",
+        "generation_inputs"
+      ],
+      "where": "grounding_key IS NOT NULL OR generation_inputs IS NOT NULL"
+    },
+    {
+      "table": "adaptive_lesson_plans",
+      "columns": [
+        "id",
+        "lesson_session_id",
+        "instruction_contract",
+        "contract_digest",
+        "contract_conformance"
+      ],
+      "where": "instruction_contract IS NOT NULL OR contract_digest IS NOT NULL OR contract_conformance IS NOT NULL"
+    }
+  ],
+  "0321_tutor_evidence_lifecycle": [
+    {
+      "table": "tutor_outcome_receipt_claims"
+    },
+    {
+      "table": "tutor_outcome_records",
+      "columns": [
+        "id",
+        "session_id",
+        "completeness",
+        "summary_revision",
+        "prior_documents",
+        "updated_at"
+      ],
+      "where": "completeness <> 'final' OR summary_revision > 1 OR prior_documents <> '[]'::jsonb"
+    },
+    {
+      "table": "tutor_scoring_receipts",
+      "columns": [
+        "id",
+        "activity_id",
+        "content_pack_id",
+        "content_pack_version"
+      ],
+      "where": "activity_id IS NOT NULL OR content_pack_id IS NOT NULL"
+    },
+    {
+      "table": "tutor_served_surfaces",
+      "columns": [
+        "id",
+        "activity_id",
+        "content_pack_id",
+        "content_pack_version"
+      ],
+      "where": "activity_id IS NOT NULL OR content_pack_id IS NOT NULL"
+    }
+  ],
+  "0322_iep_document_deletion_retries": [
+    {
+      "table": "iep_source_documents",
+      "columns": [
+        "id",
+        "storage_key",
+        "deletion_status",
+        "deletion_attempts",
+        "deletion_next_retry_at",
+        "deletion_last_error"
+      ]
+    }
+  ],
+  "0323_notification_push_dispatch": [
+    {
+      "table": "notification_push_dispatches"
+    }
+  ],
+  "0324_shared_gateway_capacity": [
+    {
+      "table": "model_serving_capacity_requests"
+    },
+    {
+      "table": "model_serving_capacity_pools"
+    }
+  ],
+  "0325_co_learning_sessions": [
+    {
+      "table": "co_learning_followups"
+    },
+    {
+      "table": "co_learning_events"
+    },
+    {
+      "table": "co_learning_sessions"
+    }
+  ],
+  "0326_learner_projects_portfolio": [
+    {
+      "table": "learner_media_deletion_tasks"
+    },
+    {
+      "table": "learner_portfolio_shares"
+    },
+    {
+      "table": "learner_portfolio_entries"
+    },
+    {
+      "table": "learner_project_rubric_reviews"
+    },
+    {
+      "table": "learner_project_suggestions"
+    },
+    {
+      "table": "learner_project_feedback"
+    },
+    {
+      "table": "learner_project_media"
+    },
+    {
+      "table": "learner_project_artifact_revisions"
+    },
+    {
+      "table": "learner_project_artifacts"
+    },
+    {
+      "table": "learner_project_milestones"
+    },
+    {
+      "table": "learner_projects"
+    }
+  ],
+  "0327_classroom_live_sessions": [
+    {
+      "table": "classroom_help_requests"
+    },
+    {
+      "table": "classroom_session_commands"
+    },
+    {
+      "table": "classroom_session_participants"
+    },
+    {
+      "table": "classroom_live_sessions"
+    },
+    {
+      "table": "instructional_group_members"
+    },
+    {
+      "table": "instructional_groups"
+    },
+    {
+      "table": "classroom_co_teachers"
+    }
+  ],
+  "0328_offline_learning_packages": [
+    {
+      "table": "offline_reconciliation_ops"
+    },
+    {
+      "table": "offline_package_grants"
+    },
+    {
+      "table": "offline_package_assets",
+      "columns": [
+        "id",
+        "package_id",
+        "asset_id",
+        "kind",
+        "mime",
+        "byte_size",
+        "sha256",
+        "required",
+        "serves_access_modes",
+        "language",
+        "created_at"
+      ]
+    },
+    {
+      "table": "offline_packages"
+    }
+  ],
+  "0329_learner_voice": [
+    {
+      "table": "learner_voice_review_items"
+    },
+    {
+      "table": "learner_voice_shares"
+    },
+    {
+      "table": "learner_support_card_revisions"
+    },
+    {
+      "table": "learner_reflections"
+    },
+    {
+      "table": "learner_voice_goals"
+    }
+  ],
+  "0330_learning_content_reviews": [
+    {
+      "table": "learning_content_reviews"
+    }
+  ],
+  "0331_task_support_evidence": [
+    {
+      "table": "domain_item_responses",
+      "columns": [
+        "id",
+        "tenant_id",
+        "learner_id",
+        "session_id",
+        "step_id",
+        "item_id",
+        "item_version",
+        "evidence",
+        "plan_version"
+      ],
+      "where": "evidence IS NOT NULL OR plan_version IS NOT NULL"
+    }
+  ],
+  "0332_profile_support_delivery": [
+    {
+      "table": "adaptive_lesson_plans",
+      "columns": [
+        "id",
+        "tenant_id",
+        "learner_id",
+        "lesson_session_id",
+        "support_requirements",
+        "support_readiness"
+      ],
+      "where": "support_requirements IS NOT NULL OR support_readiness IS NOT NULL"
+    }
+  ],
+  "0333_explainer_render_pipeline": [
+    {
+      "table": "lesson_explainer_render_quota"
+    },
+    {
+      "table": "lesson_explainer_renditions"
+    },
+    {
+      "table": "lesson_explainer_render_jobs"
+    },
+    {
+      "table": "lesson_session_explanation_requests"
+    },
+    {
+      "table": "lesson_explainer_assets",
+      "columns": [
+        "id",
+        "format",
+        "purpose",
+        "content_scope",
+        "extension_id",
+        "extension_digest"
+      ],
+      "where": "format <> 'quick' OR purpose <> 'preview' OR content_scope <> 'global' OR extension_id IS NOT NULL"
+    }
+  ],
+  "0334_explanation_extension_reviews": [
+    {
+      "table": "learning_content_reviews",
+      "where": "content_kind = 'explanation_extension'"
+    }
+  ],
+  "0335_lesson_support_decisions": [
+    {
+      "table": "lesson_support_decisions"
+    }
+  ],
+  "0336_explainer_rendition_purge": [
+    {
+      "table": "lesson_explainer_renditions",
+      "columns": [
+        "id",
+        "purged_at"
+      ],
+      "where": "purged_at IS NOT NULL"
+    }
+  ],
+  "0351_care_support_evidence": [
+    {
+      "table": "care_support_evidence"
+    }
+  ],
+  "0352_launch_identity_operations": [
+    {
+      "table": "learner_provision_operations"
+    },
+    {
+      "table": "auth_request_buckets"
+    },
+    {
+      "table": "learners",
+      "columns": [
+        "id",
+        "tenant_id",
+        "reported_iep_status",
+        "support_preferences"
+      ],
+      "where": "reported_iep_status IS NOT NULL OR support_preferences <> '{}'::jsonb"
+    },
+    {
+      "table": "consent_records",
+      "columns": [
+        "id",
+        "expires_at"
+      ],
+      "where": "expires_at IS NOT NULL"
+    }
+  ],
+  "0353_launch_completion_operations": [
+    {
+      "table": "privacy_erasure_fences"
+    },
+    {
+      "table": "privacy_execution_jobs"
+    },
+    {
+      "table": "privacy_execution_policies"
+    },
+    {
+      "table": "billing_adjustment_cases"
+    },
+    {
+      "table": "billing_adjustment_policies"
+    },
+    {
+      "table": "impersonation_sessions",
+      "columns": [
+        "id",
+        "consent_id",
+        "actor_auth_session_id",
+        "operation_hash",
+        "request_hash"
+      ],
+      "where": "consent_id IS NOT NULL"
+    }
+  ],
+  "0355_lesson_preparation_requests": [
+    {
+      "table": "lesson_preparation_requests"
+    }
+  ],
+  "0356_homework_correction_versions": [
+    {
+      "table": "homework_artifacts"
+    },
+    {
+      "table": "homework_assignment_versions"
+    },
+    {
+      "table": "homework_assignments",
+      "where": "status = 'CANCELLED'"
+    }
+  ],
+  "0357_lesson_readiness_subscriptions": [
+    {
+      "table": "lesson_readiness_subscriptions"
+    }
+  ],
+  "0358_speech_eval_attempts": [
+    {
+      "table": "speech_eval_attempts"
+    }
+  ],
+  "0364_content_workflow": [
+    {
+      "table": "content_pack_tasks"
+    },
+    {
+      "table": "content_pack_reviews"
+    },
+    {
+      "table": "content_pack_publications"
+    },
+    {
+      "table": "content_pack_withdrawals"
+    }
+  ],
+  "0365_lesson_representations": [
+    {
+      "table": "lesson_representation_requests"
+    }
+  ],
+  "0368_sped_family_requests": [
+    {
+      "table": "sped_family_request_events"
+    },
+    {
+      "table": "sped_family_requests"
+    }
+  ],
+  "0375_web_handoffs": [
+    {
+      "table": "web_handoffs"
+    }
+  ],
+  "0376_role_report_exports": [
+    {
+      "table": "report_runs",
+      "columns": [
+        "id",
+        "requested_by_role",
+        "learner_id",
+        "operation_id",
+        "error_class",
+        "artifact_expires_at",
+        "download_token_hash",
+        "download_expires_at",
+        "download_count",
+        "last_downloaded_at"
+      ],
+      "where": "requested_by_role IS NOT NULL"
+    }
+  ],
+  "0379_learner_district_release": [
+    {
+      "table": "learner_district_releases"
+    },
+    {
+      "table": "learners",
+      "columns": [
+        "id",
+        "district_released_at"
+      ],
+      "where": "district_released_at IS NOT NULL"
+    }
+  ]
+}

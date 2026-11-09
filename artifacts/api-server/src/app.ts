@@ -6,6 +6,7 @@ import { logger } from "./lib/logger";
 import importedApi from "./imported-api";
 import clientBridge from "./client-bridge";
 import siteMetadata from "./site-metadata";
+import staffApi from "./staff-api";
 
 const app: Express = express();
 app.set("trust proxy",1);
@@ -30,6 +31,7 @@ app.use(
   }),
 );
 app.use("/api", router);
+app.use("/control-plane/api", express.raw({ type: () => true, limit: "20mb" }), staffApi);
 app.use(siteMetadata);
 // The imported handlers consume Fetch Request bodies (JSON, multipart, webhooks).
 // Preserve the raw bytes, including signed webhook payloads.

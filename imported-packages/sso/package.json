@@ -1,0 +1,16 @@
+{
+  "name": "@aivo/sso",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "build": "tsc"
+  },
+  "dependencies": {
+    "@aivo/security": "workspace:*",
+    "@node-saml/node-saml": "^5.0.0"
+  },
+  "devDependencies": {}
+}

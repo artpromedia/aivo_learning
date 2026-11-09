@@ -1,0 +1,215 @@
+{
+  "count": 1,
+  "itemKind": "aivo.operator-status.campaign-summary/1",
+  "items": [
+    {
+      "approvals": {
+        "approvedAt": "2026-09-22T10:00:00Z",
+        "approvedBy": "33333333-3333-4333-8333-333333333333",
+        "cancelledAt": null,
+        "cancelledBy": null,
+        "createdBy": "22222222-2222-4222-8222-222222222222",
+        "qualifiedBy": null
+      },
+      "artifact": {
+        "artifactDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "bundle": null,
+        "peftAdapter": null,
+        "receiptDigest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "receiptPresent": true
+      },
+      "attempt": 1,
+      "base": {
+        "approvalStatus": "approved",
+        "approvalStatusKnown": true,
+        "modelRef": "hf:Qwen/Qwen3.5-35B-A3B-FP8",
+        "registryId": "55555555-5555-4555-8555-555555555555"
+      },
+      "blockedReason": "no-deployment-binding:offline",
+      "candidate": {
+        "adapterDigest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+        "baseWeightsDigest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+        "bundleDigest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+        "eligible": true,
+        "evaluation": {
+          "blockers": [],
+          "failedCategories": [],
+          "scorecardDigest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "status": "ran",
+          "suiteVersion": "edu-eval/1.0.2"
+        },
+        "gpuProfile": "a100-sxm-80gb",
+        "imageDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "receipts": {
+          "evaluation": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "run": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+        },
+        "recipeId": "aivo-ali-pedagogy-tutor-v0.1",
+        "recipeVersion": "0.1.0",
+        "remoteKeys": {
+          "bundle": "candidates/tutor-pedagogy-0.1/bundle.tar",
+          "peftAdapter": "candidates/tutor-pedagogy-0.1/adapter.safetensors"
+        },
+        "remoteVerifiedAt": "2026-09-22T11:50:00Z",
+        "sourceSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "state": "qualified",
+        "tokenizerDigest": "sha256:7777777777777777777777777777777777777777777777777777777777777777"
+      },
+      "candidateState": "qualified",
+      "checkpoint": {
+        "manifestKey": "checkpoints/tutor-pedagogy-0.1/step-000400.manifest.json",
+        "remoteKey": "checkpoints/tutor-pedagogy-0.1/step-000400.pt",
+        "sha256": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "step": 400,
+        "verifiedAt": "2026-09-22T11:58:00Z"
+      },
+      "claim": {
+        "claimedBy": null,
+        "leaseActive": false,
+        "leaseExpiresAt": null
+      },
+      "createdAt": "2026-09-22T09:58:20Z",
+      "dataset": {
+        "dataOrigins": [
+          "synthetic"
+        ],
+        "manifestDigests": [
+          "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+        ],
+        "manifestIds": [
+          "66666666-6666-4666-8666-666666666666"
+        ],
+        "releaseId": "aivo_educore_sft/aivo-educore-sft-distill/0.2.2",
+        "roles": [
+          "sft"
+        ]
+      },
+      "evidence": [
+        {
+          "asOf": "2026-09-22T11:59:30Z",
+          "name": "training-receipt",
+          "provenance": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "state": "measured"
+        },
+        {
+          "asOf": "2026-09-22T11:58:00Z",
+          "name": "checkpoint",
+          "provenance": "checkpoints/tutor-pedagogy-0.1/step-000400.pt",
+          "state": "measured"
+        },
+        {
+          "asOf": "2026-09-22T11:00:00Z",
+          "name": "scorecard",
+          "provenance": "sc-tutor-pedagogy-0.1",
+          "state": "synthetic"
+        },
+        {
+          "asOf": "2026-09-22T11:50:00Z",
+          "name": "candidate-evaluation",
+          "provenance": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "state": "measured"
+        },
+        {
+          "asOf": "2026-09-22T11:50:00Z",
+          "name": "candidate-bundle",
+          "provenance": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+          "state": "measured"
+        },
+        {
+          "asOf": "2026-09-22T10:03:20Z",
+          "name": "heartbeat",
+          "provenance": "progress",
+          "state": "stale"
+        }
+      ],
+      "failure": null,
+      "familyMember": "aivo-tutor",
+      "heartbeat": {
+        "ageSeconds": 7000,
+        "fresh": false,
+        "lastAt": "2026-09-22T10:03:20Z",
+        "source": "progress"
+      },
+      "id": "11111111-1111-4111-8111-111111111111",
+      "jobKind": "qlora-adaptation",
+      "kind": "aivo.operator-status.campaign-summary/1",
+      "maxAttempts": 3,
+      "modelVersion": "0.1.0-c13",
+      "name": "tutor-pedagogy-0.1",
+      "nextActions": [
+        {
+          "action": "register-offline-binding",
+          "allowed": true,
+          "capability": "model-serving:binding.register",
+          "command": "POST /api/model-serving/internal/deployments {…stage:\"offline\"…}",
+          "kind": "api",
+          "runbook": "docs/aivo-model-program/SHADOW_CANARY_RUNBOOK.md"
+        },
+        {
+          "action": "transition-registered",
+          "allowed": false,
+          "capability": "model_program.approve",
+          "command": "POST /api/model-serving/internal/model-program/campaigns/11111111-1111-4111-8111-111111111111/transition {\"toStatus\":\"registered\"}",
+          "kind": "api",
+          "operation": "model_program.campaign.transition.registered",
+          "runbook": "docs/aivo-model-program/TRAINING_AND_PROMOTION_RUNBOOK.md"
+        },
+        {
+          "action": "transition-cancelled",
+          "allowed": true,
+          "capability": "model_program.operate",
+          "command": "POST /api/model-serving/internal/model-program/campaigns/11111111-1111-4111-8111-111111111111/transition {\"toStatus\":\"cancelled\"}",
+          "kind": "api",
+          "operation": "model_program.campaign.transition.cancelled",
+          "runbook": "docs/aivo-model-program/TRAINING_AND_PROMOTION_RUNBOOK.md"
+        }
+      ],
+      "observedAt": "2026-09-22T12:00:00Z",
+      "pool": {
+        "bindings": [],
+        "ceiling": {
+          "allowedDataClasses": [
+            "synthetic"
+          ],
+          "maxStage": "shadow",
+          "name": "internal_eval"
+        },
+        "highestStage": null,
+        "pool": "default-tutoring"
+      },
+      "progress": {
+        "asOf": "2026-09-22T11:59:30Z",
+        "attempt": 1,
+        "measured": true,
+        "percent": 100,
+        "phase": "candidate-ready",
+        "schema": "progress-columns",
+        "stepsDone": 1000,
+        "stepsPlanned": 1000
+      },
+      "qualificationSource": "campaign-transition",
+      "qualificationState": "qualified",
+      "receiptDigests": [],
+      "rollback": {
+        "reason": "no-binding",
+        "rollbackAvailable": false,
+        "rollbackDeploymentId": null,
+        "rollbackTarget": null
+      },
+      "schema": "progress-columns",
+      "spend": {
+        "estimatedUsd": 12.5,
+        "requestedUsd": 40.0
+      },
+      "staleHeartbeat": false,
+      "status": "qualified",
+      "track": "track-a",
+      "updatedAt": "2026-09-22T11:59:30Z"
+    }
+  ],
+  "kind": "aivo.operator-status.page/1",
+  "limit": 50,
+  "nextCursor": null,
+  "observedAt": "2026-09-22T12:00:00Z",
+  "schema": "progress-columns"
+}

@@ -1,0 +1,533 @@
+/**
+ * Support ticket queue (WS4).
+ *
+ * Postgres-backed (support_tickets + support_ticket_comments in @aivo/db),
+ * replacing the in-memory store the legacy web-v2 admin used. Surfaced in the
+ * platform-admin case console.
+ *
+ *   GET    /api/admin-svc/support/tickets?status=&priority=&tenantId=  — list
+ *   POST   /api/admin-svc/support/tickets                              — create
+ *   GET    /api/admin-svc/support/tickets/:id                          — detail + timeline
+ *   PATCH  /api/admin-svc/support/tickets/:id                          — status/priority/assignee/resolution
+ *   POST   /api/admin-svc/support/tickets/:id/comments                 — add a comment
+ *
+ * Authorization is the CANONICAL capability policy (@aivo/security
+ * platform-capabilities via lib/auth requireCapability) — never a literal
+ * role list: reads require `support.read`, every mutation requires
+ * `support.manage`. That grants exactly the roles whose baseline carries the
+ * permissions (PLATFORM_ADMIN, SUPPORT, CUSTOMER_CARE today), honors an
+ * explicit permission bag — including an EMPTY bag, which is a revocation,
+ * not an absence — and refuses impersonation tokens outright. An agent bound
+ * to a tenant (tenantId claim) only sees/creates that tenant's cases;
+ * PLATFORM_ADMIN is cross-tenant. Every mutation is hash-chained into
+ * admin_audit_log and mirrored as a timeline event so the console renders a
+ * unified history.
+ *
+ * Canonical enums (DB ↔ API ↔ UI agree):
+ *   status   ∈ open | in_progress | escalated | resolved | closed
+ *   priority ∈ low | normal | high | urgent
+ */
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import { and, asc, count, desc, eq, getTableColumns, ilike, sql } from "drizzle-orm";
+import {
+  supportTickets,
+  users,
+  supportTicketComments,
+  adminAuditLog,
+  appendAudit,
+} from "@aivo/db";
+import { requireCapability } from "../lib/auth.js";
+import { encodeCursor, decodeCursor } from "./audit.js";
+import { supportResolution } from "../lib/support-resolution.js";
+
+const STATUSES = new Set(["open", "in_progress", "escalated", "resolved", "closed"]);
+
+/**
+ * Grid tab key → status. Tab keys are the console's display labels
+ * ("In progress"), normalised here so ?tab= deep links keep resolving.
+ */
+export function tabToStatus(tab: unknown): string | null {
+  const normalized = String(tab ?? "").trim().toLowerCase().replace(/\s+/g, "_");
+  return STATUSES.has(normalized) ? normalized : null;
+}
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const PRIORITIES = new Set(["low", "normal", "high", "urgent"]);
+/** Terminal states carry a resolution note. */
+const RESOLVED_STATES = new Set(["resolved", "closed"]);
+
+/**
+ * Tenant visibility: PLATFORM_ADMIN is cross-tenant; a SUPPORT agent that is
+ * bound to a tenant (has a tenantId claim) is scoped to it. Returns the tenantId
+ * the caller must be constrained to, or null for cross-tenant access.
+ */
+function tenantScope(actor: any): string | null {
+  if (actor.role === "PLATFORM_ADMIN") return null;
+  return actor.tenantId ?? null;
+}
+
+/** True when `actor` may see/act on a ticket owned by `ticketTenantId`. */
+function canAccessTicket(actor: any, ticketTenantId: string | null): boolean {
+  const scope = tenantScope(actor);
+  if (scope === null) return true; // cross-tenant (platform admin, or unbound support)
+  return ticketTenantId === scope;
+}
+
+const UNAVAILABLE = {
+  error: "temporarily_unavailable",
+  code: "temporarily_unavailable",
+  retryable: true,
+} as const;
+
+/**
+ * Route-level onSend hook: the shared capability guard (lib/auth) answers
+ * 401/403 with `error` only; this adds the typed `code` the redesign
+ * contracts name without touching the shared guard. Bodies that already
+ * carry a code pass through untouched.
+ */
+const GENERIC_GUARD_CODES = new Set(["forbidden", "capability_required", "permission_required"]);
+
+export function typedDenials(forbiddenCode: string) {
+  return async (_req: FastifyRequest, reply: FastifyReply, payload: unknown) => {
+    const status = reply.statusCode;
+    if ((status !== 401 && status !== 403) || typeof payload !== "string") return payload;
+    try {
+      const body = JSON.parse(payload);
+      if (!body || typeof body !== "object") return payload;
+      // The shared guards (lib/auth requireCapability, lib/permissions) now
+      // stamp a GENERIC code; this route family's contract names its own,
+      // so a generic guard code is replaced and any route-specific one kept.
+      if ("code" in body && !GENERIC_GUARD_CODES.has(String(body.code))) return payload;
+      body.code = status === 403 ? forbiddenCode : String(body.error ?? "unauthenticated");
+      return JSON.stringify(body);
+    } catch {
+      return payload;
+    }
+  };
+}
+
+function mapTicket(row: any) {
+  return {
+    id: row.id,
+    tenantId: row.tenantId ?? null,
+    userId: row.userId ?? null,
+    subject: row.subject,
+    body: row.body ?? "",
+    status: row.status,
+    priority: row.priority ?? "normal",
+    resolution: row.resolution ?? null,
+    assigneeId: row.assigneeId ?? null,
+    createdAt: row.createdAt?.toISOString?.() ?? null,
+    updatedAt: row.updatedAt?.toISOString?.() ?? null,
+  };
+}
+
+function mapComment(row: any) {
+  return {
+    id: row.id,
+    ticketId: row.ticketId,
+    authorId: row.authorId ?? null,
+    authorEmail: row.authorEmail ?? "",
+    authorRole: row.authorRole ?? "",
+    body: row.body,
+    kind: row.kind ?? "comment",
+    createdAt: row.createdAt?.toISOString?.() ?? null,
+  };
+}
+
+async function audit(db: any, action: string, actor: any, ticket: any, details: Record<string, any>) {
+  await appendAudit(db, "admin_audit_log", adminAuditLog, {
+    action,
+    actorId: actor.impersonatedBy || actor.sub,
+    actorEmail: actor.email || "",
+    actorRole: actor.role,
+    onBehalfOfId: actor.impersonatedBy ? actor.sub : null,
+    resourceType: "support_ticket",
+    resourceId: ticket.id,
+    details,
+    ipAddress: null,
+    userAgent: null,
+    tenantId: ticket.tenantId ?? actor.tenantId ?? null,
+  });
+}
+
+/** Append a system timeline event (status change, assignment, resolution). */
+async function timelineEvent(db: any, ticketId: string, actor: any, body: string) {
+  await db.insert(supportTicketComments).values({
+    ticketId,
+    authorId: actor.impersonatedBy || actor.sub || null,
+    authorEmail: actor.email || "",
+    authorRole: actor.role || "",
+    body,
+    kind: "event",
+  });
+}
+
+export function registerSupportRoutes(app: FastifyInstance, db: any): void {
+  // ── List ──────────────────────────────────────────────────────────────────
+  // AdminDataGrid cursor envelope (packet A3): one page + opaque cursors,
+  // keyset on (createdAt, id) newest-first. The `tickets` key stays for the
+  // pre-envelope readers (stat strip, getSupportCases).
+  app.get<{
+    Querystring: {
+      status?: string;
+      priority?: string;
+      tenantId?: string;
+      cursor?: string;
+      size?: string;
+      q?: string;
+      tab?: string;
+    };
+  }>(
+    "/api/admin-svc/support/tickets",
+    { schema: { tags: ["support"], security: [{ bearerAuth: [] }] } },
+    async (req, reply) => {
+      const actor = await requireCapability(req, reply, "support.read");
+      if (!actor) return;
+      const scope = tenantScope(actor);
+      const conds: any[] = [];
+      // Explicit ?status= wins; the grid's ?tab= is the same filter by label.
+      const wantStatus =
+        req.query.status && STATUSES.has(req.query.status)
+          ? req.query.status
+          : tabToStatus(req.query.tab);
+      if (wantStatus) conds.push(eq(supportTickets.status, wantStatus));
+      if (req.query.priority && PRIORITIES.has(req.query.priority)) {
+        conds.push(eq(supportTickets.priority, req.query.priority));
+      }
+      // A tenant-bound agent is force-scoped; a platform admin may filter by one.
+      const wantTenant = scope ?? (req.query.tenantId || null);
+      if (wantTenant) conds.push(eq(supportTickets.tenantId, wantTenant));
+      if (req.query.q) conds.push(ilike(supportTickets.subject, `%${req.query.q}%`));
+
+      const whereOf = (cs: any[]) => (cs.length ? and(...cs) : undefined);
+      const size = Math.max(1, Math.min(100, Number(req.query.size ?? 50) || 50));
+
+      const [totalResult] = await db
+        .select({ count: count() })
+        .from(supportTickets)
+        .where(whereOf(conds));
+      const total = Number(totalResult.count);
+
+      const cur = decodeCursor<{ createdAt?: string; id?: string; dir?: string }>(
+        req.query.cursor,
+      );
+      const curAt = cur?.createdAt ? new Date(cur.createdAt) : null;
+      const curValid =
+        curAt !== null && !Number.isNaN(curAt.getTime()) && UUID_RE.test(String(cur?.id));
+      const dirPrev = cur?.dir === "prev";
+      const keyConds = [...conds];
+      if (curValid) {
+        // Display order is (createdAt, id) DESC; "next" continues below the
+        // cursor tuple, "prev" walks back above it. Timestamp rides as an ISO
+        // string + cast (the pg driver refuses a raw Date inside sql``), and
+        // the column is truncated to milliseconds to match — JS Dates cannot
+        // carry the microseconds Postgres stores, and a sub-ms mismatch makes
+        // the tuple boundary drop or double rows.
+        const curAtIso = curAt!.toISOString();
+        keyConds.push(
+          dirPrev
+            ? sql`(date_trunc('milliseconds', ${supportTickets.createdAt}), ${supportTickets.id}) > (${curAtIso}::timestamp, ${cur!.id}::uuid)`
+            : sql`(date_trunc('milliseconds', ${supportTickets.createdAt}), ${supportTickets.id}) < (${curAtIso}::timestamp, ${cur!.id}::uuid)`,
+        );
+      }
+      let rows = await db
+        .select()
+        .from(supportTickets)
+        .where(whereOf(keyConds))
+        .orderBy(
+          ...(dirPrev
+            ? [asc(supportTickets.createdAt), asc(supportTickets.id)]
+            : [desc(supportTickets.createdAt), desc(supportTickets.id)]),
+        )
+        .limit(size);
+      if (dirPrev) rows = [...rows].reverse();
+
+      // 1-based index of the first row in display order (grid "51–100 of …").
+      let offset = 1;
+      if (rows.length > 0 && curValid) {
+        const first = rows[0];
+        const firstAtIso = new Date(first.createdAt).toISOString();
+        const [beforeResult] = await db
+          .select({ count: count() })
+          .from(supportTickets)
+          .where(
+            whereOf([
+              ...conds,
+              sql`(date_trunc('milliseconds', ${supportTickets.createdAt}), ${supportTickets.id}) > (${firstAtIso}::timestamp, ${first.id}::uuid)`,
+            ]),
+          );
+        offset = Number(beforeResult.count) + 1;
+      }
+
+      const mapped = rows.map(mapTicket);
+      const hasNext = rows.length > 0 && offset - 1 + rows.length < total;
+      const last = rows[rows.length - 1];
+      return {
+        rows: mapped,
+        tickets: mapped,
+        nextCursor: hasNext
+          ? encodeCursor({ createdAt: last.createdAt?.toISOString?.() ?? last.createdAt, id: last.id, dir: "next" })
+          : null,
+        prevCursor:
+          rows.length > 0 && offset > 1
+            ? encodeCursor({
+                createdAt: rows[0].createdAt?.toISOString?.() ?? rows[0].createdAt,
+                id: rows[0].id,
+                dir: "prev",
+              })
+            : null,
+        total,
+        offset,
+        hiddenColumns: [],
+        missingSources: [],
+        asOf: new Date().toISOString(),
+      };
+    },
+  );
+
+  // ── Create ────────────────────────────────────────────────────────────────
+  app.post<{
+    Body: {
+      subject?: string;
+      body?: string;
+      tenantId?: string | null;
+      userId?: string | null;
+      priority?: string;
+      assigneeId?: string | null;
+    };
+  }>(
+    "/api/admin-svc/support/tickets",
+    { schema: { tags: ["support"], security: [{ bearerAuth: [] }] } },
+    async (req, reply) => {
+      const actor = await requireCapability(req, reply, "support.manage");
+      if (!actor) return;
+      const body = req.body ?? {};
+      const subject = String(body.subject ?? "").trim();
+      if (!subject) return reply.code(400).send({ error: "subject is required" });
+
+      const priority = body.priority ? String(body.priority) : "normal";
+      if (!PRIORITIES.has(priority)) {
+        return reply.code(400).send({ error: "priority must be low|normal|high|urgent" });
+      }
+
+      // A tenant-bound agent can only file against its own tenant; a platform
+      // admin may target any (or a platform-level ticket via null).
+      const scope = tenantScope(actor);
+      const requestedTenant = body.tenantId ? String(body.tenantId) : null;
+      if (scope !== null && requestedTenant !== null && requestedTenant !== scope) {
+        return reply.code(403).send({ error: "cannot create a case for another tenant" });
+      }
+      const tenantId = scope !== null ? scope : requestedTenant;
+
+      const [created] = await db
+        .insert(supportTickets)
+        .values({
+          subject,
+          body: String(body.body ?? ""),
+          tenantId,
+          userId: body.userId ? String(body.userId) : null,
+          priority,
+          assigneeId: body.assigneeId ? String(body.assigneeId) : null,
+          status: "open",
+        })
+        .returning();
+      await audit(db, "support_ticket_created", actor, created, { subject, priority });
+      await timelineEvent(db, created.id, actor, `Case opened (${priority} priority).`);
+      return reply.code(201).send({ ticket: mapTicket(created) });
+    },
+  );
+
+  // ── Detail + timeline ───────────────────────────────────────────────────────
+  // C6 (WS3): the authorized case-detail read behind the console's
+  // `?record=<caseId>` deep link. Typed outcomes, all additive:
+  //   401 { code: missing_bearer_token | invalid_token }
+  //   403 { code: "support.forbidden" }          — no support.read
+  //   404 { code: "support_case_not_found" }     — unknown, malformed, or
+  //       another tenant's case for a tenant-bound agent (404, not 403, so
+  //       a deep link cannot probe for tenant existence)
+  //   503 { code: "temporarily_unavailable" }    — store or audit failure
+  // A cross-tenant operator's read of a tenant case is written to the
+  // admin audit chain before the body leaves; `readAt` is added.
+  app.get<{ Params: { id: string } }>(
+    "/api/admin-svc/support/tickets/:id",
+    {
+      schema: { tags: ["support"], security: [{ bearerAuth: [] }] },
+      onSend: typedDenials("support.forbidden"),
+    },
+    async (req, reply) => {
+      const actor = await requireCapability(req, reply, "support.read");
+      if (!actor) return;
+      const notFound = () =>
+        reply.code(404).send({ error: "ticket_not_found", code: "support_case_not_found" });
+      if (!UUID_RE.test(req.params.id)) return notFound();
+      let row: any;
+      let comments: any[] = [];
+      try {
+        [row] = await db
+          .select()
+          .from(supportTickets)
+          .where(eq(supportTickets.id, req.params.id))
+          .limit(1);
+        if (row && canAccessTicket(actor, row.tenantId ?? null)) {
+          comments = await db
+            .select()
+            .from(supportTicketComments)
+            .where(eq(supportTicketComments.ticketId, row.id))
+            .orderBy(asc(supportTicketComments.createdAt));
+        }
+      } catch {
+        req.log?.error?.({ event: "support_case_detail_unavailable" }, "support case read failed");
+        return reply.code(503).send(UNAVAILABLE);
+      }
+      // 404 (not 403) on a cross-tenant miss so tenant existence isn't leaked.
+      if (!row || !canAccessTicket(actor, row.tenantId ?? null)) return notFound();
+      if (row.tenantId && tenantScope(actor) === null) {
+        try {
+          await audit(db, "SUPPORT_TICKET_READ", actor, row, { via: "case_detail" });
+        } catch {
+          return reply.code(503).send({ ...UNAVAILABLE, reason: "audit_unavailable" });
+        }
+      }
+      return {
+        ticket: mapTicket(row),
+        comments: comments.map(mapComment),
+        readAt: new Date().toISOString(),
+      };
+    },
+  );
+
+  // ── Update: status / priority / assignee / resolution ───────────────────────
+  app.patch<{
+    Params: { id: string };
+    Body: { status?: string; priority?: string; assigneeId?: string | null; resolution?: string };
+  }>(
+    "/api/admin-svc/support/tickets/:id",
+    { schema: { tags: ["support"], security: [{ bearerAuth: [] }] } },
+    async (req, reply) => {
+      const actor = await requireCapability(req, reply, "support.manage");
+      if (!actor) return;
+      const { id } = req.params;
+      const body = req.body ?? {};
+
+      const [current] = await db
+        .select({ ...getTableColumns(supportTickets), rowVersion: sql<string>`${supportTickets.updatedAt}::text` })
+        .from(supportTickets)
+        .where(eq(supportTickets.id, id))
+        .limit(1);
+      if (!current || !canAccessTicket(actor, current.tenantId ?? null)) {
+        return reply.code(404).send({ error: "ticket_not_found" });
+      }
+
+      const patch: Record<string, unknown> = { updatedAt: new Date(Math.max(Date.now(), current.updatedAt.getTime() + 1)) };
+      const events: string[] = [];
+
+      if (body.status !== undefined) {
+        const status = String(body.status);
+        if (!STATUSES.has(status)) {
+          return reply.code(400).send({ error: "status must be open|in_progress|escalated|resolved|closed" });
+        }
+        // A terminal transition requires a resolution note (from the body or an
+        // already-present one) so "resolved" is never an empty claim.
+        if (RESOLVED_STATES.has(status)) {
+          const note = body.resolution !== undefined ? String(body.resolution).trim() : (current.resolution ?? "").trim();
+          if (!note) {
+            return reply.code(400).send({ error: "a resolution note is required to resolve or close a case" });
+          }
+          patch.resolution = note;
+        }
+        patch.status = status;
+        if (status !== current.status) events.push(`Status → ${status}.`);
+      }
+
+      if (body.priority !== undefined) {
+        const priority = String(body.priority);
+        if (!PRIORITIES.has(priority)) {
+          return reply.code(400).send({ error: "priority must be low|normal|high|urgent" });
+        }
+        patch.priority = priority;
+        if (priority !== current.priority) events.push(`Priority → ${priority}.`);
+      }
+
+      if (body.assigneeId !== undefined) {
+        if (body.assigneeId) {
+          if (!UUID_RE.test(body.assigneeId)) return reply.code(400).send({ error: "invalid_assignee" });
+          const [assignee] = await db.select().from(users).where(eq(users.id, body.assigneeId)).limit(1);
+          if (!assignee || assignee.deactivatedAt ||
+              !["PLATFORM_ADMIN", "SUPPORT", "CUSTOMER_CARE"].includes(assignee.role) ||
+              (assignee.tenantId !== null && assignee.tenantId !== current.tenantId)) {
+            return reply.code(400).send({ error: "assignee_not_eligible" });
+          }
+        }
+        patch.assigneeId = body.assigneeId ? String(body.assigneeId) : null;
+        events.push(patch.assigneeId ? `Assigned to ${patch.assigneeId}.` : "Unassigned.");
+      }
+
+      if (body.resolution !== undefined && patch.resolution === undefined) {
+        patch.resolution = String(body.resolution).trim() || null;
+      }
+
+      try {
+        patch.resolution = supportResolution(current, body);
+      } catch (error) {
+        return reply.code(400).send({ error: (error as Error).message });
+      }
+      const updated = await db.transaction(async (tx: any) => {
+      const [changed] = await tx
+        .update(supportTickets)
+        .set(patch)
+        .where(and(eq(supportTickets.id, id), sql`${supportTickets.updatedAt}::text = ${current.rowVersion}`))
+        .returning();
+      if (!changed) return null;
+
+      await audit(tx, "support_ticket_updated", actor, changed, {
+        status: changed.status,
+        priority: changed.priority,
+        ...(patch.assigneeId !== undefined ? { assigneeId: changed.assigneeId } : {}),
+      });
+      for (const e of events) await timelineEvent(tx, id, actor, e);
+      return changed;
+      });
+      if (!updated) return reply.code(409).send({ error: "ticket_changed", code: "ticket_changed", retryable: true });
+      return { ticket: mapTicket(updated) };
+    },
+  );
+
+  // ── Add a comment ───────────────────────────────────────────────────────────
+  app.post<{ Params: { id: string }; Body: { body?: string } }>(
+    "/api/admin-svc/support/tickets/:id/comments",
+    { schema: { tags: ["support"], security: [{ bearerAuth: [] }] } },
+    async (req, reply) => {
+      const actor = await requireCapability(req, reply, "support.manage");
+      if (!actor) return;
+      const { id } = req.params;
+      const text = String(req.body?.body ?? "").trim();
+      if (!text) return reply.code(400).send({ error: "comment body is required" });
+
+      const [ticket] = await db
+        .select()
+        .from(supportTickets)
+        .where(eq(supportTickets.id, id))
+        .limit(1);
+      if (!ticket || !canAccessTicket(actor, ticket.tenantId ?? null)) {
+        return reply.code(404).send({ error: "ticket_not_found" });
+      }
+
+      const [created] = await db
+        .insert(supportTicketComments)
+        .values({
+          ticketId: id,
+          authorId: actor.impersonatedBy || actor.sub || null,
+          authorEmail: actor.email || "",
+          authorRole: actor.role || "",
+          body: text,
+          kind: "comment",
+        })
+        .returning();
+      // Bump updatedAt so the queue reflects fresh activity.
+      await db.update(supportTickets).set({ updatedAt: new Date() }).where(eq(supportTickets.id, id));
+      await audit(db, "support_ticket_commented", actor, ticket, { commentId: created.id });
+      return reply.code(201).send({ comment: mapComment(created) });
+    },
+  );
+}

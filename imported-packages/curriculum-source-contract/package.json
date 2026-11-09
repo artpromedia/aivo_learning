@@ -1,0 +1,42 @@
+{
+  "name": "@aivo/curriculum-source-contract",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Machine contract for global curriculum authority synchronization — human-verified source descriptors (hosts, connector kinds, transfer bounds, rights, verification/pause state) with issue-list validators, fail-closed sync gates, Zod schemas and JSON Schema artifacts. The zero-dependency root entry is safe for any consumer; `./schema` adds Zod runtime validation.",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./schema": {
+      "types": "./src/schema.ts",
+      "import": "./src/schema.ts",
+      "default": "./src/schema.ts"
+    },
+    "./fixtures": {
+      "types": "./src/fixtures.ts",
+      "import": "./src/fixtures.ts",
+      "default": "./src/fixtures.ts"
+    }
+  },
+  "files": [
+    "dist",
+    "schemas",
+    "package.json"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "schemas:generate": "node scripts/generate-json-schemas.mjs",
+    "schemas:check": "node scripts/generate-json-schemas.mjs --check"
+  },
+  "dependencies": {
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {}
+}

@@ -1,0 +1,29 @@
+SYNTHETIC TEST FIXTURE — NOT OFFICIAL NERDC CURRICULUM TEXT.
+This file exercises the pinned nerdc-pdf-parser/1 extraction rules
+(THEME / TOPIC / PERFORMANCE OBJECTIVES layout). No official NERDC
+content is reproduced here; real publications require a rights
+agreement and human pinning before any sync can run.
+
+THEME 1: NUMBER AND NUMERATION
+TOPIC: Whole Numbers
+PERFORMANCE OBJECTIVES
+1. count in synthetic units up to one thousand for fixture purposes
+2. read and write synthetic three-digit fixture numerals
+3. order synthetic fixture numerals on a number line
+CONTENT
+Synthetic content column text that the parser must ignore.
+ACTIVITIES
+Synthetic teacher activities that the parser must ignore.
+
+TOPIC: Fractions
+PERFORMANCE OBJECTIVES
+1. identify synthetic halves and quarters of fixture shapes
+2. compare synthetic fixture fractions with the same denominator
+
+THEME 2: BASIC OPERATIONS
+TOPIC: Addition
+PERFORMANCE OBJECTIVES
+i. add synthetic two-digit fixture numbers without renaming
+ii. add synthetic two-digit fixture numbers with renaming
+EVALUATION
+Synthetic evaluation guide that the parser must ignore.

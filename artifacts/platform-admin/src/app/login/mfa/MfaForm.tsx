@@ -1,0 +1,272 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { Lock, KeyRound, Fingerprint, AlertCircle, ChevronLeft } from "lucide-react";
+import { Button } from "@/components/primitives";
+import { OtpInput } from "@/components/auth/OtpInput";
+
+export type MfaMethod = "email" | "totp" | "webauthn";
+
+/**
+ * /login/mfa form — renders the flow for the SERVER-issued factor (red-team
+ * round 4, gap B; the method rides an httpOnly cookie set by /api/auth/login,
+ * never client input):
+ *   - webauthn → passkey ceremony via @simplewebauthn/browser
+ *     startAuthentication() against /api/auth/mfa/webauthn/{options,verify};
+ *     the six-digit form is NEVER the primary passkey UI.
+ *   - email / totp → segmented OTP posting to /api/auth/mfa; resend is
+ *     email-only (a TOTP/passkey challenge has nothing to resend).
+ *   - every method offers the recovery-code fallback (a text input posting
+ *     to the same /api/auth/mfa door, which accepts recovery codes).
+ * All copy comes from the `auth.mfa` catalog namespace.
+ */
+export function MfaForm({
+  email,
+  method = "email",
+  initialRecovery = false,
+}: {
+  email?: string;
+  method?: MfaMethod;
+  /** Open directly in recovery-code mode (also exercised by render tests). */
+  initialRecovery?: boolean;
+}) {
+  const router = useRouter();
+  const t = useTranslations("auth.mfa");
+  const [code, setCode] = useState("");
+  const [recoveryCode, setRecoveryCode] = useState("");
+  const [useRecovery, setUseRecovery] = useState(initialRecovery);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [resend, setResend] = useState(0);
+  const [blocked, setBlocked] = useState(false);
+
+  /** Map a BFF stable code to this catalog's sentence — never render server prose. */
+  const codeMessage = (code: string | undefined, fallbackKey: string): string => {
+    switch (code) {
+      case "CHALLENGE_EXPIRED":
+        return t("errorChallengeExpired");
+      case "ROLE_NOT_AUTHORIZED":
+        return t("errorRoleNotAuthorized");
+      case "CODE_REQUIRED":
+        return t("errorSixDigits");
+      default:
+        return t(fallbackKey);
+    }
+  };
+
+  async function submitCode(value: string) {
+    setBusy(true);
+    setError(null);
+    const res = await fetch("/api/auth/mfa", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ code: value }),
+    });
+    const data = (await res.json().catch(() => ({}))) as { code?: string; next?: string };
+    if (data.next) {
+      router.push(data.next);
+      return;
+    }
+    setBusy(false);
+    setBlocked(data.code === "ROLE_NOT_AUTHORIZED" || data.code === "CHALLENGE_EXPIRED");
+    setError(codeMessage(data.code, "errorVerification"));
+  }
+
+  async function verifyOtp(c?: string) {
+    const value = c ?? code;
+    if (value.length < 6) {
+      setError(t("errorSixDigits"));
+      return;
+    }
+    await submitCode(value);
+  }
+
+  async function verifyRecovery() {
+    const value = recoveryCode.trim();
+    if (value.length < 8) {
+      setError(t("errorRecoveryLength"));
+      return;
+    }
+    await submitCode(value);
+  }
+
+  async function verifyPasskey() {
+    setBusy(true);
+    setError(null);
+    try {
+      const optRes = await fetch("/api/auth/mfa/webauthn/options", { method: "POST" });
+      const opt = (await optRes.json().catch(() => ({}))) as {
+        code?: string;
+        options?: Record<string, unknown>;
+        ceremonyToken?: string;
+      };
+      if (!optRes.ok || !opt.options || !opt.ceremonyToken) {
+        setBusy(false);
+        setError(codeMessage(opt.code, "errorPasskeyStart"));
+        return;
+      }
+      const { startAuthentication } = await import("@simplewebauthn/browser");
+      const assertion = await startAuthentication({
+        // The options are identity-svc's generateAuthenticationOptions output,
+        // relayed verbatim by the BFF — opaque JSON to this client.
+        optionsJSON: opt.options as unknown as Parameters<
+          typeof startAuthentication
+        >[0]["optionsJSON"],
+      });
+      const res = await fetch("/api/auth/mfa/webauthn/verify", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ ceremonyToken: opt.ceremonyToken, response: assertion }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { code?: string; next?: string };
+      if (data.next) {
+        router.push(data.next);
+        return;
+      }
+      setBusy(false);
+      setError(codeMessage(data.code, "errorPasskeyFailed"));
+    } catch {
+      // Cancelled prompt, no matching authenticator, or a transport error —
+      // keep the operator on this screen with the recovery fallback offered.
+      setBusy(false);
+      setError(t("errorPasskeyIncomplete"));
+    }
+  }
+
+  function masked(e: string) {
+    const [u, d] = e.split("@");
+    if (!d) return e;
+    return `${u.slice(0, 2)}${"•".repeat(Math.max(1, u.length - 3))}${u.slice(-1)}@${d}`;
+  }
+
+  const heading = method === "webauthn" ? t("headingPasskey") : t("headingCode");
+  const strongEmail = {
+    email: email ? masked(email) : "",
+    strong: (chunks: React.ReactNode) => (
+      // A masked Latin-script address must not mirror under RTL.
+      <strong className="text-slate-700" dir="ltr">
+        {chunks}
+      </strong>
+    ),
+  };
+  const intro =
+    method === "webauthn"
+      ? t("introPasskey")
+      : method === "totp"
+        ? email
+          ? t.rich("introTotpFor", strongEmail)
+          : t("introTotp")
+        : email
+          ? t.rich("introEmailFor", strongEmail)
+          : t("introEmail");
+
+  return (
+    <div>
+      <button
+        onClick={() => router.push("/login")}
+        className="mb-[18px] inline-flex items-center gap-1.5 text-sm font-bold text-slate-500 hover:text-slate-700"
+      >
+        <ChevronLeft className="h-4 w-4 rtl:rotate-180" /> {t("back")}
+      </button>
+      <span className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-xl border border-aivo-primary/20 bg-aivo-primary/5 text-aivo-primary">
+        {method === "webauthn" ? <Fingerprint className="h-6 w-6" /> : <Lock className="h-6 w-6" />}
+      </span>
+      <h2 className="font-heading text-xl font-semibold text-ink">{heading}</h2>
+      <p className="mt-1.5 text-sm leading-snug text-slate-500">{intro}</p>
+
+      {useRecovery ? (
+        <>
+          <div className="mt-6">
+            <input
+              data-testid="mfa-recovery-input"
+              aria-label={t("useRecoveryButton")}
+              type="text"
+              autoComplete="one-time-code"
+              spellCheck={false}
+              disabled={busy || blocked}
+              value={recoveryCode}
+              onChange={(e) => setRecoveryCode(e.target.value)}
+              placeholder="XXXX-XXXX-XXXX"
+              dir="ltr"
+              className="h-12 w-full rounded-xl border border-slate-200 px-4 font-mono text-base tracking-wider text-ink outline-none focus:border-aivo-primary"
+            />
+            <p className="mt-2 text-xs text-slate-500">{t("recoveryNote")}</p>
+          </div>
+          <Button onClick={verifyRecovery} disabled={busy || blocked} className="mt-5 h-12 w-full">
+            {busy ? t("verifying") : t("useRecoveryButton")}
+          </Button>
+        </>
+      ) : method === "webauthn" ? (
+        <div data-testid="mfa-passkey-button">
+          <Button onClick={verifyPasskey} disabled={busy || blocked} className="mt-6 h-12 w-full">
+            <Fingerprint className="me-2 h-5 w-5" />
+            {busy ? t("passkeyWaiting") : t("passkeyContinue")}
+          </Button>
+        </div>
+      ) : (
+        <>
+          <div className="mt-6">
+            <OtpInput
+              disabled={busy || blocked}
+              onComplete={(c) => {
+                setCode(c);
+                verifyOtp(c);
+              }}
+            />
+          </div>
+          <Button onClick={() => verifyOtp()} disabled={busy || blocked} className="mt-5 h-12 w-full">
+            {busy ? t("verifying") : t("verify")}
+          </Button>
+        </>
+      )}
+
+      {error ? (
+        <div role="alert" className="mt-4 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50/70 px-3.5 py-2.5 text-sm font-semibold text-red-700">
+          <AlertCircle className="mt-px h-4 w-4 shrink-0" /> {error}
+        </div>
+      ) : null}
+
+      <div className="mt-[18px] flex items-center justify-between">
+        {method === "email" && !useRecovery ? (
+          <button
+            disabled={busy || blocked || resend > 0}
+            onClick={async () => {
+              await fetch("/api/auth/mfa/resend", { method: "POST" });
+              setResend(30);
+              const iv = setInterval(
+                () =>
+                  setResend((s) => {
+                    if (s <= 1) {
+                      clearInterval(iv);
+                      return 0;
+                    }
+                    return s - 1;
+                  }),
+                1000,
+              );
+            }}
+            className="text-xs font-semibold text-slate-500 disabled:opacity-60"
+          >
+            {resend > 0 ? t("resendIn", { seconds: resend }) : t("resendPrompt")}
+          </button>
+        ) : (
+          <span />
+        )}
+        <button
+          data-testid="mfa-recovery-toggle"
+          disabled={busy || blocked}
+          onClick={() => {
+            setUseRecovery((v) => !v);
+            setError(null);
+          }}
+          className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-slate-600"
+        >
+          <KeyRound className="h-3.5 w-3.5" />
+          {useRecovery ? (method === "webauthn" ? t("backToPasskey") : t("backToCode")) : t("useRecovery")}
+        </button>
+      </div>
+    </div>
+  );
+}

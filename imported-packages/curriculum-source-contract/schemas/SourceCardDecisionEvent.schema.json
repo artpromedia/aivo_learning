@@ -1,0 +1,120 @@
+{
+  "$id": "https://contracts.aivolearning.com/curriculum-source/1.0.0/SourceCardDecisionEvent.schema.json",
+  "contractVersion": "1.0.0",
+  "$ref": "#/definitions/SourceCardDecisionEvent",
+  "definitions": {
+    "SourceCardDecisionEvent": {
+      "type": "object",
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{3,127}$"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "classify",
+            "revoke"
+          ]
+        },
+        "sourceId": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._:-]{2,63}$"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "cardDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "classification": {
+          "type": "string",
+          "enum": [
+            "TRAINING_CANDIDATE",
+            "REFERENCE_OR_RAG_ONLY",
+            "KT_POLICY_RESEARCH_CANDIDATE",
+            "EVALUATION_ONLY",
+            "HOLD_RIGHTS_UNCLEAR",
+            "REJECTED"
+          ]
+        },
+        "decidedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "decidedByRole": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "decidedAtUtc": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "expiresAtUtc": {
+          "$ref": "#/definitions/SourceCardDecisionEvent/properties/decidedAtUtc"
+        },
+        "signature": {
+          "type": "object",
+          "properties": {
+            "alg": {
+              "type": "string",
+              "const": "hmac-sha256"
+            },
+            "keyVersion": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "signer": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            },
+            "signedAt": {
+              "$ref": "#/definitions/SourceCardDecisionEvent/properties/decidedAtUtc"
+            },
+            "payloadSha256": {
+              "$ref": "#/definitions/SourceCardDecisionEvent/properties/cardDigest"
+            },
+            "signature": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "alg",
+            "keyVersion",
+            "signer",
+            "signedAt",
+            "payloadSha256",
+            "signature"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "eventId",
+        "kind",
+        "sourceId",
+        "version",
+        "cardDigest",
+        "decidedBy",
+        "decidedByRole",
+        "decidedAtUtc",
+        "rationale",
+        "signature"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

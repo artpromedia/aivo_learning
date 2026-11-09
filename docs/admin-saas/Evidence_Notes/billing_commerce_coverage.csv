@@ -1,0 +1,18 @@
+capability,status_at_source_pin,trace,gap_or_validation
+Billing accounts,broken,BillingClient -> cursorFetcher -> BFF -> admin billing/accounts -> subscriptions DB,accounts envelope discarded; absent MRR/seats zero-filled; C01/C02
+Subscriptions inventory,broken/partial,SubscriptionsClient -> same account summary endpoint,empty list plus tenant dedupe cannot show per-learner subscriptions; C01/C02
+Direct subscription/grant provision,source-wired partial,dialog -> billing admin/subscriptions/create -> tenants/subscriptions transaction,no durable retry identity or coverage receipt; does not itself assign2+ learners; C07/C08
+Seat utilization/cap override,broken list; mutation service exists,SeatsClient -> admin seats -> live learner counts; PATCH tenant seat-limit,seats envelope discarded; cap action unreachable;1000rowcap; C01/C09
+Plan catalog/pricing management,catalog exists; full operator workflow not established,billing-entitlements PLAN_CATALOG; plan/provider service routes,direct grant dialog is not paid plan editor; legacy plan/change unsafe; C04
+Learner effective entitlements,runtime exists; operator verification partial,entitlement-runtime assignment -> safe tenant fallback -> Free,"prove actual learner access after grant/contract, not tier string; C08"
+Coupons/manual bulk,source-wired partial,CouponsClient -> billing coupons -> coupon/redemption/discountreservation DB,500listlimit; partial bulk insert/retry identity; C07/C09
+Price promotion campaigns,source-wired; unexecuted,CampaignsClient -> BFF -> price-campaigns -> provider sync + coupon/versionreceipt,preserve existing capabilities; sandbox paid-discount verification required
+Enterprise sales/initial fulfillment,backend-only beyond issue,DealWorkspace -> draft/issue/retry; sales.ts accept/authorize/fulfill services,missing client/BFF acceptance authorization firstfulfillment cancel/suspend/resume; C05
+Invoice browsing/create/credit,backend mirror/list; platform incomplete,webhooks -> invoices/invoices_cache; billing invoices endpoint,no operator invoicecreate by explicit current design; new scope requires agreed contracts
+Payment truth/provider synchronization,substantive but defective,signed webhook -> durable inbox -> dispatch -> invoice/subscription mirror,invoice.finalized treated paid; C03
+Customer refunds/disputes/adjustments,backend services partial UI,webhooks -> adjustment policy/cases -> revoke; policy read panel,write/case/revoke console absent; revoke not refund; C06
+AIVO Pad deposit refund,source-wired; unexecuted,PadRefundDialog -> admin -> web provider-aware deposit operation,specific hardware deposit capability; not proof of subscription refunds
+Dunning and renewals,service exists; console case scope partial,invoicefailed -> notificationoutbox; provider updates/grace policy,must test failedpaidordering and customer-level recovery; C03/C06
+Tax/exemptions/reporting,not established in audited platform scope,no tax operator contract/screen identified,product/operational scope decision; provider account configuration unverified
+Revenue/cost reconciliation,source-wired distinct workbench,service-cost UI -> billing period/components/revenue/reconcile/close,not equivalent to corrected MRR; validate basis currency and period receipts
+Provider recovery/reconciliation,source-wired; unexecuted,RecoveryClient -> ops recovery/replay -> durable inbox+job cursor,actual rail health/replay; not subscriptioncase/refund workflow

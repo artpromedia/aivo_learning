@@ -1,0 +1,30 @@
+-- ============================================================================
+-- DOWN migration for journaled migration 0292_c06_observation_fingerprint_plan
+-- Reverses: drizzle/0292_c06_observation_fingerprint_plan.sql
+-- Hand-written (C06 fix round 4); reviewed against the generator's conventions.
+-- Apply via: pnpm --filter @aivo/db run db:migrate:down  (never psql by hand in prod)
+-- ============================================================================
+
+-- Rollback analysis: one nullable column. Dropping it loses only the plan id
+-- each fingerprint was computed with (the observation rows, their `plan_id`,
+-- `input_fingerprint` and outbox events are untouched); the migrate-down
+-- runner exports those rows to JSONL first (destructive-exports.json), so the
+-- rollback is lossless by default, and re-applying 0292 re-derives the pin
+-- from `plan_id` (exact for every row that was never cross-plan-assigned).
+--
+-- ROLLBACK PREREQUISITE (operator instruction — there is NO runtime
+-- fallback): roll this column back ONLY together with the pre-0292 build of
+-- iep-svc, or after deploying a build that does not select/insert
+-- `input_fingerprint_plan_id`. The build that ships with 0292 enumerates the
+-- column in every observation read and write (drizzle `select()` lists every
+-- schema column, and both ingestion inserts set it), so dropping the column
+-- under that build fails BOTH ingestion entry points — every
+-- POST /api/iep/observations answers 500 and every
+-- POST /api/iep/internal/events for a supported type rolls back (claim not
+-- burned) — and the assign-goal / exclude / correct routes fail on their
+-- initial select. Verified by execution on a template copy (C06 fix round 5):
+-- after this file, `db.select().from(spedGoalObservations)` fails with
+-- "column input_fingerprint_plan_id does not exist" (SQLSTATE 42703); the
+-- failure happens before any write, so nothing is half-committed, but there
+-- is no degraded mode. 0283 and 0288 carry the same code<->column coupling.
+ALTER TABLE "sped_goal_observations" DROP COLUMN IF EXISTS "input_fingerprint_plan_id";

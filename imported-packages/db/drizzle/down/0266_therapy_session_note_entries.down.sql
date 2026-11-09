@@ -1,0 +1,26 @@
+-- ============================================================================
+-- DOWN migration for journaled migration 0266_therapy_session_note_entries
+-- Reverses: drizzle/0266_therapy_session_note_entries.sql
+-- Hand-written and reviewed (GL-F06). Apply via:
+--   pnpm --filter @aivo/db run db:migrate:down   (never psql by hand in prod)
+--
+-- Reversal scope: DROPS therapy_session_note_entries.
+--
+-- DATA LOSS ON ROLLBACK — read before running in production:
+--
+--   * Rows BACKFILLED from `therapy_sessions.notes` are safe: that column is
+--     never modified by this migration and the unified endpoint keeps it as a
+--     mirror of the current final note, so the note text survives the drop.
+--   * Rows created AFTER the migration keep their body in the same mirror
+--     column, so no note TEXT is lost either.
+--   * What IS lost is the note's structure and history: draft state, the
+--     author/link attribution, visibility, the version chain and every
+--     superseded AMENDMENT. A session amended three times reverts to just its
+--     latest text in `therapy_sessions.notes`.
+--
+-- Because superseded amendments are clinical records that exist nowhere else,
+-- this table is registered in destructive-exports.json so src/migrate-down.ts
+-- exports every row to JSONL first and REFUSES to roll back if the export
+-- fails.
+
+DROP TABLE IF EXISTS "therapy_session_note_entries";

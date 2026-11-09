@@ -1,0 +1,7 @@
+{
+  "source": "current pinned grid.ts transpiled without edits; unused serializeQuery import stubbed",
+  "nonemptyAccountPayloadRows": 0,
+  "nonemptySeatPayloadRows": 0,
+  "knownRowsEnvelopeRows": 1,
+  "passedAssertions": 5
+}

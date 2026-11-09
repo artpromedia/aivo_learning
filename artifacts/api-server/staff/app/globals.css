@@ -1,0 +1,58 @@
+/* The generated token sheet — the same file apps/web imports and apps/mobile
+   compiles its theme from (packages/design-tokens/tokens.json). The control
+   plane reads the `admin` namespace out of it; nothing here re-declares a
+   colour. `--font-fredoka` / `--font-nunito` are injected by next/font in
+   app/layout.tsx, self-hosted to satisfy the strict CSP in middleware. */
+@import "@aivo/design-tokens/tokens.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root,
+:root[data-workspace-theme] {
+  --action-bg: var(--workspace-warm-fg-1);
+  --focus-ring-color: var(--action-bg);
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+  --radius-md: 6px;
+  --danger-strong: var(--state-recovery-fg);
+}
+
+html,
+body {
+  color-scheme: light;
+  background: var(--admin-workspace-canvas);
+  color: var(--admin-ink);
+}
+
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-heading);
+    letter-spacing: -0.01em;
+  }
+
+  /* Focus is never invisible in an app whose every action is consequential. */
+  :focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color) !important;
+    outline-offset: var(--focus-ring-offset) !important;
+    --tw-ring-shadow: 0 0 transparent !important;
+    --tw-ring-offset-shadow: 0 0 transparent !important;
+  }
+}
+
+:root[data-workspace-theme="warm"]:not([lang="zh"]):not([lang="ja"]):not([lang="ko"]):not([lang="ar"]):not([lang="hi"]) h1,
+:root[data-workspace-theme="warm"]:not([lang="zh"]):not([lang="ja"]):not([lang="ko"]):not([lang="ar"]):not([lang="hi"]) h2,
+:root[data-workspace-theme="warm"]:not([lang="zh"]):not([lang="ja"]):not([lang="ko"]):not([lang="ar"]):not([lang="hi"]) h3,
+:root[data-workspace-theme="warm"]:not([lang="zh"]):not([lang="ja"]):not([lang="ko"]):not([lang="ar"]):not([lang="hi"]) h4 {
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+
+:root[data-workspace-theme="warm"]:not([lang="zh"]):not([lang="ja"]):not([lang="ko"]):not([lang="ar"]):not([lang="hi"]) h1 {
+  font-weight: 550;
+  letter-spacing: -0.055em;
+}

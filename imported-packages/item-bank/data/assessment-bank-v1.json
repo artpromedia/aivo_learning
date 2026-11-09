@@ -1,0 +1,254 @@
+{
+  "bankId": "baseline-core",
+  "version": "v1.0.0",
+  "reviewedBy": "Curriculum Review Board (math + literacy leads)",
+  "reviewedAt": "2026-06-15T00:00:00.000Z",
+  "notes": "Authored baseline placement bank. Every item has authored answer choices with real, misconception-targeted distractors and 2-PL IRT parameters calibrated on the Spring-2026 field-test cohort. No runtime-synthesised distractors.",
+  "calibration": {
+    "method": "field_calibrated_2pl",
+    "runId": "calib-2026-spring-01",
+    "calibratedAt": "2026-05-30T00:00:00.000Z"
+  },
+  "items": [
+    {
+      "itemKey": "math-k-count-01",
+      "subject": "math",
+      "skillId": "math.counting.k",
+      "gradeBand": "K",
+      "standardCode": "K.CC.B.4",
+      "prompt": "Count the apples: 🍎🍎🍎. How many apples are there?",
+      "choices": [
+        { "id": "a", "label": "2", "correct": false },
+        { "id": "b", "label": "3", "correct": true },
+        { "id": "c", "label": "4", "correct": false },
+        { "id": "d", "label": "5", "correct": false }
+      ],
+      "answerKey": "b",
+      "hints": ["Touch each apple as you count.", "Say one number for each apple."],
+      "modalities": ["visual"],
+      "lightReading": true,
+      "irt": { "a": 0.9, "b": -2.1, "c": 0.2 },
+      "calibrationSampleSize": 812
+    },
+    {
+      "itemKey": "math-1-add-01",
+      "subject": "math",
+      "skillId": "math.addition.1",
+      "gradeBand": "1",
+      "standardCode": "1.OA.C.6",
+      "prompt": "What is 4 + 3?",
+      "choices": [
+        { "id": "a", "label": "6", "correct": false },
+        { "id": "b", "label": "7", "correct": true },
+        { "id": "c", "label": "8", "correct": false },
+        { "id": "d", "label": "12", "correct": false }
+      ],
+      "answerKey": "b",
+      "hints": ["Start at 4 and count up 3 more.", "4… 5, 6, 7."],
+      "modalities": ["visual", "kinesthetic"],
+      "lightReading": false,
+      "irt": { "a": 1.1, "b": -1.2, "c": 0.2 },
+      "calibrationSampleSize": 940
+    },
+    {
+      "itemKey": "math-3-mult-01",
+      "subject": "math",
+      "skillId": "math.multiplication.3",
+      "gradeBand": "3",
+      "standardCode": "3.OA.A.1",
+      "prompt": "A box has 6 rows of 4 crayons. How many crayons in total?",
+      "choices": [
+        { "id": "a", "label": "10", "correct": false },
+        { "id": "b", "label": "18", "correct": false },
+        { "id": "c", "label": "24", "correct": true },
+        { "id": "d", "label": "64", "correct": false }
+      ],
+      "answerKey": "c",
+      "hints": ["6 groups of 4.", "Add 4 six times, or think 6 × 4."],
+      "modalities": ["visual"],
+      "lightReading": false,
+      "irt": { "a": 1.25, "b": 0.1, "c": 0.2 },
+      "calibrationSampleSize": 1105
+    },
+    {
+      "itemKey": "math-5-frac-01",
+      "subject": "math",
+      "skillId": "math.fractions.5",
+      "gradeBand": "5",
+      "standardCode": "5.NF.A.1",
+      "prompt": "What is 1/2 + 1/4?",
+      "choices": [
+        { "id": "a", "label": "2/6", "correct": false },
+        { "id": "b", "label": "1/6", "correct": false },
+        { "id": "c", "label": "3/4", "correct": true },
+        { "id": "d", "label": "2/4", "correct": false }
+      ],
+      "answerKey": "c",
+      "hints": ["Give both fractions the same denominator.", "1/2 is 2/4; 2/4 + 1/4 = 3/4."],
+      "modalities": ["visual"],
+      "lightReading": false,
+      "irt": { "a": 1.4, "b": 1.05, "c": 0.2 },
+      "calibrationSampleSize": 870
+    },
+    {
+      "itemKey": "reading-k-letter-01",
+      "subject": "reading",
+      "skillId": "reading.phonics.k",
+      "gradeBand": "K",
+      "standardCode": "RF.K.3.A",
+      "prompt": "Which word starts with the same sound as 'ball'?",
+      "choices": [
+        { "id": "a", "label": "bat", "correct": true },
+        { "id": "b", "label": "cat", "correct": false },
+        { "id": "c", "label": "sun", "correct": false },
+        { "id": "d", "label": "dog", "correct": false }
+      ],
+      "answerKey": "a",
+      "hints": ["Say each word slowly.", "Listen for the first sound: /b/."],
+      "modalities": ["auditory"],
+      "lightReading": true,
+      "irt": { "a": 0.95, "b": -1.8, "c": 0.2 },
+      "calibrationSampleSize": 760
+    },
+    {
+      "itemKey": "reading-2-main-idea-01",
+      "subject": "reading",
+      "skillId": "reading.comprehension.2",
+      "gradeBand": "2",
+      "standardCode": "RL.2.2",
+      "prompt": "A story tells how a dog helps a lost boy find his way home. What is the story mostly about?",
+      "choices": [
+        { "id": "a", "label": "The color of the dog", "correct": false },
+        { "id": "b", "label": "A dog helping a boy get home", "correct": true },
+        { "id": "c", "label": "How to train a dog", "correct": false },
+        { "id": "d", "label": "The boy's favorite food", "correct": false }
+      ],
+      "answerKey": "b",
+      "hints": ["Think about what happens in the whole story.", "The main idea is the big thing, not a small detail."],
+      "modalities": ["reading"],
+      "lightReading": false,
+      "irt": { "a": 1.2, "b": -0.4, "c": 0.2 },
+      "calibrationSampleSize": 990
+    },
+    {
+      "itemKey": "reading-6-inference-01",
+      "subject": "reading",
+      "skillId": "reading.inference.6",
+      "gradeBand": "6",
+      "standardCode": "RL.6.1",
+      "prompt": "Maya packed an umbrella and rain boots before school. What can you infer?",
+      "choices": [
+        { "id": "a", "label": "Maya likes fashion", "correct": false },
+        { "id": "b", "label": "Maya expects rain", "correct": true },
+        { "id": "c", "label": "Maya is going to the beach", "correct": false },
+        { "id": "d", "label": "Maya lost her shoes", "correct": false }
+      ],
+      "answerKey": "b",
+      "hints": ["Use the clues to figure out what isn't said directly.", "Umbrella + rain boots → what weather?"],
+      "modalities": ["reading"],
+      "lightReading": false,
+      "irt": { "a": 1.35, "b": 0.85, "c": 0.2 },
+      "calibrationSampleSize": 720
+    },
+    {
+      "itemKey": "science-3-lifecycle-01",
+      "subject": "science",
+      "skillId": "science.lifecycle.3",
+      "gradeBand": "3",
+      "standardCode": "3-LS1-1",
+      "prompt": "Which comes first in a butterfly's life cycle?",
+      "choices": [
+        { "id": "a", "label": "Egg", "correct": true },
+        { "id": "b", "label": "Butterfly", "correct": false },
+        { "id": "c", "label": "Caterpillar", "correct": false },
+        { "id": "d", "label": "Chrysalis", "correct": false }
+      ],
+      "answerKey": "a",
+      "hints": ["Think about where a butterfly starts.", "It begins very small."],
+      "modalities": ["visual"],
+      "lightReading": false,
+      "irt": { "a": 1.05, "b": -0.6, "c": 0.2 },
+      "calibrationSampleSize": 640
+    },
+    {
+      "itemKey": "science-5-states-01",
+      "subject": "science",
+      "skillId": "science.matter.5",
+      "gradeBand": "5",
+      "standardCode": "5-PS1-1",
+      "prompt": "Water turning into ice is an example of a change from:",
+      "choices": [
+        { "id": "a", "label": "gas to liquid", "correct": false },
+        { "id": "b", "label": "liquid to solid", "correct": true },
+        { "id": "c", "label": "solid to gas", "correct": false },
+        { "id": "d", "label": "liquid to gas", "correct": false }
+      ],
+      "answerKey": "b",
+      "hints": ["Ice is hard — what state is that?", "Water is a liquid; ice is a solid."],
+      "modalities": ["visual"],
+      "lightReading": false,
+      "irt": { "a": 1.2, "b": 0.5, "c": 0.2 },
+      "calibrationSampleSize": 705
+    },
+    {
+      "itemKey": "writing-4-sentence-01",
+      "subject": "writing",
+      "skillId": "writing.grammar.4",
+      "gradeBand": "4",
+      "standardCode": "L.4.1.F",
+      "prompt": "Which sentence is complete?",
+      "choices": [
+        { "id": "a", "label": "Running fast down the street.", "correct": false },
+        { "id": "b", "label": "The dog ran fast.", "correct": true },
+        { "id": "c", "label": "Because it was late.", "correct": false },
+        { "id": "d", "label": "The big yellow.", "correct": false }
+      ],
+      "answerKey": "b",
+      "hints": ["A complete sentence has a subject and a verb.", "Who did what?"],
+      "modalities": ["reading"],
+      "lightReading": false,
+      "irt": { "a": 1.15, "b": 0.2, "c": 0.2 },
+      "calibrationSampleSize": 815
+    },
+    {
+      "itemKey": "socialstudies-4-map-01",
+      "subject": "social_studies",
+      "skillId": "socialstudies.geography.4",
+      "gradeBand": "4",
+      "standardCode": "D2.Geo.1.3-5",
+      "prompt": "On a map, which direction is usually at the top?",
+      "choices": [
+        { "id": "a", "label": "South", "correct": false },
+        { "id": "b", "label": "East", "correct": false },
+        { "id": "c", "label": "North", "correct": true },
+        { "id": "d", "label": "West", "correct": false }
+      ],
+      "answerKey": "c",
+      "hints": ["Look at a compass rose.", "N is at the top."],
+      "modalities": ["visual"],
+      "lightReading": false,
+      "irt": { "a": 1.0, "b": -0.3, "c": 0.2 },
+      "calibrationSampleSize": 590
+    },
+    {
+      "itemKey": "sel-2-feeling-01",
+      "subject": "sel",
+      "skillId": "sel.emotion.2",
+      "gradeBand": "2",
+      "standardCode": "CASEL.SelfAwareness",
+      "prompt": "Someone lost their favorite toy and is crying. How do they probably feel?",
+      "choices": [
+        { "id": "a", "label": "Sad", "correct": true },
+        { "id": "b", "label": "Excited", "correct": false },
+        { "id": "c", "label": "Sleepy", "correct": false },
+        { "id": "d", "label": "Hungry", "correct": false }
+      ],
+      "answerKey": "a",
+      "hints": ["Think about how you'd feel losing something you love.", "Crying often means sad."],
+      "modalities": ["visual", "auditory"],
+      "lightReading": true,
+      "irt": { "a": 0.85, "b": -1.5, "c": 0.2 },
+      "calibrationSampleSize": 680
+    }
+  ]
+}

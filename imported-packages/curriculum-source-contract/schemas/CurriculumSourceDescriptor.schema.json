@@ -1,0 +1,327 @@
+{
+  "$id": "https://contracts.aivolearning.com/curriculum-source/1.0.0/CurriculumSourceDescriptor.schema.json",
+  "contractVersion": "1.0.0",
+  "$ref": "#/definitions/CurriculumSourceDescriptor",
+  "definitions": {
+    "CurriculumSourceDescriptor": {
+      "type": "object",
+      "properties": {
+        "contractVersion": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        },
+        "sourceId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{2,63}$"
+        },
+        "jurisdiction": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}(_[A-Z]{2,4})?$"
+        },
+        "region": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "authorityType": {
+          "type": "string",
+          "enum": [
+            "national_ministry",
+            "state_education_agency",
+            "standards_consortium",
+            "curriculum_agency",
+            "examination_board",
+            "district_authority"
+          ]
+        },
+        "authorityName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "frameworkCode": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9-]{1,31}$"
+        },
+        "sourceUrl": {
+          "type": "string",
+          "format": "uri",
+          "maxLength": 1000
+        },
+        "sourceHostAllowlist": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "minItems": 1,
+          "maxItems": 8
+        },
+        "connectorKind": {
+          "type": "string",
+          "enum": [
+            "json_api",
+            "downloadable_json",
+            "csv",
+            "xml",
+            "html_publication",
+            "pdf_publication",
+            "one_roster",
+            "manual_upload"
+          ]
+        },
+        "locale": {
+          "type": "string",
+          "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+        },
+        "supportedLocales": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 35
+          },
+          "minItems": 1,
+          "maxItems": 16
+        },
+        "subjectScope": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{1,39}$"
+          },
+          "minItems": 1,
+          "maxItems": 24
+        },
+        "nativeGradeScheme": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9-]{1,15}$"
+        },
+        "refreshCadence": {
+          "type": "string",
+          "enum": [
+            "daily",
+            "weekly",
+            "monthly",
+            "quarterly",
+            "manual"
+          ]
+        },
+        "parserVersion": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*\\/[0-9]+(\\.[0-9]+){0,2}$"
+        },
+        "normalizerVersion": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*\\/[0-9]+(\\.[0-9]+){0,2}$"
+        },
+        "expectedMediaTypes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "application/json",
+              "text/csv",
+              "application/xml",
+              "text/xml",
+              "text/html",
+              "application/pdf"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 8
+        },
+        "maximumArtifactBytes": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 104857600
+        },
+        "supportsEtag": {
+          "type": "boolean"
+        },
+        "supportsLastModified": {
+          "type": "boolean"
+        },
+        "checksumPolicy": {
+          "type": "string",
+          "enum": [
+            "sha256"
+          ]
+        },
+        "pinnedPublications": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "partKey": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{2,63}$"
+              },
+              "url": {
+                "type": "string",
+                "format": "uri",
+                "maxLength": 1000
+              },
+              "mediaType": {
+                "type": "string",
+                "enum": [
+                  "application/json",
+                  "text/csv",
+                  "application/xml",
+                  "text/xml",
+                  "text/html",
+                  "application/pdf"
+                ]
+              },
+              "upstreamVersion": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "partKey",
+              "url",
+              "mediaType"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 64
+        },
+        "license": {
+          "type": "object",
+          "properties": {
+            "licenseIdentifier": {
+              "type": "string",
+              "enum": [
+                "CC-BY-3.0-US",
+                "CC-BY-4.0",
+                "CC-BY-SA-4.0",
+                "OGL-UK-3.0",
+                "public-domain",
+                "proprietary-agreement",
+                "rights-not-established"
+              ]
+            },
+            "rightsHolder": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            },
+            "attribution": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "instructionalUseAllowed": {
+              "type": "boolean"
+            },
+            "redistributionAllowed": {
+              "type": "boolean"
+            },
+            "modelTrainingUseAllowed": {
+              "type": "boolean"
+            },
+            "commercialUseAllowed": {
+              "type": "boolean"
+            },
+            "agreementReference": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            },
+            "licenseEffectiveFrom": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "licenseEffectiveUntil": {
+              "$ref": "#/definitions/CurriculumSourceDescriptor/properties/license/properties/licenseEffectiveFrom"
+            }
+          },
+          "required": [
+            "licenseIdentifier",
+            "rightsHolder",
+            "attribution",
+            "instructionalUseAllowed",
+            "redistributionAllowed",
+            "modelTrainingUseAllowed",
+            "commercialUseAllowed",
+            "licenseEffectiveFrom"
+          ],
+          "additionalProperties": false
+        },
+        "verification": {
+          "type": "object",
+          "properties": {
+            "state": {
+              "type": "string",
+              "enum": [
+                "unverified",
+                "verified",
+                "disputed",
+                "revoked"
+              ]
+            },
+            "lastHumanReviewAt": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"
+            },
+            "nextHumanReviewAt": {
+              "$ref": "#/definitions/CurriculumSourceDescriptor/properties/verification/properties/lastHumanReviewAt"
+            }
+          },
+          "required": [
+            "state"
+          ],
+          "additionalProperties": false
+        },
+        "pause": {
+          "type": "object",
+          "properties": {
+            "paused": {
+              "type": "boolean"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            }
+          },
+          "required": [
+            "paused"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "contractVersion",
+        "sourceId",
+        "jurisdiction",
+        "authorityType",
+        "authorityName",
+        "frameworkCode",
+        "sourceUrl",
+        "sourceHostAllowlist",
+        "connectorKind",
+        "locale",
+        "supportedLocales",
+        "subjectScope",
+        "nativeGradeScheme",
+        "refreshCadence",
+        "parserVersion",
+        "normalizerVersion",
+        "expectedMediaTypes",
+        "maximumArtifactBytes",
+        "supportsEtag",
+        "supportsLastModified",
+        "checksumPolicy",
+        "license",
+        "verification",
+        "pause"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

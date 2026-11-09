@@ -54,13 +54,13 @@ test("published blog listing uses the original database", async () => {
   assert.equal(response.status,200);
   assert.ok(Array.isArray(body.posts));
 });
-test("sign-in fails honestly when identity service is not configured",async () => {
+test("invalid sign-in never creates a session",async () => {
   const {response,body}=await get("/api/server-actions/signInWithRole",{
     method:"POST",headers:{"content-type":"application/json"},
     body:JSON.stringify({args:[null,{__formData:[["role","parent"],["email","migration-test@example.invalid"],["password","not-a-real-password"]]}]}),
   });
   assert.equal(response.status,200);
-  assert.match(body.redirect,/identity_unconfigured/);
+  assert.match(body.redirect,/\/signin\?error=login_failed&role=parent/);
   assert.equal(response.headers.getSetCookie().some(c=>c.startsWith("aivo_session=")),false);
 });
 test("private server loaders require a verified session",async () => {

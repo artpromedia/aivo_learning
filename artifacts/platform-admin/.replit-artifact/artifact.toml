@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/control-plane/"
+title = "AIVO Platform Admin"
+description = "The restored, separately authenticated AIVO staff control plane for governed tenant operations, billing, support, and platform administration. Production host protections remain separate from the customer app."
+version = "1.0.0"
+id = "artifacts/platform-admin"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/control-plane/" ]
+localPort = 19215
+
+[services.development]
+run = "pnpm --filter @workspace/platform-admin run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/platform-admin", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/platform-admin/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "19215"
+BASE_PATH = "/control-plane/"

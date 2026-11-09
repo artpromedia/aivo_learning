@@ -1,0 +1,491 @@
+/**
+ * Per-learner plan assignment + Pro subject-selection persistence.
+ *
+ * Consumer subscriptions are assigned to LEARNERS: a Stripe subscription
+ * carries `aivo_learner_id` metadata, and this module reconciles a
+ * `learner_plan_assignments` row (plus `learner_subject_selections` for
+ * Pro) from the webhook.
+ *
+ * The billing model is strictly PER LEARNER:
+ *   1. every subscription covers exactly ONE learner — never two;
+ *   2. a parent may add any number of learners, each with its own
+ *      independent subscription (a new learner starts on Free);
+ *   3. one Stripe subscription item maps to one learner, enforced both here
+ *      (reconcile guard) and by the partial-unique DB index.
+ *
+ * The read path (`loadLearnerEffectivePlan`) prefers the per-learner
+ * assignment; the legacy tenant-subscription fallback survives ONLY for
+ * single-learner tenants (grandfathered customers keep access, but one
+ * tenant subscription can never fan out to several learners).
+ */
+
+import { and, desc, eq, inArray } from "drizzle-orm";
+import { authorizeEnrollment, hasEnrollmentPolicy, withEnrollmentTransaction } from "./enrollment-qualification.js";
+import {
+  learnerPlanAssignments,
+  learnerSubjectSelections,
+  subscriptions,
+  learners,
+  tenants,
+} from "@aivo/db";
+import {
+  normalizeStoredPlan,
+  validateProSubjectSelections,
+  isSubjectId,
+  isProSelectableSubject,
+  PLAN_CATALOG,
+  tenantRowGrant,
+  type PlanId,
+  type SubjectId,
+} from "@aivo/billing-entitlements";
+
+const ACTIVE_ASSIGNMENT_STATUSES = ["active", "trialing", "grace", "past_due"];
+
+/** Map a Stripe subscription status to a learner-assignment status. */
+export function assignmentStatusFromStripe(stripeStatus: string | null | undefined): string {
+  switch ((stripeStatus ?? "").toLowerCase()) {
+    case "trialing":
+      return "trialing";
+    case "active":
+      return "active";
+    case "past_due":
+      return "past_due";
+    case "canceled":
+    case "cancelled":
+    case "unpaid":
+    case "incomplete_expired":
+      return "canceled";
+    default:
+      return "inactive";
+  }
+}
+
+export interface ReconcileAssignmentInput {
+  learnerId: string;
+  tenantId: string | null;
+  accountOwnerId: string | null;
+  /** Stored plan value (canonical or legacy). */
+  plan: string;
+  stripeStatus: string | null;
+  subscriptionItemId: string | null;
+  currentPeriodStart: Date | null;
+  currentPeriodEnd: Date | null;
+  cancelAtPeriodEnd: boolean;
+  /** Comma-separated or array of Pro additional subjects from checkout metadata. */
+  selectedSubjects?: string[] | string | null;
+}
+
+/**
+ * Upsert the learner's single plan assignment (one row per learner; the
+ * partial-unique index keeps at most one in an active-ish state) and, for
+ * Pro, reconcile the additional-subject selections.
+ */
+export async function reconcileLearnerAssignment(
+  db: any,
+  input: ReconcileAssignmentInput,
+): Promise<{ assignmentId: string; planId: PlanId } | null> {
+  if (hasEnrollmentPolicy(db) && ACTIVE_ASSIGNMENT_STATUSES.includes(assignmentStatusFromStripe(input.stripeStatus))) {
+    return withEnrollmentTransaction(db, { operation: "provider-assignment", tenantId: input.tenantId, learnerId: input.learnerId, planId: normalizeStoredPlan(input.plan).planId, subjects: parseSelectedSubjects(input.selectedSubjects) }, (tx) => reconcileLearnerAssignmentInTransaction(tx, input));
+  }
+  return reconcileLearnerAssignmentInTransaction(db, input);
+}
+
+async function reconcileLearnerAssignmentInTransaction(
+  db: any,
+  input: ReconcileAssignmentInput,
+): Promise<{ assignmentId: string; planId: PlanId } | null> {
+  if (!input.learnerId) return null;
+  const norm = normalizeStoredPlan(input.plan);
+  const planId = norm.planId;
+  const status = assignmentStatusFromStripe(input.stripeStatus);
+
+  // One subscription ↔ one learner, structurally. A Stripe subscription item
+  // must never grant access to two learners; if this item is already live on
+  // a DIFFERENT learner, the webhook payload is wrong (or tampered) — fail
+  // loud so the event dead-letters and a human sees it, instead of silently
+  // double-granting one payment. The partial-unique DB index
+  // (learner_plan_assignments_item_active_unique) backstops this under
+  // concurrency.
+  if (input.subscriptionItemId && ACTIVE_ASSIGNMENT_STATUSES.includes(status)) {
+    const [holder] = await db
+      .select({
+        id: learnerPlanAssignments.id,
+        learnerId: learnerPlanAssignments.learnerId,
+      })
+      .from(learnerPlanAssignments)
+      .where(
+        and(
+          eq(learnerPlanAssignments.subscriptionItemId, input.subscriptionItemId),
+          inArray(learnerPlanAssignments.status, ACTIVE_ASSIGNMENT_STATUSES),
+        ),
+      )
+      .limit(1);
+    if (holder && holder.learnerId !== input.learnerId) {
+      throw new Error(
+        `subscription item ${input.subscriptionItemId} is already assigned to learner ` +
+          `${holder.learnerId}; refusing to assign it to ${input.learnerId} — ` +
+          `one subscription covers exactly one learner`,
+      );
+    }
+  }
+
+  // Resolve our subscription row id (best-effort) by item, then by learner.
+  let subscriptionId: string | null = null;
+  if (input.subscriptionItemId) {
+    const [row] = await db
+      .select({ id: subscriptions.id })
+      .from(subscriptions)
+      .where(eq(subscriptions.tenantId, input.tenantId ?? ""))
+      .orderBy(desc(subscriptions.updatedAt))
+      .limit(1);
+    subscriptionId = row?.id ?? null;
+  }
+
+  const existing = await db
+    .select()
+    .from(learnerPlanAssignments)
+    .where(eq(learnerPlanAssignments.learnerId, input.learnerId))
+    .orderBy(desc(learnerPlanAssignments.createdAt))
+    .limit(1);
+
+  const values = {
+    planId,
+    planVersion: PLAN_CATALOG[planId].version,
+    subscriptionId,
+    subscriptionItemId: input.subscriptionItemId ?? null,
+    status,
+    currentPeriodStart: input.currentPeriodStart ?? null,
+    currentPeriodEnd: input.currentPeriodEnd ?? null,
+    cancelAtPeriodEnd: input.cancelAtPeriodEnd,
+    sponsorshipType: norm.sponsorshipType,
+    accountOwnerId: input.accountOwnerId ?? null,
+    updatedAt: new Date(),
+  };
+
+  let assignmentId: string;
+  if (ACTIVE_ASSIGNMENT_STATUSES.includes(status) && (!existing[0] || !ACTIVE_ASSIGNMENT_STATUSES.includes(existing[0].status) || existing[0].planId !== planId)) {
+    await authorizeEnrollment(db, { operation: "provider-assignment", tenantId: input.tenantId, learnerId: input.learnerId, planId, subjects: parseSelectedSubjects(input.selectedSubjects) });
+  }
+  if (existing[0]) {
+    await db
+      .update(learnerPlanAssignments)
+      .set(values)
+      .where(eq(learnerPlanAssignments.id, existing[0].id));
+    assignmentId = existing[0].id;
+  } else {
+    const [inserted] = await db
+      .insert(learnerPlanAssignments)
+      .values({
+        learnerId: input.learnerId,
+        tenantId: input.tenantId ?? "",
+        ...values,
+        effectiveAt: new Date(),
+      })
+      .returning({ id: learnerPlanAssignments.id });
+    assignmentId = inserted.id;
+  }
+
+  // Apply Pro additional-subject selections from checkout metadata.
+  if (planId === "pro") {
+    const desired = ACTIVE_ASSIGNMENT_STATUSES.includes(status) ? parseSelectedSubjects(input.selectedSubjects) : [];
+    await applyLearnerSubjectSelections(db, {
+      learnerId: input.learnerId,
+      subjectIds: desired,
+      subscriptionItemId: input.subscriptionItemId ?? null,
+      selectedBy: input.accountOwnerId ?? null,
+    });
+  }
+
+  return { assignmentId, planId };
+}
+
+export function parseSelectedSubjects(
+  raw: string[] | string | null | undefined,
+): SubjectId[] {
+  const parts = Array.isArray(raw)
+    ? raw
+    : typeof raw === "string"
+      ? raw.split(",")
+      : [];
+  const out: SubjectId[] = [];
+  for (const p of parts) {
+    const id = p.trim();
+    if (isSubjectId(id) && isProSelectableSubject(id)) out.push(id);
+  }
+  // Cap at the plan limit, drop duplicates, keep order.
+  const deduped = [...new Set(out)].slice(0, PLAN_CATALOG.pro.selectableSubjectLimit);
+  return deduped;
+}
+
+export interface ApplySelectionsInput {
+  learnerId: string;
+  subjectIds: SubjectId[];
+  subscriptionItemId?: string | null;
+  selectedBy?: string | null;
+}
+
+export interface ApplySelectionsResult {
+  ok: boolean;
+  error?: string;
+  active: SubjectId[];
+}
+
+/**
+ * Set the learner's active Pro selections to exactly `subjectIds`.
+ * Validates the 2-cap and the selectable pool, deactivates removed
+ * subjects (preserving history), and inserts new ones. Runs in a
+ * transaction so the cap holds under concurrency.
+ */
+export async function applyLearnerSubjectSelections(
+  db: any,
+  input: ApplySelectionsInput,
+): Promise<ApplySelectionsResult> {
+  const validation = validateProSubjectSelections(input.subjectIds);
+  if (!validation.valid) {
+    return { ok: false, error: validation.error, active: [] };
+  }
+  const desired = new Set<SubjectId>(input.subjectIds);
+
+  const run = async (tx: any): Promise<ApplySelectionsResult> => {
+    if (hasEnrollmentPolicy(db) && input.subjectIds.length > 0) {
+      const [learner] = await tx.select().from(learners).where(eq(learners.id, input.learnerId)).limit(1);
+      if (!learner) throw new Error("learner_not_found");
+      await authorizeEnrollment(db, { operation: "subjects", tenantId: learner.tenantId, learnerId: input.learnerId, planId: "pro", subjects: input.subjectIds }, tx);
+    }
+    const current = await tx
+      .select()
+      .from(learnerSubjectSelections)
+      .where(
+        and(
+          eq(learnerSubjectSelections.learnerId, input.learnerId),
+          eq(learnerSubjectSelections.status, "active"),
+        ),
+      );
+    const currentIds = new Set<string>(current.map((r: any) => r.subjectId));
+
+    // Deactivate removed selections (preserve progress/history).
+    const toRemove = current.filter((r: any) => !desired.has(r.subjectId as SubjectId));
+    if (toRemove.length > 0) {
+      await tx
+        .update(learnerSubjectSelections)
+        .set({ status: "removed", removedAt: new Date(), updatedAt: new Date() })
+        .where(
+          inArray(
+            learnerSubjectSelections.id,
+            toRemove.map((r: any) => r.id),
+          ),
+        );
+    }
+
+    // Insert newly-added selections.
+    for (const subjectId of desired) {
+      if (currentIds.has(subjectId)) continue;
+      await tx
+        .insert(learnerSubjectSelections)
+        .values({
+          learnerId: input.learnerId,
+          subscriptionItemId: input.subscriptionItemId ?? null,
+          subjectId,
+          status: "active",
+          selectedBy: input.selectedBy ?? null,
+          effectiveAt: new Date(),
+        })
+        .onConflictDoNothing();
+    }
+    return { ok: true, active: [...desired], error: undefined };
+  };
+
+  if (typeof db.transaction === "function") {
+    return db.transaction(run);
+  }
+  return run(db);
+}
+
+export interface EffectivePlan {
+  source: "assignment" | "tenant" | "none";
+  learnerId: string;
+  tenantId: string | null;
+  planId: PlanId;
+  planVersion: string;
+  status: string;
+  sponsorshipType: "free" | "consumer" | "enterprise";
+  storedPlan: string | null;
+  currentPeriodEnd: Date | null;
+  cancelAtPeriodEnd: boolean;
+  enterpriseContractId: string | null;
+  selectedSubjects: SubjectId[];
+  accountOwnerId: string | null;
+}
+
+/**
+ * The learner's effective plan: the per-learner assignment when present,
+ * else the tenant subscription (grandfathered all-access), else Free.
+ */
+export async function loadLearnerEffectivePlan(
+  db: any,
+  learnerId: string,
+  tenantId: string | null,
+): Promise<EffectivePlan> {
+  const [assignment] = await db
+    .select()
+    .from(learnerPlanAssignments)
+    .where(eq(learnerPlanAssignments.learnerId, learnerId))
+    .orderBy(desc(learnerPlanAssignments.createdAt))
+    .limit(1);
+
+  const selections = await loadActiveSelections(db, learnerId);
+
+  if (assignment && ACTIVE_ASSIGNMENT_STATUSES.includes(assignment.status)) {
+    return {
+      source: "assignment",
+      learnerId,
+      tenantId: assignment.tenantId ?? tenantId,
+      planId: assignment.planId as PlanId,
+      planVersion: assignment.planVersion,
+      status: assignment.status,
+      sponsorshipType: (assignment.sponsorshipType ?? "consumer") as EffectivePlan["sponsorshipType"],
+      storedPlan: assignment.planId,
+      currentPeriodEnd: assignment.currentPeriodEnd ?? null,
+      cancelAtPeriodEnd: Boolean(assignment.cancelAtPeriodEnd),
+      enterpriseContractId: assignment.enterpriseContractId ?? null,
+      selectedSubjects: selections,
+      accountOwnerId: assignment.accountOwnerId ?? null,
+    };
+  }
+
+  // Fall back to the tenant subscription (legacy/grandfathered) — but never
+  // in a way that lets ONE subscription cover TWO learners. Subscriptions
+  // are strictly per learner, so the fallback only applies while sharing is
+  // structurally impossible:
+  //   • 0 learner rows (district/pilot tenants whose roster lives elsewhere;
+  //     enterprise seat assignments govern those learners individually), or
+  //   • exactly 1 learner row AND it is this learner — the subscription
+  //     unambiguously belongs to them, so grandfathered access survives.
+  // With 2+ learners the tenant row can no longer answer "whose subscription
+  // is this?", so every learner without a per-learner assignment resolves to
+  // Free instead of all of them sharing one payment.
+  if (tenantId) {
+    const tenantLearners = await db
+      .select({ id: learners.id, releasedAt: learners.districtReleasedAt })
+      .from(learners)
+      .where(eq(learners.tenantId, tenantId))
+      .limit(2);
+    // Round 2 / R: a learner released from the district is no longer
+    // covered by the district's tenant subscription.
+    const fallbackAllowed =
+      tenantLearners.length === 0 ||
+      (tenantLearners.length === 1 && tenantLearners[0].id === learnerId && !tenantLearners[0].releasedAt);
+    const plan = fallbackAllowed ? await loadTenantSubscriptionPlan(db, tenantId) : null;
+    if (plan) return { ...plan, learnerId, selectedSubjects: selections };
+  }
+
+  // No subscription anywhere → Free.
+  return {
+    source: "none",
+    learnerId,
+    tenantId,
+    planId: "free",
+    planVersion: PLAN_CATALOG.free.version,
+    status: "active",
+    sponsorshipType: "free",
+    storedPlan: null,
+    currentPeriodEnd: null,
+    cancelAtPeriodEnd: false,
+    enterpriseContractId: null,
+    selectedSubjects: selections,
+    accountOwnerId: null,
+  };
+}
+
+/**
+ * The tenant's newest subscription row resolved as a plan — what the
+ * grandfathered fallback above grants when it applies — or null when the
+ * tenant has no row, or its row grants nothing (a family's ended
+ * sponsorship: the learner then resolves to Free). Callers decide WHETHER
+ * the fallback applies (see `loadLearnerEffectivePlan`); this only reads and
+ * maps the row.
+ */
+export async function loadTenantSubscriptionPlan(
+  db: any,
+  tenantId: string,
+): Promise<Omit<EffectivePlan, "learnerId" | "selectedSubjects"> | null> {
+  const [sub] = await db
+    .select()
+    .from(subscriptions)
+    .where(eq(subscriptions.tenantId, tenantId))
+    .orderBy(desc(subscriptions.updatedAt))
+    .limit(1);
+  if (!sub) return null;
+  const [tenant] = await db
+    .select({ type: tenants.type })
+    .from(tenants)
+    .where(eq(tenants.id, tenantId))
+    .limit(1);
+  // The SHARED reading (@aivo/billing-entitlements `tenantRowGrant`), so
+  // the entitlement runtime reads a tenant row exactly this way:
+  //   - a row past its period end no longer grants access, even if its
+  //     stored status is still ACTIVE. Pilot/coupon grants have no renewal
+  //     webhook to flip them, so expiry is enforced at read time
+  //     (`tenantSubscriptionStatusAt`);
+  //   - an ENDED sponsorship on a FAMILY tenant grants nothing, so the child
+  //     resolves as having no billing record (Free). On a school, district
+  //     or sponsor-org tenant the ended contract keeps governing (denied).
+  const grant = tenantRowGrant(sub, tenant?.type ?? null);
+  if (!grant) return null;
+  return {
+    source: "tenant",
+    tenantId,
+    planId: grant.planId,
+    planVersion: PLAN_CATALOG[grant.planId].version,
+    status: grant.status,
+    sponsorshipType: grant.sponsorshipType,
+    storedPlan: grant.storedPlan,
+    currentPeriodEnd: sub.currentPeriodEnd ?? null,
+    cancelAtPeriodEnd: Boolean(sub.cancelAtPeriodEnd),
+    enterpriseContractId: null,
+    accountOwnerId: sub.userId ?? null,
+  };
+}
+
+export async function loadActiveSelections(db: any, learnerId: string): Promise<SubjectId[]> {
+  const rows = await db
+    .select({ subjectId: learnerSubjectSelections.subjectId })
+    .from(learnerSubjectSelections)
+    .where(
+      and(
+        eq(learnerSubjectSelections.learnerId, learnerId),
+        eq(learnerSubjectSelections.status, "active"),
+      ),
+    );
+  const out: SubjectId[] = [];
+  for (const r of rows) if (isSubjectId(r.subjectId)) out.push(r.subjectId);
+  return out;
+}
+
+/** Resolve a learner's tenant + parent for scope checks. */
+export async function loadLearnerRow(
+  db: any,
+  learnerId: string,
+): Promise<{
+  id: string;
+  tenantId: string | null;
+  parentId: string | null;
+  userId: string | null;
+  name: string | null;
+  /** Round 2 / R: set once the district released the learner. */
+  districtReleasedAt: Date | null;
+} | null> {
+  const [row] = await db
+    .select({
+      id: learners.id,
+      tenantId: learners.tenantId,
+      parentId: learners.parentId,
+      userId: learners.userId,
+      name: learners.name,
+      districtReleasedAt: learners.districtReleasedAt,
+    })
+    .from(learners)
+    .where(eq(learners.id, learnerId))
+    .limit(1);
+  return row ?? null;
+}

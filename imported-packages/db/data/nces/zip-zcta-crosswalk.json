@@ -1,0 +1,27 @@
+{
+  "schema": "aivo.zip-zcta-crosswalk/v1",
+  "description": "USPS ZIP Codes that are NOT themselves Census ZCTAs (PO-box-only and unique/single-organisation ZIPs) mapped to the ZCTA that contains their delivering post office, so a district lookup against the EDGE GRF24 LEA<->ZCTA5 table in nces-directory.json.gz can still find the district. ZIPs that ARE ZCTAs never appear here; they resolve directly.",
+  "coverage": "hand_seed",
+  "source": "HAND SEED, NOT A FEDERAL IMPORT. No ZIP->ZCTA crosswalk is vendored in this repository. Each row names a well-known PO-box ZIP whose delivering post office sits inside the named ZCTA; the ZCTA's district overlap is verifiable in packages/db/data/nces/nces-directory.json.gz (77002 -> 4823640 HOUSTON ISD weight 1.0; 10007 -> 3620580 NYC CHANCELLOR'S OFFICE weight 1.0). Full coverage: import the HRSA UDS Mapper 'ZIP Code to ZCTA Crosswalk' (US federal work, public domain) with packages/db/scripts/import-zip-zcta-crosswalk.mjs, which replaces this seed and records the file it came from.",
+  "importedFrom": null,
+  "rows": [
+    {
+      "zip": "10008",
+      "zcta": "10007",
+      "zipType": "po_box",
+      "city": "New York",
+      "state": "NY",
+      "verification": "hand_seed_pending_federal_crosswalk",
+      "note": "Church Street Station PO boxes (90 Church St), inside ZCTA 10007"
+    },
+    {
+      "zip": "77001",
+      "zcta": "77002",
+      "zipType": "po_box",
+      "city": "Houston",
+      "state": "TX",
+      "verification": "hand_seed_pending_federal_crosswalk",
+      "note": "Houston downtown main post office PO boxes, inside ZCTA 77002"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "sourceCommit": "0d620ed2113c6ceb23440757a7a759c1f07dd343",
+  "staffPageRoutes": 81,
+  "staffHandlers": 15,
+  "customerAdminPagesSeparatelyScoped": 68,
+  "coreInventoryRows": 164,
+  "evidenceRecordsIncludingOverlapAndLimits": 54,
+  "capabilityWorkstreams": 36,
+  "integratedAcceptanceScenarios": 30,
+  "standaloneRolePrompts": 3,
+  "platformCodeChanged": false,
+  "verification": "pinned source inventory and isolated probes; live staff sign-in boundary only",
+  "authenticatedInternalBrowserAndDBProviderJourneys": "not_performed",
+  "defaultImplementationAndRuntimeStatus": "unverified"
+}

@@ -1,0 +1,28 @@
+-- access_invitations.consumed_token_hash — recognise a consumed invitation
+-- link without reactivating it (Deploy — Staging journey evidence: the
+-- collaboration "lost success response" and "revoked invitation" journeys).
+--
+-- Accepting, declining or cancelling an access invitation clears `token_hash`
+-- so the emailed single-use token can never accept again. That also made the
+-- link unrecognisable: identity-svc's invite preview no longer saw a
+-- collaboration token (plain 404 → the terminal "unknown" surface), and the
+-- signed-in recipient had no way to resolve WHICH invitation their link
+-- named — a recipient whose 201 was lost in transit could not see that they
+-- were already on the team, and a recipient of a revoked link saw a generic
+-- dead end instead of the revoked state.
+--
+-- This column records the sha256 hex of the token the invitation was consumed
+-- with. Contract:
+--   - written ONLY at consumption (accept / decline / cancel), from the value
+--     `token_hash` is being cleared to NULL;
+--   - never consulted by any acceptance path — `status` is the single-use gate
+--     and the accept transaction re-validates it under a row lock;
+--   - a hash, never a raw token; readable only through recipient-scoped
+--     family-svc routes (the caller must be the invitation's recipient).
+--
+-- Additive and nullable: every existing row keeps NULL, meaning "consumed
+-- before this column existed (or still pending)" — those links keep today's
+-- behaviour. Nothing is backfilled: the cleared hashes are gone by design.
+ALTER TABLE "access_invitations" ADD COLUMN IF NOT EXISTS "consumed_token_hash" varchar(128);
+--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "idx_inv_consumed_token_hash" ON "access_invitations" ("consumed_token_hash");

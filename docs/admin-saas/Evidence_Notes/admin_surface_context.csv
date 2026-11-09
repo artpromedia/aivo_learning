@@ -1,0 +1,3 @@
+app,commit,route,kind,source,gate,data_actions,runtime_status
+apps/web,0d620ed2113c6ceb23440757a7a759c1f07dd343,/platform-handoff,authenticated/verified-notice boundary interstitial; outside core admin inventory,apps/web/src/app/platform-handoff/page.tsx:32,platform_admin session or sealed short-lived platform-surface notice; others redirected before disclosure,read session and sealed notice; link configured platform login; SignOutForm,not executed
+apps/web,0d620ed2113c6ceb23440757a7a759c1f07dd343,/platform/** and /admin/platform/**,middleware isolation boundary; not customer page routes,apps/web/src/middleware.ts:271,control-plane requests refused; no customer-app platform console,404 boundary; inspect separate apps/platform-admin for operator screens,not executed

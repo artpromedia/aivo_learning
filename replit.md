@@ -15,6 +15,28 @@ An imported neurodiverse-first learning platform for learners, families, schools
 - Real adult login requires the original `IDENTITY_SVC_URL`; other domain services also require their original configuration. Missing services return explicit unavailable states.
 - Session signing uses the existing `SESSION_SECRET` when `COOKIE_SECRET` / `AUTH_SECRET` are not set.
 
+## Staff service restoration
+
+- The user chose to restore the original platform services in Replit. The managed
+  `platform-services` workflow runs identity/admin/billing internally; the staff
+  artifact is `artifacts/platform-admin: web`, preview `/control-plane/`.
+- Preserve the separate staff/customer auth and service data ownership boundaries.
+  Staff production host/Cloudflare protections are not optional. The shared host
+  and local signing defaults are development-only.
+- Canonical service tables live in `aivo_platform`, isolated from the existing
+  customer/BFF `public` schema. Do not point original public-schema migration,
+  push, rollback or seed utilities at this database. Use only the guarded
+  development restoration command documented in
+  `docs/admin-saas/IMPLEMENTATION_STATUS.md`. Production schema changes use Publish.
+- The customer BFF retains its existing storage behavior; this restoration did
+  not convert or replace it. API development runtime supplies local service URLs
+  without changing customer session signing.
+- Full uploaded SaaS scope is still open; see the status document and `Current_*`
+  ledgers. Missing providers and authenticated evidence are not successful tests.
+- Additional regression commands: `pnpm --filter @workspace/scripts exec tsx --test
+  src/admin-saas-regression.test.ts` and `pnpm --filter @workspace/scripts exec node
+  src/staff-browser-smoke.mjs`.
+
 ## Stack
 
 - pnpm workspaces, Node.js 24, TypeScript 5.9

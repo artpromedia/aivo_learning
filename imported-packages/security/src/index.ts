@@ -342,6 +342,12 @@ export interface StepUpJWT {
 
 let privateKey: jose.CryptoKey | Uint8Array;
 let publicKey: jose.CryptoKey | Uint8Array;
+let accessTokenAuthority: ((payload: Record<string, unknown>) => Promise<void>) | undefined;
+
+/** Services install their canonical, current-state check at boot. No token cache. */
+export function installAccessTokenAuthority(check: (payload: Record<string, unknown>) => Promise<void>): void {
+  accessTokenAuthority = check;
+}
 
 export async function initKeys() {
   const privPem = process.env.JWT_PRIVATE_KEY;
@@ -466,6 +472,7 @@ export async function verifyJWT<T = JWTPayload>(
         `verifyJWT: token_use "${String(p.token_use)}" is not an access token`,
       );
     }
+    if (accessTokenAuthority) await accessTokenAuthority(p);
   }
   return payload as unknown as T;
 }

@@ -1,0 +1,366 @@
+{
+  "commit": "0d620ed2113c6ceb23440757a7a759c1f07dd343",
+  "distinct_targets": 56,
+  "targets": [
+    {
+      "source": "apps/platform-admin/src/components/nav/platform-admin-nav.ts",
+      "line": 42,
+      "nav_key": "overview",
+      "target": "/platform"
+    },
+    {
+      "source": "apps/platform-admin/src/components/nav/platform-admin-nav.ts",
+      "line": 43,
+      "nav_key": "system-health",
+      "target": "/platform/system-health"
+    },
+    {
+      "source": "apps/platform-admin/src/components/nav/platform-admin-nav.ts",
+      "line": 46,
+      "nav_key": "status-page",
+      "target": "/platform/status"
+    },
+    {
+      "source": "apps/platform-admin/src/components/nav/platform-admin-nav.ts",
+      "line": 47,
+      "nav_key": "jobs",
+      "target": "/platform/jobs"
+    },
+    {
+      "source": "apps/platform-admin/src/components/nav/platform-admin-nav.ts",
+      "line": 56,
+      "nav_key": "intel-overview",
+      "target": "/platform/intel"
+    },
+    {
+      "source": "apps/platform-admin/src/components/nav/platform-admin-nav.ts",
+      "line": 57,
+      "nav_key": "intel-sources",
+      "target": "/platform/intel/sources"
+    },
+    {
+      "source": "apps/platform-admin/src/components/nav/platform-admin-nav.ts",
+      "line": 58,
+      "nav_key": "intel-sync",
+      "target": "/platform/intel/sync"
+    },
+    {
+      "source": "apps/platform-admin/src/components/nav/platform-admin-nav.ts",
+      "line": 59,
+      "nav_key": "intel-review",
+      "target": "/platform/intel/review"
+    },
+    {
+      "source": "apps/platform-admin/src/components/nav/platform-admin-nav.ts",
+      "line": 65,
+      "nav_key": "intel-licenses",
+      "target": "/platform/intel/licenses"
+    },
+    {
+      "source": "apps/platform-admin/src/components/nav/platform-admin-nav.ts",
+      "line": 66,
+      "nav_key": "intel-datasets",
+      "target": "/platform/intel/datasets"
+    },
+    {
+      "source": "apps/platform-admin/src/components/nav/platform-admin-nav.ts",
+      "line": 67,
+      "nav_key": "intel-campaigns",
+      "target": "/platform/intel/campaigns"
+    },
+    {
+      "source": "apps/platform-admin/src/components/nav/platform-admin-nav.ts",
+      "line": 68,
+      "nav_key": "intel-evals",
+      "target": "/platform/intel/evals"
+    },
+    {
+      "source": "apps/platform-admin/src/components/nav/platform-admin-nav.ts",
+      "line": 69,
+      "nav_key": "intel-deployments",
+      "target": "/platform/intel/deployments"
+    },
+    {
+      "source": "apps/platform-admin/src/components/nav/platform-admin-nav.ts",
+      "line": 70,
+      "nav_key": "intel-policy",
+      "target": "/platform/intel/policy"
+    },
+    {
+      "source": "apps/platform-admin/src/components/nav/platform-admin-nav.ts",
+      "line": 71,
+      "nav_key": "intel-alerts",
+      "target": "/platform/intel/alerts"
+    },
+    {
+      "source": "apps/platform-admin/src/components/nav/platform-admin-nav.ts",
+      "line": 77,
+      "nav_key": "tenants",
+      "target": "/platform/tenants"
+    },
+    {
+      "source": "apps/platform-admin/src/components/nav/platform-admin-nav.ts",
+      "line": 78,
+      "nav_key": "provision",
+      "target": "/platform/provision"
+    },
+    {
+      "source": "apps/platform-admin/src/components/nav/platform-admin-nav.ts",
+      "line": 79,
+      "nav_key": "pilots",
+      "target": "/platform/pilots"
+    },
+    {
+      "source": "apps/platform-admin/src/components/nav/platform-admin-nav.ts",
+      "line": 82,
+      "nav_key": "leads",
+      "target": "/platform/leads"
+    },
+    {
+      "source": "apps/platform-admin/src/components/nav/platform-admin-nav.ts",
+      "line": 83,
+      "nav_key": "seats",
+      "target": "/platform/seats"
+    },
+    {
+      "source": "apps/platform-admin/src/components/nav/platform-admin-nav.ts",
+      "line": 84,
+      "nav_key": "billing",
+      "target": "/platform/billing"
+    },
+    {
+      "source": "apps/platform-admin/src/components/nav/platform-admin-nav.ts",
+      "line": 85,
+      "nav_key": "subscriptions",
+      "target": "/platform/subscriptions"
+    },
+    {
+      "source": "apps/platform-admin/src/components/nav/platform-admin-nav.ts",
+      "line": 86,
+      "nav_key": "coupons",
+      "target": "/platform/coupons"
+    },
+    {
+      "source": "apps/platform-admin/src/components/nav/platform-admin-nav.ts",
+      "line": 87,
+      "nav_key": "padwaitlist",
+      "target": "/platform/pad-waitlist"
+    },
+    {
+      "source": "apps/platform-admin/src/components/nav/platform-admin-nav.ts",
+      "line": 88,
+      "nav_key": "collaboration-limits",
+      "target": "/platform/collaboration-limits"
+    },
+    {
+      "source": "apps/platform-admin/src/components/nav/platform-admin-nav.ts",
+      "line": 94,
+      "nav_key": "learners",
+      "target": "/platform/learners"
+    },
+    {
+      "source": "apps/platform-admin/src/components/nav/platform-admin-nav.ts",
+      "line": 95,
+      "nav_key": "learning-evidence",
+      "target": "/platform/learning/evidence"
+    },
+    {
+      "source": "apps/platform-admin/src/components/nav/platform-admin-nav.ts",
+      "line": 96,
+      "nav_key": "content",
+      "target": "/platform/content"
+    },
+    {
+      "source": "apps/platform-admin/src/components/nav/platform-admin-nav.ts",
+      "line": 97,
+      "nav_key": "item-bank",
+      "target": "/platform/item-bank"
+    },
+    {
+      "source": "apps/platform-admin/src/components/nav/platform-admin-nav.ts",
+      "line": 98,
+      "nav_key": "corrections",
+      "target": "/platform/corrections"
+    },
+    {
+      "source": "apps/platform-admin/src/components/nav/platform-admin-nav.ts",
+      "line": 99,
+      "nav_key": "content-sufficiency",
+      "target": "/platform/content/sufficiency"
+    },
+    {
+      "source": "apps/platform-admin/src/components/nav/platform-admin-nav.ts",
+      "line": 100,
+      "nav_key": "curriculum-mappings",
+      "target": "/platform/curriculum-mappings"
+    },
+    {
+      "source": "apps/platform-admin/src/components/nav/platform-admin-nav.ts",
+      "line": 103,
+      "nav_key": "curriculum-ops",
+      "target": "/platform/curriculum-ops"
+    },
+    {
+      "source": "apps/platform-admin/src/components/nav/platform-admin-nav.ts",
+      "line": 106,
+      "nav_key": "generation-health",
+      "target": "/platform/generation-health"
+    },
+    {
+      "source": "apps/platform-admin/src/components/nav/platform-admin-nav.ts",
+      "line": 107,
+      "nav_key": "continuity",
+      "target": "/platform/continuity"
+    },
+    {
+      "source": "apps/platform-admin/src/components/nav/platform-admin-nav.ts",
+      "line": 115,
+      "nav_key": "notifications",
+      "target": "/platform/notifications"
+    },
+    {
+      "source": "apps/platform-admin/src/components/nav/platform-admin-nav.ts",
+      "line": 116,
+      "nav_key": "feature-flags",
+      "target": "/platform/feature-flags"
+    },
+    {
+      "source": "apps/platform-admin/src/components/nav/platform-admin-nav.ts",
+      "line": 120,
+      "nav_key": "platform-config",
+      "target": "/platform/config"
+    },
+    {
+      "source": "apps/platform-admin/src/components/nav/platform-admin-nav.ts",
+      "line": 121,
+      "nav_key": "emails",
+      "target": "/platform/emails"
+    },
+    {
+      "source": "apps/platform-admin/src/components/nav/platform-admin-nav.ts",
+      "line": 125,
+      "nav_key": "focus-ops",
+      "target": "/platform/focus-ops"
+    },
+    {
+      "source": "apps/platform-admin/src/components/nav/platform-admin-nav.ts",
+      "line": 130,
+      "nav_key": "integrations",
+      "target": "/platform/integrations"
+    },
+    {
+      "source": "apps/platform-admin/src/components/nav/platform-admin-nav.ts",
+      "line": 136,
+      "nav_key": "security",
+      "target": "/platform/security"
+    },
+    {
+      "source": "apps/platform-admin/src/components/nav/platform-admin-nav.ts",
+      "line": 137,
+      "nav_key": "ai-governance",
+      "target": "/platform/ai-governance"
+    },
+    {
+      "source": "apps/platform-admin/src/components/nav/platform-admin-nav.ts",
+      "line": 142,
+      "nav_key": "tutor-ops",
+      "target": "/platform/tutor-ops"
+    },
+    {
+      "source": "apps/platform-admin/src/components/nav/platform-admin-nav.ts",
+      "line": 143,
+      "nav_key": "model-readiness",
+      "target": "/platform/model-readiness"
+    },
+    {
+      "source": "apps/platform-admin/src/components/nav/platform-admin-nav.ts",
+      "line": 144,
+      "nav_key": "compliance",
+      "target": "/platform/compliance"
+    },
+    {
+      "source": "apps/platform-admin/src/components/nav/platform-admin-nav.ts",
+      "line": 145,
+      "nav_key": "audit",
+      "target": "/platform/audit"
+    },
+    {
+      "source": "apps/platform-admin/src/components/nav/platform-admin-nav.ts",
+      "line": 146,
+      "nav_key": "impersonation",
+      "target": "/platform/impersonation"
+    },
+    {
+      "source": "apps/platform-admin/src/components/nav/platform-admin-nav.ts",
+      "line": 150,
+      "nav_key": "exports",
+      "target": "/platform/exports"
+    },
+    {
+      "source": "apps/platform-admin/src/components/nav/platform-admin-nav.ts",
+      "line": 156,
+      "nav_key": "access",
+      "target": "/platform/access"
+    },
+    {
+      "source": "apps/platform-admin/src/components/nav/platform-admin-nav.ts",
+      "line": 157,
+      "nav_key": "support",
+      "target": "/platform/support"
+    },
+    {
+      "source": "apps/platform-admin/src/components/nav/platform-admin-nav.ts",
+      "line": 169,
+      "nav_key": "settings",
+      "target": "/platform/settings"
+    },
+    {
+      "source": "apps/platform-admin/src/components/nav/platform-admin-nav.ts",
+      "line": 237,
+      "nav_key": "access",
+      "target": "/platform/access"
+    },
+    {
+      "source": "apps/platform-admin/src/components/nav/platform-admin-nav.ts",
+      "line": 238,
+      "nav_key": "security",
+      "target": "/platform/security"
+    },
+    {
+      "source": "apps/platform-admin/src/components/nav/platform-admin-nav.ts",
+      "line": 239,
+      "nav_key": "settings",
+      "target": "/platform/settings"
+    },
+    {
+      "source": "apps/platform-admin/src/components/nav/platform-admin-nav.ts",
+      "line": 255,
+      "nav_key": "provision",
+      "target": "/platform/provision"
+    },
+    {
+      "source": "apps/platform-admin/src/components/nav/platform-admin-nav.ts",
+      "line": 256,
+      "nav_key": "access",
+      "target": "/platform/access?new=operator"
+    },
+    {
+      "source": "apps/platform-admin/src/components/nav/platform-admin-nav.ts",
+      "line": 257,
+      "nav_key": "security",
+      "target": "/platform/security?new=incident"
+    },
+    {
+      "source": "apps/platform-admin/src/components/nav/platform-admin-nav.ts",
+      "line": 258,
+      "nav_key": "settings",
+      "target": "/platform/settings?new=key"
+    },
+    {
+      "source": "apps/platform-admin/src/components/nav/platform-admin-nav.ts",
+      "line": 259,
+      "nav_key": "padwaitlist",
+      "target": "/platform/pad-waitlist?tab=Deposits"
+    }
+  ]
+}

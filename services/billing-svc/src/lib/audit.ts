@@ -1,0 +1,143 @@
+/**
+ * Billing-svc audit-event emitter. Wraps `appendAudit` so every
+ * lifecycle change writes a row into the hash-chained `audit_events`
+ * stream and surfaces in admin audit dashboards alongside other
+ * tenant-scoped activity.
+ *
+ * The emitter is fire-and-forget at the call site: errors are logged
+ * but never propagate, because losing the audit trail is preferable to
+ * failing a real customer-facing operation. Reconciliation will pick
+ * up state drift either way.
+ */
+import { auditEvents } from "@aivo/db";
+import { appendAudit } from "@aivo/db";
+import type { Logger } from "@aivo/observability";
+
+export type BillingAuditEventType =
+  | "billing.subscription.created"
+  | "billing.subscription.updated"
+  | "billing.subscription.canceled"
+  | "billing.subscription.cancel_scheduled"
+  | "billing.subscription.resumed"
+  | "billing.subscription.trial_will_end"
+  | "billing.checkout.created"
+  | "billing.checkout.completed"
+  | "billing.portal.created"
+  | "billing.plan.changed"
+  | "billing.addon.attached"
+  | "billing.addon.detached"
+  | "billing.payment.method_attached"
+  | "billing.payment.failed"
+  | "billing.payment.recovered"
+  | "billing.invoice.paid"
+  | "billing.invoice.finalized"
+  | "billing.invoice.failed"
+  | "billing.entitlement.granted"
+  | "billing.entitlement.revoked"
+  | "billing.reconciliation.drift"
+  | "billing.seats.allocated"
+  | "billing.seats.allocation_superseded"
+  | "billing.seats.allocation_inconsistent"
+  // RT-08: a commercially authorized sales order minted the pool capacity.
+  | "billing.seats.pool_provisioned"
+  | "billing.overage"
+  | "billing.coupon.created"
+  | "billing.coupon.disabled"
+  | "billing.coupon.redeemed"
+  | "billing.coupon.reserved"
+  | "billing.coupon.consumed"
+  | "billing.coupon.released"
+  | "billing.pilot.provisioned"
+  | "billing.subscription.plan_changed_demo"
+  | "billing.subscription.payment_method_updated_demo"
+  // Parent trial lifecycle (30-day trial, consented auto-conversion).
+  | "billing.subscription.trial_converted"
+  | "billing.subscription.plan_changed"
+  | "billing.subscription.plan_change_requested"
+  | "billing.free.activated"
+  // F6 — full service cost (finance-only period ledger; no learner data).
+  | "billing.service_cost.policy_declared"
+  | "billing.service_cost.provider_record_imported"
+  | "billing.service_cost.period_created"
+  | "billing.service_cost.components_recorded"
+  | "billing.service_cost.period_closed"
+  // Apple App Store IAP rail (Workstream 4 / PR3-P1-03).
+  | "billing.apple.transaction_verified"
+  | "billing.apple.transaction_restored"
+  | "billing.apple.notification_applied"
+  | "billing.apple.entitlement_revoked"
+  // Google Play Billing rail (Workstream 4, Android store release).
+  | "billing.google.transaction_verified"
+  | "billing.google.transaction_restored"
+  | "billing.google.notification_applied"
+  | "billing.google.entitlement_revoked"
+  | "billing.google.replay_blocked"
+  | "billing.google.acknowledged"
+  | "billing.google.ack_retry_exhausted"
+  // AIVO Focus per-learner add-on (all three rails converge on
+  // focus_addon_subscriptions; never the plan pipeline).
+  | "billing.focus.checkout_created"
+  | "billing.focus.addon_verified"
+  | "billing.focus.addon_restored"
+  | "billing.focus.notification_applied"
+  | "billing.focus.addon_revoked"
+  | "billing.focus.cancel_scheduled"
+  | "billing.focus.resumed"
+  | "billing.focus.portal_opened"
+  | "billing.focus.cross_origin_blocked"
+  | "billing.focus.replay_blocked"
+  | "billing.focus.acknowledged"
+  | "billing.focus.contract_entitlement_provisioned"
+  | "billing.focus.contract_entitlement_removed"
+  // Per-learner subscription model (canonical 4-plan).
+  | "learner.plan_assigned"
+  | "learner.plan_upgraded"
+  | "learner.plan_downgrade_scheduled"
+  | "learner.subject_selected"
+  | "learner.subject_removed"
+  | "learner.upgrade_requested"
+  | "parent.upgrade_email_enqueued"
+  | "enterprise.lead_created"
+  | "enterprise.entitlement_assigned"
+  // Household multi-learner billing (graduated additional-learner discount).
+  | "billing.household.preview_issued"
+  | "billing.household.checkout_created"
+  | "billing.household.checkout_failed_closed"
+  | "billing.household.rebalanced"
+  | "billing.household.cancel_scheduled"
+  | "billing.household.cancel_restored"
+  | "billing.household.provider_transition"
+  | "billing.household.verified"
+  // Round 2 / R: the district's coverage of a released learner ended.
+  | "billing.learner.district_coverage_ended"
+  // Operator recovery console (R15/D06): manual provider-inbox replay.
+  | "billing.recovery.replay_dispatched";
+
+export interface EmitArgs {
+  strict?: boolean;
+  eventType: BillingAuditEventType;
+  tenantId?: string | null;
+  userId?: string | null;
+  resourceId?: string | null;
+  details?: Record<string, unknown>;
+}
+
+export async function emitBillingAudit(db: any, log: Logger, args: EmitArgs): Promise<void> {
+  try {
+    await appendAudit(db, "audit_events", auditEvents, {
+      tenantId: args.tenantId ?? null,
+      userId: args.userId ?? null,
+      eventType: args.eventType,
+      resourceType: "billing",
+      resourceId: args.resourceId ?? null,
+      details: args.details ?? {},
+    } as any);
+  } catch (err: any) {
+    if (args.strict) throw err;
+    log.warn("billing audit append failed", {
+      err: err?.message ?? String(err),
+      eventType: args.eventType,
+      tenantId: args.tenantId,
+    });
+  }
+}

@@ -1,0 +1,13 @@
+-- BX11 (P-38): pin LTI launches to the deployments a district admin registered.
+-- Owner: integration-svc. Additive.
+--
+-- persistLaunch used to upsert whatever deployment_id a launch named, so an
+-- attacker-chosen id was accepted and recorded. `registered` separates rows
+-- an admin created through the platform registration API (true) from rows a
+-- launch merely recorded (false). Once a platform has ANY registered
+-- deployment, a launch naming an unregistered one is refused.
+--
+-- No backfill: existing rows stay false, so platforms registered before this
+-- migration keep accepting any deployment until an admin (re)registers their
+-- deployments — a deliberate non-breaking default.
+ALTER TABLE "lti_deployments" ADD COLUMN IF NOT EXISTS "registered" boolean DEFAULT false NOT NULL;

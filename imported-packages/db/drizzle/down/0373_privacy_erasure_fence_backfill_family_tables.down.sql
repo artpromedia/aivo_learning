@@ -1,0 +1,13 @@
+-- ============================================================================
+-- DOWN migration for journaled migration 0373_privacy_erasure_fence_backfill_family_tables
+-- Reverses: drizzle/0373_privacy_erasure_fence_backfill_family_tables.sql
+-- Hand-written and reviewed. Apply via:
+--   pnpm --filter @aivo/db run db:migrate:down   (never psql by hand in prod)
+--
+-- Removes the erasure fence from sped_family_requests only, restoring the 0372
+-- schema. care_support_evidence keeps its fence: 0353 attached it on the
+-- forward chain, so it was there before 0373 and the 0372 schema has it.
+-- Rolling this back re-opens writes for subjects under erasure on
+-- sped_family_requests; re-apply 0373 promptly.
+-- ============================================================================
+DROP TRIGGER IF EXISTS aivo_privacy_erasure_fence ON public.sped_family_requests;

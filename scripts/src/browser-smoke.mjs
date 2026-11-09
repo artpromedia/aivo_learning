@@ -25,7 +25,7 @@ await page.getByRole("button",{name:"Sign in as Teacher",exact:true}).waitFor();
 await page.getByLabel("Email",{exact:true}).fill("migration-test@example.invalid");
 await page.getByLabel("Password",{exact:true}).fill("not-a-real-password");
 await page.getByRole("button",{name:"Sign in as Teacher",exact:true}).click();
-await page.waitForURL("**/*identity_unconfigured*");
+await page.waitForURL("**/*login_failed*");
 await page.getByRole("heading",{name:"Welcome back"}).waitFor();
 assert.match(await page.locator("body").innerText(),/not configured|unavailable|try again|not available/i);
 console.log("Client navigation, role switching, and honest sign-in error passed.");
