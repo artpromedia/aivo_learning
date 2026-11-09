@@ -33,7 +33,8 @@ const singletonPath = (name) => path.resolve(projectRoot, "node_modules", name);
 // BK-F1: every resolution then passes assertClientModule, which fails the
 // export if it lands on a server-only module of @aivo/skill-graphs,
 // @aivo/content-pack or @aivo/lesson-shell (seed graphs, seeded packs, seed
-// scenes, the lesson template registry, the answer key, the package roots).
+// scenes, the lesson template registry, the answer key, the package roots),
+// or on a web-DOM-only package (lucide-react, next, next-intl).
 const defaultResolveRequest = config.resolver.resolveRequest;
 config.resolver.resolveRequest = (context, moduleName, platform) =>
   assertClientModule(resolveWithFallback(context, moduleName, platform), moduleName, context.originModulePath);
