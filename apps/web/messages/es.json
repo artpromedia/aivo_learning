@@ -3671,6 +3671,11 @@
         "pixel": {},
         "forge": {},
         "muse": {
+              "sculptureStudio": "Taller de escultura",
+              "craftStudio": "Taller de arcilla y tejido",
+              "photoStudio": "Taller de encuadre",
+              "layoutStudio": "Taller de diseño",
+              "planningStudio": "Taller de planificación de espacios",
               "drawingStudio": "Etapas del dibujo",
               "paintingStudio": "Pruebas de pintura",
               "collageStudio": "Tablero de collage",

@@ -1067,6 +1067,11 @@
         "pixel": {},
         "forge": {},
         "muse": {
+              "sculptureStudio": "Ateliê de escultura",
+              "craftStudio": "Ateliê de argila e tecelagem",
+              "photoStudio": "Ateliê de enquadramento",
+              "layoutStudio": "Ateliê de design",
+              "planningStudio": "Ateliê de planejamento de espaços",
               "drawingStudio": "Etapas do desenho",
               "paintingStudio": "Ensaios de pintura",
               "collageStudio": "Base de colagem",

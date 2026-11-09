@@ -34,3 +34,22 @@ it("limits a repeated scenario title to half the rows of a focus, except singlet
   }
   for (const titles of groups.values()) for (const title of new Set(titles)) expect(titles.filter(t => t === title).length).toBeLessThanOrEqual(Math.max(1, Math.floor(titles.length * .5)));
 });
+
+it("uses picture language rather than coordinates or decimal engine parameters", () => {
+  const collect = (m: any) => [m.construct, ...m.beats.flatMap((b: any) => [b.caption, b.why ?? ""]), m.misconception.prompt, m.misconception.feedbackYes, m.misconception.feedbackNo, ...m.misconception.reteach.flatMap((b: any) => [b.caption, b.why ?? ""]), m.create.prompt, ...m.create.options.map((o: any) => o.label), ...m.create.reflectionStems, ...[m.guided, m.misconception.fresh].flatMap(t => [t.prompt, t.right, ...t.hints, ...t.choices.flatMap((c: any) => [c.label, c.feedback ?? ""])]), ...[...m.beats, m.guided, m.misconception.fresh, ...m.create.options].flatMap(s => s.state.visual?.flatMap((p: any) => [p.label, ...p.notes]) ?? [])];
+  const problems = new Set<string>();
+  for (const row of MUSE_TOPIC_MAP) {
+    const segment = generateMuseSegment(row, { segmentId: "plain-copy" }); if (!segment) continue;
+    for (const text of collect(segment.model)) {
+      const noValueList = text.split(/(?<!\d)[.!?;]|[.!?;](?!\d)/).map(part => /\b(?:values?|value labels|plan records|widths|areas)\b/i.test(part) ? part.replace(/\b\d+(?:\.\d+)?(?:,\s*\d+(?:\.\d+)?)+\b/g, "measured value steps") : part).join(".");
+      if (/\b\d+\s*,\s*\d+\b|\bRGB\b/i.test(noValueList)) problems.add(row.skillId + ": " + text);
+      const withoutMeasurements = noValueList.replace(/\b\d+\.\d+\s+(?:of 10|to 1|cm|metres|units)\b/gi, "");
+      if (/\b\d+\.\d+\b/.test(withoutMeasurements)) problems.add(row.skillId + ": " + text);
+      if (row.spec.gradeBand === "prek2") {
+        if (/\b(?:retained|criterion|provenance|parameters|subsequent|correspondence|regenerates|unobstructed|deficient|adhesive)\b/i.test(text)) problems.add(row.skillId + ": " + text);
+        for (const sentence of text.split(/[.!?;]/)) if (sentence.trim().split(/\s+/).filter(Boolean).length > 20) problems.add(row.skillId + ": " + sentence);
+      }
+    }
+  }
+  expect([...problems].join("\n")).toBe("");
+});

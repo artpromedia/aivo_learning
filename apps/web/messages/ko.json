@@ -3671,6 +3671,11 @@
         "pixel": {},
         "forge": {},
         "muse": {
+              "sculptureStudio": "조각 스튜디오",
+              "craftStudio": "점토·직조 스튜디오",
+              "photoStudio": "구도 스튜디오",
+              "layoutStudio": "디자인 스튜디오",
+              "planningStudio": "공간 계획 스튜디오",
               "drawingStudio": "소묘 단계",
               "paintingStudio": "물감 시험",
               "collageStudio": "콜라주 판",

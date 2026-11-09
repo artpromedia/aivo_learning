@@ -82,3 +82,31 @@ The source diagrams are regenerated from domain parameters and strict schemas re
 New-kind local artifacts include the complete selected state plus reflection, retaining collage attribution and layering rather than saving only a choice ID. Web storage failures keep continuation gated until a successful retry. Native snapshots remain app-session memory, not durable device storage. Backend artifact persistence remains a dependency.
 
 New studio chrome is translated in all twenty catalogs. Authored teaching scripts remain English. These bounded teaching demonstrations do not qualify the full physical evidence statements or establish mastery. Backend realization integration and guided evidence tagging still await the shared backend merge.
+
+## Batch three: sculpture, craft, framing, design and planning
+
+Eleven kinds now generate **135 topics**; **110** remain pending in context/culture (26), critique (44) and portfolio (40).
+
+| Family | Mapped | Generating | Pending |
+| --- | ---: | ---: | ---: |
+| Sculpture/structure | 2 | 2 | 0 |
+| Clay/fiber/craft | 8 | 8 | 0 |
+| Photo/moving image | 8 | 8 | 0 |
+| Digital design | 9 | 9 | 0 |
+| Design/environment | 1 | 1 | 0 |
+
+The 28 row-to-focus assignments are pinned. Earlier provisional focus names are deliberately replaced with the implemented constructs: viewer comparison, media round trips, editable versions, output proofs and format adaptation are not generic hierarchy questions. No rows move to a different family in this batch. Planning has one canonical row and sculpture two; additional scale/clearance and mass/void examples exercise their engines without inventing catalogue coverage.
+
+Sculpture derives a three-dimensional volume-weighted balance point and tests its projection against the base. The first narrow-base model visibly tips before revision. Front, side and top views remain simultaneously available without dragging. Armatures support cover edges; alternate base footprints and support counts offer distinct plans. Virtual balance is explicitly not physical safety certification. No hazardous tools are needed.
+
+Craft distinguishes soft-clay blending, even pinch walls, paper weave, score/slip/join/compress order, running stitch, combined methods, fitted lids and ordered drying checks. Weave crossings and front/back paths are derived, not decorative. Side-by-side and stacked joins, row/pass counts and measured cup sizes provide alternate valid plans. Digital paper, school-approved soft clay and card guides are safe alternatives; equipment needs qualified adult guidance. These screen plans do not demonstrate physical craftsmanship.
+
+Framing uses MUSE-generated fictional objects, origin/maker labels and a fictional-object consent record. It explains observed/staged/generated origins and preserves attribution. No camera, personal image or motion is required. Actual clipped scene diagrams support crops, thirds and meaning; twelve static frames support forward or reverse loops. Storyboards, documentation conditions and reference/proof comparisons remain readable without animation.
+
+Digital design derives WCAG contrast using sRGB luminance, normal-text AA at 4.5 to 1, planned reading order, supplied fictional viewer order, cue agreement, output density, round-trip scale, editable versions and focal retention across formats. Text is drawn at the supplied size and color, not replaced by anonymous bars. The SVG is schematic, not rendered pixels from an exported file; declared pixel count and physical size are checked separately. An accessible text preview accompanies the visual design; no timed or independent viewer test is claimed.
+
+Planning converts grid squares to metres, measures only the clear path and checks the supplied seat/path needs separately. The plan/model part check retains the first missing-window model before repair. Example dimensions are not construction approval or accessibility certification.
+
+Batch-two copy now describes vanishing points, covered tears, wet brushes and named light colors instead of coordinate pairs, RGB channels or decimal brush settings. A named value scale remains a legitimate measurement. PreK–2 instructions use short sentences and a plain-word check. Copy lint rejects coordinate pairs, unlabelled decimal parameters, long PreK–2 sentences and listed implementation/formal vocabulary; explicitly labelled value/width/area measurements are exempt.
+
+All five studio headings are translated in all twenty catalogues. The shared SVG renderer supports actual text and clipped crops on web/native. All interactions remain unscored, with engine-valid local artifacts and no claims of independent mastery. Web storage is session-local; native snapshots remain app-session memory. Durable artifact persistence and physical-skill evidence are backend/product dependencies. Runtime/evidence integration is a separate follow-up; per-studio telemetry and native cursor props remain **pending shared hook**.

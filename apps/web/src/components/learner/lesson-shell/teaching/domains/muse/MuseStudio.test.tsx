@@ -83,6 +83,11 @@ for (const [kind, focus, studio] of [
   ["paint_layers", "watercolor_effects", "painting"],
   ["collage_board", "repair", "collage"],
   ["print_matrix", "two_attribute_repeat", "printing"],
+  ["form_builder", "stability", "sculpture"],
+  ["weave_loom", "plain_weave", "craft"],
+  ["frame_sequence", "crop_subject", "photo"],
+  ["layout_hierarchy", "contrast_access", "layout"],
+  ["plan_model", "plan_check", "planning"],
 ] as const) it(kind + ": renders source evidence, guides recovery and saves a complete unscored plan", () => {
   const segment = generateMuseSegment({ kind, focus, scenario: "garden", gradeBand: "35" }, { segmentId: "batch-two-" + kind })!;
   const m = segment.model as unknown as DisplayModel, onDone = vi.fn();

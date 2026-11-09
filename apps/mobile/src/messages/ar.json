@@ -1067,6 +1067,11 @@
         "pixel": {},
         "forge": {},
         "muse": {
+              "sculptureStudio": "مرسم النحت",
+              "craftStudio": "مرسم الطين والنسيج",
+              "photoStudio": "مرسم التأطير",
+              "layoutStudio": "مرسم التصميم",
+              "planningStudio": "مرسم تخطيط المساحات",
               "drawingStudio": "مراحل الرسم",
               "paintingStudio": "تجارب التلوين",
               "collageStudio": "لوحة الكولاج",

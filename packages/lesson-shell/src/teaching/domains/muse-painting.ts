@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { hueWord } from "./muse-language.js";
 import type { MuseSpec } from "./muse-schema.js";
 import { MUSE_SCENES } from "./muse-scenes.js";
 import { box, line, oval, panel, sceneFor, nextScene, workshopSchema, workshopModel, type WorkshopMark, type WorkshopState, type WorkshopCopy } from "./muse-workshop.js";
@@ -179,7 +180,7 @@ function paintCopy(s: State): WorkshopCopy<State> {
       prompt = "Compare the attainable reference with the recorded mixtures under one viewing condition. Which sample is closest?";
       caption = "I retain the first mixture, then change its recorded proportions. I compare hue and value separately with the reference RGB " + d.target.join(", ") + ". " + f.closest + " is the closest screen sample.";
       why = "A correction needs an attainable reference and a consistent comparison, not a color name alone.";
-      labels = names; reasons = ["The target records " + d.target.join(", ") + ". Compare this swatch's channels, not which recipe was made first.", "The unchanged name does not establish a match. Its displayed RGB differs from the target's recorded channels."]; ids = ["first_mix_is_final", "color_name_guarantees_match"]; break;
+      labels = names; reasons = ["The target records " + d.target.join(", ") + ". Compare this swatch's hue and value, not which recipe was made first.", "The unchanged name does not establish a match. Its hue and value differ from the reference."]; ids = ["first_mix_is_final", "color_name_guarantees_match"]; break;
     case "hue_value_family": case "palette_recipes":
       prompt = "Read the hue, value and mixture records. Which swatch has the lowest recorded value?";
       caption = d.focus === "palette_recipes" ? "I keep twelve project swatches, recording hue, lightness, intensity and repeatable mixture notes. I compare each dimension separately under the same viewing conditions." : "I retain one hue family while placing light, middle and dark mixtures across " + d.subject + ". I keep the mixtures beside the work instead of replacing every shadow with black.";
@@ -193,10 +194,10 @@ function paintCopy(s: State): WorkshopCopy<State> {
       labels = names; reasons = ["The recorded areas are " + d.samples.map(x => x.area).join(", ") + ". Compare area rather than vividness.", "A memorable accent need not occupy most of the reference. The largest area belongs to " + f.dominant + "."]; ids = ["brightest_is_dominant_area", "accent_means_largest"]; break;
     case "cross_media_harmony": case "tonal_translation":
       prompt = "Compare the two medium plans using the same three regions. Which measured relationship survives?";
-      caption = "I compare hue intervals and light-dark ordering, not identical material appearance. The first values are " + d.valuesA.join(", ") + "; the second are " + d.valuesB.join(", ") + ". I document drift before revising.";
+      caption = "I compare hue intervals and light-dark ordering, not identical material appearance. The first values are " + d.valuesA.join(", ") + "; the second values are " + d.valuesB.join(", ") + ". I document drift before revising.";
       why = "Screen and paint have different limits. A measured relationship can survive even when individual colors shift.";
       labels = d.focus === "tonal_translation" ? ["All regions keep their order", "Some regions exchange order", "Color names determine order"] : ["Hue gaps and value order", "Only value order", "Neither recorded relation"];
-      reasons = ["Compare the displayed values " + d.valuesA.join(", ") + " with " + d.valuesB.join(", ") + " in the same region order.", "The hue angles are " + d.harmonyA.join(", ") + " and " + d.harmonyB.join(", ") + ". Names alone do not establish interval or value preservation."]; ids = ["same_names_mean_same_relationship", "all_media_have_same_gamut"]; break;
+      reasons = ["Compare the displayed values " + d.valuesA.join(", ") + " with " + d.valuesB.join(", ") + " in the same region order.", "The first range is " + d.harmonyA.map(hueWord).join(" to ") + "; the second is " + d.harmonyB.map(hueWord).join(" to ") + ". Compare the hue steps as well as the light-dark order."]; ids = ["same_names_mean_same_relationship", "all_media_have_same_gamut"]; break;
     case "optical_mixing":
       prompt = "Inspect the close-up marks beside the physically mixed reference diagram. What happened before placement?";
       caption = "I compare separate small marks at close and reduced views with a mixed reference. " + (d.separate ? "The parent marks remain separate" : "This control was premixed") + ". I record whether a viewer perceives blending without requiring a particular response.";
@@ -205,7 +206,7 @@ function paintCopy(s: State): WorkshopCopy<State> {
       reasons = ["The close-up shows " + (d.separate ? "alternating parent marks" : "one uniform mixed color") + ". Reduction does not rewrite how those marks were made.", "The reduced view changes viewing scale, not the paint's ingredients. Compare it with the retained close-up."]; ids = ["perceived_mix_is_physical_mix", "distance_changes_ingredients"]; break;
     case "controlled_trial": case "process_recovery":
       prompt = d.focus === "controlled_trial" ? "Compare medium, opacity, paper moisture and load across the three trials. How many factors changed?" : "Compare the failed first trial with trial two. Which change was actually tested?";
-      caption = "I keep trial records before changing the final work. Opacity is " + d.trials.map(t => t.alpha).join(", ") + "; paper is " + d.trials.map(t => t.wet ? "wet" : "dry").join(", ") + ". " + (d.focus === "process_recovery" ? "A crisp-edge goal needs a dry-paper retest, not an unexplained restart." : "Only a one-factor comparison supports attributing a difference to that factor.");
+      caption =  "I keep trial records before changing the final work. I compare each mark's transparency and the paper's wet or dry state. " + (d.focus === "process_recovery" ? "A crisp-edge goal needs a dry-paper retest, not an unexplained restart." : "Only a one-factor comparison supports attributing a difference to that factor.");
       why = "A cause or capability claim needs a controlled comparison and an observable criterion.";
       labels = d.focus === "controlled_trial" ? ["One factor changes", "More than one factor changes", "Nothing changes"] : ["Paper moisture changed", "Paint opacity changed", "No process setting changed"];
       reasons = ["Read the three actual opacity and moisture entries. They are not interchangeable labels.", "At least opacity or paper state differs in this record. An unchanged scene name does not mean an unchanged process."]; ids = ["ignore_confounded_variables", "same_picture_same_process"]; break;
@@ -214,7 +215,7 @@ function paintCopy(s: State): WorkshopCopy<State> {
       caption = "I reserve the final material. This sample has opacity " + d.trials[0]!.alpha + " on " + (d.trials[0]!.wet ? "wet" : "dry") + " paper. I compare it with the stated criterion before using or revising the process.";
       why = "A proof governs a later decision; finishing the small sample does not automatically validate it.";
       labels = ["Use the tested transparent setting", "Revise the trial before final work", "Ignore the trial and commit"];
-      reasons = ["The limit is 0.5 on dry paper; this trial records " + d.trials[0]!.alpha + ". Check the limit before committing.", "The final material was deliberately reserved. Discarding the trial evidence defeats that safeguard."]; ids = ["completed_trial_means_passed", "trial_is_decoration"]; break;
+      reasons = ["The goal needs see-through paint on dry paper. This trial uses " + (d.trials[0]!.alpha <= .5 ? "see-through" : "mostly covering") + " paint on " + (d.trials[0]!.wet ? "wet" : "dry") + " paper.", "The final material was deliberately reserved. Discarding the trial evidence defeats that safeguard."]; ids = ["completed_trial_means_passed", "trial_is_decoration"]; break;
     case "wax_resist":
       prompt = "Compare the marked lane with its adjacent control. What happens where the wash meets that lane?";
       caption = "I make a wax mark before a watery wash and keep an unwaxed control. The marked lane here is " + (d.wax ? "wax protected" : "unwaxed control paper") + ". I compare where the wash reaches the paper.";
@@ -229,14 +230,14 @@ function paintCopy(s: State): WorkshopCopy<State> {
       reasons = ["Trial one records " + (d.trials[0]!.wet ? "wet" : "dry") + " paper and load " + d.trials[0]!.load + ". Match those conditions to its visible edge.", "The gradual-value strip is a separate sample. A broken or spreading edge is not automatically a graded wash."]; ids = ["all_watercolor_edges_match", "edge_texture_is_value_gradient"]; break;
     case "acrylic_stages":
       prompt = "At the overlap with the final pass, compare the retained earlier forms. What does its opacity do?";
-      caption = "I block in, develop midtones, add details, then test a final pass after drying. Its opacity is " + d.layers[3]!.alpha + ". I compare the earlier area before and after rather than calling every final pass a glaze.";
+      caption = "I block in, develop midtones, add details, then test a final pass after drying. This pass is " + (d.layers[3]!.alpha < 1 ? "see-through." : "opaque.") + " I compare the earlier area before and after rather than calling every final pass a glaze.";
       why = "A transparent glaze modifies earlier forms; an opaque pass covers them.";
       labels = ["Earlier forms remain visible", "Earlier forms are covered", "Layer order never matters"];
-      reasons = ["The final pass has opacity " + d.layers[3]!.alpha + ". Compare the same earlier area through that pass.", "The final group sits above the earlier groups. Reversing the order changes which contribution remains visible."]; ids = ["all_final_layers_are_glazes", "layer_order_irrelevant"]; break;
+      reasons = ["The final pass is " + (d.layers[3]!.alpha < 1 ? "see-through" : "opaque") + ". Compare the same earlier area through that pass.", "The final group sits above the earlier groups. Reversing the order changes which contribution remains visible."]; ids = ["all_final_layers_are_glazes", "layer_order_irrelevant"]; break;
     case "restricted_gamut":
       prompt = "Audit the mixture records against the listed starting paints. Which statement fits this plan?";
       caption = "I limit starting paints to three pigments plus white and keep mixture records. I flag the neon target as beyond this bounded screen mixture instead of inventing a new available pigment.";
-      why = "A restricted palette includes documented limits; a screen RGB blend is not a physical pigment guarantee.";
+      why = "A restricted palette includes documented limits; a screen color blend is not a physical pigment guarantee.";
       labels = ["Within the recorded palette", "An extra pigment was used", "White automatically invalidates the plan"];
       reasons = ["The record " + (d.extraPigment ? "adds fluorescent green" : "uses only red, yellow, blue and white") + ". Compare actual ingredients, not the number of final swatches.", "White is explicitly allowed in this starting set. It is not an unlisted fourth colored pigment."]; ids = ["result_count_equals_pigment_count", "white_breaks_declared_palette"]; break;
     case "temperature_modeling":
@@ -247,10 +248,10 @@ function paintCopy(s: State): WorkshopCopy<State> {
       reasons = ["The cooler variant is recorded on the " + d.coolSide + ". Follow that documented placement, not a universal warm-light rule.", "The two variants differ in hue angle and value. One shared red family does not make their settings identical."]; ids = ["warm_highlight_is_universal", "one_hue_family_has_no_variants"]; break;
     case "medium_choice": case "tool_exploration":
       prompt = "The intention is to keep an earlier line visible. Which recorded trial has the most transparent pass?";
-      caption = "I compare three medium samples for one intention: keeping the earlier line. Their opacity settings are " + d.trials.map(t => t.alpha).join(", ") + ". I choose a tested property, not a favorite medium name.";
+      caption = "I compare three paint samples over the same line. I look for the sample that lets the old line show most. I choose a tested property, not a favorite medium name.";
       why = "A medium choice needs a property relevant to the intention and a small test.";
       labels = ["Trial 1", "Trial 2", "Trial 3"];
-      reasons = ["Compare the actual opacity settings " + d.trials.map(t => t.alpha).join(", ") + ". Lower opacity retains more of the earlier line.", "The medium's name alone is not the test. Different loads can change how much of that line remains."]; ids = ["favorite_medium_always_fits", "medium_name_guarantees_effect"]; break;
+      reasons = ["Look through each mark at the old line. A see-through sample keeps that line clearer than a mostly covering one.", "The medium's name alone is not the test. Different loads can change how much of that line remains."]; ids = ["favorite_medium_always_fits", "medium_name_guarantees_effect"]; break;
     case "studio_safety":
       prompt = "Use this washable-paint station's ordered checklist. Which required step is first still pending?";
       caption = "I read the actual material and station instructions, protect the area, then follow cleanup, storage and handwashing checks. Only school-approved nonhazardous water-based materials belong in this example.";
@@ -346,7 +347,7 @@ const factory = workshopSchema({ kind: "paint_layers", studio: "painting", taskS
 export const paintModelSchema = factory.schema;
 export function generatePaintModel(spec: MuseSpec, id: string, variant = 0) {
   if (!PAINT_FOCUSES.includes(spec.focus as Data["focus"]) || !MUSE_SCENES.includes(spec.scenario as typeof MUSE_SCENES[number])) throw new Error("Unsupported paint spec");
-  const state = (s: MuseSpec, d: Data, stage = 4): State => factory.state.parse({ studio: "painting", title: sceneFor(s).title + ": paint trials", data: d, stage, visual: renderPaint(d, stage), notes: ["Screen simulation: RGB blends do not certify physical paint handling.", "Use school-approved nonhazardous water-based materials with the local adult or school setup. No solvents, sprays or sharp tools are needed.", "Follow product and station instructions for storage and disposal."], derived: derivePaint(d) });
+  const state = (s: MuseSpec, d: Data, stage = 4): State => factory.state.parse({ studio: "painting", title: sceneFor(s).title + ": paint trials", data: d, stage, visual: renderPaint(d, stage), notes: ["This screen study does not show physical paint skill. Value runs from 0 for black to 10 for white.", "Use school-approved nonhazardous water-based materials with the local adult or school setup. No solvents, sprays or sharp tools are needed.", "Follow product and station instructions for storage and disposal."], derived: derivePaint(d) });
   const a = state(spec, makeData(spec, variant)), bSpec = nextScene(spec), b = state(bSpec, makeData(bSpec, variant + 1)), copy = paintCopy(a);
   const beats = [0, 1, 2, 3, 4].map(stage => ({ state: state(spec, a.data, stage), caption: stage === 0 ? "I keep a before sample for " + a.data.subject + ". The earlier line is visible before any new stroke group." : stage === 4 ? copy.caption : "I apply stroke group " + stage + " with opacity " + a.data.layers[stage - 1]!.alpha + ". I compare the same area before and after this pass.", ...(stage === 4 ? { why: copy.why } : {}) }));
   return paintModelSchema.parse(workshopModel({ kind: "paint_layers", family: "art_painting_media", spec, id, guided: a, fresh: b, beats, copy: paintCopy, answer: s => paintAnswer(s.data, spec.focus),

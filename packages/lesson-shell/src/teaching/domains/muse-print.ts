@@ -41,15 +41,16 @@ export function printAnswer(d: Data, focus: string) {
     default: throw new Error("Unknown print question");
   }
 }
+const cellWords = (cells: number[][]) => ["Top", "Upper", "Upper-middle", "Lower-middle", "Lower", "Bottom"].map((row, y) => row + " row: " + cells.filter(c => c[1] === y).map(([x]) => ["left edge", "inner left", "left of center", "right of center", "inner right", "right edge"][x!]).join(", ") + ".");
 function grid(cells: number[][], fill: string, size = 22, x = 35, y = 15, dx = 0, dy = 0): WorkshopMark[] {
   return cells.map(([cx, cy]) => box(x + (cx! + dx) * size, y + (cy! + dy) * size, size - 1, size - 1, fill, "none", 0));
 }
 export function renderPrint(d: Data, stage: number) {
-  const f = derivePrint(d), out = [panel(d.subject + ": matrix face", [box(30, 10, 140, 140, "#f1f5f9"), ...grid(d.matrix, "#172554")], ["Matrix source: " + d.source, "Plate raised cells: " + d.matrix.map(c => c.join(",")).join("; ") + "."])];
+  const f = derivePrint(d), out = [panel(d.subject + ": matrix face", [box(30, 10, 140, 140, "#f1f5f9"), ...grid(d.matrix, "#172554")], ["Matrix source: " + d.source, ...cellWords(d.matrix)])];
   if (stage === 0) return out;
   const dx = d.dx, dy = d.dy;
   out.push(panel("Paper impression and second layer", [box(30, 10, 140, 140, "#f8fafc"), ...grid(f.impression, "#1d4ed8"), ...grid(reversePrint(d.layer), "#be123c", 22, 35, 15, dx, dy),
-    line(30, 155, 170, 155, "#172554"), line(30, 10, 30, 155, "#172554")], ["Paper first-layer cells: " + f.impression.map(c => c.join(",")).join("; ") + ".", "Second-layer shift: " + dx + " columns, " + dy + " rows.", "Blue first layer; red second layer. Edge guides show registration."]));
+    line(30, 155, 170, 155, "#172554"), line(30, 10, 30, 155, "#172554")], [...cellWords(f.impression), "Second-layer shift: " + dx + " columns, " + dy + " rows.", "Blue first layer; red second layer. Edge guides show registration."]));
   const marks = d.sequence.flatMap((m, i) => {
     const x = 15 + i % 6 * 37, y = 30 + Math.floor(i / 6) * 70, r = m.size === "Large" ? 28 : 16;
     return [m.shape === "Sun" ? oval(x, y, r, r, "#fbbf24") : path("M" + x + " " + (y + r) + " Q" + x + " " + y + " " + (x + r) + " " + y + " Q" + (x + r) + " " + (y + r) + " " + x + " " + (y + r) + " Z", "#172554", 1, "#86efac")];

@@ -1067,6 +1067,11 @@
         "pixel": {},
         "forge": {},
         "muse": {
+              "sculptureStudio": "彫刻スタジオ",
+              "craftStudio": "粘土・織物スタジオ",
+              "photoStudio": "フレーミングスタジオ",
+              "layoutStudio": "デザインスタジオ",
+              "planningStudio": "空間計画スタジオ",
               "drawingStudio": "描画の段階",
               "paintingStudio": "絵の具の試作",
               "collageStudio": "コラージュの台紙",

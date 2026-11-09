@@ -30,7 +30,7 @@ export function deriveDrawing(d: Data) {
     castSide: d.light === "left" ? "Right side" : "Left side", valueCount: new Set(d.values).size, guideCount: d.guidePoints.length };
 }
 type State = WorkshopState<Data, ReturnType<typeof deriveDrawing>>;
-const guideLabel = (p: { x: number; y: number }) => "Guide at " + p.x + ", " + p.y;
+const guideLabel = (p: { x: number; y: number }) => p.y >= 150 ? "Floor-level point" : p.x <= 20 ? "Left vanishing point" : p.x >= 200 ? "Right vanishing point" : p.x < 120 ? "Vanishing point left of center" : "Vanishing point right of center";
 export function drawingAnswer(d: Data, focus: string): string {
   if (focus !== d.focus) throw new Error("Drawing focus mismatch");
   const f = deriveDrawing(d);
@@ -45,7 +45,7 @@ export function drawingAnswer(d: Data, focus: string): string {
     case "light_form": return d.light === "left" ? "Left side" : "Right side";
     case "lighting_regions": return f.castSide;
     case "one_point": return guideLabel(d.guidePoints[0]!);
-    case "two_point": return guideLabel(d.guidePoints[1] ?? d.guidePoints[0]!);
+    case "two_point": return guideLabel(d.guidePoints[d.light === "right" ? 0 : 1] ?? d.guidePoints[0]!);
     case "hatching": return d.mark === "Parallel lines" ? "Hatching" : d.mark === "Crossed lines" ? "Cross-hatching" : "Stippling";
     case "reserved_highlights": return f.valueCount + " distinct values";
     case "compositional_armature": return d.armature + " route";
@@ -102,7 +102,7 @@ export function renderDrawing(d: Data, stage: number) {
       }
     }
     if (focus === "viewpoint") marks.push(path(d.eyeHeight < 75 ? "M85 65 L120 45 L155 65" : "M85 145 L120 165 L155 145", "#172554", 2), line(5, d.eyeHeight, 60, d.eyeHeight, "#2563eb", 3));
-    out.push(panel("Construction guides", marks, ["Red line: eye level.", ...d.guidePoints.map(guideLabel), ...(focus === "viewpoint" ? ["Blue eye-height marker: " + d.eyeHeight + "."] : [])]));
+    out.push(panel("Construction guides", marks, ["Red line: eye level.", ...d.guidePoints.map(guideLabel), ...(focus === "viewpoint" ? ["The eye marker is " + (d.eyeHeight < 65 ? "above the form." : d.eyeHeight > 145 ? "below the form." : "level with the front.")] : [])]));
   } else if (["implied_texture", "hatching"].includes(focus)) {
     const kinds = [d.mark, ...["Parallel lines", "Crossed lines", "Dots"].filter(k => k !== d.mark)];
     const marks = focus === "implied_texture" ? kinds.flatMap((k, i) => k === "Dots" ? textureMarks(k, 20 + i * 75, 5) : k === "Parallel lines" ? Array.from({ length: 12 }, (_, j) => line(20 + i * 75 + j % 4 * 12, 65 + Math.floor(j / 4) * 20, 24 + i * 75 + j % 4 * 12, 74 + Math.floor(j / 4) * 20)) : [path("M" + (20 + i * 75) + " 70 Q" + (50 + i * 75) + " 40 " + (65 + i * 75) + " 120"), path("M" + (25 + i * 75) + " 70 Q" + (50 + i * 75) + " 50 " + (60 + i * 75) + " 120")]) : kinds.flatMap((k, i) => textureMarks(k, 20 + i * 75, i + 4));
@@ -112,7 +112,7 @@ export function renderDrawing(d: Data, stage: number) {
     out.push(panel("First line path", marks, [d.firstPath === "Curved" ? "The path bends smoothly without corners." : d.firstPath === "Zigzag" ? "The path alternates sharp corners." : "The path keeps one direction without bending."]));
     out.push(panel("Other line paths", [line(15, 25, 210, 25), path("M15 75 C65 5 155 145 210 75"), path("M15 135 L65 105 L115 165 L165 105 L210 135")]));
   } else if (focus === "pressure_value") {
-    out.push(panel("Same pencil, same stroke width", d.pressures.map((p, i) => line(20, 65 + i * 50, 215, 65 + i * 50, "rgb(" + [220 - p * 45, 220 - p * 45, 220 - p * 45].map(Math.round).join(",") + ")", 3)), d.pressures.map((p, i) => "Stroke " + (i + 1) + ": pressure setting " + p + ".")));
+    out.push(panel("Same pencil, same stroke width", d.pressures.map((p, i) => line(20, 65 + i * 50, 215, 65 + i * 50, "rgb(" + [220 - p * 45, 220 - p * 45, 220 - p * 45].map(Math.round).join(",") + ")", 3)), d.pressures.map((p, i) => "Stroke " + (i + 1) + (p > 2 ? ": firm pressure." : ": light pressure."))));
   } else if (focus === "reserved_highlights") {
     out.push(panel("Value plan with reserved paper", d.values.map((v, i) => box(10 + i * 25, 70, 23, 55, "rgb(" + [v * 25.5, v * 25.5, v * 25.5].map(Math.round).join(",") + ")")), d.values.map(v => "Value " + v + ".")));
   } else if (["light_form", "lighting_regions"].includes(focus)) {
@@ -153,17 +153,17 @@ function drawingCopy(s: State): WorkshopCopy<State> {
       ids = [d.outer > d.detail ? "details_are_always_bolder" : "outlines_are_always_bolder", "same_tool_means_equal_width"]; break;
     case "pressure_value":
       prompt = "The tool and width stay fixed. Which stroke is darker?";
-      caption = "I use one pencil setting, then change only pressure from " + d.pressures[0] + " to " + d.pressures[1] + ". I compare the marks, not how hard another person's hand can press.";
+      caption = "I use one pencil setting. I try " + (d.pressures[0] > d.pressures[1] ? "a firm mark, then a light mark." : "a light mark, then a firm mark.") + " I compare the marks, not another person's hand strength.";
       why = "This slider illustrates pressure; real tools and paper need their own safe trial.";
       labels = ["First stroke", "Second stroke", "Both strokes must match"];
-      reasons = ["Pressure settings are " + d.pressures.join(" and ") + "; the tool and stroke width did not change.", "The different pressure settings leave different darkness here. One pencil can make more than one value."];
+      reasons = ["One mark uses light pressure and the other firm pressure. The pencil and width stay the same.", "The different pressure settings leave different darkness here. One pencil can make more than one value."];
       ids = ["same_tool_means_same_value", "pressure_requires_new_tool"]; break;
     case "viewpoint":
       prompt = "Compare the eye marker with the form. Which plane can this viewpoint reveal?";
-      caption = "I put eye height at " + d.eyeHeight + " and compare it with the form's top at 65 and base at 145. This chosen view reveals the " + (d.eyeHeight < 65 ? "top" : d.eyeHeight > 145 ? "underside" : "front") + ". I can discuss its effect without prescribing a feeling.";
+      caption =  "I place the eye marker " + (d.eyeHeight < 65 ? "above the form" : d.eyeHeight > 145 ? "below the form" : "level with the front") + ". This view reveals the " + (d.eyeHeight < 65 ? "top" : d.eyeHeight > 145 ? "underside" : "front") + ". I can discuss its effect without prescribing a feeling.";
       why = "Viewpoint changes visible planes; it is not just a larger copy.";
       labels = ["Top plane visible", "Underside visible", "Front plane only"];
-      reasons = ["The eye marker is at " + d.eyeHeight + ", not at the opposite viewing height. Trace the slanting plane edges.", "An eye height outside the front plane reveals an additional sloping plane. Read the marker relative to rows 65 and 145."];
+      reasons = ["The eye marker is " + (d.eyeHeight < 65 ? "above" : "below") + " the form, not at the opposite height. Trace the slanting plane edges.", "The eye is not level with the front. That view reveals an additional sloping plane."];
       ids = ["viewpoint_only_changes_size", "viewpoint_reveals_every_surface"]; break;
     case "implied_texture": case "hatching": {
       const texture = d.focus === "implied_texture";
@@ -175,12 +175,12 @@ function drawingCopy(s: State): WorkshopCopy<State> {
       ids = ["sample_position_decides_technique", texture ? "drawn_texture_is_actual" : "all_shading_is_hatching"]; break;
     }
     case "one_point": case "two_point": {
-      const target = d.guidePoints.at(-1)!;
-      prompt = d.focus === "one_point" ? "Follow the receding room edges. Which guide should that family reach?" : "Follow the right receding edge family. Which guide should it reach?";
+      const target = d.guidePoints[d.focus === "two_point" && d.light === "right" ? 0 : d.guidePoints.length - 1]!;
+      prompt = d.focus === "one_point" ? "Follow the receding room edges. Which guide should that family reach?" : "Follow the " + (d.light === "right" ? "left" : "right") + " receding edge family. Which point should it reach?";
       caption = d.focus === "two_point" ? "I keep verticals upright. The left and right receding edge families meet separate points on one eye-level line. I do not force receding top edges to stay horizontal." : "I keep the back wall horizontal and vertical. The room edges extend to one point on the eye-level line. I leave vertical edges parallel.";
       why = "A vanishing point organizes a parallel receding edge family, not every line in the drawing.";
-      labels = [a, guideLabel({ x: target.x === 15 ? 40 : 15, y: target.y }), guideLabel({ x: target.x, y: 160 })];
-      reasons = ["That guide changes the pictured family's shared destination. Its drawn endpoints reach " + target.x + ", " + target.y + ".", "A floor-level point at row 160 is not on the eye-level line at row " + target.y + "."];
+      labels = [a, guideLabel(d.focus === "two_point" ? d.guidePoints[d.light === "right" ? 1 : 0]! : { x: 15, y: target.y }), guideLabel({ x: target.x, y: 160 })];
+      reasons = ["These lines end at the " + guideLabel(target).toLowerCase() + ". The other point does not follow their shared direction.", "The floor-level point is below the eye-level line. These receding edges meet on the eye-level line."];
       ids = [d.focus === "two_point" ? "all_edge_families_share_one_point" : "every_edge_has_own_vanishing_point", "vanishing_point_on_floor"]; break;
     }
     case "light_form": case "lighting_regions":
@@ -246,7 +246,7 @@ function drawingCopy(s: State): WorkshopCopy<State> {
   const wrongLabels = labels.filter(l => l !== a);
   const plans: Record<Data["focus"], [string, string]> = {
     line_weight: ["give the outer contour width " + d.outer + " and fine details width " + d.detail, "My contour stands apart from details because…"],
-    pressure_value: ["use pressure " + d.pressures.join(" then ") + " with one pencil", "My faint and strong marks differ because… My tool trial would…"],
+    pressure_value: ["use one light mark and one firm mark with the same pencil", "My faint and strong marks differ because… My tool trial would…"],
     viewpoint: [d.eyeHeight < 65 ? "look down from above the form" : "look up from below the form", "This viewpoint reveals… It may suggest… because the visible planes…"],
     implied_texture: [d.mark === "Dots" ? "suggest pebble bumps with dots" : "suggest fur with short directional dashes", "The flat marks suggest… because… This is implied rather than actual texture because…"],
     overlap_depth: ["bring " + f.front + " across the other edges", "The uninterrupted edge of… shows… Size alone would not…"],
@@ -256,7 +256,7 @@ function drawingCopy(s: State): WorkshopCopy<State> {
     light_form: ["light the form from the " + d.light + " and turn into a darker plane", "My facing plane is lighter because… My turning plane…"],
     lighting_regions: ["place highlight, midtone, core and cast shadow under " + d.light + " light", "My core shadow differs from the cast shadow because…"],
     one_point: ["converge receding edges at " + guideLabel(d.guidePoints[0]!), "My receding edge family meets… Vertical and front-facing edges…"],
-    two_point: ["use two eye-level points; right edges meet " + guideLabel(d.guidePoints[1] ?? d.guidePoints[0]!), "My two receding families… My verticals stay…"],
+    two_point: ["keep two eye-level points; trace the " + (d.light === "right" ? "left" : "right") + " edge family", "My two receding families… My verticals stay…"],
     hatching: ["shade with " + drawingAnswer(d, d.focus).toLowerCase() + " beside the other two systems", "I deepen tone by… The difference between my three mark systems is…"],
     depth_cues: ["align overlap, scale, height and detail for " + f.near, "My depth cues agree because… A conflicting cue would…"],
     reserved_highlights: ["reserve a small paper highlight within " + f.valueCount + " values", "My reserved accent is deliberate because… The wider value range…"],

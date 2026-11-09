@@ -1067,6 +1067,11 @@
         "pixel": {},
         "forge": {},
         "muse": {
+              "sculptureStudio": "雕塑工作室",
+              "craftStudio": "黏土与编织工作室",
+              "photoStudio": "取景工作室",
+              "layoutStudio": "设计工作室",
+              "planningStudio": "空间规划工作室",
               "drawingStudio": "绘画步骤",
               "paintingStudio": "颜料试验",
               "collageStudio": "拼贴画板",

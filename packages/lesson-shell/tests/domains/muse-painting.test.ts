@@ -8,8 +8,8 @@ it("changes the rendered stroke canvas after every group and separates screen pr
   const m = generatePaintModel({ focus: "watercolor_effects", scenario: "harbor", gradeBand: "35" }, "passes");
   expect(m.beats).toHaveLength(5);
   for (let i = 1; i < m.beats.length; i++) expect(m.beats[i]!.state.visual[0]!.marks).not.toEqual(m.beats[i - 1]!.state.visual[0]!.marks);
-  expect(m.guided.state.notes.join(" ")).toMatch(/do not certify physical paint handling/);
-  expect(m.guided.state.notes.join(" ")).toContain("nonhazardous");
+  expect(m.guided.state.notes.join(" ")).toMatch(/does not show physical paint skill/);
+  expect(m.guided.state.notes.join(" ")).toContain("school-safe");
   expect(m.guided.state.visual.some(p => p.label === "Trial 1")).toBe(true);
 });
 

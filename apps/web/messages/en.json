@@ -7422,6 +7422,11 @@
         "pixel": {},
         "forge": {},
         "muse": {
+              "sculptureStudio": "Sculpture studio",
+              "craftStudio": "Clay and fiber studio",
+              "photoStudio": "Framing studio",
+              "layoutStudio": "Design studio",
+              "planningStudio": "Space planning studio",
               "drawingStudio": "Drawing stages",
               "paintingStudio": "Painting trials",
               "collageStudio": "Collage board",

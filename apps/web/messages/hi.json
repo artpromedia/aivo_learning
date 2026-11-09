@@ -3671,6 +3671,11 @@
         "pixel": {},
         "forge": {},
         "muse": {
+              "sculptureStudio": "मूर्तिकला स्टूडियो",
+              "craftStudio": "मिट्टी और बुनाई स्टूडियो",
+              "photoStudio": "दृश्य चयन स्टूडियो",
+              "layoutStudio": "डिज़ाइन स्टूडियो",
+              "planningStudio": "स्थान योजना स्टूडियो",
               "drawingStudio": "चित्रांकन के चरण",
               "paintingStudio": "रंग लगाने के प्रयोग",
               "collageStudio": "कोलाज पटल",

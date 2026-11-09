@@ -14,11 +14,11 @@ const REVIEWED_FOCUSES: Record<string, string> = {
   "aivo.art.10.mass-thumbnail-values": "composition_canvas/tonal_groups",
   "aivo.art.10.mix-optically-strokes": "paint_layers/optical_mixing",
   "aivo.art.10.restate-three-ways": "layout_hierarchy/principle_studies",
-  "aivo.art.10.verify-three-reads": "layout_hierarchy/viewing_hierarchy",
+  "aivo.art.10.verify-three-reads": "layout_hierarchy/viewer_check",
   "aivo.art.11.compose-with-emptiness": "composition_canvas/space",
   "aivo.art.11.paint-colored-light": "paint_layers/colored_illumination",
   "aivo.art.11.repeat-personal-motifs": "portfolio_curation/recurring_visual_language",
-  "aivo.art.11.stage-viewing-order": "layout_hierarchy/viewing_hierarchy",
+  "aivo.art.11.stage-viewing-order": "layout_hierarchy/cue_hierarchy",
   "aivo.art.11.tune-signature-palette": "portfolio_curation/recurring_visual_language",
   "aivo.art.12.annotate-rejected-layouts": "portfolio_curation/decision_evidence",
   "aivo.art.12.argue-color-intent": "critique_board/intention_evidence",
@@ -173,4 +173,151 @@ it("pins all 69 reviewed batch-two rows, including deliberate later-kind remaps"
     const row = MUSE_TOPIC_MAP.find(r => r.skillId === id)!;
     expect(row.kind + "/" + row.spec.focus, id).toBe(expected);
   }
+});
+
+it("pins every batch-three row to the construct in its catalogue evidence", () => {
+  const pins = [
+  [
+    "aivo.art.1.build-standing-sculpture",
+    "form_builder",
+    "stability"
+  ],
+  [
+    "aivo.art.10.mix-analog-digital",
+    "layout_hierarchy",
+    "round_trip"
+  ],
+  [
+    "aivo.art.10.restate-three-ways",
+    "layout_hierarchy",
+    "principle_studies"
+  ],
+  [
+    "aivo.art.10.verify-three-reads",
+    "layout_hierarchy",
+    "viewer_check"
+  ],
+  [
+    "aivo.art.11.push-unconventional-framing",
+    "frame_sequence",
+    "extreme_frame"
+  ],
+  [
+    "aivo.art.11.stage-viewing-order",
+    "layout_hierarchy",
+    "cue_hierarchy"
+  ],
+  [
+    "aivo.art.12.proof-portfolio-color",
+    "frame_sequence",
+    "color_proof"
+  ],
+  [
+    "aivo.art.12.unify-capstone-structure",
+    "layout_hierarchy",
+    "format_structure"
+  ],
+  [
+    "aivo.art.2.pinch-even-pot",
+    "weave_loom",
+    "pinch_walls"
+  ],
+  [
+    "aivo.art.2.plan-then-build",
+    "plan_model",
+    "plan_check"
+  ],
+  [
+    "aivo.art.2.weave-paper-strips",
+    "weave_loom",
+    "plain_weave"
+  ],
+  [
+    "aivo.art.3.draw-digitally-basics",
+    "layout_hierarchy",
+    "undo_save"
+  ],
+  [
+    "aivo.art.3.frame-with-viewfinder",
+    "frame_sequence",
+    "crop_subject"
+  ],
+  [
+    "aivo.art.3.score-slip-joins",
+    "weave_loom",
+    "join_sequence"
+  ],
+  [
+    "aivo.art.4.apply-rule-thirds",
+    "frame_sequence",
+    "thirds"
+  ],
+  [
+    "aivo.art.4.build-form-armature",
+    "form_builder",
+    "armature"
+  ],
+  [
+    "aivo.art.4.stitch-running-line",
+    "weave_loom",
+    "running_stitch"
+  ],
+  [
+    "aivo.art.5.edit-image-versions",
+    "layout_hierarchy",
+    "version_history"
+  ],
+  [
+    "aivo.art.5.join-pinch-coil-slab",
+    "weave_loom",
+    "mixed_build"
+  ],
+  [
+    "aivo.art.6.animate-short-loop",
+    "frame_sequence",
+    "loop_continuity"
+  ],
+  [
+    "aivo.art.7.build-functional-clay",
+    "weave_loom",
+    "functional_join"
+  ],
+  [
+    "aivo.art.7.design-for-use",
+    "layout_hierarchy",
+    "output_proof"
+  ],
+  [
+    "aivo.art.7.photograph-work-cleanly",
+    "frame_sequence",
+    "documentation"
+  ],
+  [
+    "aivo.art.8.manage-multistep-process",
+    "weave_loom",
+    "clay_process_sequence"
+  ],
+  [
+    "aivo.art.8.recrop-shift-meaning",
+    "frame_sequence",
+    "crop_meaning"
+  ],
+  [
+    "aivo.art.9.adapt-three-formats",
+    "layout_hierarchy",
+    "adaptive_formats"
+  ],
+  [
+    "aivo.art.9.sequence-frame-beats",
+    "frame_sequence",
+    "storyboard"
+  ],
+  [
+    "aivo.art.k.join-clay-pieces",
+    "weave_loom",
+    "soft_join"
+  ]
+] as const;
+  for (const [skillId, kind, focus] of pins) { const row = MUSE_TOPIC_MAP.find(r => r.skillId === skillId)!; expect([row.kind, row.spec.focus]).toEqual([kind, focus]); }
+  expect(pins).toHaveLength(28);
 });
