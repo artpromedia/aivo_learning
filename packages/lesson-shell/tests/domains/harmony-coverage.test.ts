@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { HARMONY_FAMILIES, HARMONY_MODEL_KINDS, HARMONY_TOPIC_MAP, HARMONY_FEELING_SPECS, generateHarmonyTeachingSegment, harmonyTeachingSegmentSchema, resolveHarmonyTopic } from "../../src/teaching/domains/harmony.js";
+import { HARMONY_FAMILIES, HARMONY_MODEL_KINDS, HARMONY_TOPIC_MAP, HARMONY_FEELING_SPECS, HARMONY_SUPPORT_SPECS, HARMONY_STRENGTH_SPECS, HARMONY_GOAL_SPECS, generateHarmonyTeachingSegment, harmonyTeachingSegmentSchema, resolveHarmonyTopic } from "../../src/teaching/domains/harmony.js";
 import { isRenderableTeachingSegment } from "../../src/teaching-segment.js";
 
 const catalogue = JSON.parse(readFileSync(new URL("../../../skill-graphs/data/catalogue.generated.json", import.meta.url), "utf8")) as {
@@ -28,9 +28,9 @@ describe("Harmony catalogue crosswalk", () => {
     if (row!.binding === "unresolved") expect(row!.reason?.trim().length).toBeGreaterThan(0);
     if (row!.binding !== "mapped") expect(row!.spec).toBeNull();
   });
-  it("CURRENT_PENDING_STUDIO_COUNT: later batches must drive 195 down to zero", () => {
-    expect(HARMONY_TOPIC_MAP.filter(r => r.binding === "pending_studio")).toHaveLength(195);
-    expect(HARMONY_TOPIC_MAP.filter(r => r.binding === "mapped")).toHaveLength(14);
+  it("CURRENT_PENDING_STUDIO_COUNT: later batches must drive 135 down to zero", () => {
+    expect(HARMONY_TOPIC_MAP.filter(r => r.binding === "pending_studio")).toHaveLength(135);
+    expect(HARMONY_TOPIC_MAP.filter(r => r.binding === "mapped")).toHaveLength(74);
   });
   it("maps every har-01 row to its own authored spec", () => {
     const rows = HARMONY_TOPIC_MAP.filter(r => r.family === "har-01");
@@ -39,6 +39,27 @@ describe("Harmony catalogue crosswalk", () => {
       expect(row.binding).toBe("mapped");
       expect(row.spec).toBe(HARMONY_FEELING_SPECS[row.skillId]);
       expect(new Set([row.spec!.demo.scene, row.spec!.guided.scene, row.spec!.fresh.scene]).size).toBe(3);
+    }
+  });
+  it.each([
+    ["support_menu", HARMONY_SUPPORT_SPECS],
+    ["strength_evidence", HARMONY_STRENGTH_SPECS],
+    ["goal_plan", HARMONY_GOAL_SPECS],
+  ] as const)("maps every %s row to an authored, example-specific script", (kind, specs) => {
+    const rows = HARMONY_TOPIC_MAP.filter(r => r.kind === kind);
+    expect(rows.map(r => r.skillId).sort()).toEqual(Object.keys(specs).sort());
+    const scripts = rows.map(row => {
+      expect(row.binding).toBe("mapped");
+      expect(row.spec).toBe(specs[row.skillId]);
+      expect(new Set([row.spec!.demo.scene, row.spec!.guided.scene, row.spec!.fresh.scene]).size).toBe(3);
+      return generateHarmonyTeachingSegment(row.kind, row.spec!, { segmentId: "copy-review" })!;
+    });
+    for (const getText of [
+      s => s.model.guided.prompt, s => s.model.guided.hints.join(" "), s => s.model.guided.right,
+      s => s.model.misconception.prompt, s => s.model.misconception.feedbackYes, s => s.model.misconception.feedbackNo,
+      s => s.model.misconception.reteach[0]!.caption,
+    ] as ((s: NonNullable<ReturnType<typeof generateHarmonyTeachingSegment>>) => string)[]) {
+      expect(new Set(scripts.map(getText)).size).toBe(rows.length);
     }
   });
   it.each(HARMONY_TOPIC_MAP.filter(r => r.binding === "mapped"))("generates schema-valid renderable teaching for $skillId", row => {

@@ -1,5 +1,7 @@
 import { z } from "zod";
 import { FEELING_MISCONCEPTIONS, harmonyMessage, harmonyChoiceSatisfies, harmonyClaimHolds, plausibleFeelings, type HarmonyModelKind, type HarmonyFamilyId } from "./harmony-engine.js";
+import { SUPPORT_MISCONCEPTIONS, STRENGTH_MISCONCEPTIONS, GOAL_MISCONCEPTIONS } from "./harmony-development-engine.js";
+import { supportStateSchema, strengthStateSchema, goalStateSchema } from "./harmony-development-state.js";
 
 const text = (max: number) => z.string().trim().min(1).max(max);
 export const feelingStateSchema = z.object({
@@ -20,11 +22,11 @@ export const feelingStateSchema = z.object({
 });
 export const HARMONY_INTERESTS = ["trains", "space", "dinosaurs", "apple", "apples", "orange", "oranges"] as const;
 export function harmonySceneSchemaForKind<K extends HarmonyModelKind, F extends HarmonyFamilyId, S extends z.ZodTypeAny, M extends readonly [string, ...string[]]>(kind: K, family: F, stateSchema: S, misconceptions: M) {
-  const beat = z.object({ id: text(40), caption: text(500), why: text(300).optional(), state: stateSchema }).strict();
+  const beat = z.object({ id: text(40), caption: text(800), why: text(500).optional(), state: stateSchema }).strict();
   const guided = z.object({
-    id: text(40), prompt: text(500), state: stateSchema,
+    id: text(40), prompt: text(800), state: stateSchema,
     choices: z.array(z.object({ label: text(200), state: stateSchema, misconception: z.enum(misconceptions).optional() }).strict()).min(2).max(4),
-    correct: z.number().int().nonnegative(), hints: z.array(text(300)).min(1).max(3), right: text(400),
+    correct: z.number().int().nonnegative(), hints: z.array(text(500)).min(1).max(3), right: text(800),
   }).strict().superRefine((g, ctx) => {
     if (!stateSchema.safeParse(g.state).success || g.choices.some(c => !stateSchema.safeParse(c.state).success)) return;
     const fail = (message: string) => ctx.addIssue({ code: "custom", message });
@@ -37,13 +39,14 @@ export function harmonySceneSchemaForKind<K extends HarmonyModelKind, F extends 
   });
   return z.object({
     kind: z.literal(kind), family: z.literal(family), construct: text(120), beats: z.array(beat).min(2).max(6), guided,
-    misconception: z.object({ id: z.enum(misconceptions), prompt: text(300), state: stateSchema, claimHolds: z.boolean(), feedbackYes: text(400), feedbackNo: text(400), reteach: z.array(beat).min(1).max(4), fresh: guided }).strict(),
+    misconception: z.object({ id: z.enum(misconceptions), prompt: text(600), state: stateSchema, claimHolds: z.boolean(), feedbackYes: text(800), feedbackNo: text(800), reteach: z.array(beat).min(1).max(4), fresh: guided }).strict(),
     practice: z.object({ prompt: text(300), modes: z.array(z.enum(["choose", "typed", "symbols"])).min(1).max(3), skippable: z.literal(true) }).strict().optional(),
     bridges: z.array(z.object({ interest: z.enum(HARMONY_INTERESTS), caption: text(300) }).strict()).max(7).optional(),
     support: text(300).optional(),
   }).strict().superRefine((m, ctx) => {
     const fail = (message: string) => ctx.addIssue({ code: "custom", message });
     if (!m.guided || !m.misconception || !m.misconception.fresh) { fail("Guided, misconception and fresh tasks are required"); return; }
+    if (kind === "support_menu" && [...m.beats.map(b => b.state), m.guided.state, ...m.guided.choices.map(c => c.state), m.misconception.state, ...m.misconception.reteach.map(b => b.state), m.misconception.fresh.state, ...m.misconception.fresh.choices.map(c => c.state)].some(s => (s as { immediateDanger?: boolean }).immediateDanger) && !/trusted adult/i.test(m.support ?? "")) fail("Immediate danger requires a trusted-adult support caption");
     if ([...m.beats, ...m.misconception.reteach].some(b => !stateSchema.safeParse(b.state).success) || !stateSchema.safeParse(m.misconception.state).success) return;
     if (!m.beats.some(b => b.why)) fail("A key beat needs why");
     if (new Set(m.beats.map(b => b.id)).size !== m.beats.length) fail("Duplicate beat id");
@@ -54,8 +57,11 @@ export function harmonySceneSchemaForKind<K extends HarmonyModelKind, F extends 
   });
 }
 export const feelingExplorerModelSchema = harmonySceneSchemaForKind("feeling_explorer", "har-01", feelingStateSchema, FEELING_MISCONCEPTIONS);
-export const HARMONY_MODEL_SCHEMAS = [feelingExplorerModelSchema] as const;
-export const harmonyModelSchema = feelingExplorerModelSchema;
+export const supportMenuModelSchema = harmonySceneSchemaForKind("support_menu", "har-02", supportStateSchema, SUPPORT_MISCONCEPTIONS);
+export const strengthEvidenceModelSchema = harmonySceneSchemaForKind("strength_evidence", "har-03", strengthStateSchema, STRENGTH_MISCONCEPTIONS);
+export const goalPlanModelSchema = harmonySceneSchemaForKind("goal_plan", "har-03", goalStateSchema, GOAL_MISCONCEPTIONS);
+export const HARMONY_MODEL_SCHEMAS = [feelingExplorerModelSchema, supportMenuModelSchema, strengthEvidenceModelSchema, goalPlanModelSchema] as const;
+export const harmonyModelSchema = z.union(HARMONY_MODEL_SCHEMAS);
 export const harmonyTeachingSegmentSchema = z.object({ version: z.literal("teaching-segment/v1"), segmentId: text(80), domain: z.literal("sel"), model: harmonyModelSchema }).strict();
 export type HarmonySceneModel = z.infer<typeof harmonyModelSchema>;
 export type HarmonyTeachingSegment = z.infer<typeof harmonyTeachingSegmentSchema>;

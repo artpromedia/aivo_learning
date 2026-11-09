@@ -1,7 +1,8 @@
-# Harmony teaching package — batch 1
+# Harmony teaching package — batches 1–2
 
-The SEL `feeling_explorer` model is registered at package level. The crosswalk
-contains all 209 catalogue social skills: 14 authored har-01 bindings and 195
+The SEL `feeling_explorer`, `support_menu`, `strength_evidence` and `goal_plan`
+models are registered at package level. The crosswalk contains all 209 catalogue
+social skills: 74 authored bindings (14 har-01, 27 har-02 and 33 har-03) and 135
 `pending_studio` bindings with null specifications. This is semantic package
 coverage, not web/native renderer qualification.
 
@@ -13,6 +14,26 @@ the engine. Supported, uncontradicted words form a set, so two feelings can fit
 simultaneously. A clarifying question is also a workspace action. Intensity can
 be omitted or skipped. Fictional practice never requires a personal disclosure
 and is always skippable and unscored.
+
+Support menus match strategy requirements against available conditions and the
+person's stated need. An opt-out and a usable non-breathing tool are required.
+The opt-out is separate from the guided comparison, never a wrong-answer choice.
+Help is available before any tool trial, not earned by returning to work. For an
+explicit immediate-danger scene, only protective adult support is a fitting
+strategy and a trusted-adult support caption is required. No diagnosis or
+therapy is inferred from a body clue or check-in.
+
+Strength portfolios cite an artifact that shows the specific action claimed.
+Global labels and mismatched citations are unsupported. Goal notebooks make a
+finish observable, order steps before a deadline, include a review and fallback,
+and preserve recovery when the fictional context requires it. Derived portfolio,
+menu and plan display facts are checked against their engines in strict state
+schemas. Invalid plans can appear as comparison drafts, but cannot carry invented
+validity labels.
+
+All guided prompts, hints, outcomes, misconception probes, feedback and reteach
+captions cite that example's people, evidence or plan. Feeling clues use natural
+reports rather than a repeated negative sentence that reveals the distractor.
 
 Strict schemas check engine labels, unique guided answers, named distractors,
 claim truth, explanatory beats, fresh content and separation of demo messages
@@ -65,6 +86,9 @@ pnpm exec vitest run tests/domains
 `harmony-coverage.test.ts` independently enumerates catalogue social skills,
 checks exact metadata and validates every mapped segment through Harmony's
 schema and the shared renderability gate. The named current-pending assertion
-starts at 195 and must decrease with future kinds. `harmony-feeling.test.ts`
+is now 135 and must decrease with future kinds. `harmony-feeling.test.ts`
 covers semantic rejection, engine truth, determinism, plain/interest routes and
 avoid lists. `harmony.test.ts` keeps registration and safe attachment coverage.
+The support, strength and goal test files additionally cover all newly mapped
+specifications, optional regulation, immediate-danger routing, portfolio citation
+truth and each plan-validity condition.

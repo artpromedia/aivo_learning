@@ -1,8 +1,12 @@
 import { feelingMessage, plausibleFeelings, type FeelingState, type HarmonyModelKind } from "./harmony-engine.js";
 import { harmonyTeachingSegmentSchema, type HarmonySceneModel, type HarmonyTeachingSegment } from "./harmony-model.js";
 import type { FeelingExample, HarmonyFeelingSpec } from "./harmony-feeling-specs.js";
+import type { HarmonySupportSpec } from "./harmony-support-specs.js";
+import type { HarmonyStrengthSpec } from "./harmony-strength-specs.js";
+import type { HarmonyGoalSpec } from "./harmony-goal-specs.js";
+import { generateHarmonySupportSegment, generateHarmonyStrengthSegment, generateHarmonyGoalSegment } from "./harmony-development-generator.js";
 
-export type HarmonySpec = HarmonyFeelingSpec;
+export type HarmonySpec = HarmonyFeelingSpec | HarmonySupportSpec | HarmonyStrengthSpec | HarmonyGoalSpec;
 function stateFor(example: FeelingExample): FeelingState {
   const state: FeelingState = {
     scene: example.scene, clues: example.clues.map((text, i) => ({ id: `clue-${i}`, text })),
@@ -16,7 +20,7 @@ function stateFor(example: FeelingExample): FeelingState {
   return state;
 }
 function person(example: FeelingExample): string { return example.scene.split(" ")[0]!.replace(/'s$/, ""); }
-function task(example: FeelingExample, id: string, misconception: HarmonyFeelingSpec["misconception"] = "one_feeling_only"): HarmonySceneModel["guided"] {
+function task(example: FeelingExample, id: string, misconception: HarmonyFeelingSpec["misconception"] = "one_feeling_only"): Extract<HarmonySceneModel, { kind: "feeling_explorer" }>["guided"] {
   const state = stateFor(example);
   const target: FeelingState = { ...state, selected: { type: "feelings", words: [...example.feelings] } };
   const single: FeelingState = { ...state, selected: { type: "feelings", words: [example.feelings[0]] } };
@@ -33,8 +37,14 @@ function task(example: FeelingExample, id: string, misconception: HarmonyFeeling
   };
 }
 export function generateHarmonyTeachingSegment(kind: HarmonyModelKind, spec: HarmonySpec, options: { segmentId: string; avoid?: readonly string[] }): HarmonyTeachingSegment | null {
-  if (kind !== "feeling_explorer") return null;
   try {
+    if ("kind" in spec) {
+      if (spec.kind !== kind) return null;
+      if (spec.kind === "support_menu") return generateHarmonySupportSegment(spec, options);
+      if (spec.kind === "strength_evidence") return generateHarmonyStrengthSegment(spec, options);
+      return generateHarmonyGoalSegment(spec, options);
+    }
+    if (kind !== "feeling_explorer") return null;
     const demo = stateFor(spec.demo);
     const selected: FeelingState = { ...demo, selected: { type: "feelings", words: [...spec.demo.feelings] } };
     const question: FeelingState = { ...demo, goal: "question", selected: { type: "question", text: demo.clarifyingQuestion } };

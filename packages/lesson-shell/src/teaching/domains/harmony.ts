@@ -9,6 +9,12 @@ export * from "./harmony-model.js";
 export * from "./harmony-generator.js";
 export * from "./harmony-topic-map.js";
 export * from "./harmony-feeling-specs.js";
+export * from "./harmony-development-engine.js";
+export * from "./harmony-development-state.js";
+export * from "./harmony-development-generator.js";
+export * from "./harmony-support-specs.js";
+export * from "./harmony-strength-specs.js";
+export * from "./harmony-goal-specs.js";
 
 export const harmonyTeachingDomain: TeachingDomainModule = {
   tutor: "harmony",

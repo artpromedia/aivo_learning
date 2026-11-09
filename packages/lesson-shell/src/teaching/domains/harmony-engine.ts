@@ -1,3 +1,5 @@
+import { supportMessage, supportSatisfies, strengthMessage, strengthSatisfies, goalMessage, goalSatisfies, type SupportState, type StrengthState, type GoalState } from "./harmony-development-engine.js";
+
 export const HARMONY_FAMILIES = ["har-01", "har-02", "har-03", "har-04", "har-05", "har-06", "har-07", "har-08", "har-09", "har-10"] as const;
 export type HarmonyFamilyId = typeof HARMONY_FAMILIES[number];
 export const HARMONY_MODEL_KINDS = ["feeling_explorer", "support_menu", "strength_evidence", "goal_plan", "consent_check", "conversation_repair", "perspective_board", "negotiation_table", "decision_board", "request_composer", "share_check", "setting_guide"] as const;
@@ -29,6 +31,9 @@ export function feelingSatisfies(task: FeelingState, response: FeelingState): bo
 }
 interface HarmonyEngine { message: (s: unknown) => string; satisfies: (t: unknown, r: unknown) => boolean; claimHolds: (s: unknown) => boolean }
 const ENGINES: Partial<Record<HarmonyModelKind, HarmonyEngine>> = {
+  support_menu: { message: s => supportMessage(s as SupportState), satisfies: (t, r) => supportSatisfies(t as SupportState, r as SupportState), claimHolds: s => supportSatisfies(s as SupportState, s as SupportState) },
+  strength_evidence: { message: s => strengthMessage(s as StrengthState), satisfies: (t, r) => strengthSatisfies(t as StrengthState, r as StrengthState), claimHolds: s => strengthSatisfies(s as StrengthState, s as StrengthState) },
+  goal_plan: { message: s => goalMessage(s as GoalState), satisfies: (t, r) => goalSatisfies(t as GoalState, r as GoalState), claimHolds: s => goalSatisfies(s as GoalState, s as GoalState) },
   feeling_explorer: { message: s => feelingMessage(s as FeelingState), satisfies: (t, r) => feelingSatisfies(t as FeelingState, r as FeelingState), claimHolds: s => feelingSatisfies(s as FeelingState, s as FeelingState) },
 };
 export function harmonyMessage(kind: HarmonyModelKind, state: unknown): string {

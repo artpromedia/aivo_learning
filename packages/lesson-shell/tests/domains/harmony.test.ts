@@ -22,7 +22,7 @@ describe("harmony teaching domain", () => {
   });
   it("registers its model schema and attaches to a graph skill", () => {
     const domain = getTeachingDomain("harmony")!;
-    expect(domain.modelSchemas).toHaveLength(1);
+    expect(domain.modelSchemas).toHaveLength(4);
     const source = lesson();
     const result = domain.attach!(source, context)!;
     expect(result).not.toBe(source);
@@ -43,7 +43,7 @@ describe("harmony teaching domain", () => {
   it("fails closed for unknown, pending and wrong tutor contexts", () => {
     const source = lesson(), attach = getTeachingDomain("harmony")!.attach!;
     expect(attach(source, { ...context, graphSkillIds: ["missing"] })).toBe(source);
-    expect(attach(source, { ...context, graphSkillIds: ["aivo.sel.1.daily-goal-card"] })).toBe(source);
+    expect(attach(source, { ...context, graphSkillIds: ["aivo.sel.1.invite-lone-peer"] })).toBe(source);
     expect(attach(source, { ...context, tutorSlug: "echo" })).toBe(source);
     expect(attach({ ...source, steps: [] }, context)?.steps).toEqual([]);
   });
