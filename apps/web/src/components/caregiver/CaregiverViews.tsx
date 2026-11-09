@@ -467,12 +467,24 @@ function ReportsContent() {
   // not just the report row's title/period metadata.
   const { activeLearnerId } = useCaregiverScope();
   const downloadReport = async (r: any) => {
-    const lines: string[] = [r.periodLabel ?? "", r.generatedAt ? `Generated: ${formatDate(r.generatedAt)}` : ""].filter(Boolean);
+    const asOf = r.sourceAsOf ?? r.generatedAt;
+    const lines: string[] = [
+      r.periodLabel ?? "",
+      asOf ? `${r.derivedLive ? "Data as of" : "Generated"}: ${formatDate(asOf)}` : "",
+      r.datasetVersion ? `Snapshot version: ${r.datasetVersion}` : "",
+      r.summary ?? "",
+    ].filter(Boolean);
+    if (Array.isArray(r.domainLines) && r.domainLines.length > 0) {
+      lines.push("", "Report evidence:", ...r.domainLines.map((line: string) => `- ${line}`));
+    }
     if (activeLearnerId) {
       const m = await api.getMasteryMap(activeLearnerId);
       if (m.status === "success" && m.data) {
-        lines.push("", `Overall mastery: ${m.data.overallPct}%`);
+        const masteryWatermark = m.data.sourceAsOf ? ` (as of ${formatDate(m.data.sourceAsOf)})` : "";
+        lines.push("", `Overall mastery${masteryWatermark}: ${m.data.overallPct}%`);
         for (const subj of m.data.bySubject) lines.push(`- ${subj.subject}: ${subj.pct}%`);
+      } else {
+        lines.push("", "Live mastery detail unavailable at export time.");
       }
     }
     downloadPdf(

@@ -100,25 +100,141 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
     if (!read) return;
     const { learnerId, can } = read;
     const asIso = (d: Date | null | undefined) => (d instanceof Date ? d.toISOString() : new Date().toISOString());
-    const reports: { id: string; learnerId: string; title: string; type: string; generatedAt: string; sourceAsOf: string; derivedLive: true }[] = [];
+    const reports: Array<{
+      id: string;
+      learnerId: string;
+      title: string;
+      type: string;
+      generatedAt: string;
+      sourceAsOf: string;
+      derivedLive: true;
+      datasetVersion: string;
+      summary: string;
+      currentSummary?: string;
+      supportSummary?: string;
+      domainLines: string[];
+    }> = [];
     const [brain] = await db
-      .select({ id: brainStates.id, updatedAt: brainStates.updatedAt })
-      .from(brainStates).where(eq(brainStates.learnerId, learnerId)).limit(1);
+      .select({
+        id: brainStates.id,
+        updatedAt: brainStates.updatedAt,
+        masteryLevels: brainStates.masteryLevels,
+      })
+      .from(brainStates)
+      .where(eq(brainStates.learnerId, learnerId))
+      .limit(1);
     if (brain) {
       const asOf = asIso(brain.updatedAt);
-      reports.push({ id: `rpt-progress-${learnerId}`, learnerId, title: "Progress report", type: "progress", generatedAt: asOf, sourceAsOf: asOf, derivedLive: true });
+      const rawMastery =
+        brain.masteryLevels && typeof brain.masteryLevels === "object"
+          ? (brain.masteryLevels as Record<string, unknown>)
+          : {};
+      const domainLines: string[] = [];
+      let totalSum = 0;
+      let totalCount = 0;
+      for (const [domainKey, entry] of Object.entries(rawMastery)) {
+        if (typeof entry === "number" && Number.isFinite(entry)) {
+          const pct = entry <= 1 ? Math.round(entry * 100) : Math.round(entry);
+          totalSum += pct;
+          totalCount += 1;
+          domainLines.push(`${domainKey}: ${pct}% observed mastery`);
+        } else if (entry && typeof entry === "object") {
+          const vals = Object.values(entry as Record<string, unknown>).filter(
+            (v): v is number => typeof v === "number" && Number.isFinite(v),
+          );
+          if (vals.length > 0) {
+            const pcts = vals.map((v) => (v <= 1 ? Math.round(v * 100) : Math.round(v)));
+            const mean = Math.round(pcts.reduce((a, b) => a + b, 0) / pcts.length);
+            totalSum += pcts.reduce((a, b) => a + b, 0);
+            totalCount += pcts.length;
+            domainLines.push(`${domainKey}: ${mean}% across ${pcts.length} skill(s)`);
+          }
+        }
+      }
+      const recentSessions = await db
+        .select({
+          status: lessonSessions.status,
+          subject: lessonSessions.subject,
+          completedAt: lessonSessions.completedAt,
+        })
+        .from(lessonSessions)
+        .where(eq(lessonSessions.learnerId, learnerId))
+        .orderBy(desc(lessonSessions.startedAt))
+        .limit(10);
+      const completedCount = recentSessions.filter((s) => s.status === "COMPLETED").length;
+      const currentSummary =
+        totalCount > 0
+          ? `Current observed mastery: ${Math.round(totalSum / totalCount)}% across ${totalCount} tracked skill reading(s).`
+          : "No scored mastery observations recorded yet.";
+      const supportSummary =
+        recentSessions.length > 0
+          ? `Recent activity: ${completedCount} completed of ${recentSessions.length} recent session(s).`
+          : "No recent lesson sessions recorded yet.";
+      reports.push({
+        id: `rpt-progress-${learnerId}`,
+        learnerId,
+        title: "Progress report",
+        type: "progress",
+        generatedAt: asOf,
+        sourceAsOf: asOf,
+        derivedLive: true,
+        datasetVersion: `family-progress.v2:${asOf}`,
+        summary: currentSummary,
+        currentSummary,
+        supportSummary,
+        domainLines:
+          domainLines.length > 0 ? domainLines : ["No domain mastery readings recorded yet."],
+      });
     }
     const goals = can.iep
-      ? await db.select({ id: iepGoals.id, updatedAt: iepGoals.updatedAt }).from(iepGoals).where(eq(iepGoals.learnerId, learnerId))
+      ? await db
+          .select({
+            id: iepGoals.id,
+            domain: iepGoals.domain,
+            goalText: iepGoals.goalText,
+            currentProgress: iepGoals.currentProgress,
+            status: iepGoals.status,
+            updatedAt: iepGoals.updatedAt,
+          })
+          .from(iepGoals)
+          .where(eq(iepGoals.learnerId, learnerId))
       : [];
     if (goals.length) {
-      const newest = goals.reduce<Date | null>((acc, g) => (g.updatedAt && (!acc || g.updatedAt > acc) ? g.updatedAt : acc), null);
+      const newest = goals.reduce<Date | null>(
+        (acc, g) => (g.updatedAt && (!acc || g.updatedAt > acc) ? g.updatedAt : acc),
+        null,
+      );
       const asOf = asIso(newest);
-      reports.push({ id: `rpt-iep-${learnerId}`, learnerId, title: "IEP goals summary", type: "iep", generatedAt: asOf, sourceAsOf: asOf, derivedLive: true });
+      const domainLines = goals.map((g) => {
+        const domainPrefix = g.domain ? `[${g.domain}] ` : "";
+        const progressLabel =
+          typeof g.currentProgress === "number" && Number.isFinite(g.currentProgress)
+            ? `${Math.round(g.currentProgress)}%`
+            : "progress unrecorded";
+        return `${domainPrefix}${g.goalText ?? "Goal"} — ${progressLabel}${g.status ? ` (${g.status})` : ""}`;
+      });
+      reports.push({
+        id: `rpt-iep-${learnerId}`,
+        learnerId,
+        title: "IEP goals summary",
+        type: "iep",
+        generatedAt: asOf,
+        sourceAsOf: asOf,
+        derivedLive: true,
+        datasetVersion: `family-iep.v2:${asOf}`,
+        summary: `${goals.length} active/recorded IEP goal(s) on file.`,
+        currentSummary: `Data as of ${asOf}.`,
+        domainLines,
+      });
     }
     const therapists = can.therapy
       ? await db
-          .select({ id: learnerTherapists.id, acceptedAt: learnerTherapists.acceptedAt, updatedAt: learnerTherapists.updatedAt })
+          .select({
+            id: learnerTherapists.id,
+            specialty: learnerTherapists.specialty,
+            acceptedAt: learnerTherapists.acceptedAt,
+            updatedAt: learnerTherapists.updatedAt,
+          })
           .from(learnerTherapists)
           .where(and(eq(learnerTherapists.learnerId, learnerId), eq(learnerTherapists.status, "ACCEPTED")))
       : [];
@@ -128,7 +244,27 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
         return candidate && (!acc || candidate > acc) ? candidate : acc;
       }, null);
       const asOf = asIso(newest);
-      reports.push({ id: `rpt-therapy-${learnerId}`, learnerId, title: "Therapy collaboration summary", type: "therapy", generatedAt: asOf, sourceAsOf: asOf, derivedLive: true });
+      const specialties = Array.from(
+        new Set(therapists.map((t) => t.specialty).filter((s): s is string => Boolean(s))),
+      );
+      reports.push({
+        id: `rpt-therapy-${learnerId}`,
+        learnerId,
+        title: "Therapy collaboration summary",
+        type: "therapy",
+        generatedAt: asOf,
+        sourceAsOf: asOf,
+        derivedLive: true,
+        datasetVersion: `family-therapy.v2:${asOf}`,
+        summary: `${therapists.length} active therapy collaboration relationship(s).`,
+        supportSummary:
+          specialties.length > 0
+            ? `Active disciplines: ${specialties.join(", ")}.`
+            : "Active therapist relationship verified.",
+        domainLines: therapists.map(
+          (t, idx) => `Provider #${idx + 1}: ${t.specialty ?? "Therapy specialist"} (active)`,
+        ),
+      });
     }
     return reports;
   });

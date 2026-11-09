@@ -100,7 +100,8 @@ export const SUPPORTED_LEVEL_POLICY_VERSION = "supported-level/1";
 export const BASELINE_MEASURED_ACCESS_FIELDS: readonly string[] = [
   "readingAccessLevel",
   "baselineLanguageLevel",
-  "processingTimeMultiplier",
+  "observedResponseLatencyMs",
+  "pacingHypothesis",
 ];
 
 /**
@@ -198,6 +199,14 @@ export interface ComposeProfileInput {
     requiresReadAloud: boolean;
     requiresAAC: boolean;
     responseMode: string | null;
+    extendedTime?: { required: boolean; multiplier: number };
+    breaksPreferred?: boolean;
+    sensory?: {
+      reducedMotion?: boolean;
+      lowDistraction?: boolean;
+      audioSupport?: boolean;
+    };
+    interests?: string[];
     sources: {
       profileRevisionId: string | null;
       profileVersion: number | null;
@@ -420,19 +429,31 @@ export function composeAdaptiveProfileRow(input: ComposeProfileInput): ComposedP
     ...(readingPlacement ? { readingAccessLevel: readingPlacement.currentIndependentLevel } : {}),
     baselineLanguageLevel: globalIndependent,
     visualSupportLevel: "light",
-    audioSupportRequired: input.readingDifficulty || wantsReadAloud,
+    audioSupportRequired:
+      input.readingDifficulty || wantsReadAloud || ctx?.sensory?.audioSupport === true,
     responseMode: prefs?.responseMode ?? ctx?.responseMode ?? "touch",
     choiceCountMax: 4,
     instructionChunkSize: "medium",
+    // T01 / B2: processingTimeMultiplier is reserved for documented/adult
+    // accommodations, never inferred from raw unnormalized response latency.
     processingTimeMultiplier:
-      profile.processingSpeedMs > 20_000 ? 1.5 : profile.processingSpeedMs > 12_000 ? 1.25 : 1,
+      ctx?.extendedTime?.multiplier && ctx.extendedTime.multiplier > 1
+        ? ctx.extendedTime.multiplier
+        : 1,
+    observedResponseLatencyMs: profile.processingSpeedMs > 0 ? profile.processingSpeedMs : null,
+    pacingHypothesis:
+      profile.processingSpeedMs > 20_000
+        ? "may_benefit_from_extended_pacing"
+        : profile.processingSpeedMs > 12_000
+          ? "moderate_pacing_observed"
+          : "none",
     requiresReadAloud: input.readingDifficulty || wantsReadAloud,
     requiresVisualSchedule: false,
-    requiresSensoryBreaks: false,
+    requiresSensoryBreaks: ctx?.breaksPreferred === true,
     // Adult/official evidence only (approved revision or finalised IEP) —
     // NEVER inferred from θ or from the learner's partner response-mode choice.
     requiresAAC: ctx?.requiresAAC === true,
-    reducedMotion: false,
+    reducedMotion: ctx?.sensory?.reducedMotion === true,
   };
 
   const cognitiveProfile = {

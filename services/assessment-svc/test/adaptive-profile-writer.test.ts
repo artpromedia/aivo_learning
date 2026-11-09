@@ -505,11 +505,14 @@ test("frustration/attention proxies NEVER shape access defaults (ADR 0009 §4)",
   assert.equal(cognitive.attentionEnduranceMinutes, 15); // neutral default
 });
 
-test("slow processing raises the time multiplier", () => {
+test("slow processing records a bounded pacing hypothesis without fabricating a processingTimeMultiplier accommodation (T01)", () => {
   const row = composeAdaptiveProfileRow(
     inputWith({ result: resultWith({ processingSpeedMs: 25_000 }) }),
   )!;
-  assert.equal((row.accessProfile as Record<string, unknown>).processingTimeMultiplier, 1.5);
+  const access = row.accessProfile as Record<string, unknown>;
+  assert.equal(access.processingTimeMultiplier, 1);
+  assert.equal(access.observedResponseLatencyMs, 25_000);
+  assert.equal(access.pacingHypothesis, "may_benefit_from_extended_pacing");
 });
 
 test("placements are keyed by the canonical subject; provenance records the dynamic pass", () => {
@@ -672,8 +675,10 @@ test("carry-forward of the unmeasured: every accommodation (required ones above 
   // Measured by this run: θ-derived levels and latency telemetry.
   assert.equal(access.readingAccessLevel, (row.accessProfile as Record<string, unknown>).readingAccessLevel);
   assert.equal(access.languageComplexityLevel, (row.accessProfile as Record<string, unknown>).languageComplexityLevel);
-  assert.equal(access.processingTimeMultiplier, 1.5);
-  // Not measured: the governing record's values.
+  assert.equal(access.observedResponseLatencyMs, 25_000);
+  assert.equal(access.pacingHypothesis, "may_benefit_from_extended_pacing");
+  // Not measured by baseline: the governing record's adult/IEP values (including processingTimeMultiplier).
+  assert.equal(access.processingTimeMultiplier, 2);
   assert.equal(access.visualSupportLevel, "high");
   assert.equal(access.choiceCountMax, 3);
   assert.deepEqual(access.preferredSurfaces, ["tablet"]);

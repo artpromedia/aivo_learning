@@ -31,7 +31,10 @@ export type LinkageResolution =
       outcome: "linked";
       links: { goalId: string; objectiveId?: string; measurementPlanId: string; via: "explicit_goal_id" | "goal_skill_link" }[];
     }
-  | { outcome: "unlinked"; reason: "no_matching_goal" | "goal_has_no_active_plan" | "explicit_goal_unknown" };
+  | {
+      outcome: "unlinked";
+      reason: "no_matching_goal" | "goal_has_no_active_plan" | "explicit_goal_unknown" | "incompatible_measurement_unit";
+    };
 
 const skillKey = (r: { skillGraphId: string; skillId: string }) => `${r.skillGraphId}::${r.skillId}`;
 
