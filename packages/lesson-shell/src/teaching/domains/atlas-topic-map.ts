@@ -3924,7 +3924,8 @@ const catalogueTopics: readonly AtlasTopicRow[] = [
 
 export const ATLAS_TOPIC_MAP: readonly AtlasTopicRow[] = catalogueTopics.map(row => {
   const spec = ATLAS_AUTHORED_TOPICS[row.skillId];
-  return spec ? { ...row, status: "mapped", kind: spec.kind, family: spec.family, spec, reason: row.universeRefs.length ? undefined : "Catalogue has no universeRefs; tracked by canonical skill ID." } : row;
+  const resolved: AtlasTopicRow = spec ? { ...row, status: "mapped", kind: spec.kind, family: spec.family, spec, reason: row.universeRefs.length ? undefined : "Catalogue has no universeRefs; tracked by canonical skill ID." } : row;
+  return resolved.spec ? { ...resolved, spec: { ...resolved.spec, grade: row.grade } } : resolved;
 });
 
 export function resolveAtlasTopic(ids: readonly string[]): AtlasTopicRow | undefined {

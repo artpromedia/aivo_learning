@@ -33,7 +33,7 @@ const baseStateSchemas = {
  * rather than reusing the map/chart canvas. Omitted view means the map/chart. */
 export type AtlasView = "map" | "table" | "steps";
 function withView<T extends z.ZodRawShape>(schema: z.ZodObject<T, "strict">) {
-  return schema.extend({ view: z.enum(["map", "table", "steps"]).optional() });
+  return schema.extend({ view: z.enum(["map", "table", "steps"]).optional(), inputLabels: z.array(z.string().min(1).max(500)).max(500).optional(), contextNotes: z.array(z.string().min(1).max(250)).max(10).optional() });
 }
 export const atlasStateSchemas = {
   atlas_place_sort: withView(baseStateSchemas.atlas_place_sort),

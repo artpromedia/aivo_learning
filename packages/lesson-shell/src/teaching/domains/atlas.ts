@@ -21,6 +21,7 @@ export * from "./atlas-place-sort-misconceptions.js";
 export * from "./atlas-positioning.js";
 export * from "./atlas-public-geography.js";
 export * from "./atlas-flow-analysis.js";
+export * from "./atlas-input-labels.js";
 
 export function atlasScoredAnswerTokens(lesson: Lesson): ReadonlySet<string> {
   const tokens = new Set<string>();

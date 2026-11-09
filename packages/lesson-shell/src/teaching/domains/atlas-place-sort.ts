@@ -17,6 +17,7 @@ export const ATLAS_PLACE_SORT_FOCUSES = [
 export const atlasPlaceSortStateSchema = z.object({
   focus: z.enum(ATLAS_PLACE_SORT_FOCUSES),
   setting: label,
+  question: z.string().min(1).max(140).optional(),
   why: z.string().min(1).max(200),
   cards: z.array(z.object({
     id: label, label, description: z.string().min(1).max(180),

@@ -67,4 +67,18 @@ const early: Record<string, AtlasTopicSpec> = {
   "10.classify-distribution-pattern": sortTopic("spatial_patterns", "ATL-10", "Describe grouped, dispersed and linear patterns", "Use the same map scale and separate the observed pattern from a testable explanation."),
 };
 
+const questions: Record<string, string> = {
+  "k.sort-hot-cold-places": "Which temperature condition does the clue show?",
+  "k.chart-daily-weather": "Which weather symbol records this day's observation?",
+  "k.sort-landform-water": "Is the marked feature ground or water?",
+  "k.touch-globe-land-water": "Is the marked feature land or water?",
+  "1.do-conservation-action": "Should this completed action receive a tally mark?",
+  "1.match-transport-trip": "Which transport fits this supplied trip?",
+  "1.locate-town-state": "Which supplied state contains this town?",
+  "2.plan-class-saving": "Which action record matches this five-day tally?",
+};
+for (const [id, question] of Object.entries(questions)) {
+  const spec = early[id]!;
+  if (spec.kind === "atlas_place_sort") spec.states?.forEach(s => { s.question = question; });
+}
 export const ATLAS_AUTHORED_TOPICS: Readonly<Record<string, AtlasTopicSpec>> = Object.fromEntries(Object.entries(early).map(([id, spec]) => [/^(?:\d+|k)\./.test(id) ? `aivo.geography.${id}` : id, spec]));

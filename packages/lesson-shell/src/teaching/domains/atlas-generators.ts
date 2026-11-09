@@ -4,8 +4,10 @@ import { atlasHasBinaryAnswers, atlasSceneSchemaForKind, atlasStateErrors, atlas
 import { applyAtlasScenario, type AtlasScenario } from "./atlas-scenarios.js";
 import { atlasLessonCopy } from "./atlas-lessons.js";
 import { atlasMisconceptions } from "./atlas-misconceptions.js";
+import { atlasInputLabels } from "./atlas-input-labels.js";
+import { orderAtlasCards } from "./atlas-place-sort.js";
 
-export type AtlasTopicSpec = { [K in AtlasModelKind]: { kind: K; focus: AtlasStates[K]["focus"]; family: AtlasFamilyId; title: string; context: string; scenario?: AtlasScenario; states?: [AtlasStates[K], AtlasStates[K], AtlasStates[K]] } }[AtlasModelKind];
+export type AtlasTopicSpec = { [K in AtlasModelKind]: { kind: K; focus: AtlasStates[K]["focus"]; family: AtlasFamilyId; title: string; context: string; grade?: string; scenario?: AtlasScenario; states?: [AtlasStates[K], AtlasStates[K], AtlasStates[K]] } }[AtlasModelKind];
 
 /** Choice provenance stays in generation/tests; public choices contain labels only. */
 export function atlasGuidedChoices(kind: AtlasModelKind, state: AtlasState) {
@@ -41,7 +43,7 @@ export function atlasStateAnchor(kind: AtlasModelKind, state: AtlasState): strin
   }
 }
 function buildSegment(spec: AtlasTopicSpec, states: [AtlasState, AtlasState, AtlasState], segmentId: string): AtlasTeachingSegment | null {
-  const [demo, guidedState, freshState] = states, copy = atlasLessonCopy(spec.kind, demo);
+  const [demo, guidedState, freshState] = states.map(state => ({ ...state, inputLabels: [...atlasInputLabels(spec.kind, state), ...(state.contextNotes ?? [])] })) as typeof states, copy = atlasLessonCopy(spec.kind, demo);
   const guided = (id: string, state: AtlasState): AtlasGuided<AtlasState> | null => {
     const choices = atlasGuidedChoices(spec.kind, state);
     if (!choices) return null;
@@ -59,12 +61,19 @@ function buildSegment(spec: AtlasTopicSpec, states: [AtlasState, AtlasState, Atl
   const preferredView = ["atlas_route", "atlas_flow_chain", "atlas_elevation"].includes(spec.kind) ? "steps" : "table";
   const view = demo.view === preferredView ? (preferredView === "steps" ? "table" : "steps") : preferredView;
   const alternate = { ...demo, view } as AtlasState;
+  let claimPrompt = `Sam says, “${wrong.label}. ${wrong.reasoning}” Check ${atlasStateAnchor(spec.kind, demo)}. Do you agree?`;
+  if (["PRE_K", "K", "1"].includes(spec.grade ?? "")) {
+    if (spec.kind === "atlas_place_sort") {
+      const s = demo as AtlasStates["atlas_place_sort"], card = s.cards.find(c => c.id === s.target)!;
+      claimPrompt = s.rule.mode === "sequence" ? `Sam says ${orderAtlasCards(s).at(-1)!.label} comes first.` : `Sam says ${card.label} belongs with ${wrong.label} because ${wrong.misconceptionId === "sorted_by_colour" ? `its card is ${card.colour}` : wrong.misconceptionId === "sorted_by_size" ? `its card is ${card.size}` : "every card here belongs together"}.`;
+    } else claimPrompt = `Sam says ${wrong.label} because ${wrong.reasoning.replace(/\.$/, "").replace(/^./, c => c.toLowerCase())}.`;
+  }
   const model: AtlasScene = {
     kind: spec.kind, family: spec.family, construct: spec.title.slice(0, 60),
     beats: copy.captions.map((caption, i) => ({ id: ["show", "tool", "step", "key"][i]!, caption, ...(i === 2 ? { why: copy.why } : {}), state: demo })),
     guided: g, misconception: {
       id: wrong.misconceptionId,
-      prompt: `Sam says, “${wrong.label}. ${wrong.reasoning}” Check ${atlasStateAnchor(spec.kind, demo)}. Do you agree?`,
+      prompt: claimPrompt,
       state: demo, claim: wrong.label, claimHolds: atlasAnswer(spec.kind, demo) === wrong.label,
       feedbackYes: explanation, feedbackNo: explanation,
       reteach: copy.rows.length <= 2

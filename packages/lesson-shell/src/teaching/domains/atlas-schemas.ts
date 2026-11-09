@@ -54,7 +54,7 @@ export function atlasHasBinaryAnswers(state: AtlasStates[AtlasModelKind]): boole
     || state.focus === "position_words" && "positionRelation" in state && ["next_to", "between"].includes(state.positionRelation ?? "");
 }
 export function atlasStateIdentity(state: AtlasStates[AtlasModelKind]): string {
-  const { view: _view, ...data } = state;
+  const { view: _view, inputLabels: _labels, ...data } = state;
   return JSON.stringify(data);
 }
 

@@ -1,6 +1,7 @@
 import { ATLAS_SYMBOL_MARKS, atlasAnswer, atlasStateSchemas, climateStats, downhillPath, elevationStats, gridRef, projectionStretch, round, routePath, weightedTotals, type AtlasModelKind, type AtlasState, type AtlasStates } from "./atlas-engines.js";
 import { classifyAtlasCard, orderAtlasCards } from "./atlas-place-sort.js";
 import { gridRangeCandidates } from "./atlas-positioning.js";
+import { placeSortQuestion } from "./atlas-place-sort-copy.js";
 
 export type AtlasLessonCopy = { prompt: string; hint: string; why: string; captions: [string, string, string, string]; rows: string[] };
 const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -15,10 +16,10 @@ export function atlasLessonCopy(kind: AtlasModelKind, state: AtlasState): AtlasL
       const s = state as AtlasStates["atlas_place_sort"], card = s.cards.find(c => c.id === s.target)!;
       if (s.rule.mode === "sequence") {
         const ordered = orderAtlasCards(s);
-        return make(`In ${s.setting}, which order follows the clues for ${ordered[0]!.label} and the other cards?`, `Compare the time or step clues on each card. Start with the earliest required event.`, s.why,
+        return make(placeSortQuestion(s), `Compare the time or step clues on each card. Start with the earliest required event.`, s.why,
           [`Look at ${s.cards.map(c => c.label).join(", ")}.`, s.rule.explanation, ordered.map(c => `${c.label}: ${c.attributes[s.rule.mode === "sequence" ? s.rule.orderKey : ""]}`).join("; ") + ".", `Follow this order: ${answer}.`], ordered.map(c => `${c.attributes[s.rule.mode === "sequence" ? s.rule.orderKey : ""]} | ${c.label}`));
       }
-      return make(`Look at ${card.label}: ${card.description} Which group follows the rule?`, `Read the clue on ${card.label}. Compare it with each group's rule; ignore the card's colour.`, s.why,
+      return make(placeSortQuestion(s), `Read the clue on ${card.label}. Compare it with the stated category definitions.`, s.why,
         [`Look at ${card.label}.`, s.rule.explanation, card.description, `${card.label} goes with ${answer}.`], s.cards.map(c => `${c.label} | ${c.description} | ${classifyAtlasCard(s, c)}`));
     }
     case "atlas_grid_map": {
@@ -36,7 +37,7 @@ export function atlasLessonCopy(kind: AtlasModelKind, state: AtlasState): AtlasL
         case "gps_trilateration": {
           const receiver = gridRangeCandidates(s.cols, s.rows, s.beacons!)[0]!;
           const rows = s.beacons!.map(b => `${b.name} | ${gridRef(b)} | range √${b.radiusSquared} squares`);
-          return make(`The range circles centred at ${s.beacons!.map(b => gridRef(b)).join(", ")} share which grid location?`, `Trace the first two circles. Test their possible meeting points against the third circle.`, "Three independent ranges select one grid position; one or two ranges can leave multiple possibilities.", [`Look at the three beacons on this flat grid.`, rows.join("; ") + ". Real GPS also estimates height and receiver clock offset using additional signals.", s.beacons!.map(b => `${b.name}: (${receiver.col} − ${b.col})² + (${receiver.row} − ${b.row})² = ${b.radiusSquared}`).join("; ") + ".", `All three exact ranges meet at ${answer}.`], rows);
+          return make(`${rows.join("; ")}. Which grid cell satisfies all three ranges?`, `Trace the first two circles. Test their possible meeting points against the third circle.`, "Three independent ranges select one grid position; one or two ranges can leave multiple possibilities.", [`Look at the three beacons on this flat grid.`, rows.join("; ") + ". Real GPS also estimates height and receiver clock offset using additional signals.", s.beacons!.map(b => `${b.name}: (${receiver.col} − ${b.col})² + (${receiver.row} − ${b.row})² = ${b.radiusSquared}`).join("; ") + ".", `All three exact ranges meet at ${answer}.`], rows);
         }
         case "map_key": return make(`At ${gridRef(b)}, a ${ATLAS_SYMBOL_MARKS[b.symbol]} marks a place. Use the key: what kind of place is there?`, `Find ${gridRef(b)}. Match its symbol to the same symbol in the key.`, "A key links each map symbol to a kind of place.", [start, `Find the ${ATLAS_SYMBOL_MARKS[b.symbol]} beside ${b.name}.`, `In the key, the ${ATLAS_SYMBOL_MARKS[b.symbol]} stands for a ${b.symbol}.`, `The key calls this a ${answer}. Now we know what is at ${gridRef(b)}.`], rows);
         case "grid_reference": case "relative_absolute": return make(`What grid address marks ${b.name}? Start with the column letter, then the row number.`, `Put your finger on ${b.name}. Trace to the column letter and row number.`, s.focus === "relative_absolute" ? "A grid address names a fixed cell, not a direction from another place." : "Letters name columns. Numbers name rows.", [start, `Trace ${b.name} to column ${String.fromCharCode(65 + b.col)}.`, `Trace across to row ${b.row + 1}. Read the letter before the number.`, `${b.name} is at ${answer}. Its address does not depend on where you stand.`], rows);
