@@ -3684,7 +3684,16 @@
             "current": "Aktuelle Karte: {number}",
             "plainVersion": "Neutrale Version verwenden",
             "themedVersion": "Interessenthema verwenden",
-            "blocked": "Weg versperrt"
+            "blocked": "Weg versperrt",
+            "spriteWorld": "Figurenwelt",
+            "sprite": "Figur",
+            "blocks": "Programmbausteine",
+            "triggers": "Auslöserliste",
+            "memory": "Speicherfelder",
+            "eventTrace": "Ereignis- und Variablenprotokoll",
+            "event": "Ereignis",
+            "console": "Ausgabekonsole",
+            "currentBlock": "Aktueller Baustein: {line}"
           },
           "forge": {},
           "muse": {},

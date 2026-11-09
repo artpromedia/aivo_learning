@@ -5,8 +5,9 @@ import { registerPixelAttach } from "./pixel-registration.js";
 import { PIXEL_KINDS, type PixelKind } from "./pixel-schema.js";
 import { resolvePixelTopic, type PixelSpec, type PixelTopicRow } from "./pixel-topic-map.js";
 import { generateCommandGridModel, normalizePixelAnswer } from "./pixel-grid-generator.js";
+import { generateBlockEventsModel } from "./pixel-event-generator.js";
 
-export const PENDING_KINDS: readonly PixelKind[] = PIXEL_KINDS.filter(kind => kind !== "command_grid");
+export const PENDING_KINDS: readonly PixelKind[] = PIXEL_KINDS.filter(kind => kind !== "command_grid" && kind !== "block_events");
 
 export function generatePixelSegment(
   rowOrSpec: PixelTopicRow | PixelSpec,
@@ -15,7 +16,7 @@ export function generatePixelSegment(
   if ("status" in rowOrSpec && rowOrSpec.status !== "mapped") return null;
   const spec = "status" in rowOrSpec ? rowOrSpec.spec : rowOrSpec;
   if (PENDING_KINDS.includes(spec.kind)) return null;
-  const model = generateCommandGridModel(spec, options.segmentId, options.avoid);
+  const model = spec.kind === "block_events" ? generateBlockEventsModel(spec, options.segmentId, options.avoid) : generateCommandGridModel(spec, options.segmentId, options.avoid);
   return model ? { version: "teaching-segment/v1", segmentId: options.segmentId, domain: "coding", model } as unknown as TeachingSegment : null;
 }
 

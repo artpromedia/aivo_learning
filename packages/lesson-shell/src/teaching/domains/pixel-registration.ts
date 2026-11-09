@@ -1,5 +1,6 @@
 import type { TeachingDomainModule } from "./types.js";
 import { commandGridModelSchema } from "./pixel-grid-model.js";
+import { blockEventsModelSchema } from "./pixel-event-model.js";
 
 let attach: TeachingDomainModule["attach"];
 export function registerPixelAttach(handler: NonNullable<TeachingDomainModule["attach"]>): void {
@@ -7,6 +8,6 @@ export function registerPixelAttach(handler: NonNullable<TeachingDomainModule["a
 }
 export const pixelTeachingDomain: TeachingDomainModule = {
   tutor: "pixel",
-  modelSchemas: [commandGridModelSchema],
+  modelSchemas: [commandGridModelSchema, blockEventsModelSchema],
   attach: (lesson, context) => attach?.(lesson, context) ?? lesson,
 };

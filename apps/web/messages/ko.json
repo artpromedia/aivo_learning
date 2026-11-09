@@ -3684,7 +3684,16 @@
           "current": "현재 카드: {number}",
           "plainVersion": "기본 버전 사용",
           "themedVersion": "관심 주제 사용",
-          "blocked": "이동이 막힘"
+          "blocked": "이동이 막힘",
+          "spriteWorld": "캐릭터 세계",
+          "sprite": "캐릭터",
+          "blocks": "프로그램 블록",
+          "triggers": "실행 계기 목록",
+          "memory": "기억 상자",
+          "eventTrace": "이벤트와 변수 기록",
+          "event": "이벤트",
+          "console": "출력 콘솔",
+          "currentBlock": "현재 블록: {line}"
         },
         "forge": {},
         "muse": {},

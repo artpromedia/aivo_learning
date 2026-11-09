@@ -5,14 +5,15 @@ import { expect, it } from "vitest";
 import { generatePixelSegment } from "../../src/teaching/domains/pixel.js";
 import { PIXEL_TOPIC_MAP } from "../../src/teaching/domains/pixel-topic-map.js";
 import { commandGridModelSchema } from "../../src/teaching/domains/pixel-grid-model.js";
+import { blockEventsModelSchema } from "../../src/teaching/domains/pixel-event-model.js";
 import { dumpPixelScript } from "../../src/teaching/domains/pixel-dump.js";
 
 it("dumps every generated pixel topic with complete engine states and teaching cycle", () => {
   const scripts = PIXEL_TOPIC_MAP.flatMap(row => {
     const segment = generatePixelSegment(row, { segmentId: row.skillId });
-    return segment ? [`TOPIC: ${row.skillId}\n${dumpPixelScript(commandGridModelSchema.parse(segment.model))}`] : [];
+    return segment ? [`TOPIC: ${row.skillId}\n${dumpPixelScript(row.kind === "command_grid" ? commandGridModelSchema.parse(segment.model) : blockEventsModelSchema.parse(segment.model))}`] : [];
   });
-  expect(scripts).toHaveLength(8);
+  expect(scripts).toHaveLength(11);
   const path = join(homedir(), "pixel-scripts.txt");
   writeFileSync(path, scripts.join("\n\n"));
   expect(readFileSync(path, "utf8")).toContain("FRESH:");

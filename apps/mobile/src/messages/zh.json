@@ -1080,7 +1080,16 @@
           "current": "当前卡片：{number}",
           "plainVersion": "使用普通版本",
           "themedVersion": "使用兴趣主题",
-          "blocked": "道路受阻"
+          "blocked": "道路受阻",
+          "spriteWorld": "角色世界",
+          "sprite": "角色",
+          "blocks": "程序积木",
+          "triggers": "触发列表",
+          "memory": "记忆盒子",
+          "eventTrace": "事件和变量记录",
+          "event": "事件",
+          "console": "输出控制台",
+          "currentBlock": "当前积木：{line}"
         },
         "forge": {},
         "muse": {},

@@ -3684,7 +3684,16 @@
           "current": "البطاقة الحالية: {number}",
           "plainVersion": "استخدام النسخة المحايدة",
           "themedVersion": "استخدام موضوع الاهتمام",
-          "blocked": "الطريق مسدود"
+          "blocked": "الطريق مسدود",
+          "spriteWorld": "عالم الشخصية",
+          "sprite": "الشخصية",
+          "blocks": "لبنات البرنامج",
+          "triggers": "قائمة المشغلات",
+          "memory": "خانات الذاكرة",
+          "eventTrace": "سجل الأحداث والمتغيرات",
+          "event": "حدث",
+          "console": "نافذة المخرجات",
+          "currentBlock": "اللبنة الحالية: {line}"
         },
         "forge": {},
         "muse": {},

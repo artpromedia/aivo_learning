@@ -1080,7 +1080,16 @@
           "current": "Tarjeta actual: {number}",
           "plainVersion": "Usar versión sencilla",
           "themedVersion": "Usar tema de interés",
-          "blocked": "Paso bloqueado"
+          "blocked": "Paso bloqueado",
+          "spriteWorld": "Mundo del personaje",
+          "sprite": "Personaje",
+          "blocks": "Bloques del programa",
+          "triggers": "Lista de activadores",
+          "memory": "Casillas de memoria",
+          "eventTrace": "Registro de eventos y variables",
+          "event": "Evento",
+          "console": "Consola de salida",
+          "currentBlock": "Bloque actual: {line}"
         },
         "forge": {},
         "muse": {},

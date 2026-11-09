@@ -3684,7 +3684,16 @@
           "current": "अभी का कार्ड: {number}",
           "plainVersion": "सादा रूप इस्तेमाल करें",
           "themedVersion": "रुचि वाला विषय इस्तेमाल करें",
-          "blocked": "रास्ता बंद है"
+          "blocked": "रास्ता बंद है",
+          "spriteWorld": "पात्र की दुनिया",
+          "sprite": "पात्र",
+          "blocks": "प्रोग्राम के ब्लॉक",
+          "triggers": "ट्रिगर की सूची",
+          "memory": "याद रखने के खाने",
+          "eventTrace": "घटनाओं और चरों का रिकॉर्ड",
+          "event": "घटना",
+          "console": "आउटपुट कंसोल",
+          "currentBlock": "अभी का ब्लॉक: {line}"
         },
         "forge": {},
         "muse": {},

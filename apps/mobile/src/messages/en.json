@@ -1080,7 +1080,16 @@
           "current": "Current card: {number}",
           "plainVersion": "Use plain version",
           "themedVersion": "Use interest theme",
-          "blocked": "Blocked"
+          "blocked": "Blocked",
+          "spriteWorld": "Sprite world",
+          "sprite": "Sprite",
+          "blocks": "Program blocks",
+          "triggers": "Trigger list",
+          "memory": "Memory boxes",
+          "eventTrace": "Event and variable trace",
+          "event": "Event",
+          "console": "Output console",
+          "currentBlock": "Current block: {line}"
         },
         "forge": {},
         "muse": {},

@@ -1080,7 +1080,16 @@
           "current": "Cartão atual: {number}",
           "plainVersion": "Usar versão neutra",
           "themedVersion": "Usar tema de interesse",
-          "blocked": "Passagem bloqueada"
+          "blocked": "Passagem bloqueada",
+          "spriteWorld": "Mundo do personagem",
+          "sprite": "Personagem",
+          "blocks": "Blocos do programa",
+          "triggers": "Lista de acionadores",
+          "memory": "Caixas de memória",
+          "eventTrace": "Registro de eventos e variáveis",
+          "event": "Evento",
+          "console": "Console de saída",
+          "currentBlock": "Bloco atual: {line}"
         },
         "forge": {},
         "muse": {},

@@ -6,6 +6,8 @@ import { PIXEL_FAMILIES, PIXEL_KINDS } from "../../src/teaching/domains/pixel-sc
 import { isRenderableTeachingSegment } from "../../src/teaching-segment.js";
 import type { Lesson } from "../../src/types.js";
 import { commandGridModelSchema } from "../../src/teaching/domains/pixel-grid-model.js";
+import { blockEventsModelSchema } from "../../src/teaching/domains/pixel-event-model.js";
+import { EVENT_SCENARIOS } from "../../src/teaching/domains/pixel-event-scenarios.js";
 import { scenariosForGridFocus, type GridFocus } from "../../src/teaching/domains/pixel-grid-scenarios.js";
 
 const catalogue = JSON.parse(readFileSync(new URL("../../../skill-graphs/data/catalogue.generated.json", import.meta.url), "utf8")) as {
@@ -55,13 +57,18 @@ describe("pixel catalogue crosswalk", () => {
       const segment = generatePixelSegment(row, { segmentId: `pixel-${row.skillId}` });
       if (PENDING_KINDS.includes(row.kind)) expect(segment).toBeNull();
       else {
-        expect(row.kind).toBe("command_grid");
-        expect(scenariosForGridFocus(row.spec.focus as GridFocus).some(s => s.id === row.spec.scenario)).toBe(true);
         expect(isRenderableTeachingSegment(segment), row.skillId).toBe(true);
-        expect(commandGridModelSchema.safeParse(segment?.model).success, row.skillId).toBe(true);
+        if (row.kind === "command_grid") {
+          expect(scenariosForGridFocus(row.spec.focus as GridFocus).some(s => s.id === row.spec.scenario)).toBe(true);
+          expect(commandGridModelSchema.safeParse(segment?.model).success, row.skillId).toBe(true);
+        } else {
+          expect(row.kind).toBe("block_events");
+          expect(EVENT_SCENARIOS.some(s => s.id === row.spec.scenario)).toBe(true);
+          expect(blockEventsModelSchema.safeParse(segment?.model).success, row.skillId).toBe(true);
+        }
       }
     }
-    expect(rows.filter(row => !PENDING_KINDS.includes(row.kind))).toHaveLength(8);
+    expect(rows.filter(row => !PENDING_KINDS.includes(row.kind))).toHaveLength(11);
   });
   it("resolves case-insensitive canonical and universe ids, preferring canonical matches", () => {
     for (const row of PIXEL_TOPIC_MAP) expect(resolvePixelTopic([row.skillId.toUpperCase()])?.skillId).toBe(row.skillId);
@@ -77,7 +84,7 @@ describe("pixel catalogue crosswalk", () => {
     const lesson = { steps: [{ id: "teach", stage: "learn", kind: "teach" }] } as unknown as Lesson;
     for (const row of PIXEL_TOPIC_MAP) {
       const attached = pixelTeachingDomain.attach?.(lesson, { tutorSlug: "pixel", templateId: "test", graphSkillIds: [row.skillId] });
-      if (row.kind === "command_grid") expect(isRenderableTeachingSegment(attached?.steps[0]?.teaching)).toBe(true);
+      if (row.kind && !PENDING_KINDS.includes(row.kind)) expect(isRenderableTeachingSegment(attached?.steps[0]?.teaching)).toBe(true);
       else expect(attached).toBe(lesson);
     }
     expect(pixelTeachingDomain.attach?.(lesson, { tutorSlug: "nova", templateId: "test" })).toBe(lesson);

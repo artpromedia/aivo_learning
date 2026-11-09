@@ -1,7 +1,7 @@
 # PIXEL coding teaching — command-grid checkpoint
 
-**C01 implemented; the remaining thirteen kinds are pending.** All eight C01
-rows generate a schema-checked command-grid teaching cycle on web and native.
+**C01 and C02 implemented; the remaining twelve kinds are pending.** All eight
+C01 rows and all three C02 rows generate schema-checked teaching on both clients.
 This is not completion of the original four-kind batch. Pending topics do not
 receive a generic demo, and existing authored teaching segments are retained.
 
@@ -20,15 +20,16 @@ qualification or completion of the skill's evidence statements. In particular,
 classification, hardware fault diagnosis and project artifacts
 need additional models beyond the four engine primitives here.
 
-Each C01 row identifies a real focus and scenario in `pixel-grid-scenarios.ts`.
+Each C01/C02 row identifies a real focus and scenario in `pixel-grid-scenarios.ts`
+or `pixel-event-scenarios.ts`.
 The other families still use prospective planning specs: their `worked-example`
-scenario does not identify implemented scenario data. Only `command_grid` is
+scenario does not identify implemented scenario data. `command_grid` and `block_events` are
 removed from `PENDING_KINDS`; other kinds generate `null`.
 
 | Family | Kind | Mapped rows | Studio implemented (web/native) | Tested teaching cycle |
 | --- | --- | ---: | --- | --- |
 | C01 | command_grid | 8 | yes / yes | package invariants and web/native guided-flow tests |
-| C02 | block_events | 3 | no / no | no; event engine unit tests only |
+| C02 | block_events | 3 | yes / yes | package invariants and web/native guided-flow tests |
 | C03 | text_trace | 6 | no / no | no; text engine unit tests only |
 | C04 | data_structure | 8 | no / no | no |
 | C05 | algorithm_trace | 7 | no / no | no |
@@ -75,7 +76,9 @@ cannot honestly be scored as one computed studio answer.
   order; handlers run to completion before the next handler. Shared variables
   persist; each handler's trace and outputs are retained. This is a deterministic
   sequential event model, not an implementation of concurrent Scratch actors.
-  Sprite-world actions and conflicting-handler teaching content remain open.
+  C02 fixtures map typed x/y memory updates to a bounded sprite world; concrete
+  state schemas reject off-world sprites. Conflicting concurrent-handler
+  teaching content remains open.
 - `pixel-debug-test.ts`: the same text engine runs each fixture case separately;
   expected and actual outputs are compared without coercion. Runtime and budget
   failures remain failed cases even when the expected output is empty. Each
@@ -93,7 +96,8 @@ only on wrong choices, key-beat explanation, distinct fresh content and answer,
 unique beat ids, and themes with a unique plain variant. Each concrete model
 must provide a choice-state safety predicate. Factory tests use a synthetic
 fixture; **they do not qualify actual teaching content**. Each implemented kind
-requires a concrete schema; C01 registers `commandGridModelSchema`.
+requires a concrete schema; C01 registers `commandGridModelSchema` and C02
+registers `blockEventsModelSchema`.
 
 ## C01 implementation and limits
 
@@ -135,13 +139,37 @@ early-grade sentences. This lint is a starting point, not a pedagogy rubric.
 Browser/device visual layout, screen-reader navigation and live lesson journeys
 have not been manually verified at this checkpoint.
 
-## Open frontend work outside this C01 handoff
+## C02 implementation and limits
+
+All three rows have concrete focuses: running the whole repeat, waiting for the
+matching trigger/choosing a branch, and reusing a handler without resetting its
+memory. Six scenarios define typed initial memory, sprite-world dimensions,
+event hats, repeat/if bodies and ordered trigger fixtures. Every model executes
+start followed by two taps; both paths of the conditional are demonstrated in
+the trigger focus. A trigger is recorded by the dispatch engine, not guessed
+from a UI animation.
+
+The state derives the block listing/current pointer, sprite/square labels,
+memory table, cumulative output console and event/variable trace. Task states
+show initial memory and the trigger list but no future trace or output. Tasks
+use engine-run counterfactuals for named misconceptions: one repeat only, one
+extra repeat, firing before a trigger, and resetting per event. The claim and
+before/after reteach check memory at the next tap. Guided/fresh worlds, starting
+memory and answers differ. Avoidance rejects exposed stars values, including
+intermediate trace values, and fails closed when fixtures are exhausted.
+
+Both clients reuse the unscored teaching player with a dedicated event-state
+renderer. The C02 package checks and all three focus flows pass on web/native;
+the full-script dump now contains eleven implemented topics. New event chrome
+is translated in all 20 catalogs. Visual/device verification is still pending.
+
+## Open frontend work outside the implemented kinds
 
 Owner: **PIXEL frontend implementation**; these are unfinished work, not external
 blockers.
 
-1. Author concrete schemas and row-specific generators for C02–C14. The original
-   batch also needs C02, C03 and C06 completed end-to-end.
+1. Author concrete schemas and row-specific generators for C03–C14. The original
+   batch still needs C03 and C06 completed end-to-end.
 2. Prefer real structured lesson content when an explicit supported contract exists;
    `structuredPixelSpec` currently returns `null`.
 3. Register remaining schemas and remove a pending kind only when both clients
@@ -188,6 +216,6 @@ git diff --check
 ```
 
 Package checks cover catalogue integrity, pending fallback, interpreter behavior,
-schema invariants and C01 generation/avoidance/copy. Component tests cover C01
-rendering and its full unscored cycle for all seven focuses. No app-root, browser,
+schema invariants and C01/C02 generation/avoidance/copy. Component tests cover
+both kinds and their full unscored cycles for all ten focuses. No app-root, browser,
 iOS/Android visual, service journey or live-content qualification is claimed.

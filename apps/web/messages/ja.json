@@ -3684,7 +3684,16 @@
           "current": "今のカード：{number}",
           "plainVersion": "標準の表示にする",
           "themedVersion": "好きなテーマにする",
-          "blocked": "進めません"
+          "blocked": "進めません",
+          "spriteWorld": "キャラクターの世界",
+          "sprite": "キャラクター",
+          "blocks": "プログラムのブロック",
+          "triggers": "きっかけの一覧",
+          "memory": "メモリーの箱",
+          "eventTrace": "イベントと変数の記録",
+          "event": "イベント",
+          "console": "出力の画面",
+          "currentBlock": "今のブロック：{line}"
         },
         "forge": {},
         "muse": {},

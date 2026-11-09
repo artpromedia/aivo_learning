@@ -4,7 +4,8 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { useMediaFlag } from "@/hooks/useMediaFlag";
 import type { TeachingStudioProps } from "../../TeachingStudio";
-import { PixelStateView, type PixelDisplayModel } from "./PixelStateView";
+import { PixelStateView, type PixelDisplayModel, type PixelState } from "./PixelStateView";
+import { PixelEventStateView, type PixelEventState } from "./PixelEventStateView";
 
 type Stage = "model" | "guided" | "misconception" | "reteach" | "fresh" | "done";
 const stages: Stage[] = ["model", "guided", "misconception", "reteach", "fresh", "done"];
@@ -13,7 +14,7 @@ export function PixelStudio(props: TeachingStudioProps) {
 }
 function CommandGridStudio({ segment, tutor, interestSlug, largeText, reducedMotion, awaitingNext, cursorKey, onSpeak, onDone }: TeachingStudioProps) {
   const t = useTranslations("learner.lesson.teaching"), s = useTranslations("learner.lesson.teaching.domains.pixel");
-  const model = segment.model as unknown as PixelDisplayModel;
+  const model = segment.model as unknown as PixelDisplayModel<PixelState | PixelEventState>;
   const [cursor, setCursor] = React.useState<{ stage: Stage; beat: number; plain: boolean }>(() => {
     try {
       const saved = JSON.parse(cursorKey ? window.sessionStorage.getItem(cursorKey) ?? "null" : "null");
@@ -28,6 +29,7 @@ function CommandGridStudio({ segment, tutor, interestSlug, largeText, reducedMot
   const variant = model.themes?.find(v => v.variant === interestSlug && v.variant !== "plain");
   const theme = cursor.plain ? undefined : variant;
   const realize = (text: string) => Object.entries(theme?.nouns ?? {}).reduce((out, [from, to]) => out.split(from).join(to), text);
+  const stateView = (state: PixelState | PixelEventState) => "world" in state ? <PixelEventStateView state={state} /> : <PixelStateView state={state} />;
   const move = (stage: Stage, beat = 0) => { setCursor(c => ({ ...c, stage, beat })); setPick(null); setClaim(null); setPlaying(false); };
   const beats = cursor.stage === "reteach" ? model.misconception.reteach : model.beats;
   const inPlayer = cursor.stage === "model" || cursor.stage === "reteach", beat = beats[cursor.beat]!;
@@ -41,8 +43,8 @@ function CommandGridStudio({ segment, tutor, interestSlug, largeText, reducedMot
   return <section className={`min-w-0 space-y-4 ${largeText ? "text-lg" : "text-base"}`} data-testid="teaching-studio" data-stage={cursor.stage}>
     <h3 className="font-bold">{t("tutorShowing", { tutor: tutor.name })} · {realize(model.construct)}</h3>
     {variant && button(s(cursor.plain ? "themedVersion" : "plainVersion"), () => setCursor(c => ({ ...c, plain: !c.plain })), "teaching-use-plain")}
-    {showAll ? <><ol className="space-y-4" data-testid="teaching-static">{[...model.beats, ...model.misconception.reteach].map(b => <li key={b.id}><PixelStateView state={b.state} /><p>{realize(b.caption)}</p>{b.why && <p>{t("why", { text: realize(b.why) })}</p>}</li>)}</ol>{button(t("backToPlayer"), () => setShowAll(false))}</> : inPlayer ? <>
-      <PixelStateView state={beat.state} /><p aria-live="polite" data-testid="teaching-caption">{realize(beat.caption)}</p>{beat.why && <p>{t("why", { text: realize(beat.why) })}</p>}
+    {showAll ? <><ol className="space-y-4" data-testid="teaching-static">{[...model.beats, ...model.misconception.reteach].map(b => <li key={b.id}>{stateView(b.state)}<p>{realize(b.caption)}</p>{b.why && <p>{t("why", { text: realize(b.why) })}</p>}</li>)}</ol>{button(t("backToPlayer"), () => setShowAll(false))}</> : inPlayer ? <>
+      {stateView(beat.state)}<p aria-live="polite" data-testid="teaching-caption">{realize(beat.caption)}</p>{beat.why && <p>{t("why", { text: realize(beat.why) })}</p>}
       <p>{t("stepOf", { current: cursor.beat + 1, total: beats.length })}</p><div className="flex flex-wrap gap-2">
         {button(t("back"), () => move(cursor.stage, cursor.beat - 1), undefined, cursor.beat === 0)}
         {button(t("replay"), () => move(cursor.stage))}
@@ -54,11 +56,11 @@ function CommandGridStudio({ segment, tutor, interestSlug, largeText, reducedMot
       </div>
     </> : cursor.stage === "guided" || cursor.stage === "fresh" ? (() => {
       const task = cursor.stage === "guided" ? model.guided : model.misconception.fresh, right = pick === task.correct;
-      return <><p>{realize(task.prompt)}</p><PixelStateView state={task.state} /><div className="grid min-w-0 gap-2">{task.choices.map((c, i) => <React.Fragment key={i}>{button(c.label, () => setPick(i), `teaching-choice-${i}`, right)}</React.Fragment>)}</div>
+      return <><p>{realize(task.prompt)}</p>{stateView(task.state)}<div className="grid min-w-0 gap-2">{task.choices.map((c, i) => <React.Fragment key={i}>{button(c.label, () => setPick(i), `teaching-choice-${i}`, right)}</React.Fragment>)}</div>
         {pick !== null && <p role="status" data-testid={right ? "teaching-guided-right" : "teaching-hint"}>{realize(right ? task.right : `${task.choices[pick]!.feedback} ${task.hints[0]}`)} {right && t("practiceNote")}</p>}
         {button(t("next"), () => move(cursor.stage === "guided" ? "misconception" : "done"), "teaching-guided-next", !right)}</>;
     })() : cursor.stage === "misconception" ? <>
-      <p>{realize(model.misconception.prompt)}</p><PixelStateView state={model.misconception.state} /><div className="flex flex-wrap gap-2">{button(t("yesItIs"), () => setClaim(true), "teaching-claim-yes")}{button(t("noItIsNot"), () => setClaim(false), "teaching-claim-no")}</div>
+      <p>{realize(model.misconception.prompt)}</p>{stateView(model.misconception.state)}<div className="flex flex-wrap gap-2">{button(t("yesItIs"), () => setClaim(true), "teaching-claim-yes")}{button(t("noItIsNot"), () => setClaim(false), "teaching-claim-no")}</div>
       {claim !== null && <p role="status">{realize(claim ? model.misconception.feedbackYes : model.misconception.feedbackNo)}</p>}{button(t("showWhy"), () => move("reteach"), "teaching-reteach", claim === null)}
     </> : <><p>{t("doneNote")}</p>{button(t("readyToPractice"), () => { if (!done.current && !awaitingNext) { done.current = true; onDone(); } }, "teaching-done", awaitingNext)}{button(t("watchAgain"), () => { done.current = false; move("model"); })}</>}
   </section>;
