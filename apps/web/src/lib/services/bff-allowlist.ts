@@ -968,6 +968,12 @@ export const MANUAL_REVIEW: ManualReviewEntry[] = [
     note: "activateFreePlan() POSTs each path in a loop.",
   },
   {
+    file: "apps/web/src/lib/api/signupPlan.ts",
+    expr: "\"/api/bff/billing/api/billing/checkout/session\"",
+    covers: ["POST billing /api/billing/checkout/session"],
+    note: "startSignupCheckout() POSTs each path in a loop, billing-svc first.",
+  },
+  {
     file: "apps/web/src/lib/offline/offlineOutbox.ts",
     expr: "`/api/bff/learning/api/learning/lesson-shell/${encodeURIComponent(sessionId)}/complete`",
     covers: ["POST learning /api/learning/lesson-shell/:param/complete"],
