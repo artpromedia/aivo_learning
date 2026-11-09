@@ -7,6 +7,7 @@ import {
   type TeachingShellEventType,
   type TeachingVariantSelection,
 } from "@aivo/lesson-shell/client";
+import { TeachingTelemetryProvider } from "./TeachingTelemetry";
 
 /**
  * teaching-runtime/v1 bridge between the teaching-segment studios and the
@@ -115,8 +116,6 @@ export function ServerCursorBridge({
       if (last && now.variant && last.variant && now.variant !== last.variant && VARIANTS.has(now.variant)) {
         emit("teaching_variant_chosen", stepId, { ...seg, variantId: now.variant });
       }
-      if (now.reteach && !last?.reteach) emit("teaching_reteach_viewed", stepId, { ...seg });
-      if (now.skipped && !last?.skipped) emit("teaching_skipped", stepId, { ...seg, ...(now.stage ? { stage: now.stage } : {}) });
       last = now;
     };
     const id = window.setInterval(tick, SYNC_MS);
@@ -126,5 +125,5 @@ export function ServerCursorBridge({
     };
   }, [cursorKey, stepId, segmentId]);
 
-  return <>{children}</>;
+  return <TeachingTelemetryProvider stepId={stepId} onTeachingEvent={onTeachingEvent}>{children}</TeachingTelemetryProvider>;
 }

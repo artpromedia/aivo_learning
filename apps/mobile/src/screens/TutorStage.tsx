@@ -169,6 +169,7 @@ export function TutorStage() {
   // the SERVER validates the plan is ACTIVE (404/409 surface honestly).
   const holidayPlanItemId = intent?.query?.holidayItem || undefined;
   const t = useTranslations("learner.lesson");
+  const tTeachingRuntime = useTranslations("teachingRuntime");
   const td03 = useTranslations("redteamD03");
   const te = useTranslations("redteamD03Engagement");
   const tRoot = useTranslations();
@@ -205,13 +206,6 @@ export function TutorStage() {
   // teaching-segment/v1 picture: the usable profile interest, read only on a
   // KNOWN resolution and fail-closed to plain (web parity).
   const [teachingInterest, setTeachingInterest] = React.useState<string | null>(null);
-  React.useEffect(() => {
-    if (resolution.state !== "known") { setTeachingInterest(null); return; }
-    let live = true;
-    void readUsableTheme().then((theme) => { if (live) setTeachingInterest(theme?.slug ?? null); });
-    return () => { live = false; };
-  }, [resolution.state, learnerId]);
-
   // Writes whose delivery died on the NETWORK (mirrored below): they mean our
   // API is unreachable — the native equivalent of "offline", and the only
   // connectivity signal this app has (no NetInfo dependency). P04: a queued
@@ -286,6 +280,16 @@ export function TutorStage() {
     engagementAccountId: currentDurableAccount() ?? "",
     engagementTenantId: currentUser?.tenantId,
   });
+  const serverRealizedTeaching = Boolean(session.lesson?.teaching?.realization);
+  React.useEffect(() => {
+    if (resolution.state !== "known" || session.status !== "inStep" || serverRealizedTeaching) {
+      setTeachingInterest(null);
+      return;
+    }
+    let live = true;
+    void readUsableTheme().then((theme) => { if (live) setTeachingInterest(theme?.slug ?? null); });
+    return () => { live = false; };
+  }, [resolution.state, learnerId, serverRealizedTeaching, session.status]);
   const engagementStatusKey = {
     idle: null,
     queued: "savedWillSync",
@@ -667,7 +671,19 @@ export function TutorStage() {
     // the shared learner.lesson.session.error.* catalog, web parity.
     // D05: a 409 entry resolution gets its own banner — restart lands on the
     // server's currentVersion, never a guess.
-    if (session.entryError) {
+    if (session.resumeUnavailable) {
+      body = (
+        <View style={s.gate} testID="resume-unavailable">
+          <Text style={s.gateTitle}>{tTeachingRuntime("resumeUnavailable.title")}</Text>
+          <Text style={s.gateBody}>{tTeachingRuntime(`resumeUnavailable.reason.${session.resumeUnavailable.reason}`)}</Text>
+          <ScanTarget onActivate={() => session.start({ startFresh: true })} label={tTeachingRuntime("resumeUnavailable.startFresh")} radius={RADIUS.md}>
+            <Pressable onPress={() => session.start({ startFresh: true })} accessibilityRole="button" style={s.gateBtn}>
+              <Text style={s.gateBtnText}>{tTeachingRuntime("resumeUnavailable.startFresh")}</Text>
+            </Pressable>
+          </ScanTarget>
+        </View>
+      );
+    } else if (session.entryError) {
       body = (
         <AssignmentChangedBanner
           error={session.entryError}
@@ -1034,6 +1050,11 @@ export function TutorStage() {
     const activity = (
       <>
       {domainPanel}
+      {session.resumeOutcome?.status === "not_resumed" ? (
+        <Text accessibilityRole="alert" testID="resume-not-resumed" style={s.gateBody}>
+          {tTeachingRuntime("resumeOutcomeNotResumed")}
+        </Text>
+      ) : null}
       {/* task-support@v1 §16: the surface IS the activity; "Got it" would record it as not attempted. */}
       {isTaskSupportSchema(step.domainTask?.schema) ? null : (
       <StepActivity

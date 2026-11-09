@@ -1,4 +1,20 @@
 {
+  "teachingRuntime": {
+    "pictureChosenForYou": "Une image a été choisie pour toi.",
+    "resumeOutcomeNotResumed": "Nous n’avons pas pu reprendre cette leçon ; une nouvelle leçon est prête.",
+    "resumeUnavailable": {
+      "title": "Cette leçon ne peut pas être reprise.",
+      "startFresh": "Commencer une nouvelle leçon",
+      "reason": {
+        "not_found": "Nous n’avons pas trouvé cette leçon enregistrée.",
+        "completed": "Cette leçon est déjà terminée.",
+        "expired": "Cette leçon enregistrée a expiré.",
+        "ended": "Cette leçon est terminée.",
+        "different_tutor": "Cette leçon appartient à un autre tuteur.",
+        "different_mode": "Cette leçon a commencé dans un autre mode."
+      }
+    }
+  },
   "tutorAvailability": {
     "available": "Prêt à apprendre",
     "locked_by_plan": "Demande à un adulte de déverrouiller",
@@ -9350,6 +9366,7 @@
       "learnerJourney": "Parcours de l’apprenant",
       "notRun": "Non exécuté",
       "blockedBackend": "Bloqué : lancement de leçon serveur requis",
+      "serverProgramGatedOff": "Programme pédagogique serveur non activé",
       "unavailable": "Impossible de générer un segment pédagogique pour ce sujet."
     },
     "assistant": {

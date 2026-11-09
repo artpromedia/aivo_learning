@@ -1,10 +1,31 @@
 "use client";
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { aacMessage, type AacState } from "../../../../../../../../../packages/lesson-shell/src/teaching/domains/echo-engine";
-import { directionAction, directionMessage, directionResult, sentenceMessage, listeningEvidence, listeningMessage, type EchoLanguageState } from "../../../../../../../../../packages/lesson-shell/src/teaching/domains/echo-language-engine";
-import { conversationTurn, conversationMessage, storyPlan, storyMessage } from "../../../../../../../../../packages/lesson-shell/src/teaching/domains/echo-discourse-engine";
-import { ECHO_REVIEWED_WORDS, soundPositions, soundDifference, soundMessage, contourPlan, contourGroups, contourMessage, composerPreview, composerMissing, composerPrivate } from "../../../../../../../../../packages/lesson-shell/src/teaching/domains/echo-awareness-engine";
+import {
+  aacMessage,
+  directionAction,
+  directionMessage,
+  directionResult,
+  sentenceMessage,
+  listeningEvidence,
+  listeningMessage,
+  conversationTurn,
+  conversationMessage,
+  storyPlan,
+  storyMessage,
+  ECHO_REVIEWED_WORDS,
+  soundPositions,
+  soundDifference,
+  soundMessage,
+  contourPlan,
+  contourGroups,
+  contourMessage,
+  composerPreview,
+  composerMissing,
+  composerPrivate,
+  type AacState,
+  type EchoLanguageState,
+} from "@aivo/lesson-shell/client";
 
 export function EchoSceneView({ state, onPick }: { state: AacState | EchoLanguageState; onPick?: (id: string) => void }) {
   const t = useTranslations("learner.lesson.teaching.domains.echo");

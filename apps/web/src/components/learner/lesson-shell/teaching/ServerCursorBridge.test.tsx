@@ -87,13 +87,13 @@ describe("ServerCursorBridge", () => {
     window.sessionStorage.setItem(KEY, JSON.stringify({ stage: "guided", beat: 3, variant: "plain", assistance: { reteach: true, skipped: false } }));
     act(() => { vi.advanceTimersByTime(2000); });
     const types = onEvent.mock.calls.map((c) => c[0]);
-    expect(types).toEqual(["teaching_cursor", "teaching_variant_chosen", "teaching_reteach_viewed"]);
+    expect(types).toEqual(["teaching_cursor", "teaching_variant_chosen"]);
     expect(onEvent.mock.calls[0]).toEqual(["teaching_cursor", "n4", { segmentId: "seg", stage: "guided", beat: 3, variant: "plain" }]);
     expect(onEvent.mock.calls[1]).toEqual(["teaching_variant_chosen", "n4", { segmentId: "seg", variantId: "plain" }]);
 
     window.sessionStorage.setItem(KEY, JSON.stringify({ stage: "done", beat: 0, variant: "plain", assistance: { reteach: true, skipped: true } }));
     act(() => root.unmount());
-    expect(onEvent.mock.calls.map((c) => c[0]).slice(3)).toEqual(["teaching_cursor", "teaching_skipped"]);
+    expect(onEvent.mock.calls.map((c) => c[0]).slice(2)).toEqual(["teaching_cursor"]);
     root = createRoot(container);
   });
 });

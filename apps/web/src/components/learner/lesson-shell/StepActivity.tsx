@@ -108,6 +108,8 @@ export interface StepActivityProps {
   hostPending?: boolean;
   /** Teach steps: the learner's usable profile-interest slug (null = none / not read). */
   teachingInterest?: string | null;
+  /** Server-realized lessons own their picture choice. */
+  hidePicturePicker?: boolean;
   /** teaching-runtime/v1: the server's picture, demonstration cursor and help history. */
   teaching?: TeachingWire | null;
   /** teaching-runtime/v1: record an unscored teaching event (cursor, picture, help, speak reveal). */
@@ -152,6 +154,7 @@ export function StepActivity({
   hostUnavailable,
   hostPending,
   teachingInterest,
+  hidePicturePicker,
   teaching,
   onTeachingEvent,
   reducedMotion,
@@ -231,6 +234,7 @@ export function StepActivity({
             segment={step.teaching}
             tutor={tutor}
             interestSlug={interestSlug}
+            allowPictureChange={!hidePicturePicker}
             largeText={largeText}
             reducedMotion={!!reducedMotion || !!renderProfile?.reducedMotion}
             awaitingNext={awaitingNext}

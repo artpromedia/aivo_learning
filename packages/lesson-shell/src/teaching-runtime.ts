@@ -85,6 +85,56 @@ export const TEACHING_SHELL_EVENT_TYPES = [
   "speak_model_revealed",
 ] as const;
 export type TeachingShellEventType = (typeof TEACHING_SHELL_EVENT_TYPES)[number];
+
+export interface TeachingBeatViewedPayload {
+  segmentId: string;
+  beat: number;
+  beatId?: string;
+  stage?: string;
+}
+
+export interface TeachingGuidedAttemptPayload {
+  segmentId: string;
+  taskId?: string;
+  pickedCount: number;
+  correct: boolean;
+  hintIndex?: number;
+}
+
+export interface TeachingMisconceptionAnsweredPayload {
+  segmentId: string;
+  claimId?: string;
+  correct?: boolean;
+}
+
+export interface TeachingReteachViewedPayload {
+  segmentId: string;
+  taskId?: string;
+}
+
+export interface TeachingSkippedPayload {
+  segmentId: string;
+  stage?: string;
+}
+
+export interface TeachingCursorPayload {
+  segmentId: string;
+  stage: string;
+  beat: number;
+  variant?: TeachingVariantId;
+}
+
+export interface TeachingEventPayloadMap {
+  teaching_beat_viewed: TeachingBeatViewedPayload;
+  teaching_guided_attempt: TeachingGuidedAttemptPayload;
+  teaching_misconception_answered: TeachingMisconceptionAnsweredPayload;
+  teaching_reteach_viewed: TeachingReteachViewedPayload;
+  teaching_skipped: TeachingSkippedPayload;
+  teaching_cursor: TeachingCursorPayload;
+}
+
+export type TeachingTelemetryEventType = keyof TeachingEventPayloadMap;
+
 const TEACHING_EVENT_SET: ReadonlySet<string> = new Set(TEACHING_SHELL_EVENT_TYPES);
 export function isTeachingShellEventType(t: unknown): t is TeachingShellEventType {
   return typeof t === "string" && TEACHING_EVENT_SET.has(t);
