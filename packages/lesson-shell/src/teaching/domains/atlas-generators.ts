@@ -27,6 +27,7 @@ export function atlasCopy(segment: AtlasTeachingSegment): string[] {
 }
 export function atlasStateAnchor(kind: AtlasModelKind, state: AtlasState): string {
   switch (kind) {
+    case "atlas_place_sort": { const s = state as AtlasStates["atlas_place_sort"]; return s.cards.find(c => c.id === s.target)!.label; }
     case "atlas_grid_map": { const s = state as AtlasStates["atlas_grid_map"]; return s.features.find(f => f.id === s.to)!.name; }
     case "atlas_route": { const s = state as AtlasStates["atlas_route"]; return s.nodes.find(f => f.id === s.from)!.name; }
     case "atlas_lat_long": return (state as AtlasStates["atlas_lat_long"]).points[1]!.name;
@@ -49,7 +50,7 @@ function buildSegment(spec: AtlasTopicSpec, states: [AtlasState, AtlasState, Atl
   };
   const g = guided("guided", guidedState), f = guided("fresh", freshState), wrong = atlasMisconceptions(spec.kind, demo)[0];
   if (!g || !f || !wrong) return null;
-  const explanation = `${copy.captions[2]} ${copy.captions[3]}`;
+  const explanation = `${copy.why} ${copy.captions[2]} ${copy.captions[3]}`;
   const preferredView = ["atlas_route", "atlas_flow_chain", "atlas_elevation"].includes(spec.kind) ? "steps" : "table";
   const view = demo.view === preferredView ? (preferredView === "steps" ? "table" : "steps") : preferredView;
   const alternate = { ...demo, view } as AtlasState;
@@ -58,9 +59,9 @@ function buildSegment(spec: AtlasTopicSpec, states: [AtlasState, AtlasState, Atl
     beats: copy.captions.map((caption, i) => ({ id: ["show", "tool", "step", "key"][i]!, caption, ...(i === 2 ? { why: copy.why } : {}), state: demo })),
     guided: g, misconception: {
       id: wrong.misconceptionId,
-      prompt: `Sam studies ${atlasStateAnchor(spec.kind, demo)} and says “${wrong.label}”. “${wrong.reasoning}” Do you agree?`,
+      prompt: `Sam says, “${wrong.label}. ${wrong.reasoning}” Check ${atlasStateAnchor(spec.kind, demo)}. Do you agree?`,
       state: demo, claim: wrong.label, claimHolds: atlasAnswer(spec.kind, demo) === wrong.label,
-      feedbackYes: `Not here. ${explanation}`, feedbackNo: `Sam's claim does not hold. ${explanation}`,
+      feedbackYes: explanation, feedbackNo: explanation,
       reteach: copy.rows.length <= 2
         ? [{ id: "alternate-read", caption: copy.rows.join("; ") + ".", why: copy.why, state: alternate }]
         : [{ id: "alternate-read", caption: copy.rows.slice(0, 2).join("; ") + ".", state: alternate }, { id: "alternate-work", caption: copy.rows.slice(2, 4).join("; ") + ".", why: copy.why, state: alternate }],

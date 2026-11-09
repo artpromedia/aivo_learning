@@ -4,6 +4,7 @@ import { ATLAS_MODEL_KINDS, atlasAnswer, atlasCopy, atlasExample, atlasGuidedCho
 export const ATLAS_BANNED_PHRASES = ["this model gives", "the result is", "a reader claims", "fits this model", "fit this model", "read the same values as a table"];
 
 function stateTokens(state: AtlasState): string[] {
+  if ("cards" in state) return [state.setting, ...state.cards.map(c => c.label)];
   if ("features" in state) return state.features.flatMap(f => [f.name, f.symbol, gridRef(f)]);
   if ("edges" in state) return state.nodes.map(n => n.name);
   if ("points" in state) return state.points.map(p => p.name);
@@ -40,6 +41,9 @@ export function assertAtlasQuality(spec: AtlasTopicSpec) {
     for (const hint of g.hints) expect(hint).not.toContain(g.choices[g.correct]!.label);
   }
   expect(m.misconception.prompt).toContain("Sam");
+  expect(m.misconception.prompt).not.toMatch(/Sam studies|\bI (?:used|added|ignored|assumed|chose|gave|treated|decided|kept|selected|compared|averaged|matched|multiplied|stopped)\b/);
+  expect(m.misconception.feedbackYes).not.toMatch(/^Not here\./);
+  expect(m.misconception.feedbackNo).not.toMatch(/^Sam's claim does not hold\./);
   expect(stateTokens(m.misconception.state).some(t => m.misconception.prompt.includes(t))).toBe(true);
   expect(m.misconception.prompt).toContain(atlasMisconceptions(spec.kind, m.misconception.state)[0]!.reasoning);
   for (const beat of m.misconception.reteach) {

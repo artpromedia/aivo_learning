@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { atlasPlaceSortStateSchema, placeSortAnswer } from "./atlas-place-sort.js";
 
 const text = z.string().min(1).max(60);
 const num = z.number().finite();
@@ -12,6 +13,7 @@ export const ATLAS_SYMBOL_MARKS: Record<(typeof ATLAS_SYMBOLS)[number], string> 
   farm: "striped yellow square", library: "purple triangle", station: "black rectangle", bridge: "grey double line",
 };
 const baseStateSchemas = {
+  atlas_place_sort: atlasPlaceSortStateSchema,
   atlas_grid_map: z.object({ cols: z.number().int().min(3).max(10), rows: z.number().int().min(3).max(10), features: z.array(point.extend({ symbol: z.enum(ATLAS_SYMBOLS) }).strict()).min(2), northDegrees: z.union([z.literal(0), z.literal(90), z.literal(180), z.literal(270)]), kmPerCell: positive, focus: z.enum(["position_words", "map_key", "grid_reference", "cardinal_direction", "intermediate_direction", "scale_distance", "land_water", "relative_absolute"]), from: text, to: text }).strict(),
   atlas_route: z.object({ nodes: z.array(point).min(2), edges: z.array(z.object({ from: text, to: text, km: positive, minutes: positive, stepFree: z.boolean() }).strict()), focus: z.enum(["shortest_by_distance", "fewest_stops", "fastest", "accessible_route", "turn_sequence", "network_connectivity"]), from: text, to: text, removedEdge: z.number().int().nonnegative().optional() }).strict(),
   atlas_lat_long: z.object({ step: z.union([z.literal(15), z.literal(30)]), points: z.array(z.object({ id: text, name: text, lat: num.min(-90).max(90), lon: num.min(-180).max(180) }).strict()).min(2), focus: z.enum(["hemisphere", "locate_point", "lat_difference", "time_zone", "projection_stretch"]), from: text, to: text }).strict(),
@@ -31,6 +33,7 @@ function withView<T extends z.ZodRawShape>(schema: z.ZodObject<T, "strict">) {
   return schema.extend({ view: z.enum(["map", "table", "steps"]).optional() });
 }
 export const atlasStateSchemas = {
+  atlas_place_sort: withView(baseStateSchemas.atlas_place_sort),
   atlas_grid_map: withView(baseStateSchemas.atlas_grid_map).extend({
     positionRelation: z.enum(["direction", "next_to", "between"]).optional(), between: text.optional(),
     landWaterQuestion: z.enum(["classify", "identify_water"]).optional(),
@@ -121,6 +124,7 @@ export function demandExceeds(s: AtlasStates["atlas_decision_matrix"]): number |
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 export function atlasAnswer<K extends AtlasModelKind>(kind: K, state: AtlasStates[K]): string {
   switch (kind) {
+    case "atlas_place_sort": return placeSortAnswer(state as AtlasStates["atlas_place_sort"]);
     case "atlas_grid_map": { const s = state as AtlasStates["atlas_grid_map"]; const a = s.features.find(f => f.id === s.from)!; const b = s.features.find(f => f.id === s.to)!; switch (s.focus) { case "position_words": return positionWord(a, b, s.positionRelation, s.features.find(f => f.id === s.between)); case "map_key": return keyLookup(b.symbol); case "grid_reference": case "relative_absolute": return gridRef(b); case "cardinal_direction": case "intermediate_direction": return compassDirection(a, b, s.northDegrees, s.focus === "intermediate_direction"); case "scale_distance": return `${mapDistance(a, b, s.kmPerCell)} km`; case "land_water": return s.landWaterQuestion === "identify_water" ? s.features.find(f => ["river", "lake"].includes(f.symbol))?.name ?? "none" : ["river", "lake"].includes(b.symbol) ? "water" : "land"; } }
     case "atlas_route": { const s = state as AtlasStates["atlas_route"]; const p = routePath(s); if (s.focus === "network_connectivity") return p ? "still connected" : "disconnected"; if (!p) return "no route"; if (s.focus === "fewest_stops") return `${p.stops} links`; if (s.focus === "fastest") return `${p.minutes} minutes`; if (s.focus === "turn_sequence") return routeTurns(s, p.path).join(" → ") || "straight ahead"; return `${p.distance} km`; }
     case "atlas_lat_long": { const s = state as AtlasStates["atlas_lat_long"]; const a = s.points.find(p => p.id === s.from)!; const b = s.points.find(p => p.id === s.to)!; switch (s.focus) { case "hemisphere": return `${b.lat === 0 ? "equator" : b.lat > 0 ? "north" : "south"}, ${b.lon === 0 ? "prime meridian" : b.lon > 0 ? "east" : "west"}`; case "locate_point": return `${Math.abs(b.lat)}° ${b.lat < 0 ? "S" : "N"}, ${Math.abs(b.lon)}° ${b.lon < 0 ? "W" : "E"}`; case "lat_difference": return `${Math.abs(b.lat - a.lat)}°`; case "time_zone": return `${(b.lon - a.lon) / 15} hours`; case "projection_stretch": return projectionStretch(b.lat) ? `${projectionStretch(b.lat)!.area} times the area` : "cannot map the pole"; } }

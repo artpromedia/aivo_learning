@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { placeSortErrors } from "./atlas-place-sort.js";
 import { ATLAS_MODEL_KINDS, atlasAnswer, atlasStateSchemas, type AtlasModelKind, type AtlasStates, type AtlasFamilyId } from "./atlas-engines.js";
 
 export function atlasStateErrors<K extends AtlasModelKind>(kind: K, state: AtlasStates[K]): string[] {
@@ -6,6 +7,7 @@ export function atlasStateErrors<K extends AtlasModelKind>(kind: K, state: Atlas
   const unique = (ids: string[]) => new Set(ids).size === ids.length;
   const refs = (ids: string[], ...values: string[]) => unique(ids) && values.every(id => ids.includes(id));
   switch (kind) {
+    case "atlas_place_sort": errors.push(...placeSortErrors(state as AtlasStates["atlas_place_sort"])); break;
     case "atlas_grid_map": { const s = state as AtlasStates["atlas_grid_map"]; if (!refs(s.features.map(f => f.id), s.from, s.to) || s.from === s.to || s.features.some(f => f.col >= s.cols || f.row >= s.rows)) errors.push("Invalid grid references"); if (s.positionRelation === "between" && (!s.between || !refs(s.features.map(f => f.id), s.between) || s.between === s.from || s.between === s.to)) errors.push("Between needs a distinct third reference place"); if (s.landWaterQuestion === "identify_water" && s.features.filter(f => ["river", "lake"].includes(f.symbol)).length !== 1) errors.push("Identify-water question needs exactly one water feature"); break; }
     case "atlas_route": { const s = state as AtlasStates["atlas_route"]; if (!refs(s.nodes.map(n => n.id), s.from, s.to, ...s.edges.flatMap(e => [e.from, e.to])) || s.from === s.to || s.removedEdge !== undefined && s.removedEdge >= s.edges.length) errors.push("Invalid network references"); break; }
     case "atlas_lat_long": { const s = state as AtlasStates["atlas_lat_long"]; if (!refs(s.points.map(p => p.id), s.from, s.to) || s.from === s.to || s.points.some(p => p.lat % s.step || p.lon % s.step)) errors.push("Point is not on the graticule"); break; }
@@ -30,7 +32,8 @@ export type AtlasTeachingSegment = { version: "teaching-segment/v1"; segmentId: 
 
 /** Only these focuses have two natural engine answer categories. */
 export function atlasHasBinaryAnswers(state: AtlasStates[AtlasModelKind]): boolean {
-  return ["network_connectivity", "erosion_deposition", "push_pull_sort", "loop_check", "chokepoint", "hazard_vs_disaster"].includes(state.focus)
+  return "cards" in state && state.rule.mode === "classify" && state.rule.categories.length === 2
+    || ["network_connectivity", "erosion_deposition", "push_pull_sort", "loop_check", "chokepoint", "hazard_vs_disaster"].includes(state.focus)
     || state.focus === "land_water" && "features" in state && state.landWaterQuestion !== "identify_water"
     || state.focus === "claim_uniform" && "regions" in state && state.uniformQuestion !== "counterexample"
     || state.focus === "position_words" && "positionRelation" in state && ["next_to", "between"].includes(state.positionRelation ?? "");

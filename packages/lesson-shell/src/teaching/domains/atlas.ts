@@ -15,6 +15,9 @@ export * from "./atlas-reasoning.js";
 export * from "./atlas-scenarios.js";
 export * from "./atlas-lessons.js";
 export * from "./atlas-misconceptions.js";
+export * from "./atlas-place-sort.js";
+export * from "./atlas-place-sort-examples.js";
+export * from "./atlas-place-sort-misconceptions.js";
 
 export function atlasScoredAnswerTokens(lesson: Lesson): ReadonlySet<string> {
   const tokens = new Set<string>();

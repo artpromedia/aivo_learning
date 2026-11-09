@@ -5,14 +5,14 @@ import { isRenderableTeachingSegment, teachingSegmentSchema } from "../../src/te
 import type { Lesson } from "../../src/types.js";
 
 const specs: AtlasTopicSpec[] = ATLAS_MODEL_KINDS.map(kind => {
-  const state = atlasExample(kind, kind === "atlas_grid_map" ? "scale_distance" : kind === "atlas_route" ? "shortest_by_distance" : kind === "atlas_lat_long" ? "lat_difference" : kind === "atlas_climate_chart" ? "annual_range" : kind === "atlas_elevation" ? "total_climb" : kind === "atlas_data_layers" ? "overlay_all_pass" : kind === "atlas_population" ? "growth_rate" : kind === "atlas_flow_chain" ? "disruption_effects" : kind === "atlas_region_compare" ? "claim_uniform" : "weighted_total");
+  const state = atlasExample(kind, kind === "atlas_place_sort" ? "familiar_place" : kind === "atlas_grid_map" ? "scale_distance" : kind === "atlas_route" ? "shortest_by_distance" : kind === "atlas_lat_long" ? "lat_difference" : kind === "atlas_climate_chart" ? "annual_range" : kind === "atlas_elevation" ? "total_climb" : kind === "atlas_data_layers" ? "overlay_all_pass" : kind === "atlas_population" ? "growth_rate" : kind === "atlas_flow_chain" ? "disruption_effects" : kind === "atlas_region_compare" ? "claim_uniform" : "weighted_total");
   return { kind, focus: state.focus, family: "ATL-01", title: "Explore this place", context: "Use a fictional example." } as AtlasTopicSpec;
 });
 
 describe("atlas teaching domain", () => {
   it("is registered", () => {
     expect(getTeachingDomain("atlas")?.tutor).toBe("atlas");
-    expect(getTeachingDomain("atlas")?.modelSchemas).toHaveLength(10);
+    expect(getTeachingDomain("atlas")?.modelSchemas).toHaveLength(11);
   });
 
   for (const spec of specs) describe(spec.kind, () => {

@@ -2,6 +2,7 @@ import { atlasAnswer, climateStats, downhillPath, elevationStats, gridRef, mapDi
 
 export function atlasWorkedStep(kind: AtlasModelKind, state: AtlasState): string {
   switch (kind) {
+    case "atlas_place_sort": { const s = state as AtlasStates["atlas_place_sort"]; return `${s.rule.explanation} ${atlasAnswer(kind, s)}.`; }
     case "atlas_grid_map": { const s = state as AtlasStates["atlas_grid_map"]; const a = s.features.find(f => f.id === s.from)!, b = s.features.find(f => f.id === s.to)!;
       if (s.focus === "scale_distance") return `From ${a.name} to ${b.name}: ${round(Math.hypot(b.col - a.col, b.row - a.row))} cells × ${s.kmPerCell} km per cell gives ${mapDistance(a, b, s.kmPerCell)} km.`;
       if (s.focus === "map_key" || s.focus === "land_water") return `${b.name} uses the ${b.symbol} symbol. Check that symbol in the key.`;

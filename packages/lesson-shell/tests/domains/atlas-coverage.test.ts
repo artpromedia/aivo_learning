@@ -8,6 +8,7 @@ const universe = JSON.parse(readFileSync(new URL("../../../skill-graphs/data/k12
 const geography = catalogue.skills.filter(s => s.subject === "geography");
 
 function promptFeatures(state: AtlasState): string[] {
+  if ("cards" in state) return [state.setting, ...state.cards.map(c => c.label)];
   if ("features" in state) return state.features.flatMap(f => [f.name, gridRef(f)]);
   if ("edges" in state) return state.nodes.map(n => n.name);
   if ("points" in state) return state.points.map(p => p.name);

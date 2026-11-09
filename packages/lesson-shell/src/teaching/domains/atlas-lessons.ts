@@ -1,4 +1,5 @@
 import { ATLAS_SYMBOL_MARKS, atlasAnswer, atlasStateSchemas, climateStats, downhillPath, elevationStats, gridRef, projectionStretch, round, routePath, weightedTotals, type AtlasModelKind, type AtlasState, type AtlasStates } from "./atlas-engines.js";
+import { classifyAtlasCard, orderAtlasCards } from "./atlas-place-sort.js";
 
 export type AtlasLessonCopy = { prompt: string; hint: string; why: string; captions: [string, string, string, string]; rows: string[] };
 const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -9,6 +10,16 @@ export function atlasLessonCopy(kind: AtlasModelKind, state: AtlasState): AtlasL
   if (!(atlasStateSchemas[kind].shape.focus.options as readonly string[]).includes(state.focus)) throw new Error(`No authored Atlas copy for ${kind}: ${state.focus}`);
   const answer = atlasAnswer(kind, state);
   switch (kind) {
+    case "atlas_place_sort": {
+      const s = state as AtlasStates["atlas_place_sort"], card = s.cards.find(c => c.id === s.target)!;
+      if (s.rule.mode === "sequence") {
+        const ordered = orderAtlasCards(s);
+        return make(`In ${s.setting}, which order follows the clues for ${ordered[0]!.label} and the other cards?`, `Compare the time or step clues on each card. Start with the earliest required event.`, s.why,
+          [`Look at ${s.cards.map(c => c.label).join(", ")}.`, s.rule.explanation, ordered.map(c => `${c.label}: ${c.attributes[s.rule.mode === "sequence" ? s.rule.orderKey : ""]}`).join("; ") + ".", `Follow this order: ${answer}.`], ordered.map(c => `${c.attributes[s.rule.mode === "sequence" ? s.rule.orderKey : ""]} | ${c.label}`));
+      }
+      return make(`Look at ${card.label}: ${card.description} Which group follows the rule?`, `Read the clue on ${card.label}. Compare it with each group's rule; ignore the card's colour.`, s.why,
+        [`Look at ${card.label}.`, s.rule.explanation, card.description, `${card.label} goes with ${answer}.`], s.cards.map(c => `${c.label} | ${c.description} | ${classifyAtlasCard(s, c)}`));
+    }
     case "atlas_grid_map": {
       const s = state as AtlasStates["atlas_grid_map"];
       const a = s.features.find(f => f.id === s.from)!, b = s.features.find(f => f.id === s.to)!;

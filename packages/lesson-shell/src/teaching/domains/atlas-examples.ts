@@ -1,8 +1,10 @@
 import { gridRef, type AtlasModelKind, type AtlasStates } from "./atlas-engines.js";
+import { atlasPlaceSortExample } from "./atlas-place-sort-examples.js";
 
 export function atlasExample<K extends AtlasModelKind>(kind: K, focus: AtlasStates[K]["focus"], variant = 0): AtlasStates[K] {
   const v = variant;
   const examples: AtlasStates = {
+    atlas_place_sort: atlasPlaceSortExample("familiar_place", variant),
     atlas_grid_map: { cols: 8, rows: 8, features: [{ id: "a", name: "Pine School", symbol: "school", col: 0, row: 0 }, { id: "b", name: "River Park", symbol: "park", col: 2 + v % 3, row: 1 + v % 2 }, { id: "c", name: "Quiet Lake", symbol: "lake", col: 6, row: 6 }], northDegrees: 0, kmPerCell: 2 + v, focus: "scale_distance", from: "a", to: v % 2 ? "c" : "b" },
     atlas_route: { nodes: [{ id: "a", name: "School", col: 0, row: 0 }, { id: "b", name: "Park", col: 2, row: 0 }, { id: "c", name: "Library", col: 2, row: 2 }], edges: [{ from: "a", to: "b", km: 2 + v, minutes: 4 + v, stepFree: true }, { from: "b", to: "c", km: 3, minutes: 5, stepFree: true }, { from: "a", to: "c", km: 8 + v, minutes: 3 + v, stepFree: false }], focus: "shortest_by_distance", from: "a", to: v % 2 ? "b" : "c" },
     atlas_lat_long: { step: 15, points: [{ id: "a", name: "Pine Point", lat: 15, lon: 0 }, { id: "b", name: "Lake Point", lat: 30 + v % 3 * 15, lon: 30 + v % 4 * 15 }], focus: "lat_difference", from: "a", to: "b" },
@@ -15,6 +17,7 @@ export function atlasExample<K extends AtlasModelKind>(kind: K, focus: AtlasStat
     atlas_decision_matrix: { options: [{ name: "Hill Site", hazard: 3, exposure: v % 2 ? 0 : 2, vulnerability: 2 }, { name: "Lake Site", hazard: 2, exposure: 3, vulnerability: 3 }, { name: "Park Site", hazard: 1, exposure: 1, vulnerability: 2 }], criteria: [{ name: "access", weight: 3, alternateWeight: 1, higherIsBetter: true }, { name: "cost", weight: 1, alternateWeight: 4, higherIsBetter: false }], scores: [[4, 2 + v % 3], [2, 1], [3, 3]], supply: 150 + v * 20, demand: 100, annualGrowth: 10, years: 10, stakeholders: [{ name: "Residents", cost: 10 + v, benefit: 20 }, { name: "Builders", cost: 20, benefit: 25 + v * 2 }], focus: "weighted_total" },
   };
   const state = { ...examples[kind], focus } as AtlasStates[K];
+  if (kind === "atlas_place_sort") return atlasPlaceSortExample(focus as AtlasStates["atlas_place_sort"]["focus"], variant) as AtlasStates[K];
   const phase = v % 3;
   if (kind === "atlas_grid_map") {
     const s = state as AtlasStates["atlas_grid_map"];
@@ -85,6 +88,7 @@ export function atlasExample<K extends AtlasModelKind>(kind: K, focus: AtlasStat
     const s = state as AtlasStates["atlas_region_compare"];
     s.target = 0;
     s.regions[0]!.members.push({ name: "Bridge Town", value: 20 + v, before: "Pine", after: "Pine" });
+    if (focus === "average_hides_variation") s.regions[0]!.members.forEach((m, i) => { m.value = [[12, 46, 29], [61, 18, 34], [27, 55, 8]][phase]![i]!; });
     if (focus === "claim_uniform") { s.uniformQuestion = "counterexample"; s.regions[0]!.members.forEach((m, i) => { m.value = Number(s.claim) + (i === phase ? 10 : 0); }); }
     if (focus === "region_type") s.regions[0]!.tag = ["shared trait", "connections", "shared perception"][phase] as "shared trait" | "connections" | "shared perception";
     if (focus === "sharpest_contrast") { s.attributes = [{ name: "tree cover", unit: "percent" }, { name: "farm cover", unit: "percent" }, { name: "water cover", unit: "percent" }]; s.values = [[10, 10, 10], [20, 20, 20].map((n, i) => i === phase ? 60 : n)]; }
