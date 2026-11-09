@@ -1,0 +1,61 @@
+import { z } from "zod";
+import { FEELING_MISCONCEPTIONS, harmonyMessage, harmonyChoiceSatisfies, harmonyClaimHolds, plausibleFeelings, type HarmonyModelKind, type HarmonyFamilyId } from "./harmony-engine.js";
+
+const text = (max: number) => z.string().trim().min(1).max(max);
+export const feelingStateSchema = z.object({
+  scene: text(500),
+  clues: z.array(z.object({ id: text(40), text: text(240) }).strict()).min(1).max(12),
+  candidates: z.array(z.object({ word: text(60), supportedBy: z.array(text(40)).max(12), contradictedBy: z.array(text(40)).max(12) }).strict()).min(2).max(8),
+  plausibleWords: z.array(text(60)).min(1).max(8),
+  clarifyingQuestion: text(200), goal: z.enum(["feelings", "question"]),
+  selected: z.union([z.object({ type: z.literal("feelings"), words: z.array(text(60)).max(8) }).strict(), z.object({ type: z.literal("question"), text: text(200) }).strict()]),
+  intensity: z.enum(["small", "medium", "big", "skip"]).optional(),
+}).strict().superRefine((s, ctx) => {
+  const fail = (message: string) => ctx.addIssue({ code: "custom", message });
+  const ids = s.clues.map(c => c.id), words = s.candidates.map(c => c.word);
+  if (new Set(ids).size !== ids.length || new Set(words).size !== words.length) fail("Duplicate vocabulary or clue id");
+  if (s.candidates.some(c => [...c.supportedBy, ...c.contradictedBy].some(id => !ids.includes(id)) || new Set(c.supportedBy).size !== c.supportedBy.length || new Set(c.contradictedBy).size !== c.contradictedBy.length || c.supportedBy.some(id => c.contradictedBy.includes(id)))) fail("Invalid evidence references");
+  if (JSON.stringify(s.plausibleWords) !== JSON.stringify(plausibleFeelings(s))) fail("Displayed plausible feelings must match engine");
+  if (s.selected.type === "feelings" && (new Set(s.selected.words).size !== s.selected.words.length || s.selected.words.some(w => !words.includes(w)))) fail("Invalid selected vocabulary");
+});
+export const HARMONY_INTERESTS = ["trains", "space", "dinosaurs", "apple", "apples", "orange", "oranges"] as const;
+export function harmonySceneSchemaForKind<K extends HarmonyModelKind, F extends HarmonyFamilyId, S extends z.ZodTypeAny, M extends readonly [string, ...string[]]>(kind: K, family: F, stateSchema: S, misconceptions: M) {
+  const beat = z.object({ id: text(40), caption: text(500), why: text(300).optional(), state: stateSchema }).strict();
+  const guided = z.object({
+    id: text(40), prompt: text(500), state: stateSchema,
+    choices: z.array(z.object({ label: text(200), state: stateSchema, misconception: z.enum(misconceptions).optional() }).strict()).min(2).max(4),
+    correct: z.number().int().nonnegative(), hints: z.array(text(300)).min(1).max(3), right: text(400),
+  }).strict().superRefine((g, ctx) => {
+    if (!stateSchema.safeParse(g.state).success || g.choices.some(c => !stateSchema.safeParse(c.state).success)) return;
+    const fail = (message: string) => ctx.addIssue({ code: "custom", message });
+    const hits = g.choices.flatMap((c, i) => harmonyChoiceSatisfies(kind, g.state, c) ? [i] : []);
+    if (hits.length !== 1 || hits[0] !== g.correct) fail("Exactly one choice must satisfy the engine and be correct");
+    g.choices.forEach((c, i) => {
+      if ((i === g.correct) === !!c.misconception) fail("Only distractors require a named misconception");
+      if (c.label !== harmonyMessage(kind, c.state) || /[✓✔✅]|\bcorrect\b|right answer/i.test(JSON.stringify(c))) fail("Choice must be an unmarked engine message");
+    });
+  });
+  return z.object({
+    kind: z.literal(kind), family: z.literal(family), construct: text(120), beats: z.array(beat).min(2).max(6), guided,
+    misconception: z.object({ id: z.enum(misconceptions), prompt: text(300), state: stateSchema, claimHolds: z.boolean(), feedbackYes: text(400), feedbackNo: text(400), reteach: z.array(beat).min(1).max(4), fresh: guided }).strict(),
+    practice: z.object({ prompt: text(300), modes: z.array(z.enum(["choose", "typed", "symbols"])).min(1).max(3), skippable: z.literal(true) }).strict().optional(),
+    bridges: z.array(z.object({ interest: z.enum(HARMONY_INTERESTS), caption: text(300) }).strict()).max(7).optional(),
+    support: text(300).optional(),
+  }).strict().superRefine((m, ctx) => {
+    const fail = (message: string) => ctx.addIssue({ code: "custom", message });
+    if (!m.guided || !m.misconception || !m.misconception.fresh) { fail("Guided, misconception and fresh tasks are required"); return; }
+    if ([...m.beats, ...m.misconception.reteach].some(b => !stateSchema.safeParse(b.state).success) || !stateSchema.safeParse(m.misconception.state).success) return;
+    if (!m.beats.some(b => b.why)) fail("A key beat needs why");
+    if (new Set(m.beats.map(b => b.id)).size !== m.beats.length) fail("Duplicate beat id");
+    if (m.misconception.claimHolds !== harmonyClaimHolds(kind, m.misconception.state)) fail("Claim must match engine");
+    const fresh = m.misconception.fresh, target = m.guided.choices[m.guided.correct]?.label, freshTarget = fresh.choices[fresh.correct]?.label;
+    if (fresh.prompt === m.guided.prompt || freshTarget === target) fail("Fresh task must change prompt and target");
+    if (m.beats.some(b => [target, freshTarget].includes(harmonyMessage(kind, b.state)))) fail("Demo must not reuse a task answer");
+  });
+}
+export const feelingExplorerModelSchema = harmonySceneSchemaForKind("feeling_explorer", "har-01", feelingStateSchema, FEELING_MISCONCEPTIONS);
+export const HARMONY_MODEL_SCHEMAS = [feelingExplorerModelSchema] as const;
+export const harmonyModelSchema = feelingExplorerModelSchema;
+export const harmonyTeachingSegmentSchema = z.object({ version: z.literal("teaching-segment/v1"), segmentId: text(80), domain: z.literal("sel"), model: harmonyModelSchema }).strict();
+export type HarmonySceneModel = z.infer<typeof harmonyModelSchema>;
+export type HarmonyTeachingSegment = z.infer<typeof harmonyTeachingSegmentSchema>;
