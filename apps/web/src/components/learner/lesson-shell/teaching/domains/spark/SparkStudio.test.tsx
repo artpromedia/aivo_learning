@@ -8,6 +8,7 @@ import { generateSparkSegment } from "../../../../../../../../../packages/lesson
 import { getTeachingStudioForKind } from "../registry";
 import type { TeachingStudioProps } from "../../TeachingStudio";
 import type { SparkModel } from "./FairTestView";
+import type { MeasurementState } from "./MeasurementView";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 vi.mock("next-intl", async () => {
@@ -39,7 +40,9 @@ describe("SparkStudio registry", () => {
     click("teaching-next"); click("teaching-skip");
     const wrong = (model.guided.correct + 1) % 3;
     click(`teaching-choice-${wrong}`);
-    expect(q("teaching-hint").textContent).toContain(model.guided.choices[wrong]!.feedback!.split(".")[0]!.replaceAll("Toy car", "Toy train"));
+    const nouns = model.themes!.find(theme => theme.variant === "trains")!.nouns;
+    const expectedFeedback = Object.entries(nouns).reduce((text, [from, to]) => text.replaceAll(from, to), model.guided.choices[wrong]!.feedback!);
+    expect(q("teaching-hint").textContent).toContain(expectedFeedback);
     expect(q("teaching-guided-next").disabled).toBe(true);
     click(`teaching-choice-${model.guided.correct}`);
     expect(q("teaching-guided-right")).toBeTruthy(); click("teaching-guided-next");
@@ -71,5 +74,28 @@ describe("SparkStudio registry", () => {
     click("teaching-skip");
     expect(q("spark-fair-test").textContent).toContain(model.guided.state.claimText);
     expect(q("spark-fair-test").textContent).toContain(model.guided.state.evidence[0]!.text);
+  });
+  it("renders engine-derived instrument ticks and walks the measurement guided task", () => {
+    const segment = generateSparkSegment({ focus: "read_cylinder", scenario: "water-volume-in-a-cylinder", gradeBand: "68" }, { segmentId: "web-measurement" })!;
+    const model = segment.model as unknown as SparkModel<MeasurementState>;
+    const { props } = render({ segment, interestSlug: undefined });
+    expect(q("spark-measurement")).toBeTruthy();
+    expect(q("measurement-instrument").querySelectorAll('[data-testid="measurement-tick"]')).toHaveLength(model.beats[0]!.state.derived.ticks.length);
+    click("teaching-skip");
+    click(`teaching-choice-${(model.guided.correct + 1) % 3}`);
+    expect(q("teaching-hint").textContent).toContain(model.guided.choices[(model.guided.correct + 1) % 3]!.feedback);
+    expect(q("teaching-guided-next").disabled).toBe(true);
+    click(`teaching-choice-${model.guided.correct}`);
+    click("teaching-guided-next");
+    expect(q("teaching-studio").dataset.stage).toBe("misconception");
+    expect(props.onDone).not.toHaveBeenCalled();
+  });
+  it("keeps preschool rendered chrome and narration free of older-grade terminology", () => {
+    const segment = generateSparkSegment({ focus: "observations", scenario: "plant-light", gradeBand: "prek2" }, { segmentId: "web-small" })!;
+    render({ segment, interestSlug: undefined });
+    expect(host.textContent).toContain("What we saw");
+    expect(host.textContent).not.toMatch(/\b(?:mean|range|inference|factor|trial)s?\b/i);
+    click("teaching-skip");
+    expect(host.textContent).not.toMatch(/\b(?:mean|range|inference|factor|trial)s?\b/i);
   });
 });

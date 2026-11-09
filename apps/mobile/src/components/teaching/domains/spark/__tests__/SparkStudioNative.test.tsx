@@ -3,6 +3,7 @@ import { fireEvent, render } from "@testing-library/react-native";
 import { generateSparkSegment } from "../../../../../../../../packages/lesson-shell/src/teaching/domains/spark";
 import { getTeachingStudioForKind } from "../../registry";
 import type { SparkModel } from "../FairTestViewNative";
+import type { MeasurementState } from "../MeasurementViewNative";
 
 jest.mock("@mobile/speak", () => ({ speak: jest.fn() }));
 describe("SparkStudioNative registry", () => {
@@ -46,5 +47,20 @@ describe("SparkStudioNative registry", () => {
     fireEvent.press(getByTestId("teaching-skip"));
     expect(getByText(model.guided.state.claimText)).toBeTruthy();
     expect(getByText(model.guided.state.evidence[0]!.text)).toBeTruthy();
+  });
+  it("renders engine-derived instrument ticks and walks the measurement guided task", () => {
+    const teaching = generateSparkSegment({ focus: "read_cylinder", scenario: "water-volume-in-a-cylinder", gradeBand: "68" }, { segmentId: "native-measurement" })!;
+    const model = teaching.model as unknown as SparkModel<MeasurementState>;
+    const { getByTestId, getAllByTestId, getByText, props } = setup({ segment: teaching, interestSlug: undefined });
+    expect(getByTestId("measurement-instrument")).toBeTruthy();
+    expect(getAllByTestId("measurement-tick")).toHaveLength(model.beats[0]!.state.derived.ticks.length);
+    fireEvent.press(getByTestId("teaching-skip"));
+    const wrong = (model.guided.correct + 1) % 3;
+    fireEvent.press(getByTestId(`teaching-choice-${wrong}`));
+    expect(getByText(new RegExp(model.guided.choices[wrong]!.feedback!.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")))).toBeTruthy();
+    fireEvent.press(getByTestId(`teaching-choice-${model.guided.correct}`));
+    fireEvent.press(getByTestId("teaching-guided-next"));
+    expect(getByTestId("teaching-studio-misconception")).toBeTruthy();
+    expect(props.onDone).not.toHaveBeenCalled();
   });
 });

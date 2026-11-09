@@ -1,8 +1,10 @@
 import { z } from "zod";
 import { sparkModelSchemaForKind, type SparkGradeBand } from "./spark-schema.js";
+import { sparkChoicePosition, sparkCopy } from "./spark-copy.js";
 
 export const FAIR_TEST_FOCUSES = ["observations", "questions", "variables", "reproducibility", "models", "evidence", "causation", "uncertainty", "criteria"] as const;
-export const FAIR_TEST_ASKS = ["which_changed", "is_fair", "verdict", "mean_of", "which_supports", "best_design", "which_is_observation"] as const;
+export const FAIR_TEST_ASKS = ["which_changed", "is_fair", "verdict", "mean_of", "which_supports", "best_design", "which_is_observation", "testable_question"] as const;
+export const FAIR_TEST_FOCUS_ASK = { observations: "which_is_observation", questions: "testable_question", variables: "which_changed", reproducibility: "verdict", models: "which_supports", evidence: "which_supports", causation: "is_fair", uncertainty: "verdict", criteria: "best_design" } as const;
 export const FAIR_TEST_CLAIMS = ["one_trial_enough", "confounded_proves_cause", "inconclusive_is_success", "correlation_is_cause"] as const;
 const text = z.string().min(1).max(160);
 const derivedSchema = z.object({
@@ -10,10 +12,11 @@ const derivedSchema = z.object({
   means: z.tuple([z.number(), z.number()]), ranges: z.tuple([z.number(), z.number()]),
   verdict: z.enum(["A higher", "B higher", "inconclusive", "unfair"]),
   verdictKey: z.enum(["verdictHigher", "inconclusive", "unfair"]), verdictSetup: text.nullable(),
-  statementLabels: z.array(z.enum(["Observation", "Inference"])), supports: z.boolean(), qualifyingDesigns: z.array(text),
+  statementLabels: z.array(text), supports: z.boolean(), qualifyingDesigns: z.array(text),
 }).strict();
 export const fairTestStateSchema = z.object({
   view: z.enum(["notebook", "fair_test", "claim_map", "criteria"]), scenario: text, title: text,
+  gradeBand: z.enum(["prek2", "35", "68", "912"]),
   source: z.enum(["simulated", "sample", "learner"]), unit: z.enum(["cm", "mL", "°C", "s", "swings"]), outcome: text,
   setups: z.tuple([z.object({ name: text, factors: z.record(text), trials: z.array(z.number().finite()).min(1).max(10) }).strict(), z.object({ name: text, factors: z.record(text), trials: z.array(z.number().finite()).min(1).max(10) }).strict()]),
   targetFactor: text,
@@ -42,21 +45,23 @@ export function deriveFairTest(s: FairTestState): FairTestState["derived"] {
   return { factors, changedFactors, isFair, means, ranges,
     verdict, verdictKey: verdict === "A higher" || verdict === "B higher" ? "verdictHigher" : verdict,
     verdictSetup: verdict === "A higher" ? s.setups[0].name : verdict === "B higher" ? s.setups[1].name : null,
-    statementLabels: s.statements.map(x => x.type === "observation" ? "Observation" : "Inference"),
+    statementLabels: s.statements.map(x => sparkCopy(x.type === "observation" ? "Observation" : "Inference", s.gradeBand)),
     supports: s.evidence.some(e => e.relevant && e.supports) && !s.evidence.some(e => e.relevant && !e.supports),
     qualifyingDesigns: s.setups.filter((_, i) => s.criteria.length > 0 && s.criteria.every(c => c.direction === "at_most" ? c.values[i]! <= c.limit : c.values[i]! >= c.limit)).map(x => x.name),
   };
 }
 export function fairTestAnswer(s: FairTestState, ask: FairTestAsk): string {
   const d = deriveFairTest(s);
+  const copy = (v: string) => sparkCopy(v, s.gradeBand);
   switch (ask) {
     case "which_changed": return d.changedFactors.join(" and ") || "Nothing changed";
     case "is_fair": return d.isFair ? "A fair comparison" : "Not a fair comparison";
-    case "verdict": return { "A higher": `Higher mean: ${s.setups[0].name}`, "B higher": `Higher mean: ${s.setups[1].name}`, inconclusive: "The results are inconclusive", unfair: "The test is unfair" }[d.verdict];
+    case "verdict": return copy({ "A higher": `${s.gradeBand === "prek2" ? "Larger most times" : "Higher mean"}: ${s.setups[0].name}`, "B higher": `${s.gradeBand === "prek2" ? "Larger most times" : "Higher mean"}: ${s.setups[1].name}`, inconclusive: "The results are inconclusive", unfair: "The test is unfair" }[d.verdict]);
     case "mean_of": return `${d.means[0].toFixed(1)} ${s.unit}`;
     case "which_supports": return d.supports ? "The evidence supports the claim" : "The evidence does not support the claim";
     case "best_design": return d.qualifyingDesigns.join(" and ") || "Neither design meets every limit";
     case "which_is_observation": return s.statements.find(x => x.type === "observation")?.text ?? "No observation is recorded";
+    case "testable_question": return `Does changing ${s.targetFactor.toLowerCase()} change ${s.outcome.toLowerCase()}?`;
   }
 }
 export function fairTestClaim(s: FairTestState, claim: { type: typeof FAIR_TEST_CLAIMS[number]; params: Record<string, number | string> }): boolean {
@@ -87,66 +92,103 @@ const SCENARIOS = [
   { id: "shade-layers", title: "Shade roof layers", factor: "Roof layers", a: "One layer", b: "Two layers", held: "Air temperature", heldValue: "32 °C", unit: "°C", outcome: "Temperature under the roof", trials: [[23, 24, 25], [22, 23, 24]], names: ["One-layer shade", "Two-layer shade"] },
 ] as const;
 export const FAIR_TEST_SCENARIOS = SCENARIOS.map(s => s.id);
-export function fairTestScenario(id: string, view: FairTestState["view"] = "fair_test", offset = 0): FairTestState {
+export function fairTestScenario(id: string, view: FairTestState["view"] = "fair_test", offset = 0, gradeBand: SparkGradeBand = "68"): FairTestState {
   const c = SCENARIOS.find(s => s.id === id);
   if (!c) throw new Error("Unknown simulated scenario");
   const trials = c.trials.map(xs => xs.map(n => n + offset));
-  const s: FairTestState = { view, scenario: c.id, title: c.title, source: "simulated", unit: c.unit, outcome: c.outcome, targetFactor: c.factor,
+  const s: FairTestState = { view, gradeBand, scenario: c.id, title: c.title, source: "simulated", unit: c.unit, outcome: c.outcome, targetFactor: c.factor,
     setups: [{ name: c.names[0], factors: { [c.factor]: c.a, [c.held]: c.heldValue }, trials: trials[0]! }, { name: c.names[1], factors: { [c.factor]: c.b, [c.held]: c.heldValue }, trials: trials[1]! }],
-    statements: [{ text: `${c.names[0]}: ${trials[0]![0]} ${c.unit} in trial 1.`, type: "observation" }, { text: `${c.factor} may explain the difference.`, type: "inference" }],
-    claimText: `The mean for ${c.names[0]} is higher in this simulated test.`,
+    statements: [{ text: sparkCopy(`${c.names[0]}: ${trials[0]![0]} ${c.unit} in trial 1.`, gradeBand), type: "observation" }, { text: `${c.factor} may explain the difference.`, type: "inference" }],
+    claimText: sparkCopy(gradeBand === "prek2" ? `Results for ${c.names[0]} are larger most times in this simulated test.` : `The mean for ${c.names[0]} is higher in this simulated test.`, gradeBand),
     evidence: [{ text: `${c.names[0]}: ${trials[0]!.join(", ")} ${c.unit}.`, relevant: true, supports: trials[0]![0]! > trials[1]![0]! }, { text: `${c.names[1]}: ${trials[1]!.join(", ")} ${c.unit}.`, relevant: true, supports: trials[0]![0]! > trials[1]![0]! + 4 }],
     criteria: [{ name: c.outcome, limit: c.id.startsWith("shade-") ? 26 : trials[0]![0]! + 3, direction: "at_most", values: [Math.max(...trials[0]!), Math.max(...trials[1]!)], unit: c.unit }, ...(c.id.startsWith("shade-") ? [{ name: "Material cost in the model", limit: 15, direction: "at_most" as const, values: [10, c.id === "shade-layers" ? 20 : 12] as [number, number], unit: "credits" }] : [])], derived: empty };
   return { ...s, derived: deriveFairTest(s) };
 }
 
-function task(state: FairTestState, ask: FairTestAsk, id: string): FairTestModel["guided"] {
-  const answer = fairTestAnswer(state, ask);
-  const d = state.derived;
+function task(state: FairTestState, ask: FairTestAsk, id: string, segmentId: string): FairTestModel["guided"] {
+  const answer = fairTestAnswer(state, ask), d = state.derived;
+  const [a, b] = state.setups, factor = state.targetFactor;
+  const control = Object.keys(a.factors).find(k => k !== factor)!;
+  const copy = (v: string) => sparkCopy(v, state.gradeBand);
+  const changed = `${factor} is ${a.factors[factor]} in one setup and ${b.factors[factor]} in the other; ${control} is kept the same.`;
+  const sum = a.trials.reduce((x, y) => x + y, 0);
   const question: Record<FairTestAsk, string> = {
-    which_changed: "Which factor changed between the two setups?", is_fair: "Is only the tested factor different?", verdict: "What conclusion do these repeated trials support?",
-    mean_of: `What is the mean for ${state.setups[0].name}? Add its ${state.setups[0].trials.length} results and divide by ${state.setups[0].trials.length}.`,
-    which_supports: `Claim: ${state.claimText} Does the evidence support it?`, best_design: `Which design meets every listed limit?`, which_is_observation: "Which sentence records a result, not an explanation?",
+    which_changed: "What did we change between the two setups?", is_fair: "Is this a fair test of just one change?",
+    verdict: "What conclusion do all these results support?", mean_of: `What is the mean for ${a.name}?`,
+    which_supports: `Claim: ${state.claimText} Does the evidence support it?`,
+    best_design: "Which design meets every listed limit?", which_is_observation: "Which sentence records what we saw, not an explanation or prediction?",
+    testable_question: "Which question can we test by changing one thing and measuring a result?",
   };
-  const alternatives: Record<FairTestAsk, string[]> = {
-    which_changed: [Object.keys(state.setups[0].factors).find(k => k !== state.targetFactor)!, "Every factor changed"],
-    is_fair: ["Not a fair comparison", "A fair comparison", "Matching results make any test fair"],
-    verdict: [`Higher mean: ${state.setups[0].name}`, `Higher mean: ${state.setups[1].name}`, "The results are inconclusive", "The test is unfair"],
-    mean_of: [`${(d.means[0] * state.setups[0].trials.length).toFixed(1)} ${state.unit}`, `${(d.means[0] + 2).toFixed(1)} ${state.unit}`],
-    which_supports: ["The evidence supports the claim", "The evidence does not support the claim", "One result proves every future result"],
-    best_design: [state.setups[0].name, state.setups[1].name, "Neither design meets every limit", `${state.setups[0].name} and ${state.setups[1].name}`],
-    which_is_observation: [state.statements[1]!.text, "One result explains every future test."],
+  const candidates: Record<FairTestAsk, { label: string; feedback: string }[]> = {
+    which_changed: [
+      { label: control, feedback: `${control} is ${a.factors[control]} in both setups, so it was kept the same.` },
+      { label: state.outcome, feedback: `${state.outcome} is what we measured in ${state.unit}; ${factor} is what we changed before measuring.` },
+    ],
+    which_is_observation: [
+      { label: state.statements[1]!.text, feedback: `Explaining the role of ${factor} is a guess about why, not a measurement we recorded.` },
+      { label: `Next time ${b.name.toLowerCase()} will give ${b.trials[1]} ${state.unit}.`, feedback: `${b.trials[1]} ${state.unit} was recorded once for ${b.name}, but saying it will happen next time is a prediction.` },
+    ],
+    testable_question: [
+      { label: "Which setup looks better?", feedback: `Looks better is a preference; it gives no measurement of ${state.outcome.toLowerCase()} to compare.` },
+      { label: `What happens if both ${factor.toLowerCase()} and ${control.toLowerCase()} change?`, feedback: `Changing ${factor} and ${control} together prevents us from telling which change affected ${state.outcome.toLowerCase()}.` },
+    ],
+    is_fair: [
+      { label: "A fair comparison", feedback: `${d.changedFactors.join(" and ")} differ, so we cannot isolate just ${factor}.` },
+      { label: "Not a fair comparison", feedback: `Only ${factor} differs here; ${control} stays at ${a.factors[control]}.` },
+      { label: `Fair because ${a.name} has the larger result`, feedback: `A result of ${a.trials[0]} ${state.unit} does not decide fairness; matching the other conditions does.` },
+    ],
+    verdict: [
+      ...state.setups.map(s => ({ label: `${state.gradeBand === "prek2" ? "Larger most times" : "Higher mean"}: ${s.name}`, feedback: `${s.name} cannot be chosen from one result of ${s.trials[0]} ${state.unit}; compare both complete rows and their spread.` })),
+      { label: "The results are inconclusive", feedback: `The gap is ${Math.abs(d.means[0] - d.means[1])} ${state.unit}, larger than the spread of ${Math.max(...d.ranges)} ${state.unit}, so the rows are separated.` },
+      { label: "The test is unfair", feedback: `${control} is ${a.factors[control]} in both setups; only ${factor} changes, so these conditions are fair.` },
+    ],
+    mean_of: [
+      { label: `${sum.toFixed(1)} ${state.unit}`, feedback: `${sum} ${state.unit} is the sum of ${a.trials.length} results, not their mean.` },
+      { label: `${(d.means[0] + 2).toFixed(1)} ${state.unit}`, feedback: `Adding 2 to ${d.means[0]} ${state.unit} has no basis in ${a.name}'s recorded measurements.` },
+    ],
+    which_supports: [
+      { label: "The evidence supports the claim", feedback: `${a.name} gives ${a.trials.join(", ")} ${state.unit}, while ${b.name} gives ${b.trials.join(", ")} ${state.unit}; these do not support the stated claim.` },
+      { label: "The evidence does not support the claim", feedback: `All ${a.trials.length} values for ${a.name} are above those for ${b.name}, which fits this claim about larger measurements.` },
+      { label: `Only ${a.name} data matter`, feedback: `Ignoring ${b.name}'s ${b.trials.join(", ")} ${state.unit} removes the comparison needed to check the claim.` },
+    ],
+    best_design: [...state.setups.map(s => s.name), "Neither design meets every limit", `${a.name} and ${b.name}`].map(label => {
+      const selected = state.setups.filter(s => label.includes(s.name));
+      const failed = selected.flatMap(setup => {
+        const index = state.setups.indexOf(setup);
+        return state.criteria.filter(c => c.direction === "at_most" ? c.values[index]! > c.limit : c.values[index]! < c.limit).map(c => `${setup.name}: ${c.name} is ${c.values[index]} ${c.unit}, outside the ${c.limit} ${c.unit} limit`);
+      });
+      const omitted = d.qualifyingDesigns.filter(name => !selected.some(s => s.name === name));
+      return { label, feedback: failed.length ? `${failed[0]}; that design cannot qualify.` : `${omitted.join(" and ")} meets all ${state.criteria.length} limits but is missing from this selection.` };
+    }),
   };
-  const wrong = alternatives[ask].filter(x => x !== answer).slice(0, 2);
-  const explanation = `${state.setups[0].name}: ${state.setups[0].trials.join(", ")} ${state.unit}. Check ${state.targetFactor} and all trials.`;
-  const misconceptions: Record<FairTestAsk, [string, string]> = {
-    which_changed: [`A control stays the same: ${wrong[0]} matches in both setups.`, `Changing ${state.targetFactor} does not mean every factor changed.`],
-    is_fair: [`Fairness depends on the factors, not which result you prefer.`, `Matching results cannot repair a confounded test.`],
-    verdict: [`A larger single result is not enough; compare means and the spread.`, `Do not force a winner when the spread overlaps the gap.`],
-    mean_of: [`That is not the mean; add the results and divide by ${state.setups[0].trials.length}.`, `The mean is not one chosen result or the mean plus 2.`],
-    which_supports: [`Check both data rows before accepting or rejecting ${state.setups[0].name}'s claim.`, `Evidence from this test cannot prove every future result.`],
-    best_design: [`A preferred design must pass every limit, not just look promising.`, `Check each listed limit; passing one is not passing all.`],
-    which_is_observation: [`A possible cause is an inference, not a recorded result.`, `One measurement cannot explain all future tests.`],
+  const reasons: Record<FairTestAsk, string> = {
+    which_changed: changed, is_fair: d.isFair ? changed : `${d.changedFactors.join(" and ")} change together, so either could explain the difference.`,
+    verdict: `The means are ${d.means.join(" and ")} ${state.unit}; the gap ${Math.abs(d.means[0] - d.means[1])} ${state.unit} is ${d.verdict === "inconclusive" ? "no greater" : "greater"} than the largest spread, ${Math.max(...d.ranges)} ${state.unit}.`,
+    mean_of: `Add ${a.trials.join(" + ")} to get ${sum}, then divide by ${a.trials.length} to get ${d.means[0]} ${state.unit}.`,
+    which_supports: `Comparing the full rows gives means of ${d.means.join(" and ")} ${state.unit}; this ${d.supports ? "fits" : "contradicts"} the claim about ${a.name}.`,
+    best_design: `Checking all ${state.criteria.length} limits leaves ${d.qualifyingDesigns.join(" and ") || "no qualifying design"}.`,
+    which_is_observation: `The record names ${a.name}, a measured value of ${a.trials[0]} ${state.unit}, and when we saw it; it does not explain a cause.`,
+    testable_question: `We can set ${factor} to ${a.factors[factor]} or ${b.factors[factor]} and record ${state.outcome.toLowerCase()} in ${state.unit}.`,
   };
-  const correct = state.setups[0].trials[0]! % 3;
-  const choices: FairTestModel["guided"]["choices"] = wrong.map((label, i) => ({ label, feedback: `${misconceptions[ask][i]} ${explanation}` }));
+  const wrong = candidates[ask].map(c => ({ label: copy(c.label), feedback: copy(c.feedback) })).filter(c => c.label !== answer).slice(0, 2);
+  const correct = sparkChoicePosition(segmentId, id);
+  const choices: FairTestModel["guided"]["choices"] = wrong;
   choices.splice(correct, 0, { label: answer });
-  return { id, prompt: `${state.title}. In this simulated test: ${question[ask]}`, state, ask, choices, correct,
-    hints: [`Compare ${state.targetFactor} in both setups.`, explanation], right: `${answer.replace(/[.!?]$/, "")}. ${explanation}` };
+  return { id, state, ask, prompt: copy(`${state.title}. In this simulated test: ${question[ask]}`), choices, correct,
+    hints: [copy(`Think about what ${state.outcome.toLowerCase()} tells us.`), copy(`Look at the ${ask === "which_is_observation" ? "recorded sentence beside the first result" : ask === "best_design" ? "limits and the values listed under each design" : "two setup headings and the entries directly below them"}.`)],
+    right: copy(reasons[ask]) };
 }
-
-export function generateFairTestModel(spec: FairTestSpec, scenario: string, freshScenario: string, offset = 0): FairTestModel {
+export function generateFairTestModel(spec: FairTestSpec, scenario: string, freshScenario: string, offset = 0, segmentId = "spark"): FairTestModel {
   const view: FairTestState["view"] = spec.focus === "observations" ? "notebook" : spec.focus === "criteria" ? "criteria" : ["evidence", "models", "causation"].includes(spec.focus) ? "claim_map" : "fair_test";
-  let state = fairTestScenario(scenario, view, offset), freshState = fairTestScenario(freshScenario, view, offset);
+  let state = fairTestScenario(scenario, view, offset, spec.gradeBand), freshState = fairTestScenario(freshScenario, view, offset, spec.gradeBand);
   if (spec.focus === "causation") {
     freshState = { ...freshState, setups: [freshState.setups[0], { ...freshState.setups[1], factors: { ...freshState.setups[1].factors, [Object.keys(freshState.setups[1].factors)[1]!]: "A different setting" } }] };
     freshState.derived = deriveFairTest(freshState);
   }
-  const asks: Record<FairTestSpec["focus"], FairTestAsk> = { observations: "which_is_observation", questions: "which_changed", variables: "which_changed", reproducibility: "verdict", models: "which_supports", evidence: "which_supports", causation: "is_fair", uncertainty: "verdict", criteria: "best_design" };
-  const ask = asks[spec.focus];
+  const ask = FAIR_TEST_FOCUS_ASK[spec.focus];
   const small = spec.gradeBand === "prek2";
-  const guided = task(state, small && ask === "mean_of" ? "which_is_observation" : ask, "guided");
-  const fresh = task(freshState, small && ask === "mean_of" ? "which_is_observation" : ask, "fresh");
+  const guided = task(state, ask, "guided", segmentId);
+  const fresh = task(freshState, ask, "fresh", segmentId);
   const comparison = `${state.setups[0].name}: ${state.setups[0].trials.join(", ")} ${state.unit}. ${state.setups[1].name}: ${state.setups[1].trials.join(", ")} ${state.unit}.`;
   const notebook = { ...state, view: "notebook" as const };
   const focusCaption: Record<FairTestSpec["focus"], string> = {
@@ -178,10 +220,17 @@ export function generateFairTestModel(spec: FairTestSpec, scenario: string, fres
       { id: "repeat", state, caption: `${comparison} ${small ? "Look at all three tries." : `The means are ${state.derived.means[0].toFixed(1)} and ${state.derived.means[1].toFixed(1)} ${state.unit}; the ranges are ${state.derived.ranges[0]} and ${state.derived.ranges[1]} ${state.unit}.`}` },
       { id: "conclude", state, caption: `${fairTestAnswer(state, "verdict")}. ${state.derived.verdict === "inconclusive" ? "The gap is not bigger than the trial spread. We cannot pick a winner." : "This describes this model, not every possible test."}` },
     ], guided,
-    misconception: { id: "one-trial", prompt: `${state.title}: does trial 1 alone settle what will happen in every test?`, state, claim: { type: "one_trial_enough", params: {} }, claimHolds: false,
-      feedbackYes: `Not yet. ${comparison} The repeated results vary; one trial cannot describe that spread.`, feedbackNo: `Right. ${comparison} We need repeated trials to see the spread.`,
+    misconception: { id: "one-trial", prompt: `${state.title}. Claim: Trial 1 alone settles what will happen every time. Do you agree?`, state, claim: { type: "one_trial_enough", params: {} }, claimHolds: false,
+      feedbackYes: `Trial 1 gave ${state.setups[0].trials[0]} ${state.unit}, but trials 2 and 3 gave ${state.setups[0].trials[1]} and ${state.setups[0].trials[2]} ${state.unit}, so one result does not show the variation.`, feedbackNo: `You disagreed with the claim: ${state.setups[0].trials.join(", ")} ${state.unit} are different results, so repeated trials matter.`,
       reteach: [{ id: "notebook-check", state: view === "notebook" ? { ...state, view: "fair_test" } : notebook, caption: `${state.statements[0]!.text} This is an observation. ${state.statements[1]!.text} This is an inference, not a measured fact.`, why: "A record says what happened. An explanation needs more evidence." }], fresh },
     themes: [{ variant: "plain", label: "Plain version", nouns: {} }, ...(scenario === "ramp-car" || freshScenario === "ramp-car" ? [{ variant: "trains", label: "Toy trains", nouns: { "Toy cars": "Toy trains", "Toy car": "Toy train", "Same car": "Same train" } }] : [])],
   };
+  for (const beat of [...model.beats, ...model.misconception.reteach]) {
+    beat.caption = sparkCopy(beat.caption, spec.gradeBand);
+    if (beat.why) beat.why = sparkCopy(beat.why, spec.gradeBand);
+  }
+  model.misconception.prompt = sparkCopy(model.misconception.prompt, spec.gradeBand);
+  model.misconception.feedbackYes = sparkCopy(model.misconception.feedbackYes, spec.gradeBand);
+  model.misconception.feedbackNo = sparkCopy(model.misconception.feedbackNo, spec.gradeBand);
   return fairTestModelSchema.parse(model);
 }

@@ -4,14 +4,14 @@ import { useTranslations } from "@mobile/i18n";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { speak } from "@mobile/speak";
 import type { TeachingStudioNativeProps } from "../../../TeachingStudioNative";
-import { FairTestViewNative, type SparkModel } from "./FairTestViewNative";
+import { SparkStateView, type DisplayModel } from "./SparkStateView";
 
 type Stage = "model" | "guided" | "misconception" | "reteach" | "fresh" | "done";
 interface Cursor { stage: Stage; beat: number }
 const CURSORS = new Map<string, Cursor>();
 export function SparkStudioNative({ segment, tutorName, interestSlug, large, awaitingNext, cursorKey, onDone }: TeachingStudioNativeProps) {
   const t = useTranslations("learner.lesson.teaching"), s = useTranslations("learner.lesson.teaching.domains.spark");
-  const model = segment.model as unknown as SparkModel;
+  const model = segment.model as unknown as DisplayModel;
   const [cursor, setCursor] = React.useState<Cursor>(() => cursorKey && CURSORS.get(cursorKey) || { stage: "model", beat: 0 });
   const [plain, setPlain] = React.useState(false), [showAll, setShowAll] = React.useState(false);
   const [pick, setPick] = React.useState<number | null>(null), [fails, setFails] = React.useState(0), [claim, setClaim] = React.useState<boolean | null>(null);
@@ -27,8 +27,8 @@ export function SparkStudioNative({ segment, tutorName, interestSlug, large, awa
   return <View style={styles.wrap} testID={showAll ? "teaching-static" : `teaching-studio-${cursor.stage}${inPlayer ? `-${beat.id}` : cursor.stage === "guided" || cursor.stage === "fresh" ? `-${cursor.stage}` : ""}`}>
     <Text style={body} accessibilityRole="header">{t("tutorShowing", { tutor: tutorName })} · {model.construct}</Text>
     {model.themes && model.themes.length > 1 && button(s(plain ? "themedVersion" : "plainVersion"), () => setPlain(v => !v), "teaching-use-plain")}
-    {showAll ? <>{[...model.beats, ...model.misconception.reteach].map(b => <View key={b.id} style={styles.wrap}><FairTestViewNative state={display(b.state)} large={large} /><Text style={body}>{realize(b.caption)}</Text>{b.why && <Text style={body}>{t("why", { text: b.why })}</Text>}</View>)}{button(t("backToPlayer"), () => setShowAll(false))}</> : inPlayer ? <>
-      <FairTestViewNative state={display(beat.state)} large={large} /><Text style={body} accessibilityLiveRegion="polite" testID="teaching-caption">{realize(beat.caption)}</Text>{beat.why && <Text style={body}>{t("why", { text: beat.why })}</Text>}
+    {showAll ? <>{[...model.beats, ...model.misconception.reteach].map(b => <View key={b.id} style={styles.wrap}><SparkStateView state={display(b.state)} large={large} /><Text style={body}>{realize(b.caption)}</Text>{b.why && <Text style={body}>{t("why", { text: b.why })}</Text>}</View>)}{button(t("backToPlayer"), () => setShowAll(false))}</> : inPlayer ? <>
+      <SparkStateView state={display(beat.state)} large={large} /><Text style={body} accessibilityLiveRegion="polite" testID="teaching-caption">{realize(beat.caption)}</Text>{beat.why && <Text style={body}>{t("why", { text: beat.why })}</Text>}
       <Text style={body}>{t("stepOf", { current: cursor.beat + 1, total: beats.length })}</Text>
       <View style={styles.row}>
         {button(t("back"), () => move(cursor.stage, cursor.beat - 1), undefined, cursor.beat === 0)}
@@ -41,13 +41,13 @@ export function SparkStudioNative({ segment, tutorName, interestSlug, large, awa
     </> : cursor.stage === "guided" || cursor.stage === "fresh" ? (() => {
       const task = cursor.stage === "guided" ? model.guided : model.misconception.fresh;
       const right = pick === task.correct;
-      return <><Text style={body}>{realize(task.prompt)}</Text><FairTestViewNative state={display(task.state)} task large={large} />
+      return <><Text style={body}>{realize(task.prompt)}</Text><SparkStateView state={display(task.state)} task large={large} />
         {task.choices.map((c, i) => <React.Fragment key={i}>{button(realize(c.label), () => { setPick(i); if (i !== task.correct) setFails(n => n + 1); }, `teaching-choice-${i}`, right)}</React.Fragment>)}
         {pick !== null && <Text style={body} accessibilityLiveRegion="polite" testID={right ? "teaching-guided-right" : "teaching-hint"}>{realize(right ? task.right : task.choices[pick]!.feedback ?? "")} {right ? t("practiceNote") : task.hints[Math.min(fails - 1, task.hints.length - 1)]}</Text>}
         {button(t("next"), () => move(cursor.stage === "guided" ? "misconception" : "done"), "teaching-guided-next", !right)}
       </>;
     })() : cursor.stage === "misconception" ? <>
-      <Text style={body}>{realize(model.misconception.prompt)}</Text><FairTestViewNative state={display(model.misconception.state)} task large={large} />
+      <Text style={body}>{realize(model.misconception.prompt)}</Text><SparkStateView state={display(model.misconception.state)} task large={large} />
       <View style={styles.row}>{button(t("yesItIs"), () => setClaim(true), "teaching-claim-yes")}{button(t("noItIsNot"), () => setClaim(false), "teaching-claim-no")}</View>
       {claim !== null && <Text style={body} accessibilityLiveRegion="polite">{realize(claim ? model.misconception.feedbackYes : model.misconception.feedbackNo)}</Text>}
       {button(t("showWhy"), () => move("reteach"), "teaching-reteach", claim === null)}

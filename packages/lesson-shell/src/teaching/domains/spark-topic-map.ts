@@ -8,7 +8,7 @@ export interface SparkTopicRow {
   status: "mapped" | "unresolved"; unresolvedReason?: string;
 }
 export const SPARK_TOPIC_MAP = [
-  { skillId: "aivo.science.1.chart-change-over-time", universeIds: ["u.science.aivo.science-practices.1.chart-change-over-time"], grade: "1", subDomain: "science-practices", family: "S01", kind: "fair_test", spec: { focus: "evidence", scenario: "plant-light", gradeBand: "prek2" }, status: "mapped" },
+  { skillId: "aivo.science.1.chart-change-over-time", universeIds: ["u.science.aivo.science-practices.1.chart-change-over-time"], grade: "1", subDomain: "science-practices", family: "S01", kind: "fair_test", spec: { focus: "uncertainty", scenario: "plant-light", gradeBand: "prek2" }, status: "mapped" },
   { skillId: "aivo.science.1.measure-nonstandard-units", universeIds: ["u.science.aivo.science-practices.1.measure-nonstandard-units"], grade: "1", subDomain: "science-practices", family: "S02", kind: "measurement_lab", spec: { focus: "nonstandard_length", scenario: "leaf-length-in-snap-cubes", gradeBand: "prek2" }, status: "mapped" },
   { skillId: "aivo.science.1.model-a-real-thing", universeIds: ["u.science.aivo.science-practices.1.model-a-real-thing"], grade: "1", subDomain: "science-practices", family: "S01", kind: "fair_test", spec: { focus: "models", scenario: "plant-light", gradeBand: "prek2" }, status: "mapped" },
   { skillId: "aivo.science.1.sort-testable-questions", universeIds: ["u.science.aivo.science-practices.1.sort-testable-questions"], grade: "1", subDomain: "science-practices", family: "S01", kind: "fair_test", spec: { focus: "questions", scenario: "plant-light", gradeBand: "prek2" }, status: "mapped" },
@@ -259,7 +259,7 @@ export const SPARK_TOPIC_MAP = [
   { skillId: "ngss.ms-ps4-1.g6", universeIds: ["u.science.ngss.ms-ps4-1"], grade: "6", subDomain: "physical-science", family: "S07", kind: "wave_lab", spec: { focus: "wave", scenario: "2-m-wavelength-at-3-hz", gradeBand: "68" }, status: "mapped" },
   { skillId: "ngss.ms-ps4-2.g6", universeIds: ["u.science.ngss.ms-ps4-2"], grade: "6", subDomain: "physical-science", family: "S07", kind: "wave_lab", spec: { focus: "material", scenario: "light-through-glass-paper-and-foil", gradeBand: "68" }, status: "mapped" },
   { skillId: "ngss.ms-ps4-3.g6", universeIds: ["u.science.ngss.ms-ps4-3"], grade: "6", subDomain: "physical-science", family: "S07", kind: "wave_lab", spec: { focus: "digital", scenario: "noisy-four-bit-light-signal", gradeBand: "68" }, status: "mapped" },
-  { skillId: "prek.science.observe", universeIds: [], grade: "PRE_K", subDomain: "science-practices", family: "S01", kind: "fair_test", spec: { focus: "observations", scenario: "ramp-car", gradeBand: "912" }, status: "mapped" },
+  { skillId: "prek.science.observe", universeIds: [], grade: "PRE_K", subDomain: "science-practices", family: "S01", kind: "fair_test", spec: { focus: "observations", scenario: "ramp-car", gradeBand: "prek2" }, status: "mapped" },
 ] as const satisfies readonly SparkTopicRow[];
 
 export function resolveSparkTopic(ids: readonly string[]): SparkTopicRow | null {

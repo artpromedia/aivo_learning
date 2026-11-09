@@ -2,7 +2,7 @@ import type * as React from "react";
 import type { TeachingStudioProps } from "../../TeachingStudio";
 import { SparkStudio } from "./SparkStudio";
 
-export const SPARK_KINDS = ["fair_test"] as const;
+export const SPARK_KINDS = ["fair_test", "measurement_lab"] as const;
 
 export const sparkTeachingDomain = {
   kinds: SPARK_KINDS,
