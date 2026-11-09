@@ -9,6 +9,25 @@ const spec = HARMONY_FEELING_SPECS["aivo.sel.3.two-feelings-at-once"]!;
 const generate = () => generateHarmonyTeachingSegment("feeling_explorer", spec, { segmentId: "feeling-test" })!;
 
 describe("feeling explorer", () => {
+  it("uses example-specific teaching copy and varied misconception probes", () => {
+    const scripts = Object.values(HARMONY_FEELING_SPECS).map(spec => generateHarmonyTeachingSegment("feeling_explorer", spec, { segmentId: "copy" })!);
+    for (const getText of [
+      (s: HarmonyTeachingSegment) => s.model.guided.prompt,
+      (s: HarmonyTeachingSegment) => s.model.guided.hints.join(" "),
+      (s: HarmonyTeachingSegment) => s.model.guided.right,
+      (s: HarmonyTeachingSegment) => s.model.misconception.prompt,
+      (s: HarmonyTeachingSegment) => s.model.misconception.feedbackYes,
+      (s: HarmonyTeachingSegment) => s.model.misconception.feedbackNo,
+      (s: HarmonyTeachingSegment) => s.model.misconception.reteach[0]!.caption,
+    ]) expect(new Set(scripts.map(getText)).size).toBe(scripts.length);
+    expect(new Set(scripts.map(s => s.model.misconception.id)).size).toBe(3);
+    for (const spec of Object.values(HARMONY_FEELING_SPECS)) {
+      for (const e of [spec.demo, spec.guided, spec.fresh]) {
+        expect(e.clues.join(" ")).not.toMatch(/I am not|not (sad|mad|glad|afraid)|, not |; none/i);
+        expect([...e.feelings, e.excluded]).not.toContain("dreadful");
+      }
+    }
+  });
   it("is deterministic, with an independent plain route and actual profile interest bridges", () => {
     expect(generate()).toEqual(generate());
     const segment = generate();
