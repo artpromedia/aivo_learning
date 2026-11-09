@@ -36,7 +36,7 @@ export function requestMessage(s: RequestState): string {
   const role = s.helpers.find(h => h.id === s.selectedHelper)?.role ?? "helper";
   if (!s.parts.ask.trim()) return `${s.person} tells the ${role} about ${s.parts.need || "a difficulty"}, without a specific request.`;
   if (!s.parts.need.trim()) return `${s.person} asks the ${role} to ${s.parts.ask}, without explaining the need.`;
-  return `${s.person} asks the ${role} to ${s.parts.ask}${s.parts.when ? ` ${s.parts.when}` : ""} to support ${s.parts.need}.`;
+  return `${s.person} needs ${s.parts.need} and asks the ${role} to ${s.parts.ask}${s.parts.when ? ` ${s.parts.when}` : ""}.`;
 }
 export const SHARE_ACTIONS = ["tell_trusted_adult", "remove_private", "remove_person", "ask_first", "ready"] as const;
 export type ShareAction = typeof SHARE_ACTIONS[number];
