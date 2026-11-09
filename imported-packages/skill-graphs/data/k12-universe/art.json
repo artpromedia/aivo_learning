@@ -1,0 +1,2863 @@
+{
+  "kind": "aivo.k12-universe/1",
+  "subject": "art",
+  "version": "0.1.0-proposed",
+  "status": "proposed",
+  "note": "DRAFT universe (K12-0). Owner approval freezes it; afterwards removing an entry needs an approved exclusion. descriptor_pending entries are incomplete by definition.",
+  "counts": {
+    "entries": 235,
+    "descriptorPending": 0,
+    "byGrade": {
+      "1": 16,
+      "2": 17,
+      "3": 18,
+      "4": 18,
+      "5": 17,
+      "6": 18,
+      "7": 18,
+      "8": 18,
+      "9": 18,
+      "10": 18,
+      "11": 17,
+      "12": 16,
+      "PreK": 12,
+      "K": 14
+    },
+    "bySubDomain": {
+      "color": 34,
+      "creative-process": 32,
+      "elements-principles": 41,
+      "media-making": 40,
+      "composition": 26,
+      "art-history-culture": 24,
+      "critique": 24,
+      "portfolio": 14
+    },
+    "gapsWithReason": 0,
+    "cellsMissingReason": 0
+  },
+  "entries": [
+    {
+      "id": "u.art.aivo.color.prek.match-color-objects",
+      "subject": "art",
+      "subDomain": "color",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Match objects of the same color by placing each into a bin or circle of that color",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.color.prek.point-named-color",
+      "subject": "art",
+      "subDomain": "color",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Point to or touch the named color among red, blue, and yellow choices",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.color.prek.spread-chosen-color",
+      "subject": "art",
+      "subDomain": "color",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Pick one paint color and spread it across paper with a brush, sponge, or adapted tool",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.creative-process.prek.choose-start-making",
+      "subject": "art",
+      "subDomain": "creative-process",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Choose between two offered materials or colors by reaching or pointing, then start making with the choice",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.creative-process.prek.share-finished-work",
+      "subject": "art",
+      "subDomain": "creative-process",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Show a finished piece by holding it up or placing it on the class share shelf",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.creative-process.prek.stay-with-piece",
+      "subject": "art",
+      "subDomain": "creative-process",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Keep working on one piece for several minutes before moving to a new activity",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.elements-principles.prek.make-varied-marks",
+      "subject": "art",
+      "subDomain": "elements-principles",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Make dots, straight lines, and zigzag marks on large paper using a crayon, marker, or adapted-grip tool",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.elements-principles.prek.match-basic-shapes",
+      "subject": "art",
+      "subDomain": "elements-principles",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Match circle, square, and triangle cutouts to same-shape outlines by placing each on its match",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.elements-principles.prek.sort-rough-smooth",
+      "subject": "art",
+      "subDomain": "elements-principles",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Touch and sort rough and smooth texture cards into two trays after feeling each one",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.media-making.prek.mark-with-tools",
+      "subject": "art",
+      "subDomain": "media-making",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Make marks on large paper with three different tools, such as crayon, marker, and a chunky or adapted brush",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.media-making.prek.squeeze-roll-dough",
+      "subject": "art",
+      "subDomain": "media-making",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Squeeze, pat, and roll dough or soft clay into balls and snakes",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.media-making.prek.tear-stick-paper",
+      "subject": "art",
+      "subDomain": "media-making",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Tear or snip paper and press the pieces onto a glued or sticky surface",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.color.k.mix-two-primaries",
+      "subject": "art",
+      "subDomain": "color",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Mix two primary paint colors and point to the new color that results",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.color.k.pick-colors-purpose",
+      "subject": "art",
+      "subDomain": "color",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Choose colors on purpose for a picture, such as green for leaves, and place or paint them where intended",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.color.k.sort-light-dark",
+      "subject": "art",
+      "subDomain": "color",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Sort color cards into light and dark piles within one color family",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.composition.k.arrange-before-gluing",
+      "subject": "art",
+      "subDomain": "composition",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Arrange precut pictures on the page, trying top, bottom, front, and behind positions before gluing",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.composition.k.place-main-subject",
+      "subject": "art",
+      "subDomain": "composition",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Make the main subject large and place it so it fills most of the page",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.creative-process.k.add-second-sitting",
+      "subject": "art",
+      "subDomain": "creative-process",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Return to a started piece in a second sitting and add more instead of starting over",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.creative-process.k.pick-subject-first",
+      "subject": "art",
+      "subDomain": "creative-process",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Pick a subject from a choice board, pictures, or objects before starting to make",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.creative-process.k.signal-work-done",
+      "subject": "art",
+      "subDomain": "creative-process",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Decide a piece is done and move it to the finished tray or folder",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.elements-principles.k.build-shape-picture",
+      "subject": "art",
+      "subDomain": "elements-principles",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Combine cut or precut shapes into a recognizable picture, such as a house, face, or animal",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.elements-principles.k.draw-named-lines",
+      "subject": "art",
+      "subDomain": "elements-principles",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Draw straight, curvy, and zigzag lines in one picture as each kind is named or shown",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.elements-principles.k.rub-paired-textures",
+      "subject": "art",
+      "subDomain": "elements-principles",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Make crayon rubbings of two different textured surfaces and pair each rubbing with its object",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.media-making.k.control-paint-brush",
+      "subject": "art",
+      "subDomain": "media-making",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Paint shapes and lines with a brush, rinsing or wiping it when switching colors",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.media-making.k.glue-collage-flat",
+      "subject": "art",
+      "subDomain": "media-making",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Glue collage pieces with the right amount of glue so they stay flat and attached",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.media-making.k.join-clay-pieces",
+      "subject": "art",
+      "subDomain": "media-making",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Press and blend two clay pieces together so they stay attached when picked up",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.art-history-culture.1.match-art-purpose",
+      "subject": "art",
+      "subDomain": "art-history-culture",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Match artworks to what they might be for, such as decorating, celebrating, or telling a story",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.art-history-culture.1.spot-same-different",
+      "subject": "art",
+      "subDomain": "art-history-culture",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Look at artworks from two cultures and point out one thing that is the same and one that is different",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.color.1.mix-all-secondaries",
+      "subject": "art",
+      "subDomain": "color",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Mix orange, green, and purple from primary pairs and place all six colors on a simple color wheel",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.color.1.paint-warm-cool",
+      "subject": "art",
+      "subDomain": "color",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Paint one hot picture with warm colors and one cold picture with cool colors a viewer can tell apart",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.composition.1.ground-sky-line",
+      "subject": "art",
+      "subDomain": "composition",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Draw a ground line and sky so objects stand on the ground instead of floating",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.composition.1.space-items-apart",
+      "subject": "art",
+      "subDomain": "composition",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Place three or more collage items with space around each so none is squeezed against the edge",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.creative-process.1.fix-not-abandon",
+      "subject": "art",
+      "subDomain": "creative-process",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Repair or work around a tear, smudge, or mistake instead of abandoning the piece",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.creative-process.1.sketch-two-ideas",
+      "subject": "art",
+      "subDomain": "creative-process",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Make two different quick versions of an idea for one prompt and choose one to carry on",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.critique.1.list-before-liking",
+      "subject": "art",
+      "subDomain": "critique",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Point out or say three things seen in an artwork before giving any opinion about it",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.critique.1.start-with-i-see",
+      "subject": "art",
+      "subDomain": "critique",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Use an 'I see...' starter, spoken, written, or on AAC, to list colors, lines, and objects in a classmate's work",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.elements-principles.1.repeat-simple-pattern",
+      "subject": "art",
+      "subDomain": "elements-principles",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Build a repeating two-part pattern across a strip using shapes, colors, or stamped marks",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.elements-principles.1.sort-shape-families",
+      "subject": "art",
+      "subDomain": "elements-principles",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Sort geometric and free-form (organic) shapes into two groups, then use both kinds in one collage",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.elements-principles.1.vary-line-weight",
+      "subject": "art",
+      "subDomain": "elements-principles",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Use thick and thin lines in one drawing to show outlines and small details",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.media-making.1.build-standing-sculpture",
+      "subject": "art",
+      "subDomain": "media-making",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Build a sculpture from found or recycled materials that stands up on its own",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.media-making.1.stamp-repeat-prints",
+      "subject": "art",
+      "subDomain": "media-making",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Press a painted sponge, leaf, or stamp onto paper repeatedly to print one shape many times",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.media-making.1.vary-mark-pressure",
+      "subject": "art",
+      "subDomain": "media-making",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Press lightly and heavily with crayon or pencil to make pale and dark versions of the same mark",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.art-history-culture.2.find-community-art",
+      "subject": "art",
+      "subDomain": "art-history-culture",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Find art in everyday community life, such as murals, signs, and buildings, in photos or on a walk",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.art-history-culture.2.make-after-learning",
+      "subject": "art",
+      "subDomain": "art-history-culture",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Make a work inspired by a studied art tradition after learning where it comes from and what it means",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.color.2.order-color-wheel",
+      "subject": "art",
+      "subDomain": "color",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Arrange six color chips into color-wheel order without a printed guide",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.color.2.split-mood-zones",
+      "subject": "art",
+      "subDomain": "color",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Use warm colors in one area and cool colors in another to show two moods in a single picture",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.color.2.step-tints-shades",
+      "subject": "art",
+      "subDomain": "color",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Mix a tint ladder and a shade ladder of one color by adding white or black in steps",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.composition.2.choose-page-orientation",
+      "subject": "art",
+      "subDomain": "composition",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Choose a tall or wide page to fit the subject and show or say why it fits",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.composition.2.overlap-for-depth",
+      "subject": "art",
+      "subDomain": "composition",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Overlap two or more objects in a scene so the viewer can tell which is in front",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.creative-process.2.improve-one-thing",
+      "subject": "art",
+      "subDomain": "creative-process",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Change one specific thing to improve a work after looking again or hearing a suggestion",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.creative-process.2.plan-then-build",
+      "subject": "art",
+      "subDomain": "creative-process",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Make a simple plan, such as a sketch or material list, and follow it while building",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.critique.2.describe-then-opinion",
+      "subject": "art",
+      "subDomain": "critique",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Describe an artwork's subject and two elements the artist used before giving an opinion with 'because'",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.critique.2.offer-kind-specifics",
+      "subject": "art",
+      "subDomain": "critique",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Tell a classmate one specific thing their artwork shows and one thing the artist did well",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.elements-principles.2.complete-symmetry-half",
+      "subject": "art",
+      "subDomain": "elements-principles",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Complete the missing half of a symmetrical design across a fold or center line",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.elements-principles.2.draw-implied-texture",
+      "subject": "art",
+      "subDomain": "elements-principles",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Add marks such as hatching, dots, and short strokes to make drawn areas look furry, bumpy, or smooth",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.elements-principles.2.overlap-two-shapes",
+      "subject": "art",
+      "subDomain": "elements-principles",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Draw two overlapping shapes and color them so the front shape hides part of the back one",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.media-making.2.pinch-even-pot",
+      "subject": "art",
+      "subDomain": "media-making",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Form a pinch pot from one ball of clay with walls of roughly even thickness",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.media-making.2.resist-wax-wash",
+      "subject": "art",
+      "subDomain": "media-making",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Draw with crayon or oil pastel, then brush watercolor over it so the drawing resists the wash",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.media-making.2.weave-paper-strips",
+      "subject": "art",
+      "subDomain": "media-making",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Weave paper strips over and under to make a checkerboard mat",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.art-history-culture.3.link-materials-place",
+      "subject": "art",
+      "subDomain": "art-history-culture",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Explain how materials available in a place, such as clay, wool, or bark, shaped the art made there",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.art-history-culture.3.order-art-time",
+      "subject": "art",
+      "subDomain": "art-history-culture",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Place three artworks in time order, long ago to now, using picture clues like clothing and tools",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.color.3.complete-twelve-wheel",
+      "subject": "art",
+      "subDomain": "color",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Mix intermediate colors to complete a twelve-part color wheel with even steps",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.color.3.paint-monochromatic-study",
+      "subject": "art",
+      "subDomain": "color",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Paint a monochromatic picture using one hue plus its tints and shades only",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.color.3.pair-complements-contrast",
+      "subject": "art",
+      "subDomain": "color",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Find complementary pairs on the color wheel and place each pair side by side to show strong contrast",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.composition.3.frame-with-viewfinder",
+      "subject": "art",
+      "subDomain": "composition",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Crop a scene with a paper viewfinder, choosing the strongest framing before drawing",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.composition.3.layer-three-grounds",
+      "subject": "art",
+      "subDomain": "composition",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Place objects in foreground, middle ground, and background so a scene reads at three depths",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.creative-process.3.brainstorm-star-choice",
+      "subject": "art",
+      "subDomain": "creative-process",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Brainstorm three or more different ideas in sketch or list form and star the pick with a reason",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.creative-process.3.name-keep-change",
+      "subject": "art",
+      "subDomain": "creative-process",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Record one thing that worked and one to change next time, by writing, recording, or AAC",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.creative-process.3.test-on-scrap",
+      "subject": "art",
+      "subDomain": "creative-process",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Test a technique or color on scrap before using it on the final piece",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.critique.3.ask-wondering-question",
+      "subject": "art",
+      "subDomain": "critique",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Give a peer one specific compliment and one 'I wonder...' question about their work",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.critique.3.separate-see-arrange",
+      "subject": "art",
+      "subDomain": "critique",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "List what is in a work, then describe how it is arranged, keeping the two steps separate",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.elements-principles.3.blend-value-scale",
+      "subject": "art",
+      "subDomain": "elements-principles",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Blend a pencil value scale from white to black in five steps and use three of the steps in one drawing",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.elements-principles.3.grow-pattern-unit",
+      "subject": "art",
+      "subDomain": "elements-principles",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Create a pattern with a repeating unit (AAB or ABB) that changes two properties, such as shape and size",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.elements-principles.3.place-near-far",
+      "subject": "art",
+      "subDomain": "elements-principles",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Show near and far in a landscape by drawing near things larger and lower, far things smaller and higher",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.media-making.3.draw-digitally-basics",
+      "subject": "art",
+      "subDomain": "media-making",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Make a digital drawing using brush-size changes and undo, saving the file with a clear name",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.media-making.3.print-small-edition",
+      "subject": "art",
+      "subDomain": "media-making",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Carve a foam plate or build a collagraph and pull three similar prints from it",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.media-making.3.score-slip-joins",
+      "subject": "art",
+      "subDomain": "media-making",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Join clay parts by scoring and slipping so they hold together after drying",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.art-history-culture.4.ask-who-where-why",
+      "subject": "art",
+      "subDomain": "art-history-culture",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Investigate an artwork using who made it, where, and why, and record the answers",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.art-history-culture.4.compare-theme-cultures",
+      "subject": "art",
+      "subDomain": "art-history-culture",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Compare how two cultures picture the same theme, such as animals, family, or the sky",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.color.4.apply-analogous-scheme",
+      "subject": "art",
+      "subDomain": "color",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Paint a unified image using three analogous colors that sit next to each other on the wheel",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.color.4.dull-with-complement",
+      "subject": "art",
+      "subDomain": "color",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Lower a color's intensity by adding its complement in steps, making a bright-to-dull strip",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.color.4.match-target-color",
+      "subject": "art",
+      "subDomain": "color",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Match a given color sample by mixing, reaching a close match within two tries",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.composition.4.apply-rule-thirds",
+      "subject": "art",
+      "subDomain": "composition",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Place the focal point near a thirds-grid intersection instead of dead center",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.composition.4.lead-with-lines",
+      "subject": "art",
+      "subDomain": "composition",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Add an implied line, such as a road, arm, or gaze, that points toward the focal point",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.creative-process.4.keep-sketchbook-habit",
+      "subject": "art",
+      "subDomain": "creative-process",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Keep a sketchbook habit of at least two entries a week for a month",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.creative-process.4.push-past-first",
+      "subject": "art",
+      "subDomain": "creative-process",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Use an idea strategy, such as a mind map or SCAMPER, to push past the first idea that comes",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.creative-process.4.revise-named-problem",
+      "subject": "art",
+      "subDomain": "creative-process",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Name one specific problem in a work in progress and revise to address it",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.critique.4.back-claims-evidence",
+      "subject": "art",
+      "subDomain": "critique",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Support an interpretation of a work with two pieces of visual evidence from the work itself",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.critique.4.walk-four-steps",
+      "subject": "art",
+      "subDomain": "critique",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Work through describe, analyze, interpret, and judge in order on a studied artwork",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.elements-principles.4.lead-eye-movement",
+      "subject": "art",
+      "subDomain": "elements-principles",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Arrange repeated elements along a curved or diagonal path so the eye travels through the design",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.elements-principles.4.make-one-focus",
+      "subject": "art",
+      "subDomain": "elements-principles",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Use contrast of size, color, or value to make a single chosen area clearly stand out in a design",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.elements-principles.4.model-form-light",
+      "subject": "art",
+      "subDomain": "elements-principles",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Shade a sphere or cylinder with one light source so the lit and shadow sides make it look solid",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.media-making.4.build-form-armature",
+      "subject": "art",
+      "subDomain": "media-making",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Build a papier-mache or cardboard form over a simple armature so it holds its shape",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.media-making.4.sample-watercolor-techniques",
+      "subject": "art",
+      "subDomain": "media-making",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Paint wet-on-wet, dry-brush, and graded-wash watercolor samples, then use two of them in one painting",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.media-making.4.stitch-running-line",
+      "subject": "art",
+      "subDomain": "media-making",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Sew a running stitch or weave yarn on a loom or card to make a fiber piece",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.art-history-culture.5.present-artist-research",
+      "subject": "art",
+      "subDomain": "art-history-culture",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Research one artist or tradition and present three facts plus one influence visible in the work",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.art-history-culture.5.trace-exchange-styles",
+      "subject": "art",
+      "subDomain": "art-history-culture",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Show with one example how an art style changed when cultures met or traded",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.color.5.commit-color-scheme",
+      "subject": "art",
+      "subDomain": "color",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Pick and name a color scheme (complementary, analogous, or triadic) before painting, then keep to it",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.color.5.mix-observed-neutrals",
+      "subject": "art",
+      "subDomain": "color",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Mix skin tones, earth tones, or other observed colors from primaries plus white, matching real references",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.color.5.model-with-color-value",
+      "subject": "art",
+      "subDomain": "color",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Model a form by mixing lighter and darker versions of its local color instead of adding plain gray",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.composition.5.balance-asymmetric-weights",
+      "subject": "art",
+      "subDomain": "composition",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Balance one large element against several small ones so the layout feels steady without symmetry",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.composition.5.thumbnail-three-layouts",
+      "subject": "art",
+      "subDomain": "composition",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Sketch three thumbnail layouts for one subject, pick the strongest, and mark why it wins",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.creative-process.5.set-check-goal",
+      "subject": "art",
+      "subDomain": "creative-process",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Set a personal goal for a project, check progress midway, and adjust the plan",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.creative-process.5.weigh-feedback-choices",
+      "subject": "art",
+      "subDomain": "creative-process",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Apply one piece of received feedback and decline another, giving a reason for each",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.critique.5.claim-with-observations",
+      "subject": "art",
+      "subDomain": "critique",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Make a claim about a work's mood or meaning and back it with three observations",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.critique.5.feedback-to-goal",
+      "subject": "art",
+      "subDomain": "critique",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Give feedback tied to the artist's stated goal rather than to personal taste",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.elements-principles.5.choose-balance-type",
+      "subject": "art",
+      "subDomain": "elements-principles",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Design one artwork using symmetrical, asymmetrical, or radial balance and label which type was used",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.elements-principles.5.cut-notan-space",
+      "subject": "art",
+      "subDomain": "elements-principles",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Cut shapes from one square and mount all pieces so positive and negative space both read as the design",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.elements-principles.5.render-shadow-parts",
+      "subject": "art",
+      "subDomain": "elements-principles",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Draw one still-life object showing highlight, midtone, core shadow, and cast shadow in correct places",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.media-making.5.combine-media-jobs",
+      "subject": "art",
+      "subDomain": "media-making",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Combine two media in one work, such as collage plus paint, so each does a distinct job",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.media-making.5.edit-image-versions",
+      "subject": "art",
+      "subDomain": "media-making",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Edit a digital image with crop, layers, and one adjustment, saving numbered versions",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.media-making.5.join-pinch-coil-slab",
+      "subject": "art",
+      "subDomain": "media-making",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Build one clay piece using pinch, coil, and slab methods together",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.art-history-culture.6.identify-movement-traits",
+      "subject": "art",
+      "subDomain": "art-history-culture",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Identify signature traits of three or more studied periods or movements in unlabeled images",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.art-history-culture.6.read-work-context",
+      "subject": "art",
+      "subDomain": "art-history-culture",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Analyze one work in context, connecting it to what was happening when and where it was made",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.color.6.repaint-mood-palettes",
+      "subject": "art",
+      "subDomain": "color",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Paint one simple scene twice, once warm and saturated, once cool and muted, to shift its mood",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.color.6.test-simultaneous-contrast",
+      "subject": "art",
+      "subDomain": "color",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Show how the same swatch appears different on two different backgrounds and record the comparison",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.composition.6.fix-edge-tangents",
+      "subject": "art",
+      "subDomain": "composition",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Find and correct tangents where shapes awkwardly touch the frame or each other",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.composition.6.reserve-negative-space",
+      "subject": "art",
+      "subDomain": "composition",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Leave deliberate rest areas of negative space so the subject has room to read",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.creative-process.6.iterate-three-stages",
+      "subject": "art",
+      "subDomain": "creative-process",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Develop one idea through three iterations, keeping evidence of each stage",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.creative-process.6.risk-and-record",
+      "subject": "art",
+      "subDomain": "creative-process",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Attempt a documented risk that might fail and record what happened and what was learned",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.critique.6.compare-choices-first",
+      "subject": "art",
+      "subDomain": "critique",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Compare two artworks on one subject, describing their different choices before preferring either",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.critique.6.restate-received-critique",
+      "subject": "art",
+      "subDomain": "critique",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Restate feedback received in your own words, then choose which part to apply",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.elements-principles.6.compare-texture-kinds",
+      "subject": "art",
+      "subDomain": "elements-principles",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Produce one drawn (implied) and one collaged (actual) sample of the same surface and label the difference",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.elements-principles.6.draw-one-point",
+      "subject": "art",
+      "subDomain": "elements-principles",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Draw a room or hallway in one-point perspective with edges meeting at a single vanishing point",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.elements-principles.6.unify-with-repeats",
+      "subject": "art",
+      "subDomain": "elements-principles",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Create unity in a mixed-media piece by repeating a limited set of shapes, colors, or textures",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.media-making.6.animate-short-loop",
+      "subject": "art",
+      "subDomain": "media-making",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Shoot a stop-motion or flipbook animation of at least twelve frames that plays as a loop",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.media-making.6.pull-relief-edition",
+      "subject": "art",
+      "subDomain": "media-making",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Pull a relief-print edition of five with even inking and consistent placement",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.media-making.6.sample-hatching-techniques",
+      "subject": "art",
+      "subDomain": "media-making",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Draw a sampler of hatching, cross-hatching, and stippling, then apply one technique in a finished drawing",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.portfolio.6.label-store-work",
+      "subject": "art",
+      "subDomain": "portfolio",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Save and label each finished work with title, date, and media in a physical or digital folder",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.portfolio.6.select-best-three",
+      "subject": "art",
+      "subDomain": "portfolio",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Select the three strongest pieces from the term and record why each one belongs",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.art-history-culture.7.notice-whos-missing",
+      "subject": "art",
+      "subDomain": "art-history-culture",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Examine a set of historical artworks and report who is shown and who is missing",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.art-history-culture.7.trace-influence-chain",
+      "subject": "art",
+      "subDomain": "art-history-culture",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Trace how an older work or tradition shows up in a newer artwork, step by step",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.color.7.limit-mixing-palette",
+      "subject": "art",
+      "subDomain": "color",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Complete a painting from a limited palette of three colors plus white, mixing everything else",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.color.7.model-within-hue",
+      "subject": "art",
+      "subDomain": "color",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Model light and shadow within one hue family using its warm and cool versions rather than black",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.composition.7.combine-depth-cues",
+      "subject": "art",
+      "subDomain": "composition",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Combine overlap, size change, placement, and detail fade to stage convincing depth in one scene",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.composition.7.plan-structure-armature",
+      "subject": "art",
+      "subDomain": "composition",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Plan a composition on a chosen armature, such as a triangle, L, or S-curve, and diagram it on an overlay",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.creative-process.7.reflect-on-meaning",
+      "subject": "art",
+      "subDomain": "creative-process",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Reflect midway, in writing or a recording, on what the work is about, not only how it looks",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.creative-process.7.set-own-constraints",
+      "subject": "art",
+      "subDomain": "creative-process",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Set personal constraints, such as size, palette, or materials, and complete the work within them",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.critique.7.flag-taste-judgment",
+      "subject": "art",
+      "subDomain": "critique",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Separate statements of personal taste from judgments about the work's own goals, labeling which is which",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.critique.7.score-against-criteria",
+      "subject": "art",
+      "subDomain": "critique",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Critique a work against criteria agreed in advance, citing evidence for each judgment",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.elements-principles.7.draw-two-point",
+      "subject": "art",
+      "subDomain": "elements-principles",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Draw a box or building corner in two-point perspective with both vanishing points on one horizon line",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.elements-principles.7.extend-value-range",
+      "subject": "art",
+      "subDomain": "elements-principles",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Push a drawing's value range to at least seven distinct steps, saving pure white for highlights only",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.elements-principles.7.vary-rhythm-types",
+      "subject": "art",
+      "subDomain": "elements-principles",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Design a work using regular, alternating, or progressive rhythm so repeated elements read as movement",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.media-making.7.build-functional-clay",
+      "subject": "art",
+      "subDomain": "media-making",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Build a ceramic piece with a lid, handle, or joined parts that survives drying intact",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.media-making.7.design-for-use",
+      "subject": "art",
+      "subDomain": "media-making",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Design a poster or graphic for a real purpose at a size and resolution that prints or displays cleanly",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.media-making.7.layer-acrylic-stages",
+      "subject": "art",
+      "subDomain": "media-making",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Paint in acrylic through stages: block-in, midtones, details, and a glaze or dry-brush finish",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.portfolio.7.caption-each-piece",
+      "subject": "art",
+      "subDomain": "portfolio",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Write a short caption for each kept work naming media, size, and intent",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.portfolio.7.photograph-work-cleanly",
+      "subject": "art",
+      "subDomain": "portfolio",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Photograph artwork evenly lit, squared, and in focus for a digital portfolio",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.art-history-culture.8.curate-theme-timeline",
+      "subject": "art",
+      "subDomain": "art-history-culture",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Curate a five-work timeline on one theme spanning at least three eras or cultures",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.art-history-culture.8.weigh-inspiration-appropriation",
+      "subject": "art",
+      "subDomain": "art-history-culture",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Distinguish respectful inspiration from appropriation using case studies and stated criteria",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.color.8.reverse-engineer-palette",
+      "subject": "art",
+      "subDomain": "color",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Reproduce the palette of a chosen artwork or advertisement as mixed swatches, noting dominant and accent roles",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.color.8.shift-emotional-register",
+      "subject": "art",
+      "subDomain": "color",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Adjust saturation and contrast of one image, in paint or digitally, and document how the feeling changes",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.composition.8.jump-scale-drama",
+      "subject": "art",
+      "subDomain": "composition",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Use an extreme size jump between nearest and farthest elements to dramatize space",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.composition.8.recrop-shift-meaning",
+      "subject": "art",
+      "subDomain": "composition",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Crop one photograph or studied painting three different ways and note how each crop changes the meaning",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.creative-process.8.schedule-backwards-deadline",
+      "subject": "art",
+      "subDomain": "creative-process",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Break a project into dated steps working back from a deadline, and meet the checkpoints",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.creative-process.8.vary-concept-approaches",
+      "subject": "art",
+      "subDomain": "creative-process",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Translate one theme or question into three visually different planned approaches",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.critique.8.facilitate-small-critique",
+      "subject": "art",
+      "subDomain": "critique",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Facilitate a small-group critique, keeping comments specific and tied to evidence",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.critique.8.write-formal-analysis",
+      "subject": "art",
+      "subDomain": "critique",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Write a short formal analysis of an unfamiliar work moving from description to evaluation",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.elements-principles.8.abstract-with-elements",
+      "subject": "art",
+      "subDomain": "elements-principles",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Create a nonrepresentational piece that communicates one emotion using only line, shape, and value",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.elements-principles.8.annotate-elements-mood",
+      "subject": "art",
+      "subDomain": "elements-principles",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Combine line, value, and texture choices in one work and annotate how each supports the intended mood",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.elements-principles.8.distort-proportion-meaning",
+      "subject": "art",
+      "subDomain": "elements-principles",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Exaggerate or shrink proportions of a familiar subject on purpose to change the work's meaning",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.media-making.8.choose-medium-fit",
+      "subject": "art",
+      "subDomain": "media-making",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Choose the best medium for a stated idea from at least three options and defend the fit",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.media-making.8.manage-multistep-process",
+      "subject": "art",
+      "subDomain": "media-making",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Carry a multi-step process, such as a print edition or fired piece, through every stage independently",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.media-making.8.push-material-limits",
+      "subject": "art",
+      "subDomain": "media-making",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Push one material beyond its usual use and record what it can and cannot do",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.portfolio.8.compare-growth-yearly",
+      "subject": "art",
+      "subDomain": "portfolio",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Compare the earliest and latest work from the year and name two specific areas of growth",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.portfolio.8.show-range-sequence",
+      "subject": "art",
+      "subDomain": "portfolio",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Choose works that show range across media or subjects and sequence them deliberately",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.art-history-culture.9.compare-context-display",
+      "subject": "art",
+      "subDomain": "art-history-culture",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Compare an object's original setting with its museum display and describe what the move changes",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.art-history-culture.9.connect-movement-moment",
+      "subject": "art",
+      "subDomain": "art-history-culture",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Analyze how one movement responded to its historical moment, such as war, industry, or new technology",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.color.9.chart-project-palette",
+      "subject": "art",
+      "subDomain": "color",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Mix and chart a project palette of twelve or more swatches, labeling each hue, value, and intensity",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.color.9.translate-value-color",
+      "subject": "art",
+      "subDomain": "color",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Paint a grayscale study first, then a color version that keeps the same value structure",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.composition.9.adapt-three-formats",
+      "subject": "art",
+      "subDomain": "composition",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Adapt one image to square, wide, and tall formats without losing the focal point",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.composition.9.sequence-frame-beats",
+      "subject": "art",
+      "subDomain": "composition",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Storyboard a short sequence where each frame's composition supports its story beat",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.creative-process.9.link-works-question",
+      "subject": "art",
+      "subDomain": "creative-process",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Connect two or three works through one guiding question and note the thread in a statement",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.creative-process.9.write-project-proposal",
+      "subject": "art",
+      "subDomain": "creative-process",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Write a short proposal naming intent, influences, materials, and schedule before a major work",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.critique.9.critique-own-intent",
+      "subject": "art",
+      "subDomain": "critique",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Critique your own work against its stated intention, naming gaps between intent and effect",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.critique.9.defend-a-reading",
+      "subject": "art",
+      "subDomain": "critique",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Interpret a work using its title, series, and context, and defend the reading against one alternative",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.elements-principles.9.diagram-master-principles",
+      "subject": "art",
+      "subDomain": "elements-principles",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Diagram how a studied artwork uses two principles, then apply the same two in an original study",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.elements-principles.9.fade-atmospheric-depth",
+      "subject": "art",
+      "subDomain": "elements-principles",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Use atmospheric perspective (lighter values, softer edges, cooler color) to push background space back",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.elements-principles.9.reverse-figure-ground",
+      "subject": "art",
+      "subDomain": "elements-principles",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Design an image with figure-ground reversal so positive and negative shapes both read as subjects",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.media-making.9.drill-technique-studies",
+      "subject": "art",
+      "subDomain": "media-making",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Complete ten or more focused practice studies of one technique and chart the improvement",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.media-making.9.observe-in-two-media",
+      "subject": "art",
+      "subDomain": "media-making",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Produce observational studies of one subject in drawing plus one other medium",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.media-making.9.run-studio-safely",
+      "subject": "art",
+      "subDomain": "media-making",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Set up, use, and clean one studio station safely, naming its hazards and handling rules",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.portfolio.9.draft-artist-statement",
+      "subject": "art",
+      "subDomain": "portfolio",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Draft a one-paragraph artist statement naming interests, influences, and ways of working",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.portfolio.9.organize-by-category",
+      "subject": "art",
+      "subDomain": "portfolio",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Organize the portfolio into categories, such as observational, design, and personal, with consistent documentation",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.art-history-culture.10.follow-patronage-money",
+      "subject": "art",
+      "subDomain": "art-history-culture",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Evaluate how patrons or markets, such as church, state, or collectors, shaped what artists made",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.art-history-culture.10.study-tradition-terms",
+      "subject": "art",
+      "subDomain": "art-history-culture",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Research one tradition in depth and present it using that tradition's own aesthetic criteria",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.color.10.hold-harmony-media",
+      "subject": "art",
+      "subDomain": "color",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Keep one color harmony consistent across two media, such as paint and digital, correcting any drift",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.color.10.mix-optically-strokes",
+      "subject": "art",
+      "subDomain": "color",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Place strokes of unmixed color side by side so they blend optically at viewing distance",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.composition.10.compose-from-vantage",
+      "subject": "art",
+      "subDomain": "composition",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Choose a high, low, or otherwise unusual vantage point and use it to strengthen the subject",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.composition.10.verify-three-reads",
+      "subject": "art",
+      "subDomain": "composition",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Design a visual hierarchy, then verify with a viewer where their eye went first, second, and third",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.creative-process.10.mine-failed-piece",
+      "subject": "art",
+      "subDomain": "creative-process",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Rework or mine an unsuccessful piece for material, imagery, or lessons used in the next one",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.creative-process.10.vary-one-variable",
+      "subject": "art",
+      "subDomain": "creative-process",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Run studies that change one variable at a time and compare the outcomes side by side",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.critique.10.apply-critical-lens",
+      "subject": "art",
+      "subDomain": "critique",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Apply one critical lens, such as formalist or contextual, and note what it reveals and what it misses",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.critique.10.revise-after-critique",
+      "subject": "art",
+      "subDomain": "critique",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Revise a work in response to critique and report what changed and why",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.elements-principles.10.isolate-dominant-principle",
+      "subject": "art",
+      "subDomain": "elements-principles",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Build one work around a single dominant principle and state the choice in a one-line caption",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.elements-principles.10.mass-thumbnail-values",
+      "subject": "art",
+      "subDomain": "elements-principles",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Organize a complex subject into three or four value masses that still read clearly at thumbnail size",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.elements-principles.10.restate-three-ways",
+      "subject": "art",
+      "subDomain": "elements-principles",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Rework one subject into three studies, each organized by a different principle, and compare the effects",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.media-making.10.mix-analog-digital",
+      "subject": "art",
+      "subDomain": "media-making",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Move one work between analog and digital stages, such as scan, edit, print, and rework",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.media-making.10.recover-from-failure",
+      "subject": "art",
+      "subDomain": "media-making",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Diagnose a material or process failure, then repair or restart with documented changes",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.media-making.10.sustain-craft-sessions",
+      "subject": "art",
+      "subDomain": "media-making",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Sustain one technically demanding piece across multiple sessions with consistent craft throughout",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.portfolio.10.cut-against-criteria",
+      "subject": "art",
+      "subDomain": "portfolio",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Edit the portfolio by removing weaker works and justifying each cut against stated criteria",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.portfolio.10.present-portfolio-walkthrough",
+      "subject": "art",
+      "subDomain": "portfolio",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Present the portfolio to an audience, walking through three works and the choices behind them",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.art-history-culture.11.analyze-with-sources",
+      "subject": "art",
+      "subDomain": "art-history-culture",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Write a contextual analysis of one work using primary sources such as letters, reviews, or documents",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.art-history-culture.11.place-own-practice",
+      "subject": "art",
+      "subDomain": "art-history-culture",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Name two or more artists or traditions your current work is in dialogue with, and show the connections",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.color.11.paint-colored-light",
+      "subject": "art",
+      "subDomain": "color",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Paint white or gray objects under colored light so the objects stay believable",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.color.11.tune-signature-palette",
+      "subject": "art",
+      "subDomain": "color",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Refine a recurring personal palette across three works, adjusting values so each image stays legible",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.composition.11.compose-with-emptiness",
+      "subject": "art",
+      "subDomain": "composition",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Compose a work where empty space carries the meaning and the subject stays minimal",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.composition.11.push-unconventional-framing",
+      "subject": "art",
+      "subDomain": "composition",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Test extreme crops and off-center placements for one subject and keep the strongest with a written case",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.creative-process.11.audit-own-habits",
+      "subject": "art",
+      "subDomain": "creative-process",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Identify one working habit that helps and one that hinders, and adjust the hindering one",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.creative-process.11.sustain-inquiry-body",
+      "subject": "art",
+      "subDomain": "creative-process",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Sustain one line of inquiry across three or more connected works",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.critique.11.moderate-balanced-critique",
+      "subject": "art",
+      "subDomain": "critique",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Moderate a critique so speaking time is balanced and comments are pressed for evidence",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.critique.11.write-comparative-review",
+      "subject": "art",
+      "subDomain": "critique",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Write a comparative review of two works or exhibits with a thesis and cited visual evidence",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.elements-principles.11.break-rule-deliberately",
+      "subject": "art",
+      "subDomain": "elements-principles",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Break one formal convention on purpose and defend the choice in a short written statement",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.elements-principles.11.repeat-personal-motifs",
+      "subject": "art",
+      "subDomain": "elements-principles",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Carry a chosen set of elements (marks, shapes, palette) across three related works so they read as one voice",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.elements-principles.11.stage-viewing-order",
+      "subject": "art",
+      "subDomain": "elements-principles",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Control value, edge, and detail so a viewer's first, second, and third looks land where planned",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.media-making.11.deepen-primary-medium",
+      "subject": "art",
+      "subDomain": "media-making",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Produce three works in a chosen primary medium that show increasing technical control",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.media-making.11.test-before-committing",
+      "subject": "art",
+      "subDomain": "media-making",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Run tests such as swatches, test tiles, or proofs before committing materials to a final work",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.portfolio.11.document-sustained-work",
+      "subject": "art",
+      "subDomain": "portfolio",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Assemble process documentation, including iterations and statements, for one sustained line of work",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.portfolio.11.tailor-to-target",
+      "subject": "art",
+      "subDomain": "portfolio",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Tailor a portfolio to one target, such as a program or contest, meeting its count, size, and format specs",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.art-history-culture.12.argue-artistic-legacy",
+      "subject": "art",
+      "subDomain": "art-history-culture",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Construct an argument for how one work or movement changed what came after, citing specific works",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.art-history-culture.12.frame-exhibition-concept",
+      "subject": "art",
+      "subDomain": "art-history-culture",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Develop an exhibition concept connecting historical and contemporary works around one question",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.color.12.argue-color-intent",
+      "subject": "art",
+      "subDomain": "color",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Direct color as meaning in a capstone work and write how each major color decision serves the intent",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.color.12.proof-portfolio-color",
+      "subject": "art",
+      "subDomain": "color",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Photograph and color-correct portfolio images so printed or on-screen color matches the originals",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.composition.12.annotate-rejected-layouts",
+      "subject": "art",
+      "subDomain": "composition",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Keep and annotate rejected layout studies to show why the final composition won",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.composition.12.unify-capstone-structure",
+      "subject": "art",
+      "subDomain": "composition",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Compose a capstone piece where format, vantage, and structure all serve a stated intent",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.creative-process.12.drive-capstone-cycle",
+      "subject": "art",
+      "subDomain": "creative-process",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Carry a self-directed capstone from proposal to exhibition, documenting each major decision",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.creative-process.12.state-artistic-philosophy",
+      "subject": "art",
+      "subDomain": "creative-process",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Articulate a personal artistic philosophy and point to where finished works embody it",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.critique.12.defend-capstone-choices",
+      "subject": "art",
+      "subDomain": "critique",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Defend capstone choices in a review session, responding to live questions with reasons and evidence",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.critique.12.write-exhibition-review",
+      "subject": "art",
+      "subDomain": "critique",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Write an exhibition review or catalog note evaluating the coherence of a body of work",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.elements-principles.12.audit-series-language",
+      "subject": "art",
+      "subDomain": "elements-principles",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Audit a finished series for consistent formal language and revise any piece that breaks the system",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.elements-principles.12.set-formal-constraints",
+      "subject": "art",
+      "subDomain": "elements-principles",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Write a self-imposed formal constraint, such as a limited element set, and hold to it across a capstone work",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.media-making.12.finish-exhibition-ready",
+      "subject": "art",
+      "subDomain": "media-making",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Finish work to exhibition standard with clean edges, mounting, and sealing or glazing fit to the medium",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.media-making.12.write-process-spec",
+      "subject": "art",
+      "subDomain": "media-making",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Document one technical process with steps and settings so another student could repeat it",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.portfolio.12.defend-final-selection",
+      "subject": "art",
+      "subDomain": "portfolio",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Present and defend the final selection, answering questions about choices and growth",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.art.aivo.portfolio.12.finalize-capstone-portfolio",
+      "subject": "art",
+      "subDomain": "portfolio",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Finalize a capstone portfolio of eight to twelve works with statement, inventory, and presentation-ready files",
+      "flags": [],
+      "status": "proposed"
+    }
+  ],
+  "gaps": [],
+  "cellsMissingReason": []
+}

@@ -1,0 +1,169 @@
+/**
+ * Shared learner-assessment store helpers — access control + get-or-create over
+ * the role-keyed `learner_assessments` table. Used by both the GET (read) and
+ * PATCH (save-section) routes so the same instrument is served to whichever
+ * authenticated role (parent / caregiver / teacher / therapist) is providing it.
+ */
+import { and, eq, sql } from "drizzle-orm";
+import type { Db } from "@/server/db/client";
+import { learnerAssessments } from "@/server/db/schema";
+import type { Actor } from "@/server/core/rbac";
+import { isAdmin } from "@/server/core/rbac";
+import { assertCanReadLearner } from "@/server/core/scope";
+
+export interface AssessmentDto {
+  /** Row id — keys the sync outbox + education-context projection sourceRef. */
+  id: string;
+  learnerId: string;
+  answers: Record<string, unknown>;
+  completedSections: string[];
+  submitted: boolean;
+  submittedAt: string | null;
+  submissionVersion: number;
+  /** draft | submitted | sync_pending | synced | sync_failed (ADR 0009 §3). */
+  syncStatus: string;
+  syncError: string | null;
+  respondentRole: string;
+  respondentRelationship: string | null;
+  instrumentVersion: string | null;
+}
+
+const ASSESSOR_ROLES = new Set(["parent", "caregiver", "teacher", "therapist"]);
+
+/**
+ * May this actor provide an assessment for this learner?
+ *
+ * Relationship-scoped, not merely tenant-scoped (F-15): the same per-role rules
+ * every learner-record read applies (`assertCanReadLearner`, server/core/scope):
+ * - parent/caregiver: must guard the learner (`guardianIds` — where accepted
+ *   caregiver access is recorded web-side).
+ * - teacher: needs an ACCEPTED `learner_teachers` link (district enrollment or
+ *   an accepted parent invite) — NOT any learner in the tenant.
+ * - therapist: needs the learner on their IEP-service caseload.
+ * - admin roles: tenant-scoped by design.
+ * Fails closed when no relationship row exists.
+ */
+export async function canAssess(db: Db, actor: Actor, learnerId: string): Promise<boolean> {
+  if (!ASSESSOR_ROLES.has(actor.role) && !isAdmin(actor.role)) return false;
+  return assertCanReadLearner(db, actor, learnerId);
+}
+
+function toDto(row: typeof learnerAssessments.$inferSelect): AssessmentDto {
+  const submitted = row.submitted;
+  const syncStatus = !submitted
+    ? "draft"
+    : row.syncStatus === "draft"
+      ? "submitted"
+      : row.syncStatus;
+  return {
+    id: row.id,
+    learnerId: row.learnerId,
+    answers: (row.responses as Record<string, unknown>) ?? {},
+    completedSections: (row.completedSections as string[]) ?? [],
+    submitted,
+    submittedAt: row.submittedAt ? row.submittedAt.toISOString() : null,
+    submissionVersion: row.submissionVersion,
+    syncStatus,
+    syncError: row.syncError,
+    respondentRole: row.respondentRole,
+    respondentRelationship: row.respondentRelationship,
+    instrumentVersion: row.instrumentVersion,
+  };
+}
+
+/** Get-or-create the caller's assessment row for a learner (tagged with their role). */
+export async function getOrCreateAssessment(db: Db, actor: Actor, learnerId: string): Promise<AssessmentDto> {
+  const [existing] = await db
+    .select()
+    .from(learnerAssessments)
+    .where(and(eq(learnerAssessments.learnerId, learnerId), eq(learnerAssessments.respondentId, actor.id)));
+  if (existing) return toDto(existing);
+
+  const [created] = await db
+    .insert(learnerAssessments)
+    .values({
+      tenantId: actor.tenantId,
+      learnerId,
+      respondentId: actor.id,
+      respondentRole: actor.role,
+    })
+    .returning();
+  return toDto(created);
+}
+
+/**
+ * The explicit final-submission transition (ADR 0009 §3). Atomically flips
+ * submitted/submittedAt, bumps submissionVersion, records relationship +
+ * instrument metadata, and moves syncStatus to sync_pending. MUST be called
+ * inside the same transaction that enqueues the outbox row.
+ */
+const sqlIncrement = () => sql`${learnerAssessments.submissionVersion} + 1`;
+
+export async function markSubmitted(
+  tx: Db,
+  args: {
+    learnerId: string;
+    respondentId: string;
+    relationship?: string | null;
+    instrumentVersion?: string | null;
+    locale?: string | null;
+    now?: Date;
+    /**
+     * The submissionVersion the caller READ before submitting. When set, the
+     * increment applies only if the row still carries it — a concurrent
+     * submit that already advanced the version yields `null` instead of
+     * silently stamping a version the caller's projection sourceRef never
+     * recorded (double-click / queued-retry race).
+     */
+    expectedVersion?: number;
+  },
+): Promise<typeof learnerAssessments.$inferSelect | null> {
+  const now = args.now ?? new Date();
+  const [updated] = await tx
+    .update(learnerAssessments)
+    .set({
+      submitted: true,
+      submittedAt: now,
+      submissionVersion: sqlIncrement(),
+      syncStatus: "sync_pending",
+      syncError: null,
+      ...(args.relationship !== undefined ? { respondentRelationship: args.relationship } : {}),
+      ...(args.instrumentVersion !== undefined ? { instrumentVersion: args.instrumentVersion } : {}),
+      ...(args.locale !== undefined ? { locale: args.locale } : {}),
+      updatedAt: now,
+    })
+    .where(
+      and(
+        eq(learnerAssessments.learnerId, args.learnerId),
+        eq(learnerAssessments.respondentId, args.respondentId),
+        ...(args.expectedVersion !== undefined
+          ? [eq(learnerAssessments.submissionVersion, args.expectedVersion)]
+          : []),
+      ),
+    )
+    .returning();
+  return updated ?? null;
+}
+
+/** Merge one section's answers into the caller's assessment; tracks completed sections. */
+export async function saveSection(
+  db: Db,
+  actor: Actor,
+  learnerId: string,
+  section: string,
+  data: Record<string, unknown>,
+): Promise<AssessmentDto> {
+  const current = await getOrCreateAssessment(db, actor, learnerId);
+  const responses = { ...current.answers };
+  for (const [field, value] of Object.entries(data ?? {})) {
+    responses[`${section}.${field}`] = value;
+  }
+  const completedSections = Array.from(new Set([...current.completedSections, section]));
+
+  const [updated] = await db
+    .update(learnerAssessments)
+    .set({ responses, completedSections, updatedAt: new Date() })
+    .where(and(eq(learnerAssessments.learnerId, learnerId), eq(learnerAssessments.respondentId, actor.id)))
+    .returning();
+  return toDto(updated);
+}

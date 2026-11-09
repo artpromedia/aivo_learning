@@ -1,0 +1,1903 @@
+{
+  "kind": "aivo.k12-universe-source/1",
+  "subject": "life",
+  "entries": [
+    {
+      "id": "u.life.aivo.daily-living.prek.remove-shoes-socks",
+      "subDomain": "daily-living",
+      "grade": "PreK",
+      "descriptor": "Take off own shoes and socks and put them in the cubby or bin when shown where"
+    },
+    {
+      "id": "u.life.aivo.daily-living.prek.wash-hands-pictures",
+      "subDomain": "daily-living",
+      "grade": "PreK",
+      "descriptor": "Wash hands at a sink by wetting, rubbing with soap, and rinsing while following a three-picture sequence"
+    },
+    {
+      "id": "u.life.aivo.daily-living.prek.drink-open-cup",
+      "subDomain": "daily-living",
+      "grade": "PreK",
+      "descriptor": "Drink from an open cup using two hands with only small spills"
+    },
+    {
+      "id": "u.life.aivo.daily-living.prek.arms-through-sleeves",
+      "subDomain": "daily-living",
+      "grade": "PreK",
+      "descriptor": "Push arms through sleeves and feet into shoes while a caregiver holds the clothing steady"
+    },
+    {
+      "id": "u.life.aivo.daily-living.k.fasten-buttons-zippers",
+      "subDomain": "daily-living",
+      "grade": "K",
+      "descriptor": "Fasten large buttons and pull up a zipper once an adult starts it on the track"
+    },
+    {
+      "id": "u.life.aivo.daily-living.k.wash-dry-hands-routine",
+      "subDomain": "daily-living",
+      "grade": "K",
+      "descriptor": "Wash and dry hands at every routine time (before snack, after toilet) following the posted picture steps"
+    },
+    {
+      "id": "u.life.aivo.daily-living.k.eat-with-utensils",
+      "subDomain": "daily-living",
+      "grade": "K",
+      "descriptor": "Eat a full meal with a spoon and fork with only small spills"
+    },
+    {
+      "id": "u.life.aivo.daily-living.k.pack-unpack-backpack",
+      "subDomain": "daily-living",
+      "grade": "K",
+      "descriptor": "Pack and unpack own backpack using a picture checklist, putting each item in its place"
+    },
+    {
+      "id": "u.life.aivo.daily-living.1.dress-in-order",
+      "subDomain": "daily-living",
+      "grade": "1",
+      "descriptor": "Put on shirt, pants, socks, and shoes in a workable order without physical help"
+    },
+    {
+      "id": "u.life.aivo.daily-living.1.brush-teeth-timer",
+      "subDomain": "daily-living",
+      "grade": "1",
+      "descriptor": "Brush all tooth surfaces for two minutes using a visual timer or song"
+    },
+    {
+      "id": "u.life.aivo.daily-living.1.tidy-labeled-space",
+      "subDomain": "daily-living",
+      "grade": "1",
+      "descriptor": "Return toys and materials to their labeled places until the area matches a photo of the tidy space"
+    },
+    {
+      "id": "u.life.aivo.daily-living.2.fasten-shoes-independently",
+      "subDomain": "daily-living",
+      "grade": "2",
+      "descriptor": "Tie shoelaces or fasten adaptive closures without help"
+    },
+    {
+      "id": "u.life.aivo.daily-living.2.make-cold-snack",
+      "subDomain": "daily-living",
+      "grade": "2",
+      "descriptor": "Make a no-heat snack by spreading and pouring, then wipe the surface and put items away"
+    },
+    {
+      "id": "u.life.aivo.daily-living.2.choose-weather-clothing",
+      "subDomain": "daily-living",
+      "grade": "2",
+      "descriptor": "Pick clothing that fits the day's weather after checking a window or forecast picture"
+    },
+    {
+      "id": "u.life.aivo.daily-living.3.morning-hygiene-checklist",
+      "subDomain": "daily-living",
+      "grade": "3",
+      "descriptor": "Complete a morning hygiene routine (face, teeth, hair) from a written checklist, marking each step done"
+    },
+    {
+      "id": "u.life.aivo.daily-living.3.make-simple-meal",
+      "subDomain": "daily-living",
+      "grade": "3",
+      "descriptor": "Make a no-cook meal like a sandwich, gathering all ingredients and tools before starting"
+    },
+    {
+      "id": "u.life.aivo.daily-living.3.sort-load-laundry",
+      "subDomain": "daily-living",
+      "grade": "3",
+      "descriptor": "Sort laundry into lights and darks and load the washer while an adult runs the controls"
+    },
+    {
+      "id": "u.life.aivo.daily-living.4.heat-food-microwave",
+      "subDomain": "daily-living",
+      "grade": "4",
+      "descriptor": "Heat a snack in the microwave, setting the time, using safe containers, and checking it is not too hot"
+    },
+    {
+      "id": "u.life.aivo.daily-living.4.weekly-chore-chart",
+      "subDomain": "daily-living",
+      "grade": "4",
+      "descriptor": "Complete an assigned weekly chore (trash, plants, pet bowl) on schedule using a chart for a month"
+    },
+    {
+      "id": "u.life.aivo.daily-living.4.restock-hygiene-kit",
+      "subDomain": "daily-living",
+      "grade": "4",
+      "descriptor": "Check personal care supplies weekly and list the items that are running low"
+    },
+    {
+      "id": "u.life.aivo.daily-living.5.follow-written-recipe",
+      "subDomain": "daily-living",
+      "grade": "5",
+      "descriptor": "Prepare a snack from a written recipe of four to six steps, measuring with cups and spoons"
+    },
+    {
+      "id": "u.life.aivo.daily-living.5.laundry-start-to-finish",
+      "subDomain": "daily-living",
+      "grade": "5",
+      "descriptor": "Run a full laundry cycle: wash, dry, fold, and put the clothes away"
+    },
+    {
+      "id": "u.life.aivo.daily-living.5.plan-balanced-plate",
+      "subDomain": "daily-living",
+      "grade": "5",
+      "descriptor": "Plan one balanced meal using a food group guide and check the plate against it"
+    },
+    {
+      "id": "u.life.aivo.daily-living.6.cook-stovetop-supervised",
+      "subDomain": "daily-living",
+      "grade": "6",
+      "descriptor": "Cook a simple hot item on the stovetop with an adult nearby, using a timer and turning off the burner"
+    },
+    {
+      "id": "u.life.aivo.daily-living.6.keep-personal-calendar",
+      "subDomain": "daily-living",
+      "grade": "6",
+      "descriptor": "Keep a week of chores and activities on a personal calendar and check it daily"
+    },
+    {
+      "id": "u.life.aivo.daily-living.6.change-bed-clean-room",
+      "subDomain": "daily-living",
+      "grade": "6",
+      "descriptor": "Change bedding and clean own room to a checklist standard once a week"
+    },
+    {
+      "id": "u.life.aivo.daily-living.7.plan-meals-groceries",
+      "subDomain": "daily-living",
+      "grade": "7",
+      "descriptor": "Plan meals for two days and write the grocery list that matches the plan"
+    },
+    {
+      "id": "u.life.aivo.daily-living.7.use-cleaners-safely",
+      "subDomain": "daily-living",
+      "grade": "7",
+      "descriptor": "Clean a bathroom or kitchen using products as their labels direct, with gloves and fresh air"
+    },
+    {
+      "id": "u.life.aivo.daily-living.7.basic-clothing-repair",
+      "subDomain": "daily-living",
+      "grade": "7",
+      "descriptor": "Fix simple clothing problems: sew a button, use hem tape, or choose a repair service"
+    },
+    {
+      "id": "u.life.aivo.daily-living.8.cook-two-dish-meal",
+      "subDomain": "daily-living",
+      "grade": "8",
+      "descriptor": "Cook a two-part meal, timing both dishes so they finish together"
+    },
+    {
+      "id": "u.life.aivo.daily-living.8.track-household-supplies",
+      "subDomain": "daily-living",
+      "grade": "8",
+      "descriptor": "Track household basics (soap, paper, detergent) and add items to the shopping list before they run out"
+    },
+    {
+      "id": "u.life.aivo.daily-living.8.full-kitchen-cleanup",
+      "subDomain": "daily-living",
+      "grade": "8",
+      "descriptor": "Wash, dry, and put away all dishes and wipe every surface after cooking a meal"
+    },
+    {
+      "id": "u.life.aivo.daily-living.9.cook-full-dinner",
+      "subDomain": "daily-living",
+      "grade": "9",
+      "descriptor": "Plan and cook a full dinner for the household from a written plan, serving it on time"
+    },
+    {
+      "id": "u.life.aivo.daily-living.9.weekly-cleaning-schedule",
+      "subDomain": "daily-living",
+      "grade": "9",
+      "descriptor": "Create and follow a weekly cleaning schedule for shared living spaces for a month"
+    },
+    {
+      "id": "u.life.aivo.daily-living.9.read-otc-label",
+      "subDomain": "daily-living",
+      "grade": "9",
+      "descriptor": "Read an over-the-counter medicine label and show the correct adult dose and how often it may be taken"
+    },
+    {
+      "id": "u.life.aivo.daily-living.10.meals-within-budget",
+      "subDomain": "daily-living",
+      "grade": "10",
+      "descriptor": "Plan a week of meals within a set grocery budget and shop the list"
+    },
+    {
+      "id": "u.life.aivo.daily-living.10.laundry-care-tags",
+      "subDomain": "daily-living",
+      "grade": "10",
+      "descriptor": "Do all laundry steps including treating stains and following care tag symbols"
+    },
+    {
+      "id": "u.life.aivo.daily-living.10.book-own-appointment",
+      "subDomain": "daily-living",
+      "grade": "10",
+      "descriptor": "Schedule a haircut, dental, or medical appointment by phone or online portal using a prepared script"
+    },
+    {
+      "id": "u.life.aivo.daily-living.11.weekly-med-organizer",
+      "subDomain": "daily-living",
+      "grade": "11",
+      "descriptor": "Fill a weekly pill organizer from labeled bottles and follow the labeled times, with an adult double-checking"
+    },
+    {
+      "id": "u.life.aivo.daily-living.11.monthly-deep-clean",
+      "subDomain": "daily-living",
+      "grade": "11",
+      "descriptor": "Complete a monthly deep-cleaning task list (fridge, floors, bathroom) for own living space"
+    },
+    {
+      "id": "u.life.aivo.daily-living.11.batch-cook-store",
+      "subDomain": "daily-living",
+      "grade": "11",
+      "descriptor": "Batch-cook meals for three days and store them safely with labels and dates"
+    },
+    {
+      "id": "u.life.aivo.daily-living.12.run-week-household",
+      "subDomain": "daily-living",
+      "grade": "12",
+      "descriptor": "Run a full week of household routines (meals, laundry, cleaning), tracking completion on own system"
+    },
+    {
+      "id": "u.life.aivo.daily-living.12.judge-food-safety",
+      "subDomain": "daily-living",
+      "grade": "12",
+      "descriptor": "Check dates, storage, and signs of spoilage to decide whether food is safe to keep or eat"
+    },
+    {
+      "id": "u.life.aivo.daily-living.12.home-maintenance-log",
+      "subDomain": "daily-living",
+      "grade": "12",
+      "descriptor": "Keep a simple home maintenance log: change bulbs, reset a breaker, report repairs to the landlord"
+    },
+    {
+      "id": "u.life.aivo.daily-living.adult.sustain-household-routines",
+      "subDomain": "daily-living",
+      "grade": "ADULT",
+      "descriptor": "Keep up own household routines for a month with check-ins fading to weekly"
+    },
+    {
+      "id": "u.life.aivo.daily-living.adult.manage-own-medications",
+      "subDomain": "daily-living",
+      "grade": "ADULT",
+      "descriptor": "Manage own medication routine including refill requests and pharmacy pickup, with supports they choose"
+    },
+    {
+      "id": "u.life.aivo.daily-living.adult.keep-health-appointments",
+      "subDomain": "daily-living",
+      "grade": "ADULT",
+      "descriptor": "Book, attend, and track routine health and dental appointments across a year"
+    },
+    {
+      "id": "u.life.aivo.everyday-sequencing.prek.order-two-pictures",
+      "subDomain": "everyday-sequencing",
+      "grade": "PreK",
+      "descriptor": "Place two photo cards of a familiar routine, like wash then dry, in the order it happens"
+    },
+    {
+      "id": "u.life.aivo.everyday-sequencing.prek.first-then-board",
+      "subDomain": "everyday-sequencing",
+      "grade": "PreK",
+      "descriptor": "Follow a first-then board: finish the first pictured activity, then start the second"
+    },
+    {
+      "id": "u.life.aivo.everyday-sequencing.prek.two-step-routine",
+      "subDomain": "everyday-sequencing",
+      "grade": "PreK",
+      "descriptor": "Carry out a two-step routine shown with pictures, like cup to table then sit down"
+    },
+    {
+      "id": "u.life.aivo.everyday-sequencing.k.order-three-cards",
+      "subDomain": "everyday-sequencing",
+      "grade": "K",
+      "descriptor": "Put three picture cards of a daily routine in order and then do the routine"
+    },
+    {
+      "id": "u.life.aivo.everyday-sequencing.k.follow-picture-schedule",
+      "subDomain": "everyday-sequencing",
+      "grade": "K",
+      "descriptor": "Move through two activity changes using a picture schedule, removing or checking each card when done"
+    },
+    {
+      "id": "u.life.aivo.everyday-sequencing.k.act-out-routine",
+      "subDomain": "everyday-sequencing",
+      "grade": "K",
+      "descriptor": "Show the steps of snack time in order using real objects: napkin, cup, eat, wipe, throw away"
+    },
+    {
+      "id": "u.life.aivo.everyday-sequencing.1.sequence-five-cards",
+      "subDomain": "everyday-sequencing",
+      "grade": "1",
+      "descriptor": "Arrange four or five picture cards of getting ready for school in the right order"
+    },
+    {
+      "id": "u.life.aivo.everyday-sequencing.1.half-day-schedule",
+      "subDomain": "everyday-sequencing",
+      "grade": "1",
+      "descriptor": "Follow a picture or word schedule for half a day, checking off each completed step"
+    },
+    {
+      "id": "u.life.aivo.everyday-sequencing.1.find-missing-step",
+      "subDomain": "everyday-sequencing",
+      "grade": "1",
+      "descriptor": "Point out the missing step when a four-step routine is shown with one step gone"
+    },
+    {
+      "id": "u.life.aivo.everyday-sequencing.2.build-routine-steps",
+      "subDomain": "everyday-sequencing",
+      "grade": "2",
+      "descriptor": "Build the steps for packing a lunch using word-and-picture cards, then pack one to match"
+    },
+    {
+      "id": "u.life.aivo.everyday-sequencing.2.full-day-schedule",
+      "subDomain": "everyday-sequencing",
+      "grade": "2",
+      "descriptor": "Follow a full-day schedule, moving between activities with no more than one reminder"
+    },
+    {
+      "id": "u.life.aivo.everyday-sequencing.2.fix-scrambled-routine",
+      "subDomain": "everyday-sequencing",
+      "grade": "2",
+      "descriptor": "Reorder a scrambled five-step routine and show what goes wrong when a step is skipped"
+    },
+    {
+      "id": "u.life.aivo.everyday-sequencing.3.write-task-steps",
+      "subDomain": "everyday-sequencing",
+      "grade": "3",
+      "descriptor": "Write or dictate the steps of a familiar task so a classmate can follow them exactly"
+    },
+    {
+      "id": "u.life.aivo.everyday-sequencing.3.checklist-class-job",
+      "subDomain": "everyday-sequencing",
+      "grade": "3",
+      "descriptor": "Complete a multi-step class job from a checklist without adult prompts"
+    },
+    {
+      "id": "u.life.aivo.everyday-sequencing.3.before-after-timeline",
+      "subDomain": "everyday-sequencing",
+      "grade": "3",
+      "descriptor": "Place daily events (lunch, recess, dismissal) before or after each other on a day timeline"
+    },
+    {
+      "id": "u.life.aivo.everyday-sequencing.4.test-instructions-peer",
+      "subDomain": "everyday-sequencing",
+      "grade": "4",
+      "descriptor": "Write instructions for a six-to-eight-step task and revise them after watching a peer try them"
+    },
+    {
+      "id": "u.life.aivo.everyday-sequencing.4.order-around-fixed-event",
+      "subDomain": "everyday-sequencing",
+      "grade": "4",
+      "descriptor": "Plan the order of three after-school tasks around one fixed event like practice at 4:00"
+    },
+    {
+      "id": "u.life.aivo.everyday-sequencing.4.reroute-blocked-step",
+      "subDomain": "everyday-sequencing",
+      "grade": "4",
+      "descriptor": "Pick the next workable step and return later when one step of a routine is blocked"
+    },
+    {
+      "id": "u.life.aivo.everyday-sequencing.5.plan-multi-day-sequence",
+      "subDomain": "everyday-sequencing",
+      "grade": "5",
+      "descriptor": "Plan a multi-day sequence like packing for a trip, with ordered steps and a date for each"
+    },
+    {
+      "id": "u.life.aivo.everyday-sequencing.5.own-routine-checklist",
+      "subDomain": "everyday-sequencing",
+      "grade": "5",
+      "descriptor": "Build own morning and evening checklists and follow them for a week, adjusting steps that fail"
+    },
+    {
+      "id": "u.life.aivo.everyday-sequencing.5.fix-direction-errors",
+      "subDomain": "everyday-sequencing",
+      "grade": "5",
+      "descriptor": "Find and fix the out-of-order or missing steps in a written set of directions"
+    },
+    {
+      "id": "u.life.aivo.money.k.sort-coins-tray",
+      "subDomain": "money",
+      "grade": "K",
+      "descriptor": "Sort mixed pennies, nickels, dimes, and quarters into a coin tray by matching to sample coins"
+    },
+    {
+      "id": "u.life.aivo.money.k.exchange-coin-item",
+      "subDomain": "money",
+      "grade": "K",
+      "descriptor": "Hand over a coin or token to get an item in a pretend store exchange"
+    },
+    {
+      "id": "u.life.aivo.money.k.money-not-money",
+      "subDomain": "money",
+      "grade": "K",
+      "descriptor": "Sort real money from buttons, chips, and play pieces into two bins"
+    },
+    {
+      "id": "u.life.aivo.money.1.match-coin-values",
+      "subDomain": "money",
+      "grade": "1",
+      "descriptor": "Match each coin to its value card (1, 5, 10, 25 cents) when shown"
+    },
+    {
+      "id": "u.life.aivo.money.1.count-pennies-twenty",
+      "subDomain": "money",
+      "grade": "1",
+      "descriptor": "Count out up to 20 pennies to pay a marked price in a classroom store"
+    },
+    {
+      "id": "u.life.aivo.money.1.trade-single-coin",
+      "subDomain": "money",
+      "grade": "1",
+      "descriptor": "Trade the right single coin (nickel, dime, quarter) for items priced 5, 10, or 25 cents"
+    },
+    {
+      "id": "u.life.aivo.money.2.count-mixed-coins",
+      "subDomain": "money",
+      "grade": "2",
+      "descriptor": "Count mixed coins up to one dollar and say or show the total"
+    },
+    {
+      "id": "u.life.aivo.money.2.compare-two-prices",
+      "subDomain": "money",
+      "grade": "2",
+      "descriptor": "Compare two price tags and point to the one that costs more or less, as asked"
+    },
+    {
+      "id": "u.life.aivo.money.2.exact-coins-purchase",
+      "subDomain": "money",
+      "grade": "2",
+      "descriptor": "Pay for an item with exact coins in a practice store and wait for the receipt"
+    },
+    {
+      "id": "u.life.aivo.money.3.pay-dollars-cents",
+      "subDomain": "money",
+      "grade": "3",
+      "descriptor": "Count out dollars and cents up to five dollars to pay a posted price"
+    },
+    {
+      "id": "u.life.aivo.money.3.check-change-five",
+      "subDomain": "money",
+      "grade": "3",
+      "descriptor": "Check the change from a five-dollar purchase by counting on from the price"
+    },
+    {
+      "id": "u.life.aivo.money.3.needs-versus-wants",
+      "subDomain": "money",
+      "grade": "3",
+      "descriptor": "Sort needs from wants and pick one item to buy within a five-dollar limit, telling why"
+    },
+    {
+      "id": "u.life.aivo.money.4.add-two-prices",
+      "subDomain": "money",
+      "grade": "4",
+      "descriptor": "Add two item prices and decide whether a ten-dollar bill covers them before reaching the register"
+    },
+    {
+      "id": "u.life.aivo.money.4.savings-jar-goal",
+      "subDomain": "money",
+      "grade": "4",
+      "descriptor": "Keep a savings record toward a goal item, adding weekly amounts until the goal is met"
+    },
+    {
+      "id": "u.life.aivo.money.4.next-dollar-strategy",
+      "subDomain": "money",
+      "grade": "4",
+      "descriptor": "Use the next-dollar strategy: hand over enough whole dollars and wait for the change"
+    },
+    {
+      "id": "u.life.aivo.money.5.budget-small-event",
+      "subDomain": "money",
+      "grade": "5",
+      "descriptor": "Plan purchases for a small class event within a fixed amount, listing items and prices"
+    },
+    {
+      "id": "u.life.aivo.money.5.compare-unit-sizes",
+      "subDomain": "money",
+      "grade": "5",
+      "descriptor": "Compare the same item in two sizes or stores and pick the better price, showing the math"
+    },
+    {
+      "id": "u.life.aivo.money.5.verify-receipt",
+      "subDomain": "money",
+      "grade": "5",
+      "descriptor": "Check a receipt line by line against the items bought and flag any error"
+    },
+    {
+      "id": "u.life.aivo.money.6.track-spending-log",
+      "subDomain": "money",
+      "grade": "6",
+      "descriptor": "Record every purchase for two weeks in a spending log and total each week"
+    },
+    {
+      "id": "u.life.aivo.money.6.debit-card-basics",
+      "subDomain": "money",
+      "grade": "6",
+      "descriptor": "Make a practice debit purchase: insert or tap, enter the PIN out of others' view, take the receipt"
+    },
+    {
+      "id": "u.life.aivo.money.6.split-shared-cost",
+      "subDomain": "money",
+      "grade": "6",
+      "descriptor": "Split a shared cost evenly among friends and check the split with a calculator"
+    },
+    {
+      "id": "u.life.aivo.money.7.monthly-budget-allowance",
+      "subDomain": "money",
+      "grade": "7",
+      "descriptor": "Build a one-month budget from allowance or earnings, separating fixed and changing expenses"
+    },
+    {
+      "id": "u.life.aivo.money.7.compare-sale-offers",
+      "subDomain": "money",
+      "grade": "7",
+      "descriptor": "Compare sale offers like percent-off versus dollars-off and pick the lower final price"
+    },
+    {
+      "id": "u.life.aivo.money.7.save-toward-date",
+      "subDomain": "money",
+      "grade": "7",
+      "descriptor": "Set a savings target with a date, work out the weekly amount needed, and track progress"
+    },
+    {
+      "id": "u.life.aivo.money.8.open-account-simulation",
+      "subDomain": "money",
+      "grade": "8",
+      "descriptor": "Complete a practice bank-account opening: fill the forms and choose checking or savings for a goal"
+    },
+    {
+      "id": "u.life.aivo.money.8.keep-running-balance",
+      "subDomain": "money",
+      "grade": "8",
+      "descriptor": "Record deposits and withdrawals in a register and keep a correct running balance for a month"
+    },
+    {
+      "id": "u.life.aivo.money.8.spot-spending-traps",
+      "subDomain": "money",
+      "grade": "8",
+      "descriptor": "Point out spending traps (in-app buys, auto-renew subscriptions, free trials) in sample offers"
+    },
+    {
+      "id": "u.life.aivo.money.9.read-pay-stub",
+      "subDomain": "money",
+      "grade": "9",
+      "descriptor": "Read a sample pay stub and point out gross pay, each deduction, and net pay"
+    },
+    {
+      "id": "u.life.aivo.money.9.banking-app-practice",
+      "subDomain": "money",
+      "grade": "9",
+      "descriptor": "Use a practice banking app to check a balance, read transactions, and move money to savings"
+    },
+    {
+      "id": "u.life.aivo.money.9.adjust-budget-change",
+      "subDomain": "money",
+      "grade": "9",
+      "descriptor": "Rework a monthly budget when one expense rises, showing what gets cut or reduced"
+    },
+    {
+      "id": "u.life.aivo.money.10.cost-of-living-month",
+      "subDomain": "money",
+      "grade": "10",
+      "descriptor": "Price real independent-living costs (phone plan, transit pass, groceries) and total a basic month"
+    },
+    {
+      "id": "u.life.aivo.money.10.debit-versus-credit",
+      "subDomain": "money",
+      "grade": "10",
+      "descriptor": "Explain debit versus credit in plain words and work out the interest cost of carrying a $200 balance"
+    },
+    {
+      "id": "u.life.aivo.money.10.pay-bill-on-time",
+      "subDomain": "money",
+      "grade": "10",
+      "descriptor": "Pay a practice bill before its due date and save the confirmation number"
+    },
+    {
+      "id": "u.life.aivo.money.11.month-budget-paycheck",
+      "subDomain": "money",
+      "grade": "11",
+      "descriptor": "Build a month's budget from a sample paycheck including rent share, food, transport, and fun money"
+    },
+    {
+      "id": "u.life.aivo.money.11.compare-credit-offers",
+      "subDomain": "money",
+      "grade": "11",
+      "descriptor": "Compare two credit or loan offers using APR and fees and show which costs less over a year"
+    },
+    {
+      "id": "u.life.aivo.money.11.automate-recurring-bills",
+      "subDomain": "money",
+      "grade": "11",
+      "descriptor": "Set up autopay or calendar reminders for recurring bills and track that each one was paid"
+    },
+    {
+      "id": "u.life.aivo.money.12.manage-account-term",
+      "subDomain": "money",
+      "grade": "12",
+      "descriptor": "Manage a real or practice checking account for a term and reconcile the monthly statement"
+    },
+    {
+      "id": "u.life.aivo.money.12.practice-tax-return",
+      "subDomain": "money",
+      "grade": "12",
+      "descriptor": "Complete a practice tax return for a single filer with one W-2, using the form's own instructions"
+    },
+    {
+      "id": "u.life.aivo.money.12.emergency-savings-plan",
+      "subDomain": "money",
+      "grade": "12",
+      "descriptor": "Build an emergency savings plan with a target of one month's expenses and a monthly set-aside"
+    },
+    {
+      "id": "u.life.aivo.money.adult.run-monthly-budget",
+      "subDomain": "money",
+      "grade": "ADULT",
+      "descriptor": "Run own monthly budget from real income or benefits and review it at month's end"
+    },
+    {
+      "id": "u.life.aivo.money.adult.choose-banking-option",
+      "subDomain": "money",
+      "grade": "ADULT",
+      "descriptor": "Compare account or benefits-card options with a chosen supporter and open the one that fits"
+    },
+    {
+      "id": "u.life.aivo.money.adult.pay-rent-utilities",
+      "subDomain": "money",
+      "grade": "ADULT",
+      "descriptor": "Pay rent and utilities on time for three straight months, keeping proof of payment"
+    },
+    {
+      "id": "u.life.aivo.community-access.k.stay-with-group",
+      "subDomain": "community-access",
+      "grade": "K",
+      "descriptor": "Stay with the group on walks, holding the adult's hand or the travel ring the whole way"
+    },
+    {
+      "id": "u.life.aivo.community-access.k.match-helper-place",
+      "subDomain": "community-access",
+      "grade": "K",
+      "descriptor": "Match photos of community helpers to where they work, like firefighter to fire station"
+    },
+    {
+      "id": "u.life.aivo.community-access.k.stop-at-signal",
+      "subDomain": "community-access",
+      "grade": "K",
+      "descriptor": "Stop at curbs and doorways on the adult's signal and wait for the go signal"
+    },
+    {
+      "id": "u.life.aivo.community-access.1.read-community-symbols",
+      "subDomain": "community-access",
+      "grade": "1",
+      "descriptor": "Match common symbols (restroom, exit, stop, crosswalk) to what each one means"
+    },
+    {
+      "id": "u.life.aivo.community-access.1.walk-school-route",
+      "subDomain": "community-access",
+      "grade": "1",
+      "descriptor": "Walk a route inside school to the office or library following a picture route card"
+    },
+    {
+      "id": "u.life.aivo.community-access.1.find-places-map",
+      "subDomain": "community-access",
+      "grade": "1",
+      "descriptor": "Point to home, school, store, and park on a simple neighborhood picture map"
+    },
+    {
+      "id": "u.life.aivo.community-access.2.request-at-counter",
+      "subDomain": "community-access",
+      "grade": "2",
+      "descriptor": "Choose and request an item at a counter using words, pictures, or AAC and accept the item"
+    },
+    {
+      "id": "u.life.aivo.community-access.2.find-signs-building",
+      "subDomain": "community-access",
+      "grade": "2",
+      "descriptor": "Find the restroom and exit signs in a public building during an outing"
+    },
+    {
+      "id": "u.life.aivo.community-access.2.cross-with-signal",
+      "subDomain": "community-access",
+      "grade": "2",
+      "descriptor": "Cross with an adult at a controlled crossing: stop, press the button, wait for the walk signal, look"
+    },
+    {
+      "id": "u.life.aivo.community-access.3.grocery-picture-list",
+      "subDomain": "community-access",
+      "grade": "3",
+      "descriptor": "Find three items in a grocery store from a picture or word list and put them in the cart"
+    },
+    {
+      "id": "u.life.aivo.community-access.3.use-public-library",
+      "subDomain": "community-access",
+      "grade": "3",
+      "descriptor": "Choose a book at the public library and check it out at the desk or self-checkout"
+    },
+    {
+      "id": "u.life.aivo.community-access.3.identify-store-helpers",
+      "subDomain": "community-access",
+      "grade": "3",
+      "descriptor": "Pick out who works at a store by uniform, badge, or register, and ask one of them for help"
+    },
+    {
+      "id": "u.life.aivo.community-access.4.plan-short-outing",
+      "subDomain": "community-access",
+      "grade": "4",
+      "descriptor": "Plan a short local outing: choose the place, the route, and what to bring"
+    },
+    {
+      "id": "u.life.aivo.community-access.4.find-aisle-directory",
+      "subDomain": "community-access",
+      "grade": "4",
+      "descriptor": "Use aisle signs or the store directory, or ask staff, to find a listed item"
+    },
+    {
+      "id": "u.life.aivo.community-access.4.complete-checkout",
+      "subDomain": "community-access",
+      "grade": "4",
+      "descriptor": "Wait in line and complete a checkout: place items on the belt, pay, take the receipt and bags"
+    },
+    {
+      "id": "u.life.aivo.community-access.5.read-bus-map",
+      "subDomain": "community-access",
+      "grade": "5",
+      "descriptor": "Find the right bus number and stop for a planned trip on a simple route map"
+    },
+    {
+      "id": "u.life.aivo.community-access.5.order-from-menu",
+      "subDomain": "community-access",
+      "grade": "5",
+      "descriptor": "Order a meal from a picture or text menu in a restaurant and pay at the end"
+    },
+    {
+      "id": "u.life.aivo.community-access.5.plan-around-hours",
+      "subDomain": "community-access",
+      "grade": "5",
+      "descriptor": "Use posted hours for the pool or library to plan a visit that fits the schedule"
+    },
+    {
+      "id": "u.life.aivo.community-access.6.ride-bus-adult",
+      "subDomain": "community-access",
+      "grade": "6",
+      "descriptor": "Ride a city bus with an adult: pay or tap the fare, signal the stop, exit at the right place"
+    },
+    {
+      "id": "u.life.aivo.community-access.6.navigate-large-store",
+      "subDomain": "community-access",
+      "grade": "6",
+      "descriptor": "Find two stores or departments in a mall or big store using the directory map"
+    },
+    {
+      "id": "u.life.aivo.community-access.6.shared-space-manners",
+      "subDomain": "community-access",
+      "grade": "6",
+      "descriptor": "Follow shared-space expectations: keep media low, hold your spot in line, let riders exit first"
+    },
+    {
+      "id": "u.life.aivo.community-access.7.plan-transit-app",
+      "subDomain": "community-access",
+      "grade": "7",
+      "descriptor": "Plan a transit trip in an app: pick the route, the departure time, and any transfer"
+    },
+    {
+      "id": "u.life.aivo.community-access.7.multi-errand-order",
+      "subDomain": "community-access",
+      "grade": "7",
+      "descriptor": "Complete two or three errands in a planned order (post office, store) from a written plan"
+    },
+    {
+      "id": "u.life.aivo.community-access.7.mail-at-post-office",
+      "subDomain": "community-access",
+      "grade": "7",
+      "descriptor": "Mail a letter or package at the counter, paying and keeping the receipt"
+    },
+    {
+      "id": "u.life.aivo.community-access.8.ride-familiar-route",
+      "subDomain": "community-access",
+      "grade": "8",
+      "descriptor": "Ride a familiar bus or train route with support fading, handling one small change like a delay"
+    },
+    {
+      "id": "u.life.aivo.community-access.8.rideshare-safety-check",
+      "subDomain": "community-access",
+      "grade": "8",
+      "descriptor": "Verify a taxi or rideshare before entering: match the plate, car, and driver name, and share trip status"
+    },
+    {
+      "id": "u.life.aivo.community-access.8.sign-up-program",
+      "subDomain": "community-access",
+      "grade": "8",
+      "descriptor": "Register for a community program or class, completing the form with help as needed"
+    },
+    {
+      "id": "u.life.aivo.community-access.9.travel-rehearsed-route",
+      "subDomain": "community-access",
+      "grade": "9",
+      "descriptor": "Travel one rehearsed route independently with a check-in call or message at each end"
+    },
+    {
+      "id": "u.life.aivo.community-access.9.find-local-services",
+      "subDomain": "community-access",
+      "grade": "9",
+      "descriptor": "Locate a nearby clinic, DMV, and benefits office and record the address, hours, and how to get there"
+    },
+    {
+      "id": "u.life.aivo.community-access.9.handle-missed-bus",
+      "subDomain": "community-access",
+      "grade": "9",
+      "descriptor": "Choose a safe backup (next bus, call, agreed wait spot) after a missed connection in practice"
+    },
+    {
+      "id": "u.life.aivo.community-access.10.plan-unfamiliar-trip",
+      "subDomain": "community-access",
+      "grade": "10",
+      "descriptor": "Plan and take a trip to an unfamiliar place using a transit app plus one backup option"
+    },
+    {
+      "id": "u.life.aivo.community-access.10.service-desk-errands",
+      "subDomain": "community-access",
+      "grade": "10",
+      "descriptor": "Complete errands that need interaction: a pharmacy pickup and a return at a service desk"
+    },
+    {
+      "id": "u.life.aivo.community-access.10.navigate-multi-floor",
+      "subDomain": "community-access",
+      "grade": "10",
+      "descriptor": "Find a suite or office in a multi-floor building using the directory, elevator, and room numbers"
+    },
+    {
+      "id": "u.life.aivo.community-access.11.attend-appointment-solo",
+      "subDomain": "community-access",
+      "grade": "11",
+      "descriptor": "Get to a scheduled community appointment on time, arranging own transport"
+    },
+    {
+      "id": "u.life.aivo.community-access.11.compare-commute-options",
+      "subDomain": "community-access",
+      "grade": "11",
+      "descriptor": "Compare transport options for a regular commitment by time, cost, and reliability, and pick one"
+    },
+    {
+      "id": "u.life.aivo.community-access.11.adult-service-visit",
+      "subDomain": "community-access",
+      "grade": "11",
+      "descriptor": "Complete a practice visit to a bank teller or clinic check-in, handling the forms and questions"
+    },
+    {
+      "id": "u.life.aivo.community-access.12.commute-two-weeks",
+      "subDomain": "community-access",
+      "grade": "12",
+      "descriptor": "Commute independently to a job or program site for two weeks, troubleshooting delays as they come"
+    },
+    {
+      "id": "u.life.aivo.community-access.12.personal-community-directory",
+      "subDomain": "community-access",
+      "grade": "12",
+      "descriptor": "Build a personal directory of key places (bank, clinic, store, transit) with hours and contacts"
+    },
+    {
+      "id": "u.life.aivo.community-access.12.use-membership-independently",
+      "subDomain": "community-access",
+      "grade": "12",
+      "descriptor": "Sign up for and use a gym, library, or recreation membership independently"
+    },
+    {
+      "id": "u.life.aivo.community-access.adult.keep-weekly-routines",
+      "subDomain": "community-access",
+      "grade": "ADULT",
+      "descriptor": "Keep weekly community routines (shopping, appointments, recreation) going with natural supports"
+    },
+    {
+      "id": "u.life.aivo.community-access.adult.learn-new-route",
+      "subDomain": "community-access",
+      "grade": "ADULT",
+      "descriptor": "Learn a new route or service location when life changes, using maps, apps, or a travel trainer"
+    },
+    {
+      "id": "u.life.aivo.community-access.adult.join-community-group",
+      "subDomain": "community-access",
+      "grade": "ADULT",
+      "descriptor": "Join a community group or activity of own choosing and attend regularly"
+    },
+    {
+      "id": "u.life.aivo.safety.prek.stop-on-signal",
+      "subDomain": "safety",
+      "grade": "PreK",
+      "descriptor": "Stop moving when an adult gives the stop word or sign, during play and on walks"
+    },
+    {
+      "id": "u.life.aivo.safety.prek.stay-in-boundaries",
+      "subDomain": "safety",
+      "grade": "PreK",
+      "descriptor": "Stay inside marked boundaries like the fence, carpet, or taped line during activities"
+    },
+    {
+      "id": "u.life.aivo.safety.prek.use-stair-railing",
+      "subDomain": "safety",
+      "grade": "PreK",
+      "descriptor": "Hold the handrail and take one step at a time on stairs"
+    },
+    {
+      "id": "u.life.aivo.safety.k.come-when-called",
+      "subDomain": "safety",
+      "grade": "K",
+      "descriptor": "Stop and come to the adult right away when called near doors, parking lots, or water"
+    },
+    {
+      "id": "u.life.aivo.safety.k.avoid-danger-labels",
+      "subDomain": "safety",
+      "grade": "K",
+      "descriptor": "Keep hands away from items marked with hot, sharp, or danger pictures"
+    },
+    {
+      "id": "u.life.aivo.safety.k.fire-drill-routine",
+      "subDomain": "safety",
+      "grade": "K",
+      "descriptor": "Follow the fire-drill routine: stop, line up, walk out, stay at the meeting spot"
+    },
+    {
+      "id": "u.life.aivo.safety.1.show-identification-info",
+      "subDomain": "safety",
+      "grade": "1",
+      "descriptor": "Show or state first and last name and a caregiver's name to a helping adult when asked"
+    },
+    {
+      "id": "u.life.aivo.safety.1.cross-street-steps",
+      "subDomain": "safety",
+      "grade": "1",
+      "descriptor": "Cross at the corner with an adult: stop at the curb, look left-right-left, listen, then walk"
+    },
+    {
+      "id": "u.life.aivo.safety.1.find-safe-helpers",
+      "subDomain": "safety",
+      "grade": "1",
+      "descriptor": "Pick out safe people to ask for help when lost: staff with badges, officers, a parent with kids"
+    },
+    {
+      "id": "u.life.aivo.safety.2.know-emergency-number",
+      "subDomain": "safety",
+      "grade": "2",
+      "descriptor": "Show, type, or state a caregiver's phone number, or present an ID card that carries it"
+    },
+    {
+      "id": "u.life.aivo.safety.2.playground-rules",
+      "subDomain": "safety",
+      "grade": "2",
+      "descriptor": "Follow playground and equipment rules without reminders during recess"
+    },
+    {
+      "id": "u.life.aivo.safety.2.practice-911-call",
+      "subDomain": "safety",
+      "grade": "2",
+      "descriptor": "Practice a pretend 911 call: dial, give name and the problem, stay on the line until told to hang up"
+    },
+    {
+      "id": "u.life.aivo.safety.3.medicine-safety-rules",
+      "subDomain": "safety",
+      "grade": "3",
+      "descriptor": "State the medicine rule: take medicine only from a trusted adult, never share, never guess"
+    },
+    {
+      "id": "u.life.aivo.safety.3.family-emergency-plan",
+      "subDomain": "safety",
+      "grade": "3",
+      "descriptor": "Fill in own part of a family emergency plan: the meeting spot and who to contact"
+    },
+    {
+      "id": "u.life.aivo.safety.3.handle-sharp-tools",
+      "subDomain": "safety",
+      "grade": "3",
+      "descriptor": "Carry and use scissors and kitchen tools safely: point down, cut away from the body, pass handle-first"
+    },
+    {
+      "id": "u.life.aivo.safety.4.body-safety-reporting",
+      "subDomain": "safety",
+      "grade": "4",
+      "descriptor": "Name private body boundaries, say or signal no to unwanted touch, and report to a trusted adult"
+    },
+    {
+      "id": "u.life.aivo.safety.4.severe-weather-drill",
+      "subDomain": "safety",
+      "grade": "4",
+      "descriptor": "Follow severe-weather drill steps: move to the shelter spot and take the safe position"
+    },
+    {
+      "id": "u.life.aivo.safety.4.bike-safety-basics",
+      "subDomain": "safety",
+      "grade": "4",
+      "descriptor": "Ride a bike with a fitted helmet, use hand signals, and ride where the rules allow"
+    },
+    {
+      "id": "u.life.aivo.safety.5.respond-smoke-alarm",
+      "subDomain": "safety",
+      "grade": "5",
+      "descriptor": "Respond to a smoke alarm in a drill: get low, get out, stay out, go to the meeting spot"
+    },
+    {
+      "id": "u.life.aivo.safety.5.first-aid-minor-cuts",
+      "subDomain": "safety",
+      "grade": "5",
+      "descriptor": "Treat a minor cut or scrape: wash it, apply a bandage, and tell an adult"
+    },
+    {
+      "id": "u.life.aivo.safety.5.refuse-and-report",
+      "subDomain": "safety",
+      "grade": "5",
+      "descriptor": "Say no, leave, and tell an adult in practiced unsafe peer-pressure scenes"
+    },
+    {
+      "id": "u.life.aivo.safety.6.first-aid-burns-nosebleeds",
+      "subDomain": "safety",
+      "grade": "6",
+      "descriptor": "Show the first-aid steps for minor burns and nosebleeds and when to get an adult"
+    },
+    {
+      "id": "u.life.aivo.safety.6.refuse-unsafe-dares",
+      "subDomain": "safety",
+      "grade": "6",
+      "descriptor": "Refuse unsafe dares and challenges, online or offline, and report them to an adult"
+    },
+    {
+      "id": "u.life.aivo.safety.6.follow-label-warnings",
+      "subDomain": "safety",
+      "grade": "6",
+      "descriptor": "Use household chemicals and appliances only as their warning labels direct"
+    },
+    {
+      "id": "u.life.aivo.safety.7.aware-in-public",
+      "subDomain": "safety",
+      "grade": "7",
+      "descriptor": "Keep aware in public: watch surroundings, secure belongings, stay in lit and busy areas"
+    },
+    {
+      "id": "u.life.aivo.safety.7.lost-in-community-plan",
+      "subDomain": "safety",
+      "grade": "7",
+      "descriptor": "Follow the lost plan in the community: stop, stay visible, contact the planned person, or ask a safe helper"
+    },
+    {
+      "id": "u.life.aivo.safety.7.recognize-unsafe-relationships",
+      "subDomain": "safety",
+      "grade": "7",
+      "descriptor": "Spot warning signs of controlling or unsafe relationships in scenarios and name whom to tell"
+    },
+    {
+      "id": "u.life.aivo.safety.8.home-alone-checklist",
+      "subDomain": "safety",
+      "grade": "8",
+      "descriptor": "Run the home-alone checklist: doors locked, never say you are alone, use the script for door and phone"
+    },
+    {
+      "id": "u.life.aivo.safety.8.choose-emergency-call",
+      "subDomain": "safety",
+      "grade": "8",
+      "descriptor": "Match sample events to the right call: 911, poison control, nurse line, or a trusted adult"
+    },
+    {
+      "id": "u.life.aivo.safety.8.respond-to-bullying",
+      "subDomain": "safety",
+      "grade": "8",
+      "descriptor": "Respond to bullying or harassment as target or witness: keep evidence, report it, support the target"
+    },
+    {
+      "id": "u.life.aivo.safety.9.rehearse-exit-strategies",
+      "subDomain": "safety",
+      "grade": "9",
+      "descriptor": "Rehearse ways to leave risky situations (party, car, pressure to use substances) with a backup contact"
+    },
+    {
+      "id": "u.life.aivo.safety.9.workplace-safety-basics",
+      "subDomain": "safety",
+      "grade": "9",
+      "descriptor": "Follow workplace safety basics in a work setting: signs, equipment guards, and reporting hazards"
+    },
+    {
+      "id": "u.life.aivo.safety.9.carry-emergency-card",
+      "subDomain": "safety",
+      "grade": "9",
+      "descriptor": "Build and carry an up-to-date emergency card: contacts, conditions, and medications"
+    },
+    {
+      "id": "u.life.aivo.safety.10.medication-safety-own",
+      "subDomain": "safety",
+      "grade": "10",
+      "descriptor": "Follow personal medication safety: take only own prescriptions, never share, log doses taken"
+    },
+    {
+      "id": "u.life.aivo.safety.10.transport-safety-habits",
+      "subDomain": "safety",
+      "grade": "10",
+      "descriptor": "Use transport safety habits: seatbelt every ride, verify rideshares, share night travel plans"
+    },
+    {
+      "id": "u.life.aivo.safety.10.refuse-pressure-sales",
+      "subDomain": "safety",
+      "grade": "10",
+      "descriptor": "Refuse pressure sales and in-person scams using practiced lines and walking away"
+    },
+    {
+      "id": "u.life.aivo.safety.11.home-emergency-response",
+      "subDomain": "safety",
+      "grade": "11",
+      "descriptor": "Respond to home-emergency scenarios (gas smell, outage, leak): leave when needed and call the right service"
+    },
+    {
+      "id": "u.life.aivo.safety.11.outing-safety-plan",
+      "subDomain": "safety",
+      "grade": "11",
+      "descriptor": "Make a safety plan for social outings: share location with a trusted person and set check-in times"
+    },
+    {
+      "id": "u.life.aivo.safety.11.match-care-level",
+      "subDomain": "safety",
+      "grade": "11",
+      "descriptor": "Choose the right care level (911, urgent care, clinic, self-care) for sample health events"
+    },
+    {
+      "id": "u.life.aivo.safety.12.independent-living-safety-plan",
+      "subDomain": "safety",
+      "grade": "12",
+      "descriptor": "Build a personal safety plan for living more independently: contacts, routines, locks, and visitors"
+    },
+    {
+      "id": "u.life.aivo.safety.12.home-safety-walkthrough",
+      "subDomain": "safety",
+      "grade": "12",
+      "descriptor": "Pass a home-safety walkthrough of own space, finding and fixing hazards like cords and blocked exits"
+    },
+    {
+      "id": "u.life.aivo.safety.12.authority-interaction-scripts",
+      "subDomain": "safety",
+      "grade": "12",
+      "descriptor": "Practice calm scripts for police or security interactions: show ID, keep hands visible, ask for a support person"
+    },
+    {
+      "id": "u.life.aivo.safety.adult.maintain-alarm-checks",
+      "subDomain": "safety",
+      "grade": "ADULT",
+      "descriptor": "Test smoke and carbon monoxide alarms monthly and keep exits and walkways clear at home"
+    },
+    {
+      "id": "u.life.aivo.safety.adult.update-emergency-plan",
+      "subDomain": "safety",
+      "grade": "ADULT",
+      "descriptor": "Review and update the personal emergency plan and contact card twice a year"
+    },
+    {
+      "id": "u.life.aivo.safety.adult.check-unfamiliar-requests",
+      "subDomain": "safety",
+      "grade": "ADULT",
+      "descriptor": "Pause on unfamiliar requests or offers and get a second opinion from a trusted person before acting"
+    },
+    {
+      "id": "u.life.aivo.vocational-skills.6.complete-class-jobs",
+      "subDomain": "vocational-skills",
+      "grade": "6",
+      "descriptor": "Carry out an assigned class job reliably for a grading period, meeting its checklist"
+    },
+    {
+      "id": "u.life.aivo.vocational-skills.6.match-interests-jobs",
+      "subDomain": "vocational-skills",
+      "grade": "6",
+      "descriptor": "Match own interests and strengths to job families using a picture or text inventory"
+    },
+    {
+      "id": "u.life.aivo.vocational-skills.6.check-work-quality",
+      "subDomain": "vocational-skills",
+      "grade": "6",
+      "descriptor": "Finish a three-step work task and check the result against a model before turning it in"
+    },
+    {
+      "id": "u.life.aivo.vocational-skills.7.keep-work-routine",
+      "subDomain": "vocational-skills",
+      "grade": "7",
+      "descriptor": "Keep a work routine for two weeks: arrive, gather materials, do the task, clean up"
+    },
+    {
+      "id": "u.life.aivo.vocational-skills.7.research-two-jobs",
+      "subDomain": "vocational-skills",
+      "grade": "7",
+      "descriptor": "Research two jobs and record the tasks, tools, hours, and training each one needs"
+    },
+    {
+      "id": "u.life.aivo.vocational-skills.7.workplace-communication",
+      "subDomain": "vocational-skills",
+      "grade": "7",
+      "descriptor": "Use workplace communication: greet, ask for help, and request a break with words or AAC"
+    },
+    {
+      "id": "u.life.aivo.vocational-skills.8.production-rate-accuracy",
+      "subDomain": "vocational-skills",
+      "grade": "8",
+      "descriptor": "Complete a multi-step production task (assembly, collating) meeting set rate and accuracy targets"
+    },
+    {
+      "id": "u.life.aivo.vocational-skills.8.strengths-supports-profile",
+      "subDomain": "vocational-skills",
+      "grade": "8",
+      "descriptor": "Build a personal work profile: strengths, support needs, and the accommodations that help"
+    },
+    {
+      "id": "u.life.aivo.vocational-skills.8.interview-basics-practice",
+      "subDomain": "vocational-skills",
+      "grade": "8",
+      "descriptor": "Practice interview basics: introduce self and answer two common questions with words or AAC"
+    },
+    {
+      "id": "u.life.aivo.vocational-skills.9.starter-resume",
+      "subDomain": "vocational-skills",
+      "grade": "9",
+      "descriptor": "Create a starter resume listing experience, skills, and activities in a clean format"
+    },
+    {
+      "id": "u.life.aivo.vocational-skills.9.soft-skills-on-site",
+      "subDomain": "vocational-skills",
+      "grade": "9",
+      "descriptor": "Show work habits on a work-based task: arrive on time, switch tasks when asked, accept feedback"
+    },
+    {
+      "id": "u.life.aivo.vocational-skills.9.job-sampling-sessions",
+      "subDomain": "vocational-skills",
+      "grade": "9",
+      "descriptor": "Complete two job-sampling sessions and rate each for fit, interest, and support needed"
+    },
+    {
+      "id": "u.life.aivo.vocational-skills.10.complete-job-application",
+      "subDomain": "vocational-skills",
+      "grade": "10",
+      "descriptor": "Fill out a job application on paper and online, complete and accurate, with references ready"
+    },
+    {
+      "id": "u.life.aivo.vocational-skills.10.school-based-job",
+      "subDomain": "vocational-skills",
+      "grade": "10",
+      "descriptor": "Work a school-based job for a term and review the supervisor's rating of attendance and quality"
+    },
+    {
+      "id": "u.life.aivo.vocational-skills.10.workplace-problem-solving",
+      "subDomain": "vocational-skills",
+      "grade": "10",
+      "descriptor": "Choose workable responses to job problems: out of supplies, a coworker conflict, running late"
+    },
+    {
+      "id": "u.life.aivo.vocational-skills.11.mock-interview-unfamiliar",
+      "subDomain": "vocational-skills",
+      "grade": "11",
+      "descriptor": "Complete a mock interview with an unfamiliar adult, using prepared answers and asking one question"
+    },
+    {
+      "id": "u.life.aivo.vocational-skills.11.internship-goals",
+      "subDomain": "vocational-skills",
+      "grade": "11",
+      "descriptor": "Hold a work experience or internship role and meet its set goals over the term"
+    },
+    {
+      "id": "u.life.aivo.vocational-skills.11.use-job-accommodations",
+      "subDomain": "vocational-skills",
+      "grade": "11",
+      "descriptor": "Request and use needed accommodations at a work site and note which ones work"
+    },
+    {
+      "id": "u.life.aivo.vocational-skills.12.hold-position-semester",
+      "subDomain": "vocational-skills",
+      "grade": "12",
+      "descriptor": "Keep a paid or volunteer position for a semester, meeting attendance and quality expectations"
+    },
+    {
+      "id": "u.life.aivo.vocational-skills.12.maintain-work-portfolio",
+      "subDomain": "vocational-skills",
+      "grade": "12",
+      "descriptor": "Maintain a work portfolio: current resume, references, certificates, and sample evaluations"
+    },
+    {
+      "id": "u.life.aivo.vocational-skills.12.manage-work-logistics",
+      "subDomain": "vocational-skills",
+      "grade": "12",
+      "descriptor": "Read a work schedule, record hours worked, and request a shift change through the right channel"
+    },
+    {
+      "id": "u.life.aivo.vocational-skills.adult.meet-job-expectations",
+      "subDomain": "vocational-skills",
+      "grade": "ADULT",
+      "descriptor": "Meet the expectations of a paid or supported job for six months, using feedback to improve"
+    },
+    {
+      "id": "u.life.aivo.vocational-skills.adult.quarterly-work-goal",
+      "subDomain": "vocational-skills",
+      "grade": "ADULT",
+      "descriptor": "Set one work goal each quarter and review it with a supervisor or job coach"
+    },
+    {
+      "id": "u.life.aivo.vocational-skills.adult.learn-new-task",
+      "subDomain": "vocational-skills",
+      "grade": "ADULT",
+      "descriptor": "Learn a new task on the job using written steps, modeling, and practice until independent"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.prek.request-preferred-item",
+      "subDomain": "self-advocacy",
+      "grade": "PreK",
+      "descriptor": "Request a wanted item by reaching, pointing, exchanging a picture, or pressing an AAC button"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.prek.signal-no-done",
+      "subDomain": "self-advocacy",
+      "grade": "PreK",
+      "descriptor": "Use a no or all-done gesture, sign, or AAC symbol to end or refuse an activity"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.prek.choose-between-two",
+      "subDomain": "self-advocacy",
+      "grade": "PreK",
+      "descriptor": "Choose between two offered items by pointing, reaching, or eye gaze"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.k.use-help-card",
+      "subDomain": "self-advocacy",
+      "grade": "K",
+      "descriptor": "Ask for help with a help card, sign, or AAC button when a task gets stuck"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.k.choice-board-selection",
+      "subDomain": "self-advocacy",
+      "grade": "K",
+      "descriptor": "Pick an activity from a choice board of three or four options and start it"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.k.request-break-card",
+      "subDomain": "self-advocacy",
+      "grade": "K",
+      "descriptor": "Request a break with a break card or sign before leaving the activity"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.1.show-preference-reason",
+      "subDomain": "self-advocacy",
+      "grade": "1",
+      "descriptor": "Tell or show a preference during choice times and add a simple reason"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.1.ask-peer-for-turn",
+      "subDomain": "self-advocacy",
+      "grade": "1",
+      "descriptor": "Ask a peer for a turn or to share materials using words, signs, or AAC"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.1.report-a-problem",
+      "subDomain": "self-advocacy",
+      "grade": "1",
+      "descriptor": "Report a problem (hurt, broken, lost) to an adult right away"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.2.ask-when-unclear",
+      "subDomain": "self-advocacy",
+      "grade": "2",
+      "descriptor": "Ask for directions to be repeated or shown another way when they are unclear"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.2.decline-unwanted-help",
+      "subDomain": "self-advocacy",
+      "grade": "2",
+      "descriptor": "Decline unwanted help politely and show the part they can do alone"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.2.name-own-strengths",
+      "subDomain": "self-advocacy",
+      "grade": "2",
+      "descriptor": "Name two things they do well and one thing they are working on"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.3.describe-what-helps",
+      "subDomain": "self-advocacy",
+      "grade": "3",
+      "descriptor": "Tell a teacher what helps them learn: seating, breaks, timers, or quiet space"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.3.state-feelings-wants",
+      "subDomain": "self-advocacy",
+      "grade": "3",
+      "descriptor": "State feelings and wants in a small conflict using an I-statement before getting an adult"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.3.ask-for-more-time",
+      "subDomain": "self-advocacy",
+      "grade": "3",
+      "descriptor": "Ask for a repeat, a rephrase, or extra time when a task moves too fast"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.4.set-track-goal",
+      "subDomain": "self-advocacy",
+      "grade": "4",
+      "descriptor": "Set a personal goal with a teacher and track progress on it weekly for a month"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.4.explain-own-supports",
+      "subDomain": "self-advocacy",
+      "grade": "4",
+      "descriptor": "Tell an adult which classroom supports they use and how each one helps"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.4.speak-up-unfair",
+      "subDomain": "self-advocacy",
+      "grade": "4",
+      "descriptor": "Speak up with respectful words when something feels unfair and say what they need instead"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.5.share-at-own-meeting",
+      "subDomain": "self-advocacy",
+      "grade": "5",
+      "descriptor": "Share own strengths and needs at their IEP or support meeting, in person or by video or slides"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.5.ask-before-frustration",
+      "subDomain": "self-advocacy",
+      "grade": "5",
+      "descriptor": "Ask for a tool (break, timer, help) at the first signs of frustration, before the problem grows"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.5.describe-learning-difference",
+      "subDomain": "self-advocacy",
+      "grade": "5",
+      "descriptor": "Describe own learning difference in plain, positive words, when they choose to"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.6.present-one-pager",
+      "subDomain": "self-advocacy",
+      "grade": "6",
+      "descriptor": "Present a one-page profile (strengths, supports, goals) at their IEP or support meeting"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.6.script-new-teacher",
+      "subDomain": "self-advocacy",
+      "grade": "6",
+      "descriptor": "Ask a new teacher for their accommodations using a prepared script or card"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.6.voice-a-decision",
+      "subDomain": "self-advocacy",
+      "grade": "6",
+      "descriptor": "Weigh two options in a choice that affects them and voice the decision with reasons"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.7.disagree-respectfully",
+      "subDomain": "self-advocacy",
+      "grade": "7",
+      "descriptor": "Disagree respectfully with an adult decision and propose an alternative"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.7.map-trusted-people",
+      "subDomain": "self-advocacy",
+      "grade": "7",
+      "descriptor": "Match problems (health, school, feelings, money) to the trusted person they would go to for each"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.7.review-own-supports",
+      "subDomain": "self-advocacy",
+      "grade": "7",
+      "descriptor": "Track which accommodations they used this term and tell which work and which do not"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.8.raise-a-concern",
+      "subDomain": "self-advocacy",
+      "grade": "8",
+      "descriptor": "Use the school's steps to raise a concern (counselor, form, meeting) on a real or practice issue"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.8.privacy-of-information",
+      "subDomain": "self-advocacy",
+      "grade": "8",
+      "descriptor": "Explain in plain terms who may see their records and when they can say no to sharing"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.8.goal-steps-report",
+      "subDomain": "self-advocacy",
+      "grade": "8",
+      "descriptor": "Break a term goal into steps and report progress at a scheduled meeting"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.9.co-lead-iep",
+      "subDomain": "self-advocacy",
+      "grade": "9",
+      "descriptor": "Co-lead part of their IEP meeting: run one agenda item and present a goal"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.9.explain-iep-504",
+      "subDomain": "self-advocacy",
+      "grade": "9",
+      "descriptor": "Explain the difference between an IEP and a 504 plan in plain language"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.9.ask-help-public",
+      "subDomain": "self-advocacy",
+      "grade": "9",
+      "descriptor": "Ask for help in public settings: a wrong order, needed directions, an item out of reach"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.10.lead-own-meeting",
+      "subDomain": "self-advocacy",
+      "grade": "10",
+      "descriptor": "Lead their IEP or person-centered meeting with prepared materials and invited guests"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.10.request-outside-accommodations",
+      "subDomain": "self-advocacy",
+      "grade": "10",
+      "descriptor": "Request accommodations beyond school (job, testing, DMV) and name the documents needed"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.10.weigh-advice-decide",
+      "subDomain": "self-advocacy",
+      "grade": "10",
+      "descriptor": "Weigh advice from others against own goals and state own decision and why"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.11.age-of-majority",
+      "subDomain": "self-advocacy",
+      "grade": "11",
+      "descriptor": "Explain in plain terms what changes at the age of majority and what supported decision-making is"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.11.advocacy-portfolio",
+      "subDomain": "self-advocacy",
+      "grade": "11",
+      "descriptor": "Assemble a self-advocacy portfolio: profile, supports list, emergency info, and who-helps contacts"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.11.push-back-provider",
+      "subDomain": "self-advocacy",
+      "grade": "11",
+      "descriptor": "Disagree with a service provider respectfully in practice and ask for alternatives in writing"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.12.direct-transition-talk",
+      "subDomain": "self-advocacy",
+      "grade": "12",
+      "descriptor": "State own preferences for living, work, and supports at transition meetings, leading the discussion"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.12.find-advocacy-groups",
+      "subDomain": "self-advocacy",
+      "grade": "12",
+      "descriptor": "Find self-advocacy organizations and peer groups and record how to contact and join them"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.12.explain-needs-solo",
+      "subDomain": "self-advocacy",
+      "grade": "12",
+      "descriptor": "Explain own support needs to a new employer or instructor in practice, without staff present"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.adult.direct-service-reviews",
+      "subDomain": "self-advocacy",
+      "grade": "ADULT",
+      "descriptor": "Speak for self in service reviews, choosing who attends and what information is shared"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.adult.file-complaint-appeal",
+      "subDomain": "self-advocacy",
+      "grade": "ADULT",
+      "descriptor": "Raise a complaint or appeal with a service, landlord, or agency and follow it through, with chosen support"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.adult.join-peer-group",
+      "subDomain": "self-advocacy",
+      "grade": "ADULT",
+      "descriptor": "Take an active role (member, speaker, officer) in a self-advocacy or peer group"
+    },
+    {
+      "id": "u.life.aivo.digital-life.1.operate-touch-device",
+      "subDomain": "digital-life",
+      "grade": "1",
+      "descriptor": "Open, use, and close an app on a tablet with taps and drags, following visual supports"
+    },
+    {
+      "id": "u.life.aivo.digital-life.1.device-time-schedule",
+      "subDomain": "digital-life",
+      "grade": "1",
+      "descriptor": "Start and stop device use at the times shown on a visual schedule"
+    },
+    {
+      "id": "u.life.aivo.digital-life.1.ask-before-tapping",
+      "subDomain": "digital-life",
+      "grade": "1",
+      "descriptor": "Ask an adult before typing information or tapping pop-ups, prizes, or download buttons"
+    },
+    {
+      "id": "u.life.aivo.digital-life.2.login-logout",
+      "subDomain": "digital-life",
+      "grade": "2",
+      "descriptor": "Log in with own picture or text password and log out when finished"
+    },
+    {
+      "id": "u.life.aivo.digital-life.2.use-learning-app",
+      "subDomain": "digital-life",
+      "grade": "2",
+      "descriptor": "Work in an assigned learning app independently: choose the activity and follow its prompts"
+    },
+    {
+      "id": "u.life.aivo.digital-life.2.sort-private-public",
+      "subDomain": "digital-life",
+      "grade": "2",
+      "descriptor": "Sort example information into private (name, address, school) and okay-to-share piles"
+    },
+    {
+      "id": "u.life.aivo.digital-life.3.message-known-person",
+      "subDomain": "digital-life",
+      "grade": "3",
+      "descriptor": "Send a short, polite message to a known person using a class-approved tool"
+    },
+    {
+      "id": "u.life.aivo.digital-life.3.spot-ads-in-apps",
+      "subDomain": "digital-life",
+      "grade": "3",
+      "descriptor": "Point out which parts of an app or game screen are ads and skip them"
+    },
+    {
+      "id": "u.life.aivo.digital-life.3.get-help-popups",
+      "subDomain": "digital-life",
+      "grade": "3",
+      "descriptor": "Stop and get adult help for pop-ups, errors, or anything confusing or scary on screen"
+    },
+    {
+      "id": "u.life.aivo.digital-life.4.create-strong-password",
+      "subDomain": "digital-life",
+      "grade": "4",
+      "descriptor": "Create a password that meets strength rules and keep it private from everyone but caregivers"
+    },
+    {
+      "id": "u.life.aivo.digital-life.4.safe-search-basics",
+      "subDomain": "digital-life",
+      "grade": "4",
+      "descriptor": "Search with safe-search on and pick the result that best matches the question"
+    },
+    {
+      "id": "u.life.aivo.digital-life.4.respond-mean-messages",
+      "subDomain": "digital-life",
+      "grade": "4",
+      "descriptor": "Keep replies kind online, and save and show a mean message to an adult instead of replying"
+    },
+    {
+      "id": "u.life.aivo.digital-life.5.judge-website-trust",
+      "subDomain": "digital-life",
+      "grade": "5",
+      "descriptor": "Judge whether a page is trustworthy using a checklist: who wrote it, when, and why"
+    },
+    {
+      "id": "u.life.aivo.digital-life.5.organize-digital-files",
+      "subDomain": "digital-life",
+      "grade": "5",
+      "descriptor": "Save, name, and find own documents in folders or a cloud drive"
+    },
+    {
+      "id": "u.life.aivo.digital-life.5.track-screen-time",
+      "subDomain": "digital-life",
+      "grade": "5",
+      "descriptor": "Track own screen time for a week and compare it to the agreed plan"
+    },
+    {
+      "id": "u.life.aivo.digital-life.6.set-privacy-settings",
+      "subDomain": "digital-life",
+      "grade": "6",
+      "descriptor": "Set a practice social account to private with an adult, choosing who can see and contact"
+    },
+    {
+      "id": "u.life.aivo.digital-life.6.spot-phishing",
+      "subDomain": "digital-life",
+      "grade": "6",
+      "descriptor": "Sort sample messages into phishing or genuine, and report or delete the scams"
+    },
+    {
+      "id": "u.life.aivo.digital-life.6.email-a-teacher",
+      "subDomain": "digital-life",
+      "grade": "6",
+      "descriptor": "Email a teacher with a greeting, one clear question, and a sign-off"
+    },
+    {
+      "id": "u.life.aivo.digital-life.7.audit-digital-footprint",
+      "subDomain": "digital-life",
+      "grade": "7",
+      "descriptor": "List what a sample account's posts reveal about its owner and what should come down"
+    },
+    {
+      "id": "u.life.aivo.digital-life.7.verify-surprising-content",
+      "subDomain": "digital-life",
+      "grade": "7",
+      "descriptor": "Check a surprising image or claim with a reverse search or a trusted source before sharing"
+    },
+    {
+      "id": "u.life.aivo.digital-life.7.manage-group-chats",
+      "subDomain": "digital-life",
+      "grade": "7",
+      "descriptor": "Use mute, leave, and report in group chats and name when a pile-on crosses the line"
+    },
+    {
+      "id": "u.life.aivo.digital-life.8.enable-two-factor",
+      "subDomain": "digital-life",
+      "grade": "8",
+      "descriptor": "Turn on two-factor authentication on a practice account and store the backup codes safely"
+    },
+    {
+      "id": "u.life.aivo.digital-life.8.respond-cyberbullying",
+      "subDomain": "digital-life",
+      "grade": "8",
+      "descriptor": "Respond to cyberbullying as target or bystander: save evidence, block, report, tell an adult"
+    },
+    {
+      "id": "u.life.aivo.digital-life.8.evaluate-online-contacts",
+      "subDomain": "digital-life",
+      "grade": "8",
+      "descriptor": "Apply the rule for online-only contacts: no personal info, no photos, never meet without a trusted adult"
+    },
+    {
+      "id": "u.life.aivo.digital-life.9.digital-school-tools",
+      "subDomain": "digital-life",
+      "grade": "9",
+      "descriptor": "Run schoolwork with digital tools: calendar, cloud docs, and reminders synced across devices"
+    },
+    {
+      "id": "u.life.aivo.digital-life.9.review-app-permissions",
+      "subDomain": "digital-life",
+      "grade": "9",
+      "descriptor": "Review app permissions (location, camera, contacts) and turn off what the app does not need"
+    },
+    {
+      "id": "u.life.aivo.digital-life.9.spot-online-money-traps",
+      "subDomain": "digital-life",
+      "grade": "9",
+      "descriptor": "Spot online money traps in examples: loot boxes, auto-renew trials, and in-game currencies"
+    },
+    {
+      "id": "u.life.aivo.digital-life.10.clean-public-profiles",
+      "subDomain": "digital-life",
+      "grade": "10",
+      "descriptor": "Audit own public profiles and remove or restrict posts they would not show an employer"
+    },
+    {
+      "id": "u.life.aivo.digital-life.10.buy-online-safely",
+      "subDomain": "digital-life",
+      "grade": "10",
+      "descriptor": "Complete a practice online purchase on a secure site and keep the order confirmation"
+    },
+    {
+      "id": "u.life.aivo.digital-life.10.set-up-assistive-tech",
+      "subDomain": "digital-life",
+      "grade": "10",
+      "descriptor": "Choose and set up accessibility features that help them: text-to-speech, dictation, magnifier"
+    },
+    {
+      "id": "u.life.aivo.digital-life.11.compare-news-sources",
+      "subDomain": "digital-life",
+      "grade": "11",
+      "descriptor": "Compare how two sources cover one story and point out bias and what the feed algorithm favors"
+    },
+    {
+      "id": "u.life.aivo.digital-life.11.manage-adult-portals",
+      "subDomain": "digital-life",
+      "grade": "11",
+      "descriptor": "Set up and use practice portal logins (health, school, bank) with recovery options recorded"
+    },
+    {
+      "id": "u.life.aivo.digital-life.11.video-call-etiquette",
+      "subDomain": "digital-life",
+      "grade": "11",
+      "descriptor": "Join a video call for an interview or telehealth visit with camera, mic, and background handled"
+    },
+    {
+      "id": "u.life.aivo.digital-life.12.organize-digital-records",
+      "subDomain": "digital-life",
+      "grade": "12",
+      "descriptor": "Organize digital records: IDs, documents, and passwords in a manager, with backups"
+    },
+    {
+      "id": "u.life.aivo.digital-life.12.use-ai-tools-carefully",
+      "subDomain": "digital-life",
+      "grade": "12",
+      "descriptor": "Decide what is safe to share with AI tools and check their output against a reliable source"
+    },
+    {
+      "id": "u.life.aivo.digital-life.12.set-tech-boundaries",
+      "subDomain": "digital-life",
+      "grade": "12",
+      "descriptor": "Set personal tech boundaries for sleep, driving, and work, and configure notifications to match"
+    },
+    {
+      "id": "u.life.aivo.digital-life.adult.keep-accounts-secure",
+      "subDomain": "digital-life",
+      "grade": "ADULT",
+      "descriptor": "Keep own devices and accounts secure: updates on, scams screened, and a help source named"
+    },
+    {
+      "id": "u.life.aivo.digital-life.adult.run-life-online",
+      "subDomain": "digital-life",
+      "grade": "ADULT",
+      "descriptor": "Handle everyday online tasks (orders, payments, bookings, benefit portals) independently or with chosen support"
+    },
+    {
+      "id": "u.life.aivo.digital-life.adult.learn-new-tech",
+      "subDomain": "digital-life",
+      "grade": "ADULT",
+      "descriptor": "Learn a new app or device when life changes, using built-in help, guides, or a trusted person"
+    },
+    {
+      "id": "u.life.aivo.transition.11.explore-postsecondary-options",
+      "subDomain": "transition",
+      "grade": "11",
+      "descriptor": "Tour two or more post-school options (college program, trade training, supported work) and record pros and cons"
+    },
+    {
+      "id": "u.life.aivo.transition.11.link-work-to-goals",
+      "subDomain": "transition",
+      "grade": "11",
+      "descriptor": "Connect current work experiences to post-school goals in their transition plan and spot the gaps"
+    },
+    {
+      "id": "u.life.aivo.transition.11.decision-support-options",
+      "subDomain": "transition",
+      "grade": "11",
+      "descriptor": "List the decision-support options adults use (independent, supported decision-making, power of attorney, guardianship) in plain terms"
+    },
+    {
+      "id": "u.life.aivo.transition.11.gather-id-documents",
+      "subDomain": "transition",
+      "grade": "11",
+      "descriptor": "Check which ID documents they have (state ID, Social Security card, birth certificate) and plan how to get missing ones"
+    },
+    {
+      "id": "u.life.aivo.transition.12.apply-postsecondary",
+      "subDomain": "transition",
+      "grade": "12",
+      "descriptor": "Apply to a chosen post-school option, meeting its deadlines and document requirements"
+    },
+    {
+      "id": "u.life.aivo.transition.12.state-goals-meeting",
+      "subDomain": "transition",
+      "grade": "12",
+      "descriptor": "State own post-school goals for living, learning, and work at the transition meeting"
+    },
+    {
+      "id": "u.life.aivo.transition.12.benefits-awareness",
+      "subDomain": "transition",
+      "grade": "12",
+      "descriptor": "Explain factually what SSI, Medicaid, and vocational rehabilitation are for and where official information comes from"
+    },
+    {
+      "id": "u.life.aivo.transition.12.independent-living-trial",
+      "subDomain": "transition",
+      "grade": "12",
+      "descriptor": "Complete a day-long or overnight independent-living trial and review which supports were needed"
+    },
+    {
+      "id": "u.life.aivo.transition.adult.pursue-chosen-path",
+      "subDomain": "transition",
+      "grade": "ADULT",
+      "descriptor": "Follow the chosen post-school path (job, classes, day program) and review it quarterly with their support circle"
+    },
+    {
+      "id": "u.life.aivo.transition.adult.organize-adult-paperwork",
+      "subDomain": "transition",
+      "grade": "ADULT",
+      "descriptor": "Keep benefits and ID paperwork organized and renew items on schedule, with support as chosen"
+    },
+    {
+      "id": "u.life.aivo.transition.adult.revisit-plan-choices",
+      "subDomain": "transition",
+      "grade": "ADULT",
+      "descriptor": "Try a new option when goals change and update their person-centered plan to match"
+    }
+  ],
+  "gaps": []
+}

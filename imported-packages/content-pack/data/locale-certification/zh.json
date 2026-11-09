@@ -1,0 +1,168 @@
+{
+  "kind": "aivo.locale-certification/1",
+  "locale": "zh",
+  "translationServing": "reviewed_only",
+  "note": "No instructional content exists in this locale for any subject (no localized skill text, placement item or lesson), so every record is UNAVAILABLE. A record becomes REVIEW_REQUIRED when the first localized unit for its subject exists, and CERTIFIED only when a person sets it with a certificationRef. translationServing is the owner's L-2 setting (default reviewed_only); placement is always reviewed only. See docs/i18n/kt0-locale-certification-design.md.",
+  "records": [
+    {
+      "locale": "zh",
+      "subject": "math",
+      "interfaceTranslated": true,
+      "contentState": "UNAVAILABLE",
+      "modelLanguageState": "UNAVAILABLE",
+      "direction": "ltr",
+      "tts": "UNAVAILABLE",
+      "asr": "UNAVAILABLE"
+    },
+    {
+      "locale": "zh",
+      "subject": "reading",
+      "interfaceTranslated": true,
+      "contentState": "UNAVAILABLE",
+      "modelLanguageState": "UNAVAILABLE",
+      "direction": "ltr",
+      "tts": "UNAVAILABLE",
+      "asr": "UNAVAILABLE"
+    },
+    {
+      "locale": "zh",
+      "subject": "writing",
+      "interfaceTranslated": true,
+      "contentState": "UNAVAILABLE",
+      "modelLanguageState": "UNAVAILABLE",
+      "direction": "ltr",
+      "tts": "UNAVAILABLE",
+      "asr": "UNAVAILABLE"
+    },
+    {
+      "locale": "zh",
+      "subject": "science",
+      "interfaceTranslated": true,
+      "contentState": "UNAVAILABLE",
+      "modelLanguageState": "UNAVAILABLE",
+      "direction": "ltr",
+      "tts": "UNAVAILABLE",
+      "asr": "UNAVAILABLE"
+    },
+    {
+      "locale": "zh",
+      "subject": "social-studies",
+      "interfaceTranslated": true,
+      "contentState": "UNAVAILABLE",
+      "modelLanguageState": "UNAVAILABLE",
+      "direction": "ltr",
+      "tts": "UNAVAILABLE",
+      "asr": "UNAVAILABLE"
+    },
+    {
+      "locale": "zh",
+      "subject": "coding",
+      "interfaceTranslated": true,
+      "contentState": "UNAVAILABLE",
+      "modelLanguageState": "UNAVAILABLE",
+      "direction": "ltr",
+      "tts": "UNAVAILABLE",
+      "asr": "UNAVAILABLE"
+    },
+    {
+      "locale": "zh",
+      "subject": "speech",
+      "interfaceTranslated": true,
+      "contentState": "UNAVAILABLE",
+      "modelLanguageState": "UNAVAILABLE",
+      "direction": "ltr",
+      "tts": "UNAVAILABLE",
+      "asr": "UNAVAILABLE"
+    },
+    {
+      "locale": "zh",
+      "subject": "social",
+      "interfaceTranslated": true,
+      "contentState": "UNAVAILABLE",
+      "modelLanguageState": "UNAVAILABLE",
+      "direction": "ltr",
+      "tts": "UNAVAILABLE",
+      "asr": "UNAVAILABLE"
+    },
+    {
+      "locale": "zh",
+      "subject": "geography",
+      "interfaceTranslated": true,
+      "contentState": "UNAVAILABLE",
+      "modelLanguageState": "UNAVAILABLE",
+      "direction": "ltr",
+      "tts": "UNAVAILABLE",
+      "asr": "UNAVAILABLE"
+    },
+    {
+      "locale": "zh",
+      "subject": "music",
+      "interfaceTranslated": true,
+      "contentState": "UNAVAILABLE",
+      "modelLanguageState": "UNAVAILABLE",
+      "direction": "ltr",
+      "tts": "UNAVAILABLE",
+      "asr": "UNAVAILABLE"
+    },
+    {
+      "locale": "zh",
+      "subject": "physical-education",
+      "interfaceTranslated": true,
+      "contentState": "UNAVAILABLE",
+      "modelLanguageState": "UNAVAILABLE",
+      "direction": "ltr",
+      "tts": "UNAVAILABLE",
+      "asr": "UNAVAILABLE"
+    },
+    {
+      "locale": "zh",
+      "subject": "world-languages",
+      "interfaceTranslated": true,
+      "contentState": "UNAVAILABLE",
+      "modelLanguageState": "UNAVAILABLE",
+      "direction": "ltr",
+      "tts": "UNAVAILABLE",
+      "asr": "UNAVAILABLE"
+    },
+    {
+      "locale": "zh",
+      "subject": "engineering",
+      "interfaceTranslated": true,
+      "contentState": "UNAVAILABLE",
+      "modelLanguageState": "UNAVAILABLE",
+      "direction": "ltr",
+      "tts": "UNAVAILABLE",
+      "asr": "UNAVAILABLE"
+    },
+    {
+      "locale": "zh",
+      "subject": "executive-function",
+      "interfaceTranslated": true,
+      "contentState": "UNAVAILABLE",
+      "modelLanguageState": "UNAVAILABLE",
+      "direction": "ltr",
+      "tts": "UNAVAILABLE",
+      "asr": "UNAVAILABLE"
+    },
+    {
+      "locale": "zh",
+      "subject": "life",
+      "interfaceTranslated": true,
+      "contentState": "UNAVAILABLE",
+      "modelLanguageState": "UNAVAILABLE",
+      "direction": "ltr",
+      "tts": "UNAVAILABLE",
+      "asr": "UNAVAILABLE"
+    },
+    {
+      "locale": "zh",
+      "subject": "art",
+      "interfaceTranslated": true,
+      "contentState": "UNAVAILABLE",
+      "modelLanguageState": "UNAVAILABLE",
+      "direction": "ltr",
+      "tts": "UNAVAILABLE",
+      "asr": "UNAVAILABLE"
+    }
+  ]
+}

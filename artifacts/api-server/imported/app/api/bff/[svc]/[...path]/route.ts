@@ -1,0 +1,277 @@
+/**
+ * BFF proxy (M4 wiring) — the single seam between the rebuilt frontend and the migrated services.
+ *
+ * Browser → `/api/bff/<svc>/<path>` → this handler → the configured microservice base URL.
+ * It injects identity context from the session and forwards auth/cookies, so the frontend never
+ * holds service URLs or mints tokens in the browser. When a service URL is unconfigured the proxy
+ * returns 503 — the surface's caller then falls back to the in-process PGlite backend, so nothing
+ * breaks until a surface is explicitly flipped over to the real service.
+ *
+ * NOTE: full service auth mints a signed JWT (identity-svc/sso). Until that's wired, this forwards
+ * any incoming `authorization`/cookies and adds `x-aivo-user`/`x-aivo-active-role` hints — enough
+ * for unauthenticated/health routes and local dev against a service started with shared secrets.
+ */
+import { NextResponse } from "next/server";
+import { getSession } from "@/lib/auth/session";
+import { serviceBaseUrl, buildUpstreamUrl } from "@/lib/services/registry";
+import { bffRouteDecision, GENERIC_PROXY_EXCLUDED, isFixtureRoute, normalizedPathForLog } from "@/lib/services/bff-allowlist";
+import { fixtureRequestAllowed } from "@/server/core/fixture-gate";
+import { mintServiceToken, verifyServiceToken } from "@/lib/services/auth";
+import { childDataGateLearnerId } from "@/lib/services/childDataGates";
+import { learnerMessageGate, learnerMessageOf } from "@/lib/services/learnerSafetyGates";
+import { CHAT_SAFETY_REPLY, screenLearnerMessage } from "@aivo/aivo-intelligence-contracts";
+import { clientIpFromHeaders } from "@/lib/client-ip";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const HOP_BY_HOP = new Set(["host", "connection", "content-length", "transfer-encoding"]);
+
+/** Upstream response headers every relayed response keeps (the caching contract). */
+const CACHE_HEADERS = ["content-type", "cache-control", "etag", "last-modified", "vary", "age", "expires"];
+
+/**
+ * The upstream rate-limit contract, relayed ONLY on 429 and 503 so a caller can
+ * wait as long as the service asked instead of guessing. Mobile E2E #595 failed
+ * on a 429 whose Retry-After this proxy dropped. These are the headers the
+ * services' @fastify/rate-limit emits (x-ratelimit-*, and ratelimit-* in its
+ * draft-spec mode) plus retry-after, and the x-request-id the observability
+ * plugin echoes, which correlates the refusal with the service's own log line.
+ * An explicit allowlist: no cookies, no hop-by-hop headers, nothing else.
+ */
+const RATE_LIMIT_HEADERS = [
+  "retry-after",
+  "x-ratelimit-limit",
+  "x-ratelimit-remaining",
+  "x-ratelimit-reset",
+  "ratelimit-limit",
+  "ratelimit-remaining",
+  "ratelimit-reset",
+  "x-request-id",
+];
+const RATE_LIMIT_STATUSES = new Set([429, 503]);
+
+/**
+ * Decode the `exp` claim from a JWT (no signature verification — we just need to know if it has
+ * already expired). Returns `true` when the token is missing/malformed/expired/about-to-expire,
+ * so the caller knows to mint a fresh one. The 30s clock-skew buffer matches the same buffer
+ * the service-side jose validator allows.
+ */
+function isJwtExpired(token: string): boolean {
+  try {
+    const parts = token.split(".");
+    if (parts.length < 2) return true;
+    const payload = JSON.parse(Buffer.from(parts[1], "base64url").toString("utf8")) as { exp?: unknown };
+    if (typeof payload.exp !== "number") return true;
+    return Date.now() / 1000 >= payload.exp - 30;
+  } catch {
+    return true;
+  }
+}
+
+function routeDenied(svc: string, method: string, segments: string[], reason: string): Response {
+  // Never the body or query: the path alone (id-like segments masked) is enough to trace a caller.
+  console.warn(JSON.stringify({ level: "warn", msg: "bff_route_denied", svc, method, path: normalizedPathForLog(segments), reason }));
+  return NextResponse.json(
+    { status: "error", error: { code: "NOT_FOUND", message: "Not found", ref: "AIVO-BFF-404" } },
+    { status: 404 },
+  );
+}
+
+async function proxy(req: Request, svc: string, segments: string[]): Promise<Response> {
+  // iepCanonical is reachable only through the flag-gated app/api/iep-canonical route.
+  if (GENERIC_PROXY_EXCLUDED.has(svc)) return routeDenied(svc, req.method, segments, "excluded_service");
+  const base = serviceBaseUrl(svc);
+  if (!base) {
+    return NextResponse.json(
+      { status: "error", error: { code: "SERVICE_UNCONFIGURED", message: `No URL configured for service "${svc}"`, ref: "AIVO-BFF-503" } },
+      { status: 503 },
+    );
+  }
+  // B01: only allowlisted (svc, method, path) tuples are forwarded (lib/services/bff-allowlist.ts).
+  const decision = bffRouteDecision(svc, req.method, segments);
+  if (!decision.allowed && !(isFixtureRoute(svc, segments) && fixtureRequestAllowed(req))) {
+    return routeDenied(svc, req.method, segments, decision.reason);
+  }
+
+  const search = new URL(req.url).search;
+  const target = buildUpstreamUrl(base, segments, search);
+
+  // Forward most headers; drop hop-by-hop. Inject identity hints from the session.
+  const headers = new Headers();
+  req.headers.forEach((v, k) => { if (!HOP_BY_HOP.has(k.toLowerCase())) headers.set(k, v); });
+  if (
+    svc === "identity" && segments[0] === "api" && segments[1] === "auth" &&
+    (segments[2] === "invite" || segments[2] === "accept-invite")
+  ) {
+    // Match the server-rendered invitation page's single, edge-attributed hop.
+    headers.set("x-forwarded-for", clientIpFromHeaders(req.headers));
+  }
+  // getSession() now VERIFIES the signed session cookie (F-01) and returns null on
+  // any tamper/forgery. So the only way we reach mintServiceToken below is with a
+  // cryptographically-verified session — we never mint a service token, nor forward
+  // a bearer, derived from an unverified cookie (F-02). A cookieless native client
+  // must instead present a Bearer that verifyServiceToken() validates.
+  let session = await getSession();
+  // Cookieless native clients (mobile) present the identity token as a Bearer header instead of the
+  // httpOnly session cookie. Verify it with the shared key and treat it as a session, so the same
+  // identity injection applies below. An unverified/expired token falls through and is stripped.
+  if (!session) {
+    const presented = headers.get("authorization")?.match(/^Bearer\s+(.+)$/i)?.[1];
+    if (presented) {
+      const claims = await verifyServiceToken(presented);
+      if (claims) session = { userId: claims.userId, role: claims.role, tenantId: claims.tenantId, accessToken: presented };
+    }
+  }
+  if (session) {
+    headers.set("x-aivo-user", session.userId);
+    headers.set("x-aivo-active-role", session.role);
+    // Prefer the real identity-svc token from the session (it carries the tenant UUID); fall back
+    // to minting a stand-in when (a) the session never had an access token (mock/dev), or (b) the
+    // token has already expired. Identity-svc tokens are short-lived (15m) and the session itself
+    // is long-lived, so without this refresh authenticated downstream calls would 401 for any user
+    // whose tab outlives the original token — exactly the comms-svc / family-svc 401s we saw in
+    // prod.
+    let token = session.accessToken;
+    if (!token || isJwtExpired(token)) {
+      token = (await mintServiceToken(session)) ?? undefined;
+    }
+    if (token) headers.set("authorization", `Bearer ${token}`);
+    else headers.delete("authorization");
+  } else {
+    headers.delete("authorization"); // never forward an unverified client token
+  }
+
+  // Enforce the consent-before-collection gates for child-data writes. The
+  // check runs against the web app's consent ledger (the family-managed
+  // source of record, mirrored to governance) and fails CLOSED: no verified
+  // session, or no active guardian consent for the addressed learner, means
+  // the child's responses are never proxied to the collector.
+  if (req.method !== "GET" && req.method !== "HEAD") {
+    const gatedLearnerId = childDataGateLearnerId(svc, segments);
+    if (gatedLearnerId) {
+      // Fail CLOSED: without a verified session AND a resolved tenant we cannot
+      // check consent, so the child's responses are never proxied.
+      if (!session || !session.tenantId) {
+        return NextResponse.json(
+          { status: "error", error: { code: "UNAUTHORIZED", message: "Sign in to continue", ref: "AIVO-BFF-401" } },
+          { status: 401 },
+        );
+      }
+      const { getDb } = await import("@/server/db/client");
+      const { hasActiveConsent } = await import("@/server/services/compliance/consent");
+      const { learnerExistsInTenant } = await import("@/server/core/scope");
+      const db = await getDb();
+      // Authorization precedes consent: the gate is only meaningful for a
+      // learner in the requester's own tenant. A learner in another tenant is
+      // not "unconsented" — it is simply not theirs, so it falls through to the
+      // upstream service's authorization, which fails closed with 403/404. This
+      // keeps the cross-tenant boundary a pure access decision and never
+      // answers a consent prompt about someone else's child.
+      if (
+        (await learnerExistsInTenant(db, session.tenantId, gatedLearnerId)) &&
+        !(await hasActiveConsent(db, session.tenantId, gatedLearnerId))
+      ) {
+        return NextResponse.json(
+          {
+            status: "error",
+            error: {
+              code: "COPPA_CONSENT_REQUIRED",
+              message: "A guardian's consent is required before the child's assessment responses can be processed.",
+              // Typed next step: the client opens the consent step for this
+              // learner instead of retrying (a retry cannot succeed until a
+              // guardian records consent).
+              action: "record_consent",
+              retryable: false,
+              learnerId: gatedLearnerId,
+              ref: "AIVO-BFF-COPPA-409",
+            },
+          },
+          { status: 409 },
+        );
+      }
+    }
+  }
+
+  const init: RequestInit = { method: req.method, headers, redirect: "manual" };
+  if (req.method !== "GET" && req.method !== "HEAD") {
+    init.body = await req.arrayBuffer();
+  }
+
+  // Learner safety route (Profile Visibility & Recap §1): the service chats
+  // answer safety language with the shared deterministic safe line; the
+  // durable adult notification is owned here. Screened locally too, so the
+  // safe line still reaches the learner when the service cannot.
+  const safetyGate = req.method === "POST" ? learnerMessageGate(svc, segments) : null;
+  const learnerMessage = safetyGate ? learnerMessageOf(init.body as ArrayBuffer | undefined) : null;
+  const safetyScreened = learnerMessage !== null && screenLearnerMessage(learnerMessage).route === "safety_route";
+  const serveSafetyLine = async () => {
+    await escalateSafetyRoute(safetyGate!.channel, learnerMessage!, null);
+    return NextResponse.json({ response: CHAT_SAFETY_REPLY, safetyRoute: true }, { status: 200 });
+  };
+
+  let upstream: Response;
+  try {
+    upstream = await fetch(target, init);
+  } catch {
+    if (safetyScreened) return serveSafetyLine();
+    return NextResponse.json(
+      { status: "error", error: { code: "SERVICE_UNREACHABLE", message: `Could not reach "${svc}"`, ref: "AIVO-BFF-502" } },
+      { status: 502 },
+    );
+  }
+  if (safetyScreened && upstream.status >= 500) return serveSafetyLine();
+
+  // Pass the upstream response straight through (status + body). Forward content-type plus the
+  // cache-related headers: this lets per-user reads that explicitly opt in (e.g.
+  // `cache-control: private, max-age=30`) be cached by the browser, while validators
+  // (`etag`/`last-modified`) enable conditional revalidation and `vary` keeps per-identity
+  // responses correct. Endpoints that don't set `cache-control` upstream stay uncached, so this is
+  // additive — caching is opt-in at the service, not a blanket proxy default.
+  // A 429/503 additionally keeps the rate-limit contract (RATE_LIMIT_HEADERS).
+  const body = await upstream.arrayBuffer();
+  if (safetyScreened && upstream.ok) {
+    // The service served the safe line (or, on an older build, replied anyway):
+    // either way the learner used safety language — escalate it.
+    let learnerId: string | null = null;
+    try {
+      const json = JSON.parse(Buffer.from(body).toString("utf8")) as { learnerId?: unknown };
+      learnerId = typeof json?.learnerId === "string" ? json.learnerId : null;
+    } catch {
+      learnerId = null;
+    }
+    await escalateSafetyRoute(safetyGate!.channel, learnerMessage!, learnerId);
+  }
+  const resHeaders = new Headers();
+  const relayed = RATE_LIMIT_STATUSES.has(upstream.status) ? [...CACHE_HEADERS, ...RATE_LIMIT_HEADERS] : CACHE_HEADERS;
+  for (const h of relayed) {
+    const v = upstream.headers.get(h);
+    if (v) resHeaders.set(h, v);
+  }
+  return new NextResponse(body, { status: upstream.status, headers: resHeaders });
+}
+
+/** Record the escalation through the web safety owner; never fails the learner's reply. */
+async function escalateSafetyRoute(channel: "homework_helper" | "tutor_chat", message: string, learnerId: string | null): Promise<void> {
+  try {
+    const { getActor } = await import("@/server/core/http");
+    const actor = await getActor();
+    if (!actor) return;
+    const { recordServiceSafetyRoute } = await import("@/server/services/safety/service-safety-route");
+    await recordServiceSafetyRoute({ actor, learnerId, message, channel });
+  } catch (err) {
+    console.error(JSON.stringify({ level: "error", msg: "bff_safety_route_escalation_error", channel, err: String(err) }));
+  }
+}
+
+type Ctx = { params: Promise<{ svc: string; path?: string[] }> };
+async function handler(req: Request, { params }: Ctx) {
+  const { svc, path } = await params;
+  return proxy(req, svc, path ?? []);
+}
+
+export const GET = handler;
+export const POST = handler;
+export const PUT = handler;
+export const PATCH = handler;
+export const DELETE = handler;

@@ -1,0 +1,352 @@
+"use client";
+
+import * as React from "react";
+import { useTranslations } from "next-intl";
+import {
+  decideConsent,
+  getCanonicalFamilyOverview,
+  isCanonicalNotEnabled,
+  listConsents,
+  revokeConsent,
+  type ConsentWire,
+} from "@/lib/api/iepCanonical";
+import { useResult } from "@/lib/api/useResult";
+import { useErrorText } from "@/lib/errors/useErrorText";
+import { consentBindingView, refusalWarrantsReread, tagConsentsWithLearner, type LearnerConsents } from "@/lib/iep/consentBindingView";
+import { Loading } from "@/components/states/Loading";
+import { ErrorState } from "@/components/states/ErrorState";
+import { EmptyState } from "@/components/states/EmptyState";
+// D01 §3 (C07) — this page is the "current record" the consent page's stale
+// state returns to, so it renders the SAME binding chrome (base version,
+// stale / unreadable notices, exact change) and the same refusal panel from
+// the same server fields; a refused decision is never swallowed here.
+import {
+  BindingNotice,
+  BindingPills,
+  DecisionErrorPanel,
+  consentVersionNumber,
+  mergeConsentRow,
+  type DecisionError,
+} from "@/components/family-iep/decide/ConsentBindingChrome";
+import { NotEnabledState } from "./NotEnabledState";
+import { ConsentControl, consentStateVisual } from "./ConsentControl";
+import { AmendmentChangeCard } from "./AmendmentChangeCard";
+import { Pill } from "./Pill";
+import { VersionBanner } from "./VersionBanner";
+import { DELIVERY_STATE_META } from "./tokens";
+import { FamilyAskAgent } from "./FamilyAskAgent";
+import { FamilyPageHeader } from "@/components/family-iep/home/FamilyChrome";
+
+/**
+ * A consent that has already been decided (or expired) — rendered as an
+ * EXPLICIT not-applicable row for anything new: prior consent is bound to
+ * the change it was collected for (C7 `linkedRecommendationId` + version)
+ * and never transfers to a new proposal. Dashed chrome per RT D2 screen 5.
+ */
+function PriorConsentRow({ consent }: { consent: ConsentWire }) {
+  // The state word comes from the catalog (D01 fix round 3), like the pill
+  // inside `ConsentControl`; the row's own sentence is pre-existing copy.
+  const tControl = useTranslations("familyIep.decide.consent.control");
+  const meta = consentStateVisual(consent.state, tControl);
+  const decidedOn = consent.decidedAt ? consent.decidedAt.slice(0, 10) : null;
+  return (
+    <div className="flex flex-wrap items-center gap-3 rounded-input border border-dashed border-default px-3.5 py-3" data-prior-consent={consent.id}>
+      <p className="min-w-[200px] flex-1 text-sm leading-relaxed text-muted">
+        {decidedOn ? `Consent you decided on ${decidedOn}` : "An earlier consent"} applied only to that
+        specific change — it is not used for any new proposal.
+      </p>
+      <div className="flex items-center gap-1.5">
+        <Pill visual={meta} />
+        <Pill visual={{ glyph: "▧", label: "Not applicable to new changes", text: "#64748B", bg: "#F1F5F9", dashed: true }} />
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Parent / family canonical IEP experience. Server-side projection only:
+ * this renders EXACTLY what `GET /api/iep/family/:learnerId/overview`
+ * returns — internal notes, draft sections, and clinical documentation are
+ * excluded by iep-svc's read model itself, not hidden here with CSS
+ * (02-roles-and-permissions.md "Parent projection").
+ */
+export function FamilyIepCanonical({ learnerId }: { learnerId: string }) {
+  const tc = useTranslations("familyIep.decide.consent");
+  const errorText = useErrorText();
+  const overviewResult = useResult(() => getCanonicalFamilyOverview(learnerId), [learnerId]);
+  // The consent list is TAGGED with the learner it was read for, inside the
+  // fetcher (D01 fix round 4, verify-3 F1). The App Router keeps this page's
+  // instance across `/family/A/iep` → `/family/B/iep`: the first render for
+  // B happens while `useResult` still holds A's answer, and the list then
+  // drops back to `loading` while this local state still holds A's rows. A
+  // child boundary must not depend on that timing, so `rows` below renders
+  // ONLY a list whose tag is the learner being rendered — never the previous
+  // child's consent text, exact change or decision buttons under the new
+  // child's name. A `reload()` of the same learner keeps the tag, so the rows
+  // stay mounted and a half-written revoke reason still survives a refresh.
+  const consentsResult = useResult(
+    () => Promise.resolve(listConsents(learnerId)).then((r) => tagConsentsWithLearner(learnerId, r)),
+    [learnerId],
+  );
+  const [consents, setConsents] = React.useState<LearnerConsents<ConsentWire> | null>(null);
+  const [busyConsentId, setBusyConsentId] = React.useState<string | null>(null);
+  const [decisionError, setDecisionError] = React.useState<DecisionError | null>(null);
+  // In-flight lock (D01 fix round 2, verify-1 F4): checked and set
+  // synchronously before the await, so two submissions in ONE React batch —
+  // before `busyConsentId` re-renders — still make one request.
+  const inFlight = React.useRef<string | null>(null);
+
+  // Synced on the READ's own rows + tag (not the envelope object, which every
+  // tagged read re-creates): a re-read that answers the same list keeps a
+  // decision response already merged over a row, exactly as before.
+  const readRows = consentsResult.status === "success" ? consentsResult.data?.rows : undefined;
+  const readFor = consentsResult.status === "success" ? consentsResult.data?.learnerId : undefined;
+  React.useEffect(() => {
+    if (readFor !== undefined && readRows !== undefined) setConsents({ learnerId: readFor, rows: readRows });
+  }, [readFor, readRows]);
+  // A refusal shown for one child's row is never carried to another child.
+  React.useEffect(() => {
+    setDecisionError(null);
+  }, [learnerId]);
+  const rows: ConsentWire[] | null = consents !== null && consents.learnerId === learnerId ? consents.rows : null;
+
+  // The safe return on THIS page is a re-read of the current record itself:
+  // `useResult.reload` keeps the rows mounted (no drop back to `loading`), so
+  // a half-written revoke reason inside `ConsentControl` survives.
+  const { reload: reloadConsents } = consentsResult;
+  const { reload: reloadOverview } = overviewResult;
+  const refreshChain = React.useCallback(() => {
+    reloadConsents();
+    reloadOverview();
+  }, [reloadConsents, reloadOverview]);
+
+  if (overviewResult.status === "loading") return <div className="mx-auto w-full max-w-[1080px] space-y-4 px-4 py-6 sm:px-6 lg:px-8 [--focus-ring-color:var(--action-bg)]"><div aria-hidden className="space-y-3"><div className="h-8 w-2/3 animate-pulse rounded-md bg-slate-100" /><div className="h-40 animate-pulse rounded-md bg-slate-100" /><div className="h-56 animate-pulse rounded-md bg-slate-100" /></div><Loading label="Loading your IEP…" /></div>;
+
+  if (overviewResult.status === "error") {
+    if (isCanonicalNotEnabled(overviewResult.error)) return <div className="mx-auto w-full max-w-[1080px] p-4 py-6 [--focus-ring-color:var(--action-bg)]"><NotEnabledState /></div>;
+    return (
+      <div className="mx-auto w-full max-w-[1080px] p-4 py-6 [--focus-ring-color:var(--action-bg)]">
+        <section className="rounded-md border border-subtle bg-card p-5"><ErrorState title="Could not load the IEP" onRetry={overviewResult.reload} /></section>
+      </div>
+    );
+  }
+
+  const overview = overviewResult.data;
+  if (!overview) return null;
+  const activeVersion = overview.version ? { id: overview.version.id, versionNumber: overview.version.versionNumber } : null;
+
+  // A decision renders as made ONLY from the server's response row (merged so
+  // a field the response omits keeps the value already read); the chain is
+  // then re-read. A refusal is shown as the server's answer — reviewed copy
+  // for its code + the code — never softened into a recorded decision, and a
+  // refusal that changed the row's standing (plan moved, reference
+  // quarantined, another decision landed) re-reads the record too.
+  const applyServerRow = (row: ConsentWire) => {
+    // Applied only to the list read for the learner the decision was made
+    // on; a response landing after a learner switch never touches the new
+    // child's rows.
+    setConsents((prev) =>
+      prev && prev.learnerId === learnerId
+        ? { ...prev, rows: prev.rows.map((x) => (x.id === row.id ? mergeConsentRow(x, row) : x)) }
+        : prev,
+    );
+  };
+  const settle = (
+    c: ConsentWire,
+    result: Awaited<ReturnType<typeof decideConsent>> | Awaited<ReturnType<typeof revokeConsent>>,
+  ) => {
+    if (result.status === "success" && result.data) {
+      applyServerRow(result.data);
+      refreshChain();
+      return;
+    }
+    const code = (result.status === "error" && result.error?.code) || "error";
+    const ref = result.status === "error" ? result.error?.ref : undefined;
+    setDecisionError({ consentId: c.id, code, ref, message: errorText(result.error, tc("decisionFailed")) });
+    if (refusalWarrantsReread(code)) refreshChain();
+  };
+  /** Runs ONE decision / revoke request at a time; the lock is released before the response is settled. */
+  async function submit<R>(c: ConsentWire, request: () => Promise<R>, onSettled: (result: R) => void) {
+    if (inFlight.current) return; // one decision in flight at a time
+    inFlight.current = c.id;
+    setDecisionError(null);
+    setBusyConsentId(c.id);
+    let result: R;
+    try {
+      result = await request();
+    } finally {
+      inFlight.current = null;
+      setBusyConsentId(null);
+    }
+    onSettled(result);
+  }
+  async function onDecide(c: ConsentWire, decision: "granted" | "declined") {
+    await submit(c, () => decideConsent(c.id, decision), (result) => settle(c, result));
+  }
+  async function onRevoke(c: ConsentWire, reason: string) {
+    await submit(c, () => revokeConsent(c.id, reason), (result) => settle(c, result));
+  }
+
+  const pendingConsents = (rows ?? []).filter((c) => c.state === "pending");
+  const priorConsents = (rows ?? []).filter((c) => c.state !== "pending");
+
+  /** The exact change an amendment consent decides (D03 §2 / A08), above the verbatim text. */
+  const boundChange = (c: ConsentWire) =>
+    c.linkedRecommendationId ? (
+      <AmendmentChangeCard consent={c} activeVersion={activeVersion} learnerName={overview.learnerName ?? null} onRefresh={refreshChain} />
+    ) : null;
+
+  return (
+    <div className="mx-auto w-full max-w-[1080px] space-y-5 px-4 py-6 sm:px-6 lg:px-8 [--focus-ring-color:var(--action-bg)]">
+      <FamilyPageHeader
+        eyebrow={overview.learnerName ?? undefined}
+        title={overview.learnerName ? `${overview.learnerName}'s IEP` : "Your child's IEP"}
+        description="Viewing as: Parent / guardian"
+      />
+
+      {overview.version ? (
+        // The family overview serves the plan's ACTIVE version only, so the
+        // banner state is truthfully `active` (VERSION_BANNER_META).
+        <VersionBanner
+          state="active"
+          versionNumber={overview.version.versionNumber}
+          effectiveStart={overview.version.effectiveStart}
+          effectiveEnd={overview.version.effectiveEnd}
+          className="[&_.opacity-90]:text-ink"
+        />
+      ) : (
+        <EmptyState title="No active plan yet" body="Your child's IEP will appear here once the team activates a version." />
+      )}
+
+      <div className="grid gap-6 lg:grid-cols-12">
+      <main className="space-y-5 lg:col-span-8">
+      <section aria-labelledby="family-goals-heading" className="flex flex-col gap-2.5">
+        <h2 id="family-goals-heading" className="text-lg font-bold text-ink sm:text-xl">Goals</h2>
+        {overview.goals.length > 0 ? (
+          overview.goals.map((g) => (
+            <div key={g.id} className="rounded-input border border-default bg-card p-3.5">
+              <div className="text-xs font-extrabold uppercase tracking-wide text-muted">{g.domain}</div>
+              <div className="text-sm font-bold text-ink">{g.statement}</div>
+              <p className="mt-1.5 text-sm font-semibold text-ink-2">{g.progress}</p>
+            </div>
+          ))
+        ) : (
+          <EmptyState title="No goals yet" body="Goals will appear here in plain language once the team records them." />
+        )}
+      </section>
+
+      <section aria-labelledby="family-consent-heading" className="flex flex-col gap-2.5 rounded-md border border-subtle bg-card p-5 sm:p-6">
+        <h2 id="family-consent-heading" className="text-lg font-bold text-ink sm:text-xl">Consent center</h2>
+        {consentsResult.status === "loading" && <Loading label="Loading consent requests…" card={false} />}
+        {consentsResult.status === "error" && !isCanonicalNotEnabled(consentsResult.error) && (
+          <ErrorState title="Could not load consent requests" onRetry={consentsResult.reload} />
+        )}
+        {rows && rows.length === 0 && (
+          <EmptyState title="No consent requests" body="Any consent request from the team will appear here for your decision." />
+        )}
+        {pendingConsents.length > 0 && (
+          <p className="text-xs text-muted">
+            Nothing changes until you decide. Take your time — a decision here applies only to the
+            change it names.
+          </p>
+        )}
+        {pendingConsents.map((c) => (
+          <div key={c.id} className="flex flex-col gap-1.5" data-consent-row={c.id} data-consent-binding={consentBindingView(c).kind}>
+            {/* C07 `binding` — base version + where the plan stands, from the server's verdict. */}
+            <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-muted">
+              <BindingPills view={consentBindingView(c)} fallbackVersion={consentVersionNumber(c, activeVersion)} pending />
+            </div>
+            {/* D01 §3 — a stale or unreadable reference is explained BEFORE the
+                decision. This page IS the current record, so the safe return
+                is a re-read, never a link back to itself. */}
+            <BindingNotice view={consentBindingView(c)} hasChangeCard={Boolean(c.linkedRecommendationId)} pending onRefresh={refreshChain} />
+            {boundChange(c)}
+            {/* `busy` is page-wide (D01 fix round 3, verify-2 F2): every decision
+                control disables while ANY request is in flight, so the lock
+                is visible — a click on another row is never silently dropped. */}
+            <ConsentControl
+              consent={c}
+              busy={busyConsentId !== null}
+              onGrant={() => onDecide(c, "granted")}
+              onDecline={() => onDecide(c, "declined")}
+            />
+            {decisionError?.consentId === c.id && <DecisionErrorPanel error={decisionError} />}
+          </div>
+        ))}
+        {priorConsents.length > 0 && (
+          <>
+            <h3 className="mt-1 text-xs font-extrabold uppercase tracking-wide text-muted">
+              Earlier consent decisions
+            </h3>
+            {priorConsents.map((c) =>
+              c.state === "granted" ? (
+                // A granted consent stays revocable — but it is still bound
+                // to the one change it was collected for.
+                <div key={c.id} className="flex flex-col gap-1.5" data-consent-row={c.id} data-consent-binding={consentBindingView(c).kind}>
+                  {/* Already granted: the unreadable body is state-neutral (fix round 4). */}
+                  <BindingNotice view={consentBindingView(c)} hasChangeCard={Boolean(c.linkedRecommendationId)} pending={false} onRefresh={refreshChain} />
+                  {boundChange(c)}
+                  <ConsentControl
+                    consent={c}
+                    busy={busyConsentId !== null}
+                    onGrant={() => onDecide(c, "granted")}
+                    onDecline={() => onDecide(c, "declined")}
+                    onRevoke={(reason) => onRevoke(c, reason)}
+                  />
+                  {decisionError?.consentId === c.id && <DecisionErrorPanel error={decisionError} />}
+                  <PriorConsentRow consent={c} />
+                </div>
+              ) : (
+                <div key={c.id} className="flex flex-col gap-1.5" data-consent-row={c.id} data-consent-binding={consentBindingView(c).kind}>
+                  <PriorConsentRow consent={c} />
+                  {decisionError?.consentId === c.id && <DecisionErrorPanel error={decisionError} />}
+                </div>
+              ),
+            )}
+          </>
+        )}
+      </section>
+
+      </main>
+      <aside className="space-y-5 lg:col-span-4">
+      <section aria-labelledby="family-notices-heading" className="flex flex-col gap-2.5">
+        <h2 id="family-notices-heading" className="text-lg font-bold text-ink sm:text-xl">Notices</h2>
+        {overview.notices.length > 0 ? (
+          <ul className="space-y-1.5">
+            {overview.notices.map((n) => (
+              <li key={n.id} className="flex items-center justify-between gap-3 rounded-input border border-default bg-card px-3 py-2 text-xs font-semibold text-ink-2">
+                <span>{n.noticeType.replace(/_/g, " ")}</span>
+                <Pill visual={DELIVERY_STATE_META[n.deliveryState] ?? DELIVERY_STATE_META.draft} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <EmptyState title="No notices yet" body="Notices sent to you will be listed here with their delivery status." />
+        )}
+      </section>
+
+      <section aria-labelledby="family-meetings-heading" className="flex flex-col gap-2.5">
+        <h2 id="family-meetings-heading" className="text-lg font-bold text-ink sm:text-xl">Meetings</h2>
+        {overview.meetings.length > 0 ? (
+          <ul className="space-y-1.5">
+            {overview.meetings.map((m) => (
+              <li key={m.id} className="rounded-input border border-default bg-card px-3 py-2 text-xs font-semibold text-ink-2">
+                {m.meetingType.replace(/_/g, " ")} — {m.status}
+                {m.agreedTime ? ` — ${m.agreedTime}` : ""}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <EmptyState title="No meetings scheduled" body="Upcoming and past meetings will be listed here." />
+        )}
+      </section>
+      <FamilyAskAgent learnerId={learnerId} baseVersionId={overview.version?.id ?? null} />
+      </aside>
+      </div>
+
+      {/* The ONLY family-facing product identity — never a model, provider
+          or deployment identifier (fidelity check 9). */}
+      <p className="text-center text-xs text-muted">Powered by the Aivo Adaptive Learning Engine</p>
+    </div>
+  );
+}

@@ -1,0 +1,595 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.7.0/ModelDeploymentBinding.schema.json",
+  "contractVersion": "1.7.0",
+  "$ref": "#/definitions/ModelDeploymentBinding",
+  "definitions": {
+    "ModelDeploymentBinding": {
+      "type": "object",
+      "properties": {
+        "deploymentId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "modelId": {
+          "type": "string",
+          "enum": [
+            "aivo-educore",
+            "aivo-embed",
+            "aivo-rerank",
+            "aivo-safety",
+            "aivo-kt",
+            "aivo-policy",
+            "aivo-formative",
+            "aivo-vision",
+            "aivo-asr",
+            "aivo-tts",
+            "aivo-image",
+            "aivo-math",
+            "aivo-code",
+            "aivo-tutor",
+            "aivo-reasoner"
+          ]
+        },
+        "modelVersion": {
+          "$ref": "#/definitions/ModelDeploymentBinding/properties/deploymentId"
+        },
+        "artifactDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "stage": {
+          "type": "string",
+          "enum": [
+            "offline",
+            "shadow",
+            "staging",
+            "canary",
+            "production"
+          ]
+        },
+        "scorecard": {
+          "type": "object",
+          "properties": {
+            "scorecardId": {
+              "$ref": "#/definitions/ModelDeploymentBinding/properties/deploymentId"
+            },
+            "modelId": {
+              "type": "string",
+              "enum": [
+                "aivo-educore",
+                "aivo-embed",
+                "aivo-rerank",
+                "aivo-safety",
+                "aivo-kt",
+                "aivo-policy",
+                "aivo-formative",
+                "aivo-vision",
+                "aivo-asr",
+                "aivo-tts",
+                "aivo-image",
+                "aivo-math",
+                "aivo-code",
+                "aivo-tutor",
+                "aivo-reasoner"
+              ]
+            },
+            "modelVersion": {
+              "$ref": "#/definitions/ModelDeploymentBinding/properties/deploymentId"
+            },
+            "evaluatedAt": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+            },
+            "dataOrigin": {
+              "type": "string",
+              "enum": [
+                "real",
+                "synthetic",
+                "mixed"
+              ]
+            },
+            "datasetManifestIds": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/ModelDeploymentBinding/properties/deploymentId"
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "scorecardId",
+            "modelId",
+            "modelVersion",
+            "evaluatedAt",
+            "dataOrigin",
+            "datasetManifestIds"
+          ],
+          "additionalProperties": false
+        },
+        "gatewayRoute": {
+          "type": "string",
+          "maxLength": 200,
+          "pattern": "^model-serving-svc:\\/v1\\/[a-z0-9][a-z0-9._-]*(?:\\/[a-z0-9][a-z0-9._-]*)*$"
+        },
+        "activatedAt": {
+          "$ref": "#/definitions/ModelDeploymentBinding/properties/scorecard/properties/evaluatedAt"
+        },
+        "rollbackDeploymentId": {
+          "$ref": "#/definitions/ModelDeploymentBinding/properties/deploymentId"
+        }
+      },
+      "required": [
+        "deploymentId",
+        "modelId",
+        "modelVersion",
+        "artifactDigest",
+        "stage",
+        "scorecard",
+        "gatewayRoute",
+        "activatedAt"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "$comment": "Traffic stages require a real-data scorecard and a rollback target (invariant 19; mirrors schema.ts refinements).",
+          "if": {
+            "properties": {
+              "stage": {
+                "enum": [
+                  "canary",
+                  "production"
+                ]
+              }
+            },
+            "required": [
+              "stage"
+            ]
+          },
+          "then": {
+            "required": [
+              "rollbackDeploymentId"
+            ],
+            "properties": {
+              "scorecard": {
+                "required": [
+                  "dataOrigin"
+                ],
+                "properties": {
+                  "dataOrigin": {
+                    "const": "real"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "$comment": "The scorecard must describe the bound model (aivo-educore).",
+          "if": {
+            "properties": {
+              "modelId": {
+                "const": "aivo-educore"
+              }
+            },
+            "required": [
+              "modelId"
+            ]
+          },
+          "then": {
+            "properties": {
+              "scorecard": {
+                "required": [
+                  "modelId"
+                ],
+                "properties": {
+                  "modelId": {
+                    "const": "aivo-educore"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "$comment": "The scorecard must describe the bound model (aivo-embed).",
+          "if": {
+            "properties": {
+              "modelId": {
+                "const": "aivo-embed"
+              }
+            },
+            "required": [
+              "modelId"
+            ]
+          },
+          "then": {
+            "properties": {
+              "scorecard": {
+                "required": [
+                  "modelId"
+                ],
+                "properties": {
+                  "modelId": {
+                    "const": "aivo-embed"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "$comment": "The scorecard must describe the bound model (aivo-rerank).",
+          "if": {
+            "properties": {
+              "modelId": {
+                "const": "aivo-rerank"
+              }
+            },
+            "required": [
+              "modelId"
+            ]
+          },
+          "then": {
+            "properties": {
+              "scorecard": {
+                "required": [
+                  "modelId"
+                ],
+                "properties": {
+                  "modelId": {
+                    "const": "aivo-rerank"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "$comment": "The scorecard must describe the bound model (aivo-safety).",
+          "if": {
+            "properties": {
+              "modelId": {
+                "const": "aivo-safety"
+              }
+            },
+            "required": [
+              "modelId"
+            ]
+          },
+          "then": {
+            "properties": {
+              "scorecard": {
+                "required": [
+                  "modelId"
+                ],
+                "properties": {
+                  "modelId": {
+                    "const": "aivo-safety"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "$comment": "The scorecard must describe the bound model (aivo-kt).",
+          "if": {
+            "properties": {
+              "modelId": {
+                "const": "aivo-kt"
+              }
+            },
+            "required": [
+              "modelId"
+            ]
+          },
+          "then": {
+            "properties": {
+              "scorecard": {
+                "required": [
+                  "modelId"
+                ],
+                "properties": {
+                  "modelId": {
+                    "const": "aivo-kt"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "$comment": "The scorecard must describe the bound model (aivo-policy).",
+          "if": {
+            "properties": {
+              "modelId": {
+                "const": "aivo-policy"
+              }
+            },
+            "required": [
+              "modelId"
+            ]
+          },
+          "then": {
+            "properties": {
+              "scorecard": {
+                "required": [
+                  "modelId"
+                ],
+                "properties": {
+                  "modelId": {
+                    "const": "aivo-policy"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "$comment": "The scorecard must describe the bound model (aivo-formative).",
+          "if": {
+            "properties": {
+              "modelId": {
+                "const": "aivo-formative"
+              }
+            },
+            "required": [
+              "modelId"
+            ]
+          },
+          "then": {
+            "properties": {
+              "scorecard": {
+                "required": [
+                  "modelId"
+                ],
+                "properties": {
+                  "modelId": {
+                    "const": "aivo-formative"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "$comment": "The scorecard must describe the bound model (aivo-vision).",
+          "if": {
+            "properties": {
+              "modelId": {
+                "const": "aivo-vision"
+              }
+            },
+            "required": [
+              "modelId"
+            ]
+          },
+          "then": {
+            "properties": {
+              "scorecard": {
+                "required": [
+                  "modelId"
+                ],
+                "properties": {
+                  "modelId": {
+                    "const": "aivo-vision"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "$comment": "The scorecard must describe the bound model (aivo-asr).",
+          "if": {
+            "properties": {
+              "modelId": {
+                "const": "aivo-asr"
+              }
+            },
+            "required": [
+              "modelId"
+            ]
+          },
+          "then": {
+            "properties": {
+              "scorecard": {
+                "required": [
+                  "modelId"
+                ],
+                "properties": {
+                  "modelId": {
+                    "const": "aivo-asr"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "$comment": "The scorecard must describe the bound model (aivo-tts).",
+          "if": {
+            "properties": {
+              "modelId": {
+                "const": "aivo-tts"
+              }
+            },
+            "required": [
+              "modelId"
+            ]
+          },
+          "then": {
+            "properties": {
+              "scorecard": {
+                "required": [
+                  "modelId"
+                ],
+                "properties": {
+                  "modelId": {
+                    "const": "aivo-tts"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "$comment": "The scorecard must describe the bound model (aivo-image).",
+          "if": {
+            "properties": {
+              "modelId": {
+                "const": "aivo-image"
+              }
+            },
+            "required": [
+              "modelId"
+            ]
+          },
+          "then": {
+            "properties": {
+              "scorecard": {
+                "required": [
+                  "modelId"
+                ],
+                "properties": {
+                  "modelId": {
+                    "const": "aivo-image"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "$comment": "The scorecard must describe the bound model (aivo-math).",
+          "if": {
+            "properties": {
+              "modelId": {
+                "const": "aivo-math"
+              }
+            },
+            "required": [
+              "modelId"
+            ]
+          },
+          "then": {
+            "properties": {
+              "scorecard": {
+                "required": [
+                  "modelId"
+                ],
+                "properties": {
+                  "modelId": {
+                    "const": "aivo-math"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "$comment": "The scorecard must describe the bound model (aivo-code).",
+          "if": {
+            "properties": {
+              "modelId": {
+                "const": "aivo-code"
+              }
+            },
+            "required": [
+              "modelId"
+            ]
+          },
+          "then": {
+            "properties": {
+              "scorecard": {
+                "required": [
+                  "modelId"
+                ],
+                "properties": {
+                  "modelId": {
+                    "const": "aivo-code"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "$comment": "The scorecard must describe the bound model (aivo-tutor).",
+          "if": {
+            "properties": {
+              "modelId": {
+                "const": "aivo-tutor"
+              }
+            },
+            "required": [
+              "modelId"
+            ]
+          },
+          "then": {
+            "properties": {
+              "scorecard": {
+                "required": [
+                  "modelId"
+                ],
+                "properties": {
+                  "modelId": {
+                    "const": "aivo-tutor"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "$comment": "The scorecard must describe the bound model (aivo-reasoner).",
+          "if": {
+            "properties": {
+              "modelId": {
+                "const": "aivo-reasoner"
+              }
+            },
+            "required": [
+              "modelId"
+            ]
+          },
+          "then": {
+            "properties": {
+              "scorecard": {
+                "required": [
+                  "modelId"
+                ],
+                "properties": {
+                  "modelId": {
+                    "const": "aivo-reasoner"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "$comment": "F02: the all-zero artifactDigest is the repo's HOLD pin (no signed build exists) — valid hex, never a registrable artifact (mirrors the schema.ts refinement).",
+          "properties": {
+            "artifactDigest": {
+              "not": {
+                "const": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+              }
+            }
+          }
+        },
+        {
+          "$comment": "F02: a PLACEHOLDER deploymentId is a hand-edited HOLD marker; only a real ADR 0018 traffic-stage binding mints ids (case-insensitive via character classes — draft-07 patterns carry no flags).",
+          "properties": {
+            "deploymentId": {
+              "not": {
+                "pattern": "[Pp][Ll][Aa][Cc][Ee][Hh][Oo][Ll][Dd][Ee][Rr]"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

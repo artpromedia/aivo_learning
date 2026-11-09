@@ -1,0 +1,175 @@
+{
+  "kind": "aivo.k12-universe-source/1",
+  "subject": "coding",
+  "entries": [
+    {
+      "id": "u.coding.aivo.algorithms-programming.prek.order-routine-cards",
+      "subDomain": "algorithms-programming",
+      "grade": "PreK",
+      "descriptor": "Arrange three picture cards of a familiar routine, such as hand washing, into first-next-last order"
+    },
+    {
+      "id": "u.coding.aivo.algorithms-programming.prek.follow-two-step-cards",
+      "subDomain": "algorithms-programming",
+      "grade": "PreK",
+      "descriptor": "Follow a two-card picture sequence by doing each shown action in order, such as get cup then pour"
+    },
+    {
+      "id": "u.coding.aivo.algorithms-programming.prek.copy-action-pattern",
+      "subDomain": "algorithms-programming",
+      "grade": "PreK",
+      "descriptor": "Copy a modeled two-action pattern, such as tap drum then shake bell, keeping the same order on a repeat"
+    },
+    {
+      "id": "u.coding.aivo.computing-systems.prek.activate-cause-effect-toy",
+      "subDomain": "computing-systems",
+      "grade": "PreK",
+      "descriptor": "Press a button or switch on a cause-effect toy on purpose to make it light up, move or play a sound"
+    },
+    {
+      "id": "u.coding.aivo.computing-systems.prek.tap-screen-on-purpose",
+      "subDomain": "computing-systems",
+      "grade": "PreK",
+      "descriptor": "Tap or swipe a tablet screen on purpose and look for what changes in a simple touch app"
+    },
+    {
+      "id": "u.coding.aivo.computing-systems.prek.find-the-go-part",
+      "subDomain": "computing-systems",
+      "grade": "PreK",
+      "descriptor": "Point to the part that makes a toy or device go when asked, such as its button, switch or screen"
+    },
+    {
+      "id": "u.coding.aivo.data-analysis.prek.sort-by-one-feature",
+      "subDomain": "data-analysis",
+      "grade": "PreK",
+      "descriptor": "Sort a mixed set of objects into two bins by one feature, such as color or size, placing every item"
+    },
+    {
+      "id": "u.coding.aivo.data-analysis.prek.match-identical-pairs",
+      "subDomain": "data-analysis",
+      "grade": "PreK",
+      "descriptor": "Match identical objects or picture cards into pairs from a mixed set of up to six items"
+    },
+    {
+      "id": "u.coding.aivo.data-analysis.prek.point-to-more",
+      "subDomain": "data-analysis",
+      "grade": "PreK",
+      "descriptor": "Point to the group that has more when shown two clearly unequal groups of the same objects"
+    },
+    {
+      "id": "u.coding.aivo.impacts-of-computing.prek.take-device-turns",
+      "subDomain": "impacts-of-computing",
+      "grade": "PreK",
+      "descriptor": "Hand over or set down a shared tablet or toy when a turn-ending cue is given, such as a timer or picture card"
+    },
+    {
+      "id": "u.coding.aivo.impacts-of-computing.prek.match-device-to-use",
+      "subDomain": "impacts-of-computing",
+      "grade": "PreK",
+      "descriptor": "Match pictures of everyday devices to what they help people do, such as a phone to talking to someone"
+    },
+    {
+      "id": "u.coding.aivo.impacts-of-computing.prek.handle-device-gently",
+      "subDomain": "impacts-of-computing",
+      "grade": "PreK",
+      "descriptor": "Carry a shared tablet with two hands and put it back in its storage spot when done"
+    }
+  ],
+  "gaps": [
+    {
+      "subDomain": "algorithms-programming",
+      "grades": [
+        "K",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
+    },
+    {
+      "subDomain": "computing-systems",
+      "grades": [
+        "K",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
+    },
+    {
+      "subDomain": "data-analysis",
+      "grades": [
+        "K",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
+    },
+    {
+      "subDomain": "networks-internet",
+      "grades": [
+        "K",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
+    },
+    {
+      "subDomain": "impacts-of-computing",
+      "grades": [
+        "K",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
+    }
+  ]
+}

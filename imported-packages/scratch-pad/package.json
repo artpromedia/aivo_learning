@@ -1,0 +1,30 @@
+{
+  "name": "@aivo/scratch-pad",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Shared scratch pad domain: mode + template registries, vector stroke model, canvas reducer with undo/redo, learner adaptation resolution, confidence-aware recognition policy, handwriting practice guides, autosave payloads, tutor activity requests, and accessibility alternatives. Used by web, mobile, learning-svc, tutor-svc, and ai-svc integrations.",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "files": [
+    "src",
+    "dist",
+    "package.json"
+  ],
+  "dependencies": {
+    "@aivo/i18n-contract": "workspace:*",
+    "@aivo/learner-ui": "workspace:*"
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run"
+  },
+  "devDependencies": {}
+}

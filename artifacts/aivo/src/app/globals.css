@@ -1,0 +1,235 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* =========================================================================
+   AIVO Learning — design tokens
+   Every colour, font stack, radius, spacing step, elevation and duration now
+   comes from @aivo/design-tokens (packages/design-tokens/tokens.json), which
+   compiles to the CSS custom properties imported once in src/app/layout.tsx
+   and to the typed objects apps/mobile/src/theme.ts re-exports. Do NOT add a
+   hex literal to this file — scripts/ci/check-design-system.mjs fails the
+   build if you do. Add it to tokens.json and rebuild the package.
+
+   Fonts are loaded by next/font in layout.tsx and exposed as --font-fredoka /
+   --font-nunito / --font-quicksand / --font-jetbrains / --font-manrope /
+   --font-dm-sans; the tokens map them to
+   --font-display (Fredoka), --font-body-adult (Nunito) and --font-body-learner
+   (Quicksand), with per-script fallbacks for zh/ja/ko/ar/hi.
+   ========================================================================= */
+
+/* =========================================================================
+   Base
+   ========================================================================= */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    font-family: var(--font-body);
+    color: var(--fg-2);
+    background: var(--aivo-bg);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  .theme-workspace {
+    font-family: var(--font-body);
+  }
+  h1, h2, h3, h4, h5 {
+    font-family: var(--font-heading);
+    color: var(--ink);
+  }
+  /* WCAG 2.2 — visible focus on keyboard nav across all interactive elements */
+  :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+    border-radius: var(--radius-md);
+  }
+}
+
+:root[data-workspace-theme="warm"]:not([lang="zh"]):not([lang="ja"]):not([lang="ko"]):not([lang="ar"]):not([lang="hi"]) :is(h1, h2, h3, h4, h5) {
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+
+:root[data-workspace-theme="warm"]:not([lang="zh"]):not([lang="ja"]):not([lang="ko"]):not([lang="ar"]):not([lang="hi"]) :is(h1, .font-display) {
+  font-weight: 500;
+  letter-spacing: -0.055em;
+}
+
+:root[data-workspace-theme="warm"] .action-primary {
+  background-color: var(--action-bg);
+  background-image: none;
+  border-radius: var(--radius-action);
+  box-shadow: none;
+}
+
+:root[data-workspace-theme="warm"] .action-primary:hover:not(:disabled) {
+  background-color: var(--action-hover);
+  box-shadow: none;
+}
+
+:root[data-workspace-theme="warm"] .theme-cool {
+  --action-bg: var(--aivo-primary);
+  --action-hover: var(--aivo-primary-dark);
+  --action-fg: var(--fg-inverse);
+}
+
+:root[data-workspace-theme="warm"] :is(.shadow-xl, .shadow-2xl, .shadow-purple, .shadow-purple-lg, .shadow-purple-xl) {
+  box-shadow: none;
+}
+
+:root[data-workspace-theme="warm"] .editorial-eyebrow {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+  color: var(--fg-2);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+:root[data-workspace-theme="warm"] .marketing-home-hero {
+  background: var(--marketing-home-hero-surface-warm);
+}
+
+:root[data-workspace-theme="warm"] .marketing-home-hero > [aria-hidden="true"] {
+  display: none;
+}
+
+/* =========================================================================
+   Reusable token-driven helpers
+   ========================================================================= */
+@layer components {
+  .skeleton {
+    background: linear-gradient(
+      90deg,
+      var(--slate-100) 25%,
+      var(--slate-200) 37%,
+      var(--slate-100) 63%
+    );
+    background-size: 800px 100%;
+    animation: shimmer 1.4s linear infinite;
+    border-radius: var(--radius-full);
+  }
+  /* generous, neurodiverse-friendly hit target */
+  .hit-target {
+    min-height: var(--nav-tap-min);
+    min-width: var(--nav-tap-min);
+  }
+  /* radial fade for mascot art with a non-transparent backdrop */
+  .ph-mask {
+    -webkit-mask-image: radial-gradient(ellipse 62% 60% at 50% 47%, var(--mask-stencil) 58%, transparent 80%);
+    mask-image: radial-gradient(ellipse 62% 60% at 50% 47%, var(--mask-stencil) 58%, transparent 80%);
+  }
+  /* auth stage — cool lilac base with soft violet + amber radial glows */
+  .auth-stage {
+    background:
+      radial-gradient(ellipse 70% 50% at 20% 0%, var(--auth-glow-violet) 0%, transparent 55%),
+      radial-gradient(ellipse 60% 50% at 100% 100%, var(--auth-glow-amber) 0%, transparent 55%),
+      var(--canvas-cool);
+  }
+  /* parent home hero — lilac glow over a warm cream gradient */
+  .parent-hero {
+    background:
+      radial-gradient(ellipse 80% 90% at 85% 10%, var(--parent-hero-glow) 0%, transparent 60%),
+      linear-gradient(120deg, var(--parent-hero-from) 0%, var(--parent-hero-to) 100%);
+    border: 1px solid var(--parent-hero-border);
+  }
+  /* Bottom navigation / sheets sit above the home indicator on iOS + Android. */
+  .safe-bottom {
+    padding-bottom: max(env(safe-area-inset-bottom), 0px);
+  }
+  .safe-top {
+    padding-top: max(env(safe-area-inset-top), 0px);
+  }
+}
+
+/* =========================================================================
+   Brain Clone visual kit motion (design doc 05 — calm, premium, subtle).
+   Motion is decoration on top of truth: removing every animation loses zero
+   information. All loops are killed by the global reduced-motion block below
+   AND by the components' `reducedMotion` prop (belt and braces).
+   ========================================================================= */
+@keyframes bc-orbit { to { transform: rotate(360deg); } }
+@keyframes bc-orbit-rev { to { transform: rotate(-360deg); } }
+@keyframes bc-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+@keyframes bc-pulse { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.75; } }
+@keyframes bc-dash { to { stroke-dashoffset: -36; } }
+@keyframes bc-fade-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes bc-travel {
+  0% { offset-distance: 0%; opacity: 0; }
+  8% { opacity: 1; }
+  92% { opacity: 1; }
+  100% { offset-distance: 100%; opacity: 0; }
+}
+@keyframes bc-shimmer { 0% { background-position: -80px 0; } 100% { background-position: 160px 0; } }
+.bc-fade-up { animation: bc-fade-up 320ms var(--ease-out, ease-out) both; }
+
+/* onboarding answer card lift + shake */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-7px); }
+  40%, 80% { transform: translateX(7px); }
+}
+.animate-shake { animation: shake 0.4s var(--ease-in-out); }
+
+/* =========================================================================
+   Reduced motion — calm by default (neurodiverse-first, WCAG 2.3.3)
+   ========================================================================= */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Brain-driven reducedMotion render flag (design §5): same calm treatment
+   as the OS setting, scoped to the lesson shell that set the class. */
+.shell-reduced-motion,
+.shell-reduced-motion *,
+.shell-reduced-motion *::before,
+.shell-reduced-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+.literacy-soundbox-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--soundbox-columns), minmax(0, 1fr));
+  gap: var(--soundbox-gap);
+}
+
+@media (max-width: 360px) {
+  .literacy-soundbox-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+section[data-testid^="literacy-"] [role="group"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--register-prek2-gap);
+}
+
+section[data-testid^="literacy-"][data-register="g35"] [role="group"] { gap: var(--register-g35-gap); }
+section[data-testid^="literacy-"][data-register="g68"] [role="group"] { gap: var(--register-g68-gap); }
+section[data-testid^="literacy-"][data-register="g912"] [role="group"] { gap: var(--register-g912-gap); }
+
+section[data-testid^="literacy-"] button[aria-pressed="true"]::before {
+  content: "✓ ";
+}
+
+/* FE-T1: graphs, number lines and diagrams keep their left-to-right axes in
+   right-to-left locales; text inside them still shapes by its own script. */
+[dir="rtl"] [data-content-band] svg {
+  direction: ltr;
+  unicode-bidi: isolate;
+}

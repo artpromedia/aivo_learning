@@ -1,0 +1,127 @@
+{
+  "name": "@aivo/content-pack",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Content-pack schema + validator for the AIVO authoring/CMS pipeline. Provides sealed, versioned (subject, gradeBand) bundles that bootstrap tutor-svc planSession() and seed live LLM generation — AIVO generates activities live by default; packs are scaffolding for cold-start and offline/degraded-mode floors, not a replacement for runtime generation. The web FALLBACK_ACTIVITIES constant in apps/web/src/components/discovery/useDiscoveryEngine.ts is an independent zero-network safety net and is not phased out by this package (§5 Content infrastructure, v2.1 §9.3 Build).",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./authoring": {
+      "types": "./src/authoring.ts",
+      "import": "./src/authoring.ts",
+      "default": "./src/authoring.ts"
+    },
+    "./scene-spec": {
+      "types": "./src/scene-spec.ts",
+      "import": "./src/scene-spec.ts",
+      "default": "./src/scene-spec.ts"
+    },
+    "./scene-answer": {
+      "types": "./src/scene-answer.ts",
+      "import": "./src/scene-answer.ts",
+      "default": "./src/scene-answer.ts"
+    },
+    "./scene-client": {
+      "types": "./src/scene-client.ts",
+      "import": "./src/scene-client.ts",
+      "default": "./src/scene-client.ts"
+    },
+    "./scenes": {
+      "types": "./src/scenes/index.ts",
+      "import": "./src/scenes/index.ts",
+      "default": "./src/scenes/index.ts"
+    },
+    "./lessons": {
+      "types": "./src/lessons/index.ts",
+      "import": "./src/lessons/index.ts",
+      "default": "./src/lessons/index.ts"
+    },
+    "./nova-math": {
+      "types": "./src/nova-math.ts",
+      "import": "./src/nova-math.ts",
+      "default": "./src/nova-math.ts"
+    },
+    "./nova-board": {
+      "types": "./src/nova-board.ts",
+      "import": "./src/nova-board.ts",
+      "default": "./src/nova-board.ts"
+    },
+    "./nova-diagram": {
+      "types": "./src/nova-diagram.ts",
+      "import": "./src/nova-diagram.ts",
+      "default": "./src/nova-diagram.ts"
+    },
+    "./locale-certification": {
+      "types": "./src/locale-certification.ts",
+      "import": "./src/locale-certification.ts",
+      "default": "./src/locale-certification.ts"
+    },
+    "./server/locale-certification": {
+      "types": "./src/server/locale-certification-registry.ts",
+      "react-server": "./src/server/locale-certification-registry.ts",
+      "browser": "./src/server-only.ts",
+      "import": "./src/server/locale-certification-registry.ts",
+      "default": "./src/server/locale-certification-registry.ts"
+    },
+    "./client": {
+      "types": "./src/client.ts",
+      "import": "./src/client.ts",
+      "default": "./src/client.ts"
+    },
+    "./gallery": {
+      "types": "./src/gallery.ts",
+      "import": "./src/gallery.ts",
+      "default": "./src/gallery.ts"
+    },
+    "./server": {
+      "types": "./src/server.ts",
+      "react-server": "./src/server.ts",
+      "browser": "./src/server-only.ts",
+      "import": "./src/server.ts",
+      "default": "./src/server.ts"
+    }
+  },
+  "sideEffects": [
+    "./dist/index.js",
+    "./src/index.ts",
+    "./dist/server.js",
+    "./src/server.ts",
+    "./dist/server-only.js",
+    "./src/server-only.ts",
+    "./dist/gallery.js",
+    "./src/gallery.ts",
+    "./dist/seeds/index.js",
+    "./src/seeds/index.ts",
+    "./dist/scenes/index.js",
+    "./src/scenes/index.ts",
+    "./dist/scenes/p4-science.js",
+    "./src/scenes/p4-science.ts",
+    "./dist/scenes/math-workbenches.js",
+    "./src/scenes/math-workbenches.ts",
+    "./dist/nova-exemplars.js",
+    "./src/nova-exemplars.ts",
+    "./dist/pattern-gallery-fixtures.js",
+    "./src/pattern-gallery-fixtures.ts"
+  ],
+  "files": [
+    "dist",
+    "data/locale-certification",
+    "package.json"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@aivo/i18n-contract": "workspace:*",
+    "@aivo/skill-graphs": "workspace:*",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {}
+}

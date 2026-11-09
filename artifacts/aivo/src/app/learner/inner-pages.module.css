@@ -1,0 +1,130 @@
+.page {
+  color: var(--learner-warm-ink, var(--ink));
+  background: var(--learner-warm-page, var(--canvas));
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.page :where(h1) {
+  font-family: var(--font-heading);
+  font-size: var(--fs-2xl);
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.page :where(h2) {
+  font-family: var(--font-heading);
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.page :where(p) {
+  line-height: 1.6;
+}
+
+.page :where(button:not([role="switch"]), a, select, textarea, input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="range"])) {
+  border-radius: 6px;
+}
+
+.page :where(button:not([role="switch"]), a, select, input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="range"])):not([class*="min-h-"]) {
+  min-height: 48px;
+}
+
+.page :where([class~="min-h-9"], [class~="min-h-10"], [class~="min-h-11"], [class~="min-h-[40px]"], [class~="min-h-[44px]"]) {
+  min-height: 48px;
+}
+
+.page :where(a) {
+  align-content: center;
+}
+
+.page :where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--brand-700);
+  outline-offset: 2px;
+}
+
+.page :where(:global(.text-muted-faint)) {
+  color: var(--learner-warm-ink-soft, var(--fg-3));
+}
+
+.page :where(:global(.text-error)) {
+  color: var(--journey-status-failure-fg, #b91c1c);
+}
+
+.page :where(:global(.shadow-card), :global(.shadow-sm), :global(.shadow-md), :global(.shadow-purple), :global(.shadow-auth)) {
+  box-shadow: none;
+}
+
+.page :where(:global(.rounded-pill)) {
+  border-radius: 6px;
+}
+
+.page :where(:global(.rounded-2xl), :global(.rounded-3xl)) {
+  border-radius: 12px;
+}
+
+.page :where(article, :global(.rounded-card), :global(.rounded-lg):global(.bg-card), :global(.rounded-lg):global(.bg-white)) {
+  border-radius: 8px;
+  border: 1px solid var(--learner-warm-card-border, var(--border-subtle));
+}
+
+.page :where([role="alert"], [role="status"]):not(:empty):not(:global(.sr-only)):not([class*="fixed"]) {
+  border-radius: 8px;
+}
+
+.page :where([role="tablist"]) {
+  gap: 4px;
+  border: 1px solid var(--learner-warm-card-border, var(--border-subtle));
+  border-radius: 6px;
+  box-shadow: none;
+}
+
+.page :where(input, select, textarea) {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.page :where(ol[data-testid="lesson-roadmap"]) {
+  flex-wrap: wrap;
+  overflow: visible;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 24px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--learner-warm-card-border, var(--border-subtle));
+}
+
+.header > div {
+  min-width: 0;
+}
+
+.header p {
+  max-width: 60ch;
+}
+
+.adult {
+  --focus-ring-color: var(--action-bg);
+}
+
+.adult :where(button, a, input, select, textarea):focus-visible {
+  outline-color: var(--action-bg);
+}
+
+@media (min-width: 834px) {
+  .page :where(h1) {
+    font-size: var(--fs-3xl);
+  }
+}
+
+@media (max-width: 374px) {
+  .page :where([role="tablist"]) {
+    flex-wrap: wrap;
+  }
+}

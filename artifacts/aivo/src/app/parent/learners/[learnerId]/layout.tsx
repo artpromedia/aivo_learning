@@ -1,0 +1,107 @@
+import { redirect } from "next/navigation";
+import Link from "next/link";
+import { getTranslations } from "next-intl/server";
+import { ChevronLeft, UserRound } from "lucide-react";
+import { resolveEnterpriseFlags } from "@aivo/feature-flags";
+import { initialsFrom } from "@aivo/identity-display";
+import { getCurrentUser } from "@/lib/auth/session";
+import { resolveParentLearnerAccess } from "@/server/services/family/access";
+import { Avatar } from "@/components/primitives/Avatar";
+import { Badge } from "@/components/primitives/Badge";
+import { Button } from "@/components/primitives/Button";
+import { PermissionDenied } from "@/components/states/PermissionDenied";
+import { LearnerTabs } from "@/components/parent/learner-profile/LearnerTabs";
+
+export default async function LearnerProfileLayout({
+  children,
+  params,
+}: {
+  children: React.ReactNode;
+  params: Promise<{ learnerId: string }>;
+}) {
+  const { learnerId } = await params;
+  const user = await getCurrentUser();
+  if (!user) redirect("/signin");
+
+  const t = await getTranslations("parent.learnerProfile");
+  // Server component: resolve access in-process (local roster or family-svc
+  // direct) — routing this through the client API layer's HTTP BFF fails for
+  // every parent server-side (no absolute origin, no cookie forwarding).
+  const access = await resolveParentLearnerAccess(user, learnerId);
+  if (!access.allowed) {
+    return (
+      <div className="mx-auto max-w-md py-10">
+        <PermissionDenied actionLabel={t("back")} actionHref="/parent/home" />
+      </div>
+    );
+  }
+
+  const learner = access.learner;
+  if (!learner) {
+    return (
+      <div className="mx-auto max-w-md py-10">
+        <PermissionDenied title={t("notFound")} body="" actionLabel={t("back")} actionHref="/parent/home" />
+      </div>
+    );
+  }
+
+  return (
+    <div data-testid="learner-detail-root" data-record={learnerId}>
+      <Link
+        href="/parent/home"
+        className="inline-flex items-center gap-1.5 text-sm font-extrabold text-muted"
+      >
+        <ChevronLeft className="size-4" aria-hidden /> {t("back")}
+      </Link>
+      <div className="mt-3 flex flex-wrap items-center gap-4">
+        {initialsFrom(`${learner.firstName} ${learner.lastName}`) || learner.avatarUrl ? (
+          <Avatar
+            src={learner.avatarUrl}
+            initials={initialsFrom(`${learner.firstName} ${learner.lastName}`)}
+            alt=""
+            size="lg"
+          />
+        ) : (
+          <span className="grid size-[52px] shrink-0 place-items-center rounded-full bg-surface text-ink">
+            <UserRound className="size-6" aria-hidden />
+          </span>
+        )}
+        <div className="flex-1">
+          <div className="flex items-center gap-2.5">
+            <h1 className="font-heading text-2xl font-bold text-ink">
+              {learner.firstName} {learner.lastName}
+            </h1>
+            <Badge tone="success">{t("activeLearning")}</Badge>
+          </div>
+          <div className="mt-0.5  text-muted">
+            {t("meta", { age: learner.age, grade: learner.gradeBand, streak: learner.streakDays })}
+          </div>
+        </div>
+        <Link
+          href={`/parent/learners/${learnerId}/edit`}
+          className="inline-flex items-center rounded-full border border-default bg-card px-4 py-2  font-extrabold text-ink-2 hover:bg-surface"
+        >
+          {t("editProfile")}
+        </Link>
+        {/* Carry the profile's learner into the PIN gate so the greeting and
+            PIN verification target THIS child, not the roster's first entry. */}
+        <Button
+          shape="rounded"
+          size="sm"
+          href={`/onboarding/pin-gate?${new URLSearchParams({ learnerId, name: learner.firstName }).toString()}`}
+        >
+          {t("openLearning")}
+        </Button>
+      </div>
+
+      <LearnerTabs
+        learnerId={learnerId}
+        // Syllabus-sync S4: the Holiday tab exists only while the
+        // holidayPlans flag is on — off, the surface is absent (never dead).
+        showHoliday={resolveEnterpriseFlags(process.env as Record<string, string | undefined>).holidayPlans}
+      />
+
+      <div className="mt-5">{children}</div>
+    </div>
+  );
+}

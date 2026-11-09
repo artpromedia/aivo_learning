@@ -1,0 +1,2204 @@
+{
+  "basis": "age-anchored",
+  "schemes": [
+    {
+      "code": "US-K12",
+      "label": "United States K-12",
+      "source": "US K-12 grade ladder (Kindergarten at age 5), the AIVO internal ladder",
+      "entries": [
+        {
+          "label": "Pre-K",
+          "aliases": [],
+          "entryAge": 4,
+          "exitAge": 4,
+          "bands": [
+            "PRE_K"
+          ]
+        },
+        {
+          "label": "Kindergarten",
+          "aliases": [
+            "k",
+            "kg"
+          ],
+          "entryAge": 5,
+          "exitAge": 5,
+          "bands": [
+            "K"
+          ]
+        },
+        {
+          "label": "Grade 1",
+          "aliases": [
+            "1",
+            "g1"
+          ],
+          "entryAge": 6,
+          "exitAge": 6,
+          "bands": [
+            "1"
+          ]
+        },
+        {
+          "label": "Grade 2",
+          "aliases": [
+            "2",
+            "g2"
+          ],
+          "entryAge": 7,
+          "exitAge": 7,
+          "bands": [
+            "2"
+          ]
+        },
+        {
+          "label": "Grade 3",
+          "aliases": [
+            "3",
+            "g3"
+          ],
+          "entryAge": 8,
+          "exitAge": 8,
+          "bands": [
+            "3"
+          ]
+        },
+        {
+          "label": "Grade 4",
+          "aliases": [
+            "4",
+            "g4"
+          ],
+          "entryAge": 9,
+          "exitAge": 9,
+          "bands": [
+            "4"
+          ]
+        },
+        {
+          "label": "Grade 5",
+          "aliases": [
+            "5",
+            "g5"
+          ],
+          "entryAge": 10,
+          "exitAge": 10,
+          "bands": [
+            "5"
+          ]
+        },
+        {
+          "label": "Grade 6",
+          "aliases": [
+            "6",
+            "g6"
+          ],
+          "entryAge": 11,
+          "exitAge": 11,
+          "bands": [
+            "6"
+          ]
+        },
+        {
+          "label": "Grade 7",
+          "aliases": [
+            "7",
+            "g7"
+          ],
+          "entryAge": 12,
+          "exitAge": 12,
+          "bands": [
+            "7"
+          ]
+        },
+        {
+          "label": "Grade 8",
+          "aliases": [
+            "8",
+            "g8"
+          ],
+          "entryAge": 13,
+          "exitAge": 13,
+          "bands": [
+            "8"
+          ]
+        },
+        {
+          "label": "Grade 9",
+          "aliases": [
+            "9",
+            "g9"
+          ],
+          "entryAge": 14,
+          "exitAge": 14,
+          "bands": [
+            "9"
+          ]
+        },
+        {
+          "label": "Grade 10",
+          "aliases": [
+            "10",
+            "g10"
+          ],
+          "entryAge": 15,
+          "exitAge": 15,
+          "bands": [
+            "10"
+          ]
+        },
+        {
+          "label": "Grade 11",
+          "aliases": [
+            "11",
+            "g11"
+          ],
+          "entryAge": 16,
+          "exitAge": 16,
+          "bands": [
+            "11"
+          ]
+        },
+        {
+          "label": "Grade 12",
+          "aliases": [
+            "12",
+            "g12"
+          ],
+          "entryAge": 17,
+          "exitAge": 17,
+          "bands": [
+            "12"
+          ]
+        },
+        {
+          "label": "K-12",
+          "aliases": [],
+          "entryAge": 5,
+          "exitAge": 17,
+          "bands": [
+            "K",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12"
+          ]
+        },
+        {
+          "label": "Adult",
+          "aliases": [],
+          "entryAge": 18,
+          "exitAge": 18,
+          "bands": [
+            "ADULT"
+          ]
+        }
+      ]
+    },
+    {
+      "code": "GB-KS",
+      "label": "England National Curriculum key stages",
+      "source": "England National Curriculum: Reception at age 4, Year 1 at age 5, through Year 13; key stages KS1-KS5 span the year groups",
+      "entries": [
+        {
+          "label": "Nursery",
+          "aliases": [
+            "prek"
+          ],
+          "entryAge": 3,
+          "exitAge": 3,
+          "bands": [
+            "PRE_K"
+          ]
+        },
+        {
+          "label": "Reception",
+          "aliases": [
+            "r"
+          ],
+          "entryAge": 4,
+          "exitAge": 4,
+          "bands": [
+            "PRE_K"
+          ]
+        },
+        {
+          "label": "Year 1",
+          "aliases": [
+            "k",
+            "y1"
+          ],
+          "entryAge": 5,
+          "exitAge": 5,
+          "bands": [
+            "K"
+          ]
+        },
+        {
+          "label": "Year 2",
+          "aliases": [
+            "1",
+            "y2"
+          ],
+          "entryAge": 6,
+          "exitAge": 6,
+          "bands": [
+            "1"
+          ]
+        },
+        {
+          "label": "Year 3",
+          "aliases": [
+            "2",
+            "y3"
+          ],
+          "entryAge": 7,
+          "exitAge": 7,
+          "bands": [
+            "2"
+          ]
+        },
+        {
+          "label": "Year 4",
+          "aliases": [
+            "3",
+            "y4"
+          ],
+          "entryAge": 8,
+          "exitAge": 8,
+          "bands": [
+            "3"
+          ]
+        },
+        {
+          "label": "Year 5",
+          "aliases": [
+            "4",
+            "y5"
+          ],
+          "entryAge": 9,
+          "exitAge": 9,
+          "bands": [
+            "4"
+          ]
+        },
+        {
+          "label": "Year 6",
+          "aliases": [
+            "5",
+            "y6"
+          ],
+          "entryAge": 10,
+          "exitAge": 10,
+          "bands": [
+            "5"
+          ]
+        },
+        {
+          "label": "Year 7",
+          "aliases": [
+            "6",
+            "y7"
+          ],
+          "entryAge": 11,
+          "exitAge": 11,
+          "bands": [
+            "6"
+          ]
+        },
+        {
+          "label": "Year 8",
+          "aliases": [
+            "7",
+            "y8"
+          ],
+          "entryAge": 12,
+          "exitAge": 12,
+          "bands": [
+            "7"
+          ]
+        },
+        {
+          "label": "Year 9",
+          "aliases": [
+            "8",
+            "y9"
+          ],
+          "entryAge": 13,
+          "exitAge": 13,
+          "bands": [
+            "8"
+          ]
+        },
+        {
+          "label": "Year 10",
+          "aliases": [
+            "9",
+            "y10"
+          ],
+          "entryAge": 14,
+          "exitAge": 14,
+          "bands": [
+            "9"
+          ]
+        },
+        {
+          "label": "Year 11",
+          "aliases": [
+            "10",
+            "y11"
+          ],
+          "entryAge": 15,
+          "exitAge": 15,
+          "bands": [
+            "10"
+          ]
+        },
+        {
+          "label": "Year 12",
+          "aliases": [
+            "11",
+            "y12"
+          ],
+          "entryAge": 16,
+          "exitAge": 16,
+          "bands": [
+            "11"
+          ]
+        },
+        {
+          "label": "Year 13",
+          "aliases": [
+            "12",
+            "y13"
+          ],
+          "entryAge": 17,
+          "exitAge": 17,
+          "bands": [
+            "12"
+          ]
+        },
+        {
+          "label": "KS1",
+          "aliases": [],
+          "entryAge": 5,
+          "exitAge": 6,
+          "bands": [
+            "K",
+            "1"
+          ]
+        },
+        {
+          "label": "KS2",
+          "aliases": [],
+          "entryAge": 7,
+          "exitAge": 10,
+          "bands": [
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          "label": "KS3",
+          "aliases": [],
+          "entryAge": 11,
+          "exitAge": 13,
+          "bands": [
+            "6",
+            "7",
+            "8"
+          ]
+        },
+        {
+          "label": "KS4",
+          "aliases": [],
+          "entryAge": 14,
+          "exitAge": 15,
+          "bands": [
+            "9",
+            "10"
+          ]
+        },
+        {
+          "label": "KS5",
+          "aliases": [],
+          "entryAge": 16,
+          "exitAge": 17,
+          "bands": [
+            "11",
+            "12"
+          ]
+        }
+      ]
+    },
+    {
+      "code": "NG-BASIC",
+      "label": "Nigeria NERDC basic and senior secondary education",
+      "source": "Nigeria 6-3-3 structure under the NERDC curriculum: Primary 1-6 from age 6, Junior Secondary (JSS) 1-3 from age 12, Senior Secondary (SSS) 1-3 from age 15; 'Basic 1-9' is the 9-year continuum over Primary 1-6 and JSS 1-3",
+      "entries": [
+        {
+          "label": "Primary 1",
+          "aliases": [
+            "1",
+            "p1"
+          ],
+          "entryAge": 6,
+          "exitAge": 6,
+          "bands": [
+            "1"
+          ]
+        },
+        {
+          "label": "Primary 2",
+          "aliases": [
+            "2",
+            "p2"
+          ],
+          "entryAge": 7,
+          "exitAge": 7,
+          "bands": [
+            "2"
+          ]
+        },
+        {
+          "label": "Primary 3",
+          "aliases": [
+            "3",
+            "p3"
+          ],
+          "entryAge": 8,
+          "exitAge": 8,
+          "bands": [
+            "3"
+          ]
+        },
+        {
+          "label": "Primary 4",
+          "aliases": [
+            "4",
+            "p4"
+          ],
+          "entryAge": 9,
+          "exitAge": 9,
+          "bands": [
+            "4"
+          ]
+        },
+        {
+          "label": "Primary 5",
+          "aliases": [
+            "5",
+            "p5"
+          ],
+          "entryAge": 10,
+          "exitAge": 10,
+          "bands": [
+            "5"
+          ]
+        },
+        {
+          "label": "Primary 6",
+          "aliases": [
+            "6",
+            "p6"
+          ],
+          "entryAge": 11,
+          "exitAge": 11,
+          "bands": [
+            "6"
+          ]
+        },
+        {
+          "label": "JSS 1",
+          "aliases": [
+            "7",
+            "js1"
+          ],
+          "entryAge": 12,
+          "exitAge": 12,
+          "bands": [
+            "7"
+          ]
+        },
+        {
+          "label": "JSS 2",
+          "aliases": [
+            "8",
+            "js2"
+          ],
+          "entryAge": 13,
+          "exitAge": 13,
+          "bands": [
+            "8"
+          ]
+        },
+        {
+          "label": "JSS 3",
+          "aliases": [
+            "9",
+            "js3"
+          ],
+          "entryAge": 14,
+          "exitAge": 14,
+          "bands": [
+            "9"
+          ]
+        },
+        {
+          "label": "SSS 1",
+          "aliases": [
+            "10",
+            "ss1"
+          ],
+          "entryAge": 15,
+          "exitAge": 15,
+          "bands": [
+            "10"
+          ]
+        },
+        {
+          "label": "SSS 2",
+          "aliases": [
+            "11",
+            "ss2"
+          ],
+          "entryAge": 16,
+          "exitAge": 16,
+          "bands": [
+            "11"
+          ]
+        },
+        {
+          "label": "SSS 3",
+          "aliases": [
+            "12",
+            "ss3"
+          ],
+          "entryAge": 17,
+          "exitAge": 17,
+          "bands": [
+            "12"
+          ]
+        },
+        {
+          "label": "Basic 1",
+          "aliases": [],
+          "entryAge": 6,
+          "exitAge": 6,
+          "bands": [
+            "1"
+          ]
+        },
+        {
+          "label": "Basic 2",
+          "aliases": [],
+          "entryAge": 7,
+          "exitAge": 7,
+          "bands": [
+            "2"
+          ]
+        },
+        {
+          "label": "Basic 3",
+          "aliases": [],
+          "entryAge": 8,
+          "exitAge": 8,
+          "bands": [
+            "3"
+          ]
+        },
+        {
+          "label": "Basic 4",
+          "aliases": [],
+          "entryAge": 9,
+          "exitAge": 9,
+          "bands": [
+            "4"
+          ]
+        },
+        {
+          "label": "Basic 5",
+          "aliases": [],
+          "entryAge": 10,
+          "exitAge": 10,
+          "bands": [
+            "5"
+          ]
+        },
+        {
+          "label": "Basic 6",
+          "aliases": [],
+          "entryAge": 11,
+          "exitAge": 11,
+          "bands": [
+            "6"
+          ]
+        },
+        {
+          "label": "Basic 7",
+          "aliases": [],
+          "entryAge": 12,
+          "exitAge": 12,
+          "bands": [
+            "7"
+          ]
+        },
+        {
+          "label": "Basic 8",
+          "aliases": [],
+          "entryAge": 13,
+          "exitAge": 13,
+          "bands": [
+            "8"
+          ]
+        },
+        {
+          "label": "Basic 9",
+          "aliases": [],
+          "entryAge": 14,
+          "exitAge": 14,
+          "bands": [
+            "9"
+          ]
+        }
+      ]
+    },
+    {
+      "code": "AE-CYCLE",
+      "label": "United Arab Emirates MOE cycles",
+      "source": "UAE Ministry of Education: KG1 at age 4, KG2 at age 5, Grades 1-12 from age 6; Cycle 1 = Grades 1-4, Cycle 2 = Grades 5-8, Cycle 3 = Grades 9-12",
+      "entries": [
+        {
+          "label": "KG1",
+          "aliases": [
+            "prek"
+          ],
+          "entryAge": 4,
+          "exitAge": 4,
+          "bands": [
+            "PRE_K"
+          ]
+        },
+        {
+          "label": "KG2",
+          "aliases": [
+            "k"
+          ],
+          "entryAge": 5,
+          "exitAge": 5,
+          "bands": [
+            "K"
+          ]
+        },
+        {
+          "label": "Grade 1",
+          "aliases": [
+            "1",
+            "g1"
+          ],
+          "entryAge": 6,
+          "exitAge": 6,
+          "bands": [
+            "1"
+          ]
+        },
+        {
+          "label": "Grade 2",
+          "aliases": [
+            "2",
+            "g2"
+          ],
+          "entryAge": 7,
+          "exitAge": 7,
+          "bands": [
+            "2"
+          ]
+        },
+        {
+          "label": "Grade 3",
+          "aliases": [
+            "3",
+            "g3"
+          ],
+          "entryAge": 8,
+          "exitAge": 8,
+          "bands": [
+            "3"
+          ]
+        },
+        {
+          "label": "Grade 4",
+          "aliases": [
+            "4",
+            "g4"
+          ],
+          "entryAge": 9,
+          "exitAge": 9,
+          "bands": [
+            "4"
+          ]
+        },
+        {
+          "label": "Grade 5",
+          "aliases": [
+            "5",
+            "g5"
+          ],
+          "entryAge": 10,
+          "exitAge": 10,
+          "bands": [
+            "5"
+          ]
+        },
+        {
+          "label": "Grade 6",
+          "aliases": [
+            "6",
+            "g6"
+          ],
+          "entryAge": 11,
+          "exitAge": 11,
+          "bands": [
+            "6"
+          ]
+        },
+        {
+          "label": "Grade 7",
+          "aliases": [
+            "7",
+            "g7"
+          ],
+          "entryAge": 12,
+          "exitAge": 12,
+          "bands": [
+            "7"
+          ]
+        },
+        {
+          "label": "Grade 8",
+          "aliases": [
+            "8",
+            "g8"
+          ],
+          "entryAge": 13,
+          "exitAge": 13,
+          "bands": [
+            "8"
+          ]
+        },
+        {
+          "label": "Grade 9",
+          "aliases": [
+            "9",
+            "g9"
+          ],
+          "entryAge": 14,
+          "exitAge": 14,
+          "bands": [
+            "9"
+          ]
+        },
+        {
+          "label": "Grade 10",
+          "aliases": [
+            "10",
+            "g10"
+          ],
+          "entryAge": 15,
+          "exitAge": 15,
+          "bands": [
+            "10"
+          ]
+        },
+        {
+          "label": "Grade 11",
+          "aliases": [
+            "11",
+            "g11"
+          ],
+          "entryAge": 16,
+          "exitAge": 16,
+          "bands": [
+            "11"
+          ]
+        },
+        {
+          "label": "Grade 12",
+          "aliases": [
+            "12",
+            "g12"
+          ],
+          "entryAge": 17,
+          "exitAge": 17,
+          "bands": [
+            "12"
+          ]
+        },
+        {
+          "label": "Cycle 1",
+          "aliases": [],
+          "entryAge": 6,
+          "exitAge": 9,
+          "bands": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ]
+        },
+        {
+          "label": "Cycle 2",
+          "aliases": [],
+          "entryAge": 10,
+          "exitAge": 13,
+          "bands": [
+            "5",
+            "6",
+            "7",
+            "8"
+          ]
+        },
+        {
+          "label": "Cycle 3",
+          "aliases": [],
+          "entryAge": 14,
+          "exitAge": 17,
+          "bands": [
+            "9",
+            "10",
+            "11",
+            "12"
+          ]
+        }
+      ]
+    },
+    {
+      "code": "KE-GRADES",
+      "label": "Kenya Competency-Based Curriculum grades",
+      "source": "Kenya CBC: Pre-Primary PP1 at age 4 and PP2 at age 5, Grades 1-6 (primary) from age 6, Grades 7-9 (junior school), Grades 10-12 (senior school)",
+      "entries": [
+        {
+          "label": "PP1",
+          "aliases": [
+            "prek"
+          ],
+          "entryAge": 4,
+          "exitAge": 4,
+          "bands": [
+            "PRE_K"
+          ]
+        },
+        {
+          "label": "PP2",
+          "aliases": [
+            "k"
+          ],
+          "entryAge": 5,
+          "exitAge": 5,
+          "bands": [
+            "K"
+          ]
+        },
+        {
+          "label": "Grade 1",
+          "aliases": [
+            "1",
+            "g1"
+          ],
+          "entryAge": 6,
+          "exitAge": 6,
+          "bands": [
+            "1"
+          ]
+        },
+        {
+          "label": "Grade 2",
+          "aliases": [
+            "2",
+            "g2"
+          ],
+          "entryAge": 7,
+          "exitAge": 7,
+          "bands": [
+            "2"
+          ]
+        },
+        {
+          "label": "Grade 3",
+          "aliases": [
+            "3",
+            "g3"
+          ],
+          "entryAge": 8,
+          "exitAge": 8,
+          "bands": [
+            "3"
+          ]
+        },
+        {
+          "label": "Grade 4",
+          "aliases": [
+            "4",
+            "g4"
+          ],
+          "entryAge": 9,
+          "exitAge": 9,
+          "bands": [
+            "4"
+          ]
+        },
+        {
+          "label": "Grade 5",
+          "aliases": [
+            "5",
+            "g5"
+          ],
+          "entryAge": 10,
+          "exitAge": 10,
+          "bands": [
+            "5"
+          ]
+        },
+        {
+          "label": "Grade 6",
+          "aliases": [
+            "6",
+            "g6"
+          ],
+          "entryAge": 11,
+          "exitAge": 11,
+          "bands": [
+            "6"
+          ]
+        },
+        {
+          "label": "Grade 7",
+          "aliases": [
+            "7",
+            "g7"
+          ],
+          "entryAge": 12,
+          "exitAge": 12,
+          "bands": [
+            "7"
+          ]
+        },
+        {
+          "label": "Grade 8",
+          "aliases": [
+            "8",
+            "g8"
+          ],
+          "entryAge": 13,
+          "exitAge": 13,
+          "bands": [
+            "8"
+          ]
+        },
+        {
+          "label": "Grade 9",
+          "aliases": [
+            "9",
+            "g9"
+          ],
+          "entryAge": 14,
+          "exitAge": 14,
+          "bands": [
+            "9"
+          ]
+        },
+        {
+          "label": "Grade 10",
+          "aliases": [
+            "10",
+            "g10"
+          ],
+          "entryAge": 15,
+          "exitAge": 15,
+          "bands": [
+            "10"
+          ]
+        },
+        {
+          "label": "Grade 11",
+          "aliases": [
+            "11",
+            "g11"
+          ],
+          "entryAge": 16,
+          "exitAge": 16,
+          "bands": [
+            "11"
+          ]
+        },
+        {
+          "label": "Grade 12",
+          "aliases": [
+            "12",
+            "g12"
+          ],
+          "entryAge": 17,
+          "exitAge": 17,
+          "bands": [
+            "12"
+          ]
+        }
+      ]
+    },
+    {
+      "code": "ZA-GRADES",
+      "label": "South Africa CAPS grades",
+      "source": "South Africa CAPS: Grade R (reception) at age 5, Grades 1-12 from age 6",
+      "entries": [
+        {
+          "label": "Grade R",
+          "aliases": [
+            "k"
+          ],
+          "entryAge": 5,
+          "exitAge": 5,
+          "bands": [
+            "K"
+          ]
+        },
+        {
+          "label": "Grade 1",
+          "aliases": [
+            "1",
+            "g1"
+          ],
+          "entryAge": 6,
+          "exitAge": 6,
+          "bands": [
+            "1"
+          ]
+        },
+        {
+          "label": "Grade 2",
+          "aliases": [
+            "2",
+            "g2"
+          ],
+          "entryAge": 7,
+          "exitAge": 7,
+          "bands": [
+            "2"
+          ]
+        },
+        {
+          "label": "Grade 3",
+          "aliases": [
+            "3",
+            "g3"
+          ],
+          "entryAge": 8,
+          "exitAge": 8,
+          "bands": [
+            "3"
+          ]
+        },
+        {
+          "label": "Grade 4",
+          "aliases": [
+            "4",
+            "g4"
+          ],
+          "entryAge": 9,
+          "exitAge": 9,
+          "bands": [
+            "4"
+          ]
+        },
+        {
+          "label": "Grade 5",
+          "aliases": [
+            "5",
+            "g5"
+          ],
+          "entryAge": 10,
+          "exitAge": 10,
+          "bands": [
+            "5"
+          ]
+        },
+        {
+          "label": "Grade 6",
+          "aliases": [
+            "6",
+            "g6"
+          ],
+          "entryAge": 11,
+          "exitAge": 11,
+          "bands": [
+            "6"
+          ]
+        },
+        {
+          "label": "Grade 7",
+          "aliases": [
+            "7",
+            "g7"
+          ],
+          "entryAge": 12,
+          "exitAge": 12,
+          "bands": [
+            "7"
+          ]
+        },
+        {
+          "label": "Grade 8",
+          "aliases": [
+            "8",
+            "g8"
+          ],
+          "entryAge": 13,
+          "exitAge": 13,
+          "bands": [
+            "8"
+          ]
+        },
+        {
+          "label": "Grade 9",
+          "aliases": [
+            "9",
+            "g9"
+          ],
+          "entryAge": 14,
+          "exitAge": 14,
+          "bands": [
+            "9"
+          ]
+        },
+        {
+          "label": "Grade 10",
+          "aliases": [
+            "10",
+            "g10"
+          ],
+          "entryAge": 15,
+          "exitAge": 15,
+          "bands": [
+            "10"
+          ]
+        },
+        {
+          "label": "Grade 11",
+          "aliases": [
+            "11",
+            "g11"
+          ],
+          "entryAge": 16,
+          "exitAge": 16,
+          "bands": [
+            "11"
+          ]
+        },
+        {
+          "label": "Grade 12",
+          "aliases": [
+            "12",
+            "g12"
+          ],
+          "entryAge": 17,
+          "exitAge": 17,
+          "bands": [
+            "12"
+          ]
+        }
+      ]
+    },
+    {
+      "code": "AU-YEARS",
+      "label": "Australian Curriculum year levels",
+      "source": "Australian Curriculum (ACARA): Foundation at age 5, Years 1-12 from age 6 — note Australian Year N is one year AHEAD of England's Year N",
+      "entries": [
+        {
+          "label": "Foundation",
+          "aliases": [
+            "k",
+            "prep"
+          ],
+          "entryAge": 5,
+          "exitAge": 5,
+          "bands": [
+            "K"
+          ]
+        },
+        {
+          "label": "Year 1",
+          "aliases": [
+            "1",
+            "y1"
+          ],
+          "entryAge": 6,
+          "exitAge": 6,
+          "bands": [
+            "1"
+          ]
+        },
+        {
+          "label": "Year 2",
+          "aliases": [
+            "2",
+            "y2"
+          ],
+          "entryAge": 7,
+          "exitAge": 7,
+          "bands": [
+            "2"
+          ]
+        },
+        {
+          "label": "Year 3",
+          "aliases": [
+            "3",
+            "y3"
+          ],
+          "entryAge": 8,
+          "exitAge": 8,
+          "bands": [
+            "3"
+          ]
+        },
+        {
+          "label": "Year 4",
+          "aliases": [
+            "4",
+            "y4"
+          ],
+          "entryAge": 9,
+          "exitAge": 9,
+          "bands": [
+            "4"
+          ]
+        },
+        {
+          "label": "Year 5",
+          "aliases": [
+            "5",
+            "y5"
+          ],
+          "entryAge": 10,
+          "exitAge": 10,
+          "bands": [
+            "5"
+          ]
+        },
+        {
+          "label": "Year 6",
+          "aliases": [
+            "6",
+            "y6"
+          ],
+          "entryAge": 11,
+          "exitAge": 11,
+          "bands": [
+            "6"
+          ]
+        },
+        {
+          "label": "Year 7",
+          "aliases": [
+            "7",
+            "y7"
+          ],
+          "entryAge": 12,
+          "exitAge": 12,
+          "bands": [
+            "7"
+          ]
+        },
+        {
+          "label": "Year 8",
+          "aliases": [
+            "8",
+            "y8"
+          ],
+          "entryAge": 13,
+          "exitAge": 13,
+          "bands": [
+            "8"
+          ]
+        },
+        {
+          "label": "Year 9",
+          "aliases": [
+            "9",
+            "y9"
+          ],
+          "entryAge": 14,
+          "exitAge": 14,
+          "bands": [
+            "9"
+          ]
+        },
+        {
+          "label": "Year 10",
+          "aliases": [
+            "10",
+            "y10"
+          ],
+          "entryAge": 15,
+          "exitAge": 15,
+          "bands": [
+            "10"
+          ]
+        },
+        {
+          "label": "Year 11",
+          "aliases": [
+            "11",
+            "y11"
+          ],
+          "entryAge": 16,
+          "exitAge": 16,
+          "bands": [
+            "11"
+          ]
+        },
+        {
+          "label": "Year 12",
+          "aliases": [
+            "12",
+            "y12"
+          ],
+          "entryAge": 17,
+          "exitAge": 17,
+          "bands": [
+            "12"
+          ]
+        }
+      ]
+    },
+    {
+      "code": "NZ-LEVELS",
+      "label": "New Zealand Curriculum year levels",
+      "source": "New Zealand Curriculum: Year 1 at age 5 through Year 13",
+      "entries": [
+        {
+          "label": "Year 1",
+          "aliases": [
+            "k",
+            "y1"
+          ],
+          "entryAge": 5,
+          "exitAge": 5,
+          "bands": [
+            "K"
+          ]
+        },
+        {
+          "label": "Year 2",
+          "aliases": [
+            "1",
+            "y2"
+          ],
+          "entryAge": 6,
+          "exitAge": 6,
+          "bands": [
+            "1"
+          ]
+        },
+        {
+          "label": "Year 3",
+          "aliases": [
+            "2",
+            "y3"
+          ],
+          "entryAge": 7,
+          "exitAge": 7,
+          "bands": [
+            "2"
+          ]
+        },
+        {
+          "label": "Year 4",
+          "aliases": [
+            "3",
+            "y4"
+          ],
+          "entryAge": 8,
+          "exitAge": 8,
+          "bands": [
+            "3"
+          ]
+        },
+        {
+          "label": "Year 5",
+          "aliases": [
+            "4",
+            "y5"
+          ],
+          "entryAge": 9,
+          "exitAge": 9,
+          "bands": [
+            "4"
+          ]
+        },
+        {
+          "label": "Year 6",
+          "aliases": [
+            "5",
+            "y6"
+          ],
+          "entryAge": 10,
+          "exitAge": 10,
+          "bands": [
+            "5"
+          ]
+        },
+        {
+          "label": "Year 7",
+          "aliases": [
+            "6",
+            "y7"
+          ],
+          "entryAge": 11,
+          "exitAge": 11,
+          "bands": [
+            "6"
+          ]
+        },
+        {
+          "label": "Year 8",
+          "aliases": [
+            "7",
+            "y8"
+          ],
+          "entryAge": 12,
+          "exitAge": 12,
+          "bands": [
+            "7"
+          ]
+        },
+        {
+          "label": "Year 9",
+          "aliases": [
+            "8",
+            "y9"
+          ],
+          "entryAge": 13,
+          "exitAge": 13,
+          "bands": [
+            "8"
+          ]
+        },
+        {
+          "label": "Year 10",
+          "aliases": [
+            "9",
+            "y10"
+          ],
+          "entryAge": 14,
+          "exitAge": 14,
+          "bands": [
+            "9"
+          ]
+        },
+        {
+          "label": "Year 11",
+          "aliases": [
+            "10",
+            "y11"
+          ],
+          "entryAge": 15,
+          "exitAge": 15,
+          "bands": [
+            "10"
+          ]
+        },
+        {
+          "label": "Year 12",
+          "aliases": [
+            "11",
+            "y12"
+          ],
+          "entryAge": 16,
+          "exitAge": 16,
+          "bands": [
+            "11"
+          ]
+        },
+        {
+          "label": "Year 13",
+          "aliases": [
+            "12",
+            "y13"
+          ],
+          "entryAge": 17,
+          "exitAge": 17,
+          "bands": [
+            "12"
+          ]
+        }
+      ]
+    },
+    {
+      "code": "PH-K12",
+      "label": "Philippines K-12 grades",
+      "source": "Philippines K to 12 Basic Education: Kindergarten at age 5, Grades 1-12 from age 6",
+      "entries": [
+        {
+          "label": "Kindergarten",
+          "aliases": [
+            "k",
+            "kg"
+          ],
+          "entryAge": 5,
+          "exitAge": 5,
+          "bands": [
+            "K"
+          ]
+        },
+        {
+          "label": "Grade 1",
+          "aliases": [
+            "1",
+            "g1"
+          ],
+          "entryAge": 6,
+          "exitAge": 6,
+          "bands": [
+            "1"
+          ]
+        },
+        {
+          "label": "Grade 2",
+          "aliases": [
+            "2",
+            "g2"
+          ],
+          "entryAge": 7,
+          "exitAge": 7,
+          "bands": [
+            "2"
+          ]
+        },
+        {
+          "label": "Grade 3",
+          "aliases": [
+            "3",
+            "g3"
+          ],
+          "entryAge": 8,
+          "exitAge": 8,
+          "bands": [
+            "3"
+          ]
+        },
+        {
+          "label": "Grade 4",
+          "aliases": [
+            "4",
+            "g4"
+          ],
+          "entryAge": 9,
+          "exitAge": 9,
+          "bands": [
+            "4"
+          ]
+        },
+        {
+          "label": "Grade 5",
+          "aliases": [
+            "5",
+            "g5"
+          ],
+          "entryAge": 10,
+          "exitAge": 10,
+          "bands": [
+            "5"
+          ]
+        },
+        {
+          "label": "Grade 6",
+          "aliases": [
+            "6",
+            "g6"
+          ],
+          "entryAge": 11,
+          "exitAge": 11,
+          "bands": [
+            "6"
+          ]
+        },
+        {
+          "label": "Grade 7",
+          "aliases": [
+            "7",
+            "g7"
+          ],
+          "entryAge": 12,
+          "exitAge": 12,
+          "bands": [
+            "7"
+          ]
+        },
+        {
+          "label": "Grade 8",
+          "aliases": [
+            "8",
+            "g8"
+          ],
+          "entryAge": 13,
+          "exitAge": 13,
+          "bands": [
+            "8"
+          ]
+        },
+        {
+          "label": "Grade 9",
+          "aliases": [
+            "9",
+            "g9"
+          ],
+          "entryAge": 14,
+          "exitAge": 14,
+          "bands": [
+            "9"
+          ]
+        },
+        {
+          "label": "Grade 10",
+          "aliases": [
+            "10",
+            "g10"
+          ],
+          "entryAge": 15,
+          "exitAge": 15,
+          "bands": [
+            "10"
+          ]
+        },
+        {
+          "label": "Grade 11",
+          "aliases": [
+            "11",
+            "g11"
+          ],
+          "entryAge": 16,
+          "exitAge": 16,
+          "bands": [
+            "11"
+          ]
+        },
+        {
+          "label": "Grade 12",
+          "aliases": [
+            "12",
+            "g12"
+          ],
+          "entryAge": 17,
+          "exitAge": 17,
+          "bands": [
+            "12"
+          ]
+        }
+      ]
+    },
+    {
+      "code": "CAN-GRADES",
+      "label": "Canadian provincial grades",
+      "source": "Canadian provincial curricula: Kindergarten at age 5, Grades 1-12 from age 6 (Quebec's Secondary I-V cycle names are NOT covered here)",
+      "entries": [
+        {
+          "label": "Kindergarten",
+          "aliases": [
+            "k",
+            "kg"
+          ],
+          "entryAge": 5,
+          "exitAge": 5,
+          "bands": [
+            "K"
+          ]
+        },
+        {
+          "label": "Grade 1",
+          "aliases": [
+            "1",
+            "g1"
+          ],
+          "entryAge": 6,
+          "exitAge": 6,
+          "bands": [
+            "1"
+          ]
+        },
+        {
+          "label": "Grade 2",
+          "aliases": [
+            "2",
+            "g2"
+          ],
+          "entryAge": 7,
+          "exitAge": 7,
+          "bands": [
+            "2"
+          ]
+        },
+        {
+          "label": "Grade 3",
+          "aliases": [
+            "3",
+            "g3"
+          ],
+          "entryAge": 8,
+          "exitAge": 8,
+          "bands": [
+            "3"
+          ]
+        },
+        {
+          "label": "Grade 4",
+          "aliases": [
+            "4",
+            "g4"
+          ],
+          "entryAge": 9,
+          "exitAge": 9,
+          "bands": [
+            "4"
+          ]
+        },
+        {
+          "label": "Grade 5",
+          "aliases": [
+            "5",
+            "g5"
+          ],
+          "entryAge": 10,
+          "exitAge": 10,
+          "bands": [
+            "5"
+          ]
+        },
+        {
+          "label": "Grade 6",
+          "aliases": [
+            "6",
+            "g6"
+          ],
+          "entryAge": 11,
+          "exitAge": 11,
+          "bands": [
+            "6"
+          ]
+        },
+        {
+          "label": "Grade 7",
+          "aliases": [
+            "7",
+            "g7"
+          ],
+          "entryAge": 12,
+          "exitAge": 12,
+          "bands": [
+            "7"
+          ]
+        },
+        {
+          "label": "Grade 8",
+          "aliases": [
+            "8",
+            "g8"
+          ],
+          "entryAge": 13,
+          "exitAge": 13,
+          "bands": [
+            "8"
+          ]
+        },
+        {
+          "label": "Grade 9",
+          "aliases": [
+            "9",
+            "g9"
+          ],
+          "entryAge": 14,
+          "exitAge": 14,
+          "bands": [
+            "9"
+          ]
+        },
+        {
+          "label": "Grade 10",
+          "aliases": [
+            "10",
+            "g10"
+          ],
+          "entryAge": 15,
+          "exitAge": 15,
+          "bands": [
+            "10"
+          ]
+        },
+        {
+          "label": "Grade 11",
+          "aliases": [
+            "11",
+            "g11"
+          ],
+          "entryAge": 16,
+          "exitAge": 16,
+          "bands": [
+            "11"
+          ]
+        },
+        {
+          "label": "Grade 12",
+          "aliases": [
+            "12",
+            "g12"
+          ],
+          "entryAge": 17,
+          "exitAge": 17,
+          "bands": [
+            "12"
+          ]
+        }
+      ]
+    },
+    {
+      "code": "IN-CLASSES",
+      "label": "India CBSE classes",
+      "source": "India CBSE/ICSE: LKG at age 4, UKG at age 5, Classes 1-12 from age 6",
+      "entries": [
+        {
+          "label": "LKG",
+          "aliases": [
+            "prek"
+          ],
+          "entryAge": 4,
+          "exitAge": 4,
+          "bands": [
+            "PRE_K"
+          ]
+        },
+        {
+          "label": "UKG",
+          "aliases": [
+            "k"
+          ],
+          "entryAge": 5,
+          "exitAge": 5,
+          "bands": [
+            "K"
+          ]
+        },
+        {
+          "label": "Class 1",
+          "aliases": [
+            "1"
+          ],
+          "entryAge": 6,
+          "exitAge": 6,
+          "bands": [
+            "1"
+          ]
+        },
+        {
+          "label": "Class 2",
+          "aliases": [
+            "2"
+          ],
+          "entryAge": 7,
+          "exitAge": 7,
+          "bands": [
+            "2"
+          ]
+        },
+        {
+          "label": "Class 3",
+          "aliases": [
+            "3"
+          ],
+          "entryAge": 8,
+          "exitAge": 8,
+          "bands": [
+            "3"
+          ]
+        },
+        {
+          "label": "Class 4",
+          "aliases": [
+            "4"
+          ],
+          "entryAge": 9,
+          "exitAge": 9,
+          "bands": [
+            "4"
+          ]
+        },
+        {
+          "label": "Class 5",
+          "aliases": [
+            "5"
+          ],
+          "entryAge": 10,
+          "exitAge": 10,
+          "bands": [
+            "5"
+          ]
+        },
+        {
+          "label": "Class 6",
+          "aliases": [
+            "6"
+          ],
+          "entryAge": 11,
+          "exitAge": 11,
+          "bands": [
+            "6"
+          ]
+        },
+        {
+          "label": "Class 7",
+          "aliases": [
+            "7"
+          ],
+          "entryAge": 12,
+          "exitAge": 12,
+          "bands": [
+            "7"
+          ]
+        },
+        {
+          "label": "Class 8",
+          "aliases": [
+            "8"
+          ],
+          "entryAge": 13,
+          "exitAge": 13,
+          "bands": [
+            "8"
+          ]
+        },
+        {
+          "label": "Class 9",
+          "aliases": [
+            "9"
+          ],
+          "entryAge": 14,
+          "exitAge": 14,
+          "bands": [
+            "9"
+          ]
+        },
+        {
+          "label": "Class 10",
+          "aliases": [
+            "10"
+          ],
+          "entryAge": 15,
+          "exitAge": 15,
+          "bands": [
+            "10"
+          ]
+        },
+        {
+          "label": "Class 11",
+          "aliases": [
+            "11"
+          ],
+          "entryAge": 16,
+          "exitAge": 16,
+          "bands": [
+            "11"
+          ]
+        },
+        {
+          "label": "Class 12",
+          "aliases": [
+            "12"
+          ],
+          "entryAge": 17,
+          "exitAge": 17,
+          "bands": [
+            "12"
+          ]
+        }
+      ]
+    },
+    {
+      "code": "IE-CLASSES",
+      "label": "Ireland primary classes and junior/senior cycle years",
+      "source": "Ireland: Junior Infants at age 4, Senior Infants at age 5, First to Sixth Class (primary) from age 6, then First Year at age 12 through Sixth Year, with Transition Year at age 15",
+      "entries": [
+        {
+          "label": "Junior Infants",
+          "aliases": [
+            "prek"
+          ],
+          "entryAge": 4,
+          "exitAge": 4,
+          "bands": [
+            "PRE_K"
+          ]
+        },
+        {
+          "label": "Senior Infants",
+          "aliases": [
+            "k"
+          ],
+          "entryAge": 5,
+          "exitAge": 5,
+          "bands": [
+            "K"
+          ]
+        },
+        {
+          "label": "First Class",
+          "aliases": [
+            "1"
+          ],
+          "entryAge": 6,
+          "exitAge": 6,
+          "bands": [
+            "1"
+          ]
+        },
+        {
+          "label": "Second Class",
+          "aliases": [
+            "2"
+          ],
+          "entryAge": 7,
+          "exitAge": 7,
+          "bands": [
+            "2"
+          ]
+        },
+        {
+          "label": "Third Class",
+          "aliases": [
+            "3"
+          ],
+          "entryAge": 8,
+          "exitAge": 8,
+          "bands": [
+            "3"
+          ]
+        },
+        {
+          "label": "Fourth Class",
+          "aliases": [
+            "4"
+          ],
+          "entryAge": 9,
+          "exitAge": 9,
+          "bands": [
+            "4"
+          ]
+        },
+        {
+          "label": "Fifth Class",
+          "aliases": [
+            "5"
+          ],
+          "entryAge": 10,
+          "exitAge": 10,
+          "bands": [
+            "5"
+          ]
+        },
+        {
+          "label": "Sixth Class",
+          "aliases": [
+            "6"
+          ],
+          "entryAge": 11,
+          "exitAge": 11,
+          "bands": [
+            "6"
+          ]
+        },
+        {
+          "label": "First Year",
+          "aliases": [
+            "7"
+          ],
+          "entryAge": 12,
+          "exitAge": 12,
+          "bands": [
+            "7"
+          ]
+        },
+        {
+          "label": "Second Year",
+          "aliases": [
+            "8"
+          ],
+          "entryAge": 13,
+          "exitAge": 13,
+          "bands": [
+            "8"
+          ]
+        },
+        {
+          "label": "Third Year",
+          "aliases": [
+            "9"
+          ],
+          "entryAge": 14,
+          "exitAge": 14,
+          "bands": [
+            "9"
+          ]
+        },
+        {
+          "label": "Transition Year",
+          "aliases": [
+            "10"
+          ],
+          "entryAge": 15,
+          "exitAge": 15,
+          "bands": [
+            "10"
+          ]
+        },
+        {
+          "label": "Fifth Year",
+          "aliases": [
+            "11"
+          ],
+          "entryAge": 16,
+          "exitAge": 16,
+          "bands": [
+            "11"
+          ]
+        },
+        {
+          "label": "Sixth Year",
+          "aliases": [
+            "12"
+          ],
+          "entryAge": 17,
+          "exitAge": 17,
+          "bands": [
+            "12"
+          ]
+        }
+      ]
+    }
+  ],
+  "unmappedSchemeCodes": [
+    "SG-PRIMARY",
+    "JP-GRADES",
+    "KR-GRADES",
+    "DE-KLASSEN",
+    "FR-NIVEAUX",
+    "BR-ANOS",
+    "MX-GRADOS"
+  ]
+}

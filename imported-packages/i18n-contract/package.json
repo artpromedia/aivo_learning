@@ -1,0 +1,58 @@
+{
+  "name": "@aivo/i18n-contract",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Canonical, single-source internationalization contract for AIVO Learning. Declares the supported-locale registry (ids, native names, writing direction, BCP-47 normalization, fallback hierarchy), locale negotiation/persistence keys, the namespace manifest, approved non-translatable terminology, the distinct language-context model, and shared Intl formatting contracts — ONCE. Every app (apps/web, apps/help-center, apps/mobile), every service, and the build-time translation tooling consume this instead of hardcoding their own locale arrays. The `index` entry is zero-dependency (safe for React Native and Node services); `./format` adds Intl formatting helpers; `./schema` adds Zod validation for BFFs. `locales.json` mirrors the registry for non-TypeScript consumers (e.g. the Python ai-svc).",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./resolver": {
+      "types": "./src/resolver.ts",
+      "import": "./src/resolver.ts",
+      "default": "./src/resolver.ts"
+    },
+    "./format": {
+      "types": "./src/format.ts",
+      "import": "./src/format.ts",
+      "default": "./src/format.ts"
+    },
+    "./numerals": {
+      "types": "./src/numerals.ts",
+      "import": "./src/numerals.ts",
+      "default": "./src/numerals.ts"
+    },
+    "./response-language": {
+      "types": "./src/response-language.ts",
+      "import": "./src/response-language.ts",
+      "default": "./src/response-language.ts"
+    },
+    "./schema": {
+      "types": "./src/schema.ts",
+      "import": "./src/schema.ts",
+      "default": "./src/schema.ts"
+    },
+    "./locales.json": "./locales.json"
+  },
+  "files": [
+    "dist",
+    "locales.json",
+    "package.json"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "gen:json": "tsx scripts/gen-locales-json.ts",
+    "eval:model-language": "tsx scripts/model-language-eval.ts",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {}
+}

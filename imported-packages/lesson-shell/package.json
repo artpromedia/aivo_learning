@@ -1,0 +1,55 @@
+{
+  "name": "@aivo/lesson-shell",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./client": {
+      "types": "./src/client.ts",
+      "import": "./src/client.ts",
+      "default": "./src/client.ts"
+    },
+    "./server": {
+      "types": "./src/server.ts",
+      "react-server": "./src/server.ts",
+      "browser": "./src/server-only.ts",
+      "import": "./src/server.ts",
+      "default": "./src/server.ts"
+    }
+  },
+  "sideEffects": [
+    "./dist/index.js",
+    "./src/index.ts",
+    "./dist/server.js",
+    "./src/server.ts",
+    "./dist/server-only.js",
+    "./src/server-only.ts",
+    "./dist/answer-key.js",
+    "./src/answer-key.ts",
+    "./dist/templates/*.js",
+    "./src/templates/*.ts"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@aivo/billing-entitlements": "workspace:*",
+    "@aivo/content-pack": "workspace:*",
+    "@aivo/lesson-media": "workspace:*",
+    "@aivo/pedagogy": "workspace:*",
+    "zod": "^3.24.1",
+    "@aivo/aivo-intelligence-contracts": "workspace:*",
+    "@aivo/scoring": "workspace:*",
+    "@aivo/i18n-contract": "workspace:*"
+  },
+  "devDependencies": {}
+}

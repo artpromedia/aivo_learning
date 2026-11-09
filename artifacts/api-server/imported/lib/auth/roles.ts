@@ -1,0 +1,67 @@
+import type { Role } from "@/lib/contracts/types";
+
+export const ADULT_ROLES = ["parent", "caregiver", "teacher", "therapist"] as const;
+export type AdultRole = (typeof ADULT_ROLES)[number];
+
+export function isAdminRole(role: Role): boolean {
+  return role === "platform_admin"
+    || role === "district_admin"
+    || role === "school_admin"
+    || role === "sped_lead";
+}
+
+/** A school-scoped admin role — pinned to one or more assigned schools. */
+export function isSchoolScopedAdminRole(role: Role): boolean {
+  return role === "school_admin" || role === "sped_lead";
+}
+
+/** Landing route for a signed-in role. */
+export function roleHome(role: Role): string {
+  switch (role) {
+    case "parent":
+      return "/parent/home";
+    case "caregiver":
+      return "/caregiver";
+    case "teacher":
+      return "/teacher";
+    case "therapist":
+      return "/therapist";
+    case "learner":
+      return "/learner";
+    case "platform_admin":
+      // Platform operators are never served by this customer app: /admin
+      // refuses platform roles (§4), so sending them there produced an
+      // /admin → /signin redirect loop. Their home here is the control-plane
+      // handoff interstitial; the real dashboard lives on the isolated
+      // platform surface (admin.aivolearning.com). Must stay a same-site
+      // path — ~30 call sites feed this into redirect()/router.replace and
+      // the same-site validators.
+      return "/platform-handoff";
+    case "district_admin":
+    case "school_admin":
+    case "sped_lead":
+      return "/admin";
+  }
+}
+
+/** Settings/account route for a signed-in role. */
+export function roleSettings(role: Role): string {
+  if (isAdminRole(role)) return "/admin/settings";
+  return `/${role}/settings`;
+}
+
+/** i18n key (in messages/en.json) for a role's display label. */
+export function roleLabelKey(role: Role): string {
+  switch (role) {
+    case "parent":
+    case "caregiver":
+    case "teacher":
+    case "therapist":
+    case "learner":
+      return `auth.roles.${role}`;
+    case "sped_lead":
+      return "auth.admin.spedBadge";
+    default:
+      return "auth.admin.badge";
+  }
+}

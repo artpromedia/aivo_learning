@@ -1,0 +1,145 @@
+import styles from "@/components/auth/InnerAuthShell.module.css";
+import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
+import { getCurrentUser } from "@/lib/auth/session";
+import { roleHome } from "@/lib/auth/roles";
+import type { previewIdentityInvite } from "@/lib/auth/identity";
+import { callServerLoader } from "@/next-compat/server-action";
+import { inviteReasonFromPreview } from "@/lib/invites/reason";
+import { AcceptInviteClient } from "@/components/invite/AcceptInviteClient";
+import { WelcomeAcceptForm } from "@/components/invite/WelcomeAcceptForm";
+import { InviteUnavailable } from "@/components/invite/InviteUnavailable";
+import { AuthLanguageControl } from "@/components/auth/AuthLanguageControl";
+
+/**
+ * This deep-link route lives OUTSIDE the (auth) group, so every terminal branch hosts the
+ * auth-zone language control itself — positioned at the logical inline end so it mirrors
+ * under RTL. A language change re-renders in place: `token` and `email` stay in the URL.
+ */
+function InviteGate({ children }: { children: React.ReactNode }) {
+  return (
+    <div data-testid="invite-gate" className={styles.surface}>
+      {/* A flow row, not an overlay: the invite branches centre their own full-height
+          stages, and an absolutely-positioned control overlaps their headers at ≤360px. */}
+      <div className="flex justify-end px-4 pt-4">
+        <AuthLanguageControl />
+      </div>
+      {children}
+    </div>
+  );
+}
+
+export const dynamic = "force-dynamic";
+
+/**
+ * Deep-link target for invitation emails: `/accept-invite?token=…&email=…`, and
+ * B05 nudges: `/accept-invite?invite=<inviteId>` (signed-in, resolved by id).
+ *
+ * Two kinds of invite land here:
+ *   1. **Password-based (identity-svc `district_admin_invites`)** — staff
+ *      (district/school/sponsor admins) and school/NGO-provisioned GUARDIANS.
+ *      The recipient has no account yet, so we preview the invite from the token
+ *      alone and let them set a password to create/activate it (no prior
+ *      sign-in). A guardian invite then routes into the parent assessment.
+ *   2. **Family-svc collaboration** — an already-signed-in caregiver/teacher/
+ *      therapist accepting access to a learner. These match on the caller's
+ *      verified email, so we bounce through sign-in first.
+ *
+ * We probe identity-svc first: a recognised token is case (1); otherwise we fall
+ * back to the signed-in collaboration flow (2). Preview failures map through the
+ * shared invite-reason taxonomy (AIVO-DR-0021-C §02.5) so every terminal state
+ * renders the reason-mapped `InviteUnavailable` surface instead of leaking a
+ * raw HTTP status into the collaboration flow.
+ */
+export default async function AcceptInvitePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ token?: string; email?: string; invite?: string }>;
+}) {
+  const { token, email, invite } = await searchParams;
+  const user = await getCurrentUser();
+  const teamAccept = await getTranslations("team.accept");
+
+  // Case (1): password-based identity invite (staff or guardian). No prior auth.
+  // The identity-svc preview runs on the API server (it owns IDENTITY_SVC_URL).
+  if (token) {
+    const preview = await callServerLoader<Awaited<ReturnType<typeof previewIdentityInvite>>>(
+      "previewIdentityInvite",
+      { token },
+    ).catch(() => ({ ok: false as const }) as Awaited<ReturnType<typeof previewIdentityInvite>>);
+    if (preview.ok) {
+      if (user && user.email.toLowerCase() !== preview.invite.email.toLowerCase()) {
+        return (
+          <InviteGate>
+            <div data-testid="invite-wrong-account" className="mx-auto mt-12 w-full max-w-md rounded-panel border border-default bg-card p-8 text-start">
+              <h1 className="font-heading text-2xl font-bold text-ink">{teamAccept("wrongAccountTitle")}</h1>
+              <p className="mx-auto mt-3 max-w-sm text-base leading-relaxed text-muted">
+                {teamAccept("wrongAccountBody", {
+                  invited: preview.invite.email,
+                  current: user.email,
+                })}
+              </p>
+              <a href={`/signin?returnTo=${encodeURIComponent(`/accept-invite?token=${token}`)}`} className="mt-5 inline-flex h-12 items-center justify-center rounded-input bg-action px-5 font-extrabold text-white">
+                {teamAccept("wrongAccountCta")}
+              </a>
+            </div>
+          </InviteGate>
+        );
+      }
+      const isGuardian = preview.invite.role.toUpperCase() === "PARENT";
+      return (
+        <InviteGate>
+          <WelcomeAcceptForm
+            token={token}
+            email={preview.invite.email}
+            name={preview.invite.name}
+            role={preview.invite.role}
+            isGuardian={isGuardian}
+            orgName={preview.invite.districtName}
+            schoolName={preview.invite.schoolName}
+          />
+        </InviteGate>
+      );
+    }
+    const reason = inviteReasonFromPreview(preview.status, preview.code);
+    // "collaboration" (404 + NOT_IDENTITY_INVITE) is the explicit "this token
+    // belongs to family-svc" signal → the signed-in flow below. "invalid" also
+    // falls through today: the current identity-svc answers 400 for ANY token
+    // it doesn't recognise — including every valid family-svc collaboration
+    // token — so treating it as terminal would break collaboration deep links.
+    // Once identity-svc ships the NOT_IDENTITY_INVITE contract, "invalid" can
+    // join the terminal set. Every other reason (unknown/expired/consumed/
+    // revoked/rate_limited/server_error) is terminal for the identity invite
+    // and renders the reason-mapped state instead of misrouting (§02.5).
+    if (reason !== "collaboration" && reason !== "invalid") {
+      return (
+        <InviteGate>
+          <InviteUnavailable reason={reason} token={token} />
+        </InviteGate>
+      );
+    }
+  }
+
+  // Case (2): family-svc collaboration — requires a signed-in, email-verified
+  // invitee. Bounce through sign-in and return here.
+  if (!user) {
+    const qs = new URLSearchParams();
+    if (token) qs.set("token", token);
+    if (email) qs.set("email", email);
+    if (invite) qs.set("invite", invite);
+    const here = `/accept-invite${qs.toString() ? `?${qs.toString()}` : ""}`;
+    redirect(`/signin?returnTo=${encodeURIComponent(here)}`);
+  }
+
+  return (
+    <InviteGate>
+      <AcceptInviteClient
+        token={token ?? null}
+        inviteId={token ? null : (invite ?? null)}
+        inviteEmail={email ?? null}
+        currentEmail={user.email}
+        homeHref={roleHome(user.role)}
+      />
+    </InviteGate>
+  );
+}

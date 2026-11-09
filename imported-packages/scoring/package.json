@@ -1,0 +1,20 @@
+{
+  "name": "@aivo/scoring",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc -p tsconfig.test.json",
+    "test": "vitest run",
+    "schemes:generate": "node scripts/emit-grade-schemes.mjs",
+    "schemes:check": "node scripts/emit-grade-schemes.mjs --check"
+  },
+  "dependencies": {
+    "@aivo/aivo-intelligence-contracts": "workspace:*",
+    "@aivo/i18n-contract": "workspace:*"
+  },
+  "devDependencies": {}
+}

@@ -1,0 +1,83 @@
+{
+  "kind": "aivo.k12-subdomain-tags/1",
+  "subject": "engineering",
+  "tags": {
+    "ngss.eng.3-5.ets1-1": {
+      "subDomain": "defining-problems"
+    },
+    "ngss.eng.3-5.ets1-2": {
+      "subDomain": "developing-solutions"
+    },
+    "ngss.eng.3-5.ets1-3.iterate": {
+      "subDomain": "testing-optimizing"
+    },
+    "ngss.eng.3-5.ets1-3.test": {
+      "subDomain": "testing-optimizing"
+    },
+    "ngss.eng.3-5.notebook": {
+      "subDomain": "developing-solutions",
+      "needsReview": true
+    },
+    "ngss.eng.depth.4.compare-solutions": {
+      "subDomain": "developing-solutions"
+    },
+    "ngss.eng.depth.4.controlled-test": {
+      "subDomain": "testing-optimizing"
+    },
+    "ngss.eng.depth.4.failure-points": {
+      "subDomain": "testing-optimizing"
+    },
+    "ngss.eng.depth.5.communicate-solution": {
+      "subDomain": "developing-solutions"
+    },
+    "ngss.eng.depth.5.evidence-improve": {
+      "subDomain": "testing-optimizing"
+    },
+    "ngss.eng.depth.5.full-cycle": {
+      "subDomain": "testing-optimizing",
+      "needsReview": true
+    },
+    "ngss.engineering.1.ets1": {
+      "subDomain": "developing-solutions"
+    },
+    "ngss.engineering.2.ets1": {
+      "subDomain": "testing-optimizing"
+    },
+    "ngss.engineering.k.ets1": {
+      "subDomain": "defining-problems"
+    },
+    "ngss.hs-ets1-1.stem": {
+      "subDomain": "defining-problems"
+    },
+    "ngss.hs-ets1-2.stem": {
+      "subDomain": "testing-optimizing",
+      "needsReview": true
+    },
+    "ngss.hs-ets1-3.stem": {
+      "subDomain": "developing-solutions"
+    },
+    "ngss.hs-ets1-4.stem": {
+      "subDomain": "developing-solutions"
+    },
+    "ngss.ms-ets1-1": {
+      "subDomain": "defining-problems"
+    },
+    "ngss.ms-ets1-2": {
+      "subDomain": "developing-solutions"
+    },
+    "ngss.ms-ets1-3": {
+      "subDomain": "testing-optimizing"
+    },
+    "ngss.ms-ets1-4": {
+      "subDomain": "testing-optimizing"
+    },
+    "ngss.stem.capstone": {
+      "subDomain": "testing-optimizing",
+      "needsReview": true
+    },
+    "prek.stem-engineering.build-test": {
+      "subDomain": "developing-solutions",
+      "needsReview": true
+    }
+  }
+}

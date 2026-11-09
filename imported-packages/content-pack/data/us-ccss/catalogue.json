@@ -1,0 +1,157 @@
+{
+ "country": "US",
+ "framework": "US-CCSS",
+ "source": "Common Core State Standards (2010) — hand-authored ELA starter skills. The K-8 Math + ELA standards themselves are machine-imported (catalogue.imported.json via services/curriculum-svc/scripts/import_ccss.py); the math seed skills moved there (same ids, official text).",
+ "districts": [
+  {
+   "id": "mn-stpaul-public-schools",
+   "name": "Saint Paul Public Schools",
+   "state": "MN",
+   "region": "MN",
+   "zipCodes": [
+    "55101",
+    "55102",
+    "55103",
+    "55104",
+    "55105",
+    "55106",
+    "55107",
+    "55108",
+    "55114",
+    "55116",
+    "55117",
+    "55119",
+    "55130"
+   ]
+  },
+  {
+   "id": "wa-tacoma-public-schools",
+   "name": "Tacoma Public Schools",
+   "state": "WA",
+   "region": "WA",
+   "zipCodes": [
+    "98402",
+    "98403",
+    "98404",
+    "98405",
+    "98406",
+    "98407",
+    "98408",
+    "98409",
+    "98418",
+    "98421",
+    "98422",
+    "98444",
+    "98445"
+   ]
+  }
+ ],
+ "skills": [
+  {
+   "id": "ccss.ela.k.rf.1",
+   "subject": "ela",
+   "gradeBand": "K",
+   "label": "Print concepts",
+   "summary": "Demonstrate understanding of the organization and basic features of print.",
+   "prerequisites": [],
+   "source": "CCSS ELA K.RF.1"
+  },
+  {
+   "id": "ccss.ela.k.rf.2",
+   "subject": "ela",
+   "gradeBand": "K",
+   "label": "Phonological awareness",
+   "summary": "Demonstrate understanding of spoken words, syllables, and sounds.",
+   "prerequisites": [
+    "ccss.ela.k.rf.1"
+   ],
+   "source": "CCSS ELA K.RF.2"
+  },
+  {
+   "id": "ccss.ela.k.rf.3",
+   "subject": "ela",
+   "gradeBand": "K",
+   "label": "Phonics and word recognition",
+   "summary": "Know and apply grade-level phonics and word-analysis skills in decoding words.",
+   "prerequisites": [
+    "ccss.ela.k.rf.2"
+   ],
+   "source": "CCSS ELA K.RF.3"
+  },
+  {
+   "id": "ccss.ela.k.rf.4",
+   "subject": "ela",
+   "gradeBand": "K",
+   "label": "Read with sufficient accuracy and fluency",
+   "summary": "Read emergent-reader texts with purpose and understanding.",
+   "prerequisites": [
+    "ccss.ela.k.rf.3"
+   ],
+   "source": "CCSS ELA K.RF.4"
+  }
+ ],
+ "contentPacks": [
+  {
+   "id": "mn-stpaul-k-math-fall-2026",
+   "title": "Saint Paul K Math Fall 2026",
+   "subject": "math",
+   "gradeBand": "K",
+   "districtIds": [
+    "mn-stpaul-public-schools"
+   ],
+   "skillIds": [
+    "ccss.math.k.cc.a.1",
+    "ccss.math.k.cc.a.2",
+    "ccss.math.k.cc.a.3",
+    "ccss.math.k.cc.b.4"
+   ],
+   "frameworkCode": "US-CCSS"
+  },
+  {
+   "id": "mn-stpaul-k-ela-fall-2026",
+   "title": "Saint Paul K ELA Fall 2026",
+   "subject": "ela",
+   "gradeBand": "K",
+   "districtIds": [
+    "mn-stpaul-public-schools"
+   ],
+   "skillIds": [
+    "ccss.ela.k.rf.1",
+    "ccss.ela.k.rf.2",
+    "ccss.ela.k.rf.3",
+    "ccss.ela.k.rf.4"
+   ],
+   "frameworkCode": "US-CCSS"
+  },
+  {
+   "id": "wa-tacoma-k-math-fall-2026",
+   "title": "Tacoma K Math Fall 2026",
+   "subject": "math",
+   "gradeBand": "K",
+   "districtIds": [
+    "wa-tacoma-public-schools"
+   ],
+   "skillIds": [
+    "ccss.math.k.cc.a.1",
+    "ccss.math.k.cc.a.2",
+    "ccss.math.k.cc.b.4"
+   ],
+   "frameworkCode": "US-CCSS"
+  },
+  {
+   "id": "wa-tacoma-k-ela-fall-2026",
+   "title": "Tacoma K ELA Fall 2026",
+   "subject": "ela",
+   "gradeBand": "K",
+   "districtIds": [
+    "wa-tacoma-public-schools"
+   ],
+   "skillIds": [
+    "ccss.ela.k.rf.1",
+    "ccss.ela.k.rf.2",
+    "ccss.ela.k.rf.3"
+   ],
+   "frameworkCode": "US-CCSS"
+  }
+ ]
+}

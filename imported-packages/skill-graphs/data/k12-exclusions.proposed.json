@@ -1,0 +1,5 @@
+{
+  "kind": "aivo.k12-exclusions-proposed/1",
+  "note": "Exclusions PROPOSED by the seeding pipeline (phase K12-0). Only the owner moves an exclusion into k12-exclusions.approved.json; nothing in the repo tooling writes that file. The coverage report counts approved exclusions separately and never counts them as complete; proposed exclusions are listed for visibility only and still count as incomplete.",
+  "exclusions": []
+}

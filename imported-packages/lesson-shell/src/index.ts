@@ -1,0 +1,72 @@
+export * from "./types.js";
+export * from "./domain-tasks.js";
+export * from "./whole-learner/schemas.js";
+export * from "./whole-learner/rules.js";
+export * from "./tutor-tiles.js";
+// Explainer contract (ADR 0017): the platform-neutral pre-lesson preview
+// types ride along so clients keep a single lesson-runtime import surface.
+export type {
+  ExplainerEventType,
+  ExplainerPlaybackState,
+  ExplainerStatus,
+  LessonExplainerDescriptor,
+} from "@aivo/lesson-media";
+export { EXPLAINER_EVENT_TYPES, EXPLAINER_SCHEMA_VERSION } from "@aivo/lesson-media";
+export * from "./registry.js";
+export * from "./agent-status.js";
+export * from "./agent-structural.js";
+export * from "./adaptation.js";
+export * from "./select.js";
+export * from "./compose.js";
+export * from "./score.js";
+export * from "./machine.js";
+export * from "./reteach.js";
+export * from "./adaptive-insertion.js";
+export * from "./summary.js";
+export * from "./scene-steps.js";
+export * from "./answer-key.js";
+export * from "./practice-evidence.js";
+export * from "./progress-evidence.js";
+export * from "./answer-receipt.js";
+// task-support@v1: word problems, sentence construction, tense/time and
+// cross-subject task-understanding support with per-dimension evidence.
+export * from "./task-support/index.js";
+// C03: the scene client/server contract rides along on the lesson-runtime
+// import surface, so a service that grades scenes (learning-svc) and a
+// client that renders them need one dependency, not two.
+export {
+  DEFAULT_CODE_GRID,
+  codeGridOf,
+  evaluateSceneAnswer,
+  isCodePlan,
+  shortestCodePlan,
+  simulateCodePlan,
+  type CodeDirection,
+  type CodeGrid,
+  type SceneResponse,
+  type SceneVerdict,
+} from "@aivo/content-pack/scene-answer";
+export {
+  SCENE_SERVER_HELD_ANSWER_FIELDS,
+  SCENE_SERVER_HELD_COPY_FIELDS,
+  SCENE_VISIBLE_TARGETS,
+  projectSceneAnswerForClient,
+  projectSceneForClient,
+  sceneKeyPaths,
+  type ClientBandActivity,
+  type ClientSceneAnswer,
+  type ClientSceneAnswerKind,
+  type ClientSceneSpec,
+  type SceneProjectionOptions,
+  type SceneServerHeldCopyField,
+} from "@aivo/content-pack/scene-client";
+export type { SceneAnswer, SceneSpec } from "@aivo/content-pack/scene-spec";
+export * from "./homework-journey.js";
+export { getTemplatesForTutor, getAllTemplates, getTemplateById, HOMEWORK_TEMPLATE } from "./templates/index.js";
+
+export * from "./support-wire.js";
+export * from "./oversight-wire.js";
+export * from "./templates/explanation-extensions.js";
+export * from "./workbench/index.js";
+export * from "./bidi.js";
+export * from "./science/index.js";

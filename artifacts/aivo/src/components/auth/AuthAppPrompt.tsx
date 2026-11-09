@@ -1,0 +1,28 @@
+import * as React from "react";
+import { getTranslations } from "next-intl/server";
+import { resolveAppStoreLinks } from "@/lib/app-stores";
+import { AuthAppDownloadPrompt } from "@/components/marketing/app-download/AuthAppDownloadPrompt";
+import { appDownloadLabels } from "@/components/marketing/app-download/labels";
+import { AuthAppPromptGate } from "./AuthAppPromptGate";
+
+/**
+ * The auth zone's single app-download mount.
+ *
+ * Server component: resolves the verified store links once per request
+ * (server-only env read, fail-closed validation) and hands the localized,
+ * serializable module to the client route gate. Mounted ONCE from
+ * app/(auth)/layout.tsx — and mirrored by the one auth-styled route that
+ * lives outside the group (/invite/[token]) — so the legacy AuthShell and the
+ * Clerk AuthScreenShell share the identical module. Returns null when no
+ * store is live, leaving the layout exactly as it was.
+ */
+export async function AuthAppPrompt() {
+  const links = resolveAppStoreLinks();
+  if (links.length === 0) return null;
+  const [t, ta] = await Promise.all([getTranslations("auth.appPrompt"), getTranslations("marketing.appDownload")]);
+  return (
+    <AuthAppPromptGate>
+      <AuthAppDownloadPrompt links={links} title={t("title")} subtitle={t("subtitle")} labels={appDownloadLabels(ta)} />
+    </AuthAppPromptGate>
+  );
+}

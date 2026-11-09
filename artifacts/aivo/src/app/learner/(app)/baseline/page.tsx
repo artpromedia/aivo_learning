@@ -1,0 +1,33 @@
+import { redirect } from "next/navigation";
+import { getCurrentUser } from "@/lib/auth/session";
+import { LearnerBaselineClient } from "./LearnerBaselineClient";
+
+/**
+ * /learner/baseline — the learner-side entry to the baseline warm-up (design
+ * handoff README §2; `Baseline Warm-up.dc.html`). The `baseline_required`
+ * lesson gate points here so a signed-in learner runs the warm-up inside
+ * their own shell; /onboarding/baseline-adaptive stays as-is for parents
+ * (that whole route group is role-gated to them).
+ *
+ * The shared runner reads `learnerId`/`name` from the URL, so this server
+ * component canonicalizes both from the learner session — the same sourcing
+ * as the sibling learner pages (`user.id`), which means a learner can only
+ * ever run their own warm-up and the copy greets them by their own first
+ * name, never the parent-flow "your child" default.
+ */
+export default async function LearnerBaselinePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ learnerId?: string; name?: string }>;
+}) {
+  const user = await getCurrentUser();
+  if (!user) redirect("/signin");
+  const { learnerId, name } = await searchParams;
+  if (learnerId !== user.id || !name) {
+    const firstName = user.name.split(" ")[0] || user.name;
+    redirect(
+      `/learner/baseline?learnerId=${encodeURIComponent(user.id)}&name=${encodeURIComponent(firstName)}`,
+    );
+  }
+  return <LearnerBaselineClient />;
+}

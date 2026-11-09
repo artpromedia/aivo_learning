@@ -1,0 +1,43 @@
+import { chromium } from "playwright";
+import fs from "node:fs";
+import assert from "node:assert/strict";
+const browser = await chromium.launch({executablePath:"/repl/tools/bin/chromium",headless:true,args:["--no-sandbox"]});
+const page = await browser.newPage({viewport:{width:1280,height:800}});
+const errors = [];
+page.on("pageerror",err=>errors.push(err.message));
+fs.mkdirSync("generated-artifacts/browser",{recursive:true});
+const routes = process.argv.includes("--interactions-only") ? [] : ["/","/families","/institutions","/families/pricing","/blog","/signin","/parent"];
+for (const route of routes) {
+  const start=errors.length;
+  await page.goto("http://localhost:80"+route,{waitUntil:"networkidle",timeout:60000});
+  await page.waitForTimeout(1000);
+  console.log(JSON.stringify({route,url:page.url(),title:await page.title(),h1:await page.locator("h1").allTextContents(),body:(await page.locator("body").innerText()).slice(0,450),errors:errors.slice(start)}));
+  assert.ok((await page.locator("h1").allTextContents()).length, `Missing page heading on ${route}`);
+  await page.screenshot({path:`generated-artifacts/browser/${route.replaceAll("/","_")||"home"}.png`});
+}
+// Actual client-side navigation and form submission, not just direct URLs.
+await page.goto("http://localhost:80/",{waitUntil:"networkidle"});
+await page.getByRole("link",{name:"Log in",exact:true}).first().click();
+await page.waitForURL("**/signin");
+await page.getByRole("heading",{name:"Welcome back"}).waitFor();
+await page.getByRole("button",{name:"Teacher",exact:true}).click();
+await page.getByRole("button",{name:"Sign in as Teacher",exact:true}).waitFor();
+await page.getByLabel("Email",{exact:true}).fill("migration-test@example.invalid");
+await page.getByLabel("Password",{exact:true}).fill("not-a-real-password");
+await page.getByRole("button",{name:"Sign in as Teacher",exact:true}).click();
+await page.waitForURL("**/*identity_unconfigured*");
+await page.getByRole("heading",{name:"Welcome back"}).waitFor();
+assert.match(await page.locator("body").innerText(),/not configured|unavailable|try again|not available/i);
+console.log("Client navigation, role switching, and honest sign-in error passed.");
+await page.goto("http://localhost:80/blog",{waitUntil:"networkidle"});
+const firstPost = page.locator('a[href^="/blog/"]').first();
+await firstPost.click();
+await page.waitForURL("**/blog/*");
+await page.locator("h1").waitFor();
+console.log("Blog detail navigation passed:", await page.locator("h1").innerText());
+await page.setViewportSize({width:390,height:844});
+await page.goto("http://localhost:80/",{waitUntil:"networkidle",timeout:60000});
+console.log(JSON.stringify({mobileOverflow:await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth)}));
+await page.screenshot({path:"generated-artifacts/browser/mobile.png"});
+await browser.close();
+if (errors.length) process.exitCode=1;

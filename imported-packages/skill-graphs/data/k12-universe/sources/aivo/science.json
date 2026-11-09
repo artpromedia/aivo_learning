@@ -1,0 +1,416 @@
+{
+  "kind": "aivo.k12-universe-source/1",
+  "subject": "science",
+  "entries": [
+    {
+      "id": "u.science.aivo.science-practices.prek.explore-with-senses",
+      "subDomain": "science-practices",
+      "grade": "PreK",
+      "descriptor": "Explore a safe material with eyes, hands and ears, then place it in the matching tray for rough or smooth"
+    },
+    {
+      "id": "u.science.aivo.science-practices.prek.pick-what-to-explore",
+      "subDomain": "science-practices",
+      "grade": "PreK",
+      "descriptor": "Show what to find out next by reaching for, pointing to or picking up one of two offered objects to explore"
+    },
+    {
+      "id": "u.science.aivo.science-practices.prek.compare-side-by-side",
+      "subDomain": "science-practices",
+      "grade": "PreK",
+      "descriptor": "Compare two familiar objects by holding or standing them side by side and point to the bigger or longer one"
+    },
+    {
+      "id": "u.science.aivo.science-practices.prek.show-what-happened",
+      "subDomain": "science-practices",
+      "grade": "PreK",
+      "descriptor": "Show a partner what happened after an action, such as pointing to the spilled water or the ball that rolled"
+    },
+    {
+      "id": "u.science.aivo.science-practices.k.ask-with-question-card",
+      "subDomain": "science-practices",
+      "grade": "K",
+      "descriptor": "Ask a question about an object or event by pointing to a question picture card, signing or saying it during exploration"
+    },
+    {
+      "id": "u.science.aivo.science-practices.k.record-two-features",
+      "subDomain": "science-practices",
+      "grade": "K",
+      "descriptor": "Observe one object closely with a hand lens and record two features by drawing or placing picture labels"
+    },
+    {
+      "id": "u.science.aivo.science-practices.k.measure-with-cubes",
+      "subDomain": "science-practices",
+      "grade": "K",
+      "descriptor": "Measure how long an object is by lining up snap cubes end to end and show the count with cubes or a number card"
+    },
+    {
+      "id": "u.science.aivo.science-practices.k.point-to-evidence",
+      "subDomain": "science-practices",
+      "grade": "K",
+      "descriptor": "Answer 'how do you know' by pointing to the object, picture or drawing that shows what was observed"
+    },
+    {
+      "id": "u.science.aivo.science-practices.1.sort-testable-questions",
+      "subDomain": "science-practices",
+      "grade": "1",
+      "descriptor": "Sort question cards into ones the class can answer by observing or trying, and ones that need a book or an adult"
+    },
+    {
+      "id": "u.science.aivo.science-practices.1.chart-change-over-time",
+      "subDomain": "science-practices",
+      "grade": "1",
+      "descriptor": "Observe the same object or spot at two different times and mark what changed and what stayed the same on a two-column chart"
+    },
+    {
+      "id": "u.science.aivo.science-practices.1.measure-nonstandard-units",
+      "subDomain": "science-practices",
+      "grade": "1",
+      "descriptor": "Measure an object with nonstandard units such as paper clips, record the count, and repeat to check it comes out the same"
+    },
+    {
+      "id": "u.science.aivo.science-practices.1.model-a-real-thing",
+      "subDomain": "science-practices",
+      "grade": "1",
+      "descriptor": "Build or draw a simple model of a real thing, such as a classroom map, and point out what each part stands for"
+    },
+    {
+      "id": "u.science.aivo.science-practices.2.keep-science-notebook",
+      "subDomain": "science-practices",
+      "grade": "2",
+      "descriptor": "Record observations of an investigation in a picture-and-word science notebook entry a partner can understand"
+    },
+    {
+      "id": "u.science.aivo.science-practices.2.measure-in-centimeters",
+      "subDomain": "science-practices",
+      "grade": "2",
+      "descriptor": "Measure length in centimeters with a ruler, record each measurement in a table, and compare across objects"
+    },
+    {
+      "id": "u.science.aivo.science-practices.2.compare-model-to-real",
+      "subDomain": "science-practices",
+      "grade": "2",
+      "descriptor": "Compare a model with the real thing it represents and mark one way it matches and one way it differs"
+    },
+    {
+      "id": "u.science.aivo.science-practices.2.claim-with-one-support",
+      "subDomain": "science-practices",
+      "grade": "2",
+      "descriptor": "State a claim about what happened in a test and point to the recorded observation or count that supports it"
+    },
+    {
+      "id": "u.science.aivo.science-practices.3.frame-testable-question",
+      "subDomain": "science-practices",
+      "grade": "3",
+      "descriptor": "Turn a wondering into a testable question by naming the one thing to change and the one thing to observe"
+    },
+    {
+      "id": "u.science.aivo.science-practices.3.graph-collected-data",
+      "subDomain": "science-practices",
+      "grade": "3",
+      "descriptor": "Collect repeated measurements in a labeled data table and make a bar graph that shows the results"
+    },
+    {
+      "id": "u.science.aivo.science-practices.3.predict-with-model",
+      "subDomain": "science-practices",
+      "grade": "3",
+      "descriptor": "Use a diagram or physical model to predict what happens next, then test and mark whether the prediction held"
+    },
+    {
+      "id": "u.science.aivo.science-practices.3.claim-because-evidence",
+      "subDomain": "science-practices",
+      "grade": "3",
+      "descriptor": "Write or state a claim with 'because', citing one piece of recorded data as the evidence"
+    },
+    {
+      "id": "u.science.aivo.science-practices.4.plan-a-fair-test",
+      "subDomain": "science-practices",
+      "grade": "4",
+      "descriptor": "Plan a fair test by keeping all conditions the same except the one variable being changed, and list those conditions"
+    },
+    {
+      "id": "u.science.aivo.science-practices.4.choose-tools-and-units",
+      "subDomain": "science-practices",
+      "grade": "4",
+      "descriptor": "Choose the right tool and unit to measure mass, volume, length or temperature and record each value with its unit"
+    },
+    {
+      "id": "u.science.aivo.science-practices.4.revise-a-model",
+      "subDomain": "science-practices",
+      "grade": "4",
+      "descriptor": "Revise a drawn model after new observations and label what changed in it and why"
+    },
+    {
+      "id": "u.science.aivo.science-practices.4.weigh-a-classmates-claim",
+      "subDomain": "science-practices",
+      "grade": "4",
+      "descriptor": "Explain how specific evidence from a data table supports or does not support a classmate's claim"
+    },
+    {
+      "id": "u.science.aivo.science-practices.5.name-the-variables",
+      "subDomain": "science-practices",
+      "grade": "5",
+      "descriptor": "Identify the independent and dependent variables in a planned investigation and state what will be kept constant"
+    },
+    {
+      "id": "u.science.aivo.science-practices.5.average-repeated-trials",
+      "subDomain": "science-practices",
+      "grade": "5",
+      "descriptor": "Average repeated trials to smooth out small measurement differences and plot the averages on a graph"
+    },
+    {
+      "id": "u.science.aivo.science-practices.5.model-unseen-process",
+      "subDomain": "science-practices",
+      "grade": "5",
+      "descriptor": "Create a model of a process that cannot be watched directly, such as the water cycle, and trace a full path through it"
+    },
+    {
+      "id": "u.science.aivo.science-practices.5.claim-evidence-reasoning",
+      "subDomain": "science-practices",
+      "grade": "5",
+      "descriptor": "Write a claim-evidence-reasoning paragraph that links data from an investigation to a science idea"
+    },
+    {
+      "id": "u.science.aivo.science-practices.6.refine-to-measurable",
+      "subDomain": "science-practices",
+      "grade": "6",
+      "descriptor": "Refine a research question so it names measurable quantities and a relationship that data could show"
+    },
+    {
+      "id": "u.science.aivo.science-practices.6.compute-from-data",
+      "subDomain": "science-practices",
+      "grade": "6",
+      "descriptor": "Organize collected data in a table or spreadsheet and compute totals, differences or rates that answer the question"
+    },
+    {
+      "id": "u.science.aivo.science-practices.6.model-system-parts",
+      "subDomain": "science-practices",
+      "grade": "6",
+      "descriptor": "Develop a model that identifies the inputs, outputs and parts of a system and use it to explain how the parts interact"
+    },
+    {
+      "id": "u.science.aivo.science-practices.6.sort-evidence-from-opinion",
+      "subDomain": "science-practices",
+      "grade": "6",
+      "descriptor": "Distinguish evidence from opinion and inference when evaluating a science claim in a short article"
+    },
+    {
+      "id": "u.science.aivo.science-practices.7.justify-trials-and-controls",
+      "subDomain": "science-practices",
+      "grade": "7",
+      "descriptor": "Design an investigation that controls variables, states how many trials are needed and justifies that number"
+    },
+    {
+      "id": "u.science.aivo.science-practices.7.find-patterns-and-error",
+      "subDomain": "science-practices",
+      "grade": "7",
+      "descriptor": "Identify patterns, outliers and likely sources of error in a data set and describe how the error could change the conclusion"
+    },
+    {
+      "id": "u.science.aivo.science-practices.7.test-model-limits",
+      "subDomain": "science-practices",
+      "grade": "7",
+      "descriptor": "Test a model against new data and describe what the model predicts well and where it breaks down"
+    },
+    {
+      "id": "u.science.aivo.science-practices.7.argue-with-counterargument",
+      "subDomain": "science-practices",
+      "grade": "7",
+      "descriptor": "Construct a written argument that uses at least two pieces of evidence and answers one counterargument"
+    },
+    {
+      "id": "u.science.aivo.science-practices.8.question-to-decide",
+      "subDomain": "science-practices",
+      "grade": "8",
+      "descriptor": "Generate questions about a phenomenon, then pick the one whose answer would best decide between two explanations"
+    },
+    {
+      "id": "u.science.aivo.science-practices.8.read-relationships-from-graphs",
+      "subDomain": "science-practices",
+      "grade": "8",
+      "descriptor": "Use graphs of collected data to decide whether a relationship is linear and estimate a value between measured points"
+    },
+    {
+      "id": "u.science.aivo.science-practices.8.compare-competing-models",
+      "subDomain": "science-practices",
+      "grade": "8",
+      "descriptor": "Compare two competing models of the same phenomenon and argue from evidence which one explains more observations"
+    },
+    {
+      "id": "u.science.aivo.science-practices.8.evaluate-published-claims",
+      "subDomain": "science-practices",
+      "grade": "8",
+      "descriptor": "Evaluate the strength of evidence behind a claim in an article by checking sample size, controls and whether results repeat"
+    },
+    {
+      "id": "u.science.aivo.physical-science.prek.push-pull-and-watch",
+      "subDomain": "physical-science",
+      "grade": "PreK",
+      "descriptor": "Push, pull, roll and drop safe objects and point to or place a card for what the object did, such as rolled or stopped"
+    },
+    {
+      "id": "u.science.aivo.physical-science.prek.sort-by-feel",
+      "subDomain": "physical-science",
+      "grade": "PreK",
+      "descriptor": "Sort everyday materials into bins by how they feel, such as hard or soft, placing every item"
+    },
+    {
+      "id": "u.science.aivo.physical-science.prek.explore-light-and-dark",
+      "subDomain": "physical-science",
+      "grade": "PreK",
+      "descriptor": "Explore light by covering and uncovering a flashlight beam and point to where the light lands or where a shadow appears"
+    },
+    {
+      "id": "u.science.aivo.life-science.prek.tend-a-plant",
+      "subDomain": "life-science",
+      "grade": "PreK",
+      "descriptor": "Help water a classroom plant and point to its leaf, stem or flower when each part is named"
+    },
+    {
+      "id": "u.science.aivo.life-science.prek.match-animal-families",
+      "subDomain": "life-science",
+      "grade": "PreK",
+      "descriptor": "Match pictures of animal parents to their babies, such as dog to puppy, from a small mixed set"
+    },
+    {
+      "id": "u.science.aivo.life-science.prek.sort-living-not-living",
+      "subDomain": "life-science",
+      "grade": "PreK",
+      "descriptor": "Sort picture cards into living and not-living groups, such as a bird versus a rock, with every card placed"
+    },
+    {
+      "id": "u.science.aivo.earth-space-science.prek.explore-earth-materials",
+      "subDomain": "earth-space-science",
+      "grade": "PreK",
+      "descriptor": "Explore water, sand and rocks at a sensory table and place each material in its matching picture bin at cleanup"
+    },
+    {
+      "id": "u.science.aivo.earth-space-science.prek.match-weather-card",
+      "subDomain": "earth-space-science",
+      "grade": "PreK",
+      "descriptor": "Match today's weather to a picture card, such as sunny, rainy or snowy, after looking out the window"
+    },
+    {
+      "id": "u.science.aivo.earth-space-science.prek.find-sun-and-moon",
+      "subDomain": "earth-space-science",
+      "grade": "PreK",
+      "descriptor": "Point to the sun or moon in the sky or in a picture when it is named during day-and-night talk"
+    }
+  ],
+  "gaps": [
+    {
+      "subDomain": "physical-science",
+      "grades": [
+        "K",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
+    },
+    {
+      "subDomain": "life-science",
+      "grades": [
+        "K",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
+    },
+    {
+      "subDomain": "earth-space-science",
+      "grades": [
+        "K",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
+    },
+    {
+      "subDomain": "engineering-in-science",
+      "grades": [
+        "K",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
+    },
+    {
+      "subDomain": "biology",
+      "grades": [
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
+    },
+    {
+      "subDomain": "chemistry",
+      "grades": [
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
+    },
+    {
+      "subDomain": "physics",
+      "grades": [
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
+    },
+    {
+      "subDomain": "earth-space-hs",
+      "grades": [
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
+    },
+    {
+      "subDomain": "environmental-science",
+      "grades": [
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "reason": "band-level framework codes are placed at the band-start grade; per-grade placement across the band is the K12-2 scope-and-sequence decision"
+    }
+  ]
+}

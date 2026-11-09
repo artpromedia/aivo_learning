@@ -1,0 +1,930 @@
+/**
+ * Adaptive Lesson Shell client, the API layer for the structured lesson
+ * experience at /learner/stage/[tutorId] and /learner/homework.
+ *
+ * Transport follows the platform's F-10 "real local fallback" pattern
+ * (see listTutorsForLearner): try learning-svc through the BFF proxy first;
+ * when that service is unconfigured/unreachable (the self-contained PGlite
+ * topology, local dev, e2e) fall back to the in-process first-party routes
+ * under /api/lesson-shell/*, the SAME engine, never a fixture.
+ */
+import type { ClientCapabilities } from "@aivo/lesson-shell/client";
+import type {
+  AnswerRequest,
+  AnswerResponse,
+  LessonExplainerDescriptor,
+  PrepareLessonResponse,
+  ResponseMethod,
+  ClientShellEventType,
+  SessionSummary,
+  TaskBinding,
+  TaskDraftRequest,
+  TaskSupportRequest,
+  TaskSupportResumeState,
+  TutorShellDefinition,
+} from "@aivo/lesson-shell/client";
+import type { Result } from "@/lib/contracts/types";
+// Type-only import (erased at runtime): the closed profile-state vocabulary
+// lives beside the readiness adapters so pure modules and tests can share
+// it without pulling this transport module in.
+import type { AgentProfileState } from "@/lib/lesson-shell/readiness";
+import { apiUrl, authHeaders } from "./wire/base";
+import { fetchWithDeadline, READ_TIMEOUT_MS, timeoutError } from "./wire/timeout";
+
+/**
+ * The documented setup-degrade codes: "the service is simply not configured
+ * or reachable here", never a real decline. Exported so the sibling dual
+ * transports that face OTHER services (lib/api/learner-preferences.ts against
+ * the assessment BFF) share this ONE definition instead of re-deciding which
+ * failures mean the local mirror should answer.
+ */
+export const SETUP_CODES = new Set(["SERVICE_UNCONFIGURED", "SERVICE_UNREACHABLE", "SVC_502", "SVC_503"]);
+
+/**
+ * The subset of SETUP_CODES that means "the service exists here but THIS
+ * response was lost" (the BFF proxy's own 502 when `fetch(learning-svc)`
+ * throws, or an upstream 502/503) as opposed to "not configured here"
+ * (`SERVICE_UNCONFIGURED`, where the local mirror IS the authority).
+ */
+export const TRANSIENT_SETUP_CODES = new Set(["SERVICE_UNREACHABLE", "SVC_502", "SVC_503"]);
+
+/**
+ * What the local mirror answers for a resource it never owned: the envelope
+ * refusal of every first-party route (`fail("NOT_FOUND", …, 404)`) or a
+ * bare 404 (no such local route). D01 §1 (C04 contract): a lost response on
+ * a learning-svc session must stay the lost response it is.
+ */
+const FALLBACK_NOT_OWNED_CODES = new Set(["NOT_FOUND", "SVC_404"]);
+
+function err<T>(code: string, message: string): Result<T> {
+  return { status: "error", error: { code, message, ref: `AIVO-LESSON-${code}` } };
+}
+
+/**
+ * Raw JSON call helper that tolerates both envelope and bare payloads.
+ *
+ * Exported for the sibling learner clients (lib/api/learner-home.ts) so the
+ * envelope/bare tolerance and the error mapping have ONE definition.
+ * `refTag` only names the surface in the support-correlation ref.
+ */
+export async function jsonCall<T>(
+  path: string,
+  body?: unknown,
+  method?: string,
+  refTag = "LESSON",
+  expectedStatus?: number | "classify",
+): Promise<Result<T>> {
+  const resolvedMethod = method ?? (body === undefined ? "GET" : "POST");
+  const init: RequestInit = {
+    method: resolvedMethod,
+    headers: {
+      accept: "application/json",
+      ...(body === undefined ? {} : { "content-type": "application/json" }),
+      ...authHeaders(),
+    },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+  };
+  const networkError: Result<T> = {
+    status: "error",
+    error: { code: "NETWORK", message: "Network error", ref: `AIVO-${refTag}-NETWORK` },
+  };
+  let res: Response;
+  if (resolvedMethod === "GET") {
+    // Reads get the F02 deadline + one retry on a lost request (dual() owns
+    // the 502/503 → mirror decision). Writes keep their exact failure shape:
+    // the lesson outbox classifies NETWORK and owns write retry.
+    const outcome = await fetchWithDeadline(apiUrl(path), init, { timeoutMs: READ_TIMEOUT_MS, retry: true, retryOnStatus: false });
+    if (outcome.kind === "timeout") return { status: "error", error: timeoutError() };
+    if (outcome.kind !== "response") return networkError;
+    res = outcome.res;
+  } else {
+    try {
+      res = await fetch(apiUrl(path), init);
+    } catch {
+      return networkError;
+    }
+  }
+  const payload = (await res.json().catch(() => null)) as Record<string, unknown> | null;
+  if (((typeof expectedStatus === "number" && res.status !== expectedStatus) || (expectedStatus === "classify" && !res.ok)) && payload?.status !== "error") {
+    return { status: "error", error: { code: `SVC_${res.status}`, message: `Request failed (${res.status})`, ref: `AIVO-${refTag}-${res.status}`, details: payload ?? undefined } };
+  }
+  if (payload && (payload.status === "success" || payload.status === "error")) {
+    if (expectedStatus !== undefined && payload.status === "error" && payload.error && typeof payload.error === "object") {
+      const error = payload.error as Result<T>["error"];
+      if (error) return { status: "error", error: { ...error, details: { ...error.details, httpStatus: res.status } } };
+    }
+    return payload as unknown as Result<T>;
+  }
+  if (!res.ok) {
+    const message =
+      (typeof payload?.error === "string" && payload.error) ||
+      (typeof (payload?.error as { message?: string })?.message === "string" &&
+        (payload!.error as { message: string }).message) ||
+      `Request failed (${res.status})`;
+    return {
+      status: "error",
+      error: { code: `SVC_${res.status}`, message, ref: `AIVO-${refTag}-${res.status}`, details: payload ?? undefined },
+    };
+  }
+  return { status: "success", data: payload as T };
+}
+
+/**
+ * The typed refusal code a service body carries (`{ code }` or the
+ * learning-experience envelope `{ error: { code } }`), or null for an
+ * untyped/infrastructure body. Exported for the sibling dual transports.
+ */
+export function typedServiceRefusalCode(details: unknown): string | null {
+  if (!details || typeof details !== "object") return null;
+  const d = details as { code?: unknown; error?: unknown; status?: unknown };
+  if (d.status === "error") return null; // the BFF's own envelope (SERVICE_UNCONFIGURED/UNREACHABLE)
+  if (typeof d.code === "string" && d.code.length > 0) return d.code;
+  const inner = d.error as { code?: unknown } | null;
+  if (inner && typeof inner === "object" && typeof inner.code === "string" && inner.code.length > 0) return inner.code;
+  return null;
+}
+
+/**
+ * Try the learning-svc BFF route; on setup-degrade run the local route.
+ *
+ * Exported so the other learning-svc-backed learner clients (lib/api/
+ * learner-home.ts) share ONE definition of "which failures mean the service
+ * is simply not configured here". A real 4xx/409 is surfaced, never retried
+ * locally: the two route trees answer the same contract, so a decline from
+ * one is a decline.
+ *
+ * D01 §1 (C04): when the service is configured but the response was LOST
+ * (`TRANSIENT_SETUP_CODES`) and the local mirror answers "not found" for
+ * what the call names (a learning-svc session it never owned, a summary it
+ * never stored), the caller gets the PRIMARY's transient back — with the
+ * mirror's refusal under `details.fallback` for the operator diagnostic —
+ * never the mirror's 404. A transient is retryable with the same attempt
+ * key (the server replays the receipt it may well have committed); a 404
+ * would read as a definitive refusal and send the learner out of the
+ * lesson. Under `SERVICE_UNCONFIGURED` the mirror is the authority and its
+ * answer stands, 404 included.
+ */
+export async function dual<T>(svcPath: string, localPath: string, body?: unknown, method?: string, expectedStatus?: number | "classify"): Promise<Result<T>> {
+  const viaSvc = await jsonCall<T>(`/api/bff/learning${svcPath}`, body, method, "LESSON", expectedStatus);
+  if (viaSvc.status === "success") return viaSvc;
+  // A 502/503 that carries learning-svc's own TYPED refusal (e.g.
+  // profile_temporarily_unavailable, lesson_generation_unavailable) is the
+  // configured service declining, not a lost response: the web-local mirror
+  // must never answer it — that mirror plans without the governing profile,
+  // so falling back would serve a lesson missing required accommodations
+  // (Profile Visibility & Recap §1, A07 regression).
+  if (viaSvc.error && typedServiceRefusalCode(viaSvc.error.details) !== null) return viaSvc;
+  if (viaSvc.error && SETUP_CODES.has(viaSvc.error.code)) {
+    const viaLocal = await jsonCall<T>(localPath, body, method, "LESSON", expectedStatus);
+    if (
+      viaLocal.status === "error" &&
+      viaLocal.error &&
+      TRANSIENT_SETUP_CODES.has(viaSvc.error.code) &&
+      FALLBACK_NOT_OWNED_CODES.has(viaLocal.error.code)
+    ) {
+      return {
+        status: "error",
+        error: {
+          ...viaSvc.error,
+          details: {
+            ...(viaSvc.error.details ?? {}),
+            fallback: { code: viaLocal.error.code, message: viaLocal.error.message },
+          },
+        },
+      };
+    }
+    return viaLocal;
+  }
+  return viaSvc;
+}
+
+/**
+ * The backend-authoritative tutor shell registry (14 tutors + the homework
+ * mode shell). Used to paint the real tutor skin while a session prepares
+ * (and on prepare system-states that carry no identity) instead of the
+ * neutral fallback.
+ */
+export function listLessonShellTutors(learnerId?: string): Promise<
+  Result<{
+    tutors: TutorShellDefinition[];
+    homework: TutorShellDefinition;
+    /** IX01 §5: present only when called with a learnerId. */
+    learnerId?: string;
+    readiness?: Record<string, { readiness: string; nextLessonTitle: string | null; deliveryBand: string | null }>;
+  }>
+> {
+  const q = learnerId ? `?learnerId=${encodeURIComponent(learnerId)}` : "";
+  return dual(`/api/learning/lesson-shell/tutors${q}`, `/api/lesson-shell/tutors${q}`);
+}
+
+export interface HomeworkIntakeResult {
+  intakeId: string | null;
+  tutorSlug: string;
+  detectedSubject: string;
+  confidence: "chip" | "keyword" | "fallback";
+  objectiveGuess?: Record<string, unknown> | null;
+  /**
+   * HW-01: the learner's typed question as the server persisted it (sanitized,
+   * bounded). The confirm card shows it so a subject-only confirmation never
+   * stands in for the real task. Null for a subject-chip intake.
+   */
+  taskText?: string | null;
+  banner: string;
+}
+
+export interface LearnerAssignment {
+  id: string;
+  title: string;
+  subject: string;
+  status: "active" | "withdrawn" | "archived" | string;
+  version: number;
+  dueAt: string | null;
+  dueTz: string | null;
+  withdrawnAt: string | null;
+  objectiveSnapshot: Record<string, unknown> | null;
+  learnerIds: string[];
+  /** Joined on the learner list so the card can name the teacher (D05). */
+  teacher?: { id: string; displayName: string | null };
+}
+
+export interface AssignmentDetail {
+  id: string;
+  version: number;
+  status: string;
+  teacher: { id: string; displayName: string | null };
+  objectiveSnapshot: Record<string, unknown> | null;
+  dueAt: string | null;
+  tz: string | null;
+  returnTo: string;
+  priorVersions: { version: number; changeReason: string | null; createdAt: string }[];
+}
+
+export function getAssignment(assignmentId: string): Promise<Result<AssignmentDetail>> {
+  return dual<AssignmentDetail>(
+    `/api/learning/assignments/${encodeURIComponent(assignmentId)}`,
+    `/api/assignments/${encodeURIComponent(assignmentId)}`,
+  );
+}
+
+export function patchAssignment(
+  assignmentId: string,
+  body: { objectiveSnapshot?: Record<string, unknown>; dueAt?: string | null; dueTz?: string | null; changeReason?: string },
+): Promise<Result<LearnerAssignment>> {
+  return dual<LearnerAssignment>(
+    `/api/learning/assignments/${encodeURIComponent(assignmentId)}`,
+    `/api/assignments/${encodeURIComponent(assignmentId)}`,
+    body,
+    "PATCH",
+  );
+}
+
+export function withdrawAssignment(assignmentId: string): Promise<Result<LearnerAssignment>> {
+  return dual<LearnerAssignment>(
+    `/api/learning/assignments/${encodeURIComponent(assignmentId)}/withdraw`,
+    `/api/assignments/${encodeURIComponent(assignmentId)}/withdraw`,
+    {},
+  );
+}
+
+/** Teacher's own adaptive assignments list (D05 teacher surface). */
+export function listTeacherAssignments(): Promise<Result<LearnerAssignment[]>> {
+  return dual<LearnerAssignment[]>("/api/learning/assignments", "/api/assignments");
+}
+
+export function listLearnerAssignments(learnerId: string): Promise<Result<LearnerAssignment[]>> {
+  return dual<LearnerAssignment[]>(
+    `/api/learning/learners/${encodeURIComponent(learnerId)}/assignments`,
+    "/api/homework/assignments",
+    undefined,
+  );
+}
+
+export function confirmHomeworkIntake(
+  intakeId: string,
+  objective?: Record<string, unknown>,
+): Promise<Result<{ intakeId: string; status: string; objective: Record<string, unknown> | null; tutorSlug: string | null }>> {
+  return dual(
+    `/api/learning/lesson-shell/homework/intake/${encodeURIComponent(intakeId)}/confirm`,
+    `/api/lesson-shell/homework/intake/${encodeURIComponent(intakeId)}/confirm`,
+    { objective: objective ?? null },
+  );
+}
+
+export function rejectHomeworkIntake(intakeId: string): Promise<Result<{ intakeId: string; status: string }>> {
+  return dual(
+    `/api/learning/lesson-shell/homework/intake/${encodeURIComponent(intakeId)}/reject`,
+    `/api/lesson-shell/homework/intake/${encodeURIComponent(intakeId)}/reject`,
+    {},
+  );
+}
+
+export function prepareLessonShell(input: {
+  learnerId: string;
+  tutorSlug: string;
+  mode?: "lesson" | "homework";
+  resumeSessionId?: string;
+  startFresh?: boolean;
+  /** Syllabus-sync WS11: launch a parent-approved holiday-plan item, the
+   *  server validates the plan is ACTIVE and pins the item's objective. */
+  holidayPlanItemId?: string;
+  /** D05 assigned / homework entry (§15) — server-validated. */
+  entrySource?: "teacher_assigned" | "homework_upload";
+  assignmentId?: string;
+  assignmentVersion?: number;
+  intakeId?: string;
+  /** IX01 §6: the intake's resolved skill; the server re-validates it (422 unknown_graph_skill). */
+  objectiveGraphSkillId?: string;
+  /** IX01 §6: a learner-presented open topic; practice only, kill-switched server-side. */
+  openTopic?: { subjectText: string };
+  clientCapabilities?: ClientCapabilities;
+  /** Additive prepare statuses this client handles (`OPT_IN_PREPARE_STATUSES`); others fall back to `ready`. */
+  acceptsStatuses?: PrepareLessonResponse["status"][];
+}): Promise<Result<PrepareLessonResponse>> {
+  return dual<PrepareLessonResponse>("/api/learning/lesson-shell/prepare", "/api/lesson-shell/prepare", input);
+}
+
+export function answerLessonShellStep(
+  sessionId: string,
+  input: {
+    stepId: string;
+    response: Record<string, unknown>;
+    hintsUsed: number;
+    clientMs?: number;
+    /**
+     * The shared wire enum from @aivo/lesson-shell, never a local copy of it.
+     * Both backends validate against `answerRequestSchema`, so re-typing the
+     * union here is exactly how the client used to refuse the alternative
+     * access modes (aac, switch, partner, look) the server already accepted.
+     */
+    inputMode: AnswerRequest["inputMode"];
+    clientEventId: string;
+    pins?: AnswerRequest["pins"];
+    /** D02/D03: a domain surface's structured response. */
+    domainResponse?: { schema: string; value: unknown };
+    /** task-support@v1: required for NOVA-WP / LANG-SENT / LANG-TENSE steps. */
+    taskBinding?: TaskBinding;
+  },
+): Promise<Result<AnswerResponse>> {
+  const id = encodeURIComponent(sessionId);
+  return dual<AnswerResponse>(
+    `/api/learning/lesson-shell/${id}/answer`,
+    `/api/lesson-shell/${id}/answer`,
+    input,
+  );
+}
+
+/** task-support@v1: the server's record of one served support. */
+export interface TaskSupportServed {
+  accepted: boolean;
+  replayed: boolean;
+  support: { id: string; category: string | null; content: string | null; presentation: unknown };
+  /** Server-owned classification; adult surfaces only. */
+  assistance: { kind: string; supportClass: string; evidenceEffect: string; affects: unknown; exposesAnswer: boolean };
+  planVersion: number;
+}
+
+export interface TaskDraftSaved {
+  saved: boolean;
+  replayed: boolean;
+  revision: number;
+  savedAt: string;
+}
+
+/**
+ * task-support@v1 supports and drafts live only on learning-svc; the
+ * web-local runtime has neither, so its 404 reads as "not available here".
+ */
+export function requestLessonShellTaskSupport(sessionId: string, input: TaskSupportRequest): Promise<Result<TaskSupportServed>> {
+  const id = encodeURIComponent(sessionId);
+  return dual(`/api/learning/lesson-shell/${id}/task-support`, `/api/lesson-shell/${id}/task-support`, input);
+}
+
+export function saveLessonShellTaskDraft(sessionId: string, input: TaskDraftRequest): Promise<Result<TaskDraftSaved>> {
+  const id = encodeURIComponent(sessionId);
+  return dual(`/api/learning/lesson-shell/${id}/task-draft`, `/api/lesson-shell/${id}/task-draft`, input, "PUT");
+}
+
+/** Re-read the session's plan version + task-support resume state (stale binding recovery). */
+export function getLessonShellTaskSupportState(
+  sessionId: string,
+): Promise<Result<{ planVersion?: number; contentVersion?: string; taskSupport?: TaskSupportResumeState | null }>> {
+  const id = encodeURIComponent(sessionId);
+  return dual(`/api/learning/lesson-shell/${id}`, `/api/lesson-shell/${id}`);
+}
+
+/**
+ * Request how the learner answers this session (D1). The server stores an
+ * accepted method on shell state. Dual transport like every other shell call.
+ *
+ * `method` is a ResponseMethod from @aivo/lesson-shell, the same closed enum
+ * both backends validate against; acceptance still requires acknowledgement.
+ */
+export function setLessonShellResponseMethod(
+  sessionId: string,
+  method: ResponseMethod,
+  clientEventId?: string,
+): Promise<Result<{ accepted: boolean; method: ResponseMethod }>> {
+  const id = encodeURIComponent(sessionId);
+  return dual(
+    `/api/learning/lesson-shell/${id}/response-method`,
+    `/api/lesson-shell/${id}/response-method`,
+    { method, ...(clientEventId ? { clientEventId } : {}) },
+  );
+}
+
+export interface ShellEventInput {
+  /** C04: the client-postable vocabulary only — the runtime-owned attempt/verdict/lifecycle rows are never posted by a client. */
+  eventType: ClientShellEventType;
+  stepId?: string;
+  payload?: Record<string, unknown>;
+  clientEventId: string;
+}
+
+export interface ShellEventResult {
+  accepted: boolean;
+  support: { kind: string; text: string } | null;
+  shellState?: Record<string, unknown>;
+  /** True when the event went to the durable offline outbox, not the server. */
+  queued?: boolean;
+}
+
+export function sendLessonShellEvent(
+  sessionId: string,
+  input: ShellEventInput,
+): Promise<Result<ShellEventResult>> {
+  const id = encodeURIComponent(sessionId);
+  return dual(`/api/learning/lesson-shell/${id}/event`, `/api/lesson-shell/${id}/event`, input);
+}
+
+/**
+ * Backend-authoritative tutor-shell registry: the 14 tutor shells plus the
+ * homework mode shell. The stages hub treats THIS as the authority for which
+ * shells exist (a tutor added or retired server-side shows up without a web
+ * release); the entitlement call decides which of them are unlocked.
+ */
+// (listLessonShellTutors is declared above with the canonical
+// @aivo/lesson-shell TutorShellDefinition type, both remediation lines
+// added this endpoint wrapper; one copy survives the merge.)
+
+// ---- Personalized Lesson Explainer (ADR 0017) ------------------------------
+// Engagement-only transport: nothing here can reach the step machine or the
+// scoring ladder. Dual transport like every shell call, learning-svc BFF
+// first, the in-process runtime on setup-degrade codes (the SAME composer +
+// ledger engine on both paths). A failed event post is handled by the
+// caller's durable outbox, never by fabricating success.
+
+export interface ExplainerEventBody {
+  eventType: string;
+  explainerId: string;
+  payload: Record<string, unknown>;
+  clientEventId: string;
+}
+
+export function sendLessonShellExplainerEvent(
+  sessionId: string,
+  input: ExplainerEventBody,
+): Promise<Result<{ accepted: boolean; duplicate: boolean; playback: LessonExplainerDescriptor["playback"] }>> {
+  const id = encodeURIComponent(sessionId);
+  return dual(`/api/learning/lesson-shell/${id}/explainer/events`, `/api/lesson-shell/${id}/explainer/events`, input);
+}
+
+export function getLessonShellExplainer(
+  sessionId: string,
+): Promise<Result<{ explainer: LessonExplainerDescriptor | null }>> {
+  const id = encodeURIComponent(sessionId);
+  return dual(`/api/learning/lesson-shell/${id}/explainer`, `/api/lesson-shell/${id}/explainer`);
+}
+
+// ---- Agentic tutor session (Phase 9) ---------------------------------------
+// The canonical agent path (tutor-svc routes/agentSession.ts), reached
+// through the BFF proxy exactly like every other tutor-svc call. The
+// `sessionRoute` argument is ALWAYS the server-advertised value from
+// `PrepareLessonResponse.agentic`, no client hardcodes the path, and an
+// absent/unavailable advertisement means none of these are ever called.
+// There is no in-process fallback to dual() against: the agent surface
+// exists only in tutor-svc, so an unconfigured service is an honest error
+// the caller treats as "agent unavailable", never a fabricated session.
+
+/** Guard: only a server-advertised same-origin route shape is callable. */
+function agentPath(sessionRoute: string, suffix: string): string | null {
+  if (!/^\/[A-Za-z0-9/_-]+$/.test(sessionRoute)) return null;
+  return `/api/bff/tutor${sessionRoute}${suffix}`;
+}
+
+const badRoute = <T>() =>
+  err<T>("AGENT_ROUTE_INVALID", "Agent session route from the server was not usable");
+
+export interface AgentOpenResult {
+  sessionId: string;
+  tutorKey: string;
+  tutorName?: string;
+  negotiatedLevel?: string;
+  rung?: string;
+  profileVersion?: string | null;
+  /**
+   * F06a: the server's typed brain-profile fetch state. Optional because
+   * older tutor-svc builds omit it; absent means UNKNOWN, never "usable".
+   */
+  profileState?: AgentProfileState;
+  /**
+   * The learner's approved brain-profile revision, present only when
+   * profileState is "usable" — the ONLY basis for a "Personalized ·
+   * profile vN" claim. Null/absent renders no version chip.
+   */
+  profileRevision?: number | null;
+  /** Delivery level the server chose for this session. */
+  deliveryLevel?: string;
+  /**
+   * Provenance of that choice (body | brain_flp | brain_alignment |
+   * grade_band | default) — "default" means the last-resort "3", now
+   * diagnosable on the wire, not only in the audit row.
+   */
+  deliveryLevelSource?: string;
+}
+
+/**
+ * F06c item 1 — the widened open body. The web lesson shell itself passes
+ * only what it genuinely knows (learnerId, tutorKey, lessonRunId); the
+ * optional fields exist so a caller that actually HOLDS these facts (a BFF
+ * or native session layer that has verified family consent, a trusted
+ * server-side caller that knows the delivery level) can declare them.
+ *
+ * consents.aiPersonalization is an adult-asserted fact. It is NEVER
+ * fabricated client-side: the server treats an absent value as fail-closed
+ * (no tutor memory), and that absence is the honest default here.
+ */
+export interface AgentOpenInput {
+  learnerId: string;
+  tutorKey: string;
+  lessonRunId?: string;
+  deliveryLevel?: string;
+  gradeBand?: string;
+  consents?: { aiPersonalization?: boolean };
+}
+
+/**
+ * The durable-verdict receipt an observation carries instead of a verdict
+ * (A06 / C04). The server resolves it to the lesson_shell_events row the
+ * answer route wrote for this step (`<answer clientEventId>:verdict`) and
+ * derives correctness, attempts, hints and the miss streak from there; a
+ * client-asserted isCorrect / hintsUsed / attemptsOnBeat / recentMissStreak
+ * is rejected outright (400 client_scored_observation_rejected).
+ */
+export interface AgentObservationReceipt {
+  kind: "lesson_shell_step";
+  /** The lesson-shell session id, equal to the agent session's lessonRunId. */
+  lessonSessionId: string;
+  stepId: string;
+  /** The answer request's clientEventId with the `:verdict` suffix. */
+  clientEventId: string;
+  /**
+   * C04: the canonical receipt id the answer response carried
+   * (`AnswerReceipt.receiptId`, the verdict event row's id). Absent when the
+   * verdict came from a runtime that predates durable receipts.
+   */
+  receiptId?: string;
+}
+
+/** One lesson-beat observation for the agent (tutor-svc parseObservation). */
+export interface AgentObservationInput {
+  beatIndex: number;
+  totalBeats: number;
+  beatKind: "guided" | "check";
+  prompt: string;
+  learnerResponse: string;
+  secondsOnBeat?: number;
+  receipt: AgentObservationReceipt;
+}
+
+/** tutor-svc TurnDecision, the wire result of one observation. */
+export interface AgentTurnDecision {
+  /** C05: `in_progress` (HTTP 202) = another delivery of the same receipt
+   *  holds the decision claim; nothing to apply, retry after retryAfterMs. */
+  kind: "action" | "deterministic" | "in_progress";
+  action: ({ kind: string } & Record<string, unknown>) | null;
+  effect: "advance" | "insert_beat" | "non_structural" | "end" | null;
+  reason: string | null;
+  rung: string;
+  seq: number;
+  latencyMs: number;
+  /**
+   * C05: the STABLE id of the durable decision record for this receipt. A
+   * lost-response retry or duplicate delivery returns the same id with the
+   * same decision; the shell applies a decision at most once per id
+   * (lib/lesson-shell/agentDecisionIdempotency). Absent on older servers.
+   */
+  decisionId?: string;
+  /** C05: true when the server replayed a decision made earlier. */
+  replayed?: boolean;
+  /** C05: present on the `in_progress` state only. */
+  retryAfterMs?: number;
+}
+
+export function openAgentSession(
+  sessionRoute: string,
+  input: AgentOpenInput,
+): Promise<Result<AgentOpenResult>> {
+  const path = agentPath(sessionRoute, "/open");
+  if (!path) return Promise.resolve(badRoute<AgentOpenResult>());
+  return jsonCall<AgentOpenResult>(path, input);
+}
+
+export function sendAgentObservation(
+  sessionRoute: string,
+  agentSessionId: string,
+  input: { learnerId: string; observation: AgentObservationInput },
+): Promise<Result<AgentTurnDecision>> {
+  const path = agentPath(sessionRoute, `/${encodeURIComponent(agentSessionId)}/turn`);
+  if (!path) return Promise.resolve(badRoute<AgentTurnDecision>());
+  return jsonCall<AgentTurnDecision>(path, input);
+}
+
+export function closeAgentSession(
+  sessionRoute: string,
+  agentSessionId: string,
+  input: {
+    reason?: string;
+    beatsCompleted?: number;
+    checksCorrect?: number;
+    checksTotal?: number;
+    learnerFirstName?: string;
+    locale?: string;
+  } = {},
+): Promise<Result<{ status: string; sessionId: string; parentNote?: string | null }>> {
+  const path = agentPath(sessionRoute, `/${encodeURIComponent(agentSessionId)}/close`);
+  if (!path) return Promise.resolve(badRoute<{ status: string; sessionId: string; parentNote?: string | null }>());
+  return jsonCall(path, input);
+}
+
+// ---- Offline shell-event outbox (design handoff README §3) -----------------
+// "offline is NOT a gate": the saved lesson keeps playing, and fire-and-forget
+// telemetry (shell events + explainer engagement) queues durably in
+// localStorage when the device is offline or the POST dies on the network,
+// then flushes on reconnect. Entries are keyed sessionId+clientEventId, the
+// same key the server dedupes on, so a flush racing a live retry stores
+// exactly one row. Interactive calls whose RESPONSE drives the UI (prepare,
+// answer, the hint ladder, complete) are never queued here; they keep their
+// honest error/retry paths in useLessonSession.
+
+type QueuedShellOp =
+  | { id: string; kind: "event"; sessionId: string; body: ShellEventInput; queuedAt: number; attempts: number }
+  | { id: string; kind: "explainer"; sessionId: string; body: ExplainerEventBody; queuedAt: number; attempts: number };
+
+export const SHELL_OUTBOX_KEY = "aivo.lesson-shell.event-outbox.v1";
+export function lessonShellOutboxStorageKey(accountId?: string): string {
+  return accountId ? `${SHELL_OUTBOX_KEY}.${encodeURIComponent(accountId)}` : SHELL_OUTBOX_KEY;
+}
+/** Telemetry cap, beyond it the OLDEST events drop (never the lesson). */
+const SHELL_OUTBOX_MAX = 200;
+/** Non-network rejections retry this many flushes, then drop (poison guard). */
+const SHELL_OUTBOX_MAX_ATTEMPTS = 5;
+
+function readShellOutbox(accountId?: string): QueuedShellOp[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const parsed: unknown = JSON.parse(window.localStorage.getItem(lessonShellOutboxStorageKey(accountId)) ?? "[]");
+    return Array.isArray(parsed) ? (parsed as QueuedShellOp[]) : [];
+  } catch {
+    return []; // corrupt/blocked storage degrades to best-effort, never throws
+  }
+}
+
+/**
+ * Outbox-change listeners (design RT D1 §2/§3 sync chip): the shell renders
+ * the HONEST pending state — "syncing" while queued work exists, "synced"
+ * only when the queue is genuinely empty — so it must hear about every
+ * enqueue, flush and drop. Listeners are notified after each queue write;
+ * a listener failure never breaks the outbox.
+ */
+const shellOutboxListeners = new Set<() => void>();
+
+/** Subscribe to outbox size changes; returns the unsubscribe. */
+export function subscribeLessonShellOutbox(listener: () => void): () => void {
+  shellOutboxListeners.add(listener);
+  return () => {
+    shellOutboxListeners.delete(listener);
+  };
+}
+
+function notifyShellOutboxChanged(): void {
+  for (const listener of [...shellOutboxListeners]) {
+    try {
+      listener();
+    } catch {
+      // A broken listener never wedges telemetry or other listeners.
+    }
+  }
+}
+
+function writeShellOutbox(queue: QueuedShellOp[], accountId?: string): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(lessonShellOutboxStorageKey(accountId), JSON.stringify(queue.slice(-SHELL_OUTBOX_MAX)));
+  } catch {
+    // Quota/blocked, the event stays best-effort; a lesson never crashes on telemetry.
+  }
+  notifyShellOutboxChanged();
+}
+
+function enqueueShellOp(op: Omit<QueuedShellOp, "queuedAt" | "attempts">, accountId?: string): void {
+  const queue = readShellOutbox(accountId);
+  if (queue.some((existing) => existing.id === op.id)) return; // idempotent enqueue
+  writeShellOutbox([...queue, { ...op, queuedAt: Date.now(), attempts: 0 } as QueuedShellOp], accountId);
+}
+
+/** Queue one shell event for the next flush (keyed sessionId+clientEventId). */
+export function queueLessonShellEvent(sessionId: string, body: ShellEventInput, accountId?: string): void {
+  enqueueShellOp({ id: `event:${sessionId}:${body.clientEventId}`, kind: "event", sessionId, body }, accountId);
+}
+
+/** Queue one explainer engagement event (ADR 0017) for the next flush. */
+export function queueLessonShellExplainerEvent(sessionId: string, body: ExplainerEventBody, accountId?: string): void {
+  enqueueShellOp({ id: `explainer:${sessionId}:${body.clientEventId}`, kind: "explainer", sessionId, body }, accountId);
+}
+
+/** Pending queued shell/explainer events (all sessions). */
+export function pendingLessonShellEventCount(accountId?: string): number {
+  return readShellOutbox(accountId).length;
+}
+
+const shellOutboxFlushInFlight = new Set<string>();
+
+/**
+ * Replay queued events in FIFO order through the normal dual transport. A
+ * network failure stops the drain (still offline, order preserved, retried
+ * next flush); any other rejection counts an attempt and the op drops after
+ * SHELL_OUTBOX_MAX_ATTEMPTS so one poison event can never wedge the queue.
+ */
+export async function flushLessonShellEventOutbox(accountId?: string): Promise<{ sent: number; kept: number }> {
+  const storageKey = lessonShellOutboxStorageKey(accountId);
+  if (shellOutboxFlushInFlight.has(storageKey)) return { sent: 0, kept: pendingLessonShellEventCount(accountId) };
+  const queue = readShellOutbox(accountId);
+  if (queue.length === 0) return { sent: 0, kept: 0 };
+  shellOutboxFlushInFlight.add(storageKey);
+  try {
+    const remaining: QueuedShellOp[] = [];
+    let sent = 0;
+    let stopped = false;
+    for (const op of queue) {
+      if (stopped) {
+        remaining.push(op);
+        continue;
+      }
+      const result =
+        op.kind === "explainer"
+          ? await sendLessonShellExplainerEvent(op.sessionId, op.body)
+          : await sendLessonShellEvent(op.sessionId, op.body);
+      if (result.status === "success") {
+        sent += 1;
+        continue;
+      }
+      if (result.error?.code === "NETWORK") {
+        remaining.push(op);
+        stopped = true;
+        continue;
+      }
+      const attempted = { ...op, attempts: op.attempts + 1 };
+      if (attempted.attempts < SHELL_OUTBOX_MAX_ATTEMPTS) remaining.push(attempted);
+    }
+    // Merge back anything enqueued while the flush was awaiting.
+    const flushedIds = new Set(queue.map((op) => op.id));
+    const appended = readShellOutbox(accountId).filter((op) => !flushedIds.has(op.id));
+    writeShellOutbox([...remaining, ...appended], accountId);
+    return { sent, kept: remaining.length + appended.length };
+  } finally {
+    shellOutboxFlushInFlight.delete(storageKey);
+  }
+}
+
+/**
+ * Fire-and-forget shell telemetry that survives being offline: try the live
+ * POST, and hand a network casualty to the durable outbox instead of losing
+ * it. The queued result is explicit (`accepted: false, queued: true`), never
+ * a fabricated server confirmation. Not for calls whose response drives UI.
+ */
+export async function sendLessonShellEventDurable(
+  sessionId: string,
+  input: ShellEventInput,
+  accountId?: string,
+): Promise<Result<ShellEventResult>> {
+  const queued: Result<ShellEventResult> = {
+    status: "success",
+    data: { accepted: false, support: null, queued: true },
+  };
+  if (typeof navigator !== "undefined" && navigator.onLine === false) {
+    queueLessonShellEvent(sessionId, input, accountId);
+    return queued;
+  }
+  const result = await sendLessonShellEvent(sessionId, input);
+  if (result.status === "error" && result.error?.code === "NETWORK") {
+    queueLessonShellEvent(sessionId, input, accountId);
+    return queued;
+  }
+  return result;
+}
+
+export function pauseLessonShellSession(sessionId: string): Promise<Result<{ accepted: boolean; resumableUntil?: string }>> {
+  const id = encodeURIComponent(sessionId);
+  return dual(`/api/learning/lesson-shell/${id}/pause`, `/api/lesson-shell/${id}/pause`, {});
+}
+
+/** BX04: the server-authoritative award echoed by the complete response. */
+export interface LessonRewards {
+  xpAwarded: number;
+  totalXp?: number;
+  level: number;
+  xpForNext?: number;
+  levelUp: { from: number; to: number } | null;
+  newBadges: string[];
+  streak?: { current: number; tier: string };
+}
+
+export function completeLessonShellSession(
+  sessionId: string,
+): Promise<Result<{ sessionId: string; status: string; summary: SessionSummary; rewards?: LessonRewards }>> {
+  const id = encodeURIComponent(sessionId);
+  return dual(`/api/learning/lesson-shell/${id}/complete`, `/api/lesson-shell/${id}/complete`, {});
+}
+
+export function lessonShellHomeworkIntake(input: {
+  learnerId: string;
+  subject?: string;
+  text?: string;
+}): Promise<Result<HomeworkIntakeResult>> {
+  return dual<HomeworkIntakeResult>(
+    "/api/learning/lesson-shell/homework/intake",
+    "/api/lesson-shell/homework/intake",
+    input,
+  );
+}
+
+export function listLessonShellSummaries(
+  learnerId: string,
+): Promise<Result<Array<{ sessionId: string; tutorSlug: string; subject: string; summary: SessionSummary; createdAt: string }>>> {
+  const id = encodeURIComponent(learnerId);
+  return dual(`/api/learning/lesson-shell/summaries/${id}`, `/api/lesson-shell/summaries/${id}`);
+}
+
+/**
+ * One session's summary payload for the per-session review page
+ * (Design: AIVO Parent Educator Review spec §1). Same dual transport as the
+ * list: GET /api/learning/lesson-shell/:sessionId/summary via the BFF, the
+ * in-process mirror /api/lesson-shell/:sessionId/summary on setup-degrade.
+ * Both routes return { sessionId, summary, createdAt } and 404 when no
+ * summary exists, the caller renders an honest not-found, never a stand-in.
+ */
+export function getLessonShellSummary(
+  sessionId: string,
+): Promise<Result<{ sessionId: string; summary: SessionSummary; createdAt: string }>> {
+  const id = encodeURIComponent(sessionId);
+  return dual(`/api/learning/lesson-shell/${id}/summary`, `/api/lesson-shell/${id}/summary`);
+}
+
+// ---- Adult-console session ledger (design handoff §7) ----------------------
+// The SessionSummary payload flattens the ADAPT/RETEACH branch into a story
+// chip and carries no gentle-scoring counts at all. The teacher re-teach
+// drill-in and the therapist gentle roll-up need the underlying ledger, so
+// they read this projection over the SAME stored sessions + event log
+// (server/services/lesson-shell/adultLedger.ts).
+//
+// First-party route only, there is no learning-svc endpoint to dual against,
+// so nothing is attempted through the BFF. In a learning-svc topology the
+// web-local session table is empty and this returns no rows; the surfaces
+// that consume it then render nothing rather than inventing evidence.
+
+export interface ShellLedgerReteachEntry {
+  skillCode: string;
+  diagnosis: "hint_dependent" | "concept_gap" | "modality_mismatch";
+  at: string;
+  /** null = the inserted re-check has not been answered yet. */
+  passed: boolean | null;
+  /** C03: the re-check's pass was guided practice (the narrated item), never an independent pass. */
+  practice?: "guided";
+}
+
+export interface ShellLedgerSession {
+  sessionId: string;
+  tutorSlug: string;
+  tutorName: string;
+  subject: string;
+  mode: string;
+  status: string;
+  scoringMode: "graded" | "gentle" | "unscored_reflective" | null;
+  lessonTitle: string;
+  skillCode: string;
+  startedAt: string | null;
+  completedAt: string | null;
+  reteach: ShellLedgerReteachEntry[];
+  acceptedAttempts: number;
+  voiceFallbacks: number;
+  checkins: string[];
+  confidence: { start: string | null; end: string | null };
+}
+
+export function listLessonShellLedger(
+  learnerId: string,
+): Promise<Result<{ sessions: ShellLedgerSession[] }>> {
+  return jsonCall<{ sessions: ShellLedgerSession[] }>(
+    `/api/lesson-shell/ledger/${encodeURIComponent(learnerId)}`,
+  );
+}

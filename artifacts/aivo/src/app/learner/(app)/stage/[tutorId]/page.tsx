@@ -1,0 +1,76 @@
+import styles from "@/app/learner/inner-pages.module.css";
+import { redirect } from "next/navigation";
+import { resolveEnterpriseFlags } from "@aivo/feature-flags";
+import { getCurrentUser, getSession } from "@/lib/auth/session";
+import { getDb } from "@/server/db/client";
+import { hasSpeechCaptureConsent } from "@/server/services/compliance/consent";
+import { canSeeInfrastructureDiagnostics } from "@/lib/lesson-shell/attemptSync";
+import { LessonShellClient } from "@/components/learner/lesson-shell/LessonShellClient";
+
+/**
+ * The learner tutor stage — the Adaptive Lesson Shell (design handoff
+ * specs/01). Tapping a tutor never lands on a bare chat input: the shell
+ * prepares a structured six-stage lesson (or an explicit setup state)
+ * through the lesson-shell runtime. `?mode=homework` opens the same tutor's
+ * shell in homework mode (intake-first, guardrails on).
+ */
+export default async function TutorStagePage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ tutorId: string }>;
+  searchParams: Promise<{ mode?: string; holidayItem?: string; intakeId?: string; assignmentId?: string; assignmentVersion?: string; topic?: string; graphSkillId?: string }>;
+}) {
+  const user = await getCurrentUser();
+  if (!user) redirect("/signin");
+  const { tutorId } = await params;
+  const { mode, holidayItem, intakeId, assignmentId, assignmentVersion, topic, graphSkillId } = await searchParams;
+  // ADR-003 §1 / AIVO-P1-14: real microphone capture on speak steps requires
+  // BOTH the org flag AND a recorded per-learner speech-capture consent — the
+  // general onboarding consent does not cover recording a child's voice.
+  // Either missing → the honest practice mode (say it out loud + tap
+  // attestation; nothing on screen pretends to record).
+  const flags = resolveEnterpriseFlags(process.env as Record<string, string | undefined>);
+  let speechCaptureConsented = false;
+  if (flags.stageRealSpeechCapture && user.tenantId) {
+    const db = await getDb();
+    speechCaptureConsented = await hasSpeechCaptureConsent(db, user.tenantId, user.id);
+  }
+  // D01 §1: infrastructure diagnostics (session / attempt / receipt / outbox
+  // identifiers) render ONLY for SUPPORT / PLATFORM_ADMIN — decided here from
+  // the session's own role and, under "View As", the impersonating admin's
+  // role. A learner or family session never receives the flag.
+  const session = await getSession();
+  const infrastructureDiagnostics = canSeeInfrastructureDiagnostics({
+    role: user.role,
+    impersonatorRole: session?.impersonator?.role ?? null,
+  });
+  return (
+    <div className={styles.page}>
+    <LessonShellClient
+      learnerId={user.id}
+      scoringActor={user.tenantId && session ? { actorId: session.impersonator?.userId ?? session.userId, actorRole: user.role, tenantId: user.tenantId } : undefined}
+      tutorSlug={tutorId}
+      mode={mode === "homework" ? "homework" : "lesson"}
+      realSpeechCapture={flags.stageRealSpeechCapture && speechCaptureConsented}
+      infrastructureDiagnostics={infrastructureDiagnostics}
+      // Syllabus-sync S1: full "Same goal, different path" panel. Off (or no
+      // server descriptor) → the legacy WhyLessonChip renders verbatim.
+      whyLessonPanel={flags.whyLessonPanel}
+      classroomLiveSessions={flags.classroomLiveSessions}
+      // Syllabus-sync WS11: a holiday-card launch pins the parent-approved
+      // item; the SERVER validates plan state — a bad/paused id surfaces as
+      // an honest error, never a silent normal lesson.
+      holidayPlanItemId={flags.holidayPlans && holidayItem ? holidayItem : undefined}
+      // D05: deep links carry the entry provenance — a confirmed homework
+      // intake or a teacher assignment at the version the client showed.
+      intakeId={intakeId}
+      assignmentId={assignmentId}
+      assignmentVersion={assignmentVersion ? Number(assignmentVersion) : undefined}
+      entrySource={intakeId ? "homework_upload" : assignmentId ? "teacher_assigned" : undefined}
+      openTopic={typeof topic === "string" && topic.trim() ? topic.trim().slice(0, 200) : undefined}
+      graphSkillId={typeof graphSkillId === "string" && graphSkillId.trim() ? graphSkillId.trim().slice(0, 200) : undefined}
+    />
+      </div>
+  );
+}

@@ -1,0 +1,630 @@
+"use client";
+
+import * as React from "react";
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Lock, Check, X, ArrowRight, Shield, AlertTriangle } from "lucide-react";
+import * as api from "@/lib/api";
+import {
+  acceptInvitation,
+  declineInvitation,
+  listMyInvitations,
+  resolveInvitationByToken,
+} from "@/lib/api/wire/access";
+import type { AccessInvitationSummary } from "@/lib/contracts/learner-permissions";
+import { inviteReasonFromPreview, type InviteReason } from "@/lib/invites/reason";
+import { trackInviteEvent } from "@/lib/invites/analytics";
+import { AivoLogo } from "@/components/brand/AivoLogo";
+
+type Phase = "confirm" | "decline-confirm" | "accepted" | "declined" | "revoked" | "empty" | "error" | "other-account";
+
+/**
+ * Pull the upstream HTTP status back out of the Result error envelope
+ * (`viaServiceWrite` encodes it as code `SVC_<status>` / ref `AIVO-SVC-<status>`
+ * or `AIVO-FAMILY-<status>`), so the terminal state can be reason-mapped
+ * (AIVO-DR-0021-C §02.5) instead of a generic "something went wrong".
+ */
+function statusFromResultError(err?: { code: string; ref?: string }): number | null {
+  if (!err) return null;
+  const fromCode = /^SVC_(\d{3})$/.exec(err.code);
+  if (fromCode) return Number(fromCode[1]);
+  const fromRef = /^AIVO-(?:SVC|FAMILY)-(\d{3})$/.exec(err.ref ?? "");
+  return fromRef ? Number(fromRef[1]) : null;
+}
+
+/** Reason for a failed accept/decline result — offline-aware. */
+function reasonFromResultError(err?: { code: string; ref?: string; contractCode?: string }): InviteReason {
+  if (err?.code === "SERVICE_UNREACHABLE" && typeof navigator !== "undefined" && !navigator.onLine) {
+    return "offline";
+  }
+  const status = statusFromResultError(err);
+  const contract = inviteReasonFromPreview(status ?? 0, err?.contractCode ?? err?.code);
+  if (["verification_required", "wrong_account", "seat_limit"].includes(contract)) return contract;
+  // No decodable status = the service never answered coherently → server_error.
+  return status == null ? "server_error" : inviteReasonFromPreview(status);
+}
+
+/**
+ * Reason for a FAILED exact-invitation resolution (`resolveInvitationByToken`
+ * threw — anything but its clean "unknown / not mine" null). Offline-aware,
+ * status-mapped when the wire error carries one, server_error otherwise.
+ */
+function resolveFailureReason(error: unknown): InviteReason {
+  if (typeof navigator !== "undefined" && !navigator.onLine) return "offline";
+  const status = (error as { status?: unknown } | null)?.status;
+  return typeof status === "number" ? inviteReasonFromPreview(status) : "server_error";
+}
+
+/** Reason-mapped copy for the error phase (mobile.pages.inviteGate.*). */
+const ERROR_TITLE_KEY: Record<InviteReason, string> = {
+  identity_valid: "unavailableTitle",
+  collaboration: "unavailableTitle",
+  invalid: "unavailableTitle",
+  unknown: "unavailableTitle",
+  revoked: "unavailableTitle",
+  expired: "expiredTitle",
+  consumed: "consumedTitle",
+  rate_limited: "rateLimitedTitle",
+  offline: "offlineTitle",
+  server_error: "serverErrorTitle",
+  verification_required: "verificationTitle",
+  wrong_account: "wrongAccountTitle",
+  seat_limit: "seatLimitTitle",
+};
+const ERROR_BODY_KEY: Record<InviteReason, string> = {
+  identity_valid: "unavailableBody",
+  collaboration: "unavailableBody",
+  invalid: "invalidBody",
+  unknown: "unknownBody",
+  revoked: "revokedBody",
+  expired: "expiredBody",
+  consumed: "consumedBody",
+  rate_limited: "rateLimitedBody",
+  offline: "offlineBody",
+  server_error: "serverErrorBody",
+  verification_required: "verificationBody",
+  wrong_account: "wrongAccountBody",
+  seat_limit: "seatLimitBody",
+};
+
+/**
+ * Real (non-demo) invitation accept/decline, reached from the email deep link
+ * `/accept-invite?token=…&email=…`. Unlike the fixture-backed `/invite/[token]`
+ * preview, this drives the actual token-bound family-svc endpoints for the
+ * already-signed-in, email-verified invitee.
+ */
+export function AcceptInviteClient({
+  token,
+  inviteId = null,
+  inviteEmail,
+  currentEmail,
+  homeHref,
+}: {
+  token: string | null;
+  /** B05: nudge emails link `/accept-invite?invite=<id>` (no token, no email). */
+  inviteId?: string | null;
+  inviteEmail: string | null;
+  currentEmail: string;
+  homeHref: string;
+}) {
+  const t = useTranslations("mobile.pages.inviteGate");
+  const ta = useTranslations("mobile.pages.acceptInvite");
+  const tc = useTranslations("common");
+  const teamAccept = useTranslations("team.accept");
+  const [phase, setPhase] = React.useState<Phase>("confirm");
+  const [busy, setBusy] = React.useState(false);
+  const [errMsg, setErrMsg] = React.useState<string | null>(null);
+  // Reason taxonomy for the error phase — set alongside every identified
+  // failure so the terminal state is never a bare "something went wrong".
+  const [errReason, setErrReason] = React.useState<InviteReason | null>(null);
+  // The token itself carries no role, so the guardian presentation is shown
+  // only when the pending invites for this verified email are UNAMBIGUOUSLY
+  // guardian ones — never guessed from a mixed set.
+  const [pendingGuardian, setPendingGuardian] = React.useState(false);
+  const [canonicalInvitationId, setCanonicalInvitationId] = React.useState<string | null>(null);
+  const [canonicalLearnerId, setCanonicalLearnerId] = React.useState<string | null>(null);
+  // The exact-invitation resolution is in flight: accept/decline WAIT for it.
+  // Acting before the resolver answered used to fall through to the legacy
+  // composite accept, which cannot claim an access invitation — on staging
+  // it answered 403 (its verified-email gate) and a perfectly live
+  // invitation rendered as "no longer available for your account"
+  // (Deploy — Staging #928). Bumping `resolveAttempt` re-runs the resolution.
+  const [resolving, setResolving] = React.useState(Boolean(token || inviteId));
+  const [resolveAttempt, setResolveAttempt] = React.useState(0);
+  const [inviterName, setInviterName] = React.useState<string | null>(null);
+  // Set from the accept RESPONSE (server truth): the learner whose PARENT
+  // assessment the new guardian is routed to.
+  const [guardianLearnerId, setGuardianLearnerId] = React.useState<string | null>(null);
+
+  React.useEffect(() => {
+    // §02.5: the collaboration branch of the invite gate was presented.
+    trackInviteEvent({ event: "invite_gate_shown", reason: "collaboration" });
+  }, []);
+
+  React.useEffect(() => {
+    let cancelled = false;
+    if (token || inviteId) setResolving(true);
+    // A resolver FAILURE (transport, 5xx, 401/429) is not "no such invitation":
+    // remembered separately so the composite fallback below never runs on it.
+    let resolveFailure: unknown = null;
+    // Same discipline for the my-invitations listing: a FAILED list is not an
+    // empty list, or a transient outage would show the B05 recipient the
+    // terminal "sent to a different account" state with no retry.
+    let listFailure: unknown = null;
+    void Promise.all([
+      listMyInvitations({ status: "all" }).catch((error: unknown) => {
+        listFailure = error ?? new Error("invitation listing failed");
+        return { invitations: [] as AccessInvitationSummary[] };
+      }),
+      token ? api.getInvite(token) : Promise.resolve({ status: "error" as const }),
+      // Exact, recipient-scoped resolution of the access invitation THIS token
+      // names — it survives consumption, which the two reads above do not:
+      // the hash-keyed preview goes dark once the invitation is accepted or
+      // revoked, and the all-status list cannot say which row the link meant.
+      token
+        ? resolveInvitationByToken(token).catch((error: unknown) => {
+            resolveFailure = error ?? new Error("invitation resolution failed");
+            return null;
+          })
+        : Promise.resolve(null),
+    ])
+      .then(([{ invitations }, previewResult, resolved]) => {
+        if (cancelled) return;
+        const preview = previewResult.status === "success" ? previewResult.data : undefined;
+        setInviterName(preview?.inviterName || null);
+
+        if (resolved) {
+          // Server truth for the exact invitation + its grant. A recovered
+          // "accepted" screen needs BOTH the accepted invitation and a usable
+          // grant; a URL, a matching email or optimistic state is never enough.
+          const inv = resolved.invitation;
+          const grantUsable =
+            !!resolved.grant && ["ACCEPTED", "ACTIVE", "SUSPENDED"].includes(resolved.grant.status);
+          if (inv.status === "PENDING") {
+            setCanonicalInvitationId(inv.id);
+            setCanonicalLearnerId(inv.learnerId);
+            return;
+          }
+          if (inv.status === "ACCEPTED" && grantUsable) {
+            setGuardianLearnerId(inv.relationship === "guardian" ? inv.learnerId : null);
+            setPhase("accepted");
+            return;
+          }
+          if (inv.status === "ACCEPTED" || inv.status === "CANCELLED") {
+            // Cancelled before acceptance, or accepted and since revoked: the
+            // link grants nothing now, and says so specifically to its recipient.
+            setPhase("revoked");
+            return;
+          }
+          if (inv.status === "DECLINED") {
+            setPhase("declined");
+            return;
+          }
+          if (inv.status === "EXPIRED") {
+            setErrReason("expired");
+            setPhase("error");
+            return;
+          }
+        }
+
+        if (!token && inviteId) {
+          // B05 nudge link: resolve the named invitation among the ones
+          // family-svc lists for THIS signed-in user. Absent means it was
+          // addressed to someone else (or does not exist) — never "accept all".
+          const mine = invitations.find((invitation) => invitation.id === inviteId);
+          if (!mine) {
+            if (listFailure) {
+              // The listing never answered — name the failure and offer the
+              // retry; "sent to a different account" is a verdict the page
+              // may only reach on a real, successful listing.
+              setErrMsg(null);
+              setErrReason(resolveFailureReason(listFailure));
+              setPhase("error");
+              return;
+            }
+            setPhase("other-account");
+            return;
+          }
+          if (mine.status === "PENDING") {
+            setCanonicalInvitationId(mine.id);
+            setCanonicalLearnerId(mine.learnerId);
+            return;
+          }
+          if (mine.status === "ACCEPTED") {
+            setGuardianLearnerId(mine.relationship === "guardian" ? mine.learnerId : null);
+            setPhase("accepted");
+            return;
+          }
+          if (mine.status === "DECLINED") {
+            setPhase("declined");
+            return;
+          }
+          if (mine.status === "EXPIRED") {
+            setErrReason("expired");
+            setPhase("error");
+            return;
+          }
+          setPhase("revoked");
+          return;
+        }
+
+        if (resolveFailure) {
+          // The exact resolver could not answer. Falling through to the
+          // composite path here would claim the wrong thing or, for an access
+          // invitation, answer a misleading 403/empty — so name the failure
+          // and let the recipient retry the RESOLUTION ("Try again" below).
+          setErrMsg(null);
+          setErrReason(resolveFailureReason(resolveFailure));
+          setPhase("error");
+          return;
+        }
+
+        const learnerId = preview?.learnerId || null;
+        const invitationId = preview?.id || null;
+        const recipientEmail = inviteEmail || preview?.inviteeEmail || null;
+        const byRecipientAndLearner = invitations.filter(
+          (invitation) =>
+            !!recipientEmail &&
+            invitation.recipientEmail?.toLowerCase() === recipientEmail.toLowerCase() &&
+            !!learnerId &&
+            invitation.learnerId === learnerId,
+        );
+        const exact = invitationId
+          ? byRecipientAndLearner.filter((invitation) => invitation.id === invitationId)
+          : [];
+        const matching = exact.length > 0 ? exact : byRecipientAndLearner;
+        const pending = matching.find((invitation) => invitation.status === "PENDING");
+        if (pending) {
+          setCanonicalInvitationId(pending.id);
+          setCanonicalLearnerId(pending.learnerId);
+          return;
+        }
+        const accepted = matching.find((invitation) => invitation.status === "ACCEPTED");
+        if (accepted) {
+          setGuardianLearnerId(accepted.relationship === "guardian" ? accepted.learnerId : null);
+          setPhase("accepted");
+          return;
+        }
+        if (
+          matching.some(
+            (invitation) =>
+              invitation.status === "CANCELLED",
+          )
+        ) {
+          setPhase("revoked");
+        }
+      })
+      .catch(() => {
+        // Legacy collaboration rows continue through the composite API below.
+      })
+      .finally(() => {
+        if (!cancelled) setResolving(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [inviteEmail, token, inviteId, resolveAttempt]);
+
+  React.useEffect(() => {
+    let cancelled = false;
+    void api.listPendingInvites().then((res) => {
+      if (cancelled || res.status !== "success") return;
+      const invites = res.data ?? [];
+      setPendingGuardian(invites.length > 0 && invites.every((i) => i.role === "parent"));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const wrongAccount =
+    !!inviteEmail && inviteEmail.toLowerCase() !== currentEmail.toLowerCase();
+
+  const onAccept = async () => {
+    setBusy(true);
+    setErrMsg(null);
+    setErrReason(null);
+    const res = canonicalInvitationId
+      ? await acceptInvitation(canonicalInvitationId, token ?? undefined)
+          .then((accepted) => ({
+            status: "success" as const,
+            data: {
+              accepted: [{ role: "caregiver", learnerId: canonicalLearnerId ?? "" }],
+            },
+          }))
+          .catch((error: unknown) => ({
+            status: "error" as const,
+            error: {
+              code: `SVC_${(error as { status?: number }).status ?? 500}`,
+              contractCode: (error as { code?: string } | null)?.code,
+              message: error instanceof Error ? error.message : "Invitation response failed",
+            },
+          }))
+      : await api.acceptInvite(token ?? undefined);
+    setBusy(false);
+    if (res.status === "success") {
+      const outcome = (res.data?.accepted.length ?? 0) > 0 ? "accepted" : "empty";
+      trackInviteEvent({ event: "invite_accept_result", outcome });
+      // A guardian seat routes to the PARENT assessment instrument — the
+      // accepted role comes from the server response, never inferred.
+      const parentSeat = (res.data?.accepted ?? []).find((a) => a.role === "parent");
+      setGuardianLearnerId(parentSeat?.learnerId ?? null);
+      setPhase(outcome);
+      return;
+    }
+    const reason = reasonFromResultError(res.error);
+    trackInviteEvent({ event: "invite_accept_result", outcome: reason });
+    if (reason === "consumed") {
+      // 409 on accept = the invite was already used — the empty/consumed
+      // presentation (handoff §02.4), not a generic error.
+      setPhase("empty");
+      return;
+    }
+    setErrMsg(res.error?.message ?? null);
+    setErrReason(reason);
+    setPhase("error");
+  };
+
+  const onDecline = async () => {
+    setBusy(true);
+    setErrMsg(null);
+    setErrReason(null);
+    const res = canonicalInvitationId
+      ? await declineInvitation(canonicalInvitationId)
+          .then(() => ({ status: "success" as const, data: { declined: [] } }))
+          .catch((error: unknown) => ({
+            status: "error" as const,
+            error: {
+              code: `SVC_${(error as { status?: number }).status ?? 500}`,
+              message: error instanceof Error ? error.message : "Invitation response failed",
+            },
+          }))
+      : await api.declineInvite(token ?? undefined);
+    setBusy(false);
+    if (res.status === "success") {
+      trackInviteEvent({ event: "invite_accept_result", outcome: "declined" });
+      setPhase("declined");
+      return;
+    }
+    const reason = reasonFromResultError(res.error);
+    trackInviteEvent({ event: "invite_accept_result", outcome: reason });
+    if (reason === "consumed") {
+      setPhase("empty");
+      return;
+    }
+    setErrMsg(res.error?.message ?? null);
+    setErrReason(reason);
+    setPhase("error");
+  };
+
+  return (
+    <div className="flex min-h-screen flex-col bg-[var(--workspace-warm-canvas)]">
+      <header className="mx-auto flex w-full max-w-[1080px] flex-wrap items-center justify-between gap-4 px-4 py-6 sm:px-7">
+        <AivoLogo className="h-[30px] w-auto" />
+        <span className="flex items-center gap-1.5 text-sm font-extrabold text-muted">
+          <Lock className="size-4" aria-hidden /> Secure invitation
+        </span>
+      </header>
+
+      <main className="flex flex-1 items-start justify-center px-4 pb-12 pt-6 sm:pt-10">
+        <div data-testid="invite-preview" className="w-full max-w-[480px] rounded-panel border border-default bg-card px-5 py-7 sm:px-8 sm:py-9 text-center">
+          {phase === "confirm" && (
+            <>
+              <h1 className="font-heading text-2xl font-bold text-ink">Accept your invitation</h1>
+              {/* Guardian invitations state their scope BEFORE any child details. */}
+              {pendingGuardian && (
+                <div data-testid="invite-guardian-scope" className="mt-3 rounded-lg bg-primary/5 px-4 py-3 text-left">
+                  <div className="text-sm font-extrabold text-primary-dark">{ta("roleParent")}</div>
+                  <p className="mt-1 text-sm leading-relaxed text-ink-2">{ta("guardianScope")}</p>
+                </div>
+              )}
+              <p className="mx-auto mt-2 max-w-sm text-base leading-relaxed text-muted">
+                You&apos;re signed in as <span className="font-extrabold text-ink">{currentEmail}</span>.
+                Joining a learner&apos;s care team lets you contribute insights and follow their progress.
+              </p>
+
+              {wrongAccount && (
+                <div
+                  data-testid="invite-wrong-account"
+                  className="mt-4 flex items-start gap-2.5 rounded-lg bg-amber-50 px-3.5 py-3 text-left"
+                >
+                  <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600" aria-hidden />
+                  <p className="text-sm leading-relaxed text-amber-800">
+                    This invitation was sent to <span className="font-extrabold">{inviteEmail}</span>, but
+                    you&apos;re signed in as <span className="font-extrabold">{currentEmail}</span>. Accepting
+                    will only work for invitations addressed to your verified email.{" "}
+                    <Link href="/signin?returnTo=/accept-invite" className="font-extrabold text-amber-900 underline">
+                      Switch account
+                    </Link>
+                  </p>
+                </div>
+              )}
+
+              <button
+                data-testid="invite-accept-cta"
+                aria-busy={busy || resolving || undefined}
+                type="button"
+                onClick={onAccept}
+                disabled={busy || wrongAccount || resolving}
+                className="mt-5 h-[54px] w-full rounded-lg bg-gradient-primary font-heading text-lg font-semibold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              >
+                {busy ? "Working…" : resolving ? t("probing") : "Accept invitation"}
+              </button>
+              <button
+                data-testid="invite-decline"
+                type="button"
+                onClick={() => setPhase("decline-confirm")}
+                disabled={busy || resolving}
+                className="mt-2.5 h-12 w-full text-sm font-extrabold text-muted disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                Decline
+              </button>
+              <p className="mt-2.5 flex items-start justify-center gap-1.5 text-xs leading-relaxed text-muted-faint">
+                <Shield className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+                Invitations are single-use and expire automatically.
+              </p>
+            </>
+          )}
+
+          {phase === "decline-confirm" && (
+            <>
+              <h1 className="font-heading text-2xl font-bold text-ink">{teamAccept("declineTitle")}</h1>
+              <p className="mx-auto mt-2 max-w-sm text-base leading-relaxed text-muted">
+                {teamAccept("declineBody", { inviter: inviterName || tc("theParent") })}
+              </p>
+              <button
+                data-testid="invite-decline"
+                type="button"
+                onClick={onDecline}
+                disabled={busy}
+                className="mt-5 h-[54px] w-full rounded-lg bg-red-600 font-heading text-lg font-semibold text-white disabled:opacity-60"
+              >
+                {busy ? ta("declining") : teamAccept("decline")}
+              </button>
+              <button
+                type="button"
+                onClick={() => setPhase("confirm")}
+                disabled={busy}
+                className="mt-2.5 h-12 w-full text-sm font-extrabold text-muted"
+              >
+                {teamAccept("goBack")}
+              </button>
+            </>
+          )}
+
+          {phase === "accepted" && (
+            <div data-testid="invite-accepted">
+              <div className="mx-auto mb-3.5 grid size-[74px] place-items-center rounded-full bg-emerald-50">
+                <Check className="size-[38px] text-emerald-500" strokeWidth={2.4} aria-hidden />
+              </div>
+              <h1 className="font-heading text-2xl font-bold text-ink">You&apos;re on the team!</h1>
+              {guardianLearnerId ? (
+                <>
+                  {/* Guardian seat: the next step is the PARENT instrument, not the dashboard. */}
+                  <div className="mx-auto mt-2 max-w-sm text-sm font-extrabold text-primary-dark">{ta("roleParent")}</div>
+                  <p className="mx-auto mt-1 max-w-sm text-base leading-relaxed text-muted">{ta("guardianAcceptedBody")}</p>
+                  <Link
+                    href={`/assessment/${encodeURIComponent(guardianLearnerId)}`}
+                    data-testid="invite-guardian-assessment-cta"
+                    className="mt-5 inline-flex h-[54px] w-full items-center justify-center gap-2.5 rounded-lg bg-gradient-primary font-heading text-lg font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                  >
+                    {ta("guardianStartAssessment")} <ArrowRight className="size-[18px]" aria-hidden />
+                  </Link>
+                  <Link href={homeHref} className="mt-3 inline-block text-sm font-extrabold text-primary">
+                    Go to dashboard
+                  </Link>
+                </>
+              ) : (
+                <>
+                  <p className="mx-auto mt-2 max-w-sm text-base leading-relaxed text-muted">
+                    Your invitation has been accepted. You can now access the learner&apos;s information from your dashboard.
+                  </p>
+                  <Link
+                    href={homeHref}
+                    className="mt-5 inline-flex h-[54px] w-full items-center justify-center gap-2.5 rounded-lg bg-gradient-primary font-heading text-lg font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                  >
+                    Go to dashboard <ArrowRight className="size-[18px]" aria-hidden />
+                  </Link>
+                </>
+              )}
+            </div>
+          )}
+
+          {phase === "declined" && (
+            <>
+              <div className="mx-auto mb-3.5 grid size-16 place-items-center rounded-full bg-slate-100">
+                <X className="size-[30px] text-muted-strong" aria-hidden />
+              </div>
+              <h1 className="font-heading text-xl font-bold text-ink">Invitation declined</h1>
+              <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted">
+                We&apos;ve let the person who invited you know. You can close this page.
+              </p>
+            </>
+          )}
+
+          {phase === "revoked" && (
+            <div data-testid="invite-unavailable-revoked" aria-live="polite">
+              <div className="mx-auto mb-3.5 grid size-16 place-items-center rounded-full bg-slate-100">
+                <AlertTriangle className="size-[28px] text-muted-strong" aria-hidden />
+              </div>
+              <h1 className="font-heading text-xl font-bold text-ink">{teamAccept("revokedTitle")}</h1>
+              <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted">
+                {teamAccept("revokedBody")}
+              </p>
+            </div>
+          )}
+
+          {phase === "other-account" && (
+            <div data-testid="invite-other-account" aria-live="polite">
+              <div className="mx-auto mb-3.5 grid size-16 place-items-center rounded-full bg-slate-100">
+                <AlertTriangle className="size-[28px] text-muted-strong" aria-hidden />
+              </div>
+              <h1 className="font-heading text-xl font-bold text-ink">{teamAccept("wrongAccountTitle")}</h1>
+              <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted">
+                {teamAccept("sentToOtherAccount")}
+              </p>
+              <a
+                href={`/signin?returnTo=${encodeURIComponent(`/accept-invite?invite=${encodeURIComponent(inviteId ?? "")}`)}`}
+                className="mt-5 inline-flex h-12 items-center justify-center rounded-lg bg-primary px-5 font-extrabold text-white"
+              >
+                {teamAccept("wrongAccountCta")}
+              </a>
+            </div>
+          )}
+
+          {phase === "empty" && (
+            <div data-testid="invite-unavailable-consumed" aria-live="polite">
+              <div className="mx-auto mb-3.5 grid size-16 place-items-center rounded-full bg-slate-100">
+                <AlertTriangle className="size-[28px] text-muted-strong" aria-hidden />
+              </div>
+              <h1 className="font-heading text-xl font-bold text-ink">No pending invitation</h1>
+              <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted">
+                We couldn&apos;t find an open invitation for your verified email. It may have already been
+                accepted, declined, or expired.
+              </p>
+              <Link href={homeHref} className="mt-5 inline-block text-sm font-extrabold text-primary">
+                Go to dashboard
+              </Link>
+            </div>
+          )}
+
+          {phase === "error" && (
+            <div
+              data-testid={errReason ? `invite-unavailable-${errReason}` : "invite-error"}
+              aria-live="polite"
+            >
+              <div className="mx-auto mb-3.5 grid size-16 place-items-center rounded-full bg-red-50">
+                <X className="size-[30px] text-journey-status-failure-fg" aria-hidden />
+              </div>
+              <h1 className="font-heading text-xl font-bold text-ink">
+                {errReason ? t(ERROR_TITLE_KEY[errReason]) : "Something went wrong"}
+              </h1>
+              <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted">
+                {errReason
+                  ? t(ERROR_BODY_KEY[errReason])
+                  : (errMsg ??
+                    "We couldn't process your invitation. If you haven't verified your email address yet, please do that first and try again.")}
+              </p>
+              <button
+                type="button"
+                data-testid="invite-try-again"
+                onClick={() => {
+                  // Back to the confirm step AND re-run the exact resolution:
+                  // a failure here may have been the resolver's own, and the
+                  // accept action waits for a fresh answer either way.
+                  setErrMsg(null);
+                  setErrReason(null);
+                  setPhase("confirm");
+                  setResolveAttempt((attempt) => attempt + 1);
+                }}
+                className="mt-5 h-[50px] w-full rounded-lg bg-primary/10 text-base font-extrabold text-primary hover:bg-primary/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              >
+                {t("tryAgain")}
+              </button>
+            </div>
+          )}
+        </div>
+      </main>
+    </div>
+  );
+}

@@ -1,0 +1,98 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.7.0/TrainingSourceRecord.schema.json",
+  "contractVersion": "1.7.0",
+  "$ref": "#/definitions/TrainingSourceRecord",
+  "definitions": {
+    "TrainingSourceRecord": {
+      "type": "object",
+      "properties": {
+        "sourceKey": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._:-]{2,63}$"
+        },
+        "sourceClass": {
+          "type": "string",
+          "enum": [
+            "synchronized_curriculum",
+            "repository_owned",
+            "open_license",
+            "commercial_grant",
+            "learner_interaction",
+            "synthetic"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rightsHolder": {
+          "type": "string",
+          "minLength": 1
+        },
+        "licenseIdentifier": {
+          "type": "string",
+          "minLength": 1
+        },
+        "licenseSnapshot": {
+          "type": "object",
+          "additionalProperties": {}
+        },
+        "agreementReference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tombstoned": {
+          "type": "boolean"
+        },
+        "sourceCardId": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._:-]{2,63}$"
+        },
+        "sourceCardVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "sourceCardDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "sourceCardState": {
+          "type": "string",
+          "enum": [
+            "awaiting_review",
+            "pending_second_approval",
+            "decided",
+            "superseded",
+            "revoked"
+          ]
+        },
+        "sourceCardClassification": {
+          "type": "string",
+          "enum": [
+            "TRAINING_CANDIDATE",
+            "REFERENCE_OR_RAG_ONLY",
+            "KT_POLICY_RESEARCH_CANDIDATE",
+            "EVALUATION_ONLY",
+            "HOLD_RIGHTS_UNCLEAR",
+            "REJECTED"
+          ]
+        },
+        "trainingEligible": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "sourceKey",
+        "sourceClass",
+        "title",
+        "rightsHolder",
+        "licenseIdentifier",
+        "licenseSnapshot",
+        "tombstoned"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

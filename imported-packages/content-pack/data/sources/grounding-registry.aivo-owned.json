@@ -1,0 +1,651 @@
+{
+  "kind": "aivo.grounding-reference-registry/1",
+  "version": "2026-11-05.aivo-owned.2",
+  "description": "AIVO-owned grounding reference sources (B24, decision D-25): AIVO-authored skill summaries from the planner skill graphs and authored lesson copy, compiled per coverage-matrix subject and band group by packages/content-pack/scripts/build-aivo-grounding-sources.mjs (--check verifies drift). Every entry is servingClearance cleared under decision D-25, decided 2026-11-05 by the owner (docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25). This file is deliberately SEPARATE from grounding-registry.json (third-party sources, untouched by D-25).",
+  "sources": [
+    {
+      "sourceId": "aivo-owned-coding",
+      "title": "AIVO-owned instructional text — coding (skill summaries + authored lesson copy)",
+      "authority": "AIVO",
+      "authorityName": "AIVO Learning (own authored text)",
+      "subject": "coding",
+      "language": "en",
+      "jurisdiction": "US",
+      "curriculum": "aivo-owned",
+      "format": "reference-passages-jsonl/1",
+      "codePrefixes": [],
+      "license": {
+        "identifier": "AIVO-proprietary",
+        "url": "https://aivolearning.com",
+        "rightsHolder": "AIVO Learning",
+        "attribution": "AIVO Learning — AIVO-authored skill summaries and lesson copy.",
+        "servingClearance": "cleared",
+        "clearanceBasis": "Decision D-25, decided 2026-11-05 by the owner: AIVO owns this text (authored skill summaries and design-package lesson copy) and it is the grounding reference source for all 14 subjects (docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25). Clears no third-party right: framework codes are stored as references only.",
+        "recordedIn": [
+          "docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25",
+          "packages/content-pack/scripts/build-aivo-grounding-sources.mjs"
+        ]
+      },
+      "files": [
+        {
+          "path": "aivo-owned/coding-k-2.jsonl",
+          "gradeBand": "K-2",
+          "sha256": "00be552bb10b7f3cf3a46a6cb064ae463ecc6598cadeb5581372084ca7e98133"
+        },
+        {
+          "path": "aivo-owned/coding-3-5.jsonl",
+          "gradeBand": "3-5",
+          "sha256": "188b365706403360cde60a4228bcea4325dda9fafb51702d5bc3cfaa257027b3"
+        },
+        {
+          "path": "aivo-owned/coding-6-8.jsonl",
+          "gradeBand": "6-8",
+          "sha256": "7926523f7833427feb664a7a8699ba2d82382ab4883a893386f392119ec558e7"
+        },
+        {
+          "path": "aivo-owned/coding-9-12.jsonl",
+          "gradeBand": "9-12",
+          "sha256": "3b290e62d94567e9c3517d9fd228ee6f45ca2174a9cd3f56a462373e5410ecdf"
+        }
+      ]
+    },
+    {
+      "sourceId": "aivo-owned-creative",
+      "title": "AIVO-owned instructional text — creative (skill summaries + authored lesson copy)",
+      "authority": "AIVO",
+      "authorityName": "AIVO Learning (own authored text)",
+      "subject": "creative",
+      "language": "en",
+      "jurisdiction": "US",
+      "curriculum": "aivo-owned",
+      "format": "reference-passages-jsonl/1",
+      "codePrefixes": [],
+      "license": {
+        "identifier": "AIVO-proprietary",
+        "url": "https://aivolearning.com",
+        "rightsHolder": "AIVO Learning",
+        "attribution": "AIVO Learning — AIVO-authored skill summaries and lesson copy.",
+        "servingClearance": "cleared",
+        "clearanceBasis": "Decision D-25, decided 2026-11-05 by the owner: AIVO owns this text (authored skill summaries and design-package lesson copy) and it is the grounding reference source for all 14 subjects (docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25). Clears no third-party right: framework codes are stored as references only.",
+        "recordedIn": [
+          "docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25",
+          "packages/content-pack/scripts/build-aivo-grounding-sources.mjs"
+        ]
+      },
+      "files": [
+        {
+          "path": "aivo-owned/creative-k-2.jsonl",
+          "gradeBand": "K-2",
+          "sha256": "d72d3c375025e23d0693fdb9229f7d166d84ddaa231308a3e0d244abc4576c96"
+        },
+        {
+          "path": "aivo-owned/creative-3-5.jsonl",
+          "gradeBand": "3-5",
+          "sha256": "615692ecdd27e784ada806db75ebeecad71b88b97ad72fb2b5bf21b172518bea"
+        },
+        {
+          "path": "aivo-owned/creative-6-8.jsonl",
+          "gradeBand": "6-8",
+          "sha256": "693597007f600e0b7e103a0effae79673de53c9628c13f7dcc971c62ed1bb44b"
+        },
+        {
+          "path": "aivo-owned/creative-9-12.jsonl",
+          "gradeBand": "9-12",
+          "sha256": "a5c4c93f2c20bc111df56ca4fa6b510c89a21e425c7869a71980b83f351ecf35"
+        }
+      ]
+    },
+    {
+      "sourceId": "aivo-owned-ela",
+      "title": "AIVO-owned instructional text — ela (skill summaries + authored lesson copy)",
+      "authority": "AIVO",
+      "authorityName": "AIVO Learning (own authored text)",
+      "subject": "ela",
+      "language": "en",
+      "jurisdiction": "US",
+      "curriculum": "aivo-owned",
+      "format": "reference-passages-jsonl/1",
+      "codePrefixes": [],
+      "license": {
+        "identifier": "AIVO-proprietary",
+        "url": "https://aivolearning.com",
+        "rightsHolder": "AIVO Learning",
+        "attribution": "AIVO Learning — AIVO-authored skill summaries and lesson copy.",
+        "servingClearance": "cleared",
+        "clearanceBasis": "Decision D-25, decided 2026-11-05 by the owner: AIVO owns this text (authored skill summaries and design-package lesson copy) and it is the grounding reference source for all 14 subjects (docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25). Clears no third-party right: framework codes are stored as references only.",
+        "recordedIn": [
+          "docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25",
+          "packages/content-pack/scripts/build-aivo-grounding-sources.mjs"
+        ]
+      },
+      "files": [
+        {
+          "path": "aivo-owned/ela-k-2.jsonl",
+          "gradeBand": "K-2",
+          "sha256": "986ac26028e423f89671eb71b55459c291116330be502953c36ad1c18ee7b035"
+        },
+        {
+          "path": "aivo-owned/ela-3-5.jsonl",
+          "gradeBand": "3-5",
+          "sha256": "115598c00e746068c9bdb98dc25118954a760ce373c31e3ba82757bb6ef4e386"
+        },
+        {
+          "path": "aivo-owned/ela-6-8.jsonl",
+          "gradeBand": "6-8",
+          "sha256": "d3451ad06d352234981722680e2aebecf9c13bc1e84f32f259b97a61dc33a51d"
+        },
+        {
+          "path": "aivo-owned/ela-9-12.jsonl",
+          "gradeBand": "9-12",
+          "sha256": "7e7b97ddb37f5c492fe02ed0e1d54d8655c9cb4030ed96cfcf9de3a89ebc7cca"
+        }
+      ]
+    },
+    {
+      "sourceId": "aivo-owned-geography",
+      "title": "AIVO-owned instructional text — geography (skill summaries + authored lesson copy)",
+      "authority": "AIVO",
+      "authorityName": "AIVO Learning (own authored text)",
+      "subject": "geography",
+      "language": "en",
+      "jurisdiction": "US",
+      "curriculum": "aivo-owned",
+      "format": "reference-passages-jsonl/1",
+      "codePrefixes": [],
+      "license": {
+        "identifier": "AIVO-proprietary",
+        "url": "https://aivolearning.com",
+        "rightsHolder": "AIVO Learning",
+        "attribution": "AIVO Learning — AIVO-authored skill summaries and lesson copy.",
+        "servingClearance": "cleared",
+        "clearanceBasis": "Decision D-25, decided 2026-11-05 by the owner: AIVO owns this text (authored skill summaries and design-package lesson copy) and it is the grounding reference source for all 14 subjects (docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25). Clears no third-party right: framework codes are stored as references only.",
+        "recordedIn": [
+          "docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25",
+          "packages/content-pack/scripts/build-aivo-grounding-sources.mjs"
+        ]
+      },
+      "files": [
+        {
+          "path": "aivo-owned/geography-k-2.jsonl",
+          "gradeBand": "K-2",
+          "sha256": "6c6a6a4fe7a74886fe58a6fbef8bc35b861bb34df2d612f7b603de15ca6d28ba"
+        },
+        {
+          "path": "aivo-owned/geography-3-5.jsonl",
+          "gradeBand": "3-5",
+          "sha256": "16a3b4f99953cdeec35583bceeeab13a1fd676473cf0de8491aa0c507e0ac2c8"
+        },
+        {
+          "path": "aivo-owned/geography-6-8.jsonl",
+          "gradeBand": "6-8",
+          "sha256": "d42ecd4b414dbefc624c13708ccc1a5a1cc4738b084b6e2264316a3e0ebfa6a7"
+        },
+        {
+          "path": "aivo-owned/geography-9-12.jsonl",
+          "gradeBand": "9-12",
+          "sha256": "d657012c5d6563bf9273bba4c8630000e4fd2bf700c9dfc5e1f0549281691c31"
+        }
+      ]
+    },
+    {
+      "sourceId": "aivo-owned-languages",
+      "title": "AIVO-owned instructional text — languages (skill summaries + authored lesson copy)",
+      "authority": "AIVO",
+      "authorityName": "AIVO Learning (own authored text)",
+      "subject": "languages",
+      "language": "en",
+      "jurisdiction": "US",
+      "curriculum": "aivo-owned",
+      "format": "reference-passages-jsonl/1",
+      "codePrefixes": [],
+      "license": {
+        "identifier": "AIVO-proprietary",
+        "url": "https://aivolearning.com",
+        "rightsHolder": "AIVO Learning",
+        "attribution": "AIVO Learning — AIVO-authored skill summaries and lesson copy.",
+        "servingClearance": "cleared",
+        "clearanceBasis": "Decision D-25, decided 2026-11-05 by the owner: AIVO owns this text (authored skill summaries and design-package lesson copy) and it is the grounding reference source for all 14 subjects (docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25). Clears no third-party right: framework codes are stored as references only.",
+        "recordedIn": [
+          "docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25",
+          "packages/content-pack/scripts/build-aivo-grounding-sources.mjs"
+        ]
+      },
+      "files": [
+        {
+          "path": "aivo-owned/languages-k-2.jsonl",
+          "gradeBand": "K-2",
+          "sha256": "b3f2f9c8a47e3159cac245212fb7d957b9b9b66317b61b92d2d44bf2ac909ce0"
+        },
+        {
+          "path": "aivo-owned/languages-3-5.jsonl",
+          "gradeBand": "3-5",
+          "sha256": "cba36b8636e146120c473d3a49ecf473e21fbf64a8c1e0a6f8434f765ec92363"
+        },
+        {
+          "path": "aivo-owned/languages-6-8.jsonl",
+          "gradeBand": "6-8",
+          "sha256": "cbf20192346c2205d4dd5aa39aeddc734257096e6d8d7fe2bca18696b74c4526"
+        },
+        {
+          "path": "aivo-owned/languages-9-12.jsonl",
+          "gradeBand": "9-12",
+          "sha256": "aba49dbdb9f7e3b3adcc53d481894a347429e0970a30abe5a1a26b500cd6fa7e"
+        }
+      ]
+    },
+    {
+      "sourceId": "aivo-owned-life-skills",
+      "title": "AIVO-owned instructional text — life_skills (skill summaries + authored lesson copy)",
+      "authority": "AIVO",
+      "authorityName": "AIVO Learning (own authored text)",
+      "subject": "life_skills",
+      "language": "en",
+      "jurisdiction": "US",
+      "curriculum": "aivo-owned",
+      "format": "reference-passages-jsonl/1",
+      "codePrefixes": [],
+      "license": {
+        "identifier": "AIVO-proprietary",
+        "url": "https://aivolearning.com",
+        "rightsHolder": "AIVO Learning",
+        "attribution": "AIVO Learning — AIVO-authored skill summaries and lesson copy.",
+        "servingClearance": "cleared",
+        "clearanceBasis": "Decision D-25, decided 2026-11-05 by the owner: AIVO owns this text (authored skill summaries and design-package lesson copy) and it is the grounding reference source for all 14 subjects (docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25). Clears no third-party right: framework codes are stored as references only.",
+        "recordedIn": [
+          "docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25",
+          "packages/content-pack/scripts/build-aivo-grounding-sources.mjs"
+        ]
+      },
+      "files": [
+        {
+          "path": "aivo-owned/life-skills-k-2.jsonl",
+          "gradeBand": "K-2",
+          "sha256": "bba9f55a35dde08f913b248cfc04c582d73181fb0e3d3d3213c4f34097360bcb"
+        },
+        {
+          "path": "aivo-owned/life-skills-3-5.jsonl",
+          "gradeBand": "3-5",
+          "sha256": "c1163a2d301ee0db78669a96aea7c9bda63a286a5ad49a4e4682923206f833dc"
+        },
+        {
+          "path": "aivo-owned/life-skills-6-8.jsonl",
+          "gradeBand": "6-8",
+          "sha256": "b3d2875f68ad7e5ac4b860a7f4df0c250d9195678ef1bb00518eee3009e2e13f"
+        },
+        {
+          "path": "aivo-owned/life-skills-9-12.jsonl",
+          "gradeBand": "9-12",
+          "sha256": "1566299bb6b5a199a05879369f30b9a6be58bb18a2c08f3fff9511fff56b643a"
+        }
+      ]
+    },
+    {
+      "sourceId": "aivo-owned-math",
+      "title": "AIVO-owned instructional text — math (skill summaries + authored lesson copy)",
+      "authority": "AIVO",
+      "authorityName": "AIVO Learning (own authored text)",
+      "subject": "math",
+      "language": "en",
+      "jurisdiction": "US",
+      "curriculum": "aivo-owned",
+      "format": "reference-passages-jsonl/1",
+      "codePrefixes": [],
+      "license": {
+        "identifier": "AIVO-proprietary",
+        "url": "https://aivolearning.com",
+        "rightsHolder": "AIVO Learning",
+        "attribution": "AIVO Learning — AIVO-authored skill summaries and lesson copy.",
+        "servingClearance": "cleared",
+        "clearanceBasis": "Decision D-25, decided 2026-11-05 by the owner: AIVO owns this text (authored skill summaries and design-package lesson copy) and it is the grounding reference source for all 14 subjects (docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25). Clears no third-party right: framework codes are stored as references only.",
+        "recordedIn": [
+          "docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25",
+          "packages/content-pack/scripts/build-aivo-grounding-sources.mjs"
+        ]
+      },
+      "files": [
+        {
+          "path": "aivo-owned/math-k-2.jsonl",
+          "gradeBand": "K-2",
+          "sha256": "abb91e999f49972b377a75c331df629e2f88a4b48ce21ec13a74feb314827478"
+        },
+        {
+          "path": "aivo-owned/math-3-5.jsonl",
+          "gradeBand": "3-5",
+          "sha256": "044907672fbd10b6a86f53473a7f9c68a0d0b8d6aae1bdf0bda0afc62b9c1cf2"
+        },
+        {
+          "path": "aivo-owned/math-6-8.jsonl",
+          "gradeBand": "6-8",
+          "sha256": "b9c9841ca4ac763dd87fdfb8cec097223db735193ba2586c9f3498e2dc93a629"
+        },
+        {
+          "path": "aivo-owned/math-9-12.jsonl",
+          "gradeBand": "9-12",
+          "sha256": "ccd7bffbcc968f543acefc6a64577cae321a2c52af9dc936b609a59335859cc6"
+        }
+      ]
+    },
+    {
+      "sourceId": "aivo-owned-music",
+      "title": "AIVO-owned instructional text — music (skill summaries + authored lesson copy)",
+      "authority": "AIVO",
+      "authorityName": "AIVO Learning (own authored text)",
+      "subject": "music",
+      "language": "en",
+      "jurisdiction": "US",
+      "curriculum": "aivo-owned",
+      "format": "reference-passages-jsonl/1",
+      "codePrefixes": [],
+      "license": {
+        "identifier": "AIVO-proprietary",
+        "url": "https://aivolearning.com",
+        "rightsHolder": "AIVO Learning",
+        "attribution": "AIVO Learning — AIVO-authored skill summaries and lesson copy.",
+        "servingClearance": "cleared",
+        "clearanceBasis": "Decision D-25, decided 2026-11-05 by the owner: AIVO owns this text (authored skill summaries and design-package lesson copy) and it is the grounding reference source for all 14 subjects (docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25). Clears no third-party right: framework codes are stored as references only.",
+        "recordedIn": [
+          "docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25",
+          "packages/content-pack/scripts/build-aivo-grounding-sources.mjs"
+        ]
+      },
+      "files": [
+        {
+          "path": "aivo-owned/music-k-2.jsonl",
+          "gradeBand": "K-2",
+          "sha256": "d06ad792914d0f4102f3fb90efbfc3f1de939181d9d977663ba47c4239d62f54"
+        },
+        {
+          "path": "aivo-owned/music-3-5.jsonl",
+          "gradeBand": "3-5",
+          "sha256": "d2a09a1664bd7688005e8011e7a3ce118121a4100c1ef750fddc64a40b8a8391"
+        },
+        {
+          "path": "aivo-owned/music-6-8.jsonl",
+          "gradeBand": "6-8",
+          "sha256": "936e8c41f8709a0d4f560e785d0f899190f8d177c584eb76326d1bdb88107c48"
+        },
+        {
+          "path": "aivo-owned/music-9-12.jsonl",
+          "gradeBand": "9-12",
+          "sha256": "73078c0d67cfb79572eea9ef2a6696a2abf90cd6e8a87bc1c78a69a62109843c"
+        }
+      ]
+    },
+    {
+      "sourceId": "aivo-owned-pe",
+      "title": "AIVO-owned instructional text — pe (skill summaries + authored lesson copy)",
+      "authority": "AIVO",
+      "authorityName": "AIVO Learning (own authored text)",
+      "subject": "pe",
+      "language": "en",
+      "jurisdiction": "US",
+      "curriculum": "aivo-owned",
+      "format": "reference-passages-jsonl/1",
+      "codePrefixes": [],
+      "license": {
+        "identifier": "AIVO-proprietary",
+        "url": "https://aivolearning.com",
+        "rightsHolder": "AIVO Learning",
+        "attribution": "AIVO Learning — AIVO-authored skill summaries and lesson copy.",
+        "servingClearance": "cleared",
+        "clearanceBasis": "Decision D-25, decided 2026-11-05 by the owner: AIVO owns this text (authored skill summaries and design-package lesson copy) and it is the grounding reference source for all 14 subjects (docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25). Clears no third-party right: framework codes are stored as references only.",
+        "recordedIn": [
+          "docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25",
+          "packages/content-pack/scripts/build-aivo-grounding-sources.mjs"
+        ]
+      },
+      "files": [
+        {
+          "path": "aivo-owned/pe-k-2.jsonl",
+          "gradeBand": "K-2",
+          "sha256": "95e36725e3823be534afb144e1977dc8726ed7998ba321c02b9a669068d7c4e3"
+        },
+        {
+          "path": "aivo-owned/pe-3-5.jsonl",
+          "gradeBand": "3-5",
+          "sha256": "45a851cdb9e1d84816de2558fb8a1ea221cc1490f79364ce79f99ffa63e36771"
+        },
+        {
+          "path": "aivo-owned/pe-6-8.jsonl",
+          "gradeBand": "6-8",
+          "sha256": "052b712f424443060a933f88ab68637aef39254f2c359f0b9a04ad4809280db4"
+        },
+        {
+          "path": "aivo-owned/pe-9-12.jsonl",
+          "gradeBand": "9-12",
+          "sha256": "d23c5768288d4a5e3504d1b2f293e77c0d171907b014523e1357c1fcf9f95e48"
+        }
+      ]
+    },
+    {
+      "sourceId": "aivo-owned-science",
+      "title": "AIVO-owned instructional text — science (skill summaries + authored lesson copy)",
+      "authority": "AIVO",
+      "authorityName": "AIVO Learning (own authored text)",
+      "subject": "science",
+      "language": "en",
+      "jurisdiction": "US",
+      "curriculum": "aivo-owned",
+      "format": "reference-passages-jsonl/1",
+      "codePrefixes": [],
+      "license": {
+        "identifier": "AIVO-proprietary",
+        "url": "https://aivolearning.com",
+        "rightsHolder": "AIVO Learning",
+        "attribution": "AIVO Learning — AIVO-authored skill summaries and lesson copy.",
+        "servingClearance": "cleared",
+        "clearanceBasis": "Decision D-25, decided 2026-11-05 by the owner: AIVO owns this text (authored skill summaries and design-package lesson copy) and it is the grounding reference source for all 14 subjects (docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25). Clears no third-party right: framework codes are stored as references only.",
+        "recordedIn": [
+          "docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25",
+          "packages/content-pack/scripts/build-aivo-grounding-sources.mjs"
+        ]
+      },
+      "files": [
+        {
+          "path": "aivo-owned/science-k-2.jsonl",
+          "gradeBand": "K-2",
+          "sha256": "922efa8ef8f1548b1935a5041733883ab662409bc62611c67df2a2b647417b69"
+        },
+        {
+          "path": "aivo-owned/science-3-5.jsonl",
+          "gradeBand": "3-5",
+          "sha256": "d21313a929e5013aeb70eeb62365316fd3fe6b2e745fd919d5e9b71ccc3317ff"
+        },
+        {
+          "path": "aivo-owned/science-6-8.jsonl",
+          "gradeBand": "6-8",
+          "sha256": "eac5fb8166a8e22890943dd3a1c64fdd7526496b1bf89eef1cdbede6690354dc"
+        },
+        {
+          "path": "aivo-owned/science-9-12.jsonl",
+          "gradeBand": "9-12",
+          "sha256": "626a74a908ae68a20fb68d22a3d2dbe7a157d65504b613092f34ddd8a53a9f66"
+        }
+      ]
+    },
+    {
+      "sourceId": "aivo-owned-sel",
+      "title": "AIVO-owned instructional text — sel (skill summaries + authored lesson copy)",
+      "authority": "AIVO",
+      "authorityName": "AIVO Learning (own authored text)",
+      "subject": "sel",
+      "language": "en",
+      "jurisdiction": "US",
+      "curriculum": "aivo-owned",
+      "format": "reference-passages-jsonl/1",
+      "codePrefixes": [],
+      "license": {
+        "identifier": "AIVO-proprietary",
+        "url": "https://aivolearning.com",
+        "rightsHolder": "AIVO Learning",
+        "attribution": "AIVO Learning — AIVO-authored skill summaries and lesson copy.",
+        "servingClearance": "cleared",
+        "clearanceBasis": "Decision D-25, decided 2026-11-05 by the owner: AIVO owns this text (authored skill summaries and design-package lesson copy) and it is the grounding reference source for all 14 subjects (docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25). Clears no third-party right: framework codes are stored as references only.",
+        "recordedIn": [
+          "docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25",
+          "packages/content-pack/scripts/build-aivo-grounding-sources.mjs"
+        ]
+      },
+      "files": [
+        {
+          "path": "aivo-owned/sel-k-2.jsonl",
+          "gradeBand": "K-2",
+          "sha256": "004a2d0be4d928576e53ad224d1d51ce2c2859d3711623a4daea57222295b3ac"
+        },
+        {
+          "path": "aivo-owned/sel-3-5.jsonl",
+          "gradeBand": "3-5",
+          "sha256": "1f07589f700d9a94dfcdd3f52bd1086861a136cb6fbd832f54829f4fab39cf11"
+        },
+        {
+          "path": "aivo-owned/sel-6-8.jsonl",
+          "gradeBand": "6-8",
+          "sha256": "b882d877d03070bfa5902b128c0ee107de1fead38f2f7ae9de01319ff00830c3"
+        },
+        {
+          "path": "aivo-owned/sel-9-12.jsonl",
+          "gradeBand": "9-12",
+          "sha256": "ba1d5222db5f488198386c491138e0acbb65fb1f0fcbc4a988ef50a4553c5c94"
+        }
+      ]
+    },
+    {
+      "sourceId": "aivo-owned-social-studies",
+      "title": "AIVO-owned instructional text — social_studies (skill summaries + authored lesson copy)",
+      "authority": "AIVO",
+      "authorityName": "AIVO Learning (own authored text)",
+      "subject": "social_studies",
+      "language": "en",
+      "jurisdiction": "US",
+      "curriculum": "aivo-owned",
+      "format": "reference-passages-jsonl/1",
+      "codePrefixes": [],
+      "license": {
+        "identifier": "AIVO-proprietary",
+        "url": "https://aivolearning.com",
+        "rightsHolder": "AIVO Learning",
+        "attribution": "AIVO Learning — AIVO-authored skill summaries and lesson copy.",
+        "servingClearance": "cleared",
+        "clearanceBasis": "Decision D-25, decided 2026-11-05 by the owner: AIVO owns this text (authored skill summaries and design-package lesson copy) and it is the grounding reference source for all 14 subjects (docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25). Clears no third-party right: framework codes are stored as references only.",
+        "recordedIn": [
+          "docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25",
+          "packages/content-pack/scripts/build-aivo-grounding-sources.mjs"
+        ]
+      },
+      "files": [
+        {
+          "path": "aivo-owned/social-studies-k-2.jsonl",
+          "gradeBand": "K-2",
+          "sha256": "29d62063f4561fb4274e99601138a986da2c99bae7762a1e38d9cdcc2ba7e861"
+        },
+        {
+          "path": "aivo-owned/social-studies-3-5.jsonl",
+          "gradeBand": "3-5",
+          "sha256": "8e60ba96f09edf8a2729e5f5c0c5bcefcba9a44b8ff5935f5aaf235f5442aace"
+        },
+        {
+          "path": "aivo-owned/social-studies-6-8.jsonl",
+          "gradeBand": "6-8",
+          "sha256": "aa52265b3fb29d38d494b4ad188de024d1980d87dc4d81ba04b8564beadbf212"
+        },
+        {
+          "path": "aivo-owned/social-studies-9-12.jsonl",
+          "gradeBand": "9-12",
+          "sha256": "3cfe93167f3ce169d86b4ea90f03c6a5064df5992fb0892bf7bfc656f79085bd"
+        }
+      ]
+    },
+    {
+      "sourceId": "aivo-owned-speech",
+      "title": "AIVO-owned instructional text — speech (skill summaries + authored lesson copy)",
+      "authority": "AIVO",
+      "authorityName": "AIVO Learning (own authored text)",
+      "subject": "speech",
+      "language": "en",
+      "jurisdiction": "US",
+      "curriculum": "aivo-owned",
+      "format": "reference-passages-jsonl/1",
+      "codePrefixes": [],
+      "license": {
+        "identifier": "AIVO-proprietary",
+        "url": "https://aivolearning.com",
+        "rightsHolder": "AIVO Learning",
+        "attribution": "AIVO Learning — AIVO-authored skill summaries and lesson copy.",
+        "servingClearance": "cleared",
+        "clearanceBasis": "Decision D-25, decided 2026-11-05 by the owner: AIVO owns this text (authored skill summaries and design-package lesson copy) and it is the grounding reference source for all 14 subjects (docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25). Clears no third-party right: framework codes are stored as references only.",
+        "recordedIn": [
+          "docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25",
+          "packages/content-pack/scripts/build-aivo-grounding-sources.mjs"
+        ]
+      },
+      "files": [
+        {
+          "path": "aivo-owned/speech-k-2.jsonl",
+          "gradeBand": "K-2",
+          "sha256": "0196e8a7d1861a4e9814379560aa328ccd6d369a0f3d5ba37a01ca6f869d5696"
+        },
+        {
+          "path": "aivo-owned/speech-3-5.jsonl",
+          "gradeBand": "3-5",
+          "sha256": "f2b77efe2305d01f03881c8bb04caa4407a6c9119ba52f16be5a68ec378f7a1e"
+        },
+        {
+          "path": "aivo-owned/speech-6-8.jsonl",
+          "gradeBand": "6-8",
+          "sha256": "d001d423becd11e13382d7be42b0e18119443ff1e23acec041adcab4036766c7"
+        },
+        {
+          "path": "aivo-owned/speech-9-12.jsonl",
+          "gradeBand": "9-12",
+          "sha256": "20cf43e1ebc828a94f2edb10d4a493c1af86b53d4e5101d4fd75b5c112d56db6"
+        }
+      ]
+    },
+    {
+      "sourceId": "aivo-owned-stem",
+      "title": "AIVO-owned instructional text — stem (skill summaries + authored lesson copy)",
+      "authority": "AIVO",
+      "authorityName": "AIVO Learning (own authored text)",
+      "subject": "stem",
+      "language": "en",
+      "jurisdiction": "US",
+      "curriculum": "aivo-owned",
+      "format": "reference-passages-jsonl/1",
+      "codePrefixes": [],
+      "license": {
+        "identifier": "AIVO-proprietary",
+        "url": "https://aivolearning.com",
+        "rightsHolder": "AIVO Learning",
+        "attribution": "AIVO Learning — AIVO-authored skill summaries and lesson copy.",
+        "servingClearance": "cleared",
+        "clearanceBasis": "Decision D-25, decided 2026-11-05 by the owner: AIVO owns this text (authored skill summaries and design-package lesson copy) and it is the grounding reference source for all 14 subjects (docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25). Clears no third-party right: framework codes are stored as references only.",
+        "recordedIn": [
+          "docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25",
+          "packages/content-pack/scripts/build-aivo-grounding-sources.mjs"
+        ]
+      },
+      "files": [
+        {
+          "path": "aivo-owned/stem-k-2.jsonl",
+          "gradeBand": "K-2",
+          "sha256": "3a40d401c7fbf1095effb78d922074206d826eb2a511b72daaa2cddc6cc81e96"
+        },
+        {
+          "path": "aivo-owned/stem-3-5.jsonl",
+          "gradeBand": "3-5",
+          "sha256": "e7b07fd09ef3d36b6e2da62a32bd296f2b22667881f7e5d37f4542b4f77e1820"
+        },
+        {
+          "path": "aivo-owned/stem-6-8.jsonl",
+          "gradeBand": "6-8",
+          "sha256": "030c282152cf45bd272d87eae7306b0728c030a88928f83213a800afdb2d0742"
+        },
+        {
+          "path": "aivo-owned/stem-9-12.jsonl",
+          "gradeBand": "9-12",
+          "sha256": "013bbb9e68fe1556074e86fddc17db77b03dc1e9a8d2b45779d6252b64893e5d"
+        }
+      ]
+    }
+  ]
+}

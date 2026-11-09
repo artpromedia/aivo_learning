@@ -1,0 +1,964 @@
+/**
+ * Adaptive Lesson Shell — web-local (in-process PGlite) runtime store.
+ *
+ * The first-party mirror of services/learning-svc/src/routes/lesson-shell.ts
+ * for the default service-less topology. Same engine (@aivo/lesson-shell),
+ * same gate chain, same response contracts — different durable stores:
+ *
+ *   gate            learning-svc store                web-local store (here)
+ *   ─────────────── ───────────────────────────────── ─────────────────────────────
+ *   entitlement     entitlement-runtime resolver      learner_plan_assignments
+ *                                                     (billing/learnerPlanReads) +
+ *                                                     the deriveUnlockedTutors policy
+ *   weekly usage    usage ledger (reserve/heartbeat)  Σ web_lesson_shell_sessions
+ *                                                     .active_seconds per usage week
+ *   brain           brain_states (@aivo/db)           brain_states (schema/brain.ts)
+ *   baseline        learner_profiles.baselineComplete learner_baselines row OR
+ *                                                     brain_states.source_baseline_id
+ *   sessions        lesson_sessions.session_data      web_lesson_shell_sessions
+ *
+ * Every scoring/state transition goes through the shared engine's pure
+ * functions so web and service backends behave identically.
+ */
+import { and, desc, eq, gte, inArray } from "drizzle-orm";
+import {
+  composeLesson,
+  deriveAdaptationProfile,
+  getTemplatesForTutor,
+  getTutorShell,
+  initShellState,
+  isResumable,
+  projectLessonForClient,
+  resumeShell,
+  revealFor,
+  selectLesson,
+  subjectFamilyKey,
+  HOMEWORK_SHELL,
+  type AnswerResponse,
+  type BrainSnapshotLike,
+  type ComposedLesson,
+  type SelectResult,
+  type Lesson,
+  type LessonShellState,
+  type PrepareLessonResponse,
+  type RenderProfile,
+  type Step,
+  type TutorAdaptationProfile,
+} from "@aivo/lesson-shell/server";
+import {
+  ALL_TUTOR_KEYS,
+  FREE_WEEKLY_SECONDS,
+  TUTOR_KEY_TO_SKU,
+  usageWeekKey,
+  usageWeekResetsAt,
+  type TutorKey,
+} from "@aivo/billing-entitlements";
+import type { Db } from "../../db/client";
+import * as s from "../../db/schema";
+import type { Actor } from "../../core/rbac";
+import { publish } from "../../events/bus";
+import { EVENTS } from "../../events/types";
+import { loadLocalAssignment, toLearnerPlanInfo } from "../billing/learnerPlanReads";
+import { composeLocalExplainer, localExplainerDescriptor, localExplainersEnabled } from "./explainer";
+import { webLocalLessonServeDecision } from "./serve-policy";
+import { resolveAgenticForPrepare } from "./agentic";
+import { isTeachReadyBrain, newestBrainState } from "../brain/governing";
+
+// ---------------------------------------------------------------------------
+// Shell session payload (web_lesson_shell_sessions.session_data)
+// ---------------------------------------------------------------------------
+
+export interface ShellSessionData {
+  lesson: Lesson;
+  state: LessonShellState;
+  renderProfile: RenderProfile;
+  adaptation: TutorAdaptationProfile;
+  templateId: string;
+  lessonVersion: number;
+  composer: { name: string; version: string };
+  selectionRationale: string;
+  /** Pre-lesson explainer (ADR 0017) — additive; absent = feature off. */
+  explainer?: import("./explainer").LocalExplainerData;
+}
+
+export function isTutorKey(value: string): value is TutorKey {
+  return (ALL_TUTOR_KEYS as readonly string[]).includes(value);
+}
+
+export function shellOf(row: { sessionData: unknown }): ShellSessionData | null {
+  const data = row.sessionData as ShellSessionData | null;
+  return data && data.lesson && data.state ? data : null;
+}
+
+/** A drizzle transaction handle of the web-local database. */
+export type ShellTx = Parameters<Parameters<Db["transaction"]>[0]>[0];
+
+/** Persist the shell payload; `active_seconds` tracks state.activeMs (the Free weekly ledger). */
+export async function saveShell(
+  db: Db | ShellTx,
+  sessionId: string,
+  shell: ShellSessionData,
+  extra?: Partial<{ status: string; completedAt: Date }>,
+): Promise<void> {
+  await db
+    .update(s.webLessonShellSessions)
+    .set({
+      sessionData: shell as unknown as Record<string, unknown>,
+      activeSeconds: Math.max(0, Math.round(shell.state.activeMs / 1000)),
+      updatedAt: new Date(),
+      ...(extra ?? {}),
+    })
+    .where(eq(s.webLessonShellSessions.id, sessionId));
+}
+
+/**
+ * C04 (fix 2): EVERY writer of a session's shell payload — answer, support
+ * event, response method, pause, resume, explainer ledger, completion —
+ * runs inside one transaction and re-reads the row under
+ * `SELECT … FOR UPDATE` BEFORE it computes the new shell. A writer that read
+ * the row unlocked and wrote the whole `session_data` back could carry a
+ * stale copy over an answer that committed in between (the attempt row and
+ * its verdict receipt survived while the state forgot the attempt). PGlite
+ * serializes on its single connection in dev/test; the production
+ * postgres-js pool (client.ts) does not, so the lock is what keeps state and
+ * receipt one record there. `fn` receives the locked row (null when gone);
+ * whatever it returns is the transaction's result.
+ */
+export async function withLockedShell<T>(
+  db: Db,
+  sessionId: string,
+  fn: (tx: ShellTx, locked: s.WebLessonShellSession | null) => Promise<T>,
+): Promise<T> {
+  return db.transaction(async (tx) => {
+    const [locked] = await tx
+      .select()
+      .from(s.webLessonShellSessions)
+      .where(eq(s.webLessonShellSessions.id, sessionId))
+      .for("update");
+    return fn(tx, locked ?? null);
+  });
+}
+
+/**
+ * Best-effort engagement logging (hints, breaks, read-alouds, chat, …).
+ * NOT for anything a downstream consumer resolves as a receipt: the answer
+ * route's attempt / verdict / scaffold / stage / adjust rows are correctness
+ * data and go through `recordShellEventStrict` inside the answer transaction
+ * (C04, ./answerPersistence.ts) — never through here.
+ */
+export async function logShellEvent(
+  db: Db,
+  args: {
+    sessionId: string;
+    tenantId: string;
+    learnerId: string;
+    tutorSlug: string;
+    eventType: string;
+    stepId?: string | null;
+    payload?: Record<string, unknown>;
+    clientEventId?: string | null;
+  },
+): Promise<void> {
+  try {
+    await db
+      .insert(s.webLessonShellEvents)
+      .values({
+        tenantId: args.tenantId,
+        sessionId: args.sessionId,
+        learnerId: args.learnerId,
+        tutorSlug: args.tutorSlug,
+        eventType: args.eventType,
+        stepId: args.stepId ?? null,
+        payload: args.payload ?? {},
+        clientEventId: args.clientEventId ?? null,
+      })
+      .onConflictDoNothing();
+  } catch {
+    // The event log is observability, not correctness — never fail the learner.
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Gate 2 — entitlement (web-local billing store, deriveUnlockedTutors policy)
+// ---------------------------------------------------------------------------
+
+/**
+ * Canonical billing subject id → tutor. The same table as
+ * `SUBJECT_ID_TO_TUTOR` in apps/web/src/lib/api/index.ts (the client-side
+ * fallback) — kept in lockstep so the server gate and the stage UI agree on
+ * which tutors a Pro subject selection unlocks.
+ */
+const SUBJECT_ID_TO_TUTOR: Record<string, TutorKey> = {
+  reading: "sage",
+  writing: "sage",
+  math: "nova",
+  science: "spark",
+  social: "harmony",
+  speech: "echo",
+  "executive-function": "compass",
+  life: "compass",
+  art: "muse",
+  "social-studies": "chrono",
+  "world-languages": "lingua",
+  coding: "pixel",
+  geography: "atlas",
+  music: "cadence",
+  "physical-education": "vigor",
+  engineering: "forge",
+};
+
+/** Core subjects (ELA + Math) unlocked on every plan, including Free. */
+const CORE_TUTORS: readonly TutorKey[] = ["nova", "sage"];
+
+export interface PlanAccess {
+  planId: string;
+  /** Free is the only usage-metered plan (weekly pooled allowance). */
+  usageLimited: boolean;
+  unlocked: ReadonlySet<TutorKey>;
+  /** False when a paid plan has lapsed (canceled/expired, past grace) — the
+   * denial then reads "subscription_inactive", not "tutor_locked". */
+  active: boolean;
+}
+
+/**
+ * Resolve the learner's plan from the web-local billing store and derive the
+ * unlocked tutor set with the SAME policy as `deriveUnlockedTutors`
+ * (apps/web/src/lib/api/index.ts): premium/enterprise active → all 14; Pro
+ * active → core + selected subjects; everything else → core (nova + sage).
+ */
+export async function resolvePlanAccess(db: Db, tenantId: string, learnerId: string): Promise<PlanAccess> {
+  const assignment = await loadLocalAssignment(db, tenantId, learnerId);
+  const plan = toLearnerPlanInfo(learnerId, assignment);
+  const active = plan.status === "active" || plan.status === "trialing" || plan.status === "grace";
+  const unlocked = new Set<TutorKey>();
+  if ((plan.planId === "premium" || plan.planId === "enterprise") && active) {
+    for (const key of ALL_TUTOR_KEYS) unlocked.add(key);
+  } else {
+    for (const key of CORE_TUTORS) unlocked.add(key);
+    if (plan.planId === "pro" && active) {
+      for (const sid of plan.selectedSubjects) {
+        const tutor = SUBJECT_ID_TO_TUTOR[sid];
+        if (tutor) unlocked.add(tutor);
+      }
+    }
+  }
+  return { planId: plan.planId, usageLimited: plan.planId === "free", unlocked, active };
+}
+
+// ---------------------------------------------------------------------------
+// Gate 3 — weekly usage (Free plan; minimal ledger over active_seconds)
+// ---------------------------------------------------------------------------
+
+export interface WeeklyUsage {
+  weekKey: string;
+  limitSeconds: number;
+  usedSeconds: number;
+  remainingSeconds: number;
+  exhausted: boolean;
+  /** Next Monday 00:00 UTC (the pooled-allowance reset instant). */
+  resetsAt: string;
+}
+
+/**
+ * Sum this usage week's active seconds across the learner's shell sessions
+ * (in-progress + completed; abandoned rows keep whatever they accrued too —
+ * time on task is time on task). Server-authoritative: `active_seconds` is
+ * rolled forward from the pause-aware engine clock, never a client duration.
+ */
+export async function weeklyShellUsage(db: Db, tenantId: string, learnerId: string, now: Date): Promise<WeeklyUsage> {
+  const weekKey = usageWeekKey(now);
+  const [y, m, d] = weekKey.split("-").map(Number);
+  const weekStart = new Date(Date.UTC(y, m - 1, d, 0, 0, 0));
+  const rows = await db
+    .select({ activeSeconds: s.webLessonShellSessions.activeSeconds })
+    .from(s.webLessonShellSessions)
+    .where(
+      and(
+        eq(s.webLessonShellSessions.tenantId, tenantId),
+        eq(s.webLessonShellSessions.learnerId, learnerId),
+        gte(s.webLessonShellSessions.startedAt, weekStart),
+      ),
+    );
+  const usedSeconds = rows.reduce((sum, r) => sum + Math.max(0, r.activeSeconds), 0);
+  const remainingSeconds = Math.max(0, FREE_WEEKLY_SECONDS - usedSeconds);
+  return {
+    weekKey,
+    limitSeconds: FREE_WEEKLY_SECONDS,
+    usedSeconds,
+    remainingSeconds,
+    exhausted: remainingSeconds <= 0,
+    resetsAt: usageWeekResetsAt(now),
+  };
+}
+
+/** AnswerResponse.usage snapshot for metered (Free) plans; null otherwise. */
+export async function usageSnapshotFor(
+  db: Db,
+  tenantId: string,
+  learnerId: string,
+  now: Date,
+): Promise<{ remainingSeconds: number | null; exhausted: boolean } | null> {
+  const plan = await resolvePlanAccess(db, tenantId, learnerId);
+  if (!plan.usageLimited) return null;
+  const usage = await weeklyShellUsage(db, tenantId, learnerId, now);
+  return { remainingSeconds: usage.remainingSeconds, exhausted: usage.exhausted };
+}
+
+// ---------------------------------------------------------------------------
+// Gates 4–5 — learning brain + baseline (web-local stores)
+// ---------------------------------------------------------------------------
+
+/**
+ * Latest brain state (the Brain Clone) for a learner, newest version first —
+ * the shared governing selection (services/brain/governing.ts), so the teach
+ * gate and the care-team brain summary always decide on the same row.
+ */
+export async function latestBrainState(db: Db, tenantId: string, learnerId: string): Promise<s.BrainState | null> {
+  return newestBrainState(db, tenantId, learnerId);
+}
+
+/**
+ * Map the web brain row into the engine's snake_case BrainSnapshotLike
+ * (see packages/lesson-shell/src/adaptation.ts). Web mastery keys
+ * ("reading"/"math"/…, 0..1) are additionally exposed under their engine
+ * family key (subjectFamilyKey: reading → ela) so band derivation finds them.
+ */
+export function toBrainSnapshot(row: s.BrainState): BrainSnapshotLike {
+  const levels = (row.masteryLevels ?? {}) as Record<string, unknown>;
+  const mapped: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(levels)) {
+    mapped[key] = value;
+    const family = subjectFamilyKey(key);
+    if (!(family in levels) && !(family in mapped)) mapped[family] = value;
+  }
+  return {
+    mastery_levels: mapped,
+    functioning_level_profile: { level: row.functioningLevel },
+    active_accommodations: row.accommodations,
+    sensory_profile: (row.sensoryProfile ?? null) as Record<string, unknown> | null,
+    version: row.version,
+  };
+}
+
+export interface BaselineStatus {
+  complete: boolean;
+  baselineId: string | null;
+  completedAt: string | null;
+}
+
+/**
+ * Baseline gate, derived from real stored data (never a hardcoded learner
+ * list): complete when the learner has a `learner_baselines` row (the
+ * discovery-quiz result store) OR their brain state records baseline
+ * provenance (`source_baseline_id`, stamped by the clone builder). A learner
+ * with a brain but neither signal → baseline_required.
+ */
+export async function baselineStatus(
+  db: Db,
+  tenantId: string,
+  learnerId: string,
+  brain: s.BrainState | null,
+): Promise<BaselineStatus> {
+  const [row] = await db
+    .select({ id: s.learnerBaselines.id, completedAt: s.learnerBaselines.completedAt })
+    .from(s.learnerBaselines)
+    .where(and(eq(s.learnerBaselines.tenantId, tenantId), eq(s.learnerBaselines.learnerId, learnerId)))
+    .limit(1);
+  if (row) {
+    return { complete: true, baselineId: row.id, completedAt: row.completedAt?.toISOString() ?? null };
+  }
+  if (brain?.sourceBaselineId) {
+    return { complete: true, baselineId: brain.sourceBaselineId, completedAt: null };
+  }
+  return { complete: false, baselineId: null, completedAt: null };
+}
+
+// ---------------------------------------------------------------------------
+// Session reads
+// ---------------------------------------------------------------------------
+
+export async function getShellSession(db: Db, sessionId: string): Promise<s.WebLessonShellSession | null> {
+  const [row] = await db.select().from(s.webLessonShellSessions).where(eq(s.webLessonShellSessions.id, sessionId));
+  return row ?? null;
+}
+
+// ---------------------------------------------------------------------------
+// Shared response shapes (mirrors learning-svc)
+// ---------------------------------------------------------------------------
+// Adaptive continuation (challenge trim + the CHECK → ADAPT/RETEACH branch)
+// lives in @aivo/lesson-shell `planContinuation` — one definition, both
+// backends; the answer route calls it directly.
+
+export function pickShellState(state: LessonShellState) {
+  return {
+    stars: state.stars,
+    masteryEst: state.masteryEst,
+    masteryStart: state.masteryStart,
+    hintsUsed: state.hintsUsed,
+    breaks: state.breaks,
+    mode: state.mode,
+  };
+}
+
+export function duplicateAnswerResponse(shellData: ShellSessionData, stepId?: string): AnswerResponse {
+  const state = shellData.state;
+  // The replayed step's own verdict when it has one (an offline retry can
+  // land after the cursor moved on), else the latest.
+  const last =
+    (stepId ? [...state.outcomes].reverse().find((o) => o.stepId === stepId) : undefined) ??
+    state.outcomes[state.outcomes.length - 1];
+  const step = last ? shellData.lesson.steps.find((st) => st.id === last.stepId) : undefined;
+  return {
+    result: last?.result ?? "accepted",
+    feedback: "Already saved — nice work!",
+    revealHint: null,
+    revealAnotherWay: null,
+    // A retried solve-together answer must still be able to render its
+    // reveal; a correct/incorrect replay never reveals.
+    reveal: last?.result === "support" && step ? revealFor(step) : null,
+    masteryDelta: last?.masteryDelta ?? 0,
+    starsDelta: 0,
+    masteryEst: state.masteryEst,
+    stars: state.stars,
+    advance: true,
+    nextStepIndex: state.completedAt ? null : state.stepIndex,
+    replacementSteps: null,
+    completed: Boolean(state.completedAt),
+    usage: null,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Prepare — the full gate chain in design §3 priority order (brain →
+// baseline → curriculum → entitlement → usage → resume → adaptation →
+// selection/composition)
+// ---------------------------------------------------------------------------
+
+export interface PrepareInput {
+  learnerId: string;
+  tutorSlug: TutorKey;
+  mode: "lesson" | "homework";
+  resumeSessionId?: string;
+  startFresh?: boolean;
+  /**
+   * Objective-pinning entry fields the caller sent (assignment, confirmed
+   * intake, holiday item, concept). This mirror cannot validate or bind any
+   * of them, so a pinned entry is refused as a recoverable state instead of
+   * being served as an ordinary lesson (platform follow-up Q13 / R5).
+   */
+  pinnedEntryFields?: readonly string[];
+}
+
+export async function prepareShellSession(db: Db, actor: Actor, input: PrepareInput): Promise<PrepareLessonResponse> {
+  const { learnerId, tutorSlug, mode } = input;
+  const tenantId = actor.tenantId;
+  const shell = getTutorShell(tutorSlug)!;
+  // R05 (Workstream 4): this mirror composes authored templates WITHOUT the
+  // canonical adaptive planner / scaffold rung / approved profile revision /
+  // instruction contract. It never serves a production learner unless an
+  // operator explicitly made it the authority (see serve-policy.ts). The
+  // decision is taken before any state is read or written.
+  const servePolicy = webLocalLessonServeDecision();
+  const identity =
+    mode === "homework"
+      ? { ...HOMEWORK_SHELL, name: shell.name, emoji: shell.emoji, subject: shell.subject, slug: shell.slug }
+      : shell;
+
+  const state = (status: PrepareLessonResponse["status"], extra?: Partial<PrepareLessonResponse>): PrepareLessonResponse => ({
+    status,
+    tutor: {
+      slug: identity.slug,
+      name: identity.name,
+      emoji: identity.emoji,
+      subject: identity.subject,
+      color: identity.color,
+      tint: identity.tint,
+      border: identity.border,
+      promise: identity.promise,
+      shell: identity.shell,
+      // Registry-driven identity (design: AIVO Learner Shell spec §2):
+      // meter label + learner-facing shell name travel with the payload so
+      // the client never hardcodes per-tutor special cases.
+      meterLabel: identity.meterLabel,
+      shellName: identity.shellName,
+    },
+    ...extra,
+  });
+
+  // Learner row (grade source; missing/out-of-tenant row → learner_inactive).
+  const [learnerRow] = await db
+    .select({ id: s.learners.id, grade: s.learners.grade })
+    .from(s.learners)
+    .where(and(eq(s.learners.tenantId, tenantId), eq(s.learners.id, learnerId)));
+  if (!learnerRow) return state("learner_inactive");
+
+  if (input.pinnedEntryFields && input.pinnedEntryFields.length > 0) {
+    // A fallback never switches the learner to an unrelated goal: the
+    // assigned / homework / holiday / concept objective is only bound by
+    // learning-svc. No session row is created; the retry reaches it again.
+    return state("tutor_unavailable", {
+      stateContext: {
+        reason: "entry_requires_learning_service",
+        detail: [...input.pinnedEntryFields].sort().join(","),
+        retryable: 1,
+      },
+    });
+  }
+
+  if (!servePolicy.allowed) {
+    // Truthful recoverable state: the learning service is the only
+    // authority for a production lesson. No session row is created, no
+    // progress is lost, and the client's retry hits learning-svc again.
+    return state("tutor_unavailable", {
+      stateContext: {
+        reason: "learning_service_unavailable",
+        detail: servePolicy.reason,
+        retryable: 1,
+      },
+    });
+  }
+
+  const now = new Date();
+  const tutorSku = TUTOR_KEY_TO_SKU[tutorSlug];
+
+  // Gate priority (design §3): learner_inactive → missing_brain →
+  // baseline_required → empty_curriculum → subscription_needed →
+  // weekly_limit_reached → tutor_unavailable. Setup gates outrank the
+  // commerce gates — a learner missing setup sees the actionable setup
+  // screen, never a locked door first.
+
+  // Gate 2 — learning brain (durable web-local Brain Clone; absent ≠ svc-down).
+  const brainRow = await latestBrainState(db, tenantId, learnerId);
+  if (!brainRow) {
+    return state("missing_brain", { stateContext: { reason: "no_brain_state" } });
+  }
+  if (!isTeachReadyBrain(brainRow)) {
+    return state("missing_brain", { stateContext: { reason: "pending_parent_approval" } });
+  }
+
+  // Gate 3 — baseline (skippable for homework mode — the assignment anchors level).
+  const baseline = await baselineStatus(db, tenantId, learnerId, brainRow);
+  if (mode === "lesson" && !baseline.complete) {
+    return state("baseline_required", { stateContext: { subject: identity.subject } });
+  }
+
+  // Gate 4 — curriculum floor: a resolvable grade context is the minimum unit of alignment.
+  const gradeLevel = learnerRow.grade?.trim() || null;
+  if (!gradeLevel) {
+    return state("empty_curriculum", { stateContext: { reason: "grade_unresolvable" } });
+  }
+
+  // Gate 5 — entitlement (web-local plan store, deriveUnlockedTutors policy).
+  // A lapsed paid plan reads "subscription_inactive" (renew), a tutor outside
+  // an ACTIVE plan reads "tutor_locked" (upgrade/add) — two different fixes
+  // for the adult, so two different reasons.
+  const plan = await resolvePlanAccess(db, tenantId, learnerId);
+  if (!plan.unlocked.has(tutorSlug)) {
+    return state("subscription_needed", {
+      stateContext: {
+        reason: !plan.active && plan.planId !== "free" ? "subscription_inactive" : "tutor_locked",
+        planId: plan.planId,
+        remainingSeconds: null,
+        resetsAt: null,
+      },
+    });
+  }
+
+  // Gate 5b — weekly usage (Free plan only; pooled allowance, Monday UTC reset).
+  let usageNow: WeeklyUsage | null = null;
+  if (plan.usageLimited) {
+    usageNow = await weeklyShellUsage(db, tenantId, learnerId, now);
+    if (usageNow.exhausted) {
+      return state("weekly_limit_reached", {
+        stateContext: {
+          reason: "quota_exhausted",
+          planId: plan.planId,
+          remainingSeconds: 0,
+          resetsAt: usageNow.resetsAt,
+        },
+      });
+    }
+  }
+
+  // Gate 6 — resume: an in-flight shell session for (learner, tutor, mode) within 7 days.
+  const candidates = await db
+    .select()
+    .from(s.webLessonShellSessions)
+    .where(
+      and(
+        eq(s.webLessonShellSessions.tenantId, tenantId),
+        eq(s.webLessonShellSessions.learnerId, learnerId),
+        eq(s.webLessonShellSessions.tutorSlug, tutorSlug),
+        eq(s.webLessonShellSessions.mode, mode),
+        eq(s.webLessonShellSessions.status, "in_progress"),
+      ),
+    )
+    .orderBy(desc(s.webLessonShellSessions.startedAt))
+    .limit(5);
+  const resumable = candidates.find((row) => {
+    const data = shellOf(row);
+    return data && isResumable(data.state, data.lesson, now);
+  });
+
+  if (input.resumeSessionId) {
+    const row = candidates.find((r) => r.id === input.resumeSessionId) ?? resumable;
+    // C04: the resume write re-reads the row under the lock so it can never
+    // carry the candidate list's stale copy over a concurrent answer or
+    // support-event commit; a row that vanished meanwhile falls through to
+    // a fresh prepare like an unknown id.
+    const resumed = row
+      ? await withLockedShell(db, row.id, async (tx, locked) => {
+          const data = locked ? shellOf(locked) : null;
+          if (!locked || !data) return null;
+          const next: ShellSessionData = { ...data, state: resumeShell(data.state, now) };
+          await saveShell(tx, row.id, next, { status: "in_progress" });
+          return next;
+        })
+      : null;
+    if (row && resumed) {
+      await logShellEvent(db, {
+        sessionId: row.id,
+        tenantId,
+        learnerId,
+        tutorSlug,
+        eventType: "lesson_resumed",
+        payload: { stepIndex: resumed.state.stepIndex },
+      });
+      // Resumed sessions keep their explainer reachable; the server ledger
+      // inside the descriptor stops the client from re-offering a settled
+      // gate (ADR 0017 Decision 10).
+      const resumedExplainer =
+        localExplainersEnabled() && resumed.explainer ? localExplainerDescriptor(resumed.explainer) : null;
+      return state("ready", {
+        sessionId: row.id,
+        lesson: projectLessonForClient(resumed.lesson, resumed.renderProfile),
+        stepIndex: resumed.state.stepIndex,
+        renderProfile: resumed.renderProfile,
+        shellState: pickShellState(resumed.state),
+        ...(resumedExplainer ? { explainer: resumedExplainer } : {}),
+        // Phase 9: server-authoritative agentic discovery (never throws;
+        // an unreachable tutor-svc reads { available: false } honestly).
+        agentic: await resolveAgenticForPrepare(tutorSlug),
+      });
+    }
+    // Resume target evaporated — fall through to a fresh prepare.
+  } else if (resumable && !input.startFresh) {
+    const data = shellOf(resumable)!;
+    return state("resume", {
+      resume: {
+        sessionId: resumable.id,
+        stepIndex: data.state.stepIndex,
+        lessonTitle: data.lesson.title,
+        savedAt: data.state.pausedAt ?? data.state.clockAt,
+      },
+    });
+  } else if (resumable && input.startFresh) {
+    await db
+      .update(s.webLessonShellSessions)
+      .set({ status: "abandoned", updatedAt: now })
+      .where(eq(s.webLessonShellSessions.id, resumable.id));
+    await logShellEvent(db, {
+      sessionId: resumable.id,
+      tenantId,
+      learnerId,
+      tutorSlug,
+      eventType: "lesson_abandoned",
+      payload: { reason: "start_fresh" },
+    });
+  }
+
+  // Gate 7 — adaptation (deterministic engine derivation from the web brain row).
+  const adaptation = deriveAdaptationProfile({
+    learnerTenantId: tenantId,
+    tutorSlug,
+    brain: toBrainSnapshot(brainRow),
+    baseline: {
+      baselineAssessmentId: baseline.baselineId,
+      baselineCompletedAt: baseline.completedAt,
+      subjectThetas: null,
+    },
+    gradeLevel,
+  });
+
+  // Gate 8 — selection + composition (failure = tutor_unavailable, never a chat fallback).
+  let selection: SelectResult | null = null;
+  let composed: ComposedLesson | null = null;
+  try {
+    const recent = await db
+      .select({ sessionData: s.webLessonShellSessions.sessionData })
+      .from(s.webLessonShellSessions)
+      .where(
+        and(
+          eq(s.webLessonShellSessions.tenantId, tenantId),
+          eq(s.webLessonShellSessions.learnerId, learnerId),
+          eq(s.webLessonShellSessions.tutorSlug, tutorSlug),
+          eq(s.webLessonShellSessions.status, "completed"),
+        ),
+      )
+      .orderBy(desc(s.webLessonShellSessions.completedAt))
+      .limit(3);
+    const recentTemplateIds = recent
+      .map((r) => shellOf(r)?.templateId)
+      .filter((id): id is string => typeof id === "string");
+    selection = selectLesson({
+      tutorSlug,
+      adaptation,
+      mode,
+      recentTemplateIds,
+      // B23/C2 grade guard (web in-process parity): band selection may only
+      // serve content from the learner's band group.
+      gradeContext: { targetGrade: adaptation.targetGradeLevel ?? adaptation.gradeLevel, deliveryLevel: null },
+    });
+    if (!selection) {
+      // Templates exist but none for this learner's band group → the honest
+      // typed refusal (web parity with learning-svc's no_lesson_for_grade).
+      const hasAnyTemplates = getTemplatesForTutor(tutorSlug).length > 0;
+      return state("empty_curriculum", {
+        stateContext: {
+          reason: hasAnyTemplates ? "no_lesson_for_grade" : "no_lesson_available",
+          subject: identity.subject,
+        },
+      });
+    }
+    composed = composeLesson({
+      template: selection.template,
+      adaptation,
+      mode,
+      learnerRationale: selection.context.learnerRationale,
+    });
+  } catch {
+    return state("tutor_unavailable", { stateContext: { reason: "composition_failed" } });
+  }
+  if (!selection || !composed) {
+    return state("tutor_unavailable", { stateContext: { reason: "composition_failed" } });
+  }
+
+  const masteryStart = adaptation.masteryBySkill[Object.keys(adaptation.masteryBySkill)[0] ?? ""] ?? 50;
+  const shellState = initShellState({ now, mode, masteryStart });
+
+  const sessionData: ShellSessionData = {
+    lesson: composed.lesson,
+    state: shellState,
+    renderProfile: adaptation.renderProfile,
+    adaptation,
+    templateId: composed.templateId,
+    lessonVersion: composed.lessonVersion,
+    composer: composed.composer,
+    selectionRationale: selection.context.rationale,
+  };
+
+  // Pre-lesson explainer (ADR 0017): compose deterministically from the
+  // exact composed lesson; the storyboard + ledger persist inside the same
+  // session_data JSONB. Best-effort — a null attaches nothing and the
+  // lesson serves exactly as before.
+  if (localExplainersEnabled()) {
+    const explainer = composeLocalExplainer({
+      sessionData,
+      tutor: { slug: identity.slug, name: identity.name, emoji: identity.emoji },
+    });
+    if (explainer) sessionData.explainer = explainer;
+  }
+
+  const [session] = await db
+    .insert(s.webLessonShellSessions)
+    .values({
+      tenantId,
+      learnerId,
+      tutorSlug,
+      tutorSku,
+      subject: identity.subject,
+      mode,
+      status: "in_progress",
+      sessionData: sessionData as unknown as Record<string, unknown>,
+      startedAt: now,
+    })
+    .returning();
+
+  await logShellEvent(db, {
+    sessionId: session.id,
+    tenantId,
+    learnerId,
+    tutorSlug,
+    eventType: "lesson_started",
+    payload: {
+      mode,
+      templateId: composed.templateId,
+      skillCode: selection.context.skillCode,
+      difficultyBand: adaptation.difficultyBand,
+      composer: composed.composer,
+    },
+  });
+  // Design §4: the stage stream opens with the first stage; later
+  // boundaries are emitted from the answer path.
+  await logShellEvent(db, {
+    sessionId: session.id,
+    tenantId,
+    learnerId,
+    tutorSlug,
+    eventType: "stage_started",
+    stepId: composed.lesson.steps[0]?.id,
+    payload: { stage: composed.lesson.steps[0]?.stage ?? "ready" },
+  });
+
+  const freshExplainer = sessionData.explainer ? localExplainerDescriptor(sessionData.explainer) : null;
+  return state("ready", {
+    sessionId: session.id,
+    // The stored lesson (sessionData.lesson) keeps every answer key because
+    // the answer route grades from it; the learner client only ever receives
+    // the projection (A06). Same rule on resume and GET. The render profile
+    // decides per learner whether the reducedChoices subsets travel (C03).
+    lesson: projectLessonForClient(composed.lesson, adaptation.renderProfile),
+    stepIndex: 0,
+    renderProfile: adaptation.renderProfile,
+    shellState: pickShellState(shellState),
+    usage: usageNow
+      ? {
+          usageLimited: true,
+          remainingSeconds: usageNow.remainingSeconds,
+          weeklyLimitSeconds: usageNow.limitSeconds,
+          resetsAt: usageNow.resetsAt,
+        }
+      : null,
+    ...(freshExplainer ? { explainer: freshExplainer } : {}),
+    // Phase 9: server-authoritative agentic discovery (never throws; an
+    // unreachable/unconfigured tutor-svc reads { available: false } honestly
+    // and the deterministic lesson above is the entire session).
+    agentic: await resolveAgenticForPrepare(tutorSlug),
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Complete — mastery fold into the web-local brain store
+// ---------------------------------------------------------------------------
+
+/** Web mastery-store keys for an engine subject family (reading store predates the "ela" family name). */
+const FAMILY_TO_WEB_KEYS: Record<string, string[]> = {
+  ela: ["reading", "ela"],
+  feelings_sel: ["sel"],
+  social_studies: ["social_studies", "history"],
+};
+
+/**
+ * Fold the session's graded correctness into brain_states.masteryLevels — the
+ * SAME web-local store (and the same absolute-set + MASTERY_UPDATED publish
+ * pattern) the homework write-back (services/homework/homeworkEvents.ts) and
+ * the dyslexia path (services/special-needs/service.ts) use, so lesson-shell
+ * evidence flows into the existing progressSync → IEP-goal loop. The EWMA
+ * step mirrors @aivo/scoring's moveMasteryScore (25% toward the observation).
+ */
+export async function foldShellMasteryIntoBrain(
+  db: Db,
+  args: {
+    tenantId: string;
+    learnerId: string;
+    subject: string;
+    skillCode: string;
+    sessionId: string;
+    state: LessonShellState;
+  },
+): Promise<{
+  skill: string;
+  before: number;
+  after: number;
+  independentGraded: number;
+  independentCorrect: number;
+  guidedSteps: number;
+  supportedSteps: number;
+} | null> {
+  const graded = args.state.outcomes.filter(
+    (o) => o.result === "correct" || o.result === "incorrect" || o.result === "support",
+  );
+  if (graded.length === 0) return null;
+  // C03 (remediation ledger A06 slice 2): a GUIDED pass — the step whose key
+  // the served explainer narrated ("The answer: …") — is not independent
+  // evidence of the skill. It neither credits nor penalises mastery here
+  // (it is excluded from the ratio on both sides), exactly as learning-svc
+  // emits it as a supported observation; the counts travel on the event so
+  // every downstream consumer (IEP progress sync, recommendations, egress)
+  // can tell independent evidence from guided/supported work.
+  const guidedSteps = graded.filter((o) => o.practice === "guided").length;
+  const supportedSteps = graded.filter((o) => o.result === "support").length;
+  const independent = graded.filter((o) => o.practice !== "guided");
+  if (independent.length === 0) return null; // nothing independent happened: no mastery claim at all
+  const independentCorrect = independent.filter((o) => o.result === "correct").length;
+  const ratio = independentCorrect / independent.length;
+
+  const [brain] = await db
+    .select()
+    .from(s.brainStates)
+    .where(and(eq(s.brainStates.tenantId, args.tenantId), eq(s.brainStates.learnerId, args.learnerId)))
+    .orderBy(desc(s.brainStates.version))
+    .limit(1);
+  if (!brain) return null;
+
+  const levels = { ...((brain.masteryLevels as Record<string, number>) ?? {}) };
+  const family = subjectFamilyKey(args.subject);
+  const candidates = [...(FAMILY_TO_WEB_KEYS[family] ?? []), family];
+  const key = candidates.find((k) => typeof levels[k] === "number") ?? candidates[0];
+
+  const before = typeof levels[key] === "number" ? Math.max(0, Math.min(1, levels[key])) : args.state.masteryStart / 100;
+  const after = Math.round((before + (ratio - before) * 0.25) * 1000) / 1000; // moveMasteryScore EWMA
+  levels[key] = Math.max(0, Math.min(1, after)); // absolute set → replay-safe
+
+  await db
+    .update(s.brainStates)
+    .set({ masteryLevels: levels, updatedAt: new Date() })
+    .where(eq(s.brainStates.id, brain.id));
+
+  await publish(db, {
+    type: EVENTS.MASTERY_UPDATED,
+    tenantId: args.tenantId,
+    subjectId: args.learnerId,
+    source: "lesson-shell",
+    payload: {
+      learnerId: args.learnerId,
+      subject: key,
+      skill: args.skillCode,
+      before,
+      after: levels[key],
+      sourceEventId: args.sessionId,
+      independentGraded: independent.length,
+      independentCorrect,
+      guidedSteps,
+      supportedSteps,
+    },
+  });
+
+  return {
+    skill: key,
+    before,
+    after: levels[key],
+    independentGraded: independent.length,
+    independentCorrect,
+    guidedSteps,
+    supportedSteps,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Cross-route helpers
+// ---------------------------------------------------------------------------
+
+/** Learner display name for the session summary. */
+export async function learnerName(db: Db, tenantId: string, learnerId: string): Promise<string> {
+  const [row] = await db
+    .select({ firstName: s.learners.firstName, lastName: s.learners.lastName })
+    .from(s.learners)
+    .where(and(eq(s.learners.tenantId, tenantId), eq(s.learners.id, learnerId)));
+  return row ? `${row.firstName} ${row.lastName}`.trim() : "Learner";
+}
+
+/** Recent shell sessions in non-terminal states (used by tests/diagnostics). */
+export async function openShellSessions(db: Db, tenantId: string, learnerId: string): Promise<s.WebLessonShellSession[]> {
+  return db
+    .select()
+    .from(s.webLessonShellSessions)
+    .where(
+      and(
+        eq(s.webLessonShellSessions.tenantId, tenantId),
+        eq(s.webLessonShellSessions.learnerId, learnerId),
+        inArray(s.webLessonShellSessions.status, ["in_progress"]),
+      ),
+    )
+    .orderBy(desc(s.webLessonShellSessions.startedAt));
+}

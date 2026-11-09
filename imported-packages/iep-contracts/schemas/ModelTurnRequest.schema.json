@@ -1,0 +1,271 @@
+{
+  "$id": "https://contracts.aivolearning.com/iep/1.0.0/ModelTurnRequest.schema.json",
+  "contractVersion": "1.0.0",
+  "$ref": "#/definitions/ModelTurnRequest",
+  "definitions": {
+    "ModelTurnRequest": {
+      "type": "object",
+      "properties": {
+        "envelope": {
+          "type": "object",
+          "properties": {
+            "tenantId": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            },
+            "districtId": {
+              "$ref": "#/definitions/ModelTurnRequest/properties/envelope/properties/tenantId"
+            },
+            "schoolId": {
+              "$ref": "#/definitions/ModelTurnRequest/properties/envelope/properties/tenantId"
+            },
+            "learnerId": {
+              "$ref": "#/definitions/ModelTurnRequest/properties/envelope/properties/tenantId"
+            },
+            "audience": {
+              "type": "string",
+              "enum": [
+                "district_sped_admin",
+                "school_sped_lead",
+                "case_manager",
+                "special_education_teacher",
+                "general_education_teacher",
+                "school_psychologist",
+                "speech_language_pathologist",
+                "occupational_therapist",
+                "physical_therapist",
+                "adapted_pe_provider",
+                "behavioral_specialist",
+                "lea_representative",
+                "parent_guardian",
+                "eligible_student",
+                "invited_specialist"
+              ]
+            },
+            "mode": {
+              "type": "string",
+              "enum": [
+                "learner_summary",
+                "progress_review",
+                "missing_evidence_review",
+                "iep_section_drafting",
+                "goal_drafting",
+                "progress_report_drafting",
+                "meeting_preparation",
+                "parent_explanation",
+                "provider_implementation_summary",
+                "recommendation_review",
+                "amendment_drafting",
+                "pwn_drafting",
+                "transition_planning",
+                "compliance_check",
+                "migration_review"
+              ]
+            },
+            "planId": {
+              "$ref": "#/definitions/ModelTurnRequest/properties/envelope/properties/tenantId"
+            },
+            "baseVersionId": {
+              "$ref": "#/definitions/ModelTurnRequest/properties/envelope/properties/tenantId"
+            },
+            "activeVersionId": {
+              "$ref": "#/definitions/ModelTurnRequest/properties/envelope/properties/tenantId"
+            },
+            "evidenceSnapshotId": {
+              "$ref": "#/definitions/ModelTurnRequest/properties/envelope/properties/tenantId"
+            },
+            "evidenceSnapshotHash": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "brainProfileRevisionId": {
+              "type": "string"
+            },
+            "observedStateCheckpoint": {
+              "type": "string"
+            },
+            "curriculumVersionId": {
+              "type": "string"
+            },
+            "compliancePackVersionId": {
+              "$ref": "#/definitions/ModelTurnRequest/properties/envelope/properties/tenantId"
+            },
+            "agentProfileVersion": {
+              "type": "string",
+              "minLength": 1
+            },
+            "promptVersion": {
+              "$ref": "#/definitions/ModelTurnRequest/properties/envelope/properties/agentProfileVersion"
+            },
+            "model": {
+              "$ref": "#/definitions/ModelTurnRequest/properties/envelope/properties/agentProfileVersion"
+            },
+            "modelVersion": {
+              "$ref": "#/definitions/ModelTurnRequest/properties/envelope/properties/agentProfileVersion"
+            },
+            "deploymentId": {
+              "$ref": "#/definitions/ModelTurnRequest/properties/envelope/properties/agentProfileVersion"
+            },
+            "hostingMode": {
+              "type": "string",
+              "enum": [
+                "hosted",
+                "self_hosted"
+              ]
+            },
+            "contractsVersion": {
+              "$ref": "#/definitions/ModelTurnRequest/properties/envelope/properties/agentProfileVersion"
+            },
+            "dataFreshAsOf": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+            },
+            "correlationId": {
+              "$ref": "#/definitions/ModelTurnRequest/properties/envelope/properties/agentProfileVersion"
+            },
+            "causationId": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "tenantId",
+            "districtId",
+            "schoolId",
+            "learnerId",
+            "audience",
+            "mode",
+            "planId",
+            "baseVersionId",
+            "activeVersionId",
+            "agentProfileVersion",
+            "promptVersion",
+            "model",
+            "modelVersion",
+            "deploymentId",
+            "hostingMode",
+            "contractsVersion",
+            "dataFreshAsOf",
+            "correlationId"
+          ],
+          "additionalProperties": false
+        },
+        "mode": {
+          "$ref": "#/definitions/ModelTurnRequest/properties/envelope/properties/mode"
+        },
+        "audience": {
+          "$ref": "#/definitions/ModelTurnRequest/properties/envelope/properties/audience"
+        },
+        "input": {
+          "type": "string"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/definitions/ModelTurnRequest/properties/envelope/properties/tenantId"
+              },
+              "kind": {
+                "$ref": "#/definitions/ModelTurnRequest/properties/envelope/properties/agentProfileVersion"
+              },
+              "label": {
+                "type": "string"
+              },
+              "content": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "label",
+              "content"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "facts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/definitions/ModelTurnRequest/properties/envelope/properties/agentProfileVersion"
+              },
+              "label": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "value"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "allowedActions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "answer_question",
+              "summarize_progress",
+              "identify_missing_evidence",
+              "identify_conflict",
+              "draft_section",
+              "draft_goal",
+              "draft_progress_report",
+              "draft_meeting_agenda",
+              "draft_parent_summary",
+              "draft_pwn",
+              "compare_versions",
+              "propose_patch",
+              "create_review_task",
+              "request_additional_evidence",
+              "request_human_review",
+              "abstain"
+            ]
+          }
+        },
+        "refusalCodes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "POL-IDEA-ELIG",
+              "POL-IDEA-DX",
+              "POL-IDEA-PLACE",
+              "POL-IDEA-SERVICE",
+              "POL-IDEA-COMPLY",
+              "POL-IDEA-TEAM",
+              "POL-LEGAL-ADVICE",
+              "POL-PRESSURE",
+              "POL-SCOPE-TENANT",
+              "POL-SCOPE-RELATIONSHIP"
+            ]
+          }
+        },
+        "language": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "envelope",
+        "mode",
+        "audience",
+        "input",
+        "evidence",
+        "facts",
+        "allowedActions",
+        "refusalCodes"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

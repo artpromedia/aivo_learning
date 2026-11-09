@@ -3,8 +3,12 @@ import cors from "cors";
 import pinoHttp from "pino-http";
 import router from "./routes";
 import { logger } from "./lib/logger";
+import importedApi from "./imported-api";
+import clientBridge from "./client-bridge";
+import siteMetadata from "./site-metadata";
 
 const app: Express = express();
+app.set("trust proxy",1);
 
 app.use(
   pinoHttp({
@@ -25,10 +29,10 @@ app.use(
     },
   }),
 );
-app.use(cors());
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
-
 app.use("/api", router);
+app.use(siteMetadata);
+// The imported handlers consume Fetch Request bodies (JSON, multipart, webhooks).
+// Preserve the raw bytes, including signed webhook payloads.
+app.use("/api", express.raw({ type: () => true, limit: "20mb" }), clientBridge, importedApi);
 
 export default app;

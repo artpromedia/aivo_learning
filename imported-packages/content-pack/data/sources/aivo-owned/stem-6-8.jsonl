@@ -1,0 +1,34 @@
+{"passage":"Hold a tip load past the edge: I can make a model reach out from a clamp without a second support underneath.","aliases":["aivo.engineering.6.build-cantilever"]}
+{"passage":"Separate ideal and measured leverage: I can account for a gap between a predicted advantage and a measured one.","aliases":["aivo.engineering.6.compare-ideal-actual"]}
+{"passage":"Find how much pull becomes lift: I can use force and distance readings to estimate the share of my work that raises a load.","aliases":["aivo.engineering.6.compute-ramp-efficiency"]}
+{"passage":"Find parts that pull or push: I can use a truss model to tell which bars are being stretched and which are being squeezed.","aliases":["aivo.engineering.6.label-tension-compression"]}
+{"passage":"Compare lamp output by circuit layout: I can predict what a branch will do to a lamp's light and check it with a sensor.","aliases":["aivo.engineering.6.predict-bulb-brightness"]}
+{"passage":"Track direction and rate through gears: I can use gear teeth to predict which way and how far the last gear will turn.","aliases":["aivo.engineering.6.predict-gear-train"]}
+{"passage":"Find the balance limit of a tilted tower: I can use a balance mark to estimate how far a tower can lean before it falls.","aliases":["aivo.engineering.6.predict-tipping-point"]}
+{"passage":"Choose the safe response to a circuit hazard: I can spot an unsafe electrical setup in a picture and decide who can help.","aliases":["aivo.engineering.6.spot-electrical-hazards"]}
+{"passage":"Place a meter in the right part of a circuit: I can check an electrical reading without making an unintended path for current.","aliases":["aivo.engineering.6.use-multimeter"]}
+{"passage":"Predict a bicycle gear turn: I can use the teeth on a front and rear sprocket to predict wheel rotation per pedal turn.","aliases":["aivo.engineering.7.analyze-bicycle-gears"]}
+{"passage":"Predict a resistor junction reading: I can pick two resistors that put a chosen fraction of supply voltage at their junction.","aliases":["aivo.engineering.7.build-voltage-divider"]}
+{"passage":"Trace a three-stage marble path: I can use the output of each machine to start the next move toward a target.","aliases":["aivo.engineering.7.chain-three-machines"]}
+{"passage":"Check which column shape buckles first: I can change a column's shape while keeping its material and height comparable.","aliases":["aivo.engineering.7.compare-column-sections"]}
+{"passage":"Control current with a slider: I can change a slider's position to control how much current reaches an indicator.","aliases":["aivo.engineering.7.dim-with-resistance"]}
+{"passage":"Use a longer handle for the same turn: I can predict how moving my pull farther from an axle changes the force I need.","aliases":["aivo.engineering.7.measure-torque-arm"]}
+{"passage":"Improve strength without adding much mass: I can change one bridge feature and check whether each gram of the model can carry more.","aliases":["aivo.engineering.7.raise-strength-ratio"]}
+{"passage":"Keep a model steady through shaking: I can use repeated shake tests to work out which change keeps a structure standing.","aliases":["aivo.engineering.7.survive-shake-table"]}
+{"passage":"Check the voltage-current slope: I can use a graph to decide whether one resistor keeps the same resistance across readings.","aliases":["aivo.engineering.7.verify-ohms-law"]}
+{"passage":"Set a sensor trigger: I can choose the condition at which my sensor turns an indicator on.","aliases":["aivo.engineering.8.build-sensor-circuit"]}
+{"passage":"Replace two resistors with one value: I can predict the resistance the rest of a circuit sees across a pair of parts.","aliases":["aivo.engineering.8.compute-equivalent-resistance"]}
+{"passage":"Choose a machine using test evidence: I can defend a build choice when low cost, efficiency and safe operation point to different designs.","aliases":["aivo.engineering.8.judge-machine-designs"]}
+{"passage":"Revise a tower against three limits: I can adjust a tower when improving one target makes another harder to meet.","aliases":["aivo.engineering.8.meet-three-constraints"]}
+{"passage":"Combine the leverage of linked stages: I can work out how the first stage's output becomes the next stage's input force.","aliases":["aivo.engineering.8.multiply-stage-advantage"]}
+{"passage":"Choose a protective LED resistor: I can work out which resistor will keep a lamp's current within its rated range.","aliases":["aivo.engineering.8.size-led-resistor"]}
+{"passage":"Place supports from a force sketch: I can draw where the beam is pushed and held so I can decide where to place its supports.","aliases":["aivo.engineering.8.sketch-beam-forces"]}
+{"passage":"Build a lift to a force limit: I can choose machine parts from a written brief and see whether the finished lift meets the predicted target.","aliases":["aivo.engineering.8.spec-predict-verify"]}
+{"passage":"Follow weight from deck to ground: I can mark the route that the weight on a structure takes through its parts to the ground.","aliases":["aivo.engineering.8.trace-load-path"]}
+{"passage":"Define the criteria and constraints of a design problem: I can define a design problem with precision, including criteria for success and the constraints I must work within.","aliases":["ngss.ms-ets1-1"]}
+{"passage":"Set design limits from effects on people and places: I can turn a design concern into a testable rule by using what I know about materials and who might be affected.","aliases":["ngss.ms-ets1-1.impact-limits"]}
+{"passage":"Evaluate competing design solutions: I can evaluate competing design solutions using a systematic process to decide how well they meet the criteria.","aliases":["ngss.ms-ets1-2"]}
+{"passage":"Screen designs before scoring them: I can take out options that break a rule before I compare the strengths of the rest.","aliases":["ngss.ms-ets1-2.constraint-screen"]}
+{"passage":"Analyze data from tests to identify best features: I can analyze test data to identify the best features of several solutions and combine them into a new solution.","aliases":["ngss.ms-ets1-3"]}
+{"passage":"Iteratively test a model and modify based on data: I can use an iterative process to test a model, gather data, and modify to improve performance.","aliases":["ngss.ms-ets1-4"]}
+{"passage":"Build a model that can answer a test question: I can make an adjustable model that gives me measurements I can use to choose a better setting.","aliases":["ngss.ms-ets1-4.data-model"]}

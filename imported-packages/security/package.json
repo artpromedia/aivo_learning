@@ -1,0 +1,43 @@
+{
+  "name": "@aivo/security",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./permissions": {
+      "types": "./src/permissions.ts",
+      "import": "./src/permissions.ts"
+    },
+    "./roles": {
+      "types": "./src/roles.ts",
+      "import": "./src/roles.ts"
+    },
+    "./platform": {
+      "types": "./src/platform.ts",
+      "import": "./src/platform.ts"
+    },
+    "./learner-pin-policy": {
+      "types": "./src/learner-pin-policy.ts",
+      "import": "./src/learner-pin-policy.ts"
+    },
+    "./password-policy-shared": {
+      "types": "./src/password-policy-shared.ts",
+      "import": "./src/password-policy-shared.ts"
+    },
+    "./outbound-url": {
+      "types": "./src/outbound-url.ts",
+      "import": "./src/outbound-url.ts"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "tsc -p tsconfig.test.json && node --test dist-test/tests/*.test.js"
+  },
+  "dependencies": {
+    "@aws-sdk/client-secrets-manager": "^3.914.0",
+    "jose": "^6.0.11"
+  },
+  "devDependencies": {}
+}

@@ -9,6 +9,7 @@
   },
   "devDependencies": {
     "@types/node": "catalog:",
+    "playwright": "^1.65.0",
     "tsx": "catalog:"
   }
 }

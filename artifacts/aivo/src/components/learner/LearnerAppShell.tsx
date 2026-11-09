@@ -1,0 +1,210 @@
+"use client";
+
+import * as React from "react";
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Menu, ShieldCheck, LogOut, Settings, UserRound } from "lucide-react";
+import type { User } from "@/lib/contracts/types";
+import { Avatar } from "@/components/primitives/Avatar";
+import { initialsFrom } from "@aivo/identity-display";
+import { Popover } from "@/components/primitives/Popover";
+import { LearnerNav } from "@/components/learner/LearnerNav";
+import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
+import { stripLocalePrefix } from "@/i18n/config";
+import { useMediaFlag } from "@/hooks/useMediaFlag";
+import { usePathname } from "next/navigation";
+import {
+  LearnerPresentationContext,
+  useLearnerPresentation,
+} from "@/hooks/useLearnerPresentation";
+import {
+  _resetLearnerAnalytics,
+  configureLearnerAnalytics,
+  flushLearnerAnalytics,
+} from "@/lib/learner-analytics";
+import { activateLessonShellAccount } from "@/lib/lesson-shell/clientStoreScope";
+import type { WorkspaceTheme } from "@/lib/theme/workspace-theme";
+import { getLearnerShellThemeClasses } from "@/lib/theme/learner-shell-theme";
+import { AivoLogo } from "@/components/brand/AivoLogo";
+
+/**
+ * Full-screen learner shell: warm canvas, registry-driven side or bottom
+ * navigation with the pinned Calm control, and no navigation at all for the
+ * Pre-Symbolic and Non-Verbal profiles (shared presentation contract). The
+ * slim header stays: the adult-release exit path (contract H3) and the Safe
+ * Space marker are production invariants the prototype's device frame
+ * abstracts away, recorded as an intentional composition addition.
+ *
+ * This component is the learner CLIENT BOUNDARY, so it owns two things for
+ * the whole learner tree:
+ *
+ *  · THE PROFILE READ. It resolves the presentation once through
+ *    useLearnerPresentation and publishes the handle on
+ *    LearnerPresentationContext. Nested surfaces inherit it instead of firing
+ *    their own getLearner, which is what stops the chrome and the page from
+ *    disagreeing about who this learner is. A read that has not landed
+ *    resolves to cached_safe or safe_unknown, never to the least supported
+ *    rendering.
+ *  · THE LEARNER ANALYTICS TRANSPORT. configureLearnerAnalytics runs once on
+ *    mount and _resetLearnerAnalytics on unmount, which is exactly the exit
+ *    and sign-out path: /learner/exit lives outside this route group, so
+ *    leaving learner mode tears the transport down. The queue is flushed
+ *    first, so nothing already recorded is thrown away.
+ */
+export function LearnerAppShell({
+  user,
+  children,
+  workspaceTheme,
+}: {
+  user: User;
+  children: React.ReactNode;
+  workspaceTheme: WorkspaceTheme;
+}) {
+  const t = useTranslations("learner");
+  const tShell = useTranslations("auth.shell");
+  const presentation = useLearnerPresentation(user.id);
+  const profileName =
+    presentation.learner.status === "success"
+      ? [presentation.learner.data?.firstName, presentation.learner.data?.lastName].filter(Boolean).join(" ")
+      : "";
+  const displayName = user.name || profileName || tShell("displayNameFallback");
+  const accountInitials = initialsFrom(displayName);
+  // Side nav lives on web widths and tablet landscape.
+  const sideCapable = useMediaFlag("(min-width: 1100px)", true);
+  // The lesson shell owns the whole frame: app navigation hides during a
+  // session (Save and exit is the way out; focus protection stays intact).
+  const pathname = usePathname();
+  // Tested on the LOGICAL path: a locale-prefixed URL ("/es/learner/stage/…") must hide
+  // navigation and the language picker mid-session exactly like the unprefixed one.
+  const { path: logicalPath } = stripLocalePrefix(pathname || "/");
+  const inSession = /^\/learner\/(stage|homework)\//.test(logicalPath);
+
+  React.useEffect(() => {
+    configureLearnerAnalytics({ surface: "web" });
+    return () => {
+      // Start the flush, then tear down synchronously: the reset has to land
+      // before any re-configure (React runs effect, cleanup, effect in
+      // development), and nothing is lost either way because the queue is
+      // persisted and restored on the next configure.
+      void flushLearnerAnalytics();
+      _resetLearnerAnalytics();
+    };
+  }, []);
+
+  React.useEffect(() => {
+    activateLessonShellAccount(user.id);
+  }, [user.id]);
+
+  const p = presentation.homePresentation({
+    sideNavCapable: sideCapable,
+    narrow: !sideCapable,
+  });
+
+  // BOTTOM-BAR CONTAINMENT. A sticky bottom bar floats OVER whatever content
+  // happens to be in its band at the current scroll position, and no amount
+  // of end-of-page padding changes that (axe target-size partiallyObscured on
+  // the session chips during the 72px pre-resolution window proved it in the
+  // browser). So whenever the bottom bar renders, the shell becomes a
+  // fixed-height column and the content scrolls in ITS OWN box above the bar:
+  // the bar owns its space and no interactive target can ever sit underneath
+  // it, at any density and at any scroll position. When the side rail renders
+  // instead (settled wide viewports), the page keeps normal window scrolling.
+  const bottomNavVisible = p.nav === "bottom" && !inSession;
+
+  return (
+    <LearnerPresentationContext.Provider value={presentation}>
+      <div
+        className={`${getLearnerShellThemeClasses(workspaceTheme)} font-rounded text-ink ${
+          bottomNavVisible ? "flex flex-col overflow-hidden" : "min-h-screen"
+        }`}
+        style={bottomNavVisible ? { height: "100dvh" } : undefined}
+      >
+        <header className="mx-auto flex w-full max-w-[1200px] flex-none items-center justify-between px-3 py-4 sm:px-8">
+          <div className="flex items-center gap-3.5">
+            {!bottomNavVisible && (
+              <Link
+                href="/learner"
+                aria-label={t("stages.back")}
+                className="grid size-[42px] place-items-center rounded-lg border border-subtle bg-white text-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                <Menu className="size-5" aria-hidden />
+              </Link>
+            )}
+            <Link href="/learner">
+              <AivoLogo className="h-[30px] w-auto" />
+            </Link>
+          </div>
+          <div className="flex items-center gap-3.5">
+            <span className="hidden items-center gap-2 rounded-pill bg-teal-50 px-4 py-2 text-sm font-bold text-teal-700 sm:inline-flex">
+              <ShieldCheck className="size-4" aria-hidden /> {t("safeSpace")}
+            </span>
+            {/* Icon-only so the header holds at 320px; the accessible name carries the current
+                language. Hidden during a lesson/homework session: a locale change re-renders
+                the route, and mid-assessment answers must never ride on that, the same
+                contract that hides app navigation in-session. Setup keeps the full picker.
+
+                It does NOT depend on the nav placement. The bottom bar is not a width signal:
+                safe_unknown (every learner before the profile read lands) gets the bottom bar
+                at EVERY width, so gating the trigger on it left desktop learners with no
+                picker at all, and phones with one only behind the avatar menu. One picker,
+                in the header, at every width, like every other role shell. */}
+            {!inSession ? <LanguageSwitcher variant="light" compact /> : null}
+            <Popover
+              buttonClassName="flex items-center gap-2 rounded-pill border border-subtle bg-white py-1 pl-1 pr-3 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary max-[479px]:pr-1"
+              buttonAriaLabel={displayName}
+              button={
+                <>
+                  {accountInitials ? (
+                    <Avatar src={user.avatarUrl} initials={accountInitials} alt="" size="xs" />
+                  ) : (
+                    <span className="grid size-8 place-items-center rounded-full border border-subtle bg-white text-ink">
+                      <UserRound className="size-4" aria-hidden />
+                    </span>
+                  )}
+                  <span className="hidden text-sm font-extrabold text-ink min-[480px]:inline">{displayName}</span>
+                </>
+              }
+              className="w-[180px]"
+            >
+              <Link
+                href="/learner/settings"
+                className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm font-bold text-primary hover:bg-surface"
+              >
+                <Settings className="size-4" aria-hidden /> {t("settings.title")}
+              </Link>
+              {/* Contract H3: leaving learner mode goes through the adult
+                  release screen (/learner/exit), never a one-tap bypass. */}
+              <Link
+                href="/learner/exit"
+                className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm font-bold text-orange-700 hover:bg-surface"
+              >
+                <LogOut className="size-4" aria-hidden /> {tShell("signOut")}
+              </Link>
+            </Popover>
+          </div>
+        </header>
+        <div
+          className={`flex items-stretch ${
+            bottomNavVisible ? "min-h-0 flex-1 overflow-y-auto" : ""
+          }`}
+        >
+          {p.nav === "side" && !inSession && (
+            <LearnerNav
+              placement="side"
+              showMascot={p.showMascot}
+              hitTarget={presentation.density.hitTarget}
+            />
+          )}
+          <div className="min-w-0 flex-1">{children}</div>
+        </div>
+        {bottomNavVisible && (
+          <LearnerNav
+            placement="bottom"
+            showMascot={false}
+            hitTarget={presentation.density.hitTarget}
+          />
+        )}
+      </div>
+    </LearnerPresentationContext.Provider>
+  );
+}

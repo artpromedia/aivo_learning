@@ -1,0 +1,23 @@
+{"passage":"Improve a route without changing its goal: I can shorten a route program while keeping the character's required stops.","aliases":["csta.1b-ap-08.revision"]}
+{"passage":"Create programs with loops and events: I can use loops, events, and conditionals to build a program.","aliases":["csta.1b-ap-10"]}
+{"passage":"Decompose a problem into smaller parts: I can break a big problem into smaller parts I can solve one at a time.","aliases":["csta.1b-ap-11"]}
+{"passage":"Borrow a block sequence for a new idea: I can turn a supplied block sequence into a new part of my own game or animation.","aliases":["csta.1b-ap-12"]}
+{"passage":"Let a user change the plan: I can sketch a program idea, try it with a classmate, and adjust the plan using what they need.","aliases":["csta.1b-ap-13"]}
+{"passage":"Attach a useful credit to borrowed work: I can leave a clear credit trail for code, pictures, and sounds that belong to someone else.","aliases":["csta.1b-ap-14"]}
+{"passage":"Try a different team job: I can help a program team by taking a new job and leaving the next person what they need.","aliases":["csta.1b-ap-16"]}
+{"passage":"Show why a piece of code is there: I can leave clues that help someone see why I built my program this way.","aliases":["csta.1b-ap-17"]}
+{"passage":"Trace a device from input to output: I can draw a path from a button press through the parts inside a device to its result.","aliases":["csta.1b-cs-01"]}
+{"passage":"Connect an app to the hardware it uses: I can act out how an app asks a computer's parts to make something happen.","aliases":["csta.1b-cs-02"]}
+{"passage":"Choose a sensible first check: I can try a safe first check when a classroom device or app stops doing its job.","aliases":["csta.1b-cs-03"]}
+{"passage":"Organize and present data: I can organize data and use it to make a chart or answer a question.","aliases":["csta.1b-da-06"]}
+{"passage":"Back a chart message with counts: I can make a chart tell a clear story about our counts and back the story with numbers from it.","aliases":["csta.1b-da-06.claim"]}
+{"passage":"Use results to predict a next trial: I can use a pattern in repeated trials to suggest what might happen next and show what I still do not know.","aliases":["csta.1b-da-07"]}
+{"passage":"Connect a community practice and a tool: I can show how a community's habits shape a computer tool and how the tool can change a shared activity.","aliases":["csta.1b-ic-18"]}
+{"passage":"Offer more than one way to use a tool: I can sketch a change that gives someone another way to see, hear, choose, or control a program.","aliases":["csta.1b-ic-19"]}
+{"passage":"Invite a view the team has not heard: I can use a different person's feedback to make our project work for more people.","aliases":["csta.1b-ic-20"]}
+{"passage":"Check permission before adding a picture: I can choose project media whose permission card allows my use and follow the card's conditions.","aliases":["csta.1b-ic-21"]}
+{"passage":"Send a message in small pieces: I can move numbered message pieces across a network map and put the message back together.","aliases":["csta.1b-ni-04"]}
+{"passage":"Protect information in a digital situation: I can spot a risky request for information and choose a useful protection for the situation.","aliases":["csta.1b-ni-05"]}
+{"passage":"Compare algorithms for the same task: I can compare two ways of solving the same task and pick the one that fits the problem best.","aliases":["csta.depth.3.ap.08"]}
+{"passage":"Use variables to store and change data: I can create a program that uses a variable to store a value and change it while the program runs.","aliases":["csta.depth.3.ap.09"]}
+{"passage":"Test and debug a program: I can test my program, find where it does not run as intended, and fix the errors.","aliases":["csta.depth.3.ap.15"]}

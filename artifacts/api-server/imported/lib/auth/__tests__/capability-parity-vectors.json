@@ -1,0 +1,211 @@
+{
+  "comment": "Shared verdict vectors for the auth-method capability contract (spec/03). Consumed by apps/web/src/lib/auth/__tests__/capabilities.test.ts AND apps/mobile/src/__tests__/auth-capabilities.test.ts so the two resolveAuthCapabilities implementations cannot drift. nowMs is fixed; manifest timestamps are relative to it. Every expected state must be one of the nine spec/03 states, and only 'available' may render.",
+  "nowMs": 1787260000000,
+  "freshManifest": {
+    "schema": 1,
+    "generatedAt": "2026-08-20T12:00:00.000Z",
+    "frontendApi": "clerk.staging.aivolearning.com",
+    "methods": {
+      "email_code": "ok",
+      "phone_code": "failed",
+      "password": "ok",
+      "passkey": "ok",
+      "google": "ok",
+      "apple": "unavailable",
+      "microsoft": "failed",
+      "enterprise_sso": "ok"
+    }
+  },
+  "allProvidersDownManifest": {
+    "schema": 1,
+    "generatedAt": "2026-08-20T12:00:00.000Z",
+    "methods": {
+      "phone_code": "ok",
+      "passkey": "ok",
+      "google": "unavailable",
+      "apple": "unavailable",
+      "microsoft": "unavailable"
+    }
+  },
+  "staleManifest": {
+    "schema": 1,
+    "generatedAt": "2026-07-01T00:00:00.000Z",
+    "methods": { "phone_code": "ok", "google": "ok", "apple": "ok", "microsoft": "ok", "passkey": "ok" }
+  },
+  "cases": [
+    {
+      "name": "clerk UI off: everything disabled_by_policy",
+      "inputs": { "clerkUiEnabled": false, "smsFlag": true, "socialFlag": true, "manifestJson": null },
+      "expect": {
+        "methods": {
+          "email_code": "disabled_by_policy",
+          "phone_code": "disabled_by_policy",
+          "password": "disabled_by_policy",
+          "passkey": "disabled_by_policy",
+          "google": "disabled_by_policy",
+          "apple": "disabled_by_policy",
+          "microsoft": "disabled_by_policy",
+          "enterprise_sso": "disabled_by_policy"
+        },
+        "providerOutage": false,
+        "certifiedAt": null
+      }
+    },
+    {
+      "name": "no manifest (uncertified dev posture): policy flags alone decide",
+      "inputs": { "clerkUiEnabled": true, "smsFlag": false, "socialFlag": true, "manifestJson": null },
+      "expect": {
+        "methods": {
+          "email_code": "available",
+          "phone_code": "disabled_by_policy",
+          "password": "available",
+          "passkey": "available",
+          "google": "available",
+          "apple": "available",
+          "microsoft": "available",
+          "enterprise_sso": "available"
+        },
+        "providerOutage": false,
+        "certifiedAt": null
+      }
+    },
+    {
+      "name": "fresh manifest closed-world: failed phone withdrawn as not_configured_in_clerk, apple outage, microsoft failed, google renders",
+      "inputs": {
+        "clerkUiEnabled": true,
+        "smsFlag": true,
+        "socialFlag": true,
+        "manifestJson": "@freshManifest"
+      },
+      "expect": {
+        "methods": {
+          "email_code": "available",
+          "phone_code": "not_configured_in_clerk",
+          "password": "available",
+          "passkey": "available",
+          "google": "available",
+          "apple": "temporarily_unavailable",
+          "microsoft": "not_configured_in_clerk",
+          "enterprise_sso": "available"
+        },
+        "providerOutage": false,
+        "certifiedAt": "2026-08-20T12:00:00.000Z"
+      }
+    },
+    {
+      "name": "policy off beats certification: SMS flag off hides phone even when the manifest certifies it",
+      "inputs": {
+        "clerkUiEnabled": true,
+        "smsFlag": false,
+        "socialFlag": true,
+        "manifestJson": "@allProvidersDownManifest"
+      },
+      "expect": {
+        "methods": {
+          "email_code": "available",
+          "phone_code": "disabled_by_policy",
+          "password": "available",
+          "passkey": "available",
+          "google": "temporarily_unavailable",
+          "apple": "temporarily_unavailable",
+          "microsoft": "temporarily_unavailable",
+          "enterprise_sso": "available"
+        },
+        "providerOutage": true,
+        "certifiedAt": "2026-08-20T12:00:00.000Z"
+      }
+    },
+    {
+      "name": "social disabled by policy: no buttons AND no outage banner (policy silence, not outage)",
+      "inputs": {
+        "clerkUiEnabled": true,
+        "smsFlag": true,
+        "socialFlag": false,
+        "manifestJson": "@allProvidersDownManifest"
+      },
+      "expect": {
+        "methods": {
+          "email_code": "available",
+          "phone_code": "available",
+          "password": "available",
+          "passkey": "available",
+          "google": "disabled_by_policy",
+          "apple": "disabled_by_policy",
+          "microsoft": "disabled_by_policy",
+          "enterprise_sso": "available"
+        },
+        "providerOutage": false,
+        "certifiedAt": "2026-08-20T12:00:00.000Z"
+      }
+    },
+    {
+      "name": "stale manifest: every optional method withdrawn as stale_certification; baseline survives",
+      "inputs": {
+        "clerkUiEnabled": true,
+        "smsFlag": true,
+        "socialFlag": true,
+        "manifestJson": "@staleManifest"
+      },
+      "expect": {
+        "methods": {
+          "email_code": "available",
+          "phone_code": "stale_certification",
+          "password": "available",
+          "passkey": "stale_certification",
+          "google": "stale_certification",
+          "apple": "stale_certification",
+          "microsoft": "stale_certification",
+          "enterprise_sso": "available"
+        },
+        "providerOutage": false,
+        "certifiedAt": null
+      }
+    },
+    {
+      "name": "malformed manifest JSON: treated exactly like stale (fail closed), baseline survives",
+      "inputs": {
+        "clerkUiEnabled": true,
+        "smsFlag": true,
+        "socialFlag": true,
+        "manifestJson": "{not json"
+      },
+      "expect": {
+        "methods": {
+          "email_code": "available",
+          "phone_code": "stale_certification",
+          "password": "available",
+          "passkey": "stale_certification",
+          "google": "stale_certification",
+          "apple": "stale_certification",
+          "microsoft": "stale_certification",
+          "enterprise_sso": "available"
+        },
+        "providerOutage": false,
+        "certifiedAt": null
+      }
+    },
+    {
+      "name": "manifest with a method missing: closed world withdraws it (absent capability = absent method)",
+      "inputs": {
+        "clerkUiEnabled": true,
+        "smsFlag": true,
+        "socialFlag": true,
+        "manifestJson": "{\"schema\":1,\"generatedAt\":\"2026-08-20T12:00:00.000Z\",\"methods\":{\"google\":\"ok\"}}"
+      },
+      "expect": {
+        "methods": {
+          "email_code": "available",
+          "phone_code": "not_configured_in_clerk",
+          "password": "available",
+          "passkey": "not_configured_in_clerk",
+          "google": "available",
+          "apple": "not_configured_in_clerk",
+          "microsoft": "not_configured_in_clerk",
+          "enterprise_sso": "available"
+        },
+        "providerOutage": false,
+        "certifiedAt": "2026-08-20T12:00:00.000Z"
+      }
+    }
+  ]
+}

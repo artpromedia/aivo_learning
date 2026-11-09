@@ -1,0 +1,60 @@
+{
+  "modes": {
+    "sensory": {
+      "standard": {
+        "bgPage": "#e9ebed",
+        "bgCard": "#f3f4f5",
+        "bgRaised": "#ffffff",
+        "primary": "#7c3aed",
+        "primaryHover": "#6d28d9",
+        "primaryFg": "#ffffff",
+        "accent": "#14b8a6",
+        "accentSoft": "#ccfbf1",
+        "warm": "#f97316",
+        "warmSoft": "#ffedd5",
+        "ink": "#0b0c0e",
+        "inkMuted": "#5b6168",
+        "border": "rgba(15,23,42,0.06)",
+        "ringFocus": "#7c3aed",
+        "motionScale": 1,
+        "shadowStrength": 0.04
+      },
+      "calm": {
+        "bgPage": "#e6e8e9",
+        "bgCard": "#f1f2f3",
+        "bgRaised": "#fafafb",
+        "primary": "#6d28d9",
+        "primaryHover": "#5b21b6",
+        "primaryFg": "#ffffff",
+        "accent": "#0d9488",
+        "accentSoft": "#ccfbf1",
+        "warm": "#ea580c",
+        "warmSoft": "#ffedd5",
+        "ink": "#0f0f10",
+        "inkMuted": "#52555a",
+        "border": "rgba(15,23,42,0.06)",
+        "ringFocus": "#6d28d9",
+        "motionScale": 0.5,
+        "shadowStrength": 0.03
+      },
+      "high-contrast": {
+        "bgPage": "#ffffff",
+        "bgCard": "#ffffff",
+        "bgRaised": "#ffffff",
+        "primary": "#4c1d95",
+        "primaryHover": "#3b1373",
+        "primaryFg": "#ffffff",
+        "accent": "#0f766e",
+        "accentSoft": "#e5e7eb",
+        "warm": "#9a3412",
+        "warmSoft": "#f3f4f6",
+        "ink": "#000000",
+        "inkMuted": "#1f2937",
+        "border": "#000000",
+        "ringFocus": "#000000",
+        "motionScale": 0,
+        "shadowStrength": 0
+      }
+    }
+  }
+}

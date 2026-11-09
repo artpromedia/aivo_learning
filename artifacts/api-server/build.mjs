@@ -103,6 +103,26 @@ async function buildAll() {
     ],
     sourcemap: "linked",
     plugins: [
+      {
+        name: "imported-platform",
+        setup(build) {
+          const source = path.join(artifactDir, "imported");
+          const compat = path.join(artifactDir, "src/compat");
+          build.onResolve({filter:/^@\//}, args => ({
+            path: path.join(source, args.path.slice(2)) + (
+              [".ts",".tsx","/index.ts","/index.tsx"].find(ext => globalThis.require("node:fs").existsSync(path.join(source,args.path.slice(2))+ext)) ?? ""
+            ),
+          }));
+          build.onResolve({filter:/^next\/(server|headers|navigation)$/}, args=>({
+            path:path.join(compat, { "next/server":"server.ts","next/headers":"request-context.ts","next/navigation":"navigation.ts" }[args.path]),
+          }));
+          build.onResolve({filter:/^@clerk\/nextjs\/server$/},()=>({path:path.join(compat,"clerk.ts")}));
+          build.onResolve({filter:/^next-intl\/server$/},()=>({path:path.join(compat,"intl.ts")}));
+          build.onResolve({filter:/^server-only$/},()=>({path:"server-only",namespace:"aivo-empty"}));
+          build.onLoad({filter:/.*/,namespace:"aivo-empty"},()=>({contents:"export {};",loader:"js"}));
+          build.onResolve({filter:/^@electric-sql\/pglite$/}, args=>({path:args.path,external:true}));
+        },
+      },
       // pino relies on workers to handle logging, instead of externalizing it we use a plugin to handle it
       esbuildPluginPino({ transports: ["pino-pretty"] })
     ],

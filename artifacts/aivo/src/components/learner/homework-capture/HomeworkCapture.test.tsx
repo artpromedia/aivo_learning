@@ -1,0 +1,683 @@
+// @vitest-environment jsdom
+/**
+ * Homework capture + review (Aivo redesign W3 phases 1–3) — the journey's
+ * truthfulness locks:
+ *  1. the voice option renders only where recognition exists, the server
+ *     allows the intake context, and responseLanguage is available;
+ *  2. an upload against an absent tutor-svc renders the truthful
+ *     unavailable state — kid-terms copy, the typed path as the primary
+ *     alternate, and the raw wire cause NEVER in the DOM;
+ *  3. support-profile trimming (short title, hidden subtitles, 3-option
+ *     Non-Verbal grid, no typed path) comes from the SHARED contract
+ *     resolver — the component composes whatever the contract answers;
+ *  4. a real OCR failure (zero problems) lands on the §5.8 recognition
+ *     error with real retake / type-instead exits;
+ *  5. a successful upload lands on the reading check showing the wire's
+ *     real detected subject + problem count, and confirm routes to the
+ *     assignment workspace.
+ */
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
+import * as React from "react";
+import { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import type { HomeworkAssignment } from "@/lib/contracts/types";
+import type { HomeworkCapturePresentation } from "@/components/home/contract";
+
+vi.mock("next-intl", async () => {
+  const nodeFs = await import("node:fs");
+  const nodePath = await import("node:path");
+  const messages = JSON.parse(
+    nodeFs.readFileSync(nodePath.join(process.cwd(), "messages", "en.json"), "utf8"),
+  ) as Record<string, unknown>;
+  const resolve = (parts: string[]): unknown =>
+    parts.reduce<unknown>((cur, p) => (cur as Record<string, unknown> | undefined)?.[p], messages);
+  return {
+    useTranslations: (ns?: string) => {
+      const t = (key: string, vals?: Record<string, unknown>) => {
+        const found = resolve([...(ns ? ns.split(".") : []), ...key.split(".")]);
+        let s = typeof found === "string" ? found : `${ns}.${key}`;
+        if (vals) for (const [k, v] of Object.entries(vals)) s = s.replaceAll(`{${k}}`, String(v));
+        return s;
+      };
+      t.has = (key: string) =>
+        typeof resolve([...(ns ? ns.split(".") : []), ...key.split(".")]) === "string";
+      t.raw = (key: string) => key;
+      return t;
+    },
+  };
+});
+
+const push = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
+
+const getLearner = vi.fn();
+const uploadHomework = vi.fn();
+const requestParentUpgrade = vi.fn();
+type HomeworkListResult =
+  | { status: "success"; data: Array<HomeworkAssignment & { version?: number }> }
+  | { status: "error"; error?: unknown };
+const listHomework = vi.fn((_learnerId?: string): Promise<HomeworkListResult> =>
+  Promise.resolve({ status: "success", data: [] }),
+);
+vi.mock("@/lib/api", () => ({
+  getLearner: (...args: unknown[]) => getLearner(...args),
+  uploadHomework: (...args: unknown[]) => uploadHomework(...args),
+  requestParentUpgrade: (...args: unknown[]) => requestParentUpgrade(...args),
+  // §5.16 continue section: default = no in-flight assignments (renders nothing).
+  listHomework: (learnerId?: string) => listHomework(learnerId),
+}));
+
+const intake = vi.fn();
+const correctAssignment = vi.fn();
+vi.mock("@/lib/api/homework-correction", () => ({
+  correctHomeworkAssignment: (...args: unknown[]) => correctAssignment(...args),
+}));
+const confirmIntake = vi.fn();
+const rejectIntake = vi.fn(async () => ({ status: "success", data: { intakeId: "in-1", status: "rejected" } }));
+vi.mock("@/lib/api/lesson-shell", () => ({
+  lessonShellHomeworkIntake: (...args: unknown[]) => intake(...args),
+  rejectHomeworkIntake: (...args: unknown[]) => rejectIntake(...(args as [])),
+  confirmHomeworkIntake: (...args: unknown[]) => confirmIntake(...args),
+}));
+
+// The contract resolver is mockable so a test can prove the component
+// composes whatever the SHARED contract answers (never hand-coded trims).
+let presOverride: HomeworkCapturePresentation | null = null;
+const presCalls: string[] = [];
+vi.mock("@/components/home/contract", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/components/home/contract")>();
+  return {
+    ...actual,
+    homeworkCapturePresentation: (profile: Parameters<typeof actual.homeworkCapturePresentation>[0]) => {
+      presCalls.push(profile);
+      return presOverride ?? actual.homeworkCapturePresentation(profile);
+    },
+  };
+});
+
+import { HomeworkIntakeClient } from "../HomeworkIntakeClient";
+
+let root: Root | null = null;
+let host: HTMLElement;
+
+async function flush(times = 20) {
+  for (let i = 0; i < times; i++) await new Promise((r) => setTimeout(r, 0));
+}
+
+async function render(speechCaptureEnabled = false) {
+  host = document.createElement("div");
+  document.body.appendChild(host);
+  root = createRoot(host);
+  await act(async () => {
+    root!.render(
+      <HomeworkIntakeClient
+        learnerId="learner-1"
+        speechCaptureEnabled={speechCaptureEnabled}
+      />,
+    );
+    await flush();
+  });
+}
+
+function installRecognition() {
+  (window as unknown as { SpeechRecognition?: unknown }).SpeechRecognition = class {
+    lang = "";
+    interimResults = false;
+    continuous = false;
+    onresult: unknown = null;
+    onend: unknown = null;
+    onerror: unknown = null;
+    start() {}
+    stop() {}
+  };
+}
+
+async function pickFile(testId: string, file: File) {
+  const input = host.querySelector(`[data-testid="${testId}"]`) as HTMLInputElement;
+  expect(input).toBeTruthy();
+  Object.defineProperty(input, "files", { value: [file], configurable: true });
+  await act(async () => {
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+    await flush();
+  });
+}
+
+const text = () => host.textContent ?? "";
+const buttons = () => Array.from(host.querySelectorAll("button"));
+const buttonByText = (needle: string) =>
+  buttons().find((b) => (b.textContent ?? "").includes(needle));
+
+beforeEach(() => {
+  getLearner.mockResolvedValue({
+    status: "success",
+    data: { id: "learner-1", functioningLevel: 1, gradeBand: "3-5" },
+  });
+  listHomework.mockResolvedValue({ status: "success", data: [] });
+});
+
+afterEach(() => {
+  act(() => root?.unmount());
+  host?.remove();
+  vi.clearAllMocks();
+  vi.unstubAllGlobals();
+  presOverride = null;
+  presCalls.length = 0;
+  delete (window as { SpeechRecognition?: unknown }).SpeechRecognition;
+});
+
+describe("HomeworkIntakeClient — W3 capture/review over real wires", () => {
+  it("voice option is ABSENT where SpeechRecognition does not exist", async () => {
+    await render();
+    expect(text()).toContain("Take a photo");
+    expect(text()).toContain("Type it in");
+    expect(text()).not.toContain("Tell me about it");
+  });
+
+  it("keeps voice absent when the intake policy is unavailable", async () => {
+    installRecognition();
+    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: false })));
+    await render(true);
+    expect(text()).toContain("Type it in");
+    expect(buttonByText("Tell me about it")).toBeUndefined();
+  });
+
+  it("keeps the voice option absent when the backend denies capture", async () => {
+    installRecognition();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({
+        ok: true,
+        json: async () => ({ allowed: false, responseLanguage: "en-US" }),
+      })),
+    );
+
+    await render(true);
+
+    expect(buttonByText("Tell me about it")).toBeUndefined();
+  });
+
+  it("keeps the voice option absent when the server has not supplied a response language", async () => {
+    installRecognition();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({
+        ok: true,
+        json: async () => ({ allowed: true, responseLanguage: null }),
+      })),
+    );
+
+    await render(true);
+
+    expect(buttonByText("Tell me about it")).toBeUndefined();
+  });
+
+  it("does not request policy or render a voice option when capture is disabled", async () => {
+    installRecognition();
+    const fetchMock = vi.fn(async () => ({
+      ok: true,
+      json: async () => ({ allowed: true, responseLanguage: "en-US" }),
+    }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await render(false);
+
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(buttonByText("Tell me about it")).toBeUndefined();
+  });
+
+  it("renders the voice option only with recognition and an allowed policy language", async () => {
+    installRecognition();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({
+        ok: true,
+        json: async () => ({ allowed: true, responseLanguage: "en-US" }),
+      })),
+    );
+
+    await render(true);
+
+    expect(buttonByText("Tell me about it")).toBeTruthy();
+  });
+
+  it("upload failure (tutor-svc absent) renders the truthful unavailable state with the typed path intact", async () => {
+    uploadHomework.mockResolvedValue({
+      status: "error",
+      error: { code: "TUTOR_SERVICE_UNCONFIGURED", message: "Homework help is unavailable.", ref: "AIVO-TUTOR-503" },
+    });
+    await render();
+    await pickFile("hw-gallery-input", new File(["fake-image-bytes"], "worksheet.png", { type: "image/png" }));
+
+    expect(uploadHomework).toHaveBeenCalledTimes(1);
+    const [learnerId, payload] = uploadHomework.mock.calls[0] as [string, { imageBase64?: string; mimeType?: string }];
+    expect(learnerId).toBe("learner-1");
+    expect(payload.imageBase64).toBeTruthy();
+
+    // Kid-terms truthful copy; the raw wire cause never renders.
+    expect(text()).toContain("I can't read homework photos right now");
+    expect(text()).not.toContain("TUTOR_SERVICE_UNCONFIGURED");
+    expect(text()).not.toContain("AIVO-TUTOR-503");
+
+    // The typed path is the primary alternate and really works.
+    const alternate = buttonByText("Type it in instead");
+    expect(alternate).toBeTruthy();
+    await act(async () => {
+      alternate!.click();
+      await flush();
+    });
+    expect(host.querySelector("#hw-text")).toBeTruthy();
+  });
+
+  it("profile trimming composes from the SHARED contract resolver (mocked)", async () => {
+    presOverride = {
+      profile: "non_verbal",
+      shortTitle: true,
+      showOptionSubtitles: false,
+      maxOptions: 3,
+      showTypedPath: false,
+      vars: { radius: 20, h2: 20, ctaHeight: 60, ctaFont: 15.5 },
+    };
+    await render();
+
+    // The component consulted the contract with the learner's real profile…
+    expect(presCalls).toContain("standard");
+    // …and composed exactly what the contract answered: short title,
+    expect(text()).toContain("Add your homework");
+    expect(text()).not.toContain("How do you want to show me your homework?");
+    // no option subtitles,
+    expect(text()).not.toContain("worksheet or textbook");
+    // only the 3 capture lanes,
+    const grid = host.querySelector('[aria-label="Ways to add your homework"]')!;
+    expect(grid.querySelectorAll("button")).toHaveLength(3);
+    expect(text()).not.toContain("Type it in");
+    // and no typed free-text intake at all.
+    expect(host.querySelector("#hw-text")).toBeNull();
+  });
+
+  it("a real OCR failure (zero problems) lands on the §5.8 recognition error with real exits", async () => {
+    uploadHomework.mockResolvedValue({
+      status: "success",
+      data: { id: "hw-9", subject: "math", status: "FAILED", detectedSubject: "MATH", problemCount: 0, adaptedCount: 0, createdAt: "2026-08-25T00:00:00Z" },
+    });
+    await render();
+    await pickFile("hw-gallery-input", new File(["dark-photo"], "dark.jpg", { type: "image/jpeg" }));
+
+    expect(text()).toContain("I couldn't read that page");
+    expect(buttonByText("Retake the photo")).toBeTruthy();
+    const typeInstead = buttonByText("Type it instead");
+    expect(typeInstead).toBeTruthy();
+    await act(async () => {
+      typeInstead!.click();
+      await flush();
+    });
+    expect(host.querySelector("#hw-text")).toBeTruthy();
+  });
+
+  it("a successful upload lands on the reading check with the wire's real subject + count; confirm routes to the workspace", async () => {
+    uploadHomework.mockResolvedValue({
+      status: "success",
+      data: { id: "hw-205", subject: "math", status: "READY", detectedSubject: "MATH", problemCount: 5, adaptedCount: 5, createdAt: "2026-08-25T00:00:00Z" },
+    });
+    await render();
+    await pickFile("hw-gallery-input", new File(["clear-photo"], "fractions.jpg", { type: "image/jpeg" }));
+
+    expect(text()).toContain("Aivo read your page as");
+    expect(text()).toContain("Math homework");
+    expect(text()).toContain("Problems I found on your page: 5");
+    expect(text()).toContain("Math → Nova");
+    // No OCR-edit affordance exists (no endpoint) — no editable title/rows.
+    expect(host.querySelector("[contenteditable]")).toBeNull();
+
+    const confirm = buttonByText("Looks right, let's start");
+    expect(confirm).toBeTruthy();
+    await act(async () => {
+      confirm!.click();
+      await flush();
+    });
+    expect(push).toHaveBeenCalledWith("/learner/homework/hw-205");
+  });
+
+  it("an unavailable upload correction keeps the same page and offers honest next actions", async () => {
+    uploadHomework.mockResolvedValue({
+      status: "success",
+      data: { id: "hw-205", subject: "math", status: "READY", detectedSubject: "MATH", problemCount: 5, createdAt: "2026-08-25T00:00:00Z" },
+    });
+    correctAssignment.mockResolvedValue({
+      status: "error",
+      error: { code: "unavailable", message: "unavailable" },
+    });
+    await render();
+    await pickFile("hw-gallery-input", new File(["clear-photo"], "fractions.jpg", { type: "image/jpeg" }));
+    await act(async () => {
+      buttonByText("This isn't the right subject")!.click();
+      await flush();
+      buttonByText("Reading")!.click();
+      await flush();
+    });
+
+    expect(correctAssignment).toHaveBeenCalledTimes(1);
+    expect(intake).not.toHaveBeenCalled();
+    expect(text()).toContain("Math homework");
+    expect(text()).toContain("Problems I found on your page: 5");
+    expect(text()).toContain("You can't change the subject of an uploaded page");
+    expect(buttonByText("Keep this subject and continue")).toBeTruthy();
+    expect(buttonByText("Retake the photo")).toBeTruthy();
+    expect(buttonByText("Type it as a new task")).toBeTruthy();
+    await act(async () => {
+      buttonByText("Keep this subject and continue")!.click();
+      await flush();
+    });
+    expect(push).toHaveBeenCalledWith("/learner/homework/hw-205");
+  });
+
+  it("a successful correction keeps the assignment id and carries its new version through confirmation to stage", async () => {
+    uploadHomework.mockResolvedValue({
+      status: "success",
+      data: { id: "hw-205", subject: "math", status: "READY", detectedSubject: "MATH", problemCount: 5, createdAt: "2026-08-25T00:00:00Z" },
+    });
+    correctAssignment.mockResolvedValue({
+      status: "success",
+      data: {
+        assignmentId: "hw-205",
+        version: 7,
+        subject: "science",
+        tutorSlug: "spark",
+        intakeId: "corrected-intake-2",
+        recognition: {},
+        provenance: {},
+      },
+    });
+    confirmIntake.mockResolvedValue({ status: "success", data: { intakeId: "corrected-intake-2", status: "confirmed" } });
+    await render();
+    await pickFile("hw-gallery-input", new File(["clear-photo"], "fractions.jpg", { type: "image/jpeg" }));
+    await act(async () => {
+      buttonByText("This isn't the right subject")!.click();
+      await flush();
+      buttonByText("Science")!.click();
+      await flush();
+    });
+    expect(text()).toContain("Science homework");
+    expect(intake).not.toHaveBeenCalled();
+    expect(correctAssignment).toHaveBeenCalledWith("hw-205", {
+      learnerId: "learner-1",
+      expectedVersion: 0,
+      subject: "science",
+    }, expect.any(String));
+
+    await act(async () => {
+      buttonByText("Looks right, let's start")!.click();
+      await flush();
+    });
+    expect(confirmIntake).toHaveBeenCalledWith("corrected-intake-2");
+    expect(push).toHaveBeenCalledWith(
+      "/learner/stage/spark?mode=homework&assignmentId=hw-205&assignmentVersion=7&intakeId=corrected-intake-2",
+    );
+  });
+
+  it("a fast duplicate subject tap sends one correction with one idempotency key", async () => {
+    uploadHomework.mockResolvedValue({
+      status: "success",
+      data: { id: "hw-205", subject: "math", status: "READY", detectedSubject: "MATH", problemCount: 5, createdAt: "2026-08-25T00:00:00Z" },
+    });
+    let resolveCorrection: ((value: unknown) => void) | undefined;
+    correctAssignment.mockImplementation(() => new Promise((resolve) => { resolveCorrection = resolve; }));
+    await render();
+    await pickFile("hw-gallery-input", new File(["clear-photo"], "fractions.jpg", { type: "image/jpeg" }));
+    await act(async () => {
+      buttonByText("This isn't the right subject")!.click();
+      await flush();
+      const chip = buttonByText("Science")!;
+      chip.click();
+      chip.click();
+      await flush();
+    });
+    expect(correctAssignment).toHaveBeenCalledTimes(1);
+    const [, , idempotencyKey] = correctAssignment.mock.calls[0] as [string, unknown, string];
+    expect(idempotencyKey).toBeTruthy();
+    await act(async () => {
+      resolveCorrection?.({ status: "error", error: { code: "unavailable" } });
+      await flush();
+    });
+    expect(intake).not.toHaveBeenCalled();
+  });
+
+  it("a stale correction rereads the assignment and asks the learner to choose again", async () => {
+    uploadHomework.mockResolvedValue({
+      status: "success",
+      data: { id: "hw-205", subject: "math", status: "READY", detectedSubject: "MATH", problemCount: 5, createdAt: "2026-08-25T00:00:00Z" },
+    });
+    correctAssignment.mockResolvedValue({
+      status: "error",
+      error: { code: "stale_version", details: { currentVersion: 9 } },
+    });
+    listHomework.mockResolvedValue({
+      status: "success",
+      data: [{ id: "hw-205", subject: "math", status: "READY", detectedSubject: "MATH", problemCount: 5, version: 9, createdAt: "2026-08-25T00:00:00Z" }],
+    });
+    await render();
+    await pickFile("hw-gallery-input", new File(["clear-photo"], "fractions.jpg", { type: "image/jpeg" }));
+    await act(async () => {
+      buttonByText("This isn't the right subject")!.click();
+      await flush();
+      buttonByText("Science")!.click();
+      await flush();
+    });
+    expect(listHomework).toHaveBeenCalledWith("learner-1");
+    expect(text()).toContain("This page changed while you were choosing");
+    expect(text()).toContain("Math homework");
+    expect(correctAssignment).toHaveBeenCalledWith("hw-205", {
+      learnerId: "learner-1",
+      expectedVersion: 0,
+      subject: "science",
+    }, expect.any(String));
+    await act(async () => {
+      buttonByText("Science")!.click();
+      await flush();
+    });
+    expect(correctAssignment).toHaveBeenCalledWith("hw-205", {
+      learnerId: "learner-1",
+      expectedVersion: 9,
+      subject: "science",
+    }, expect.any(String));
+  });
+
+  it.each([
+    ["failed", { status: "error" as const, error: { code: "offline" } }],
+    ["missing", { status: "success" as const, data: [] }],
+  ])("shows correction failure and keeps the current assignment when stale reread is %s", async (_label, reread) => {
+    uploadHomework.mockResolvedValue({
+      status: "success",
+      data: { id: "hw-205", subject: "math", status: "READY", detectedSubject: "MATH", problemCount: 5, createdAt: "2026-08-25T00:00:00Z" },
+    });
+    correctAssignment.mockResolvedValue({
+      status: "error",
+      error: { code: "stale_version", details: { currentVersion: 9 } },
+    });
+    await render();
+    await pickFile("hw-gallery-input", new File(["clear-photo"], "fractions.jpg", { type: "image/jpeg" }));
+    await act(async () => {
+      buttonByText("This isn't the right subject")!.click();
+      await flush();
+    });
+    listHomework.mockResolvedValueOnce(reread as HomeworkListResult);
+    await act(async () => {
+      buttonByText("Science")!.click();
+      await flush();
+    });
+
+    expect(text()).toContain("Couldn't change the subject of this page");
+    expect(text()).not.toContain("This page changed while you were choosing");
+    expect(text()).toContain("Math homework");
+    expect(text()).toContain("Problems I found on your page: 5");
+  });
+
+  it("guards a double upload-review confirm while intake confirmation is pending", async () => {
+    uploadHomework.mockResolvedValue({
+      status: "success",
+      data: { id: "hw-205", subject: "math", status: "READY", detectedSubject: "MATH", problemCount: 5, createdAt: "2026-08-25T00:00:00Z" },
+    });
+    correctAssignment.mockResolvedValue({
+      status: "success",
+      data: {
+        assignmentId: "hw-205",
+        version: 7,
+        subject: "science",
+        tutorSlug: "spark",
+        intakeId: "corrected-intake-2",
+        recognition: {},
+        provenance: {},
+      },
+    });
+    let resolveConfirm: ((value: unknown) => void) | undefined;
+    confirmIntake.mockImplementation(() => new Promise((resolve) => { resolveConfirm = resolve; }));
+    await render();
+    await pickFile("hw-gallery-input", new File(["clear-photo"], "fractions.jpg", { type: "image/jpeg" }));
+    await act(async () => {
+      buttonByText("This isn't the right subject")!.click();
+      await flush();
+      buttonByText("Science")!.click();
+      await flush();
+    });
+    const confirm = buttonByText("Looks right, let's start")!;
+    await act(async () => {
+      confirm.click();
+      confirm.click();
+      await flush();
+    });
+    expect(confirmIntake).toHaveBeenCalledTimes(1);
+    expect(confirm.disabled).toBe(true);
+    resolveConfirm?.({ status: "success", data: { intakeId: "corrected-intake-2", status: "confirmed" } });
+    await act(async () => { await flush(); });
+    expect(push).toHaveBeenCalledTimes(1);
+  });
+
+  it("an unsupported correction shows only the subjects returned by the server", async () => {
+    uploadHomework.mockResolvedValue({
+      status: "success",
+      data: { id: "hw-205", subject: "math", status: "READY", detectedSubject: "MATH", problemCount: 5, createdAt: "2026-08-25T00:00:00Z" },
+    });
+    correctAssignment.mockResolvedValue({
+      status: "error",
+      error: { code: "subject_not_supported_for_upload", details: { supportedSubjects: ["math"] } },
+    });
+    await render();
+    await pickFile("hw-gallery-input", new File(["clear-photo"], "fractions.jpg", { type: "image/jpeg" }));
+    await act(async () => {
+      buttonByText("This isn't the right subject")!.click();
+      await flush();
+      buttonByText("Reading")!.click();
+      await flush();
+    });
+    expect(buttonByText("Math")).toBeTruthy();
+    expect(buttonByText("Science")).toBeUndefined();
+    expect(buttonByText("Reading")).toBeUndefined();
+    expect(text()).toContain("That subject can't be used for this uploaded page");
+  });
+
+  it("capture-screen subject chips continue to use the generic intake", async () => {
+    intake.mockResolvedValue({
+      status: "success",
+      data: { intakeId: "in-1", tutorSlug: "nova", detectedSubject: "math", confidence: "keyword", objectiveGuess: { subject: "Math" }, banner: "Math" },
+    });
+    await render();
+    await act(async () => {
+      buttonByText("Math")!.click();
+      await flush();
+    });
+    expect(intake).toHaveBeenCalledWith({ learnerId: "learner-1", subject: "math" });
+    expect(correctAssignment).not.toHaveBeenCalled();
+  });
+
+  it("HW-01: typed intake echoes the persisted question; 'Fix my question' rejects it and keeps the words", async () => {
+    const question = "A farmer has 7 apples and gives away 3.\nHow many are left?";
+    intake.mockResolvedValue({
+      status: "success",
+      data: {
+        intakeId: "in-1",
+        tutorSlug: "nova",
+        detectedSubject: "Math",
+        confidence: "keyword",
+        objectiveGuess: { subject: "Math" },
+        taskText: question,
+        banner: "Math · matches Nova's shelf",
+      },
+    });
+    await render();
+    const input = host.querySelector("#hw-text") as HTMLTextAreaElement;
+    expect(input).toBeTruthy();
+    await act(async () => {
+      const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!;
+      setter.call(input, question);
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      await flush();
+    });
+    await act(async () => {
+      (input.parentElement!.querySelector("button") as HTMLButtonElement).click();
+      await flush();
+    });
+    expect(intake).toHaveBeenCalledWith(expect.objectContaining({ learnerId: "learner-1", text: question }));
+    // The confirm card shows the EXACT question the server persisted.
+    const quoted = host.querySelector('[data-testid="homework-intake-task-text"]');
+    expect(quoted?.textContent).toContain(question);
+    expect(quoted?.textContent).toContain("Your question");
+
+    await act(async () => {
+      (host.querySelector('[data-testid="homework-intake-fix-question"]') as HTMLButtonElement).click();
+      await flush();
+    });
+    expect(rejectIntake).toHaveBeenCalledWith("in-1");
+    expect(host.querySelector('[data-testid="homework-intake-task-text"]')).toBeNull();
+    // The learner's words survive the correction.
+    expect((host.querySelector("#hw-text") as HTMLTextAreaElement).value).toBe(question);
+  });
+
+  it("renders a 732-character intake echo in full, including its trailing condition", async () => {
+    const trailingCondition = "Only count apples that are red.";
+    const question = `${"A farmer counts apples in a basket. ".repeat(30).slice(0, 732 - trailingCondition.length)}${trailingCondition}`;
+    expect(question).toHaveLength(732);
+    intake.mockResolvedValue({
+      status: "success",
+      data: {
+        intakeId: "in-long",
+        tutorSlug: "nova",
+        detectedSubject: "Math",
+        confidence: "keyword",
+        objectiveGuess: { subject: "Math" },
+        taskText: question,
+        banner: "Math · matches Nova's shelf",
+      },
+    });
+    await render();
+    const input = host.querySelector("#hw-text") as HTMLTextAreaElement;
+    await act(async () => {
+      const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!;
+      setter.call(input, question);
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      await flush();
+    });
+    await act(async () => {
+      (input.parentElement!.querySelector("button") as HTMLButtonElement).click();
+      await flush();
+    });
+    const quoted = host.querySelector('[data-testid="homework-intake-task-text"]');
+    expect(quoted?.textContent).toContain(question);
+    expect(quoted?.textContent?.endsWith(trailingCondition)).toBe(true);
+  });
+
+  it("a subject-chip intake (no typed task) shows no question echo and no fix action", async () => {
+    intake.mockResolvedValue({
+      status: "success",
+      data: { intakeId: "in-2", tutorSlug: "nova", detectedSubject: "Math", confidence: "chip", taskText: null, banner: "Math" },
+    });
+    await render();
+    await act(async () => {
+      buttonByText("Math")?.click();
+      await flush();
+    });
+    expect(host.querySelector('[data-testid="homework-intake-task-text"]')).toBeNull();
+    expect(host.querySelector('[data-testid="homework-intake-fix-question"]')).toBeNull();
+  });
+});

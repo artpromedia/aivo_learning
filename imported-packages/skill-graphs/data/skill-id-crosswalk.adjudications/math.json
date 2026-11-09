@@ -1,0 +1,480 @@
+{
+  "kind": "aivo.skill-id-crosswalk-adjudications/1",
+  "entries": {
+    "3.NF.A.2 — Fractions on a number line": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "No catalogue skill carries CCSS-Math:3.NF.A.2; ccss.math.3.nf.a.1 is a different standard (unit fractions as equal parts, not number-line representation)."
+    },
+    "3.NF.d": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "Malformed code; closest real standards 3.NF.A.2/3.NF.A.3.d are absent from catalogue frameworkRefs, and 3.nf.a.1 (the only 3.NF skill) does not match a '.d' sublabel."
+    },
+    "4.MD.C.5 — Angle measure": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "No 4.MD code in catalogue; grade-4 math skills are 4.NBT.B.4, 4.NF.B.3, 4.OA.A.3 — none describes angle measure."
+    },
+    "6.EE.B.7 — Solve one-step equations": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contender ccss.math.6.ee.b.5: same grade 6 and its summary (find x in x + 3 = 7) IS one-step equation solving, but its frameworkRef code is 6.EE.B.5, not 6.EE.B.7."
+    },
+    "6.G.A.3 — Polygons in the coordinate plane": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "No 6.G code in catalogue; ccss.math.5.g.a.1 (plot points) is a different standard at grade 5, not drawing polygons at grade 6."
+    },
+    "A-CED.A.2 — Create equations in two variables": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "No HSA-CED code in catalogue; HS algebra skills cover APR, REI, SSE only — creating equations in two variables is absent."
+    },
+    "ccss-math.10.HSA.APR.B.3": {
+      "graphId": "ccss.math.hsa.apr.b.3",
+      "confidence": "high",
+      "evidence": "Exact code HSA-APR.B.3 (dot/hyphen spelling variant), gradeBand 10 matches id grade 10, skill: identify zeros of polynomials."
+    },
+    "ccss-math.10.HSG.CO.B.7": {
+      "graphId": "ccss.math.hsg.co.b.7",
+      "confidence": "high",
+      "evidence": "Exact code HSG-CO.B.7, gradeBand 10 matches id grade 10, skill: triangle congruence criteria."
+    },
+    "ccss-math.10.HSG.GMD.A.3": {
+      "graphId": "ccss.math.hsg.gmd.a.3",
+      "confidence": "high",
+      "evidence": "Exact code HSG-GMD.A.3, gradeBand 10 matches id grade 10, skill: use volume formulas."
+    },
+    "ccss-math.11.HSF.IF.C.8": {
+      "graphId": "ccss.math.hsf.if.c.8",
+      "confidence": "high",
+      "evidence": "Exact code HSF-IF.C.8, gradeBand 11 matches id grade 11, skill: compare functions across representations."
+    },
+    "ccss-math.11.HSS.IC.B.4": {
+      "graphId": "ccss.math.hss.ic.b.4",
+      "confidence": "high",
+      "evidence": "Exact code HSS-IC.B.4, gradeBand 11 matches id grade 11, skill: estimate population parameter from sample."
+    },
+    "ccss-math.11.HSS.ID.A.2": {
+      "graphId": "ccss.math.hss.id.a.2",
+      "confidence": "high",
+      "evidence": "Exact code HSS-ID.A.2, gradeBand 11 matches id grade 11, skill: compare distributions of two data sets."
+    },
+    "ccss-math.12.HSA.REI.D.11": {
+      "graphId": "ccss.math.hsa.rei.d.11",
+      "confidence": "high",
+      "evidence": "Exact code HSA-REI.D.11, gradeBand 12 matches id grade 12, skill: solve equations graphically."
+    },
+    "ccss-math.12.HSF.BF.B.4": {
+      "graphId": "ccss.math.hsf.bf.b.4",
+      "confidence": "high",
+      "evidence": "Exact code HSF-BF.B.4, gradeBand 12 matches id grade 12, skill: find and verify inverse functions."
+    },
+    "ccss-math.9.HSA.REI.B.4": {
+      "graphId": "ccss.math.hsa.rei.b.4",
+      "confidence": "high",
+      "evidence": "Exact code HSA-REI.B.4, gradeBand 9 matches id grade 9, skill: solve quadratic equations."
+    },
+    "ccss-math.9.HSA.REI.C.6": {
+      "graphId": "ccss.math.hsa.rei.c.6",
+      "confidence": "high",
+      "evidence": "Exact code HSA-REI.C.6, gradeBand 9 matches id grade 9, skill: solve systems of linear equations."
+    },
+    "ccss-math.9.HSF.LE.A.1": {
+      "graphId": "ccss.math.hsf.le.a.1",
+      "confidence": "high",
+      "evidence": "Exact code HSF-LE.A.1, gradeBand 9 matches id grade 9, skill: distinguish linear from exponential growth."
+    },
+    "math.addition.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Two grade-1 addition skills both fit: ccss.math.1.oa.a.1 (add/subtract within 20) and ccss.math.1.nbt.c.4 (add within 100 using place value)."
+    },
+    "math.addition.2": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Two grade-2 addition skills both fit: ccss.math.2.nbt.b.5 (fluently add/subtract within 100) and ccss.math.2.oa.b.2 (fluently add/subtract within 20)."
+    },
+    "math.addition.k": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Three K addition skills fit: ccss.math.k.oa.a.1 (represent add/subtract), ccss.math.k.oa.a.2 (word problems within 10), ccss.math.k.oa.a.5 (fluency within 5)."
+    },
+    "math.algebraic_thinking.1": {
+      "graphId": "ccss.math.1.oa.a.1",
+      "confidence": "medium",
+      "evidence": "Sole grade-1 Operations & Algebraic Thinking (1.OA) skill in catalogue; grade matches and grade-1 algebraic thinking is add/subtract operations (1.OA.A.1)."
+    },
+    "math.angle-relationships.10": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "No angle-relationships skill at any HS grade; grade-10 geometry skills are congruence criteria, similarity, and volume formulas — none describes angle relationships."
+    },
+    "math.area.3": {
+      "graphId": "ccss.math.3.md.c.7",
+      "confidence": "high",
+      "evidence": "Grade 3 matches gradeBand 3; 'Find area of rectangles' (3.MD.C.7) is the only grade-3 area skill and matches the topic directly."
+    },
+    "math.circles.10": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "No HSG-C (circles) skill in catalogue; grade-10 geometry covers congruence, similarity, volume only."
+    },
+    "math.circles.7": {
+      "graphId": "ccss.math.7.g.b.4",
+      "confidence": "high",
+      "evidence": "The only legacy use, math-7-circumference-05, is at Grade 7 and cites 7.G.B.4, an exact code match. The item computes the circumference of a garden given its radius. It does not assess area derivation. This association supplies no v3 slot credit."
+    },
+    "math.comparison.1": {
+      "graphId": "ccss.math.1.nbt.b.3",
+      "confidence": "high",
+      "evidence": "The only legacy use, math-1-compare-numbers-04, is at Grade 1 and cites 1.NBT.B.3, an exact code match. The item selects the comparison sign for a pair of two-digit numbers, the second evidence statement. This association supplies no v3 slot credit."
+    },
+    "math.comparison.k": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Two K comparison skills both fit: ccss.math.k.cc.c.6 (compare groups greater/less/equal) and ccss.math.k.cc.c.7 (compare written numbers 1-10)."
+    },
+    "math.complex-numbers.11": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "No HSN-CN (complex numbers) code anywhere in catalogue; grade-11 skills are function comparison and statistics."
+    },
+    "math.coordinate-plane.6": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contender ccss.math.5.g.a.1 (plot points on a coordinate plane) matches the topic but is gradeBand 5, not 6; the grade-6 coordinate standards (6.NS.C.8, 6.G.A.3) are absent."
+    },
+    "math.counting.k": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Multiple K counting skills fit the generic topic: ccss.math.k.cc.a.1 (count to 100), ccss.math.k.cc.a.2 (count forward from any number), ccss.math.k.cc.b.5 (count up to 20 objects)."
+    },
+    "math.decimals.4": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "The only legacy item, math-4-compare-decimals-05, cites 4.NF.C.7 but includes a thousandths choice. The current Grade 4 skill ccss.math.4.nf.c.7 compares through hundredths. Hold this alias until the precision mismatch is addressed."
+    },
+    "math.division.3": {
+      "graphId": "ccss.math.3.oa.a.3",
+      "confidence": "high",
+      "evidence": "The only legacy use, math-3-share-stickers-05, is at Grade 3 and cites 3.OA.A.3, an exact code match. The item asks for the unknown group size in a sharing story within 100. Its recorded standard supports multiplication and division in context. This association supplies no v3 slot credit."
+    },
+    "math.equations.7": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contender ccss.math.6.ee.b.5 (solve one-variable equations) fits the topic but is gradeBand 6, not 7; grade-7 equations (7.EE.B.4) is absent."
+    },
+    "math.exponential-functions.11": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contenders both at wrong grades: ccss.math.hsf.le.a.1 (linear vs exponential growth, gradeBand 9) and ccss.math.hsf.if.c.7 (graph functions incl. exponential, gradeBand 10); no grade-11 exponential skill."
+    },
+    "math.exponents.8": {
+      "graphId": "ccss.math.8.ee.a.1",
+      "confidence": "high",
+      "evidence": "The only legacy use, math-8-exponent-product-01, is at Grade 8 and cites 8.EE.A.1, an exact code match. The item applies the same-base product rule with integer exponents. This association supplies no v3 slot credit."
+    },
+    "math.expressions.6": {
+      "graphId": "ccss.math.6.ee.a.2a",
+      "confidence": "high",
+      "evidence": "The only legacy use, math-6-write-expression-03, is at Grade 6 and cites 6.EE.A.2a, an exact code match. The item selects a variable expression for a verbal subtraction-and-multiplication description. This association supplies no v3 slot credit."
+    },
+    "math.factoring.9": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Two grade-9 skills both involve factoring: ccss.math.hsa.sse.b.3 (factor a quadratic to reveal properties) and ccss.math.hsa.sse.a.2 (use structure to rewrite expressions)."
+    },
+    "math.fraction-addition.5": {
+      "graphId": "ccss.math.5.nf.a.1",
+      "confidence": "high",
+      "evidence": "Grade 5 matches gradeBand 5; 'Add and subtract fractions with unlike denominators' (5.NF.A.1) is exactly grade-5 fraction addition and the only candidate."
+    },
+    "math.fraction-division.5": {
+      "graphId": "ccss.math.5.nf.b.7c",
+      "confidence": "high",
+      "evidence": "The only legacy use, math-5-divide-unit-fraction-06, is at Grade 5 and cites 5.NF.B.7c, an exact code match. The item asks how many quarter-cup portions fit into three cups, with context units. The visual model and equation are unobserved. This association supplies no v3 slot credit."
+    },
+    "math.fraction-division.6": {
+      "graphId": "ccss.math.6.ns.a.1",
+      "confidence": "high",
+      "evidence": "The only legacy use, math-6-divide-fractions-02, is at Grade 6 and cites 6.NS.A.1, an exact code match. The item computes a quotient of two fractions. The visual representation and explanation are unobserved. This association supplies no v3 slot credit."
+    },
+    "math.fraction-multiplication.5": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "Grade-5 fraction multiplication (5.NF.B.4) absent; ccss.math.5.nbt.b.5 is whole-number multiplication, ccss.math.5.nf.a.1 is fraction add/subtract."
+    },
+    "math.fractions.3": {
+      "graphId": "ccss.math.3.nf.a.1",
+      "confidence": "medium",
+      "evidence": "Only grade-3 fractions (3.NF) skill in catalogue; grade matches and 'understand unit fractions' is the foundational grade-3 fractions skill, though the topic is broader than the standard."
+    },
+    "math.fractions.4": {
+      "graphId": "ccss.math.4.nf.b.3",
+      "confidence": "medium",
+      "evidence": "Only grade-4 fractions (4.NF) skill in catalogue; grade matches, though the generic topic is broader than like-denominator add/subtract."
+    },
+    "math.fractions.5": {
+      "graphId": "ccss.math.5.nf.a.1",
+      "confidence": "medium",
+      "evidence": "Only grade-5 fractions (5.NF) skill in catalogue; grade matches, though the generic topic is broader than unlike-denominator add/subtract."
+    },
+    "math.functions.11": {
+      "graphId": "ccss.math.hsf.if.c.8",
+      "confidence": "medium",
+      "evidence": "Only grade-11 function (HSF) skill in catalogue; grade matches, though the generic topic is broader than comparing functions across representations."
+    },
+    "math.geometry.4": {
+      "graphId": "ccss.math.4.g.a.1",
+      "confidence": "high",
+      "evidence": "The only legacy use, math-4-angle-type-04, cites 4.G.A.1, is at Grade 4 and classifies a 35-degree angle as acute. That classification is within the current skill's angle-types scope. This association does not supply explicit v3 evidence."
+    },
+    "math.geometry.k": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Three K geometry skills fit the generic topic: ccss.math.k.g.a.1 (name shapes), ccss.math.k.g.b.4 (compare 2D/3D shapes), ccss.math.k.g.b.6 (compose shapes)."
+    },
+    "math.integers.7": {
+      "graphId": "ccss.math.7.ns.a.1",
+      "confidence": "medium",
+      "evidence": "Grade 7 matches; 'Add and subtract rational numbers (incl. negatives)' (7.NS.A.1) is the grade-7 integer-operations skill and the only NS skill at that grade."
+    },
+    "math.inverse-functions.12": {
+      "graphId": "ccss.math.hsf.bf.b.4",
+      "confidence": "high",
+      "evidence": "Grade 12 matches gradeBand 12; 'Find and verify inverse functions' (HSF-BF.B.4) is an exact topic match and the only candidate."
+    },
+    "math.linear-equations.8": {
+      "graphId": "ccss.math.8.ee.c.7b",
+      "confidence": "high",
+      "evidence": "The only legacy use, math-8-solve-distribute-03, is at Grade 8 and cites 8.EE.C.7b, an exact code match. The item solves a linear equation with parentheses. It lacks a substitution check. This association supplies no v3 slot credit."
+    },
+    "math.linear-equations.9": {
+      "graphId": "ccss.math.hsa.rei.b.3",
+      "confidence": "high",
+      "evidence": "The only legacy use, math-9-linear-eq-01, is at Grade 9 and cites HSA.REI.B.3, an exact code match. The item solves a one-variable numerical linear equation. The grade and exact standard agree. This association supplies no v3 slot credit."
+    },
+    "math.logarithms.11": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "No logarithm skill (HSF-LE.A.4 or similar) in catalogue; grade-11 skills are function comparison and statistics."
+    },
+    "math.measurement.1": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contenders: ccss.math.1.md.b.3 (same grade 1, MD domain, but only tells time) and ccss.math.2.md.a.1 (measure lengths with tools — the core measurement skill, but gradeBand 2); grade-1 length measurement (1.MD.A) is absent."
+    },
+    "math.money.2": {
+      "graphId": "ccss.math.2.md.c.8",
+      "confidence": "high",
+      "evidence": "The only legacy use, math-2-count-coins-04, is at Grade 2 and cites 2.MD.C.8, an exact code match. The item totals a mix of quarters and dimes and selects the total in cents. This association supplies no v3 slot credit."
+    },
+    "math.multiplication.3": {
+      "graphId": "ccss.math.3.oa.a.1",
+      "confidence": "medium",
+      "evidence": "Grade 3 matches; 'Interpret products of whole numbers' (3.OA.A.1) is the only grade-3 multiplication-meaning skill (3.md.c.7 is area), though fluency (3.OA.C.7) is absent."
+    },
+    "math.multiplication.4": {
+      "graphId": "ccss.math.4.nbt.b.5",
+      "confidence": "high",
+      "evidence": "The only legacy use, math-4-mult-2digit-02, cites 4.NBT.B.5, is at Grade 4 and multiplies 23 by 4. This is within the first evidence statement's operation range. The legacy prompt does not require a place-value model or fill a v3 slot."
+    },
+    "math.order-of-operations.5": {
+      "graphId": "ccss.math.5.oa.a.1",
+      "confidence": "high",
+      "evidence": "The only legacy use, math-5-order-ops-04, is at Grade 5 and cites 5.OA.A.1, an exact code match. The item evaluates an expression that contains parentheses, matching the first evidence statement. This association supplies no v3 slot credit."
+    },
+    "math.percent-change.7": {
+      "graphId": "ccss.math.7.rp.a.3",
+      "confidence": "high",
+      "evidence": "The only legacy use, math-7-percent-increase-04, is at Grade 7 and cites 7.RP.A.3, an exact code match. The item selects the percent increase from $40 to $50. It does not explicitly ask the learner to state the reference amount. This association supplies no v3 slot credit."
+    },
+    "math.percent.6": {
+      "graphId": "ccss.math.6.rp.a.3",
+      "confidence": "medium",
+      "evidence": "Grade 6 matches; grade-6 percent IS part of 6.RP.A.3 (find a percent of a quantity, 6.RP.A.3c), subsumed by the catalogue's ratio/rate reasoning skill."
+    },
+    "math.place-value.5": {
+      "graphId": "ccss.math.5.nbt.a.2",
+      "confidence": "high",
+      "evidence": "The only legacy use, math-5-times-ten-01, is at Grade 5 and cites 5.NBT.A.2, an exact code match. The item multiplies 3.06 by ten and checks the result. It does not elicit an explanation of the place-value pattern. This association supplies no v3 slot credit."
+    },
+    "math.place_value.1": {
+      "graphId": "ccss.math.1.nbt.b.2",
+      "confidence": "high",
+      "evidence": "Grade 1 matches gradeBand 1; 'Understand place value (tens and ones)' (1.NBT.B.2) is an exact topic match and the only grade-1 place-value skill."
+    },
+    "math.place_value.2": {
+      "graphId": "ccss.math.2.nbt.a.1",
+      "confidence": "high",
+      "evidence": "Grade 2 matches gradeBand 2; 'Place value to 1000' (2.NBT.A.1) is an exact topic match and the only grade-2 place-value skill."
+    },
+    "math.place_value.4": {
+      "graphId": "ccss.math.4.nbt.a.1",
+      "confidence": "high",
+      "evidence": "The only legacy use, math-4-place-value-times-01, cites 4.NBT.A.1, is at Grade 4 and compares the same digit in the thousands and hundreds places. It matches the adjacent-place relationship in the current skill. This association does not supply explicit v3 evidence."
+    },
+    "math.polynomial-division.11": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "Polynomial division (HSA-APR.B.2/D.6) absent; ccss.math.hsa.apr.b.3 is identifying zeros from factored form, at gradeBand 10."
+    },
+    "math.polynomials.9": {
+      "graphId": "ccss.math.hsa.apr.a.1",
+      "confidence": "medium",
+      "evidence": "Grade 9 matches; 'Add, subtract, and multiply polynomials' (HSA-APR.A.1) is the only grade-9 polynomial skill and the canonical Algebra 1 polynomials topic."
+    },
+    "math.probability.7": {
+      "graphId": "ccss.math.7.sp.c.7a",
+      "confidence": "high",
+      "evidence": "The only legacy use, math-7-probability-not-blue-06, is at Grade 7 and cites umbrella 7.SP.C.7 and fits the theoretical case 7.SP.C.7a. The legacy umbrella code splits in the graph. The question names fixed marble counts and one random draw, so an equal-chance model for individual marbles fits 7a and excludes the empirical frequency model in 7b. This association supplies no v3 slot credit."
+    },
+    "math.problem_solving.3": {
+      "graphId": "ccss.math.3.oa.d.8",
+      "confidence": "high",
+      "evidence": "The only legacy use, math-3-pencil-packs-06, is at Grade 3 and cites 3.OA.D.8, an exact code match. The item models multiplication followed by subtraction in one story. It asks for the result alone, so no credit for an equation or reasonableness check. This association supplies no v3 slot credit."
+    },
+    "math.problem_solving.4": {
+      "graphId": "ccss.math.4.oa.a.3",
+      "confidence": "medium",
+      "evidence": "Grade 4 matches; 'Solve multi-step word problems' (4.OA.A.3) is the grade-4 problem-solving skill and the only candidate describing it."
+    },
+    "math.pythagorean-theorem.10": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contender ccss.math.8.g.b.7 (apply the Pythagorean theorem) is an exact skill match but gradeBand 8, not 10; no HS-grade Pythagorean skill exists."
+    },
+    "math.pythagorean-theorem.8": {
+      "graphId": "ccss.math.8.g.b.7",
+      "confidence": "high",
+      "evidence": "Grade 8 matches gradeBand 8; 'Apply the Pythagorean theorem' (8.G.B.7) is an exact topic match and the only candidate."
+    },
+    "math.quadratics.9": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Two grade-9 quadratics skills both fit: ccss.math.hsa.rei.b.4 (solve quadratic equations) and ccss.math.hsa.sse.b.3 (factor/complete the square to reveal properties)."
+    },
+    "math.rational-exponents.11": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contender ccss.math.hsn.rn.a.1 (rewrite expressions with rational exponents) is an exact skill match but gradeBand 9, not 11."
+    },
+    "math.ratios.6": {
+      "graphId": "ccss.math.6.rp.a.3",
+      "confidence": "high",
+      "evidence": "Grade 6 matches gradeBand 6; 'Use ratio and rate reasoning' (6.RP.A.3) is the only grade-6 ratio skill and a direct topic match."
+    },
+    "math.rounding.3": {
+      "graphId": "ccss.math.3.nbt.a.1",
+      "confidence": "high",
+      "evidence": "The only legacy use, math-3-round-tens-02, is at Grade 3 and cites 3.NBT.A.1, an exact code match. The item rounds a whole number to the nearest ten. It omits the requested justification, so no credit for the full evidence. This association supplies no v3 slot credit."
+    },
+    "math.scientific-notation.8": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "Scientific notation (8.EE.A.3/4) absent; grade-8 catalogue skills are proportional graphs, functions, Pythagorean theorem."
+    },
+    "math.sequences-series.12": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "Sequences/series (HSF-BF.A.2, HSF-IF.A.3) absent; grade-12 catalogue skills are graphical equation solving and inverse functions."
+    },
+    "math.similarity.10": {
+      "graphId": "ccss.math.hsg.srt.b.5",
+      "confidence": "high",
+      "evidence": "Grade 10 matches gradeBand 10; 'Use similarity and congruence to solve problems' (HSG-SRT.B.5) is the grade-10 similarity skill and a direct topic match."
+    },
+    "math.skip_counting.2": {
+      "graphId": "ccss.math.2.nbt.a.2",
+      "confidence": "high",
+      "evidence": "The only legacy use, math-2-skip-count-fives-01, is at Grade 2 and cites 2.NBT.A.2, an exact code match. The item extends a sequence starting at a multiple of five, one of the skill’s stated cases. This association supplies no v3 slot credit."
+    },
+    "math.slope.8": {
+      "graphId": "ccss.math.8.ee.b.5",
+      "confidence": "high",
+      "evidence": "Grade 8 matches gradeBand 8; 8.EE.B.5's summary explicitly covers reading the unit rate as the slope of a proportional graph — the only grade-8 slope skill."
+    },
+    "math.slope.9": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contender ccss.math.8.ee.b.5 (unit rate as slope) fits the topic but is gradeBand 8, not 9; no grade-9 slope skill exists in catalogue."
+    },
+    "math.statistics.6": {
+      "graphId": "ccss.math.6.sp.b.5",
+      "confidence": "medium",
+      "evidence": "Grade 6 matches; 'Summarize numerical data sets' (6.SP.B.5, mean/median/mode/range) is the only grade-6 statistics skill, though the generic topic is broader."
+    },
+    "math.subtraction.1": {
+      "graphId": "ccss.math.1.oa.a.1",
+      "confidence": "medium",
+      "evidence": "Grade 1 matches; 'Add and subtract within 20' (1.OA.A.1) is the only grade-1 skill covering subtraction (1.nbt.c.4 is addition-only)."
+    },
+    "math.subtraction.2": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Two grade-2 subtraction skills both fit: ccss.math.2.nbt.b.5 (fluently add/subtract within 100) and ccss.math.2.oa.b.2 (fluently add/subtract within 20)."
+    },
+    "math.subtraction.k": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Three K subtraction skills fit: ccss.math.k.oa.a.1 (represent add/subtract), ccss.math.k.oa.a.2 (word problems within 10), ccss.math.k.oa.a.5 (fluency within 5)."
+    },
+    "math.systems-of-equations.8": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contender ccss.math.hsa.rei.c.6 (solve systems of linear equations) is an exact skill match but gradeBand 9, not 8; grade-8 systems (8.EE.C.8) is absent."
+    },
+    "math.systems.9": {
+      "graphId": "ccss.math.hsa.rei.c.6",
+      "confidence": "high",
+      "evidence": "Grade 9 matches gradeBand 9; 'Solve systems of linear equations' (HSA-REI.C.6) is an exact topic match and the only candidate."
+    },
+    "math.time.2": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contender ccss.math.1.md.b.3 (tell and write time) is an exact skill match but gradeBand 1, not 2; grade-2 time to five minutes (2.MD.C.7) is absent."
+    },
+    "math.transformations.12": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "Neither geometric transformations (HSG-CO.A) nor function transformations (HSF-BF.B.3) exist in catalogue; grade-12 skills are graphical solving and inverse functions."
+    },
+    "math.triangle-angles.10": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "Triangle angle theorems (8.G.A.5, HSG-CO.C.10) absent; ccss.math.hsg.co.b.7 is congruence criteria (SSS/SAS/...), a different skill."
+    },
+    "math.trig-equations.12": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "No trigonometric functions domain (HSF-TF) in catalogue at all; grade-12 skills are graphical solving and inverse functions."
+    },
+    "math.trigonometry.10": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "Trig ratios (HSG-SRT.C) absent; ccss.math.hsg.srt.b.5 covers similarity/congruence problem solving, not trigonometry."
+    },
+    "math.unit-circle.12": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "Unit circle (HSF-TF.A.2) absent; no trigonometry skill exists anywhere in the catalogue."
+    },
+    "math.unit-rates.7": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contenders: ccss.math.7.rp.a.2 (same grade 7; the constant of proportionality is the unit rate) and ccss.math.6.rp.a.3 (explicitly 'unit rates' but gradeBand 6); grade-7 unit rates proper (7.RP.A.1) is absent."
+    },
+    "math.vectors.12": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "No vector/matrix domain (HSN-VM) in catalogue; grade-12 skills are graphical solving and inverse functions."
+    },
+    "math.volume.5": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Grade-5 volume via unit cubes (5.MD.C.3-5) is absent; contender ccss.math.7.g.b.6 (solve area/surface-area/volume problems) fits the topic but is gradeBand 7, not 5."
+    }
+  }
+}

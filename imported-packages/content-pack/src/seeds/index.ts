@@ -1,0 +1,234 @@
+/**
+ * Authored content-pack seeds (Sprint E — completion plan).
+ *
+ * Each export is a fully validated ContentPack that the tutor-runtime
+ * can load as a reviewed cold-start pack for a (subject, gradeBand) slice.
+ * The authoring CMS can publish deeper packs while these remain a
+ * production-safe offline and degraded-mode floor.
+ *
+ * Every seed is exercised by packages/content-pack/__tests__/seeds.test.ts
+ * to keep this list and `validateContentPack` in lockstep.
+ */
+import type { ContentPack } from "../types.js";
+import { validateAuthoredPackFloor } from "../validate-floor.js";
+
+import { mathKFall2026 } from "./math-k-fall-2026.js";
+import { math1Fall2026 } from "./math-1-fall-2026.js";
+import { math2Fall2026 } from "./math-2-fall-2026.js";
+import { math3Fall2026 } from "./math-3-fall-2026.js";
+import { math4Fall2026 } from "./math-4-fall-2026.js";
+import { math5Fall2026 } from "./math-5-fall-2026.js";
+import { ela1Fall2026 } from "./ela-1-fall-2026.js";
+import { ela2Fall2026 } from "./ela-2-fall-2026.js";
+import { coding1Fall2026 } from "./coding-1-fall-2026.js";
+import { coding2Fall2026 } from "./coding-2-fall-2026.js";
+import { writingKFall2026 } from "./writing-k-fall-2026.js";
+import { selKFall2026 } from "./sel-k-fall-2026.js";
+import { speechKFall2026 } from "./speech-k-fall-2026.js";
+import { speech3Fall2026 } from "./speech-3-fall-2026.js";
+import { speech6Fall2026 } from "./speech-6-fall-2026.js";
+import { speech9Fall2026 } from "./speech-9-fall-2026.js";
+import { geographyKFall2026 } from "./geography-k-fall-2026.js";
+import { socialStudiesKFall2026 } from "./social-studies-k-fall-2026.js";
+import { lifeSkillsKFall2026 } from "./life-skills-k-fall-2026.js";
+import { executiveFunctionKFall2026 } from "./executive-function-k-fall-2026.js";
+import { creativeArtsKFall2026 } from "./creative-arts-k-fall-2026.js";
+import { musicKFall2026 } from "./music-k-fall-2026.js";
+import { peHealthKFall2026 } from "./pe-health-k-fall-2026.js";
+import { worldLanguagesKFall2026 } from "./world-languages-k-fall-2026.js";
+import { stemEngineeringKFall2026 } from "./stem-engineering-k-fall-2026.js";
+import { elaKFall2026 } from "./ela-k-fall-2026.js";
+import { scienceKFall2026 } from "./science-k-fall-2026.js";
+import { codingK2Fall2026 } from "./coding-k2-fall-2026.js";
+import { scienceK2Fall2026 } from "./science-k2-fall-2026.js";
+import { geographyK2Fall2026 } from "./geography-k2-fall-2026.js";
+import { history35Fall2026 } from "./history-3-5-fall-2026.js";
+import { lifeSkills6PlusFall2026 } from "./life-skills-6-plus-fall-2026.js";
+import { creativeArtsK2Fall2026 } from "./creative-arts-k2-fall-2026.js";
+import { selK2Fall2026 } from "./sel-k2-fall-2026.js";
+import { musicK2Fall2026 } from "./music-k2-fall-2026.js";
+import { peHealthK2Fall2026 } from "./pe-health-k2-fall-2026.js";
+import { speechEarlyFall2026 } from "./speech-early-fall-2026.js";
+import { stemEngineering35Fall2026 } from "./stem-engineering-3-5-fall-2026.js";
+import { worldLanguagesNoviceLowFall2026 } from "./world-languages-novice-low-fall-2026.js";
+import { ela35Fall2026 } from "./ela-3-5-fall-2026.js";
+import { writing35Fall2026 } from "./writing-3-5-fall-2026.js";
+import { sel35Fall2026 } from "./sel-3-5-fall-2026.js";
+import { geography35Fall2026 } from "./geography-3-5-fall-2026.js";
+import { music35Fall2026 } from "./music-3-5-fall-2026.js";
+import { peHealth35Fall2026 } from "./pe-health-3-5-fall-2026.js";
+import { creativeArts35Fall2026 } from "./creative-arts-3-5-fall-2026.js";
+import { worldLanguages35Fall2026 } from "./world-languages-3-5-fall-2026.js";
+import { lifeSkills35Fall2026 } from "./life-skills-3-5-fall-2026.js";
+import { executiveFunction35Fall2026 } from "./executive-function-3-5-fall-2026.js";
+import { science35Fall2026 } from "./science-3-5-fall-2026.js";
+import { coding35Fall2026 } from "./coding-3-5-fall-2026.js";
+import { peHealth68Fall2026 } from "./pe-health-6-8-fall-2026.js";
+import { geography68Fall2026 } from "./geography-6-8-fall-2026.js";
+import { coding68Fall2026 } from "./coding-6-8-fall-2026.js";
+import { socialStudies68Fall2026 } from "./social-studies-6-8-fall-2026.js";
+import { science68Fall2026 } from "./science-6-8-fall-2026.js";
+import { creativeArts68Fall2026 } from "./creative-arts-6-8-fall-2026.js";
+import { stemEngineering68Fall2026 } from "./stem-engineering-6-8-fall-2026.js";
+import { sel68Fall2026 } from "./sel-6-8-fall-2026.js";
+import { math68Fall2026 } from "./math-6-8-fall-2026.js";
+import { ela68Fall2026 } from "./ela-6-8-fall-2026.js";
+import { writing68Fall2026 } from "./writing-6-8-fall-2026.js";
+import { music68Fall2026 } from "./music-6-8-fall-2026.js";
+import { math912Fall2026 } from "./math-9-12-fall-2026.js";
+import { ela912Fall2026 } from "./ela-9-12-fall-2026.js";
+import { writing912Fall2026 } from "./writing-9-12-fall-2026.js";
+import { science912Fall2026 } from "./science-9-12-fall-2026.js";
+import { coding912Fall2026 } from "./coding-9-12-fall-2026.js";
+import { sel912Fall2026 } from "./sel-9-12-fall-2026.js";
+import { geography912Fall2026 } from "./geography-9-12-fall-2026.js";
+import { music912Fall2026 } from "./music-9-12-fall-2026.js";
+import { peHealth912Fall2026 } from "./pe-health-9-12-fall-2026.js";
+import { creativeArts912Fall2026 } from "./creative-arts-9-12-fall-2026.js";
+import { socialStudies912Fall2026 } from "./social-studies-9-12-fall-2026.js";
+import { stemEngineering912Fall2026 } from "./stem-engineering-9-12-fall-2026.js";
+import { worldLanguages912Fall2026 } from "./world-languages-9-12-fall-2026.js";
+import { lifeSkills912Fall2026 } from "./life-skills-9-12-fall-2026.js";
+import { executiveFunction912Fall2026 } from "./executive-function-9-12-fall-2026.js";
+
+export {
+  mathKFall2026,
+  elaKFall2026,
+  scienceKFall2026,
+  codingK2Fall2026,
+};
+
+/** Every seeded pack, keyed by pack id. Used by the validator script
+ * and by tutor-runtime cold-start loaders. */
+export const SEEDED_PACKS: Readonly<Record<string, ContentPack>> = {
+  [mathKFall2026.id]: mathKFall2026,
+  [math1Fall2026.id]: math1Fall2026,
+  [math2Fall2026.id]: math2Fall2026,
+  [math3Fall2026.id]: math3Fall2026,
+  [math4Fall2026.id]: math4Fall2026,
+  [math5Fall2026.id]: math5Fall2026,
+  [elaKFall2026.id]: elaKFall2026,
+  [ela1Fall2026.id]: ela1Fall2026,
+  [ela2Fall2026.id]: ela2Fall2026,
+  [scienceKFall2026.id]: scienceKFall2026,
+  [codingK2Fall2026.id]: codingK2Fall2026,
+  [coding1Fall2026.id]: coding1Fall2026,
+  [coding2Fall2026.id]: coding2Fall2026,
+  [writingKFall2026.id]: writingKFall2026,
+  [selKFall2026.id]: selKFall2026,
+  [speechKFall2026.id]: speechKFall2026,
+  [speech3Fall2026.id]: speech3Fall2026,
+  [speech6Fall2026.id]: speech6Fall2026,
+  [speech9Fall2026.id]: speech9Fall2026,
+  [geographyKFall2026.id]: geographyKFall2026,
+  [socialStudiesKFall2026.id]: socialStudiesKFall2026,
+  [lifeSkillsKFall2026.id]: lifeSkillsKFall2026,
+  [executiveFunctionKFall2026.id]: executiveFunctionKFall2026,
+  [creativeArtsKFall2026.id]: creativeArtsKFall2026,
+  [musicKFall2026.id]: musicKFall2026,
+  [peHealthKFall2026.id]: peHealthKFall2026,
+  [worldLanguagesKFall2026.id]: worldLanguagesKFall2026,
+  [stemEngineeringKFall2026.id]: stemEngineeringKFall2026,
+  [scienceK2Fall2026.id]: scienceK2Fall2026,
+  [geographyK2Fall2026.id]: geographyK2Fall2026,
+  [history35Fall2026.id]: history35Fall2026,
+  [lifeSkills6PlusFall2026.id]: lifeSkills6PlusFall2026,
+  [creativeArtsK2Fall2026.id]: creativeArtsK2Fall2026,
+  [selK2Fall2026.id]: selK2Fall2026,
+  [musicK2Fall2026.id]: musicK2Fall2026,
+  [peHealthK2Fall2026.id]: peHealthK2Fall2026,
+  [speechEarlyFall2026.id]: speechEarlyFall2026,
+  [stemEngineering35Fall2026.id]: stemEngineering35Fall2026,
+  [worldLanguagesNoviceLowFall2026.id]: worldLanguagesNoviceLowFall2026,
+  [ela35Fall2026.id]: ela35Fall2026,
+  [writing35Fall2026.id]: writing35Fall2026,
+  [sel35Fall2026.id]: sel35Fall2026,
+  [geography35Fall2026.id]: geography35Fall2026,
+  [music35Fall2026.id]: music35Fall2026,
+  [peHealth35Fall2026.id]: peHealth35Fall2026,
+  [creativeArts35Fall2026.id]: creativeArts35Fall2026,
+  [worldLanguages35Fall2026.id]: worldLanguages35Fall2026,
+  [lifeSkills35Fall2026.id]: lifeSkills35Fall2026,
+  [executiveFunction35Fall2026.id]: executiveFunction35Fall2026,
+  [science35Fall2026.id]: science35Fall2026,
+  [coding35Fall2026.id]: coding35Fall2026,
+  [peHealth68Fall2026.id]: peHealth68Fall2026,
+  [geography68Fall2026.id]: geography68Fall2026,
+  [coding68Fall2026.id]: coding68Fall2026,
+  [socialStudies68Fall2026.id]: socialStudies68Fall2026,
+  [science68Fall2026.id]: science68Fall2026,
+  [creativeArts68Fall2026.id]: creativeArts68Fall2026,
+  [stemEngineering68Fall2026.id]: stemEngineering68Fall2026,
+  [sel68Fall2026.id]: sel68Fall2026,
+  [math68Fall2026.id]: math68Fall2026,
+  [ela68Fall2026.id]: ela68Fall2026,
+  [writing68Fall2026.id]: writing68Fall2026,
+  [music68Fall2026.id]: music68Fall2026,
+  [math912Fall2026.id]: math912Fall2026,
+  [ela912Fall2026.id]: ela912Fall2026,
+  [writing912Fall2026.id]: writing912Fall2026,
+  [science912Fall2026.id]: science912Fall2026,
+  [coding912Fall2026.id]: coding912Fall2026,
+  [sel912Fall2026.id]: sel912Fall2026,
+  [geography912Fall2026.id]: geography912Fall2026,
+  [music912Fall2026.id]: music912Fall2026,
+  [peHealth912Fall2026.id]: peHealth912Fall2026,
+  [creativeArts912Fall2026.id]: creativeArts912Fall2026,
+  [socialStudies912Fall2026.id]: socialStudies912Fall2026,
+  [stemEngineering912Fall2026.id]: stemEngineering912Fall2026,
+  [worldLanguages912Fall2026.id]: worldLanguages912Fall2026,
+  [lifeSkills912Fall2026.id]: lifeSkills912Fall2026,
+  [executiveFunction912Fall2026.id]: executiveFunction912Fall2026,
+};
+
+
+/**
+ * FAIL-LOUD REGISTRY GATE.
+ *
+ * Every seeded pack must clear the full production-authoring floor
+ * (`validateAuthoredPackFloor`) — there is no "real authored subset": a
+ * pack either satisfies the contract or the registry refuses to load.
+ * This replaced the retired `REAL_AUTHORED_PACK_IDS` / `isRealAuthoredPack`
+ * mechanism, which silently dropped sub-floor packs from serving instead
+ * of failing the build.
+ *
+ * Runs at module load so any import of `@aivo/content-pack` (tutor-svc
+ * boot, admin-svc CMS, web lesson generation, CI) fails immediately when a
+ * seed regresses.
+ */
+export function assertSeedRegistryValid(now: number | Date = Date.now()): void {
+  const failures: string[] = [];
+  for (const [id, pack] of Object.entries(SEEDED_PACKS)) {
+    if (pack.id !== id) {
+      failures.push(`Registry key "${id}" does not match pack.id "${pack.id}".`);
+    }
+    const issues = validateAuthoredPackFloor(pack, { now });
+    if (issues.length > 0) {
+      const detail = issues
+        .map((i) => `    - [${i.code}]${i.refId ? ` (${i.refId})` : ""} ${i.detail}`)
+        .join("\n");
+      failures.push(`Pack "${id}" fails the production-authoring floor:\n${detail}`);
+    }
+  }
+  if (failures.length > 0) {
+    throw new Error(
+      `@aivo/content-pack seed registry refused to load — ${failures.length} pack(s) below the production-authoring floor:\n\n${failures.join("\n\n")}`,
+    );
+  }
+}
+
+assertSeedRegistryValid();
+
+/**
+ * Look up a seeded pack that is servable *now*: it exists and its publish
+ * date has passed. Future-dated packs are never served (registry load
+ * already guarantees floor compliance).
+ */
+export function getSeededPack(id: string, now: number | Date = Date.now()): ContentPack | undefined {
+  const pack = SEEDED_PACKS[id];
+  if (!pack) return undefined;
+  const nowMs = typeof now === "number" ? now : now.getTime();
+  const publishedAt = Date.parse(pack.publishedAt);
+  if (Number.isNaN(publishedAt) || publishedAt > nowMs) return undefined;
+  return pack;
+}

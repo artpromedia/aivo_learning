@@ -1,0 +1,15 @@
+{
+  "name": "@aivo/serving-coverage",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Typed, build-safe copies of the serving coverage matrix (ml/evals/coverage/supported-matrix.json), the model-program truth record (docs/aivo-model-program/MODEL_PROGRAM_TRUTH.json) and the adaptive-promise release-evidence labels, for admin surfaces that must render qualification truth verbatim. scripts/ci/check-serving-coverage-sync.mjs fails CI when a copy drifts from its source; no code here can change a qualification state.",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "build": "tsc && node scripts/copy-data.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {}
+}

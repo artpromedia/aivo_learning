@@ -1,0 +1,20 @@
+{
+  "name": "@aivo/billing-entitlements",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./qualification": "./src/qualification.ts",
+    "./dist/*": "./dist/*"
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "tsc -p tsconfig.test.json && node --test dist-test/tests/*.test.js"
+  },
+  "dependencies": {
+    "ioredis": "5.10.1"
+  },
+  "devDependencies": {}
+}

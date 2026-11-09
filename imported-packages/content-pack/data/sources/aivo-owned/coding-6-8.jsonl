@@ -1,0 +1,26 @@
+{"passage":"Trace a plan through a decision: I can map a task with choices and repeated steps so another person can follow every route.","aliases":["csta.2-ap-10"]}
+{"passage":"Give each value a clear job: I can choose helpful names for numbers, text, and true-or-false values and track how my code changes them.","aliases":["csta.2-ap-11"]}
+{"passage":"Make nested rules work together: I can build a program with a loop inside a loop and a choice that depends on more than one condition.","aliases":["csta.2-ap-12"]}
+{"passage":"Use variables and lists in programs: I can use variables and lists to store information in a program.","aliases":["csta.2-ap-13"]}
+{"passage":"Divide a program by responsibility: I can turn a program request into smaller jobs with clear inputs and results for each job.","aliases":["csta.2-ap-13.decomposition"]}
+{"passage":"Pass a different value to the same procedure: I can write one named procedure that does its job with different inputs instead of repeating the code.","aliases":["csta.2-ap-14"]}
+{"passage":"Turn feedback into a checked change: I can choose a program change from user and teammate feedback and check whether it helps the stated need.","aliases":["csta.2-ap-15"]}
+{"passage":"Use procedures to organize a program: I can write reusable procedures (functions) to organize code.","aliases":["csta.2-ap-16"]}
+{"passage":"Connect borrowed parts to an original program: I can fit a reusable code part, library, or media asset into my program and leave a clear credit.","aliases":["csta.2-ap-16.reuse"]}
+{"passage":"Test and debug programs systematically: I can test a program with edge cases and find bugs methodically.","aliases":["csta.2-ap-17"]}
+{"passage":"Repair a failing case without losing old behavior: I can turn a failing test into a code change and check that earlier results still hold.","aliases":["csta.2-ap-17.repair"]}
+{"passage":"Keep team work visible as plans change: I can help a team track who owns each task, what it depends on, and when the plan needs adjusting.","aliases":["csta.2-ap-18"]}
+{"passage":"Leave a trail for the next person: I can add instructions and code notes that let someone else run and check my program.","aliases":["csta.2-ap-19"]}
+{"passage":"Redesign a difficult device interaction: I can use a user's actions with a device to sketch a more workable control or feedback feature.","aliases":["csta.2-cs-01"]}
+{"passage":"Connect a sensor reading to another component: I can assemble a small sensing project that moves a reading through code to another device or display.","aliases":["csta.2-cs-02"]}
+{"passage":"Test a device fault one cause at a time: I can keep a fault log that shows which device checks ruled out an idea and which check found the problem.","aliases":["csta.2-cs-03"]}
+{"passage":"Encode one message with two rule sets: I can represent the same information with two agreed code tables and recover it from either one.","aliases":["csta.2-da-07"]}
+{"passage":"Make a collected table usable: I can gather a small data set and leave a record of the fixes that make its columns dependable.","aliases":["csta.2-da-08"]}
+{"passage":"Adjust a model after checking its output: I can change an assumption in a simple simulation after its results reveal a problem.","aliases":["csta.2-da-09"]}
+{"passage":"Discuss societal impacts of computing: I can discuss how computing affects people's lives in good and bad ways.","aliases":["csta.2-ic-20"]}
+{"passage":"Find an unfair or inaccessible design choice: I can inspect a technology example for a choice that leaves someone out and suggest what to examine next.","aliases":["csta.2-ic-21"]}
+{"passage":"Bring many contributions into one project: I can combine contributions from a wider group while keeping track of whose views are missing.","aliases":["csta.2-ic-22"]}
+{"passage":"Choose how widely information should travel: I can weigh who benefits from sharing information against who could be exposed by it.","aliases":["csta.2-ic-23"]}
+{"passage":"Agree on rules before sending data: I can use a shared message format and response rule to make two model devices understand each other.","aliases":["csta.2-ni-04"]}
+{"passage":"Match a protection to the access it blocks: I can connect a physical safeguard and a digital safeguard to the information each helps protect.","aliases":["csta.2-ni-05"]}
+{"passage":"Compare two classroom encryption models: I can send a pretend message with two reversible secret-code rules and show why these classroom rules are not real security.","aliases":["csta.2-ni-06"]}

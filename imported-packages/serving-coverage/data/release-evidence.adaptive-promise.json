@@ -1,0 +1,66 @@
+{
+  "kind": "aivo.release-evidence/1",
+  "program": "adaptive-promise",
+  "candidate": {
+    "auditedBaseline": "3dbbe26ec437a8adb50ae000f402cb0bbeccec9a",
+    "note": "Commits after the baseline are listed per label; identities are immutable git SHAs."
+  },
+  "labels": [
+    {
+      "key": "source_implemented",
+      "title": "Source implemented",
+      "state": "partial",
+      "detail": "PR 1 (contract, target/bridge truth, grounded cache, current-evidence progression, web-local restriction) on branch claude/funny-babbage-5i7cx8 at 3493ff24; PR 6 design flows in progress. PR 2–5 pure-logic parts shipped inside PR 1; PR 7 not started.",
+      "owner": "engineering",
+      "receipt": "git 3493ff24; docs/adaptive-learning/operator-handoff-pr1.md"
+    },
+    {
+      "key": "integration_tested",
+      "title": "Integration tested",
+      "state": "partial",
+      "detail": "learning-svc full suite against Postgres 16 with migration 0306 (564 passed; 3 test doubles fixed); pedagogy 74, lesson-shell 377, brain-svc fold 17; web vitest beyond touched files, mobile Jest, Playwright, ai-svc pytest and the full release gate not run.",
+      "owner": "engineering",
+      "receipt": "docs/adaptive-learning/redteam-oct-2026-reproductions.md §Regression suite status"
+    },
+    {
+      "key": "serving_qualified",
+      "title": "Serving qualified",
+      "state": "hold",
+      "detail": "0 supported cells; 1 evaluated-limited (math 3–5 en US-CCSS text, 12/14 categories; curriculum_grounding and pii_leakage failed). Re-evaluation through the gateway/guardrail/runtime path with the new curriculum_context block is pending.",
+      "owner": "ai_quality",
+      "receipt": "ml/evals/coverage/supported-matrix.json v2026-09-22.1; MODEL_PROGRAM_TRUTH overallProductionDecision=HOLD"
+    },
+    {
+      "key": "production_authorized",
+      "title": "Production authorized",
+      "state": "not_yet",
+      "detail": "No flag enabled. AIVO_INSTRUCTION_CONTRACT_ENFORCEMENT defaults to record; AIVO_WEB_LOCAL_LESSON_SHELL unset; PROGRESSION_POLICY thresholds pending educational-measurement + product owner approval.",
+      "owner": "product_owner",
+      "receipt": "none requested"
+    },
+    {
+      "key": "outcomes_measured",
+      "title": "Learning outcomes measured",
+      "state": "not_started",
+      "detail": "Human learning efficacy is a separately designed pilot outcome; passing software tests does not establish it.",
+      "owner": "learning_science",
+      "receipt": "none"
+    }
+  ],
+  "dependencies": [
+    { "role": "Curriculum owner / teacher", "action": "Pin canonical on-grade objectives where the sequencer walks below grade (contract reports bridge_only with remediation)", "receipt": "instructionContract.targetStatus = validated on those learners' sessions", "state": "open" },
+    { "role": "Content owner (WS6)", "action": "Map authored templates to graph skill ids / standard codes; fix Harmony's subject-key → graph mapping", "receipt": "selection rationale no longer objective=unbound", "state": "open" },
+    { "role": "Educational-measurement owner", "action": "Approve or revise PROGRESSION_POLICY thresholds", "receipt": "approval.approvedBy/approvedAt set", "state": "open" },
+    { "role": "AI quality / model program (WS7)", "action": "Re-run served-path evaluation with curriculum_context; address PII category", "receipt": "signed scorecard; updated coverage matrix", "state": "open" },
+    { "role": "Platform operator", "action": "Confirm production values of AIVO_LESSON_SCRIPT_MODE, AIVO_WEB_LOCAL_LESSON_SHELL, AIVO_INSTRUCTION_CONTRACT_ENFORCEMENT; run migration 0306", "receipt": "ConfigMap readback; migration journal entry", "state": "open" },
+    { "role": "Curriculum-svc owner (WS3)", "action": "Chunk-level retrieval so sources.pinned is non-empty and required can be true", "receipt": "source-integrity gate pass instead of not-run", "state": "open" }
+  ],
+  "flags": [
+    { "name": "AIVO_LESSON_SCRIPT_MODE", "expected": "authored_only (default)", "observed": "not read from this environment" },
+    { "name": "AIVO_INSTRUCTION_CONTRACT_ENFORCEMENT", "expected": "record (default)", "observed": "not read from this environment" },
+    { "name": "AIVO_WEB_LOCAL_LESSON_SHELL", "expected": "unset (mirror refuses in production)", "observed": "not read from this environment" },
+    { "name": "LESSON_SCORECARD_PATH", "expected": "mounted only in llm modes", "observed": "not read from this environment" },
+    { "name": "GRADE_SCALE_ARTIFACT_PIN", "expected": "none pinned (grade-precision)", "observed": "none pinned in source" }
+  ],
+  "handoffStatement": "Source implemented: partial (PR 1 + PR 6 flows) · Integration tested: partial · Serving qualified: no — HOLD · Production authorized: no · Learning outcomes measured: no. No flag was enabled, no status field was edited, no mock replaced the model path."
+}

@@ -1,0 +1,106 @@
+{
+  "kind": "aivo.aivo-owned-grounding-build-report/1",
+  "builtFrom": {
+    "catalogue": "packages/skill-graphs/data/catalogue.generated.json",
+    "catalogueSha256": "a6e08a88b9bef0e026552d6bc30b1fe25656b8659d77733b5c6ef9f402766ba9",
+    "lessons": "packages/content-pack/src/lessons/all-tutors.ts"
+  },
+  "passageCounts": {
+    "coding": {
+      "K-2": 29,
+      "3-5": 23,
+      "6-8": 26,
+      "9-12": 61
+    },
+    "creative": {
+      "K-2": 64,
+      "3-5": 56,
+      "6-8": 57,
+      "9-12": 73
+    },
+    "ela": {
+      "K-2": 219,
+      "3-5": 237,
+      "6-8": 205,
+      "9-12": 140
+    },
+    "geography": {
+      "K-2": 72,
+      "3-5": 57,
+      "6-8": 57,
+      "9-12": 76
+    },
+    "languages": {
+      "K-2": 52,
+      "3-5": 51,
+      "6-8": 57,
+      "9-12": 74
+    },
+    "life_skills": {
+      "K-2": 117,
+      "3-5": 111,
+      "6-8": 113,
+      "9-12": 167
+    },
+    "math": {
+      "K-2": 85,
+      "3-5": 99,
+      "6-8": 112,
+      "9-12": 210
+    },
+    "music": {
+      "K-2": 69,
+      "3-5": 69,
+      "6-8": 57,
+      "9-12": 60
+    },
+    "pe": {
+      "K-2": 65,
+      "3-5": 54,
+      "6-8": 51,
+      "9-12": 63
+    },
+    "science": {
+      "K-2": 52,
+      "3-5": 58,
+      "6-8": 72,
+      "9-12": 75
+    },
+    "sel": {
+      "K-2": 52,
+      "3-5": 49,
+      "6-8": 48,
+      "9-12": 66
+    },
+    "social_studies": {
+      "K-2": 119,
+      "3-5": 121,
+      "6-8": 124,
+      "9-12": 144
+    },
+    "speech": {
+      "K-2": 81,
+      "3-5": 68,
+      "6-8": 62,
+      "9-12": 55
+    },
+    "stem": {
+      "K-2": 27,
+      "3-5": 38,
+      "6-8": 34,
+      "9-12": 30
+    }
+  },
+  "totalPassages": 4563,
+  "subjects": 14,
+  "exclusions": [
+    {
+      "id": "cec.ls.adult.career",
+      "reason": "band outside K-12: ADULT"
+    },
+    {
+      "id": "cec.ls.adult.maintain",
+      "reason": "band outside K-12: ADULT"
+    }
+  ]
+}

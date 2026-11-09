@@ -1,0 +1,134 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.7.0/LearnerSkillState.schema.json",
+  "contractVersion": "1.7.0",
+  "$ref": "#/definitions/LearnerSkillState",
+  "definitions": {
+    "LearnerSkillState": {
+      "type": "object",
+      "properties": {
+        "tenantId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "learnerId": {
+          "$ref": "#/definitions/LearnerSkillState/properties/tenantId"
+        },
+        "subjectId": {
+          "type": "string",
+          "enum": [
+            "math",
+            "reading",
+            "writing",
+            "science",
+            "social-studies",
+            "coding",
+            "speech",
+            "social",
+            "geography",
+            "music",
+            "physical-education",
+            "world-languages",
+            "engineering",
+            "executive-function",
+            "life",
+            "art"
+          ]
+        },
+        "skillId": {
+          "$ref": "#/definitions/LearnerSkillState/properties/tenantId"
+        },
+        "pMastery": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "theta": {
+          "type": "number"
+        },
+        "pInit": {
+          "$ref": "#/definitions/LearnerSkillState/properties/pMastery"
+        },
+        "nObs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "independentObs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "supportedObs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "accessBarrierCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "lastIndependentAt": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+        },
+        "lastSupportedAt": {
+          "$ref": "#/definitions/LearnerSkillState/properties/lastIndependentAt"
+        },
+        "uncertainty": {
+          "type": "number",
+          "minimum": 0
+        },
+        "masteredIndependently": {
+          "type": "boolean"
+        },
+        "masteredWithSupport": {
+          "type": "boolean"
+        },
+        "trend": {
+          "type": "string",
+          "enum": [
+            "rising",
+            "stable",
+            "declining",
+            "volatile",
+            "unknown"
+          ]
+        },
+        "recentP": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/LearnerSkillState/properties/pMastery"
+          }
+        },
+        "modelVersion": {
+          "$ref": "#/definitions/LearnerSkillState/properties/tenantId"
+        },
+        "calibrationVersion": {
+          "$ref": "#/definitions/LearnerSkillState/properties/tenantId"
+        },
+        "observedStateVersion": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "computedAt": {
+          "$ref": "#/definitions/LearnerSkillState/properties/lastIndependentAt"
+        }
+      },
+      "required": [
+        "learnerId",
+        "subjectId",
+        "skillId",
+        "pMastery",
+        "theta",
+        "nObs",
+        "independentObs",
+        "supportedObs",
+        "accessBarrierCount",
+        "masteredIndependently",
+        "masteredWithSupport",
+        "trend",
+        "modelVersion",
+        "computedAt"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

@@ -1,0 +1,106 @@
+/**
+ * Lesson template store (versioned, backend-controlled seed content).
+ *
+ * Deep scripts for nova, sage, echo, harmony, pixel, compass and homework are
+ * the production copy from the design handoff (`lesson-data.js`) — keep them.
+ * The remaining tutors (spark, chrono, atlas, cadence, vigor, lingua, forge,
+ * muse) carry full six-stage lessons authored to their shell archetypes in
+ * `specs/02-TUTOR-SHELLS.md`.
+ *
+ * Every template is validated against `lessonSchema` in tests; the runtime
+ * additionally re-validates at composition time.
+ */
+import type { TutorKey } from "@aivo/billing-entitlements";
+import type { LessonTemplate } from "../types.js";
+import { NOVA_TEMPLATES } from "./nova.js";
+import { NOVA_BAND_TEMPLATES } from "./nova-band.js";
+import { SAGE_TEMPLATES } from "./sage.js";
+import { SPARK_TEMPLATES } from "./spark.js";
+import { CHRONO_TEMPLATES } from "./chrono.js";
+import { PIXEL_TEMPLATES } from "./pixel.js";
+import { ECHO_TEMPLATES } from "./echo.js";
+import { HARMONY_TEMPLATES } from "./harmony.js";
+import { ATLAS_TEMPLATES } from "./atlas.js";
+import { CADENCE_TEMPLATES } from "./cadence.js";
+import { VIGOR_TEMPLATES } from "./vigor.js";
+import { LINGUA_TEMPLATES } from "./lingua.js";
+import { FORGE_TEMPLATES } from "./forge.js";
+import { COMPASS_TEMPLATES } from "./compass.js";
+import { MUSE_TEMPLATES } from "./muse.js";
+import { HOMEWORK_TEMPLATES } from "./homework.js";
+import { HANDOFF_TEMPLATES } from "./handoff.js";
+import { ALL_TUTORS_TEMPLATES } from "./all-tutors.js";
+import { learnerSceneSkill } from "../answer-key.js";
+
+/** The Learner Stage handoff lesson for one tutor (design-approved copy). */
+function handoffFor(slug: TutorKey): LessonTemplate[] {
+  return HANDOFF_TEMPLATES.filter((t) => t.tutorSlug === slug);
+}
+
+/** The all-tutors six-stage entry lesson for one tutor (design-approved copy). */
+function allTutorsFor(slug: TutorKey): LessonTemplate[] {
+  return ALL_TUTORS_TEMPLATES.filter((t) => t.tutorSlug === slug);
+}
+
+/**
+ * COPY RULE: a scene step's `skill` is printed to the child by the Stage, and
+ * the content-pack seeds name the grade the scene is pitched at there
+ * ("Fractions · Grade 3", "Phonics · K"). The served copy of every template
+ * carries the learner-safe topic label instead (`learnerSceneSkill`), so the
+ * stored lesson and its wire projection agree; the template's adult-facing
+ * `skillCode`, `gradeBand` and `graphSkillIds` keep the curriculum facts.
+ * Templates without a scene step are returned as the same object.
+ */
+function withLearnerSceneSkills(templates: LessonTemplate[]): LessonTemplate[] {
+  return templates.map((template) => {
+    const steps = template.lesson.steps;
+    if (!steps.some((step) => step.scene && learnerSceneSkill(step.scene) !== step.scene.skill)) return template;
+    return {
+      ...template,
+      lesson: {
+        ...template.lesson,
+        steps: steps.map((step) => (step.scene ? { ...step, scene: { ...step.scene, skill: learnerSceneSkill(step.scene) } } : step)),
+      },
+    };
+  });
+}
+
+const RAW_BY_TUTOR: Record<TutorKey, LessonTemplate[]> = {
+  // NOVA_BAND_TEMPLATES sits directly after the curated deep script: these
+  // are the lessons that make the flagship band interfaces (FractionLine,
+  // AngleTool, BalanceAlgebra, CoordinatePlane, FunctionGrapher) reachable
+  // at all. Order matters — the selector breaks ties on registration order.
+  nova: [...NOVA_TEMPLATES, ...NOVA_BAND_TEMPLATES, ...handoffFor("nova"), ...allTutorsFor("nova")],
+  sage: [...SAGE_TEMPLATES, ...handoffFor("sage"), ...allTutorsFor("sage")],
+  spark: [...SPARK_TEMPLATES, ...handoffFor("spark"), ...allTutorsFor("spark")],
+  chrono: [...CHRONO_TEMPLATES, ...handoffFor("chrono"), ...allTutorsFor("chrono")],
+  pixel: [...PIXEL_TEMPLATES, ...handoffFor("pixel"), ...allTutorsFor("pixel")],
+  echo: [...ECHO_TEMPLATES, ...handoffFor("echo"), ...allTutorsFor("echo")],
+  harmony: [...HARMONY_TEMPLATES, ...handoffFor("harmony"), ...allTutorsFor("harmony")],
+  atlas: [...ATLAS_TEMPLATES, ...handoffFor("atlas"), ...allTutorsFor("atlas")],
+  cadence: [...CADENCE_TEMPLATES, ...handoffFor("cadence"), ...allTutorsFor("cadence")],
+  vigor: [...VIGOR_TEMPLATES, ...handoffFor("vigor"), ...allTutorsFor("vigor")],
+  lingua: [...LINGUA_TEMPLATES, ...handoffFor("lingua"), ...allTutorsFor("lingua")],
+  forge: [...FORGE_TEMPLATES, ...handoffFor("forge"), ...allTutorsFor("forge")],
+  compass: [...COMPASS_TEMPLATES, ...handoffFor("compass"), ...allTutorsFor("compass")],
+  muse: [...MUSE_TEMPLATES, ...handoffFor("muse"), ...allTutorsFor("muse")],
+};
+
+const BY_TUTOR = Object.fromEntries(
+  Object.entries(RAW_BY_TUTOR).map(([slug, templates]) => [slug, withLearnerSceneSkills(templates)]),
+) as Record<TutorKey, LessonTemplate[]>;
+const SERVED_HOMEWORK_TEMPLATES = withLearnerSceneSkills(HOMEWORK_TEMPLATES);
+
+export function getTemplatesForTutor(tutorSlug: TutorKey): LessonTemplate[] {
+  return BY_TUTOR[tutorSlug] ?? [];
+}
+
+export function getAllTemplates(): LessonTemplate[] {
+  return [...Object.values(BY_TUTOR).flat(), ...SERVED_HOMEWORK_TEMPLATES];
+}
+
+export function getTemplateById(id: string): LessonTemplate | null {
+  return getAllTemplates().find((t) => t.id === id) ?? null;
+}
+
+export const HOMEWORK_TEMPLATE: LessonTemplate = SERVED_HOMEWORK_TEMPLATES[0];

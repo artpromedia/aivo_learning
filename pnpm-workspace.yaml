@@ -35,6 +35,7 @@ minimumReleaseAgeExclude:
   - stripe-replit-sync
 
 packages:
+  - imported-packages/*
   - artifacts/*
   - lib/*
   - lib/integrations/*

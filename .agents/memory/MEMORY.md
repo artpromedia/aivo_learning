@@ -1,0 +1,1 @@
+- [Imported platform boundaries](imported-platform.md) — preserve the legacy identity and database boundaries; do not replace missing upstream services with simulated success.

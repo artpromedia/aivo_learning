@@ -1,0 +1,80 @@
+{
+  "name": "@aivo/admin-contracts",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared contracts for the two admin surfaces (apps/platform-admin and apps/web /admin/*): the AdminDataGrid server-cursor query state, the sensitive-export policy matrix, operation receipts, and the tenant-scoped compliance control models. One contract, two implementations, no drift.",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts"
+    },
+    "./grid": {
+      "types": "./src/grid.ts",
+      "import": "./src/grid.ts"
+    },
+    "./export-policy": {
+      "types": "./src/export-policy.ts",
+      "import": "./src/export-policy.ts"
+    },
+    "./receipt": {
+      "types": "./src/receipt.ts",
+      "import": "./src/receipt.ts"
+    },
+    "./operation": {
+      "types": "./src/operation.ts",
+      "import": "./src/operation.ts"
+    },
+    "./compliance": {
+      "types": "./src/compliance.ts",
+      "import": "./src/compliance.ts"
+    },
+    "./org": {
+      "types": "./src/org.ts",
+      "import": "./src/org.ts"
+    },
+    "./dashboard": {
+      "types": "./src/dashboard.ts",
+      "import": "./src/dashboard.ts"
+    },
+    "./provenance": {
+      "types": "./src/provenance.ts",
+      "import": "./src/provenance.ts"
+    },
+    "./chart-geometry": {
+      "types": "./src/chart-geometry.ts",
+      "import": "./src/chart-geometry.ts"
+    },
+    "./metric-format": {
+      "types": "./src/metric-format.ts",
+      "import": "./src/metric-format.ts"
+    },
+    "./chart-series": {
+      "types": "./src/chart-series.ts",
+      "import": "./src/chart-series.ts"
+    },
+    "./chart-cases": {
+      "types": "./src/chart-cases.ts",
+      "import": "./src/chart-cases.ts"
+    },
+    "./record-links": {
+      "types": "./src/record-links.ts",
+      "import": "./src/record-links.ts"
+    },
+    "./pad-deposit": {
+      "types": "./src/pad-deposit.ts",
+      "import": "./src/pad-deposit.ts"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {}
+}

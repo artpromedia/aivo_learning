@@ -1,0 +1,219 @@
+{"passage":"Fix just the letter that went wrong: I can erase or backspace one wrong letter and write it again, without starting over.","aliases":["aivo.writing.1.fix-wrong-letter"]}
+{"passage":"Print letters from memory, right on the lines: I can print any letter without a model and put tall, small, and tail letters in the right spots.","aliases":["aivo.writing.1.print-letters-memory"]}
+{"passage":"Leave spaces between words: I can write a sentence with a clear space between each word.","aliases":["aivo.writing.1.space-between-words"]}
+{"passage":"Type short words with spaces: I can type little words letter by letter and press the space bar between them.","aliases":["aivo.writing.1.type-short-words"]}
+{"passage":"Copy a paragraph and keep it readable: I can copy a short paragraph from start to finish and keep every word easy to read.","aliases":["aivo.writing.2.timed-legible-copy"]}
+{"passage":"Type a whole sentence with both hands: I can type a full sentence using two hands, with a shift-key capital and an end mark.","aliases":["aivo.writing.2.type-full-sentence"]}
+{"passage":"Write a spoken sentence down: I can listen to a sentence and write it neatly, keeping my letters the same size.","aliases":["aivo.writing.2.write-dictated-sentences"]}
+{"passage":"Copy letters starting at the top: I can look at a letter and copy it, starting my lines at the top.","aliases":["aivo.writing.k.copy-letters-top-down"]}
+{"passage":"Write your first name: I can write my first name so others can read it, with a capital only at the start.","aliases":["aivo.writing.k.print-first-name"]}
+{"passage":"Hold a writing tool with a steady grip: I can hold my pencil or crayon with three fingers and keep my paper still with my other hand.","aliases":["aivo.writing.k.three-finger-grip"]}
+{"passage":"Type your name one letter at a time: I can find the letters of my name on a keyboard and press them in order.","aliases":["aivo.writing.k.type-own-name"]}
+{"passage":"Use complete sentences: I can write or speak in complete sentences when I share an idea.","aliases":["ccss.ela.1.l.1"]}
+{"passage":"Pick the right word-solving tool: I can choose among my strategies to figure out a new grade 1 word, trying another if the first fails.","aliases":["ccss.ela.1.l.4"]}
+{"passage":"The sentence is the clue: I can use the other words in a sentence to work out what a new word means.","aliases":["ccss.ela.1.l.4a"]}
+{"passage":"Prefixes and suffixes unlock meaning: I can break off a prefix or suffix and use it to work out what the whole word means.","aliases":["ccss.ela.1.l.4b"]}
+{"passage":"One root, many forms: I can spot the root word hiding inside its different forms, like look inside looking.","aliases":["ccss.ela.1.l.4c"]}
+{"passage":"Show what word connections mean: I can show, not just explore, how words relate and how near-twin meanings differ.","aliases":["ccss.ela.1.l.5"]}
+{"passage":"Sort the words themselves: I can group written and spoken words into categories and tell what the group has in common.","aliases":["ccss.ela.1.l.5a"]}
+{"passage":"Define it: group plus trait: I can explain a word by naming its group and what makes it special, like a duck is a bird that swims.","aliases":["ccss.ela.1.l.5b"]}
+{"passage":"Tell how a word fits your life: I can give my own example of where a word shows up in my life and say why it fits.","aliases":["ccss.ela.1.l.5c"]}
+{"passage":"Peek, stare, or glance?: I can tell close action words apart by how they are done, and size words apart by how strong they are.","aliases":["ccss.ela.1.l.5d"]}
+{"passage":"New words, including little linkers: I can use my newly learned words, and joiners like because, to connect my ideas.","aliases":["ccss.ela.1.l.6"]}
+{"passage":"What makes a sentence: I can spot where a sentence begins and ends by its capital letter and its end mark.","aliases":["ccss.ela.1.rf.1a"]}
+{"passage":"Is that vowel long or short?: I can listen to a little word and tell whether its vowel sound is the long kind or the short kind.","aliases":["ccss.ela.1.rf.2a"]}
+{"passage":"Blend sounds into a whole word: I can put single sounds together and show the whole word they make, even when two consonants come together.","aliases":["ccss.ela.1.rf.2b"]}
+{"passage":"Find each sound in any short word: I can pick out the first, middle, or last sound of any one-syllable word I hear.","aliases":["ccss.ela.1.rf.2c"]}
+{"passage":"Stretch a word into all its sounds: I can take a spoken word apart and give every single sound in it, in order.","aliases":["ccss.ela.1.rf.2d"]}
+{"passage":"Decode words with grade-1 phonics patterns: I can read words using my knowledge of letter sounds and word parts.","aliases":["ccss.ela.1.rf.3"]}
+{"passage":"Two letters, one sound: I can read letter pairs like sh, ch, and th as the single sound they make together.","aliases":["ccss.ela.1.rf.3a"]}
+{"passage":"Sound out regular short words: I can read a one-syllable word all by myself when its letters follow the rules.","aliases":["ccss.ela.1.rf.3b"]}
+{"passage":"Silent e and vowel teams: I can show how a final e or a vowel pair like ai or ea makes the vowel say its name.","aliases":["ccss.ela.1.rf.3c"]}
+{"passage":"Every syllable has a vowel sound: I can count a printed word's syllables by finding each spot where a vowel makes a sound.","aliases":["ccss.ela.1.rf.3d"]}
+{"passage":"Read longer words in chunks: I can split a two-syllable word into parts and read each part to get the whole word.","aliases":["ccss.ela.1.rf.3e"]}
+{"passage":"Read words with endings: I can read a word even when -s, -ed, or -ing has been added to it.","aliases":["ccss.ela.1.rf.3f"]}
+{"passage":"Tricky words you just have to know: I can read grade 1 words whose spellings break the sound rules.","aliases":["ccss.ela.1.rf.3g"]}
+{"passage":"Read a grade 1 book and get it: I can read a whole grade 1 text on my own and show that I understood it.","aliases":["ccss.ela.1.rf.4a"]}
+{"passage":"Practice makes smooth reading: I can practice a grade 1 text until my reading, by voice or device, comes out accurate and smooth.","aliases":["ccss.ela.1.rf.4b"]}
+{"passage":"Does that word make sense here?: I can catch a reading mistake because the sentence stops making sense, and go back to fix it.","aliases":["ccss.ela.1.rf.4c"]}
+{"passage":"Question a fact book on your own: I can ask and answer questions about the important facts in a text without needing a prompt.","aliases":["ccss.ela.1.ri.1"]}
+{"passage":"Grow into grade 1 fact books: I can work through grade 1 information texts, with help when they get tough.","aliases":["ccss.ela.1.ri.10"]}
+{"passage":"Main topic, told by you: I can name what an information text is mostly about and repeat its key details all by myself.","aliases":["ccss.ela.1.ri.2"]}
+{"passage":"Connect the dots in a fact book: I can describe on my own how two people, events, or ideas in a text are connected.","aliases":["ccss.ela.1.ri.3"]}
+{"passage":"Question your way to a word's meaning: I can ask and answer questions that help me pin down what a word or phrase in a text means.","aliases":["ccss.ela.1.ri.4"]}
+{"passage":"Use the text's signposts: I can use helpers like headings, the table of contents, and the glossary to find a fact fast.","aliases":["ccss.ela.1.ri.5"]}
+{"passage":"Picture facts and word facts: I can sort out which facts come from a text's pictures and which come from its words.","aliases":["ccss.ela.1.ri.6"]}
+{"passage":"Let pictures explain the big ideas: I can use a text's pictures together with its words to describe its most important ideas.","aliases":["ccss.ela.1.ri.7"]}
+{"passage":"Find the author's because: I can find the reasons an author gives for the points in a text, without being prompted.","aliases":["ccss.ela.1.ri.8"]}
+{"passage":"Same topic, two texts, your call: I can find for myself how two texts on one topic match and where they part ways.","aliases":["ccss.ela.1.ri.9"]}
+{"passage":"Ask and answer on your own: I can ask my own questions about a story's key details and answer questions without help.","aliases":["ccss.ela.1.rl.1"]}
+{"passage":"Grow into grade 1 stories: I can work through grade 1 stories and poems, with help when the going gets hard.","aliases":["ccss.ela.1.rl.10"]}
+{"passage":"Retell a story using key details: I can retell a story I read and share the main message.","aliases":["ccss.ela.1.rl.2"]}
+{"passage":"Describe the story's world: I can use key details to describe the people, places, and big moments of a story by myself.","aliases":["ccss.ela.1.rl.3"]}
+{"passage":"Words that make you feel: I can find the words in a story or poem that show a feeling or wake up my senses.","aliases":["ccss.ela.1.rl.4"]}
+{"passage":"Story or information?: I can explain the big difference between a book that tells a story and a book that gives facts.","aliases":["ccss.ela.1.rl.5"]}
+{"passage":"Who is talking now?: I can tell who is telling the story, and notice when the teller changes.","aliases":["ccss.ela.1.rl.6"]}
+{"passage":"Pictures and words team up: I can put together what the pictures show and what the words say to describe a story on my own.","aliases":["ccss.ela.1.rl.7"]}
+{"passage":"Compare story adventures on your own: I can compare what happens to characters in different stories without needing help.","aliases":["ccss.ela.1.rl.9"]}
+{"passage":"Use context to figure out unknown words: I can use the words around a new word to guess what it means.","aliases":["ccss.ela.2.l.4"]}
+{"passage":"Choose your word-attack strategy: I can flexibly switch between word parts, roots, compounds, and the dictionary to pin down a new grade 2 word.","aliases":["ccss.ela.2.l.4.strategies"]}
+{"passage":"Known prefix + known word: I can figure out a brand-new word made when a prefix I know joins a word I know, like retell.","aliases":["ccss.ela.2.l.4b"]}
+{"passage":"Let a known root lead the way: I can use a root word I already know to unlock a new word from the same family, like addition and additional.","aliases":["ccss.ela.2.l.4c"]}
+{"passage":"Two words make one: I can predict what a compound word means from the two smaller words inside it.","aliases":["ccss.ela.2.l.4d"]}
+{"passage":"Look it up to be sure: I can check what a word really means in a glossary or beginning dictionary, on paper or on screen.","aliases":["ccss.ela.2.l.4e"]}
+{"passage":"Own your word relationships: I can show on my own, without adult coaching, how words connect and how their shades differ.","aliases":["ccss.ela.2.l.5"]}
+{"passage":"Words you can taste and touch: I can link describing words to real things I know, like calling foods spicy or juicy.","aliases":["ccss.ela.2.l.5a"]}
+{"passage":"Toss, throw, or hurl?: I can line up close-meaning verbs and adjectives by their exact shade, like toss, throw, and hurl.","aliases":["ccss.ela.2.l.5b"]}
+{"passage":"Describe it with your new words: I can put my newly learned describing words, adjectives and adverbs, to work when I tell about things.","aliases":["ccss.ela.2.l.6"]}
+{"passage":"Use your whole grade 2 word toolkit: I can pick the right decoding move for any new grade 2 word, chunks, word parts, or a pattern I know.","aliases":["ccss.ela.2.rf.3"]}
+{"passage":"Spot the vowel sound while reading: I can tell whether a printed word has a long or short vowel as I read it.","aliases":["ccss.ela.2.rf.3a"]}
+{"passage":"More vowel teams to read: I can read words with extra vowel teams like oo, ow, oy, and aw.","aliases":["ccss.ela.2.rf.3b"]}
+{"passage":"Long-vowel words in two chunks: I can read two-syllable words whose chunks hold long vowel sounds, like cupcake or rainbow.","aliases":["ccss.ela.2.rf.3c"]}
+{"passage":"Decode words with prefixes and suffixes: I can sound out a whole word by reading its prefix, its base, and its suffix in turn.","aliases":["ccss.ela.2.rf.3d"]}
+{"passage":"Almost-regular spellings: I can read words whose spelling hints at the sound in a common but not fully regular way, like head or gym.","aliases":["ccss.ela.2.rf.3e"]}
+{"passage":"Grade 2 tricky words: I can read the harder rule-breaking words that show up in grade 2 books.","aliases":["ccss.ela.2.rf.3f"]}
+{"passage":"Read with fluency to support comprehension: I can read aloud smoothly so I understand what I'm reading.","aliases":["ccss.ela.2.rf.4"]}
+{"passage":"Reread until it sounds right: I can practice the same grade 2 text again and again until my delivery carries its feeling.","aliases":["ccss.ela.2.rf.4.expression"]}
+{"passage":"Read longer texts and own them: I can read a full grade 2 text, one with several paragraphs, and show I got its meaning.","aliases":["ccss.ela.2.rf.4a"]}
+{"passage":"Monitor your reading like a habit: I can keep checking that my reading makes sense and fix slips before they trip up the meaning.","aliases":["ccss.ela.2.rf.4c"]}
+{"passage":"Ask why and how about facts: I can dig into a fact text by asking and answering why and how questions and backing answers with its details.","aliases":["ccss.ela.2.ri.1"]}
+{"passage":"Handle the grades 2-3 fact band: I can read and understand history, science, and how-to texts at the grades 2-3 level mostly on my own by year's end.","aliases":["ccss.ela.2.ri.10"]}
+{"passage":"Identify the main topic of an informational text: I can tell what an informational text is mostly about.","aliases":["ccss.ela.2.ri.2"]}
+{"passage":"What each paragraph is about: I can zoom in on one paragraph of a fact text and name the focus of that paragraph alone.","aliases":["ccss.ela.2.ri.2.paragraphs"]}
+{"passage":"Follow the chain in a fact text: I can describe how a text's chain of events, ideas, or steps links together from first to last.","aliases":["ccss.ela.2.ri.3"]}
+{"passage":"Crack subject words in context: I can work out what a word or phrase means inside a grade 2 text about science, history, or another subject.","aliases":["ccss.ela.2.ri.4"]}
+{"passage":"Find facts fast with text features: I can use captions, bold print, subheadings, and indexes to reach the fact I need in the fewest steps.","aliases":["ccss.ela.2.ri.5"]}
+{"passage":"What is the author here to do?: I can name the main job of a text, what its author wants to answer, explain, or describe.","aliases":["ccss.ela.2.ri.6"]}
+{"passage":"What the diagram makes clear: I can explain how a picture like a diagram helps a text teach its idea better than words alone.","aliases":["ccss.ela.2.ri.7"]}
+{"passage":"Trace reasons to their points: I can describe how an author's reasons hold up the exact points they are meant to support.","aliases":["ccss.ela.2.ri.8"]}
+{"passage":"Weigh the big points of two texts: I can compare the most important points two texts make about one topic, not just their small details.","aliases":["ccss.ela.2.ri.9"]}
+{"passage":"Ask why and how about a story: I can show I understand a story by asking and answering why and how questions, not just who and what.","aliases":["ccss.ela.2.rl.1"]}
+{"passage":"Handle the grades 2-3 story band: I can read and understand stories and poems at the grades 2-3 level mostly on my own by the end of the year.","aliases":["ccss.ela.2.rl.10"]}
+{"passage":"Find the moral of the tale: I can recount a fable or folktale from any culture and say what lesson it carries.","aliases":["ccss.ela.2.rl.2"]}
+{"passage":"How characters handle trouble: I can describe what a character does and feels when a big event or problem hits.","aliases":["ccss.ela.2.rl.3"]}
+{"passage":"Hear the beat in the words: I can describe how beats, rhymes, repeated lines, and matching first sounds give a poem or story its rhythm and meaning.","aliases":["ccss.ela.2.rl.4"]}
+{"passage":"How a story is built: I can describe the shape of a whole story, how its opening sets things up and its ending wraps up the action.","aliases":["ccss.ela.2.rl.5"]}
+{"passage":"Different characters, different views: I can show that characters in a story see things their own way, even giving each one their own voice.","aliases":["ccss.ela.2.rl.6"]}
+{"passage":"Read the pictures and the words together: I can use what a print or digital story shows and says to prove what I know about its characters, setting, or plot.","aliases":["ccss.ela.2.rl.7"]}
+{"passage":"Same story, different tellings: I can compare two versions of the same story from different authors or cultures and tell what each changes.","aliases":["ccss.ela.2.rl.9"]}
+{"passage":"Figure out a brand-new word: I can try a strategy to work out what a new kindergarten word means.","aliases":["ccss.ela.k.l.4"]}
+{"passage":"Old words with new meanings: I can notice when a word I know is used a new way and use that new meaning myself.","aliases":["ccss.ela.k.l.4a"]}
+{"passage":"Word endings and beginnings as clues: I can use little add-ons like -ed, -s, or un- to help me guess what a new word means.","aliases":["ccss.ela.k.l.4b"]}
+{"passage":"Play with how words connect: I can explore with my class how words go together and how close meanings differ.","aliases":["ccss.ela.k.l.5"]}
+{"passage":"Sort words into groups: I can put objects and their words into groups that belong together, like foods or shapes.","aliases":["ccss.ela.k.l.5a"]}
+{"passage":"Find the opposite: I can match action words and describing words to their opposites.","aliases":["ccss.ela.k.l.5b"]}
+{"passage":"Spot words in real life: I can connect a word to things around me, like finding soft things in our classroom.","aliases":["ccss.ela.k.l.5c"]}
+{"passage":"Almost-the-same action words: I can show the difference between action words that are close in meaning, like walk and march.","aliases":["ccss.ela.k.l.5d"]}
+{"passage":"Use your new words: I can use the fresh words I meet in books and talks when I speak, sign, or share.","aliases":["ccss.ela.k.l.6"]}
+{"passage":"Print concepts: I can show how books and writing work — left to right, top to bottom, page by page.","aliases":["ccss.ela.k.rf.1"]}
+{"passage":"A written word is a group of letters: I can show that each word we say has its own letters written in order.","aliases":["ccss.ela.k.rf.1b"]}
+{"passage":"Spaces come between words: I can find where a word starts and stops by looking for the spaces.","aliases":["ccss.ela.k.rf.1c"]}
+{"passage":"Know every letter, big and small: I can point to or name any letter of the alphabet, whether it is uppercase or lowercase.","aliases":["ccss.ela.k.rf.1d"]}
+{"passage":"Phonological awareness: I can hear and play with sounds and syllables in spoken words.","aliases":["ccss.ela.k.rf.2"]}
+{"passage":"Hear and make rhymes: I can tell when two words rhyme and come up with a rhyme of my own.","aliases":["ccss.ela.k.rf.2a"]}
+{"passage":"Clap and count syllables: I can break a spoken word into its beats and put beats together to make the word.","aliases":["ccss.ela.k.rf.2b"]}
+{"passage":"Split a word into its start and end: I can put the first sound of a short word together with the rest of it, and take them apart again.","aliases":["ccss.ela.k.rf.2c"]}
+{"passage":"Hear each sound in a short word: I can find the first, middle, and last sounds in short words like map.","aliases":["ccss.ela.k.rf.2d"]}
+{"passage":"Swap sounds to make new words: I can change one sound in a little word to turn it into a different word.","aliases":["ccss.ela.k.rf.2e"]}
+{"passage":"Phonics and word recognition: I can use letter-sound matches to read short words.","aliases":["ccss.ela.k.rf.3"]}
+{"passage":"Say the sound each consonant makes: I can give the main sound for any consonant letter I see.","aliases":["ccss.ela.k.rf.3a"]}
+{"passage":"Long and short vowel sounds: I can show the two sounds each vowel letter can make, like the a in cake and in cat.","aliases":["ccss.ela.k.rf.3b"]}
+{"passage":"Read words we see everywhere: I can read little words like the, to, and you the moment I see them.","aliases":["ccss.ela.k.rf.3c"]}
+{"passage":"Tell look-alike words apart: I can tell two words that look almost the same apart by checking the letter that changes.","aliases":["ccss.ela.k.rf.3d"]}
+{"passage":"Read a first book with a purpose: I can read a beginner book to find something out or enjoy the story, and show what it says.","aliases":["ccss.ela.k.rf.4"]}
+{"passage":"Ask about an information book: I can ask and answer questions about the important facts in a true book, with help.","aliases":["ccss.ela.k.ri.1"]}
+{"passage":"Join in reading to learn: I can take part when my group reads true books and show what we are learning.","aliases":["ccss.ela.k.ri.10"]}
+{"passage":"What is this book teaching?: I can show what a true book is mostly about and repeat its big facts, with help.","aliases":["ccss.ela.k.ri.2"]}
+{"passage":"How two things in a book connect: I can show how two people, ideas, or events in a true book go together, with help.","aliases":["ccss.ela.k.ri.3"]}
+{"passage":"New words in true books: I can ask about a new word in a true book and use help to figure out what it means.","aliases":["ccss.ela.k.ri.4"]}
+{"passage":"Front, back, and title page: I can point to the front cover, back cover, and title page of any book.","aliases":["ccss.ela.k.ri.5"]}
+{"passage":"Who made this information book: I can name the writer and the picture-maker of a true book and show what each one added.","aliases":["ccss.ela.k.ri.6"]}
+{"passage":"What the picture teaches: I can show which person, place, or thing from the words a picture in a true book is showing, with help.","aliases":["ccss.ela.k.ri.7"]}
+{"passage":"Why the author says so: I can find the reasons a writer gives for the points in a true book, with help.","aliases":["ccss.ela.k.ri.8"]}
+{"passage":"Two books about one topic: I can show how two true books about the same topic are alike and how they are not, with help.","aliases":["ccss.ela.k.ri.9"]}
+{"passage":"Ask and answer questions about a story: I can ask and answer questions about important parts of a story.","aliases":["ccss.ela.k.rl.1"]}
+{"passage":"Join in story time: I can take part in reading stories and poems with my group and show I am following along.","aliases":["ccss.ela.k.rl.10"]}
+{"passage":"Retell a favorite story: I can tell a story I know again in order, keeping its important parts, with help.","aliases":["ccss.ela.k.rl.2"]}
+{"passage":"Who, where, and what happens: I can show who is in a story, where it takes place, and the big things that happen, with help.","aliases":["ccss.ela.k.rl.3"]}
+{"passage":"Wonder about new story words: I can stop at a word I do not know in a story and ask or answer what it means.","aliases":["ccss.ela.k.rl.4"]}
+{"passage":"Storybook or poem?: I can tell what kind of book we are reading, like a made-up story or a poem.","aliases":["ccss.ela.k.rl.5"]}
+{"passage":"The writer and the artist of a story: I can name who made up a story's words and who made its pictures, and what each person did, with help.","aliases":["ccss.ela.k.rl.6"]}
+{"passage":"Match the picture to the story: I can look at a picture in a story and show what part of the story it goes with, with help.","aliases":["ccss.ela.k.rl.7"]}
+{"passage":"Compare two story friends: I can show what is the same and different about what happens to characters in two stories I know, with help.","aliases":["ccss.ela.k.rl.9"]}
+{"passage":"Share an opinion in writing: I can draw, dictate, or write to tell my opinion about a topic or book.","aliases":["ccss.ela.k.w.1"]}
+{"passage":"Use grade-one grammar in your own sentences: I can use the right word forms, like matching verbs and pronouns, when I write and talk.","aliases":["ccss.writing.1.l.1.word-forms"]}
+{"passage":"Print the whole alphabet: I can print every uppercase and lowercase letter so people can read them.","aliases":["ccss.writing.1.l.1a"]}
+{"passage":"Use names, naming words, and owner words: I can use naming words, special names like Rosa, and owner words like Rosa's.","aliases":["ccss.writing.1.l.1b"]}
+{"passage":"Match the verb to one or many: I can pick the verb that fits when my sentence is about one or about many.","aliases":["ccss.writing.1.l.1c"]}
+{"passage":"Stand in for names with pronouns: I can use words like I, me, they, and anyone in place of naming words.","aliases":["ccss.writing.1.l.1d"]}
+{"passage":"Tell when it happened with your verb: I can change a verb to show something already happened, is happening now, or will happen.","aliases":["ccss.writing.1.l.1e"]}
+{"passage":"Add describing words: I can use describing words to tell what kind, like the red ball or a loud bell.","aliases":["ccss.writing.1.l.1f"]}
+{"passage":"Join ideas with connecting words: I can join two ideas with words like and, but, so, or because.","aliases":["ccss.writing.1.l.1g"]}
+{"passage":"Pick the little pointer words: I can use words like a, an, the, this, and that in front of naming words.","aliases":["ccss.writing.1.l.1h"]}
+{"passage":"Use position words that tell more: I can use words like during, beyond, and toward to tell where and when.","aliases":["ccss.writing.1.l.1i"]}
+{"passage":"Build and grow four kinds of sentences: I can make sentences that tell, ask, command, or exclaim, and stretch them with joining words.","aliases":["ccss.writing.1.l.1j"]}
+{"passage":"Follow the writing rules all through a piece: I can keep my capitals, commas, stop marks, and spelling right in a whole piece of writing.","aliases":["ccss.writing.1.l.2"]}
+{"passage":"Capitalize names and dates: I can put capital letters on people's names and on days and months.","aliases":["ccss.writing.1.l.2a"]}
+{"passage":"Choose the right stop mark: I can end each sentence I write with the mark that fits it.","aliases":["ccss.writing.1.l.2b"]}
+{"passage":"Put commas in dates and lists: I can use commas when I write a date or list things one after another.","aliases":["ccss.writing.1.l.2c"]}
+{"passage":"Spell pattern words and tricky words right: I can spell words that follow patterns I know, and tricky words like said.","aliases":["ccss.writing.1.l.2d"]}
+{"passage":"Spell new words by their sounds: I can use sounds and spelling rules I know to write words nobody taught me.","aliases":["ccss.writing.1.l.2e"]}
+{"passage":"Give your opinion with a reason: I can name my topic, say what I think, give a reason why, and finish my piece.","aliases":["ccss.writing.1.w.1"]}
+{"passage":"Informational writing: name a topic: I can write to share facts about a topic and close with one sentence about it.","aliases":["ccss.writing.1.w.2"]}
+{"passage":"Tell a story of what happened next: I can write about two or more things that happened, in order, with words like first and then.","aliases":["ccss.writing.1.w.3"]}
+{"passage":"Revise writing with help: I can use feedback from a grown-up or friend to make my writing better.","aliases":["ccss.writing.1.w.5"]}
+{"passage":"Keep your piece about one topic: I can check that every part of my piece stays about my one topic.","aliases":["ccss.writing.1.w.5.topic-focus"]}
+{"passage":"Make and share writing with digital tools: I can use a tablet or computer to write a piece and share it with others.","aliases":["ccss.writing.1.w.6"]}
+{"passage":"Use books together to make a how-to: I can work with others to learn from books and write the steps or facts we found.","aliases":["ccss.writing.1.w.7"]}
+{"passage":"Collect answers and write them down: I can find the answer to a question in what I remember or in a source, and write it myself.","aliases":["ccss.writing.1.w.8"]}
+{"passage":"Keep your grammar steady as sentences grow: I can use the special plurals, past verbs, and describers I know while making longer sentences.","aliases":["ccss.writing.2.l.1"]}
+{"passage":"Use words that name a whole group: I can use words like group, team, and flock that name many things at once.","aliases":["ccss.writing.2.l.1a"]}
+{"passage":"Use plurals that change their whole word: I can use special plurals like feet, children, and mice that do not just add s.","aliases":["ccss.writing.2.l.1b"]}
+{"passage":"Point pronouns back at yourself: I can use words like myself and ourselves when the doer gets the action too.","aliases":["ccss.writing.2.l.1c"]}
+{"passage":"Use past-tense verbs that break the rule: I can use special past verbs like sat, hid, and told instead of adding -ed.","aliases":["ccss.writing.2.l.1d"]}
+{"passage":"Choose between describing-thing and describing-action words: I can tell whether to use a word like quick or quickly by checking what it describes.","aliases":["ccss.writing.2.l.1e"]}
+{"passage":"Reshape sentences without losing the idea: I can stretch a short sentence, shrink a long one, or move its parts around and keep its meaning.","aliases":["ccss.writing.2.l.1f"]}
+{"passage":"Edit your piece with grade-two conventions: I can check my writing for capitals on special names, apostrophes, and letter commas, and fix what I find.","aliases":["ccss.writing.2.l.2"]}
+{"passage":"Capitalize holidays, products, and places: I can put capitals on special names like Thanksgiving, Lego, and Texas.","aliases":["ccss.writing.2.l.2a"]}
+{"passage":"Punctuate a friendly letter's hello and goodbye: I can put a comma after the greeting and the closing when I write a letter.","aliases":["ccss.writing.2.l.2b"]}
+{"passage":"Use apostrophes for short forms and owners: I can write words like can't and the dog's bone with the apostrophe in the right place.","aliases":["ccss.writing.2.l.2c"]}
+{"passage":"Borrow a pattern to spell a new word: I can use a word I can spell, like cage or boy, to spell a new word, like badge or boil.","aliases":["ccss.writing.2.l.2d"]}
+{"passage":"Look it up to check your spelling: I can use a picture dictionary or word wall to check and fix how a word is spelled.","aliases":["ccss.writing.2.l.2e"]}
+{"passage":"Match your language to the moment: I can choose words that fit who I am talking to and where I am.","aliases":["ccss.writing.2.l.3"]}
+{"passage":"Hear the difference between formal and casual talk: I can tell when words sound formal, like 'Hello, everyone,' and when they sound casual, like 'Hey!'","aliases":["ccss.writing.2.l.3a"]}
+{"passage":"Opinion writing with linking words: I can write an opinion piece that uses linking words like 'because' and 'also'.","aliases":["ccss.writing.2.w.1"]}
+{"passage":"Back your opinion and land the ending: I can add reasons that tell why I think what I think, and finish my piece with an ending.","aliases":["ccss.writing.2.w.1.reasons-closure"]}
+{"passage":"Explain a topic with facts and definitions: I can introduce a topic, teach about it with facts and word meanings, and end with a wrap-up.","aliases":["ccss.writing.2.w.2"]}
+{"passage":"Narrative writing with details: I can write a story with a beginning, middle, and end that includes details about what happened.","aliases":["ccss.writing.2.w.3"]}
+{"passage":"Revise and edit to make writing stronger: I can work with others to revise my ideas and edit my fixes until my piece is stronger.","aliases":["ccss.writing.2.w.5"]}
+{"passage":"Publish your writing for real readers: I can use digital tools to turn my draft into a finished piece other people can read.","aliases":["ccss.writing.2.w.6"]}
+{"passage":"Research together and report what you found: I can join a group project, like reading books on one topic, and help write our report.","aliases":["ccss.writing.2.w.7"]}
+{"passage":"Pull facts together to answer a question: I can answer a question by gathering facts from what I remember and from sources on my own.","aliases":["ccss.writing.2.w.8"]}
+{"passage":"Put your words together the right way: I can put my words together the right way when I speak or write my ideas.","aliases":["ccss.writing.k.l.1"]}
+{"passage":"Print many letters: I can print many of the letters I know, big and small.","aliases":["ccss.writing.k.l.1a"]}
+{"passage":"Use everyday naming and action words: I can use naming words and action words when I talk about pictures and things.","aliases":["ccss.writing.k.l.1b"]}
+{"passage":"Make naming words mean more than one: I can change a naming word to tell about more than one, like cat and cats.","aliases":["ccss.writing.k.l.1c"]}
+{"passage":"Ask with question words: I can use words like who, what, and where to ask about things I want to know.","aliases":["ccss.writing.k.l.1d"]}
+{"passage":"Use little position words: I can use words like in, on, and off to tell where things are or where they go.","aliases":["ccss.writing.k.l.1e"]}
+{"passage":"Say whole sentences and stretch them: I can say a whole sentence and then make it longer by adding more.","aliases":["ccss.writing.k.l.1f"]}
+{"passage":"Use writing rules in your own work: I can use capitals, stop marks, and sound spelling when I make my own writing.","aliases":["ccss.writing.k.l.2"]}
+{"passage":"Start sentences with a capital: I can begin a sentence with a capital letter and write I as a capital every time.","aliases":["ccss.writing.k.l.2a"]}
+{"passage":"Name the stop marks: I can point to a period, question mark, or exclamation point and say its name.","aliases":["ccss.writing.k.l.2b"]}
+{"passage":"Write the letter for a sound: I can hear a sound and write or pick the letter that makes it.","aliases":["ccss.writing.k.l.2c"]}
+{"passage":"Spell it the way it sounds: I can write a simple word by listening to its sounds one at a time.","aliases":["ccss.writing.k.l.2d"]}
+{"passage":"Opinion writing: state a topic and an opinion: I can draw, dictate, or write to tell what book I like and why.","aliases":["ccss.writing.k.w.1"]}
+{"passage":"Teach about a topic with pictures and words: I can pick a topic I know and use drawing, telling, or writing to share facts about it.","aliases":["ccss.writing.k.w.2"]}
+{"passage":"Narrative writing: tell about one event: I can draw or write about something that happened to me, in the order it happened.","aliases":["ccss.writing.k.w.3"]}
+{"passage":"Add your reaction to a story: I can show how I felt about the thing that happened in my story.","aliases":["ccss.writing.k.w.3.reaction"]}
+{"passage":"Make your writing stronger with help: I can listen to questions about my writing and add a detail that makes it better.","aliases":["ccss.writing.k.w.5"]}
+{"passage":"Explore digital tools for writing: I can try tools on a tablet or computer to help make and share a piece of writing.","aliases":["ccss.writing.k.w.6"]}
+{"passage":"Explore one topic together and write about it: I can work with my class to learn about one topic and add my part to our writing.","aliases":["ccss.writing.k.w.7"]}
+{"passage":"Answer a question with what you know or find: I can think about what I did or look at a source we read to answer a question.","aliases":["ccss.writing.k.w.8"]}
+{"passage":"Listen and respond: I can respond to a short story, rhyme, or question.","aliases":["prek.ela.listen-respond"]}
+{"passage":"Use marks to share an idea: I can draw, trace, or make marks to share an idea.","aliases":["prek.writing.make-a-mark"]}
+{"passage":"Build a word sound by sound: first, next, last.","aliases":["lesson.sage.sage-build-a-word.0"]}
+{"passage":"When you can build a word, you can read it anywhere.","aliases":["lesson.sage.sage-build-a-word.1"]}
+{"passage":"By the end you'll build a whole word from its sounds.","aliases":["lesson.sage.sage-build-a-word.2"]}
+{"passage":"Words are made of sounds","aliases":["lesson.sage.sage-build-a-word.3"]}
+{"passage":"Every word is built from small sounds. Say it slowly and you can hear each one: sss… uuu… nnn.","aliases":["lesson.sage.sage-build-a-word.4"]}
+{"passage":"The FIRST sound goes in the first box. Then the next. Then the last.","aliases":["lesson.sage.sage-build-a-word.5"]}

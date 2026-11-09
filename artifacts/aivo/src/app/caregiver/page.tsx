@@ -1,0 +1,11 @@
+import { redirect } from "next/navigation";
+import { getCurrentUser } from "@/lib/auth/session";
+import { CaregiverHomeV2 } from "@/components/caregiver/CaregiverHomeV2";
+
+export default async function CaregiverHomePage() {
+  const user = await getCurrentUser();
+  if (!user) redirect("/signin");
+  // Role Home Framework (design_handoff_home_experience): the permission-first
+  // caregiver home is the only composition — the legacy banner+KPI home is gone.
+  return <CaregiverHomeV2 name={user.name} />;
+}

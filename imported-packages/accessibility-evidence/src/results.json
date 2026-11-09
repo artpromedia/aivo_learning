@@ -1,0 +1,140 @@
+{
+  "storeVersion": "2026-08-15.1",
+  "sourceSha": "3feaa4928fec75d38be25d75d99e91175a7c93a8",
+  "note": "design-handoff-2026-08-15",
+  "results": [
+    {
+      "product": "web",
+      "version": "2026.07",
+      "sha": "3feaa4928fec75d38be25d75d99e91175a7c93a8",
+      "surface": "core journeys",
+      "os": "Windows 11",
+      "browser": "Chrome 128",
+      "assistiveTechnology": "NVDA",
+      "atVersion": "2026.1",
+      "journey": "core journeys",
+      "criterion": null,
+      "result": "passes",
+      "issueRefs": [],
+      "evaluator": "internal-a11y-testing",
+      "evaluatedAt": "2026-07"
+    },
+    {
+      "product": "web",
+      "version": "2026.07",
+      "sha": "3feaa4928fec75d38be25d75d99e91175a7c93a8",
+      "surface": "core journeys",
+      "os": "Windows 11",
+      "browser": "Edge 128",
+      "assistiveTechnology": "JAWS",
+      "atVersion": "2026",
+      "journey": "core journeys",
+      "criterion": null,
+      "result": "passes",
+      "issueRefs": [],
+      "evaluator": "internal-a11y-testing",
+      "evaluatedAt": "2026-07"
+    },
+    {
+      "product": "web",
+      "version": "2026.06",
+      "sha": "3feaa4928fec75d38be25d75d99e91175a7c93a8",
+      "surface": "learner journeys",
+      "os": "iOS 19",
+      "browser": "Safari",
+      "assistiveTechnology": "VoiceOver",
+      "atVersion": null,
+      "journey": "learner journeys",
+      "criterion": null,
+      "result": "passes",
+      "issueRefs": [],
+      "evaluator": "internal-a11y-testing",
+      "evaluatedAt": "2026-06"
+    },
+    {
+      "product": "mobile",
+      "version": "2026.07",
+      "sha": "3feaa4928fec75d38be25d75d99e91175a7c93a8",
+      "surface": "core journeys",
+      "os": "Android 16",
+      "browser": null,
+      "assistiveTechnology": "TalkBack",
+      "atVersion": null,
+      "journey": "core journeys",
+      "criterion": null,
+      "result": "partial",
+      "issueRefs": ["accessibility-page:known-limitations:talkback"],
+      "evaluator": "internal-a11y-testing",
+      "evaluatedAt": "2026-07"
+    },
+    {
+      "product": "mobile",
+      "version": "2026.07",
+      "sha": "3feaa4928fec75d38be25d75d99e91175a7c93a8",
+      "surface": "learner journeys",
+      "os": "iPadOS 19",
+      "browser": null,
+      "assistiveTechnology": "Switch scanning (2-switch)",
+      "atVersion": null,
+      "journey": "learner journeys",
+      "criterion": null,
+      "result": "passes",
+      "issueRefs": [],
+      "evaluator": "internal-a11y-testing",
+      "evaluatedAt": "2026-07"
+    },
+    {
+      "product": "web",
+      "version": "2026.07",
+      "sha": "3feaa4928fec75d38be25d75d99e91175a7c93a8",
+      "surface": "core journeys",
+      "os": "Windows 11",
+      "browser": "Chrome",
+      "assistiveTechnology": "Dragon voice control",
+      "atVersion": null,
+      "journey": "core journeys",
+      "criterion": null,
+      "result": "not_yet_tested",
+      "issueRefs": [],
+      "evaluator": "internal-a11y-testing",
+      "evaluatedAt": null
+    }
+  ],
+  "requiredManualCoverage": [
+    {
+      "assistiveTechnology": "VoiceOver",
+      "resultRefs": ["VoiceOver"],
+      "currentStatus": "tested"
+    },
+    {
+      "assistiveTechnology": "TalkBack",
+      "resultRefs": ["TalkBack"],
+      "currentStatus": "partial"
+    },
+    {
+      "assistiveTechnology": "NVDA",
+      "resultRefs": ["NVDA"],
+      "currentStatus": "tested"
+    },
+    {
+      "assistiveTechnology": "JAWS",
+      "resultRefs": ["JAWS"],
+      "currentStatus": "tested"
+    },
+    {
+      "assistiveTechnology": "Switch access",
+      "resultRefs": ["Switch scanning (2-switch)"],
+      "currentStatus": "tested"
+    },
+    {
+      "assistiveTechnology": "AAC devices",
+      "resultRefs": [],
+      "currentStatus": "not_yet_tested"
+    },
+    {
+      "assistiveTechnology": "Eye-gaze systems",
+      "resultRefs": [],
+      "currentStatus": "not_yet_tested"
+    }
+  ]
+}

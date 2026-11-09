@@ -1,0 +1,82 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "include": [
+    "src/**/*"
+  ],
+  "exclude": [
+    "node_modules",
+    "build",
+    "dist",
+    "**/*.test.ts",
+    "**/*.test.tsx",
+    "**/__tests__/**",
+    "src/app/api/**",
+    "src/server/**",
+    "src/test/**",
+    "src/middleware.ts",
+    "src/instrumentation.ts"
+  ],
+  "compilerOptions": {
+    "noEmit": true,
+    "jsx": "preserve",
+    "lib": [
+      "esnext",
+      "dom",
+      "dom.iterable"
+    ],
+    "resolveJsonModule": true,
+    "allowImportingTsExtensions": true,
+    "moduleResolution": "bundler",
+    "types": [
+      "node",
+      "vite/client"
+    ],
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ],
+      "next": [
+        "./src/next-compat/next.ts"
+      ],
+      "next/link": [
+        "./src/next-compat/link.tsx"
+      ],
+      "next/image": [
+        "./src/next-compat/image.tsx"
+      ],
+      "next/navigation": [
+        "./src/next-compat/navigation.tsx"
+      ],
+      "next/headers": [
+        "./src/next-compat/headers.ts"
+      ],
+      "next/server": [
+        "./src/next-compat/server.ts"
+      ],
+      "next/og": [
+        "./src/next-compat/og.tsx"
+      ],
+      "next/font/local": [
+        "./src/next-compat/font-local.ts"
+      ],
+      "next/dist/shared/lib/app-router-context.shared-runtime": [
+        "./src/next-compat/navigation.tsx"
+      ],
+      "next-intl": [
+        "./src/next-compat/intl.tsx"
+      ],
+      "next-intl/server": [
+        "./src/next-compat/intl-server.ts"
+      ],
+      "@clerk/nextjs": [
+        "./src/next-compat/clerk.tsx"
+      ],
+      "@clerk/nextjs/*": [
+        "./src/next-compat/clerk.tsx"
+      ],
+      "server-only": [
+        "./src/next-compat/server-only.ts"
+      ]
+    }
+  }
+}

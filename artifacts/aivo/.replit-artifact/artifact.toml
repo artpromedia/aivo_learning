@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "AIVO Learning"
+description = "The imported AIVO Learning platform: personalized learning for families, learners, and educators, preserving the existing web experience."
+version = "1.0.0"
+id = "artifacts/aivo"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 26003
+
+[services.development]
+run = "pnpm --filter @workspace/aivo run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/aivo", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/aivo/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "26003"
+BASE_PATH = "/"

@@ -1,0 +1,35 @@
+import { redirect } from "next/navigation";
+import { parseAcademicPeriod } from "@aivo/admin-contracts";
+import { getSession } from "@/lib/auth/session";
+import { buildCustomerAdminDashboard } from "@/lib/admin-dashboard/build-dashboard";
+import { AdminDashboardShell } from "@/components/admin/dashboard/AdminDashboardShell";
+import { AdminMethodologyDrawer } from "@/components/admin/dashboard/AdminMethodologyDrawer";
+import { ContentCertificationCard } from "./ContentCertificationCard";
+
+export const dynamic = "force-dynamic";
+
+/**
+ * Canonical district overview route (DoD §4) — a stable, bookmarkable URL
+ * for the same command center the `/admin` index renders for district
+ * admins. One shared architecture, one view model; the district-admin
+ * layout gate already enforces the role and the scope comes from the
+ * verified session.
+ */
+export default async function DistrictOverviewPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ period?: string }>;
+}) {
+  const session = await getSession();
+  if (!session) redirect("/signin");
+  const period = parseAcademicPeriod((await searchParams).period);
+  const vm = await buildCustomerAdminDashboard(session, period);
+  if (!vm) redirect("/admin");
+  if (vm.role !== "district_admin") redirect("/admin");
+  return (
+    <AdminDashboardShell vm={vm}>
+      <ContentCertificationCard />
+      {vm.complianceDetail ? <AdminMethodologyDrawer compliance={vm.complianceDetail} /> : null}
+    </AdminDashboardShell>
+  );
+}

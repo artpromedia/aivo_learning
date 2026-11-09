@@ -1,0 +1,184 @@
+{
+  "kind": "aivo.locale-certification/1",
+  "locale": "en",
+  "translationServing": "reviewed_only",
+  "note": "Source-language baseline (K-T0). English is the language every lesson, placement item and skill is authored in, so it is CERTIFIED for every subject with the source-language-baseline ref; that ref names the basis, not a review, and the owner confirmed the convention on 2026-11-06 (see docs/i18n/kt0-locale-certification-design.md, open decisions 1 and 2). tts/asr are provisional until K-T3 measures them per device.",
+  "records": [
+    {
+      "locale": "en",
+      "subject": "math",
+      "interfaceTranslated": true,
+      "contentState": "CERTIFIED",
+      "modelLanguageState": "CERTIFIED",
+      "direction": "ltr",
+      "tts": "AVAILABLE_LOCAL",
+      "asr": "CONSENT_REQUIRED",
+      "certificationRef": "source-language-baseline:en:math"
+    },
+    {
+      "locale": "en",
+      "subject": "reading",
+      "interfaceTranslated": true,
+      "contentState": "CERTIFIED",
+      "modelLanguageState": "CERTIFIED",
+      "direction": "ltr",
+      "tts": "AVAILABLE_LOCAL",
+      "asr": "CONSENT_REQUIRED",
+      "certificationRef": "source-language-baseline:en:reading"
+    },
+    {
+      "locale": "en",
+      "subject": "writing",
+      "interfaceTranslated": true,
+      "contentState": "CERTIFIED",
+      "modelLanguageState": "CERTIFIED",
+      "direction": "ltr",
+      "tts": "AVAILABLE_LOCAL",
+      "asr": "CONSENT_REQUIRED",
+      "certificationRef": "source-language-baseline:en:writing"
+    },
+    {
+      "locale": "en",
+      "subject": "science",
+      "interfaceTranslated": true,
+      "contentState": "CERTIFIED",
+      "modelLanguageState": "CERTIFIED",
+      "direction": "ltr",
+      "tts": "AVAILABLE_LOCAL",
+      "asr": "CONSENT_REQUIRED",
+      "certificationRef": "source-language-baseline:en:science"
+    },
+    {
+      "locale": "en",
+      "subject": "social-studies",
+      "interfaceTranslated": true,
+      "contentState": "CERTIFIED",
+      "modelLanguageState": "CERTIFIED",
+      "direction": "ltr",
+      "tts": "AVAILABLE_LOCAL",
+      "asr": "CONSENT_REQUIRED",
+      "certificationRef": "source-language-baseline:en:social-studies"
+    },
+    {
+      "locale": "en",
+      "subject": "coding",
+      "interfaceTranslated": true,
+      "contentState": "CERTIFIED",
+      "modelLanguageState": "CERTIFIED",
+      "direction": "ltr",
+      "tts": "AVAILABLE_LOCAL",
+      "asr": "CONSENT_REQUIRED",
+      "certificationRef": "source-language-baseline:en:coding"
+    },
+    {
+      "locale": "en",
+      "subject": "speech",
+      "interfaceTranslated": true,
+      "contentState": "CERTIFIED",
+      "modelLanguageState": "CERTIFIED",
+      "direction": "ltr",
+      "tts": "AVAILABLE_LOCAL",
+      "asr": "CONSENT_REQUIRED",
+      "certificationRef": "source-language-baseline:en:speech"
+    },
+    {
+      "locale": "en",
+      "subject": "social",
+      "interfaceTranslated": true,
+      "contentState": "CERTIFIED",
+      "modelLanguageState": "CERTIFIED",
+      "direction": "ltr",
+      "tts": "AVAILABLE_LOCAL",
+      "asr": "CONSENT_REQUIRED",
+      "certificationRef": "source-language-baseline:en:social"
+    },
+    {
+      "locale": "en",
+      "subject": "geography",
+      "interfaceTranslated": true,
+      "contentState": "CERTIFIED",
+      "modelLanguageState": "CERTIFIED",
+      "direction": "ltr",
+      "tts": "AVAILABLE_LOCAL",
+      "asr": "CONSENT_REQUIRED",
+      "certificationRef": "source-language-baseline:en:geography"
+    },
+    {
+      "locale": "en",
+      "subject": "music",
+      "interfaceTranslated": true,
+      "contentState": "CERTIFIED",
+      "modelLanguageState": "CERTIFIED",
+      "direction": "ltr",
+      "tts": "AVAILABLE_LOCAL",
+      "asr": "CONSENT_REQUIRED",
+      "certificationRef": "source-language-baseline:en:music"
+    },
+    {
+      "locale": "en",
+      "subject": "physical-education",
+      "interfaceTranslated": true,
+      "contentState": "CERTIFIED",
+      "modelLanguageState": "CERTIFIED",
+      "direction": "ltr",
+      "tts": "AVAILABLE_LOCAL",
+      "asr": "CONSENT_REQUIRED",
+      "certificationRef": "source-language-baseline:en:physical-education"
+    },
+    {
+      "locale": "en",
+      "subject": "world-languages",
+      "interfaceTranslated": true,
+      "contentState": "CERTIFIED",
+      "modelLanguageState": "CERTIFIED",
+      "direction": "ltr",
+      "tts": "AVAILABLE_LOCAL",
+      "asr": "CONSENT_REQUIRED",
+      "certificationRef": "source-language-baseline:en:world-languages"
+    },
+    {
+      "locale": "en",
+      "subject": "engineering",
+      "interfaceTranslated": true,
+      "contentState": "CERTIFIED",
+      "modelLanguageState": "CERTIFIED",
+      "direction": "ltr",
+      "tts": "AVAILABLE_LOCAL",
+      "asr": "CONSENT_REQUIRED",
+      "certificationRef": "source-language-baseline:en:engineering"
+    },
+    {
+      "locale": "en",
+      "subject": "executive-function",
+      "interfaceTranslated": true,
+      "contentState": "CERTIFIED",
+      "modelLanguageState": "CERTIFIED",
+      "direction": "ltr",
+      "tts": "AVAILABLE_LOCAL",
+      "asr": "CONSENT_REQUIRED",
+      "certificationRef": "source-language-baseline:en:executive-function"
+    },
+    {
+      "locale": "en",
+      "subject": "life",
+      "interfaceTranslated": true,
+      "contentState": "CERTIFIED",
+      "modelLanguageState": "CERTIFIED",
+      "direction": "ltr",
+      "tts": "AVAILABLE_LOCAL",
+      "asr": "CONSENT_REQUIRED",
+      "certificationRef": "source-language-baseline:en:life"
+    },
+    {
+      "locale": "en",
+      "subject": "art",
+      "interfaceTranslated": true,
+      "contentState": "CERTIFIED",
+      "modelLanguageState": "CERTIFIED",
+      "direction": "ltr",
+      "tts": "AVAILABLE_LOCAL",
+      "asr": "CONSENT_REQUIRED",
+      "certificationRef": "source-language-baseline:en:art"
+    }
+  ]
+}

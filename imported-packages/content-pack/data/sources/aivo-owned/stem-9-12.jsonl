@@ -1,0 +1,30 @@
+{"passage":"Balance junction currents and loop voltages: I can use two loops and a shared path to work out current directions and voltage changes.","aliases":["aivo.engineering.10.apply-kirchhoff-laws"]}
+{"passage":"Allow a margin above the design load: I can set a model bridge's target capacity above the load I expect it to carry.","aliases":["aivo.engineering.10.apply-safety-factor"]}
+{"passage":"Compare column stress with measured failure: I can work out the average compression stress in a column and decide whether buckling changes the prediction.","aliases":["aivo.engineering.10.compute-column-stress"]}
+{"passage":"Solve how a truss shares a load: I can work from one truss joint to the next to find which members pull or push.","aliases":["aivo.engineering.10.method-of-joints"]}
+{"passage":"Find every branch current: I can reduce a network to one resistance and work back to the readings at each part.","aliases":["aivo.engineering.10.solve-resistor-networks"]}
+{"passage":"Drive a small motor from a control signal: I can keep the control pin's current low while a transistor switches a motor on or off.","aliases":["aivo.engineering.10.transistor-as-switch"]}
+{"passage":"Locate bending demand along a beam: I can use support reactions and applied loads to find where a beam has the greatest bending demand.","aliases":["aivo.engineering.11.draw-moment-diagrams"]}
+{"passage":"Size a model shelter for design loads: I can read classroom design tables to choose a shelter member for wind and snow cases.","aliases":["aivo.engineering.11.estimate-environment-loads"]}
+{"passage":"Take measurements from a scope trace: I can find how tall a signal is and how often it repeats from its picture on a scope.","aliases":["aivo.engineering.11.read-scope-waveform"]}
+{"passage":"Compare two model bridges under the same load: I can hold the supports and load constant while checking how two bridge layouts respond.","aliases":["aivo.engineering.11.simulate-bridge-designs"]}
+{"passage":"Check a simulated circuit on the bench: I can look for a reason when the voltage I measure differs from the one my model predicted.","aliases":["aivo.engineering.11.simulate-then-build"]}
+{"passage":"Test every input case of a logic gate: I can use voltage readings to decide when a circuit's output should count as a one.","aliases":["aivo.engineering.11.verify-gate-truth-tables"]}
+{"passage":"Build and verify a sensing device: I can use an input, a decision and an output to meet a brief I can test.","aliases":["aivo.engineering.12.capstone-electronic-device"]}
+{"passage":"Build and test a structure from a brief: I can take a design from a drawing and load estimate to a model I can test safely.","aliases":["aivo.engineering.12.capstone-structure-build"]}
+{"passage":"Test the most likely circuit fault first: I can make one measurement at a time to rule out causes of a failed signal.","aliases":["aivo.engineering.12.debug-systematically"]}
+{"passage":"Revise a structure after critique: I can use my calculations and tests to defend a design choice and decide what to change.","aliases":["aivo.engineering.12.defend-design-review"]}
+{"passage":"Reduce model mass without losing required capacity: I can keep the required strength while testing where I can remove material.","aliases":["aivo.engineering.12.optimize-weight-strength"]}
+{"passage":"Connect a sensor to a programmed output: I can turn a sensor reading into an output command and show how my code and wires work together.","aliases":["aivo.engineering.12.program-microcontroller-io"]}
+{"passage":"Map a schematic to a breadboard: I can turn a multi-part drawing into a build whose electrical connections I can check before switching it on.","aliases":["aivo.engineering.9.breadboard-from-schematic"]}
+{"passage":"Check whether a part can shed its heat: I can use voltage and current to tell whether a component is likely to overheat in my design.","aliases":["aivo.engineering.9.check-power-ratings"]}
+{"passage":"Map a capacitor’s voltage rise: I can watch how a capacitor's voltage approaches the supply voltage through a resistor.","aliases":["aivo.engineering.9.graph-capacitor-charge"]}
+{"passage":"Compare the peak tensile stress of strips: I can compare materials using the largest pull each strip held and its starting size.","aliases":["aivo.engineering.9.rank-tensile-strength"]}
+{"passage":"Break an angled force into components: I can turn the pull along a slanted truss bar into arrows along two axes.","aliases":["aivo.engineering.9.resolve-member-forces"]}
+{"passage":"Fit a roof truss to a model span: I can choose a model truss layout that fits the distance between its supports and the specified roof height.","aliases":["aivo.engineering.9.size-roof-truss"]}
+{"passage":"Analyze a global challenge for major problems: I can analyze a major global challenge to specify qualitative and quantitative criteria and constraints.","aliases":["ngss.hs-ets1-1.stem"]}
+{"passage":"Integrate solutions to a complex design problem: I can break a complex design problem into smaller problems and combine compatible designs into one solution.","aliases":["ngss.hs-ets1-2.integrated-design"]}
+{"passage":"Decompose a complex problem into solvable parts: I can decompose a major global challenge into smaller, solvable engineering problems.","aliases":["ngss.hs-ets1-2.stem"]}
+{"passage":"Evaluate a solution to a complex problem: I can evaluate a solution against criteria including cost, safety, reliability, aesthetics, and impact.","aliases":["ngss.hs-ets1-3.stem"]}
+{"passage":"Use a computer simulation to model a complex system: I can use a computer simulation to model how a complex system responds to design changes.","aliases":["ngss.hs-ets1-4.stem"]}
+{"passage":"Carry a design project from problem to prototype: I can carry a self-defined design project from defining the problem through prototyping and iteration.","aliases":["ngss.stem.capstone"]}

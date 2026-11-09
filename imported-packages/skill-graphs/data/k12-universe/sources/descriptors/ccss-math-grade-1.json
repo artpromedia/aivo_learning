@@ -1,0 +1,29 @@
+{
+  "kind": "aivo.k12-universe-descriptors/1",
+  "descriptors": {
+    "1.G.A.1": "Tell defining attributes, like a triangle being closed and three-sided, from non-defining ones, and build or draw shapes with them.",
+    "1.G.A.2": "Put together two- or three-dimensional shapes to build a composite shape, then use that composite to make new shapes.",
+    "1.G.A.3": "Split circles and rectangles into two or four equal shares, name them halves and fourths, and see that more shares means smaller shares.",
+    "1.MD.A.1": "Put three objects in order by length, and compare the lengths of two objects indirectly using a third object.",
+    "1.MD.A.2": "Measure an object's length by laying same-size units end to end with no gaps or overlaps and counting how many whole units fit.",
+    "1.MD.B.3": "Read and write times to the hour and half-hour on both analog and digital clocks.",
+    "1.MD.C.4": "Organize data with up to three categories and answer questions about the total, each category's count, and how categories differ.",
+    "1.OA.A.1": "Solve story problems within 20 about adding to, taking from, putting together, taking apart, and comparing, with any position unknown.",
+    "1.OA.A.2": "Solve story problems adding three whole numbers whose total is 20 or less, using objects, drawings, or equations with an unknown symbol.",
+    "1.OA.B.3": "Use properties of operations, like switching the order of addends, as strategies for adding and subtracting.",
+    "1.OA.B.4": "Solve a subtraction problem by finding the missing addend, such as 10 - 8 by asking what adds to 8 to make 10.",
+    "1.OA.C.5": "Connect counting to adding and subtracting, such as counting on 2 to add 2.",
+    "1.OA.C.6": "Add and subtract within 20 using strategies like making ten and related facts, working quickly and accurately within 10.",
+    "1.OA.D.7": "Explain what the equal sign means, and decide whether addition and subtraction equations are true or false.",
+    "1.OA.D.8": "Find the missing whole number in an addition or subtraction equation relating three whole numbers.",
+    "1.NBT.A.1": "Count to 120 starting from any number below 120, reading and writing numerals and matching numerals to counts of objects.",
+    "1.NBT.B.2": "Explain that the two digits of a two-digit number stand for amounts of tens and ones.",
+    "1.NBT.B.2a": "Show that ten ones can be bundled into one unit called a ten.",
+    "1.NBT.B.2b": "Break the numbers 11 to 19 into one ten plus one to nine extra ones.",
+    "1.NBT.B.2c": "Show that 10, 20, 30, 40, 50, 60, 70, 80, and 90 mean one to nine tens and zero ones.",
+    "1.NBT.B.3": "Compare two two-digit numbers by the meaning of their tens and ones digits, recording the result with >, =, or <.",
+    "1.NBT.C.4": "Add within 100, including two-digit plus one-digit and two-digit plus a multiple of 10, using place-value strategies, and explain the steps.",
+    "1.NBT.C.5": "Find 10 more or 10 less than a two-digit number in your head, without counting, and explain the thinking.",
+    "1.NBT.C.6": "Subtract one multiple of 10 from another within 10 to 90 using models and place-value strategies, and explain the reasoning."
+  }
+}
