@@ -33,10 +33,64 @@ function lessonRunStatus(s: string | null): "ready" | "in_progress" | "completed
 }
 
 const KNOWN_SUBJECTS = new Set([
-  "math", "ela", "science", "history", "coding", "speech", "sel", "geography",
-  "music", "pe", "languages", "stem", "life_skills", "creative",
+  "math", "ela", "reading", "writing", "science", "history", "social_studies", "social-studies",
+  "coding", "speech", "sel", "geography", "music", "pe", "physical_education", "physical-education",
+  "languages", "world_languages", "world-languages", "stem", "engineering",
+  "life_skills", "life-skills", "executive_function", "executive-function", "creative", "art",
 ]);
-function masteryLevel(pct: number): "new" | "building" | "on_grade" | "advanced" {
+
+const SUBJECT_ALIAS_MAP: Record<string, string> = {
+  mathematics: "math",
+  "english language arts": "ela",
+  "reading & writing": "ela",
+  "ela.reading": "reading",
+  "ela.writing": "writing",
+  "social studies": "social_studies",
+  "social-studies": "social_studies",
+  "world languages": "languages",
+  "world-languages": "languages",
+  "physical education": "pe",
+  "physical-education": "pe",
+  "life-skills": "life_skills",
+  "executive-function": "executive_function",
+  "speech & language": "speech",
+  "social-emotional": "sel",
+};
+
+function resolveCanonicalSubject(rawSubject: string): { subject: string; mapped: boolean } {
+  const trimmed = rawSubject.trim();
+  const lower = trimmed.toLowerCase();
+  if (SUBJECT_ALIAS_MAP[lower]) return { subject: SUBJECT_ALIAS_MAP[lower]!, mapped: true };
+  if (KNOWN_SUBJECTS.has(lower)) return { subject: lower, mapped: true };
+  // PR-03: never silently relabel an unrecognized subject key as "math".
+  return { subject: trimmed || "unmapped", mapped: false };
+}
+
+const GRADE_ORDER = ["K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"];
+function parseGradeIndex(raw: string | null | undefined): number | null {
+  if (!raw) return null;
+  const u = raw.trim().toUpperCase().replace(/^GRADE\s+/i, "");
+  if (u === "K" || u === "KINDERGARTEN" || u === "0") return 0;
+  const idx = GRADE_ORDER.indexOf(u);
+  if (idx >= 0) return idx;
+  const m = u.match(/^(\d{1,2})/);
+  if (!m) return null;
+  const n = Number(m[1]);
+  return n >= 0 && n <= 12 ? n : null;
+}
+
+function masteryLevel(
+  pct: number,
+  skillGradeBand?: string | null,
+  enrolledGradeBand?: string | null,
+): "new" | "building" | "on_grade" | "advanced" {
+  const skillIdx = parseGradeIndex(skillGradeBand);
+  const enrolledIdx = parseGradeIndex(enrolledGradeBand);
+  // PR-03: a high score on a below-enrolled-grade skill is foundational progress
+  // ("building"), never "on_grade" or "advanced" attainment at the enrolled grade.
+  if (skillIdx !== null && enrolledIdx !== null && skillIdx < enrolledIdx) {
+    return pct >= 40 ? "building" : "new";
+  }
   if (pct >= 85) return "advanced";
   if (pct >= 70) return "on_grade";
   if (pct >= 40) return "building";
@@ -198,8 +252,11 @@ async function loadEngagementAggregates(db: EngDb, learnerId: string, now: Date 
 interface MasterySkillRow {
   skill: string;
   subject: string;
+  subjectMapped?: boolean;
   pct: number;
   level: string;
+  proficiencyBand?: "emerging" | "developing" | "proficient" | "strong";
+  gradeAlignment?: "below_enrolled_grade" | "at_enrolled_grade" | "above_enrolled_grade" | "unmapped";
   label: string | null;
   catalogueSubject: string | null;
   subDomain: string | null;
@@ -207,40 +264,93 @@ interface MasterySkillRow {
   frameworkRefs: CatalogueFrameworkRef[] | null;
 }
 
+function proficiencyBandOf(pct: number): "emerging" | "developing" | "proficient" | "strong" {
+  if (pct >= 85) return "strong";
+  if (pct >= 70) return "proficient";
+  if (pct >= 40) return "developing";
+  return "emerging";
+}
+
 async function loadMastery(db: EngDb, learnerId: string) {
   const [brain] = await db
-    .select({ masteryLevels: brainStates.masteryLevels })
+    .select({
+      masteryLevels: brainStates.masteryLevels,
+      updatedAt: brainStates.updatedAt,
+    })
     .from(brainStates)
     .where(eq(brainStates.learnerId, learnerId))
     .limit(1);
 
+  let enrolledGradeBand: string | null = null;
+  try {
+    const [learnerRow] = await db
+      .select({ gradeLevel: learners.gradeLevel, curriculumAlignment: learners.curriculumAlignment })
+      .from(learners)
+      .where(eq(learners.id, learnerId))
+      .limit(1);
+    const align =
+      learnerRow?.curriculumAlignment && typeof learnerRow.curriculumAlignment === "object"
+        ? (learnerRow.curriculumAlignment as Record<string, unknown>)
+        : null;
+    enrolledGradeBand =
+      (typeof align?.grade_band === "string" ? align.grade_band : null) ??
+      learnerRow?.gradeLevel ??
+      null;
+  } catch {
+    enrolledGradeBand = null;
+  }
+  const enrolledIdx = parseGradeIndex(enrolledGradeBand);
+
   const catalogue = getSkillCatalogue();
   const levels = (brain?.masteryLevels ?? {}) as Record<string, Record<string, number> | number>;
   const skills: MasterySkillRow[] = [];
-  const bySubject: { subject: string; pct: number; level: string }[] = [];
+  const bySubject: { subject: string; subjectMapped?: boolean; pct: number; level: string }[] = [];
   let total = 0;
   let count = 0;
   for (const [rawSubject, val] of Object.entries(levels)) {
-    const subject = KNOWN_SUBJECTS.has(rawSubject) ? rawSubject : "math";
-    if (typeof val === "number") {
+    const { subject, mapped: subjectMapped } = resolveCanonicalSubject(rawSubject);
+    if (typeof val === "number" && Number.isFinite(val)) {
       // Canonical writers (brain-svc clone, mastery-svc aggregate) store 0..1
       // floats; completion-rollup/seed rows are 0..100 — normalize each leaf.
       const pct = normalizeMasteryPct(val);
-      bySubject.push({ subject, pct: Math.round(pct), level: masteryLevel(pct) });
+      bySubject.push({
+        subject,
+        subjectMapped,
+        pct: Math.round(pct),
+        level: masteryLevel(pct, null, enrolledGradeBand),
+      });
       total += pct;
       count += 1;
     } else if (val && typeof val === "object") {
       let sTotal = 0;
       let sCount = 0;
+      let allSkillsBelowGrade = true;
+      let anySkillGradeKnown = false;
       for (const [skill, raw] of Object.entries(val)) {
-        if (typeof raw !== "number") continue;
+        if (typeof raw !== "number" || !Number.isFinite(raw)) continue;
         const pct = normalizeMasteryPct(raw);
         const fields = catalogue.fieldsFor(skill);
+        const skillIdx = parseGradeIndex(fields.gradeBand);
+        let gradeAlignment: MasterySkillRow["gradeAlignment"] = "unmapped";
+        if (skillIdx !== null && enrolledIdx !== null) {
+          anySkillGradeKnown = true;
+          if (skillIdx < enrolledIdx) {
+            gradeAlignment = "below_enrolled_grade";
+          } else {
+            allSkillsBelowGrade = false;
+            gradeAlignment = skillIdx === enrolledIdx ? "at_enrolled_grade" : "above_enrolled_grade";
+          }
+        } else {
+          allSkillsBelowGrade = false;
+        }
         skills.push({
           skill,
           subject,
+          subjectMapped,
           pct: Math.round(pct),
-          level: masteryLevel(pct),
+          level: masteryLevel(pct, fields.gradeBand, enrolledGradeBand),
+          proficiencyBand: proficiencyBandOf(pct),
+          gradeAlignment,
           label: fields.label,
           catalogueSubject: fields.subject,
           subDomain: fields.subDomain,
@@ -252,12 +362,73 @@ async function loadMastery(db: EngDb, learnerId: string) {
         total += pct;
         count += 1;
       }
-      const subjectPct = sCount ? Math.round(sTotal / sCount) : 0;
-      bySubject.push({ subject, pct: subjectPct, level: masteryLevel(subjectPct) });
+      // PR-02: never emit a fabricated 0% subject row when a nested subject map has no numeric evidence.
+      if (sCount > 0) {
+        const subjectPct = Math.round(sTotal / sCount);
+        const effectiveSubjectGrade =
+          anySkillGradeKnown && allSkillsBelowGrade && enrolledIdx !== null && enrolledIdx > 0
+            ? GRADE_ORDER[enrolledIdx - 1]
+            : enrolledGradeBand;
+        bySubject.push({
+          subject,
+          subjectMapped,
+          pct: subjectPct,
+          level: masteryLevel(subjectPct, effectiveSubjectGrade, enrolledGradeBand),
+        });
+      }
     }
   }
   const overallPct = count ? Math.round(total / count) : 0;
-  return { learnerId, overallPct, deltaPct: 0, skills, bySubject, skillCatalogue: catalogue.state };
+
+  // PR-02: compute longitudinal delta only when comparable baseline/prior session mastery exists.
+  let computedDeltaPct: number | null = null;
+  let deltaReason: "compared_to_earliest_session" | "no_comparable_baseline" = "no_comparable_baseline";
+  if (count > 0) {
+    try {
+      const sessionRows = await db
+        .select({
+          masteryAfter: lessonSessions.masteryAfter,
+          startedAt: lessonSessions.startedAt,
+        })
+        .from(lessonSessions)
+        .where(eq(lessonSessions.learnerId, learnerId))
+        .orderBy(desc(lessonSessions.startedAt))
+        .limit(20);
+      const withScores = (sessionRows as Array<{ masteryAfter: unknown }>)
+        .map((r) => {
+          if (!r.masteryAfter || typeof r.masteryAfter !== "object") return null;
+          const nums = Object.values(r.masteryAfter as Record<string, unknown>).filter(
+            (v): v is number => typeof v === "number" && Number.isFinite(v),
+          );
+          if (nums.length === 0) return null;
+          const avg = nums.reduce((a, b) => a + normalizeMasteryPct(b), 0) / nums.length;
+          return Math.round(avg);
+        })
+        .filter((v): v is number => v !== null);
+      if (withScores.length >= 2) {
+        const earliest = withScores[withScores.length - 1]!;
+        computedDeltaPct = overallPct - earliest;
+        deltaReason = "compared_to_earliest_session";
+      }
+    } catch {
+      computedDeltaPct = null;
+    }
+  }
+
+  return {
+    learnerId,
+    enrolledGradeBand,
+    overallPct,
+    deltaPct: computedDeltaPct ?? 0,
+    deltaPctValue: computedDeltaPct,
+    deltaComparable: computedDeltaPct !== null,
+    deltaReason,
+    evidenceCount: count,
+    sourceAsOf: brain?.updatedAt instanceof Date ? brain.updatedAt.toISOString() : null,
+    skills,
+    bySubject,
+    skillCatalogue: catalogue.state,
+  };
 }
 
 async function loadLessonRuns(db: EngDb, learnerId: string) {

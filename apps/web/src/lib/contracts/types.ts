@@ -164,7 +164,10 @@ export type MasteryLevel = "new" | "building" | "on_grade" | "advanced";
 export interface MasteryMap {
   learnerId: ID;
   overallPct: number;
-  deltaPct: number; // vs prior period
+  deltaPct: number; // vs prior period (0 when deltaComparable === false)
+  deltaComparable?: boolean;
+  deltaReason?: string | null;
+  sourceAsOf?: ISODate;
   skills: SkillMastery[];
   bySubject: { subject: Subject; pct: number; level: MasteryLevel }[];
   /** BK-F2: whether family-svc could read the skill catalogue (absent on older servers). */
@@ -489,6 +492,12 @@ export interface Report {
    *  "Generated" (there is no stored artifact to have generated). */
   derivedLive?: boolean;
   sourceAsOf?: ISODate;
+  datasetVersion?: string;
+  summary?: string;
+  baselineSummary?: string;
+  currentSummary?: string;
+  supportSummary?: string;
+  domainLines?: string[];
 }
 
 // ---------- recommendations (AIVO → parent) ----------

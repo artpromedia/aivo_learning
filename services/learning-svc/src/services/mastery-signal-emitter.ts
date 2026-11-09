@@ -222,6 +222,46 @@ export async function emitMasterySignals(input: {
     correlationId: input.correlationId,
     idempotencyKey: `mastery-signals:${idempotencyAnchor}`,
   });
+
+  // IEP-01 / IEP-10: When a movement carries explicit skill-graph linkage
+  // (`skillRefs`), also enqueue `brain.mastery.updated` for `iep-svc` with
+  // explicit probability scale/unit metadata so IEP consumers never mistake a
+  // 0..1 BKT probability for a native percent/frequency/duration measurement.
+  const occurredAt = new Date().toISOString();
+  for (const m of input.movements) {
+    if (!m.skillRefs?.length) continue;
+    const iepKey = `mastery-updated:${idempotencyAnchor}:${m.skillId}`;
+    await enqueueAdaptiveEvent(input.db, {
+      tenantId: input.tenantId,
+      learnerId: input.learnerId,
+      eventType: "brain.mastery.updated",
+      aggregateType: "lesson_session",
+      aggregateId: input.sessionId,
+      payload: {
+        eventType: "brain.mastery.updated",
+        tenantId: input.tenantId,
+        learnerId: input.learnerId,
+        idempotencyKey: iepKey,
+        occurredAt,
+        payload: {
+          skill: m.skillId,
+          subject: m.subjectKey ?? m.subjectId,
+          previousScore: m.before,
+          newScore: m.after,
+          scale: "probability_0_1",
+          unit: "mastery_probability",
+          channel: "supported",
+          supportDetail: "model_mastery_probability",
+          goalLinks: { skillRefs: m.skillRefs },
+        },
+      },
+      sourceService: SERVICE_NAME,
+      audience: "iep-svc",
+      targetPath: "/api/iep/internal/events",
+      correlationId: input.correlationId,
+      idempotencyKey: iepKey,
+    });
+  }
 }
 
 /**
@@ -327,6 +367,12 @@ export async function deliverLessonCompletedNow(
   return data?.rewards ?? null;
 }
 
+export function iepSvcBaseUrl(): string | null {
+  const configured = process.env.IEP_SVC_URL?.trim();
+  if (configured) return configured.replace(/\/+$/, "");
+  return process.env.NODE_ENV === "production" ? null : "http://localhost:3075";
+}
+
 /**
  * Drain-worker delivery for learning-svc outbox rows: authenticated
  * internal call with response inspection. 5xx/429/network → retryable;
@@ -399,9 +445,11 @@ export async function deliverLearningOutboxRow(
             ? ENGAGEMENT_SVC_URL
             : row.audience === "integration-svc"
               ? integrationSvcBaseUrl()
-              : null;
+              : row.audience === "iep-svc"
+                ? iepSvcBaseUrl()
+                : null;
   if (!baseUrl || !row.targetPath) {
-    return { ok: false, error: `unroutable_audience:${row.audience}`, retryable: false };
+    return { ok: false, error: `unroutable_audience:${row.audience}`, retryable: row.audience === "iep-svc" };
   }
   if (row.eventType === "learning.mastery_observations") {
     // One batch row → one /observe call per observation (idempotent via

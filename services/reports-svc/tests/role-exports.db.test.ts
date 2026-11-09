@@ -93,7 +93,10 @@ async function seed() {
     .insert(s.learnerAccessGrants)
     .values({ tenantId, learnerId, grantedBy: parent.id, userId: caregiverReports.id, relationship: "caregiver", invitationSource: "parent_invited", status: "ACCEPTED" })
     .returning();
-  await db.insert(s.accessGrantPermissions).values({ grantId: grant.id, permissionKey: "caregiver.reports.view", grantedBy: parent.id });
+  await db.insert(s.accessGrantPermissions).values([
+    { grantId: grant.id, permissionKey: "caregiver.reports.view", grantedBy: parent.id },
+    { grantId: grant.id, permissionKey: "caregiver.reports.download", grantedBy: parent.id },
+  ]);
   w = { tenantId, learnerId, teacher, otherTeacher, therapist, parent, strangerParent, caregiverNoGrant, caregiverReports };
 }
 

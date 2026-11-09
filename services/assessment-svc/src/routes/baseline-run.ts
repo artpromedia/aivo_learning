@@ -530,6 +530,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
               resumed: true,
               itemsAnswered: resumed.itemsAnswered,
               phase: resumed.phase,
+              accessContext: persisted.accessContext ?? EMPTY_ACCESS_CONTEXT,
               // K-T4: the language each subject is measured in (the pin).
               placementLanguage: placementLanguageResult(
                 persisted.bankParams?.placementLanguage,
@@ -1188,6 +1189,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       return reply.send({
         sessionId: row.id,
         bank: { bankId: snapshot.bankId, bankVersion: snapshot.bankVersion },
+        accessContext,
         // Session-level source disclosure (WS4): what the scored pool
         // actually is, whether any AI-generated items exist in the snapshot,
         // and — when personalization was requested but refused/failed — the
@@ -1262,6 +1264,17 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
             // Marker that this answers a supported-retest serving; must match
             // the session's phase (the server rejects a mismatch).
             supported: { type: "boolean" },
+            supportRendered: { type: "boolean" },
+            supportUsed: { type: "boolean" },
+            actualResponseMode: { type: "string" },
+            consumedModality: {
+              type: "string",
+              enum: ["text", "audio", "visual", "interactive"],
+            },
+            telemetry: {
+              type: "object",
+              additionalProperties: true,
+            },
             // "Skip this one" (ADR 0009 §4): recorded served-but-skipped with
             // ZERO measurement effect — never scored, never a wrong answer.
             skipped: { type: "boolean" },
@@ -1295,6 +1308,11 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         response?: unknown;
         responseTimeMs?: number;
         supported?: boolean;
+        supportRendered?: boolean;
+        supportUsed?: boolean;
+        actualResponseMode?: string;
+        consumedModality?: "text" | "audio" | "visual" | "interactive";
+        telemetry?: Record<string, unknown>;
         skipped?: boolean;
         accessBarrier?: { kind: string; responseMode?: string; note?: string };
       };
@@ -1397,6 +1415,30 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       // the presentation pipeline, the state write and the transaction below are
       // unchanged. `sectionCompleted` / `offerBreak` ride only on Discovery.
       const isDisc = isDiscoveryBundle(persisted);
+      const effectiveResponseTimeMs =
+        typeof body.telemetry?.foregroundExposureMs === "number" &&
+        Number.isFinite(body.telemetry.foregroundExposureMs) &&
+        body.telemetry.foregroundExposureMs >= 0
+          ? body.telemetry.foregroundExposureMs
+          : body.responseTimeMs;
+      const supportRendered =
+        typeof body.supportRendered === "boolean"
+          ? body.supportRendered
+          : typeof body.telemetry?.supportRendered === "boolean"
+            ? body.telemetry.supportRendered
+            : undefined;
+      const supportUsed =
+        typeof body.supportUsed === "boolean"
+          ? body.supportUsed
+          : typeof body.telemetry?.supportUsed === "boolean"
+            ? body.telemetry.supportUsed
+            : undefined;
+      const actualResponseMode =
+        typeof body.actualResponseMode === "string"
+          ? body.actualResponseMode
+          : typeof body.telemetry?.actualResponseMode === "string"
+            ? body.telemetry.actualResponseMode
+            : undefined;
       let norm: {
         item: RenderSafeItem | null;
         done: boolean;
@@ -1418,8 +1460,12 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
             bp: DISCOVERY_COVERAGE_BLUEPRINT_V1,
             servedActivityId: body.servedActivityId,
             response: body.response,
-            responseTimeMs: body.responseTimeMs,
+            responseTimeMs: effectiveResponseTimeMs,
             supported: body.supported,
+            supportRendered,
+            supportUsed,
+            actualResponseMode,
+            telemetry: body.telemetry as any,
             skipped: body.skipped,
             accessBarrier: body.accessBarrier ? { kind: body.accessBarrier.kind } : undefined,
           });
@@ -1441,8 +1487,12 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
             snapshot,
             servedActivityId: body.servedActivityId,
             response: body.response,
-            responseTimeMs: body.responseTimeMs,
+            responseTimeMs: effectiveResponseTimeMs,
             supported: body.supported,
+            supportRendered,
+            supportUsed,
+            actualResponseMode,
+            telemetry: body.telemetry as any,
             skipped: body.skipped,
             accessBarrier: body.accessBarrier ? { kind: body.accessBarrier.kind } : undefined,
           });

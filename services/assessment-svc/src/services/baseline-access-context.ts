@@ -157,17 +157,73 @@ export function deriveAccessFromIepAccommodations(
   return { requiresReadAloud, requiresAAC, extendedTime, breaksPreferred };
 }
 
-/** Pure derivation from an approved revision's accessProfile — exported for tests. */
-export function deriveAccessFromProfileRevision(accessProfile: Record<string, unknown> | null | undefined): {
-  requiresReadAloud: boolean;
-  requiresAAC: boolean;
-  responseMode: string | null;
-} {
-  const p = accessProfile ?? {};
+/**
+ * Pure derivation from an approved (or presentation-approved) revision.
+ * Accepts either a raw `accessProfile` object or a full revision record
+ * (`{ accessProfile, cognitiveProfile, synthesisProfile, accommodations }`)
+ * so a learner starting baseline from a governed revision receives the FULL
+ * `BaselineAccessContext` (`requiresReadAloud`, `requiresAAC`, `responseMode`,
+ * `extendedTime`, `breaksPreferred`, `sensory`, `interests`).
+ */
+export function deriveAccessFromProfileRevision(
+  revisionOrAccessProfile: Record<string, unknown> | null | undefined,
+): CanonicalAccessSignals {
+  const raw = revisionOrAccessProfile ?? {};
+  const isRevisionWrapper =
+    "accessProfile" in raw ||
+    "cognitiveProfile" in raw ||
+    "synthesisProfile" in raw ||
+    "accommodations" in raw;
+  const p = (isRevisionWrapper ? (raw.accessProfile as Record<string, unknown>) : raw) ?? {};
+  const cog = (isRevisionWrapper ? (raw.cognitiveProfile as Record<string, unknown>) : {}) ?? {};
+  const synth = (isRevisionWrapper ? (raw.synthesisProfile as Record<string, unknown>) : {}) ?? {};
+  const accEntries = isRevisionWrapper && Array.isArray(raw.accommodations) ? raw.accommodations : [];
+  const fromAccList = deriveAccessFromIepAccommodations(accEntries);
+
+  const regSupports: string[] = [
+    ...(Array.isArray(synth.regulationSupports) ? synth.regulationSupports : []),
+    ...(Array.isArray(cog.calmingStrategies) ? cog.calmingStrategies : []),
+  ].filter((x): x is string => typeof x === "string");
+  const regText = regSupports.join("; ");
+
+  const sensoryNeeds: string[] = Array.isArray(synth.sensoryAccessNeeds)
+    ? synth.sensoryAccessNeeds.filter((x: unknown): x is string => typeof x === "string")
+    : [];
+  const sensoryText = sensoryNeeds.join("; ");
+
+  const rawInterests = [
+    ...(Array.isArray(p.interests) ? p.interests : []),
+    ...(Array.isArray(cog.specialInterests) ? cog.specialInterests : []),
+    ...(Array.isArray(cog.motivationThemes) ? cog.motivationThemes : []),
+    ...(Array.isArray(synth.interestsAndMotivators) ? synth.interestsAndMotivators : []),
+  ].filter((x): x is string => typeof x === "string" && x.trim().length > 0);
+  const interests = [...new Set(rawInterests)];
+
+  const commProfile = (synth.communicationProfile as Record<string, unknown> | null | undefined) ?? null;
+
   return {
-    requiresReadAloud: p.requiresReadAloud === true || p.audioSupportRequired === true,
-    requiresAAC: p.requiresAAC === true,
+    requiresReadAloud:
+      p.requiresReadAloud === true ||
+      p.audioSupportRequired === true ||
+      fromAccList.requiresReadAloud,
+    requiresAAC:
+      p.requiresAAC === true ||
+      fromAccList.requiresAAC ||
+      commProfile?.aacAvailable === true,
     responseMode: typeof p.responseMode === "string" && p.responseMode.trim() ? p.responseMode : null,
+    // Extended time comes from explicit accommodations or accessProfile.extendedTime,
+    // never from unvalidated response-latency multipliers (T01).
+    extendedTime: p.extendedTime === true || fromAccList.extendedTime,
+    breaksPreferred:
+      p.requiresSensoryBreaks === true ||
+      p.breaksPreferred === true ||
+      fromAccList.breaksPreferred ||
+      BREAKS_RE.test(regText),
+    sensory: {
+      reducedMotion: p.reducedMotion === true || SENSORY_MOTION_RE.test(sensoryText),
+      reducedAudio: p.reducedAudio === true || SENSORY_AUDIO_RE.test(sensoryText),
+    },
+    interests,
   };
 }
 
@@ -180,6 +236,38 @@ const RESPONSE_METHOD_MODE: Record<string, string> = {
   eye_gaze: "eye_gaze",
   partner_response: "partner",
 };
+
+const ACC_01_MODE_MAP: Record<string, string> = {
+  "Eye gaze": "eye_gaze",
+  "Switch access": "switch_scan",
+  "With a partner's help": "partner",
+  "Speaking answers": "speech",
+  "Mouse & keyboard": "keyboard",
+  Touchscreen: "touch",
+};
+
+function unwrapBagValue(v: unknown): unknown {
+  if (v && typeof v === "object" && !Array.isArray(v)) {
+    const cell = v as { v?: unknown; k?: unknown };
+    if ("v" in cell || "k" in cell) {
+      return cell.k ? undefined : cell.v;
+    }
+  }
+  return v;
+}
+
+function bagStringArray(bag: Record<string, unknown>, ...keys: string[]): string[] {
+  const out: string[] = [];
+  for (const k of keys) {
+    const val = unwrapBagValue(bag[k]);
+    if (Array.isArray(val)) {
+      for (const item of val) {
+        if (typeof item === "string" && item.trim()) out.push(item);
+      }
+    }
+  }
+  return [...new Set(out)];
+}
 
 /** The presentation-relevant facts of ONE canonical parent/caregiver row. */
 export interface CanonicalAccessSignals {
@@ -204,30 +292,61 @@ export function deriveAccessFromCanonicalRow(row: {
   attentionSpan?: string | null;
   responses?: unknown;
 }): CanonicalAccessSignals {
-  const sections =
-    (row.responses as { sections?: Record<string, any> } | null | undefined)?.sections ?? {};
+  const bag = (row.responses && typeof row.responses === "object" ? row.responses : {}) as Record<
+    string,
+    any
+  >;
+  const sections = (bag.sections as Record<string, any> | undefined) ?? {};
   const accommodations = sections.accommodations ?? {};
   const attention = sections.attention ?? {};
   const sensorySection = sections.sensory ?? {};
-  const interests: string[] = Array.isArray(sections.interests)
-    ? sections.interests.filter((x: unknown): x is string => typeof x === "string")
-    : [];
+
+  const interests: string[] = [
+    ...new Set([
+      ...(Array.isArray(sections.interests)
+        ? sections.interests.filter((x: unknown): x is string => typeof x === "string")
+        : []),
+      ...bagStringArray(bag, "strengths.INT-01", "interests.interests", "preferredThemes"),
+    ]),
+  ];
+
+  const com01 = bagStringArray(bag, "communication.COM-01");
+  const acc01 = bagStringArray(bag, "communication.ACC-01");
+  const reg01 = bagStringArray(bag, "attention.REG-01", "home.REG-02", "routines.REG-02");
 
   const requiresAAC =
     row.communicationMode === "aac_device" ||
     row.deviceInteraction === "partner_assisted" ||
+    row.deviceInteraction === "hand_over_hand" ||
     row.responseMethod === "partner_response" ||
-    sections.communication?.aacUsed === true;
+    sections.communication?.aacUsed === true ||
+    com01.some((c) => AAC_RE.test(c));
 
-  const responseMode =
+  let responseMode: string | null =
     row.responseMethod && row.responseMethod !== "unknown"
       ? (RESPONSE_METHOD_MODE[row.responseMethod] ?? row.responseMethod)
       : null;
+  if (!responseMode && acc01.length > 0) {
+    for (const label of acc01) {
+      if (ACC_01_MODE_MAP[label]) {
+        responseMode = ACC_01_MODE_MAP[label];
+        break;
+      }
+    }
+  }
 
-  const knownAccommodations: string[] = Array.isArray(accommodations.known)
-    ? accommodations.known.filter((x: unknown): x is string => typeof x === "string")
-    : [];
+  const knownAccommodations: string[] = [
+    ...new Set([
+      ...(Array.isArray(accommodations.known)
+        ? accommodations.known.filter((x: unknown): x is string => typeof x === "string")
+        : []),
+      ...bagStringArray(bag, "accommodations.known", "classroom.ACM-01", "service.ACM-02").filter(
+        (x) => x !== "None yet",
+      ),
+    ]),
+  ];
   const accommodationsText = knownAccommodations.join("; ");
+  const regText = reg01.join("; ");
 
   const requiresReadAloud =
     accommodations.readAloud === true || READ_ALOUD_RE.test(accommodationsText);
@@ -237,28 +356,50 @@ export function deriveAccessFromCanonicalRow(row: {
     row.attentionSpan === "short" ||
     row.attentionSpan === "very_short" ||
     (typeof attention.breakStyle === "string" && attention.breakStyle.trim().length > 0) ||
-    BREAKS_RE.test(accommodationsText);
+    BREAKS_RE.test(accommodationsText) ||
+    BREAKS_RE.test(regText);
 
-  const sensitivities: string[] = Array.isArray(sensorySection.sensitivities)
-    ? sensorySection.sensitivities.filter((x: unknown): x is string => typeof x === "string")
-    : [];
-  const sensitivityText = sensitivities.join("; ");
+  const sensitivities: string[] = [
+    ...new Set([
+      ...(Array.isArray(sensorySection.sensitivities)
+        ? sensorySection.sensitivities.filter((x: unknown): x is string => typeof x === "string")
+        : []),
+      ...bagStringArray(bag, "sensory.sensory", "sensory.sensitivities", "sensoryProfile"),
+      ...(Array.isArray(bag.sensoryProfile?.sensitivities)
+        ? bag.sensoryProfile.sensitivities.filter((x: unknown): x is string => typeof x === "string")
+        : []),
+    ]),
+  ];
+  const sensitivityText = `${sensitivities.join("; ")}; ${regText}`;
   const sensory = {
     reducedMotion: SENSORY_MOTION_RE.test(sensitivityText),
-    reducedAudio: SENSORY_AUDIO_RE.test(sensitivityText),
+    reducedAudio:
+      SENSORY_AUDIO_RE.test(sensitivityText) ||
+      reg01.some((r) => /quiet space|headphones/i.test(r)),
   };
 
   return { requiresReadAloud, requiresAAC, responseMode, extendedTime, breaksPreferred, sensory, interests };
 }
 
-/** Teacher/therapist rows contribute via their accommodation string lists. */
-export function deriveAccessFromAccommodationList(entries: readonly unknown[]): {
-  requiresReadAloud: boolean;
-  requiresAAC: boolean;
-  extendedTime: boolean;
-  breaksPreferred: boolean;
-} {
-  return deriveAccessFromIepAccommodations(entries);
+/** Teacher/therapist rows contribute via their accommodation string lists and role-instrument responses. */
+export function deriveAccessFromAccommodationList(
+  entries: readonly unknown[],
+  responsesBag?: unknown,
+): Partial<CanonicalAccessSignals> {
+  const fromList = deriveAccessFromIepAccommodations(entries);
+  if (!responsesBag || typeof responsesBag !== "object") {
+    return fromList;
+  }
+  const fromBag = deriveAccessFromCanonicalRow({ responses: responsesBag });
+  return {
+    requiresReadAloud: fromList.requiresReadAloud || fromBag.requiresReadAloud,
+    requiresAAC: fromList.requiresAAC || fromBag.requiresAAC,
+    responseMode: fromBag.responseMode,
+    extendedTime: fromList.extendedTime || fromBag.extendedTime,
+    breaksPreferred: fromList.breaksPreferred || fromBag.breaksPreferred,
+    sensory: fromBag.sensory,
+    interests: fromBag.interests,
+  };
 }
 
 interface Tier {
@@ -383,13 +524,14 @@ export async function loadBaselineAccessContext(
 
   const revisionRow = revision ?? presentationRevision;
   const fromRevision = deriveAccessFromProfileRevision(
-    (revisionRow?.accessProfile as Record<string, unknown>) ?? null,
+    (revisionRow as Record<string, unknown>) ?? null,
   );
 
   // Tiers 3–5 — the canonical adult rows (BD-2 item 2 / H-2): the latest
-  // completed row per voice, deterministic derivation, no approval needed for
-  // PRESENTATION.
+  // completed row per voice/contributor, deterministic derivation, no approval
+  // needed for PRESENTATION.
   const canonicalIds: string[] = [];
+  const extraTiers: Tier[] = [];
   let primaryParentSignals: Partial<CanonicalAccessSignals> = {};
   let caregiverSignals: Partial<CanonicalAccessSignals> = {};
   if (learnerParentId !== undefined) {
@@ -405,49 +547,89 @@ export async function loadBaselineAccessContext(
         r.verifiedEducationDecisionAuthority === true ||
         (r.submittedBy == null && r.submitterRelationship == null),
     );
-    const caregiverRow = rows.find(
-      (r: any) => r.submittedBy != null && r.submittedBy !== learnerParentId && r.submitterRelationship !== "parent",
-    );
     if (primaryRow) {
       primaryParentSignals = deriveAccessFromCanonicalRow(primaryRow);
       canonicalIds.push(primaryRow.id);
     }
-    if (caregiverRow) {
-      caregiverSignals = deriveAccessFromCanonicalRow(caregiverRow);
-      canonicalIds.push(caregiverRow.id);
+
+    // Co-parents and caregivers: latest completed row per unique submitter.
+    const seenSubmitters = new Set<string>(primaryRow?.submittedBy ? [primaryRow.submittedBy] : []);
+    for (const r of rows) {
+      if (r === primaryRow) continue;
+      const subKey = r.submittedBy ?? r.id;
+      if (seenSubmitters.has(subKey)) continue;
+      seenSubmitters.add(subKey);
+      const sig = deriveAccessFromCanonicalRow(r);
+      canonicalIds.push(r.id);
+      if (r.submitterRelationship === "parent") {
+        extraTiers.push({ source: "primary_parent", signals: sig });
+      } else if (Object.keys(caregiverSignals).length === 0) {
+        caregiverSignals = sig;
+      } else {
+        extraTiers.push({ source: "caregiver", signals: sig });
+      }
     }
   }
 
   let teacherSignals: Partial<CanonicalAccessSignals> = {};
   let therapistSignals: Partial<CanonicalAccessSignals> = {};
   if (learnerParentId !== undefined) {
-    const [teacherRow] = await db
+    const teacherRows = await db
       .select()
       .from(teacherAssessments)
       .where(and(eq(teacherAssessments.learnerId, learnerId), isNotNull(teacherAssessments.completedAt)))
       .orderBy(desc(teacherAssessments.completedAt))
-      .limit(1);
-    if (teacherRow) {
-      teacherSignals = deriveAccessFromAccommodationList(
+      .limit(10);
+    const seenTeachers = new Set<string>();
+    for (const teacherRow of teacherRows) {
+      const key = teacherRow.submittedBy ?? teacherRow.id;
+      if (seenTeachers.has(key)) continue;
+      seenTeachers.add(key);
+      const sig = deriveAccessFromAccommodationList(
         Array.isArray(teacherRow.accommodations) ? teacherRow.accommodations : [],
+        teacherRow.responses,
       );
       canonicalIds.push(teacherRow.id);
+      if (Object.keys(teacherSignals).length === 0) {
+        teacherSignals = sig;
+      } else {
+        extraTiers.push({ source: "teacher", signals: sig });
+      }
     }
-    const [therapistRow] = await db
+
+    const therapistRows = await db
       .select()
       .from(therapistAssessments)
       .where(
         and(eq(therapistAssessments.learnerId, learnerId), isNotNull(therapistAssessments.completedAt)),
       )
       .orderBy(desc(therapistAssessments.completedAt))
-      .limit(1);
-    if (therapistRow) {
-      therapistSignals = deriveAccessFromAccommodationList(
-        Array.isArray(therapistRow.recommendedAccommodations)
-          ? therapistRow.recommendedAccommodations
-          : [],
+      .limit(10);
+    // Keep latest completed row per (discipline, submittedBy) so an OT submission
+    // never overwrites an SLP's AAC/communication recommendations.
+    const seenTherapists = new Set<string>();
+    for (const therapistRow of therapistRows) {
+      const key = `${therapistRow.therapyDiscipline ?? "any"}:${therapistRow.submittedBy ?? therapistRow.id}`;
+      if (seenTherapists.has(key)) continue;
+      seenTherapists.add(key);
+      const sig = deriveAccessFromAccommodationList(
+        [
+          ...(Array.isArray(therapistRow.recommendedAccommodations)
+            ? therapistRow.recommendedAccommodations
+            : []),
+          ...(Array.isArray(therapistRow.regulationStrategies)
+            ? therapistRow.regulationStrategies
+            : []),
+          ...(therapistRow.communicationNotes ? [therapistRow.communicationNotes] : []),
+        ],
+        therapistRow.responses,
       );
       canonicalIds.push(therapistRow.id);
+      if (Object.keys(therapistSignals).length === 0) {
+        therapistSignals = sig;
+      } else {
+        extraTiers.push({ source: "therapist", signals: sig });
+      }
     }
   }
 
@@ -458,9 +640,13 @@ export async function loadBaselineAccessContext(
       signals: revisionRow ? fromRevision : {},
     },
     { source: "primary_parent", signals: primaryParentSignals },
+    ...extraTiers.filter((t) => t.source === "primary_parent"),
     { source: "teacher", signals: teacherSignals },
+    ...extraTiers.filter((t) => t.source === "teacher"),
     { source: "therapist", signals: therapistSignals },
+    ...extraTiers.filter((t) => t.source === "therapist"),
     { source: "caregiver", signals: caregiverSignals },
+    ...extraTiers.filter((t) => t.source === "caregiver"),
   ]);
 
   return {

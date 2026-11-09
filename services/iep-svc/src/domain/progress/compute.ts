@@ -319,13 +319,15 @@ export function computeGoalProgress(input: ComputeInput): ProgressComputation {
   const trace = (status: GoalProgressStatus, extra?: Partial<ProgressComputation>) =>
     finalize(input, status, fired, extra);
 
-  // Exactly-linked inclusion: matching plan id + version, not excluded, and
-  // inside the plan's effective period. Anything else is visible but inert.
+  // Exactly-linked inclusion: matching plan id + version, inside the plan's
+  // effective period, and observed on or before `asOf` (IEP-04: future
+  // observations must never contaminate historical progress calculations).
   const linked = input.observations.filter(
     (o) =>
       o.measurementPlanId === plan.id &&
       o.measurementPlanVersion === plan.planVersion &&
-      inEffectivePeriod(plan, o.observedAt),
+      inEffectivePeriod(plan, o.observedAt) &&
+      onOrBeforeAsOf(o.observedAt, asOfMs),
   );
   const excludedRows = linked.filter((o) => o.excluded);
   const included = linked.filter((o) => !o.excluded);
@@ -400,6 +402,13 @@ export function computeGoalProgress(input: ComputeInput): ProgressComputation {
   return trace(evaluator(ctx), base);
 }
 
+function onOrBeforeAsOf(observedAt: string, asOfMs: number): boolean {
+  const t = Date.parse(observedAt);
+  if (!Number.isFinite(t)) return false;
+  if (!Number.isFinite(asOfMs)) return true;
+  return t <= asOfMs;
+}
+
 function inEffectivePeriod(plan: IepGoalMeasurementPlan, observedAt: string): boolean {
   const t = Date.parse(observedAt);
   if (!Number.isFinite(t)) return false;
@@ -439,7 +448,7 @@ function maintenanceStatus(
   const interval = plan.maintenanceIntervalDays;
   if (!interval) return null;
   const cutoff = asOfMs - interval * 24 * 3600 * 1000;
-  const recent = independent.filter((p) => p.t >= cutoff);
+  const recent = independent.filter((p) => p.t >= cutoff && (!Number.isFinite(asOfMs) || p.t <= asOfMs));
   if (recent.length === 0) {
     fired.push("maintenance-window-empty");
     return "monitor";

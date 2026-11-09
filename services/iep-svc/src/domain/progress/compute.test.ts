@@ -277,3 +277,113 @@ describe("slopePerWeek", () => {
     expect(slopePerWeek([{ t: 1, v: 1, id: "a" }])).toBeNull();
   });
 });
+
+import { isSnapshotReusable } from "../../routes/progress.js";
+import { isCompatibleMasteryMeasurement } from "../../lib/evidence-ingestion.js";
+
+describe("IEP-04 / IEP-05 / IEP-10 regression invariants", () => {
+  it("IEP-04: excludes observations recorded after historical asOf cutoff", () => {
+    const pastRows = [
+      obs("2026-09-08T10:00:00Z", 48),
+      obs("2026-09-15T10:00:00Z", 50),
+      obs("2026-09-22T10:00:00Z", 52),
+      obs("2026-09-29T10:00:00Z", 53),
+    ];
+    const futureRows = [
+      obs("2026-10-15T10:00:00Z", 92),
+      obs("2026-10-22T10:00:00Z", 95),
+      obs("2026-10-29T10:00:00Z", 98),
+    ];
+    const historicalAsOf = "2026-10-01T00:00:00.000Z";
+    const rHistorical = computeGoalProgress({
+      plan: plan(),
+      observations: [...pastRows, ...futureRows],
+      asOf: historicalAsOf,
+    });
+    const rBaselineOnly = computeGoalProgress({
+      plan: plan(),
+      observations: pastRows,
+      asOf: historicalAsOf,
+    });
+
+    expect(rHistorical.observationCount).toBe(4);
+    expect(rHistorical.includedObservationIds).toEqual(rBaselineOnly.includedObservationIds);
+    expect(rHistorical.currentLevel).toEqual(rBaselineOnly.currentLevel);
+    expect(rHistorical.status).toBe(rBaselineOnly.status);
+  });
+
+  it("IEP-05: isSnapshotReusable rejects reuse when an observation is corrected at the same timestamp", () => {
+    const original = [
+      obs("2026-09-08T10:00:00Z", 48, { id: "obs-a" }),
+      obs("2026-09-15T10:00:00Z", 50, { id: "obs-b" }),
+      obs("2026-09-22T10:00:00Z", 52, { id: "obs-c" }),
+      obs("2026-09-29T10:00:00Z", 55, { id: "obs-d" }),
+    ];
+    const asOf = "2026-10-01T00:00:00.000Z";
+    const firstComp = computeGoalProgress({ plan: plan(), observations: original, asOf });
+    const storedSnapshot = {
+      id: "snap-1",
+      measurementPlanId: PLAN_ID,
+      measurementPlanVersion: 1,
+      status: firstComp.status,
+      observationCount: firstComp.observationCount,
+      currentLevel: firstComp.currentLevel,
+      trend: firstComp.trend,
+      expectedValueNow: firstComp.expectedValueNow ?? null,
+      includedObservationIds: firstComp.includedObservationIds,
+      excludedObservationIds: firstComp.excludedObservationIds,
+      dataFreshAsOf: new Date(firstComp.dataFreshAsOf),
+    } as any;
+
+    expect(isSnapshotReusable(storedSnapshot, PLAN_ID, 1, firstComp, asOf)).toBe(true);
+
+    // Correct obs-d at the exact same timestamp (55 -> 56), keeping status & count identical:
+    const corrected = [
+      original[0]!,
+      original[1]!,
+      original[2]!,
+      obs("2026-09-29T10:00:00Z", 55, {
+        id: "obs-d",
+        excluded: { reason: "superseded_by_correction", by: "u1", at: "2026-09-30T00:00:00Z" },
+      }),
+      obs("2026-09-29T10:00:00Z", 56, { id: "obs-d-corrected" }),
+    ];
+    const secondComp = computeGoalProgress({ plan: plan(), observations: corrected, asOf });
+    expect(secondComp.observationCount).toBe(firstComp.observationCount);
+    expect(secondComp.status).toBe(firstComp.status);
+    expect(isSnapshotReusable(storedSnapshot, PLAN_ID, 1, secondComp, asOf)).toBe(false);
+  });
+
+  it("IEP-10: isCompatibleMasteryMeasurement blocks 0..1 probabilities from percent/wcpm/frequency goals", () => {
+    expect(
+      isCompatibleMasteryMeasurement(
+        { sourceKind: "mastery_evidence", measurementScale: "probability_0_1", measurementUnit: "mastery_probability" },
+        { unit: "%" },
+      ),
+    ).toBe(false);
+    expect(
+      isCompatibleMasteryMeasurement(
+        { sourceKind: "mastery_evidence", measurementScale: "probability_0_1", measurementUnit: "mastery_probability" },
+        { unit: "wcpm" },
+      ),
+    ).toBe(false);
+    expect(
+      isCompatibleMasteryMeasurement(
+        { sourceKind: "mastery_evidence" },
+        { unit: "percent" },
+      ),
+    ).toBe(false);
+    expect(
+      isCompatibleMasteryMeasurement(
+        { sourceKind: "mastery_evidence", measurementScale: "validated_measure", measurementUnit: "percent" },
+        { unit: "percent" },
+      ),
+    ).toBe(true);
+    expect(
+      isCompatibleMasteryMeasurement(
+        { sourceKind: "probe" },
+        { unit: "%" },
+      ),
+    ).toBe(true);
+  });
+});
