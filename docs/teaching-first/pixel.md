@@ -1,9 +1,9 @@
 # PIXEL coding teaching — implemented studios and open scope
 
-**C01, C02, C03, C04 and C06 implemented; nine kinds remain pending.** All 33 rows in
-these families generate schema-checked teaching on both clients: **33 / 124
-mapped rows implemented**. C05 is the next requested kind. Pending topics do not
-receive a generic demo, and existing authored teaching segments are retained.
+**C01–C06 implemented; eight kinds remain pending.** All 40 rows in these families
+generate schema-checked teaching on both clients: **40 / 124 mapped rows
+implemented**. Pending topics do not receive a generic demo, and existing
+authored teaching segments are retained.
 
 ## Source and mapping
 
@@ -21,10 +21,10 @@ classification, hardware fault diagnosis and project artifacts
 need additional models beyond these teaching engines.
 
 Each implemented row identifies a real focus and scenario in `pixel-grid-scenarios.ts`,
-`pixel-event-scenarios.ts`, `pixel-trace-scenarios.ts`, `pixel-debug-scenarios.ts`
-or `pixel-structure-scenarios.ts`.
+`pixel-event-scenarios.ts`, `pixel-trace-scenarios.ts`, `pixel-debug-scenarios.ts`,
+`pixel-structure-scenarios.ts` or `pixel-algorithm-scenarios.ts`.
 The other families still use prospective planning specs: their `worked-example`
-scenario does not identify implemented scenario data. The five implemented kinds are
+scenario does not identify implemented scenario data. The six implemented kinds are
 removed from `PENDING_KINDS`; other kinds generate `null`.
 
 | Family | Kind | Mapped rows | Studio implemented (web/native) | Tested teaching cycle |
@@ -33,7 +33,7 @@ removed from `PENDING_KINDS`; other kinds generate `null`.
 | C02 | block_events | 3 | yes / yes | package invariants and web/native guided-flow tests |
 | C03 | text_trace | 6 | yes / yes | package invariants and web/native guided-flow tests |
 | C04 | data_structure | 8 | yes / yes | package invariants and web/native guided-flow tests |
-| C05 | algorithm_trace | 7 | no / no | no |
+| C05 | algorithm_trace | 7 | yes / yes | package invariants and web/native guided-flow tests |
 | C06 | debug_test | 8 | yes / yes | package invariants and web/native guided-flow tests |
 | C07 | module_contract | 10 | no / no | no |
 | C08 | ui_event_flow | 9 | no / no | no |
@@ -234,13 +234,44 @@ or a general storage-system comparison. Linked structures, trees, graphs and
 full structure-selection tradeoffs remain outside this implemented scope.
 Manual browser/device and 390px visual verification remain open.
 
+## C05 implementation and limits
+
+All seven mapped rows have concrete record-card examples: linear search,
+guarded binary search, record sorting, recursion, search comparison and a
+one-turn game strategy. Six fixtures vary keys, labels, lengths and targets.
+The fixed-pass adjacent-pair sort keeps each label with its key and is stable
+on ties. Binary search uses the lower middle index. An explicit input-order
+check rejects unordered keys; deliberately disabling it produces a reproducible
+miss while linear search finds the target, for every counterexample fixture.
+
+Interpreter snapshots derive record order, active indices, candidate windows,
+call/return frames and all counters. Key comparisons, preflight order checks
+and swaps have separate counters. Operations count comparisons, order checks,
+swaps, calls and returns; finishing/stopping annotations add no operation.
+Counters accumulate across typed operations and completed-run summaries expose
+each search separately. These are defined instrumented counts, not CPU timing
+or an asymptotic proof.
+
+Recursive sum has an explicit empty-suffix base case, visible stack growth and
+unwinding. Without it the bounded engine stops without returning an answer,
+not an invented zero. The card game's greedy strategy maximizes immediate
+reward; a separate two-turn run provides a counterexample to general optimality.
+This is not adversarial game search or a full game-playing service.
+
+Task states expose input records, algorithm data and counting rules, but no
+future trace, output, run summary or nonzero counters. Schema checks reject
+tampered counts, windows, frames, indices and results. All eight focus flows
+have web/native tests; coverage/copy lint/reviewed dump now cover 40 topics.
+New chrome is translated in all 20 catalogs. Graph algorithms, dynamic
+programming, general minimax and formal complexity/correctness arguments remain
+outside this implementation. Manual browser/device verification remains open.
+
 ## Open frontend work outside the implemented kinds
 
 Owner: **PIXEL frontend implementation**; these are unfinished work, not external
 blockers.
 
-1. Author concrete schemas and row-specific generators for C05 and C07–C14.
-   The next requested kind is C05.
+1. Author concrete schemas and row-specific generators for C07–C14.
 2. Prefer real structured lesson content when an explicit supported contract exists;
    `structuredPixelSpec` currently returns `null`.
 3. Register remaining schemas and remove a pending kind only when both clients
@@ -309,6 +340,6 @@ git diff --check
 ```
 
 Package checks cover catalogue integrity, pending fallback, interpreter behavior,
-schema invariants and C01/C02/C03/C04/C06 generation/avoidance/copy. Component tests cover
-all five kinds and their full unscored cycles for twenty-seven focuses. No app-root, browser,
+schema invariants and C01–C06 generation/avoidance/copy. Component tests cover
+all six kinds and their full unscored cycles for thirty-five focuses. No app-root, browser,
 iOS/Android visual, service journey or live-content qualification is claimed.

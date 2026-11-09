@@ -10,10 +10,12 @@ import { blockEventsModelSchema } from "../../src/teaching/domains/pixel-event-m
 import { textTraceModelSchema } from "../../src/teaching/domains/pixel-trace-model.js";
 import { debugTestModelSchema } from "../../src/teaching/domains/pixel-debug-model.js";
 import { dataStructureModelSchema } from "../../src/teaching/domains/pixel-structure-model.js";
+import { algorithmTraceModelSchema } from "../../src/teaching/domains/pixel-algorithm-model.js";
 import { EVENT_SCENARIOS } from "../../src/teaching/domains/pixel-event-scenarios.js";
 import { TRACE_SCENARIOS } from "../../src/teaching/domains/pixel-trace-scenarios.js";
 import { DEBUG_SCENARIOS } from "../../src/teaching/domains/pixel-debug-scenarios.js";
 import { STRUCTURE_SCENARIOS } from "../../src/teaching/domains/pixel-structure-scenarios.js";
+import { ALGORITHM_SCENARIOS } from "../../src/teaching/domains/pixel-algorithm-scenarios.js";
 import { scenariosForGridFocus, type GridFocus } from "../../src/teaching/domains/pixel-grid-scenarios.js";
 
 const catalogue = JSON.parse(readFileSync(new URL("../../../skill-graphs/data/catalogue.generated.json", import.meta.url), "utf8")) as {
@@ -76,6 +78,9 @@ describe("pixel catalogue crosswalk", () => {
         } else if (row.kind === "data_structure") {
           expect(STRUCTURE_SCENARIOS.some(s => s.id === row.spec.scenario)).toBe(true);
           expect(dataStructureModelSchema.safeParse(segment?.model).success, row.skillId).toBe(true);
+        } else if (row.kind === "algorithm_trace") {
+          expect(ALGORITHM_SCENARIOS.some(s => s.id === row.spec.scenario)).toBe(true);
+          expect(algorithmTraceModelSchema.safeParse(segment?.model).success, row.skillId).toBe(true);
         } else {
           expect(row.kind).toBe("block_events");
           expect(EVENT_SCENARIOS.some(s => s.id === row.spec.scenario)).toBe(true);
@@ -83,7 +88,7 @@ describe("pixel catalogue crosswalk", () => {
         }
       }
     }
-    expect(rows.filter(row => !PENDING_KINDS.includes(row.kind))).toHaveLength(33);
+    expect(rows.filter(row => !PENDING_KINDS.includes(row.kind))).toHaveLength(40);
   });
   it("resolves case-insensitive canonical and universe ids, preferring canonical matches", () => {
     for (const row of PIXEL_TOPIC_MAP) expect(resolvePixelTopic([row.skillId.toUpperCase()])?.skillId).toBe(row.skillId);

@@ -35,7 +35,7 @@ function render(focus: GridFocus = "follow-cards", cursorKey?: string, interestS
 afterEach(() => { act(() => root?.unmount()); host?.remove(); sessionStorage.clear(); });
 describe("pixel command grid studio", () => {
   it.each(GRID_FOCUSES)("%s renders and completes an unscored guided, claim, reteach and fresh cycle", focus => {
-    expect(pixelTeachingDomain.kinds).toEqual(["command_grid", "block_events", "text_trace", "debug_test", "data_structure"]);
+    expect(pixelTeachingDomain.kinds).toEqual(["command_grid", "block_events", "text_trace", "debug_test", "data_structure", "algorithm_trace"]);
     const { model, props } = render(focus);
     expect(q("pixel-state")).not.toBeNull();
     expect(q("pixel-robot")).not.toBeNull();
