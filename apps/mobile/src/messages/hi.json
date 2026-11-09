@@ -1089,6 +1089,12 @@
           "eventTrace": "घटनाओं और चरों का रिकॉर्ड",
           "event": "घटना",
           "console": "आउटपुट कंसोल",
+          "program": "प्रोग्राम",
+          "inputConsole": "इनपुट कंसोल",
+          "debugger": "कदम दर कदम डिबगर",
+          "previousInstruction": "पिछला निर्देश",
+          "nextInstruction": "अगला निर्देश",
+          "currentLine": "पंक्ति {line} चल चुकी है",
           "currentBlock": "अभी का ब्लॉक: {line}"
         },
         "forge": {},

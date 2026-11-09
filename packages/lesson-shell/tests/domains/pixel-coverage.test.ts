@@ -7,7 +7,9 @@ import { isRenderableTeachingSegment } from "../../src/teaching-segment.js";
 import type { Lesson } from "../../src/types.js";
 import { commandGridModelSchema } from "../../src/teaching/domains/pixel-grid-model.js";
 import { blockEventsModelSchema } from "../../src/teaching/domains/pixel-event-model.js";
+import { textTraceModelSchema } from "../../src/teaching/domains/pixel-trace-model.js";
 import { EVENT_SCENARIOS } from "../../src/teaching/domains/pixel-event-scenarios.js";
+import { TRACE_SCENARIOS } from "../../src/teaching/domains/pixel-trace-scenarios.js";
 import { scenariosForGridFocus, type GridFocus } from "../../src/teaching/domains/pixel-grid-scenarios.js";
 
 const catalogue = JSON.parse(readFileSync(new URL("../../../skill-graphs/data/catalogue.generated.json", import.meta.url), "utf8")) as {
@@ -61,6 +63,9 @@ describe("pixel catalogue crosswalk", () => {
         if (row.kind === "command_grid") {
           expect(scenariosForGridFocus(row.spec.focus as GridFocus).some(s => s.id === row.spec.scenario)).toBe(true);
           expect(commandGridModelSchema.safeParse(segment?.model).success, row.skillId).toBe(true);
+        } else if (row.kind === "text_trace") {
+          expect(TRACE_SCENARIOS.some(s => s.id === row.spec.scenario)).toBe(true);
+          expect(textTraceModelSchema.safeParse(segment?.model).success, row.skillId).toBe(true);
         } else {
           expect(row.kind).toBe("block_events");
           expect(EVENT_SCENARIOS.some(s => s.id === row.spec.scenario)).toBe(true);
@@ -68,7 +73,7 @@ describe("pixel catalogue crosswalk", () => {
         }
       }
     }
-    expect(rows.filter(row => !PENDING_KINDS.includes(row.kind))).toHaveLength(11);
+    expect(rows.filter(row => !PENDING_KINDS.includes(row.kind))).toHaveLength(17);
   });
   it("resolves case-insensitive canonical and universe ids, preferring canonical matches", () => {
     for (const row of PIXEL_TOPIC_MAP) expect(resolvePixelTopic([row.skillId.toUpperCase()])?.skillId).toBe(row.skillId);

@@ -6,6 +6,7 @@ import { speak } from "@mobile/speak";
 import type { TeachingStudioNativeProps } from "../../../TeachingStudioNative";
 import { PixelStateView, type PixelDisplayModel, type PixelState } from "./PixelStateView";
 import { PixelEventStateView, type PixelEventState } from "./PixelEventStateView";
+import { PixelTraceStateView, type PixelTraceState } from "./PixelTraceStateView";
 
 type Stage = "model" | "guided" | "misconception" | "reteach" | "fresh" | "done";
 interface Cursor { stage: Stage; beat: number; plain: boolean; segmentId: string }
@@ -15,7 +16,7 @@ export function PixelStudioNative(props: TeachingStudioNativeProps) {
 }
 function CommandGridStudioNative({ segment, tutorName, interestSlug, large, awaitingNext, cursorKey, onDone }: TeachingStudioNativeProps) {
   const t = useTranslations("learner.lesson.teaching"), s = useTranslations("learner.lesson.teaching.domains.pixel");
-  const model = segment.model as unknown as PixelDisplayModel<PixelState | PixelEventState>;
+  const model = segment.model as unknown as PixelDisplayModel<PixelState | PixelEventState | PixelTraceState>;
   const [cursor, setCursor] = React.useState<Cursor>(() => {
     const saved = cursorKey ? cursors.get(cursorKey) : undefined;
     return saved?.segmentId === segment.segmentId ? saved : { stage: "model", beat: 0, plain: false, segmentId: segment.segmentId };
@@ -25,7 +26,7 @@ function CommandGridStudioNative({ segment, tutorName, interestSlug, large, awai
   const done = React.useRef(false);
   const variant = model.themes?.find(v => v.variant === interestSlug && v.variant !== "plain"), theme = cursor.plain ? undefined : variant;
   const realize = (text: string) => Object.entries(theme?.nouns ?? {}).reduce((out, [from, to]) => out.split(from).join(to), text);
-  const stateView = (state: PixelState | PixelEventState) => "world" in state ? <PixelEventStateView state={state} large={large} /> : <PixelStateView state={state} large={large} />;
+  const stateView = (state: PixelState | PixelEventState | PixelTraceState) => "language" in state ? <PixelTraceStateView state={state} large={large} /> : "world" in state ? <PixelEventStateView state={state} large={large} /> : <PixelStateView state={state} large={large} />;
   const body = [styles.body, large && styles.large];
   const move = (stage: Stage, beat = 0) => { setCursor(c => ({ ...c, stage, beat })); setPick(null); setClaim(null); setPlaying(false); };
   const beats = cursor.stage === "reteach" ? model.misconception.reteach : model.beats;

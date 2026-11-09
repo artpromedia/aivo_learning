@@ -3693,6 +3693,12 @@
             "eventTrace": "Trace des événements et variables",
             "event": "Événement",
             "console": "Sorties du programme",
+            "program": "Programme",
+            "inputConsole": "Entrées du programme",
+            "debugger": "Débogueur pas à pas",
+            "previousInstruction": "Instruction précédente",
+            "nextInstruction": "Instruction suivante",
+            "currentLine": "La ligne {line} a été exécutée",
             "currentBlock": "Bloc en cours : {line}"
           },
           "forge": {},

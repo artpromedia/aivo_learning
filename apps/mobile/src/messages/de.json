@@ -1089,6 +1089,12 @@
           "eventTrace": "Ereignis- und Variablenprotokoll",
           "event": "Ereignis",
           "console": "Ausgabekonsole",
+          "program": "Programm",
+          "inputConsole": "Eingabekonsole",
+          "debugger": "Schrittweiser Debugger",
+          "previousInstruction": "Vorherige Anweisung",
+          "nextInstruction": "Nächste Anweisung",
+          "currentLine": "Zeile {line} wurde ausgeführt",
           "currentBlock": "Aktueller Baustein: {line}"
         },
         "forge": {},

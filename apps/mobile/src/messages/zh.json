@@ -1089,6 +1089,12 @@
           "eventTrace": "事件和变量记录",
           "event": "事件",
           "console": "输出控制台",
+          "program": "程序",
+          "inputConsole": "输入控制台",
+          "debugger": "单步调试器",
+          "previousInstruction": "上一条指令",
+          "nextInstruction": "下一条指令",
+          "currentLine": "已运行第{line}行",
           "currentBlock": "当前积木：{line}"
         },
         "forge": {},

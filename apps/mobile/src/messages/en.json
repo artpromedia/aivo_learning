@@ -1089,6 +1089,12 @@
           "eventTrace": "Event and variable trace",
           "event": "Event",
           "console": "Output console",
+          "program": "Program",
+          "inputConsole": "Input console",
+          "debugger": "Step debugger",
+          "previousInstruction": "Previous instruction",
+          "nextInstruction": "Next instruction",
+          "currentLine": "Line {line} has run",
           "currentBlock": "Current block: {line}"
         },
         "forge": {},

@@ -1,7 +1,7 @@
 # PIXEL coding teaching — command-grid checkpoint
 
-**C01 and C02 implemented; the remaining twelve kinds are pending.** All eight
-C01 rows and all three C02 rows generate schema-checked teaching on both clients.
+**C01, C02 and C03 implemented; eleven kinds remain pending.** All eight C01,
+three C02 and six C03 rows generate schema-checked teaching on both clients.
 This is not completion of the original four-kind batch. Pending topics do not
 receive a generic demo, and existing authored teaching segments are retained.
 
@@ -20,17 +20,17 @@ qualification or completion of the skill's evidence statements. In particular,
 classification, hardware fault diagnosis and project artifacts
 need additional models beyond the four engine primitives here.
 
-Each C01/C02 row identifies a real focus and scenario in `pixel-grid-scenarios.ts`
-or `pixel-event-scenarios.ts`.
+Each implemented row identifies a real focus and scenario in `pixel-grid-scenarios.ts`,
+`pixel-event-scenarios.ts` or `pixel-trace-scenarios.ts`.
 The other families still use prospective planning specs: their `worked-example`
-scenario does not identify implemented scenario data. `command_grid` and `block_events` are
+scenario does not identify implemented scenario data. The three implemented kinds are
 removed from `PENDING_KINDS`; other kinds generate `null`.
 
 | Family | Kind | Mapped rows | Studio implemented (web/native) | Tested teaching cycle |
 | --- | --- | ---: | --- | --- |
 | C01 | command_grid | 8 | yes / yes | package invariants and web/native guided-flow tests |
 | C02 | block_events | 3 | yes / yes | package invariants and web/native guided-flow tests |
-| C03 | text_trace | 6 | no / no | no; text engine unit tests only |
+| C03 | text_trace | 6 | yes / yes | package invariants and web/native guided-flow tests |
 | C04 | data_structure | 8 | no / no | no |
 | C05 | algorithm_trace | 7 | no / no | no |
 | C06 | debug_test | 8 | no / no | no; test engine unit tests only |
@@ -97,7 +97,7 @@ unique beat ids, and themes with a unique plain variant. Each concrete model
 must provide a choice-state safety predicate. Factory tests use a synthetic
 fixture; **they do not qualify actual teaching content**. Each implemented kind
 requires a concrete schema; C01 registers `commandGridModelSchema` and C02
-registers `blockEventsModelSchema`.
+registers `blockEventsModelSchema`. C03 registers `textTraceModelSchema`.
 
 ## C01 implementation and limits
 
@@ -165,11 +165,31 @@ is translated in all 20 catalogs. Visual/device verification is still pending.
 
 ## Open frontend work outside the implemented kinds
 
+### C03 implementation and limits
+
+Six input fixtures back five concrete focuses: memory updates, branch paths,
+text versus number types, nested rules and fixed repeats with conditional
+choices. Programs are typed data in the bounded tiny teaching language. Model
+beats show the line pointer, variable table and I/O consoles; the debugger can
+inspect every already-revealed instruction snapshot, never a future task output.
+Readable sequential source-line labels are derived from the AST listing rather
+than exposing internal branch-path identifiers.
+
+Distractors execute typed counterfactual programs: interpreting assignment as
+comparison, skipping an update, running both branches, or replacing numeric text
+with a number. The schema checks claims against those executions. Reteach shows
+before/after snapshots; fresh tasks change the input and answer. All six rows
+generate deterministically, honor avoidance and join coverage, copy lint and
+the seventeen-topic dump. Five focus flows are tested on each client. New
+debugger chrome has real translations in all 20 catalogs. The teaching-language
+notation and generated teaching scripts remain English; this is not a real-code
+sandbox. Manual visual/device verification remains open.
+
 Owner: **PIXEL frontend implementation**; these are unfinished work, not external
 blockers.
 
-1. Author concrete schemas and row-specific generators for C03–C14. The original
-   batch still needs C03 and C06 completed end-to-end.
+1. Author concrete schemas and row-specific generators for C04–C14. The original
+   batch still needs C06 completed end-to-end.
 2. Prefer real structured lesson content when an explicit supported contract exists;
    `structuredPixelSpec` currently returns `null`.
 3. Register remaining schemas and remove a pending kind only when both clients
@@ -216,6 +236,6 @@ git diff --check
 ```
 
 Package checks cover catalogue integrity, pending fallback, interpreter behavior,
-schema invariants and C01/C02 generation/avoidance/copy. Component tests cover
-both kinds and their full unscored cycles for all ten focuses. No app-root, browser,
+schema invariants and C01/C02/C03 generation/avoidance/copy. Component tests cover
+all three kinds and their full unscored cycles for fifteen focuses. No app-root, browser,
 iOS/Android visual, service journey or live-content qualification is claimed.

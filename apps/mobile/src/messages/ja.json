@@ -1089,6 +1089,12 @@
           "eventTrace": "イベントと変数の記録",
           "event": "イベント",
           "console": "出力の画面",
+          "program": "プログラム",
+          "inputConsole": "入力の画面",
+          "debugger": "ステップデバッガー",
+          "previousInstruction": "前の命令",
+          "nextInstruction": "次の命令",
+          "currentLine": "{line}行目を実行しました",
           "currentBlock": "今のブロック：{line}"
         },
         "forge": {},

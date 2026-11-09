@@ -1089,6 +1089,12 @@
           "eventTrace": "Registro de eventos y variables",
           "event": "Evento",
           "console": "Consola de salida",
+          "program": "Programa",
+          "inputConsole": "Consola de entrada",
+          "debugger": "Depuración paso a paso",
+          "previousInstruction": "Instrucción anterior",
+          "nextInstruction": "Siguiente instrucción",
+          "currentLine": "Se ejecutó la línea {line}",
           "currentBlock": "Bloque actual: {line}"
         },
         "forge": {},

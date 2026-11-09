@@ -3693,6 +3693,12 @@
           "eventTrace": "이벤트와 변수 기록",
           "event": "이벤트",
           "console": "출력 콘솔",
+          "program": "프로그램",
+          "inputConsole": "입력 콘솔",
+          "debugger": "단계별 디버거",
+          "previousInstruction": "이전 명령",
+          "nextInstruction": "다음 명령",
+          "currentLine": "{line}번 줄을 실행했어요",
           "currentBlock": "현재 블록: {line}"
         },
         "forge": {},

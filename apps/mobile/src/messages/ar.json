@@ -1089,6 +1089,12 @@
           "eventTrace": "سجل الأحداث والمتغيرات",
           "event": "حدث",
           "console": "نافذة المخرجات",
+          "program": "البرنامج",
+          "inputConsole": "نافذة المدخلات",
+          "debugger": "منقح خطوة بخطوة",
+          "previousInstruction": "التعليمة السابقة",
+          "nextInstruction": "التعليمة التالية",
+          "currentLine": "نُفّذ السطر {line}",
           "currentBlock": "اللبنة الحالية: {line}"
         },
         "forge": {},
