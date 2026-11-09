@@ -35,10 +35,18 @@ interface FamilyLearner {
  */
 const SYNC_TTL_MS = 60_000;
 const lastSyncAt = new Map<string, number>();
+/**
+ * Per-parent floor between roster fetches, so a loop of scope checks over many
+ * unrelated learners (e.g. a tenant-wide recommendation inbox) costs one fetch,
+ * not one per learner.
+ */
+const ACTOR_MIN_INTERVAL_MS = 5_000;
+const lastActorFetchAt = new Map<string, number>();
 
 /** Test hook: clear the TTL memory between cases. */
 export function resetGuardianScopeSyncTtl(): void {
   lastSyncAt.clear();
+  lastActorFetchAt.clear();
 }
 
 /**
@@ -94,10 +102,14 @@ export async function syncGuardianLearnersFromFamilySvc(
     const base = serviceBaseUrl("family");
     if (!base) return false;
 
+    const now = Date.now();
     const ttlKey = learnerId ? `${actor.id}:${learnerId}` : actor.id;
     const last = lastSyncAt.get(ttlKey);
-    if (last && Date.now() - last < SYNC_TTL_MS) return false;
-    lastSyncAt.set(ttlKey, Date.now());
+    if (last && now - last < SYNC_TTL_MS) return false;
+    const lastActor = lastActorFetchAt.get(actor.id);
+    if (lastActor && now - lastActor < ACTOR_MIN_INTERVAL_MS) return false;
+    lastSyncAt.set(ttlKey, now);
+    lastActorFetchAt.set(actor.id, now);
 
     const { getSession } = await import("@/lib/auth/session");
     const session = await getSession();

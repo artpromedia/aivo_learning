@@ -353,12 +353,27 @@ describe("guardian roster sync TTL", () => {
     const fetchSpy = vi.fn(async () => new Response(JSON.stringify({ learners: roster }), { status: 200 }));
     vi.stubGlobal("fetch", fetchSpy);
 
+    const now = Date.now();
+    const clock = vi.spyOn(Date, "now").mockReturnValue(now);
     expect(await assertCanReadLearner(db, parent, "parent-scope-ttl-other-learner")).toBe(false);
 
+    // The guardian accepts the invite and opens the assessment a few seconds later.
+    clock.mockReturnValue(now + 6_000);
     roster = [{ id: newLearnerId, name: "New Learner" }];
     expect(await assertCanReadLearner(db, parent, newLearnerId)).toBe(true);
     expect((await localLearner(newLearnerId))?.guardianIds).toEqual([parent.id]);
     expect(fetchSpy).toHaveBeenCalledTimes(2);
+  });
+
+  it("a burst of misses across many unrelated learners costs one roster fetch", async () => {
+    process.env[ENV_KEY] = FAMILY_URL;
+    const parent: Actor = { id: "parent-scope-ttl-burst", role: "parent", tenantId: T };
+    const fetchSpy = stubAccessList({ learners: [] });
+
+    for (let i = 0; i < 5; i++) {
+      expect(await assertCanReadLearner(db, parent, `parent-scope-ttl-burst-learner-${i}`)).toBe(false);
+    }
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
   });
 
   it("does not re-fetch the roster for a repeated miss on the same learner within the TTL", async () => {
