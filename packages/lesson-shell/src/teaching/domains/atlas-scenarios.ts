@@ -13,12 +13,12 @@ export function applyAtlasScenario(kind: AtlasModelKind, state: AtlasState, scen
   const s = structuredClone(state);
   if (kind === "atlas_flow_chain" && scenario.chain) {
     const flow = s as AtlasStates["atlas_flow_chain"];
-    flow.nodes.forEach((n, i) => { n.label = scenario.chain![i]!; });
+    flow.nodes.forEach((n, i) => { if (i < 3) n.label = scenario.chain![i]!; });
   }
   if (kind === "atlas_region_compare") {
     const regions = s as AtlasStates["atlas_region_compare"];
     if (scenario.regions) regions.regions.forEach((r, i) => { r.name = scenario.regions![i]!; });
-    if (scenario.attributes) regions.attributes.forEach((a, i) => { a.name = scenario.attributes![i]!; a.unit = "percent"; });
+    if (scenario.attributes) regions.attributes.forEach((a, i) => { if (i < 2) a.name = scenario.attributes![i]!; a.unit = "percent"; });
   }
   if (kind === "atlas_decision_matrix") {
     const decision = s as AtlasStates["atlas_decision_matrix"];

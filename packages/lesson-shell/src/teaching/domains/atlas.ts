@@ -13,6 +13,8 @@ export * from "./atlas-topic-map.js";
 export * from "./atlas-examples.js";
 export * from "./atlas-reasoning.js";
 export * from "./atlas-scenarios.js";
+export * from "./atlas-lessons.js";
+export * from "./atlas-misconceptions.js";
 
 export function atlasScoredAnswerTokens(lesson: Lesson): ReadonlySet<string> {
   const tokens = new Set<string>();

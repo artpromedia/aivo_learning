@@ -1,11 +1,24 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { ATLAS_MODEL_KINDS, ATLAS_TOPIC_MAP, atlasCopy, generateAtlasTeachingSegment, resolveAtlasTopic } from "../../src/teaching/domains/atlas.js";
+import { ATLAS_MODEL_KINDS, ATLAS_TOPIC_MAP, atlasAnswer, atlasCopy, atlasHasBinaryAnswers, generateAtlasTeachingSegment, gridRef, resolveAtlasTopic, type AtlasState } from "../../src/teaching/domains/atlas.js";
 import { isRenderableTeachingSegment } from "../../src/teaching-segment.js";
 
 const catalogue = JSON.parse(readFileSync(new URL("../../../skill-graphs/data/catalogue.generated.json", import.meta.url), "utf8")) as { skills: { id: string; subject: string; universeRefs?: string[] }[] };
 const universe = JSON.parse(readFileSync(new URL("../../../skill-graphs/data/k12-universe/geography.json", import.meta.url), "utf8")) as { entries: { id: string }[] };
 const geography = catalogue.skills.filter(s => s.subject === "geography");
+
+function promptFeatures(state: AtlasState): string[] {
+  if ("features" in state) return state.features.flatMap(f => [f.name, gridRef(f)]);
+  if ("edges" in state) return state.nodes.map(n => n.name);
+  if ("points" in state) return state.points.map(p => p.name);
+  if ("temps" in state) return ["January", "December", String(state.latitude), String(state.dailyTemp)];
+  if ("elevations" in state) return [gridRef(state.start), ...state.profile.map(p => String(p.distanceKm))];
+  if ("cells" in state) return [gridRef(state.cells[0]!), ...state.requiredLayers, ...state.cells.map(c => c.key), String(state.radiusKm)];
+  if ("series" in state) return [...state.series.map(p => String(p.year)), ...state.zones.map(z => z.name), ...state.pyramid.map(p => p.ageBand), ...state.factors.map(f => f.label), String(state.birthRate)];
+  if ("links" in state) return state.nodes.map(n => n.label);
+  if ("regions" in state) return state.regions.map(r => r.name);
+  return [...state.options.map(o => o.name), ...state.criteria.map(c => c.name), ...state.stakeholders.map(r => r.name), String(state.supply)];
+}
 
 describe("Atlas geography catalogue", () => {
   it("accounts for every canonical skill and resolves its universe references", () => {
@@ -38,7 +51,14 @@ describe("Atlas geography catalogue", () => {
   for (const row of ATLAS_TOPIC_MAP.filter(r => r.spec)) it(`copy: ${row.skillId}`, () => {
     const segment = generateAtlasTeachingSegment(row.spec!, { segmentId: "copy" });
     expect(segment, row.skillId).not.toBeNull();
+    const m = segment!.model, kind = row.spec!.kind;
+    const demo = atlasAnswer(kind, m.beats[0]!.state), guided = atlasAnswer(kind, m.guided.state), fresh = atlasAnswer(kind, m.misconception.fresh.state);
+    expect(guided).not.toBe(demo);
+    expect(fresh).not.toBe(guided);
+    if (!atlasHasBinaryAnswers(m.misconception.fresh.state)) expect(fresh).not.toBe(demo);
+    for (const g of [m.guided, m.misconception.fresh]) expect(promptFeatures(g.state).some(f => g.prompt.includes(f)), g.prompt).toBe(true);
     for (const copy of atlasCopy(segment!)) {
+      for (const phrase of ["this model gives", "the result is", "a reader claims", "fits this model", "fit this model", "read the same values as a table"]) expect(copy.toLowerCase()).not.toContain(phrase);
       expect(copy.length).toBeLessThanOrEqual(280);
       expect(copy).not.toMatch(/\bundefined\b|\bNaN\b|[a-z]+_[a-z]+|aivo\.|ATL-\d|atlas_/);
     }

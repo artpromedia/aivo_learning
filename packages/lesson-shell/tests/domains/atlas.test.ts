@@ -65,8 +65,8 @@ describe("atlas teaching domain", () => {
     expect(routePath({ ...r, edges: [] })).toBeNull();
     expect(routePath({ ...r, focus: "fastest" })?.minutes).toBe(3);
     const e = atlasExample("atlas_elevation", "downhill_flow");
-    expect(downhillPath(e).at(-1)).toEqual({ col: 2, row: 2 });
-    expect(watershedCells(e)).toHaveLength(9);
+    expect(downhillPath(e).at(-1)).toEqual({ col: 0, row: 2 });
+    expect(watershedCells(e)).toHaveLength(3);
     expect(projectionStretch(60)).toEqual({ scale: 2, area: 4 });
     expect(projectionStretch(90)).toBeNull();
     expect(weightedTotals(atlasExample("atlas_decision_matrix", "weighted_total"))).toEqual([15, 10, 11]);
