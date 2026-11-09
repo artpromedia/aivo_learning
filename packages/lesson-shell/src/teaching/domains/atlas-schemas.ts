@@ -4,7 +4,13 @@ import { placeSortErrors } from "./atlas-place-sort.js";
 import { gridRangeCandidates, gridPlacement } from "./atlas-positioning.js";
 import { feedbackType } from "./atlas-flow-analysis.js";
 import { coordinateRoute, outsideBoundaryZones } from "./atlas-global-patterns.js";
+import { atlasPresentation } from "./atlas-presentation.js";
+import { atlasInputLabels } from "./atlas-input-labels.js";
 import { ATLAS_MODEL_KINDS, atlasAnswer, atlasStateSchemas, type AtlasModelKind, type AtlasStates, type AtlasFamilyId } from "./atlas-engines.js";
+
+function canonical(value: unknown): string {
+  return JSON.stringify(value, (_key, item: unknown) => item && typeof item === "object" && !Array.isArray(item) ? Object.fromEntries(Object.entries(item).sort(([a], [b]) => a.localeCompare(b))) : item);
+}
 
 export function atlasStateErrors<K extends AtlasModelKind>(kind: K, state: AtlasStates[K]): string[] {
   const errors: string[] = [];
@@ -44,6 +50,7 @@ export type AtlasGuided<S> = { id: string; prompt: string; state: S; choices: { 
 export type AtlasScene<K extends AtlasModelKind = AtlasModelKind> = {
   kind: K; construct: string; family: AtlasFamilyId; beats: AtlasBeat<AtlasStates[K]>[];
   guided: AtlasGuided<AtlasStates[K]>;
+  variants?: { variant: string; label: string; beats: AtlasBeat<AtlasStates[K]>[] }[];
   misconception: { id: string; prompt: string; state: AtlasStates[K]; claim: string; claimHolds: boolean; feedbackYes: string; feedbackNo: string; reteach: AtlasBeat<AtlasStates[K]>[]; fresh: AtlasGuided<AtlasStates[K]> };
 };
 export type AtlasTeachingSegment = { version: "teaching-segment/v1"; segmentId: string; domain: "geography"; path?: string; model: AtlasScene };
@@ -57,7 +64,7 @@ export function atlasHasBinaryAnswers(state: AtlasStates[AtlasModelKind]): boole
     || state.focus === "position_words" && "positionRelation" in state && ["next_to", "between"].includes(state.positionRelation ?? "");
 }
 export function atlasStateIdentity(state: AtlasStates[AtlasModelKind]): string {
-  const { view: _view, inputLabels: _labels, ...data } = state;
+  const { view: _view, inputLabels: _labels, presentation: _presentation, ...data } = state;
   return JSON.stringify(data);
 }
 
@@ -65,13 +72,21 @@ export function atlasSceneSchemaForKind<K extends AtlasModelKind>(kind: K): z.Zo
   const baseState: z.ZodTypeAny = atlasStateSchemas[kind];
   const state = baseState.superRefine((s, ctx) => {
     for (const message of atlasStateErrors(kind, s as AtlasStates[K])) ctx.addIssue({ code: "custom", message });
+    try {
+      if (canonical(s.presentation) !== canonical(atlasPresentation(kind, s))) ctx.addIssue({ code: "custom", message: "Presentation must match engine-derived facts" });
+      if (canonical(s.inputLabels) !== canonical([...atlasInputLabels(kind, s), ...(s.contextNotes ?? [])])) ctx.addIssue({ code: "custom", message: "Input labels must match source facts" });
+    }
+    catch { ctx.addIssue({ code: "custom", message: "Invalid presentation source" }); }
   });
   const copy = z.string().min(1).max(280);
   const beat = z.object({ id: z.string().min(1).max(40), caption: copy, why: copy.optional(), state }).strict();
   const guided = z.object({ id: z.string().min(1).max(40), prompt: copy, state, choices: z.array(z.object({ label: z.string().min(1).max(120) }).strict()).length(3), correct: z.number().int().min(0).max(2), hints: z.array(copy).max(3), right: copy }).strict();
-  return z.object({ kind: z.literal(kind), construct: z.string().min(1).max(60), family: z.enum(["ATL-01", "ATL-02", "ATL-03", "ATL-04", "ATL-05", "ATL-06", "ATL-07", "ATL-08", "ATL-09", "ATL-10", "ATL-11"]), beats: z.array(beat).min(4).max(6), guided, misconception: z.object({ id: z.string().min(1).max(40), prompt: copy, state, claim: z.string().min(1).max(120), claimHolds: z.boolean(), feedbackYes: copy, feedbackNo: copy, reteach: z.array(beat).min(1).max(4), fresh: guided }).strict() }).strict().superRefine((value, ctx) => {
+  return z.object({ kind: z.literal(kind), construct: z.string().min(1).max(60), family: z.enum(["ATL-01", "ATL-02", "ATL-03", "ATL-04", "ATL-05", "ATL-06", "ATL-07", "ATL-08", "ATL-09", "ATL-10", "ATL-11"]), beats: z.array(beat).min(4).max(6), variants: z.array(z.object({ variant: z.string().min(1).max(60), label: z.string().min(1).max(60), beats: z.array(beat).min(4).max(6) }).strict()).max(8).optional(), guided, misconception: z.object({ id: z.string().min(1).max(40), prompt: copy, state, claim: z.string().min(1).max(120), claimHolds: z.boolean(), feedbackYes: copy, feedbackNo: copy, reteach: z.array(beat).min(1).max(4), fresh: guided }).strict() }).strict().superRefine((value, ctx) => {
     const scene = value as AtlasScene<K>;
     const fail = (message: string) => ctx.addIssue({ code: "custom", message });
+    if (new Set(scene.variants?.map(v => v.variant)).size !== (scene.variants?.length ?? 0)) fail("Variant names must be unique");
+    if (scene.variants?.some(v => v.variant === "plain" || v.beats.length !== scene.beats.length)) fail("Variants use distinct names and the same beat count as plain");
+    for (const variant of scene.variants ?? []) if (variant.beats.some((b, i) => atlasStateIdentity(b.state) !== atlasStateIdentity(scene.beats[i]?.state ?? scene.beats[0]!.state))) fail("Variants preserve the same geographic inputs");
     const ids = [...scene.beats, ...scene.misconception.reteach].map(b => b.id);
     if (new Set(ids).size !== ids.length) fail("Beat ids must be unique");
     if (!scene.beats.some(b => b.why)) fail("A key beat must explain why");

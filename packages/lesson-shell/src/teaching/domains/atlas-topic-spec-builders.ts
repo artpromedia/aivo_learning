@@ -10,7 +10,8 @@ export function atlasTopic<K extends AtlasModelKind>(kind: K, focus: AtlasStates
 export const sortTopic = (focus: AtlasPlaceSortState["focus"], family: AtlasFamilyId, title: string, context: string) => atlasTopic("atlas_place_sort", focus, family, title, context);
 
 type Value = string | number | boolean;
-type FactCard = [name: string, description: string, value: Value];
+export type AtlasCardCopy = Pick<AtlasPlaceSortState["cards"][number], "intro" | "conclusion" | "belief">;
+type FactCard = [name: string, description: string, value: Value, copy?: AtlasCardCopy];
 export function atlasSequence(focus: AtlasPlaceSortState["focus"], family: AtlasFamilyId, title: string, rule: string, why: string, question: string, sets: [string, string][][], source?: string): AtlasTopicSpec {
   if (sets.length !== 3) throw new Error("Sequence authoring needs three examples");
   const states = sets.map((cards): AtlasStates["atlas_place_sort"] => ({ focus, setting: title.slice(0, 60), question, why, target: "card1", rule: { mode: "sequence", explanation: rule, orderKey: "order" }, cards: cards.map(([label, description], i) => ({ id: `card${i + 1}`, label, description, attributes: { order: i + 1 } })), ...(source ? { source } : {}) })) as [AtlasStates["atlas_place_sort"], AtlasStates["atlas_place_sort"], AtlasStates["atlas_place_sort"]];
@@ -20,7 +21,7 @@ export function atlasFactSort(focus: AtlasPlaceSortState["focus"], family: Atlas
   const state: AtlasStates["atlas_place_sort"] = {
     focus, setting: title.slice(0, 60), why, ...(question ? { question } : {}),
     rule: { mode: "classify", explanation: context, categories: groups.map(([label, equals]) => ({ label, attribute, equals })) },
-    cards: cards.map(([label, description, value], i) => ({ id: `card${i + 1}`, label, description, attributes: { [attribute]: value }, colour: (["blue", "green", "red"] as const)[i % 3]!, size: (["large", "small", "medium"] as const)[i % 3]! })),
+    cards: cards.map(([label, description, value, copy], i) => ({ id: `card${i + 1}`, label, description, ...copy, attributes: { [attribute]: value }, colour: (["blue", "green", "red"] as const)[i % 3]!, size: (["large", "small", "medium"] as const)[i % 3]! })),
     target: "card1", ...(source ? { source } : {}),
   };
   const targets = [0];

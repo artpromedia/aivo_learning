@@ -5,6 +5,7 @@ import { extentHemispheres } from "./atlas-public-geography.js";
 import { feedbackType } from "./atlas-flow-analysis.js";
 import { coordinateRoute, outsideBoundaryZones } from "./atlas-global-patterns.js";
 import { highestRoute } from "./atlas-elevation-routes.js";
+import { atlasPresentationSchema } from "./atlas-presentation-schema.js";
 
 const text = z.string().min(1).max(60);
 const num = z.number().finite();
@@ -35,7 +36,7 @@ const baseStateSchemas = {
  * rather than reusing the map/chart canvas. Omitted view means the map/chart. */
 export type AtlasView = "map" | "table" | "steps";
 function withView<T extends z.ZodRawShape>(schema: z.ZodObject<T, "strict">) {
-  return schema.extend({ view: z.enum(["map", "table", "steps"]).optional(), inputLabels: z.array(z.string().min(1).max(500)).max(500).optional(), contextNotes: z.array(z.string().min(1).max(250)).max(10).optional() });
+  return schema.extend({ view: z.enum(["map", "table", "steps"]).optional(), presentation: atlasPresentationSchema.optional(), inputLabels: z.array(z.string().min(1).max(500)).max(500).optional(), contextNotes: z.array(z.string().min(1).max(250)).max(10).optional() });
 }
 export const atlasStateSchemas = {
   atlas_place_sort: withView(baseStateSchemas.atlas_place_sort),

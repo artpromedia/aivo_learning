@@ -17,7 +17,12 @@ export function atlasLessonCopy(kind: AtlasModelKind, state: AtlasState): AtlasL
       if (s.rule.mode === "sequence") {
         const ordered = orderAtlasCards(s);
         return make(placeSortQuestion(s), s.focus === "public_geography" ? "Underline 'contains' on each card. Compare the named areas, not their screen positions." : `Compare the time or step clues on each card. Start with the earliest required event.`, s.why,
-          [`Look at ${s.cards.map(c => c.label).join(", ")}.`, s.rule.explanation, ordered.map(c => `${c.label}: ${c.attributes[s.rule.mode === "sequence" ? s.rule.orderKey : ""]}`).join("; ") + ".", `Follow this order: ${answer}.`], ordered.map(c => `${c.attributes[s.rule.mode === "sequence" ? s.rule.orderKey : ""]} | ${c.label}`));
+          [["PRE_K", "K", "1", "2"].includes(s.grade ?? "") ? `Look at ${s.cards.map(c => c.label).join(", ")}.` : "Follow the supplied events and their dependencies.", s.rule.explanation, ordered.map(c => `${c.label}: ${c.attributes[s.rule.mode === "sequence" ? s.rule.orderKey : ""]}`).join("; ") + ".", `Follow this order: ${answer}.`], ordered.map(c => `${c.attributes[s.rule.mode === "sequence" ? s.rule.orderKey : ""]} | ${c.label}`));
+      }
+      if (!["PRE_K", "K", "1", "2"].includes(s.grade ?? "")) {
+        const intro = card.intro ?? `Consider this evidence: ${card.description}`;
+        const conclusion = card.conclusion ?? `This evidence supports the interpretation “${answer}”.`;
+        return make(placeSortQuestion(s), `Check the evidence on ${card.label} against the stated rule.`, s.why, [intro, s.rule.explanation, card.description, conclusion], s.cards.map(c => `${c.label} | ${c.description}`));
       }
       return make(placeSortQuestion(s), `Read the clue on ${card.label}. Compare it with the stated category definitions.`, s.why,
         [`Look at ${card.label}.`, s.rule.explanation, card.description, `${card.label} goes with ${answer}.`], s.cards.map(c => `${c.label} | ${c.description} | ${classifyAtlasCard(s, c)}`));

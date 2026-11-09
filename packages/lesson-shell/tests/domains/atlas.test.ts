@@ -50,7 +50,7 @@ describe("atlas teaching domain", () => {
       const token = s.model.guided.choices[s.model.guided.correct]!.label;
       const safe = generateAtlasTeachingSegment(spec, { segmentId: "safe", avoid: new Set([token]) });
       if (safe) expect(JSON.stringify({ beats: safe.model.beats, guided: safe.model.guided }).toLowerCase()).not.toContain(token.toLowerCase());
-      expect(generateAtlasTeachingSegment(spec, { segmentId: "safe", avoid: new Set(["Look at"]) })).toBeNull();
+      expect(generateAtlasTeachingSegment(spec, { segmentId: "safe", avoid: new Set([s.path!]) })).toBeNull();
     });
   });
 

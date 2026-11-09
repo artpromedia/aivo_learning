@@ -18,14 +18,21 @@ export function two_groups_one_detail(): AtlasDistractor {
   return { misconceptionId: "two_groups_one_detail", label: "both groups", reasoning: "Any small matching detail is enough to put the whole card in both groups." };
 }
 export function reverse_time(s: AtlasPlaceSortState): AtlasDistractor {
-  return { misconceptionId: "reverse_time", label: orderAtlasCards(s).reverse().map(c => c.label).join(" → "), reasoning: "The latest event comes first when showing the order in which events happen." };
+  const ordered = orderAtlasCards(s);
+  return { misconceptionId: "reverse_time", label: [...ordered].reverse().map(c => c.label).join(" → "), reasoning: `${ordered.at(-1)!.label} must happen before ${ordered[0]!.label}.` };
 }
 export function sequence_starts_at_second(s: AtlasPlaceSortState): AtlasDistractor {
   const ordered = orderAtlasCards(s);
-  return { misconceptionId: "sequence_starts_at_second", label: [...ordered.slice(1), ordered[0]!].map(c => c.label).join(" → "), reasoning: "The first required event can happen after the steps that depend on it." };
+  return { misconceptionId: "sequence_starts_at_second", label: [...ordered.slice(1), ordered[0]!].map(c => c.label).join(" → "), reasoning: `${ordered[1]!.label} comes before ${ordered[0]!.label} in this supplied sequence.` };
 }
 export function placeSortMisconceptions(s: AtlasPlaceSortState): AtlasDistractor[] {
   if (s.rule.mode === "sequence") return [reverse_time(s), sequence_starts_at_second(s)];
   const card = s.cards.find(c => c.id === s.target)!;
-  return [...(s.focus === "goods_services" && classifyAtlasCard(s, card) === "service" ? [service_as_object(s)] : []), ...(card.colour && new Set(s.cards.map(c => c.colour)).size > 1 ? [sorted_by_colour(s)] : []), ...(card.size && new Set(s.cards.map(c => c.size)).size > 1 ? [sorted_by_size(s)] : []), ...s.rule.categories.map(c => ({ misconceptionId: "setting_is_category", label: c.label, reasoning: `Every card in this setting belongs with ${c.label}, whatever its individual clue.` })), two_groups_one_detail()];
+  const early = ["PRE_K", "K", "1", "2"].includes(s.grade ?? "");
+  const content = s.rule.categories.map(c => {
+    const other = s.cards.find(other => classifyAtlasCard(s, other) === c.label);
+    return { misconceptionId: "evidence_transferred", label: c.label, reasoning: `${card.label} alone proves: ${other?.description ?? c.label}` };
+  });
+  if (card.belief) content.unshift({ misconceptionId: "overgeneralized_evidence", ...card.belief });
+  return [...(s.focus === "goods_services" && classifyAtlasCard(s, card) === "service" ? [service_as_object(s)] : []), ...(early && card.colour && new Set(s.cards.map(c => c.colour)).size > 1 ? [sorted_by_colour(s)] : []), ...(early && card.size && new Set(s.cards.map(c => c.size)).size > 1 ? [sorted_by_size(s)] : []), ...content, two_groups_one_detail()];
 }

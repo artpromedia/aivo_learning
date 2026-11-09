@@ -15,12 +15,16 @@ export const ATLAS_PLACE_SORT_FOCUSES = [
 /** Cards carry observable or sourced attributes. Rules operate on attributes,
  * never on presentation colour, card position or the learner's own location. */
 export const atlasPlaceSortStateSchema = z.object({
+  grade: label.optional(),
   focus: z.enum(ATLAS_PLACE_SORT_FOCUSES),
   setting: label,
   question: z.string().min(1).max(140).optional(),
   why: z.string().min(1).max(200),
   cards: z.array(z.object({
     id: label, label, description: z.string().min(1).max(180),
+    intro: z.string().min(1).max(200).optional(),
+    conclusion: z.string().min(1).max(200).optional(),
+    belief: z.object({ label, reasoning: z.string().min(1).max(240) }).strict().optional(),
     attributes: z.record(attribute),
     colour: z.enum(["red", "blue", "green"]).optional(),
     size: z.enum(["small", "medium", "large"]).optional(),

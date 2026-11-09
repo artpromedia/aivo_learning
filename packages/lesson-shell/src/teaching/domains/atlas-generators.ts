@@ -6,6 +6,7 @@ import { atlasLessonCopy } from "./atlas-lessons.js";
 import { atlasMisconceptions } from "./atlas-misconceptions.js";
 import { atlasInputLabels } from "./atlas-input-labels.js";
 import { orderAtlasCards } from "./atlas-place-sort.js";
+import { atlasPresentation } from "./atlas-presentation.js";
 
 export type AtlasTopicSpec = { [K in AtlasModelKind]: { kind: K; focus: AtlasStates[K]["focus"]; family: AtlasFamilyId; title: string; context: string; grade?: string; scenario?: AtlasScenario; states?: [AtlasStates[K], AtlasStates[K], AtlasStates[K]] } }[AtlasModelKind];
 
@@ -43,7 +44,10 @@ export function atlasStateAnchor(kind: AtlasModelKind, state: AtlasState): strin
   }
 }
 function buildSegment(spec: AtlasTopicSpec, states: [AtlasState, AtlasState, AtlasState], segmentId: string): AtlasTeachingSegment | null {
-  const [demo, guidedState, freshState] = states.map(state => ({ ...state, inputLabels: [...atlasInputLabels(spec.kind, state), ...(state.contextNotes ?? [])] })) as typeof states, copy = atlasLessonCopy(spec.kind, demo);
+  const [demo, guidedState, freshState] = states.map(state => {
+    const source = { ...state, ...(spec.kind === "atlas_place_sort" ? { grade: spec.grade ?? "12" } : {}) };
+    return { ...source, inputLabels: [...atlasInputLabels(spec.kind, source), ...(source.contextNotes ?? [])], presentation: atlasPresentation(spec.kind, source) };
+  }) as typeof states, copy = atlasLessonCopy(spec.kind, demo);
   const guided = (id: string, state: AtlasState): AtlasGuided<AtlasState> | null => {
     const choices = atlasGuidedChoices(spec.kind, state);
     if (!choices) return null;
@@ -69,6 +73,7 @@ function buildSegment(spec: AtlasTopicSpec, states: [AtlasState, AtlasState, Atl
     else alternateCaptions.push(row);
   }
   let claimPrompt = `Sam says, “${wrong.label}. ${wrong.reasoning}” Check ${atlasStateAnchor(spec.kind, demo)}. Do you agree?`;
+  if (spec.kind === "atlas_place_sort" && !["PRE_K", "K", "1", "2"].includes(spec.grade ?? "")) claimPrompt = `Sam says: ${wrong.reasoning} Do you agree?`;
   if (["PRE_K", "K", "1"].includes(spec.grade ?? "")) {
     if (spec.kind === "atlas_place_sort") {
       const s = demo as AtlasStates["atlas_place_sort"], card = s.cards.find(c => c.id === s.target)!;
