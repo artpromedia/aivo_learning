@@ -1173,6 +1173,12 @@ export function useLessonSession(options: {
   /** FX04: open topic text, forwarded to prepare as openTopic.subjectText. */
   openTopic?: string;
   /**
+   * A launcher deep link (`?resume=`): the FIRST prepare asks for exactly this
+   * session. The server validates ownership/tutor/status; a refusal surfaces
+   * as its own state, never as a silent resume of a different session.
+   */
+  resumeSessionId?: string;
+  /**
    * Durable fallback for explainer events: when the live POST fails, the
    * event is handed here (mobile wires its offline outbox; web may too).
    * Absence means best-effort only, never fabricated success either way.
@@ -1246,6 +1252,7 @@ export function useLessonSession(options: {
     intakeId,
     objectiveGraphSkillId,
     openTopic,
+    resumeSessionId: initialResumeSessionId,
     pendingAttemptStore,
     connectivity,
     completionIntentStore,
@@ -1395,9 +1402,11 @@ export function useLessonSession(options: {
   const [lessonGoal, setLessonGoal] = React.useState<LessonGoal | null>(null);
   const [explainerView, setExplainerView] = React.useState<ExplainerViewState>("hidden");
   const [reloadKey, setReloadKey] = React.useState(0);
-  const startOptsRef = React.useRef<{ resumeSessionId?: string; startFresh?: boolean }>({});
+  const startOptsRef = React.useRef<{ resumeSessionId?: string; startFresh?: boolean }>(
+    initialResumeSessionId ? { resumeSessionId: initialResumeSessionId } : {},
+  );
   /** P04: the next prepare was requested explicitly by the surface (start()). */
-  const explicitStartRef = React.useRef(false);
+  const explicitStartRef = React.useRef(Boolean(initialResumeSessionId));
   const stepsSinceBreakRef = React.useRef(0);
   const busyRef = React.useRef(false);
   /** C04: the attempt in flight or awaiting a retry. ONE attempt key per

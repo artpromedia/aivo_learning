@@ -149,7 +149,12 @@ export function CoLearningLearnerPanel({
   const adultHelping = request?.status === "active" && request.adultPresent;
 
   return (
-      <section className="my-3 space-y-3 rounded-2xl border border-primary/20 bg-card p-4" aria-label={t("title")}>
+      // Collapsed and idle it is one small secondary control: grown-up help
+      // stays available without a card competing with the lesson.
+      <section
+        className={expanded || offerWaiting || adultHelping ? "my-3 space-y-3 rounded-2xl border border-primary/20 bg-card p-4" : "my-2 flex justify-end"}
+        aria-label={t("title")}
+      >
       {adultHelping && <p className="rounded-full bg-emerald-50 px-3 py-2 text-sm font-bold text-emerald-800" role="status">{t("adultHelping")}</p>}
       {offerWaiting && <div className="space-y-3 rounded-xl border border-default p-3">
         <p className="font-bold">{common("learnerOffer")}</p>
@@ -159,7 +164,7 @@ export function CoLearningLearnerPanel({
           {offer.nextActions.includes("decline_adult") && <button type="button" disabled={busy} onClick={() => void decideOffer("decline")} className="min-h-11 rounded-xl border border-default px-4 font-bold disabled:opacity-50">{common("learnerDecline")}</button>}
         </div>
       </div>}
-      <button type="button" onClick={() => setExpanded((value) => !value)} aria-expanded={expanded} className="min-h-11 rounded-xl bg-primary px-4 py-2 font-bold text-white">
+      <button type="button" onClick={() => setExpanded((value) => !value)} aria-expanded={expanded} className={expanded ? "min-h-11 rounded-xl bg-primary px-4 py-2 font-bold text-white" : "min-h-11 rounded-pill border border-default bg-white px-4 py-2 text-sm font-bold text-ink"}>
         {t("ask")}
       </button>
       {expanded && <div className="space-y-3">

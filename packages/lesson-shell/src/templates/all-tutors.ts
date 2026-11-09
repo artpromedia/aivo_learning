@@ -26,6 +26,7 @@ import {
 } from "@aivo/content-pack/lessons";
 import { sceneToStep } from "../scene-steps.js";
 import { stepSchema, type LessonTemplate, type Step } from "../types.js";
+import { generateTeachingSegment } from "../teaching-generators.js";
 
 /**
  * BX01: the skill-graph ids each all-tutors entry lesson gives evidence for.
@@ -115,6 +116,16 @@ function buildTemplate(content: AllTutorsLessonContent): LessonTemplate {
       chunks: content.teach.chunks,
       vocab: content.teach.vocab,
       hints: [],
+      ...(slug === "nova" ? {
+        teaching: generateTeachingSegment({
+          kind: "count_bond",
+          total: 5,
+          left: 3,
+          right: 2,
+          // Mirrors the astronauts prompt in packages/content-pack/src/scenes/all-tutors.ts (3, then 2 more).
+          scored: { total: 5, left: 3, right: 2 },
+        }, { segmentId: "nova.all-tutors.v1#at2-nova/auto" }) ?? undefined,
+      } : {}),
     }),
     itemStep(`at3-${slug}`, "guided", content.guided),
     practice,

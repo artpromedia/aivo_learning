@@ -111,11 +111,11 @@ describe("@aivo/lesson-shell/client", () => {
     // Every root name is on the client or is one of the server-only names.
     const serverOnly = Object.keys(root).filter((name) => !(name in client)).sort();
     expect(serverOnly).toEqual([
-      "EXPLANATION_EXTENSIONS", "HOMEWORK_TEMPLATE", "SELECTOR_MODEL", "allowedGradeRange",
+      "EXPLANATION_EXTENSIONS", "HOMEWORK_TEMPLATE", "MATH_TOPIC_KINDS", "MATH_TOPIC_MAP", "SELECTOR_MODEL", "allowedGradeRange",
       "correctAnswerFor", "correctSceneResponse", "explanationExtensionFor", "getAllTemplates",
-      "getTemplateById", "getTemplatesForTutor", "learnerSceneSkill", "projectLessonForClient",
-      "projectStepForClient", "projectStepsForClient", "revealFor", "selectLesson", "stepCopyPaths",
-      "templateBindsSkill",
+      "getTemplateById", "getTemplatesForTutor", "learnerSceneSkill", "normalizeMathSkillId", "projectLessonForClient",
+      "projectStepForClient", "projectStepsForClient", "resolveMathTopic", "revealFor", "selectLesson", "stepCopyPaths",
+      "templateBindsSkill", "topicTeachingSpec",
     ]);
   });
 });

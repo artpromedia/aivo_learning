@@ -14,17 +14,19 @@ import { LessonShellClient } from "@/components/learner/lesson-shell/LessonShell
  * through the lesson-shell runtime. `?mode=homework` opens the same tutor's
  * shell in homework mode (intake-first, guardrails on).
  */
+const RESUME_ID = /^[A-Za-z0-9_-]{8,80}$/;
+
 export default async function TutorStagePage({
   params,
   searchParams,
 }: {
   params: Promise<{ tutorId: string }>;
-  searchParams: Promise<{ mode?: string; holidayItem?: string; intakeId?: string; assignmentId?: string; assignmentVersion?: string; topic?: string; graphSkillId?: string }>;
+  searchParams: Promise<{ mode?: string; holidayItem?: string; intakeId?: string; assignmentId?: string; assignmentVersion?: string; topic?: string; graphSkillId?: string; resume?: string }>;
 }) {
   const user = await getCurrentUser();
   if (!user) redirect("/signin");
   const { tutorId } = await params;
-  const { mode, holidayItem, intakeId, assignmentId, assignmentVersion, topic, graphSkillId } = await searchParams;
+  const { mode, holidayItem, intakeId, assignmentId, assignmentVersion, topic, graphSkillId, resume } = await searchParams;
   // ADR-003 §1 / AIVO-P1-14: real microphone capture on speak steps requires
   // BOTH the org flag AND a recorded per-learner speech-capture consent — the
   // general onboarding consent does not cover recording a child's voice.
@@ -70,6 +72,9 @@ export default async function TutorStagePage({
       entrySource={intakeId ? "homework_upload" : assignmentId ? "teacher_assigned" : undefined}
       openTopic={typeof topic === "string" && topic.trim() ? topic.trim().slice(0, 200) : undefined}
       graphSkillId={typeof graphSkillId === "string" && graphSkillId.trim() ? graphSkillId.trim().slice(0, 200) : undefined}
+      // The launcher's "keep going" deep link. Shape-checked here; the SERVER
+      // decides whether it is this learner's resumable session for this tutor.
+      resumeSessionId={typeof resume === "string" && RESUME_ID.test(resume) ? resume : undefined}
     />
       </div>
   );
