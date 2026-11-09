@@ -53,7 +53,7 @@ registerPixelAttach((lesson, context) => {
     ...(context.graphSkillIds ?? []), ...(context.skillCode ? [context.skillCode] : []),
   ]);
   if (!topic) return lesson;
-  const index = lesson.steps.findIndex(step => step.stage === "learn" && step.kind === "teach" && !step.teaching && !step.id.includes("~reteach") && !/~a\d+(?:-|$)/.test(step.id));
+  const index = lesson.steps.findIndex(step => step.stage === "learn" && step.kind === "teach" && !step.teaching && !("teachingModel" in step) && !step.id.includes("~reteach") && !/~a\d+(?:-|$)/.test(step.id));
   if (index < 0) return lesson;
   const step = lesson.steps[index]!;
   const segment = generatePixelSegment(topic, { segmentId: `${context.templateId}#${step.id}/auto`.slice(0, 80), avoid: pixelScoredAnswers(lesson) });

@@ -24,7 +24,8 @@ function CommandGridStudioNative({ segment, tutorName, interestSlug, large, awai
   const [reduced, setReduced] = React.useState(true), [playing, setPlaying] = React.useState(false), [showAll, setShowAll] = React.useState(false);
   const [pick, setPick] = React.useState<number | null>(null), [claim, setClaim] = React.useState<boolean | null>(null);
   const done = React.useRef(false);
-  const variant = model.themes?.find(v => v.variant === interestSlug && v.variant !== "plain"), theme = cursor.plain ? undefined : variant;
+  const serverRealized = "realization" in segment && segment.realization != null;
+  const variant = serverRealized ? undefined : model.themes?.find(v => v.variant === interestSlug && v.variant !== "plain"), theme = cursor.plain ? undefined : variant;
   const realize = (text: string) => Object.entries(theme?.nouns ?? {}).reduce((out, [from, to]) => out.split(from).join(to), text);
   const stateView = (state: PixelState | PixelEventState | PixelTraceState) => "language" in state ? <PixelTraceStateView state={state} large={large} /> : "world" in state ? <PixelEventStateView state={state} large={large} /> : <PixelStateView state={state} large={large} />;
   const body = [styles.body, large && styles.large];

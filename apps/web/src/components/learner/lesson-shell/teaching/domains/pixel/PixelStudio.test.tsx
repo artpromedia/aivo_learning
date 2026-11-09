@@ -89,6 +89,14 @@ describe("pixel command grid studio", () => {
     const { model } = render("sequence", "bad");
     expect(q("teaching-caption")!.textContent).toBe(model.beats[0]!.caption);
   });
+  it("keeps a server realization unchanged and removes the client theme override", () => {
+    const { model, props } = render("sequence", "server-picture", "space");
+    expect(q("teaching-use-plain")).not.toBeNull();
+    const segment = { ...props.segment, realization: { variant: "plain" } };
+    act(() => root!.render(<PixelStudio {...props} segment={segment} />));
+    expect(q("teaching-use-plain")).toBeNull();
+    expect(q("teaching-caption")!.textContent).toBe(model.beats[0]!.caption);
+  });
   it("resets the player when the lesson changes to another segment", () => {
     const { props } = render();
     click("teaching-skip");

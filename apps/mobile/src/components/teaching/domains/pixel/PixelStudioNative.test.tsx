@@ -75,4 +75,14 @@ describe("native pixel command grid", () => {
     expect(view.getByTestId("teaching-studio-model")).toBeTruthy();
     expect(view.queryByTestId("teaching-choice-0")).toBeNull();
   });
+  it("does not offer or apply a client override to a server realization", async () => {
+    const { view, model, onDone } = await setup("sequence", "native-server-picture", "space");
+    expect(view.getByTestId("teaching-use-plain")).toBeTruthy();
+    const base = generatePixelSegment({ kind: "command_grid", focus: "sequence", scenario: "two-cards-home", gradeBand: "prek2" }, { segmentId: "native-sequence" })!;
+    const segment = { ...base, realization: { variant: "plain" } };
+    view.rerender(<PixelStudioNative segment={segment} tutorName="Pixel" tutorColor="" interestSlug="space" large awaitingNext={false} onDone={onDone} />);
+    await act(async () => {});
+    expect(view.queryByTestId("teaching-use-plain")).toBeNull();
+    expect(view.getByText(model.beats[0]!.caption)).toBeTruthy();
+  });
 });

@@ -27,7 +27,8 @@ function CommandGridStudio({ segment, tutor, interestSlug, largeText, reducedMot
   const [pick, setPick] = React.useState<number | null>(null), [claim, setClaim] = React.useState<boolean | null>(null);
   const done = React.useRef(false), osReduced = useMediaFlag("(prefers-reduced-motion: reduce)", false);
   const reduced = reducedMotion || osReduced;
-  const variant = model.themes?.find(v => v.variant === interestSlug && v.variant !== "plain");
+  const serverRealized = "realization" in segment && segment.realization != null;
+  const variant = serverRealized ? undefined : model.themes?.find(v => v.variant === interestSlug && v.variant !== "plain");
   const theme = cursor.plain ? undefined : variant;
   const realize = (text: string) => Object.entries(theme?.nouns ?? {}).reduce((out, [from, to]) => out.split(from).join(to), text);
   const stateView = (state: PixelState | PixelEventState | PixelTraceState) => "language" in state ? <PixelTraceStateView state={state} /> : "world" in state ? <PixelEventStateView state={state} /> : <PixelStateView state={state} />;

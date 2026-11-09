@@ -95,4 +95,17 @@ describe("pixel catalogue crosswalk", () => {
     expect(pixelTeachingDomain.attach?.(lesson, { tutorSlug: "nova", templateId: "test" })).toBe(lesson);
     expect(pixelTeachingDomain.attach?.(lesson, { tutorSlug: "pixel", templateId: "test", skillCode: "unknown" })).toBe(lesson);
   });
+  it("does not overwrite a server teachingModel and can attach to the next eligible step", () => {
+    const teachingModel = { version: "server-authored", content: "keep this model" };
+    const first = { id: "authored", stage: "learn", kind: "teach", teachingModel };
+    const context = { tutorSlug: "pixel", templateId: "preserve", skillCode: "csta.1a.ap.8" };
+    const authored = { steps: [first] } as unknown as Lesson;
+    expect(pixelTeachingDomain.attach?.(authored, context)).toBe(authored);
+    const lesson = { steps: [first, { id: "available", stage: "learn", kind: "teach" }] } as unknown as Lesson;
+    const result = pixelTeachingDomain.attach?.(lesson, context);
+    expect(result?.steps[0]).toBe(first);
+    expect((result?.steps[0] as unknown as { teachingModel: unknown }).teachingModel).toBe(teachingModel);
+    expect(isRenderableTeachingSegment(result?.steps[1]?.teaching)).toBe(true);
+    expect(lesson.steps[1]?.teaching).toBeUndefined();
+  });
 });

@@ -216,6 +216,28 @@ Owner: **teaching backend / integration**.
 
 ## Verification commands
 
+### Server-owned work still open
+
+Owner **Claude backend** for each open item:
+
+- Server-saved demonstration position.
+- Help/assistance history events.
+- Distinct refusal for invalid resume links.
+- Saving the learner's picture choice.
+- Recording a speaking-example reveal.
+- Reviewer queues for teaching content.
+- Invalidating stale evidence when content changes.
+
+Attachment preserves any existing `teachingModel`. If a supplied teaching
+segment carries non-null `realization`, both studios suppress the client picture
+override and leave server-authored copy alone. Legacy segments keep the client
+plain/theme choice. The current shared strict segment schema does not yet accept
+that metadata; end-to-end server realization and evidence-helper integration
+await the announced backend merge. Guided interactions are unscored teaching
+participation, never independent evidence. No scored-answer reveal path is added.
+
+### Commands
+
 Use Node 24 via `source ~/.nvm/nvm.sh && nvm use 24` in every shell.
 
 ```sh
