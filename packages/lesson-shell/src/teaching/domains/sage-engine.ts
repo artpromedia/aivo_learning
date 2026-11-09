@@ -20,6 +20,8 @@ export interface SageState {
   query?: { sentence: number; words: number[]; target?: number[] };
   sentenceNumbers?: number[];
   phraseIndex?: number;
+  readingMove?: string;
+  genre?: "literary" | "informational";
 }
 
 export function sageWord(content: string) {

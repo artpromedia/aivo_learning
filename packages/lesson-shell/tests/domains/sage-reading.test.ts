@@ -24,6 +24,7 @@ describe("Sage grade-banded reading", () => {
     const states = [model.beats[0]!.state, model.guided.state, model.misconception.fresh.state];
     expect(new Set(states.map((state) => JSON.stringify(state.passages))).size).toBe(3);
     for (const task of [model.guided, model.misconception.fresh]) expect(task.choices[task.correct]!.label).toBe(readingQuestion(kind as SageKind, task.state).answer);
+    if (kind === "phrase_reader" && mode !== "expression_dialogue") for (const task of [model.guided, model.misconception.fresh]) for (const choice of task.choices) expect(choice.label.replace(/\s*\/\s*/g, " ").trim()).toBe(task.state.passages![0]!.sentences[0]);
     if (kind === "text_evidence") for (const state of states) {
       const quotes = state.passages!.flatMap((passage) => [passage.title, ...passage.sentences]);
       for (const alternative of readingQuestion("text_evidence", state).alternatives) expect(quotes).toContain(alternative);
@@ -91,6 +92,28 @@ describe("Sage grade-banded reading", () => {
 });
 
 describe("Sage copy safeguards", () => {
+  it.each([
+    ["ccss.ela.7.rl.7", "adaptation"], ["ccss.ela.3.ri.4", "vocabulary"],
+    ["ccss.ela.2.ri.6", "author_purpose"], ["ccss.ela.l.9-10.4b", "word_form"],
+    ["ccss.ela.2.l.4e", "dictionary_check"], ["ccss.ela.l.9-10.5b", "connotation"],
+  ])("selects the operation for %s from its curriculum topic", (id, mode) => {
+    expect(SAGE_TOPIC_MAP.find((row) => row.skillId === id)!.mode).toBe(mode);
+  });
+  it("rejects stock moves and matches the genre of every reading row", () => {
+    expect(sageCopyIssues("I choose: a sentence.")).toContain("stock-reasoning");
+    expect(sageCopyIssues("Look at the marked words.")).toContain("stock-reasoning");
+    expect(sageCopyIssues("Trace it back.")).toContain("stock-reasoning");
+    for (const row of SAGE_TOPIC_MAP.filter((item) => /^READ-(0[5-9]|1[012])$/.test(item.family))) {
+      const model = sageModel(generateSageSegment(row.spec, { segmentId: row.skillId })!);
+      expect(model.beats).toHaveLength(3);
+      for (const beat of model.beats) { expect(sageCopyIssues(beat.caption)).toEqual([]); expect(beat.caption).toContain("“"); }
+      if (row.kind === "word_meaning") continue;
+      const expected = row.subDomain === "literature" || /[.-]rl[.-]/i.test(row.skillId) ? "literary" : row.subDomain === "informational-text" || /[.-]ri[.-]/i.test(row.skillId) || row.family === "READ-09" ? "informational" : row.spec.genre;
+      expect(row.spec.genre).toBe(expected);
+      for (const state of [model.beats[0]!.state, model.guided.state, model.misconception.fresh.state]) expect(SAGE_READING_TEXTS.find((item) => item.id === state.content)!.genre).toBe(expected);
+      if (row.kind === "text_evidence") for (const task of [model.guided, model.misconception.fresh]) for (const choice of task.choices) expect(task.state.passages!.flatMap((passage) => passage.sentences)).toContain(choice.label);
+    }
+  });
   it("rejects self-glosses, including unquoted subjects", () => {
     expect(sageCopyIssues('“fair” means “fair”.')).toContain("self-gloss");
     expect(sageCopyIssues('Fair means "fair".')).toContain("self-gloss");

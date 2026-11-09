@@ -2,7 +2,7 @@ import type { TeachingSegment } from "../../teaching-segment.js";
 import { SAGE_MEANING_TEXTS, SAGE_READING_TEXTS, sageGradeBand } from "./sage-content-reading.js";
 import type { SageState } from "./sage-engine.js";
 import type { SageSpec } from "./sage-generators.js";
-import { authoredSourceId, phraseGroups, readingPassages, readingQuestion, readingUnits, SAGE_READING_MODES, type SageReadingQuestion } from "./sage-reading-engine.js";
+import { authoredSourceId, readingPassages, readingQuestion, readingReasoning, readingUnits, SAGE_READING_MODES, type SageReadingQuestion } from "./sage-reading-engine.js";
 import { sageSceneSchemaForKind } from "./sage-schema.js";
 
 const answerSentence = (answer: string) => /[.!?]$/.test(answer) ? answer : `“${answer}”.`;
@@ -13,12 +13,13 @@ export function generateSageReadingSegment(spec: SageSpec, options: { segmentId:
   const kind = spec.kind as keyof typeof SAGE_READING_MODES;
   if (!(SAGE_READING_MODES[kind] as readonly string[]).includes(spec.mode)) return null;
   const band = sageGradeBand(spec.grade);
-  const pool = kind === "word_meaning" ? SAGE_MEANING_TEXTS.filter((item) => item.band === band && (spec.mode !== "figurative" || item.id !== "rigorous")) : SAGE_READING_TEXTS.filter((item) => item.band === band);
+  const genre = spec.genre ?? (spec.family === "READ-09" ? "informational" : "literary");
+  const pool = kind === "word_meaning" ? SAGE_MEANING_TEXTS.filter((item) => item.band === band && (spec.mode !== "figurative" || item.id !== "rigorous")) : SAGE_READING_TEXTS.filter((item) => item.band === band && item.genre === genre);
   if (pool.length < 3) return null;
   const start = Math.abs(spec.variant ?? 0) % pool.length;
   const ids = [...pool.slice(start), ...pool.slice(0, start)].map((item) => item.id);
   const makeState = (content: string, reveal = false, authored = false): SageState => {
-    const base: SageState = { content, mode: spec.mode, oral: false, reveal, ...(authored ? { authored: true, passages: spec.source!.passages, query: spec.source!.query, sentenceNumbers: spec.source!.sentenceNumbers } : {}) };
+    const base: SageState = { content, mode: spec.mode, genre, readingMove: spec.readingMove, oral: false, reveal, ...(authored ? { authored: true, passages: spec.source!.passages, query: spec.source!.query, sentenceNumbers: spec.source!.sentenceNumbers } : {}) };
     const passages = readingPassages(kind, base);
     const q = readingQuestion(kind, base);
     return { ...base, passages, units: readingUnits(kind, base), highlights: reveal ? q.evidence : [] };
@@ -49,21 +50,9 @@ export function generateSageReadingSegment(spec: SageSpec, options: { segmentId:
     labels.splice(correct, 0, question.answer);
     return { id, state, prompt: question.prompt, choices: labels.map((label) => ({ label })), correct, hints: [question.why], right: feedbackFor(question) };
   };
-  const title = demoState.passages![0]!.title;
-  const beats = [
-    { id: "preview", caption: band === "K-2" ? `Read “${title}”. Follow the numbered lines.` : `Read “${title}”. Keep the numbered sentences in view while we check the question.`, state: demoState },
-    { id: "question", caption: q.prompt, state: demoState },
-    { id: "evidence", caption: `I choose: ${answerSentence(q.answer)} ${band === "K-2" ? "Look at the marked words." : "Trace it back to the highlighted words in the text."}`, why: q.why, state: shownState },
-    { id: "reread", caption: `${band === "K-2" ? "Read those words again." : "Reread the quoted words in context."} ${q.why}`, state: shownState },
-  ];
-  if (kind === "phrase_reader" && spec.mode !== "expression_dialogue") {
-    const groups = phraseGroups(demoState.passages![0]!.sentences[0]!);
-    beats.splice(1, 2, ...groups.map((group, index) => {
-      const state = { ...shownState, phraseIndex: index };
-      return { id: `phrase-${index}`, caption: `Read this group: “${group}”${index < groups.length - 1 ? " Pause briefly before the next group." : " Let the ending punctuation close the thought."}`, state: { ...state, highlights: readingQuestion(kind, state).evidence }, ...(index === 0 ? { why: q.why } : {}) };
-    }));
-  }
-  const feedback = feedbackFor(q);
+  const reasoning = readingReasoning(kind, demoState);
+  const beats = reasoning.map((caption, index) => ({ id: ["find", "connect", "check"][index]!, caption, state: index === 0 ? demoState : shownState, ...(index === 1 ? { why: q.why } : {}) }));
+  const feedback = reasoning[2];
   const model = {
     kind, family: spec.family, mode: spec.mode, grade: spec.grade, construct: "English reading for meaning", textLocked: true,
     beats, guided: task(guided, "guided"),

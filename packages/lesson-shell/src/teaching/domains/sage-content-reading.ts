@@ -1,15 +1,17 @@
+import { SAGE_INFORMATION_TEXTS } from "./sage-content-information.js";
+
 export type SageGradeBand = "K-2" | "3-5" | "6-8" | "9-12";
 export interface SagePassage { title: string; sentences: string[] }
 export interface SageReadingText {
   id: string; band: SageGradeBand; passage: SagePassage; second: SagePassage;
-  inference: string; theme: string;
+  inference: string; theme: string; genre: "literary" | "informational"; term?: { word: string; sentence: number };
 }
 
 function text(band: SageGradeBand, id: string, title: string, sentences: string[], second: string[], inference: string, theme: string): SageReadingText {
-  return { id, band, passage: { title, sentences }, second: { title: `${title}: another account`, sentences: second }, inference, theme };
+  return { id, band, genre: "literary", passage: { title, sentences }, second: { title: `${title}: another account`, sentences: second }, inference, theme };
 }
 
-export const SAGE_READING_TEXTS: readonly SageReadingText[] = [
+export const SAGE_LITERARY_TEXTS: readonly SageReadingText[] = [
   text("K-2", "water", "Water for the seeds", [
     "The soil was dry, and the seeds needed water.",
     "Lee used a small cup because the big jug spilled.",
@@ -58,55 +60,57 @@ export const SAGE_READING_TEXTS: readonly SageReadingText[] = [
     "The cart rolled through the entrance on the ramp.", "A square clock hung beside the entrance.",
     "“Our entrance looks wonderful now,” Dev said.", "A ramp helped the wheeled cart cross the step."
   ], ["The ramp helped our light cart cross the step.", "We have not tested it with a heavier cart.", "I like the clock near the door."], "Dev checks a design by trying it with a cart.", "A design should be tested against the problem it is meant to solve."),
-  text("6-8", "habitat", "Revising a habitat survey", [
-    "The habitat survey recorded few insects, despite reports of busy evening activity.",
-    "The team added dusk visits because its original observations ended at noon.",
-    "The revised log included insects absent from the midday records.", "The recorder used a blue folder.",
-    "“Our survey must be the most impressive,” one volunteer remarked.", "Changing observation times revealed a limit in the original habitat survey."
-  ], ["Dusk visits added observations to our log.", "We still lack observations from rainy evenings.", "I find evening fieldwork more enjoyable."], "The team is willing to question its sampling method.", "A missing result may reflect a method's limits rather than absence."),
-  text("6-8", "archive", "Adding voices to the archive", [
-    "The town archive described the station, yet omitted the workers who maintained it.",
-    "An editor recorded interviews because building plans could not reveal daily routines.",
-    "The archive gained accounts of night shifts and shared responsibilities.", "The interview room contained a round table.",
-    "“Interviews are always the most fascinating records,” the editor said.", "Worker interviews expanded a history previously centered on the station building."
-  ], ["Our interviews added details about daily work.", "Only two former workers could participate.", "I enjoy listening to recorded voices."], "The editor recognizes that one kind of source leaves gaps.", "A fuller account may require voices missing from existing records."),
-  text("6-8", "reuse", "Checking the refill plan", [
-    "A refill station reduced cups, but its notice was hidden behind a display.",
-    "Students moved the notice because visitors kept asking where to refill bottles.",
-    "The next log recorded more refills during the same opening hours.", "The display featured a paper kite.",
-    "“This station is surely our greatest project,” a student claimed.", "A visible notice helped visitors use an existing refill station."
-  ], ["More visitors used the station after the notice moved.", "We did not record how many brought their own bottles.", "The kite display is my favorite."], "The students distinguish a service's existence from its accessibility.", "A resource helps more people when information about it is accessible."),
-  text("6-8", "captions", "Revising a theater recording", [
-    "The recording preserved the dialogue, while several speakers remained unidentified.",
-    "The club added speaker labels because identical captions obscured who was speaking.",
-    "Viewers could match each line to its speaker in the revised version.", "The opening frame showed a red curtain.",
-    "“Our recording is more beautiful than any film,” the director said.", "Speaker labels made the recorded dialogue easier to interpret."
-  ], ["The labels helped me follow changes of speaker.", "Some quiet background speech still has no captions.", "The red curtain looks magnificent."], "The club treats access feedback as a reason to revise its work.", "Preserving words alone may not preserve all the information readers need."),
-  text("9-12", "cooling", "Interpreting a cooling trial", [
-    "The cooling trial lowered courtyard readings, although the report described a citywide benefit.",
-    "Analysts added street sensors because one shaded courtyard could not represent the city.",
-    "Street readings varied considerably from the courtyard measurements.", "The report cover used a geometric border.",
-    "“This is the city's most visionary project,” an editorial declared.", "Broader sampling challenged a citywide claim drawn from a single courtyard."
-  ], ["The courtyard results show a local cooling benefit.", "They do not establish the effect on unmeasured streets.", "The shaded courtyard is my preferred gathering place."], "The analysts distinguish promising local evidence from a general conclusion.", "The scope of a conclusion should not exceed the scope of its evidence."),
-  text("9-12", "letters", "Reconsidering a historical account", [
-    "The published history praised the agreement, but cited only the negotiator's public speech.",
-    "A historian compared private letters because a public address served a persuasive purpose.",
-    "The letters revealed unresolved concerns omitted from the public speech.", "The archive stored the letters in gray boxes.",
-    "“The speech is the finest prose of its era,” a reviewer wrote.", "Private correspondence complicated an account based on a persuasive public source."
-  ], ["The speech records the negotiator's public position.", "It cannot alone establish what every participant privately believed.", "I admire the speech's carefully balanced sentences."], "The historian treats a source's purpose as relevant to interpreting its claims.", "Contrasting sources can qualify an account without making either source worthless."),
-  text("9-12", "transit", "Reading a transit consultation", [
-    "The consultation favored later buses, yet responses came mainly from afternoon riders.",
-    "Organizers surveyed early shifts because the first sample excluded many morning workers.",
-    "The second survey identified demand for earlier service as well as later buses.", "The questionnaire used a large square logo.",
-    "“Our neighborhood deserves the most elegant buses,” one response asserted.", "Including another group of riders changed the consultation's account of demand."
-  ], ["Afternoon responses establish interest in later buses.", "They cannot represent riders who never received the questionnaire.", "I prefer the design of the newer buses."], "The organizers recognize that participation can shape an apparent consensus.", "An apparent consensus should be tested against who had a chance to contribute."),
-  text("9-12", "shore", "Qualifying a shoreline estimate", [
-    "The shoreline estimate suggested recovery, while its photographs covered only accessible beaches.",
-    "Researchers requested remote images because inaccessible stretches were missing from the sample.",
-    "The expanded image set showed recovery alongside continuing erosion.", "The exhibition displayed the images in narrow frames.",
-    "“Our coastline is unquestionably the loveliest,” a brochure announced.", "A broader image sample replaced a uniform recovery claim with a qualified finding."
-  ], ["Some photographed beaches show clear recovery.", "Those images do not justify a claim about every stretch of shoreline.", "The exhibition's narrow frames appeal to me."], "The researchers revise a claim when additional evidence reveals variation.", "A qualified conclusion can preserve positive evidence while acknowledging exceptions."),
+  text("6-8", "lantern", "The lantern in the shed", [
+    "Mara reached the dark shed, but her little brother would not enter.",
+    "Mara set a lantern by the door because he could not see the stepping stones.",
+    "Her brother followed the lit stones and carried the lost basket home.", "A green ribbon hung from the basket.",
+    "“That light was a bridge for me,” her brother said.", "Mara found a way to help her brother cross a frightening space."
+  ], ["The lantern helped me see the path.", "I still did not want to enter the far corner alone.", "I liked the ribbon on the basket."], "Mara notices what her brother needs rather than mocking his fear.", "Helping begins with understanding another person's difficulty."),
+  text("6-8", "kite", "The borrowed kite", [
+    "Tomas held a torn kite, while his friend waited at the gate for its return.",
+    "Tomas showed her the tear because hiding it would make his promise hollow.",
+    "They sat on the gate step and repaired the kite together.", "The kite's tail had three yellow bows.",
+    "“I would rather have an honest friend than a perfect kite,” she said.", "Admitting the damage gave Tomas and his friend a chance to repair more than paper."
+  ], ["Tomas told me what had happened.", "I still needed time before I would lend the kite again.", "Yellow bows are my favorite."], "Tomas values his friend's trust more than avoiding embarrassment.", "Honesty can begin a repair without instantly restoring trust."),
+  text("6-8", "bell", "The silent bell", [
+    "Lina waited below the tower, yet the bell that marked her father's return stayed silent.",
+    "Lina climbed to the lookout because waiting by the tower told her nothing about the road.",
+    "From the window she saw his cart moving slowly through the mud.", "A dusty feather lay on the window ledge.",
+    "“That road is a ribbon that never ends,” Lina whispered.", "Looking beyond the silent bell helped Lina understand the delay."
+  ], ["Lina could see the cart coming home.", "She could not tell from the tower whether its wheel was damaged.", "I prefer the view from the upper window."], "Lina seeks evidence rather than assuming the worst from silence.", "An absent signal can have more than one explanation."),
+  text("6-8", "mask", "Behind the painted mask", [
+    "Ren knew every line, but froze when the rehearsal audience turned toward him.",
+    "Ren asked to begin behind a mask because its painted face made him feel less exposed.",
+    "By the final scene he had lifted the mask and finished his speech.", "The mask had a silver rim.",
+    "“The mask was my doorway, not my hiding place,” Ren said.", "A temporary support helped Ren begin a performance he later completed without it."
+  ], ["The mask helped Ren begin speaking.", "He still wanted it nearby at the next rehearsal.", "The silver rim looked lovely."], "Ren uses support deliberately while building confidence.", "Accepting a support can make a difficult beginning possible."),
+  text("9-12", "ledger", "The unwritten name", [
+    "Iris finished the commemorative ledger, although one worker's name remained in the margin.",
+    "Iris reopened the binding because a polished tribute that excluded him felt dishonest.",
+    "At dawn she carried an unfinished ledger with his name written beside the others.", "The binding thread was dark blue.",
+    "“A beautiful silence is still a silence,” Iris told the waiting committee.", "Iris chose an incomplete but more honest tribute over a finished omission."
+  ], ["Iris added the missing worker's name.", "The new page still left several dates uncertain.", "I admired the blue binding thread."], "Iris places inclusion above the appearance of a flawless account.", "An honest account may require accepting visible incompleteness."),
+  text("9-12", "letter", "The letter left open", [
+    "Nadia had sealed the accusation, but the empty chair across from her unsettled its certainty.",
+    "Nadia broke the seal because she had described a silence without asking what it meant.",
+    "She replaced the accusation with a question and left the letter open on the desk.", "Rain tapped against the narrow window.",
+    "“My certainty was a locked room,” Nadia said to the empty chair.", "Nadia exchanged the comfort of a settled judgment for the risk of asking."
+  ], ["Nadia changed her accusation into a question.", "She had not yet received an answer that would resolve the dispute.", "I liked the sound of rain in the room."], "Nadia recognizes the limits of her interpretation of another person's silence.", "Questioning one's certainty need not mean abandoning the search for truth."),
+  text("9-12", "threshold", "At the threshold", [
+    "Soren held the winning design, yet paused outside the workshop where his partner waited.",
+    "Soren crossed out his sole signature because the strongest feature had begun as her suggestion.",
+    "He entered carrying a proposal that named them both, unsure how she would receive it.", "Sawdust covered the brass door handle.",
+    "“A prize can cast a long shadow,” Soren thought.", "Soren acknowledged shared authorship before knowing whether recognition would bring reconciliation."
+  ], ["Soren added his partner's name to the proposal.", "Her response and the future of their partnership were still unknown.", "I preferred the workshop's brass handle."], "Soren accepts responsibility without treating recognition as a guaranteed repair.", "A responsible action does not entitle its author to forgiveness."),
+  text("9-12", "tide", "The drawing at low tide", [
+    "Asha completed the harbor drawing, while the departing tide exposed a broken stair she had omitted.",
+    "Asha returned to the paper because her graceful outline concealed the place where people stumbled.",
+    "She drew the damaged stair through the smooth curve and kept the torn edge of the sheet.", "A rusted ring lay beside her charcoal.",
+    "“The harbor deserves more than my prettiest line,” Asha said.", "Asha allowed an inconvenient detail to disturb a pleasing but incomplete image."
+  ], ["Asha included the damaged stair in her drawing.", "The drawing could not show every danger concealed at high tide.", "I liked the sweep of the original curve."], "Asha revises her aesthetic choice when it hides a consequential detail.", "Representation carries responsibilities beyond producing a pleasing surface."),
 ];
+
+export const SAGE_READING_TEXTS: readonly SageReadingText[] = [...SAGE_LITERARY_TEXTS, ...SAGE_INFORMATION_TEXTS];
 
 export interface SageMeaningText {
   id: string; band: SageGradeBand; word: string; meaning: string; literal: string; opposite: string;

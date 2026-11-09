@@ -3,12 +3,13 @@ import type { SageKind, SageState } from "./sage-engine.js";
 
 export const SAGE_READING_MODES = {
   phrase_reader: ["phrasing", "punctuation_prosody", "expression_dialogue", "rereading"],
-  word_meaning: ["context_clue", "multiple_meaning", "figurative", "connotation", "word_relationships", "academic_word", "authored_clue"],
-  text_evidence: ["literal", "story_map", "retell", "monitor_fixup", "inference", "theme", "character", "point_of_view", "main_idea", "text_structure", "text_features", "technical", "claim_evidence", "author_purpose", "source_credibility", "compare_texts", "synthesis", "strategy_choice", "authored_locate"],
+  word_meaning: ["context_clue", "multiple_meaning", "figurative", "connotation", "word_relationships", "academic_word", "dictionary_check", "word_form", "authored_clue"],
+  text_evidence: ["literal", "story_map", "retell", "monitor_fixup", "inference", "theme", "character", "point_of_view", "main_idea", "text_structure", "text_features", "technical", "claim_evidence", "author_purpose", "source_credibility", "compare_texts", "synthesis", "strategy_choice", "vocabulary", "language_choice", "adaptation", "authored_locate"],
 } as const;
 export type SageReadingKind = keyof typeof SAGE_READING_MODES;
 export interface SageHighlight { passage: number; sentence: number; words?: number[] }
 export interface SageReadingQuestion { prompt: string; answer: string; alternatives: string[]; why: string; misconception: string; evidence: SageHighlight[] }
+const NOUN_FORMS: Record<string, string> = { bright: "brightness", warm: "warmth", sharp: "sharpness", sweet: "sweetness", flexible: "flexibility", solid: "solidity", open: "openness", steady: "steadiness", resilient: "resilience", transparent: "transparency", balanced: "balance", grounded: "grounding", robust: "robustness", nuanced: "nuance", coherent: "coherence", rigorous: "rigor" };
 
 export function phraseGroups(sentence: string): string[] {
   return (sentence.match(/[^,;.!?]+[,;.!?]?/g) ?? []).map((part) => part.trim()).filter(Boolean);
@@ -35,10 +36,13 @@ export function readingPassages(kind: SageKind, state: SageState): SagePassage[]
   if (kind === "word_meaning") {
     const entry = SAGE_MEANING_TEXTS.find((item) => item.id === state.content);
     if (!entry) throw new Error("Unknown sense context");
-    return [entry.passage];
+    const extra = state.mode === "word_form" ? `Word family: adjective ${entry.word}; noun ${NOUN_FORMS[entry.word]}; phrase very ${entry.word}.` : `Mini-glossary: “${entry.word}” can mean “${entry.meaning}” or “${entry.literal}”.`;
+    return [["dictionary_check", "word_form"].includes(state.mode) ? { ...entry.passage, sentences: [...entry.passage.sentences, extra] } : entry.passage];
   }
   const entry = SAGE_READING_TEXTS.find((item) => item.id === state.content);
   if (!entry) throw new Error("Unknown reading text");
+  if (state.genre && state.genre !== entry.genre) throw new Error("Passage genre does not match the operation");
+  if (state.mode === "adaptation") return [entry.passage, { title: `${entry.passage.title}: planned screen adaptation`, sentences: ["The camera moves close to the speaker's face.", "A wide shot shows the setting before the speech.", "Music stops before the speaker begins the line."] }];
   return [entry.passage, ...(["compare_texts", "synthesis"].includes(state.mode) ? [entry.second] : [])];
 }
 
@@ -64,8 +68,10 @@ function readingQuestionForText(kind: SageKind, state: SageState): SageReadingQu
   }
   if (kind === "word_meaning") {
     const entry = SAGE_MEANING_TEXTS.find((item) => item.id === state.content)!;
+    if (state.mode === "word_form") return { prompt: `Which noun from the family of “${entry.word}” fits “the ___ of the writing”?`, answer: NOUN_FORMS[entry.word]!, alternatives: [entry.word, `very ${entry.word}`], why: `“${NOUN_FORMS[entry.word]}” names a quality; “${entry.word}” describes one. This slot needs a noun, not an adjective.`, misconception: "uses-adjective-in-noun-slot", evidence: [{ passage: 0, sentence: 3, words: clueWordIndices(passages[0]!.sentences[3]!, NOUN_FORMS[entry.word]!) }] };
     const prompts: Record<string, string> = {
       context_clue: `In sentence 1, what does “${entry.word}” mean? Use the nearby clue.`,
+      dictionary_check: `Check the mini-glossary. Which meaning of “${entry.word}” fits sentence 1?`,
       academic_word: `Which meaning of “${entry.word}” fits the reasoning in sentence 1?`,
       multiple_meaning: `“${entry.word}” has two uses here. Which meaning fits sentence 1 rather than sentence 2?`,
       figurative: `In sentence 1, “${entry.word}” is not a physical description. Which meaning fits?`,
@@ -75,6 +81,7 @@ function readingQuestionForText(kind: SageKind, state: SageState): SageReadingQu
     if (!prompts[state.mode]) throw new Error("Unsupported sense operation");
     const reasons: Record<string, string> = {
       context_clue: "The surrounding words give a definition clue.", academic_word: "Check the word against the writer's specific reasoning, not a familiar unrelated sense.",
+      dictionary_check: "The mini-glossary offers two senses; the surrounding sentence decides which sense fits.",
       multiple_meaning: "The same spelling can carry different senses. The second sentence does not define its first use.",
       figurative: "The writer transfers a description to an idea or person; the physical sense does not fit this use.",
       connotation: "This wording favors the idea or person. The contrasting expression reverses that attitude.",
@@ -89,10 +96,10 @@ function readingQuestionForText(kind: SageKind, state: SageState): SageReadingQu
     if (state.phraseIndex !== undefined && !groups[state.phraseIndex]) throw new Error("Phrase spotlight outside sentence");
     const phraseStart = state.phraseIndex === undefined ? 0 : groups.slice(0, state.phraseIndex).reduce((sum, group) => sum + readingWords(group).length, 0);
     const phraseWords = state.phraseIndex === undefined ? undefined : readingWords(groups[state.phraseIndex]!).map((_, index) => phraseStart + index);
-    const wrong = readingWords(s[0]!).map((word, index) => index === 0 ? `${word} |` : word).join(" ");
+    const wrong = readingWords(s[0]!).map((word, index) => index === 0 ? `${word} /` : word).join(" ") + " /";
     if (state.mode === "expression_dialogue") return { prompt: "Which sentence is a speaker's own spoken opinion, rather than the narrator's report?", answer: s[4]!, alternatives: [s[2]!, s[3]!], why: `Quotation marks frame a voice: ${s[4]} Read it as that speaker's opinion, not as a proven fact.`, misconception: "reads-narration-as-dialogue", evidence: [{ passage: 0, sentence: 4 }] };
     if (!(SAGE_READING_MODES.phrase_reader as readonly string[]).includes(state.mode)) throw new Error("Unsupported fluency operation");
-    return { prompt: state.mode === "rereading" ? "Reread sentence 1 for meaning, not speed. Which grouping keeps the clauses together?" : "Which grouping of sentence 1 pauses at its comma without splitting the opening phrase?", answer: groups.join(" | "), alternatives: [wrong, s[0]!], why: `“${groups[0]}” stays together. Pause at the comma, then read the second clause.`, misconception: "splits-opening-phrase", evidence: [{ passage: 0, sentence: 0, ...(phraseWords ? { words: phraseWords } : {}) }] };
+    return { prompt: state.mode === "rereading" ? "Reread sentence 1. Which slash reading keeps its phrases together?" : "Which slash reading pauses at the comma without splitting the opening phrase?", answer: groups.join(" / ") + " /", alternatives: [wrong, s[0]! + " /"], why: `“${groups[0]}” stays together. Pause at the comma, then read the second clause.`, misconception: "splits-opening-phrase", evidence: [{ passage: 0, sentence: 0, ...(phraseWords ? { words: phraseWords } : {}) }] };
   }
   let answerIndex = 1;
   let passageIndex = 0;
@@ -101,14 +108,20 @@ function readingQuestionForText(kind: SageKind, state: SageState): SageReadingQu
   let misconception = "true-but-irrelevant-detail";
   let alternatives = [s[3]!, s[4]!];
   switch (state.mode) {
+    case "vocabulary": answerIndex = entry.term?.sentence ?? 1; prompt = `Which sentence helps explain “${entry.term?.word ?? "because"}” as used in this passage?`; why = "The surrounding facts explain the term's use here; an unrelated feature does not."; break;
+    case "language_choice": answerIndex = 4; prompt = "Which sentence uses words that reveal a speaker's attitude, rather than just report an event?"; why = "The speaker's evaluative wording reveals an attitude; an observation does not express the same judgment."; alternatives = [s[2]!, s[3]!]; misconception = "misses-evaluative-language"; break;
+    case "adaptation": passageIndex = 1; answerIndex = 0; prompt = "Which planned camera move could reveal a facial reaction that the written account leaves unstated?"; why = "A close view of a face can show a reaction. A wide setting shot supplies location, not the same facial detail."; alternatives = [passages[1]!.sentences[1]!, passages[1]!.sentences[2]!]; misconception = "confuses-setting-with-reaction"; break;
     case "literal": case "story_map":
-      answerIndex = 0; prompt = "Which sentence states the problem that starts this account?"; why = "The opening sentence establishes the problem. A later result is not the starting problem."; alternatives = [s[2]!, s[3]!]; misconception = "uses-outcome-as-starting-problem"; break;
+      answerIndex = state.readingMove === "problem" ? 0 : 1;
+      prompt = state.readingMove === "problem" ? "What needs to change at the start? Which sentence tells you?" : entry.genre === "informational" ? `Why does this happen: “${s[1]!.split(" because ")[0]}”?` : state.readingMove === "who" ? "Who took action, and what did they do?" : "What action changed the situation? Which sentence tells you?";
+      why = answerIndex === 0 ? "The opening names the situation that needs changing." : "The action and its reason answer the question; the later result tells what happened afterward.";
+      alternatives = [s[2]!, s[3]!]; misconception = "uses-outcome-instead-of-action"; break;
     case "retell": prompt = `Which event belongs before this result: “${s[2]}”?`; why = "Keep the action before its result. An incidental detail does not explain the event sequence."; break;
     case "monitor_fixup": case "strategy_choice": prompt = "You want to know why the plan changed. Which sentence should you reread?"; why = "Reread the sentence connecting the action to its reason. Rereading an unrelated detail will not repair this gap."; break;
     case "inference": case "character": prompt = `Which sentence best supports this inference: “${entry.inference}”?`; why = "This is an inference, not a quotation. The action provides a reason for it; appearance or preference does not."; break;
     case "theme": prompt = `Which action supports this broader lesson: “${entry.theme}”?`; why = "A theme extends beyond the topic. Link the broader lesson to an action, not an incidental object."; misconception = "confuses-topic-with-theme"; break;
     case "point_of_view": answerIndex = 4; prompt = "Which sentence gives a person's evaluation rather than a neutral report of an event?"; why = "A speaker's preference is a perspective. It does not turn an observed event into a universally shared judgment."; alternatives = [s[2]!, s[3]!]; misconception = "treats-opinion-as-neutral-narration"; break;
-    case "main_idea": answerIndex = 5; prompt = "Which sentence connects the problem, response and result into the main idea?"; why = "The main idea connects the important events. A topic or single detail is narrower than the account as a whole."; alternatives = [entry.passage.title, s[3]!]; misconception = "topic-not-main-idea"; break;
+    case "main_idea": answerIndex = 5; prompt = "Which sentence connects the important facts into the main idea?"; why = "The main idea connects the important facts. A single detail is narrower than the account as a whole."; alternatives = [s[0]!, s[3]!]; misconception = "detail-not-main-idea"; break;
     case "text_structure": case "technical": prompt = "Which sentence links an action to its cause, rather than merely describing an object?"; why = "The word because links the action and its reason. This is a causal relationship, not just a list."; break;
     case "text_features": answerIndex = 2; prompt = `Under the heading “${entry.passage.title}”, which sentence reports the outcome?`; why = "Use the heading to locate the account, then find the reported outcome rather than an opinion."; break;
     case "author_purpose": answerIndex = 5; prompt = "Which sentence summarizes what this account explains, rather than expressing personal praise?"; why = "The account explains a change and its result. A quoted compliment does not establish the purpose of the whole account."; break;
@@ -124,7 +137,7 @@ export function readingQuestion(kind: SageKind, state: SageState): SageReadingQu
   const q = readingQuestionForText(kind, state);
   const lexical = kind === "word_meaning" ? SAGE_MEANING_TEXTS.find((item) => item.id === state.content) : undefined;
   const text = SAGE_READING_TEXTS.find((item) => item.id === state.content);
-  if ((lexical ?? text)?.band !== "K-2") return q;
+  if ((lexical ?? text)?.band !== "K-2" || state.mode === "word_form") return q;
   if (lexical) {
     const prompts: Record<string, string> = {
       context_clue: `In sentence 1, what does “${lexical.word}” mean?`,
@@ -134,7 +147,7 @@ export function readingQuestion(kind: SageKind, state: SageState): SageReadingQu
       word_relationships: `Which phrase means nearly the same as “${lexical.word}” in sentence 1?`,
       academic_word: `Which meaning fits “${lexical.word}” in sentence 1?`,
     };
-    return { ...q, prompt: prompts[state.mode]!, why: `“${lexical.clue}” tells us what “${lexical.word}” means here. Sentence 2 uses the same word for a different thing.` };
+    return { ...q, prompt: prompts[state.mode] ?? q.prompt, why: `“${lexical.clue}” tells us what “${lexical.word}” means here. Sentence 2 uses the same word for a different thing.` };
   }
   if (kind === "phrase_reader") return { ...q,
     prompt: state.mode === "expression_dialogue" ? "Which sentence shows someone talking?" : state.mode === "rereading" ? "Read sentence 1 again. Which pause keeps the words together?" : "Where can you pause at the comma in sentence 1? Keep words that go together.",
@@ -154,11 +167,47 @@ export function readingQuestion(kind: SageKind, state: SageState): SageReadingQu
     synthesis: "Text 1 says the plan helped. Which sentence in Text 2 says what the plan did not fix?",
   };
   const why = ["compare_texts", "synthesis"].includes(state.mode) ? "The plan helped in Text 1. Text 2 says what still needed help. Both can be true."
-    : ["main_idea", "author_purpose"].includes(state.mode) ? "The big idea joins the problem and how it was fixed. One small detail is not the whole idea."
-    : ["literal", "story_map"].includes(state.mode) ? "Start with the problem, not how it ended."
+    : ["main_idea", "author_purpose"].includes(state.mode) ? "The big idea joins the important facts. One small detail is not the whole explanation."
+    : ["literal", "story_map"].includes(state.mode) ? q.why
     : state.mode === "point_of_view" ? "Someone says what they like. That does not mean everyone likes it."
-    : "Use the words that answer this question. A cap or a favorite thing does not show why the plan worked.";
-  return { ...q, prompt: prompts[state.mode]!, why };
+    : "Use the part that answers the question, not just another true fact.";
+  return { ...q, prompt: ["literal", "story_map", "text_features"].includes(state.mode) ? q.prompt : prompts[state.mode] ?? q.prompt, why };
+}
+
+export function readingReasoning(kind: SageKind, state: SageState): [string, string, string] {
+  const q = readingQuestion(kind, state);
+  const texts = readingPassages(kind, state);
+  const clue = q.evidence[0]!;
+  const quote = clue.words ? clue.words.map((index) => readingWords(texts[clue.passage]!.sentences[clue.sentence]!)[index]).join(" ") : texts[clue.passage]!.sentences[clue.sentence]!;
+  if (kind === "word_meaning") {
+    const entry = SAGE_MEANING_TEXTS.find((item) => item.id === state.content);
+    if (entry && state.mode === "word_form") return [q.prompt + ` The word-family list gives “${NOUN_FORMS[entry.word]}”.`, q.why, `“very ${entry.word}” describes a quality but does not name it. I need “${NOUN_FORMS[entry.word]}” after “the”, not the adjective “${entry.word}”.`];
+    if (entry && state.mode === "connotation") return [`The attitude question turns on “${entry.word}”. Sentence 1 pairs it with “${entry.clue}”.`, `“${entry.clue}” favors the person or idea; “${entry.opposite}” would reverse that judgment. The shared subject does not make their attitudes the same.`, `“${entry.opposite}” is tempting as a related expression, but it reverses the favorable judgment in “${entry.clue}”.`];
+    if (entry) return [
+      state.mode === "dictionary_check" ? `I look up “${entry.word}” in the mini-glossary. It lists “${entry.meaning}” and “${entry.literal}”; I still need to choose the sense used here.` : `To explain “${entry.word}” in sentence 1, I find the clue “${entry.clue}”.`,
+      `“${entry.clue}” describes this use of “${entry.word}”: ${entry.meaning}. The clue gives the meaning here, not just another possible meaning.`,
+      `“${entry.literal}” belongs to sentence 2: ${entry.passage.sentences[1]} It does not explain “${entry.clue}” in sentence 1.`,
+    ];
+    return [q.prompt + ` The clue is “${quote}”.`, q.why, `“${q.alternatives[0]}” names the target or another word, not the clue “${quote}”.`];
+  }
+  if (kind === "phrase_reader" && state.mode !== "expression_dialogue") {
+    const groups = phraseGroups(texts[0]!.sentences[0]!);
+    return [`The comma in “${groups[0]}” marks the first pause. I read those words together.`, `“${groups[1]}” finishes that thought. I pause after “${groups[0]}”, then carry on to the full stop.`, `“${readingWords(groups[0]!)[0]}” alone is not the opening phrase. Splitting there breaks “${groups[0]}”; ignoring the comma joins both groups without its pause.`];
+  }
+  const entry = SAGE_READING_TEXTS.find((item) => item.id === state.content);
+  const cause = quote.split(" because ");
+  const relation = state.mode === "compare_texts" || state.mode === "synthesis" ? `Text 1 says “${texts[0]!.sentences[2]}” Text 2 says “${quote}” The second account limits the first result; it does not erase it.`
+    : state.mode === "adaptation" ? `“${texts[0]!.sentences[4]}” supplies speech but no facial detail. “${quote}” plans a close view that could add a visible reaction.`
+    : state.mode === "inference" || state.mode === "character" || state.mode === "theme" ? `“${quote}” supports “${state.mode === "theme" ? entry!.theme : entry!.inference}”: the action, not a person's appearance, supplies the link.`
+    : cause.length > 1 ? `“${cause[1]}” is the reason for “${cause[0]}”. The word “because” connects them, so this sentence explains the action.`
+    : state.mode === "main_idea" || state.mode === "author_purpose" ? `“${quote}” connects the opening facts to this result: “${texts[0]!.sentences[2]}” That is more than one isolated detail.`
+    : `“${quote}” answers the question with ${state.mode === "point_of_view" || state.mode === "expression_dialogue" ? "the speaker's own words, not a neutral observation" : "the stated information, not a guess about an unmentioned event"}.`;
+  const check = ["main_idea", "author_purpose"].includes(state.mode) ? `“${q.alternatives[0]}” leaves out this result: “${texts[0]!.sentences[2]}” A main idea needs that connection, not just one part.`
+    : state.mode === "adaptation" ? `“${q.alternatives[0]}” shows the setting. A close view of the speaker's face, not that wide shot, could supply the reaction.`
+    : ["inference", "character", "theme"].includes(state.mode) ? `“${q.alternatives[0]}” does not establish “${state.mode === "theme" ? entry!.theme : entry!.inference}”. I need the action in sentence 2 to support that connection.`
+    : ["literal", "story_map", "retell"].includes(state.mode) ? `“${q.alternatives[0]}” describes ${state.readingMove === "problem" ? "a later result, not the opening situation" : "a result or incidental detail, not the action and its reason"}. I return to “${quote.split(" because ")[0]}”.`
+    : `“${q.alternatives[0]}” is tempting, but ${state.mode === "compare_texts" || state.mode === "synthesis" ? "it repeats the benefit instead of naming its limit" : `it does not supply the ${state.mode === "text_features" ? "outcome under the heading" : "information asked for"} in “${quote.split(/\s+/).slice(0, 5).join(" ")}”`}.`;
+  return [q.prompt + ` I find “${quote}” in sentence ${clue.sentence + 1}.`, relation, check];
 }
 
 export function readingUnits(kind: SageKind, state: SageState): string[] {

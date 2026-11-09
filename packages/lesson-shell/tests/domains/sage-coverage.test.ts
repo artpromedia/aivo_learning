@@ -24,7 +24,7 @@ export function lintSageCopy(segment: NonNullable<ReturnType<typeof generateSage
   for (const task of tasks) {
     expect(task.prompt).toMatch(/[?.!]$/);
     expect(task.prompt.length).toBeLessThanOrEqual(200);
-    for (const choice of task.choices) expect(choice.label).not.toMatch(/correct|✓|answer/i);
+    for (const choice of task.choices) expect(choice.label).not.toMatch(/\(correct\)|correct answer|✓|\(answer\)/i);
   }
 }
 

@@ -14,6 +14,7 @@ const readingBase = {
   query: z.object({ sentence: z.number().int().min(0), words: z.array(z.number().int().min(0)).min(1), target: z.array(z.number().int().min(0)).optional() }).strict().optional(),
   sentenceNumbers: z.array(z.number().int().min(1)).optional(),
   phraseIndex: z.number().int().min(0).optional(),
+  readingMove: z.string().max(40).optional(), genre: z.enum(["literary", "informational"]).optional(),
 };
 export const sageStateSchemas = {
   sound_boxes: z.object({ ...stateBase, mode: z.enum(soundModes) }).strict(),

@@ -5,7 +5,7 @@ import { sageSceneSchemaForKind, type SageModel } from "./sage-schema.js";
 import { generateSageReadingSegment } from "./sage-reading-generators.js";
 import type { SagePassage } from "./sage-content-reading.js";
 
-export interface SageSpec { kind: string; family: string; mode: string; grade?: string; variant?: number; source?: { passages: SagePassage[]; query: NonNullable<SageState["query"]>; sentenceNumbers?: number[] } }
+export interface SageSpec { kind: string; family: string; mode: string; grade?: string; variant?: number; genre?: "literary" | "informational"; readingMove?: string; source?: { passages: SagePassage[]; query: NonNullable<SageState["query"]>; sentenceNumbers?: number[] } }
 
 function explanation(kind: SageKind, state: SageState): string {
   const answer = sageAnswer(kind, state);
