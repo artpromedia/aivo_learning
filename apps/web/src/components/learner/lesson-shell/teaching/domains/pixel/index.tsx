@@ -1,11 +1,8 @@
 import type * as React from "react";
 import type { TeachingStudioProps } from "../../TeachingStudio";
-
-function PixelTeachingStudio(_props: TeachingStudioProps): null {
-  return null;
-}
+import { PixelStudio } from "./PixelStudio";
 
 export const pixelTeachingDomain = {
-  kinds: [] as readonly string[],
-  Studio: PixelTeachingStudio,
+  kinds: ["command_grid"] as readonly string[],
+  Studio: PixelStudio,
 } satisfies { kinds: readonly string[]; Studio: React.ComponentType<TeachingStudioProps> };

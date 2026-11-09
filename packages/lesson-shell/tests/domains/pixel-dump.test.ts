@@ -1,0 +1,20 @@
+import { writeFileSync, readFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { join } from "node:path";
+import { expect, it } from "vitest";
+import { generatePixelSegment } from "../../src/teaching/domains/pixel.js";
+import { PIXEL_TOPIC_MAP } from "../../src/teaching/domains/pixel-topic-map.js";
+import { commandGridModelSchema } from "../../src/teaching/domains/pixel-grid-model.js";
+import { dumpPixelScript } from "../../src/teaching/domains/pixel-dump.js";
+
+it("dumps every generated pixel topic with complete engine states and teaching cycle", () => {
+  const scripts = PIXEL_TOPIC_MAP.flatMap(row => {
+    const segment = generatePixelSegment(row, { segmentId: row.skillId });
+    return segment ? [`TOPIC: ${row.skillId}\n${dumpPixelScript(commandGridModelSchema.parse(segment.model))}`] : [];
+  });
+  expect(scripts).toHaveLength(8);
+  const path = join(homedir(), "pixel-scripts.txt");
+  writeFileSync(path, scripts.join("\n\n"));
+  expect(readFileSync(path, "utf8")).toContain("FRESH:");
+  console.log(`PIXEL scripts: ${scripts.length}; dump: ${path}`);
+});

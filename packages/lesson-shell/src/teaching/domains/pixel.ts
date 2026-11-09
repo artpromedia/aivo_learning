@@ -4,21 +4,45 @@ import type { TeachingSegment } from "../../teaching-segment.js";
 import { registerPixelAttach } from "./pixel-registration.js";
 import { PIXEL_KINDS, type PixelKind } from "./pixel-schema.js";
 import { resolvePixelTopic, type PixelSpec, type PixelTopicRow } from "./pixel-topic-map.js";
+import { generateCommandGridModel, normalizePixelAnswer } from "./pixel-grid-generator.js";
 
-export const PENDING_KINDS: readonly PixelKind[] = PIXEL_KINDS;
+export const PENDING_KINDS: readonly PixelKind[] = PIXEL_KINDS.filter(kind => kind !== "command_grid");
 
 export function generatePixelSegment(
   rowOrSpec: PixelTopicRow | PixelSpec,
-  _options: { segmentId: string; avoid?: ReadonlySet<string> },
+  options: { segmentId: string; avoid?: ReadonlySet<string> },
 ): TeachingSegment | null {
   if ("status" in rowOrSpec && rowOrSpec.status !== "mapped") return null;
   const spec = "status" in rowOrSpec ? rowOrSpec.spec : rowOrSpec;
   if (PENDING_KINDS.includes(spec.kind)) return null;
-  return null;
+  const model = generateCommandGridModel(spec, options.segmentId, options.avoid);
+  return model ? { version: "teaching-segment/v1", segmentId: options.segmentId, domain: "coding", model } as unknown as TeachingSegment : null;
 }
 
 export function structuredPixelSpec(_lesson: Lesson): PixelSpec | null {
   return null;
+}
+
+export function pixelScoredAnswers(lesson: Lesson): ReadonlySet<string> {
+  const answers = new Set<string>();
+  const collect = (value: unknown): void => {
+    if (typeof value === "string" || typeof value === "number") answers.add(normalizePixelAnswer(value));
+    else if (Array.isArray(value)) value.forEach(collect);
+    else if (value && typeof value === "object") Object.values(value).forEach(collect);
+  };
+  const named = (value: unknown): void => {
+    if (Array.isArray(value)) value.forEach(named);
+    else if (value && typeof value === "object") for (const [key, child] of Object.entries(value)) {
+      if (/^(target|expected|correct)$/i.test(key)) collect(child);
+      else named(child);
+    }
+  };
+  for (const step of lesson.steps) {
+    if (step.stage === "learn" || step.kind === "teach" || /reteach/i.test(step.id)) continue;
+    for (const choice of step.choices ?? []) if (choice.correct) collect(choice.t);
+    if (step.scene?.answer) named(step.scene.answer);
+  }
+  return answers;
 }
 
 registerPixelAttach((lesson, context) => {
@@ -30,7 +54,7 @@ registerPixelAttach((lesson, context) => {
   const index = lesson.steps.findIndex(step => step.stage === "learn" && step.kind === "teach" && !step.teaching && !step.id.includes("~reteach") && !/~a\d+(?:-|$)/.test(step.id));
   if (index < 0) return lesson;
   const step = lesson.steps[index]!;
-  const segment = generatePixelSegment(topic, { segmentId: `${context.templateId}#${step.id}/auto`.slice(0, 80) });
+  const segment = generatePixelSegment(topic, { segmentId: `${context.templateId}#${step.id}/auto`.slice(0, 80), avoid: pixelScoredAnswers(lesson) });
   if (!segment) return lesson;
   const steps = lesson.steps.slice();
   steps[index] = { ...step, teaching: segment };

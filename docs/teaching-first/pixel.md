@@ -1,9 +1,9 @@
-# PIXEL coding teaching — foundation checkpoint
+# PIXEL coding teaching — command-grid checkpoint
 
-**Partial / not ready.** This checkpoint defines the catalogue denominator and
-four deterministic engine primitives. It does not deliver the requested batch-1
-studios or teaching scripts. No kind is runtime-selectable. Existing authored
-lesson content remains unchanged; pending topics do not receive a generic demo.
+**C01 implemented; the remaining thirteen kinds are pending.** All eight C01
+rows generate a schema-checked command-grid teaching cycle on web and native.
+This is not completion of the original four-kind batch. Pending topics do not
+receive a generic demo, and existing authored teaching segments are retained.
 
 ## Source and mapping
 
@@ -17,18 +17,17 @@ Family assignments use the C01–C14 taxonomy in the bundle's
 `Tutor_Topic_Family_Matrix.csv`; the 133-row coding denominator also corresponds
 to `Canonical_Skill_Work_Order.csv`. Family assignment is not content
 qualification or completion of the skill's evidence statements. In particular,
-classification, decomposition, hardware fault diagnosis and project artifacts
+classification, hardware fault diagnosis and project artifacts
 need additional models beyond the four engine primitives here.
 
-Each mapped row has a prospective focus, scenario and teaching grade band.
-These are planning specs, **not authored worked examples**. The current
-`worked-example` scenario name does not identify implemented scenario data.
-All fourteen kinds remain in `PENDING_KINDS`, and `generatePixelSegment` returns
-`null`. There is no full-script dump because there are no generated scripts.
+Each C01 row identifies a real focus and scenario in `pixel-grid-scenarios.ts`.
+The other families still use prospective planning specs: their `worked-example`
+scenario does not identify implemented scenario data. Only `command_grid` is
+removed from `PENDING_KINDS`; other kinds generate `null`.
 
 | Family | Kind | Mapped rows | Studio implemented (web/native) | Tested teaching cycle |
 | --- | --- | ---: | --- | --- |
-| C01 | command_grid | 8 | no / no | no; grid engine unit tests only |
+| C01 | command_grid | 8 | yes / yes | package invariants and web/native guided-flow tests |
 | C02 | block_events | 3 | no / no | no; event engine unit tests only |
 | C03 | text_trace | 6 | no / no | no; text engine unit tests only |
 | C04 | data_structure | 8 | no / no | no |
@@ -93,31 +92,58 @@ derived facts, the answer engine, claim truth, three distinct choices, feedback
 only on wrong choices, key-beat explanation, distinct fresh content and answer,
 unique beat ids, and themes with a unique plain variant. Each concrete model
 must provide a choice-state safety predicate. Factory tests use a synthetic
-fixture; **they do not qualify actual teaching content**. No concrete model
-schema is registered yet.
+fixture; **they do not qualify actual teaching content**. Each implemented kind
+requires a concrete schema; C01 registers `commandGridModelSchema`.
 
-## Open batch-1 frontend work
+## C01 implementation and limits
+
+Seven focuses cover the eight rows: sequence, following cards, precise steps,
+planning, decomposition, improving a route and comparing routes. Nine typed
+scenarios supply grid bounds, start/heading, goal, obstacles, command cards and
+part boundaries. Two-card sequences serve early learners; corner routes serve
+the other focuses. Scenario ids identify fixture content, not live locations.
+
+Each segment models 3–4 beats, then gives a three-choice guided task, an
+engine-checked turn-versus-move claim, before/after reteach and a fresh scenario
+with a different answer. Named misconceptions include wrong turns, skipped
+cards, confusing a whole route with its first part and unnecessary wait cards.
+Route comparison minimizes **cards**, not distance or execution time.
+
+Presentation data (pose, instruction pointer, parts, routes and trace) is derived
+and checked against the bounded interpreter. Prediction tasks hide the goal;
+route-selection tasks do not display a privileged solution command list.
+Task traces stay empty until a teaching demonstration is shown. Scored-answer
+avoidance normalizes notation and fails closed when safe fixtures run out.
+
+Both clients implement manual/replay/play controls, static steps, practice-only
+feedback, a neutral/space-theme toggle and reduced-motion support. Web uses a
+segment-scoped session-storage cursor; native resumes within the running app
+session. A new segment resets the player. Controls are buttons with accessible
+labels; grids retain their physical left-to-right coordinates in RTL locales.
+All 20 locale catalogs contain translated PIXEL chrome; generated teaching
+scripts currently remain English, as with the existing package generators.
+
+The dump test writes every currently generated script, including complete
+states, to `~/pixel-scripts.txt` (not committed). Copy lint checks the eight C01
+scripts for internal identifiers, placeholders, concrete feedback and short
+early-grade sentences. This lint is a starting point, not a pedagogy rubric.
+Browser/device visual layout, screen-reader navigation and live lesson journeys
+have not been manually verified at this checkpoint.
+
+## Open frontend work outside this C01 handoff
 
 Owner: **PIXEL frontend implementation**; these are unfinished work, not external
 blockers.
 
-1. Author concrete state schemas and engine-derived presentation data for C01,
-   C02, C03 and C06, with all row-specific focus/scenario combinations.
-2. Implement grade-appropriate worked/guided/claim/reteach/fresh generators,
-   named in-domain misconceptions and scored-answer avoidance. Prefer real
-   structured lesson content when an explicit supported contract exists;
+1. Author concrete schemas and row-specific generators for C02–C14. The original
+   batch also needs C02, C03 and C06 completed end-to-end.
+2. Prefer real structured lesson content when an explicit supported contract exists;
    `structuredPixelSpec` currently returns `null`.
-3. Register those schemas and remove kinds from `PENDING_KINDS` only when both
-   clients can render them. The attach scaffold currently cannot attach content.
-4. Implement web/native studios, accessible state views, player/static controls,
-   reduced motion, resume, neutral theme toggle, and four guided-flow tests on
-   each client. Neither client has been changed or visually verified here.
-5. Add real translations to the PIXEL block in all ten locales on both clients.
-   No locale keys have been added at this checkpoint.
-6. Add per-kind generated-model/tamper/avoid/fresh tests, actual teaching-copy
-   lint, and a full-script dump; read and review every emitted topic script.
-   The coverage test explicitly accepts pending kinds and therefore is not a
-   studio-completion gate yet.
+3. Register remaining schemas and remove a pending kind only when both clients
+   render it. Add per-kind package and client flow tests alongside its content.
+4. Extend copy lint, dump review and locale chrome with each new kind. Coverage
+   checks all 133 rows, and requires every implemented row to generate a valid,
+   renderable segment; it does not certify pending kinds as completed.
 
 ## Backend dependencies (not implemented by these engines)
 
@@ -141,10 +167,22 @@ Use Node 24 via `source ~/.nvm/nvm.sh && nvm use 24` in every shell.
 
 ```sh
 pnpm --filter @aivo/lesson-shell build
-pnpm --filter @aivo/lesson-shell exec vitest run tests/domains/pixel.test.ts tests/domains/pixel-engines.test.ts tests/domains/pixel-schema.test.ts tests/domains/pixel-coverage.test.ts
+pnpm --filter @aivo/lesson-shell exec vitest run tests/domains/pixel
+# apps/web
+pnpm exec vitest run src/components/learner/lesson-shell/teaching
+pnpm exec tsc --noEmit
+# apps/mobile (the default Jest glob omits domain tests)
+npx jest --runInBand --testMatch '**/components/teaching/domains/pixel/**/*.test.tsx'
+npx tsc --noEmit
+npm run audit:copy
+npm run audit:design
+# repo root
+node scripts/ci/check-design-system.mjs
+pnpm i18n:audit
+git diff --check
 ```
 
-Coverage is catalogue integrity, pending fallback, interpreter unit behavior,
-and synthetic schema-factory invariants only. No app-root, browser, iOS,
-Android, service journey, full-script, pedagogical or live-content qualification
-is claimed. The requested batch remains **incomplete**.
+Package checks cover catalogue integrity, pending fallback, interpreter behavior,
+schema invariants and C01 generation/avoidance/copy. Component tests cover C01
+rendering and its full unscored cycle for all seven focuses. No app-root, browser,
+iOS/Android visual, service journey or live-content qualification is claimed.
