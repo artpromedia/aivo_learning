@@ -101,11 +101,19 @@ function failedLeg(
   const status = result.res.status;
   const upstreamError =
     typeof result.body?.error === "string" ? (result.body.error as string) : reason;
+  // A structured refusal (plan entitlement / policy / scope) keeps its code
+  // and the upgrade the upstream recommends, so the caller can say WHY the
+  // leg was refused instead of reporting a transient or half-done step.
+  const code = typeof result.body?.code === "string" ? result.body.code : undefined;
+  const recommendedPlanId =
+    typeof result.body?.recommendedPlanId === "string" ? result.body.recommendedPlanId : undefined;
   return {
     ok: false,
     status,
     error: upstreamError,
     retryable: status >= 500 || status === 429,
+    ...(code ? { code } : {}),
+    ...(recommendedPlanId ? { recommendedPlanId } : {}),
   };
 }
 

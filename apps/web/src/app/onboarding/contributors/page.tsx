@@ -17,6 +17,7 @@ import styles from "@/components/assessment/FlowSurface.module.css";
  * after every requested send is confirmed or explicitly abandoned.
  */
 import * as React from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { ArrowRight, Check, GraduationCap, HeartHandshake, Brain, Loader2, UserPlus, Users, type LucideIcon } from "lucide-react";
@@ -34,6 +35,7 @@ import {
   type ContributorInviteForm,
   type ContributorSuggestion,
 } from "@/lib/onboarding/contributor-step";
+import { sagaOutcome, type SagaOutcome } from "@/lib/invites/send-outcome";
 import { officialRecordStationUrl } from "@/lib/onboarding/official-record-station";
 import { journeyRoleFor } from "@/lib/journey/roles";
 import { RoleBadge } from "@/components/journey";
@@ -50,11 +52,17 @@ const RELATIONSHIP_KEY: Record<string, string> = {
   grandparent: "relationshipGrandparent",
 };
 
-type SendState = { kind: "idle" } | { kind: "sending" } | { kind: "sent"; text: string } | { kind: "error"; text: string };
+type SendState =
+  | { kind: "idle" }
+  | { kind: "sending" }
+  | { kind: "sent"; text: string }
+  | { kind: "error"; text: string; upgradePlan?: string | null };
 
 export default function ContributorsStepPage() {
   const t = useTranslations("parent.careTeam.step");
   const tr = useTranslations("team.roles");
+  const thub = useTranslations("team.hub");
+  const tseats = useTranslations("team.seats");
   const router = useRouter();
   const params = useSearchParams();
   const learnerId = params.get("learnerId") ?? "";
@@ -89,6 +97,15 @@ export default function ContributorsStepPage() {
     router.push(officialRecordStationUrl(learnerId, name));
   }, [router, learnerId, name]);
 
+  /** A failed saga send → honest copy: a plan/policy refusal is a denial
+   * (nothing was created), never the "one step didn't finish" partial. */
+  const failureState = (outcome: Exclude<SagaOutcome, { kind: "complete" }>): SendState => {
+    if (outcome.kind === "denied") {
+      return { kind: "error", text: thub(outcome.denialKey), upgradePlan: outcome.recommendedPlanId };
+    }
+    return { kind: "error", text: outcome.kind === "partial" ? t("invitePartial") : t("inviteFailed") };
+  };
+
   /** Send the new-invite form through the saga; success clears the form. */
   const sendInvite = async () => {
     if (sending) return;
@@ -98,15 +115,11 @@ export default function ContributorsStepPage() {
       return;
     }
     setInvite({ kind: "sending" });
-    const res = await api.inviteBaselineContributor(learnerId, buildSagaPayload(form));
-    if (res.status !== "success" || !res.data) {
-      setInvite({ kind: "error", text: t("inviteFailed") });
-      return;
-    }
-    if (res.data.partial) {
-      // One saga leg failed — honest partial state; a retry with the same
-      // content completes idempotently without duplicating.
-      setInvite({ kind: "error", text: t("invitePartial") });
+    const outcome = sagaOutcome(await api.inviteBaselineContributor(learnerId, buildSagaPayload(form)));
+    if (outcome.kind !== "complete") {
+      // The form keeps its values: a true partial completes idempotently on
+      // retry; a denial needs the parent to change role or plan first.
+      setInvite(failureState(outcome));
       return;
     }
     setInvite({ kind: "sent", text: form.required ? t("invitedRequired", { email }) : t("invited", { email }) });
@@ -125,12 +138,14 @@ export default function ContributorsStepPage() {
     if (selected.length > 0) {
       setContinueState({ kind: "sending" });
       for (const s of selected) {
-        const res = await api.inviteBaselineContributor(
-          learnerId,
-          buildSagaPayload({ role: s.role, email: s.email!, required: s.required, dueAt: s.dueAt }),
+        const outcome = sagaOutcome(
+          await api.inviteBaselineContributor(
+            learnerId,
+            buildSagaPayload({ role: s.role, email: s.email!, required: s.required, dueAt: s.dueAt }),
+          ),
         );
-        if (res.status !== "success" || !res.data || res.data.partial) {
-          setContinueState({ kind: "error", text: res.data?.partial ? t("invitePartial") : t("inviteFailed") });
+        if (outcome.kind !== "complete") {
+          setContinueState(failureState(outcome));
           return;
         }
         setSuggestions((cur) => cur.map((x) => (x.memberId === s.memberId ? { ...x, selected: false } : x)));
@@ -382,6 +397,7 @@ export default function ContributorsStepPage() {
             {invite.kind === "error" && (
               <span role="alert" className="text-sm font-bold text-red-700">
                 {invite.text}
+                {invite.upgradePlan && <UpgradeLink learnerId={learnerId} plan={invite.upgradePlan} label={tseats("upgrade.cta")} />}
               </span>
             )}
           </div>
@@ -390,6 +406,9 @@ export default function ContributorsStepPage() {
         {continueState.kind === "error" && (
           <p role="alert" className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-bold text-red-700">
             {continueState.text}
+            {continueState.upgradePlan && (
+              <UpgradeLink learnerId={learnerId} plan={continueState.upgradePlan} label={tseats("upgrade.cta")} />
+            )}
           </p>
         )}
 
@@ -481,5 +500,16 @@ function DueDateField({
         className="mt-1 block h-10 rounded-md border border-subtle bg-card px-3 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:ring-action"
       />
     </label>
+  );
+}
+
+function UpgradeLink({ learnerId, plan, label }: { learnerId: string; plan: string; label: string }) {
+  return (
+    <Link
+      href={`/parent/billing/upgrade?learnerId=${encodeURIComponent(learnerId)}&plan=${encodeURIComponent(plan)}`}
+      className="ml-2 underline underline-offset-2"
+    >
+      {label}
+    </Link>
   );
 }

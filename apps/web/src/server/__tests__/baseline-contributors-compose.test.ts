@@ -309,6 +309,41 @@ describe("invite+require composition", () => {
     expect(calls.filter((c) => c.method === "PUT")).toHaveLength(0);
   });
 
+  it("a family-svc plan denial keeps its code + recommended plan and is NOT retryable", async () => {
+    const fetchStub = vi.fn(async (url: unknown) => {
+      if (String(url).includes("/invite")) {
+        return {
+          ok: false,
+          status: 409,
+          json: async () => ({
+            error: "Cannot add teacher: role_not_included",
+            code: "LEARNER_RELATIONSHIP_ROLE_NOT_INCLUDED",
+            role: "teacher",
+            planId: "family_basic",
+            recommendedPlanId: "premium",
+            entitlement: { allowed: false, denialReason: "role_not_included" },
+          }),
+        } as unknown as Response;
+      }
+      throw new Error(`unexpected call ${String(url)}`);
+    });
+    vi.stubGlobal("fetch", fetchStub);
+    const { res, json } = await post(INPUT);
+    expect(res.status).toBe(207);
+    expect(json.data?.failedLeg).toBe("invitation");
+    expect(json.data?.retryable).toBe(false);
+    expect(json.data?.invitation).toMatchObject({
+      ok: false,
+      status: 409,
+      retryable: false,
+      code: "LEARNER_RELATIONSHIP_ROLE_NOT_INCLUDED",
+      recommendedPlanId: "premium",
+    });
+    // The raw entitlement envelope is not echoed to the browser.
+    expect(json.data?.invitation).not.toHaveProperty("entitlement");
+    expect(fetchStub).toHaveBeenCalledTimes(1);
+  });
+
   it("rejects a non-contributor role and a bad email before touching any upstream", async () => {
     const calls = stubUpstreams();
     const bad1 = await post({ role: "admin", email: "a@b.co" });

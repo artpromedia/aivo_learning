@@ -268,9 +268,14 @@ test("(f) CareTeam joins the canonical readiness and invites through the saga wi
   assert.match(careTeamSrc, /api\.updateBaselineContributorRequirement\(/);
   assert.match(careTeamSrc, /consequencePreviewFor\(readiness, requirementId, nextRequired\)/);
   assert.match(careTeamSrc, /orgManaged/);
-  // Partial saga results surface honestly and keep the form for the idempotent retry.
-  assert.match(careTeamSrc, /res\.data\.partial/);
-  assert.match(careTeamSrc, /invitePartialRetry/);
+  // Saga results classify through the shared sagaOutcome: a true partial
+  // keeps the form for the idempotent retry; a plan/policy refusal shows the
+  // denial copy (nothing was created) and re-reads the seat snapshot.
+  const sendSrc = careTeamSrc.slice(careTeamSrc.indexOf("const send = async"), careTeamSrc.indexOf("const remind = async"));
+  assert.match(sendSrc, /sagaOutcome\(/);
+  assert.match(sendSrc, /outcome\.kind === "partial"[\s\S]*invitePartialRetry/);
+  assert.match(sendSrc, /outcome\.kind === "denied"[\s\S]*thub\(outcome\.denialKey\)/);
+  assert.ok(!sendSrc.includes(".partial"), "a raw partial flag must not decide the invite copy");
   // Seat gating unchanged.
   assert.match(careTeamSrc, /seatBlocked \?/);
 });

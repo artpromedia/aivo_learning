@@ -13,6 +13,7 @@ import {
   isValidInviteEmail,
   type ContributorInviteForm,
 } from "@/lib/onboarding/contributor-step";
+import { sagaOutcome } from "@/lib/invites/send-outcome";
 import { journeyRoleFor } from "@/lib/journey/roles";
 import { RoleBadge } from "@mobile/components/journey/JourneyChips";
 import { parseDueDateInput } from "@mobile/lib/readinessDisplay";
@@ -33,9 +34,10 @@ import { MobileButton } from "@mobile/components/mobile-foundation";
  *   - Every invite goes through the invite+require saga
  *     (api.inviteBaselineContributor → POST .../baseline-contributors) via
  *     buildSagaPayload, which sends `discipline` only for therapists.
- *   - HTTP 207 partial (res.data.partial) keeps the form values and shows the
- *     honest retry copy — re-sending completes the saga idempotently
- *     (same pattern as CareTeam).
+ *   - HTTP 207 partial keeps the form values. A requirement-leg failure shows
+ *     the honest retry copy (re-sending completes the saga idempotently); an
+ *     invitation-leg plan/policy refusal shows the team.hub denial copy —
+ *     nothing was created, so it is never called a half-finished invite.
  */
 
 const ROLE_ICONS: Record<string, string> = { parent: "learners", teacher: "students", caregiver: "shield", therapist: "brain" };
@@ -66,6 +68,7 @@ export function ContributorsStep({
   const t = useTranslations("parent.careTeam.step");
   const tr = useTranslations("team.roles");
   const tct = useTranslations("mobile.pages.careTeam");
+  const thub = useTranslations("team.hub");
 
   // The one legal starting state: nothing required, nothing pre-toggled.
   const [form, setForm] = React.useState<ContributorInviteForm>(() => emptyInviteForm());
@@ -88,25 +91,25 @@ export function ContributorsStep({
     }
     setDueError(false);
     setInvite({ kind: "sending" });
-    const res = await api.inviteBaselineContributor(
-      learnerId,
-      buildSagaPayload({
-        role: form.role,
-        email,
-        required: form.required,
-        dueAt: due.iso,
-        discipline: form.discipline,
-        relationship: form.relationship,
-      }),
+    const outcome = sagaOutcome(
+      await api.inviteBaselineContributor(
+        learnerId,
+        buildSagaPayload({
+          role: form.role,
+          email,
+          required: form.required,
+          dueAt: due.iso,
+          discipline: form.discipline,
+          relationship: form.relationship,
+        }),
+      ),
     );
-    if (res.status !== "success" || !res.data) {
-      setInvite({ kind: "error", text: t("inviteFailed") });
-      return;
-    }
-    if (res.data.partial) {
-      // One saga leg failed (HTTP 207) — honest partial state. The form KEEPS
-      // its values: a retry with the same content completes idempotently.
-      setInvite({ kind: "error", text: t("invitePartial") });
+    if (outcome.kind !== "complete") {
+      // The form KEEPS its values: a true partial completes idempotently on
+      // retry; a denial needs a different role or plan first.
+      const text =
+        outcome.kind === "denied" ? thub(outcome.denialKey) : outcome.kind === "partial" ? t("invitePartial") : t("inviteFailed");
+      setInvite({ kind: "error", text });
       return;
     }
     setInvite({ kind: "sent", text: form.required ? t("invitedRequired", { email }) : t("invited", { email }) });

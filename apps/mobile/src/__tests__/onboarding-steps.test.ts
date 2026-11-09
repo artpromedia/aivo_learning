@@ -155,8 +155,9 @@ test("(c) the contributors step reuses the invite+require saga with discipline +
   assert.match(contributorsSrc, /api\.inviteBaselineContributor\(/);
   assert.match(contributorsSrc, /THERAPIST_DISCIPLINES/, "therapist discipline picker must exist");
   assert.match(contributorsSrc, /discipline/, "the saga payload must carry the discipline");
-  assert.match(contributorsSrc, /\.partial/, "HTTP 207 partial results must be handled honestly");
-  assert.match(contributorsSrc, /invitePartial/, "partial failures must show the honest retry copy");
+  assert.match(contributorsSrc, /sagaOutcome\(/, "HTTP 207 results must be classified by the shared sagaOutcome");
+  assert.match(contributorsSrc, /outcome\.kind === "partial" \? t\("invitePartial"\)/, "only a true partial shows the retry copy");
+  assert.match(contributorsSrc, /thub\(outcome\.denialKey\)/, "a plan/policy refusal must show the denial copy, not the partial copy");
   assert.match(contributorsSrc, /buildSagaPayload/, "payload must come from the shared, unit-tested builder");
 });
 

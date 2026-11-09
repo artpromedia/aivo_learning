@@ -19,6 +19,7 @@ import type { BaselineReadiness } from "@/lib/api";
 import { contributorRows, entryForMember } from "@/lib/readiness/model";
 import { mapContributorRow, memberStatusInputs } from "@/lib/journey/contributor-row";
 import { conflictValues, type InformantConflictWire } from "@/lib/api/wire/family";
+import { inviteSendDenialKey, type InviteSendDenialKey } from "@/lib/invites/send-outcome";
 import { ContributorStatusPills } from "@/components/brain/state-kit";
 import { ContributionMeta } from "@/components/team/ContributionMeta";
 import { RequirementChip } from "@/components/parent/readiness/RequirementChip";
@@ -43,21 +44,8 @@ const STAGE_META: Record<TeamMember["status"], { icon: LucideIcon; tint: string 
 };
 const ACTIVE_STATUS: TeamMember["status"][] = ["invited", "accepted", "contributed"];
 
-/** family-svc entitlement-envelope / policy codes for a care-team invite → recovery copy. */
-const INVITE_DENIAL_KEY: Record<string, string> = {
-  LEARNER_RELATIONSHIP_LIMIT_REACHED: "denySeatLimit",
-  LEARNER_RELATIONSHIP_CONTRACT_LIMIT_REACHED: "denySeatLimit",
-  "policy.denied_seat_limit": "denySeatLimit",
-  LEARNER_RELATIONSHIP_ROLE_NOT_INCLUDED: "denyRoleNotIncluded",
-  LEARNER_RELATIONSHIP_SUBSCRIPTION_INACTIVE: "denySubscriptionInactive",
-  LEARNER_RELATIONSHIP_ORG_ASSIGNMENT_REQUIRED: "denyOrgAssignment",
-  "scope.school_not_assigned": "denyNotAllowed",
-  "scope.organization_mismatch": "denyNotAllowed",
-};
-const inviteDenialKey = (err: { code?: string; details?: unknown } | undefined): string | undefined => {
-  const detail = (err?.details as { code?: unknown } | undefined)?.code;
-  return (typeof detail === "string" ? INVITE_DENIAL_KEY[detail] : undefined) ?? (err?.code ? INVITE_DENIAL_KEY[err.code] : undefined);
-};
+const inviteDenialKey = (err: { code?: string; details?: unknown } | undefined): InviteSendDenialKey | undefined =>
+  inviteSendDenialKey((err?.details as { code?: unknown } | undefined)?.code) ?? inviteSendDenialKey(err?.code);
 const isActiveStatus = (s: TeamMember["status"]) => ACTIVE_STATUS.includes(s);
 
 /** Evidence types with a parent.readiness.evidenceTypes.* label — anything newer renders raw (next-intl throws on unknown keys). */

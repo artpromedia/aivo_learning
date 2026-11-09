@@ -15,6 +15,7 @@ import { useTranslations } from "@mobile/i18n";
 import { RequirementChip, EvidenceStateBadge } from "@mobile/components/ReadinessKit";
 import { initialsFor } from "@mobile/presentation";
 import { consequencePreviewFor, entryForMember, isOrgSource } from "@/lib/readiness/model";
+import { sagaOutcome } from "@/lib/invites/send-outcome";
 import { orgLabelKeyFor, parseDueDateInput } from "@mobile/lib/readinessDisplay";
 import { ParentPressable as Pressable, ParentResultBoundary, ParentResultPanel, resultState, type ParentResult, ParentCard } from "@mobile/components/mobile-parent";
 import { MobileConnectionBanner, MobileButton } from "@mobile/components/mobile-foundation";
@@ -53,6 +54,7 @@ export function CareTeam({ tablet, sizeClass }: { tablet?: boolean; sizeClass?: 
   const t = useTranslations("mobile.pages.careTeam");
   const tstep = useTranslations("parent.careTeam.step");
   const tct = useTranslations("parent.careTeam");
+  const thub = useTranslations("team.hub");
   // Learner in context, else the guardian's ACTIVE learner.
   //
   // The nav registry lists Care team as a learner-scoped parent destination, so
@@ -125,17 +127,26 @@ export function CareTeam({ tablet, sizeClass }: { tablet?: boolean; sizeClass?: 
     setSending(true);
     // Invite-and-require composition (ADR 0014): one saga creates/reuses the
     // invitation AND anchors the baseline requirement, idempotent per leg.
-    const res = await api.inviteBaselineContributor(id, {
-      role,
-      email: to,
-      required: inviteRequired,
-      dueAt: due.iso,
-    });
+    const outcome = sagaOutcome(
+      await api.inviteBaselineContributor(id, {
+        role,
+        email: to,
+        required: inviteRequired,
+        dueAt: due.iso,
+      }),
+    );
     setSending(false);
-    if (res.status !== "success" || !res.data) { flash(t("inviteFailed")); return; }
-    if (res.data.partial) {
-      // Honest partial-failure surfacing: one leg failed; the form keeps its
-      // values because re-sending completes the saga without duplicating.
+    if (outcome.kind === "failed") { flash(t("inviteFailed")); return; }
+    if (outcome.kind === "denied") {
+      // Plan/policy refusal: nothing was created. Re-read the seat snapshot,
+      // which may have moved under us.
+      flash(thub(outcome.denialKey));
+      ent.reload();
+      return;
+    }
+    if (outcome.kind === "partial") {
+      // Honest partial-failure surfacing: the requirement leg failed; the form
+      // keeps its values because re-sending completes the saga without duplicating.
       flash(t("invitePartialRetry"));
       r.reload();
       ent.reload();
