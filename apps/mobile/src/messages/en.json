@@ -1128,6 +1128,8 @@
           "nextReward": "Next-turn reward",
           "algorithmRuns": "Completed runs",
           "range": "Candidate indices: {low}–{high}",
+          "interfaces": "Procedure interfaces",
+          "objectState": "Object state",
           "currentBlock": "Current block: {line}"
         },
         "forge": {},

@@ -3732,6 +3732,8 @@
           "nextReward": "Recompensa del próximo turno",
           "algorithmRuns": "Ejecuciones terminadas",
           "range": "Índices candidatos: {low}–{high}",
+          "interfaces": "Interfaces de procedimientos",
+          "objectState": "Estado del objeto",
           "currentBlock": "Bloque actual: {line}"
         },
         "forge": {},

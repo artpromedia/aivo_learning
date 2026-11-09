@@ -1128,6 +1128,8 @@
           "nextReward": "अगली बारी का पुरस्कार",
           "algorithmRuns": "पूरे हुए रन",
           "range": "संभावित सूचकांक: {low}–{high}",
+          "interfaces": "प्रक्रिया इंटरफ़ेस",
+          "objectState": "ऑब्जेक्ट की स्थिति",
           "currentBlock": "अभी का ब्लॉक: {line}"
         },
         "forge": {},

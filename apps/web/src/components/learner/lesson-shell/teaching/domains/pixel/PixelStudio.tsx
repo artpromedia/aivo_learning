@@ -11,6 +11,8 @@ import { PixelDebugStateView, type PixelDebugState } from "./PixelDebugStateView
 import { PixelStructureStateView, type PixelStructureState } from "./PixelStructureStateView";
 import { PixelAlgorithmStateView, type PixelAlgorithmState } from "./PixelAlgorithmStateView";
 
+import { PixelModuleStateView, type PixelModuleState } from "./PixelModuleStateView";
+
 type Stage = "model" | "guided" | "misconception" | "reteach" | "fresh" | "done";
 const stages: Stage[] = ["model", "guided", "misconception", "reteach", "fresh", "done"];
 export function PixelStudio(props: TeachingStudioProps) {
@@ -18,7 +20,7 @@ export function PixelStudio(props: TeachingStudioProps) {
 }
 function CommandGridStudio({ segment, tutor, interestSlug, largeText, reducedMotion, awaitingNext, cursorKey, onSpeak, onDone }: TeachingStudioProps) {
   const t = useTranslations("learner.lesson.teaching"), s = useTranslations("learner.lesson.teaching.domains.pixel");
-  const model = segment.model as unknown as PixelDisplayModel<PixelState | PixelEventState | PixelTraceState | PixelDebugState | PixelStructureState | PixelAlgorithmState>;
+  const model = segment.model as unknown as PixelDisplayModel<PixelState | PixelEventState | PixelTraceState | PixelDebugState | PixelStructureState | PixelAlgorithmState | PixelModuleState>;
   const [cursor, setCursor] = React.useState<{ stage: Stage; beat: number; plain: boolean }>(() => {
     try {
       const saved = JSON.parse(cursorKey ? window.sessionStorage.getItem(cursorKey) ?? "null" : "null");
@@ -34,7 +36,7 @@ function CommandGridStudio({ segment, tutor, interestSlug, largeText, reducedMot
   const variant = serverRealized ? undefined : model.themes?.find(v => v.variant === interestSlug && v.variant !== "plain");
   const theme = cursor.plain ? undefined : variant;
   const realize = (text: string) => Object.entries(theme?.nouns ?? {}).reduce((out, [from, to]) => out.split(from).join(to), text);
-  const stateView = (state: PixelState | PixelEventState | PixelTraceState | PixelDebugState | PixelStructureState | PixelAlgorithmState) => "algorithm" in state ? <PixelAlgorithmStateView state={state} /> : "structure" in state ? <PixelStructureStateView state={state} /> : "bench" in state ? <PixelDebugStateView state={state} /> : "language" in state ? <PixelTraceStateView state={state} /> : "world" in state ? <PixelEventStateView state={state} /> : <PixelStateView state={state} />;
+  const stateView = (state: PixelState | PixelEventState | PixelTraceState | PixelDebugState | PixelStructureState | PixelAlgorithmState | PixelModuleState) => "module" in state ? <PixelModuleStateView state={state} /> : "algorithm" in state ? <PixelAlgorithmStateView state={state} /> : "structure" in state ? <PixelStructureStateView state={state} /> : "bench" in state ? <PixelDebugStateView state={state} /> : "language" in state ? <PixelTraceStateView state={state} /> : "world" in state ? <PixelEventStateView state={state} /> : <PixelStateView state={state} />;
   const move = (stage: Stage, beat = 0) => { setCursor(c => ({ ...c, stage, beat })); setPick(null); setClaim(null); setPlaying(false); };
   const beats = cursor.stage === "reteach" ? model.misconception.reteach : model.beats;
   const inPlayer = cursor.stage === "model" || cursor.stage === "reteach", beat = beats[cursor.beat]!;

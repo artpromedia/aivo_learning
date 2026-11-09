@@ -1,3 +1,5 @@
+import { moduleContractModelSchema } from "../../src/teaching/domains/pixel-module-model.js";
+import { MODULE_SCENARIOS } from "../../src/teaching/domains/pixel-module-scenarios.js";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { PIXEL_TOPIC_MAP, resolvePixelTopic } from "../../src/teaching/domains/pixel-topic-map.js";
@@ -78,6 +80,9 @@ describe("pixel catalogue crosswalk", () => {
         } else if (row.kind === "data_structure") {
           expect(STRUCTURE_SCENARIOS.some(s => s.id === row.spec.scenario)).toBe(true);
           expect(dataStructureModelSchema.safeParse(segment?.model).success, row.skillId).toBe(true);
+        } else if (row.kind === "module_contract") {
+          expect(MODULE_SCENARIOS.some(s => s.id === row.spec.scenario)).toBe(true);
+          expect(moduleContractModelSchema.safeParse(segment?.model).success, row.skillId).toBe(true);
         } else if (row.kind === "algorithm_trace") {
           expect(ALGORITHM_SCENARIOS.some(s => s.id === row.spec.scenario)).toBe(true);
           expect(algorithmTraceModelSchema.safeParse(segment?.model).success, row.skillId).toBe(true);
@@ -88,7 +93,7 @@ describe("pixel catalogue crosswalk", () => {
         }
       }
     }
-    expect(rows.filter(row => !PENDING_KINDS.includes(row.kind))).toHaveLength(40);
+    expect(rows.filter(row => !PENDING_KINDS.includes(row.kind))).toHaveLength(50);
   });
   it("resolves case-insensitive canonical and universe ids, preferring canonical matches", () => {
     for (const row of PIXEL_TOPIC_MAP) expect(resolvePixelTopic([row.skillId.toUpperCase()])?.skillId).toBe(row.skillId);

@@ -3,6 +3,6 @@ import type { TeachingStudioProps } from "../../TeachingStudio";
 import { PixelStudio } from "./PixelStudio";
 
 export const pixelTeachingDomain = {
-  kinds: ["command_grid", "block_events", "text_trace", "debug_test", "data_structure", "algorithm_trace"] as readonly string[],
+  kinds: ["command_grid", "block_events", "text_trace", "debug_test", "data_structure", "algorithm_trace", "module_contract"] as readonly string[],
   Studio: PixelStudio,
 } satisfies { kinds: readonly string[]; Studio: React.ComponentType<TeachingStudioProps> };

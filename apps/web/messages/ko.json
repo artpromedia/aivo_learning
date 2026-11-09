@@ -3732,6 +3732,8 @@
           "nextReward": "다음 차례 보상",
           "algorithmRuns": "완료된 실행",
           "range": "후보 인덱스: {low}–{high}",
+          "interfaces": "프로시저 인터페이스",
+          "objectState": "객체 상태",
           "currentBlock": "현재 블록: {line}"
         },
         "forge": {},

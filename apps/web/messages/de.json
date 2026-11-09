@@ -3732,6 +3732,8 @@
             "nextReward": "Belohnung im nächsten Zug",
             "algorithmRuns": "Abgeschlossene Durchläufe",
             "range": "Mögliche Indizes: {low}–{high}",
+            "interfaces": "Prozedurschnittstellen",
+            "objectState": "Objektzustand",
             "currentBlock": "Aktueller Baustein: {line}"
           },
           "forge": {},

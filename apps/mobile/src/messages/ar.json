@@ -1128,6 +1128,8 @@
           "nextReward": "مكافأة الدور التالي",
           "algorithmRuns": "عمليات التشغيل المكتملة",
           "range": "الفهارس المرشحة: {low}–{high}",
+          "interfaces": "واجهات الإجراءات",
+          "objectState": "حالة الكائن",
           "currentBlock": "اللبنة الحالية: {line}"
         },
         "forge": {},

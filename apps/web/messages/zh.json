@@ -3732,6 +3732,8 @@
           "nextReward": "下一回合奖励",
           "algorithmRuns": "已完成的运行",
           "range": "候选索引：{low}–{high}",
+          "interfaces": "过程接口",
+          "objectState": "对象状态",
           "currentBlock": "当前积木：{line}"
         },
         "forge": {},

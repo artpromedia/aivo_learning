@@ -1,7 +1,7 @@
 # PIXEL coding teaching — implemented studios and open scope
 
-**C01–C06 implemented; eight kinds remain pending.** All 40 rows in these families
-generate schema-checked teaching on both clients: **40 / 124 mapped rows
+**C01–C07 implemented; seven kinds remain pending.** All 50 rows in these families
+generate schema-checked teaching on both clients: **50 / 124 mapped rows
 implemented**. Pending topics do not receive a generic demo, and existing
 authored teaching segments are retained.
 
@@ -22,9 +22,9 @@ need additional models beyond these teaching engines.
 
 Each implemented row identifies a real focus and scenario in `pixel-grid-scenarios.ts`,
 `pixel-event-scenarios.ts`, `pixel-trace-scenarios.ts`, `pixel-debug-scenarios.ts`,
-`pixel-structure-scenarios.ts` or `pixel-algorithm-scenarios.ts`.
+`pixel-structure-scenarios.ts`, `pixel-algorithm-scenarios.ts` or `pixel-module-scenarios.ts`.
 The other families still use prospective planning specs: their `worked-example`
-scenario does not identify implemented scenario data. The six implemented kinds are
+scenario does not identify implemented scenario data. The seven implemented kinds are
 removed from `PENDING_KINDS`; other kinds generate `null`.
 
 | Family | Kind | Mapped rows | Studio implemented (web/native) | Tested teaching cycle |
@@ -35,7 +35,7 @@ removed from `PENDING_KINDS`; other kinds generate `null`.
 | C04 | data_structure | 8 | yes / yes | package invariants and web/native guided-flow tests |
 | C05 | algorithm_trace | 7 | yes / yes | package invariants and web/native guided-flow tests |
 | C06 | debug_test | 8 | yes / yes | package invariants and web/native guided-flow tests |
-| C07 | module_contract | 10 | no / no | no |
+| C07 | module_contract | 10 | yes / yes | package invariants and web/native guided-flow tests |
 | C08 | ui_event_flow | 9 | no / no | no |
 | C09 | data_query | 7 | no / no | no |
 | C10 | network_path | 10 | no / no | no |
@@ -266,12 +266,44 @@ New chrome is translated in all 20 catalogs. Graph algorithms, dynamic
 programming, general minimax and formal complexity/correctness arguments remain
 outside this implementation. Manual browser/device verification remains open.
 
+## C07 implementation and limits
+
+Ten mapped rows have concrete procedure, reusable-call, component-chain,
+interface-check and object-method examples across six datasets. Eight focus
+flows include print versus return, numeric pass-by-value, argument counts and
+definition order. The code panel shows procedure catalogue data and the main
+instruction sequence; in this teaching language, an explicit define instruction
+makes a catalogue entry callable. This is not a claim about every language's
+declaration or hoisting rules.
+
+The typed interpreter binds arguments to fresh local environments, traces
+nested calls and returns, validates declared number/void return contracts,
+and changes object fields only through explicit writes. Interface rows show
+signatures, current availability and caller/component dependency edges.
+A repeated call reuses code with a new argument; explicit object methods read
+the current field rather than a fixture-specific cached total. Procedures and
+arguments are numeric, copied by value. Object fields are explicitly shared;
+this does not model general reference-parameter semantics.
+
+All facts and notation are derived in package state and checked by superRefine.
+Task states contain code, initial data and interfaces, but no call ledger,
+return values, console output, future trace or refusal outcome. Fresh tasks
+change data and answer. Avoidance includes teaching returns, printed values
+and task choice labels and fails closed on exhaustion. Web/native tests cover
+every focus and the complete unscored cycle; copy lint and the reviewed dump
+now cover 50 topics. Chrome additions have real translations in all 20 catalogs.
+
+General classes, inheritance, polymorphism, resource cleanup, arbitrary user
+code and learner-authored refactoring/design critique remain open. These
+bounded examples do not qualify all evidence statements of the mapped skills.
+Manual browser/device and integrated backend verification remain open.
+
 ## Open frontend work outside the implemented kinds
 
 Owner: **PIXEL frontend implementation**; these are unfinished work, not external
 blockers.
 
-1. Author concrete schemas and row-specific generators for C07–C14.
+1. Author concrete schemas and row-specific generators for C08–C14.
 2. Prefer real structured lesson content when an explicit supported contract exists;
    `structuredPixelSpec` currently returns `null`.
 3. Register remaining schemas and remove a pending kind only when both clients
@@ -340,6 +372,6 @@ git diff --check
 ```
 
 Package checks cover catalogue integrity, pending fallback, interpreter behavior,
-schema invariants and C01–C06 generation/avoidance/copy. Component tests cover
-all six kinds and their full unscored cycles for thirty-five focuses. No app-root, browser,
+schema invariants and C01–C07 generation/avoidance/copy. Component tests cover
+all seven kinds and their full unscored cycles for forty-three focuses. No app-root, browser,
 iOS/Android visual, service journey or live-content qualification is claimed.

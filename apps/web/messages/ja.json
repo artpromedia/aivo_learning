@@ -3732,6 +3732,8 @@
           "nextReward": "次の手の報酬",
           "algorithmRuns": "完了した実行",
           "range": "候補の添字：{low}〜{high}",
+          "interfaces": "手続きのインターフェース",
+          "objectState": "オブジェクトの状態",
           "currentBlock": "今のブロック：{line}"
         },
         "forge": {},
