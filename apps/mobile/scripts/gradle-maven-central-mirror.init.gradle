@@ -1,0 +1,49 @@
+// Retry-only Gradle init script for the Mobile E2E release-APK build
+// (.github/workflows/mobile-e2e.yml "Build release APK", attempts 2 and 3).
+//
+// Maven Central (repo.maven.apache.org) intermittently answers GitHub-hosted
+// runners with 403/429 — run #1143 failed all three attempts on
+// gson-2.9.1.pom, pulled in by the included @react-native/gradle-plugin
+// build's foojay-resolver settings plugin. Gradle disables a repository after
+// such an error and every in-job retry reuses the same runner IP, so a plain
+// backoff rarely helps. This puts Google's Maven Central mirror FIRST wherever
+// Gradle resolves: settings plugins, settings dependency management, and each
+// project's buildscript and project repositories. The mirror answers 404 (not
+// 403) for artifacts it does not host, so Google Maven / Plugin Portal /
+// JitPack lookups still fall through to the build's own repositories.
+// Init scripts run for every build in a composite, including included builds.
+
+import org.gradle.api.initialization.resolve.RepositoriesMode
+
+def mirrorName = 'MavenCentralGoogleMirror'
+def mirrorUrl = 'https://maven-central.storage-download.googleapis.com/maven2/'
+
+def addMirrorFirst = { RepositoryHandler repos ->
+    if (repos.findByName(mirrorName) != null) return
+    def mirror = repos.maven {
+        name = mirrorName
+        url = mirrorUrl
+    }
+    repos.remove(mirror)
+    repos.addFirst(mirror)
+}
+
+def failOnProjectRepos = false
+
+beforeSettings { settings ->
+    def pluginRepos = settings.pluginManagement.repositories
+    addMirrorFirst(pluginRepos)
+    // Any declared pluginManagement repository replaces Gradle's implicit
+    // Plugin Portal default, so restore it for settings that declare none.
+    pluginRepos.gradlePluginPortal()
+    addMirrorFirst(settings.dependencyResolutionManagement.repositories)
+}
+
+settingsEvaluated { settings ->
+    failOnProjectRepos = settings.dependencyResolutionManagement.repositoriesMode.get() == RepositoriesMode.FAIL_ON_PROJECT_REPOS
+}
+
+allprojects { project ->
+    addMirrorFirst(project.buildscript.repositories)
+    if (!failOnProjectRepos) addMirrorFirst(project.repositories)
+}

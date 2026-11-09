@@ -1258,10 +1258,27 @@ jobs:
           # third registry flake of the day after codeload and GHCR. A real
           # compile/lint/R8 failure has none of these signatures and fails on
           # the first attempt, so the build stays a genuine gate.
+          #
+          # Retries resolve through Google's Maven Central mirror first
+          # (apps/mobile/scripts/gradle-maven-central-mirror.init.gradle):
+          # run #1143 got 403 on gson-2.9.1.pom from Central on all three
+          # attempts — in-job retries keep the same runner IP, so backing off
+          # alone does not clear a Central block. Attempt 1 stays canonical.
+          # The script comes from the checked-out release, so certifying an
+          # older release that predates it falls back to plain retries.
           BUILD_LOG="$RUNNER_TEMP/gradle-build.log"
+          MIRROR_INIT="$GITHUB_WORKSPACE/apps/mobile/scripts/gradle-maven-central-mirror.init.gradle"
           for attempt in 1 2 3; do
             rc=0
-            env -u JAVA_TOOL_OPTIONS ./gradlew :app:assembleRelease --no-daemon \
+            mirror_args=()
+            if [ "$attempt" -gt 1 ]; then
+              if [ -f "$MIRROR_INIT" ]; then
+                mirror_args=(--init-script "$MIRROR_INIT")
+              else
+                echo "::warning::Maven Central mirror init script not in this release — retrying with the build's own repositories"
+              fi
+            fi
+            env -u JAVA_TOOL_OPTIONS ./gradlew ${mirror_args[@]+"${mirror_args[@]}"} :app:assembleRelease --no-daemon \
               -PreactNativeArchitectures=x86_64 \
               -x lintVitalRelease -x lintVitalReportRelease -x lintVitalAnalyzeRelease \
               2>&1 | tee "$BUILD_LOG" || rc=$?
