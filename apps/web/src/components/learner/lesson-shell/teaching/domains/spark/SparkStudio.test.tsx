@@ -1,0 +1,75 @@
+// @vitest-environment jsdom
+import * as React from "react";
+import { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { getTutorShell } from "@aivo/lesson-shell";
+import { generateSparkSegment } from "../../../../../../../../../packages/lesson-shell/src/teaching/domains/spark";
+import { getTeachingStudioForKind } from "../registry";
+import type { TeachingStudioProps } from "../../TeachingStudio";
+import type { SparkModel } from "./FairTestView";
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+vi.mock("next-intl", async () => {
+  const fs = await import("node:fs"), path = await import("node:path");
+  const messages = JSON.parse(fs.readFileSync(path.join(process.cwd(), "messages", "en.json"), "utf8"));
+  return { useTranslations: (ns?: string) => (key: string, vals?: Record<string, unknown>) => {
+    let text = [...(ns?.split(".") ?? []), ...key.split(".")].reduce((cur, p) => cur?.[p], messages) ?? key;
+    for (const [k, v] of Object.entries(vals ?? {})) text = text.replaceAll(`{${k}}`, String(v));
+    return text;
+  } };
+});
+let root: Root | undefined, host: HTMLDivElement;
+const q = (id: string) => host.querySelector(`[data-testid="${id}"]`) as HTMLButtonElement;
+const click = (id: string) => act(() => q(id).click());
+afterEach(() => { act(() => root?.unmount()); host?.remove(); window.sessionStorage.clear(); });
+function render(overrides: Partial<TeachingStudioProps> = {}) {
+  const segment = generateSparkSegment({ focus: "variables", scenario: "ramp-car", gradeBand: "35" }, { segmentId: "web-spark" })!;
+  const Studio = getTeachingStudioForKind("fair_test")!;
+  const props: TeachingStudioProps = { segment, tutor: getTutorShell("spark")!, interestSlug: "trains", largeText: false, reducedMotion: true, awaitingNext: false, onDone: vi.fn(), ...overrides };
+  host = document.createElement("div"); document.body.appendChild(host); root = createRoot(host);
+  act(() => root!.render(<Studio {...props} />));
+  return { props, model: props.segment.model as unknown as SparkModel };
+}
+describe("SparkStudio registry", () => {
+  it("models before choices, walks every stage, and only completes on Done", () => {
+    const { props, model } = render();
+    expect(q("spark-fair-test")).toBeTruthy();
+    expect(q("teaching-choice-0")).toBeNull();
+    click("teaching-next"); click("teaching-skip");
+    const wrong = (model.guided.correct + 1) % 3;
+    click(`teaching-choice-${wrong}`);
+    expect(q("teaching-hint").textContent).toContain(model.guided.choices[wrong]!.feedback!.split(".")[0]!.replaceAll("Toy car", "Toy train"));
+    expect(q("teaching-guided-next").disabled).toBe(true);
+    click(`teaching-choice-${model.guided.correct}`);
+    expect(q("teaching-guided-right")).toBeTruthy(); click("teaching-guided-next");
+    expect(q("teaching-studio").dataset.stage).toBe("misconception");
+    click("teaching-claim-no"); click("teaching-reteach");
+    expect(q("teaching-studio").dataset.stage).toBe("reteach"); click("teaching-your-turn");
+    expect(q("teaching-studio").dataset.stage).toBe("fresh");
+    click(`teaching-choice-${model.misconception.fresh.correct}`); click("teaching-guided-next");
+    expect(q("teaching-studio").dataset.stage).toBe("done"); expect(props.onDone).not.toHaveBeenCalled();
+    click("teaching-done"); click("teaching-done"); expect(props.onDone).toHaveBeenCalledTimes(1);
+  });
+  it("supports plain copy, a static view, reduced motion, and exact cursor restore", () => {
+    render({ cursorKey: "spark-cursor" });
+    expect(host.textContent).toContain("Toy trains"); click("teaching-use-plain"); expect(host.textContent).toContain("Toy cars");
+    const buttons = [...host.querySelectorAll("button")];
+    expect(buttons.find(b => b.textContent === "Play")?.disabled).toBe(true);
+    act(() => buttons.find(b => b.textContent === "See all steps")!.click()); expect(q("teaching-static")).toBeTruthy();
+    act(() => [...host.querySelectorAll("button")].find(b => b.textContent === "Back to one step at a time")!.click());
+    click("teaching-next"); expect(JSON.parse(sessionStorage.getItem("spark-cursor")!).beat).toBe(1);
+  });
+  it("keeps Done disabled while the parent is advancing", () => {
+    window.sessionStorage.setItem("done", JSON.stringify({ stage: "done", beat: 0 }));
+    const { props } = render({ cursorKey: "done", awaitingNext: true });
+    expect(q("teaching-done").disabled).toBe(true); click("teaching-done"); expect(props.onDone).not.toHaveBeenCalled();
+  });
+  it("shows the claim alongside evidence during the guided claim check", () => {
+    const segment = generateSparkSegment({ focus: "evidence", scenario: "ramp-car", gradeBand: "35" }, { segmentId: "web-claim" })!;
+    const { model } = render({ segment, interestSlug: undefined });
+    click("teaching-skip");
+    expect(q("spark-fair-test").textContent).toContain(model.guided.state.claimText);
+    expect(q("spark-fair-test").textContent).toContain(model.guided.state.evidence[0]!.text);
+  });
+});

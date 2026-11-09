@@ -1,0 +1,50 @@
+import * as React from "react";
+import { fireEvent, render } from "@testing-library/react-native";
+import { generateSparkSegment } from "../../../../../../../../packages/lesson-shell/src/teaching/domains/spark";
+import { getTeachingStudioForKind } from "../../registry";
+import type { SparkModel } from "../FairTestViewNative";
+
+jest.mock("@mobile/speak", () => ({ speak: jest.fn() }));
+describe("SparkStudioNative registry", () => {
+  const segment = () => generateSparkSegment({ focus: "variables", scenario: "ramp-car", gradeBand: "35" }, { segmentId: "native-spark" })!;
+  function setup(extra = {}) {
+    const teaching = segment();
+    const model = teaching.model as unknown as SparkModel;
+    const Studio = getTeachingStudioForKind("fair_test")!;
+    const props = { segment: teaching, tutorName: "Spark", tutorColor: "currentColor", interestSlug: "trains", large: false, awaitingNext: false, onDone: jest.fn(), ...extra };
+    return { ...render(<Studio {...props} />), props, model };
+  }
+  it("walks guided, misconception, alternate representation, fresh, and Done without scoring", () => {
+    const { getByTestId, queryByTestId, props, model } = setup();
+    expect(getByTestId("spark-fair-test")).toBeTruthy(); expect(queryByTestId("teaching-choice-0")).toBeNull();
+    fireEvent.press(getByTestId("teaching-next")); fireEvent.press(getByTestId("teaching-skip"));
+    fireEvent.press(getByTestId(`teaching-choice-${(model.guided.correct + 1) % 3}`)); expect(getByTestId("teaching-hint")).toBeTruthy();
+    fireEvent.press(getByTestId(`teaching-choice-${model.guided.correct}`)); expect(getByTestId("teaching-guided-right")).toBeTruthy();
+    fireEvent.press(getByTestId("teaching-guided-next")); expect(getByTestId("teaching-studio-misconception")).toBeTruthy();
+    fireEvent.press(getByTestId("teaching-claim-no")); fireEvent.press(getByTestId("teaching-reteach"));
+    expect(getByTestId("teaching-studio-reteach-notebook-check")).toBeTruthy(); fireEvent.press(getByTestId("teaching-your-turn"));
+    expect(getByTestId("teaching-studio-fresh-fresh")).toBeTruthy();
+    fireEvent.press(getByTestId(`teaching-choice-${model.misconception.fresh.correct}`)); fireEvent.press(getByTestId("teaching-guided-next"));
+    expect(getByTestId("teaching-studio-done")).toBeTruthy(); expect(props.onDone).not.toHaveBeenCalled();
+    fireEvent.press(getByTestId("teaching-done")); fireEvent.press(getByTestId("teaching-done")); expect(props.onDone).toHaveBeenCalledTimes(1);
+  });
+  it("switches to plain copy and offers a static equivalent", () => {
+    const { getByTestId, getByText, getAllByText } = setup({ large: true });
+    expect(getAllByText(/Toy trains/).length).toBeGreaterThan(0);
+    fireEvent.press(getByTestId("teaching-use-plain")); expect(getAllByText(/Toy cars/).length).toBeGreaterThan(0);
+    fireEvent.press(getByText("See all steps")); expect(getByTestId("teaching-static")).toBeTruthy();
+    fireEvent.press(getByText("Back to one step at a time")); expect(getByTestId("teaching-next")).toBeTruthy();
+  });
+  it("resumes the cursor on remount", () => {
+    const a = setup({ cursorKey: "native-resume" }); fireEvent.press(a.getByTestId("teaching-next")); a.unmount();
+    const b = setup({ cursorKey: "native-resume" }); expect(b.getByTestId("teaching-studio-model-compare")).toBeTruthy();
+  });
+  it("shows the claim alongside evidence during the guided claim check", () => {
+    const teaching = generateSparkSegment({ focus: "evidence", scenario: "ramp-car", gradeBand: "35" }, { segmentId: "native-claim" })!;
+    const model = teaching.model as unknown as SparkModel;
+    const { getByTestId, getByText } = setup({ segment: teaching, interestSlug: undefined });
+    fireEvent.press(getByTestId("teaching-skip"));
+    expect(getByText(model.guided.state.claimText)).toBeTruthy();
+    expect(getByText(model.guided.state.evidence[0]!.text)).toBeTruthy();
+  });
+});

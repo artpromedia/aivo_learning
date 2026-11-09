@@ -3663,7 +3663,27 @@
       "teaching": {
         "domains": {
           "sage": {},
-          "spark": {},
+          "spark": {
+            "changed": "Modifié",
+            "keptSame": "Maintenu identique",
+            "trial": "Essai",
+            "mean": "Moyenne",
+            "range": "Étendue",
+            "verdict": "Bilan des résultats",
+            "simulatedData": "Données simulées",
+            "sampleData": "Données d’exemple",
+            "learnerData": "Observations de l’élève",
+            "plainVersion": "Version simple",
+            "themedVersion": "Version thématique",
+            "observation": "Fait observé",
+            "inference": "Inférence",
+            "factor": "Facteur",
+            "atMost": "Au maximum",
+            "atLeast": "Au minimum",
+            "verdictHigher": "{setup} a la moyenne la plus élevée",
+            "inconclusive": "Non concluant : l’écart ne dépasse pas la dispersion",
+            "unfair": "Comparaison non contrôlée : plusieurs facteurs diffèrent"
+          },
           "chrono": {},
           "atlas": {},
           "echo": {},

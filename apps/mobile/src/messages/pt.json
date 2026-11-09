@@ -1059,7 +1059,27 @@
       "teaching": {
         "domains": {
         "sage": {},
-        "spark": {},
+        "spark": {
+          "changed": "Alterado",
+          "keptSame": "Mantido igual",
+          "trial": "Ensaio",
+          "mean": "Média",
+          "range": "Amplitude",
+          "verdict": "Conclusão",
+          "simulatedData": "Dados simulados",
+          "sampleData": "Dados de exemplo",
+          "learnerData": "Observações do estudante",
+          "plainVersion": "Versão simples",
+          "themedVersion": "Versão temática",
+          "observation": "Observação",
+          "inference": "Inferência",
+          "factor": "Fator",
+          "atMost": "No máximo",
+          "atLeast": "No mínimo",
+          "verdictHigher": "{setup} tem a média mais alta",
+          "inconclusive": "Inconclusivo: a diferença não supera a dispersão",
+          "unfair": "Comparação injusta: há diferenças além do fator testado"
+        },
         "chrono": {},
         "atlas": {},
         "echo": {},

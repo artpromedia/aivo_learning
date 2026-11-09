@@ -1,11 +1,10 @@
 import type * as React from "react";
 import type { TeachingStudioProps } from "../../TeachingStudio";
+import { SparkStudio } from "./SparkStudio";
 
-function SparkTeachingStudio(_props: TeachingStudioProps): null {
-  return null;
-}
+export const SPARK_KINDS = ["fair_test"] as const;
 
 export const sparkTeachingDomain = {
-  kinds: [] as readonly string[],
-  Studio: SparkTeachingStudio,
+  kinds: SPARK_KINDS,
+  Studio: SparkStudio,
 } satisfies { kinds: readonly string[]; Studio: React.ComponentType<TeachingStudioProps> };

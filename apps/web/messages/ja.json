@@ -3663,7 +3663,27 @@
       "teaching": {
         "domains": {
         "sage": {},
-        "spark": {},
+        "spark": {
+          "changed": "変えた条件",
+          "keptSame": "同じにした条件",
+          "trial": "試行",
+          "mean": "平均",
+          "range": "範囲",
+          "verdict": "結論",
+          "simulatedData": "シミュレーションのデータ",
+          "sampleData": "例のデータ",
+          "learnerData": "学習者の観察",
+          "plainVersion": "シンプルな表示",
+          "themedVersion": "テーマ付きの表示",
+          "observation": "観察",
+          "inference": "推論",
+          "factor": "条件",
+          "atMost": "以下",
+          "atLeast": "以上",
+          "verdictHigher": "{setup}の平均のほうが高い",
+          "inconclusive": "結論は出せない：差がばらつきを超えていない",
+          "unfair": "公平でない：調べる条件以外も異なる"
+        },
         "chrono": {},
         "atlas": {},
         "echo": {},

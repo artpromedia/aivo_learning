@@ -1059,7 +1059,27 @@
       "teaching": {
         "domains": {
         "sage": {},
-        "spark": {},
+        "spark": {
+          "changed": "改变的条件",
+          "keptSame": "保持相同的条件",
+          "trial": "试验",
+          "mean": "平均值",
+          "range": "极差",
+          "verdict": "结论",
+          "simulatedData": "模拟数据",
+          "sampleData": "示例数据",
+          "learnerData": "学习者的观察",
+          "plainVersion": "简洁版",
+          "themedVersion": "主题版",
+          "observation": "观察",
+          "inference": "推断",
+          "factor": "因素",
+          "atMost": "至多",
+          "atLeast": "至少",
+          "verdictHigher": "{setup}的平均值更高",
+          "inconclusive": "无法定论：差距不大于数据的波动范围",
+          "unfair": "不公平：除测试因素外还有其他差异"
+        },
         "chrono": {},
         "atlas": {},
         "echo": {},

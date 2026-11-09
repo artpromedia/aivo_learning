@@ -1059,7 +1059,27 @@
       "teaching": {
         "domains": {
         "sage": {},
-        "spark": {},
+        "spark": {
+          "changed": "바꾼 조건",
+          "keptSame": "같게 유지한 조건",
+          "trial": "시행",
+          "mean": "평균",
+          "range": "범위",
+          "verdict": "결론",
+          "simulatedData": "모의 실험 자료",
+          "sampleData": "예시 자료",
+          "learnerData": "학습자의 관찰",
+          "plainVersion": "기본 보기",
+          "themedVersion": "주제별 보기",
+          "observation": "관찰",
+          "inference": "추론",
+          "factor": "요인",
+          "atMost": "이하",
+          "atLeast": "이상",
+          "verdictHigher": "{setup}의 평균이 더 높습니다",
+          "inconclusive": "결론을 내릴 수 없음: 차이가 자료의 퍼짐보다 크지 않습니다",
+          "unfair": "공정하지 않음: 시험하는 요인 외에도 차이가 있습니다"
+        },
         "chrono": {},
         "atlas": {},
         "echo": {},

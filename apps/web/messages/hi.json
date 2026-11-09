@@ -3663,7 +3663,27 @@
       "teaching": {
         "domains": {
         "sage": {},
-        "spark": {},
+        "spark": {
+          "changed": "बदला गया",
+          "keptSame": "समान रखा गया",
+          "trial": "परीक्षण",
+          "mean": "औसत",
+          "range": "परास",
+          "verdict": "निष्कर्ष",
+          "simulatedData": "अनुकरण के आँकड़े",
+          "sampleData": "उदाहरण के आँकड़े",
+          "learnerData": "विद्यार्थी के अवलोकन",
+          "plainVersion": "सादा रूप",
+          "themedVersion": "विषयगत रूप",
+          "observation": "अवलोकन",
+          "inference": "अनुमान",
+          "factor": "कारक",
+          "atMost": "अधिकतम",
+          "atLeast": "कम से कम",
+          "verdictHigher": "{setup} का औसत अधिक है",
+          "inconclusive": "अनिर्णायक: अंतर फैलाव से अधिक नहीं है",
+          "unfair": "अनुचित तुलना: जाँचे गए कारक के अलावा भी अंतर है"
+        },
         "chrono": {},
         "atlas": {},
         "echo": {},

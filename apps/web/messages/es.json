@@ -3663,7 +3663,27 @@
       "teaching": {
         "domains": {
         "sage": {},
-        "spark": {},
+        "spark": {
+          "changed": "Cambió",
+          "keptSame": "Se mantuvo igual",
+          "trial": "Ensayo",
+          "mean": "Media",
+          "range": "Rango",
+          "verdict": "Conclusión",
+          "simulatedData": "Datos simulados",
+          "sampleData": "Datos de ejemplo",
+          "learnerData": "Observaciones del estudiante",
+          "plainVersion": "Versión sencilla",
+          "themedVersion": "Versión temática",
+          "observation": "Observación",
+          "inference": "Inferencia",
+          "factor": "Condición del ensayo",
+          "atMost": "Como máximo",
+          "atLeast": "Como mínimo",
+          "verdictHigher": "{setup} tiene la media más alta",
+          "inconclusive": "No concluyente: la diferencia no supera la dispersión",
+          "unfair": "Comparación injusta: cambia más que el factor estudiado"
+        },
         "chrono": {},
         "atlas": {},
         "echo": {},

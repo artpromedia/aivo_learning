@@ -3663,7 +3663,27 @@
       "teaching": {
         "domains": {
         "sage": {},
-        "spark": {},
+        "spark": {
+          "changed": "تغيّر",
+          "keptSame": "بقي كما هو",
+          "trial": "محاولة",
+          "mean": "المتوسط",
+          "range": "المدى",
+          "verdict": "الاستنتاج",
+          "simulatedData": "بيانات محاكاة",
+          "sampleData": "بيانات توضيحية",
+          "learnerData": "ملاحظات المتعلم",
+          "plainVersion": "نسخة بسيطة",
+          "themedVersion": "نسخة ذات طابع خاص",
+          "observation": "ملاحظة",
+          "inference": "استدلال",
+          "factor": "العامل",
+          "atMost": "على الأكثر",
+          "atLeast": "على الأقل",
+          "verdictHigher": "الإعداد {setup} له المتوسط الأعلى",
+          "inconclusive": "غير حاسم: الفرق لا يتجاوز تشتت النتائج",
+          "unfair": "مقارنة غير عادلة: يختلف أكثر من العامل المختبَر"
+        },
         "chrono": {},
         "atlas": {},
         "echo": {},

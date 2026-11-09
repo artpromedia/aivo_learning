@@ -1059,7 +1059,27 @@
       "teaching": {
         "domains": {
         "sage": {},
-        "spark": {},
+        "spark": {
+          "changed": "Changed",
+          "keptSame": "Kept the same",
+          "trial": "Trial",
+          "mean": "Mean",
+          "range": "Range",
+          "verdict": "Conclusion",
+          "simulatedData": "Simulated data",
+          "sampleData": "Sample data",
+          "learnerData": "Learner observations",
+          "plainVersion": "Plain version",
+          "themedVersion": "Themed version",
+          "observation": "Observation",
+          "inference": "Inference",
+          "factor": "Factor",
+          "atMost": "At most",
+          "atLeast": "At least",
+          "verdictHigher": "Higher mean: {setup}",
+          "inconclusive": "Inconclusive: the gap is no greater than the spread",
+          "unfair": "Unfair: more than the tested factor differs"
+        },
         "chrono": {},
         "atlas": {},
         "echo": {},

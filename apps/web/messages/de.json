@@ -3663,7 +3663,27 @@
       "teaching": {
         "domains": {
           "sage": {},
-          "spark": {},
+          "spark": {
+            "changed": "Verändert",
+            "keptSame": "Gleich gehalten",
+            "trial": "Versuch",
+            "mean": "Mittelwert",
+            "range": "Spannweite",
+            "verdict": "Schlussfolgerung",
+            "simulatedData": "Simulierte Daten",
+            "sampleData": "Beispieldaten",
+            "learnerData": "Beobachtungen der Lernenden",
+            "plainVersion": "Schlichte Version",
+            "themedVersion": "Themenversion",
+            "observation": "Beobachtung",
+            "inference": "Schlussfolgerung aus Beobachtungen",
+            "factor": "Faktor",
+            "atMost": "Höchstens",
+            "atLeast": "Mindestens",
+            "verdictHigher": "{setup} hat den höheren Mittelwert",
+            "inconclusive": "Nicht eindeutig: der Abstand ist nicht größer als die Streuung",
+            "unfair": "Kein fairer Vergleich: mehr als der untersuchte Faktor unterscheidet sich"
+          },
           "chrono": {},
           "atlas": {},
           "echo": {},
