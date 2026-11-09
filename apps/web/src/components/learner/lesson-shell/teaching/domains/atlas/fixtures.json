@@ -1412,12 +1412,12 @@
             "focus": "map_key",
             "from": "a",
             "to": "b",
+            "grade": "1",
             "inputLabels": [
               "Pine School: B3, red square = school",
               "Hill Library: E3, purple triangle = library",
               "River Park: H3, green circle = park",
-              "North arrow: 0° clockwise from page up",
-              "Scale: 2 km per square"
+              "North arrow points up"
             ],
             "presentation": {
               "result": "library",
@@ -1733,22 +1733,6 @@
                   "y": 53,
                   "text": "N",
                   "colour": "#172554"
-                },
-                {
-                  "type": "line",
-                  "x": 60,
-                  "y": 410,
-                  "x2": 102.5,
-                  "y2": 410,
-                  "arrow": false,
-                  "colour": "#475569"
-                },
-                {
-                  "type": "text",
-                  "x": 60,
-                  "y": 440,
-                  "text": "2 km",
-                  "colour": "#172554"
                 }
               ],
               "rows": [
@@ -1762,10 +1746,7 @@
                   "River Park: H3, green circle = park"
                 ],
                 [
-                  "North arrow: 0° clockwise from page up"
-                ],
-                [
-                  "Scale: 2 km per square"
+                  "North arrow points up"
                 ],
                 [
                   "Pine School",
@@ -1833,12 +1814,12 @@
             "focus": "map_key",
             "from": "a",
             "to": "b",
+            "grade": "1",
             "inputLabels": [
               "Pine School: B3, red square = school",
               "Hill Library: E3, purple triangle = library",
               "River Park: H3, green circle = park",
-              "North arrow: 0° clockwise from page up",
-              "Scale: 2 km per square"
+              "North arrow points up"
             ],
             "presentation": {
               "result": "library",
@@ -2154,22 +2135,6 @@
                   "y": 53,
                   "text": "N",
                   "colour": "#172554"
-                },
-                {
-                  "type": "line",
-                  "x": 60,
-                  "y": 410,
-                  "x2": 102.5,
-                  "y2": 410,
-                  "arrow": false,
-                  "colour": "#475569"
-                },
-                {
-                  "type": "text",
-                  "x": 60,
-                  "y": 440,
-                  "text": "2 km",
-                  "colour": "#172554"
                 }
               ],
               "rows": [
@@ -2183,10 +2148,7 @@
                   "River Park: H3, green circle = park"
                 ],
                 [
-                  "North arrow: 0° clockwise from page up"
-                ],
-                [
-                  "Scale: 2 km per square"
+                  "North arrow points up"
                 ],
                 [
                   "Pine School",
@@ -2255,12 +2217,12 @@
             "focus": "map_key",
             "from": "a",
             "to": "b",
+            "grade": "1",
             "inputLabels": [
               "Pine School: B3, red square = school",
               "Hill Library: E3, purple triangle = library",
               "River Park: H3, green circle = park",
-              "North arrow: 0° clockwise from page up",
-              "Scale: 2 km per square"
+              "North arrow points up"
             ],
             "presentation": {
               "result": "library",
@@ -2576,22 +2538,6 @@
                   "y": 53,
                   "text": "N",
                   "colour": "#172554"
-                },
-                {
-                  "type": "line",
-                  "x": 60,
-                  "y": 410,
-                  "x2": 102.5,
-                  "y2": 410,
-                  "arrow": false,
-                  "colour": "#475569"
-                },
-                {
-                  "type": "text",
-                  "x": 60,
-                  "y": 440,
-                  "text": "2 km",
-                  "colour": "#172554"
                 }
               ],
               "rows": [
@@ -2605,10 +2551,7 @@
                   "River Park: H3, green circle = park"
                 ],
                 [
-                  "North arrow: 0° clockwise from page up"
-                ],
-                [
-                  "Scale: 2 km per square"
+                  "North arrow points up"
                 ],
                 [
                   "Pine School",
@@ -2676,12 +2619,12 @@
             "focus": "map_key",
             "from": "a",
             "to": "b",
+            "grade": "1",
             "inputLabels": [
               "Pine School: B3, red square = school",
               "Hill Library: E3, purple triangle = library",
               "River Park: H3, green circle = park",
-              "North arrow: 0° clockwise from page up",
-              "Scale: 2 km per square"
+              "North arrow points up"
             ],
             "presentation": {
               "result": "library",
@@ -2997,22 +2940,6 @@
                   "y": 53,
                   "text": "N",
                   "colour": "#172554"
-                },
-                {
-                  "type": "line",
-                  "x": 60,
-                  "y": 410,
-                  "x2": 102.5,
-                  "y2": 410,
-                  "arrow": false,
-                  "colour": "#475569"
-                },
-                {
-                  "type": "text",
-                  "x": 60,
-                  "y": 440,
-                  "text": "2 km",
-                  "colour": "#172554"
                 }
               ],
               "rows": [
@@ -3026,10 +2953,7 @@
                   "River Park: H3, green circle = park"
                 ],
                 [
-                  "North arrow: 0° clockwise from page up"
-                ],
-                [
-                  "Scale: 2 km per square"
+                  "North arrow points up"
                 ],
                 [
                   "Pine School",
@@ -3098,12 +3022,12 @@
           "focus": "map_key",
           "from": "a",
           "to": "c",
+          "grade": "1",
           "inputLabels": [
             "Pine School: B3, red square = school",
             "Hill Library: F3, purple triangle = library",
             "River Park: H3, green circle = park",
-            "North arrow: 0° clockwise from page up",
-            "Scale: 3 km per square"
+            "North arrow points up"
           ],
           "presentation": {
             "result": "park",
@@ -3419,22 +3343,6 @@
                 "y": 53,
                 "text": "N",
                 "colour": "#172554"
-              },
-              {
-                "type": "line",
-                "x": 60,
-                "y": 410,
-                "x2": 102.5,
-                "y2": 410,
-                "arrow": false,
-                "colour": "#475569"
-              },
-              {
-                "type": "text",
-                "x": 60,
-                "y": 440,
-                "text": "3 km",
-                "colour": "#172554"
               }
             ],
             "rows": [
@@ -3448,10 +3356,7 @@
                 "River Park: H3, green circle = park"
               ],
               [
-                "North arrow: 0° clockwise from page up"
-              ],
-              [
-                "Scale: 3 km per square"
+                "North arrow points up"
               ],
               [
                 "Pine School",
@@ -3535,12 +3440,12 @@
           "focus": "map_key",
           "from": "a",
           "to": "b",
+          "grade": "1",
           "inputLabels": [
             "Pine School: B3, red square = school",
             "Hill Library: E3, purple triangle = library",
             "River Park: H3, green circle = park",
-            "North arrow: 0° clockwise from page up",
-            "Scale: 2 km per square"
+            "North arrow points up"
           ],
           "presentation": {
             "result": "library",
@@ -3856,22 +3761,6 @@
                 "y": 53,
                 "text": "N",
                 "colour": "#172554"
-              },
-              {
-                "type": "line",
-                "x": 60,
-                "y": 410,
-                "x2": 102.5,
-                "y2": 410,
-                "arrow": false,
-                "colour": "#475569"
-              },
-              {
-                "type": "text",
-                "x": 60,
-                "y": 440,
-                "text": "2 km",
-                "colour": "#172554"
               }
             ],
             "rows": [
@@ -3885,10 +3774,7 @@
                 "River Park: H3, green circle = park"
               ],
               [
-                "North arrow: 0° clockwise from page up"
-              ],
-              [
-                "Scale: 2 km per square"
+                "North arrow points up"
               ],
               [
                 "Pine School",
@@ -3961,12 +3847,12 @@
               "focus": "map_key",
               "from": "a",
               "to": "b",
+              "grade": "1",
               "inputLabels": [
                 "Pine School: B3, red square = school",
                 "Hill Library: E3, purple triangle = library",
                 "River Park: H3, green circle = park",
-                "North arrow: 0° clockwise from page up",
-                "Scale: 2 km per square"
+                "North arrow points up"
               ],
               "presentation": {
                 "result": "library",
@@ -4282,22 +4168,6 @@
                     "y": 53,
                     "text": "N",
                     "colour": "#172554"
-                  },
-                  {
-                    "type": "line",
-                    "x": 60,
-                    "y": 410,
-                    "x2": 102.5,
-                    "y2": 410,
-                    "arrow": false,
-                    "colour": "#475569"
-                  },
-                  {
-                    "type": "text",
-                    "x": 60,
-                    "y": 440,
-                    "text": "2 km",
-                    "colour": "#172554"
                   }
                 ],
                 "rows": [
@@ -4311,10 +4181,7 @@
                     "River Park: H3, green circle = park"
                   ],
                   [
-                    "North arrow: 0° clockwise from page up"
-                  ],
-                  [
-                    "Scale: 2 km per square"
+                    "North arrow points up"
                   ],
                   [
                     "Pine School",
@@ -4384,12 +4251,12 @@
             "focus": "map_key",
             "from": "b",
             "to": "a",
+            "grade": "1",
             "inputLabels": [
               "Pine School: B3, red square = school",
               "Hill Library: G3, purple triangle = library",
               "River Park: H3, green circle = park",
-              "North arrow: 0° clockwise from page up",
-              "Scale: 4 km per square"
+              "North arrow points up"
             ],
             "presentation": {
               "result": "school",
@@ -4705,22 +4572,6 @@
                   "y": 53,
                   "text": "N",
                   "colour": "#172554"
-                },
-                {
-                  "type": "line",
-                  "x": 60,
-                  "y": 410,
-                  "x2": 102.5,
-                  "y2": 410,
-                  "arrow": false,
-                  "colour": "#475569"
-                },
-                {
-                  "type": "text",
-                  "x": 60,
-                  "y": 440,
-                  "text": "4 km",
-                  "colour": "#172554"
                 }
               ],
               "rows": [
@@ -4734,10 +4585,7 @@
                   "River Park: H3, green circle = park"
                 ],
                 [
-                  "North arrow: 0° clockwise from page up"
-                ],
-                [
-                  "Scale: 4 km per square"
+                  "North arrow points up"
                 ],
                 [
                   "Pine School",
@@ -4830,25 +4678,29 @@
                 "to": "b",
                 "km": 2,
                 "minutes": 4,
-                "stepFree": true
+                "stepFree": true,
+                "steps": 2
               },
               {
                 "from": "b",
                 "to": "c",
                 "km": 3,
                 "minutes": 5,
-                "stepFree": true
+                "stepFree": true,
+                "steps": 3
               }
             ],
             "focus": "turn_sequence",
             "from": "a",
             "to": "c",
+            "grade": "1",
+            "distanceUnit": "steps",
             "inputLabels": [
-              "School: A3",
-              "Park: C3",
-              "Library: C5",
-              "School–Park: open",
-              "Park–Library: open"
+              "School",
+              "Park",
+              "Library",
+              "School–Park: 2 steps, open",
+              "Park–Library: 3 steps, open"
             ],
             "presentation": {
               "result": "turn right",
@@ -4866,7 +4718,7 @@
                   "type": "text",
                   "x": 300,
                   "y": 190,
-                  "text": "2 km / 4 min ♿",
+                  "text": "2 steps",
                   "colour": "#172554"
                 },
                 {
@@ -4882,7 +4734,7 @@
                   "type": "text",
                   "x": 420,
                   "y": 260,
-                  "text": "3 km / 5 min ♿",
+                  "text": "3 steps",
                   "colour": "#172554"
                 },
                 {
@@ -4930,19 +4782,19 @@
               ],
               "rows": [
                 [
-                  "School: A3"
+                  "School"
                 ],
                 [
-                  "Park: C3"
+                  "Park"
                 ],
                 [
-                  "Library: C5"
+                  "Library"
                 ],
                 [
-                  "School–Park: open"
+                  "School–Park: 2 steps, open"
                 ],
                 [
-                  "Park–Library: open"
+                  "Park–Library: 3 steps, open"
                 ]
               ],
               "columns": 1,
@@ -4987,25 +4839,29 @@
                 "to": "b",
                 "km": 2,
                 "minutes": 4,
-                "stepFree": true
+                "stepFree": true,
+                "steps": 2
               },
               {
                 "from": "b",
                 "to": "c",
                 "km": 3,
                 "minutes": 5,
-                "stepFree": true
+                "stepFree": true,
+                "steps": 3
               }
             ],
             "focus": "turn_sequence",
             "from": "a",
             "to": "c",
+            "grade": "1",
+            "distanceUnit": "steps",
             "inputLabels": [
-              "School: A3",
-              "Park: C3",
-              "Library: C5",
-              "School–Park: open",
-              "Park–Library: open"
+              "School",
+              "Park",
+              "Library",
+              "School–Park: 2 steps, open",
+              "Park–Library: 3 steps, open"
             ],
             "presentation": {
               "result": "turn right",
@@ -5023,7 +4879,7 @@
                   "type": "text",
                   "x": 300,
                   "y": 190,
-                  "text": "2 km / 4 min ♿",
+                  "text": "2 steps",
                   "colour": "#172554"
                 },
                 {
@@ -5039,7 +4895,7 @@
                   "type": "text",
                   "x": 420,
                   "y": 260,
-                  "text": "3 km / 5 min ♿",
+                  "text": "3 steps",
                   "colour": "#172554"
                 },
                 {
@@ -5087,19 +4943,19 @@
               ],
               "rows": [
                 [
-                  "School: A3"
+                  "School"
                 ],
                 [
-                  "Park: C3"
+                  "Park"
                 ],
                 [
-                  "Library: C5"
+                  "Library"
                 ],
                 [
-                  "School–Park: open"
+                  "School–Park: 2 steps, open"
                 ],
                 [
-                  "Park–Library: open"
+                  "Park–Library: 3 steps, open"
                 ]
               ],
               "columns": 1,
@@ -5145,25 +5001,29 @@
                 "to": "b",
                 "km": 2,
                 "minutes": 4,
-                "stepFree": true
+                "stepFree": true,
+                "steps": 2
               },
               {
                 "from": "b",
                 "to": "c",
                 "km": 3,
                 "minutes": 5,
-                "stepFree": true
+                "stepFree": true,
+                "steps": 3
               }
             ],
             "focus": "turn_sequence",
             "from": "a",
             "to": "c",
+            "grade": "1",
+            "distanceUnit": "steps",
             "inputLabels": [
-              "School: A3",
-              "Park: C3",
-              "Library: C5",
-              "School–Park: open",
-              "Park–Library: open"
+              "School",
+              "Park",
+              "Library",
+              "School–Park: 2 steps, open",
+              "Park–Library: 3 steps, open"
             ],
             "presentation": {
               "result": "turn right",
@@ -5181,7 +5041,7 @@
                   "type": "text",
                   "x": 300,
                   "y": 190,
-                  "text": "2 km / 4 min ♿",
+                  "text": "2 steps",
                   "colour": "#172554"
                 },
                 {
@@ -5197,7 +5057,7 @@
                   "type": "text",
                   "x": 420,
                   "y": 260,
-                  "text": "3 km / 5 min ♿",
+                  "text": "3 steps",
                   "colour": "#172554"
                 },
                 {
@@ -5245,19 +5105,19 @@
               ],
               "rows": [
                 [
-                  "School: A3"
+                  "School"
                 ],
                 [
-                  "Park: C3"
+                  "Park"
                 ],
                 [
-                  "Library: C5"
+                  "Library"
                 ],
                 [
-                  "School–Park: open"
+                  "School–Park: 2 steps, open"
                 ],
                 [
-                  "Park–Library: open"
+                  "Park–Library: 3 steps, open"
                 ]
               ],
               "columns": 1,
@@ -5302,25 +5162,29 @@
                 "to": "b",
                 "km": 2,
                 "minutes": 4,
-                "stepFree": true
+                "stepFree": true,
+                "steps": 2
               },
               {
                 "from": "b",
                 "to": "c",
                 "km": 3,
                 "minutes": 5,
-                "stepFree": true
+                "stepFree": true,
+                "steps": 3
               }
             ],
             "focus": "turn_sequence",
             "from": "a",
             "to": "c",
+            "grade": "1",
+            "distanceUnit": "steps",
             "inputLabels": [
-              "School: A3",
-              "Park: C3",
-              "Library: C5",
-              "School–Park: open",
-              "Park–Library: open"
+              "School",
+              "Park",
+              "Library",
+              "School–Park: 2 steps, open",
+              "Park–Library: 3 steps, open"
             ],
             "presentation": {
               "result": "turn right",
@@ -5338,7 +5202,7 @@
                   "type": "text",
                   "x": 300,
                   "y": 190,
-                  "text": "2 km / 4 min ♿",
+                  "text": "2 steps",
                   "colour": "#172554"
                 },
                 {
@@ -5354,7 +5218,7 @@
                   "type": "text",
                   "x": 420,
                   "y": 260,
-                  "text": "3 km / 5 min ♿",
+                  "text": "3 steps",
                   "colour": "#172554"
                 },
                 {
@@ -5402,19 +5266,19 @@
               ],
               "rows": [
                 [
-                  "School: A3"
+                  "School"
                 ],
                 [
-                  "Park: C3"
+                  "Park"
                 ],
                 [
-                  "Library: C5"
+                  "Library"
                 ],
                 [
-                  "School–Park: open"
+                  "School–Park: 2 steps, open"
                 ],
                 [
-                  "Park–Library: open"
+                  "Park–Library: 3 steps, open"
                 ]
               ],
               "columns": 1,
@@ -5460,25 +5324,29 @@
               "to": "b",
               "km": 3,
               "minutes": 5,
-              "stepFree": true
+              "stepFree": true,
+              "steps": 3
             },
             {
               "from": "b",
               "to": "c",
               "km": 3,
               "minutes": 5,
-              "stepFree": true
+              "stepFree": true,
+              "steps": 3
             }
           ],
           "focus": "turn_sequence",
           "from": "a",
           "to": "c",
+          "grade": "1",
+          "distanceUnit": "steps",
           "inputLabels": [
-            "School: A3",
-            "Park: C3",
-            "Library: C1",
-            "School–Park: open",
-            "Park–Library: open"
+            "School",
+            "Park",
+            "Library",
+            "School–Park: 3 steps, open",
+            "Park–Library: 3 steps, open"
           ],
           "presentation": {
             "result": "turn left",
@@ -5496,7 +5364,7 @@
                 "type": "text",
                 "x": 300,
                 "y": 330,
-                "text": "3 km / 5 min ♿",
+                "text": "3 steps",
                 "colour": "#172554"
               },
               {
@@ -5512,7 +5380,7 @@
                 "type": "text",
                 "x": 420,
                 "y": 190,
-                "text": "3 km / 5 min ♿",
+                "text": "3 steps",
                 "colour": "#172554"
               },
               {
@@ -5560,19 +5428,19 @@
             ],
             "rows": [
               [
-                "School: A3"
+                "School"
               ],
               [
-                "Park: C3"
+                "Park"
               ],
               [
-                "Library: C1"
+                "Library"
               ],
               [
-                "School–Park: open"
+                "School–Park: 3 steps, open"
               ],
               [
-                "Park–Library: open"
+                "Park–Library: 3 steps, open"
               ]
             ],
             "columns": 1,
@@ -5633,25 +5501,29 @@
               "to": "b",
               "km": 2,
               "minutes": 4,
-              "stepFree": true
+              "stepFree": true,
+              "steps": 2
             },
             {
               "from": "b",
               "to": "c",
               "km": 3,
               "minutes": 5,
-              "stepFree": true
+              "stepFree": true,
+              "steps": 3
             }
           ],
           "focus": "turn_sequence",
           "from": "a",
           "to": "c",
+          "grade": "1",
+          "distanceUnit": "steps",
           "inputLabels": [
-            "School: A3",
-            "Park: C3",
-            "Library: C5",
-            "School–Park: open",
-            "Park–Library: open"
+            "School",
+            "Park",
+            "Library",
+            "School–Park: 2 steps, open",
+            "Park–Library: 3 steps, open"
           ],
           "presentation": {
             "result": "turn right",
@@ -5669,7 +5541,7 @@
                 "type": "text",
                 "x": 300,
                 "y": 190,
-                "text": "2 km / 4 min ♿",
+                "text": "2 steps",
                 "colour": "#172554"
               },
               {
@@ -5685,7 +5557,7 @@
                 "type": "text",
                 "x": 420,
                 "y": 260,
-                "text": "3 km / 5 min ♿",
+                "text": "3 steps",
                 "colour": "#172554"
               },
               {
@@ -5733,19 +5605,19 @@
             ],
             "rows": [
               [
-                "School: A3"
+                "School"
               ],
               [
-                "Park: C3"
+                "Park"
               ],
               [
-                "Library: C5"
+                "Library"
               ],
               [
-                "School–Park: open"
+                "School–Park: 2 steps, open"
               ],
               [
-                "Park–Library: open"
+                "Park–Library: 3 steps, open"
               ]
             ],
             "columns": 1,
@@ -5795,25 +5667,29 @@
                   "to": "b",
                   "km": 2,
                   "minutes": 4,
-                  "stepFree": true
+                  "stepFree": true,
+                  "steps": 2
                 },
                 {
                   "from": "b",
                   "to": "c",
                   "km": 3,
                   "minutes": 5,
-                  "stepFree": true
+                  "stepFree": true,
+                  "steps": 3
                 }
               ],
               "focus": "turn_sequence",
               "from": "a",
               "to": "c",
+              "grade": "1",
+              "distanceUnit": "steps",
               "inputLabels": [
-                "School: A3",
-                "Park: C3",
-                "Library: C5",
-                "School–Park: open",
-                "Park–Library: open"
+                "School",
+                "Park",
+                "Library",
+                "School–Park: 2 steps, open",
+                "Park–Library: 3 steps, open"
               ],
               "presentation": {
                 "result": "turn right",
@@ -5831,7 +5707,7 @@
                     "type": "text",
                     "x": 300,
                     "y": 190,
-                    "text": "2 km / 4 min ♿",
+                    "text": "2 steps",
                     "colour": "#172554"
                   },
                   {
@@ -5847,7 +5723,7 @@
                     "type": "text",
                     "x": 420,
                     "y": 260,
-                    "text": "3 km / 5 min ♿",
+                    "text": "3 steps",
                     "colour": "#172554"
                   },
                   {
@@ -5895,19 +5771,19 @@
                 ],
                 "rows": [
                   [
-                    "School: A3"
+                    "School"
                   ],
                   [
-                    "Park: C3"
+                    "Park"
                   ],
                   [
-                    "Library: C5"
+                    "Library"
                   ],
                   [
-                    "School–Park: open"
+                    "School–Park: 2 steps, open"
                   ],
                   [
-                    "Park–Library: open"
+                    "Park–Library: 3 steps, open"
                   ]
                 ],
                 "columns": 1,
@@ -5954,25 +5830,29 @@
                 "to": "b",
                 "km": 4,
                 "minutes": 6,
-                "stepFree": true
+                "stepFree": true,
+                "steps": 4
               },
               {
                 "from": "b",
                 "to": "c",
                 "km": 3,
                 "minutes": 5,
-                "stepFree": true
+                "stepFree": true,
+                "steps": 3
               }
             ],
             "focus": "turn_sequence",
             "from": "a",
             "to": "c",
+            "grade": "1",
+            "distanceUnit": "steps",
             "inputLabels": [
-              "School: A3",
-              "Park: C3",
-              "Library: E3",
-              "School–Park: open",
-              "Park–Library: open"
+              "School",
+              "Park",
+              "Library",
+              "School–Park: 4 steps, open",
+              "Park–Library: 3 steps, open"
             ],
             "presentation": {
               "result": "straight ahead",
@@ -5990,7 +5870,7 @@
                   "type": "text",
                   "x": 180,
                   "y": 330,
-                  "text": "4 km / 6 min ♿",
+                  "text": "4 steps",
                   "colour": "#172554"
                 },
                 {
@@ -6006,7 +5886,7 @@
                   "type": "text",
                   "x": 420,
                   "y": 330,
-                  "text": "3 km / 5 min ♿",
+                  "text": "3 steps",
                   "colour": "#172554"
                 },
                 {
@@ -6054,19 +5934,19 @@
               ],
               "rows": [
                 [
-                  "School: A3"
+                  "School"
                 ],
                 [
-                  "Park: C3"
+                  "Park"
                 ],
                 [
-                  "Library: E3"
+                  "Library"
                 ],
                 [
-                  "School–Park: open"
+                  "School–Park: 4 steps, open"
                 ],
                 [
-                  "Park–Library: open"
+                  "Park–Library: 3 steps, open"
                 ]
               ],
               "columns": 1,
@@ -6195,6 +6075,7 @@
             "coordinateMode": "continuous",
             "baseMap": "world",
             "source": "Seven-continent/five-ocean convention. Markers are representative locations, not complete extents.",
+            "grade": "2",
             "inputLabels": [
               "Latitude then longitude; equator 0° latitude; prime meridian 0° longitude; graticule 15°",
               "Africa: latitude 0°, longitude 20°",
@@ -6928,6 +6809,7 @@
             "coordinateMode": "continuous",
             "baseMap": "world",
             "source": "Seven-continent/five-ocean convention. Markers are representative locations, not complete extents.",
+            "grade": "2",
             "inputLabels": [
               "Latitude then longitude; equator 0° latitude; prime meridian 0° longitude; graticule 15°",
               "Africa: latitude 0°, longitude 20°",
@@ -7662,6 +7544,7 @@
             "coordinateMode": "continuous",
             "baseMap": "world",
             "source": "Seven-continent/five-ocean convention. Markers are representative locations, not complete extents.",
+            "grade": "2",
             "inputLabels": [
               "Latitude then longitude; equator 0° latitude; prime meridian 0° longitude; graticule 15°",
               "Africa: latitude 0°, longitude 20°",
@@ -8395,6 +8278,7 @@
             "coordinateMode": "continuous",
             "baseMap": "world",
             "source": "Seven-continent/five-ocean convention. Markers are representative locations, not complete extents.",
+            "grade": "2",
             "inputLabels": [
               "Latitude then longitude; equator 0° latitude; prime meridian 0° longitude; graticule 15°",
               "Africa: latitude 0°, longitude 20°",
@@ -9129,6 +9013,7 @@
           "coordinateMode": "continuous",
           "baseMap": "world",
           "source": "Seven-continent/five-ocean convention. Markers are representative locations, not complete extents.",
+          "grade": "2",
           "inputLabels": [
             "Latitude then longitude; equator 0° latitude; prime meridian 0° longitude; graticule 15°",
             "Africa: latitude 0°, longitude 20°",
@@ -9878,6 +9763,7 @@
           "coordinateMode": "continuous",
           "baseMap": "world",
           "source": "Seven-continent/five-ocean convention. Markers are representative locations, not complete extents.",
+          "grade": "2",
           "inputLabels": [
             "Latitude then longitude; equator 0° latitude; prime meridian 0° longitude; graticule 15°",
             "Africa: latitude 0°, longitude 20°",
@@ -10616,6 +10502,7 @@
               "coordinateMode": "continuous",
               "baseMap": "world",
               "source": "Seven-continent/five-ocean convention. Markers are representative locations, not complete extents.",
+              "grade": "2",
               "inputLabels": [
                 "Latitude then longitude; equator 0° latitude; prime meridian 0° longitude; graticule 15°",
                 "Africa: latitude 0°, longitude 20°",
@@ -11351,6 +11238,7 @@
             "coordinateMode": "continuous",
             "baseMap": "world",
             "source": "Seven-continent/five-ocean convention. Markers are representative locations, not complete extents.",
+            "grade": "2",
             "inputLabels": [
               "Latitude then longitude; equator 0° latitude; prime meridian 0° longitude; graticule 15°",
               "Africa: latitude 0°, longitude 20°",
@@ -12079,6 +11967,7 @@
             ],
             "dailyTemp": 8,
             "focus": "biome_match",
+            "grade": "3",
             "inputLabels": [
               "Monthly order: January through December",
               "Temperature means (°C): 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20",
@@ -12455,6 +12344,7 @@
             ],
             "dailyTemp": 8,
             "focus": "biome_match",
+            "grade": "3",
             "inputLabels": [
               "Monthly order: January through December",
               "Temperature means (°C): 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20",
@@ -12832,6 +12722,7 @@
             ],
             "dailyTemp": 8,
             "focus": "biome_match",
+            "grade": "3",
             "inputLabels": [
               "Monthly order: January through December",
               "Temperature means (°C): 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20",
@@ -13208,6 +13099,7 @@
             ],
             "dailyTemp": 8,
             "focus": "biome_match",
+            "grade": "3",
             "inputLabels": [
               "Monthly order: January through December",
               "Temperature means (°C): 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20",
@@ -13585,6 +13477,7 @@
           ],
           "dailyTemp": 9,
           "focus": "biome_match",
+          "grade": "3",
           "inputLabels": [
             "Monthly order: January through December",
             "Temperature means (°C): 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24",
@@ -13977,6 +13870,7 @@
           ],
           "dailyTemp": 8,
           "focus": "biome_match",
+          "grade": "3",
           "inputLabels": [
             "Monthly order: January through December",
             "Temperature means (°C): 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20",
@@ -14358,6 +14252,7 @@
               ],
               "dailyTemp": 8,
               "focus": "biome_match",
+              "grade": "3",
               "inputLabels": [
                 "Monthly order: January through December",
                 "Temperature means (°C): 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20",
@@ -14736,6 +14631,7 @@
             ],
             "dailyTemp": 10,
             "focus": "biome_match",
+            "grade": "3",
             "inputLabels": [
               "Monthly order: January through December",
               "Temperature means (°C): 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5",
@@ -15136,6 +15032,7 @@
               "row": 0
             },
             "focus": "downhill_flow",
+            "grade": "1",
             "inputLabels": [
               "A1: 90 m",
               "B1: 90 m",
@@ -15412,6 +15309,7 @@
               "row": 0
             },
             "focus": "downhill_flow",
+            "grade": "1",
             "inputLabels": [
               "A1: 90 m",
               "B1: 90 m",
@@ -15689,6 +15587,7 @@
               "row": 0
             },
             "focus": "downhill_flow",
+            "grade": "1",
             "inputLabels": [
               "A1: 90 m",
               "B1: 90 m",
@@ -15965,6 +15864,7 @@
               "row": 0
             },
             "focus": "downhill_flow",
+            "grade": "1",
             "inputLabels": [
               "A1: 90 m",
               "B1: 90 m",
@@ -16242,6 +16142,7 @@
             "row": 0
           },
           "focus": "downhill_flow",
+          "grade": "1",
           "inputLabels": [
             "A1: 90 m",
             "B1: 90 m",
@@ -16534,6 +16435,7 @@
             "row": 0
           },
           "focus": "downhill_flow",
+          "grade": "1",
           "inputLabels": [
             "A1: 90 m",
             "B1: 90 m",
@@ -16815,6 +16717,7 @@
                 "row": 0
               },
               "focus": "downhill_flow",
+              "grade": "1",
               "inputLabels": [
                 "A1: 90 m",
                 "B1: 90 m",
@@ -17093,6 +16996,7 @@
               "row": 0
             },
             "focus": "downhill_flow",
+            "grade": "1",
             "inputLabels": [
               "A1: 90 m",
               "B1: 90 m",
@@ -17469,6 +17373,7 @@
               }
             ],
             "focus": "land_cover_change",
+            "grade": "1",
             "inputLabels": [
               "A1: before trees, after homes",
               "B1: before trees, after trees",
@@ -17842,6 +17747,7 @@
               }
             ],
             "focus": "land_cover_change",
+            "grade": "1",
             "inputLabels": [
               "A1: before trees, after homes",
               "B1: before trees, after trees",
@@ -18216,6 +18122,7 @@
               }
             ],
             "focus": "land_cover_change",
+            "grade": "1",
             "inputLabels": [
               "A1: before trees, after homes",
               "B1: before trees, after trees",
@@ -18589,6 +18496,7 @@
               }
             ],
             "focus": "land_cover_change",
+            "grade": "1",
             "inputLabels": [
               "A1: before trees, after homes",
               "B1: before trees, after trees",
@@ -18963,6 +18871,7 @@
             }
           ],
           "focus": "land_cover_change",
+          "grade": "1",
           "inputLabels": [
             "A1: before trees, after homes",
             "B1: before trees, after homes",
@@ -19352,6 +19261,7 @@
             }
           ],
           "focus": "land_cover_change",
+          "grade": "1",
           "inputLabels": [
             "A1: before trees, after homes",
             "B1: before trees, after trees",
@@ -19730,6 +19640,7 @@
                 }
               ],
               "focus": "land_cover_change",
+              "grade": "1",
               "inputLabels": [
                 "A1: before trees, after homes",
                 "B1: before trees, after trees",
@@ -20105,6 +20016,7 @@
               }
             ],
             "focus": "land_cover_change",
+            "grade": "1",
             "inputLabels": [
               "A1: before trees, after homes",
               "B1: before trees, after homes",
@@ -20459,6 +20371,7 @@
               "Approximate public 2020 populations and land areas, rounded for classroom comparison; land area excludes inland water.",
               "Country averages do not locate individuals or establish equal service access within a country."
             ],
+            "grade": "6",
             "inputLabels": [
               "United States: 331000000 people, 9147000 km²",
               "Australia: 25700000 people, 7682000 km²",
@@ -20650,6 +20563,7 @@
               "Approximate public 2020 populations and land areas, rounded for classroom comparison; land area excludes inland water.",
               "Country averages do not locate individuals or establish equal service access within a country."
             ],
+            "grade": "6",
             "inputLabels": [
               "United States: 331000000 people, 9147000 km²",
               "Australia: 25700000 people, 7682000 km²",
@@ -20842,6 +20756,7 @@
               "Approximate public 2020 populations and land areas, rounded for classroom comparison; land area excludes inland water.",
               "Country averages do not locate individuals or establish equal service access within a country."
             ],
+            "grade": "6",
             "inputLabels": [
               "United States: 331000000 people, 9147000 km²",
               "Australia: 25700000 people, 7682000 km²",
@@ -21033,6 +20948,7 @@
               "Approximate public 2020 populations and land areas, rounded for classroom comparison; land area excludes inland water.",
               "Country averages do not locate individuals or establish equal service access within a country."
             ],
+            "grade": "6",
             "inputLabels": [
               "United States: 331000000 people, 9147000 km²",
               "Australia: 25700000 people, 7682000 km²",
@@ -21225,6 +21141,7 @@
             "Approximate public 2020 populations and land areas, rounded for classroom comparison; land area excludes inland water.",
             "Country averages do not locate individuals or establish equal service access within a country."
           ],
+          "grade": "6",
           "inputLabels": [
             "Australia: 25700000 people, 7682000 km²",
             "United States: 331000000 people, 9147000 km²",
@@ -21432,6 +21349,7 @@
             "Approximate public 2020 populations and land areas, rounded for classroom comparison; land area excludes inland water.",
             "Country averages do not locate individuals or establish equal service access within a country."
           ],
+          "grade": "6",
           "inputLabels": [
             "United States: 331000000 people, 9147000 km²",
             "Australia: 25700000 people, 7682000 km²",
@@ -21628,6 +21546,7 @@
                 "Approximate public 2020 populations and land areas, rounded for classroom comparison; land area excludes inland water.",
                 "Country averages do not locate individuals or establish equal service access within a country."
               ],
+              "grade": "6",
               "inputLabels": [
                 "United States: 331000000 people, 9147000 km²",
                 "Australia: 25700000 people, 7682000 km²",
@@ -21821,6 +21740,7 @@
               "Approximate public 2020 populations and land areas, rounded for classroom comparison; land area excludes inland water.",
               "Country averages do not locate individuals or establish equal service access within a country."
             ],
+            "grade": "6",
             "inputLabels": [
               "Canada: 38000000 people, 8789000 km²",
               "United States: 331000000 people, 9147000 km²",
@@ -22006,6 +21926,7 @@
             "source": "a",
             "removed": "b",
             "focus": "chokepoint",
+            "grade": "10",
             "inputLabels": [
               "Cargo port → Canal crossing",
               "Canal crossing → Inland users",
@@ -22147,6 +22068,7 @@
             "source": "a",
             "removed": "b",
             "focus": "chokepoint",
+            "grade": "10",
             "inputLabels": [
               "Cargo port → Canal crossing",
               "Canal crossing → Inland users",
@@ -22289,6 +22211,7 @@
             "source": "a",
             "removed": "b",
             "focus": "chokepoint",
+            "grade": "10",
             "inputLabels": [
               "Cargo port → Canal crossing",
               "Canal crossing → Inland users",
@@ -22430,6 +22353,7 @@
             "source": "a",
             "removed": "b",
             "focus": "chokepoint",
+            "grade": "10",
             "inputLabels": [
               "Cargo port → Canal crossing",
               "Canal crossing → Inland users",
@@ -22576,6 +22500,7 @@
           "source": "a",
           "removed": "b",
           "focus": "chokepoint",
+          "grade": "10",
           "inputLabels": [
             "Cargo port → Canal crossing",
             "Canal crossing → Inland users",
@@ -22754,6 +22679,7 @@
           "source": "a",
           "removed": "b",
           "focus": "chokepoint",
+          "grade": "10",
           "inputLabels": [
             "Cargo port → Canal crossing",
             "Canal crossing → Inland users",
@@ -22900,6 +22826,7 @@
               "source": "a",
               "removed": "b",
               "focus": "chokepoint",
+              "grade": "10",
               "inputLabels": [
                 "Cargo port → Canal crossing",
                 "Canal crossing → Inland users",
@@ -23043,6 +22970,7 @@
             "source": "a",
             "removed": "a",
             "focus": "chokepoint",
+            "grade": "10",
             "inputLabels": [
               "Cargo port → Canal crossing",
               "Canal crossing → Inland users",
@@ -23244,6 +23172,7 @@
             "target": 0,
             "claim": 20,
             "focus": "average_hides_variation",
+            "grade": "10",
             "inputLabels": [
               "Pine Region",
               "Hill Town: 12",
@@ -23377,6 +23306,7 @@
             "target": 0,
             "claim": 20,
             "focus": "average_hides_variation",
+            "grade": "10",
             "inputLabels": [
               "Pine Region",
               "Hill Town: 12",
@@ -23511,6 +23441,7 @@
             "target": 0,
             "claim": 20,
             "focus": "average_hides_variation",
+            "grade": "10",
             "inputLabels": [
               "Pine Region",
               "Hill Town: 12",
@@ -23644,6 +23575,7 @@
             "target": 0,
             "claim": 20,
             "focus": "average_hides_variation",
+            "grade": "10",
             "inputLabels": [
               "Pine Region",
               "Hill Town: 12",
@@ -23778,6 +23710,7 @@
           "target": 0,
           "claim": 21,
           "focus": "average_hides_variation",
+          "grade": "10",
           "inputLabels": [
             "Pine Region",
             "Hill Town: 61",
@@ -23927,6 +23860,7 @@
           "target": 0,
           "claim": 20,
           "focus": "average_hides_variation",
+          "grade": "10",
           "inputLabels": [
             "Pine Region",
             "Hill Town: 12",
@@ -24065,6 +23999,7 @@
               "target": 0,
               "claim": 20,
               "focus": "average_hides_variation",
+              "grade": "10",
               "inputLabels": [
                 "Pine Region",
                 "Hill Town: 12",
@@ -24200,6 +24135,7 @@
             "target": 0,
             "claim": 22,
             "focus": "average_hides_variation",
+            "grade": "10",
             "inputLabels": [
               "Pine Region",
               "Hill Town: 27",
@@ -24379,6 +24315,7 @@
               "Use a fictional room model. The ratings represent clear space, crowding and access; a feasible spot must not block a route.",
               "Supplied classroom ratings use a common 0–5 scale; the second criterion is lower-is-better."
             ],
+            "grade": "1",
             "inputLabels": [
               "clear space: weight 3, alternative 1, higher is better",
               "crowding: weight 1, alternative 4, lower is better",
@@ -24555,6 +24492,7 @@
               "Use a fictional room model. The ratings represent clear space, crowding and access; a feasible spot must not block a route.",
               "Supplied classroom ratings use a common 0–5 scale; the second criterion is lower-is-better."
             ],
+            "grade": "1",
             "inputLabels": [
               "clear space: weight 3, alternative 1, higher is better",
               "crowding: weight 1, alternative 4, lower is better",
@@ -24732,6 +24670,7 @@
               "Use a fictional room model. The ratings represent clear space, crowding and access; a feasible spot must not block a route.",
               "Supplied classroom ratings use a common 0–5 scale; the second criterion is lower-is-better."
             ],
+            "grade": "1",
             "inputLabels": [
               "clear space: weight 3, alternative 1, higher is better",
               "crowding: weight 1, alternative 4, lower is better",
@@ -24908,6 +24847,7 @@
               "Use a fictional room model. The ratings represent clear space, crowding and access; a feasible spot must not block a route.",
               "Supplied classroom ratings use a common 0–5 scale; the second criterion is lower-is-better."
             ],
+            "grade": "1",
             "inputLabels": [
               "clear space: weight 3, alternative 1, higher is better",
               "crowding: weight 1, alternative 4, lower is better",
@@ -25085,6 +25025,7 @@
             "Use a fictional room model. The ratings represent clear space, crowding and access; a feasible spot must not block a route.",
             "Supplied classroom ratings use a common 0–5 scale; the second criterion is lower-is-better."
           ],
+          "grade": "1",
           "inputLabels": [
             "clear space: weight 3, alternative 1, higher is better",
             "crowding: weight 1, alternative 4, lower is better",
@@ -25277,6 +25218,7 @@
             "Use a fictional room model. The ratings represent clear space, crowding and access; a feasible spot must not block a route.",
             "Supplied classroom ratings use a common 0–5 scale; the second criterion is lower-is-better."
           ],
+          "grade": "1",
           "inputLabels": [
             "clear space: weight 3, alternative 1, higher is better",
             "crowding: weight 1, alternative 4, lower is better",
@@ -25458,6 +25400,7 @@
                 "Use a fictional room model. The ratings represent clear space, crowding and access; a feasible spot must not block a route.",
                 "Supplied classroom ratings use a common 0–5 scale; the second criterion is lower-is-better."
               ],
+              "grade": "1",
               "inputLabels": [
                 "clear space: weight 3, alternative 1, higher is better",
                 "crowding: weight 1, alternative 4, lower is better",
@@ -25636,6 +25579,7 @@
               "Use a fictional room model. The ratings represent clear space, crowding and access; a feasible spot must not block a route.",
               "Supplied classroom ratings use a common 0–5 scale; the second criterion is lower-is-better."
             ],
+            "grade": "1",
             "inputLabels": [
               "clear space: weight 3, alternative 1, higher is better",
               "crowding: weight 1, alternative 4, lower is better",

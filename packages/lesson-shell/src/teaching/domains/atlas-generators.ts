@@ -45,7 +45,14 @@ export function atlasStateAnchor(kind: AtlasModelKind, state: AtlasState): strin
 }
 function buildSegment(spec: AtlasTopicSpec, states: [AtlasState, AtlasState, AtlasState], segmentId: string): AtlasTeachingSegment | null {
   const [demo, guidedState, freshState] = states.map(state => {
-    const source = { ...state, ...(spec.kind === "atlas_place_sort" ? { grade: spec.grade ?? "12" } : {}) };
+    const source = { ...state, grade: spec.grade ?? "12" };
+    if (spec.kind === "atlas_route" && ["PRE_K", "K", "1", "2"].includes(source.grade)) {
+      const route = source as AtlasStates["atlas_route"];
+      if (route.distanceUnit !== "km") {
+        route.distanceUnit = "steps";
+        route.edges = route.edges.map(edge => ({ ...edge, steps: edge.steps ?? Math.max(1, Math.round(edge.km < 1 ? edge.km * 1000 : edge.km)) }));
+      }
+    }
     return { ...source, inputLabels: [...atlasInputLabels(spec.kind, source), ...(source.contextNotes ?? [])], presentation: atlasPresentation(spec.kind, source) };
   }) as typeof states, copy = atlasLessonCopy(spec.kind, demo);
   const guided = (id: string, state: AtlasState): AtlasGuided<AtlasState> | null => {

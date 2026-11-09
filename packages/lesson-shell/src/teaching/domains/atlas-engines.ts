@@ -21,7 +21,7 @@ export const ATLAS_SYMBOL_MARKS: Record<(typeof ATLAS_SYMBOLS)[number], string> 
 const baseStateSchemas = {
   atlas_place_sort: atlasPlaceSortStateSchema,
   atlas_grid_map: z.object({ cols: z.number().int().min(3).max(10), rows: z.number().int().min(3).max(10), features: z.array(point.extend({ symbol: z.enum(ATLAS_SYMBOLS) }).strict()).min(2), northDegrees: z.union([z.literal(0), z.literal(90), z.literal(180), z.literal(270)]), kmPerCell: positive, focus: z.enum(["position_words", "map_key", "grid_reference", "cardinal_direction", "intermediate_direction", "scale_distance", "land_water", "relative_absolute"]), from: text, to: text }).strict(),
-  atlas_route: z.object({ nodes: z.array(point).min(2), edges: z.array(z.object({ from: text, to: text, km: positive, minutes: positive, stepFree: z.boolean() }).strict()), focus: z.enum(["shortest_by_distance", "fewest_stops", "fastest", "accessible_route", "turn_sequence", "network_connectivity"]), from: text, to: text, removedEdge: z.number().int().nonnegative().optional() }).strict(),
+  atlas_route: z.object({ nodes: z.array(point).min(2), edges: z.array(z.object({ from: text, to: text, km: positive, steps: positive.int().optional(), minutes: positive, stepFree: z.boolean() }).strict()), distanceUnit: z.enum(["km", "steps"]).optional(), focus: z.enum(["shortest_by_distance", "fewest_stops", "fastest", "accessible_route", "turn_sequence", "network_connectivity"]), from: text, to: text, removedEdge: z.number().int().nonnegative().optional() }).strict(),
   atlas_lat_long: z.object({ step: z.union([z.literal(15), z.literal(30)]), points: z.array(z.object({ id: text, name: text, lat: num.min(-90).max(90), lon: num.min(-180).max(180) }).strict()).min(2), focus: z.enum(["hemisphere", "locate_point", "lat_difference", "time_zone", "projection_stretch"]), from: text, to: text }).strict(),
   atlas_climate_chart: z.object({ temps: z.array(num.min(-100).max(70)).length(12), precip: z.array(num.nonnegative()).length(12), hemisphere: z.enum(["north", "south"]), latitude: num.min(-90).max(90), otherLatitude: num.min(-90).max(90), otherTemps: z.array(num).length(12), dailyTemp: num, focus: z.enum(["warmest_month", "wettest_month", "annual_range", "annual_total_precip", "weather_vs_climate", "latitude_warmth", "biome_match"]) }).strict(),
   atlas_elevation: z.object({ elevations: z.array(z.array(num).min(2).max(10)).min(2).max(10), profile: z.array(z.object({ distanceKm: num.nonnegative(), metres: num }).strict()).min(2), routeProfiles: z.array(z.object({ name: text, profile: z.array(z.object({ distanceKm: num.nonnegative(), metres: num }).strict()).min(2) }).strict()).min(2).optional(), contourInterval: positive, erosionThreshold: num.nonnegative(), start: z.object({ col: z.number().int().nonnegative(), row: z.number().int().nonnegative() }).strict(), focus: z.enum(["downhill_flow", "watershed_outlet", "total_climb", "steepest_segment", "erosion_deposition", "contour_read", "highest_route"]) }).strict(),
@@ -36,7 +36,7 @@ const baseStateSchemas = {
  * rather than reusing the map/chart canvas. Omitted view means the map/chart. */
 export type AtlasView = "map" | "table" | "steps";
 function withView<T extends z.ZodRawShape>(schema: z.ZodObject<T, "strict">) {
-  return schema.extend({ view: z.enum(["map", "table", "steps"]).optional(), presentation: atlasPresentationSchema.optional(), inputLabels: z.array(z.string().min(1).max(500)).max(500).optional(), contextNotes: z.array(z.string().min(1).max(250)).max(10).optional() });
+  return schema.extend({ grade: text.optional(), view: z.enum(["map", "table", "steps"]).optional(), presentation: atlasPresentationSchema.optional(), inputLabels: z.array(z.string().min(1).max(500)).max(500).optional(), contextNotes: z.array(z.string().min(1).max(250)).max(10).optional() });
 }
 export const atlasStateSchemas = {
   atlas_place_sort: withView(baseStateSchemas.atlas_place_sort),
@@ -101,6 +101,11 @@ export function positionWord(a: { col: number; row: number }, b: { col: number; 
   return b.col !== a.col ? (b.col > a.col ? "right" : "left") : b.row > a.row ? "below" : b.row < a.row ? "above" : "same place";
 }
 export function keyLookup(symbol: typeof ATLAS_SYMBOLS[number]): string { return symbol; }
+export function routeDistance(s: AtlasStates["atlas_route"], edge: AtlasStates["atlas_route"]["edges"][number]): number {
+  if (s.distanceUnit !== "steps") return edge.km;
+  if (edge.steps === undefined) throw new Error("Step-count routes need a step count on every link");
+  return edge.steps;
+}
 export function routePath(s: AtlasStates["atlas_route"]): { path: string[]; distance: number; minutes: number; stops: number } | null {
   const queue = [{ path: [s.from], distance: 0, minutes: 0, stops: 0 }];
   const seen = new Set<string>();
@@ -112,7 +117,7 @@ export function routePath(s: AtlasStates["atlas_route"]): { path: string[]; dist
     if (last === s.to) return p;
     s.edges.forEach((e, i) => { if (i === s.removedEdge || (s.focus === "accessible_route" && !e.stepFree)) return;
       const next = e.from === last ? e.to : e.to === last ? e.from : null;
-      if (next && !seen.has(next)) queue.push({ path: [...p.path, next], distance: p.distance + e.km, minutes: p.minutes + e.minutes, stops: p.stops + 1 });
+      if (next && !seen.has(next)) queue.push({ path: [...p.path, next], distance: p.distance + routeDistance(s, e), minutes: p.minutes + e.minutes, stops: p.stops + 1 });
     });
   }
   return null;
@@ -177,7 +182,7 @@ export function atlasAnswer<K extends AtlasModelKind>(kind: K, state: AtlasState
   switch (kind) {
     case "atlas_place_sort": return placeSortAnswer(state as AtlasStates["atlas_place_sort"]);
     case "atlas_grid_map": { const s = state as AtlasStates["atlas_grid_map"]; const a = s.features.find(f => f.id === s.from)!; const b = s.features.find(f => f.id === s.to)!; switch (s.focus) { case "position_words": return positionWord(a, b, s.positionRelation, s.features.find(f => f.id === s.between)); case "map_key": return keyLookup(b.symbol); case "grid_reference": case "relative_absolute": return gridRef(b); case "cardinal_direction": case "intermediate_direction": return compassDirection(a, b, s.northDegrees, s.focus === "intermediate_direction"); case "scale_distance": return `${mapDistance(a, b, s.kmPerCell)} km`; case "land_water": return s.landWaterQuestion === "identify_water" ? s.features.find(f => ["river", "lake"].includes(f.symbol))?.name ?? "none" : ["river", "lake"].includes(b.symbol) ? "water" : "land"; } }
-    case "atlas_route": { const s = state as AtlasStates["atlas_route"]; const p = routePath(s); if (s.focus === "network_connectivity") return p ? "still connected" : "disconnected"; if (!p) return "no route"; if (s.focus === "fewest_stops") return `${p.stops} links`; if (s.focus === "fastest") return `${p.minutes} minutes`; if (s.focus === "turn_sequence") return routeTurns(s, p.path).join(" → ") || "straight ahead"; return `${p.distance} km`; }
+    case "atlas_route": { const s = state as AtlasStates["atlas_route"]; const p = routePath(s); if (s.focus === "network_connectivity") return p ? "still connected" : "disconnected"; if (!p) return "no route"; if (s.focus === "fewest_stops") return `${p.stops} links`; if (s.focus === "fastest") return `${p.minutes} minutes`; if (s.focus === "turn_sequence") return routeTurns(s, p.path).join(" → ") || "straight ahead"; return `${p.distance} ${s.distanceUnit ?? "km"}`; }
     case "atlas_lat_long": { const s = state as AtlasStates["atlas_lat_long"]; const a = s.points.find(p => p.id === s.from)!; const b = s.points.find(p => p.id === s.to)!; switch (s.focus) { case "hemisphere": return `${b.lat === 0 ? "equator" : b.lat > 0 ? "north" : "south"}, ${b.lon === 0 ? "prime meridian" : b.lon > 0 ? "east" : "west"}`; case "locate_point": return `${Math.abs(b.lat)}° ${b.lat < 0 ? "S" : "N"}, ${Math.abs(b.lon)}° ${b.lon < 0 ? "W" : "E"}`; case "lat_difference": return `${Math.abs(b.lat - a.lat)}°`; case "time_zone": return `${(b.lon - a.lon) / 15} hours`; case "projection_stretch": return projectionStretch(b.lat) ? `${projectionStretch(b.lat)!.area} times the area` : "cannot map the pole"; } }
     case "atlas_climate_chart": { const s = state as AtlasStates["atlas_climate_chart"]; const v = climateStats(s); switch (s.focus) { case "warmest_month": return MONTHS[v.warmest]!; case "wettest_month": return MONTHS[v.wettest]!; case "annual_range": return `${v.range} °C`; case "annual_total_precip": return `${v.total} mm`; case "weather_vs_climate": return `day ${s.dailyTemp} °C; long mean ${v.mean} °C`; case "latitude_warmth": { const other = round(sum(s.otherTemps) / 12); return v.mean > other ? "first chart warmer" : v.mean < other ? "second chart warmer" : "same mean"; } case "biome_match": return v.biome; } }
     case "atlas_elevation": { const s = state as AtlasStates["atlas_elevation"]; const v = elevationStats(s); switch (s.focus) { case "downhill_flow": return downhillPath(s).map(gridRef).join(" → "); case "watershed_outlet": return gridRef(v.outlet); case "total_climb": return `${v.climb} m`; case "steepest_segment": return `section ${v.steepest + 1}: ${round(Math.abs(v.gradients[v.steepest]!))}%`; case "erosion_deposition": return Math.abs(v.gradients[0]!) > s.erosionThreshold ? "erosion" : "deposition"; case "contour_read": return `${Math.floor(s.elevations[s.start.row]![s.start.col]! / s.contourInterval) * s.contourInterval} m`; } }

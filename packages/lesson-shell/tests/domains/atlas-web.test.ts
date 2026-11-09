@@ -53,4 +53,28 @@ for (const segment of fixtures) it(`validates and rejects tampered display facts
 });
 it("writes package-generated web fixtures only on request", () => {
   if (process.env.ATLAS_WEB_FIXTURES === "1") writeFileSync(resolve(process.cwd(), "../../apps/web/src/components/learner/lesson-shell/teaching/domains/atlas/fixtures.json"), JSON.stringify(fixtures, null, 2) + "\n");
+  if (process.env.ATLAS_NATIVE_FIXTURES === "1") writeFileSync(resolve(process.cwd(), "../../apps/mobile/src/components/teaching/domains/atlas/fixtures.json"), JSON.stringify(fixtures, null, 2) + "\n");
+});
+
+it("audits every PreK–2 route/grid display for age-appropriate units and matching references", () => {
+  const rows = ATLAS_TOPIC_MAP.filter(r => ["PRE_K", "K", "1", "2"].includes(r.grade) && ["atlas_route", "atlas_grid_map"].includes(r.kind));
+  expect(rows).toHaveLength(19);
+  for (const row of rows) {
+    const segment = generateAtlasTeachingSegment(row.spec!, { segmentId: row.skillId });
+    expect(segment, row.skillId).not.toBeNull();
+    const states = [...segment!.model.beats.map(b => b.state), segment!.model.guided.state, segment!.model.misconception.fresh.state];
+    const displayed = [...atlasCopy(segment!), ...states.flatMap(s => [...s.inputLabels!, JSON.stringify(s.presentation)])].join(" ");
+    expect(displayed, row.skillId).not.toMatch(/\bkm\b|kilometr|minutes|\bmin\b|step-free|clockwise|°/i);
+    if (row.kind === "atlas_route") {
+      for (const state of states) expect(state.inputLabels!.join(" ")).not.toMatch(/\b[A-Z]\d+\b/);
+      for (const value of [undefined, 0]) {
+        const bad = structuredClone(segment!);
+        const state = bad.model.guided.state;
+        if ("edges" in state) {
+          state.edges[0]!.steps = value;
+          expect(isRenderableTeachingSegment(bad)).toBe(false);
+        }
+      }
+    }
+  }
 });

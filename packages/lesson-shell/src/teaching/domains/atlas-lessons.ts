@@ -1,4 +1,4 @@
-import { ATLAS_SYMBOL_MARKS, atlasAnswer, atlasStateSchemas, climateStats, downhillPath, elevationStats, gridRef, projectionStretch, round, routePath, routeTurns, weightedTotals, type AtlasModelKind, type AtlasState, type AtlasStates } from "./atlas-engines.js";
+import { ATLAS_SYMBOL_MARKS, atlasAnswer, atlasStateSchemas, climateStats, downhillPath, elevationStats, gridRef, projectionStretch, round, routeDistance, routePath, routeTurns, weightedTotals, type AtlasModelKind, type AtlasState, type AtlasStates } from "./atlas-engines.js";
 import { classifyAtlasCard, orderAtlasCards } from "./atlas-place-sort.js";
 import { gridRangeCandidates } from "./atlas-positioning.js";
 import { placeSortQuestion } from "./atlas-place-sort-copy.js";
@@ -66,7 +66,7 @@ export function atlasLessonCopy(kind: AtlasModelKind, state: AtlasState): AtlasL
     case "atlas_route": {
       const s = state as AtlasStates["atlas_route"], name = (id: string) => s.nodes.find(n => n.id === id)!.name;
       const a = name(s.from), b = name(s.to), p = routePath(s);
-      const rows = s.edges.map((e, i) => `${name(e.from)}–${name(e.to)} | ${e.km} km | ${e.minutes} min | ${s.removedEdge === i ? "closed" : e.stepFree ? "step-free" : "steps"}`);
+      const rows = s.edges.map((e, i) => s.distanceUnit === "steps" ? `${name(e.from)}–${name(e.to)} | ${e.steps} steps | ${s.removedEdge === i ? "closed" : "open"}` : `${name(e.from)}–${name(e.to)} | ${e.km} km | ${e.minutes} min | ${s.removedEdge === i ? "closed" : e.stepFree ? "step-free" : "steps"}`);
       const links = p?.path.slice(1).map((id, i) => s.edges.find(e => e.from === id && e.to === p.path[i] || e.to === id && e.from === p.path[i])!);
       const path = p?.path.map(name).join(" → ") ?? "no open path";
       const show = `Look at the paths from ${a} to ${b}.`;
@@ -76,6 +76,7 @@ export function atlasLessonCopy(kind: AtlasModelKind, state: AtlasState): AtlasL
       switch (s.focus) {
         case "shortest_by_distance": case "accessible_route": {
           const accessible = s.focus === "accessible_route";
+          if (s.distanceUnit === "steps") return make(`From ${a} to ${b}, how many steps are on the shortest path?`, `Add the step counts along each path from ${a} to ${b}.`, "Compare the whole path, not just its shortest part.", [show, "Use the step count written on each part of the path.", `${path}: ${links.map(e => routeDistance(s, e)).join(" + ")} = ${p.distance} steps.`, `The shortest path from ${a} to ${b} takes ${answer}.`], rows);
           return make(`From ${a} to ${b}, how long is the shortest ${accessible ? "step-free " : ""}route in kilometres?`, accessible ? `Cross out links marked steps. Add kilometres along each remaining path from ${a}.` : hint, accessible ? "A usable route must meet the access rule before its distance can be compared." : "Compare whole path lengths, not just each path's shortest link.", [show, accessible ? `Keep only step-free links between ${a} and ${b}.` : `Use kilometre labels, not travel minutes.`, `${path}: ${links.map(e => e.km).join(" + ")} = ${p.distance} km.`, `The shortest ${accessible ? "step-free " : ""}route from ${a} to ${b} is ${answer}.`], [...rows, `Chosen path | ${path}`, `Distance sum | ${links.map(e => e.km).join(" + ")} = ${answer}`]);
         }
         case "fastest": return make(`From ${a} to ${b}, how many minutes does the fastest route take?`, `Write the minutes beside each path from ${a}. Do not use the kilometre column.`, "Distance and travel time measure different things; the shortest path may take longer.", [show, `Read the minutes on each link from ${a}.`, `${path}: ${links.map(e => e.minutes).join(" + ")} = ${p.minutes} minutes.`, `The quickest trip from ${a} to ${b} takes ${answer}.`], rows);

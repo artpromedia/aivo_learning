@@ -14,7 +14,8 @@ describe("Atlas visible task inputs", () => {
         expect(g.prompt).toContain(b.name); expect(g.prompt).toContain(gridRef(b)); expect(g.prompt).toContain(`√${b.radiusSquared}`);
       }
       if ("edges" in g.state) {
-        for (const n of g.state.nodes) expect(labels).toContain(`${n.name}: ${gridRef(n)}`);
+        for (const n of g.state.nodes) expect(labels).toContain(n.name);
+        for (const n of g.state.nodes) expect(labels).not.toContain(`${n.name}: ${gridRef(n)}`);
         if (g.state.focus !== "turn_sequence") for (const e of g.state.edges) { expect(labels).toContain(`${e.km} km`); expect(labels).toContain(`${e.minutes} min`); }
       }
       if ("points" in g.state) for (const p of g.state.points) { expect(labels).toContain(`latitude ${p.lat}°`); expect(labels).toContain(`longitude ${p.lon}°`); }

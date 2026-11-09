@@ -14,6 +14,7 @@ function canonical(value: unknown): string {
 
 export function atlasStateErrors<K extends AtlasModelKind>(kind: K, state: AtlasStates[K]): string[] {
   const errors: string[] = [];
+  if (kind === "atlas_route") { const s = state as AtlasStates["atlas_route"]; if (s.distanceUnit === "steps" && s.edges.some(e => e.steps === undefined)) errors.push("Step-count routes need counts on every link"); }
   if (kind === "atlas_lat_long") { const s = state as AtlasStates["atlas_lat_long"]; try { if (s.focus === "coordinate_route") coordinateRoute(s.points, s.routeCoordinates ?? []); if (s.focus === "belt_outlier") outsideBoundaryZones(s.points, s.boundaryZones ?? []); } catch (e) { errors.push((e as Error).message); } }
   const unique = (ids: string[]) => new Set(ids).size === ids.length;
   const refs = (ids: string[], ...values: string[]) => unique(ids) && values.every(id => ids.includes(id));

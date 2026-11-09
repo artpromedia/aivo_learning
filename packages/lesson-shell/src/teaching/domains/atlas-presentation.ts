@@ -33,14 +33,14 @@ export function atlasPresentation(kind: AtlasModelKind, state: AtlasState): Atla
       }
       const a = s.northDegrees * Math.PI / 180;
       line(565, 105, 565 + Math.sin(a) * 45, 105 - Math.cos(a) * 45, true); text(565 + Math.sin(a) * 52, 105 - Math.cos(a) * 52, "N");
-      line(60, 410, 60 + cell, 410); text(60, 440, `${s.kmPerCell} km`);
+      if (!["PRE_K", "K", "1", "2"].includes(s.grade ?? "") || s.focus === "scale_distance") { line(60, 410, 60 + cell, 410); text(60, 440, `${s.kmPerCell} km`); }
       p.rows.push(...s.features.filter(f => f.id !== s.hiddenFeature).map(f => [f.name, gridRef(f), ATLAS_SYMBOL_MARKS[f.symbol], f.symbol]));
       for (const b of s.beacons ?? []) { circle(60 + (b.col + .5) * cell, 55 + (b.row + .5) * cell, Math.sqrt(b.radiusSquared) * cell, "#0891b2"); text(60 + b.col * cell, 50 + b.row * cell, b.name); }
       break;
     }
     case "atlas_route": {
       const s = state as AtlasStates["atlas_route"], sx = 480 / Math.max(1, ...s.nodes.map(n => n.col)), sy = 280 / Math.max(1, ...s.nodes.map(n => n.row));
-      for (const [i, e] of s.edges.entries()) { const a = s.nodes.find(n => n.id === e.from)!, b = s.nodes.find(n => n.id === e.to)!; line(60 + a.col * sx, 60 + a.row * sy, 60 + b.col * sx, 60 + b.row * sy, false, i === s.removedEdge ? "#dc2626" : "#475569"); text(Math.min(420, 60 + (a.col + b.col) * sx / 2), 50 + (a.row + b.row) * sy / 2, `${e.km} km / ${e.minutes} min ${e.stepFree ? "♿" : "↗"}`); }
+      for (const [i, e] of s.edges.entries()) { const a = s.nodes.find(n => n.id === e.from)!, b = s.nodes.find(n => n.id === e.to)!; line(60 + a.col * sx, 60 + a.row * sy, 60 + b.col * sx, 60 + b.row * sy, false, i === s.removedEdge ? "#dc2626" : "#475569"); text(Math.min(420, 60 + (a.col + b.col) * sx / 2), 50 + (a.row + b.row) * sy / 2, s.distanceUnit === "steps" ? `${e.steps} steps` : `${e.km} km / ${e.minutes} min ${e.stepFree ? "♿" : "↗"}`); }
       for (const n of s.nodes) { circle(60 + n.col * sx, 60 + n.row * sy); text(Math.min(35 + n.col * sx, 440), 90 + n.row * sy, n.name); }
       break;
     }

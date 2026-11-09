@@ -1,4 +1,4 @@
-import { atlasAnswer, climateStats, cellCount, compassDirection, downhillPath, elevationStats, gridRef, positionWord, round, routePath, routeTurns, topologicalOrder, weightedTotals, type AtlasModelKind, type AtlasState, type AtlasStates } from "./atlas-engines.js";
+import { atlasAnswer, climateStats, cellCount, compassDirection, downhillPath, elevationStats, gridRef, positionWord, round, routeDistance, routePath, routeTurns, topologicalOrder, weightedTotals, type AtlasModelKind, type AtlasState, type AtlasStates } from "./atlas-engines.js";
 import { atlasMisconceptionBelief } from "./atlas-beliefs.js";
 import { placeSortMisconceptions } from "./atlas-place-sort-misconceptions.js";
 import { gridRangeCandidates } from "./atlas-positioning.js";
@@ -21,7 +21,7 @@ export function direction_reversed(s: Grid): AtlasDistractor {
 }
 export function north_assumed_up(s: Grid): AtlasDistractor { const [a, b] = places(s); return mistake("north_assumed_up", compassDirection(a, b, 0, s.focus === "intermediate_direction")); }
 export function cells_not_km(s: Grid): AtlasDistractor { const [a, b] = places(s); return mistake("cells_not_km", `${round(Math.hypot(b.col - a.col, b.row - a.row))} km`); }
-export function adds_all_links(s: Route): AtlasDistractor { return mistake("adds_all_links", `${sum(s.edges.map(e => e.km))} km`); }
+export function adds_all_links(s: Route): AtlasDistractor { return mistake("adds_all_links", `${sum(s.edges.map(e => routeDistance(s, e)))} ${s.distanceUnit ?? "km"}`); }
 export function highest_bar_is_total(s: Climate): AtlasDistractor { return mistake("highest_bar_is_total", `${Math.max(...s.precip)} mm`); }
 export function average_is_everyone(s: Region): AtlasDistractor { const values = s.regions[s.target]!.members.map(m => Number(m.value)), mean = round(sum(values) / values.length); return mistake("average_is_everyone", `all places: ${mean}`); }
 export function uniform_region(s: Region): AtlasDistractor { return mistake("uniform_region", s.uniformQuestion === "counterexample" ? "none" : "every member fits"); }
@@ -71,14 +71,14 @@ function gridMistakes(s: Grid): AtlasDistractor[] {
 }
 function routeMistakes(s: Route): AtlasDistractor[] {
   const p = routePath(s), names = (id: string) => s.nodes.find(n => n.id === id)!.name;
-  function longest_instead_of_shortest() { return mistake("longest_instead_of_shortest", `${Math.max(...s.edges.map(e => e.km))} km`); }
+  function longest_instead_of_shortest() { return { ...mistake("longest_instead_of_shortest", `${Math.max(...s.edges.map(e => routeDistance(s, e)))} ${s.distanceUnit ?? "km"}`), ...(s.distanceUnit === "steps" ? { reasoning: "A path with more steps is the shorter path." } : {}) }; }
   function distance_not_time() { return mistake("distance_not_time", `${p?.distance ?? sum(s.edges.map(e => e.km))} minutes`); }
   function all_minutes() { return mistake("all_minutes", `${sum(s.edges.map(e => e.minutes))} minutes`); }
   function nodes_not_links() { return mistake("nodes_not_links", `${(p?.stops ?? 0) + 1} links`); }
   function all_links_not_path() { return mistake("all_links_not_path", `${s.edges.length} links`); }
   function skips_first_link() { return mistake("skips_first_link", `${Math.max(0, (p?.stops ?? 1) - 1)} links`); }
   function ignores_access() { return mistake("ignores_access", `${routePath({ ...s, focus: "shortest_by_distance" })?.distance ?? 0} km`); }
-  function shortest_single_link() { return mistake("shortest_single_link", `${Math.min(...s.edges.map(e => e.km))} km`); }
+  function shortest_single_link() { return mistake("shortest_single_link", `${Math.min(...s.edges.map(e => routeDistance(s, e)))} ${s.distanceUnit ?? "km"}`); }
   function closed_means_disconnected() { return mistake("closed_means_disconnected", "disconnected"); }
   function ignores_closure() { return mistake("ignores_closure", "still connected"); }
   function closure_removes_places() { return mistake("closure_removes_places", "destination removed"); }

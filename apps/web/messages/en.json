@@ -7450,8 +7450,8 @@
           "done": "Ready to practise",
           "watchAgain": "Watch again",
           "scene": {
-            "atlas_grid_map": "Grid map, symbol key, north arrow and scale",
-            "atlas_route": "Route network, distances, times and step-free links",
+            "atlas_grid_map": "Grid map, symbol key and north arrow",
+            "atlas_route": "Landmark routes and labelled paths",
             "atlas_lat_long": "Latitude and longitude graticule; red reference lines mark the equator and prime meridian",
             "atlas_climate_chart": "Monthly temperature line and precipitation bars",
             "atlas_elevation": "Elevation heights, profiles and downhill flow",
