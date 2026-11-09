@@ -85,7 +85,7 @@ export const HARMONY_FEELING_SPECS: Record<string, HarmonyFeelingSpec> = {
     construct: "Use words from a story as feeling clues",
     misconception: "face_proves_feeling",
     demo: example("Bea sees a new box.", "Bea says: I want to look.", "Bea says: Opening this feels fun!", "curious", "happy", "sad"),
-    guided: example("Cam drops a toy.", "Cam says: I miss my toy.", "Cam says: My toy is gone. That worries me.", "sad", "worried", "happy"),
+    guided: example("Cam drops a toy.", "Cam says: I miss my toy.", "Cam says: Losing my toy worries me.", "sad", "worried", "happy"),
     fresh: example("Dev gets the toy back.", "Dev says: I am glad.", "Dev says: Whew. I feel peaceful now.", "happy", "calm", "mad"),
     why: "A story gives clues. A face alone cannot tell us for sure. We can ask.",
   },

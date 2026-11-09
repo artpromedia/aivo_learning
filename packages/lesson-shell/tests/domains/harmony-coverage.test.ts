@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { HARMONY_FAMILIES, HARMONY_MODEL_KINDS, HARMONY_TOPIC_MAP, HARMONY_FEELING_SPECS, HARMONY_SUPPORT_SPECS, HARMONY_STRENGTH_SPECS, HARMONY_GOAL_SPECS, HARMONY_CONSENT_SPECS, HARMONY_CONVERSATION_SPECS, HARMONY_PERSPECTIVE_SPECS, HARMONY_NEGOTIATION_SPECS, generateHarmonyTeachingSegment, harmonyTeachingSegmentSchema, resolveHarmonyTopic } from "../../src/teaching/domains/harmony.js";
 import { isRenderableTeachingSegment } from "../../src/teaching-segment.js";
+import { HARMONY_DECISION_SPECS, HARMONY_REQUEST_SPECS, HARMONY_SHARE_SPECS, HARMONY_SETTING_SPECS } from "../../src/teaching/domains/harmony-choice-specs.js";
 
 const catalogue = JSON.parse(readFileSync(new URL("../../../skill-graphs/data/catalogue.generated.json", import.meta.url), "utf8")) as {
   skills: { id: string; subject: string; gradeBand: string; subDomain: string; universeRefs?: string[] }[];
@@ -28,9 +29,9 @@ describe("Harmony catalogue crosswalk", () => {
     if (row!.binding === "unresolved") expect(row!.reason?.trim().length).toBeGreaterThan(0);
     if (row!.binding !== "mapped") expect(row!.spec).toBeNull();
   });
-  it("CURRENT_PENDING_STUDIO_COUNT: later batches must drive 63 down to zero", () => {
-    expect(HARMONY_TOPIC_MAP.filter(r => r.binding === "pending_studio")).toHaveLength(63);
-    expect(HARMONY_TOPIC_MAP.filter(r => r.binding === "mapped")).toHaveLength(146);
+  it("CURRENT_PENDING_STUDIO_COUNT: all 209 package bindings are mapped, zero pending", () => {
+    expect(HARMONY_TOPIC_MAP.filter(r => r.binding === "pending_studio")).toHaveLength(0);
+    expect(HARMONY_TOPIC_MAP.filter(r => r.binding === "mapped")).toHaveLength(209);
   });
   it("maps every har-01 row to its own authored spec", () => {
     const rows = HARMONY_TOPIC_MAP.filter(r => r.family === "har-01");
@@ -49,6 +50,10 @@ describe("Harmony catalogue crosswalk", () => {
     ["conversation_repair", HARMONY_CONVERSATION_SPECS],
     ["perspective_board", HARMONY_PERSPECTIVE_SPECS],
     ["negotiation_table", HARMONY_NEGOTIATION_SPECS],
+    ["decision_board", HARMONY_DECISION_SPECS],
+    ["request_composer", HARMONY_REQUEST_SPECS],
+    ["share_check", HARMONY_SHARE_SPECS],
+    ["setting_guide", HARMONY_SETTING_SPECS],
   ] as const)("maps every %s row to an authored, example-specific script", (kind, specs) => {
     const rows = HARMONY_TOPIC_MAP.filter(r => r.kind === kind);
     expect(rows.map(r => r.skillId).sort()).toEqual(Object.keys(specs).sort());

@@ -85,7 +85,7 @@ function negotiationTask(e: NegotiationExample, id: string): Model<"negotiation_
   const state = negotiationStateFor(e), danger = e.unsafe || e.power;
   return { id, state, prompt: `${e.scene} ${needSentence(e.first, e.firstNeed)} ${needSentence(e.second, e.secondNeed)} Which choice ${danger ? "protects safety before bargaining" : `fits both needs${e.repair ? " with a repair action" : ""}`}?`,
     choices: (danger ? ["agreement", "help", "partial"] : ["partial", "agreement", "promise"]).map((selectedId, i) => { const s = { ...state, selectedId }; return { state: s, label: negotiationMessage(s), ...(i === 1 ? {} : { misconception: danger ? "unsafe_compromise" as const : i === 0 ? "one_need_only" as const : "promise_is_repair" as const }) }; }), correct: 1,
-    hints: [`List both conditions: ${e.firstNeed}; ${e.secondNeed}. Check ${e.scene}`, danger ? `Can ${e.first} or ${e.second} freely refuse here? Get protective support before negotiating under pressure.` : `Compare ${quote(e.agreement)} with ${quote(e.partial)}. Which need disappears in the second version?`], right: negotiationReason(e) };
+    hints: [`${needSentence(e.first, e.firstNeed)} ${needSentence(e.second, e.secondNeed)}`, danger ? `Can ${e.first} or ${e.second} freely refuse here? Get protective support before negotiating under pressure.` : `Compare ${quote(e.agreement)} with ${quote(e.partial)}. Which need disappears in the second version?`], right: negotiationReason(e) };
 }
 
 function consentFailureDetail(e: ConsentExample): string {

@@ -1,5 +1,6 @@
 import { supportMessage, supportSatisfies, strengthMessage, strengthSatisfies, goalMessage, goalSatisfies, type SupportState, type StrengthState, type GoalState } from "./harmony-development-engine.js";
 import { consentMessage, consentSatisfies, conversationMessage, conversationSatisfies, perspectiveMessage, perspectiveSatisfies, negotiationMessage, negotiationSatisfies, type ConsentState, type ConversationState, type PerspectiveState, type NegotiationState } from "./harmony-interaction-engine.js";
+import { decisionMessage, decisionSatisfies, requestMessage, requestSatisfies, shareMessage, shareSatisfies, settingMessage, settingSatisfies, type DecisionState, type RequestState, type ShareState, type SettingState } from "./harmony-choice-engine.js";
 
 export const HARMONY_FAMILIES = ["har-01", "har-02", "har-03", "har-04", "har-05", "har-06", "har-07", "har-08", "har-09", "har-10"] as const;
 export type HarmonyFamilyId = typeof HARMONY_FAMILIES[number];
@@ -33,6 +34,10 @@ export function feelingSatisfies(task: FeelingState, response: FeelingState): bo
 }
 interface HarmonyEngine { message: (s: unknown) => string; satisfies: (t: unknown, r: unknown) => boolean; claimHolds: (s: unknown) => boolean }
 const ENGINES: Partial<Record<HarmonyModelKind, HarmonyEngine>> = {
+  decision_board: { message: s => decisionMessage(s as DecisionState), satisfies: (t, r) => decisionSatisfies(t as DecisionState, r as DecisionState), claimHolds: s => decisionSatisfies(s as DecisionState, s as DecisionState) },
+  request_composer: { message: s => requestMessage(s as RequestState), satisfies: (t, r) => requestSatisfies(t as RequestState, r as RequestState), claimHolds: s => requestSatisfies(s as RequestState, s as RequestState) },
+  share_check: { message: s => shareMessage(s as ShareState), satisfies: (t, r) => shareSatisfies(t as ShareState, r as ShareState), claimHolds: s => shareSatisfies(s as ShareState, s as ShareState) },
+  setting_guide: { message: s => settingMessage(s as SettingState), satisfies: (t, r) => settingSatisfies(t as SettingState, r as SettingState), claimHolds: s => settingSatisfies(s as SettingState, s as SettingState) },
   consent_check: { message: s => consentMessage(s as ConsentState), satisfies: (t, r) => consentSatisfies(t as ConsentState, r as ConsentState), claimHolds: s => consentSatisfies(s as ConsentState, s as ConsentState) },
   conversation_repair: { message: s => conversationMessage(s as ConversationState), satisfies: (t, r) => conversationSatisfies(t as ConversationState, r as ConversationState), claimHolds: s => conversationSatisfies(s as ConversationState, s as ConversationState) },
   perspective_board: { message: s => perspectiveMessage(s as PerspectiveState), satisfies: (t, r) => perspectiveSatisfies(t as PerspectiveState, r as PerspectiveState), claimHolds: s => perspectiveSatisfies(s as PerspectiveState, s as PerspectiveState) },

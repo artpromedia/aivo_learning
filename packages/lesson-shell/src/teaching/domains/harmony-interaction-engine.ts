@@ -53,8 +53,8 @@ export function perspectiveMessage(s: PerspectiveState): string {
   if (s.selected === "question") return s.question;
   const name = s.people.find(p => p.id === s.focusPerson)?.name ?? "";
   const item = [...s.facts, ...s.assumptions].find(f => f.id === s.focusItem)?.text ?? "";
-  if (s.selected === "known") return `${name} has heard that ${item}.`;
-  if (s.selected === "unknown") return `The record does not show whether ${name} has heard that ${item}.`;
+  if (s.selected === "known") return `${name} knows that ${item}.`;
+  if (s.selected === "unknown") return `The record does not show whether ${name} knows that ${item}.`;
   return `The claim that ${item} is an unverified guess.`;
 }
 export interface NegotiationState {

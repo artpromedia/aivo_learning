@@ -22,7 +22,7 @@ describe("harmony teaching domain", () => {
   });
   it("registers its model schema and attaches to a graph skill", () => {
     const domain = getTeachingDomain("harmony")!;
-    expect(domain.modelSchemas).toHaveLength(8);
+    expect(domain.modelSchemas).toHaveLength(12);
     const source = lesson();
     const result = domain.attach!(source, context)!;
     expect(result).not.toBe(source);
@@ -39,6 +39,10 @@ describe("harmony teaching domain", () => {
     ["aivo.sel.3.agreed-listening-signal", "conversation_repair"],
     ["aivo.social.9.respond-to-disclosure", "perspective_board"],
     ["aivo.sel.3.apologize-and-repair", "negotiation_table"],
+    ["aivo.sel.3.two-solutions-first", "decision_board"],
+    ["aivo.sel.4.name-learning-needs", "request_composer"],
+    ["aivo.sel.6.check-before-sharing", "share_check"],
+    ["aivo.sel.3.compare-setting-rules", "setting_guide"],
   ])("attaches %s through its new kind", (id, kind) => {
     const result = getTeachingDomain("harmony")!.attach!(lesson(), { ...context, graphSkillIds: [id] })!;
     const segment = harmonyTeachingSegmentSchema.parse(result.steps[0]!.teaching);
@@ -50,10 +54,9 @@ describe("harmony teaching domain", () => {
     source.steps.push({ ...source.steps[0]!, id: "second-teach", teaching: undefined });
     expect(getTeachingDomain("harmony")!.attach!(source, context)).toBe(source);
   });
-  it("fails closed for unknown, pending and wrong tutor contexts", () => {
+  it("fails closed for unknown and wrong tutor contexts", () => {
     const source = lesson(), attach = getTeachingDomain("harmony")!.attach!;
     expect(attach(source, { ...context, graphSkillIds: ["missing"] })).toBe(source);
-    expect(attach(source, { ...context, graphSkillIds: ["aivo.sel.1.explain-class-rule"] })).toBe(source);
     expect(attach(source, { ...context, tutorSlug: "echo" })).toBe(source);
     expect(attach({ ...source, steps: [] }, context)?.steps).toEqual([]);
   });

@@ -1,10 +1,11 @@
-# Harmony teaching package — batches 1–3
+# Harmony teaching package — batches 1–4
 
 The SEL `feeling_explorer`, `support_menu`, `strength_evidence` and `goal_plan`
-models, plus `consent_check`, `conversation_repair`, `perspective_board` and
-`negotiation_table`, are registered at package level. The crosswalk contains all 209 catalogue
-social skills: 146 authored bindings (har-01 through har-07) and 63
-`pending_studio` bindings with null specifications. This is semantic package
+models, plus `consent_check`, `conversation_repair`, `perspective_board`,
+`negotiation_table`, `decision_board`, `request_composer`, `share_check` and
+`setting_guide`, are registered at package level. The crosswalk contains all 209 catalogue
+social skills: 209 authored bindings (har-01 through har-10) and zero
+`pending_studio` bindings. This is semantic package
 coverage, not web/native renderer qualification.
 
 ## Contract
@@ -48,6 +49,25 @@ Negotiation requires every stated need and, for repair, a concrete action.
 Threats or unequal power require protective support rather than compromise.
 Forgiveness is never a condition of repair or access to help.
 
+Decision boards separate must-have conditions from preferences and retain all
+tied preferred options, rather than choosing an arbitrary winner. Guided tasks
+compare a valid route with an invalid route; the engine also accepts other tied
+options in the workspace. New evidence can remove or add criterion coverage,
+and authored demonstrations revise their route when a requirement is lost.
+Short- and long-term consequences and affected people stay in state.
+
+Requests name a need, specific action, timing and a capable helper role. A distinct
+available fallback and trusted-adult escalation route are required; unavailable
+helpers do not count as capable current routes. No real contacts are requested.
+Sharing uses paper-only fictional cards: harm takes priority over privacy,
+refusal and missing permission. A no is respected without asking again. No
+account, contact, send or posting operation exists. Curated-feed comparisons also
+retain a supplied fuller account and reject treating a selected moment as a
+whole life, independently of whether the privacy action is appropriate.
+Setting guides distinguish
+confirmed written or unwritten expectations from guesses; asking and observing
+are always available, and optional customs do not become universal requirements.
+
 All guided prompts, hints, outcomes, misconception probes, feedback and reteach
 captions cite that example's people, evidence or plan. Feeling clues use natural
 reports rather than a repeated negative sentence that reveals the distractor.
@@ -57,7 +77,11 @@ claim truth, explanatory beats, fresh content and separation of demo messages
 from task targets. Extra answer flags, answer marks and score/mastery fields are
 rejected. Generation is deterministic and returns null when demo content
 overlaps an avoided scored-answer token. Attachment preserves authored teaching
-and fails closed for unknown/pending content, adaptive steps or avoided answers.
+and skips steps carrying `teachingModel`, including present-but-null fields.
+It fails closed for unknown content, adaptive steps or avoided answers.
+Backend evidence helpers are not wired before their pending merge. Mapped package
+content does not qualify a server lesson, independent evidence or a delivered
+learner journey.
 
 The neutral scene is complete without interest bridges. Optional bridges use
 the profile's `trains`, `space`, `dinosaurs` slugs and the shell's apple/orange
@@ -103,7 +127,7 @@ pnpm exec vitest run tests/domains
 `harmony-coverage.test.ts` independently enumerates catalogue social skills,
 checks exact metadata and validates every mapped segment through Harmony's
 schema and the shared renderability gate. The named current-pending assertion
-is now 63 and must decrease with future kinds. `harmony-feeling.test.ts`
+is now zero, with all 209 rows mapped. `harmony-feeling.test.ts`
 covers semantic rejection, engine truth, determinism, plain/interest routes and
 avoid lists. `harmony.test.ts` keeps registration and safe attachment coverage.
 The support, strength and goal test files additionally cover all newly mapped
@@ -112,3 +136,16 @@ truth and each plan-validity condition.
 `harmony-interaction.test.ts` covers each of the four interaction kinds, all 72
 new authored specifications, strict display guards, safety gates, source tracking
 and equal communication modalities.
+`harmony-choice.test.ts` covers all 63 final-family specs, tied decision options,
+evidence revisions, helper capacity and fallback, fictional privacy/consent/harm
+ordering, and verified local expectations.
+
+`harmony-copy.test.ts` lints all visible script fields for nested quotes, lowercase
+sentence starts, internal identifiers/enums, answer marks, subjectless choices,
+machine-like lists and feedback that contains the guided `right` text. Feedback
+and reteach explanations are limited to one or two sentences.
+`harmony-dump.test.ts` generates and audits all 209 full scripts, writing the
+uncommitted text to `packages/lesson-shell/node_modules/.cache/harmony/all-topics.txt`
+and retaining a persistent copy at `~/harmony-dumps/all-topics.txt`. Workspace
+state is omitted from this copy-review dump; all beats, tasks, choices, hints,
+outcomes, misconception branches, reteach, practice, bridges and support remain.

@@ -23,6 +23,8 @@ export function harmonyCopyIssues(segment: HarmonyTeachingSegment): string[] {
   const c = segment.model.misconception, right = segment.model.guided.right.trim().toLowerCase();
   for (const feedback of [c.feedbackYes, c.feedbackNo, ...c.reteach.map(b => b.why ?? "")]) {
     if (feedback.trim().toLowerCase().includes(right)) issues.push(`Repeated right text: ${feedback}`);
+    const sentences = [...feedback.matchAll(/[.!?][”"')]*(?:\s+|$)/g)].length;
+    if (sentences < 1 || sentences > 2) issues.push(`Feedback needs one or two sentences: ${feedback}`);
   }
   for (const task of [segment.model.guided, c.fresh]) for (const choice of task.choices) {
     if (/^(Say|Ask|Use|Try|Finish|Choose|Start|Share|Tell|Remove|Check|Observe|Wait|Run|Leave|Make|Take|Read|Write)\b/.test(choice.label)) issues.push(`Subjectless choice: ${choice.label}`);

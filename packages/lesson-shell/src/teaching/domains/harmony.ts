@@ -19,6 +19,11 @@ export * from "./harmony-interaction-engine.js";
 export * from "./harmony-interaction-state.js";
 export * from "./harmony-interaction-generator.js";
 export * from "./harmony-interaction-specs.js";
+export * from "./harmony-choice-engine.js";
+export * from "./harmony-choice-state.js";
+export * from "./harmony-choice-generator.js";
+export * from "./harmony-choice-specs.js";
+export * from "./harmony-copy.js";
 
 export const harmonyTeachingDomain: TeachingDomainModule = {
   tutor: "harmony",
