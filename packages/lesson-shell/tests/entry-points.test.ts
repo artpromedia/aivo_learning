@@ -121,6 +121,7 @@ describe("@aivo/lesson-shell/client", () => {
       "SELECTOR_MODEL",
       "TeachingCompileError",
       "allowedGradeRange",
+      "applyCrossDomainPlan",
       "chooseRealization",
       "clearTeachingCompileCache",
       "compileTeachingLesson",

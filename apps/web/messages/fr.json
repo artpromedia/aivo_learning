@@ -23236,7 +23236,8 @@
         "stale_evidence": "Les preuves ne sont plus à jour",
         "rebaseline_due": "Point d’étape à faire",
         "insufficient_evidence": "Collecte de preuves en cours",
-        "not_assessed": "Pas encore évalué"
+        "not_assessed": "Pas encore évalué",
+        "transfer_hypothesis": "Stratégie d’une autre matière (essai)"
       }
     },
     "freshness": {

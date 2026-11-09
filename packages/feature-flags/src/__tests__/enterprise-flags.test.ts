@@ -125,6 +125,8 @@ describe("resolveEnterpriseFlags", () => {
       taskSupportBinding: false,
       // teaching-program/v1 selection: dark until a tenant opts in.
       teachingPrograms: false,
+      // Cross-domain learning support: dark until a tenant opts in.
+      crossDomainSupport: false,
       // P8 health/SEL release gate: OFF until the content is signed off.
       wholeLearnerHealthSel: false,
     });

@@ -23236,7 +23236,8 @@
         "stale_evidence": "证据已过时",
         "rebaseline_due": "复查时间已到",
         "insufficient_evidence": "仍在收集证据",
-        "not_assessed": "尚未评估"
+        "not_assessed": "尚未评估",
+        "transfer_hypothesis": "来自其他学科的策略（试用）"
       }
     },
     "freshness": {

@@ -23236,7 +23236,8 @@
         "stale_evidence": "증거가 오래되었습니다",
         "rebaseline_due": "점검할 때가 됨",
         "insufficient_evidence": "아직 증거를 모으는 중",
-        "not_assessed": "아직 평가하지 않음"
+        "not_assessed": "아직 평가하지 않음",
+        "transfer_hypothesis": "다른 과목의 전략(시도 중)"
       }
     },
     "freshness": {

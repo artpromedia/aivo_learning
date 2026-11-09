@@ -23236,7 +23236,8 @@
         "stale_evidence": "Belege sind veraltet",
         "rebaseline_due": "Zwischenstand fällig",
         "insufficient_evidence": "Belege werden noch gesammelt",
-        "not_assessed": "Noch nicht eingeschätzt"
+        "not_assessed": "Noch nicht eingeschätzt",
+        "transfer_hypothesis": "Strategie aus einem anderen Fach (Versuch)"
       }
     },
     "freshness": {

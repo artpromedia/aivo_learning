@@ -624,6 +624,8 @@ export async function evaluateLearner(
         for (const proposal of agentResult.proposals) {
           const target = currentFindings.find(
             (f) =>
+              // Transfer hypotheses are target-trial records, never agent-annotated.
+              f.findingType !== "transfer_hypothesis" &&
               f.subjectKey === proposal.subjectKey &&
               (proposal.skillId == null || f.skillId === proposal.skillId),
           );

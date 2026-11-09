@@ -23236,7 +23236,8 @@
         "stale_evidence": "As evidências estão desatualizadas",
         "rebaseline_due": "Hora de uma nova avaliação",
         "insufficient_evidence": "Ainda reunindo evidências",
-        "not_assessed": "Ainda não avaliado"
+        "not_assessed": "Ainda não avaliado",
+        "transfer_hypothesis": "Estratégia de outra matéria (teste)"
       }
     },
     "freshness": {

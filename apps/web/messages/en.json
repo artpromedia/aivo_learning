@@ -26018,7 +26018,8 @@
         "stale_evidence": "Evidence is out of date",
         "rebaseline_due": "Check-in due",
         "insufficient_evidence": "Still gathering evidence",
-        "not_assessed": "Not assessed yet"
+        "not_assessed": "Not assessed yet",
+        "transfer_hypothesis": "Strategy from another subject (trial)"
       }
     },
     "freshness": {

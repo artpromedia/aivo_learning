@@ -205,6 +205,10 @@ data:
   # teaching-program/v1: target-bound teaching programs in lesson selection.
   # Rollout gate, OFF until a tenant cohort is opted in.
   AIVO_FEATURE_TEACHING_PROGRAMS: "false"
+  # Cross-domain learning support (presentation + reviewed bridges from this
+  # learner's other-subject evidence; target-verified transfer hypotheses).
+  # Rollout gate, OFF until a tenant cohort is opted in.
+  AIVO_FEATURE_CROSS_DOMAIN_SUPPORT: "false"
   # P8 whole-learner HEALTH and SEL content (Harmony HAR-* / Vigor VIG-*):
   # the release gate. OFF everywhere until the content is signed off —
   # learning-svc serves no health/SEL task to any tenant regardless of

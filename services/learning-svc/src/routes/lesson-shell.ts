@@ -19,6 +19,7 @@
  * the `lessonShell` key, so all existing session reads/rollups keep working.
  */
 import { realizeTeachingForLearner } from "../services/teaching-personalization.js";
+import { emitTransferTrials, planCrossDomainForPrepare, type CrossDomainReceipt } from "../services/cross-domain-support.js";
 import { createHash } from "node:crypto";
 import { coLearningPracticeForStep } from "../services/co-learning/practice.js";
 import { FastifyInstance } from "fastify";
@@ -68,6 +69,7 @@ import {
   classifyPracticeEvidence,
   composeLesson,
   teachingPracticeFor,
+  applyCrossDomainPlan,
   deriveAdaptationProfile,
   subjectAggregateMastery,
   detectHomeworkTutor,
@@ -334,6 +336,7 @@ import {
   getExplainerForSession,
   lessonExplainersEnabledForTenant,
   teachingProgramsEnabledForTenant,
+  crossDomainSupportEnabledForTenant,
   recordExplainerEvent,
 } from "../services/lesson-explainer.js";
 import { explainerEventRequestSchema, type LessonExplainerDescriptor } from "@aivo/lesson-media";
@@ -3792,6 +3795,33 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       }
     }
 
+    // Cross-domain learning support (per-tenant gate, default OFF). The
+    // target above is final: this may only ADD construct-safe presentation
+    // flags and reviewed bridge steps from this learner's own evidence in
+    // other subjects. It never credits, blocks or changes the target, and a
+    // failure serves the lesson unchanged.
+    let servedRenderProfile = adaptation.renderProfile;
+    if (mode === "lesson" && (await crossDomainSupportEnabledForTenant(db, tenantId))) {
+      try {
+        const xd = await planCrossDomainForPrepare(db, {
+          tenantId,
+          learnerId,
+          tutorSlug,
+          skillCode: composed.lesson.skillCode,
+          graphSkillIds: servedGraphSkillIds,
+          now,
+        });
+        if (xd) {
+          const applied = applyCrossDomainPlan(composed.lesson, servedRenderProfile, xd.plan);
+          composed = { ...composed, lesson: applied.lesson };
+          servedRenderProfile = applied.renderProfile;
+          provenance = { ...provenance, qualityGateResult: mergeServeExtras(provenance.qualityGateResult, { crossDomainPlan: xd.receipt }) };
+        }
+      } catch (err) {
+        request.log.warn({ event: "lesson_shell.cross_domain_plan_failed", err: String(err) }, "cross-domain plan failed; serving the target lesson unchanged");
+      }
+    }
+
     // The session's starting estimate: the SERVED skill's own durable evidence
     // first (its latest masteryAfter — the same per-skill state the sequencer
     // and the upward rule read), then the brain's subject aggregate, then the
@@ -3827,7 +3857,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       lessonShell: {
         lesson: composed.lesson,
         state: shellState,
-        renderProfile: adaptation.renderProfile,
+        renderProfile: servedRenderProfile,
         adaptation,
         tutorSlug,
         mode,
@@ -4174,7 +4204,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             lessonTemplateId: composed.templateId,
             lessonVersion: composed.lessonVersion,
             lessonContentHash: contentHash,
-            renderProfile: adaptation.renderProfile,
+            renderProfile: servedRenderProfile,
             pacing: adaptation.pacing,
             // Storyboard composition is English-only; passing the SERVED
             // locale keeps the asset row's locale column truthful about the
@@ -4201,7 +4231,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     if (Boolean(explainer) !== explainerPlanned) {
       supportReadiness = reevaluateReadiness({
         supports: taskSupports.supports,
-        renderProfile: adaptation.renderProfile,
+        renderProfile: servedRenderProfile,
         explainerServed: Boolean(explainer),
         describedVariant,
         clientCapabilities,
@@ -4292,9 +4322,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // ever receives the projection (A06). Same rule on resume and GET.
       // The render profile decides per learner whether the reducedChoices
       // subsets travel (C03): they are an accommodation, not a hint.
-      lesson: projectLessonForClient(withholdWholeLearnerSteps(await hydrate(composed.lesson), await servePolicyFor()), adaptation.renderProfile),
+      lesson: projectLessonForClient(withholdWholeLearnerSteps(await hydrate(composed.lesson), await servePolicyFor()), servedRenderProfile),
       stepIndex: 0,
-      renderProfile: adaptation.renderProfile,
+      renderProfile: servedRenderProfile,
       shellState: pickShellState(shellState),
       usage,
       whyLesson,
@@ -6509,6 +6539,19 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // BX04: the ONE reward event — engagement-svc computes the XP from
         // its server policy and server-graded evidence (idempotent per
         // session); the client never posts an amount. Same tx as the claim.
+        // Cross-domain learning transfer: one target-side trial per served
+        // bridge, scored from THIS lesson's own independent check, in the
+        // same transaction (outbox; idempotent per session × relation).
+        if (!completionQuarantine) {
+          await emitTransferTrials(tx, {
+            sessionId,
+            tenantId: row.tenantId,
+            learnerId: row.learnerId,
+            receipt: ((lockedRow as { qualityGateResult?: Record<string, unknown> | null }).qualityGateResult?.crossDomainPlan ?? null) as CrossDomainReceipt | null,
+            shell: { ...lockedShell, state: finalState } as never,
+            now: new Date(),
+          });
+        }
         at("lesson_completed_event");
         if (!completionQuarantine) {
           await emitLessonCompletedEvent({

@@ -173,6 +173,19 @@ export async function teachingProgramsEnabledForTenant(
   }
 }
 
+/** Cross-domain learning support rollout gate, tenant layer applied (same resolver). */
+export async function crossDomainSupportEnabledForTenant(
+  db: any,
+  tenantId: string | null | undefined,
+  env: EnvSource = process.env,
+): Promise<boolean> {
+  try {
+    return (await resolverFor(db).resolveForTenant(tenantId)).crossDomainSupport;
+  } catch {
+    return resolveEnterpriseFlags(env as Record<string, string | undefined>).crossDomainSupport;
+  }
+}
+
 function sha256Hex(input: string): string {
   return createHash("sha256").update(input).digest("hex");
 }

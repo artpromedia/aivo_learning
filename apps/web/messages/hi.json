@@ -23236,7 +23236,8 @@
         "stale_evidence": "साक्ष्य पुराना पड़ चुका है",
         "rebaseline_due": "जाँच का समय आ गया है",
         "insufficient_evidence": "साक्ष्य अभी जुटाए जा रहे हैं",
-        "not_assessed": "अभी तक आकलन नहीं हुआ"
+        "not_assessed": "अभी तक आकलन नहीं हुआ",
+        "transfer_hypothesis": "दूसरे विषय की रणनीति (आज़माइश)"
       }
     },
     "freshness": {

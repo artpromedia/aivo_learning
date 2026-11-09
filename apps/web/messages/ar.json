@@ -23236,7 +23236,8 @@
         "stale_evidence": "الأدلة لم تعد حديثة",
         "rebaseline_due": "حان موعد المراجعة الدورية",
         "insufficient_evidence": "ما زال جمع الأدلة جاريًا",
-        "not_assessed": "لم تُقيَّم بعد"
+        "not_assessed": "لم تُقيَّم بعد",
+        "transfer_hypothesis": "استراتيجية من مادة أخرى (تجربة)"
       }
     },
     "freshness": {

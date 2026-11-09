@@ -23236,7 +23236,8 @@
         "stale_evidence": "エビデンスが古くなっています",
         "rebaseline_due": "確認の時期です",
         "insufficient_evidence": "エビデンスを集めているところです",
-        "not_assessed": "まだ評価していません"
+        "not_assessed": "まだ評価していません",
+        "transfer_hypothesis": "ほかの教科の方法（試行中）"
       }
     },
     "freshness": {
