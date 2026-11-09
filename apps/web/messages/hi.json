@@ -3661,6 +3661,22 @@
       "speakModelIsHelp": "उदाहरण मदद है, तुम्हारा उत्तर नहीं। अब इसे अपने तरीके से कहो।",
       "speakTapNote": "टैप {tutor} को बताता है कि तुमने अभ्यास किया। यह रिकॉर्ड की गई आवाज़ नहीं है।",
       "teaching": {
+        "domains": {
+        "sage": {},
+        "spark": {},
+        "chrono": {},
+        "atlas": {},
+        "echo": {},
+        "harmony": {},
+        "pixel": {},
+        "forge": {},
+        "muse": {},
+        "cadence": {},
+        "vigor": {},
+        "lingua": {},
+        "compass": {},
+        "nova": {}
+        },
         "tutorShowing": "{tutor} तुम्हें दिखा रहा है",
         "lookAgain": "चलो फिर से देखें",
         "together": "साथ में",

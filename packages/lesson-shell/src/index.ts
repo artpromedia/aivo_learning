@@ -1,5 +1,6 @@
 export * from "./types.js";
 export * from "./teaching-segment.js";
+export * from "./teaching/domains/index.js";
 export * from "./teaching-generators.js";
 export * from "./math-topic-map.js";
 export * from "./domain-tasks.js";

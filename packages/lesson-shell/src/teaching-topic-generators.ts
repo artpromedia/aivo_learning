@@ -256,7 +256,8 @@ function generateBatchTwoMathScene(spec: TopicSpec, segmentId: string): Teaching
       if (focus === "proportional_graph") points = [[0, 0], [b, a]];
     } else if (kind === "expression") {
       a = num("a", 3) + delta;
-      b = num("b", 4) + delta + (focus === "difference_squares" ? 1 : 0);
+      b = Math.max(1, num("b", focus === "difference_squares" ? 3 : 4) +
+        (focus === "difference_squares" ? Math.min(delta, 2) : delta));
       variable = text("var") || undefined;
       c = variable ? 0 : num("c", 2) + delta;
     } else if (kind === "function_family") {
@@ -455,13 +456,17 @@ function generateBatchTwoMathScene(spec: TopicSpec, segmentId: string): Teaching
   const result = (s: BatchTwoState) => batchTwoResult(kind, s);
   const numeric = (s: BatchTwoState, key: "a" | "b" | "c" | "second") => s[key] as number;
   function signedTerm(value: number) {
-    return value < 0 ? `−${Math.abs(value)}` : `+ ${value}`;
+    return value < 0 ? `− ${Math.abs(value)}` : value > 0 ? `+ ${value}` : "";
+  }
+  function superscript(value: number) {
+    return String(value).replace(/\d/g, (digit) =>
+      ({ "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹" })[digit] ?? digit);
   }
   const shiftedX = (value: number) => value < 0 ? `x + ${Math.abs(value)}` : `x − ${value}`;
   const polynomialText = (s: BatchTwoState) => {
     const coefficients = s.values ?? [1, 0, 0];
     if (kind === "rate_of_change" && s.view === "derivative_rule" && s.rule === "chain") {
-      return `(${s.inner?.[0] ?? 1}x ${signedTerm(s.inner?.[1] ?? 0)})^${s.outer ?? 2}`;
+      return `(${s.inner?.[0] ?? 1}x ${signedTerm(s.inner?.[1] ?? 0).trim()})${superscript(s.outer ?? 2)}`;
     }
     if (kind === "rate_of_change" && ["derivative_rule", "definite", "antiderivative"].includes(String(s.view))) {
       const terms: string[] = [];
@@ -683,8 +688,8 @@ function generateBatchTwoMathScene(spec: TopicSpec, segmentId: string): Teaching
       { expression: batchTwoResult(kind, s), reason: "Simplify the expression." },
     ];
     if (focus === "exponent_rules") return [
-      { expression: `x^${y} · x^${z}`, reason: "The bases match." },
-      { expression: `x^(${y} + ${z})`, reason: "Add exponents when multiplying like bases." },
+      { expression: `x${superscript(Number(y))} · x${superscript(Number(z))}`, reason: "The bases match." },
+      { expression: `x${superscript(Number(y) + Number(z))}`, reason: "Add exponents when multiplying like bases." },
       { expression: batchTwoResult(kind, s), reason: "Add the exponents." },
     ];
     if (focus === "difference_squares") return [
@@ -923,6 +928,10 @@ function generateBatchTwoMathScene(spec: TopicSpec, segmentId: string): Teaching
       const polynomial = polynomialText(s);
       const [x3 = 0, x2 = 0, x1 = 0] = s.values ?? [];
       const f = (x: number) => x3 * x ** 3 + x2 * x ** 2 + x1 * x;
+      if (s.view === "derivative_rule" && s.rule === "chain") {
+        const [multiplier = 3, offset = 1] = s.inner ?? [];
+        return `Use the chain rule: 2(${multiplier}x ${signedTerm(offset).trim()}) · ${multiplier} = ${answer}.`;
+      }
       if (s.view === "derivative_rule") return `Use the power rule on each term of ${polynomial}: ${answer}.`;
       if (s.view === "secant") return `Compute [f(${s.xEnd}) − f(${s.a})] ÷ (${s.xEnd} − ${s.a}): ${answer}.`;
       if (s.view === "riemann") {
@@ -1019,6 +1028,7 @@ function generateBatchTwoMathScene(spec: TopicSpec, segmentId: string): Teaching
     : focus === "conditional" || focus === "two_way"
       ? "The condition determines which group belongs in the denominator."
       : focus === "tree" ? "Multiply branch probabilities when both events must occur."
+        : focus === "counting" ? "Permutations count ordered arrangements; combinations count committees where order does not matter."
         : "Probability is favorable outcomes divided by all possible outcomes.";
   const batchTwoHints = (() => {
     if (kind === "ratio_table") {
@@ -1503,10 +1513,10 @@ function generateBatchTwoMathScene(spec: TopicSpec, segmentId: string): Teaching
     ];
   } else if (kind === "expression" && focus === "difference_squares") {
     [claimPrompt, feedbackYes, feedbackNo, reteachCopy] = [
-      `Is x² − ${demo.b}² equal to (x − ${demo.b})²?`,
+      `Is x² − ${Number(demo.b) ** 2} equal to (x − ${demo.b})²?`,
       `A difference of squares factors as (x − ${demo.b})(x + ${demo.b}), not a squared difference.`,
       "Right. Use opposite signs in the two factors.",
-      `x² − ${demo.b}² = (x − ${demo.b})(x + ${demo.b}).`,
+      `x² − ${Number(demo.b) ** 2} = (x − ${demo.b})(x + ${demo.b}).`,
     ];
   } else if (kind === "expression" && focus === "factor") {
     [claimPrompt, feedbackYes, feedbackNo, reteachCopy] = [
@@ -2392,7 +2402,14 @@ function generateBatchTwoMathScene(spec: TopicSpec, segmentId: string): Teaching
       feedbackYes,
       feedbackNo,
       reteach: [
-        beat("check-the-claim", feedbackYes, misconceptionState, feedbackNo),
+        beat(
+          "check-the-claim",
+          feedbackYes,
+          misconceptionState,
+          batchTwoClaimHolds(kind, misconceptionState)
+            ? "The displayed values satisfy the stated relationship."
+            : "The displayed values do not satisfy the claim; compare them with the rule.",
+        ),
         beat("show-correct-method", reteachCopy, reteachState),
       ],
       fresh: makeTask("fresh", fresh),
@@ -4084,7 +4101,9 @@ function generateRemainingTopicScene(spec: TopicSpec, segmentId: string): Teachi
               const denominator = a[1] / gcd(a[1], b[1]) * b[1];
               const left = a[0] * denominator / a[1];
               const right = b[0] * denominator / b[1];
-              return `Make equal-sized parts: ${rawFraction(a)} = ${rawFraction([left, denominator])} and ${rawFraction(b)} = ${rawFraction([right, denominator])}; ${rawFraction([left, denominator])} + ${rawFraction([right, denominator])} = ${demoAnswer}.`;
+              const leftText = rawFraction(a) === rawFraction([left, denominator]) ? rawFraction(a) : `${rawFraction(a)} = ${rawFraction([left, denominator])}`;
+              const rightText = rawFraction(b) === rawFraction([right, denominator]) ? rawFraction(b) : `${rawFraction(b)} = ${rawFraction([right, denominator])}`;
+              return `Make equal-sized parts: ${leftText} and ${rightText}; ${rawFraction([left, denominator])} + ${rawFraction([right, denominator])} = ${demoAnswer}.`;
             })()
             : spec.op === "mixed"
               ? `${mixedLabel(a)} + ${mixedLabel(b)} = ${demoAnswer}. Add the whole parts and the fractional parts.`

@@ -32,6 +32,9 @@ import {
 } from "./teaching-segment.js";
 import { resolveMathTopic, topicTeachingSpec } from "./math-topic-map.js";
 import { generateTopicMathScene, topicModelAnswer } from "./teaching-topic-generators.js";
+import { TEACHING_DOMAIN_REGISTRY } from "./teaching/domains/index.js";
+import { registerNovaTeachingAttach } from "./teaching/domains/nova.js";
+import type { TeachingAttachContext } from "./teaching/domains/types.js";
 
 export type TeachingSpec =
   | { kind: "fraction_area"; numerator: number; denominator: number; scoredNumerator?: number; compareTo?: { numerator: number; denominator: number } }
@@ -990,7 +993,12 @@ export function deriveTeachingSpec(lesson: Lesson): TeachingSpec | null {
   return null;
 }
 
-export function attachTeachingSegments(lesson: Lesson, ctx: { tutorSlug: string; templateId: string; skillCode?: string; graphSkillIds?: string[] }): Lesson {
+export function attachTeachingSegments(lesson: Lesson, ctx: TeachingAttachContext): Lesson {
+  const domain = TEACHING_DOMAIN_REGISTRY[ctx.tutorSlug];
+  return domain?.attach?.(lesson, ctx) ?? lesson;
+}
+
+export function attachNovaTeachingSegments(lesson: Lesson, ctx: TeachingAttachContext): Lesson {
   if (ctx.tutorSlug !== "nova") return lesson;
   const index = lesson.steps.findIndex((s) =>
     s.stage === "learn" &&
@@ -1019,3 +1027,5 @@ export function attachTeachingSegments(lesson: Lesson, ctx: { tutorSlug: string;
     return lesson;
   }
 }
+
+registerNovaTeachingAttach(attachNovaTeachingSegments);

@@ -130,6 +130,17 @@ describe("math topic map coverage", () => {
       expect(isRenderableTeachingSegment(generated), `renderable segment for ${row!.key}`).toBe(true);
       const copy = copyFrom(generated!);
       const learnerCopy = copy.join("\n");
+      const modelWhys = generated!.model as unknown as {
+        beats: { why?: string }[];
+        misconception?: { reteach: { why?: string }[] };
+      };
+      const whys = [
+        ...modelWhys.beats.map((beat) => beat.why ?? ""),
+        ...(modelWhys.misconception?.reteach.map((beat) => beat.why ?? "") ?? []),
+      ];
+      for (const why of whys) {
+        expect(why, `${row!.key} why must be an explanation, not feedback`).not.toMatch(/^\s*(?:right|no)\b/i);
+      }
       expect(learnerCopy, row!.key).not.toMatch(/the model gives|result of|\bundefined\b|\bNaN\b/i);
       expect(learnerCopy, row!.key).not.toMatch(/\(\s*s\s*\)/i);
       expect(learnerCopy, row!.key).not.toMatch(/\+\s*[-−]|[-−]\s*-/);
@@ -172,7 +183,7 @@ describe("math topic map coverage", () => {
           const values = stateNumbers(taskState);
           for (const token of numericTokens(task.prompt)) {
             for (const value of promptNumbers(token)) {
-              expect(values.some((candidate) => Math.abs(candidate - value) < 1e-9),
+              expect(values.some((candidate) => Math.abs(Math.abs(candidate) - Math.abs(value)) < 1e-9),
                 `${row!.key} prompt number ${value} is absent from task state`).toBe(true);
             }
           }

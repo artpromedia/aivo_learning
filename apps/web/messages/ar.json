@@ -3661,6 +3661,22 @@
       "speakModelIsHelp": "المثال مساعدة وليس إجابتك. قلها الآن بطريقتك.",
       "speakTapNote": "النقرة تخبر {tutor} بأنك تدربت، وهي ليست كلامًا مسجلًا.",
       "teaching": {
+        "domains": {
+        "sage": {},
+        "spark": {},
+        "chrono": {},
+        "atlas": {},
+        "echo": {},
+        "harmony": {},
+        "pixel": {},
+        "forge": {},
+        "muse": {},
+        "cadence": {},
+        "vigor": {},
+        "lingua": {},
+        "compass": {},
+        "nova": {}
+        },
         "tutorShowing": "{tutor} يريك الآن",
         "lookAgain": "لننظر مرة أخرى",
         "together": "معًا",

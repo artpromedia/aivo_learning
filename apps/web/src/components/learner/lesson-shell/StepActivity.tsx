@@ -18,7 +18,7 @@ import { MovePanel } from "./MovePanel";
 import { OrderList } from "./OrderList";
 import { SpeakPanel } from "./SpeakPanel";
 import { TeachPanel } from "./TeachPanel";
-import { TeachingStudio } from "./teaching/TeachingStudio";
+import { getTeachingStudioForKind } from "./teaching/domains/registry";
 import { UnknownActivityFallback } from "./UnknownActivityFallback";
 import { WelcomeCard } from "./WelcomeCard";
 
@@ -201,8 +201,9 @@ export function StepActivity({
       // teaching-segment/v1: a renderable demonstration mounts the studio;
       // anything else (absent, unknown kind) keeps the authored chunks.
       if (isRenderableTeachingSegment(step.teaching)) {
-        return (
-          <TeachingStudio
+        const Studio = getTeachingStudioForKind(step.teaching.model.kind);
+        if (Studio) return (
+          <Studio
             segment={step.teaching}
             tutor={tutor}
             interestSlug={teachingInterest ?? null}

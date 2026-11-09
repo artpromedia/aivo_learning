@@ -3661,6 +3661,22 @@
       "speakModelIsHelp": "O exemplo é uma ajuda, não a sua resposta. Agora diga do seu jeito.",
       "speakTapNote": "Um toque avisa {tutor} que você praticou. Não é fala gravada.",
       "teaching": {
+        "domains": {
+        "sage": {},
+        "spark": {},
+        "chrono": {},
+        "atlas": {},
+        "echo": {},
+        "harmony": {},
+        "pixel": {},
+        "forge": {},
+        "muse": {},
+        "cadence": {},
+        "vigor": {},
+        "lingua": {},
+        "compass": {},
+        "nova": {}
+        },
         "tutorShowing": "{tutor} está mostrando",
         "lookAgain": "Vamos olhar de novo",
         "together": "Juntos",

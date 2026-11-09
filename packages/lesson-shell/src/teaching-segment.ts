@@ -20,6 +20,7 @@
  * so a theme can change the object but never the quantity.
  */
 import { z } from "zod";
+import { getTeachingDomainModelSchemas } from "./teaching/domains/index.js";
 
 export const TEACHING_SEGMENT_VERSION = "teaching-segment/v1" as const;
 
@@ -1600,7 +1601,7 @@ type MathSceneModelFromSchemas = {
   [K in keyof typeof mathStateSchemas]: MathSceneForKind<K>
 }[keyof typeof mathStateSchemas];
 
-export const mathSceneModelSchema: z.ZodType<MathSceneModelFromSchemas> = z.union([
+export const mathSceneModelSchemas = [
   mathSceneSchemaForKind("number_line"),
   mathSceneSchemaForKind("angle"),
   mathSceneSchemaForKind("balance"),
@@ -1631,7 +1632,10 @@ export const mathSceneModelSchema: z.ZodType<MathSceneModelFromSchemas> = z.unio
   mathSceneSchemaForKind("vector_plane"),
   mathSceneSchemaForKind("matrix_grid"),
   mathSceneSchemaForKind("rate_of_change"),
-]) as unknown as z.ZodType<MathSceneModelFromSchemas>;
+] as const;
+export const mathSceneModelSchema: z.ZodType<MathSceneModelFromSchemas> = z.union(
+  mathSceneModelSchemas as unknown as [z.ZodTypeAny, z.ZodTypeAny, ...z.ZodTypeAny[]],
+) as unknown as z.ZodType<MathSceneModelFromSchemas>;
 export type MathSceneModel = MathSceneModelFromSchemas;
 export type MathBeat = MathSceneModel["beats"][number];
 export type MathGuided = MathSceneModel["guided"];
@@ -1644,6 +1648,20 @@ export type TeachingSegment = {
   model: FractionAreaModel | MathSceneModel;
 };
 
+export function buildTeachingModelSchema(schemas: readonly z.ZodTypeAny[]): z.ZodTypeAny {
+  if (schemas.length === 0) return z.never();
+  if (schemas.length === 1) return schemas[0]!;
+  return z.union(schemas as [z.ZodTypeAny, z.ZodTypeAny, ...z.ZodTypeAny[]]);
+}
+
+export function getNovaTeachingModelSchemas(): readonly z.ZodTypeAny[] {
+  return [fractionAreaModelSchema, ...mathSceneModelSchemas];
+}
+
+export const registeredTeachingModelSchema = z.lazy(() =>
+  buildTeachingModelSchema(getTeachingDomainModelSchemas()),
+);
+
 export const teachingSegmentSchema: z.ZodType<TeachingSegment> = z
   .object({
     version: z.literal(TEACHING_SEGMENT_VERSION),
@@ -1654,7 +1672,7 @@ export const teachingSegmentSchema: z.ZodType<TeachingSegment> = z
      * then we'll compare fractions."). Never claims prior mastery.
      */
     path: z.string().min(1).max(200).optional(),
-    model: z.union([fractionAreaModelSchema, mathSceneModelSchema]),
+    model: registeredTeachingModelSchema,
   })
   .strict() as unknown as z.ZodType<TeachingSegment>;
 
@@ -1701,7 +1719,7 @@ export const TEACHING_STUDIOS: Record<TeachingDomain, TeachingStudio> = {
  * segment as a demonstration. False ⇒ render the step's authored chunks
  * (the truthful fallback), never a bare quiz labelled as a lesson.
  */
-export function isRenderableTeachingSegment(value: unknown, rendererKinds: readonly TeachingModelKind[] = TEACHING_MODEL_KINDS): value is TeachingSegment {
+export function isRenderableTeachingSegment(value: unknown, rendererKinds?: readonly string[]): value is TeachingSegment {
   const parsed = teachingSegmentSchema.safeParse(value);
-  return parsed.success && rendererKinds.includes(parsed.data.model.kind);
+  return parsed.success && (!rendererKinds || rendererKinds.includes(parsed.data.model.kind));
 }

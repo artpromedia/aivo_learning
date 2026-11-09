@@ -7412,6 +7412,22 @@
       "speakModelIsHelp": "The example is help, not your answer. Now say it your way.",
       "speakTapNote": "A tap tells {tutor} you practised. It is not recorded speech.",
       "teaching": {
+        "domains": {
+        "sage": {},
+        "spark": {},
+        "chrono": {},
+        "atlas": {},
+        "echo": {},
+        "harmony": {},
+        "pixel": {},
+        "forge": {},
+        "muse": {},
+        "cadence": {},
+        "vigor": {},
+        "lingua": {},
+        "compass": {},
+        "nova": {}
+        },
         "tutorShowing": "{tutor} is showing you",
         "lookAgain": "Let's look again",
         "together": "Together",

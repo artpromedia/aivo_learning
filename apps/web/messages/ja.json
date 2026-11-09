@@ -3661,6 +3661,22 @@
       "speakModelIsHelp": "れいはヒントで、あなたのこたえではありません。こんどは自分のことばで言ってね。",
       "speakTapNote": "タップは{tutor}に、れんしゅうしたことをつたえます。ろくおんされた声ではありません。",
       "teaching": {
+        "domains": {
+        "sage": {},
+        "spark": {},
+        "chrono": {},
+        "atlas": {},
+        "echo": {},
+        "harmony": {},
+        "pixel": {},
+        "forge": {},
+        "muse": {},
+        "cadence": {},
+        "vigor": {},
+        "lingua": {},
+        "compass": {},
+        "nova": {}
+        },
         "tutorShowing": "{tutor}がやってみせるよ",
         "lookAgain": "もういちど見てみよう",
         "together": "いっしょに",

@@ -3661,6 +3661,22 @@
       "speakModelIsHelp": "示例只是帮助，不是你的答案。现在用你自己的话说。",
       "speakTapNote": "点按只是告诉{tutor}你练习过了，并不是录下来的语音。",
       "teaching": {
+        "domains": {
+        "sage": {},
+        "spark": {},
+        "chrono": {},
+        "atlas": {},
+        "echo": {},
+        "harmony": {},
+        "pixel": {},
+        "forge": {},
+        "muse": {},
+        "cadence": {},
+        "vigor": {},
+        "lingua": {},
+        "compass": {},
+        "nova": {}
+        },
         "tutorShowing": "{tutor}正在示范",
         "lookAgain": "我们再看一遍",
         "together": "一起做",

@@ -3661,6 +3661,22 @@
       "speakModelIsHelp": "예시는 도움이지 내 답이 아니에요. 이제 내 방식으로 말해 보세요.",
       "speakTapNote": "탭은 {tutor}에게 연습했다고 알려 줘요. 녹음된 말소리는 아니에요.",
       "teaching": {
+        "domains": {
+        "sage": {},
+        "spark": {},
+        "chrono": {},
+        "atlas": {},
+        "echo": {},
+        "harmony": {},
+        "pixel": {},
+        "forge": {},
+        "muse": {},
+        "cadence": {},
+        "vigor": {},
+        "lingua": {},
+        "compass": {},
+        "nova": {}
+        },
         "tutorShowing": "{tutor}가 보여 주고 있어요",
         "lookAgain": "다시 살펴봐요",
         "together": "함께",

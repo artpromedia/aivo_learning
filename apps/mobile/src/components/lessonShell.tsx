@@ -16,7 +16,7 @@ import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { AGENT_ACTION_STATUS_KEYS, type AgentStatusActionKind } from "@aivo/lesson-shell/client";
 import { isolateMathRuns, isRenderableTeachingSegment } from "@aivo/lesson-shell/client";
-import { TeachingStudioNative } from "@mobile/components/TeachingStudioNative";
+import { getTeachingStudioForKind } from "@mobile/components/teaching/domains/registry";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
 // C03: the shell renders the WIRE lesson (`projectLessonForClient`) — no
 // answer key, no scene scoring rule — so the client shapes are what
@@ -233,8 +233,10 @@ export function StepActivity(rawProps: StepActivityProps) {
       // teaching-segment/v1 demonstration when the shared renderer supports
       // the model kind; otherwise the authored chunks (truthful fallback).
       if (isRenderableTeachingSegment(step.teaching)) {
+        const Studio = getTeachingStudioForKind(step.teaching.model.kind);
+        if (!Studio) return <TeachCard {...props} />;
         return (
-          <TeachingStudioNative
+          <Studio
             segment={step.teaching}
             tutorName={props.tutor.name}
             tutorColor={props.tutor.color}

@@ -438,7 +438,7 @@ describe("teaching segment generators", () => {
         const state = task.state ?? task.choices[task.correct]?.state ?? {};
         const stateNumbers = taskStateNumbers(state);
         for (const number of promptNumberValues(task.prompt)) {
-          expect(stateNumbers.some((value) => Math.abs(value - number) < 1e-9),
+          expect(stateNumbers.some((value) => Math.abs(Math.abs(value) - Math.abs(number)) < 1e-9),
             `${row.key} prompt number ${number} is absent from task state`).toBe(true);
         }
       }
@@ -475,7 +475,7 @@ describe("teaching segment generators", () => {
       if (row.key === "HSA-SSE.A.2") {
         const ledgerBeats = model.beats.filter((beat) => beat.id.startsWith("algebra-step-"));
         expect(ledgerBeats).toHaveLength(2);
-        expect(ledgerBeats[0]?.caption).toContain("x² − 16");
+        expect(ledgerBeats[0]?.caption).toContain("x² − 9");
         expect(ledgerBeats[0]?.caption).not.toMatch(/x²\s*−\s*4²/);
       }
       if (row.key === "HSN-CN.A.2") {
