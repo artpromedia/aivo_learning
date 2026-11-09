@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { museGuidedParticipation } from "./MuseEvidence";
 import * as React from "react";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -30,6 +31,7 @@ for (const kind of ["composition_canvas", "color_lab"] as const) it(`${kind}: mo
   act(() => root.render(<MuseStudio segment={segment} tutor={getTutorShell("muse")!} interestSlug={null} largeText={false} reducedMotion awaitingNext={false} onDone={onDone} />));
   expect(q(kind === "color_lab" ? "muse-swatches" : "muse-canvas")).toBeTruthy();
   expect(host.textContent).toContain(m.beats[0]!.caption);
+  expect(host.textContent).not.toMatch(/position \d+, \d+|layer \d+/);
   click("teaching-next"); expect(host.textContent).toContain(m.beats[1]!.caption);
   click("teaching-your-turn"); expect(q("muse-facts")).toBeNull();
   click(`teaching-choice-${(m.guided.correct + 1) % 3}`); expect(q("teaching-guided-next").disabled).toBe(true);
@@ -37,7 +39,7 @@ for (const kind of ["composition_canvas", "color_lab"] as const) it(`${kind}: mo
   click("teaching-claim-no"); click("teaching-reteach"); click("teaching-next"); click("teaching-your-turn");
   click(`teaching-choice-${m.misconception.fresh.correct}`); click("teaching-guided-next");
   expect(q("muse-create-next").disabled).toBe(true); click("muse-create-first"); click("muse-save");
-  expect(JSON.parse(window.sessionStorage.getItem(`muse-artifact/${segment.segmentId}`)!)).toEqual({ pick: "first", reflection: "" });
+  expect(JSON.parse(window.sessionStorage.getItem(`muse-artifact/${segment.segmentId}`)!)).toEqual({ pick: "first", reflection: "", guidedEvidence: ["guided", "fresh"].map(taskId => ({ taskId, stage: "guided", purpose: "practice", kind: "participation", masteryEligible: false, practice: null })) });
   expect(onDone).not.toHaveBeenCalled(); click("muse-create-next"); click("teaching-done"); expect(onDone).toHaveBeenCalledOnce();
 });
 for (const realized of [false, true]) it(`server realization ${realized}: preserves picture ownership`, () => {
@@ -141,4 +143,10 @@ it("renders a notes-only process panel without an empty SVG", () => {
   expect(host.textContent).toContain("Recorded process");
   expect(host.querySelectorAll('[data-testid="muse-workshop-panel"]').length).toBe(state.visual.filter(p => p.marks.length > 0).length);
   expect(host.textContent).toContain("underlayer is allowed to dry");
+});
+
+it("classifies local guided records as participation without inventing a worked model", () => {
+  for (const id of ["guided", "fresh"]) {
+    expect(museGuidedParticipation({ id, stage: "guided", purpose: "practice" })).toEqual({ taskId: id, stage: "guided", purpose: "practice", kind: "participation", masteryEligible: false, practice: null });
+  }
 });

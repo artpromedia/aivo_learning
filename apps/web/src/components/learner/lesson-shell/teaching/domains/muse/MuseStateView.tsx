@@ -8,7 +8,7 @@ export interface CompositionState {
 }
 export interface ColorState { title: string; wheel: string[]; samples?: number[]; assignments?: { part: string; hue: string }[]; palette?: string[]; comparison?: { first: string; second: string; backgroundA: string; backgroundB: string }; first: string; second: string; baseValue: number; addition: string; light: string; steps: number; derived: { mixture: string; complement: string; temperature: string; values: number[]; contrast: number; shadow: string; adjustment: string } }
 export type MuseState = CompositionState | ColorState | WorkshopState;
-interface Task { id: string; prompt: string; state: MuseState; ask: string; choices: { label: string; feedback?: string }[]; correct: number; hints: string[]; right: string }
+interface Task { stage?: "guided"; purpose?: "practice"; id: string; prompt: string; state: MuseState; ask: string; choices: { label: string; feedback?: string }[]; correct: number; hints: string[]; right: string }
 interface Beat { id: string; state: MuseState; caption: string; why?: string }
 export interface DisplayModel {
   kind: string; focus?: string; construct: string; beats: Beat[]; guided: Task;
@@ -43,7 +43,7 @@ export function MuseStateView({ state, focus, task = false }: { state: MuseState
           return <g key={p.label}><title>{p.label}</title>{p.shape === "ellipse" ? <ellipse cx={(p.x + p.w / 2) * 10} cy={(p.y + p.h / 2) * 10} rx={p.w * 5} ry={p.h * 5} fill={fill} stroke="#111827" strokeWidth=".6" /> : <rect x={p.x * 10} y={p.y * 10} width={p.w * 10} height={p.h * 10} fill={fill} stroke="#111827" strokeWidth=".6" />}<text x={(p.x + p.w / 2) * 10} y={(p.y + p.h / 2) * 10} textAnchor="middle" fill={p.value < 5 ? "white" : "black"} fontSize="6">{i + 1}</text></g>;
         })}
       </svg>
-      <ol className="list-inside list-decimal">{[...state.shapes].sort((a, b) => a.layer - b.layer).map(p => <li key={p.label}>{s("piece", { label: p.label, x: p.x, y: p.y, w: p.w, h: p.h, value: p.value, layer: p.layer })}</li>)}</ol>
+      <ol className="list-inside list-decimal">{[...state.shapes].sort((a, b) => a.layer - b.layer).map(p => <li key={p.label}>{s("pieceMeasured", { label: p.label, w: p.w, h: p.h, value: p.value })}</li>)}</ol>
       {state.plans && <ul>{state.plans.map(p => <li key={p.label}>{p.label}: {p.subject} {p.placement} {p.setting}</li>)}</ul>}
       {!task && <p data-testid="muse-facts">{s("compositionFacts", { balance: state.derived.balance, focal: state.derived.focal, positive: state.derived.positive, negative: state.derived.negative })}</p>}
     </> : <>

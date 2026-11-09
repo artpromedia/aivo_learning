@@ -3945,6 +3945,7 @@
           "themedVersion": "मेरी थीम इस्तेमाल करें",
           "canvasLabel": "दस गुणा दस की रचना ग्रिड",
           "piece": "{label}: स्थान {x}, {y}; आकार {w} गुणा {h}; मान {value}; परत {layer}।",
+          "pieceMeasured": "{label}: {w} खाने चौड़ा, {h} खाने ऊँचा। धूसर मान {value} (0 गहरा, 9 हल्का)।",
           "compositionFacts": "दृश्य भार: {balance}। सबसे तेज़ विरोध: {focal}। भरा: {positive}%; खाली: {negative}%।",
           "colorInputs": "शुरुआती मान: {value}। मिलावट: {addition}। प्रकाश की दिशा: {light}।",
           "colorFacts": "मिश्रण: {mixture}। विपरीत रंग: {complement}। छाया: {shadow}।",

@@ -1324,6 +1324,7 @@
           "themedVersion": "使用我的主题",
           "canvasLabel": "十行十列的构图网格",
           "piece": "{label}：位置 {x}，{y}；大小 {w} × {h}；明度 {value}；图层 {layer}。",
+          "pieceMeasured": "{label}：宽{w}格，高{h}格。灰度{value}（0深，9浅）。",
           "compositionFacts": "视觉重量：{balance}。最强对比：{focal}。实形：{positive}%；留白：{negative}%。",
           "colorInputs": "起始明度：{value}。添加物：{addition}。光线来自：{light}。",
           "colorFacts": "混合色：{mixture}。相对色相：{complement}。阴影：{shadow}。",

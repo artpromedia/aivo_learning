@@ -3945,6 +3945,7 @@
           "themedVersion": "自分のテーマを使う",
           "canvasLabel": "縦横十マスの構図グリッド",
           "piece": "{label}：位置 {x}、{y}、大きさ {w} × {h}、明度 {value}、レイヤー {layer}。",
+          "pieceMeasured": "{label}：横{w}マス、縦{h}マス。灰色の明るさ{value}（0は暗く、9は明るい）。",
           "compositionFacts": "視覚的な重さ：{balance}。最も強い対比：{focal}。図形：{positive}％、余白：{negative}％。",
           "colorInputs": "最初の明度：{value}。加えるもの：{addition}。光の方向：{light}。",
           "colorFacts": "混色：{mixture}。反対の色相：{complement}。影：{shadow}。",

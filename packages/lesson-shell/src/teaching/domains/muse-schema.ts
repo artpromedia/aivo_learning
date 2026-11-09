@@ -6,7 +6,7 @@ export type MuseKind = typeof MUSE_KINDS[number];
 export type MuseFamily = typeof MUSE_FAMILIES[number];
 export type MuseGradeBand = "prek2" | "35" | "68" | "912";
 export interface MuseSpec { focus: string; scenario: string; gradeBand: MuseGradeBand }
-export interface MuseTask<S> { id: string; prompt: string; state: S; ask: string; choices: { label: string; feedback?: string; misconception?: string }[]; correct: number; hints: string[]; right: string }
+export interface MuseTask<S> { stage?: "guided"; purpose?: "practice"; id: string; prompt: string; state: S; ask: string; choices: { label: string; feedback?: string; misconception?: string }[]; correct: number; hints: string[]; right: string }
 export interface MuseBeat<S> { id: string; state: S; caption: string; why?: string }
 export interface MuseModel<S> {
   kind: MuseKind; family: MuseFamily; focus: string; construct: string;
@@ -33,7 +33,7 @@ export function museModelSchemaForKind<S extends z.ZodTypeAny>(kind: MuseKind, c
     catch { ctx.addIssue({ code: "custom", message: "Invalid engine state" }); }
   });
   const beat = z.object({ id: copy(80), state, caption: copy(280), why: copy(200).optional() }).strict();
-  const task = z.object({ id: copy(80), prompt: copy(280), state, ask: z.enum(config.asks), choices: z.array(z.object({ label: copy(80), feedback: copy(280).optional(), misconception: copy(80).optional() }).strict()).length(3), correct: z.number().int().min(0).max(2), hints: z.array(copy(200)).max(3), right: copy(280) }).strict().superRefine((t, ctx) => {
+  const task = z.object({ stage: z.literal("guided").default("guided"), purpose: z.literal("practice").default("practice"), id: copy(80), prompt: copy(280), state, ask: z.enum(config.asks), choices: z.array(z.object({ label: copy(80), feedback: copy(280).optional(), misconception: copy(80).optional() }).strict()).length(3), correct: z.number().int().min(0).max(2), hints: z.array(copy(200)).max(3), right: copy(280) }).strict().superRefine((t, ctx) => {
     const issue = (message: string) => ctx.addIssue({ code: "custom", message });
     try { if (t.choices[t.correct]?.label !== config.answer(t.state, t.ask)) issue("Correct choice must match engine"); } catch { issue("Invalid question"); }
     if (new Set(t.choices.map(c => c.label)).size !== 3) issue("Choices must differ");

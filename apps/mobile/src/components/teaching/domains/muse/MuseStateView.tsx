@@ -11,7 +11,7 @@ export interface CompositionState {
 }
 export interface ColorState { title: string; wheel: string[]; samples?: number[]; assignments?: { part: string; hue: string }[]; palette?: string[]; comparison?: { first: string; second: string; backgroundA: string; backgroundB: string }; first: string; second: string; baseValue: number; addition: string; light: string; steps: number; derived: { mixture: string; complement: string; temperature: string; values: number[]; contrast: number; shadow: string; adjustment: string } }
 export type MuseState = CompositionState | ColorState | WorkshopState;
-interface Task { id: string; prompt: string; state: MuseState; ask: string; choices: { label: string; feedback?: string }[]; correct: number; hints: string[]; right: string }
+interface Task { stage?: "guided"; purpose?: "practice"; id: string; prompt: string; state: MuseState; ask: string; choices: { label: string; feedback?: string }[]; correct: number; hints: string[]; right: string }
 interface Beat { id: string; state: MuseState; caption: string; why?: string }
 export interface DisplayModel {
   kind: string; focus?: string; construct: string; beats: Beat[]; guided: Task;
@@ -46,7 +46,7 @@ export function MuseStateView({ state, focus, task = false, large }: { state: Mu
           })}
         </Svg>
       </View>
-      {[...state.shapes].sort((a, b) => a.layer - b.layer).map(p => <Text key={p.label} style={body}>{s("piece", { label: p.label, x: p.x, y: p.y, w: p.w, h: p.h, value: p.value, layer: p.layer })}</Text>)}
+      {[...state.shapes].sort((a, b) => a.layer - b.layer).map(p => <Text key={p.label} style={body}>{s("pieceMeasured", { label: p.label, w: p.w, h: p.h, value: p.value })}</Text>)}
       {state.plans?.map(p => <Text key={p.label} style={body}>{p.label}{": "}{p.subject}{" "}{p.placement}{" "}{p.setting}</Text>)}
       {!task && <Text style={body} testID="muse-facts">{s("compositionFacts", { balance: state.derived.balance, focal: state.derived.focal, positive: state.derived.positive, negative: state.derived.negative })}</Text>}
     </> : <>

@@ -1,4 +1,5 @@
 import * as React from "react";
+import { museGuidedParticipation } from "./MuseEvidence";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useTranslations } from "@mobile/i18n";
 import { C, FONT, RADIUS } from "@mobile/theme";
@@ -8,7 +9,7 @@ import { MuseStateView, type DisplayModel, type MuseState } from "./MuseStateVie
 
 type Stage = "model" | "guided" | "misconception" | "reteach" | "fresh" | "create" | "done";
 interface Cursor { stage: Stage; beat: number }
-const ARTIFACTS = new Map<string, { pick: string; reflection: string; state?: MuseState }>();
+const ARTIFACTS = new Map<string, { pick: string; reflection: string; guidedEvidence: ReturnType<typeof museGuidedParticipation>[]; state?: MuseState }>();
 const CURSORS = new Map<string, Cursor>();
 export function MuseStudioNative({ segment, tutorName, interestSlug, large, awaitingNext, cursorKey, onDone }: TeachingStudioNativeProps) {
   const t = useTranslations("learner.lesson.teaching"), s = useTranslations("learner.lesson.teaching.domains.muse");
@@ -60,7 +61,7 @@ export function MuseStudioNative({ segment, tutorName, interestSlug, large, awai
       {model.create.options.map(o => <View key={o.id}><MuseStateView focus={model.focus} state={display(o.state)} task large={large} />{button(realize(o.label), () => { setArtifactPick(o.id); setSaved(false); }, `muse-create-${o.id}`)}</View>)}
       <Text style={body}>{s("reflection")}</Text><TextInput accessibilityLabel={s("reflection")} multiline maxLength={1200} value={reflection} onChangeText={value => { setReflection(value); setSaved(false); }} style={[styles.button, body]} />
       {model.create.reflectionStems.map(stem => <Text style={body} key={stem}>{realize(stem)}</Text>)}
-      {button(s("saveArtifact"), () => { if (artifactPick) { ARTIFACTS.set(segment.segmentId, { pick: artifactPick, reflection, ...(model.create.options.some(o => "studio" in o.state) ? { state: model.create.options.find(o => o.id === artifactPick)?.state } : {}) }); setSaved(true); } }, "muse-save", !artifactPick)}
+      {button(s("saveArtifact"), () => { if (artifactPick) { ARTIFACTS.set(segment.segmentId, { pick: artifactPick, reflection, guidedEvidence: [model.guided, model.misconception.fresh].map(museGuidedParticipation), ...(model.create.options.some(o => "studio" in o.state) ? { state: model.create.options.find(o => o.id === artifactPick)?.state } : {}) }); setSaved(true); } }, "muse-save", !artifactPick)}
       <Text style={body} accessibilityLiveRegion="polite">{s(saved ? "artifactSaved" : "artifactNativeLocal")}</Text>
       {button(t("next"), () => move("done"), "muse-create-next", !saved)}
     </> : <><Text style={body}>{t("doneNote")}</Text>{button(t("readyToPractice"), () => { if (!done.current && !awaitingNext) { done.current = true; onDone(); } }, "teaching-done", awaitingNext)}{button(t("watchAgain"), () => { done.current = false; move("model"); })}</>}

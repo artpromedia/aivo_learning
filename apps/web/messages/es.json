@@ -3945,6 +3945,7 @@
           "themedVersion": "Usar mi tema",
           "canvasLabel": "Cuadrícula de composición de diez por diez",
           "piece": "{label}: posición {x}, {y}; tamaño {w} por {h}; valor {value}; capa {layer}.",
+          "pieceMeasured": "{label}: {w} cuadros de ancho y {h} de alto. Valor gris {value} (0 oscuro, 9 claro).",
           "compositionFacts": "Peso visual: {balance}. Mayor contraste: {focal}. Ocupado: {positive}%; vacío: {negative}%.",
           "colorInputs": "Valor inicial: {value}. Adición: {addition}. Luz desde: {light}.",
           "colorFacts": "Mezcla: {mixture}. Tono opuesto: {complement}. Sombra: {shadow}.",

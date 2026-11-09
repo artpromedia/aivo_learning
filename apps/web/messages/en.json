@@ -7725,6 +7725,7 @@
           "themedVersion": "Use my theme",
           "canvasLabel": "Ten by ten composition grid",
           "piece": "{label}: position {x}, {y}; size {w} by {h}; value {value}; layer {layer}.",
+          "pieceMeasured": "{label}: {w} squares wide, {h} squares high. Gray value {value} (0 dark, 9 light).",
           "compositionFacts": "Visual weight: {balance}. Strongest contrast: {focal}. Filled: {positive}%; empty: {negative}%.",
           "colorInputs": "Starting value: {value}. Addition: {addition}. Light from: {light}.",
           "colorFacts": "Mixture: {mixture}. Opposite hue: {complement}. Shadow: {shadow}.",

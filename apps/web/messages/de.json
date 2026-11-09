@@ -3945,6 +3945,7 @@
             "themedVersion": "Mein Thema verwenden",
             "canvasLabel": "Kompositionsraster mit zehn mal zehn Feldern",
             "piece": "{label}: Position {x}, {y}; Größe {w} mal {h}; Helligkeitswert {value}; Ebene {layer}.",
+            "pieceMeasured": "{label}: {w} Kästchen breit, {h} Kästchen hoch. Grauwert {value} (0 dunkel, 9 hell).",
             "compositionFacts": "Visuelles Gewicht: {balance}. Stärkster Kontrast: {focal}. Belegt: {positive} %; leer: {negative} %.",
             "colorInputs": "Ausgangswert: {value}. Zugabe: {addition}. Licht von: {light}.",
             "colorFacts": "Mischung: {mixture}. Gegenfarbe: {complement}. Schatten: {shadow}.",

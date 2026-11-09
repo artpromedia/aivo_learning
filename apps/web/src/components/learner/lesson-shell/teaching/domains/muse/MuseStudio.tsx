@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { museGuidedParticipation } from "./MuseEvidence";
 import { useTranslations } from "next-intl";
 import { useMediaFlag } from "@/hooks/useMediaFlag";
 import type { TeachingStudioProps } from "../../TeachingStudio";
@@ -22,7 +23,7 @@ export function MuseStudio({ segment, tutor, interestSlug, largeText, reducedMot
   const [pick, setPick] = React.useState<number | null>(null), [fails, setFails] = React.useState(0), [claim, setClaim] = React.useState<boolean | null>(null);
   const [artifactPick, setArtifactPick] = React.useState<string | null>(null), [reflection, setReflection] = React.useState(""), [saved, setSaved] = React.useState(false);
   const saveArtifact = () => {
-    try { window.sessionStorage.setItem(`muse-artifact/${segment.segmentId}`, JSON.stringify({ pick: artifactPick, reflection, ...(model.create.options.some(o => "studio" in o.state) ? { state: model.create.options.find(o => o.id === artifactPick)?.state } : {}) })); setSaved(true); } catch { setSaved(false); }
+    try { window.sessionStorage.setItem(`muse-artifact/${segment.segmentId}`, JSON.stringify({ pick: artifactPick, reflection, guidedEvidence: [model.guided, model.misconception.fresh].map(museGuidedParticipation), ...(model.create.options.some(o => "studio" in o.state) ? { state: model.create.options.find(o => o.id === artifactPick)?.state } : {}) })); setSaved(true); } catch { setSaved(false); }
   };
   const done = React.useRef(false), osReduced = useMediaFlag("(prefers-reduced-motion: reduce)", false);
   const reduced = reducedMotion || osReduced;

@@ -1,3 +1,4 @@
+import { museGuidedParticipation } from "../MuseEvidence";
 import * as React from "react";
 import { fireEvent, render, within } from "@testing-library/react-native";
 import { generateMuseSegment } from "../../../../../../../../packages/lesson-shell/src/teaching/domains/muse";
@@ -10,8 +11,9 @@ for (const kind of ["composition_canvas", "color_lab"] as const) it(`${kind}: mo
   const segment = generateMuseSegment({ kind, focus: kind === "color_lab" ? "mix" : "overlap", scenario: kind === "color_lab" ? "paint-swatches" : "paper-garden", gradeBand: "35" }, { segmentId: `native-${kind}` })!;
   const m = segment.model as unknown as DisplayModel, onDone = jest.fn();
   expect(getTeachingStudioForKind(kind)).toBe(MuseStudioNative);
-  const { getByTestId, queryByTestId } = render(<MuseStudioNative segment={segment} tutorName="Muse" tutorColor="#805ad5" interestSlug={null} large={false} awaitingNext={false} onDone={onDone} />);
+  const { getByTestId, queryByTestId, queryByText } = render(<MuseStudioNative segment={segment} tutorName="Muse" tutorColor="#805ad5" interestSlug={null} large={false} awaitingNext={false} onDone={onDone} />);
   expect(getByTestId(kind === "color_lab" ? "muse-swatches" : "muse-canvas")).toBeTruthy();
+  expect(queryByText(/position \d+, \d+|layer \d+/)).toBeNull();
   fireEvent.press(getByTestId("teaching-skip")); expect(queryByTestId("muse-facts")).toBeNull();
   fireEvent.press(getByTestId(`teaching-choice-${(m.guided.correct + 1) % 3}`)); expect(getByTestId("teaching-hint")).toBeTruthy();
   fireEvent.press(getByTestId(`teaching-choice-${m.guided.correct}`)); fireEvent.press(getByTestId("teaching-guided-next"));
@@ -87,4 +89,10 @@ it("keeps process notes without announcing or rendering an empty image", () => {
   const { getAllByTestId, getByText } = render(<MuseStateView state={state} focus="acrylic_stages" task large={false} />);
   expect(getByText("Recorded process")).toBeTruthy();
   expect(getAllByTestId("muse-workshop-panel")).toHaveLength(state.visual.filter(p => p.marks.length > 0).length);
+});
+
+it("classifies local guided records as participation without inventing a worked model", () => {
+  for (const id of ["guided", "fresh"]) {
+    expect(museGuidedParticipation({ id, stage: "guided", purpose: "practice" })).toEqual({ taskId: id, stage: "guided", purpose: "practice", kind: "participation", masteryEligible: false, practice: null });
+  }
 });

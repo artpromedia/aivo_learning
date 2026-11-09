@@ -110,3 +110,31 @@ Planning converts grid squares to metres, measures only the clear path and check
 Batch-two copy now describes vanishing points, covered tears, wet brushes and named light colors instead of coordinate pairs, RGB channels or decimal brush settings. A named value scale remains a legitimate measurement. PreK–2 instructions use short sentences and a plain-word check. Copy lint rejects coordinate pairs, unlabelled decimal parameters, long PreK–2 sentences and listed implementation/formal vocabulary; explicitly labelled value/width/area measurements are exempt.
 
 All five studio headings are translated in all twenty catalogues. The shared SVG renderer supports actual text and clipped crops on web/native. All interactions remain unscored, with engine-valid local artifacts and no claims of independent mastery. Web storage is session-local; native snapshots remain app-session memory. Durable artifact persistence and physical-skill evidence are backend/product dependencies. Runtime/evidence integration is a separate follow-up; per-studio telemetry and native cursor props remain **pending shared hook**.
+
+## Shared runtime merge and evidence boundary
+
+The teaching-runtime branch was merged without conflicts after batch three. All generated guided tasks, including fresh transfer within the studio, now carry `stage: "guided"` and `purpose: "practice"`; older local models normalize to the same tags. Independent-purpose tags are rejected by the MUSE schema.
+
+Web and native local artifact records classify completed studio interactions through `TEACHING_EVIDENCE_KINDS`, `classifyTeachingOutcome` and `teachingPracticeFor` from the client entry point. Their result is recorded participation, never a scored answer or independent evidence. No telemetry hook was added. The shared practice helper currently requires a `teachingModel` worked-model envelope; MUSE stays on teaching-segment/v1, so its return is intentionally null rather than fabricating that envelope.
+
+- Per-studio model/guided/reteach/create telemetry: **pending shared hook**.
+- Native initial server cursor and cursor-change integration: **pending shared hook**.
+- Full lesson-level realization lock: **pending shared hook**. MUSE props expose a segment and interest slug, not `lesson.teaching.realization`. The existing segment-realization guard remains tested; a slug alone cannot distinguish a server selection from a client preference.
+- Durable artifact persistence, consent-aware retention and deletion, localized generated scripts, physical-skill evidence and qualification of the remaining catalogue evidence statements remain backend/product open items.
+- Context/culture, critique and portfolio kinds remain pending; this merge does not expand the 135 generating topics.
+
+| Studio | Telemetry integration | Native cursor props |
+| --- | --- | --- |
+| composition_canvas | pending shared hook | pending shared hook |
+| color_lab | pending shared hook | pending shared hook |
+| drawing_stages | pending shared hook | pending shared hook |
+| paint_layers | pending shared hook | pending shared hook |
+| collage_board | pending shared hook | pending shared hook |
+| print_matrix | pending shared hook | pending shared hook |
+| form_builder | pending shared hook | pending shared hook |
+| weave_loom | pending shared hook | pending shared hook |
+| frame_sequence | pending shared hook | pending shared hook |
+| layout_hierarchy | pending shared hook | pending shared hook |
+| plan_model | pending shared hook | pending shared hook |
+
+The final render-copy audit also replaced the legacy composition legend's position pairs and layer IDs with labelled grid dimensions and an explicitly named lightness scale. This preserves construct measurements without exposing engine coordinates; the new legend is translated in all twenty catalogues.
