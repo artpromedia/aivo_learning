@@ -3700,7 +3700,17 @@
           "dataSet": "Conjunto de datos",
           "missingReading": "Lectura ausente",
           "meanGraph": "Comparación de promedios",
-          "outlierRule": "Señala una lectura a más del doble de la desviación absoluta mediana respecto a la mediana; consérvala para revisarla."
+          "outlierRule": "Señala una lectura a más del doble de la desviación absoluta mediana respecto a la mediana; consérvala para revisarla.",
+          "givenRecord": "Registro de datos dados",
+          "computedRecord": "Resultados calculados",
+          "quantityLedger": "Registro de cantidades",
+          "recordLabel": "Cantidad",
+          "beforeSide": "Antes / reactivos",
+          "afterSide": "Después / productos",
+          "atomModel": "Modelo simplificado del átomo",
+          "particleModel": "Modelo simplificado de partículas",
+          "notToScale": "Este modelo no está dibujado a escala.",
+          "nucleusCounts": "Núcleo: {protons} protones y {neutrons} neutrones."
         },
         "chrono": {},
         "atlas": {},

@@ -1096,7 +1096,17 @@
           "dataSet": "Série de données",
           "missingReading": "Lecture manquante",
           "meanGraph": "Comparaison des moyennes",
-          "outlierRule": "Signale une lecture située à plus de deux écarts absolus médians de la médiane ; conserve-la pour vérification."
+          "outlierRule": "Signale une lecture située à plus de deux écarts absolus médians de la médiane ; conserve-la pour vérification.",
+          "givenRecord": "Données fournies",
+          "computedRecord": "Résultats calculés",
+          "quantityLedger": "Bilan des quantités",
+          "recordLabel": "Quantité",
+          "beforeSide": "Avant / réactifs",
+          "afterSide": "Après / produits",
+          "atomModel": "Modèle simplifié de l’atome",
+          "particleModel": "Modèle simplifié des particules",
+          "notToScale": "Ce modèle n’est pas dessiné à l’échelle.",
+          "nucleusCounts": "Noyau : {protons} protons et {neutrons} neutrons."
         },
         "chrono": {},
         "atlas": {},

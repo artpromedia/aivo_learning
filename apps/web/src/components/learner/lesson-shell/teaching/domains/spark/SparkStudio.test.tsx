@@ -9,6 +9,8 @@ import { getTeachingStudioForKind } from "../registry";
 import type { TeachingStudioProps } from "../../TeachingStudio";
 import type { SparkModel } from "./FairTestView";
 import type { MeasurementState } from "./MeasurementView";
+import type { MatterState } from "./MatterView";
+import type { ReactionState } from "./ReactionView";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 vi.mock("next-intl", async () => {
@@ -33,6 +35,33 @@ function render(overrides: Partial<TeachingStudioProps> = {}) {
   return { props, model: props.segment.model as unknown as SparkModel };
 }
 describe("SparkStudio registry", () => {
+  it("renders the particle model from engine points and completes its guided check", () => {
+    const segment = generateSparkSegment({ focus: "particle_model", scenario: "water-ice-liquid-and-vapor", gradeBand: "68" }, { segmentId: "web-matter" })!;
+    expect(getTeachingStudioForKind("particle_matter")).toBeTruthy();
+    const model = segment.model as unknown as SparkModel<MatterState>;
+    const { props } = render({ segment, interestSlug: undefined });
+    expect(q("spark-matter")).toBeTruthy();
+    expect(host.querySelectorAll('[data-testid="matter-particle"]')).toHaveLength(model.beats[0]!.state.derived.display.points.length);
+    click("teaching-skip");
+    click(`teaching-choice-${(model.guided.correct + 1) % 3}`);
+    expect(q("teaching-hint").textContent).toContain(model.guided.choices[(model.guided.correct + 1) % 3]!.feedback);
+    click(`teaching-choice-${model.guided.correct}`); click("teaching-guided-next");
+    expect(q("teaching-studio").dataset.stage).toBe("misconception");
+    expect(props.onDone).not.toHaveBeenCalled();
+  });
+  it("renders the reaction equation ledger and completes its guided check", () => {
+    const segment = generateSparkSegment({ focus: "balance", scenario: "hydrogen-plus-oxygen-to-water", gradeBand: "912" }, { segmentId: "web-reaction" })!;
+    expect(getTeachingStudioForKind("reaction_ledger")).toBeTruthy();
+    const model = segment.model as unknown as SparkModel<ReactionState>;
+    const { props } = render({ segment, interestSlug: undefined });
+    expect(q("science-ledger").querySelectorAll("tbody tr")).toHaveLength(model.beats[0]!.state.derived.display.ledger.length);
+    expect(q("spark-reactions").textContent).toContain("2H2 + O2 → 2H2O");
+    click("teaching-skip"); click(`teaching-choice-${(model.guided.correct + 1) % 3}`);
+    expect(q("teaching-guided-next").disabled).toBe(true);
+    click(`teaching-choice-${model.guided.correct}`); click("teaching-guided-next");
+    expect(q("teaching-studio").dataset.stage).toBe("misconception");
+    expect(props.onDone).not.toHaveBeenCalled();
+  });
   it("models before choices, walks every stage, and only completes on Done", () => {
     const { props, model } = render();
     expect(q("spark-fair-test")).toBeTruthy();

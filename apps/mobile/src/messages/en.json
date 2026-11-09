@@ -1096,7 +1096,17 @@
           "dataSet": "Data set",
           "missingReading": "Missing reading",
           "meanGraph": "Comparison of averages",
-          "outlierRule": "Flag a reading farther than twice the median absolute deviation from the median; keep it recorded for review."
+          "outlierRule": "Flag a reading farther than twice the median absolute deviation from the median; keep it recorded for review.",
+          "givenRecord": "Given record",
+          "computedRecord": "Computed results",
+          "quantityLedger": "Quantity ledger",
+          "recordLabel": "Quantity",
+          "beforeSide": "Before / reactants",
+          "afterSide": "After / products",
+          "atomModel": "Simplified atom model",
+          "particleModel": "Simplified particle model",
+          "notToScale": "This model is not drawn to scale.",
+          "nucleusCounts": "Nucleus: {protons} protons, {neutrons} neutrons."
         },
         "chrono": {},
         "atlas": {},

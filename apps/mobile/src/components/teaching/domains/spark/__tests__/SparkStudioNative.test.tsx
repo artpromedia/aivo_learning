@@ -4,9 +4,34 @@ import { generateSparkSegment } from "../../../../../../../../packages/lesson-sh
 import { getTeachingStudioForKind } from "../../registry";
 import type { SparkModel } from "../FairTestViewNative";
 import type { MeasurementState } from "../MeasurementViewNative";
+import type { MatterState } from "../MatterViewNative";
+import type { ReactionState } from "../ReactionViewNative";
 
 jest.mock("@mobile/speak", () => ({ speak: jest.fn() }));
 describe("SparkStudioNative registry", () => {
+  it("renders engine particle points and completes the matter guided check", () => {
+    const teaching = generateSparkSegment({ focus: "particle_model", scenario: "water-ice-liquid-and-vapor", gradeBand: "68" }, { segmentId: "native-matter" })!;
+    expect(getTeachingStudioForKind("particle_matter")).toBeTruthy();
+    const model = teaching.model as unknown as SparkModel<MatterState>;
+    const { getByTestId, getAllByTestId, props } = setup({ segment: teaching, interestSlug: undefined });
+    expect(getAllByTestId("matter-particle")).toHaveLength(model.beats[0]!.state.derived.display.points.length);
+    fireEvent.press(getByTestId("teaching-skip"));
+    fireEvent.press(getByTestId(`teaching-choice-${(model.guided.correct + 1) % 3}`));
+    expect(getByTestId("teaching-hint")).toBeTruthy();
+    fireEvent.press(getByTestId(`teaching-choice-${model.guided.correct}`)); fireEvent.press(getByTestId("teaching-guided-next"));
+    expect(getByTestId("teaching-studio-misconception")).toBeTruthy(); expect(props.onDone).not.toHaveBeenCalled();
+  });
+  it("renders an equation ledger and completes the reaction guided check", () => {
+    const teaching = generateSparkSegment({ focus: "balance", scenario: "hydrogen-plus-oxygen-to-water", gradeBand: "912" }, { segmentId: "native-reaction" })!;
+    expect(getTeachingStudioForKind("reaction_ledger")).toBeTruthy();
+    const model = teaching.model as unknown as SparkModel<ReactionState>;
+    const { getByTestId, getByText, props } = setup({ segment: teaching, interestSlug: undefined });
+    expect(getByTestId("science-ledger")).toBeTruthy(); expect(getByText(/2H2 \+ O2 → 2H2O/)).toBeTruthy();
+    fireEvent.press(getByTestId("teaching-skip"));
+    fireEvent.press(getByTestId(`teaching-choice-${(model.guided.correct + 1) % 3}`)); expect(getByTestId("teaching-hint")).toBeTruthy();
+    fireEvent.press(getByTestId(`teaching-choice-${model.guided.correct}`)); fireEvent.press(getByTestId("teaching-guided-next"));
+    expect(getByTestId("teaching-studio-misconception")).toBeTruthy(); expect(props.onDone).not.toHaveBeenCalled();
+  });
   const segment = () => generateSparkSegment({ focus: "variables", scenario: "ramp-car", gradeBand: "35" }, { segmentId: "native-spark" })!;
   function setup(extra = {}) {
     const teaching = segment();

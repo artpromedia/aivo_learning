@@ -1096,7 +1096,17 @@
           "dataSet": "자료 묶음",
           "missingReading": "누락된 측정값",
           "meanGraph": "평균값 비교",
-          "outlierRule": "중앙값에서 중앙 절대 편차의 두 배보다 멀리 있는 값을 표시하고 검토를 위해 기록을 남기세요."
+          "outlierRule": "중앙값에서 중앙 절대 편차의 두 배보다 멀리 있는 값을 표시하고 검토를 위해 기록을 남기세요.",
+          "givenRecord": "주어진 기록",
+          "computedRecord": "계산한 결과",
+          "quantityLedger": "양의 수지표",
+          "recordLabel": "물리량",
+          "beforeSide": "변화 전 / 반응물",
+          "afterSide": "변화 후 / 생성물",
+          "atomModel": "단순화한 원자 모형",
+          "particleModel": "단순화한 입자 모형",
+          "notToScale": "이 모형은 실제 크기 비율로 그리지 않았습니다.",
+          "nucleusCounts": "원자핵: 양성자 {protons}개, 중성자 {neutrons}개."
         },
         "chrono": {},
         "atlas": {},

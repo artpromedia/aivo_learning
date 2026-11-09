@@ -1096,7 +1096,17 @@
           "dataSet": "数据组",
           "missingReading": "缺失的读数",
           "meanGraph": "平均值比较",
-          "outlierRule": "标出与中位数的距离超过中位绝对偏差两倍的读数，并保留记录以供检查。"
+          "outlierRule": "标出与中位数的距离超过中位绝对偏差两倍的读数，并保留记录以供检查。",
+          "givenRecord": "给定记录",
+          "computedRecord": "计算结果",
+          "quantityLedger": "数量收支表",
+          "recordLabel": "物理量",
+          "beforeSide": "变化前／反应物",
+          "afterSide": "变化后／生成物",
+          "atomModel": "简化的原子模型",
+          "particleModel": "简化的粒子模型",
+          "notToScale": "本模型未按实际比例绘制。",
+          "nucleusCounts": "原子核：{protons}个质子，{neutrons}个中子。"
         },
         "chrono": {},
         "atlas": {},

@@ -3700,7 +3700,17 @@
           "dataSet": "データの組",
           "missingReading": "欠けている測定値",
           "meanGraph": "平均値の比較",
-          "outlierRule": "中央値からの距離が中央絶対偏差の2倍を超える値に印を付け、確認のため記録を残します。"
+          "outlierRule": "中央値からの距離が中央絶対偏差の2倍を超える値に印を付け、確認のため記録を残します。",
+          "givenRecord": "与えられた記録",
+          "computedRecord": "計算した結果",
+          "quantityLedger": "量の収支表",
+          "recordLabel": "量",
+          "beforeSide": "変化前・反応物",
+          "afterSide": "変化後・生成物",
+          "atomModel": "簡略化した原子モデル",
+          "particleModel": "簡略化した粒子モデル",
+          "notToScale": "このモデルは実際の縮尺では描かれていません。",
+          "nucleusCounts": "原子核：陽子{protons}個、中性子{neutrons}個。"
         },
         "chrono": {},
         "atlas": {},

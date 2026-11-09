@@ -189,9 +189,11 @@ export function generateMeasurementModel(spec: MeasurementSpec, scenario: string
   const ask = MEASUREMENT_FOCUS_ASK[spec.focus], copy = (v: string) => sparkCopy(v, spec.gradeBand);
   const table = { ...state, view: state.view === "table" || state.view === "graph" ? "instrument" as const : "table" as const };
   const type = ["mean", "range", "outlier", "graph"].includes(spec.focus) ? "outlier_keep_silently" : spec.focus === "precision" ? "more_digits_more_accurate" : "tick_is_one_unit";
-  const claim = { type, params: {} } as MeasurementModel["misconception"]["claim"], holds = measurementClaim(state, claim);
+  const claimState = type === "tick_is_one_unit" && d.minorStep === 1 ? measurementScenario({ focus: "read_cylinder", scenario: "water-volume-in-a-cylinder", gradeBand: spec.gradeBand }, "water-volume-in-a-cylinder") : state;
+  const claimDerived = claimState.derived;
+  const claim = { type, params: {} } as MeasurementModel["misconception"]["claim"], holds = measurementClaim(claimState, claim);
   const claimText = type === "outlier_keep_silently" ? "An unusual reading can be kept without recording any concern." : type === "more_digits_more_accurate" ? "Writing extra digits makes the measurement more accurate." : "Each small space is exactly one unit.";
-  const explanation = type === "outlier_keep_silently" ? `The readings ${state.datasets[0]!.values.join(", ")} ${state.unit} must remain recorded; flag unusual values and investigate rather than hiding the concern.` : type === "more_digits_more_accurate" ? `The smallest space is ${d.tickReading}; extra digits do not add information to this scale.` : `A ${state.instrument.majorStep} ${state.instrument.unit} interval has ${state.instrument.minorPerMajor} spaces, so each represents ${d.tickReading}.`;
+  const explanation = type === "outlier_keep_silently" ? `The readings ${state.datasets[0]!.values.join(", ")} ${state.unit} must remain recorded; flag unusual values and investigate rather than hiding the concern.` : type === "more_digits_more_accurate" ? `The smallest space is ${d.tickReading}; extra digits do not add information to this scale.` : `A ${claimState.instrument.majorStep} ${claimState.instrument.unit} interval has ${claimState.instrument.minorPerMajor} spaces, so each represents ${claimDerived.tickReading}, not one whole unit.`;
   return measurementModelSchema.parse({
     kind: "measurement_lab", family: "S02", focus: spec.focus, construct: spec.gradeBand === "prek2" ? "Look at the marks. Count equal spaces and keep the unit." : "Read the scale, keep the unit, and check the evidence.",
     beats: [
@@ -201,10 +203,10 @@ export function generateMeasurementModel(spec: MeasurementSpec, scenario: string
       { id: "record", state, caption: copy(spec.gradeBand === "prek2" ? `Record ${measurementAnswer(state, ask)}. Count spaces from the start, not all the tick lines.` : `Record ${measurementAnswer(state, ask)} with its unit or tool name. Extra digits do not make a scale more accurate.`) },
     ],
     guided: measurementTask(state, ask, segmentId, "guided"),
-    misconception: { id: "scale-claim", prompt: `Claim: ${claimText} Do you agree?`, state, claim, claimHolds: holds,
+    misconception: { id: "scale-claim", prompt: `Claim: ${claimText} Do you agree?`, state: claimState, claim, claimHolds: holds,
       feedbackYes: copy(`You agreed. ${holds ? "The scale supports that claim" : "The scale does not support that claim"}: ${explanation}`),
       feedbackNo: copy(`You disagreed. ${holds ? "Check the equal spaces again" : "That rejects the unsupported claim"}: ${explanation}`),
-      reteach: [{ id: "alternate-record", state: table, caption: copy(explanation), why: "A second representation lets us check the reading without relying on the original drawing." }],
+      reteach: [{ id: "alternate-record", state: { ...claimState, view: table.view }, caption: copy(explanation), why: "A second representation lets us check the reading without relying on the original drawing." }],
       fresh: measurementTask(fresh, ask, segmentId, "fresh") },
     themes: [{ variant: "plain", label: "Plain version", nouns: {} }],
   });

@@ -20,6 +20,7 @@ export const fairTestStateSchema = z.object({
   source: z.enum(["simulated", "sample", "learner"]), unit: z.enum(["cm", "mL", "°C", "s", "swings"]), outcome: text,
   setups: z.tuple([z.object({ name: text, factors: z.record(text), trials: z.array(z.number().finite()).min(1).max(10) }).strict(), z.object({ name: text, factors: z.record(text), trials: z.array(z.number().finite()).min(1).max(10) }).strict()]),
   targetFactor: text,
+  factorInfo: z.record(z.object({ nounPhrase: text }).strict()),
   statements: z.array(z.object({ text, type: z.enum(["observation", "inference"]) }).strict()).min(1),
   claimText: text, evidence: z.array(z.object({ text, relevant: z.boolean(), supports: z.boolean() }).strict()).min(1),
   criteria: z.array(z.object({ name: text, limit: z.number().finite(), direction: z.enum(["at_most", "at_least"]), values: z.tuple([z.number().finite(), z.number().finite()]), unit: text }).strict()),
@@ -61,7 +62,7 @@ export function fairTestAnswer(s: FairTestState, ask: FairTestAsk): string {
     case "which_supports": return d.supports ? "The evidence supports the claim" : "The evidence does not support the claim";
     case "best_design": return d.qualifyingDesigns.join(" and ") || "Neither design meets every limit";
     case "which_is_observation": return s.statements.find(x => x.type === "observation")?.text ?? "No observation is recorded";
-    case "testable_question": return `Does changing ${s.targetFactor.toLowerCase()} change ${s.outcome.toLowerCase()}?`;
+    case "testable_question": return `Does changing ${s.factorInfo[s.targetFactor]!.nounPhrase} change ${s.outcome.toLowerCase()}?`;
   }
 }
 export function fairTestClaim(s: FairTestState, claim: { type: typeof FAIR_TEST_CLAIMS[number]; params: Record<string, number | string> }): boolean {
@@ -82,14 +83,14 @@ export interface FairTestSpec { focus: typeof FAIR_TEST_FOCUSES[number]; scenari
 
 const empty: FairTestState["derived"] = { changedFactors: [], factors: [], isFair: false, means: [0, 0], ranges: [0, 0], verdict: "unfair", verdictKey: "unfair", verdictSetup: null, statementLabels: [], supports: false, qualifyingDesigns: [] };
 const SCENARIOS = [
-  { id: "plant-light", title: "Bean plants and light", factor: "Light", a: "Bright", b: "Dim", held: "Water", heldValue: "20 mL", unit: "cm", outcome: "Plant height", trials: [[8, 9, 10], [3, 4, 5]], names: ["Bright-light plants", "Dim-light plants"] },
-  { id: "ramp-car", title: "Toy cars on ramps", factor: "Ramp height", a: "10 cm", b: "20 cm", held: "Toy car", heldValue: "Same car", unit: "cm", outcome: "Distance traveled", trials: [[20, 22, 24], [40, 42, 44]], names: ["Low ramp", "High ramp"] },
-  { id: "towel-water", title: "Paper towels and water", factor: "Towel brand", a: "Brand A", b: "Brand B", held: "Sheet size", heldValue: "10 cm by 10 cm", unit: "mL", outcome: "Water absorbed", trials: [[10, 12, 14], [11, 13, 15]], names: ["Towel A", "Towel B"] },
-  { id: "ice-salt", title: "Ice with and without salt", factor: "Salt", a: "No salt", b: "5 g", held: "Ice mass", heldValue: "20 g", unit: "s", outcome: "Melting time", trials: [[80, 90, 100], [40, 50, 60]], names: ["Plain ice", "Salted ice"] },
-  { id: "pendulum-swings", title: "Pendulum lengths", factor: "String length", a: "20 cm", b: "40 cm", held: "Bob mass", heldValue: "10 g", unit: "swings", outcome: "Swings in 20 seconds", trials: [[20, 21, 22], [14, 15, 16]], names: ["Short pendulum", "Long pendulum"] },
-  { id: "shade-designs", title: "Two shade structures", factor: "Roof design", a: "Flat", b: "Sloped", held: "Air temperature", heldValue: "32 °C", unit: "°C", outcome: "Temperature under the roof", trials: [[28, 29, 30], [23, 24, 25]], names: ["Flat shade", "Sloped shade"] },
-  { id: "shade-fabric", title: "Fabric shade designs", factor: "Roof fabric", a: "Light cloth", b: "Thick cloth", held: "Air temperature", heldValue: "32 °C", unit: "°C", outcome: "Temperature under the roof", trials: [[24, 25, 26], [28, 29, 30]], names: ["Light-cloth shade", "Thick-cloth shade"] },
-  { id: "shade-layers", title: "Shade roof layers", factor: "Roof layers", a: "One layer", b: "Two layers", held: "Air temperature", heldValue: "32 °C", unit: "°C", outcome: "Temperature under the roof", trials: [[23, 24, 25], [22, 23, 24]], names: ["One-layer shade", "Two-layer shade"] },
+  { id: "plant-light", title: "Bean plants and light", factor: "Light", nounPhrase: "light", a: "Bright", b: "Dim", held: "Water", heldNounPhrase: "water", heldValue: "20 mL", unit: "cm", outcome: "Plant height", trials: [[8, 9, 10], [3, 4, 5]], names: ["Bright-light plants", "Dim-light plants"] },
+  { id: "ramp-car", title: "Toy cars on ramps", factor: "Ramp height", nounPhrase: "ramp height", a: "10 cm", b: "20 cm", held: "Toy car", heldNounPhrase: "toy car", heldValue: "Same car", unit: "cm", outcome: "Distance traveled", trials: [[20, 22, 24], [40, 42, 44]], names: ["Low ramp", "High ramp"] },
+  { id: "towel-water", title: "Paper towels and water", factor: "Towel brand", nounPhrase: "towel brand", a: "Brand A", b: "Brand B", held: "Sheet size", heldNounPhrase: "sheet size", heldValue: "10 cm by 10 cm", unit: "mL", outcome: "Water absorbed", trials: [[10, 12, 14], [11, 13, 15]], names: ["Towel A", "Towel B"] },
+  { id: "ice-salt", title: "Ice with and without salt", factor: "Salt", nounPhrase: "salt", a: "No salt", b: "5 g", held: "Ice mass", heldNounPhrase: "ice mass", heldValue: "20 g", unit: "s", outcome: "Melting time", trials: [[80, 90, 100], [40, 50, 60]], names: ["Plain ice", "Salted ice"] },
+  { id: "pendulum-swings", title: "Pendulum lengths", factor: "String length", nounPhrase: "string length", a: "20 cm", b: "40 cm", held: "Bob mass", heldNounPhrase: "bob mass", heldValue: "10 g", unit: "swings", outcome: "Swings in 20 seconds", trials: [[20, 21, 22], [14, 15, 16]], names: ["Short pendulum", "Long pendulum"] },
+  { id: "shade-designs", title: "Two shade structures", factor: "Roof design", nounPhrase: "roof design", a: "Flat", b: "Sloped", held: "Air temperature", heldNounPhrase: "air temperature", heldValue: "32 °C", unit: "°C", outcome: "Temperature under the roof", trials: [[28, 29, 30], [23, 24, 25]], names: ["Flat shade", "Sloped shade"] },
+  { id: "shade-fabric", title: "Fabric shade designs", factor: "Roof fabric", nounPhrase: "roof fabric", a: "Light cloth", b: "Thick cloth", held: "Air temperature", heldNounPhrase: "air temperature", heldValue: "32 °C", unit: "°C", outcome: "Temperature under the roof", trials: [[24, 25, 26], [28, 29, 30]], names: ["Light-cloth shade", "Thick-cloth shade"] },
+  { id: "shade-layers", title: "Shade roof layers", factor: "Roof layers", nounPhrase: "roof layers", a: "One layer", b: "Two layers", held: "Air temperature", heldNounPhrase: "air temperature", heldValue: "32 °C", unit: "°C", outcome: "Temperature under the roof", trials: [[23, 24, 25], [22, 23, 24]], names: ["One-layer shade", "Two-layer shade"] },
 ] as const;
 export const FAIR_TEST_SCENARIOS = SCENARIOS.map(s => s.id);
 export function fairTestScenario(id: string, view: FairTestState["view"] = "fair_test", offset = 0, gradeBand: SparkGradeBand = "68"): FairTestState {
@@ -97,6 +98,7 @@ export function fairTestScenario(id: string, view: FairTestState["view"] = "fair
   if (!c) throw new Error("Unknown simulated scenario");
   const trials = c.trials.map(xs => xs.map(n => n + offset));
   const s: FairTestState = { view, gradeBand, scenario: c.id, title: c.title, source: "simulated", unit: c.unit, outcome: c.outcome, targetFactor: c.factor,
+    factorInfo: { [c.factor]: { nounPhrase: c.nounPhrase }, [c.held]: { nounPhrase: c.heldNounPhrase } },
     setups: [{ name: c.names[0], factors: { [c.factor]: c.a, [c.held]: c.heldValue }, trials: trials[0]! }, { name: c.names[1], factors: { [c.factor]: c.b, [c.held]: c.heldValue }, trials: trials[1]! }],
     statements: [{ text: sparkCopy(`${c.names[0]}: ${trials[0]![0]} ${c.unit} in trial 1.`, gradeBand), type: "observation" }, { text: `${c.factor} may explain the difference.`, type: "inference" }],
     claimText: sparkCopy(gradeBand === "prek2" ? `Results for ${c.names[0]} are larger most times in this simulated test.` : `The mean for ${c.names[0]} is higher in this simulated test.`, gradeBand),
@@ -109,8 +111,10 @@ function task(state: FairTestState, ask: FairTestAsk, id: string, segmentId: str
   const answer = fairTestAnswer(state, ask), d = state.derived;
   const [a, b] = state.setups, factor = state.targetFactor;
   const control = Object.keys(a.factors).find(k => k !== factor)!;
+  const factorPhrase = state.factorInfo[factor]!.nounPhrase, controlPhrase = state.factorInfo[control]!.nounPhrase;
+  const changedPhrases = d.changedFactors.map(name => state.factorInfo[name]!.nounPhrase).join(" and ");
   const copy = (v: string) => sparkCopy(v, state.gradeBand);
-  const changed = `${factor} is ${a.factors[factor]} in one setup and ${b.factors[factor]} in the other; ${control} is kept the same.`;
+  const changed = `${factor} is ${a.factors[factor]} in one setup and ${b.factors[factor]} in the other; ${controlPhrase} is kept the same.`;
   const sum = a.trials.reduce((x, y) => x + y, 0);
   const question: Record<FairTestAsk, string> = {
     which_changed: "What did we change between the two setups?", is_fair: "Is this a fair test of just one change?",
@@ -122,25 +126,25 @@ function task(state: FairTestState, ask: FairTestAsk, id: string, segmentId: str
   const candidates: Record<FairTestAsk, { label: string; feedback: string }[]> = {
     which_changed: [
       { label: control, feedback: `${control} is ${a.factors[control]} in both setups, so it was kept the same.` },
-      { label: state.outcome, feedback: `${state.outcome} is what we measured in ${state.unit}; ${factor} is what we changed before measuring.` },
+      { label: state.outcome, feedback: `${state.outcome} is what we measured in ${state.unit}; ${factorPhrase} is what we changed before measuring.` },
     ],
     which_is_observation: [
-      { label: state.statements[1]!.text, feedback: `Explaining the role of ${factor} is a guess about why, not a measurement we recorded.` },
+      { label: state.statements[1]!.text, feedback: `Explaining the role of ${factorPhrase} is a guess about why, not a measurement we recorded.` },
       { label: `Next time ${b.name.toLowerCase()} will give ${b.trials[1]} ${state.unit}.`, feedback: `${b.trials[1]} ${state.unit} was recorded once for ${b.name}, but saying it will happen next time is a prediction.` },
     ],
     testable_question: [
       { label: "Which setup looks better?", feedback: `Looks better is a preference; it gives no measurement of ${state.outcome.toLowerCase()} to compare.` },
-      { label: `What happens if both ${factor.toLowerCase()} and ${control.toLowerCase()} change?`, feedback: `Changing ${factor} and ${control} together prevents us from telling which change affected ${state.outcome.toLowerCase()}.` },
+      { label: `What happens if both ${factorPhrase} and ${controlPhrase} change?`, feedback: `Changing ${factorPhrase} and ${controlPhrase} together prevents us from telling which change affected ${state.outcome.toLowerCase()}.` },
     ],
     is_fair: [
-      { label: "A fair comparison", feedback: `${d.changedFactors.join(" and ")} differ, so we cannot isolate just ${factor}.` },
-      { label: "Not a fair comparison", feedback: `Only ${factor} differs here; ${control} stays at ${a.factors[control]}.` },
+      { label: "A fair comparison", feedback: `The settings for ${changedPhrases} differ, so we cannot isolate just ${factorPhrase}.` },
+      { label: "Not a fair comparison", feedback: `Only ${factorPhrase} differs here; ${controlPhrase} stays at ${a.factors[control]}.` },
       { label: `Fair because ${a.name} has the larger result`, feedback: `A result of ${a.trials[0]} ${state.unit} does not decide fairness; matching the other conditions does.` },
     ],
     verdict: [
       ...state.setups.map(s => ({ label: `${state.gradeBand === "prek2" ? "Larger most times" : "Higher mean"}: ${s.name}`, feedback: `${s.name} cannot be chosen from one result of ${s.trials[0]} ${state.unit}; compare both complete rows and their spread.` })),
       { label: "The results are inconclusive", feedback: `The gap is ${Math.abs(d.means[0] - d.means[1])} ${state.unit}, larger than the spread of ${Math.max(...d.ranges)} ${state.unit}, so the rows are separated.` },
-      { label: "The test is unfair", feedback: `${control} is ${a.factors[control]} in both setups; only ${factor} changes, so these conditions are fair.` },
+      { label: "The test is unfair", feedback: `${control} is ${a.factors[control]} in both setups; only ${factorPhrase} changes, so these conditions are fair.` },
     ],
     mean_of: [
       { label: `${sum.toFixed(1)} ${state.unit}`, feedback: `${sum} ${state.unit} is the sum of ${a.trials.length} results, not their mean.` },
@@ -162,13 +166,13 @@ function task(state: FairTestState, ask: FairTestAsk, id: string, segmentId: str
     }),
   };
   const reasons: Record<FairTestAsk, string> = {
-    which_changed: changed, is_fair: d.isFair ? changed : `${d.changedFactors.join(" and ")} change together, so either could explain the difference.`,
+    which_changed: changed, is_fair: d.isFair ? changed : `The settings for ${changedPhrases} change together, so either could explain the difference.`,
     verdict: `The means are ${d.means.join(" and ")} ${state.unit}; the gap ${Math.abs(d.means[0] - d.means[1])} ${state.unit} is ${d.verdict === "inconclusive" ? "no greater" : "greater"} than the largest spread, ${Math.max(...d.ranges)} ${state.unit}.`,
     mean_of: `Add ${a.trials.join(" + ")} to get ${sum}, then divide by ${a.trials.length} to get ${d.means[0]} ${state.unit}.`,
     which_supports: `Comparing the full rows gives means of ${d.means.join(" and ")} ${state.unit}; this ${d.supports ? "fits" : "contradicts"} the claim about ${a.name}.`,
     best_design: `Checking all ${state.criteria.length} limits leaves ${d.qualifyingDesigns.join(" and ") || "no qualifying design"}.`,
     which_is_observation: `The record names ${a.name}, a measured value of ${a.trials[0]} ${state.unit}, and when we saw it; it does not explain a cause.`,
-    testable_question: `We can set ${factor} to ${a.factors[factor]} or ${b.factors[factor]} and record ${state.outcome.toLowerCase()} in ${state.unit}.`,
+    testable_question: `We can set ${factorPhrase} to ${a.factors[factor]} or ${b.factors[factor]} and record ${state.outcome.toLowerCase()}${state.unit === "swings" ? "." : ` in ${state.unit}.`}`,
   };
   const wrong = candidates[ask].map(c => ({ label: copy(c.label), feedback: copy(c.feedback) })).filter(c => c.label !== answer).slice(0, 2);
   const correct = sparkChoicePosition(segmentId, id);
@@ -193,8 +197,8 @@ export function generateFairTestModel(spec: FairTestSpec, scenario: string, fres
   const notebook = { ...state, view: "notebook" as const };
   const focusCaption: Record<FairTestSpec["focus"], string> = {
     observations: `Read the record: ${state.statements[0]!.text} A possible cause is an inference, not something the ruler measured.`,
-    questions: `A testable question is: does changing ${state.targetFactor.toLowerCase()} change ${state.outcome.toLowerCase()}? The model lets us compare both setups.`,
-    variables: `In the model, change ${state.targetFactor}. Keep ${Object.keys(state.setups[0].factors).filter(k => k !== state.targetFactor).join(" and ")} the same.`,
+    questions: `A testable question is: does changing ${state.factorInfo[state.targetFactor]!.nounPhrase} change ${state.outcome.toLowerCase()}? The model lets us compare both setups.`,
+    variables: `In the model, change ${state.factorInfo[state.targetFactor]!.nounPhrase}. Keep ${Object.keys(state.setups[0].factors).filter(k => k !== state.targetFactor).map(k => state.factorInfo[k]!.nounPhrase).join(" and ")} the same.`,
     reproducibility: `Repeat the simulated test three times. ${state.setups[0].name} varies from ${Math.min(...state.setups[0].trials)} to ${Math.max(...state.setups[0].trials)} ${state.unit}; one trial hides that spread.`,
     models: `${state.claimText} Compare that model claim with both rows of data. A model must change if its prediction does not fit.`,
     evidence: `Claim: ${state.claimText} Use both sets of measurements as evidence, not just the trial that fits the claim.`,

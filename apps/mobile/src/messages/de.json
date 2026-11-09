@@ -1096,7 +1096,17 @@
           "dataSet": "Datenreihe",
           "missingReading": "Fehlender Messwert",
           "meanGraph": "Vergleich der Durchschnittswerte",
-          "outlierRule": "Markiere Werte, deren Abstand vom Median größer als die doppelte mediane absolute Abweichung ist; bewahre sie zur Prüfung auf."
+          "outlierRule": "Markiere Werte, deren Abstand vom Median größer als die doppelte mediane absolute Abweichung ist; bewahre sie zur Prüfung auf.",
+          "givenRecord": "Gegebene Aufzeichnung",
+          "computedRecord": "Berechnete Ergebnisse",
+          "quantityLedger": "Mengenbilanz",
+          "recordLabel": "Größe",
+          "beforeSide": "Vorher / Ausgangsstoffe",
+          "afterSide": "Nachher / Produkte",
+          "atomModel": "Vereinfachtes Atommodell",
+          "particleModel": "Vereinfachtes Teilchenmodell",
+          "notToScale": "Dieses Modell ist nicht maßstabsgetreu gezeichnet.",
+          "nucleusCounts": "Kern: {protons} Protonen, {neutrons} Neutronen."
         },
         "chrono": {},
         "atlas": {},
