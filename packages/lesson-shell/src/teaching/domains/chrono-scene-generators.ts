@@ -12,7 +12,7 @@ import { CHRONO_CIVIC_TOPICS } from "./chrono-civic-topics.js";
 import { generateChronoEconomicModel } from "./chrono-economic-choice.js";
 import { CHRONO_ECONOMIC_TOPICS } from "./chrono-economic-topics.js";
 
-export interface ChronoSceneOptions { segmentId: string; avoid?: ReadonlySet<string> }
+export interface ChronoSceneOptions { segmentId: string; avoid?: ReadonlySet<string>; gradeBand?: string }
 
 export function chronoSceneSegment(model: ReturnType<typeof generateChronoSourceModel> | ReturnType<typeof generateChronoMapModel> | ReturnType<typeof generateChronoCauseModel> | ReturnType<typeof generateChronoClaimModel> | ReturnType<typeof generateChronoCivicModel> | ReturnType<typeof generateChronoEconomicModel>, options: ChronoSceneOptions) {
   const strings: string[] = [];
@@ -36,14 +36,14 @@ export function chronoSceneSegment(model: ReturnType<typeof generateChronoSource
 
 export function generateChronoSourceTopic(canonicalSkillId: string, options: ChronoSceneOptions) {
   const history = CHRONO_HISTORY_TOPICS[canonicalSkillId];
-  if (history?.kind === "chrono-source-inquiry") return chronoSceneSegment(generateChronoSourceModel(chronoSourceQuestions(canonicalSkillId, history.example)), options);
+  if (history?.kind === "chrono-source-inquiry") return chronoSceneSegment(generateChronoSourceModel(chronoSourceQuestions(canonicalSkillId, history.example, options.gradeBand)), options);
   const topic = CHRONO_INQUIRY_TOPICS[canonicalSkillId];
-  return topic ? chronoSceneSegment(generateChronoSourceModel(chronoSourceQuestions(canonicalSkillId, topic.example)), options) : null;
+  return topic ? chronoSceneSegment(generateChronoSourceModel(chronoSourceQuestions(canonicalSkillId, topic.example, options.gradeBand)), options) : null;
 }
 
 export function generateChronoCauseTopic(canonicalSkillId: string, options: ChronoSceneOptions) {
   const topic = CHRONO_HISTORY_TOPICS[canonicalSkillId];
-  return topic?.kind === "chrono-cause-consequence" ? chronoSceneSegment(generateChronoCauseModel(topic.example), options) : null;
+  return topic?.kind === "chrono-cause-consequence" ? chronoSceneSegment(generateChronoCauseModel({ ...topic.example, languageStyle: options.gradeBand && ["PRE_K", "K", "1", "2"].includes(options.gradeBand) ? "early" : topic.example.languageStyle }), options) : null;
 }
 
 export function generateChronoClaimTopic(canonicalSkillId: string, options: ChronoSceneOptions) {

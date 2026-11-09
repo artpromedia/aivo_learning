@@ -25,6 +25,9 @@ describe("chrono learner copy and construct-specific tasks", () => {
       expect(copyStrings(model)).not.toContain("Community");
       expect(model.misconception.claim, row.canonicalSkillId).toMatch(/^Someone says: .+Is that right\?$/);
       expect(model.misconception.explanation.length).toBeGreaterThan(40);
+      if (["PRE_K", "K", "1", "2"].includes(row.gradeBand) && ["chrono-source-inquiry", "chrono-cause-consequence"].includes(model.kind)) {
+        for (const task of [model.guided, model.fresh]) expect(task.prompt).not.toMatch(/Transfer the evidence check|claim-limit check|explained contribution|shaped the choices|explanatory link/);
+      }
       if (model.kind === "chrono-timeline" && ["K", "1", "2"].includes(row.gradeBand)) {
         expect(model.guided.prompt).toContain("which happened first?");
         for (const task of [model.guided, model.fresh]) {

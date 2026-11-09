@@ -97,7 +97,7 @@ export const chronoCauseModelSchema = z.object({
   if (model.fresh.state.events.some((event) => labels.has(event.label))) ctx.addIssue({ code: "custom", message: "Fresh events must differ from model events" });
 });
 export type ChronoCauseModel = z.infer<typeof chronoCauseModelSchema>;
-export interface ChronoCauseExample { construct: string; demo: ChronoCauseState; guided: ChronoCauseState; fresh: ChronoCauseState; guidedLink: number; freshLink: number; guidedAction?: ChronoCauseTask["action"]; freshAction?: ChronoCauseTask["action"] }
+export interface ChronoCauseExample { construct: string; demo: ChronoCauseState; guided: ChronoCauseState; fresh: ChronoCauseState; guidedLink: number; freshLink: number; guidedAction?: ChronoCauseTask["action"]; freshAction?: ChronoCauseTask["action"]; languageStyle?: "early" | "standard" }
 
 export function generateChronoCauseModel(example: ChronoCauseExample): ChronoCauseModel {
   const demo = chronoCauseStateSchema.parse(example.demo);
@@ -105,7 +105,8 @@ export function generateChronoCauseModel(example: ChronoCauseExample): ChronoCau
   const sequenceIndex = demo.links.findIndex((link) => link.relation === "sequence-only");
   if (causalIndex < 0 || sequenceIndex < 0) throw new Error("Cause models need both a causal link and a sequence-only contrast");
   const taskFor = (id: string, state: ChronoCauseState, linkIndex: number, action: ChronoCauseTask["action"] = "classify-connection") => ({
-    id, action, prompt: action === "choose-cause" ? `In “${example.construct}”, which event has an explained contribution to “${state.events.find((event) => event.id === state.links[linkIndex]!.to)!.label}”? Use a reason in the account, not just an earlier date.`
+    id, action, prompt: example.languageStyle === "early" ? `In “${example.construct}”, ${action === "trace-effect" ? `what happened because of “${state.events.find((event) => event.id === state.links[linkIndex]!.from)!.label}”?` : `what helped “${state.events.find((event) => event.id === state.links[linkIndex]!.to)!.label}” happen?`} Look for the story's reason, not just what came first.`
+      : action === "choose-cause" ? `In “${example.construct}”, which event has an explained contribution to “${state.events.find((event) => event.id === state.links[linkIndex]!.to)!.label}”? Use a reason in the account, not just an earlier date.`
       : action === "trace-effect" ? `Continue the chain for “${example.construct}”: what change does “${state.events.find((event) => event.id === state.links[linkIndex]!.from)!.label}” help bring about? Check the explanatory link.`
       : action === "choose-condition" ? `For “${example.construct}”, which earlier condition shaped the choices around “${state.events.find((event) => event.id === state.links[linkIndex]!.to)!.label}”, rather than being just the immediate trigger or the outcome?`
       : `For “${example.construct}”, examine “${state.events.find((event) => event.id === state.links[linkIndex]!.from)!.label}” and “${state.events.find((event) => event.id === state.links[linkIndex]!.to)!.label}”. Does the account explain a contribution, or only their time order?`,

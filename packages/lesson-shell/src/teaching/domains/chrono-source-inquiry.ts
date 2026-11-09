@@ -120,20 +120,22 @@ export interface ChronoSourceExample {
   freshStatement: ChronoSourceClass;
   guidedAction?: ChronoSourceAction;
   freshAction?: ChronoSourceAction;
+  languageStyle?: "early" | "standard";
 }
 
 export function generateChronoSourceModel(example: ChronoSourceExample): ChronoSourceModel {
   const state = chronoSourceStateSchema.parse(example.demo);
   const facts = chronoSourceFacts(state);
   const task = (id: string, input: ChronoSourceState, target: ChronoSourceClass, action: ChronoSourceAction = "classify-statement") => ({
-    id, prompt: action === "choose-support" ? `Transfer the evidence check from “${example.demo.question}” to “${input.sources[0]!.title}”. Which exact source detail could support a claim, rather than merely repeat an interpretation?`
+    id, prompt: example.languageStyle === "early" ? `Read “${input.sources[0]!.title}”. ${input.question} ${action === "choose-support" ? "Which detail is actually in this story?" : action === "identify-limit" ? "Which thing does this story not tell us?" : action === "choose-follow-up" ? "What could we ask next to learn a missing detail?" : action === "read-provenance" ? "Who made this story? Check the name beside it." : "Is the sentence something the story says, an idea about it, or something it does not tell us?"}`
+      : action === "choose-support" ? `Transfer the evidence check from “${example.demo.question}” to “${input.sources[0]!.title}”. Which exact source detail could support a claim, rather than merely repeat an interpretation?`
       : action === "identify-limit" ? `Apply the claim-limit check from “${example.demo.question}” to “${input.sources[0]!.title}”. Which missing information prevents a wider conclusion?`
       : action === "choose-follow-up" ? `Use the inquiry move from “${example.demo.question}” with “${input.sources[0]!.title}”. Which gap should a follow-up question and further source address?`
       : action === "read-provenance" ? `For the source-identification work in “${example.demo.question}”, inspect “${input.sources[0]!.title}”. Who made this practice account, rather than merely appearing in its story?`
       : `${example.demo.question} Try the same evidence-versus-interpretation check with “${input.sources[0]!.title}”: where does this statement belong?`,
     action, state: { ...input, view: "source" as const },
     statement: target === "observation" ? input.detail.quote : target === "interpretation" ? input.interpretation : input.unknown,
-    hints: ["Look for the exact words in the original source.", "An idea can be reasonable without being a quotation. A missing detail stays unknown."] as [string, string],
+    hints: example.languageStyle === "early" ? ["Look at the words that are really there.", "If the story does not tell us, we can say we do not know yet."] as [string, string] : ["Look for the exact words in the original source.", "An idea can be reasonable without being a quotation. A missing detail stays unknown."] as [string, string],
   });
   return chronoSourceModelSchema.parse({
     kind: "chrono-source-inquiry", construct: example.construct,

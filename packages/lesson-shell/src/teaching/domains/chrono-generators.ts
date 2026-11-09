@@ -92,8 +92,8 @@ function scoredContent(lesson: Lesson): ReadonlySet<string> {
 
 export function generateChronoTopicSegment(row: ChronoTopicRow, options: ChronoSceneOptions) {
   if (row.status === "unresolved") return null;
-  if (row.kind === "chrono-source-inquiry") return generateChronoSourceTopic(row.canonicalSkillId, options);
-  if (row.kind === "chrono-cause-consequence") return generateChronoCauseTopic(row.canonicalSkillId, options);
+  if (row.kind === "chrono-source-inquiry") return generateChronoSourceTopic(row.canonicalSkillId, { ...options, gradeBand: row.gradeBand });
+  if (row.kind === "chrono-cause-consequence") return generateChronoCauseTopic(row.canonicalSkillId, { ...options, gradeBand: row.gradeBand });
   if (row.kind === "chrono-claim-check") return generateChronoClaimTopic(row.canonicalSkillId, options);
   if (row.kind === "chrono-civic-process") return generateChronoCivicTopic(row.canonicalSkillId, options);
   if (row.kind === "chrono-economic-choice") return generateChronoEconomicTopic(row.canonicalSkillId, options);
