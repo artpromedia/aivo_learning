@@ -13,6 +13,8 @@ import { UnitCircleScene } from "./unit_circle";
 import { VectorPlaneScene } from "./vector_plane";
 import { MatrixGridScene } from "./matrix_grid";
 import { RateOfChangeScene } from "./rate_of_change";
+import { LogicGraphScene } from "./logic_graph";
+import { FinanceLedgerScene } from "./finance_ledger";
 
 export const BATCH_TWO_SCENES: Record<BatchTwoSceneKind, React.ComponentType<Omit<BatchTwoSceneProps, "kind">>> = {
   ratio_table: RatioTableScene,
@@ -28,4 +30,6 @@ export const BATCH_TWO_SCENES: Record<BatchTwoSceneKind, React.ComponentType<Omi
   vector_plane: VectorPlaneScene,
   matrix_grid: MatrixGridScene,
   rate_of_change: RateOfChangeScene,
+  logic_graph: LogicGraphScene,
+  finance_ledger: FinanceLedgerScene,
 };

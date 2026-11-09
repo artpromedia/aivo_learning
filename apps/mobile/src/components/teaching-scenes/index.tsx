@@ -13,6 +13,8 @@ import { UnitCircleSceneNative } from "./unit_circle";
 import { VectorPlaneSceneNative } from "./vector_plane";
 import { MatrixGridSceneNative } from "./matrix_grid";
 import { RateOfChangeSceneNative } from "./rate_of_change";
+import { LogicGraphSceneNative } from "./logic_graph";
+import { FinanceLedgerSceneNative } from "./finance_ledger";
 
 export const BATCH_TWO_NATIVE_SCENES: Record<BatchTwoSceneKind, React.ComponentType<BatchTwoNativeSceneProps>> = {
   ratio_table: RatioTableSceneNative,
@@ -28,4 +30,6 @@ export const BATCH_TWO_NATIVE_SCENES: Record<BatchTwoSceneKind, React.ComponentT
   vector_plane: VectorPlaneSceneNative,
   matrix_grid: MatrixGridSceneNative,
   rate_of_change: RateOfChangeSceneNative,
+  logic_graph: LogicGraphSceneNative,
+  finance_ledger: FinanceLedgerSceneNative,
 };

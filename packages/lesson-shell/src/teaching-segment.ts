@@ -78,6 +78,8 @@ export const TEACHING_MODEL_KINDS = [
   "vector_plane",
   "matrix_grid",
   "rate_of_change",
+  "logic_graph",
+  "finance_ledger",
 ] as const;
 export type TeachingModelKind = (typeof TEACHING_MODEL_KINDS)[number];
 
@@ -556,6 +558,16 @@ const batchTwoNumberSchema = z.number().finite().min(-10000).max(10000);
 const batchTwoVectorSchema = z.array(batchTwoNumberSchema).min(1).max(20);
 const batchTwoMatrixSchema = z.array(z.array(batchTwoNumberSchema).min(1).max(8)).min(1).max(8);
 const batchTwoPointsSchema = z.array(z.tuple([batchTwoNumberSchema, batchTwoNumberSchema])).min(1).max(12);
+const specialIntegerSchema = z.number().int().min(-1_000_000_000).max(1_000_000_000);
+const specialDetailSchema = z.object({
+  focus: z.string().min(1).max(40),
+  values: z.array(specialIntegerSchema).max(40),
+  text: z.array(z.string().max(80)).max(20),
+  nodes: z.array(z.string().max(8)).max(8),
+  edges: z.array(z.tuple([z.string().max(8), z.string().max(8), batchTwoNumberSchema])).max(24),
+  flags: z.array(z.boolean()).max(8),
+  claim: z.string().max(40).optional(),
+}).strict();
 const batchTwoStateSchema = z.object({
   focus: z.string().min(1).max(40),
   view: z.string().min(1).max(40).optional(),
@@ -589,6 +601,8 @@ const batchTwoStateSchema = z.object({
   inner: batchTwoVectorSchema.optional(),
   n: z.number().int().min(1).max(100).optional(),
   r: z.number().int().min(0).max(100).optional(),
+  logic: specialDetailSchema.optional(),
+  finance: specialDetailSchema.optional(),
 }).strict();
 
 const BATCH_TWO_FOCUSES: Record<string, readonly string[]> = {
@@ -605,12 +619,20 @@ const BATCH_TWO_FOCUSES: Record<string, readonly string[]> = {
   vector_plane: ["add", "conjugate", "magnitude", "multiply_i", "scale", "subtract"],
   matrix_grid: ["determinant", "multiply", "scale", "system", "table", "transform"],
   rate_of_change: ["antiderivative", "continuity", "definite", "derivative_rule", "extrema", "limit", "riemann", "secant", "tangent"],
+  logic_graph: ["venn_sets", "conditional", "truth_table", "recursion_trace", "shortest_path", "pattern_vs_proof"],
+  finance_ledger: ["make_change", "budget", "discount_tax", "simple_interest", "compound_interest", "loan_total", "inflation", "insurance_ev"],
 };
 
 function batchTwoStateSchemaFor(kind: string) {
   return batchTwoStateSchema.superRefine((state, ctx) => {
     if (!BATCH_TWO_FOCUSES[kind]?.includes(state.focus)) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: `${kind} focus is not supported` });
+    }
+    if (kind === "logic_graph" && state.logic?.focus !== state.focus) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "logic graph state must match its focus" });
+    }
+    if (kind === "finance_ledger" && state.finance?.focus !== state.focus) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "finance ledger state must match its focus" });
     }
   });
 }
@@ -1029,6 +1051,125 @@ export function areaModelClaimHolds(s: AreaModelState): boolean {
 }
 
 export type BatchTwoState = z.infer<typeof batchTwoStateSchema>;
+type SpecialDetail = z.infer<typeof specialDetailSchema>;
+
+function roundedRatio(numerator: bigint, denominator: bigint): number {
+  return Number((numerator * 2n + denominator) / (denominator * 2n));
+}
+
+function moneyLabel(cents: number): string {
+  return `$${Math.floor(cents / 100).toLocaleString("en-US")}.${String(cents % 100).padStart(2, "0")}`;
+}
+
+export function logicGraphResult(s: SpecialDetail): string {
+  const [first = 0, second = 0, third = 0] = s.values;
+  if (s.focus === "venn_sets") {
+    const common = Array.from({ length: first }, (_, i) => i + 1).filter((n) => n % 2 === 0 && n % 3 === 0);
+    return `{${common.join(", ")}}`;
+  }
+  if (s.focus === "conditional") return `No; ${first} is even but not a multiple of 4.`;
+  if (s.focus === "truth_table") return String(first === 0 || second === 1);
+  if (s.focus === "recursion_trace") return String(first + (third - 1) * second);
+  if (s.focus === "shortest_path") {
+    const distance = new Map<string, number>([[s.nodes[0] ?? "A", 0]]);
+    const previous = new Map<string, string>();
+    const remaining = new Set(s.nodes);
+    while (remaining.size) {
+      const node = [...remaining].sort((a, b) => (distance.get(a) ?? Infinity) - (distance.get(b) ?? Infinity))[0]!;
+      remaining.delete(node);
+      for (const [from, to, weight] of s.edges) {
+        const next = from === node ? to : to === node ? from : null;
+        if (next && remaining.has(next) && (distance.get(next) ?? Infinity) > (distance.get(node) ?? Infinity) + weight) {
+          distance.set(next, (distance.get(node) ?? 0) + weight);
+          previous.set(next, node);
+        }
+      }
+    }
+    const goal = s.nodes.at(-1) ?? "E";
+    const path = [goal];
+    while (previous.has(path[0]!)) path.unshift(previous.get(path[0]!)!);
+    return `${path.join(" → ")} (${distance.get(goal) ?? 0})`;
+  }
+  const counterexample = third;
+  const value = counterexample * counterexample + counterexample + 41;
+  return `No; n = ${counterexample} gives ${value} = 41².`;
+}
+
+export function financeLedgerResult(s: SpecialDetail): number {
+  const [a = 0, b = 0, c = 0, d = 0, e = 0] = s.values;
+  if (s.focus === "make_change") return b - a;
+  if (s.focus === "budget") return a - s.values.slice(2).reduce((sum, n) => sum + n, 0) - b;
+  if (s.focus === "discount_tax") {
+    const discounted = a - roundedRatio(BigInt(a) * BigInt(b), 10000n);
+    return discounted + roundedRatio(BigInt(discounted) * BigInt(c), 10000n);
+  }
+  if (s.focus === "simple_interest") return roundedRatio(BigInt(a) * BigInt(b) * BigInt(c), 10000n);
+  if (s.focus === "loan_total") {
+    const rate = BigInt(b);
+    const count = BigInt(c);
+    const factor = (10000n + rate) ** count;
+    const payment = roundedRatio(BigInt(a) * rate * factor, 10000n * (factor - 10000n ** count));
+    return payment * Number(count);
+  }
+  if (s.focus === "insurance_ev") return roundedRatio(BigInt(a) * BigInt(b), 10000n);
+  const factor = BigInt(10000 + b) ** BigInt(c);
+  const denominator = 10000n ** BigInt(c);
+  const total = roundedRatio(BigInt(a) * factor, denominator);
+  if (s.focus === "compound_interest" || s.focus === "inflation") return total;
+  return total - a;
+}
+
+export function financeLedgerAnswer(s: SpecialDetail): string {
+  const answer = financeLedgerResult(s);
+  const label = s.focus === "make_change" ? "Change" : s.focus === "budget" ? "Left after the savings goal"
+    : s.focus === "discount_tax" ? "Total after tax" : s.focus === "simple_interest" ? "Simple interest"
+      : s.focus === "compound_interest" ? "Compound balance" : s.focus === "loan_total" ? "Total paid"
+        : s.focus === "inflation" ? "Future cost" : "Expected loss";
+  return `${label}: ${moneyLabel(answer)}.`;
+}
+
+function specialClaimHolds(kind: string, s: SpecialDetail): boolean {
+  const [a = 0, b = 0, c = 0] = s.values;
+  if (kind === "logic_graph") {
+    if (s.focus === "venn_sets") {
+      const left = Array.from({ length: a }, (_, i) => i + 1).filter((n) => n % 2 === 0);
+      const right = Array.from({ length: a }, (_, i) => i + 1).filter((n) => n % 3 === 0);
+      return new Set([...left, ...right]).size === left.length + right.length;
+    }
+    if (s.focus === "conditional") return !(a % 2 === 0 && a % 4 !== 0);
+    if (s.focus === "truth_table") return a === 0 && b === 0 && logicGraphResult(s) === "false";
+    if (s.focus === "recursion_trace") return a + c * b === Number(logicGraphResult(s));
+    if (s.focus === "shortest_path") {
+      const firstRoute = (node: string, goal: string, seen: Set<string>): { path: string[]; weight: number } | null => {
+        if (node === goal) return { path: [goal], weight: 0 };
+        for (const [from, to, weight] of s.edges) {
+          const next = from === node ? to : to === node ? from : "";
+          if (!next || seen.has(next)) continue;
+          const rest = firstRoute(next, goal, new Set([...seen, next]));
+          if (rest) return { path: [node, ...rest.path], weight: weight + rest.weight };
+        }
+        return null;
+      };
+      const start = s.nodes[0] ?? "A";
+      const first = firstRoute(start, s.nodes.at(-1) ?? "E", new Set([start]));
+      const shortest = Number(logicGraphResult(s).match(/\((\d+)\)$/)?.[1]);
+      return first !== null && first.weight === shortest;
+    }
+    const value = c * c + c + 41;
+    for (let divisor = 2; divisor * divisor <= value; divisor++) {
+      if (value % divisor === 0) return false;
+    }
+    return true;
+  }
+  if (s.focus === "make_change") return b - a === 240;
+  if (s.focus === "budget") return financeLedgerResult(s) === a - s.values.slice(2).reduce((sum, n) => sum + n, 0);
+  if (s.focus === "discount_tax") return financeLedgerResult(s) === roundedRatio(BigInt(a) * BigInt(10000 - b + c), 10000n);
+  if (s.focus === "simple_interest") return financeLedgerResult(s) === roundedRatio(BigInt(a) * BigInt(b), 10000n);
+  if (s.focus === "compound_interest") return financeLedgerResult(s) === a + roundedRatio(BigInt(a) * BigInt(b) * BigInt(c), 10000n);
+  if (s.focus === "loan_total") return financeLedgerResult(s) === a;
+  if (s.focus === "inflation") return financeLedgerResult(s) === a + roundedRatio(BigInt(a) * BigInt(b) * BigInt(c), 10000n);
+  return s.text[0] === "risk_neutral" && financeLedgerResult(s) >= (s.values[2] ?? 0);
+}
 
 function vector(value: BatchTwoState["a"]): number[] {
   return Array.isArray(value) && typeof value[0] === "number" ? value as number[] : [];
@@ -1449,6 +1590,8 @@ export function batchTwoResult(kind: string, s: BatchTwoState): string {
 
 export function batchTwoClaimHolds(kind: string, s: BatchTwoState): boolean {
   if (!s.claim) return false;
+  if (kind === "logic_graph") return s.logic ? specialClaimHolds(kind, s.logic) : false;
+  if (kind === "finance_ledger") return s.finance ? specialClaimHolds(kind, s.finance) : false;
   if (kind === "ratio_table") return s.claim === "add-ratio" ? s.focus === "table" && s.a === s.b : s.focus === "proportional_graph" && s.claim === "nonorigin";
   if (kind === "expression") return false;
   if (kind === "function_family") return false;
@@ -1495,6 +1638,8 @@ const mathStateSchemas = {
   vector_plane: batchTwoStateSchemaFor("vector_plane"),
   matrix_grid: batchTwoStateSchemaFor("matrix_grid"),
   rate_of_change: batchTwoStateSchemaFor("rate_of_change"),
+  logic_graph: batchTwoStateSchemaFor("logic_graph"),
+  finance_ledger: batchTwoStateSchemaFor("finance_ledger"),
 } as const;
 
 type MathStateFor<K extends keyof typeof mathStateSchemas> = z.infer<(typeof mathStateSchemas)[K]>;
@@ -1582,6 +1727,7 @@ function mathSceneSchemaForKind<K extends keyof typeof mathStateSchemas>(kind: K
     if ([
       "ratio_table", "expression", "function_family", "probability", "transformation", "solid_figure",
       "circle_measure", "right_triangle", "proof_steps", "unit_circle", "vector_plane", "matrix_grid", "rate_of_change",
+      "logic_graph", "finance_ledger",
     ].includes(kind) && m.claimHolds !== batchTwoClaimHolds(kind, m.state as BatchTwoState)) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "claimHolds must match the batch-two engine" });
     }
@@ -1632,6 +1778,8 @@ export const mathSceneModelSchemas = [
   mathSceneSchemaForKind("vector_plane"),
   mathSceneSchemaForKind("matrix_grid"),
   mathSceneSchemaForKind("rate_of_change"),
+  mathSceneSchemaForKind("logic_graph"),
+  mathSceneSchemaForKind("finance_ledger"),
 ] as const;
 export const mathSceneModelSchema: z.ZodType<MathSceneModelFromSchemas> = z.union(
   mathSceneModelSchemas as unknown as [z.ZodTypeAny, z.ZodTypeAny, ...z.ZodTypeAny[]],

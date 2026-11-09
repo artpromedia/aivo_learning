@@ -2,8 +2,9 @@ import { describe, expect, it } from "vitest";
 import { MATH_TOPIC_MAP, normalizeMathSkillId, resolveMathTopic } from "../src/math-topic-map.js";
 
 describe("math topic map resolver", () => {
-  it("includes the supplied 549 topic rows as data", () => {
-    expect(MATH_TOPIC_MAP).toHaveLength(549);
+  it("includes the supplied 549 topic rows and the extra PreK resolver row", () => {
+    expect(MATH_TOPIC_MAP).toHaveLength(550);
+    expect(MATH_TOPIC_MAP.some((row) => row.key === "prek.math.notice-quantity")).toBe(true);
   });
 
   it("normalizes supported CCSS spellings", () => {

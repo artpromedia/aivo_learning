@@ -1,6 +1,6 @@
 import * as React from "react";
 import { fireEvent, render } from "@testing-library/react-native";
-import { getTemplateById, MATH_TOPIC_MAP, topicTeachingSpec, type Step } from "@aivo/lesson-shell";
+import { getTemplateById, MATH_TOPIC_MAP, NOVA_PROPOSED_TOPICS, topicTeachingSpec, type Step } from "@aivo/lesson-shell";
 import { generateTeachingSegment } from "@aivo/lesson-shell/client";
 import { StepActivity, type StepActivityProps } from "../../components/lessonShell";
 import { tutor } from "./band-native-test-utils";
@@ -8,7 +8,19 @@ import { tutor } from "./band-native-test-utils";
 jest.mock("@mobile/crashReport", () => ({ reportError: jest.fn(), reportBoundaryError: jest.fn(), noteScreenContext: jest.fn() }));
 
 const n4 = getTemplateById("nova.comparing-fractions.v1")!.lesson.steps.find((s: Step) => s.id === "n4")!;
-const TOPIC_KINDS = ["count_compare", "shape_attributes", "measurement", "data_display", "pattern", "open_line", "place_value", "tape_diagram", "fraction_ops", "area_model", "ratio_table", "expression", "function_family", "probability", "transformation", "solid_figure", "circle_measure", "right_triangle", "proof_steps", "unit_circle", "vector_plane", "matrix_grid", "rate_of_change"] as const;
+const TOPIC_KINDS = ["count_compare", "shape_attributes", "measurement", "data_display", "pattern", "open_line", "place_value", "tape_diagram", "fraction_ops", "area_model", "ratio_table", "expression", "function_family", "probability", "transformation", "solid_figure", "circle_measure", "right_triangle", "proof_steps", "unit_circle", "vector_plane", "matrix_grid", "rate_of_change", "logic_graph", "finance_ledger"] as const;
+
+function teachingForKind(kind: (typeof TOPIC_KINDS)[number], segmentId: string) {
+  const row = MATH_TOPIC_MAP.find((candidate) => candidate.kind === kind);
+  const proposal = row ? null : NOVA_PROPOSED_TOPICS.find((candidate) => candidate.kind === kind);
+  const spec = row ? topicTeachingSpec(row) : proposal
+    ? { kind: proposal.kind, focus: proposal.focus, ...proposal.spec } as Parameters<typeof generateTeachingSegment>[0]
+    : null;
+  if (!spec) throw new Error(`Missing teaching spec for ${kind}`);
+  const teaching = generateTeachingSegment(spec, { segmentId });
+  if (!teaching || teaching.model.kind === "fraction_area") throw new Error(`Could not generate ${kind} teaching segment`);
+  return teaching;
+}
 
 function renderTeach(overrides: Partial<StepActivityProps> = {}) {
   const props = {
@@ -32,12 +44,7 @@ function renderTeach(overrides: Partial<StepActivityProps> = {}) {
 describe("TeachingStudioNative (teaching-segment/v1)", () => {
   it("renders all ten batch-one topic models in the native studio", () => {
     for (const kind of TOPIC_KINDS) {
-      const row = MATH_TOPIC_MAP.find((candidate) => candidate.kind === kind);
-      if (!row) throw new Error(`Missing topic-map row for ${kind}`);
-      const spec = topicTeachingSpec(row);
-      if (!spec) throw new Error(`Missing teaching spec for ${kind}`);
-      const teaching = generateTeachingSegment(spec, { segmentId: `native-studio-${kind}` });
-      if (!teaching || teaching.model.kind === "fraction_area") throw new Error(`Could not generate ${kind} teaching segment`);
+      const teaching = teachingForKind(kind, `native-studio-${kind}`);
       const step = { ...n4, id: `topic-${kind}`, teaching } as Step;
       const api = renderTeach({ step, sessionId: `topic-${kind}` } as unknown as Partial<StepActivityProps>);
       expect(api.getByTestId("math-scene-view")).toBeTruthy();
@@ -45,9 +52,7 @@ describe("TeachingStudioNative (teaching-segment/v1)", () => {
   });
 
   it.each(TOPIC_KINDS)("%s advances through guided practice and only acknowledges on Done", (kind) => {
-    const row = MATH_TOPIC_MAP.find((candidate) => candidate.kind === kind)!;
-    const teaching = generateTeachingSegment(topicTeachingSpec(row)!, { segmentId: `native-guided-${kind}` });
-    if (!teaching || teaching.model.kind === "fraction_area") throw new Error(`Could not generate ${kind}`);
+    const teaching = teachingForKind(kind, `native-guided-${kind}`);
     const model = teaching.model;
     const step = { ...n4, id: `native-guided-${kind}`, teaching } as Step;
     const { getByTestId, queryByTestId, props } = renderTeach({ step, sessionId: `native-guided-${kind}` } as unknown as Partial<StepActivityProps>);
