@@ -4,6 +4,7 @@ import { CHRONO_GEOGRAPHY_TOPICS } from "./chrono-geography-topics.js";
 import { generateChronoMapModel } from "./chrono-place-map.js";
 import { generateChronoCauseModel } from "./chrono-cause-consequence.js";
 import { CHRONO_HISTORY_TOPICS } from "./chrono-history-topics.js";
+import { chronoSourceQuestions } from "./chrono-source-questions.js";
 
 export interface ChronoSceneOptions { segmentId: string; avoid?: ReadonlySet<string> }
 
@@ -29,9 +30,9 @@ export function chronoSceneSegment(model: ReturnType<typeof generateChronoSource
 
 export function generateChronoSourceTopic(canonicalSkillId: string, options: ChronoSceneOptions) {
   const history = CHRONO_HISTORY_TOPICS[canonicalSkillId];
-  if (history?.kind === "chrono-source-inquiry") return chronoSceneSegment(generateChronoSourceModel(history.example), options);
+  if (history?.kind === "chrono-source-inquiry") return chronoSceneSegment(generateChronoSourceModel(chronoSourceQuestions(canonicalSkillId, history.example)), options);
   const topic = CHRONO_INQUIRY_TOPICS[canonicalSkillId];
-  return topic ? chronoSceneSegment(generateChronoSourceModel(topic.example), options) : null;
+  return topic ? chronoSceneSegment(generateChronoSourceModel(chronoSourceQuestions(canonicalSkillId, topic.example)), options) : null;
 }
 
 export function generateChronoCauseTopic(canonicalSkillId: string, options: ChronoSceneOptions) {

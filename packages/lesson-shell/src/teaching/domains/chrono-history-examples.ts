@@ -17,7 +17,7 @@ function timelines(
   };
 }
 export const CHRONO_HISTORY_TIMELINES = {
-  biography: timelines("Three moments in Marie Curie's life", "Marie Curie was a scientist. She was born in 1867, shared the Nobel Prize in Physics in 1903, and won the Nobel Prize in Chemistry in 1911. Read the years aloud if helpful.",
+  biography: timelines("Three moments in Marie Curie's life", "Marie Curie was a scientist. She was born in 1867, shared the Nobel Prize in Physics in 1903, and won the Nobel Prize in Chemistry in 1911.",
     [["Curie shares the Physics Nobel Prize", 1903], ["Curie is born", 1867], ["Curie wins the Chemistry Nobel Prize", 1911]],
     [["Katherine Johnson checks orbital-flight calculations", 1962], ["Johnson retires from NASA", 1986], ["Johnson is born", 1918]],
     [["Wangari Maathai receives the Nobel Peace Prize", 2004], ["Maathai is born", 1940], ["Maathai starts the Green Belt Movement", 1977]]),
@@ -48,7 +48,7 @@ type Summary = readonly [string, string, string];
 function summaries(title: string, entries: readonly [Summary, Summary, Summary]): SourceSet {
   return entries.map(([original, interpretation, unknown], index) => ({
     title: `${title}: ${index === 0 ? "first" : index === 1 ? "second" : "third"} practice account`,
-    author: "CHRONO practice history editor", date: "Composed teaching edition, 2026", audience: "Learners examining historical reasoning",
+    author: "Practice history editor", date: "Composed teaching edition, 2026", audience: "Learners examining historical reasoning",
     original, companion: `This is a composed companion note, not independent historical evidence. ${unknown}`,
     quote: original.split(". ")[0]! + (original.includes(". ") ? "." : ""), interpretation, unknown,
   })) as unknown as SourceSet;

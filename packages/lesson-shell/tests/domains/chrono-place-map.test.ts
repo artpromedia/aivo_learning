@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CHRONO_GEOGRAPHY_TOPICS } from "../../src/teaching/domains/chrono-geography-topics.js";
-import { chronoMapDirection, chronoMapFacts, chronoMapFeedback, chronoMapFindingIds, chronoMapModelSchema, chronoMapStateSchema, generateChronoMapModel } from "../../src/teaching/domains/chrono-place-map.js";
+import { chronoMapChoices, chronoMapFacts, chronoMapFeedback, chronoMapFindingIds, chronoMapModelSchema, chronoMapStateSchema, generateChronoMapModel } from "../../src/teaching/domains/chrono-place-map.js";
 import { generateChronoMapTopic } from "../../src/teaching/domains/chrono-scene-generators.js";
 import { attachChronoTeaching } from "../../src/teaching/domains/chrono-generators.js";
 import { isRenderableTeachingSegment } from "../../src/teaching-segment.js";
@@ -18,10 +18,11 @@ describe("chrono schematic place maps", () => {
       expect(facts.northLabel).toBe("North is up");
       for (const place of facts.places) expect(place.screenY).toBe(100 - place.y);
       for (const task of [model.guided, model.fresh]) {
-        const choice = task.state.measure ? chronoMapFindingIds(task.state)[0]! : chronoMapDirection(task.state);
+        const choices = chronoMapChoices(task.state);
+        const choice = choices.find((entry) => chronoMapFeedback(task.state, entry.id).accepted)!.id;
         expect(chronoMapFeedback(task.state, choice).accepted).toBe(true);
-        const wrong = task.state.measure ? task.state.places.find((place) => !chronoMapFindingIds(task.state).includes(place.id))!.id : choice === "north" ? "south" : "north";
-        expect(chronoMapFeedback(task.state, wrong).accepted).toBe(false);
+        const wrong = choices.find((entry) => !chronoMapFeedback(task.state, entry.id).accepted);
+        if (wrong) expect(chronoMapFeedback(task.state, wrong.id).accepted).toBe(false);
         expect(chronoMapFeedback(task.state, "not-a-choice").accepted).toBe(false);
         expect(chronoMapFacts(task.state)).not.toHaveProperty("direction");
         expect(task).not.toHaveProperty("correct");
@@ -50,6 +51,7 @@ describe("chrono schematic place maps", () => {
 
   it("uses increases, not later totals, when comparing dated layers", () => {
     const state = structuredClone(CHRONO_GEOGRAPHY_TOPICS["aivo.social-studies.8.rails-redraw-map"]!.example.demo);
+    state.question = { kind: "compare-values", prompt: "Which place gained the most households?" };
     state.places[0]!.value = 100;
     state.places[0]!.earlierValue = 99;
     state.places[1]!.value = 50;

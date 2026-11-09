@@ -1,4 +1,5 @@
 import type { ChronoMapExample, ChronoMapState } from "./chrono-place-map.js";
+import { chronoMapQuestions } from "./chrono-map-questions.js";
 
 interface GeographyTopic { familyId: "CHR-03" | "CHR-04" | "CHR-05" | "CHR-06" | "CHR-07" | "CHR-08" | "CHR-10"; example: ChronoMapExample }
 type MapRecipe = {
@@ -28,7 +29,7 @@ function mapExample(recipe: MapRecipe): ChronoMapExample {
       ...(recipe.measure ? { measure: {
         label: recipe.measure.label, unit: recipe.measure.unit,
         rule: recipe.measure.rule ?? (recipe.measure.earlier ? "greatest-increase" : "largest"),
-        source: "CHRONO composed practice dataset; made-up values, not measurements from an actual community",
+        source: "Made-up practice numbers",
         limit: recipe.measure.limit,
       } } : {}),
     };
@@ -130,6 +131,6 @@ const thematic: readonly ThematicRow[] = [
 ] as const;
 
 export const CHRONO_GEOGRAPHY_TOPICS: Readonly<Record<string, GeographyTopic>> = Object.fromEntries([
-  ...navigation.map(([id, title, places, point]) => [id, { familyId: "CHR-03", example: mapExample({ title, places, point, context: "The key shows selected places, and the north arrow sets direction." }) }]),
-  ...thematic.map(([id, familyId, title, label, unit, places, values, point, limit, earlier]) => [id, { familyId, example: mapExample({ title, places, point, context: "Compare the stated measure, units and source limits.", measure: { label, unit, values, limit, ...(earlier ? { earlier } : {}) } }) }]),
+  ...navigation.map(([id, title, places, point]) => [id, { familyId: "CHR-03", example: chronoMapQuestions(id, mapExample({ title, places, point, context: "The key shows selected places, and the north arrow sets direction." })) }]),
+  ...thematic.map(([id, familyId, title, label, unit, places, values, point, limit, earlier]) => [id, { familyId, example: chronoMapQuestions(id, mapExample({ title, places, point, context: "Compare the stated measure, units and source limits.", measure: { label, unit, values, limit, ...(earlier ? { earlier } : {}) } })) }]),
 ]);

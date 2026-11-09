@@ -13,6 +13,7 @@ export const chronoTimelineStateSchema = z.object({
   title: text,
   context: z.string().trim().min(1).max(1200),
   unit: z.enum(["school-day", "year"]),
+  yearStyle: z.enum(["plain", "era"]).optional(),
   events: z.array(chronoEventSchema).min(3).max(12),
   focus: z.string().min(1).max(40).optional(),
   view: z.enum(["cards", "ordered"]),
@@ -49,8 +50,8 @@ export function chronoTimelineFacts(input: ChronoTimelineState) {
     lanes: [...new Set(ordered.map((event) => event.lane))],
     events: (state.view === "ordered" ? ordered : state.events).map((event) => ({
       ...event,
-      dateLabel: chronoDateLabel(event.time, state.unit),
-      statusLabel: event.status === "planned" ? "Planned, not yet happened" : "Already happened",
+      dateLabel: state.unit === "year" && state.yearStyle === "plain" && state.events.every((entry) => entry.time > 0) ? String(event.time) : chronoDateLabel(event.time, state.unit),
+      ...(event.status === "planned" ? { statusLabel: "Planned, not yet happened" } : {}),
       position: state.view === "cards" ? null : span ? (coordinate(event.time) - start) / span : 0,
       focused: state.focus === event.id,
     })),

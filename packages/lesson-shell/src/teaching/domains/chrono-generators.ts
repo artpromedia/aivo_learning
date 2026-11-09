@@ -15,11 +15,14 @@ function normalized(value: string | number): string {
 
 export function generateChronoTimeline(
   example: ChronoWorkedExample,
-  options: { segmentId: string; avoid?: ReadonlySet<string> },
+  options: { segmentId: string; avoid?: ReadonlySet<string>; gradeBand?: string },
 ): ChronoTimelineSegment | null {
   const avoid = new Set([...(options.avoid ?? [])].map(normalized));
   const states = [example.demo, example.guided, example.fresh];
   if (states.some((state) => state.events.some((event) => avoid.has(normalized(event.label)) || avoid.has(normalized(event.time))))) return null;
+  const early = options.gradeBand !== undefined && ["K", "1", "2"].includes(options.gradeBand);
+  example = structuredClone(example);
+  if (early) for (const state of [example.demo, example.guided, example.fresh]) state.yearStyle = "plain";
   const demo = structuredClone(example.demo);
   const facts = chronoTimelineFacts(demo);
   const first = facts.events.find((event) => event.id === facts.earliest[0])!;
@@ -35,7 +38,7 @@ export function generateChronoTimeline(
   const task = (id: string, state: ChronoTimelineState) => ({
     id, state: { ...structuredClone(state), view: "cards" as const, focus: undefined },
     action: "pick-earliest" as const,
-    prompt: "Which event comes first in time? Choose its card.",
+    prompt: early ? `In “${state.title}”, which happened first?` : `Use the dates in “${state.title}”: which event happened earliest?`,
     hints: ["Read the date on each card.", "Find the earliest date. A card shown first may not have happened first."] as [string, string],
   });
   return chronoTimelineSegmentSchema.parse({
@@ -59,7 +62,7 @@ export function generateChronoTimeline(
       guided: task("guided", example.guided),
       misconception: {
         name: "card-order-is-time-order",
-        claim: `The first card shown, “${displayedFirst.label}”, must come first in time.`,
+        claim: `Someone says: “The first card shown, ‘${displayedFirst.label}’, must come first in time.” Is that right?`,
         explanation: `Card order is not time order. “${displayedFirst.label}” is dated ${displayedFirst.dateLabel}, but “${first.label}” is earlier, at ${first.dateLabel}.`,
         reteach: [{
           id: "use-dates", caption: `Move the card “${first.label}” to the start of the timeline.`,
@@ -93,7 +96,7 @@ export function generateChronoTopicSegment(row: ChronoTopicRow, options: ChronoS
   if (row.kind === "chrono-cause-consequence") return generateChronoCauseTopic(row.canonicalSkillId, options);
   if (row.kind === "chrono-place-map") return generateChronoMapTopic(row.canonicalSkillId, options);
   const example = chronoWorkedExample(row);
-  return example ? generateChronoTimeline(example, options) : null;
+  return example ? generateChronoTimeline(example, { ...options, gradeBand: row.gradeBand }) : null;
 }
 
 export function attachChronoTeaching(lesson: Lesson, ctx: TeachingAttachContext): Lesson {

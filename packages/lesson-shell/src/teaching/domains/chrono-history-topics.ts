@@ -138,7 +138,23 @@ function parallelTimeline(): ChronoWorkedExample {
 
 export const CHRONO_HISTORY_TOPICS: Readonly<Record<string, ChronoHistoryTopic>> = Object.fromEntries([
   ...sourceRows.map(([id, familyId, key, question, point]) => [id, { familyId, kind: "chrono-source-inquiry", example: chronoSourceExample("Historical evidence and interpretation", question, point, CHRONO_HISTORY_SOURCE_CASES[key]) }]),
-  ...causeRows.map(([id, familyId, key, title, context]) => [id, { familyId, kind: "chrono-cause-consequence", example: chronoCauseExample(title, context, CHRONO_CAUSE_PATHS[key], CHRONO_CAUSE_CONTRASTS[key]) }]),
+  ...causeRows.map(([id, familyId, key, title, context]) => {
+    const example = chronoCauseExample(title, context, CHRONO_CAUSE_PATHS[key], CHRONO_CAUSE_CONTRASTS[key]);
+    example.guidedAction = "choose-cause";
+    example.freshAction = "trace-effect";
+    example.freshLink = 1;
+    if (key === "worldWarOne") {
+      example.guidedAction = "choose-condition";
+      example.freshAction = "choose-condition";
+      example.guided.events.push({ id: "prior-plans", label: "Military plans favour rapid mobilisation", date: "Before 1914", role: "condition" });
+      example.fresh.events.push({ id: "prior-interests", label: "Britain has strategic interests in the European balance of power", date: "Before 1914", role: "condition" });
+      example.guided.links.push({ from: "prior-plans", to: "outcome", relation: "contributes", mechanism: "Mobilisation plans create pressure for quick decisions, narrowing the time leaders believe remains for diplomacy.", evidence: "Composed explanation: military planning is an earlier condition shaping choices during the July Crisis.", horizon: "immediate" });
+      example.fresh.links.push({ from: "prior-interests", to: "outcome", relation: "contributes", mechanism: "Strategic concerns shape how British leaders interpret Germany's invasion of Belgium alongside neutrality commitments.", evidence: "Composed explanation: Britain's wider strategic interests predate the invasion and influence the decision context.", horizon: "immediate" });
+      example.guided.events[0]!.role = "trigger";
+      example.fresh.events[0]!.role = "trigger";
+    }
+    return [id, { familyId, kind: "chrono-cause-consequence", example }];
+  }),
   ...timelineRows.map(([id, familyId, key]) => [id, { familyId, kind: "chrono-timeline", example: structuredClone(CHRONO_HISTORY_TIMELINES[key]) }]),
   ["c3.3.d2.his.1.parallel-timelines", { familyId: "CHR-02", kind: "chrono-timeline", example: parallelTimeline() }],
 ]);

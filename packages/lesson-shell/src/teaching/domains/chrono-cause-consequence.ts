@@ -27,7 +27,7 @@ export function chronoCauseFacts(input: ChronoCauseState) {
   const roles = { condition: "Earlier situation", trigger: "What set it off", outcome: "What happened", consequence: "What followed", comparison: "Another event to compare" };
   return {
     title: state.title, context: state.context,
-    events: state.events.map((event) => ({ ...event, roleLabel: roles[event.role] })),
+    events: state.events.map((event) => ({ ...event, ...(state.view !== "events" ? { roleLabel: roles[event.role] } : {}) })),
     links: state.links.map((link, index) => ({
       from: state.events.find((event) => event.id === link.from)!.label,
       to: state.events.find((event) => event.id === link.to)!.label,
@@ -57,12 +57,34 @@ export function chronoCauseFeedback(input: ChronoCauseState, linkIndex: number, 
 }
 
 const task = z.object({
-  id: z.string().min(1), action: z.literal("classify-connection"), prompt: text, state: chronoCauseStateSchema,
+  id: z.string().min(1), action: z.enum(["classify-connection", "choose-cause", "trace-effect", "choose-condition"]), prompt: text, state: chronoCauseStateSchema,
   linkIndex: z.number().int().min(0), hints: z.tuple([text, text]),
 }).strict().superRefine((entry, ctx) => {
   if (entry.state.view !== "events" || entry.state.focusLink !== undefined) ctx.addIssue({ code: "custom", message: "Choice states must not show link conclusions or focus" });
   if (!entry.state.links[entry.linkIndex]) ctx.addIssue({ code: "custom", message: "Task link must exist" });
 });
+export type ChronoCauseTask = z.infer<typeof task>;
+export function chronoCauseTaskChoices(task: ChronoCauseTask): { id: string; label: string }[] {
+  return task.action === "classify-connection"
+    ? [{ id: "contributes", label: "An explained contribution" }, { id: "sequence-only", label: "Time order only; contribution not established" }]
+    : task.state.events.map(({ id, label }) => ({ id, label }));
+}
+export function chronoCauseTaskFeedback(task: ChronoCauseTask, choice: string) {
+  if (task.action === "classify-connection") {
+    if (choice !== "contributes" && choice !== "sequence-only") return { accepted: false, explanation: "Choose one of the two connection descriptions." };
+    return chronoCauseFeedback(task.state, task.linkIndex, choice);
+  }
+  const link = task.state.links[task.linkIndex]!;
+  const event = task.state.events.find((entry) => entry.id === choice);
+  if (!event) return { accepted: false, explanation: "Choose one of the events in this account." };
+  if (task.action === "choose-condition") {
+    const conditions = task.state.events.filter((entry) => entry.role === "condition");
+    return { accepted: event.role === "condition", explanation: `The account treats ${conditions.map((entry) => `“${entry.label}” (${entry.date})`).join(" and ")} as earlier conditions. A condition shapes choices; it is different from an immediate trigger or the outcome being explained. ${link.evidence}` };
+  }
+  const matches = task.state.links.filter((entry) => entry.relation === "contributes" && (task.action === "choose-cause" ? entry.to === link.to : entry.from === link.from));
+  const ids = matches.map((entry) => task.action === "choose-cause" ? entry.from : entry.to);
+  return { accepted: ids.includes(choice), explanation: matches.map((entry) => chronoCauseFeedback(task.state, task.state.links.indexOf(entry), "contributes").explanation).join(" ") };
+}
 const beat = z.object({ id: z.string().min(1), caption: text, why: text.optional(), state: chronoCauseStateSchema }).strict();
 export const chronoCauseModelSchema = z.object({
   kind: z.literal("chrono-cause-consequence"), construct: text,
@@ -75,15 +97,18 @@ export const chronoCauseModelSchema = z.object({
   if (model.fresh.state.events.some((event) => labels.has(event.label))) ctx.addIssue({ code: "custom", message: "Fresh events must differ from model events" });
 });
 export type ChronoCauseModel = z.infer<typeof chronoCauseModelSchema>;
-export interface ChronoCauseExample { construct: string; demo: ChronoCauseState; guided: ChronoCauseState; fresh: ChronoCauseState; guidedLink: number; freshLink: number }
+export interface ChronoCauseExample { construct: string; demo: ChronoCauseState; guided: ChronoCauseState; fresh: ChronoCauseState; guidedLink: number; freshLink: number; guidedAction?: ChronoCauseTask["action"]; freshAction?: ChronoCauseTask["action"] }
 
 export function generateChronoCauseModel(example: ChronoCauseExample): ChronoCauseModel {
   const demo = chronoCauseStateSchema.parse(example.demo);
   const causalIndex = demo.links.findIndex((link) => link.relation === "contributes");
   const sequenceIndex = demo.links.findIndex((link) => link.relation === "sequence-only");
   if (causalIndex < 0 || sequenceIndex < 0) throw new Error("Cause models need both a causal link and a sequence-only contrast");
-  const taskFor = (id: string, state: ChronoCauseState, linkIndex: number) => ({
-    id, action: "classify-connection", prompt: "Do the clues show how the first event helped bring about the second, or just that it happened earlier?",
+  const taskFor = (id: string, state: ChronoCauseState, linkIndex: number, action: ChronoCauseTask["action"] = "classify-connection") => ({
+    id, action, prompt: action === "choose-cause" ? `In “${example.construct}”, which event has an explained contribution to “${state.events.find((event) => event.id === state.links[linkIndex]!.to)!.label}”? Use a reason in the account, not just an earlier date.`
+      : action === "trace-effect" ? `Continue the chain for “${example.construct}”: what change does “${state.events.find((event) => event.id === state.links[linkIndex]!.from)!.label}” help bring about? Check the explanatory link.`
+      : action === "choose-condition" ? `For “${example.construct}”, which earlier condition shaped the choices around “${state.events.find((event) => event.id === state.links[linkIndex]!.to)!.label}”, rather than being just the immediate trigger or the outcome?`
+      : `For “${example.construct}”, examine “${state.events.find((event) => event.id === state.links[linkIndex]!.from)!.label}” and “${state.events.find((event) => event.id === state.links[linkIndex]!.to)!.label}”. Does the account explain a contribution, or only their time order?`,
     state: { ...state, view: "events", focusLink: undefined }, linkIndex,
     hints: ["Read what changed between the two events.", "What did the first event change that helped the next event happen?"] as [string, string],
   });
@@ -99,12 +124,12 @@ export function generateChronoCauseModel(example: ChronoCauseExample): ChronoCau
       { id: "mechanism", caption: causal, why: "A reason needs a clue showing how a situation or decision changed what happened. A date only tells when.", state: { ...demo, view: "connections", focusLink: causalIndex } },
       { id: "limit", caption: contrast, why: "Several causes can interact. A contributing cause is not a claim that one event made the outcome inevitable.", state: { ...demo, view: "limits", focusLink: sequenceIndex } },
     ],
-    guided: taskFor("guided", example.guided, example.guidedLink),
+    guided: taskFor("guided", example.guided, example.guidedLink, example.guidedAction),
     misconception: {
-      name: "before-means-because", claim: `“${from}” came first, so it must have caused “${to}”.`,
+      name: "before-means-because", claim: `Someone says: “‘${from}’ came first, so it must have caused ‘${to}’.” Is that right?`,
       explanation: contrast,
       reteach: [{ id: "test-mechanism", caption: contrast, why: "Keep the order of events, but leave the causal connection unproved until evidence shows a mechanism.", state: { ...demo, view: "limits", focusLink: sequenceIndex } }],
     },
-    fresh: taskFor("fresh", example.fresh, example.freshLink),
+    fresh: taskFor("fresh", example.fresh, example.freshLink, example.freshAction),
   });
 }

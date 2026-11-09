@@ -68,12 +68,34 @@ export function chronoSourceFeedback(state: ChronoSourceState, statement: string
 
 export const chronoSourceTaskSchema = z.object({
   id: z.string().min(1), prompt: text, state: chronoSourceStateSchema,
-  action: z.literal("classify-statement"), statement: text,
+  action: z.enum(["classify-statement", "choose-support", "identify-limit", "choose-follow-up", "read-provenance"]), statement: text,
   hints: z.tuple([text, text]),
 }).strict().superRefine((task, ctx) => {
   if (task.state.view !== "source") ctx.addIssue({ code: "custom", message: "Guided state must not reveal classification panels" });
   if (!chronoClassifySourceStatement(task.state, task.statement)) ctx.addIssue({ code: "custom", message: "Statement must belong to this source investigation" });
 });
+export type ChronoSourceTask = z.infer<typeof chronoSourceTaskSchema>;
+export type ChronoSourceAction = ChronoSourceTask["action"];
+
+export function chronoSourceTaskChoices(task: ChronoSourceTask): { id: string; label: string }[] {
+  if (task.action === "classify-statement") return CHRONO_SOURCE_CATEGORIES.map((entry) => ({ ...entry }));
+  if (task.action === "read-provenance") return [
+    { id: "maker", label: task.state.sources[0]!.author },
+    { id: "other-maker", label: task.state.sources[1]?.author ?? "The source does not identify its maker" },
+    { id: "no-maker", label: "The source does not identify its maker" },
+  ];
+  return [{ id: "detail", label: task.state.detail.quote }, { id: "interpretation", label: task.state.interpretation }, { id: "gap", label: task.state.unknown }];
+}
+
+export function chronoSourceTaskFeedback(task: ChronoSourceTask, choice: string) {
+  if (task.action === "classify-statement") return chronoSourceFeedback(task.state, task.statement, choice);
+  if (!chronoSourceTaskChoices(task).some((entry) => entry.id === choice)) return { accepted: false, explanation: "Choose one of the details provided for this account." };
+  if (task.action === "read-provenance") return { accepted: choice === "maker", explanation: `The byline on “${task.state.sources[0]!.title}” identifies ${task.state.sources[0]!.author}, dated ${task.state.sources[0]!.date}, for ${task.state.sources[0]!.audience}. An account's maker is not automatically every person it describes.` };
+  const expected = task.action === "choose-support" ? "detail" : "gap";
+  return { accepted: choice === expected, explanation: task.action === "choose-support"
+    ? `The directly recorded detail is “${task.state.detail.quote}”. It can support a bounded claim; “${task.state.interpretation}” is an interpretation to test rather than a second quotation.`
+    : `The account leaves this gap: “${task.state.unknown}”. Its recorded detail, “${task.state.detail.quote}”, does not fill that gap. ${task.action === "choose-follow-up" ? "The next inquiry should seek a record that addresses the missing information." : "Keep the conclusion within what this source can show."}` };
+}
 const beat = z.object({ id: z.string().min(1), caption: text, why: text.optional(), state: chronoSourceStateSchema }).strict();
 export const chronoSourceModelSchema = z.object({
   kind: z.literal("chrono-source-inquiry"), construct: text,
@@ -96,14 +118,20 @@ export interface ChronoSourceExample {
   fresh: ChronoSourceState;
   guidedStatement: ChronoSourceClass;
   freshStatement: ChronoSourceClass;
+  guidedAction?: ChronoSourceAction;
+  freshAction?: ChronoSourceAction;
 }
 
 export function generateChronoSourceModel(example: ChronoSourceExample): ChronoSourceModel {
   const state = chronoSourceStateSchema.parse(example.demo);
   const facts = chronoSourceFacts(state);
-  const task = (id: string, input: ChronoSourceState, target: ChronoSourceClass) => ({
-    id, prompt: "Where does this statement belong: source words, an interpretation, or still unknown?",
-    action: "classify-statement" as const, state: { ...input, view: "source" as const },
+  const task = (id: string, input: ChronoSourceState, target: ChronoSourceClass, action: ChronoSourceAction = "classify-statement") => ({
+    id, prompt: action === "choose-support" ? `Transfer the evidence check from “${example.demo.question}” to “${input.sources[0]!.title}”. Which exact source detail could support a claim, rather than merely repeat an interpretation?`
+      : action === "identify-limit" ? `Apply the claim-limit check from “${example.demo.question}” to “${input.sources[0]!.title}”. Which missing information prevents a wider conclusion?`
+      : action === "choose-follow-up" ? `Use the inquiry move from “${example.demo.question}” with “${input.sources[0]!.title}”. Which gap should a follow-up question and further source address?`
+      : action === "read-provenance" ? `For the source-identification work in “${example.demo.question}”, inspect “${input.sources[0]!.title}”. Who made this practice account, rather than merely appearing in its story?`
+      : `${example.demo.question} Try the same evidence-versus-interpretation check with “${input.sources[0]!.title}”: where does this statement belong?`,
+    action, state: { ...input, view: "source" as const },
     statement: target === "observation" ? input.detail.quote : target === "interpretation" ? input.interpretation : input.unknown,
     hints: ["Look for the exact words in the original source.", "An idea can be reasonable without being a quotation. A missing detail stays unknown."] as [string, string],
   });
@@ -115,12 +143,12 @@ export function generateChronoSourceModel(example: ChronoSourceExample): ChronoS
       { id: "interpret", caption: facts.interpretation.text, why: example.teachingPoint, state: { ...state, view: "interpretation" } },
       { id: "limit", caption: facts.unknown.text, why: "A source answers some questions, not every question. Name the gap instead of filling it with a guess.", state: { ...state, view: "limits" } },
     ],
-    guided: task("guided", example.guided, example.guidedStatement),
+    guided: task("guided", example.guided, example.guidedStatement, example.guidedAction),
     misconception: {
-      name: "interpretation-as-quotation", claim: `The source itself says: “${state.interpretation}”.`,
+      name: "interpretation-as-quotation", claim: `Someone says: “The source itself says, ‘${state.interpretation}’” Is that right?`,
       explanation: `Those are our interpreting words. The exact source words are “${state.detail.quote}”. Keep the quotation and the interpretation separate.`,
       reteach: [{ id: "return-to-source", caption: `Find these unchanged words: “${state.detail.quote}”.`, why: `“${state.interpretation}” goes beside the source as an interpretation, never inside its quotation.`, state: { ...state, view: "evidence" } }],
     },
-    fresh: task("fresh", example.fresh, example.freshStatement),
+    fresh: task("fresh", example.fresh, example.freshStatement, example.freshAction),
   });
 }

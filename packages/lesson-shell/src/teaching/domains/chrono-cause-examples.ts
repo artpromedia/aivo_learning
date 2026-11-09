@@ -16,8 +16,8 @@ export function chronoCauseExample(construct: string, context: string, paths: Pa
         { id: "comparison", label: contrasts[index]![0], date: contrasts[index]![1], role: "comparison" },
       ],
       links: [
-        { from: "condition", to: "outcome", relation: "contributes", mechanism, evidence: `CHRONO composed explanation: ${mechanism}`, horizon: "immediate" },
-        { from: "outcome", to: "consequence", relation: "contributes", mechanism: nextMechanism, evidence: `CHRONO composed explanation: ${nextMechanism}`, horizon: "longer-term" },
+        { from: "condition", to: "outcome", relation: "contributes", mechanism, evidence: `Composed explanation: ${mechanism}`, horizon: "immediate" },
+        { from: "outcome", to: "consequence", relation: "contributes", mechanism: nextMechanism, evidence: `Composed explanation: ${nextMechanism}`, horizon: "longer-term" },
         { from: "comparison", to: "outcome", relation: "sequence-only", evidence: `“${contrasts[index]![0]}” is dated ${contrasts[index]![1]}; “${outcome}” is dated ${secondDate}. These are the two dated entries in the comparison record.`, horizon: "immediate" },
       ],
     };
@@ -37,7 +37,7 @@ export function chronoCauseExample(construct: string, context: string, paths: Pa
       ["nationalism", "Nationalist disputes over territory and authority increase pressures in the region where the crisis begins."],
       ["trigger", "The assassination prompts Austria-Hungary's response and the subsequent July Crisis; prior pressures help explain why that crisis widens."],
     ] as const;
-    for (const [from, mechanism] of factors) demo.links.push({ from, to: "outcome", relation: "contributes", mechanism, evidence: `CHRONO composed explanation: ${mechanism}`, horizon: "immediate" });
+    for (const [from, mechanism] of factors) demo.links.push({ from, to: "outcome", relation: "contributes", mechanism, evidence: `Composed explanation: ${mechanism}`, horizon: "immediate" });
   }
   if (paths === CHRONO_CAUSE_PATHS.worldWarTwo) {
     demo.events.push(
@@ -46,9 +46,9 @@ export function chronoCauseExample(construct: string, context: string, paths: Pa
       { id: "displacement", label: "War displaces communities across Europe", date: "1939–1945", role: "consequence" },
     );
     demo.links.push(
-      { from: "insecurity", to: "outcome", relation: "contributes", mechanism: "Economic insecurity gives extremist movements opportunities alongside propaganda, violence and political decisions.", evidence: "CHRONO composed explanation: economic insecurity is a contributing condition, not an excuse for leaders' decisions.", horizon: "immediate" },
-      { from: "consequence", to: "occupation", relation: "contributes", mechanism: "Invasion brings territory and residents under occupying forces and their coercive policies.", evidence: "CHRONO composed summary: German occupation follows the invasion of Poland in 1939.", horizon: "immediate" },
-      { from: "consequence", to: "displacement", relation: "contributes", mechanism: "Warfare, occupation and persecution force people from homes over the war years.", evidence: "CHRONO composed summary: communities are displaced during the war, with different experiences across regions and groups.", horizon: "longer-term" },
+      { from: "insecurity", to: "outcome", relation: "contributes", mechanism: "Economic insecurity gives extremist movements opportunities alongside propaganda, violence and political decisions.", evidence: "Composed explanation: economic insecurity is a contributing condition, not an excuse for leaders' decisions.", horizon: "immediate" },
+      { from: "consequence", to: "occupation", relation: "contributes", mechanism: "Invasion brings territory and residents under occupying forces and their coercive policies.", evidence: "Composed summary: German occupation follows the invasion of Poland in 1939.", horizon: "immediate" },
+      { from: "consequence", to: "displacement", relation: "contributes", mechanism: "Warfare, occupation and persecution force people from homes over the war years.", evidence: "Composed summary: communities are displaced during the war, with different experiences across regions and groups.", horizon: "longer-term" },
     );
   }
   return { construct, demo, guided: make(paths[1], 1), fresh: make(paths[2], 2), guidedLink: 0, freshLink: 2 };
