@@ -5,8 +5,10 @@ import type { HarmonySupportSpec } from "./harmony-support-specs.js";
 import type { HarmonyStrengthSpec } from "./harmony-strength-specs.js";
 import type { HarmonyGoalSpec } from "./harmony-goal-specs.js";
 import { generateHarmonySupportSegment, generateHarmonyStrengthSegment, generateHarmonyGoalSegment } from "./harmony-development-generator.js";
+import type { HarmonyInteractionSpec } from "./harmony-interaction-specs.js";
+import { generateHarmonyInteractionSegment } from "./harmony-interaction-generator.js";
 
-export type HarmonySpec = HarmonyFeelingSpec | HarmonySupportSpec | HarmonyStrengthSpec | HarmonyGoalSpec;
+export type HarmonySpec = HarmonyFeelingSpec | HarmonySupportSpec | HarmonyStrengthSpec | HarmonyGoalSpec | HarmonyInteractionSpec;
 function stateFor(example: FeelingExample): FeelingState {
   const state: FeelingState = {
     scene: example.scene, clues: example.clues.map((text, i) => ({ id: `clue-${i}`, text })),
@@ -42,7 +44,8 @@ export function generateHarmonyTeachingSegment(kind: HarmonyModelKind, spec: Har
       if (spec.kind !== kind) return null;
       if (spec.kind === "support_menu") return generateHarmonySupportSegment(spec, options);
       if (spec.kind === "strength_evidence") return generateHarmonyStrengthSegment(spec, options);
-      return generateHarmonyGoalSegment(spec, options);
+      if (spec.kind === "goal_plan") return generateHarmonyGoalSegment(spec, options);
+      return generateHarmonyInteractionSegment(spec, options);
     }
     if (kind !== "feeling_explorer") return null;
     const demo = stateFor(spec.demo);

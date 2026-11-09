@@ -2,6 +2,8 @@ import { z } from "zod";
 import { FEELING_MISCONCEPTIONS, harmonyMessage, harmonyChoiceSatisfies, harmonyClaimHolds, plausibleFeelings, type HarmonyModelKind, type HarmonyFamilyId } from "./harmony-engine.js";
 import { SUPPORT_MISCONCEPTIONS, STRENGTH_MISCONCEPTIONS, GOAL_MISCONCEPTIONS } from "./harmony-development-engine.js";
 import { supportStateSchema, strengthStateSchema, goalStateSchema } from "./harmony-development-state.js";
+import { CONSENT_MISCONCEPTIONS, CONVERSATION_MISCONCEPTIONS, PERSPECTIVE_MISCONCEPTIONS, NEGOTIATION_MISCONCEPTIONS } from "./harmony-interaction-engine.js";
+import { consentStateSchema, conversationStateSchema, perspectiveStateSchema, negotiationStateSchema } from "./harmony-interaction-state.js";
 
 const text = (max: number) => z.string().trim().min(1).max(max);
 export const feelingStateSchema = z.object({
@@ -34,7 +36,7 @@ export function harmonySceneSchemaForKind<K extends HarmonyModelKind, F extends 
     if (hits.length !== 1 || hits[0] !== g.correct) fail("Exactly one choice must satisfy the engine and be correct");
     g.choices.forEach((c, i) => {
       if ((i === g.correct) === !!c.misconception) fail("Only distractors require a named misconception");
-      if (c.label !== harmonyMessage(kind, c.state) || /[✓✔✅]|\bcorrect\b|right answer/i.test(JSON.stringify(c))) fail("Choice must be an unmarked engine message");
+      if (c.label !== harmonyMessage(kind, c.state) || /[✓✔✅]|\bcorrect (answer|option)\b|right answer|\(\s*correct\s*\)/i.test(JSON.stringify(c)) || /\bcorrect\s*$/i.test(c.label)) fail("Choice must be an unmarked engine message");
     });
   });
   return z.object({
@@ -47,6 +49,10 @@ export function harmonySceneSchemaForKind<K extends HarmonyModelKind, F extends 
     const fail = (message: string) => ctx.addIssue({ code: "custom", message });
     if (!m.guided || !m.misconception || !m.misconception.fresh) { fail("Guided, misconception and fresh tasks are required"); return; }
     if (kind === "support_menu" && [...m.beats.map(b => b.state), m.guided.state, ...m.guided.choices.map(c => c.state), m.misconception.state, ...m.misconception.reteach.map(b => b.state), m.misconception.fresh.state, ...m.misconception.fresh.choices.map(c => c.state)].some(s => (s as { immediateDanger?: boolean }).immediateDanger) && !/trusted adult/i.test(m.support ?? "")) fail("Immediate danger requires a trusted-adult support caption");
+    if (["consent_check", "negotiation_table", "perspective_board"].includes(kind)) {
+      const states = [...m.beats.map(b => b.state), m.guided.state, ...m.guided.choices.map(c => c.state), m.misconception.state, ...m.misconception.reteach.map(b => b.state), m.misconception.fresh.state, ...m.misconception.fresh.choices.map(c => c.state)] as { harm?: boolean; pressure?: boolean; unsafe?: boolean; powerImbalance?: boolean; safetyConcern?: boolean }[];
+      if (states.some(s => s.harm || s.pressure || s.unsafe || s.powerImbalance || s.safetyConcern) && !/trusted adult/i.test(m.support ?? "")) fail("Safety concerns require a trusted-adult support caption");
+    }
     if ([...m.beats, ...m.misconception.reteach].some(b => !stateSchema.safeParse(b.state).success) || !stateSchema.safeParse(m.misconception.state).success) return;
     if (!m.beats.some(b => b.why)) fail("A key beat needs why");
     if (new Set(m.beats.map(b => b.id)).size !== m.beats.length) fail("Duplicate beat id");
@@ -60,7 +66,11 @@ export const feelingExplorerModelSchema = harmonySceneSchemaForKind("feeling_exp
 export const supportMenuModelSchema = harmonySceneSchemaForKind("support_menu", "har-02", supportStateSchema, SUPPORT_MISCONCEPTIONS);
 export const strengthEvidenceModelSchema = harmonySceneSchemaForKind("strength_evidence", "har-03", strengthStateSchema, STRENGTH_MISCONCEPTIONS);
 export const goalPlanModelSchema = harmonySceneSchemaForKind("goal_plan", "har-03", goalStateSchema, GOAL_MISCONCEPTIONS);
-export const HARMONY_MODEL_SCHEMAS = [feelingExplorerModelSchema, supportMenuModelSchema, strengthEvidenceModelSchema, goalPlanModelSchema] as const;
+export const consentCheckModelSchema = harmonySceneSchemaForKind("consent_check", "har-04", consentStateSchema, CONSENT_MISCONCEPTIONS);
+export const conversationRepairModelSchema = harmonySceneSchemaForKind("conversation_repair", "har-05", conversationStateSchema, CONVERSATION_MISCONCEPTIONS);
+export const perspectiveBoardModelSchema = harmonySceneSchemaForKind("perspective_board", "har-06", perspectiveStateSchema, PERSPECTIVE_MISCONCEPTIONS);
+export const negotiationTableModelSchema = harmonySceneSchemaForKind("negotiation_table", "har-07", negotiationStateSchema, NEGOTIATION_MISCONCEPTIONS);
+export const HARMONY_MODEL_SCHEMAS = [feelingExplorerModelSchema, supportMenuModelSchema, strengthEvidenceModelSchema, goalPlanModelSchema, consentCheckModelSchema, conversationRepairModelSchema, perspectiveBoardModelSchema, negotiationTableModelSchema] as const;
 export const harmonyModelSchema = z.union(HARMONY_MODEL_SCHEMAS);
 export const harmonyTeachingSegmentSchema = z.object({ version: z.literal("teaching-segment/v1"), segmentId: text(80), domain: z.literal("sel"), model: harmonyModelSchema }).strict();
 export type HarmonySceneModel = z.infer<typeof harmonyModelSchema>;

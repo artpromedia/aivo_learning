@@ -1,8 +1,9 @@
-# Harmony teaching package — batches 1–2
+# Harmony teaching package — batches 1–3
 
 The SEL `feeling_explorer`, `support_menu`, `strength_evidence` and `goal_plan`
-models are registered at package level. The crosswalk contains all 209 catalogue
-social skills: 74 authored bindings (14 har-01, 27 har-02 and 33 har-03) and 135
+models, plus `consent_check`, `conversation_repair`, `perspective_board` and
+`negotiation_table`, are registered at package level. The crosswalk contains all 209 catalogue
+social skills: 146 authored bindings (har-01 through har-07) and 63
 `pending_studio` bindings with null specifications. This is semantic package
 coverage, not web/native renderer qualification.
 
@@ -30,6 +31,22 @@ and preserve recovery when the fictional context requires it. Derived portfolio,
 menu and plan display facts are checked against their engines in strict state
 schemas. Invalid plans can appear as comparison drafts, but cannot carry invented
 validity labels.
+
+Goal schedules retain numeric indices only for engine ordering; learner copy uses
+weekdays and week numbers for longer plans. Default recovery dates avoid progress
+checks and work steps. Support comparisons use plausible setting mismatches and
+explicitly reject making help conditional on finishing work; breathing is not a
+stock distractor.
+
+Consent distinguishes yes, no, uncertainty and silence, and routes harm or
+pressure to protective adult help. A yes permits only the stated safe activity;
+it never creates an obligation. Conversation repairs address a named mismatch
+between intended and understood meaning, equally through text, AAC and gesture.
+Perspective boards separately derive received facts, unknown information and
+unverified assumptions. They never infer a diagnosis or a person's thoughts.
+Negotiation requires every stated need and, for repair, a concrete action.
+Threats or unequal power require protective support rather than compromise.
+Forgiveness is never a condition of repair or access to help.
 
 All guided prompts, hints, outcomes, misconception probes, feedback and reteach
 captions cite that example's people, evidence or plan. Feeling clues use natural
@@ -86,9 +103,12 @@ pnpm exec vitest run tests/domains
 `harmony-coverage.test.ts` independently enumerates catalogue social skills,
 checks exact metadata and validates every mapped segment through Harmony's
 schema and the shared renderability gate. The named current-pending assertion
-is now 135 and must decrease with future kinds. `harmony-feeling.test.ts`
+is now 63 and must decrease with future kinds. `harmony-feeling.test.ts`
 covers semantic rejection, engine truth, determinism, plain/interest routes and
 avoid lists. `harmony.test.ts` keeps registration and safe attachment coverage.
 The support, strength and goal test files additionally cover all newly mapped
 specifications, optional regulation, immediate-danger routing, portfolio citation
 truth and each plan-validity condition.
+`harmony-interaction.test.ts` covers each of the four interaction kinds, all 72
+new authored specifications, strict display guards, safety gates, source tracking
+and equal communication modalities.

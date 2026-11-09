@@ -1,4 +1,5 @@
 import { supportMessage, supportSatisfies, strengthMessage, strengthSatisfies, goalMessage, goalSatisfies, type SupportState, type StrengthState, type GoalState } from "./harmony-development-engine.js";
+import { consentMessage, consentSatisfies, conversationMessage, conversationSatisfies, perspectiveMessage, perspectiveSatisfies, negotiationMessage, negotiationSatisfies, type ConsentState, type ConversationState, type PerspectiveState, type NegotiationState } from "./harmony-interaction-engine.js";
 
 export const HARMONY_FAMILIES = ["har-01", "har-02", "har-03", "har-04", "har-05", "har-06", "har-07", "har-08", "har-09", "har-10"] as const;
 export type HarmonyFamilyId = typeof HARMONY_FAMILIES[number];
@@ -31,6 +32,10 @@ export function feelingSatisfies(task: FeelingState, response: FeelingState): bo
 }
 interface HarmonyEngine { message: (s: unknown) => string; satisfies: (t: unknown, r: unknown) => boolean; claimHolds: (s: unknown) => boolean }
 const ENGINES: Partial<Record<HarmonyModelKind, HarmonyEngine>> = {
+  consent_check: { message: s => consentMessage(s as ConsentState), satisfies: (t, r) => consentSatisfies(t as ConsentState, r as ConsentState), claimHolds: s => consentSatisfies(s as ConsentState, s as ConsentState) },
+  conversation_repair: { message: s => conversationMessage(s as ConversationState), satisfies: (t, r) => conversationSatisfies(t as ConversationState, r as ConversationState), claimHolds: s => conversationSatisfies(s as ConversationState, s as ConversationState) },
+  perspective_board: { message: s => perspectiveMessage(s as PerspectiveState), satisfies: (t, r) => perspectiveSatisfies(t as PerspectiveState, r as PerspectiveState), claimHolds: s => perspectiveSatisfies(s as PerspectiveState, s as PerspectiveState) },
+  negotiation_table: { message: s => negotiationMessage(s as NegotiationState), satisfies: (t, r) => negotiationSatisfies(t as NegotiationState, r as NegotiationState), claimHolds: s => negotiationSatisfies(s as NegotiationState, s as NegotiationState) },
   support_menu: { message: s => supportMessage(s as SupportState), satisfies: (t, r) => supportSatisfies(t as SupportState, r as SupportState), claimHolds: s => supportSatisfies(s as SupportState, s as SupportState) },
   strength_evidence: { message: s => strengthMessage(s as StrengthState), satisfies: (t, r) => strengthSatisfies(t as StrengthState, r as StrengthState), claimHolds: s => strengthSatisfies(s as StrengthState, s as StrengthState) },
   goal_plan: { message: s => goalMessage(s as GoalState), satisfies: (t, r) => goalSatisfies(t as GoalState, r as GoalState), claimHolds: s => goalSatisfies(s as GoalState, s as GoalState) },

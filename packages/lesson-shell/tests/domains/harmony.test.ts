@@ -22,7 +22,7 @@ describe("harmony teaching domain", () => {
   });
   it("registers its model schema and attaches to a graph skill", () => {
     const domain = getTeachingDomain("harmony")!;
-    expect(domain.modelSchemas).toHaveLength(4);
+    expect(domain.modelSchemas).toHaveLength(8);
     const source = lesson();
     const result = domain.attach!(source, context)!;
     expect(result).not.toBe(source);
@@ -34,6 +34,16 @@ describe("harmony teaching domain", () => {
     const result = getTeachingDomain("harmony")!.attach!(lesson(), { ...context, graphSkillIds: [], skillCode: skill })!;
     expect(result.steps[0]!.teaching).toBeDefined();
   });
+  it.each([
+    ["aivo.sel.k.ask-to-join-play", "consent_check"],
+    ["aivo.sel.3.agreed-listening-signal", "conversation_repair"],
+    ["aivo.social.9.respond-to-disclosure", "perspective_board"],
+    ["aivo.sel.3.apologize-and-repair", "negotiation_table"],
+  ])("attaches %s through its new kind", (id, kind) => {
+    const result = getTeachingDomain("harmony")!.attach!(lesson(), { ...context, graphSkillIds: [id] })!;
+    const segment = harmonyTeachingSegmentSchema.parse(result.steps[0]!.teaching);
+    expect(segment.model.kind).toBe(kind);
+  });
   it("keeps structured lesson teaching rather than replacing or adding to it", () => {
     const source = lesson();
     source.steps[0]!.teaching = generateHarmonyTeachingSegment("feeling_explorer", HARMONY_FEELING_SPECS[skill]!, { segmentId: "authored" }) as unknown as Step["teaching"];
@@ -43,7 +53,7 @@ describe("harmony teaching domain", () => {
   it("fails closed for unknown, pending and wrong tutor contexts", () => {
     const source = lesson(), attach = getTeachingDomain("harmony")!.attach!;
     expect(attach(source, { ...context, graphSkillIds: ["missing"] })).toBe(source);
-    expect(attach(source, { ...context, graphSkillIds: ["aivo.sel.1.invite-lone-peer"] })).toBe(source);
+    expect(attach(source, { ...context, graphSkillIds: ["aivo.sel.1.explain-class-rule"] })).toBe(source);
     expect(attach(source, { ...context, tutorSlug: "echo" })).toBe(source);
     expect(attach({ ...source, steps: [] }, context)?.steps).toEqual([]);
   });
