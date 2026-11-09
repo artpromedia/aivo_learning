@@ -5,10 +5,12 @@ import { generateChronoMapModel } from "./chrono-place-map.js";
 import { generateChronoCauseModel } from "./chrono-cause-consequence.js";
 import { CHRONO_HISTORY_TOPICS } from "./chrono-history-topics.js";
 import { chronoSourceQuestions } from "./chrono-source-questions.js";
+import { generateChronoClaimModel } from "./chrono-claim-check.js";
+import { CHRONO_CLAIM_TOPICS } from "./chrono-claim-topics.js";
 
 export interface ChronoSceneOptions { segmentId: string; avoid?: ReadonlySet<string> }
 
-export function chronoSceneSegment(model: ReturnType<typeof generateChronoSourceModel> | ReturnType<typeof generateChronoMapModel> | ReturnType<typeof generateChronoCauseModel>, options: ChronoSceneOptions) {
+export function chronoSceneSegment(model: ReturnType<typeof generateChronoSourceModel> | ReturnType<typeof generateChronoMapModel> | ReturnType<typeof generateChronoCauseModel> | ReturnType<typeof generateChronoClaimModel>, options: ChronoSceneOptions) {
   const strings: string[] = [];
   const visit = (value: unknown): void => {
     if (typeof value === "string" || typeof value === "number") strings.push(String(value).normalize("NFKC").toLowerCase());
@@ -38,6 +40,11 @@ export function generateChronoSourceTopic(canonicalSkillId: string, options: Chr
 export function generateChronoCauseTopic(canonicalSkillId: string, options: ChronoSceneOptions) {
   const topic = CHRONO_HISTORY_TOPICS[canonicalSkillId];
   return topic?.kind === "chrono-cause-consequence" ? chronoSceneSegment(generateChronoCauseModel(topic.example), options) : null;
+}
+
+export function generateChronoClaimTopic(canonicalSkillId: string, options: ChronoSceneOptions) {
+  const topic = CHRONO_CLAIM_TOPICS[canonicalSkillId];
+  return topic ? chronoSceneSegment(generateChronoClaimModel(topic.example), options) : null;
 }
 
 export function generateChronoMapTopic(canonicalSkillId: string, options: ChronoSceneOptions) {

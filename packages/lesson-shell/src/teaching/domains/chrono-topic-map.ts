@@ -2,6 +2,7 @@ import { CHRONO_EXAMPLES, type ChronoExampleKey, type ChronoWorkedExample } from
 import { CHRONO_INQUIRY_TOPICS } from "./chrono-inquiry-topics.js";
 import { CHRONO_GEOGRAPHY_TOPICS } from "./chrono-geography-topics.js";
 import { CHRONO_HISTORY_TOPICS } from "./chrono-history-topics.js";
+import { CHRONO_CLAIM_TOPICS } from "./chrono-claim-topics.js";
 
 interface ChronoTopicBase {
   canonicalSkillId: string;
@@ -12,6 +13,7 @@ export type ChronoTopicRow = ChronoTopicBase & (
   | { status: "mapped"; familyId: "CHR-01" | "CHR-02" | "CHR-03" | "CHR-04" | "CHR-05" | "CHR-06" | "CHR-07" | "CHR-08"; kind: "chrono-timeline" | "chrono-cause-consequence"; exampleKey: string }
   | { status: "mapped"; familyId: "CHR-01" | "CHR-02" | "CHR-03" | "CHR-04" | "CHR-05" | "CHR-06" | "CHR-07" | "CHR-08" | "CHR-09" | "CHR-11"; kind: "chrono-source-inquiry"; exampleKey: string }
   | { status: "mapped"; familyId: "CHR-03" | "CHR-04" | "CHR-05" | "CHR-06" | "CHR-07" | "CHR-08" | "CHR-10"; kind: "chrono-place-map"; exampleKey: string }
+  | { status: "mapped"; familyId: "CHR-12"; kind: "chrono-claim-check"; exampleKey: string }
   | { status: "unresolved"; reason: string }
 );
 
@@ -4517,6 +4519,8 @@ const timelineRows: readonly ChronoTopicRow[] = [
 ];
 
 export const CHRONO_TOPIC_MAP: readonly ChronoTopicRow[] = timelineRows.map((row): ChronoTopicRow => {
+  const claim = CHRONO_CLAIM_TOPICS[row.canonicalSkillId];
+  if (claim) return { canonicalSkillId: row.canonicalSkillId, universeRefs: row.universeRefs, gradeBand: row.gradeBand, status: "mapped", familyId: claim.familyId, kind: "chrono-claim-check", exampleKey: row.canonicalSkillId };
   const history = CHRONO_HISTORY_TOPICS[row.canonicalSkillId];
   if (history) return { canonicalSkillId: row.canonicalSkillId, universeRefs: row.universeRefs, gradeBand: row.gradeBand, status: "mapped", familyId: history.familyId, kind: history.kind, exampleKey: row.canonicalSkillId };
   const geography = CHRONO_GEOGRAPHY_TOPICS[row.canonicalSkillId];
