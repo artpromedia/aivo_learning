@@ -14,7 +14,9 @@ export type DesignBoard = z.infer<typeof boardSchema>;
 type Rule = DesignBoard["rules"][number];
 
 const simple = (g: ForgeGradeBand) => g === "prek2";
-const ruleText = (r: Rule) => `${r.direction === "at_most" ? "at most" : "at least"} ${r.limit} ${r.unit}`;
+const SINGULAR: Record<string, string> = { pennies: "penny" };
+const q = (v: number, unit: string) => `${v} ${Math.abs(v) === 1 ? SINGULAR[unit] ?? (unit.endsWith("s") ? unit.slice(0, -1) : unit) : unit}`;
+const ruleText = (r: Rule) => `${r.direction === "at_most" ? "at most" : "at least"} ${q(r.limit, r.unit)}`;
 const passes = (r: Rule, v: number) => r.direction === "at_most" ? v <= r.limit : v >= r.limit;
 const meetsAll = (b: DesignBoard, values: readonly number[]) => b.rules.every((r, i) => passes(r, values[i]!));
 const qualifying = (b: DesignBoard) => b.designs.filter(d => meetsAll(b, d.values));
@@ -34,7 +36,7 @@ function grid(b: DesignBoard, values: readonly (readonly number[])[], names: rea
     shapes.push({ t: "text", x, y: 20, s: n.length > 14 ? `${n.slice(0, 13)}…` : n, tone: "ink" });
     b.rules.forEach((r, k) => {
       const ok = passes(r, values[j]![k]!);
-      shapes.push({ t: "rect", x: x - 4, y: 38 + k * 40, w: 64, h: 32, tone: reveal ? ok ? "good" : "bad" : "muted" }, { t: "text", x, y: 58 + k * 40, s: `${values[j]![k]} ${r.unit}`, tone: "ink" });
+      shapes.push({ t: "rect", x: x - 4, y: 38 + k * 40, w: 64, h: 32, tone: reveal ? ok ? "good" : "bad" : "muted" }, { t: "text", x, y: 58 + k * 40, s: `${q(values[j]![k], r.unit)}`, tone: "ink" });
     });
   });
   return shapes;
@@ -42,7 +44,7 @@ function grid(b: DesignBoard, values: readonly (readonly number[])[], names: rea
 function boardDerived(b: DesignBoard, reveal: boolean, extraRows: ForgeDerived["rows"], verdict: string): ForgeDerived {
   const rows = [
     ...b.rules.map(r => ({ label: `${r.type === "criterion" ? "Goal" : "Limit"}: ${r.name}`, value: ruleText(r), result: false })),
-    ...b.designs.map(d => ({ label: d.name, value: b.rules.map((r, k) => `${d.values[k]} ${r.unit}`).join(", "), result: false })),
+    ...b.designs.map(d => ({ label: d.name, value: b.rules.map((r, k) => `${q(d.values[k], r.unit)}`).join(", "), result: false })),
     ...extraRows,
   ];
   return { rows, verdict, figure: { alt: `Test results for ${b.designs.map(d => d.name).join(", ")} against ${b.rules.map(r => `${r.name} ${ruleText(r)}`).join(" and ")}.`, shapes: grid(b, b.designs.map(d => d.values), b.designs.map(d => d.name), reveal) } };
@@ -67,14 +69,14 @@ const compare = board({
     const top = best(b), r = b.rules, other = b.designs.find(d => d !== top && !meetsAll(b, d.values))!;
     const miss = (d: DesignBoard["designs"][number]) => r.find((x, k) => !passes(x, d.values[k]!))!;
     return [
-      { label: top.name, feedback: `${top.name} has the best ${r[0].name.toLowerCase()}, ${top.values[0]} ${r[0].unit}, but its ${miss(top).name.toLowerCase()} is ${top.values[r.indexOf(miss(top))]} ${miss(top).unit} and the ${word(g, miss(top))} says ${ruleText(miss(top))}.` },
-      { label: other.name, feedback: `${other.name} has ${other.values[r.indexOf(miss(other))]} ${miss(other).unit} for ${miss(other).name.toLowerCase()}, and the ${word(g, miss(other))} needs ${ruleText(miss(other))}.` },
+      { label: top.name, feedback: `${top.name} has the best ${r[0].name.toLowerCase()}, ${q(top.values[0], r[0].unit)}, but its ${miss(top).name.toLowerCase()} is ${q(top.values[r.indexOf(miss(top))], miss(top).unit)} and the ${word(g, miss(top))} says ${ruleText(miss(top))}.` },
+      { label: other.name, feedback: `${other.name} has ${q(other.values[r.indexOf(miss(other))], miss(other).unit)} for ${miss(other).name.toLowerCase()}, and the ${word(g, miss(other))} needs ${ruleText(miss(other))}.` },
     ];
   },
   construct: g => simple(g) ? "Check each try against the job and the rule" : "Pick the design that meets every criterion and constraint",
   prompt: (b, g) => `${b.need} Which design ${simple(g) ? "does the job and follows the rule" : "meets every criterion and constraint"}?`,
   hints: (b, g) => [`Check one ${word(g, b.rules[0])} at a time: ${b.rules[0].name.toLowerCase()} must be ${ruleText(b.rules[0])}.`, `Now cross out any design whose ${b.rules[1].name.toLowerCase()} is not ${ruleText(b.rules[1])}.`],
-  right: b => `${qualifying(b)[0]!.name} meets both: ${qualifying(b)[0]!.values[0]} ${b.rules[0].unit} and ${qualifying(b)[0]!.values[1]} ${b.rules[1].unit}.`,
+  right: b => `${qualifying(b)[0]!.name} meets both: ${q(qualifying(b)[0]!.values[0], b.rules[0].unit)} and ${q(qualifying(b)[0]!.values[1], b.rules[1].unit)}.`,
   beats: (b, g) => [
     { caption: `${b.need} First we write the ${simple(g) ? "job and the rule" : "criterion and the constraint"}.`, step: 2 },
     { caption: `Each design was tested. The results are measurements, not guesses.`, step: 5 },
@@ -83,10 +85,10 @@ const compare = board({
   claim: { type: "top_scorer_best", holds: (b, p) => meetsAll(b, b.designs.find(d => d.name === p.design)!.values), make: (b, g) => {
     const top = best(b);
     return { params: { design: top.name }, prompt: `Someone says: “${top.name} did best on ${b.rules[0].name.toLowerCase()}, so it is the best design.” Is that right for this brief?`,
-      yes: `Not for this brief. ${top.name} reached ${top.values[0]} ${b.rules[0].unit}, but it needs ${top.values[1]} ${b.rules[1].unit} and the ${word(g, b.rules[1])} allows ${ruleText(b.rules[1])}.`,
-      no: `Yes, it breaks the ${word(g, b.rules[1])}: ${top.values[1]} ${b.rules[1].unit} is not ${ruleText(b.rules[1])}, so its high score does not make it a solution.` };
+      yes: `Not for this brief. ${top.name} reached ${q(top.values[0], b.rules[0].unit)}, but it needs ${q(top.values[1], b.rules[1].unit)} and the ${word(g, b.rules[1])} allows ${ruleText(b.rules[1])}.`,
+      no: `Yes, it breaks the ${word(g, b.rules[1])}: ${q(top.values[1], b.rules[1].unit)} is not ${ruleText(b.rules[1])}, so its high score does not make it a solution.` };
   } },
-  reteach: (b, g) => [{ caption: `Look only at ${b.rules[1].name.toLowerCase()}: ${best(b).name} has ${best(b).values[1]} ${b.rules[1].unit}, over the ${word(g, b.rules[1])} of ${ruleText(b.rules[1])}.`, why: "A limit is not traded away for a better score.", step: 5 }],
+  reteach: (b, g) => [{ caption: `Look only at ${b.rules[1].name.toLowerCase()}: ${best(b).name} has ${q(best(b).values[1], b.rules[1].unit)}, over the ${word(g, b.rules[1])} of ${ruleText(b.rules[1])}.`, why: "A limit is not traded away for a better score.", step: 5 }],
 });
 
 const define = board({
@@ -146,9 +148,9 @@ const iterate = board({
   derive: (b, _g, reveal) => {
     const t = b.designs[b.target]!, values = [t.values, ...[0, 1, 2].map(i => revised(b, i))];
     const base = boardDerived(b, reveal, [], "");
-    return { rows: [...base.rows.slice(0, 2), { label: `${t.name} (tested)`, value: b.rules.map((r, k) => `${t.values[k]} ${r.unit}`).join(", "), result: false },
-      ...b.changes.map(c => ({ label: `Effect of: ${lower(c.change)}`, value: b.rules.map((r, k) => `${c.deltas[k]! >= 0 ? "+" : "−"}${Math.abs(c.deltas[k]!)} ${r.unit}`).join(", "), result: false })),
-      ...b.changes.map((c, i) => ({ label: c.change, value: `predicted ${b.rules.map((r, k) => `${revised(b, i)[k]} ${r.unit}`).join(", ")}`, result: true }))],
+    return { rows: [...base.rows.slice(0, 2), { label: `${t.name} (tested)`, value: b.rules.map((r, k) => `${q(t.values[k], r.unit)}`).join(", "), result: false },
+      ...b.changes.map(c => ({ label: `Effect of: ${lower(c.change)}`, value: b.rules.map((r, k) => `${c.deltas[k]! >= 0 ? "+" : "−"}${q(Math.abs(c.deltas[k]!), r.unit)}`).join(", "), result: false })),
+      ...b.changes.map((c, i) => ({ label: c.change, value: `predicted ${b.rules.map((r, k) => `${q(revised(b, i)[k], r.unit)}`).join(", ")}`, result: true }))],
       verdict: `${b.changes[fixes(b)[0]!]!.change} fixes the failing goal and stays inside the limit.`,
       figure: { alt: `${t.name} and three predicted revisions.`, shapes: grid(b, values, ["Tested", "Change 1", "Change 2", "Change 3"].slice(0, 4).map((n, i) => i ? `Change ${i}` : n), reveal).filter(s => s.t !== "text" || s.x < 330) } };
   },
@@ -157,23 +159,23 @@ const iterate = board({
     const t = b.designs[b.target]!, others = [0, 1, 2].filter(i => !fixes(b).includes(i));
     return others.slice(0, 2).map(i => {
       const v = revised(b, i), miss = b.rules.findIndex((r, k) => !passes(r, v[k]!));
-      return { label: b.changes[i]!.change, feedback: miss === 0 ? `That keeps ${b.rules[0].name.toLowerCase()} at ${v[0]} ${b.rules[0].unit}; ${t.name} already failed there, and it needs ${ruleText(b.rules[0])}.` : `That would reach ${v[0]} ${b.rules[0].unit}, but ${b.rules[1].name.toLowerCase()} becomes ${v[1]} ${b.rules[1].unit}, past the limit of ${ruleText(b.rules[1])}.` };
+      return { label: b.changes[i]!.change, feedback: miss === 0 ? `That keeps ${b.rules[0].name.toLowerCase()} at ${q(v[0], b.rules[0].unit)}; ${t.name} already failed there, and it needs ${ruleText(b.rules[0])}.` : `That would reach ${q(v[0], b.rules[0].unit)}, but ${b.rules[1].name.toLowerCase()} becomes ${q(v[1], b.rules[1].unit)}, past the limit of ${ruleText(b.rules[1])}.` };
     }) as [{ label: string; feedback: string }, { label: string; feedback: string }];
   },
   construct: g => simple(g) ? "Use what the test showed to try a better fix" : "Use test data to choose the next revision",
-  prompt: b => `${b.designs[b.target]!.name} was tested: ${b.rules[0].name.toLowerCase()} was ${b.designs[b.target]!.values[0]} ${b.rules[0].unit}, and the goal is ${ruleText(b.rules[0])}. Which change should we test next?`,
+  prompt: b => `${b.designs[b.target]!.name} was tested: ${b.rules[0].name.toLowerCase()} was ${q(b.designs[b.target]!.values[0], b.rules[0].unit)}, and the goal is ${ruleText(b.rules[0])}. Which change should we test next?`,
   hints: b => [`The failing goal is ${b.rules[0].name.toLowerCase()}: it must be ${ruleText(b.rules[0])}.`, `Check the prediction against the limit too: ${b.rules[1].name.toLowerCase()} ${ruleText(b.rules[1])}.`],
   right: b => `That change targets the failure and keeps ${b.rules[1].name.toLowerCase()} within ${ruleText(b.rules[1])}. Next we test it to see if the prediction holds.`,
   beats: (b, g) => [
-    { caption: `${b.designs[b.target]!.name} was tested: ${b.designs[b.target]!.values[0]} ${b.rules[0].unit}. The ${word(g, b.rules[0])} needs ${ruleText(b.rules[0])}.`, step: 3 },
+    { caption: `${b.designs[b.target]!.name} was tested: ${q(b.designs[b.target]!.values[0], b.rules[0].unit)}. The ${word(g, b.rules[0])} needs ${ruleText(b.rules[0])}.`, step: 3 },
     { caption: `We list changes and predict each result before building.`, step: 0 },
     { caption: `Pick the change that fixes the failure without breaking the limit.`, why: "Each cycle changes what the data says is weak, then tests again.", step: 0 },
   ],
   claim: { type: "change_fixes", holds: (b, p) => fixes(b).includes(Number(p.index)), make: b => {
     const i = [0, 1, 2].find(k => !fixes(b).includes(k) && passes(b.rules[0], revised(b, k)[0]))!;
     return { params: { index: i }, prompt: `Someone says: “${b.changes[i]!.change} is the best next step because it improves ${b.rules[0].name.toLowerCase()}.” Is that right?`,
-      yes: `No. It is predicted to reach ${revised(b, i)[1]} ${b.rules[1].unit} for ${b.rules[1].name.toLowerCase()}, and the limit is ${ruleText(b.rules[1])}.`,
-      no: `Right. A bigger jump is no help when ${b.rules[1].name.toLowerCase()} goes to ${revised(b, i)[1]} ${b.rules[1].unit}, past ${ruleText(b.rules[1])}.` };
+      yes: `No. It is predicted to reach ${q(revised(b, i)[1], b.rules[1].unit)} for ${b.rules[1].name.toLowerCase()}, and the limit is ${ruleText(b.rules[1])}.`,
+      no: `Right. A bigger jump is no help when ${b.rules[1].name.toLowerCase()} goes to ${q(revised(b, i)[1], b.rules[1].unit)}, past ${ruleText(b.rules[1])}.` };
   } },
   reteach: b => [{ caption: `Read each prediction across both rows. Only one change passes ${b.rules[0].name.toLowerCase()} and ${b.rules[1].name.toLowerCase()} together.`, why: "Improving one result is not enough if another breaks.", step: 0 }],
 });
@@ -198,22 +200,22 @@ const tradeoff: ForgeFocus<Matrix> = {
       const x = 130 + j * 64;
       shapes.push({ t: "text", x, y: 20, s: d.name.slice(0, 14), tone: "ink" }, ...d.scores.map((v, i) => ({ t: "text" as const, x, y: 52 + i * 30, s: String(v), tone: "ink" as const })), { t: "rect", x: x - 4, y: 128, w: 60, h: 20, tone: reveal ? d.cost <= m.budget ? "good" : "bad" : "muted" }, { t: "text", x, y: 142, s: String(d.cost), tone: "ink" });
     });
-    return { rows: [{ label: "Budget", value: `at most ${m.budget} ${m.unit}`, result: false }, ...m.designs.map(d => ({ label: d.name, value: `scores ${d.scores.join(", ")}; cost ${d.cost} ${m.unit}`, result: false })), ...m.designs.map(d => ({ label: `${d.name} weighted total`, value: `${d.scores.map((v, i) => `${v}×${m.criteria[i]!.weight}`).join(" + ")} = ${total(m, d)}${d.cost > m.budget ? " (over budget)" : ""}`, result: true }))],
+    return { rows: [{ label: "Budget", value: `at most ${q(m.budget, m.unit)}`, result: false }, ...m.designs.map(d => ({ label: d.name, value: `scores ${d.scores.join(", ")}; cost ${q(d.cost, m.unit)}`, result: false })), ...m.designs.map(d => ({ label: `${d.name} weighted total`, value: `${d.scores.map((v, i) => `${v}×${m.criteria[i]!.weight}`).join(" + ")} = ${total(m, d)}${d.cost > m.budget ? " (over budget)" : ""}`, result: true }))],
       verdict: `${maxBy(eligible(m), d => total(m, d)).name} has the highest weighted total within budget.`, figure: { alt: `Decision matrix for ${m.designs.map(d => d.name).join(", ")} with weights ${m.criteria.map(c => `${c.name} ${c.weight}`).join(", ")}.`, shapes } };
   },
   answer: m => maxBy(eligible(m), d => total(m, d)).name,
   distractors: m => {
     const over = maxBy(m.designs, d => total(m, d)), plain = maxBy(eligible(m), sum);
-    return [{ label: over.name, feedback: `${over.name} totals ${total(m, over)}, but it costs ${over.cost} ${m.unit}, over the ${m.budget} ${m.unit} budget, so it is screened out first.` },
+    return [{ label: over.name, feedback: `${over.name} totals ${total(m, over)}, but it costs ${q(over.cost, m.unit)}, over the ${q(m.budget, m.unit)} budget, so it is screened out first.` },
       { label: plain.name, feedback: `${plain.name} wins only if every criterion counts the same (${sum(plain)} points). With the weights it totals ${total(m, plain)}.` }];
   },
   construct: () => "Screen by constraint, then weigh the criteria",
   prompt: m => `${m.need} Weights show how much each criterion matters. Which design should the team choose?`,
-  hints: m => [`First remove any design that costs more than ${m.budget} ${m.unit}.`, `Multiply each score by its weight before adding: ${m.criteria.map(c => `${c.name} ×${c.weight}`).join(", ")}.`],
+  hints: m => [`First remove any design that costs more than ${q(m.budget, m.unit)}.`, `Multiply each score by its weight before adding: ${m.criteria.map(c => `${c.name} ×${c.weight}`).join(", ")}.`],
   right: m => `${maxBy(eligible(m), d => total(m, d)).name} is within budget and has the highest weighted total, ${total(m, maxBy(eligible(m), d => total(m, d)))}.`,
   beats: m => [
     { caption: `${m.need} Each design is scored 1 to 5 on three criteria.`, step: 4 },
-    { caption: `The budget is a constraint: at most ${m.budget} ${m.unit}. Over-budget designs leave the matrix.`, step: 4 },
+    { caption: `The budget is a constraint: at most ${q(m.budget, m.unit)}. Over-budget designs leave the matrix.`, step: 4 },
     { caption: `Weighted totals decide among the designs that remain.`, why: `Weights make the choice reflect what matters most, here ${m.criteria[0]!.name.toLowerCase()}.`, step: 0 },
   ],
   claim: { type: "unweighted_same", holds: m => maxBy(eligible(m), sum) === maxBy(eligible(m), d => total(m, d)), make: m => {

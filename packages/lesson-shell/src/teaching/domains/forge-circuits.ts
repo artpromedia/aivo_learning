@@ -11,7 +11,7 @@ function cards(items: { label: string; note?: string; ok: boolean }[], reveal: b
 }
 
 // Closed loop: a lamp lights only through a complete conducting loop that passes through it the right way.
-const loopSchema = z.object({ device: z.enum(["bulb", "LED"]), options: z.array(z.object({ name, open: z.boolean(), insulator: z.string().min(1).max(30).nullable(), reversed: z.boolean(), bypass: z.boolean() }).strict()).length(3) }).strict();
+const loopSchema = z.object({ context: z.string().min(1).max(100), device: z.enum(["bulb", "LED"]), options: z.array(z.object({ name, open: z.boolean(), insulator: z.string().min(1).max(30).nullable(), reversed: z.boolean(), bypass: z.boolean() }).strict()).length(3) }).strict();
 type Loop = z.infer<typeof loopSchema>;
 type LoopOpt = Loop["options"][number];
 const lights = (o: LoopOpt) => !o.open && !o.insulator && !o.reversed && !o.bypass;
@@ -23,11 +23,11 @@ const reason = (o: LoopOpt, d: string) => o.open ? "there is a gap, so the loop 
 const closedLoop: ForgeFocus<Loop> = {
   inputs: loopSchema,
   scenarios: {
-    "first-bulb": { device: "bulb", options: [{ name: "Loop through the bulb", open: false, insulator: null, reversed: false, bypass: false }, { name: "One wire not touching", open: true, insulator: null, reversed: false, bypass: false }, { name: "Wire straight across the cell", open: false, insulator: null, reversed: false, bypass: true }] },
-    "paperclip-switch": { device: "bulb", options: [{ name: "Paperclip switch pressed down", open: false, insulator: null, reversed: false, bypass: false }, { name: "Paperclip switch lifted", open: true, insulator: null, reversed: false, bypass: false }, { name: "Rubber band as the switch", open: false, insulator: "A rubber band", reversed: false, bypass: false }] },
-    "conductor-test": { device: "bulb", options: [{ name: "Metal key in the gap", open: false, insulator: null, reversed: false, bypass: false }, { name: "Plastic spoon in the gap", open: false, insulator: "Plastic", reversed: false, bypass: false }, { name: "Wooden stick in the gap", open: false, insulator: "Dry wood", reversed: false, bypass: false }] },
-    "led-polarity": { device: "LED", options: [{ name: "Long leg to the plus end", open: false, insulator: null, reversed: false, bypass: false }, { name: "Long leg to the minus end", open: false, insulator: null, reversed: true, bypass: false }, { name: "Return wire missing", open: true, insulator: null, reversed: false, bypass: false }] },
-    "short-check": { device: "bulb", options: [{ name: "Loop through the lamp", open: false, insulator: null, reversed: false, bypass: false }, { name: "Extra wire across the cell", open: false, insulator: null, reversed: false, bypass: true }, { name: "Lamp wires joined by foil", open: false, insulator: null, reversed: false, bypass: true }] },
+    "first-bulb": { context: "We are lighting a first bulb with one cell and some wire.", device: "bulb", options: [{ name: "Loop through the bulb", open: false, insulator: null, reversed: false, bypass: false }, { name: "One wire not touching", open: true, insulator: null, reversed: false, bypass: false }, { name: "Wire straight across the cell", open: false, insulator: null, reversed: false, bypass: true }] },
+    "paperclip-switch": { context: "A paperclip that presses on two metal pins works as a switch.", device: "bulb", options: [{ name: "Paperclip switch pressed down", open: false, insulator: null, reversed: false, bypass: false }, { name: "Paperclip switch lifted", open: true, insulator: null, reversed: false, bypass: false }, { name: "Rubber band as the switch", open: false, insulator: "A rubber band", reversed: false, bypass: false }] },
+    "conductor-test": { context: "We put different things into a gap in the loop.", device: "bulb", options: [{ name: "Metal key in the gap", open: false, insulator: null, reversed: false, bypass: false }, { name: "Plastic spoon in the gap", open: false, insulator: "Plastic", reversed: false, bypass: false }, { name: "Wooden stick in the gap", open: false, insulator: "Dry wood", reversed: false, bypass: false }] },
+    "led-polarity": { context: "An LED has a long leg and a short leg.", device: "LED", options: [{ name: "Long leg to the plus end", open: false, insulator: null, reversed: false, bypass: false }, { name: "Long leg to the minus end", open: false, insulator: null, reversed: true, bypass: false }, { name: "Return wire missing", open: true, insulator: null, reversed: false, bypass: false }] },
+    "short-check": { context: "Before switching on, we check each circuit for a safe path.", device: "bulb", options: [{ name: "Loop through the lamp", open: false, insulator: null, reversed: false, bypass: false }, { name: "Extra wire across the cell", open: false, insulator: null, reversed: false, bypass: true }, { name: "Lamp wires joined by foil", open: false, insulator: null, reversed: false, bypass: true }] },
   },
   title: l => `Which circuit lights the ${l.device}?`,
   derive: (l, _g, reveal) => ({
@@ -38,7 +38,7 @@ const closedLoop: ForgeFocus<Loop> = {
   answer: l => l.options.find(lights)!.name,
   distractors: l => { const [a, b] = l.options.filter(o => !lights(o)); return [{ label: a!.name, feedback: `It stays dark: ${reason(a!, l.device)}.` }, { label: b!.name, feedback: `It stays dark: ${reason(b!, l.device)}.` }]; },
   construct: () => "A lamp lights only in a complete loop",
-  prompt: l => `Three circuits each use one cell and one ${l.device}. Which one lights the ${l.device}?`,
+  prompt: l => `${l.context} Each circuit uses one cell and one ${l.device}. Which one lights the ${l.device}?`,
   hints: l => ["Trace with your finger from one end of the cell, through the lamp, back to the other end.", `The path must be metal all the way and go through the ${l.device}, not around it.`],
   right: l => `${l.options.find(lights)!.name} gives current one complete path through the ${l.device}.`,
   beats: l => [

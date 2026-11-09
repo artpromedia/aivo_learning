@@ -118,7 +118,7 @@ const pulley: ForgeFocus<Pulley> = {
   title: p => `Lift with a ${p.setup}`,
   derive: (p, _g, reveal) => ({
     rows: [{ label: "Load", value: N(p.load), result: false }, { label: "Rope sections holding the load", value: String(p.sections), result: false }, { label: "Pull needed", value: N(p.load / p.sections), result: true }, { label: `Rope pulled to lift ${p.rise} ${p.unit}`, value: `${fmt(p.sections * p.rise)} ${p.unit}`, result: true }],
-    verdict: `${p.sections} sections share ${N(p.load)}: pull ${N(p.load / p.sections)}, rope ${fmt(p.sections * p.rise)} ${p.unit}.`,
+    verdict: `${p.sections} section${p.sections > 1 ? "s share" : " holds"} ${N(p.load)}: pull ${N(p.load / p.sections)}, rope ${fmt(p.sections * p.rise)} ${p.unit}.`,
     figure: { alt: `A ${p.setup} with ${p.sections} rope sections holding the load.`, shapes: [{ t: "line", x1: 40, y1: 10, x2: 280, y2: 10, tone: "ink" }, ...Array.from({ length: p.sections }, (_, i) => ({ t: "line" as const, x1: 120 + i * 20, y1: 10, x2: 120 + i * 20, y2: 110, tone: "accent" as const })), { t: "rect", x: 110, y: 110, w: 40 + p.sections * 20, h: 30, tone: "muted" }, { t: "text", x: 112, y: 160, s: `load ${N(p.load)}`, tone: "ink" }] } }),
   answer: p => N(p.load / p.sections),
   distractors: p => [
