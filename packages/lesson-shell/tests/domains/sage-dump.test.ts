@@ -14,8 +14,12 @@ it("dumps every row with pending kinds explicitly marked", () => {
     const segment = generateSageSegment(row.spec, { segmentId: "sage-dump" });
     expect(segment, row.skillId).not.toBeNull();
     const model = sageModel(segment!);
+    const source = (state: typeof model.guided.state) => {
+      for (const [index, passage] of (state.passages ?? []).entries()) lines.push(`Text ${index + 1}: ${passage.title}`, ...passage.sentences.map((sentence, i) => `${state.sentenceNumbers?.[i] ?? i + 1}. ${sentence}`));
+    };
+    source(model.beats[0]!.state);
     for (const beat of model.beats) lines.push(beat.caption, ...(beat.why ? [`Why: ${beat.why}`] : []));
-    for (const task of [model.guided, model.misconception.fresh]) lines.push(task.prompt, task.choices.map((choice) => choice.label).join(" | "), task.right);
+    for (const task of [model.guided, model.misconception.fresh]) { source(task.state); lines.push(task.prompt, task.choices.map((choice) => choice.label).join(" | "), task.right); }
     lines.push(model.misconception.prompt, model.misconception.feedbackNo, "");
     generated++;
   }

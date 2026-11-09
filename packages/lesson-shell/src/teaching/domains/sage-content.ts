@@ -42,22 +42,22 @@ export const SAGE_WORDS: readonly SageWord[] = [
 
 export interface SageMorphemeWord { word: string; parts: string[]; meanings: string[]; meaning: string; mode: string }
 export const SAGE_MORPHEMES: readonly SageMorphemeWord[] = [
-  { word: "unfair", parts: ["un", "fair"], meanings: ["not", "fair"], meaning: "not fair", mode: "prefix" },
-  { word: "reread", parts: ["re", "read"], meanings: ["again", "read"], meaning: "read again", mode: "prefix" },
-  { word: "unpack", parts: ["un", "pack"], meanings: ["reverse", "pack"], meaning: "take things out of a package", mode: "prefix" },
-  { word: "replay", parts: ["re", "play"], meanings: ["again", "play"], meaning: "play again", mode: "prefix" },
-  { word: "helpful", parts: ["help", "ful"], meanings: ["help", "full of"], meaning: "giving help", mode: "suffix" },
-  { word: "careless", parts: ["care", "less"], meanings: ["care", "without"], meaning: "without care", mode: "suffix" },
-  { word: "hopeful", parts: ["hope", "ful"], meanings: ["hope", "full of"], meaning: "full of hope", mode: "suffix" },
-  { word: "fearless", parts: ["fear", "less"], meanings: ["fear", "without"], meaning: "without fear", mode: "suffix" },
+  { word: "unfair", parts: ["un", "fair"], meanings: ["not", "treating people equally"], meaning: "not fair", mode: "prefix" },
+  { word: "reread", parts: ["re", "read"], meanings: ["again", "make meaning from written words"], meaning: "read again", mode: "prefix" },
+  { word: "unpack", parts: ["un", "pack"], meanings: ["reverse", "put things into a container"], meaning: "take things out of a package", mode: "prefix" },
+  { word: "replay", parts: ["re", "play"], meanings: ["again", "take part in a game or activity"], meaning: "play again", mode: "prefix" },
+  { word: "helpful", parts: ["help", "ful"], meanings: ["give someone support" , "full of"], meaning: "giving help", mode: "suffix" },
+  { word: "careless", parts: ["care", "less"], meanings: ["thoughtful attention", "without"], meaning: "without care", mode: "suffix" },
+  { word: "hopeful", parts: ["hope", "ful"], meanings: ["wanting a good thing to happen", "full of"], meaning: "full of hope", mode: "suffix" },
+  { word: "fearless", parts: ["fear", "less"], meanings: ["feeling afraid", "without"], meaning: "without fear", mode: "suffix" },
   { word: "transport", parts: ["trans", "port"], meanings: ["across", "carry"], meaning: "carry from one place to another", mode: "root_family" },
   { word: "portable", parts: ["port", "able"], meanings: ["carry", "able to be"], meaning: "able to be carried", mode: "root_family" },
   { word: "import", parts: ["im", "port"], meanings: ["in", "carry"], meaning: "bring into a place", mode: "root_family" },
   { word: "export", parts: ["ex", "port"], meanings: ["out", "carry"], meaning: "send out of a place", mode: "root_family" },
-  { word: "raincoat", parts: ["rain", "coat"], meanings: ["rain", "coat"], meaning: "a coat that keeps rain off", mode: "compound" },
-  { word: "sunflower", parts: ["sun", "flower"], meanings: ["sun", "flower"], meaning: "a tall plant with large yellow flower heads", mode: "compound" },
-  { word: "snowball", parts: ["snow", "ball"], meanings: ["snow", "ball"], meaning: "a ball made of snow", mode: "compound" },
-  { word: "toothbrush", parts: ["tooth", "brush"], meanings: ["tooth", "brush"], meaning: "a brush used to clean teeth", mode: "compound" },
+  { word: "raincoat", parts: ["rain", "coat"], meanings: ["water falling from clouds", "an outer piece of clothing"], meaning: "a coat that keeps rain off", mode: "compound" },
+  { word: "sunflower", parts: ["sun", "flower"], meanings: ["the star that lights our day", "the blooming part of a plant"], meaning: "a tall plant with large yellow flower heads", mode: "compound" },
+  { word: "snowball", parts: ["snow", "ball"], meanings: ["soft frozen flakes", "a round object"], meaning: "a ball made of snow", mode: "compound" },
+  { word: "toothbrush", parts: ["tooth", "brush"], meanings: ["a hard part in the mouth used for biting", "a tool with bristles"], meaning: "a brush used to clean teeth", mode: "compound" },
 ];
 
 export const SAGE_PRINT_TEXTS = ["A cat can nap.", "The dog can run.", "A hen can sit.", "The pig can dig."] as const;

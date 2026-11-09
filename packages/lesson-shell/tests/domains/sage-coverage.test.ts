@@ -4,8 +4,9 @@ import { teachingSegmentSchema, isRenderableTeachingSegment } from "../../src/te
 import { generateSageSegment, sageModel } from "../../src/teaching/domains/sage-generators.js";
 import { SAGE_TOPIC_MAP, resolveSageTopic } from "../../src/teaching/domains/sage-topic-map.js";
 import { SAGE_KINDS } from "../../src/teaching/domains/sage-engine.js";
+import { sageCopyIssues } from "../../src/teaching/domains/sage-copy-lint.js";
 
-export const PENDING_KINDS = new Set(["phrase_reader", "word_meaning", "text_evidence", "letter_formation", "sentence_builder", "writing_planner", "revision_lab"]);
+export const PENDING_KINDS = new Set(["letter_formation", "sentence_builder", "writing_planner", "revision_lab"]);
 
 export function lintSageCopy(segment: NonNullable<ReturnType<typeof generateSageSegment>>) {
   const model = sageModel(segment);
@@ -15,6 +16,10 @@ export function lintSageCopy(segment: NonNullable<ReturnType<typeof generateSage
   for (const text of copy) {
     expect(text).not.toMatch(/undefined|NaN|\[object|READ-\d|WRITE-\d|[a-z]_[a-z]|\b[a-z]+[A-Z][a-z]+\b|\b(?:score|points|mastered)\b/);
     expect(text.length).toBeLessThanOrEqual(280);
+    expect(sageCopyIssues(text)).toEqual([]);
+  }
+  if (!model.grade || !Number.isFinite(Number(model.grade)) || Number(model.grade) <= 2) for (const beat of beats) {
+    expect(sageCopyIssues(beat.caption, true)).toEqual([]);
   }
   for (const task of tasks) {
     expect(task.prompt).toMatch(/[?.!]$/);

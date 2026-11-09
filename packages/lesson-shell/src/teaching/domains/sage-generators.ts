@@ -1,9 +1,11 @@
 import type { TeachingSegment } from "../../teaching-segment.js";
 import { SAGE_DECODABLE_SENTENCES, SAGE_MORPHEMES, SAGE_PRINT_TEXTS, SAGE_WORDS } from "./sage-content.js";
-import { printWords, sageAnswer, sageMorphemes, sageUnits, sageWord, type SageKind, type SageState } from "./sage-engine.js";
+import { plainSoundCopy, printWords, sageAnswer, sageMorphemes, sageUnits, sageWord, type SageKind, type SageState } from "./sage-engine.js";
 import { sageSceneSchemaForKind, type SageModel } from "./sage-schema.js";
+import { generateSageReadingSegment } from "./sage-reading-generators.js";
+import type { SagePassage } from "./sage-content-reading.js";
 
-export interface SageSpec { kind: string; family: string; mode: string; grade?: string }
+export interface SageSpec { kind: string; family: string; mode: string; grade?: string; variant?: number; source?: { passages: SagePassage[]; query: NonNullable<SageState["query"]>; sentenceNumbers?: number[] } }
 
 function explanation(kind: SageKind, state: SageState): string {
   const answer = sageAnswer(kind, state);
@@ -142,6 +144,9 @@ function workedBeats(kind: SageKind, content: string, makeState: (content: strin
 }
 
 export function generateSageSegment(spec: SageSpec, options: { segmentId: string; avoid?: readonly string[] }): TeachingSegment | null {
+  if (["phrase_reader", "word_meaning", "text_evidence"].includes(spec.kind)) {
+    try { return generateSageReadingSegment(spec, options); } catch { return null; }
+  }
   if (!["sound_boxes", "print_tracker", "morpheme_builder"].includes(spec.kind)) return null;
   const kind = spec.kind as SageKind;
   let pool: string[];
@@ -180,11 +185,25 @@ export function generateSageSegment(spec: SageSpec, options: { segmentId: string
     : ({ rhyme: "matches-first-sound-not-rime", syllables: "adds-extra-syllable", onset_rime: "keeps-word-unsplit", phoneme_segment: "adds-extra-sound", phoneme_substitute: "keeps-original-sound", encode_cvc: "changes-spelling-sounds", encode_pattern: "changes-spelling-sounds", spelling_rule: "changes-base-spelling" } as Record<string, string>)[spec.mode] ?? "guesses-from-first-sound";
   const feedback = explanation(kind, state(demo));
   const model = {
-    kind, family: spec.family, mode: spec.mode, construct: "English word and print study", textLocked: true,
+    kind, family: spec.family, mode: spec.mode, grade: spec.grade, construct: "English word and print study", textLocked: true,
     beats: workedBeats(kind, demo, state),
     guided: task(guidedContent, "guided"),
     misconception: { id: namedMisconception, prompt: `For “${demo}”, someone chose “${claim}” for this question: ${prompt(kind, state(demo))} Does that choice fit?`, state: { ...state(demo), claim }, claimHolds: false, feedbackYes: `Not quite. ${feedback}`, feedbackNo: `You noticed a mismatch. ${feedback}`, reteach: [{ id: "repair", caption: feedback, state: state(demo, true) }], fresh: task(freshContent, "fresh") },
   };
+  if (!spec.grade || !Number.isFinite(Number(spec.grade)) || Number(spec.grade) <= 2) {
+    for (const beat of [...model.beats, ...model.misconception.reteach]) {
+      beat.caption = plainSoundCopy(beat.caption);
+      if ("why" in beat && typeof beat.why === "string") beat.why = plainSoundCopy(beat.why);
+    }
+    for (const item of [model.guided, model.misconception.fresh]) {
+      item.prompt = plainSoundCopy(item.prompt);
+      item.right = plainSoundCopy(item.right);
+      item.hints = item.hints.map(plainSoundCopy);
+    }
+    model.misconception.prompt = plainSoundCopy(model.misconception.prompt);
+    model.misconception.feedbackYes = plainSoundCopy(model.misconception.feedbackYes);
+    model.misconception.feedbackNo = plainSoundCopy(model.misconception.feedbackNo);
+  }
   const demonstration = JSON.stringify([...model.beats, ...model.misconception.reteach]).toLowerCase();
   if ((options.avoid ?? []).some((token) => token && demonstration.includes(token.toLowerCase()))) return null;
   const parsed = sageSceneSchemaForKind(kind).safeParse(model);

@@ -54,7 +54,7 @@ describe("SAGE deterministic teaching", () => {
     expect(sageAnswer("sound_boxes", { content: "hen", mode: "rhyme" })).toBe("pen");
   });
   it("fails closed on unsupported kinds and exhausted safe pools", () => {
-    expect(generateSageSegment({ kind: "text_evidence", family: "READ-07", mode: "literal" }, { segmentId: "unknown" })).toBeNull();
+    expect(generateSageSegment({ kind: "revision_lab", family: "WRITE-12", mode: "literal" }, { segmentId: "unknown" })).toBeNull();
     expect(generateSageSegment({ kind: "sound_boxes", family: "READ-03", mode: "digraph" }, { segmentId: "avoid", avoid: ["fish", "ship", "shop", "chin", "thin"] })).toBeNull();
   });
   it("varies choice position deterministically without changing its engine answer", () => {
@@ -81,7 +81,9 @@ describe("SAGE deterministic teaching", () => {
     expect(sageTeachingDomain.attach!(lesson, { ...ctx, tutorSlug: "nova" })).toBe(lesson);
     expect(sageTeachingDomain.attach!(lesson, { ...ctx, graphSkillIds: [] })).toBe(lesson);
     const passage = { ...lesson, steps: [{ ...lesson.steps[0]!, visual: { type: "passage", sentences: ["A cat can nap."] } }] } as Lesson;
-    expect(sageTeachingDomain.attach!(passage, ctx)).toBe(passage);
+    const passageAttached = sageTeachingDomain.attach!(passage, ctx)!;
+    expect(passageAttached.steps[0]!.teaching).toBeDefined();
+    expect(passageAttached.steps[0]!.visual).toEqual(passage.steps[0]!.visual);
     for (const id of ["teach~reteach", "teach~a2-next"]) {
       const retry = { ...lesson, steps: [{ ...lesson.steps[0]!, id }] };
       expect(sageTeachingDomain.attach!(retry, ctx)).toBe(retry);

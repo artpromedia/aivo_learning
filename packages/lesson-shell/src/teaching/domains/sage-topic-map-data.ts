@@ -594,7 +594,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "word_meaning",
       "family": "READ-06",
       "mode": "context_clue",
-      "grade": "1"
+      "grade": "1",
+      "variant": 0
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -622,7 +623,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "word_meaning",
       "family": "READ-06",
       "mode": "context_clue",
-      "grade": "1"
+      "grade": "1",
+      "variant": 1
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -706,7 +708,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "word_meaning",
       "family": "READ-06",
       "mode": "context_clue",
-      "grade": "1"
+      "grade": "1",
+      "variant": 2
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -729,14 +732,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-06",
     "kind": "word_meaning",
-    "mode": "context_clue",
+    "mode": "word_relationships",
     "spec": {
       "kind": "word_meaning",
       "family": "READ-06",
-      "mode": "context_clue",
-      "grade": "1"
+      "mode": "word_relationships",
+      "grade": "1",
+      "variant": 3
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -762,7 +766,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "word_meaning",
       "family": "READ-06",
       "mode": "context_clue",
-      "grade": "1"
+      "grade": "1",
+      "variant": 4
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -790,7 +795,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "word_meaning",
       "family": "READ-06",
       "mode": "context_clue",
-      "grade": "1"
+      "grade": "1",
+      "variant": 5
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -818,7 +824,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "word_meaning",
       "family": "READ-06",
       "mode": "context_clue",
-      "grade": "1"
+      "grade": "1",
+      "variant": 6
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -846,7 +853,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "word_meaning",
       "family": "READ-06",
       "mode": "context_clue",
-      "grade": "1"
+      "grade": "1",
+      "variant": 7
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -1241,7 +1249,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "phrase_reader",
       "family": "READ-05",
       "mode": "phrasing",
-      "grade": "1"
+      "grade": "1",
+      "variant": 0
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -1270,7 +1279,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "phrase_reader",
       "family": "READ-05",
       "mode": "phrasing",
-      "grade": "1"
+      "grade": "1",
+      "variant": 1
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -1298,7 +1308,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "phrase_reader",
       "family": "READ-05",
       "mode": "phrasing",
-      "grade": "1"
+      "grade": "1",
+      "variant": 2
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -1326,7 +1337,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "1"
+      "grade": "1",
+      "variant": 0
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -1354,7 +1366,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "1"
+      "grade": "1",
+      "variant": 1
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -1382,7 +1395,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "1"
+      "grade": "1",
+      "variant": 2
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -1410,7 +1424,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "1"
+      "grade": "1",
+      "variant": 3
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -1438,7 +1453,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "1"
+      "grade": "1",
+      "variant": 4
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -1461,14 +1477,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-09",
     "kind": "text_evidence",
-    "mode": "main_idea",
+    "mode": "text_features",
     "spec": {
       "kind": "text_evidence",
       "family": "READ-09",
-      "mode": "main_idea",
-      "grade": "1"
+      "mode": "text_features",
+      "grade": "1",
+      "variant": 5
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -1494,7 +1511,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "1"
+      "grade": "1",
+      "variant": 6
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -1522,7 +1540,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "1"
+      "grade": "1",
+      "variant": 7
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -1545,14 +1564,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-09",
     "kind": "text_evidence",
-    "mode": "main_idea",
+    "mode": "text_structure",
     "spec": {
       "kind": "text_evidence",
       "family": "READ-09",
-      "mode": "main_idea",
-      "grade": "1"
+      "mode": "text_structure",
+      "grade": "1",
+      "variant": 8
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -1578,7 +1598,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "1"
+      "grade": "1",
+      "variant": 9
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -1606,7 +1627,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "1"
+      "grade": "1",
+      "variant": 0
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -1634,7 +1656,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "1"
+      "grade": "1",
+      "variant": 1
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -1657,14 +1680,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-07",
     "kind": "text_evidence",
-    "mode": "story_map",
+    "mode": "retell",
     "spec": {
       "kind": "text_evidence",
       "family": "READ-07",
-      "mode": "story_map",
-      "grade": "1"
+      "mode": "retell",
+      "grade": "1",
+      "variant": 2
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -1690,7 +1714,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "1"
+      "grade": "1",
+      "variant": 3
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -1718,7 +1743,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "1"
+      "grade": "1",
+      "variant": 4
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -1746,7 +1772,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "1"
+      "grade": "1",
+      "variant": 5
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -1774,7 +1801,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "1"
+      "grade": "1",
+      "variant": 6
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -1802,7 +1830,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "1"
+      "grade": "1",
+      "variant": 7
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -1830,7 +1859,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-11",
       "mode": "compare_texts",
-      "grade": "1"
+      "grade": "1",
+      "variant": 0
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -1859,7 +1889,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "word_meaning",
       "family": "READ-06",
       "mode": "context_clue",
-      "grade": "2"
+      "grade": "2",
+      "variant": 8
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -1999,7 +2030,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "word_meaning",
       "family": "READ-06",
       "mode": "context_clue",
-      "grade": "2"
+      "grade": "2",
+      "variant": 9
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -2022,14 +2054,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-06",
     "kind": "word_meaning",
-    "mode": "context_clue",
+    "mode": "connotation",
     "spec": {
       "kind": "word_meaning",
       "family": "READ-06",
-      "mode": "context_clue",
-      "grade": "2"
+      "mode": "connotation",
+      "grade": "2",
+      "variant": 10
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -2055,7 +2088,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "word_meaning",
       "family": "READ-06",
       "mode": "context_clue",
-      "grade": "2"
+      "grade": "2",
+      "variant": 11
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -2078,14 +2112,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-06",
     "kind": "word_meaning",
-    "mode": "context_clue",
+    "mode": "connotation",
     "spec": {
       "kind": "word_meaning",
       "family": "READ-06",
-      "mode": "context_clue",
-      "grade": "2"
+      "mode": "connotation",
+      "grade": "2",
+      "variant": 12
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -2111,7 +2146,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "word_meaning",
       "family": "READ-06",
       "mode": "context_clue",
-      "grade": "2"
+      "grade": "2",
+      "variant": 13
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -2336,7 +2372,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "phrase_reader",
       "family": "READ-05",
       "mode": "phrasing",
-      "grade": "2"
+      "grade": "2",
+      "variant": 3
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -2359,14 +2396,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-05",
     "kind": "phrase_reader",
-    "mode": "phrasing",
+    "mode": "rereading",
     "spec": {
       "kind": "phrase_reader",
       "family": "READ-05",
-      "mode": "phrasing",
-      "grade": "2"
+      "mode": "rereading",
+      "grade": "2",
+      "variant": 4
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -2392,7 +2430,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "phrase_reader",
       "family": "READ-05",
       "mode": "phrasing",
-      "grade": "2"
+      "grade": "2",
+      "variant": 5
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -2420,7 +2459,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "phrase_reader",
       "family": "READ-05",
       "mode": "phrasing",
-      "grade": "2"
+      "grade": "2",
+      "variant": 6
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -2448,7 +2488,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "2"
+      "grade": "2",
+      "variant": 10
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -2476,7 +2517,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "2"
+      "grade": "2",
+      "variant": 11
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -2504,7 +2546,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "2"
+      "grade": "2",
+      "variant": 12
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -2532,7 +2575,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "2"
+      "grade": "2",
+      "variant": 13
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -2560,7 +2604,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "2"
+      "grade": "2",
+      "variant": 14
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -2588,7 +2633,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "2"
+      "grade": "2",
+      "variant": 15
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -2611,14 +2657,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-09",
     "kind": "text_evidence",
-    "mode": "main_idea",
+    "mode": "text_features",
     "spec": {
       "kind": "text_evidence",
       "family": "READ-09",
-      "mode": "main_idea",
-      "grade": "2"
+      "mode": "text_features",
+      "grade": "2",
+      "variant": 16
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -2644,7 +2691,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "2"
+      "grade": "2",
+      "variant": 17
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -2667,14 +2715,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-09",
     "kind": "text_evidence",
-    "mode": "main_idea",
+    "mode": "text_features",
     "spec": {
       "kind": "text_evidence",
       "family": "READ-09",
-      "mode": "main_idea",
-      "grade": "2"
+      "mode": "text_features",
+      "grade": "2",
+      "variant": 18
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -2700,7 +2749,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "2"
+      "grade": "2",
+      "variant": 19
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -2728,7 +2778,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-11",
       "mode": "compare_texts",
-      "grade": "2"
+      "grade": "2",
+      "variant": 1
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -2756,7 +2807,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "2"
+      "grade": "2",
+      "variant": 8
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -2784,7 +2836,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "2"
+      "grade": "2",
+      "variant": 9
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -2812,7 +2865,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "2"
+      "grade": "2",
+      "variant": 10
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -2840,7 +2894,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "2"
+      "grade": "2",
+      "variant": 11
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -2868,7 +2923,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "2"
+      "grade": "2",
+      "variant": 12
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -2896,7 +2952,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "2"
+      "grade": "2",
+      "variant": 13
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -2924,7 +2981,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "2"
+      "grade": "2",
+      "variant": 14
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -2952,7 +3010,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "2"
+      "grade": "2",
+      "variant": 15
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -2980,7 +3039,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-11",
       "mode": "compare_texts",
-      "grade": "2"
+      "grade": "2",
+      "variant": 2
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -3036,7 +3096,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "word_meaning",
       "family": "READ-06",
       "mode": "context_clue",
-      "grade": "3"
+      "grade": "3",
+      "variant": 14
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -3064,7 +3125,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "word_meaning",
       "family": "READ-06",
       "mode": "context_clue",
-      "grade": "3"
+      "grade": "3",
+      "variant": 15
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -3120,7 +3182,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "word_meaning",
       "family": "READ-06",
       "mode": "context_clue",
-      "grade": "3"
+      "grade": "3",
+      "variant": 16
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -3143,14 +3206,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-06",
     "kind": "word_meaning",
-    "mode": "context_clue",
+    "mode": "figurative",
     "spec": {
       "kind": "word_meaning",
       "family": "READ-06",
-      "mode": "context_clue",
-      "grade": "3"
+      "mode": "figurative",
+      "grade": "3",
+      "variant": 17
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -3171,14 +3235,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-06",
     "kind": "word_meaning",
-    "mode": "context_clue",
+    "mode": "figurative",
     "spec": {
       "kind": "word_meaning",
       "family": "READ-06",
-      "mode": "context_clue",
-      "grade": "3"
+      "mode": "figurative",
+      "grade": "3",
+      "variant": 18
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -3204,7 +3269,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "word_meaning",
       "family": "READ-06",
       "mode": "context_clue",
-      "grade": "3"
+      "grade": "3",
+      "variant": 19
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -3232,7 +3298,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "word_meaning",
       "family": "READ-06",
       "mode": "context_clue",
-      "grade": "3"
+      "grade": "3",
+      "variant": 20
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -3260,7 +3327,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "word_meaning",
       "family": "READ-06",
       "mode": "context_clue",
-      "grade": "3"
+      "grade": "3",
+      "variant": 21
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -3429,7 +3497,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "phrase_reader",
       "family": "READ-05",
       "mode": "phrasing",
-      "grade": "3"
+      "grade": "3",
+      "variant": 7
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -3453,14 +3522,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-05",
     "kind": "phrase_reader",
-    "mode": "phrasing",
+    "mode": "expression_dialogue",
     "spec": {
       "kind": "phrase_reader",
       "family": "READ-05",
-      "mode": "phrasing",
-      "grade": "3"
+      "mode": "expression_dialogue",
+      "grade": "3",
+      "variant": 8
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -3481,14 +3551,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-05",
     "kind": "phrase_reader",
-    "mode": "phrasing",
+    "mode": "rereading",
     "spec": {
       "kind": "phrase_reader",
       "family": "READ-05",
-      "mode": "phrasing",
-      "grade": "3"
+      "mode": "rereading",
+      "grade": "3",
+      "variant": 9
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -3514,7 +3585,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "3"
+      "grade": "3",
+      "variant": 20
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -3542,7 +3614,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "3"
+      "grade": "3",
+      "variant": 21
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -3570,7 +3643,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "3"
+      "grade": "3",
+      "variant": 22
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -3593,14 +3667,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-09",
     "kind": "text_evidence",
-    "mode": "main_idea",
+    "mode": "text_structure",
     "spec": {
       "kind": "text_evidence",
       "family": "READ-09",
-      "mode": "main_idea",
-      "grade": "3"
+      "mode": "text_structure",
+      "grade": "3",
+      "variant": 23
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -3626,7 +3701,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "3"
+      "grade": "3",
+      "variant": 24
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -3649,14 +3725,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-09",
     "kind": "text_evidence",
-    "mode": "main_idea",
+    "mode": "text_features",
     "spec": {
       "kind": "text_evidence",
       "family": "READ-09",
-      "mode": "main_idea",
-      "grade": "3"
+      "mode": "text_features",
+      "grade": "3",
+      "variant": 25
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -3677,12 +3754,13 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-08",
     "kind": "text_evidence",
-    "mode": "inference",
+    "mode": "point_of_view",
     "spec": {
       "kind": "text_evidence",
       "family": "READ-08",
-      "mode": "inference",
-      "grade": "3"
+      "mode": "point_of_view",
+      "grade": "3",
+      "variant": 0
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -3710,7 +3788,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "3"
+      "grade": "3",
+      "variant": 26
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -3738,7 +3817,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-11",
       "mode": "compare_texts",
-      "grade": "3"
+      "grade": "3",
+      "variant": 3
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -3766,7 +3846,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-11",
       "mode": "compare_texts",
-      "grade": "3"
+      "grade": "3",
+      "variant": 4
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -3794,7 +3875,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "3"
+      "grade": "3",
+      "variant": 16
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -3822,7 +3904,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "3"
+      "grade": "3",
+      "variant": 17
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -3845,14 +3928,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-07",
     "kind": "text_evidence",
-    "mode": "story_map",
+    "mode": "retell",
     "spec": {
       "kind": "text_evidence",
       "family": "READ-07",
-      "mode": "story_map",
-      "grade": "3"
+      "mode": "retell",
+      "grade": "3",
+      "variant": 18
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -3878,7 +3962,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "3"
+      "grade": "3",
+      "variant": 19
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -3906,7 +3991,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "3"
+      "grade": "3",
+      "variant": 20
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -3934,7 +4020,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "3"
+      "grade": "3",
+      "variant": 21
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -3962,7 +4049,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "3"
+      "grade": "3",
+      "variant": 22
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -3990,7 +4078,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "3"
+      "grade": "3",
+      "variant": 23
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -4013,12 +4102,13 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-08",
     "kind": "text_evidence",
-    "mode": "inference",
+    "mode": "theme",
     "spec": {
       "kind": "text_evidence",
       "family": "READ-08",
-      "mode": "inference",
-      "grade": "3"
+      "mode": "theme",
+      "grade": "3",
+      "variant": 1
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -4046,7 +4136,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "word_meaning",
       "family": "READ-06",
       "mode": "context_clue",
-      "grade": "4"
+      "grade": "4",
+      "variant": 22
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -4074,7 +4165,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "word_meaning",
       "family": "READ-06",
       "mode": "context_clue",
-      "grade": "4"
+      "grade": "4",
+      "variant": 23
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -4130,7 +4222,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "word_meaning",
       "family": "READ-06",
       "mode": "context_clue",
-      "grade": "4"
+      "grade": "4",
+      "variant": 24
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -4153,14 +4246,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-06",
     "kind": "word_meaning",
-    "mode": "context_clue",
+    "mode": "figurative",
     "spec": {
       "kind": "word_meaning",
       "family": "READ-06",
-      "mode": "context_clue",
-      "grade": "4"
+      "mode": "figurative",
+      "grade": "4",
+      "variant": 25
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -4181,14 +4275,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-06",
     "kind": "word_meaning",
-    "mode": "context_clue",
+    "mode": "figurative",
     "spec": {
       "kind": "word_meaning",
       "family": "READ-06",
-      "mode": "context_clue",
-      "grade": "4"
+      "mode": "figurative",
+      "grade": "4",
+      "variant": 26
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -4209,14 +4304,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-06",
     "kind": "word_meaning",
-    "mode": "context_clue",
+    "mode": "figurative",
     "spec": {
       "kind": "word_meaning",
       "family": "READ-06",
-      "mode": "context_clue",
-      "grade": "4"
+      "mode": "figurative",
+      "grade": "4",
+      "variant": 27
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -4237,14 +4333,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-06",
     "kind": "word_meaning",
-    "mode": "context_clue",
+    "mode": "word_relationships",
     "spec": {
       "kind": "word_meaning",
       "family": "READ-06",
-      "mode": "context_clue",
-      "grade": "4"
+      "mode": "word_relationships",
+      "grade": "4",
+      "variant": 28
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -4270,7 +4367,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "word_meaning",
       "family": "READ-06",
       "mode": "context_clue",
-      "grade": "4"
+      "grade": "4",
+      "variant": 29
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -4328,7 +4426,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "phrase_reader",
       "family": "READ-05",
       "mode": "phrasing",
-      "grade": "4"
+      "grade": "4",
+      "variant": 10
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -4352,14 +4451,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-05",
     "kind": "phrase_reader",
-    "mode": "phrasing",
+    "mode": "expression_dialogue",
     "spec": {
       "kind": "phrase_reader",
       "family": "READ-05",
-      "mode": "phrasing",
-      "grade": "4"
+      "mode": "expression_dialogue",
+      "grade": "4",
+      "variant": 11
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -4380,14 +4480,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-05",
     "kind": "phrase_reader",
-    "mode": "phrasing",
+    "mode": "rereading",
     "spec": {
       "kind": "phrase_reader",
       "family": "READ-05",
-      "mode": "phrasing",
-      "grade": "4"
+      "mode": "rereading",
+      "grade": "4",
+      "variant": 12
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -4413,7 +4514,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "4"
+      "grade": "4",
+      "variant": 27
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -4436,14 +4538,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-09",
     "kind": "text_evidence",
-    "mode": "main_idea",
+    "mode": "technical",
     "spec": {
       "kind": "text_evidence",
       "family": "READ-09",
-      "mode": "main_idea",
-      "grade": "4"
+      "mode": "technical",
+      "grade": "4",
+      "variant": 28
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -4469,7 +4572,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "4"
+      "grade": "4",
+      "variant": 29
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -4497,7 +4601,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "4"
+      "grade": "4",
+      "variant": 30
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -4525,7 +4630,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "4"
+      "grade": "4",
+      "variant": 31
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -4553,7 +4659,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "4"
+      "grade": "4",
+      "variant": 32
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -4581,7 +4688,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-11",
       "mode": "compare_texts",
-      "grade": "4"
+      "grade": "4",
+      "variant": 5
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -4609,7 +4717,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-11",
       "mode": "compare_texts",
-      "grade": "4"
+      "grade": "4",
+      "variant": 6
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -4632,14 +4741,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-09",
     "kind": "text_evidence",
-    "mode": "main_idea",
+    "mode": "text_features",
     "spec": {
       "kind": "text_evidence",
       "family": "READ-09",
-      "mode": "main_idea",
-      "grade": "4"
+      "mode": "text_features",
+      "grade": "4",
+      "variant": 33
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -4665,7 +4775,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "4"
+      "grade": "4",
+      "variant": 34
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -4693,7 +4804,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "4"
+      "grade": "4",
+      "variant": 35
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -4721,7 +4833,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-08",
       "mode": "inference",
-      "grade": "4"
+      "grade": "4",
+      "variant": 2
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -4749,7 +4862,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "4"
+      "grade": "4",
+      "variant": 24
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -4772,12 +4886,13 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-08",
     "kind": "text_evidence",
-    "mode": "inference",
+    "mode": "theme",
     "spec": {
       "kind": "text_evidence",
       "family": "READ-08",
-      "mode": "inference",
-      "grade": "4"
+      "mode": "theme",
+      "grade": "4",
+      "variant": 3
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -4805,7 +4920,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "4"
+      "grade": "4",
+      "variant": 25
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -4833,7 +4949,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "4"
+      "grade": "4",
+      "variant": 26
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -4861,7 +4978,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "4"
+      "grade": "4",
+      "variant": 27
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -4889,7 +5007,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-11",
       "mode": "compare_texts",
-      "grade": "4"
+      "grade": "4",
+      "variant": 7
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -4917,7 +5036,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "4"
+      "grade": "4",
+      "variant": 28
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -4940,12 +5060,13 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-08",
     "kind": "text_evidence",
-    "mode": "inference",
+    "mode": "theme",
     "spec": {
       "kind": "text_evidence",
       "family": "READ-08",
-      "mode": "inference",
-      "grade": "4"
+      "mode": "theme",
+      "grade": "4",
+      "variant": 4
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -5001,7 +5122,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "word_meaning",
       "family": "READ-06",
       "mode": "context_clue",
-      "grade": "5"
+      "grade": "5",
+      "variant": 30
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -5057,7 +5179,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "word_meaning",
       "family": "READ-06",
       "mode": "context_clue",
-      "grade": "5"
+      "grade": "5",
+      "variant": 31
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -5081,14 +5204,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-06",
     "kind": "word_meaning",
-    "mode": "context_clue",
+    "mode": "figurative",
     "spec": {
       "kind": "word_meaning",
       "family": "READ-06",
-      "mode": "context_clue",
-      "grade": "5"
+      "mode": "figurative",
+      "grade": "5",
+      "variant": 32
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -5109,14 +5233,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-06",
     "kind": "word_meaning",
-    "mode": "context_clue",
+    "mode": "figurative",
     "spec": {
       "kind": "word_meaning",
       "family": "READ-06",
-      "mode": "context_clue",
-      "grade": "5"
+      "mode": "figurative",
+      "grade": "5",
+      "variant": 33
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -5138,14 +5263,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-06",
     "kind": "word_meaning",
-    "mode": "context_clue",
+    "mode": "word_relationships",
     "spec": {
       "kind": "word_meaning",
       "family": "READ-06",
-      "mode": "context_clue",
-      "grade": "5"
+      "mode": "word_relationships",
+      "grade": "5",
+      "variant": 34
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -5229,7 +5355,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "phrase_reader",
       "family": "READ-05",
       "mode": "phrasing",
-      "grade": "5"
+      "grade": "5",
+      "variant": 13
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -5258,7 +5385,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "phrase_reader",
       "family": "READ-05",
       "mode": "phrasing",
-      "grade": "5"
+      "grade": "5",
+      "variant": 14
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -5281,14 +5409,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-05",
     "kind": "phrase_reader",
-    "mode": "phrasing",
+    "mode": "rereading",
     "spec": {
       "kind": "phrase_reader",
       "family": "READ-05",
-      "mode": "phrasing",
-      "grade": "5"
+      "mode": "rereading",
+      "grade": "5",
+      "variant": 15
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -5314,7 +5443,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "5"
+      "grade": "5",
+      "variant": 36
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -5337,14 +5467,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-09",
     "kind": "text_evidence",
-    "mode": "main_idea",
+    "mode": "technical",
     "spec": {
       "kind": "text_evidence",
       "family": "READ-09",
-      "mode": "main_idea",
-      "grade": "5"
+      "mode": "technical",
+      "grade": "5",
+      "variant": 37
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -5370,7 +5501,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "5"
+      "grade": "5",
+      "variant": 38
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -5398,7 +5530,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "5"
+      "grade": "5",
+      "variant": 39
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -5426,7 +5559,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "5"
+      "grade": "5",
+      "variant": 40
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -5454,7 +5588,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-11",
       "mode": "compare_texts",
-      "grade": "5"
+      "grade": "5",
+      "variant": 8
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -5482,7 +5617,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "5"
+      "grade": "5",
+      "variant": 41
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -5510,7 +5646,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "5"
+      "grade": "5",
+      "variant": 42
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -5538,7 +5675,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "5"
+      "grade": "5",
+      "variant": 43
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -5566,7 +5704,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "5"
+      "grade": "5",
+      "variant": 44
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -5594,7 +5733,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "5"
+      "grade": "5",
+      "variant": 29
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -5622,7 +5762,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "5"
+      "grade": "5",
+      "variant": 30
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -5645,12 +5786,13 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-08",
     "kind": "text_evidence",
-    "mode": "inference",
+    "mode": "theme",
     "spec": {
       "kind": "text_evidence",
       "family": "READ-08",
-      "mode": "inference",
-      "grade": "5"
+      "mode": "theme",
+      "grade": "5",
+      "variant": 5
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -5678,7 +5820,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-11",
       "mode": "compare_texts",
-      "grade": "5"
+      "grade": "5",
+      "variant": 9
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -5706,7 +5849,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "5"
+      "grade": "5",
+      "variant": 31
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -5734,7 +5878,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "5"
+      "grade": "5",
+      "variant": 32
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -5757,12 +5902,13 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-08",
     "kind": "text_evidence",
-    "mode": "inference",
+    "mode": "point_of_view",
     "spec": {
       "kind": "text_evidence",
       "family": "READ-08",
-      "mode": "inference",
-      "grade": "5"
+      "mode": "point_of_view",
+      "grade": "5",
+      "variant": 6
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -5790,7 +5936,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "5"
+      "grade": "5",
+      "variant": 33
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -5813,12 +5960,13 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-08",
     "kind": "text_evidence",
-    "mode": "inference",
+    "mode": "theme",
     "spec": {
       "kind": "text_evidence",
       "family": "READ-08",
-      "mode": "inference",
-      "grade": "5"
+      "mode": "theme",
+      "grade": "5",
+      "variant": 7
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -5874,7 +6022,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "word_meaning",
       "family": "READ-06",
       "mode": "context_clue",
-      "grade": "6"
+      "grade": "6",
+      "variant": 35
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -5930,7 +6079,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "word_meaning",
       "family": "READ-06",
       "mode": "context_clue",
-      "grade": "6"
+      "grade": "6",
+      "variant": 36
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -5958,7 +6108,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "word_meaning",
       "family": "READ-06",
       "mode": "context_clue",
-      "grade": "6"
+      "grade": "6",
+      "variant": 37
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -5981,14 +6132,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-06",
     "kind": "word_meaning",
-    "mode": "context_clue",
+    "mode": "connotation",
     "spec": {
       "kind": "word_meaning",
       "family": "READ-06",
-      "mode": "context_clue",
-      "grade": "6"
+      "mode": "connotation",
+      "grade": "6",
+      "variant": 38
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -6014,7 +6166,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "word_meaning",
       "family": "READ-06",
       "mode": "context_clue",
-      "grade": "6"
+      "grade": "6",
+      "variant": 39
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -6037,14 +6190,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-06",
     "kind": "word_meaning",
-    "mode": "context_clue",
+    "mode": "word_relationships",
     "spec": {
       "kind": "word_meaning",
       "family": "READ-06",
-      "mode": "context_clue",
-      "grade": "6"
+      "mode": "word_relationships",
+      "grade": "6",
+      "variant": 40
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -6070,7 +6224,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "word_meaning",
       "family": "READ-06",
       "mode": "context_clue",
-      "grade": "6"
+      "grade": "6",
+      "variant": 41
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -6093,14 +6248,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-06",
     "kind": "word_meaning",
-    "mode": "context_clue",
+    "mode": "academic_word",
     "spec": {
       "kind": "word_meaning",
       "family": "READ-06",
-      "mode": "context_clue",
-      "grade": "6"
+      "mode": "academic_word",
+      "grade": "6",
+      "variant": 42
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -6126,7 +6282,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "6"
+      "grade": "6",
+      "variant": 45
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -6154,7 +6311,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "6"
+      "grade": "6",
+      "variant": 46
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -6182,7 +6340,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "6"
+      "grade": "6",
+      "variant": 47
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -6210,7 +6369,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "6"
+      "grade": "6",
+      "variant": 48
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -6233,14 +6393,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-09",
     "kind": "text_evidence",
-    "mode": "main_idea",
+    "mode": "technical",
     "spec": {
       "kind": "text_evidence",
       "family": "READ-09",
-      "mode": "main_idea",
-      "grade": "6"
+      "mode": "technical",
+      "grade": "6",
+      "variant": 49
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -6261,14 +6422,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-09",
     "kind": "text_evidence",
-    "mode": "main_idea",
+    "mode": "text_structure",
     "spec": {
       "kind": "text_evidence",
       "family": "READ-09",
-      "mode": "main_idea",
-      "grade": "6"
+      "mode": "text_structure",
+      "grade": "6",
+      "variant": 50
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -6289,12 +6451,13 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-08",
     "kind": "text_evidence",
-    "mode": "inference",
+    "mode": "point_of_view",
     "spec": {
       "kind": "text_evidence",
       "family": "READ-08",
-      "mode": "inference",
-      "grade": "6"
+      "mode": "point_of_view",
+      "grade": "6",
+      "variant": 8
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -6322,7 +6485,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "6"
+      "grade": "6",
+      "variant": 51
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -6350,7 +6514,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "6"
+      "grade": "6",
+      "variant": 52
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -6378,7 +6543,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-11",
       "mode": "compare_texts",
-      "grade": "6"
+      "grade": "6",
+      "variant": 10
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -6406,7 +6572,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "6"
+      "grade": "6",
+      "variant": 34
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -6434,7 +6601,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "6"
+      "grade": "6",
+      "variant": 35
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -6457,12 +6625,13 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-08",
     "kind": "text_evidence",
-    "mode": "inference",
+    "mode": "theme",
     "spec": {
       "kind": "text_evidence",
       "family": "READ-08",
-      "mode": "inference",
-      "grade": "6"
+      "mode": "theme",
+      "grade": "6",
+      "variant": 9
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -6490,7 +6659,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "6"
+      "grade": "6",
+      "variant": 36
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -6518,7 +6688,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "6"
+      "grade": "6",
+      "variant": 37
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -6546,7 +6717,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "6"
+      "grade": "6",
+      "variant": 38
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -6569,12 +6741,13 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-08",
     "kind": "text_evidence",
-    "mode": "inference",
+    "mode": "theme",
     "spec": {
       "kind": "text_evidence",
       "family": "READ-08",
-      "mode": "inference",
-      "grade": "6"
+      "mode": "theme",
+      "grade": "6",
+      "variant": 10
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -6597,12 +6770,13 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-08",
     "kind": "text_evidence",
-    "mode": "inference",
+    "mode": "point_of_view",
     "spec": {
       "kind": "text_evidence",
       "family": "READ-08",
-      "mode": "inference",
-      "grade": "6"
+      "mode": "point_of_view",
+      "grade": "6",
+      "variant": 11
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -6630,7 +6804,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-11",
       "mode": "compare_texts",
-      "grade": "6"
+      "grade": "6",
+      "variant": 11
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -6653,12 +6828,13 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-08",
     "kind": "text_evidence",
-    "mode": "inference",
+    "mode": "theme",
     "spec": {
       "kind": "text_evidence",
       "family": "READ-08",
-      "mode": "inference",
-      "grade": "6"
+      "mode": "theme",
+      "grade": "6",
+      "variant": 12
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -6714,7 +6890,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "word_meaning",
       "family": "READ-06",
       "mode": "context_clue",
-      "grade": "7"
+      "grade": "7",
+      "variant": 43
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -6770,7 +6947,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "word_meaning",
       "family": "READ-06",
       "mode": "context_clue",
-      "grade": "7"
+      "grade": "7",
+      "variant": 44
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -6798,7 +6976,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "word_meaning",
       "family": "READ-06",
       "mode": "context_clue",
-      "grade": "7"
+      "grade": "7",
+      "variant": 45
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -6821,14 +7000,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-06",
     "kind": "word_meaning",
-    "mode": "context_clue",
+    "mode": "connotation",
     "spec": {
       "kind": "word_meaning",
       "family": "READ-06",
-      "mode": "context_clue",
-      "grade": "7"
+      "mode": "connotation",
+      "grade": "7",
+      "variant": 46
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -6854,7 +7034,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "word_meaning",
       "family": "READ-06",
       "mode": "context_clue",
-      "grade": "7"
+      "grade": "7",
+      "variant": 47
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -6877,14 +7058,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-06",
     "kind": "word_meaning",
-    "mode": "context_clue",
+    "mode": "word_relationships",
     "spec": {
       "kind": "word_meaning",
       "family": "READ-06",
-      "mode": "context_clue",
-      "grade": "7"
+      "mode": "word_relationships",
+      "grade": "7",
+      "variant": 48
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -6910,7 +7092,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "word_meaning",
       "family": "READ-06",
       "mode": "context_clue",
-      "grade": "7"
+      "grade": "7",
+      "variant": 49
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -6933,14 +7116,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-06",
     "kind": "word_meaning",
-    "mode": "context_clue",
+    "mode": "academic_word",
     "spec": {
       "kind": "word_meaning",
       "family": "READ-06",
-      "mode": "context_clue",
-      "grade": "7"
+      "mode": "academic_word",
+      "grade": "7",
+      "variant": 50
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -6966,7 +7150,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-08",
       "mode": "inference",
-      "grade": "7"
+      "grade": "7",
+      "variant": 13
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -6994,7 +7179,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "7"
+      "grade": "7",
+      "variant": 53
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -7022,7 +7208,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "7"
+      "grade": "7",
+      "variant": 54
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -7050,7 +7237,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "7"
+      "grade": "7",
+      "variant": 55
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -7073,14 +7261,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-09",
     "kind": "text_evidence",
-    "mode": "main_idea",
+    "mode": "technical",
     "spec": {
       "kind": "text_evidence",
       "family": "READ-09",
-      "mode": "main_idea",
-      "grade": "7"
+      "mode": "technical",
+      "grade": "7",
+      "variant": 56
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -7106,7 +7295,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "7"
+      "grade": "7",
+      "variant": 57
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -7129,12 +7319,13 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-10",
     "kind": "text_evidence",
-    "mode": "claim_evidence",
+    "mode": "author_purpose",
     "spec": {
       "kind": "text_evidence",
       "family": "READ-10",
-      "mode": "claim_evidence",
-      "grade": "7"
+      "mode": "author_purpose",
+      "grade": "7",
+      "variant": 0
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -7162,7 +7353,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-11",
       "mode": "compare_texts",
-      "grade": "7"
+      "grade": "7",
+      "variant": 12
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -7190,7 +7382,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "7"
+      "grade": "7",
+      "variant": 58
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -7218,7 +7411,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "7"
+      "grade": "7",
+      "variant": 59
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -7246,7 +7440,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "7"
+      "grade": "7",
+      "variant": 39
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -7274,7 +7469,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "7"
+      "grade": "7",
+      "variant": 40
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -7297,12 +7493,13 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-08",
     "kind": "text_evidence",
-    "mode": "inference",
+    "mode": "theme",
     "spec": {
       "kind": "text_evidence",
       "family": "READ-08",
-      "mode": "inference",
-      "grade": "7"
+      "mode": "theme",
+      "grade": "7",
+      "variant": 14
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -7330,7 +7527,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "7"
+      "grade": "7",
+      "variant": 41
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -7358,7 +7556,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "7"
+      "grade": "7",
+      "variant": 42
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -7386,7 +7585,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "7"
+      "grade": "7",
+      "variant": 43
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -7414,7 +7614,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "7"
+      "grade": "7",
+      "variant": 44
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -7442,7 +7643,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-11",
       "mode": "compare_texts",
-      "grade": "7"
+      "grade": "7",
+      "variant": 13
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -7470,7 +7672,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "7"
+      "grade": "7",
+      "variant": 45
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -7554,7 +7757,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "word_meaning",
       "family": "READ-06",
       "mode": "context_clue",
-      "grade": "8"
+      "grade": "8",
+      "variant": 51
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -7610,7 +7814,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "word_meaning",
       "family": "READ-06",
       "mode": "context_clue",
-      "grade": "8"
+      "grade": "8",
+      "variant": 52
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -7638,7 +7843,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "word_meaning",
       "family": "READ-06",
       "mode": "context_clue",
-      "grade": "8"
+      "grade": "8",
+      "variant": 53
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -7661,14 +7867,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-06",
     "kind": "word_meaning",
-    "mode": "context_clue",
+    "mode": "connotation",
     "spec": {
       "kind": "word_meaning",
       "family": "READ-06",
-      "mode": "context_clue",
-      "grade": "8"
+      "mode": "connotation",
+      "grade": "8",
+      "variant": 54
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -7694,7 +7901,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "word_meaning",
       "family": "READ-06",
       "mode": "context_clue",
-      "grade": "8"
+      "grade": "8",
+      "variant": 55
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -7717,14 +7925,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-06",
     "kind": "word_meaning",
-    "mode": "context_clue",
+    "mode": "word_relationships",
     "spec": {
       "kind": "word_meaning",
       "family": "READ-06",
-      "mode": "context_clue",
-      "grade": "8"
+      "mode": "word_relationships",
+      "grade": "8",
+      "variant": 56
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -7750,7 +7959,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "word_meaning",
       "family": "READ-06",
       "mode": "context_clue",
-      "grade": "8"
+      "grade": "8",
+      "variant": 57
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -7773,14 +7983,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-06",
     "kind": "word_meaning",
-    "mode": "context_clue",
+    "mode": "academic_word",
     "spec": {
       "kind": "word_meaning",
       "family": "READ-06",
-      "mode": "context_clue",
-      "grade": "8"
+      "mode": "academic_word",
+      "grade": "8",
+      "variant": 58
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -7806,7 +8017,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "8"
+      "grade": "8",
+      "variant": 60
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -7834,7 +8046,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-12",
       "mode": "strategy_choice",
-      "grade": "8"
+      "grade": "8",
+      "variant": 0
     },
     "basis": "override",
     "unresolved": {
@@ -7862,7 +8075,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "8"
+      "grade": "8",
+      "variant": 61
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -7890,7 +8104,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "8"
+      "grade": "8",
+      "variant": 62
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -7918,7 +8133,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "8"
+      "grade": "8",
+      "variant": 63
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -7946,7 +8162,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "8"
+      "grade": "8",
+      "variant": 64
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -7974,7 +8191,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "8"
+      "grade": "8",
+      "variant": 65
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -8002,7 +8220,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "8"
+      "grade": "8",
+      "variant": 66
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -8030,7 +8249,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "8"
+      "grade": "8",
+      "variant": 67
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -8058,7 +8278,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-11",
       "mode": "compare_texts",
-      "grade": "8"
+      "grade": "8",
+      "variant": 14
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -8086,7 +8307,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "8"
+      "grade": "8",
+      "variant": 46
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -8114,7 +8336,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "8"
+      "grade": "8",
+      "variant": 47
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -8137,12 +8360,13 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-08",
     "kind": "text_evidence",
-    "mode": "inference",
+    "mode": "theme",
     "spec": {
       "kind": "text_evidence",
       "family": "READ-08",
-      "mode": "inference",
-      "grade": "8"
+      "mode": "theme",
+      "grade": "8",
+      "variant": 15
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -8170,7 +8394,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "8"
+      "grade": "8",
+      "variant": 48
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -8198,7 +8423,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "8"
+      "grade": "8",
+      "variant": 49
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -8226,7 +8452,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-11",
       "mode": "compare_texts",
-      "grade": "8"
+      "grade": "8",
+      "variant": 15
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -8249,12 +8476,13 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-08",
     "kind": "text_evidence",
-    "mode": "inference",
+    "mode": "character",
     "spec": {
       "kind": "text_evidence",
       "family": "READ-08",
-      "mode": "inference",
-      "grade": "8"
+      "mode": "character",
+      "grade": "8",
+      "variant": 16
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -8282,7 +8510,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "8"
+      "grade": "8",
+      "variant": 50
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -8305,12 +8534,13 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-08",
     "kind": "text_evidence",
-    "mode": "inference",
+    "mode": "theme",
     "spec": {
       "kind": "text_evidence",
       "family": "READ-08",
-      "mode": "inference",
-      "grade": "8"
+      "mode": "theme",
+      "grade": "8",
+      "variant": 17
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -8338,7 +8568,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "word_meaning",
       "family": "READ-06",
       "mode": "context_clue",
-      "grade": "K"
+      "grade": "K",
+      "variant": 59
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -8366,7 +8597,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "word_meaning",
       "family": "READ-06",
       "mode": "context_clue",
-      "grade": "K"
+      "grade": "K",
+      "variant": 60
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -8422,7 +8654,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "word_meaning",
       "family": "READ-06",
       "mode": "context_clue",
-      "grade": "K"
+      "grade": "K",
+      "variant": 61
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -8450,7 +8683,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "word_meaning",
       "family": "READ-06",
       "mode": "context_clue",
-      "grade": "K"
+      "grade": "K",
+      "variant": 62
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -8478,7 +8712,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "word_meaning",
       "family": "READ-06",
       "mode": "context_clue",
-      "grade": "K"
+      "grade": "K",
+      "variant": 63
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -8506,7 +8741,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "word_meaning",
       "family": "READ-06",
       "mode": "context_clue",
-      "grade": "K"
+      "grade": "K",
+      "variant": 64
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -8534,7 +8770,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "word_meaning",
       "family": "READ-06",
       "mode": "context_clue",
-      "grade": "K"
+      "grade": "K",
+      "variant": 65
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -8562,7 +8799,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "word_meaning",
       "family": "READ-06",
       "mode": "context_clue",
-      "grade": "K"
+      "grade": "K",
+      "variant": 66
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -9011,7 +9249,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-12",
       "mode": "strategy_choice",
-      "grade": "K"
+      "grade": "K",
+      "variant": 1
     },
     "basis": "override",
     "unresolved": {
@@ -9039,7 +9278,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "K"
+      "grade": "K",
+      "variant": 68
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -9067,7 +9307,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "K"
+      "grade": "K",
+      "variant": 69
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -9095,7 +9336,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "K"
+      "grade": "K",
+      "variant": 70
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -9123,7 +9365,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "K"
+      "grade": "K",
+      "variant": 71
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -9151,7 +9394,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "K"
+      "grade": "K",
+      "variant": 72
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -9179,7 +9423,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "K"
+      "grade": "K",
+      "variant": 73
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -9207,7 +9452,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "K"
+      "grade": "K",
+      "variant": 74
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -9235,7 +9481,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "K"
+      "grade": "K",
+      "variant": 75
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -9263,7 +9510,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "K"
+      "grade": "K",
+      "variant": 76
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -9291,7 +9539,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "K"
+      "grade": "K",
+      "variant": 77
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -9319,7 +9568,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "K"
+      "grade": "K",
+      "variant": 51
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -9347,7 +9597,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "K"
+      "grade": "K",
+      "variant": 52
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -9370,14 +9621,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-07",
     "kind": "text_evidence",
-    "mode": "story_map",
+    "mode": "retell",
     "spec": {
       "kind": "text_evidence",
       "family": "READ-07",
-      "mode": "story_map",
-      "grade": "K"
+      "mode": "retell",
+      "grade": "K",
+      "variant": 53
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -9403,7 +9655,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "K"
+      "grade": "K",
+      "variant": 54
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -9431,7 +9684,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "K"
+      "grade": "K",
+      "variant": 55
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -9459,7 +9713,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "K"
+      "grade": "K",
+      "variant": 56
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -9487,7 +9742,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "K"
+      "grade": "K",
+      "variant": 57
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -9515,7 +9771,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "K"
+      "grade": "K",
+      "variant": 58
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -9543,7 +9800,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-11",
       "mode": "compare_texts",
-      "grade": "K"
+      "grade": "K",
+      "variant": 16
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -9826,7 +10084,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "word_meaning",
       "family": "READ-06",
       "mode": "context_clue",
-      "grade": "11"
+      "grade": "11",
+      "variant": 67
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -9854,7 +10113,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "word_meaning",
       "family": "READ-06",
       "mode": "context_clue",
-      "grade": "11"
+      "grade": "11",
+      "variant": 68
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -9877,14 +10137,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-06",
     "kind": "word_meaning",
-    "mode": "context_clue",
+    "mode": "academic_word",
     "spec": {
       "kind": "word_meaning",
       "family": "READ-06",
-      "mode": "context_clue",
-      "grade": "11"
+      "mode": "academic_word",
+      "grade": "11",
+      "variant": 69
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -9910,7 +10171,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "word_meaning",
       "family": "READ-06",
       "mode": "context_clue",
-      "grade": "11"
+      "grade": "11",
+      "variant": 70
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -9938,7 +10200,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "word_meaning",
       "family": "READ-06",
       "mode": "context_clue",
-      "grade": "11"
+      "grade": "11",
+      "variant": 71
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -9961,14 +10224,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-06",
     "kind": "word_meaning",
-    "mode": "context_clue",
+    "mode": "connotation",
     "spec": {
       "kind": "word_meaning",
       "family": "READ-06",
-      "mode": "context_clue",
-      "grade": "11"
+      "mode": "connotation",
+      "grade": "11",
+      "variant": 72
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -9994,7 +10258,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "word_meaning",
       "family": "READ-06",
       "mode": "context_clue",
-      "grade": "11"
+      "grade": "11",
+      "variant": 73
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -10022,7 +10287,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "word_meaning",
       "family": "READ-06",
       "mode": "context_clue",
-      "grade": "11"
+      "grade": "11",
+      "variant": 74
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -10045,14 +10311,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-06",
     "kind": "word_meaning",
-    "mode": "context_clue",
+    "mode": "academic_word",
     "spec": {
       "kind": "word_meaning",
       "family": "READ-06",
-      "mode": "context_clue",
-      "grade": "11"
+      "mode": "academic_word",
+      "grade": "11",
+      "variant": 75
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -10276,7 +10543,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "word_meaning",
       "family": "READ-06",
       "mode": "context_clue",
-      "grade": "9"
+      "grade": "9",
+      "variant": 76
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -10304,7 +10572,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "word_meaning",
       "family": "READ-06",
       "mode": "context_clue",
-      "grade": "9"
+      "grade": "9",
+      "variant": 77
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -10332,7 +10601,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "word_meaning",
       "family": "READ-06",
       "mode": "context_clue",
-      "grade": "9"
+      "grade": "9",
+      "variant": 78
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -10360,7 +10630,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "word_meaning",
       "family": "READ-06",
       "mode": "context_clue",
-      "grade": "9"
+      "grade": "9",
+      "variant": 79
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -10388,7 +10659,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "word_meaning",
       "family": "READ-06",
       "mode": "context_clue",
-      "grade": "9"
+      "grade": "9",
+      "variant": 80
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -10411,14 +10683,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-06",
     "kind": "word_meaning",
-    "mode": "context_clue",
+    "mode": "figurative",
     "spec": {
       "kind": "word_meaning",
       "family": "READ-06",
-      "mode": "context_clue",
-      "grade": "9"
+      "mode": "figurative",
+      "grade": "9",
+      "variant": 81
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -10444,7 +10717,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "word_meaning",
       "family": "READ-06",
       "mode": "context_clue",
-      "grade": "9"
+      "grade": "9",
+      "variant": 82
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -10472,7 +10746,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "word_meaning",
       "family": "READ-06",
       "mode": "context_clue",
-      "grade": "9"
+      "grade": "9",
+      "variant": 83
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -10500,7 +10775,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "word_meaning",
       "family": "READ-06",
       "mode": "context_clue",
-      "grade": "9"
+      "grade": "9",
+      "variant": 84
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -10528,7 +10804,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "11"
+      "grade": "11",
+      "variant": 78
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -10556,7 +10833,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "11"
+      "grade": "11",
+      "variant": 79
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -10584,7 +10862,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "11"
+      "grade": "11",
+      "variant": 80
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -10612,7 +10891,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "11"
+      "grade": "11",
+      "variant": 81
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -10640,7 +10920,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "11"
+      "grade": "11",
+      "variant": 82
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -10668,7 +10949,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "11"
+      "grade": "11",
+      "variant": 83
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -10696,7 +10978,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "11"
+      "grade": "11",
+      "variant": 84
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -10719,12 +11002,13 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-10",
     "kind": "text_evidence",
-    "mode": "claim_evidence",
+    "mode": "source_credibility",
     "spec": {
       "kind": "text_evidence",
       "family": "READ-10",
-      "mode": "claim_evidence",
-      "grade": "12"
+      "mode": "source_credibility",
+      "grade": "12",
+      "variant": 1
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -10752,7 +11036,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "11"
+      "grade": "11",
+      "variant": 85
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -10780,7 +11065,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-10",
       "mode": "claim_evidence",
-      "grade": "12"
+      "grade": "12",
+      "variant": 2
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -10803,14 +11089,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-10",
     "kind": "text_evidence",
-    "mode": "claim_evidence",
+    "mode": "author_purpose",
     "spec": {
       "kind": "text_evidence",
       "family": "READ-10",
-      "mode": "claim_evidence",
-      "grade": "11"
+      "mode": "author_purpose",
+      "grade": "11",
+      "variant": 3
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -10836,7 +11123,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "9"
+      "grade": "9",
+      "variant": 86
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -10864,7 +11152,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "9"
+      "grade": "9",
+      "variant": 87
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -10892,7 +11181,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "9"
+      "grade": "9",
+      "variant": 88
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -10920,7 +11210,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "9"
+      "grade": "9",
+      "variant": 89
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -10943,14 +11234,15 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-09",
     "kind": "text_evidence",
-    "mode": "main_idea",
+    "mode": "text_structure",
     "spec": {
       "kind": "text_evidence",
       "family": "READ-09",
-      "mode": "main_idea",
-      "grade": "9"
+      "mode": "text_structure",
+      "grade": "9",
+      "variant": 90
     },
-    "basis": "subdomain-rule",
+    "basis": "keyword-rule",
     "unresolved": {
       "lessonProgram": "unresolved",
       "assessment": "unresolved-backend",
@@ -10976,7 +11268,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-09",
       "mode": "main_idea",
-      "grade": "9"
+      "grade": "9",
+      "variant": 91
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -10999,12 +11292,13 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-08",
     "kind": "text_evidence",
-    "mode": "inference",
+    "mode": "point_of_view",
     "spec": {
       "kind": "text_evidence",
       "family": "READ-08",
-      "mode": "inference",
-      "grade": "10"
+      "mode": "point_of_view",
+      "grade": "10",
+      "variant": 18
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -11032,7 +11326,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-11",
       "mode": "compare_texts",
-      "grade": "9"
+      "grade": "9",
+      "variant": 17
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -11060,7 +11355,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-10",
       "mode": "claim_evidence",
-      "grade": "10"
+      "grade": "10",
+      "variant": 4
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -11088,7 +11384,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-10",
       "mode": "claim_evidence",
-      "grade": "9"
+      "grade": "9",
+      "variant": 5
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -11116,7 +11413,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-10",
       "mode": "claim_evidence",
-      "grade": "9"
+      "grade": "9",
+      "variant": 6
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -11144,7 +11442,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "11"
+      "grade": "11",
+      "variant": 59
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -11172,7 +11471,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "11"
+      "grade": "11",
+      "variant": 60
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -11195,12 +11495,13 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-08",
     "kind": "text_evidence",
-    "mode": "inference",
+    "mode": "theme",
     "spec": {
       "kind": "text_evidence",
       "family": "READ-08",
-      "mode": "inference",
-      "grade": "11"
+      "mode": "theme",
+      "grade": "11",
+      "variant": 19
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -11223,12 +11524,13 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-08",
     "kind": "text_evidence",
-    "mode": "inference",
+    "mode": "theme",
     "spec": {
       "kind": "text_evidence",
       "family": "READ-08",
-      "mode": "inference",
-      "grade": "11"
+      "mode": "theme",
+      "grade": "11",
+      "variant": 20
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -11256,7 +11558,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "11"
+      "grade": "11",
+      "variant": 61
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -11284,7 +11587,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "11"
+      "grade": "11",
+      "variant": 62
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -11312,7 +11616,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "11"
+      "grade": "11",
+      "variant": 63
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -11340,7 +11645,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "11"
+      "grade": "11",
+      "variant": 64
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -11368,7 +11674,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "11"
+      "grade": "11",
+      "variant": 65
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -11396,7 +11703,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "11"
+      "grade": "11",
+      "variant": 66
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -11424,7 +11732,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-11",
       "mode": "compare_texts",
-      "grade": "11"
+      "grade": "11",
+      "variant": 18
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -11452,7 +11761,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "9"
+      "grade": "9",
+      "variant": 67
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -11480,7 +11790,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "9"
+      "grade": "9",
+      "variant": 68
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -11503,12 +11814,13 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-08",
     "kind": "text_evidence",
-    "mode": "inference",
+    "mode": "theme",
     "spec": {
       "kind": "text_evidence",
       "family": "READ-08",
-      "mode": "inference",
-      "grade": "9"
+      "mode": "theme",
+      "grade": "9",
+      "variant": 21
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -11531,12 +11843,13 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-08",
     "kind": "text_evidence",
-    "mode": "inference",
+    "mode": "theme",
     "spec": {
       "kind": "text_evidence",
       "family": "READ-08",
-      "mode": "inference",
-      "grade": "9"
+      "mode": "theme",
+      "grade": "9",
+      "variant": 22
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -11564,7 +11877,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "9"
+      "grade": "9",
+      "variant": 69
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -11592,7 +11906,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "10"
+      "grade": "10",
+      "variant": 70
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -11620,7 +11935,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "9"
+      "grade": "9",
+      "variant": 71
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -11643,12 +11959,13 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
     ],
     "family": "READ-08",
     "kind": "text_evidence",
-    "mode": "inference",
+    "mode": "point_of_view",
     "spec": {
       "kind": "text_evidence",
       "family": "READ-08",
-      "mode": "inference",
-      "grade": "9"
+      "mode": "point_of_view",
+      "grade": "9",
+      "variant": 23
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -11676,7 +11993,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-11",
       "mode": "compare_texts",
-      "grade": "9"
+      "grade": "9",
+      "variant": 19
     },
     "basis": "keyword-rule",
     "unresolved": {
@@ -11704,7 +12022,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "9"
+      "grade": "9",
+      "variant": 72
     },
     "basis": "subdomain-rule",
     "unresolved": {
@@ -22206,7 +22525,8 @@ export const SAGE_TOPIC_MAP_DATA: readonly SageTopic[] = [
       "kind": "text_evidence",
       "family": "READ-07",
       "mode": "story_map",
-      "grade": "PRE_K"
+      "grade": "PRE_K",
+      "variant": 73
     },
     "basis": "subdomain-rule",
     "unresolved": {

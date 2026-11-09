@@ -17,6 +17,10 @@ const cases = [
   ["sound_boxes", "WRITE-02", "encode_cvc"],
   ["print_tracker", "READ-02", "word_boundaries"],
   ["morpheme_builder", "READ-04", "prefix"],
+  ["phrase_reader", "READ-05", "phrasing"],
+  ["word_meaning", "READ-06", "context_clue"],
+  ["text_evidence", "READ-07", "story_map"],
+  ["text_evidence", "READ-11", "compare_texts"],
 ];
 let root: ReturnType<typeof createRoot>;
 let host: HTMLElement;
@@ -33,7 +37,10 @@ it.each(cases)("renders %s %s through guided, repair and fresh without scoring",
   const click = (id: string) => act(() => (host.querySelector(`[data-testid="${id}"]`) as HTMLButtonElement).click());
   expect(host.querySelector('[data-testid="sage-scene-view"]')).not.toBeNull();
   click("teaching-next");
-  expect(host.querySelector('[aria-current="step"]')).not.toBeNull();
+  if (model.beats[0]!.state.passages) {
+    expect(host.querySelector('[data-testid="sage-passage-0"]')?.textContent).toContain(model.beats[0]!.state.passages[0]!.sentences[0]);
+    if (family === "READ-11") expect(host.querySelector('[data-testid="sage-passage-1"]')).not.toBeNull();
+  } else expect(host.querySelector('[aria-current="step"]')).not.toBeNull();
   if (family === "READ-01") expect(host.querySelector('[data-testid="sage-scene-view"] ol')?.textContent).toBe("●");
   click("teaching-skip");
   click(`teaching-choice-${model.guided.correct}`);
@@ -53,8 +60,7 @@ it("keeps the local renderer kinds equal to the registered package kinds", () =>
   const schemas = getTeachingDomain("sage")!.modelSchemas;
   expect(schemas).toHaveLength(SAGE_KINDS.length);
   for (const kind of SAGE_KINDS) {
-    const mode = kind === "sound_boxes" ? "phoneme_segment" : kind === "print_tracker" ? "word_boundaries" : "prefix";
-    const family = kind === "sound_boxes" ? "READ-01" : kind === "print_tracker" ? "READ-02" : "READ-04";
+    const [, family, mode] = cases.find((item) => item[0] === kind)!;
     const segment = generateSageSegment({ kind, family, mode }, { segmentId: kind })!;
     expect(schemas.some((schema) => schema.safeParse(segment.model).success)).toBe(true);
   }

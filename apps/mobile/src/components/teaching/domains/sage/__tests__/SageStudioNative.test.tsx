@@ -11,6 +11,10 @@ const cases = [
   ["sound_boxes", "WRITE-02", "encode_cvc"],
   ["print_tracker", "READ-02", "word_boundaries"],
   ["morpheme_builder", "READ-04", "prefix"],
+  ["phrase_reader", "READ-05", "phrasing"],
+  ["word_meaning", "READ-06", "context_clue"],
+  ["text_evidence", "READ-07", "story_map"],
+  ["text_evidence", "READ-11", "compare_texts"],
 ];
 it.each(cases)("%s %s models, guides, repairs and continues only on Done", (kind, family, mode) => {
   const segment = generateSageSegment({ kind, family, mode }, { segmentId: "native-sage" })!;
@@ -19,7 +23,10 @@ it.each(cases)("%s %s models, guides, repairs and continues only on Done", (kind
   const api = render(<SageStudioNative segment={segment} tutorName="Sage" tutorColor="purple" large={false} awaitingNext={false} onDone={onDone} />);
   expect(api.getByTestId("sage-scene-view")).toBeTruthy();
   fireEvent.press(api.getByTestId("teaching-next"));
-  expect(api.UNSAFE_getAllByType(View).filter((view) => view.props.accessibilityState?.selected)).toHaveLength(1);
+  if (model.beats[0]!.state.passages) {
+    expect(api.getByTestId("sage-passage-0")).toBeTruthy();
+    if (family === "READ-11") expect(api.getByTestId("sage-passage-1")).toBeTruthy();
+  } else expect(api.UNSAFE_getAllByType(View).filter((view) => view.props.accessibilityState?.selected)).toHaveLength(1);
   fireEvent.press(api.getByTestId("teaching-skip"));
   fireEvent.press(api.getByTestId(`teaching-choice-${model.guided.correct}`));
   expect(api.getByTestId("teaching-guided-right")).toBeTruthy();

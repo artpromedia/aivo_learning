@@ -1,6 +1,8 @@
 import { SAGE_DECODABLE_SENTENCES, SAGE_MORPHEMES, SAGE_WORDS } from "./sage-content.js";
+import { readingQuestion, readingUnits, type SageHighlight } from "./sage-reading-engine.js";
+import type { SagePassage } from "./sage-content-reading.js";
 
-export const SAGE_KINDS = ["sound_boxes", "print_tracker", "morpheme_builder"] as const;
+export const SAGE_KINDS = ["sound_boxes", "print_tracker", "morpheme_builder", "phrase_reader", "word_meaning", "text_evidence"] as const;
 export type SageKind = typeof SAGE_KINDS[number];
 export interface SageState {
   content: string;
@@ -12,6 +14,12 @@ export interface SageState {
   sounds?: string[];
   focusIndex?: number;
   visibleUnits?: number;
+  passages?: SagePassage[];
+  highlights?: SageHighlight[];
+  authored?: boolean;
+  query?: { sentence: number; words: number[]; target?: number[] };
+  sentenceNumbers?: number[];
+  phraseIndex?: number;
 }
 
 export function sageWord(content: string) {
@@ -31,6 +39,7 @@ export function validConstruction(parts: readonly string[]): boolean {
   return SAGE_MORPHEMES.some((entry) => entry.parts.join("|") === parts.join("|"));
 }
 export function sageAnswer(kind: SageKind, state: SageState): string {
+  if (["phrase_reader", "word_meaning", "text_evidence"].includes(kind)) return readingQuestion(kind, state).answer;
   if (kind === "sound_boxes") {
     const word = sageWord(state.content);
     switch (state.mode) {
@@ -64,6 +73,7 @@ export function sageClaimHolds(kind: SageKind, state: SageState): boolean {
   return state.claim === sageAnswer(kind, state);
 }
 export function sageUnits(kind: SageKind, state: SageState): string[] {
+  if (["phrase_reader", "word_meaning", "text_evidence"].includes(kind)) return readingUnits(kind, state);
   if (kind === "sound_boxes") {
     const entry = sageWord(state.content);
     if (state.oral) {
@@ -80,4 +90,18 @@ export function sageUnits(kind: SageKind, state: SageState): string[] {
     return state.mode === "book_parts" ? [SAGE_DECODABLE_SENTENCES.find((entry) => entry.text === state.content)!.title, "Sage Studio"] : printWords(state.content);
   }
   return state.mode === "syllable_division" ? sageWord(state.content).syllables : sageMorphemes(state.content).parts;
+}
+
+export function plainSoundCopy(text: string): string {
+  const introduced = new Set<string>();
+  return text.replace(/\/([^/\n]+)\//g, (match, sound: string) => {
+    if (introduced.has(sound)) return match;
+    introduced.add(sound);
+    for (const entry of SAGE_WORDS) {
+      const index = entry.phonemes.indexOf(sound);
+      if (index >= 0) return `${match} (“${entry.graphemes[index]!.replace("_", "…")} in ${entry.word}”)`;
+      if (entry.rime === sound) return `${match} (“${entry.graphemes.slice(1).join("")} in ${entry.word}”)`;
+    }
+    throw new Error("Missing plain sound cue");
+  });
 }
