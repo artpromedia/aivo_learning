@@ -20,7 +20,8 @@ export function plausibleFeelings(state: FeelingState): string[] {
   return state.candidates.filter(c => c.supportedBy.length > 0 && c.contradictedBy.length === 0).map(c => c.word);
 }
 export function feelingMessage(state: FeelingState): string {
-  return state.selected.type === "question" ? state.selected.text : state.selected.words.join(" / ");
+  const name = state.scene.split(" ")[0]!.replace(/'s$/, "");
+  return state.selected.type === "question" ? state.selected.text : `${name} may feel ${state.selected.words.length ? state.selected.words.join(" and ") : "more than one way"}.`;
 }
 export function feelingSatisfies(task: FeelingState, response: FeelingState): boolean {
   const context = (s: FeelingState) => JSON.stringify([s.scene, s.clues, s.candidates, s.clarifyingQuestion, s.goal]);

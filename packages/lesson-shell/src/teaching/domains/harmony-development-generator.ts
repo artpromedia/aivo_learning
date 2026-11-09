@@ -1,4 +1,5 @@
-import { SUPPORT_ALLOWANCES, fittingStrategies, supportedStatements, goalIssues, goalMessage, goalDate, type SupportState, type StrengthState, type GoalState } from "./harmony-development-engine.js";
+import { SUPPORT_ALLOWANCES, fittingStrategies, supportMessage, supportedStatements, goalIssues, goalMessage, goalDate, type SupportState, type StrengthState, type GoalState } from "./harmony-development-engine.js";
+import { actionSentence } from "./harmony-copy.js";
 import { harmonyTeachingSegmentSchema, type HarmonySceneModel, type HarmonyTeachingSegment } from "./harmony-model.js";
 import type { HarmonySupportSpec, SupportExample } from "./harmony-support-specs.js";
 import type { HarmonyStrengthSpec, StrengthExample } from "./harmony-strength-specs.js";
@@ -19,9 +20,9 @@ export function supportStateFor(e: SupportExample): SupportState {
   const s: SupportState = {
     person: e.person, scene: e.scene, need: e.need, allowances: SUPPORT_ALLOWANCES.filter(a => a !== e.unavailable),
     strategies: [
-      { id: "matched", label: e.tool, requirements: /ask|show|request/i.test(e.tool) ? ["adult"] : ["materials"], helpsWith: [e.need], mode: e.immediateDanger ? "adult_help" : "other" },
-      { id: "unavailable", label: e.blocked, requirements: [e.unavailable], helpsWith: [e.need], mode: "other" },
-      { id: "earn", label: `Finish work before asking for ${e.need}`, requirements: [], helpsWith: ["finishing work first"], mode: "other" },
+      { id: "matched", label: actionSentence(e.person, e.tool), requirements: /ask|show|request/i.test(e.tool) ? ["adult"] : ["materials"], helpsWith: [e.need], mode: e.immediateDanger ? "adult_help" : "other" },
+      { id: "unavailable", label: actionSentence(e.person, e.blocked), requirements: [e.unavailable], helpsWith: [e.need], mode: "other" },
+      { id: "earn", label: `${e.person} finishes work before asking for ${e.need}.`, requirements: [], helpsWith: ["finishing work first"], mode: "other" },
     ], selectedId: "", fittingIds: [], optOut: `${e.person} may skip this tool or ask for another option.`,
     helpRoute: `${e.person} can ask a trusted adult for help now, without trying a tool first.`, immediateDanger: e.immediateDanger ?? false,
   };
@@ -34,12 +35,12 @@ function supportTask(e: SupportExample, id: string): SupportModel["guided"] {
   return {
     id, prompt: `${e.scene} ${e.person} wants ${e.need}. ${boundary} Which option fits? You may skip.`, state,
     choices: [
-      { label: e.blocked, state: select("unavailable"), misconception: "any_tool_fits" },
-      { label: e.tool, state: select("matched") },
-      { label: `Finish work before asking for ${e.need}`, state: select("earn"), misconception: "support_must_be_earned" },
+      { label: supportMessage(select("unavailable")), state: select("unavailable"), misconception: "any_tool_fits" },
+      { label: supportMessage(select("matched")), state: select("matched") },
+      { label: supportMessage(select("earn")), state: select("earn"), misconception: "support_must_be_earned" },
     ], correct: 1,
-    hints: [`Check ${e.person}'s need: ${e.need}. ${boundary}`, `Compare ${quote(e.tool)} with ${quote(e.blocked)}: which can ${e.person} use here?`],
-    right: `${quote(e.tool)} fits ${e.person}'s request for ${e.need}. ${e.why} ${e.person} may pass or ask a trusted adult now.`,
+    hints: [`${e.person} wants ${e.need}. ${boundary}`, `Compare ${quote(e.tool)} with ${quote(e.blocked)}: which can ${e.person} use here?`],
+    right: `${e.person} can use this option for ${e.need}: ${quote(e.tool)}. ${e.why} ${e.person} may pass or ask a trusted adult now.`,
   };
 }
 function supportBoundary(e: SupportExample): string {
@@ -55,15 +56,15 @@ export function generateHarmonySupportSegment(spec: HarmonySupportSpec, options:
   return finish({
     kind: "support_menu", family: "har-02", construct: spec.construct,
     beats: [
-      { id: "need", caption: `${e.scene} ${e.person} names a need: ${e.need}. ${supportBoundary(e)}`, state: start },
+      { id: "need", caption: `${e.scene} ${e.person} wants ${e.need}. ${supportBoundary(e)}`, state: start },
       { id: "match", caption: `For ${e.person}, I compare ${quote(e.tool)} with ${quote(e.blocked)}. I model ${quote(e.tool)}.`, why: e.why, state: chosen },
       { id: "choice", caption: `${e.person} may pass on ${quote(e.tool)} or request a different support. ${e.person} can ask a trusted adult now.`, state: { ...start, selectedId: "opt-out" } },
     ], guided,
     misconception: {
       id: "any_tool_fits", prompt: `${supportBoundary(g)} Would “${g.blocked}” fit ${g.person}'s request for ${g.need} here?`, state: wrong, claimHolds: false,
-      feedbackYes: `${quote(g.blocked)} does not fit this setting. ${supportBoundary(g)} ${quote(g.tool)} is offered to ${g.person}. ${g.why}`,
-      feedbackNo: `You ruled out ${quote(g.blocked)} for ${g.person}. ${supportBoundary(g)} ${g.why}`,
-      reteach: [{ id: "fit", caption: `${g.person} needs ${g.need}. ${supportBoundary(g)} ${quote(g.tool)} uses what is available. ${g.person} can pass instead.`, why: g.why, state: guided.choices[1]!.state }],
+      feedbackYes: `${g.person} cannot use that option under these conditions. ${supportBoundary(g)}`,
+      feedbackNo: `${g.person}'s need for ${g.need} does not remove the setting's limits. ${supportBoundary(g)}`,
+      reteach: [{ id: "fit", caption: `${g.person} needs ${g.need}. ${supportBoundary(g)} ${quote(g.tool)} uses what is available. ${g.person} can pass instead.`, why: `${g.person} needs an available tool for ${g.need}, not a promise to finish work first.`, state: guided.choices[1]!.state }],
       fresh: supportTask(spec.fresh, "new-scene"),
     },
     practice: { prompt: `Invent another option for ${e.person}, who wants ${e.need}, or skip. ${e.person} never has to earn a pause.`, modes: ["choose", "typed", "symbols"], skippable: true },
@@ -106,8 +107,8 @@ export function generateHarmonyStrengthSegment(spec: HarmonyStrengthSpec, option
     ], guided,
     misconception: {
       id: "global_label", prompt: `Does ${g.person}'s record show ${quote(g.global)}? Record: ${g.evidence}`, state: guided.choices[0]!.state, claimHolds: false,
-      feedbackYes: `${g.evidence} That record supports ${quote(g.claim)}, but cannot show ${quote(g.global)} across every situation.`,
-      feedbackNo: `You kept ${g.person}'s claim within the record. ${g.evidence} It does not show ${quote(g.global)}.`,
+      feedbackYes: `${g.evidence} One event cannot prove the rule ${quote(g.global)}.`,
+      feedbackNo: `${g.person}'s always-or-never claim goes beyond this event. ${g.evidence}`,
       reteach: [{ id: "cite", caption: `Match ${g.person}'s words to the record: ${g.evidence} ${quote(g.claim)} names what it shows; ${quote(g.mismatch)} names something else.`, why: `An evidence citation must show the action claimed for ${g.person}.`, state: guided.choices[1]!.state }],
       fresh: strengthTask(spec.fresh, "new-scene"),
     },

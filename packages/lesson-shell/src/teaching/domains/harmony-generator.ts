@@ -35,7 +35,7 @@ function task(example: FeelingExample, id: string, misconception: HarmonyFeeling
       { label: feelingMessage(contradicted), state: contradicted, misconception: misconception === "face_proves_feeling" ? "face_proves_feeling" : "single_clue_certainty" },
     ], correct: 1,
     hints: [`Start with this clue: ${example.clues[0]}`, `Now compare: ${example.clues[1]} Could ${person(example)} need two words?`],
-    right: `${example.feelings.join(" and ")} fit ${person(example)}: ${example.clues.join(" ")} We can still ask ${person(example)}.`,
+    right: `${person(example)} may feel ${example.feelings.join(" and ")}. ${example.clues.join(" ")} We can still ask ${person(example)}.`,
   };
 }
 export function generateHarmonyTeachingSegment(kind: HarmonyModelKind, spec: HarmonySpec, options: { segmentId: string; avoid?: readonly string[] }): HarmonyTeachingSegment | null {
@@ -57,21 +57,21 @@ export function generateHarmonyTeachingSegment(kind: HarmonyModelKind, spec: Har
     const e = spec.guided, name = person(e);
     const reason = probe === "one_feeling_only"
       ? `Keeping only ${e.feelings[0]} leaves out ${e.feelings[1]}. ${e.clues[1]}`
-      : `${e.excluded} does not fit this report: ${e.clues[1]} ${probe === "face_proves_feeling" ? `${name}'s face alone cannot overrule those words.` : `${name}'s full report matters more than one guess.`}`;
+      : `${name}'s report does not support ${e.excluded}. ${e.clues[1]}`;
     const segment: HarmonyTeachingSegment = {
       version: "teaching-segment/v1", segmentId: options.segmentId, domain: "sel",
       model: {
         kind, family: "har-01", construct: spec.construct,
         beats: [
           { id: "notice", caption: spec.demo.scene, state: demo },
-          { id: "compare", caption: `The clues support ${feelingMessage(selected)}. Both may fit.`, why: spec.why, state: selected },
+          { id: "compare", caption: `${feelingMessage(selected)} Both words have clues.`, why: spec.why, state: selected },
           { id: "ask", caption: `We can ask: ${demo.clarifyingQuestion} Sharing a feeling or its size is optional.`, state: question },
         ], guided,
         misconception: {
-          id: probe, prompt: probe === "one_feeling_only" ? `Does only ${e.feelings[0]} cover ${name}'s report: ${e.clues[1]}` : `Can ${probe === "face_proves_feeling" ? "a face alone" : "one guess"} establish ${feelingMessage(wrong)} for ${name}, given: ${e.clues[1]}`, state: wrong, claimHolds: false,
-          feedbackYes: `Look again at ${name}'s clues. ${reason}`,
-          feedbackNo: `You noticed a gap in the claim about ${name}. ${reason}`,
-          reteach: [{ id: "both", caption: `${e.clues[0]} That supports ${e.feelings[0]}. ${e.clues[1]} That supports ${e.feelings[1]}. Keep both possibilities for ${name}.`, why: spec.why, state: guided.choices[guided.correct]!.state }],
+          id: probe, prompt: probe === "one_feeling_only" ? `Does only ${e.feelings[0]} cover ${name}'s report? ${e.clues[1]}` : `Can ${probe === "face_proves_feeling" ? "a face alone" : "one guess"} show that ${name} feels ${e.excluded}? ${e.clues[1]}`, state: wrong, claimHolds: false,
+          feedbackYes: reason,
+          feedbackNo: probe === "one_feeling_only" ? `${name}'s second clue still needs the word ${e.feelings[1]}. ${e.clues[1]}` : `${name}'s own words matter more than a guess about ${e.excluded}. ${e.clues[1]}`,
+          reteach: [{ id: "both", caption: `${e.clues[0]} That supports ${e.feelings[0]}. ${e.clues[1]} That supports ${e.feelings[1]}. Keep both possibilities for ${name}.`, why: `${name}'s two clues support different feeling words; one word leaves part of the report out.`, state: guided.choices[guided.correct]!.state }],
           fresh: task(spec.fresh, "new-scene", probe),
         },
         practice: { prompt: "Try words, symbols or a question for an invented character. You never need to share your own feelings. You may skip.", modes: ["choose", "typed", "symbols"], skippable: true },

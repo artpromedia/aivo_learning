@@ -26,7 +26,7 @@ export const harmonyTeachingDomain: TeachingDomainModule = {
   attach(lesson, ctx) {
     if (ctx.tutorSlug !== "harmony") return lesson;
     if (lesson.steps.some(s => s.teaching)) return lesson;
-    const index = lesson.steps.findIndex(s => s.stage === "learn" && s.kind === "teach" && !s.teaching && !s.id.includes("~reteach") && !/~a\d+(?:-|$)/.test(s.id));
+    const index = lesson.steps.findIndex(s => s.stage === "learn" && s.kind === "teach" && !s.teaching && !("teachingModel" in s) && !s.id.includes("~reteach") && !/~a\d+(?:-|$)/.test(s.id));
     if (index < 0) return lesson;
     try {
       const row = resolveHarmonyTopic([...(ctx.graphSkillIds ?? []), ...(ctx.skillCode ? [ctx.skillCode] : [])]);

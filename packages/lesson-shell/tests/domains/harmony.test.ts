@@ -64,6 +64,16 @@ describe("harmony teaching domain", () => {
       expect(getTeachingDomain("harmony")!.attach!(source, context)).toBe(source);
     }
   });
+  it.each([undefined, null, { authored: true }])("preserves a step carrying teachingModel %j", teachingModel => {
+    const source = lesson();
+    Object.assign(source.steps[0]!, { teachingModel });
+    const attach = getTeachingDomain("harmony")!.attach!;
+    expect(attach(source, context)).toBe(source);
+    source.steps.push({ ...lesson().steps[0]!, id: "later-teach" });
+    const result = attach(source, context)!;
+    expect(result.steps[0]).toBe(source.steps[0]);
+    expect(result.steps[2]!.teaching).toBeDefined();
+  });
   it("excludes later correct answers and scene answers from demonstrations", () => {
     const source = lesson();
     source.steps[1]!.choices![0]!.t = "excited";
