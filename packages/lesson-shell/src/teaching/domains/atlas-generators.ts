@@ -117,6 +117,10 @@ export function atlasDistractors(kind: AtlasModelKind, state: AtlasStates[AtlasM
   if (kind === "atlas_region_compare") { const s = state as AtlasStates["atlas_region_compare"]; if (focus === "sharpest_contrast") candidates.push(...s.attributes.map(a => a.name), "same difference"); if (["boundary_change", "fits_two_regions"].includes(focus)) candidates.push(...s.regions.flatMap(r => r.members.map(m => m.name)), "none"); }
   if (kind === "atlas_decision_matrix" && focus === "rank_change_when_weights_change") candidates.push(...(state as AtlasStates["atlas_decision_matrix"]).options.map(o => o.name));
   if (kind === "atlas_elevation" && (focus === "watershed_outlet" || focus === "downhill_flow")) candidates.push("A1", "B1", "B2");
+  if (kind === "atlas_data_layers" && ["overlay_all_pass", "buffer_count", "land_cover_change"].includes(focus)) {
+    const count = Number.parseInt(answer, 10), limit = (state as AtlasStates["atlas_data_layers"]).cells.length;
+    candidates.push(...[count - 1, count + 1, count - 2, count + 2].filter(n => n >= 0 && n <= limit).map(n => `${n} cells`));
+  }
   // Misread a total as one extra unit or double it; preserve the answer's units.
   const number = answer.match(/-?\d+(?:\.\d+)?/);
   if (number) { const n = Number(number[0]); candidates.push(answer.replace(number[0], String(n + 1)), answer.replace(number[0], String(n === 0 ? 2 : n * 2)), answer.replace(number[0], String(n + 2))); }

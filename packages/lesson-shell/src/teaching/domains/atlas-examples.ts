@@ -16,6 +16,7 @@ export function atlasExample<K extends AtlasModelKind>(kind: K, focus: AtlasStat
   };
   const state = { ...examples[kind], focus } as AtlasStates[K];
   if (kind === "atlas_data_layers" && focus === "choropleth_class") (state as AtlasStates["atlas_data_layers"]).requiredLayers = ["value"];
+  if (kind === "atlas_data_layers" && focus === "data_quality") (state as AtlasStates["atlas_data_layers"]).cells.slice(0, v % 4).forEach(c => { c.layers.safe = null; });
   if (kind === "atlas_route" && focus === "network_connectivity") (state as AtlasStates["atlas_route"]).removedEdge = v % 3;
   if (kind === "atlas_flow_chain" && v % 3 === 2) (state as AtlasStates["atlas_flow_chain"]).links = [{ from: "a", to: "b" }, { from: "a", to: "c" }];
   return state;
