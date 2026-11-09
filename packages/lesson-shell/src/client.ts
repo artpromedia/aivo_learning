@@ -20,6 +20,8 @@
  * reaches one.
  */
 export * from "./types.js";
+export * from "./teaching-segment.js";
+export * from "./teaching-generators.js";
 export * from "./domain-tasks.js";
 export * from "./whole-learner/schemas.js";
 export * from "./whole-learner/rules.js";
@@ -81,6 +83,7 @@ export * from "./homework-journey.js";
 export * from "./support-wire.js";
 export * from "./oversight-wire.js";
 export * from "./workbench/index.js";
+export * from "./teaching-runtime.js";
 export * from "./bidi.js";
 export * from "./science/index.js";
 export * from "./teaching/client.js";

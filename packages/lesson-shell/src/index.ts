@@ -1,4 +1,10 @@
 export * from "./types.js";
+export * from "./teaching-segment.js";
+export * from "./teaching/domains/index.js";
+export * from "./teaching-generators.js";
+export * from "./math-topic-map.js";
+export * from "./nova-topic-crosswalk.js";
+export * from "./nova-topic-readiness.js";
 export * from "./domain-tasks.js";
 export * from "./whole-learner/schemas.js";
 export * from "./whole-learner/rules.js";
@@ -76,3 +82,4 @@ export * from "./teaching/index.js";
 // Cross-domain learning support: apply a cross-domain-support-plan/v1 to a
 // composed lesson (presentation flags + reviewed bridge steps).
 export * from "./cross-domain.js";
+export * from "./teaching-runtime.js";

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import type { AnswerRequest, AnswerResponse, AnswerReveal, ClientLesson, ClientStep, RenderProfile, ResponseMethod, TutorShellIdentity } from "@aivo/lesson-shell/client";
+import { interestSlugForTeachingVariant, isRenderableTeachingSegment, type TeachingShellEventType, type TeachingWire, type AnswerRequest, type AnswerResponse, type AnswerReveal, type ClientLesson, type ClientStep, type RenderProfile, type ResponseMethod, type TutorShellIdentity } from "@aivo/lesson-shell/client";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
 import { responseInputMode } from "@/lib/lesson-shell/responseMethod";
 import type { StuckSupport, StepPhase } from "@/lib/lesson-shell/useLessonSession";
@@ -18,6 +18,8 @@ import { MovePanel } from "./MovePanel";
 import { OrderList } from "./OrderList";
 import { SpeakPanel } from "./SpeakPanel";
 import { TeachPanel } from "./TeachPanel";
+import { getTeachingStudioForKind } from "./teaching/domains/registry";
+import { ServerCursorBridge } from "./teaching/ServerCursorBridge";
 import { UnknownActivityFallback } from "./UnknownActivityFallback";
 import { WelcomeCard } from "./WelcomeCard";
 
@@ -104,6 +106,14 @@ export interface StepActivityProps {
    * landed verdict is always rendered.
    */
   hostPending?: boolean;
+  /** Teach steps: the learner's usable profile-interest slug (null = none / not read). */
+  teachingInterest?: string | null;
+  /** teaching-runtime/v1: the server's picture, demonstration cursor and help history. */
+  teaching?: TeachingWire | null;
+  /** teaching-runtime/v1: record an unscored teaching event (cursor, picture, help, speak reveal). */
+  onTeachingEvent?: (eventType: TeachingShellEventType, stepId: string | null, payload?: Record<string, unknown>) => void;
+  /** Saved or OS reduced-motion preference. */
+  reducedMotion?: boolean;
 }
 
 /**
@@ -141,6 +151,10 @@ export function StepActivity({
   onDiscardUnverified,
   hostUnavailable,
   hostPending,
+  teachingInterest,
+  teaching,
+  onTeachingEvent,
+  reducedMotion,
 }: StepActivityProps) {
   const responseInterpretation = hostVerdict?.verdict.responseInterpretation;
   const answerVerdictKey = hostVerdict?.attemptKey ?? null;
@@ -191,6 +205,43 @@ export function StepActivity({
         />
       );
     case "teach":
+      // teaching-segment/v1: a renderable demonstration mounts the studio;
+      // anything else (absent, unknown kind) keeps the authored chunks. A
+      // server teaching-program step (teaching-program/v1 `teachingModel`)
+      // keeps its own worked-model player in TeachPanel, so the
+      // demonstration is never shown twice.
+      if (!step.teachingModel && isRenderableTeachingSegment(step.teaching)) {
+        const Studio = getTeachingStudioForKind(step.teaching.model.kind);
+        if (Studio) {
+          const cursorKey = sessionId ? `aivo.teaching.${sessionId}.${step.id}` : null;
+          // teaching-runtime/v1: the server's picture (its pick or the
+          // learner's saved choice) wins over the client-side interest read.
+          const serverPicture = teaching?.teachingVariant ?? null;
+          const interestSlug = serverPicture ? interestSlugForTeachingVariant(serverPicture.variantId) : (teachingInterest ?? null);
+          return (
+          <ServerCursorBridge
+            cursorKey={cursorKey}
+            stepId={step.id}
+            segmentId={step.teaching.segmentId ?? null}
+            serverCursor={teaching?.teachingCursor}
+            serverVariant={serverPicture}
+            onTeachingEvent={onTeachingEvent}
+          >
+          <Studio
+            segment={step.teaching}
+            tutor={tutor}
+            interestSlug={interestSlug}
+            largeText={largeText}
+            reducedMotion={!!reducedMotion || !!renderProfile?.reducedMotion}
+            awaitingNext={awaitingNext}
+            cursorKey={cursorKey}
+            onSpeak={speak ? (text) => speak(text) : undefined}
+            onDone={() => void onAnswer({ acknowledged: true }, pickMode)}
+          />
+          </ServerCursorBridge>
+          );
+        }
+      }
       return (
         <TeachPanel
           step={step}
@@ -370,6 +421,7 @@ export function StepActivity({
           onAnswer={(response, inputMode) => void onAnswer(response, inputMode)}
           onVoiceUnsupported={onVoiceUnsupported}
           onHearModel={onHearModel}
+          onModelRevealed={onTeachingEvent ? (via) => onTeachingEvent("speak_model_revealed", step.id, { via }) : undefined}
         />
       );
     case "ink":

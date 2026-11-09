@@ -1,4 +1,5 @@
 import { registerFallbackForContentBand } from "@aivo/learner-ui/presentation";
+import { readUsableTheme } from "@mobile/lib/teachingPlanTheme";
 import * as React from "react";
 import { effectiveReadiness, getTutorReadiness } from "@/lib/api/tutor-readiness";
 import { AppState, View, Text, Pressable, ActivityIndicator, StyleSheet } from "react-native";
@@ -201,6 +202,15 @@ export function TutorStage() {
   // derived AFTER the session hook below so the mode can be locked while a
   // step is active.
   const resolution = useLearnerPresentationResolution(learnerId, learner);
+  // teaching-segment/v1 picture: the usable profile interest, read only on a
+  // KNOWN resolution and fail-closed to plain (web parity).
+  const [teachingInterest, setTeachingInterest] = React.useState<string | null>(null);
+  React.useEffect(() => {
+    if (resolution.state !== "known") { setTeachingInterest(null); return; }
+    let live = true;
+    void readUsableTheme().then((theme) => { if (live) setTeachingInterest(theme?.slug ?? null); });
+    return () => { live = false; };
+  }, [resolution.state, learnerId]);
 
   // Writes whose delivery died on the NETWORK (mirrored below): they mean our
   // API is unreachable — the native equivalent of "offline", and the only
@@ -1060,6 +1070,9 @@ export function TutorStage() {
         speechTargetLanguage={session.targetLanguage}
         sessionId={session.sessionId}
         learnerId={learnerId}
+        teachingInterest={teachingInterest}
+        teaching={session.teaching}
+        onTeachingEvent={session.teachingEvent}
       />
       )}
       </>

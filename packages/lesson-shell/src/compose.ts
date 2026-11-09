@@ -17,6 +17,7 @@
  */
 import type { TutorAdaptationProfile, Lesson, LessonTemplate, Step } from "./types.js";
 import { lessonSchema } from "./types.js";
+import { attachTeachingSegments } from "./teaching-generators.js";
 
 export const COMPOSER_MODEL = { name: "lesson-composer", version: "1" } as const;
 
@@ -109,10 +110,16 @@ export function composeLesson(input: ComposeInput): ComposedLesson {
     ...template.lesson,
     steps,
   };
+  const withTeaching = attachTeachingSegments(lesson, {
+    tutorSlug: template.tutorSlug,
+    templateId: template.id,
+    skillCode: template.skillCode,
+    graphSkillIds: template.graphSkillIds,
+  });
 
   // Never emit an invalid script — composition failures must fail loudly at
   // the server, not render as a broken shell.
-  const parsed = lessonSchema.parse(lesson);
+  const parsed = lessonSchema.parse(withTeaching);
 
   return {
     lesson: parsed,

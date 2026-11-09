@@ -31,6 +31,11 @@ import {
   applySwitchModality,
   canonicalAnswerInput,
   isClientShellEventType,
+  applyTeachingEvent,
+  teachingLedgerOf,
+  validateTeachingEvent,
+  type TeachingShellEventType,
+  type TeachingWire,
   OPT_IN_PREPARE_STATUSES,
   type AgentStatusActionKind,
   type AnswerRequest,
@@ -255,6 +260,20 @@ export interface LessonSessionView {
   supports: LessonSupportsWire | null;
   /** Report a support delivery fact (presented/used/unavailable/restored). Never authority. */
   reportSupport: (supportKey: SupportKey, state: "presented" | "used" | "unavailable" | "restored", cause?: SupportUnavailableCause) => void;
+  /**
+   * teaching-runtime/v1: the server's teaching picture, demonstration cursor
+   * and help history for this session (prepare / resume), kept current by
+   * `teachingEvent`. Null when the server sent none (older server, or a lesson
+   * with no picture choice and nothing recorded yet).
+   */
+  teaching: TeachingWire | null;
+  /**
+   * teaching-runtime/v1: record one teaching event (cursor, picture choice,
+   * help history, speak reveal). Validated against the shared contract,
+   * applied locally at once, and sent through the durable event outbox.
+   * Unscored. An invalid payload is dropped (and warned in development).
+   */
+  teachingEvent: (eventType: TeachingShellEventType, stepId: string | null, payload?: Record<string, unknown>) => void;
   /** Safe-boundary reconcile after a profile change; adopts the server's new plan, keeps work. */
   reconcileSupports: () => Promise<void>;
   /** Why the last reconcile could not adopt a new plan; the plan in force and saved work stay. */
@@ -1173,6 +1192,12 @@ export function useLessonSession(options: {
   /** FX04: open topic text, forwarded to prepare as openTopic.subjectText. */
   openTopic?: string;
   /**
+   * A launcher deep link (`?resume=`): the FIRST prepare asks for exactly this
+   * session. The server validates ownership/tutor/status; a refusal surfaces
+   * as its own state, never as a silent resume of a different session.
+   */
+  resumeSessionId?: string;
+  /**
    * Durable fallback for explainer events: when the live POST fails, the
    * event is handed here (mobile wires its offline outbox; web may too).
    * Absence means best-effort only, never fabricated success either way.
@@ -1246,6 +1271,7 @@ export function useLessonSession(options: {
     intakeId,
     objectiveGraphSkillId,
     openTopic,
+    resumeSessionId: initialResumeSessionId,
     pendingAttemptStore,
     connectivity,
     completionIntentStore,
@@ -1304,6 +1330,7 @@ export function useLessonSession(options: {
   const [contentStatus, setContentStatus] = React.useState<PrepareLessonResponse["contentStatus"] | null>(null);
   const [planVersion, setPlanVersion] = React.useState<number | null>(null);
   const [taskSupport, setTaskSupport] = React.useState<TaskSupportResumeState | null>(null);
+  const [teaching, setTeaching] = React.useState<TeachingWire | null>(null);
   // task-support@v1 §16: after a stale binding / draft conflict, re-read the
   // session and re-bind; the stale body is never resent.
   const refreshTaskSupportState = React.useCallback(async (id: string) => {
@@ -1395,9 +1422,11 @@ export function useLessonSession(options: {
   const [lessonGoal, setLessonGoal] = React.useState<LessonGoal | null>(null);
   const [explainerView, setExplainerView] = React.useState<ExplainerViewState>("hidden");
   const [reloadKey, setReloadKey] = React.useState(0);
-  const startOptsRef = React.useRef<{ resumeSessionId?: string; startFresh?: boolean }>({});
+  const startOptsRef = React.useRef<{ resumeSessionId?: string; startFresh?: boolean }>(
+    initialResumeSessionId ? { resumeSessionId: initialResumeSessionId } : {},
+  );
   /** P04: the next prepare was requested explicitly by the surface (start()). */
-  const explicitStartRef = React.useRef(false);
+  const explicitStartRef = React.useRef(Boolean(initialResumeSessionId));
   const stepsSinceBreakRef = React.useRef(0);
   const busyRef = React.useRef(false);
   /** C04: the attempt in flight or awaiting a retry. ONE attempt key per
@@ -1920,6 +1949,12 @@ export function useLessonSession(options: {
         }).catch(() => {});
       }
       setTaskSupport(data.taskSupport ?? null);
+      // teaching-runtime/v1: present only when the server sent it.
+      setTeaching(
+        "teachingVariant" in data || "teachingCursor" in data || "teachingAssistance" in data
+          ? { teachingVariant: data.teachingVariant ?? null, teachingCursor: data.teachingCursor ?? null, teachingAssistance: data.teachingAssistance ?? {} }
+          : null,
+      );
       setLesson(data.lesson ?? null);
       setEntryError(null);
       setEntryProgress(data.progress ?? null);
@@ -3092,6 +3127,36 @@ export function useLessonSession(options: {
     [engagement.meaningfulInteraction, sessionId, refreshTaskSupportState],
   );
 
+  const teachingEvent = React.useCallback<LessonSessionView["teachingEvent"]>(
+    (eventType, stepId, payload = {}) => {
+      if (!sessionId) return;
+      const checked = validateTeachingEvent(eventType, stepId, payload);
+      if (!checked.ok) {
+        if (process.env.NODE_ENV !== "production") {
+          console.warn(`[lesson-shell] teaching event "${eventType}" not sent: ${checked.issues.join("; ")}`);
+        }
+        return;
+      }
+      setTeaching((prev) => {
+        const ledger = applyTeachingEvent(
+          teachingLedgerOf({ teaching: prev ? { variant: prev.teachingVariant, cursor: prev.teachingCursor, assistance: prev.teachingAssistance } : undefined }),
+          eventType,
+          stepId,
+          checked.payload,
+          new Date().toISOString(),
+        );
+        return { teachingVariant: ledger.variant, teachingCursor: ledger.cursor, teachingAssistance: ledger.assistance };
+      });
+      void sendLessonShellEventDurable(sessionId, {
+        eventType,
+        ...(stepId ? { stepId } : {}),
+        payload: checked.payload,
+        clientEventId: eid(),
+      }, learnerId);
+    },
+    [learnerId, sessionId],
+  );
+
   const saveTaskDraft = React.useCallback<LessonSessionActions["saveTaskDraft"]>(
     async (input) => {
       if (!sessionId) return { kind: "local_only" };
@@ -3115,6 +3180,8 @@ export function useLessonSession(options: {
     stateContext,
     supports,
     reportSupport,
+    teaching,
+    teachingEvent,
     reconcileSupports,
     supportsNotice,
     entryProgress,

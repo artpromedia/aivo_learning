@@ -20,6 +20,7 @@
  */
 import { getSeedScene } from "@aivo/content-pack/scenes";
 import type { LessonTemplate, Step } from "../types.js";
+import { generateTeachingSegment } from "../teaching-generators.js";
 
 const CHECKIN: Step = {
   id: "hs-checkin", stage: "ready", kind: "checkin",
@@ -104,6 +105,13 @@ export const HANDOFF_TEMPLATES: LessonTemplate[] = [
         prompt: "3 and 2 make 5. Watch the frame fill: three dots come home, then two more.",
         chunks: ["3 and 2 make 5.", "Watch the frame fill: three dots come home, then two more."],
         visual: { type: "scene", emoji: "●●●○○ → ●●●●●", caption: "5 is a little team" },
+        teaching: generateTeachingSegment({
+          kind: "count_bond",
+          total: 5,
+          left: 4,
+          right: 1,
+          scored: { total: 5, left: 4, right: 1 },
+        }, { segmentId: "nova.stage-handoff.v1#hs2-nova/auto" }) ?? undefined,
         hints: [],
       },
       {

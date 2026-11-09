@@ -1277,6 +1277,10 @@
         },
         {
           "file": "tests/cross-domain-governance.integration.test.ts",
+          "minCases": 5
+        },
+        {
+          "file": "tests/teaching-runtime.integration.test.ts",
           "minCases": 4
         },
         {

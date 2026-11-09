@@ -15,7 +15,9 @@ import { AccessibilityInfo, AppState, findNodeHandle, Modal, Platform, Pressable
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { AGENT_ACTION_STATUS_KEYS, type AgentStatusActionKind } from "@aivo/lesson-shell/client";
-import { isolateMathRuns } from "@aivo/lesson-shell/client";
+import { interestSlugForTeachingVariant, isolateMathRuns, isRenderableTeachingSegment, type TeachingShellEventType, type TeachingWire } from "@aivo/lesson-shell/client";
+import type { TeachingStudioNativeProps } from "@mobile/components/TeachingStudioNative";
+import { getTeachingStudioForKind } from "@mobile/components/teaching/domains/registry";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
 // C03: the shell renders the WIRE lesson (`projectLessonForClient`) — no
 // answer key, no scene scoring rule — so the client shapes are what
@@ -75,6 +77,12 @@ export function PrimaryCtaLabel({ label }: { label: string }) {
 
 export interface StepActivityProps {
   step: Step;
+  /** Teach steps: the learner's usable profile-interest slug (null = none / not read). */
+  teachingInterest?: string | null;
+  /** teaching-runtime/v1: the server's picture, demonstration cursor and help history. */
+  teaching?: TeachingWire | null;
+  /** teaching-runtime/v1: record an unscored teaching event (cursor, picture, speak reveal). */
+  onTeachingEvent?: (eventType: TeachingShellEventType, stepId: string | null, payload?: Record<string, unknown>) => void;
   learnerAgeBand?: AgeBand | null;
   hideVisual?: boolean;
   lesson: Lesson;
@@ -228,6 +236,29 @@ export function StepActivity(rawProps: StepActivityProps) {
     case "welcome":
       return <WelcomeCard {...props} />;
     case "teach":
+      // teaching-segment/v1 demonstration when the shared renderer supports
+      // the model kind; otherwise the authored chunks (truthful fallback).
+      if (isRenderableTeachingSegment(step.teaching)) {
+        const Studio = getTeachingStudioForKind(step.teaching.model.kind);
+        if (!Studio) return <TeachCard {...props} />;
+        return (
+          <ServerTeachingStudio
+            Studio={Studio}
+            stepId={step.id}
+            segmentId={step.teaching.segmentId}
+            teaching={props.teaching ?? null}
+            onTeachingEvent={props.onTeachingEvent}
+            segment={step.teaching}
+            tutorName={props.tutor.name}
+            tutorColor={props.tutor.color}
+            interestSlug={props.teachingInterest ?? null}
+            large={Boolean(props.renderProfile?.largeText)}
+            awaitingNext={props.awaitingNext}
+            cursorKey={props.sessionId ? `${props.sessionId}:${step.id}` : null}
+            onDone={() => void props.onAnswer({ acknowledged: true }, "tap")}
+          />
+        );
+      }
       return <TeachCard {...props} />;
     case "checkin":
     case "reflect":
@@ -460,6 +491,52 @@ function WelcomeCard({ lesson, renderProfile, awaitingNext, onAnswer, onNext, on
         </Pressable>
       </ScanTarget>
     </View>
+  );
+}
+
+/**
+ * teaching-runtime/v1 (native): feeds the server's picture (its pick or the
+ * learner's saved choice) and demonstration cursor into a teaching studio,
+ * and reports the learner's moves back as unscored teaching events, so
+ * another device continues where they were. Studios that ignore the cursor
+ * props simply are not synced.
+ */
+function ServerTeachingStudio({
+  Studio,
+  stepId,
+  segmentId,
+  teaching,
+  onTeachingEvent,
+  interestSlug,
+  ...rest
+}: TeachingStudioNativeProps & {
+  Studio: React.ComponentType<TeachingStudioNativeProps>;
+  stepId: string;
+  segmentId: string;
+  teaching: TeachingWire | null;
+  onTeachingEvent?: StepActivityProps["onTeachingEvent"];
+}) {
+  const serverPicture = teaching?.teachingVariant ?? null;
+  const serverCursor = teaching?.teachingCursor?.stepId === stepId ? teaching.teachingCursor : null;
+  const lastVariant = React.useRef<string | undefined>(serverCursor?.variant ?? serverPicture?.variantId);
+  const onCursorChange = React.useCallback(
+    (c: { stage: string; beat: number; variant?: string }) => {
+      if (!onTeachingEvent) return;
+      onTeachingEvent("teaching_cursor", stepId, { segmentId, stage: c.stage, beat: c.beat, ...(c.variant ? { variant: c.variant } : {}) });
+      if (c.variant && lastVariant.current && c.variant !== lastVariant.current) {
+        onTeachingEvent("teaching_variant_chosen", stepId, { segmentId, variantId: c.variant });
+      }
+      if (c.variant) lastVariant.current = c.variant;
+    },
+    [onTeachingEvent, segmentId, stepId],
+  );
+  return (
+    <Studio
+      {...rest}
+      interestSlug={serverPicture ? interestSlugForTeachingVariant(serverPicture.variantId) : interestSlug}
+      initialCursor={serverCursor ? { stage: serverCursor.stage, beat: serverCursor.beat, variant: serverCursor.variant ?? (serverPicture?.source === "learner_choice" ? serverPicture.variantId : null) } : null}
+      onCursorChange={onCursorChange}
+    />
   );
 }
 
@@ -909,13 +986,24 @@ function SpeakCard(props: StepActivityProps) {
     if (!typedFlagged.current) { typedFlagged.current = true; onVoiceUnsupported(); }
     void onAnswer({ text: v }, "type");
   };
+  // teaching-runtime/v1: choosing a CHECK step's example (once) is recorded,
+  // so the server credits the answer as modelled practice, never independent.
+  const revealModel = (via: "hear_it" | "show_example") => {
+    if (step.isCheck && !modelShown) props.onTeachingEvent?.("speak_model_revealed", step.id, { via });
+    setModelShown(true);
+  };
   const hearIt = () => {
     if (awaitingNext) return;
     const target = speechTargetOf(step, speechTargetLanguage);
     modelSpeechStartedRef.current = true;
+    revealModel("hear_it");
     speak(hearLine, target ? { lang: target.lang } : undefined);
   };
   const attest = () => { if (!awaitingNext) void onAnswer({ saidAloud: true }, "tap"); };
+  // Show What You Know: the expected line is the answer, so its caption waits
+  // until the learner chooses the example, and is labelled as help.
+  const [modelShown, setModelShown] = React.useState(false);
+  const modelHidden = Boolean(step.isCheck) && !modelShown;
   return (
     <View style={s.card}>
       {prompt ? <Text style={[s.cardPrompt, large && s.largeText]}>{prompt}</Text> : null}
@@ -945,7 +1033,13 @@ function SpeakCard(props: StepActivityProps) {
           <Text style={s.hearItBtnText}>🔊 {t("hearItFirst")}</Text>
         </Pressable>
       </ScanTarget>
-      {step.micSeed ? <Text style={s.ccLine}>{t("ccLine", { text: step.micSeed })}</Text> : null}
+      {step.micSeed && !modelHidden ? <Text style={s.ccLine} testID="speak-model-caption">{t("ccLine", { text: step.micSeed })}</Text> : null}
+      {step.micSeed && modelHidden ? (
+        <Pressable onPress={() => revealModel("show_example")} accessibilityRole="button" testID="speak-show-example">
+          <Text style={s.ccLine}>{t("speakShowExample")}</Text>
+        </Pressable>
+      ) : null}
+      {step.isCheck && step.micSeed && !modelHidden ? <Text style={s.ccLine}>{t("speakModelIsHelp")}</Text> : null}
       {/* Say-it-aloud attestation, the primary path, never second-class. */}
       <Text style={[s.bodyLine, large && s.largeText]}>{t("sayItPractice")}</Text>
       <ScanTarget onActivate={attest} label={t("speakFallback")} enabled={!awaitingNext} radius={RADIUS.md}>
@@ -959,6 +1053,7 @@ function SpeakCard(props: StepActivityProps) {
           <PrimaryCtaLabel label={t("speakFallback")} />
         </Pressable>
       </ScanTarget>
+      <Text style={s.ccLine}>{t("speakTapNote", { tutor: tutor.name })}</Text>
       {/* Equal-status type path (voice_fallback_used logs on actual use). */}
       <Text style={[s.smallStep, { marginTop: 12 }]}>{t("speakOrType")}</Text>
       <TextInput

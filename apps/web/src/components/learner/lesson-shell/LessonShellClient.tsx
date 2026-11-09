@@ -15,7 +15,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { X } from "lucide-react";
 import { AACScanRoot, AACTargetProvider, useAACTarget } from "@aivo/aac-bridge";
-import type { ResponseMethod } from "@aivo/lesson-shell/client";
+import { isRenderableTeachingSegment, type ResponseMethod } from "@aivo/lesson-shell/client";
 import { AacQuickBar, AnnounceOnce, StateBanner, type SessionChipState } from "@aivo/learner-ui";
 import { registerFallbackForContentBand } from "@aivo/learner-ui/presentation";
 import { cn } from "@/lib/cn";
@@ -35,6 +35,7 @@ import { useLessonSession } from "@/lib/lesson-shell/useLessonSession";
 import { prepareResolverErrorAction } from "@/lib/lesson-shell/useLessonSession";
 import { trackLearnerEvent } from "@/lib/learner-analytics";
 import { sendLessonShellEventDurable } from "@/lib/api/lesson-shell";
+import { getLearnerInterests, usableInterestTheme } from "@/lib/api/learner-interests";
 import { useStageSound } from "@/lib/lesson-shell/useStageSound";
 import { guardDecision } from "@/lib/focus/guard";
 import { useLearnerFocusSession } from "@/lib/focus/useLearnerFocusSession";
@@ -72,7 +73,6 @@ import { SupportTray } from "./SupportTray";
 import { RepresentationControls } from "./RepresentationControls";
 import { CoLearningLearnerPanel } from "@/components/learning-experience/CoLearningLearnerPanel";
 import { ClassroomLearnerBanner } from "@/components/learning-experience/ClassroomExperience";
-import { TalkBar } from "./TalkBar";
 import { TutorPromptBubble } from "./TutorPromptBubble";
 import { WhyLessonPanel } from "./WhyLessonPanel";
 import { goalObjectiveRole } from "./WhyLessonChip";
@@ -172,6 +172,8 @@ export interface LessonShellClientProps {
   openTopic?: string;
   /** FX04: the intake's resolved graph skill (server re-validates). */
   graphSkillId?: string;
+  /** Launcher deep link (`?resume=`): resume exactly this session; the server validates it. */
+  resumeSessionId?: string;
   intakeId?: string;
   /**
    * D01 §1: mount the infrastructure diagnostic (session / attempt /
@@ -196,6 +198,7 @@ export function LessonShellClient({
   assignmentVersion,
   openTopic,
   graphSkillId,
+  resumeSessionId,
   intakeId,
   infrastructureDiagnostics = false,
   classroomLiveSessions = false,
@@ -225,7 +228,7 @@ export function LessonShellClient({
     });
     return () => { live = false; };
   }, [tutorSlug, learnerId]);
-  const view = useLessonSession({ learnerId, tutorSlug, mode, speak: speech.speak, captureConsent: realSpeechCapture, holidayPlanItemId, entrySource, assignmentId, assignmentVersion, intakeId, objectiveGraphSkillId: graphSkillId, openTopic, engagementAccountId: scoringActor?.actorId, engagementTenantId: scoringActor?.tenantId });
+  const view = useLessonSession({ learnerId, tutorSlug, mode, speak: speech.speak, captureConsent: realSpeechCapture, holidayPlanItemId, entrySource, assignmentId, assignmentVersion, intakeId, objectiveGraphSkillId: graphSkillId, openTopic, resumeSessionId, engagementAccountId: scoringActor?.actorId, engagementTenantId: scoringActor?.tenantId });
   const engagementStatusKey = {
     idle: null,
     queued: "savedWillSync",
@@ -351,6 +354,24 @@ export function LessonShellClient({
   // representation. A failed or pending profile read resolves to safe_unknown
   // (every support on, low density), never to the least-supported level.
   const presentationHandle = useLearnerPresentation(learnerId);
+  // teaching-segment/v1 realization: the learner's usable profile interest,
+  // read only on a KNOWN presentation (as on discovery) and fail-closed to
+  // plain. A preference for the picture, never evidence or diagnosis.
+  const interestsAllowed = presentationHandle.resolution.state === "known";
+  const [teachingInterest, setTeachingInterest] = React.useState<string | null>(null);
+  React.useEffect(() => {
+    if (!interestsAllowed) {
+      setTeachingInterest(null);
+      return;
+    }
+    let live = true;
+    void getLearnerInterests().then((res) => {
+      if (live) setTeachingInterest(usableInterestTheme(res.status === "success" ? res.data : undefined)?.slug ?? null);
+    }).catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [interestsAllowed, learnerId]);
   const wideSupport = useMediaFlag("(min-width: 1024px)", true);
   const livePresentation = presentationHandle.shellPresentation({
     sideNavCapable: wideSupport,
@@ -938,14 +959,19 @@ export function LessonShellClient({
 
   // teaching-program/v1: a worked model's demonstration renders inside the
   // teach panel; an item's stimulus pictures replace the legacy bars here.
+  // teaching-segment/v1: a renderable teaching segment draws its own model,
+  // so the step's static visual would duplicate it above the demonstration.
+  // A step that carries a server worked model keeps that player only, so the
+  // demonstration is never shown twice.
   const teachingModel = step.teachingModel;
+  const teachingStudio = !teachingModel && step.kind === "teach" && isRenderableTeachingSegment(step.teaching);
   const visualBlock = teachingModel && !view.representations?.applied ? (
     teachingModel.mode === "stimulus" ? (
       <div className="mt-4">
         <WorkedModelView model={teachingModel} tutor={tutor} largeText={largeText} />
       </div>
     ) : null
-  ) : step.visual && (!view.representations?.applied || view.representations.applied.delivery.media.visual.kind === "image") ? (
+  ) : !teachingStudio && step.visual && (!view.representations?.applied || view.representations.applied.delivery.media.visual.kind === "image") ? (
     <div className="mt-4">
       <StepVisualView
         visual={step.visual}
@@ -1152,6 +1178,10 @@ export function LessonShellClient({
             onDiscardUnverified={view.discardAttempt}
             hostUnavailable={attemptUnavailable}
             hostPending={attemptPending}
+            teachingInterest={teachingInterest}
+            teaching={view.teaching}
+            onTeachingEvent={view.teachingEvent}
+            reducedMotion={reducedMotion}
           />
         )}
       </div>
@@ -1389,27 +1419,25 @@ export function LessonShellClient({
               canvas
             )}
 
-            {/* The composer belongs to a RUNNING lesson. Welcome steps have
-                no agent (AgentSayBubble above is gated the same way), and the
-                sticky bar must never pin over the Start-lesson CTAs when the
-                intake card outgrows the fold, axe target-size flags the
-                obscured buttons (the CI-only sage failure: taller font
-                metrics pushed the CTA row under the pinned bar). */}
+            {/* "Ask about this step": a secondary action, not a universal
+                composer. Answers stay on the step (canonical answer API);
+                the drawer binds the question to this session + step and the
+                step underneath keeps its place. Welcome steps have no agent. */}
             {step.kind !== "welcome" && (
-              <TalkBar
-                tutor={tutor}
-                isSpeakStep={isSpeakStep}
-                sessionId={view.sessionId}
-                turnId={step.id}
-                captureEnabled={realSpeechCapture}
-                answerVerdictKey={answerVerdictKey}
-                interpretationRetryKey={interpretationRetryKey}
-                onAnswerText={(text) => void view.answer({ text }, "type")}
-                onChatText={(text) => {
-                  view.logChat(text);
-                  openChatWith(text);
-                }}
-              />
+              <div className="mt-4 flex justify-center">
+                <button
+                  type="button"
+                  data-testid="lesson-ask-step"
+                  onClick={() => openChatWith(null)}
+                  className={cn(
+                    "inline-flex min-h-11 items-center gap-2 rounded-pill border border-subtle bg-white px-5 text-sm font-extrabold shadow-card",
+                    FOCUS_RING,
+                  )}
+                  style={{ color: tutorInk(tutor), ...ringStyle(tutor.color) }}
+                >
+                  <LearnerUiIcon name="hand" className="size-4" /> {t("askAboutStep", { tutor: tutor.name })}
+                </button>
+              </div>
             )}
           </main>
 
