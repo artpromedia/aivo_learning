@@ -1,0 +1,29 @@
+import { CHRONO_INQUIRY_TOPICS } from "./chrono-inquiry-topics.js";
+import { generateChronoSourceModel } from "./chrono-source-inquiry.js";
+
+export interface ChronoSceneOptions { segmentId: string; avoid?: ReadonlySet<string> }
+
+export function chronoSceneSegment(model: ReturnType<typeof generateChronoSourceModel>, options: ChronoSceneOptions) {
+  const strings: string[] = [];
+  const visit = (value: unknown): void => {
+    if (typeof value === "string" || typeof value === "number") strings.push(String(value).normalize("NFKC").toLowerCase());
+    else if (Array.isArray(value)) value.forEach(visit);
+    else if (value && typeof value === "object") Object.values(value).forEach(visit);
+  };
+  visit(model);
+  for (const avoided of options.avoid ?? []) {
+    const token = avoided.normalize("NFKC").trim().toLowerCase();
+    if (token && strings.some((value) => value === token || (token.length > 3 && value.includes(token)))) return null;
+  }
+  return {
+    version: "teaching-segment/v1" as const, segmentId: options.segmentId,
+    domain: "social_studies" as const,
+    path: "First we will work through the evidence together. Then you will try different content without a score.",
+    model,
+  };
+}
+
+export function generateChronoSourceTopic(canonicalSkillId: string, options: ChronoSceneOptions) {
+  const topic = CHRONO_INQUIRY_TOPICS[canonicalSkillId];
+  return topic ? chronoSceneSegment(generateChronoSourceModel(topic.example), options) : null;
+}

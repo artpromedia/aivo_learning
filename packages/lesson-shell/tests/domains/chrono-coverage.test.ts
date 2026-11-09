@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { CHRONO_TOPIC_MAP, chronoWorkedExample, resolveChronoTopic } from "../../src/teaching/domains/chrono-topic-map.js";
 import { generateChronoTimeline } from "../../src/teaching/domains/chrono-generators.js";
+import { generateChronoTopicSegment } from "../../src/teaching/domains/chrono-generators.js";
 import { isRenderableTeachingSegment } from "../../src/teaching-segment.js";
 import { dumpChronoScripts } from "../../src/teaching/domains/chrono-dump-scripts.js";
 
@@ -30,13 +31,13 @@ describe("chrono crosswalk ledger (partial implementation, not full-topic accept
         expect(row!.reason.length).toBeGreaterThan(20);
         expect(chronoWorkedExample(row!)).toBeNull();
       } else {
-        const segment = generateChronoTimeline(chronoWorkedExample(row!)!, { segmentId: "coverage" });
+        const segment = generateChronoTopicSegment(row!, { segmentId: "coverage" });
         expect(isRenderableTeachingSegment(segment, [row!.kind]), skill.id).toBe(true);
         mapped++;
       }
     }
-    expect(mapped).toBe(4);
-    expect(CHRONO_TOPIC_MAP.filter((row) => row.status === "unresolved")).toHaveLength(498);
+    expect(mapped).toBe(80);
+    expect(CHRONO_TOPIC_MAP.filter((row) => row.status === "unresolved")).toHaveLength(422);
   });
 
   it("does not guess unknown or ambiguous universe bindings", () => {

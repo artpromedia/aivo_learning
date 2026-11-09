@@ -1,11 +1,22 @@
 import { writeFileSync } from "node:fs";
 import { chronoWorkedExample, CHRONO_TOPIC_MAP } from "./chrono-topic-map.js";
 import { generateChronoTimeline } from "./chrono-generators.js";
+import { generateChronoTopicSegment } from "./chrono-generators.js";
+import { chronoSourceFacts } from "./chrono-source-inquiry.js";
 import { chronoTimelineFacts } from "./chrono-timeline.js";
 
 export function dumpChronoScripts(): string {
   return CHRONO_TOPIC_MAP.map((row) => {
     const header = `${row.canonicalSkillId} | grade ${row.gradeBand}`;
+    const generated = generateChronoTopicSegment(row, { segmentId: "copy-audit" });
+    if (generated?.model.kind === "chrono-source-inquiry") {
+      const model = generated.model;
+      const beats = [...model.beats, ...model.misconception.reteach].map((beat) => [
+        beat.caption, beat.why ?? "", ...chronoSourceFacts(beat.state).sources.flatMap((source) => [source.title, source.byline, source.citation, source.original, source.supportedReading ?? ""]),
+      ].filter(Boolean).join("\n"));
+      const tasks = [model.guided, model.fresh].map((task) => [task.prompt, task.statement, ...task.hints, ...chronoSourceFacts(task.state).sources.flatMap((source) => [source.title, source.byline, source.citation, source.original])].join("\n"));
+      return [header, generated.path, ...beats, model.misconception.claim, model.misconception.explanation, ...tasks, ""].join("\n");
+    }
     const example = chronoWorkedExample(row);
     if (!example) return `${header}\nUNRESOLVED: ${row.status === "unresolved" ? row.reason : "Missing example"}\n`;
     const segment = generateChronoTimeline(example, { segmentId: "copy-audit" })!;

@@ -2,6 +2,8 @@ import type { Lesson, Step } from "../../types.js";
 import type { TeachingAttachContext } from "./types.js";
 import type { ChronoWorkedExample } from "./chrono-examples.js";
 import { chronoWorkedExample, resolveChronoTopic } from "./chrono-topic-map.js";
+import type { ChronoTopicRow } from "./chrono-topic-map.js";
+import { generateChronoSourceTopic, type ChronoSceneOptions } from "./chrono-scene-generators.js";
 import {
   chronoTimelineFacts, chronoTimelineSegmentSchema,
   type ChronoTimelineSegment, type ChronoTimelineState,
@@ -79,14 +81,20 @@ function scoredContent(lesson: Lesson): ReadonlySet<string> {
   return tokens;
 }
 
+export function generateChronoTopicSegment(row: ChronoTopicRow, options: ChronoSceneOptions) {
+  if (row.status === "unresolved") return null;
+  if (row.kind === "chrono-source-inquiry") return generateChronoSourceTopic(row.canonicalSkillId, options);
+  const example = chronoWorkedExample(row);
+  return example ? generateChronoTimeline(example, options) : null;
+}
+
 export function attachChronoTeaching(lesson: Lesson, ctx: TeachingAttachContext): Lesson {
   if (ctx.tutorSlug !== "chrono") return lesson;
   const index = lesson.steps.findIndex((step) => step.stage === "learn" && step.kind === "teach" && !step.teaching && !/~reteach|~a\d+(?:-|$)/.test(step.id));
   if (index < 0) return lesson;
   const row = resolveChronoTopic([...(ctx.graphSkillIds ?? []), ...(ctx.skillCode ? [ctx.skillCode] : [])]);
-  const example = row && chronoWorkedExample(row);
-  if (!example) return lesson;
-  const segment = generateChronoTimeline(example, {
+  if (!row) return lesson;
+  const segment = generateChronoTopicSegment(row, {
     segmentId: `${ctx.templateId}#${lesson.steps[index]!.id}/chrono`.slice(0, 80),
     avoid: scoredContent(lesson),
   });

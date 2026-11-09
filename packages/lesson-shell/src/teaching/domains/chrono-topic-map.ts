@@ -1,4 +1,5 @@
 import { CHRONO_EXAMPLES, type ChronoExampleKey, type ChronoWorkedExample } from "./chrono-examples.js";
+import { CHRONO_INQUIRY_TOPICS } from "./chrono-inquiry-topics.js";
 
 interface ChronoTopicBase {
   canonicalSkillId: string;
@@ -7,10 +8,11 @@ interface ChronoTopicBase {
 }
 export type ChronoTopicRow = ChronoTopicBase & (
   | { status: "mapped"; familyId: "CHR-02"; kind: "chrono-timeline"; exampleKey: ChronoExampleKey }
+  | { status: "mapped"; familyId: "CHR-01" | "CHR-09" | "CHR-11"; kind: "chrono-source-inquiry"; exampleKey: string }
   | { status: "unresolved"; reason: string }
 );
 
-export const CHRONO_TOPIC_MAP: readonly ChronoTopicRow[] = [
+const timelineRows: readonly ChronoTopicRow[] = [
   {
     "canonicalSkillId": "aivo.social-studies.1.biography-story-strip",
     "universeRefs": [
@@ -4511,6 +4513,11 @@ export const CHRONO_TOPIC_MAP: readonly ChronoTopicRow[] = [
   }
 ];
 
+export const CHRONO_TOPIC_MAP: readonly ChronoTopicRow[] = timelineRows.map((row): ChronoTopicRow => {
+  const inquiry = CHRONO_INQUIRY_TOPICS[row.canonicalSkillId];
+  return inquiry ? { canonicalSkillId: row.canonicalSkillId, universeRefs: row.universeRefs, gradeBand: row.gradeBand, status: "mapped", familyId: inquiry.familyId, kind: "chrono-source-inquiry", exampleKey: row.canonicalSkillId } : row;
+});
+
 export function resolveChronoTopic(ids: readonly string[]): ChronoTopicRow | null {
   const normalized = new Set(ids.map((id) => id.toLowerCase()));
   const canonical = CHRONO_TOPIC_MAP.filter((row) => normalized.has(row.canonicalSkillId.toLowerCase()));
@@ -4521,5 +4528,5 @@ export function resolveChronoTopic(ids: readonly string[]): ChronoTopicRow | nul
 }
 
 export function chronoWorkedExample(row: ChronoTopicRow): ChronoWorkedExample | null {
-  return row.status === "mapped" ? structuredClone(CHRONO_EXAMPLES[row.exampleKey]) : null;
+  return row.status === "mapped" && row.kind === "chrono-timeline" ? structuredClone(CHRONO_EXAMPLES[row.exampleKey]) : null;
 }
