@@ -1058,7 +1058,10 @@
     "lesson": {
       "teaching": {
         "domains": {
-        "sage": {},
+        "sage": {
+          "englishStudy": "영어 단어와 글자 학습",
+          "units": "단어의 부분"
+        },
         "spark": {},
         "chrono": {},
         "atlas": {},

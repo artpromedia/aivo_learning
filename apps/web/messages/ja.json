@@ -3662,7 +3662,10 @@
       "speakTapNote": "タップは{tutor}に、れんしゅうしたことをつたえます。ろくおんされた声ではありません。",
       "teaching": {
         "domains": {
-        "sage": {},
+        "sage": {
+          "englishStudy": "英語の単語と文字の学習",
+          "units": "単語の部分"
+        },
         "spark": {},
         "chrono": {},
         "atlas": {},

@@ -3662,7 +3662,10 @@
       "speakTapNote": "탭은 {tutor}에게 연습했다고 알려 줘요. 녹음된 말소리는 아니에요.",
       "teaching": {
         "domains": {
-        "sage": {},
+        "sage": {
+          "englishStudy": "영어 단어와 글자 학습",
+          "units": "단어의 부분"
+        },
         "spark": {},
         "chrono": {},
         "atlas": {},

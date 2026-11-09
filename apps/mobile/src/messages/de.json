@@ -1058,7 +1058,10 @@
     "lesson": {
       "teaching": {
         "domains": {
-        "sage": {},
+        "sage": {
+          "englishStudy": "Englische Wörter und Schrift untersuchen",
+          "units": "Wortteile"
+        },
         "spark": {},
         "chrono": {},
         "atlas": {},

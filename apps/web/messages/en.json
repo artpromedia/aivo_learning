@@ -7413,7 +7413,10 @@
       "speakTapNote": "A tap tells {tutor} you practised. It is not recorded speech.",
       "teaching": {
         "domains": {
-        "sage": {},
+        "sage": {
+          "englishStudy": "English word and print study",
+          "units": "Word parts"
+        },
         "spark": {},
         "chrono": {},
         "atlas": {},

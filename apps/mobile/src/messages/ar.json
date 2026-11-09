@@ -1058,7 +1058,10 @@
     "lesson": {
       "teaching": {
         "domains": {
-        "sage": {},
+        "sage": {
+          "englishStudy": "دراسة الكلمات والكتابة بالإنجليزية",
+          "units": "أجزاء الكلمة"
+        },
         "spark": {},
         "chrono": {},
         "atlas": {},

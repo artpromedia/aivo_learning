@@ -3662,7 +3662,10 @@
       "speakTapNote": "点按只是告诉{tutor}你练习过了，并不是录下来的语音。",
       "teaching": {
         "domains": {
-        "sage": {},
+        "sage": {
+          "englishStudy": "英语单词与文字学习",
+          "units": "单词组成部分"
+        },
         "spark": {},
         "chrono": {},
         "atlas": {},

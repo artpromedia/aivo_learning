@@ -1058,7 +1058,10 @@
     "lesson": {
       "teaching": {
         "domains": {
-        "sage": {},
+        "sage": {
+          "englishStudy": "英语单词与文字学习",
+          "units": "单词组成部分"
+        },
         "spark": {},
         "chrono": {},
         "atlas": {},

@@ -3662,7 +3662,10 @@
       "speakTapNote": "Un toque le dice a {tutor} que practicaste. No es voz grabada.",
       "teaching": {
         "domains": {
-        "sage": {},
+        "sage": {
+          "englishStudy": "Estudio de palabras y escritura en inglés",
+          "units": "Partes de la palabra"
+        },
         "spark": {},
         "chrono": {},
         "atlas": {},

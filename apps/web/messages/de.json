@@ -3662,7 +3662,10 @@
       "speakTapNote": "Ein Tippen sagt {tutor}, dass du geübt hast. Es ist keine aufgenommene Sprache.",
       "teaching": {
         "domains": {
-          "sage": {},
+          "sage": {
+            "englishStudy": "Englische Wörter und Schrift untersuchen",
+            "units": "Wortteile"
+          },
           "spark": {},
           "chrono": {},
           "atlas": {},
