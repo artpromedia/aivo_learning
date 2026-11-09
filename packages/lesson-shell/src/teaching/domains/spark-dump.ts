@@ -1,3 +1,5 @@
+import type { ForceModel } from "./spark-forces.js";
+import type { EnergyModel } from "./spark-energy.js";
 import { SPARK_TOPIC_MAP } from "./spark-topic-map.js";
 import { generateSparkSegment } from "./spark.js";
 import type { FairTestModel } from "./spark-fair-test.js";
@@ -11,8 +13,8 @@ export function sparkTopicScripts(): string {
     if (row.status === "unresolved") return [...lines, `UNRESOLVED: ${row.unresolvedReason}`].join("\n");
     const segment = generateSparkSegment(row, { segmentId: `dump:${row.skillId}`.slice(0, 80) });
     if (!segment) return [...lines, `PENDING: ${row.kind}; spec ${JSON.stringify(row.spec)}`].join("\n");
-    const m = segment.model as unknown as FairTestModel | MeasurementModel | MatterModel | ReactionModel;
-    const taskLines = (title: string, t: FairTestModel["guided"] | MeasurementModel["guided"] | MatterModel["guided"] | ReactionModel["guided"]) => [
+    const m = segment.model as unknown as FairTestModel | MeasurementModel | MatterModel | ReactionModel | ForceModel | EnergyModel;
+    const taskLines = (title: string, t: FairTestModel["guided"] | MeasurementModel["guided"] | MatterModel["guided"] | ReactionModel["guided"] | ForceModel["guided"] | EnergyModel["guided"]) => [
       `${title}: ${t.prompt}`, `STATE: ${JSON.stringify(t.state)}`,
       ...t.choices.map((c, i) => `${i + 1}. ${c.label}${i === t.correct ? " [correct]" : ` — ${c.feedback}`}`),
       ...t.hints.map(h => `HINT: ${h}`), `RIGHT: ${t.right}`,

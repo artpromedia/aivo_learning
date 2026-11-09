@@ -3710,7 +3710,13 @@
             "atomModel": "Vereinfachtes Atommodell",
             "particleModel": "Vereinfachtes Teilchenmodell",
             "notToScale": "Dieses Modell ist nicht maßstabsgetreu gezeichnet.",
-            "nucleusCounts": "Kern: {protons} Protonen, {neutrons} Neutronen."
+            "nucleusCounts": "Kern: {protons} Protonen, {neutrons} Neutronen.",
+            "forceDiagram": "Kräfte am freigeschnittenen Körper",
+            "distanceGraph": "Weg-Zeit-Diagramm der zurückgelegten Strecke",
+            "energyBars": "Bilanz der Energiespeicher",
+            "beforeEnergy": "Im System vorher",
+            "afterEnergy": "Im System nachher",
+            "surroundingsEnergy": "An die Umgebung"
           },
           "chrono": {},
           "atlas": {},

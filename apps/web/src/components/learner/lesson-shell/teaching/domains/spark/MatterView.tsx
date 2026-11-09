@@ -1,12 +1,13 @@
 "use client";
 
 import * as React from "react";
+import { FormulaText, type Formula } from "./FormulaText";
 import { useTranslations } from "next-intl";
 
 export interface LabState {
   view: string; gradeBand: string; title: string; source: string;
   derived: { display: {
-    givens: { label: string; value: string }[]; results: { label: string; value: string }[];
+    formulas?: Formula[]; givens: { label: string; value: string }[]; results: { label: string; value: string }[];
     points: { x: number; y: number; radius: number }[];
     shells: { radius: number; electrons: { x: number; y: number }[] }[];
     ledger: { label: string; before: number; after: number }[];
@@ -16,10 +17,10 @@ export interface MatterState extends LabState { atom: { protons: number; neutron
 export function LabRecord({ state, task = false }: { state: LabState; task?: boolean }) {
   const t = useTranslations("learner.lesson.teaching.domains.spark"), d = state.derived.display;
   return <div className="min-w-0 space-y-3">
-    <dl aria-label={t("givenRecord")} className="space-y-2 break-words">{d.givens.map((r, j) => <div key={j}><dt className="font-bold">{r.label}</dt><dd>{r.value}</dd></div>)}</dl>
+    <dl aria-label={t("givenRecord")} className="space-y-2 break-words">{d.givens.map((r, j) => <div key={j}><dt className="font-bold"><FormulaText text={r.label} formulas={d.formulas} /></dt><dd><FormulaText text={r.value} formulas={d.formulas} /></dd></div>)}</dl>
     {!!d.ledger.length && <table className="w-full table-fixed border-collapse text-sm" data-testid="science-ledger"><caption>{t("quantityLedger")}</caption><thead><tr>{["recordLabel", "beforeSide", "afterSide"].map(key => <th className="border border-slate-300 p-2" scope="col" key={key}>{t(key)}</th>)}</tr></thead>
-      <tbody>{d.ledger.map((r, j) => <tr key={j}><th className="break-words border border-slate-300 p-2" scope="row">{r.label}</th><td className="border border-slate-300 p-2">{r.before}</td><td className="border border-slate-300 p-2">{r.after}</td></tr>)}</tbody></table>}
-    {!task && <dl aria-label={t("computedRecord")} className="space-y-2 break-words">{d.results.map((r, j) => <div key={j}><dt className="font-bold">{r.label}</dt><dd>{r.value}</dd></div>)}</dl>}
+      <tbody>{d.ledger.map((r, j) => <tr key={j}><th className="break-words border border-slate-300 p-2" scope="row"><FormulaText text={r.label} formulas={d.formulas} /></th><td className="border border-slate-300 p-2">{r.before}</td><td className="border border-slate-300 p-2">{r.after}</td></tr>)}</tbody></table>}
+    {!task && <dl aria-label={t("computedRecord")} className="space-y-2 break-words">{d.results.map((r, j) => <div key={j}><dt className="font-bold"><FormulaText text={r.label} formulas={d.formulas} /></dt><dd><FormulaText text={r.value} formulas={d.formulas} /></dd></div>)}</dl>}
   </div>;
 }
 export function MatterView({ state, task = false }: { state: MatterState; task?: boolean }) {

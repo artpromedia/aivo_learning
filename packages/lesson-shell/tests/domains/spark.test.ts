@@ -23,7 +23,7 @@ describe("spark teaching domain", () => {
   });
   it("is registered", () => {
     expect(getTeachingDomain("spark")?.tutor).toBe("spark");
-    expect(sparkTeachingDomain.modelSchemas).toHaveLength(4);
+    expect(sparkTeachingDomain.modelSchemas).toHaveLength(6);
   });
   it("attaches to the first eligible teach step of a spark template", () => {
     const lesson = structuredClone(SPARK_TEMPLATES[0]!.lesson) as Lesson;

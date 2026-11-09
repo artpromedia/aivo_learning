@@ -6,9 +6,35 @@ import type { SparkModel } from "../FairTestViewNative";
 import type { MeasurementState } from "../MeasurementViewNative";
 import type { MatterState } from "../MatterViewNative";
 import type { ReactionState } from "../ReactionViewNative";
+import type { ForceState, EnergyState } from "../PhysicsViewNative";
 
 jest.mock("@mobile/speak", () => ({ speak: jest.fn() }));
 describe("SparkStudioNative registry", () => {
+  it("renders the supplied motion graph and its static distance-time record", () => {
+    const teaching = generateSparkSegment({ focus: "motion_graph", scenario: "cart-speeding-up-record", gradeBand: "35" }, { segmentId: "native-graph" })!;
+    const { getByTestId, getAllByText } = setup({ segment: teaching, interestSlug: undefined });
+    expect(getByTestId("motion-graph")).toBeTruthy(); expect(getAllByText("3 s, 6 m").length).toBeGreaterThan(0);
+  });
+  it("renders scaled force arrows and completes the force guided check", () => {
+    const teaching = generateSparkSegment({ focus: "free_body", scenario: "two-opposing-forces-on-a-cart", gradeBand: "35" }, { segmentId: "native-force" })!;
+    const model = teaching.model as unknown as SparkModel<ForceState>;
+    expect(getTeachingStudioForKind("force_motion")).toBeTruthy();
+    const { getByTestId, getAllByTestId, props } = setup({ segment: teaching, interestSlug: undefined });
+    expect(getAllByTestId("force-arrow")).toHaveLength(model.beats[0]!.state.derived.display.arrows.length);
+    fireEvent.press(getByTestId("teaching-skip")); fireEvent.press(getByTestId(`teaching-choice-${(model.guided.correct + 1) % 3}`));
+    expect(getByTestId("teaching-hint")).toBeTruthy(); fireEvent.press(getByTestId(`teaching-choice-${model.guided.correct}`)); fireEvent.press(getByTestId("teaching-guided-next"));
+    expect(getByTestId("teaching-studio-misconception")).toBeTruthy(); expect(props.onDone).not.toHaveBeenCalled();
+  });
+  it("renders energy bars from the engine and completes the energy guided check", () => {
+    const teaching = generateSparkSegment({ focus: "stores", scenario: "cart-motion-to-thermal-energy-ledger", gradeBand: "912" }, { segmentId: "native-energy" })!;
+    const model = teaching.model as unknown as SparkModel<EnergyState>;
+    expect(getTeachingStudioForKind("energy_bar")).toBeTruthy();
+    const { getByTestId, getAllByTestId, props } = setup({ segment: teaching, interestSlug: undefined });
+    expect(getAllByTestId("energy-bar")).toHaveLength(model.beats[0]!.state.derived.display.bars.length);
+    fireEvent.press(getByTestId("teaching-skip")); fireEvent.press(getByTestId(`teaching-choice-${(model.guided.correct + 1) % 3}`));
+    expect(getByTestId("teaching-hint")).toBeTruthy(); fireEvent.press(getByTestId(`teaching-choice-${model.guided.correct}`)); fireEvent.press(getByTestId("teaching-guided-next"));
+    expect(getByTestId("teaching-studio-misconception")).toBeTruthy(); expect(props.onDone).not.toHaveBeenCalled();
+  });
   it("renders engine particle points and completes the matter guided check", () => {
     const teaching = generateSparkSegment({ focus: "particle_model", scenario: "water-ice-liquid-and-vapor", gradeBand: "68" }, { segmentId: "native-matter" })!;
     expect(getTeachingStudioForKind("particle_matter")).toBeTruthy();
@@ -25,8 +51,9 @@ describe("SparkStudioNative registry", () => {
     const teaching = generateSparkSegment({ focus: "balance", scenario: "hydrogen-plus-oxygen-to-water", gradeBand: "912" }, { segmentId: "native-reaction" })!;
     expect(getTeachingStudioForKind("reaction_ledger")).toBeTruthy();
     const model = teaching.model as unknown as SparkModel<ReactionState>;
-    const { getByTestId, getByText, props } = setup({ segment: teaching, interestSlug: undefined });
-    expect(getByTestId("science-ledger")).toBeTruthy(); expect(getByText(/2H2 \+ O2 → 2H2O/)).toBeTruthy();
+    const { getByTestId, getAllByText, getAllByTestId, props } = setup({ segment: teaching, interestSlug: undefined });
+    expect(getByTestId("science-ledger")).toBeTruthy(); expect(getAllByText(/2H₂ \+ O₂ → 2H₂O/).length).toBeGreaterThan(0);
+    expect(getAllByTestId("chemical-subscript").length).toBeGreaterThanOrEqual(6);
     fireEvent.press(getByTestId("teaching-skip"));
     fireEvent.press(getByTestId(`teaching-choice-${(model.guided.correct + 1) % 3}`)); expect(getByTestId("teaching-hint")).toBeTruthy();
     fireEvent.press(getByTestId(`teaching-choice-${model.guided.correct}`)); fireEvent.press(getByTestId("teaching-guided-next"));

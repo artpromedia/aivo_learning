@@ -3710,7 +3710,13 @@
             "atomModel": "Modèle simplifié de l’atome",
             "particleModel": "Modèle simplifié des particules",
             "notToScale": "Ce modèle n’est pas dessiné à l’échelle.",
-            "nucleusCounts": "Noyau : {protons} protons et {neutrons} neutrons."
+            "nucleusCounts": "Noyau : {protons} protons et {neutrons} neutrons.",
+            "forceDiagram": "Diagramme des forces sur le corps",
+            "distanceGraph": "Graphique de distance cumulée en fonction du temps",
+            "energyBars": "Bilan des réserves d’énergie",
+            "beforeEnergy": "À l’intérieur avant",
+            "afterEnergy": "À l’intérieur après",
+            "surroundingsEnergy": "Vers le milieu extérieur"
           },
           "chrono": {},
           "atlas": {},

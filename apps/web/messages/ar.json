@@ -3710,7 +3710,13 @@
           "atomModel": "نموذج مبسط للذرة",
           "particleModel": "نموذج مبسط للجسيمات",
           "notToScale": "هذا النموذج غير مرسوم بمقياس حقيقي.",
-          "nucleusCounts": "النواة: {protons} بروتونات و{neutrons} نيوترونات."
+          "nucleusCounts": "النواة: {protons} بروتونات و{neutrons} نيوترونات.",
+          "forceDiagram": "مخطط القوى المؤثرة في الجسم",
+          "distanceGraph": "الرسم البياني للمسافة التراكمية والزمن",
+          "energyBars": "حساب مخازن الطاقة",
+          "beforeEnergy": "داخل النظام قبل التغير",
+          "afterEnergy": "داخل النظام بعد التغير",
+          "surroundingsEnergy": "إلى المحيط"
         },
         "chrono": {},
         "atlas": {},

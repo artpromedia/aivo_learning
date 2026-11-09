@@ -1,3 +1,5 @@
+import { forceModelSchema } from "./spark-forces.js";
+import { energyModelSchema } from "./spark-energy.js";
 import { fairTestModelSchema } from "./spark-fair-test.js";
 import { measurementModelSchema } from "./spark-measurement.js";
 import { matterModelSchema } from "./spark-matter.js";
@@ -9,6 +11,6 @@ export function registerSparkAttach(handler: NonNullable<TeachingDomainModule["a
   attach = handler;
 }
 export const sparkTeachingDomain: TeachingDomainModule = {
-  tutor: "spark", modelSchemas: [fairTestModelSchema, measurementModelSchema, matterModelSchema, reactionModelSchema],
+  tutor: "spark", modelSchemas: [fairTestModelSchema, measurementModelSchema, matterModelSchema, reactionModelSchema, forceModelSchema, energyModelSchema],
   attach: (lesson, ctx) => attach?.(lesson, ctx) ?? lesson,
 };

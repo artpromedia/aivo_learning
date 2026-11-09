@@ -7461,7 +7461,13 @@
           "atomModel": "Simplified atom model",
           "particleModel": "Simplified particle model",
           "notToScale": "This model is not drawn to scale.",
-          "nucleusCounts": "Nucleus: {protons} protons, {neutrons} neutrons."
+          "nucleusCounts": "Nucleus: {protons} protons, {neutrons} neutrons.",
+          "forceDiagram": "Free-body force diagram",
+          "distanceGraph": "Cumulative distance–time graph",
+          "energyBars": "Energy-store account",
+          "beforeEnergy": "Inside before",
+          "afterEnergy": "Inside after",
+          "surroundingsEnergy": "To surroundings"
         },
         "chrono": {},
         "atlas": {},

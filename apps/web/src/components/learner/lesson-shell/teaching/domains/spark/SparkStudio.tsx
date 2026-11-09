@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useMediaFlag } from "@/hooks/useMediaFlag";
 import type { TeachingStudioProps } from "../../TeachingStudio";
 import { SparkStateView, type DisplayModel } from "./SparkStateView";
+import { FormulaText } from "./FormulaText";
 
 type Stage = "model" | "guided" | "misconception" | "reteach" | "fresh" | "done";
 const stages: Stage[] = ["model", "guided", "misconception", "reteach", "fresh", "done"];
@@ -24,6 +25,7 @@ export function SparkStudio({ segment, tutor, interestSlug, largeText, reducedMo
   const reduced = reducedMotion || osReduced;
   const theme = plain ? undefined : model.themes?.find(v => v.variant === interestSlug);
   const realize = (text: string) => Object.entries(theme?.nouns ?? {}).reduce((out, [from, to]) => out.split(from).join(to), text);
+  const format = (text: string, state: DisplayModel["guided"]["state"]) => <FormulaText text={realize(text)} formulas={"display" in state.derived ? state.derived.display.formulas : undefined} />;
   const display = <T,>(state: T): T => JSON.parse(realize(JSON.stringify(state))) as T;
   const move = (stage: Stage, beat = 0) => { setCursor({ stage, beat }); setPick(null); setClaim(null); setFails(0); setPlaying(false); };
   const beats = cursor.stage === "reteach" ? model.misconception.reteach : model.beats;
@@ -34,12 +36,12 @@ export function SparkStudio({ segment, tutor, interestSlug, largeText, reducedMo
     const timer = window.setTimeout(() => setCursor(c => ({ ...c, beat: c.beat + 1 })), 5000);
     return () => window.clearTimeout(timer);
   }, [playing, reduced, inPlayer, cursor.beat, beats.length]);
-  const button = (label: string, fn: () => void, id?: string, disabled = false) => <button type="button" className="min-h-11 rounded-lg border-2 border-current px-4 py-2 font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50" onClick={fn} data-testid={id} disabled={disabled}>{label}</button>;
+  const button = (label: string, fn: () => void, id?: string, disabled = false, state?: DisplayModel["guided"]["state"]) => <button type="button" className="min-h-11 rounded-lg border-2 border-current px-4 py-2 font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50" onClick={fn} data-testid={id} disabled={disabled}>{state ? format(label, state) : label}</button>;
   return <section className={`min-w-0 space-y-4 ${largeText ? "text-lg" : "text-base"}`} data-testid={showAll ? "teaching-static" : "teaching-studio"} data-stage={cursor.stage}>
-    <h3 className="font-bold">{t("tutorShowing", { tutor: tutor.name })} · {model.construct}</h3>
+    <h3 className="font-bold">{t("tutorShowing", { tutor: tutor.name })} · {format(model.construct, model.beats[0]!.state)}</h3>
     {model.themes && model.themes.length > 1 && button(s(plain ? "themedVersion" : "plainVersion"), () => setPlain(v => !v), "teaching-use-plain")}
-    {showAll ? <><ol className="space-y-4">{[...model.beats, ...model.misconception.reteach].map(b => <li key={b.id}><SparkStateView state={display(b.state)} /><p>{realize(b.caption)}</p>{b.why && <p>{t("why", { text: b.why })}</p>}</li>)}</ol>{button(t("backToPlayer"), () => setShowAll(false))}</> : inPlayer ? <>
-      <SparkStateView state={display(beat.state)} /><p aria-live="polite" data-testid="teaching-caption">{realize(beat.caption)}</p>{beat.why && <p>{t("why", { text: beat.why })}</p>}
+    {showAll ? <><ol className="space-y-4">{[...model.beats, ...model.misconception.reteach].map(b => <li key={b.id}><SparkStateView state={display(b.state)} /><p>{format(b.caption, b.state)}</p>{b.why && <p>{format(t("why", { text: b.why }), b.state)}</p>}</li>)}</ol>{button(t("backToPlayer"), () => setShowAll(false))}</> : inPlayer ? <>
+      <SparkStateView state={display(beat.state)} /><p aria-live="polite" data-testid="teaching-caption">{format(beat.caption, beat.state)}</p>{beat.why && <p>{format(t("why", { text: beat.why }), beat.state)}</p>}
       <p>{t("stepOf", { current: cursor.beat + 1, total: beats.length })}</p>
       <div className="flex flex-wrap gap-2">
         {button(t("back"), () => move(cursor.stage, cursor.beat - 1), undefined, cursor.beat === 0)}
@@ -53,15 +55,15 @@ export function SparkStudio({ segment, tutor, interestSlug, largeText, reducedMo
     </> : cursor.stage === "guided" || cursor.stage === "fresh" ? (() => {
       const task = cursor.stage === "guided" ? model.guided : model.misconception.fresh;
       const right = pick === task.correct;
-      return <><p>{realize(task.prompt)}</p><SparkStateView state={display(task.state)} task />
-        <div className="grid gap-2">{task.choices.map((c, i) => <React.Fragment key={i}>{button(realize(c.label), () => { setPick(i); if (i !== task.correct) setFails(n => n + 1); }, `teaching-choice-${i}`, right)}</React.Fragment>)}</div>
-        {pick !== null && <p role="status" data-testid={right ? "teaching-guided-right" : "teaching-hint"}>{realize(right ? task.right : task.choices[pick]!.feedback ?? "")} {right ? t("practiceNote") : task.hints[Math.min(fails - 1, task.hints.length - 1)]}</p>}
+      return <><p>{format(task.prompt, task.state)}</p><SparkStateView state={display(task.state)} task />
+        <div className="grid gap-2">{task.choices.map((c, i) => <React.Fragment key={i}>{button(realize(c.label), () => { setPick(i); if (i !== task.correct) setFails(n => n + 1); }, `teaching-choice-${i}`, right, task.state)}</React.Fragment>)}</div>
+        {pick !== null && <p role="status" data-testid={right ? "teaching-guided-right" : "teaching-hint"}>{format(right ? task.right : task.choices[pick]!.feedback ?? "", task.state)} {right ? t("practiceNote") : format(task.hints[Math.min(fails - 1, task.hints.length - 1)]!, task.state)}</p>}
         {button(t("next"), () => move(cursor.stage === "guided" ? "misconception" : "done"), "teaching-guided-next", !right)}
       </>;
     })() : cursor.stage === "misconception" ? <>
-      <p>{realize(model.misconception.prompt)}</p><SparkStateView state={display(model.misconception.state)} task />
+      <p>{format(model.misconception.prompt, model.misconception.state)}</p><SparkStateView state={display(model.misconception.state)} task />
       <div className="flex flex-wrap gap-2">{button(t("yesItIs"), () => setClaim(true), "teaching-claim-yes")}{button(t("noItIsNot"), () => setClaim(false), "teaching-claim-no")}</div>
-      {claim !== null && <p role="status">{realize(claim ? model.misconception.feedbackYes : model.misconception.feedbackNo)}</p>}
+      {claim !== null && <p role="status">{format(claim ? model.misconception.feedbackYes : model.misconception.feedbackNo, model.misconception.state)}</p>}
       {button(t("showWhy"), () => move("reteach"), "teaching-reteach", claim === null)}
     </> : <><p>{t("doneNote")}</p>{button(t("readyToPractice"), () => { if (!done.current && !awaitingNext) { done.current = true; onDone(); } }, "teaching-done", awaitingNext)}{button(t("watchAgain"), () => { done.current = false; move("model"); })}</>}
   </section>;

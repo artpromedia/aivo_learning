@@ -3710,7 +3710,13 @@
           "atomModel": "简化的原子模型",
           "particleModel": "简化的粒子模型",
           "notToScale": "本模型未按实际比例绘制。",
-          "nucleusCounts": "原子核：{protons}个质子，{neutrons}个中子。"
+          "nucleusCounts": "原子核：{protons}个质子，{neutrons}个中子。",
+          "forceDiagram": "物体受力图",
+          "distanceGraph": "累计路程与时间图",
+          "energyBars": "能量储存收支",
+          "beforeEnergy": "变化前系统内",
+          "afterEnergy": "变化后系统内",
+          "surroundingsEnergy": "传递给周围环境"
         },
         "chrono": {},
         "atlas": {},

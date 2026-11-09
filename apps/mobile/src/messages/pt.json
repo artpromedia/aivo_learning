@@ -1106,7 +1106,13 @@
           "atomModel": "Modelo simplificado do átomo",
           "particleModel": "Modelo simplificado de partículas",
           "notToScale": "Este modelo não foi desenhado em escala.",
-          "nucleusCounts": "Núcleo: {protons} prótons e {neutrons} nêutrons."
+          "nucleusCounts": "Núcleo: {protons} prótons e {neutrons} nêutrons.",
+          "forceDiagram": "Diagrama de forças do corpo",
+          "distanceGraph": "Gráfico de distância acumulada pelo tempo",
+          "energyBars": "Balanço dos armazenamentos de energia",
+          "beforeEnergy": "Dentro antes",
+          "afterEnergy": "Dentro depois",
+          "surroundingsEnergy": "Para o ambiente"
         },
         "chrono": {},
         "atlas": {},

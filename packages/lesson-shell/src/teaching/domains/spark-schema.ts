@@ -30,7 +30,8 @@ export function sparkModelSchemaForKind<S extends z.AnyZodObject, A extends [str
 ): z.ZodType<SparkModel<z.infer<S>, A[number], C[number], F[number]>> {
   const copy = (max: number) => z.string().min(1).max(max);
   const state = config.state.superRefine((s, ctx) => {
-    if (!equal(s.derived, config.derive(s))) ctx.addIssue({ code: "custom", message: "Derived facts must match the engine" });
+    try { if (!equal(s.derived, config.derive(s))) ctx.addIssue({ code: "custom", message: "Derived facts must match the engine" }); }
+    catch { ctx.addIssue({ code: "custom", message: "State cannot be derived by the engine" }); }
   });
   const beat = z.object({ id: copy(80), state, caption: copy(280), why: copy(200).optional() }).strict();
   const task = z.object({
@@ -40,7 +41,8 @@ export function sparkModelSchemaForKind<S extends z.AnyZodObject, A extends [str
   }).strict().superRefine((value, ctx) => {
     const t = value as unknown as SparkTask<z.infer<S>, A[number]>;
     const issue = (message: string) => ctx.addIssue({ code: "custom", message });
-    if (t.choices[t.correct]?.label !== config.answer(t.state, t.ask)) issue("Correct choice must match the answer engine");
+    try { if (t.choices[t.correct]?.label !== config.answer(t.state, t.ask)) issue("Correct choice must match the answer engine"); }
+    catch { issue("Task cannot be answered by the engine"); }
     if (new Set(t.choices.map(c => c.label)).size !== 3) issue("Choices must be unique");
     t.choices.forEach((c, i) => { if (i === t.correct ? c.feedback !== undefined : !c.feedback) issue("Only wrong choices require feedback"); });
   });
@@ -56,7 +58,8 @@ export function sparkModelSchemaForKind<S extends z.AnyZodObject, A extends [str
     if (!m.beats.some(b => b.why)) issue("A key model beat needs a why");
     const ids = [...m.beats, ...m.misconception.reteach].map(b => b.id);
     if (new Set(ids).size !== ids.length) issue("Beat ids must be unique");
-    if (m.misconception.claimHolds !== config.claim(m.misconception.state, m.misconception.claim)) issue("Claim must match the engine");
+    try { if (m.misconception.claimHolds !== config.claim(m.misconception.state, m.misconception.claim)) issue("Claim must match the engine"); }
+    catch { issue("Claim cannot be checked by the engine"); }
     const fresh = m.misconception.fresh;
     if (equal(m.guided.state, fresh.state) || m.guided.choices[m.guided.correct]?.label === fresh.choices[fresh.correct]?.label) issue("Fresh content and answer must differ");
     if (m.themes && (!m.themes.some(t => t.variant === "plain") || new Set(m.themes.map(t => t.variant)).size !== m.themes.length)) issue("Themes require a unique plain version");

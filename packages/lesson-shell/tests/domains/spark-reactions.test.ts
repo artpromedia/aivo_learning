@@ -22,6 +22,12 @@ describe("SPARK reaction ledger", () => {
     expect(deriveReaction({ ...mass, massBefore: 0.3, escapedGas: 0.1 }).remaining).toBe(0.2);
     const equilibrium = reactionScenario({ focus: "equilibrium", scenario: REACTION_SCENARIOS.equilibrium[1]!, gradeBand: "912" }, REACTION_SCENARIOS.equilibrium[1]!);
     expect(equilibrium.derived.netDirection).toBe("No net change; both directions continue");
+    const fission = reactionScenario({ focus: "nuclear", scenario: "uranium-neutron-fission-ledger", gradeBand: "912" }, "uranium-neutron-fission-ledger");
+    expect(fission.derived).toMatchObject({ daughterZ: 56, daughterA: 141, nuclearConserved: true });
+    expect(fission.derived.display.ledger).toEqual([{ label: "Charge number: barium plus krypton", before: 92, after: 92 }, { label: "Mass number including all neutrons", before: 236, after: 236 }]);
+    const magnesium = reactionScenario({ focus: "electron_products", scenario: "magnesium-chloride-charge-pattern", gradeBand: "912" }, "magnesium-chloride-charge-pattern");
+    expect(reactionAnswer(magnesium, "product_formula")).toBe("MgCl2");
+    expect(magnesium.derived.display.formulas!.find(f => f.formula === "MgCl2")!.parts).toEqual([{ text: "Mg", subscript: false }, { text: "Cl", subscript: false }, { text: "2", subscript: true }]);
   });
   it("generates all focuses deterministically with fresh answers and truthful claims", () => {
     for (const [focus, scenarios] of Object.entries(REACTION_SCENARIOS)) {

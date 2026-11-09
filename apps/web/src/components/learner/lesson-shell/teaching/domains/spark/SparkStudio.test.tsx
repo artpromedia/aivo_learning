@@ -11,6 +11,7 @@ import type { SparkModel } from "./FairTestView";
 import type { MeasurementState } from "./MeasurementView";
 import type { MatterState } from "./MatterView";
 import type { ReactionState } from "./ReactionView";
+import type { ForceState, EnergyState } from "./PhysicsView";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 vi.mock("next-intl", async () => {
@@ -35,6 +36,33 @@ function render(overrides: Partial<TeachingStudioProps> = {}) {
   return { props, model: props.segment.model as unknown as SparkModel };
 }
 describe("SparkStudio registry", () => {
+  it("plots the supplied distance-time points rather than solving in the renderer", () => {
+    const segment = generateSparkSegment({ focus: "motion_graph", scenario: "cart-speeding-up-record", gradeBand: "35" }, { segmentId: "web-graph" })!;
+    const model = segment.model as unknown as SparkModel<ForceState>;
+    render({ segment, interestSlug: undefined });
+    expect(q("motion-graph").querySelectorAll("circle")).toHaveLength(4);
+    expect(q("motion-graph").querySelector("circle")!.getAttribute("cx")).toBe(String(model.beats[0]!.state.derived.display.graph!.points[0]!.x));
+  });
+  it("renders scaled free-body arrows and completes the force guided check", () => {
+    const segment = generateSparkSegment({ focus: "free_body", scenario: "two-opposing-forces-on-a-cart", gradeBand: "35" }, { segmentId: "web-forces" })!;
+    expect(getTeachingStudioForKind("force_motion")).toBeTruthy();
+    const model = segment.model as unknown as SparkModel<ForceState>;
+    const { props } = render({ segment, interestSlug: undefined });
+    expect(host.querySelectorAll('[data-testid="force-arrow"]')).toHaveLength(model.beats[0]!.state.derived.display.arrows.length);
+    expect(q("force-arrow").querySelector("line")!.getAttribute("x2")).toBe(String(model.beats[0]!.state.derived.display.arrows[0]!.x2));
+    click("teaching-skip"); click(`teaching-choice-${(model.guided.correct + 1) % 3}`); expect(q("teaching-guided-next").disabled).toBe(true);
+    click(`teaching-choice-${model.guided.correct}`); click("teaching-guided-next"); expect(q("teaching-studio").dataset.stage).toBe("misconception"); expect(props.onDone).not.toHaveBeenCalled();
+  });
+  it("renders engine-scaled energy bars and completes the energy guided check", () => {
+    const segment = generateSparkSegment({ focus: "stores", scenario: "cart-motion-to-thermal-energy-ledger", gradeBand: "912" }, { segmentId: "web-energy" })!;
+    expect(getTeachingStudioForKind("energy_bar")).toBeTruthy();
+    const model = segment.model as unknown as SparkModel<EnergyState>;
+    const { props } = render({ segment, interestSlug: undefined });
+    expect(host.querySelectorAll('[data-testid="energy-bar"]')).toHaveLength(model.beats[0]!.state.derived.display.bars.length);
+    expect(q("energy-bar").getAttribute("height")).toBe(String(model.beats[0]!.state.derived.display.bars[0]!.height));
+    click("teaching-skip"); click(`teaching-choice-${(model.guided.correct + 1) % 3}`); expect(q("teaching-hint")).toBeTruthy();
+    click(`teaching-choice-${model.guided.correct}`); click("teaching-guided-next"); expect(q("teaching-studio").dataset.stage).toBe("misconception"); expect(props.onDone).not.toHaveBeenCalled();
+  });
   it("renders the particle model from engine points and completes its guided check", () => {
     const segment = generateSparkSegment({ focus: "particle_model", scenario: "water-ice-liquid-and-vapor", gradeBand: "68" }, { segmentId: "web-matter" })!;
     expect(getTeachingStudioForKind("particle_matter")).toBeTruthy();
@@ -56,6 +84,7 @@ describe("SparkStudio registry", () => {
     const { props } = render({ segment, interestSlug: undefined });
     expect(q("science-ledger").querySelectorAll("tbody tr")).toHaveLength(model.beats[0]!.state.derived.display.ledger.length);
     expect(q("spark-reactions").textContent).toContain("2H2 + O2 → 2H2O");
+    expect(q("spark-reactions").querySelectorAll("sub")).toHaveLength(3);
     click("teaching-skip"); click(`teaching-choice-${(model.guided.correct + 1) % 3}`);
     expect(q("teaching-guided-next").disabled).toBe(true);
     click(`teaching-choice-${model.guided.correct}`); click("teaching-guided-next");

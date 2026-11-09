@@ -3710,7 +3710,13 @@
           "atomModel": "단순화한 원자 모형",
           "particleModel": "단순화한 입자 모형",
           "notToScale": "이 모형은 실제 크기 비율로 그리지 않았습니다.",
-          "nucleusCounts": "원자핵: 양성자 {protons}개, 중성자 {neutrons}개."
+          "nucleusCounts": "원자핵: 양성자 {protons}개, 중성자 {neutrons}개.",
+          "forceDiagram": "물체에 작용하는 힘의 그림",
+          "distanceGraph": "누적 이동 거리와 시간 그래프",
+          "energyBars": "에너지 저장량 수지",
+          "beforeEnergy": "변화 전 계 내부",
+          "afterEnergy": "변화 후 계 내부",
+          "surroundingsEnergy": "주변으로 전달"
         },
         "chrono": {},
         "atlas": {},

@@ -1106,7 +1106,13 @@
           "atomModel": "परमाणु का सरल मॉडल",
           "particleModel": "कणों का सरल मॉडल",
           "notToScale": "यह मॉडल वास्तविक अनुपात में नहीं बनाया गया है।",
-          "nucleusCounts": "नाभिक: {protons} प्रोटॉन और {neutrons} न्यूट्रॉन।"
+          "nucleusCounts": "नाभिक: {protons} प्रोटॉन और {neutrons} न्यूट्रॉन।",
+          "forceDiagram": "मुक्त पिंड पर बलों का चित्र",
+          "distanceGraph": "संचयी दूरी और समय का ग्राफ़",
+          "energyBars": "ऊर्जा भंडारों का लेखा",
+          "beforeEnergy": "पहले तंत्र के अंदर",
+          "afterEnergy": "बाद में तंत्र के अंदर",
+          "surroundingsEnergy": "परिवेश को"
         },
         "chrono": {},
         "atlas": {},

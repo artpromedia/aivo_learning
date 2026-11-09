@@ -1106,7 +1106,13 @@
           "atomModel": "簡略化した原子モデル",
           "particleModel": "簡略化した粒子モデル",
           "notToScale": "このモデルは実際の縮尺では描かれていません。",
-          "nucleusCounts": "原子核：陽子{protons}個、中性子{neutrons}個。"
+          "nucleusCounts": "原子核：陽子{protons}個、中性子{neutrons}個。",
+          "forceDiagram": "物体に働く力の図",
+          "distanceGraph": "累積距離と時間のグラフ",
+          "energyBars": "エネルギー貯蔵の収支",
+          "beforeEnergy": "変化前の系の内部",
+          "afterEnergy": "変化後の系の内部",
+          "surroundingsEnergy": "周囲への移動"
         },
         "chrono": {},
         "atlas": {},

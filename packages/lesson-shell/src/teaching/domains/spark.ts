@@ -1,5 +1,9 @@
 export * from "./spark-registration.js";
+import { FORCE_SCENARIOS, generateForceModel, type ForceSpec } from "./spark-forces.js";
+import { ENERGY_SCENARIOS, generateEnergyModel, type EnergySpec } from "./spark-energy.js";
 import { registerSparkAttach } from "./spark-registration.js";
+import { sparkCopy } from "./spark-copy.js";
+import type { SparkModel } from "./spark-schema.js";
 import type { Lesson } from "../../types.js";
 import type { TeachingSegment } from "../../teaching-segment.js";
 import { normalizeSparkAnswerToken, sparkScoredAnswerTokens } from "./spark-answers.js";
@@ -9,14 +13,40 @@ import { MEASUREMENT_FOCUSES, MEASUREMENT_FOCUS_SCENARIOS, generateMeasurementMo
 import { MATTER_SCENARIOS, generateMatterModel, type MatterSpec } from "./spark-matter.js";
 import { REACTION_SCENARIOS, generateReactionModel, type ReactionSpec } from "./spark-reactions.js";
 
+function contextualizeEarlierCopy(model: SparkModel<{ title: string }, string, string, string>, row?: SparkTopicRow): void {
+  if (!row?.label || !row.spec || !["fair_test", "measurement_lab"].includes(model.kind)) return;
+  const copy = (text: string) => sparkCopy(text, row.spec!.gradeBand);
+  model.construct = copy(row.label.replace(/[.!?]$/, "") + ".");
+  for (const task of [model.guided, model.misconception.fresh]) task.hints = task.hints.map(h => copy(`For “${row.label}” in ${task.state.title.toLowerCase()}, ${h.charAt(0).toLowerCase()}${h.slice(1)}`));
+  for (const beat of [...model.beats, ...model.misconception.reteach]) if (beat.why) beat.why = copy(`${row.label}: ${beat.why}`);
+}
 export function structuredSparkSpec(_lesson: Lesson): FairTestSpec | null {
   return null;
 }
 
-export function generateSparkSegment(rowOrSpec: SparkTopicRow | FairTestSpec | MeasurementSpec | MatterSpec | ReactionSpec, options: { segmentId: string; avoid?: ReadonlySet<string> }): TeachingSegment | null {
+export function generateSparkSegment(rowOrSpec: SparkTopicRow | FairTestSpec | MeasurementSpec | MatterSpec | ReactionSpec | ForceSpec | EnergySpec, options: { segmentId: string; avoid?: ReadonlySet<string> }): TeachingSegment | null {
   try {
-    if ("status" in rowOrSpec && (rowOrSpec.status !== "mapped" || !["fair_test", "measurement_lab", "particle_matter", "reaction_ledger"].includes(rowOrSpec.kind ?? ""))) return null;
+    if ("status" in rowOrSpec && (rowOrSpec.status !== "mapped" || !["fair_test", "measurement_lab", "particle_matter", "reaction_ledger", "force_motion", "energy_bar"].includes(rowOrSpec.kind ?? ""))) return null;
     const spec = "status" in rowOrSpec ? rowOrSpec.spec : rowOrSpec;
+    const force = spec && Object.hasOwn(FORCE_SCENARIOS, spec.focus) && FORCE_SCENARIOS[(spec as ForceSpec).focus].includes(spec.scenario) && (!("status" in rowOrSpec) || rowOrSpec.kind === "force_motion");
+    const energy = spec && Object.hasOwn(ENERGY_SCENARIOS, spec.focus) && ENERGY_SCENARIOS[(spec as EnergySpec).focus].includes(spec.scenario) && (!("status" in rowOrSpec) || rowOrSpec.kind === "energy_bar");
+    if (spec && (force || energy)) {
+      const candidates = force ? FORCE_SCENARIOS[(spec as ForceSpec).focus] : ENERGY_SCENARIOS[(spec as EnergySpec).focus];
+      const scenarios = [spec.scenario, ...candidates.filter(s => s !== spec.scenario)];
+      const avoid = new Set([...(options.avoid ?? [])].map(normalizeSparkAnswerToken));
+      for (const offset of [0, 3, 7]) for (const scenario of scenarios) for (const fresh of [...candidates.slice(candidates.indexOf(scenario) + 1), ...candidates.slice(0, candidates.indexOf(scenario) + 1)]) {
+        if (scenario === fresh) continue;
+        try {
+          const model = force ? generateForceModel(spec as ForceSpec, scenario, fresh, options.segmentId, offset) : generateEnergyModel(spec as EnergySpec, scenario, fresh, options.segmentId, offset);
+          const answers = [model.guided, model.misconception.fresh].map(t => t.choices[t.correct]!.label);
+          answers.push(...model.beats.flatMap(b => b.state.derived.display.results.map(r => r.value)));
+          if (answers.some(a => avoid.has(normalizeSparkAnswerToken(a)))) continue;
+          contextualizeEarlierCopy(model, "status" in rowOrSpec ? rowOrSpec : undefined);
+          return { version: "teaching-segment/v1", segmentId: options.segmentId, domain: "science", model } as unknown as TeachingSegment;
+        } catch { continue; }
+      }
+      return null;
+    }
     const matter = spec && Object.hasOwn(MATTER_SCENARIOS, spec.focus) && MATTER_SCENARIOS[(spec as MatterSpec).focus].includes(spec.scenario) && (!("status" in rowOrSpec) || rowOrSpec.kind === "particle_matter");
     const reaction = spec && Object.hasOwn(REACTION_SCENARIOS, spec.focus) && REACTION_SCENARIOS[(spec as ReactionSpec).focus].includes(spec.scenario) && (!("status" in rowOrSpec) || rowOrSpec.kind === "reaction_ledger");
     if (spec && (matter || reaction)) {
@@ -31,6 +61,7 @@ export function generateSparkSegment(rowOrSpec: SparkTopicRow | FairTestSpec | M
           const answers = [model.guided, model.misconception.fresh].map(t => t.choices[t.correct]!.label);
           answers.push(...model.beats.flatMap(b => b.state.derived.display.results.map(r => r.value)));
           if (answers.some(a => avoid.has(normalizeSparkAnswerToken(a)))) continue;
+          contextualizeEarlierCopy(model, "status" in rowOrSpec ? rowOrSpec : undefined);
           return { version: "teaching-segment/v1", segmentId: options.segmentId, domain: "science", model } as unknown as TeachingSegment;
         } catch { continue; }
       }
@@ -48,6 +79,7 @@ export function generateSparkSegment(rowOrSpec: SparkTopicRow | FairTestSpec | M
           const answers = [model.guided, model.misconception.fresh].map(t => t.choices[t.correct]!.label);
           answers.push(model.beats.at(-1)!.state.derived.reading, ...model.beats.flatMap(b => b.state.derived.rows.map(r => String(r.mean))));
           if (answers.some(answer => avoid.has(normalizeSparkAnswerToken(answer)))) continue;
+          contextualizeEarlierCopy(model, "status" in rowOrSpec ? rowOrSpec : undefined);
           return { version: "teaching-segment/v1", segmentId: options.segmentId, domain: "science", model } as unknown as TeachingSegment;
         } catch { continue; }
       }
@@ -65,6 +97,7 @@ export function generateSparkSegment(rowOrSpec: SparkTopicRow | FairTestSpec | M
       const final = model.beats[model.beats.length - 1]!.state;
       const answers = [...tasks.map(t => t.choices[t.correct]!.label), fairTestAnswer(final, model.guided.ask), fairTestAnswer(final, "verdict"), ...model.beats.flatMap(b => b.state.derived.means.map(String))];
       if (answers.some(answer => avoid.has(normalize(answer)))) continue;
+      contextualizeEarlierCopy(model, "status" in rowOrSpec ? rowOrSpec : undefined);
       return { version: "teaching-segment/v1", segmentId: options.segmentId, domain: "science", model } as unknown as TeachingSegment;
     }
     return null;
