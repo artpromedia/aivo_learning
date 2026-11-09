@@ -641,6 +641,9 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "GET", pattern: "/api/learning/learners/:param/assignments" },
     // FX-backend §17 (FX07 item 2): the parent "this week in class" card (guardians only).
     { method: "GET", pattern: "/api/learning/learners/:param/class-week" },
+    { method: "GET", pattern: "/api/learning/learners/:param/cross-domain" },
+    { method: "POST", pattern: "/api/learning/learners/:param/cross-domain/controls" },
+    { method: "POST", pattern: "/api/learning/learners/:param/cross-domain/controls/:param/revoke" },
     { method: "POST", pattern: "/api/learning/learners/:param/entry-check" },
     { method: "GET", pattern: "/api/learning/learners/:param/entry-check/:param" },
     { method: "POST", pattern: "/api/learning/learners/:param/entry-check/:param/:param" },
@@ -720,6 +723,7 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "POST", pattern: "/api/learning/progress/:param/probe" },
     { method: "GET", pattern: "/api/learning/projects/:param" },
     { method: "PATCH", pattern: "/api/learning/projects/:param" },
+    { method: "GET", pattern: "/api/learning/projects/:param/goal-report" },
     { method: "POST", pattern: "/api/learning/projects/:param/media/intents" },
     { method: "GET", pattern: "/api/learning/projects/capabilities" },
     { method: "GET", pattern: "/api/learning/scratch-pad/learners/:param/history" },

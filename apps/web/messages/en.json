@@ -5638,6 +5638,35 @@
       "setupTitle": "{name}'s setup",
       "genericLearner": "your learner",
       "openFullList": "Open the full setup list"
+    },
+    "crossDomain": {
+      "title": "Support from other subjects",
+      "intro": "Support from another subject only changes how a lesson is presented or adds a short bridge. It never gives credit, never blocks a lesson and never changes a learner's level.",
+      "stateOn": "On for {learner}",
+      "stateOff": "Off for {learner}",
+      "reasons": {
+        "granted": "Allowed by your current consent settings.",
+        "no_consent_record": "Not used: there is no consent on file for personalized learning.",
+        "consent_declined_or_revoked": "Not used: consent for personalized learning was declined or withdrawn.",
+        "consent_expired": "Not used: consent for personalized learning has expired.",
+        "declined_by_learner_or_adult": "Turned off by a decision below.",
+        "error": "We couldn't check the settings, so nothing from other subjects is used."
+      },
+      "turnOff": "Turn off support from other subjects",
+      "declineSupport": "Don't use: {support}",
+      "supports": {
+        "read_aloud": "words read aloud",
+        "chunking": "smaller steps"
+      },
+      "declineBridge": "Don't use this bridge",
+      "withdraw": "Undo",
+      "decisions": "Decisions",
+      "none": "No decisions yet.",
+      "decidedBy": "Decided by: {who}",
+      "allScope": "All support from other subjects",
+      "saved": "Saved.",
+      "failed": "Couldn't save. Please try again.",
+      "unavailable": "This isn't available right now."
     }
   },
   "learner": {
@@ -7409,7 +7438,16 @@
       "placementDeferred": {
         "note": "Let’s start here. We’ll find your just-right level a bit later."
       },
-      "voiceUnavailable": "Read-aloud isn't available in {language} on this device. The words stay on screen."
+      "voiceUnavailable": "Read-aloud isn't available in {language} on this device. The words stay on screen.",
+      "bridgeTryIt": "Try it",
+      "bridgeCheck": "Check my thinking",
+      "bridgeAgain": "Try again",
+      "bridgeGiven": "What we know",
+      "bridgeAsked": "What is asked",
+      "bridgeExtra": "Not needed",
+      "bridgeClaim": "Claim",
+      "bridgeChoose": "Choose",
+      "bridgePicked": "Picked"
     },
     "scratchPad": {
       "toolbarLabel": "Drawing tools",
@@ -30698,6 +30736,20 @@
         "processing": "Checking the photo",
         "ready": "Ready",
         "rejected": "This photo can’t be used yet"
+      },
+      "goalReport": {
+        "title": "Goals in this project",
+        "assigned": "Assigned goal",
+        "project": "Project goal",
+        "statuses": {
+          "met_independently": "Met on your own",
+          "met_with_support": "Met with help",
+          "partially_met": "Partly there",
+          "not_yet": "Not yet",
+          "not_assessed": "Not reviewed yet"
+        },
+        "notCounted": "{count, plural, one {# review isn't counted yet} other {# reviews aren't counted yet}}",
+        "note": "Each goal shows only its own reviewed work. Finishing the project doesn't mean every goal is met."
       }
     },
     "voice": {

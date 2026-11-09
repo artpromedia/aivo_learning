@@ -1276,6 +1276,10 @@
           "minCases": 4
         },
         {
+          "file": "tests/cross-domain-governance.integration.test.ts",
+          "minCases": 4
+        },
+        {
           "file": "tests/ix01-contract-lesson-shell.test.ts",
           "minCases": 3
         },

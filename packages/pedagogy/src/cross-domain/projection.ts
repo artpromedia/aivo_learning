@@ -34,6 +34,14 @@ export interface SourceObservation {
   independence: "independent" | "guided" | "supported";
   /** Supports actually delivered on the item (support-catalog keys). */
   supportsDelivered: readonly string[];
+  /**
+   * Whether `supportsDelivered` is known for THIS item (a per-step delivery
+   * record, or a session where read-aloud was not available at all). An item
+   * whose delivery is unknown still counts as skill evidence but is left out
+   * of the decoding / oral-comprehension facets — never guessed into one.
+   * Absent = known (observations built before the field existed).
+   */
+  deliveryKnown?: boolean;
   observedAt: string;
   /** False when the owner later corrected/retracted it — excluded, never deleted. */
   valid: boolean;
@@ -171,7 +179,11 @@ export function projectSharedCapabilities(
   // themselves (decoding facet) vs the same kind of content read aloud
   // (oral comprehension facet). Read-aloud success NEVER counts as decoding.
   const reading = valid.filter(
-    (o) => o.subject === "reading" && o.independence === "independent" && new Date(o.observedAt).getTime() >= windowStart,
+    (o) =>
+      o.subject === "reading" &&
+      o.independence === "independent" &&
+      o.deliveryKnown !== false &&
+      new Date(o.observedAt).getTime() >= windowStart,
   );
   const heard = reading.filter((o) => o.supportsDelivered.includes("read_aloud"));
   const read = reading.filter((o) => !o.supportsDelivered.includes("read_aloud"));

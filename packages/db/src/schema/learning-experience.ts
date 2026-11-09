@@ -890,3 +890,100 @@ export const learningContentReviews = pgTable(
     index("learning_content_reviews_item_idx").on(t.contentKind, t.contentKey, t.contentVersion, t.contentDigest),
   ],
 );
+
+// ---------------------------------------------------------------------------
+// Qualified review capacity (0389) — reviewer registry + leased queue
+// ---------------------------------------------------------------------------
+
+/**
+ * The HUMAN reviewers the review queue can route work to. Entered by an
+ * authenticated platform admin; registering someone is not a review and
+ * grants nothing by itself (a review is still a learning_content_reviews row
+ * for one exact content digest).
+ */
+export const contentReviewers = pgTable(
+  "content_reviewers",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** Same identity space as learning_content_reviews.reviewer_id (SSO subject / email). */
+    reviewerId: varchar("reviewer_id", { length: 255 }).notNull(),
+    reviewerName: varchar("reviewer_name", { length: 200 }).notNull(),
+    /** REVIEWER_QUALIFICATIONS values. */
+    qualifications: jsonb("qualifications").notNull().default(emptyArray),
+    qualificationDetail: varchar("qualification_detail", { length: 300 }).notNull(),
+    /** Subjects the reviewer is qualified for (brand subject slugs); empty = any. */
+    subjectKeys: jsonb("subject_keys").notNull().default(emptyArray),
+    maxOpenAssignments: integer("max_open_assignments").notNull().default(5),
+    active: boolean("active").notNull().default(true),
+    registeredByUserId: uuid("registered_by_user_id").notNull(),
+    createdAt: ts("created_at").notNull().defaultNow(),
+    updatedAt: ts("updated_at").notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("content_reviewers_reviewer_uq").on(t.reviewerId)],
+);
+
+/** One lease per (item, version, required group); expiry returns it to the queue. */
+export const contentReviewAssignments = pgTable(
+  "content_review_assignments",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    contentKind: text("content_kind").notNull(),
+    contentKey: text("content_key").notNull(),
+    contentVersion: integer("content_version").notNull(),
+    contentDigest: text("content_digest").notNull(),
+    groupId: text("group_id").notNull(),
+    reviewerId: varchar("reviewer_id", { length: 255 }).notNull(),
+    /** assigned | completed | released | expired | superseded */
+    status: text("status").notNull(),
+    leaseExpiresAt: ts("lease_expires_at").notNull(),
+    /** Null = assigned by the queue itself. */
+    assignedByUserId: uuid("assigned_by_user_id"),
+    attempt: integer("attempt").notNull().default(1),
+    escalated: boolean("escalated").notNull().default(false),
+    completedReviewId: uuid("completed_review_id"),
+    statusReason: varchar("status_reason", { length: 200 }),
+    createdAt: ts("created_at").notNull().defaultNow(),
+    updatedAt: ts("updated_at").notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("content_review_assignments_active_uq")
+      .on(t.contentKind, t.contentKey, t.contentVersion, t.groupId)
+      .where(sql`${t.status} = 'assigned'`),
+    index("content_review_assignments_reviewer_idx").on(t.reviewerId, t.status),
+    index("content_review_assignments_item_idx").on(t.contentKind, t.contentKey, t.contentVersion),
+  ],
+);
+
+// ---------------------------------------------------------------------------
+// Cross-domain learning support controls (0389) — learner data
+// ---------------------------------------------------------------------------
+
+/**
+ * A learner's or authorized adult's decision to DECLINE cross-domain support
+ * for one learner: everything (`all`), one relation (`relation`, target =
+ * relation id) or one support (`support`, target = support key). Revoked,
+ * never deleted, so the history of who decided what stays explainable.
+ */
+export const crossDomainSupportControls = pgTable(
+  "cross_domain_support_controls",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tenantId: uuid("tenant_id").notNull(),
+    learnerId: uuid("learner_id").notNull(),
+    /** all | relation | support */
+    scope: text("scope").notNull(),
+    target: varchar("target", { length: 128 }),
+    decision: text("decision").notNull().default("decline"),
+    reason: varchar("reason", { length: 500 }),
+    actorUserId: uuid("actor_user_id").notNull(),
+    actorRelationship: text("actor_relationship").notNull(),
+    clientRequestId: text("client_request_id").notNull(),
+    createdAt: ts("created_at").notNull().defaultNow(),
+    revokedAt: ts("revoked_at"),
+    revokedByUserId: uuid("revoked_by_user_id"),
+  },
+  (t) => [
+    uniqueIndex("cross_domain_support_controls_client_uq").on(t.learnerId, t.clientRequestId),
+    index("cross_domain_support_controls_active_idx").on(t.tenantId, t.learnerId).where(sql`${t.revokedAt} IS NULL`),
+  ],
+);

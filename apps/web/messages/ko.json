@@ -3658,7 +3658,16 @@
       "placementDeferred": {
         "note": "여기서 시작해요. 딱 맞는 수준은 조금 있다가 찾아볼게요."
       },
-      "voiceUnavailable": "이 기기에서는 {language} 읽어 주기를 사용할 수 없어요. 글자는 화면에 그대로 있어요."
+      "voiceUnavailable": "이 기기에서는 {language} 읽어 주기를 사용할 수 없어요. 글자는 화면에 그대로 있어요.",
+      "bridgeTryIt": "해 보기",
+      "bridgeCheck": "내 생각 확인하기",
+      "bridgeAgain": "다시 해 보기",
+      "bridgeGiven": "알고 있는 것",
+      "bridgeAsked": "묻는 것",
+      "bridgeExtra": "필요 없음",
+      "bridgeClaim": "주장",
+      "bridgeChoose": "고르기",
+      "bridgePicked": "골랐음"
     },
     "scratchPad": {
       "toolbarLabel": "그리기 도구",
@@ -8205,6 +8214,35 @@
       "setupTitle": "{name}의 설정",
       "genericLearner": "아이",
       "openFullList": "전체 목록 열기"
+    },
+    "crossDomain": {
+      "title": "다른 과목에서 오는 지원",
+      "intro": "다른 과목의 지원은 수업을 보여 주는 방식만 바꾸거나 짧은 연결 단계를 더합니다. 점수를 주거나, 수업을 막거나, 수준을 바꾸지 않습니다.",
+      "stateOn": "{learner} 켜짐",
+      "stateOff": "{learner} 꺼짐",
+      "reasons": {
+        "granted": "현재 동의 설정에 따라 허용됩니다.",
+        "no_consent_record": "사용 안 함: 맞춤형 학습에 대한 동의 기록이 없습니다.",
+        "consent_declined_or_revoked": "사용 안 함: 맞춤형 학습 동의가 거부되었거나 철회되었습니다.",
+        "consent_expired": "사용 안 함: 맞춤형 학습 동의가 만료되었습니다.",
+        "declined_by_learner_or_adult": "아래 결정으로 꺼졌습니다.",
+        "error": "설정을 확인할 수 없어 다른 과목의 정보를 사용하지 않습니다."
+      },
+      "turnOff": "다른 과목의 지원 끄기",
+      "declineSupport": "사용 안 함: {support}",
+      "supports": {
+        "read_aloud": "소리 내어 읽어 주기",
+        "chunking": "작은 단계"
+      },
+      "declineBridge": "이 연결 단계 사용 안 함",
+      "withdraw": "되돌리기",
+      "decisions": "결정",
+      "none": "아직 결정이 없습니다.",
+      "decidedBy": "결정한 사람: {who}",
+      "allScope": "다른 과목의 모든 지원",
+      "saved": "저장했습니다.",
+      "failed": "저장하지 못했습니다. 다시 시도해 주세요.",
+      "unavailable": "지금은 사용할 수 없습니다."
     }
   },
   "teacher": {
@@ -30700,6 +30738,20 @@
         "processing": "사진 확인 중",
         "ready": "준비됨",
         "rejected": "이 사진은 아직 사용할 수 없어요"
+      },
+      "goalReport": {
+        "title": "이 프로젝트의 목표",
+        "assigned": "배정된 목표",
+        "project": "프로젝트 목표",
+        "statuses": {
+          "met_independently": "스스로 달성",
+          "met_with_support": "도움 받아 달성",
+          "partially_met": "일부 달성",
+          "not_yet": "아직",
+          "not_assessed": "아직 검토 안 됨"
+        },
+        "notCounted": "{count, plural, other {검토 #건은 아직 반영되지 않았습니다}}",
+        "note": "각 목표는 그 목표에 대해 검토된 작업만 보여 줍니다. 프로젝트를 끝냈다고 모든 목표를 달성한 것은 아닙니다."
       }
     },
     "voice": {

@@ -3658,7 +3658,16 @@
       "placementDeferred": {
         "note": "我们先从这里开始。稍后我们会找到最适合你的水平。"
       },
-      "voiceUnavailable": "此设备上暂不支持用{language}朗读。文字仍会显示在屏幕上。"
+      "voiceUnavailable": "此设备上暂不支持用{language}朗读。文字仍会显示在屏幕上。",
+      "bridgeTryIt": "试一试",
+      "bridgeCheck": "检查我的想法",
+      "bridgeAgain": "再试一次",
+      "bridgeGiven": "我们知道的",
+      "bridgeAsked": "问题问的",
+      "bridgeExtra": "不需要的",
+      "bridgeClaim": "观点",
+      "bridgeChoose": "选择",
+      "bridgePicked": "已选"
     },
     "scratchPad": {
       "toolbarLabel": "绘图工具",
@@ -8205,6 +8214,35 @@
       "setupTitle": "{name} 的设置",
       "genericLearner": "你的孩子",
       "openFullList": "打开完整清单"
+    },
+    "crossDomain": {
+      "title": "来自其他学科的支持",
+      "intro": "来自其他学科的支持只会改变课程的呈现方式，或加入一个简短的衔接。它从不给分，从不阻止课程，也从不改变学习者的水平。",
+      "stateOn": "{learner}：已开启",
+      "stateOff": "{learner}：已关闭",
+      "reasons": {
+        "granted": "当前的同意设置允许使用。",
+        "no_consent_record": "未使用：没有个性化学习的同意记录。",
+        "consent_declined_or_revoked": "未使用：个性化学习的同意被拒绝或撤回。",
+        "consent_expired": "未使用：个性化学习的同意已过期。",
+        "declined_by_learner_or_adult": "已因下方的决定关闭。",
+        "error": "无法检查设置，因此不使用任何其他学科的信息。"
+      },
+      "turnOff": "关闭来自其他学科的支持",
+      "declineSupport": "不使用：{support}",
+      "supports": {
+        "read_aloud": "朗读文字",
+        "chunking": "更小的步骤"
+      },
+      "declineBridge": "不使用这个衔接",
+      "withdraw": "撤销",
+      "decisions": "决定",
+      "none": "还没有决定。",
+      "decidedBy": "决定人：{who}",
+      "allScope": "来自其他学科的所有支持",
+      "saved": "已保存。",
+      "failed": "无法保存，请重试。",
+      "unavailable": "现在不可用。"
     }
   },
   "teacher": {
@@ -30700,6 +30738,20 @@
         "processing": "正在检查照片",
         "ready": "已就绪",
         "rejected": "暂时无法使用此照片"
+      },
+      "goalReport": {
+        "title": "这个项目的目标",
+        "assigned": "布置的目标",
+        "project": "项目目标",
+        "statuses": {
+          "met_independently": "独立达成",
+          "met_with_support": "在帮助下达成",
+          "partially_met": "部分达成",
+          "not_yet": "还没有",
+          "not_assessed": "尚未评审"
+        },
+        "notCounted": "{count, plural, other {# 条评审暂未计入}}",
+        "note": "每个目标只显示针对它评审过的作品。完成项目并不代表所有目标都已达成。"
       }
     },
     "voice": {

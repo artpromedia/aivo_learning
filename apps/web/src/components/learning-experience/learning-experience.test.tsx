@@ -44,6 +44,8 @@ const lxMocks = vi.hoisted(() => ({
 }));
 
 vi.mock("@/lib/api/learning-experience/projects", () => ({
+  // The goal-report card fetches separately; "not available" renders nothing.
+  getProjectGoalReport: async () => ({ status: "error", error: { code: "SERVICE_UNREACHABLE" } }),
   getProject: lxMocks.getProject,
   completeProject: lxMocks.completeProject,
   getProjectCapabilities: lxMocks.getProjectCapabilities,

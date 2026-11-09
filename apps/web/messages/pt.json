@@ -3658,7 +3658,16 @@
       "placementDeferred": {
         "note": "Vamos começar por aqui. Daqui a pouco encontramos o seu nível ideal."
       },
-      "voiceUnavailable": "A leitura em voz alta não está disponível em {language} neste dispositivo. O texto continua na tela."
+      "voiceUnavailable": "A leitura em voz alta não está disponível em {language} neste dispositivo. O texto continua na tela.",
+      "bridgeTryIt": "Experimente",
+      "bridgeCheck": "Verificar meu raciocínio",
+      "bridgeAgain": "Tentar de novo",
+      "bridgeGiven": "O que sabemos",
+      "bridgeAsked": "O que se pergunta",
+      "bridgeExtra": "Não é preciso",
+      "bridgeClaim": "Afirmação",
+      "bridgeChoose": "Escolher",
+      "bridgePicked": "Escolhida"
     },
     "scratchPad": {
       "toolbarLabel": "Ferramentas de desenho",
@@ -8205,6 +8214,35 @@
       "setupTitle": "Configuração de {name}",
       "genericLearner": "seu estudante",
       "openFullList": "Abrir a lista completa"
+    },
+    "crossDomain": {
+      "title": "Apoio de outras matérias",
+      "intro": "O apoio de outra matéria só muda como a lição é apresentada ou acrescenta uma ponte curta. Nunca dá crédito, nunca bloqueia uma lição e nunca muda o nível do estudante.",
+      "stateOn": "Ativado para {learner}",
+      "stateOff": "Desativado para {learner}",
+      "reasons": {
+        "granted": "Permitido pelas suas configurações de consentimento atuais.",
+        "no_consent_record": "Não usado: não há consentimento registrado para aprendizagem personalizada.",
+        "consent_declined_or_revoked": "Não usado: o consentimento para aprendizagem personalizada foi recusado ou retirado.",
+        "consent_expired": "Não usado: o consentimento para aprendizagem personalizada expirou.",
+        "declined_by_learner_or_adult": "Desativado por uma decisão abaixo.",
+        "error": "Não foi possível verificar as configurações; nada de outras matérias é usado."
+      },
+      "turnOff": "Desativar o apoio de outras matérias",
+      "declineSupport": "Não usar: {support}",
+      "supports": {
+        "read_aloud": "leitura em voz alta",
+        "chunking": "passos menores"
+      },
+      "declineBridge": "Não usar esta ponte",
+      "withdraw": "Desfazer",
+      "decisions": "Decisões",
+      "none": "Ainda não há decisões.",
+      "decidedBy": "Decidido por: {who}",
+      "allScope": "Todo o apoio de outras matérias",
+      "saved": "Salvo.",
+      "failed": "Não foi possível salvar. Tente de novo.",
+      "unavailable": "Isto não está disponível agora."
     }
   },
   "teacher": {
@@ -30700,6 +30738,20 @@
         "processing": "Verificando a foto",
         "ready": "Pronta",
         "rejected": "Esta foto ainda não pode ser usada"
+      },
+      "goalReport": {
+        "title": "Objetivos deste projeto",
+        "assigned": "Objetivo atribuído",
+        "project": "Objetivo do projeto",
+        "statuses": {
+          "met_independently": "Alcançado sozinho",
+          "met_with_support": "Alcançado com ajuda",
+          "partially_met": "Em parte",
+          "not_yet": "Ainda não",
+          "not_assessed": "Ainda não avaliado"
+        },
+        "notCounted": "{count, plural, one {# avaliação ainda não conta} other {# avaliações ainda não contam}}",
+        "note": "Cada objetivo mostra só o seu próprio trabalho avaliado. Terminar o projeto não significa que todos os objetivos foram alcançados."
       }
     },
     "voice": {

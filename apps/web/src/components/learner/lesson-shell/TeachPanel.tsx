@@ -8,6 +8,7 @@ import type { ClientStep, TutorShellIdentity } from "@aivo/lesson-shell/client";
 import { cn } from "@/lib/cn";
 import { FOCUS_RING, PRIMARY_CTA_STYLE, ringStyle } from "./identity";
 import { WorkedModelView } from "./WorkedModelView";
+import { BridgeToolView } from "./BridgeToolView";
 
 export interface TeachPanelProps {
   step: ClientStep;
@@ -132,6 +133,8 @@ export function TeachPanel({ step, tutor, chunking, largeText, awaitingNext, onS
           </div>
         )
       )}
+
+      {step.bridgeTool ? <BridgeToolView tool={step.bridgeTool} tutor={tutor} largeText={largeText} /> : null}
 
       {isLast ? (
         <button

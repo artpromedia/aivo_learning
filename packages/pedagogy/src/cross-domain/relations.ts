@@ -105,7 +105,62 @@ export interface CrossDomainRelation {
    * Reviewed learner-facing bridge copy. Required for a servable bridging
    * relation; absent on proposals (they are not authored yet).
    */
-  bridge: { title: string; learnerCue: string; modelChunks: readonly string[] } | null;
+  bridge: { title: string; learnerCue: string; modelChunks: readonly string[]; tool?: BridgeTool } | null;
+}
+
+/**
+ * A subject-specific bridge tool: a short, unscored try-it of the reused
+ * routine IN THE TARGET SUBJECT'S OWN TERMS, right after the bridge model.
+ * Reviewed content like the rest of the bridge; never an assessment item
+ * (the target lesson's own items stay the evidence).
+ *
+ *   evidence_highlighter  tap the sentences that support a claim
+ *                         (reading → a science or history explanation);
+ *   given_unknown_sorter  sort statements into what we know / what is asked
+ *                         / not needed (reading → a math word problem);
+ *   observation_table     pick the recorded observation that supports a
+ *                         claim, with a table aligned to the target's own
+ *                         variables and units (reading/math → science data).
+ */
+export type BridgeTool =
+  | { kind: "evidence_highlighter"; instruction: string; claim: string; sentences: readonly string[]; supportingIndexes: readonly number[]; explanation: string }
+  | {
+      kind: "given_unknown_sorter";
+      instruction: string;
+      statements: ReadonlyArray<{ text: string; role: "given" | "asked" | "extra" }>;
+      explanation: string;
+    }
+  | {
+      kind: "observation_table";
+      instruction: string;
+      claim: string;
+      columns: readonly string[];
+      rows: ReadonlyArray<readonly string[]>;
+      supportingRowIndex: number;
+      explanation: string;
+    };
+
+export const BRIDGE_TOOL_KINDS = ["evidence_highlighter", "given_unknown_sorter", "observation_table"] as const;
+
+/** Structural problems with a bridge tool (empty means valid). */
+export function bridgeToolIssues(tool: BridgeTool): string[] {
+  const issues: string[] = [];
+  if (!(BRIDGE_TOOL_KINDS as readonly string[]).includes(tool.kind)) return [`unknown tool kind ${String((tool as { kind: unknown }).kind)}`];
+  if (!tool.instruction?.trim() || !tool.explanation?.trim()) issues.push("tool needs an instruction and an explanation");
+  if (tool.kind === "evidence_highlighter") {
+    if (tool.sentences.length < 2 || tool.sentences.length > 8) issues.push("highlighter needs 2–8 sentences");
+    if (!tool.supportingIndexes.length || tool.supportingIndexes.some((i) => !Number.isInteger(i) || i < 0 || i >= tool.sentences.length)) issues.push("supporting sentences must exist");
+    if (tool.supportingIndexes.length === tool.sentences.length) issues.push("at least one sentence must not support the claim");
+  } else if (tool.kind === "given_unknown_sorter") {
+    const roles = tool.statements.map((x) => x.role);
+    if (tool.statements.length < 2 || tool.statements.length > 8) issues.push("sorter needs 2–8 statements");
+    if (!roles.includes("given") || !roles.includes("asked")) issues.push("sorter needs at least one given and one asked statement");
+  } else {
+    if (tool.columns.length < 2 || tool.rows.length < 2) issues.push("table needs at least 2 columns and 2 rows");
+    if (tool.rows.some((r) => r.length !== tool.columns.length)) issues.push("every row needs one cell per column");
+    if (!Number.isInteger(tool.supportingRowIndex) || tool.supportingRowIndex < 0 || tool.supportingRowIndex >= tool.rows.length) issues.push("supporting row must exist");
+  }
+  return issues;
 }
 
 /** True when the relation may be considered by the planner at `now`. */

@@ -12,6 +12,8 @@ const KIND_LABELS: Record<ReviewableItem["kind"], string> = {
   co_learning_followup: "Co-learning follow-up activity (for parents)",
   co_learning_cue_set: "Co-learning coaching cues (for parents)",
   explanation_extension: "Expanded-explanation material (narrated to learners)",
+  cross_domain_relation: "Cross-domain relation (between two subjects)",
+  cross_domain_no_bridge: "No-valid-bridge decision (one skill)",
 };
 
 const STEP_KIND_LABELS: Record<string, string> = {
@@ -93,6 +95,29 @@ function renderContent(item: ReviewableItem): string[] {
       out.push("**Misconceptions contrasted:**", "", "| Mix-up | Correction |", "|---|---|");
       for (const m of c.misconceptions) out.push(`| ${esc(m.mistake)} | ${esc(m.correction)} |`);
       out.push("");
+      break;
+    }
+    case "cross_domain_relation": {
+      out.push(`**Kind:** ${String(c.kind).replace(/_/g, " ")} · **From:** \`${c.source.skillId}\` (${c.source.subject}) **to:** \`${c.target.skillId}\` (${c.target.subject})`, "");
+      out.push(`**Why these skills connect:** ${c.rationale}`, "");
+      out.push(`**When it applies:** ${c.applicability.triggerEvidence} (source evidence needed: at least ${c.applicability.sourceRequirement.minIndependentCorrect} independent correct answers within ${c.applicability.sourceRequirement.maxAgeDays} days)`, "");
+      if (c.applicability.exclusions.length) out.push("**Never applies when:**", "", ...c.applicability.exclusions.map((t: string) => `- ${t}`), "");
+      out.push(`**What may change in the target lesson:** ${c.permittedChange}`, "");
+      out.push(`**Supports it may use:** ${c.supports.length ? c.supports.join(", ") : "none"}`, "");
+      out.push(`**Fresh target check:** ${c.targetCheck.description}`, "", `**How that check is scored:** ${c.targetCheck.scoring}`, "");
+      out.push(`**Must never be inferred:** ${c.forbiddenInference}`, "");
+      out.push(`**Credit across subjects:** none (fixed). **Can block the target lesson:** ${c.blocking ? "only as advice to the target's own prerequisite rules" : "no"}`, "");
+      if (c.bridge) {
+        out.push(`**Bridge shown to the learner — "${c.bridge.title}":** "${c.bridge.learnerCue}"`, "", ...c.bridge.modelChunks.map((t: string, n: number) => `${n + 1}. ${t}`), "");
+        if (c.bridge.tool) out.push(`**Bridge tool:** ${c.bridge.tool.kind.replace(/_/g, " ")} — ${JSON.stringify(c.bridge.tool)}`, "");
+      } else out.push("**Bridge shown to the learner:** none authored yet — this relation will NOT be served until bridge wording is written and reviewed.", "");
+      out.push(`**Origin:** ${c.provenance.origin.replace(/_/g, " ")} (${c.provenance.reference})`, "");
+      break;
+    }
+    case "cross_domain_no_bridge": {
+      out.push(`**Skill:** ${c.label} (\`${c.skillId}\`, ${c.subject}, grade band ${c.gradeBand})`, "");
+      out.push(`**Relations currently naming this skill:** ${c.relationsNamingSkill.length ? c.relationsNamingSkill.join(", ") : "none"}`, "");
+      out.push("**Decision being recorded:** no valid cross-domain bridge exists for this skill in the current relation catalogue.", "");
       break;
     }
   }

@@ -374,6 +374,24 @@ export const stepSchema = z.object({
    */
   teachingModel: workedModelSchema.optional(),
   /**
+   * Cross-domain bridge tool (cross-domain-relation/v1 bridge.tool): a short,
+   * UNSCORED try-it of the reused routine in this subject's own terms, shown
+   * on the bridge teach step. Reviewed content; never an assessment item. A
+   * client without the tool shows the step's chunks, which describe it.
+   */
+  bridgeTool: z
+    .discriminatedUnion("kind", [
+      z.object({ kind: z.literal("evidence_highlighter"), instruction: z.string().min(1), claim: z.string().min(1), sentences: z.array(z.string().min(1)).min(2).max(8), supportingIndexes: z.array(z.number().int().min(0)).min(1), explanation: z.string().min(1) }),
+      z.object({
+        kind: z.literal("given_unknown_sorter"),
+        instruction: z.string().min(1),
+        statements: z.array(z.object({ text: z.string().min(1), role: z.enum(["given", "asked", "extra"]) })).min(2).max(8),
+        explanation: z.string().min(1),
+      }),
+      z.object({ kind: z.literal("observation_table"), instruction: z.string().min(1), claim: z.string().min(1), columns: z.array(z.string().min(1)).min(2).max(6), rows: z.array(z.array(z.string())).min(2).max(8), supportingRowIndex: z.number().int().min(0), explanation: z.string().min(1) }),
+    ])
+    .optional(),
+  /**
    * teaching-program/v1, SERVER-HELD: the contingent reteach a guided step
    * branches to when the learner does not get it on the first try — a
    * different representation, then a FRESH supported item. Never on the

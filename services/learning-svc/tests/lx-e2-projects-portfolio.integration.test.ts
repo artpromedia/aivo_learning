@@ -674,3 +674,56 @@ test("A20 (E2 slice): N5 export carries project work without locators; erasure r
   await drainMediaDeletionTasksOnce(db, storage, { limit: 500 });
   assert.equal(await storage.get(mediaRow.storageKey), null);
 }));
+
+test("coordinated-unit goal report: assigned goal first, one artifact counted once per goal, honest per-goal distribution", { skip: SKIP }, async () => {
+  const f = await seed();
+  // A teacher assignment authorizes the math objective (the PRIMARY goal); the template's science objective is a companion.
+  await db.insert(s.teacherLessonAssignments).values({
+    tenantId: f.tenantId, teacherId: f.teacherId, title: "Growing patterns", subject: "math", status: "active",
+    learnerIds: [f.learnerId], objectiveSnapshot: { objectiveRef: "math.patterns.growing-rule" },
+  } as any);
+  const created = await newProject(f, f.teacherT, { objectiveRefs: ["science.cells.plant-animal", "math.patterns.growing-rule"] });
+  const projectId = created.project.id;
+  const a = await newArtifact(f, projectId);
+  const rev = await save(f, a.id, null, [text("b1", "Plant cells have walls; the pattern grows by 3 each step.")]);
+  assert.equal(rev.status, 201, JSON.stringify(rev.body));
+  const revisionId = rev.body.revision.id;
+  const review = (token: string, rubricKey: string, criterionKey: string, level: string) =>
+    api(token, "POST", `/api/learning/revisions/${revisionId}/rubric-reviews`, { rubricKey, criterionKey, level });
+
+  const templates = await import("../src/services/projects/templates.js");
+  // Draft rubric first: recorded, listed as not eligible, never counted.
+  assert.equal((await review(f.teacherT, "math-reasoning", "rule_stated", "secure")).body.review.evidenceClass, "not_eligible");
+  let report = (await api(f.parentT, "GET", `/api/learning/projects/${projectId}/goal-report`)).body.report;
+  const math0 = report.goals.find((g: any) => g.ref === "math.patterns.growing-rule");
+  assert.equal(math0.status, "not_assessed");
+  assert.ok(math0.notEligible[0].reasons.includes("rubric_not_reviewed"));
+
+  templates.setRubricRegistryOverride(templates.listRubrics().map((r: any) => ({ ...r, reviewStatus: "reviewed" })));
+  try {
+    await review(f.teacherT, "math-reasoning", "rule_stated", "secure");
+    await review(f.caregiverT, "math-reasoning", "rule_stated", "secure"); // older/other review of the same criterion → replaced, not added
+    await review(f.teacherT, "math-reasoning", "justified", "developing"); // second criterion of the same objective → combined, not added
+    await review(f.teacherT, "science-explanation", "structures_accurate", "not_yet");
+    await review(f.teacherT, "communication-art", "clear_for_audience", "secure"); // feedback-only criterion → no goal
+    const done = await api(f.teacherT, "PATCH", `/api/learning/projects/${projectId}`, { status: "completed", expectedVersion: created.project.version });
+    report = (await api(f.parentT, "GET", `/api/learning/projects/${projectId}/goal-report`)).body.report;
+    assert.equal(report.masteryWritten, false);
+    assert.deepEqual(report.goals.map((g: any) => [g.ref, g.role]), [
+      ["math.patterns.growing-rule", "assigned"],
+      ["science.cells.plant-animal", "project"],
+    ]);
+    const math = report.goals[0];
+    const science = report.goals[1];
+    assert.equal(math.evidence.length, 1, "one artifact evidences the goal once");
+    assert.deepEqual(math.evidence[0].criteria.map((c: any) => c.criterionKey).sort(), ["justified", "rule_stated"]);
+    assert.equal(math.status, "partially_met", "secure on one criterion and developing on the other is not 'met'");
+    assert.equal(science.status, "not_yet", "a well-done math part never lifts the science goal");
+    if (done.status === 200) assert.equal(report.projectStatus, "completed");
+    assert.ok(report.summary.notYet >= 1, "a completed project still shows the unmet goal");
+    // Scoped: a stranger cannot read it.
+    assert.notEqual((await api(f.strangerT, "GET", `/api/learning/projects/${projectId}/goal-report`)).status, 200);
+  } finally {
+    templates.setRubricRegistryOverride(null);
+  }
+});

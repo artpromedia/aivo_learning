@@ -3658,7 +3658,16 @@
       "placementDeferred": {
         "note": "Fangen wir hier an. Dein genau passendes Niveau finden wir etwas später."
       },
-      "voiceUnavailable": "Vorlesen ist auf diesem Gerät auf {language} nicht verfügbar. Der Text bleibt auf dem Bildschirm."
+      "voiceUnavailable": "Vorlesen ist auf diesem Gerät auf {language} nicht verfügbar. Der Text bleibt auf dem Bildschirm.",
+      "bridgeTryIt": "Probier es",
+      "bridgeCheck": "Mein Denken prüfen",
+      "bridgeAgain": "Noch einmal",
+      "bridgeGiven": "Was wir wissen",
+      "bridgeAsked": "Was gefragt ist",
+      "bridgeExtra": "Nicht nötig",
+      "bridgeClaim": "Behauptung",
+      "bridgeChoose": "Wählen",
+      "bridgePicked": "Gewählt"
     },
     "scratchPad": {
       "toolbarLabel": "Zeichenwerkzeuge",
@@ -8205,6 +8214,35 @@
       "setupTitle": "Einrichtung für {name}",
       "genericLearner": "Ihr Kind",
       "openFullList": "Vollständige Liste öffnen"
+    },
+    "crossDomain": {
+      "title": "Unterstützung aus anderen Fächern",
+      "intro": "Unterstützung aus einem anderen Fach ändert nur, wie eine Lektion gezeigt wird, oder fügt eine kurze Brücke hinzu. Sie gibt nie Punkte, blockiert nie eine Lektion und ändert nie das Niveau.",
+      "stateOn": "Für {learner} an",
+      "stateOff": "Für {learner} aus",
+      "reasons": {
+        "granted": "Durch Ihre aktuellen Einwilligungseinstellungen erlaubt.",
+        "no_consent_record": "Nicht genutzt: Es liegt keine Einwilligung für personalisiertes Lernen vor.",
+        "consent_declined_or_revoked": "Nicht genutzt: Die Einwilligung für personalisiertes Lernen wurde abgelehnt oder widerrufen.",
+        "consent_expired": "Nicht genutzt: Die Einwilligung für personalisiertes Lernen ist abgelaufen.",
+        "declined_by_learner_or_adult": "Durch eine Entscheidung unten ausgeschaltet.",
+        "error": "Die Einstellungen konnten nicht geprüft werden, daher wird nichts aus anderen Fächern genutzt."
+      },
+      "turnOff": "Unterstützung aus anderen Fächern ausschalten",
+      "declineSupport": "Nicht nutzen: {support}",
+      "supports": {
+        "read_aloud": "Vorlesen",
+        "chunking": "kleinere Schritte"
+      },
+      "declineBridge": "Diese Brücke nicht nutzen",
+      "withdraw": "Rückgängig",
+      "decisions": "Entscheidungen",
+      "none": "Noch keine Entscheidungen.",
+      "decidedBy": "Entschieden von: {who}",
+      "allScope": "Alle Unterstützung aus anderen Fächern",
+      "saved": "Gespeichert.",
+      "failed": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
+      "unavailable": "Das ist gerade nicht verfügbar."
     }
   },
   "teacher": {
@@ -30700,6 +30738,20 @@
         "processing": "Foto wird geprüft",
         "ready": "Bereit",
         "rejected": "Dieses Foto kann noch nicht verwendet werden"
+      },
+      "goalReport": {
+        "title": "Ziele in diesem Projekt",
+        "assigned": "Zugewiesenes Ziel",
+        "project": "Projektziel",
+        "statuses": {
+          "met_independently": "Selbst erreicht",
+          "met_with_support": "Mit Hilfe erreicht",
+          "partially_met": "Teilweise",
+          "not_yet": "Noch nicht",
+          "not_assessed": "Noch nicht bewertet"
+        },
+        "notCounted": "{count, plural, one {# Bewertung zählt noch nicht} other {# Bewertungen zählen noch nicht}}",
+        "note": "Jedes Ziel zeigt nur seine eigene bewertete Arbeit. Ein fertiges Projekt heißt nicht, dass alle Ziele erreicht sind."
       }
     },
     "voice": {

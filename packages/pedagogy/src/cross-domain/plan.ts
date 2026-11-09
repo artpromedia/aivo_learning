@@ -21,7 +21,7 @@
  * adult view can explain the plan without reading raw source work.
  */
 import { SUPPORT_CATALOG, type LearningConstruct, type SupportKey } from "../adaptive/support-requirements.js";
-import { relationIsServable, relationsDigest, type CrossDomainRelation } from "./relations.js";
+import { relationIsServable, relationsDigest, type BridgeTool, type CrossDomainRelation } from "./relations.js";
 import type { SharedCapabilityProjection } from "./projection.js";
 import type { TransferHypothesis } from "./trial.js";
 
@@ -38,7 +38,7 @@ export interface PlanAction {
   /** Supports delivered by this action; each one preserves the target constructs. */
   supports: SupportKey[];
   /** Reviewed bridge copy (strategy/representation/prerequisite/vocabulary). */
-  bridge: { title: string; learnerCue: string; modelChunks: string[] } | null;
+  bridge: { title: string; learnerCue: string; modelChunks: string[]; tool?: BridgeTool } | null;
   /**
    * True until a target check has supported this action for this learner
    * (no hypothesis yet, or one that is not `supported_provisional`). Even
@@ -192,7 +192,9 @@ export function planCrossDomainSupport(input: PlanInput): CrossDomainSupportPlan
       relationVersion: r.version,
       sourceEvidenceIds: [...src.evidenceIds],
       supports,
-      bridge: r.bridge ? { title: r.bridge.title, learnerCue: r.bridge.learnerCue, modelChunks: [...r.bridge.modelChunks] } : null,
+      bridge: r.bridge
+        ? { title: r.bridge.title, learnerCue: r.bridge.learnerCue, modelChunks: [...r.bridge.modelChunks], ...(r.bridge.tool ? { tool: r.bridge.tool } : {}) }
+        : null,
       provisional: h?.status !== "supported_provisional",
       targetCheck: r.targetCheck.description,
       retainIf: "fresh independent target evidence after the bridge",

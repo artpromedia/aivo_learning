@@ -6,6 +6,7 @@
  * Every issue is returned; nothing short-circuits.
  */
 import {
+  bridgeToolIssues,
   BRIDGING_RELATION_KINDS,
   CROSS_DOMAIN_RELATION_KINDS,
   CROSS_DOMAIN_RELATION_SCHEMA,
@@ -35,6 +36,7 @@ export interface RelationIssue {
     | "reviewed_without_bridge"
     | "missing_target_check"
     | "invalid_source_requirement"
+    | "invalid_bridge_tool"
     | "prerequisite_cycle";
   message: string;
 }
@@ -103,6 +105,7 @@ export function validateRelationCatalogue(
         add("reviewed_without_bridge", "a reviewed bridging relation needs reviewed bridge copy");
       }
     }
+    if (r.bridge?.tool) for (const msg of bridgeToolIssues(r.bridge.tool)) add("invalid_bridge_tool", msg);
     if (!r.targetCheck?.description || !r.targetCheck?.scoring) add("missing_target_check", "every relation names its fresh target-side check");
     const req = r.applicability?.sourceRequirement;
     if (!req || !(req.minIndependentCorrect >= 1) || !(req.maxAgeDays > 0)) add("invalid_source_requirement", "source requirement needs ≥1 independent observation and a positive window");

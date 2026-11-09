@@ -131,6 +131,24 @@ const FIXTURE_RELATION: CrossDomainRelation = {
   },
 };
 
+/** Synthetic consent: the canonical ledger row that authorizes runtime personalization. */
+async function grantConsent(fam: Family) {
+  const { consents } = await import("@aivo/db");
+  await db.insert(consents).values({ tenantId: fam.tenantId, subjectId: fam.learnerId, consentType: "child_data_collection", granted: true, method: "FIXTURE", policyVersion: "FIXTURE" } as any);
+}
+
+/** FIXTURE per-step delivery records, as the client's support report writes them. */
+async function seedDeliveryEvents(fam: Family, sessionId: string, stepIds: string[], state: string) {
+  const { lessonShellEvents } = await import("@aivo/db");
+  for (const stepId of stepIds) {
+    await db.insert(lessonShellEvents).values({
+      lessonSessionId: sessionId, tenantId: fam.tenantId, learnerId: fam.learnerId, tutorSlug: "sage",
+      eventType: "support_delivery_reported", stepId, payload: { supportKey: "read_aloud", state, claim: true, stale: false },
+      clientEventId: `FIXTURE-${randomUUID()}`,
+    } as any);
+  }
+}
+
 /** FIXTURE source history: one completed Sage session in the persisted shape. */
 async function seedSageSession(fam: Family, opts: { readAloud: boolean; correct: boolean; n: number }): Promise<string> {
   const { lessonSessions } = await import("@aivo/db");
@@ -200,9 +218,12 @@ after(async () => {
 
 test("same math target, different reading evidence: construct-safe access support differs, the math lesson does not", { skip: SKIP }, async () => {
   const decoder = await seedFamily();
+  await grantConsent(decoder);
   await seedSageSession(decoder, { readAloud: false, correct: false, n: 3 }); // FIXTURE: decoding difficulty
-  await seedSageSession(decoder, { readAloud: true, correct: true, n: 3 }); // FIXTURE: strong when heard
+  const heard = await seedSageSession(decoder, { readAloud: true, correct: true, n: 3 }); // FIXTURE: strong when heard
+  await seedDeliveryEvents(decoder, heard, ["s0", "s1", "s2"], "presented");
   const fluent = await seedFamily();
+  await grantConsent(fluent);
   await seedSageSession(fluent, { readAloud: false, correct: true, n: 4 }); // FIXTURE: fluent reader
 
   const [a, b] = await Promise.all([prepare(decoder, "nova"), prepare(fluent, "nova")]);
@@ -236,6 +257,7 @@ test("FIXTURE strategy relation: bridge modeled before guided work, target trial
   setCrossDomainRelationsForTests([FIXTURE_RELATION]);
   try {
     const fam = await seedFamily();
+  await grantConsent(fam);
     await seedSageSession(fam, { readAloud: false, correct: true, n: 3 }); // FIXTURE: evidenced source skill
     const prep = await prepare(fam, "spark");
     assert.equal(prep.body.status, "ready", JSON.stringify(prep.body).slice(0, 300));
@@ -285,6 +307,7 @@ test("retracted source evidence removes the bridge", { skip: SKIP }, async () =>
   setCrossDomainRelationsForTests([FIXTURE_RELATION]);
   try {
     const fam = await seedFamily();
+  await grantConsent(fam);
     const src = await seedSageSession(fam, { readAloud: false, correct: true, n: 3 });
     const { learningCorrectionIncidents, evidenceAdjudications } = await import("@aivo/db");
     const [incident] = await db.insert(learningCorrectionIncidents).values({
@@ -312,6 +335,7 @@ test("gate OFF: no cross-domain plan, no bridge, no trial", { skip: SKIP }, asyn
   setCrossDomainRelationsForTests([FIXTURE_RELATION]);
   try {
     const fam = await seedFamily();
+  await grantConsent(fam);
     await seedSageSession(fam, { readAloud: false, correct: true, n: 3 });
     const prep = await prepare(fam, "spark");
     assert.equal(prep.body.status, "ready");

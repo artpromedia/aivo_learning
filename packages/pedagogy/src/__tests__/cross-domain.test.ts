@@ -106,6 +106,14 @@ describe("relation catalogue", () => {
     );
     expect(codes([{ ...base, target: { skillId: base.target.skillId, subject: "science" } }])).toContain("subject_mismatch");
   });
+  it("validates subject-specific bridge tools", () => {
+    const tool = (t: any) => codes([{ ...ELA_SCI, bridge: { ...ELA_SCI.bridge!, tool: t } }]);
+    expect(tool({ kind: "evidence_highlighter", instruction: "Tap the proof", explanation: "x", claim: "c", sentences: ["a", "b"], supportingIndexes: [0] })).toEqual([]);
+    expect(tool({ kind: "evidence_highlighter", instruction: "Tap", explanation: "x", claim: "c", sentences: ["a", "b"], supportingIndexes: [0, 1] })).toContain("invalid_bridge_tool");
+    expect(tool({ kind: "given_unknown_sorter", instruction: "Sort", explanation: "x", statements: [{ text: "a", role: "given" }, { text: "b", role: "extra" }] })).toContain("invalid_bridge_tool");
+    expect(tool({ kind: "observation_table", instruction: "Pick", explanation: "x", claim: "c", columns: ["Plant", "Height (cm)"], rows: [["A", "3"], ["B"]], supportingRowIndex: 0 })).toContain("invalid_bridge_tool");
+    expect(tool({ kind: "chat_box", instruction: "x", explanation: "y" })).toContain("invalid_bridge_tool");
+  });
   it("rejects a conceptual-prerequisite cycle across domains", () => {
     const a = reviewed(CROSS_DOMAIN_RELATIONS[0]!, {
       id: "FIXTURE-PRE-1",
@@ -141,7 +149,13 @@ describe("shared-capability projection", () => {
     expect(p.skills["ccss.ela.3.l.4a"]!.status).toBe("insufficient");
     expect(JSON.stringify(p)).not.toMatch(/visual learner|auditory learner|learning style|grade(Level|Equivalent)/i);
   });
-  it("corrected evidence is excluded (kept as an id) and changes the revision pin", () => {
+  it("an item whose delivery is unknown is skill evidence but never an access-facet observation", () => {
+    const p = projectSharedCapabilities(SCOPE, many(4, { deliveryKnown: false, result: "incorrect" }), NOW);
+    expect(p.access.decoding.status).toBe("not_assessed");
+    expect(p.access.oralComprehension.status).toBe("not_assessed");
+    expect(p.skills["ccss.ela.3.ri.1"]!.independentIncorrect).toBe(4);
+  });
+    it("corrected evidence is excluded (kept as an id) and changes the revision pin", () => {
     const ev = many(3, {});
     const before = projectSharedCapabilities(SCOPE, ev, NOW);
     const after = projectSharedCapabilities(SCOPE, ev.map((o, i) => (i === 0 ? { ...o, valid: false } : o)), NOW);

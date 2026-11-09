@@ -62,20 +62,28 @@ R = real routes on real Postgres (`services/learning-svc/tests/cross-domain-supp
 | Different studios share a strategy but stay distinct and resumable | The bridge is a teaching step inside the target's own lesson; studios unchanged | partial (no studio-level UI test) |
 | Gate off: nothing read, nothing changed | R | pass |
 
-## 4. Not done / owners
+## 4. Follow-up implemented (previously "not done")
 
-- **Reviewed relations.** None exist. Promoting a proposal needs a curriculum reviewer's decision record plus reviewed bridge copy. Owner: curriculum review.
-- **Reviewer workflow** (queue, lease, assignment, escalation) for relations and no-valid-bridge decisions: **not built**. Today a review is a code change that has to carry a real reviewer record, and the validator refuses one without it.
-- **Full-topic gate.** 0 of 4,485 skills reviewed: 5 are named by proposals, 4,480 not reviewed. `fullReady: false`. Nothing was fabricated to raise the count.
-- **Learner/adult controls** (decline a relation or support, correct a hypothesis). The planner takes them as inputs, but no stored control or UI feeds them yet.
-- **Consent.** "Permitted" currently means the tenant gate is on. A per-learner cross-domain data-use consent check isn't wired.
-- **Access facets are approximations.** They come from whether Sage sessions were served with `readAloudAuto`. There is no per-item delivery receipt, so this is session-level.
-- **Coordinated units / assignments / reports** through curriculum units and weekly plans: **not built**. Only the facet-receipt contract exists.
-- **Child-facing cue.** It is the reviewed bridge copy rendered as a normal teach card. No studio-specific bridge tool (e.g. opening a table aligned to the target variables) was built.
-- **Mobile**: no change. Bridge steps render as ordinary teach cards; the access flags already exist there.
-- **Live / representative-user validation** of any transfer: none.
+| Item | What now exists | Evidence |
+|---|---|---|
+| **Reviewer workflow** | Relations (`cross_domain_relation`) and per-skill no-valid-bridge decisions (`cross_domain_no_bridge`) are items in the existing qualified human review record (`learning_content_reviews`, digest-bound). Migration 0389 adds a **reviewer registry** (`content_reviewers`: qualifications, subjects, capacity) and a **leased queue** (`content_review_assignments`): one lease per item × required group (partial unique index); capacity-aware routing that also matches subject; 7-day leases; expiry returns the group to the queue and two expiries mark it **escalated**. If nobody qualified is available the queue says `no_qualified_reviewer`; it never guesses a pass. A review that would satisfy a group leased to someone else is refused unless the operator overrides with a reason (the other lease is then superseded). Recording a review completes the reviewer's lease. Subject groups count only approvals from a reviewer **registered for that subject**, and the two subject groups need **two different reviewers**. Routes: `POST/GET /api/learning/content-reviewers`, `GET /api/learning/content-reviews/queue`, `POST …/assignments`, `POST …/assignments/:id/release`. | R: `cross-domain-governance.integration.test.ts` case 4 |
+| **Relation servability** | At runtime a relation is `reviewed` only when the human review record matches its current digest (`effectiveRelations`), with re-review due a year after the latest approval. The code-level flag is never trusted, and an edit returns the relation to pending. | R: governance case 4 (unreviewed → reviewed → bridge served) |
+| **Learner/adult controls** | `cross_domain_support_controls` (revocable, never deleted; in the lifecycle inventory and learning-svc export/erase). Routes `GET/POST /api/learning/learners/:id/cross-domain[/controls[/:id/revoke]]` behind `requireLearnerRelationshipAccess`. A decline covers everything, one relation or one support. A learner may decline for themselves and withdraw only their own; authorized adults may do either. Every change is audited. Web: `CrossDomainControlsPanel` on the parent Learning Profile tab. | R: governance case 3; web: `CrossDomainControlsPanel.test.tsx` |
+| **Consent** | `crossDomainPermission`: the latest decision of each consent type that authorizes `runtime-personalization` (`child_data_collection`, `ai_personalization`). At least one must be an active grant and none may be declined or revoked. No record, expiry or a read error fails closed. Without permission no other-subject evidence is read at all. Permission is re-checked at completion, so a withdrawal mid-lesson stops that lesson's trial. | R: governance case 1 |
+| **Per-item delivery** | Source observations use the per-step `support_delivery_reported` events. Read-aloud that was only *available* has unknown delivery: it still counts as skill evidence but is kept out of the decoding/oral facets (`deliveryKnown: false`). | R: governance case 2; U: projection test |
+| **Coordinated units** | Built on E2 projects (no parallel store). Objectives carry their authority: teacher **assignment** objectives are the primary goals, listed first; **template** objectives are companions. `GET /api/learning/projects/:id/goal-report` produces one observation per artifact × objective: the newest review per criterion, criteria combined conservatively (met only if every assessed criterion is met). Not-eligible reviews are listed with reasons and never counted. A completed project still shows its unmet goals. `masteryWritten: false`. Web: `GoalReportCard` in the project workspace. | R: `lx-e2-projects-portfolio.integration.test.ts` (new case); web: `GoalReportCard.test.tsx` |
+| **Subject-specific bridge tools** | `bridge.tool` with three kinds: evidence highlighter (reading → science/history explanation), given/unknown sorter (reading → math word problem), observation table (target variables and units → science data). All are validated, ride on the bridge step as `bridgeTool`, and are rendered on web by `BridgeToolView` as unscored try-its with a reviewed model answer. Nothing is sent to the server. Other clients get a text fallback in the step's chunks. | U: pedagogy + lesson-shell; web: `BridgeToolView.test.tsx` |
+| **Live ledger** | `GET /api/learning/cross-domain/coverage` computes the full-topic ledger from the live review record (relations plus no-bridge decisions). | R: governance case 4 |
 
-## 5. Commands run (this environment, local Postgres 16)
+## 5. Still not done / owners
+
+- **Actual reviews.** No relation is reviewed and no no-bridge decision is recorded. That needs registered, qualified humans. Owner: curriculum review.
+- **Reviewer notifications.** The queue is pull-based (operator view + audit events). There is no email/push to external reviewers, and escalation is shown as a state but notifies nobody. Owner: comms integration.
+- **Bridge copy and tools for the three proposals.** None is authored, so even a reviewed proposal is not served (`bridge_copy_missing`). Owner: curriculum authoring.
+- **Mobile.** Bridge tools fall back to text; the controls panel and goal report are web-only.
+- **Live / representative-user validation** of any transfer: none (not possible in this environment).
+
+## 6. Commands run (this environment, local Postgres 16)
 
 | Command | Result |
 |---|---|
@@ -92,3 +100,16 @@ R = real routes on real Postgres (`services/learning-svc/tests/cross-domain-supp
 | learning-svc: all 61 prepare-path DB suites, incl. both new integration suites (real PG, gates off by default) | 307 / 307 passed, 0 failed, 0 skipped |
 | recommendation-svc: full `vitest run` (real PG) | 36 files · 267 passed |
 | `packages/db` `vitest run` | 31/32 files pass; `learning-migration-compatibility.integration` needs a Docker container runtime (absent here) and fails identically on the untouched baseline |
+
+### Follow-up run (governance, units, tools) — fresh, migrated Postgres 16 databases
+
+| Command | Result |
+|---|---|
+| learning-svc: the package's full test list (`tests/*.test.ts src/routes/__tests__/*.test.ts evals/__tests__/*.test.ts`) | 1206 / 1206 passed, 0 failed, 0 skipped |
+| recommendation-svc: full `vitest run` (own database) | 36 files · 267 passed |
+| apps/web: full `vitest run` | 969 files passed, 7 skipped (pre-existing) · 9757 tests passed, 21 skipped |
+| packages/pedagogy · packages/lesson-shell | 181 · 674 passed |
+| Typecheck: learning-svc, recommendation-svc, tutor-svc, web | clean |
+| Migration 0389: up → down (4 tables exported first) → up via the repo runner | pass |
+| `content-review:packet --check` · `cross-domain:coverage:check` · `k12:coverage:check` · `subject:coverage` · `adaptive:no-bypass` · `lesson:eval:test` · `db-certification check-manifest` | pass |
+
