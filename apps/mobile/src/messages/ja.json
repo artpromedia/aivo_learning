@@ -1341,7 +1341,17 @@
         },
         "cadence": {},
         "vigor": {},
-        "lingua": {},
+        "lingua": {
+          "practiceOnly": "これは学習練習であり、テストではありません。点数や習得度は記録されません。",
+          "plain": "シンプルな表示にする",
+          "simulation": "架空のシミュレーションです。誰にも送信されません。",
+          "unavailable": "音声、マイク録音、発音評価は利用できません。全文の書き起こしを常に表示します。",
+          "transcript": "全文の書き起こし",
+          "speaker": "話者",
+          "target": "学習する言語：スペイン語",
+          "support": "説明と支援：英語",
+          "evidence": "根拠"
+        },
         "compass": {},
         "nova": {
           "vennWorkspace": "ベン図のワークスペース",

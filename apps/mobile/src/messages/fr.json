@@ -1341,7 +1341,17 @@
         },
         "cadence": {},
         "vigor": {},
-        "lingua": {},
+        "lingua": {
+          "practiceOnly": "Ceci est un entraînement, pas un test. Aucun score ni niveau de maîtrise n’est enregistré.",
+          "plain": "Utiliser la version simple",
+          "simulation": "Simulation fictive uniquement. Rien n’est envoyé à qui que ce soit.",
+          "unavailable": "L’audio, l’enregistrement au microphone et l’évaluation de la prononciation ne sont pas disponibles. La transcription complète est toujours fournie.",
+          "transcript": "Transcription complète",
+          "speaker": "Locuteur",
+          "target": "Langue étudiée : espagnol",
+          "support": "Consignes et aide : anglais",
+          "evidence": "Élément de preuve"
+        },
         "compass": {},
         "nova": {
           "vennWorkspace": "Espace de diagramme de Venn",

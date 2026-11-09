@@ -1341,7 +1341,17 @@
         },
         "cadence": {},
         "vigor": {},
-        "lingua": {},
+        "lingua": {
+          "practiceOnly": "This is teaching practice, not a test. No score or mastery is recorded.",
+          "plain": "Use plain",
+          "simulation": "Fictional simulation only. Nothing is sent to anyone.",
+          "unavailable": "Audio, microphone recording and pronunciation scoring are not available. The full transcript is always provided.",
+          "transcript": "Full transcript",
+          "speaker": "Speaker",
+          "target": "Target language: Spanish",
+          "support": "Instruction and support: English",
+          "evidence": "Evidence"
+        },
         "compass": {},
         "nova": {
           "vennWorkspace": "Venn diagram workspace",

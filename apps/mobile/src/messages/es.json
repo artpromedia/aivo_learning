@@ -1341,7 +1341,17 @@
         },
         "cadence": {},
         "vigor": {},
-        "lingua": {},
+        "lingua": {
+          "practiceOnly": "Esta es una práctica de aprendizaje, no un examen. No se registran notas ni dominio.",
+          "plain": "Usar versión sencilla",
+          "simulation": "Solo es una simulación ficticia. No se envía nada a nadie.",
+          "unavailable": "No hay audio, grabación de micrófono ni evaluación de pronunciación. Siempre se ofrece la transcripción completa.",
+          "transcript": "Transcripción completa",
+          "speaker": "Hablante",
+          "target": "Idioma de aprendizaje: español",
+          "support": "Instrucciones y apoyo: inglés",
+          "evidence": "Evidencia"
+        },
         "compass": {},
         "nova": {
           "vennWorkspace": "Espacio de diagrama de Venn",

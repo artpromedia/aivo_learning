@@ -3962,7 +3962,17 @@
         },
         "cadence": {},
         "vigor": {},
-        "lingua": {},
+        "lingua": {
+          "practiceOnly": "이 활동은 학습 연습이며 시험이 아닙니다. 점수나 숙련도를 기록하지 않습니다.",
+          "plain": "기본 표현 사용",
+          "simulation": "가상 상황 연습입니다. 누구에게도 전송되지 않습니다.",
+          "unavailable": "오디오, 마이크 녹음 및 발음 평가는 제공되지 않습니다. 전체 대본은 항상 제공됩니다.",
+          "transcript": "전체 대본",
+          "speaker": "화자",
+          "target": "학습 언어: 스페인어",
+          "support": "설명과 도움: 영어",
+          "evidence": "근거"
+        },
         "compass": {},
         "nova": {}
         },

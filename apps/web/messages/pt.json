@@ -3962,7 +3962,17 @@
         },
         "cadence": {},
         "vigor": {},
-        "lingua": {},
+        "lingua": {
+          "practiceOnly": "Esta é uma prática de aprendizagem, não uma prova. Não são registrados pontos nem domínio.",
+          "plain": "Usar versão simples",
+          "simulation": "Apenas uma simulação fictícia. Nada é enviado a ninguém.",
+          "unavailable": "Áudio, gravação por microfone e avaliação de pronúncia não estão disponíveis. A transcrição completa é sempre fornecida.",
+          "transcript": "Transcrição completa",
+          "speaker": "Falante",
+          "target": "Idioma de aprendizagem: espanhol",
+          "support": "Instruções e apoio: inglês",
+          "evidence": "Evidência"
+        },
         "compass": {},
         "nova": {}
         },

@@ -1341,7 +1341,17 @@
         },
         "cadence": {},
         "vigor": {},
-        "lingua": {},
+        "lingua": {
+          "practiceOnly": "Dies ist eine Lernübung, kein Test. Es werden weder Punkte noch Lernbeherrschung erfasst.",
+          "plain": "Schlichte Darstellung",
+          "simulation": "Nur eine fiktive Simulation. Es wird nichts an andere gesendet.",
+          "unavailable": "Audio, Mikrofonaufnahmen und Aussprachebewertung sind nicht verfügbar. Das vollständige Transkript steht immer bereit.",
+          "transcript": "Vollständiges Transkript",
+          "speaker": "Sprechende Person",
+          "target": "Zielsprache: Spanisch",
+          "support": "Anleitung und Unterstützung: Englisch",
+          "evidence": "Beleg"
+        },
         "compass": {},
         "nova": {
           "vennWorkspace": "Arbeitsbereich für Venn-Diagramme",

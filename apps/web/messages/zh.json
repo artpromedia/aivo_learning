@@ -3962,7 +3962,17 @@
         },
         "cadence": {},
         "vigor": {},
-        "lingua": {},
+        "lingua": {
+          "practiceOnly": "这是学习练习，不是考试。不会记录分数或掌握程度。",
+          "plain": "使用简洁版本",
+          "simulation": "仅为虚构情境练习。不会向任何人发送内容。",
+          "unavailable": "不提供音频、麦克风录音或发音评分。始终提供完整文字稿。",
+          "transcript": "完整文字稿",
+          "speaker": "说话者",
+          "target": "目标语言：西班牙语",
+          "support": "说明与支持：英语",
+          "evidence": "依据"
+        },
         "compass": {},
         "nova": {}
         },
