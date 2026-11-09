@@ -1067,6 +1067,11 @@
         "pixel": {},
         "forge": {},
         "muse": {
+              "drawingStudio": "Zeichenphasen",
+              "paintingStudio": "Malversuche",
+              "collageStudio": "Collagefläche",
+              "printingStudio": "Druckwerkstatt",
+              "screenPlan": "Dieser unbewertete Bildschirmplan belegt keine praktische Werkzeugbeherrschung.",
           "plainVersion": "Neutrale Formen verwenden",
           "themedVersion": "Mein Thema verwenden",
           "canvasLabel": "Kompositionsraster mit zehn mal zehn Feldern",

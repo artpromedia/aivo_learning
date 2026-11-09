@@ -1067,6 +1067,11 @@
         "pixel": {},
         "forge": {},
         "muse": {
+              "drawingStudio": "Etapas do desenho",
+              "paintingStudio": "Ensaios de pintura",
+              "collageStudio": "Base de colagem",
+              "printingStudio": "Bancada de gravura",
+              "screenPlan": "Este plano na tela não recebe nota nem comprova o domínio físico das ferramentas.",
           "plainVersion": "Usar formas neutras",
           "themedVersion": "Usar meu tema",
           "canvasLabel": "Grade de composição de dez por dez",

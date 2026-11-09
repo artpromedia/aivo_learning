@@ -1067,6 +1067,11 @@
         "pixel": {},
         "forge": {},
         "muse": {
+              "drawingStudio": "चित्रांकन के चरण",
+              "paintingStudio": "रंग लगाने के प्रयोग",
+              "collageStudio": "कोलाज पटल",
+              "printingStudio": "छपाई की मेज़",
+              "screenPlan": "यह स्क्रीन पर बिना अंक वाली योजना है, औज़ारों पर वास्तविक नियंत्रण का प्रमाण नहीं।",
           "plainVersion": "सादे आकार इस्तेमाल करें",
           "themedVersion": "मेरी थीम इस्तेमाल करें",
           "canvasLabel": "दस गुणा दस की रचना ग्रिड",

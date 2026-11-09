@@ -3671,6 +3671,11 @@
         "pixel": {},
         "forge": {},
         "muse": {
+              "drawingStudio": "绘画步骤",
+              "paintingStudio": "颜料试验",
+              "collageStudio": "拼贴画板",
+              "printingStudio": "版画工作台",
+              "screenPlan": "这是不计分的屏幕创作计划，不能证明实际操作工具的能力。",
           "plainVersion": "使用基本形状",
           "themedVersion": "使用我的主题",
           "canvasLabel": "十行十列的构图网格",

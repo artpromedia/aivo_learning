@@ -3671,6 +3671,11 @@
         "pixel": {},
         "forge": {},
         "muse": {
+              "drawingStudio": "소묘 단계",
+              "paintingStudio": "물감 시험",
+              "collageStudio": "콜라주 판",
+              "printingStudio": "판화 작업대",
+              "screenPlan": "이 화면 계획은 채점하지 않으며 실제 도구 조작 능력을 증명하지 않습니다.",
           "plainVersion": "기본 도형 사용",
           "themedVersion": "내 주제 사용",
           "canvasLabel": "가로세로 열 칸의 구도 격자",

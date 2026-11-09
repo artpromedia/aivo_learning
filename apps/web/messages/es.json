@@ -3671,6 +3671,11 @@
         "pixel": {},
         "forge": {},
         "muse": {
+              "drawingStudio": "Etapas del dibujo",
+              "paintingStudio": "Pruebas de pintura",
+              "collageStudio": "Tablero de collage",
+              "printingStudio": "Mesa de estampación",
+              "screenPlan": "Este plan en pantalla no se califica ni demuestra el manejo físico de herramientas.",
           "plainVersion": "Usar formas neutras",
           "themedVersion": "Usar mi tema",
           "canvasLabel": "Cuadrícula de composición de diez por diez",

@@ -46,3 +46,40 @@ for (const focus of ["idea_variation", "simultaneous_contrast"] as const) it(`${
   expect(getByText(focus === "idea_variation" ? "Draft two: Cat above Shed" : "Red on Blue")).toBeTruthy();
   if (focus === "idea_variation") expect(getAllByTestId("muse-plan")).toHaveLength(3);
 });
+
+for (const [kind, focus, studio] of [
+  ["drawing_stages", "line_weight", "drawing"],
+  ["paint_layers", "watercolor_effects", "painting"],
+  ["collage_board", "repair", "collage"],
+  ["print_matrix", "two_attribute_repeat", "printing"],
+] as const) it(kind + ": renders source evidence and completes unscored guided creation", () => {
+  const segment = generateMuseSegment({ kind, focus, scenario: "harbor", gradeBand: "35" }, { segmentId: "native-batch-two-" + kind })!;
+  const m = segment.model as unknown as DisplayModel, onDone = jest.fn();
+  expect(getTeachingStudioForKind(kind)).toBe(MuseStudioNative);
+  const { getByTestId, queryByTestId, getByText } = render(<MuseStudioNative segment={segment} tutorName="Muse" tutorColor="#805ad5" interestSlug={null} large={false} awaitingNext={false} onDone={onDone} />);
+  expect(getByTestId("muse-" + studio)).toBeTruthy();
+  for (let i = 1; i < m.beats.length; i++) fireEvent.press(getByTestId("teaching-next"));
+  expect(getByText(m.beats.at(-1)!.caption)).toBeTruthy();
+  fireEvent.press(getByTestId("teaching-your-turn"));
+  expect(queryByTestId("muse-facts")).toBeNull();
+  expect(within(getByTestId("muse-" + studio)).queryByText(m.guided.choices[m.guided.correct]!.label)).toBeNull();
+  const wrong = (m.guided.correct + 1) % 3;
+  fireEvent.press(getByTestId("teaching-choice-" + wrong));
+  expect(getByText(m.guided.choices[wrong]!.feedback!, { exact: false })).toBeTruthy();
+  fireEvent.press(getByTestId("teaching-choice-" + m.guided.correct)); fireEvent.press(getByTestId("teaching-guided-next"));
+  fireEvent.press(getByTestId("teaching-claim-no")); fireEvent.press(getByTestId("teaching-reteach"));
+  for (let i = 1; i < m.misconception.reteach.length; i++) fireEvent.press(getByTestId("teaching-next"));
+  fireEvent.press(getByTestId("teaching-your-turn"));
+  fireEvent.press(getByTestId("teaching-choice-" + m.misconception.fresh.correct)); fireEvent.press(getByTestId("teaching-guided-next"));
+  fireEvent.press(getByTestId("muse-create-first")); fireEvent.press(getByTestId("muse-save")); fireEvent.press(getByTestId("muse-create-next"));
+  expect(onDone).not.toHaveBeenCalled(); fireEvent.press(getByTestId("teaching-done")); expect(onDone).toHaveBeenCalledTimes(1);
+});
+
+it("keeps process notes without announcing or rendering an empty image", () => {
+  const segment = generateMuseSegment({ kind: "paint_layers", focus: "acrylic_stages", scenario: "garden", gradeBand: "35" }, { segmentId: "native-notes-only" })!;
+  const state = (segment.model as unknown as DisplayModel).guided.state;
+  if (!("studio" in state)) throw new Error("Expected a workshop state");
+  const { getAllByTestId, getByText } = render(<MuseStateView state={state} focus="acrylic_stages" task large={false} />);
+  expect(getByText("Recorded process")).toBeTruthy();
+  expect(getAllByTestId("muse-workshop-panel")).toHaveLength(state.visual.filter(p => p.marks.length > 0).length);
+});

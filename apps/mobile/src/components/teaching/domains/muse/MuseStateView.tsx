@@ -1,4 +1,5 @@
 import * as React from "react";
+import { MuseWorkshopView, type WorkshopState } from "./MuseWorkshopView";
 import { StyleSheet, Text, View } from "react-native";
 import Svg, { Circle, Ellipse, Line, Path, Rect, Text as SvgText } from "react-native-svg";
 import { useTranslations } from "@mobile/i18n";
@@ -9,7 +10,7 @@ export interface CompositionState {
   derived: { front: string[]; overlaps: string[]; leftWeight: number; rightWeight: number; balance: string; focal: string; positive: number; negative: number; symmetry: boolean };
 }
 export interface ColorState { title: string; wheel: string[]; samples?: number[]; assignments?: { part: string; hue: string }[]; palette?: string[]; comparison?: { first: string; second: string; backgroundA: string; backgroundB: string }; first: string; second: string; baseValue: number; addition: string; light: string; steps: number; derived: { mixture: string; complement: string; temperature: string; values: number[]; contrast: number; shadow: string; adjustment: string } }
-export type MuseState = CompositionState | ColorState;
+export type MuseState = CompositionState | ColorState | WorkshopState;
 interface Task { id: string; prompt: string; state: MuseState; ask: string; choices: { label: string; feedback?: string }[]; correct: number; hints: string[]; right: string }
 interface Beat { id: string; state: MuseState; caption: string; why?: string }
 export interface DisplayModel {
@@ -21,6 +22,7 @@ export interface DisplayModel {
 export function MuseStateView({ state, focus, task = false, large }: { state: MuseState; focus?: string; task?: boolean; large: boolean }) {
   const s = useTranslations("learner.lesson.teaching.domains.muse"), body = [styles.body, large && styles.large];
   const paint = (h: string, value = 4.5) => `hsl(${[0, 15, 30, 45, 60, 90, 120, 165, 240, 260, 280, 320]["wheel" in state ? state.wheel.indexOf(h) : 0] ?? 0}, 70%, ${value * 10}%)`;
+  if ("studio" in state) return <MuseWorkshopView state={state} large={large} />;
   if ("shapes" in state && state.plans) return <View style={styles.wrap} testID="muse-canvas">
     <Text style={body} accessibilityRole="header">{state.title}</Text>
     <View style={styles.row}>{state.plans.map(p => <View key={p.label} style={{ width: 140 }} testID="muse-plan">

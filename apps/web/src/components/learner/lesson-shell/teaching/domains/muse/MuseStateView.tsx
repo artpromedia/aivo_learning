@@ -1,4 +1,5 @@
 import * as React from "react";
+import { MuseWorkshopView, type WorkshopState } from "./MuseWorkshopView";
 import { useTranslations } from "next-intl";
 
 export interface CompositionState {
@@ -6,7 +7,7 @@ export interface CompositionState {
   derived: { front: string[]; overlaps: string[]; leftWeight: number; rightWeight: number; balance: string; focal: string; positive: number; negative: number; symmetry: boolean };
 }
 export interface ColorState { title: string; wheel: string[]; samples?: number[]; assignments?: { part: string; hue: string }[]; palette?: string[]; comparison?: { first: string; second: string; backgroundA: string; backgroundB: string }; first: string; second: string; baseValue: number; addition: string; light: string; steps: number; derived: { mixture: string; complement: string; temperature: string; values: number[]; contrast: number; shadow: string; adjustment: string } }
-export type MuseState = CompositionState | ColorState;
+export type MuseState = CompositionState | ColorState | WorkshopState;
 interface Task { id: string; prompt: string; state: MuseState; ask: string; choices: { label: string; feedback?: string }[]; correct: number; hints: string[]; right: string }
 interface Beat { id: string; state: MuseState; caption: string; why?: string }
 export interface DisplayModel {
@@ -20,6 +21,7 @@ export function MuseStateView({ state, focus, task = false }: { state: MuseState
   const s = useTranslations("learner.lesson.teaching.domains.muse");
   const gridId = React.useId();
   const paint = (h: string, value = 4.5) => `hsl(${[0, 15, 30, 45, 60, 90, 120, 165, 240, 260, 280, 320]["wheel" in state ? state.wheel.indexOf(h) : 0] ?? 0} 70% ${value * 10}%)`;
+  if ("studio" in state) return <MuseWorkshopView state={state} />;
   if ("shapes" in state && state.plans) return <figure className="min-w-0 space-y-2 rounded-xl border-2 border-current p-3" data-testid="muse-canvas">
     <figcaption className="font-bold">{state.title}</figcaption>
     <div className="flex flex-wrap gap-3">{state.plans.map(p => <div key={p.label} className="w-36" data-testid="muse-plan">

@@ -3671,6 +3671,11 @@
         "pixel": {},
         "forge": {},
         "muse": {
+              "drawingStudio": "مراحل الرسم",
+              "paintingStudio": "تجارب التلوين",
+              "collageStudio": "لوحة الكولاج",
+              "printingStudio": "منضدة الطباعة",
+              "screenPlan": "هذه خطة على الشاشة بلا درجات، وليست دليلاً على التحكم الفعلي بالأدوات.",
           "plainVersion": "استخدام أشكال محايدة",
           "themedVersion": "استخدام موضوعي",
           "canvasLabel": "شبكة تكوين من عشرة في عشرة",

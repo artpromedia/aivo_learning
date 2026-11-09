@@ -2,6 +2,11 @@ export * from "./muse-registration.js";
 import { registerMuseAttach } from "./muse-registration.js";
 import { generateCompositionModel, COMPOSITION_FOCUSES, COMPOSITION_SCENARIOS } from "./muse-composition.js";
 import { generateColorModel, COLOR_FOCUSES, COLOR_SCENARIOS } from "./muse-color.js";
+import { generateDrawingModel, DRAWING_FOCUSES } from "./muse-drawing.js";
+import { generatePaintModel, PAINT_FOCUSES } from "./muse-painting.js";
+import { generateCollageModel, COLLAGE_FOCUSES } from "./muse-collage.js";
+import { generatePrintModel, PRINT_FOCUSES } from "./muse-print.js";
+import { MUSE_SCENES } from "./muse-scenes.js";
 import { resolveMuseTopic, type MuseTopicRow } from "./muse-topic-map.js";
 import { normalizeMuseAnswerToken, museScoredAnswerTokens } from "./muse-copy.js";
 import type { MuseSpec, MuseKind } from "./muse-schema.js";
@@ -12,21 +17,22 @@ export interface MuseBoundSpec extends MuseSpec { kind: MuseKind }
 export function structuredMuseSpec(lesson: Lesson): MuseBoundSpec | null {
   for (const step of lesson.steps) {
     const value = (step as unknown as { museSpec?: MuseBoundSpec }).museSpec;
-    if (value && ["composition_canvas", "color_lab"].includes(value.kind) && ["prek2", "35", "68", "912"].includes(value.gradeBand)) return value;
+    if (value && ["composition_canvas", "color_lab", "drawing_stages", "paint_layers", "collage_board", "print_matrix"].includes(value.kind) && ["prek2", "35", "68", "912"].includes(value.gradeBand)) return value;
   }
   return null;
 }
 export function generateMuseSegment(row: MuseTopicRow | MuseBoundSpec, options: { segmentId: string; avoid?: ReadonlySet<string> }): TeachingSegment | null {
   if ("status" in row && row.status !== "mapped") return null;
   const spec = "status" in row ? row.spec : row;
-  if (!["composition_canvas", "color_lab"].includes(row.kind)) return null;
-  const focuses: readonly string[] = row.kind === "composition_canvas" ? COMPOSITION_FOCUSES : COLOR_FOCUSES;
-  const scenarios: readonly string[] = row.kind === "composition_canvas" ? COMPOSITION_SCENARIOS : COLOR_SCENARIOS;
+  if (!["composition_canvas", "color_lab", "drawing_stages", "paint_layers", "collage_board", "print_matrix"].includes(row.kind)) return null;
+  const focuses: readonly string[] = row.kind === "composition_canvas" ? COMPOSITION_FOCUSES : row.kind === "color_lab" ? COLOR_FOCUSES : row.kind === "drawing_stages" ? DRAWING_FOCUSES : row.kind === "paint_layers" ? PAINT_FOCUSES : row.kind === "collage_board" ? COLLAGE_FOCUSES : PRINT_FOCUSES;
+  const scenarios: readonly string[] = row.kind === "composition_canvas" ? COMPOSITION_SCENARIOS : row.kind === "color_lab" ? COLOR_SCENARIOS : MUSE_SCENES;
   if (!focuses.includes(spec.focus) || !scenarios.includes(spec.scenario)) return null;
   const avoid = new Set([...(options.avoid ?? [])].map(normalizeMuseAnswerToken));
   for (const scenario of [spec.scenario, ...scenarios.filter(s => s !== spec.scenario)]) for (const variant of [0, 1, 2]) {
     try {
-      const model = row.kind === "composition_canvas" ? generateCompositionModel({ ...spec, scenario }, options.segmentId, variant) : generateColorModel({ ...spec, scenario }, options.segmentId, variant);
+      const generate = row.kind === "composition_canvas" ? generateCompositionModel : row.kind === "color_lab" ? generateColorModel : row.kind === "drawing_stages" ? generateDrawingModel : row.kind === "paint_layers" ? generatePaintModel : row.kind === "collage_board" ? generateCollageModel : generatePrintModel;
+      const model = generate({ ...spec, scenario }, options.segmentId, variant);
       const answers = [model.guided, model.misconception.fresh].map(t => t.choices[t.correct]!.label);
       const collect = (value: unknown): void => {
         if (typeof value === "string" || typeof value === "number") answers.push(String(value));

@@ -77,3 +77,63 @@ for (const focus of ["idea_variation", "analogous", "simultaneous_contrast", "va
   if (focus === "value_scale") expect(host.textContent).toContain("13579");
   if (focus === "monochrome") { expect(host.textContent).toContain("13579"); expect(host.textContent).toContain("Red"); }
 });
+
+for (const [kind, focus, studio] of [
+  ["drawing_stages", "line_weight", "drawing"],
+  ["paint_layers", "watercolor_effects", "painting"],
+  ["collage_board", "repair", "collage"],
+  ["print_matrix", "two_attribute_repeat", "printing"],
+] as const) it(kind + ": renders source evidence, guides recovery and saves a complete unscored plan", () => {
+  const segment = generateMuseSegment({ kind, focus, scenario: "garden", gradeBand: "35" }, { segmentId: "batch-two-" + kind })!;
+  const m = segment.model as unknown as DisplayModel, onDone = vi.fn();
+  expect(getTeachingStudioForKind(kind)).toBe(MuseStudio);
+  host = document.createElement("div"); document.body.append(host); root = createRoot(host);
+  act(() => root.render(<MuseStudio segment={segment} tutor={getTutorShell("muse")!} interestSlug={null} largeText={false} reducedMotion awaitingNext={false} onDone={onDone} />));
+  expect(q("muse-" + studio)).toBeTruthy();
+  const pictures = () => [...q("muse-" + studio).querySelectorAll("svg")].map(svg => svg.outerHTML).join("");
+  const firstPicture = pictures();
+  for (let i = 1; i < m.beats.length; i++) click("teaching-next");
+  expect(pictures()).not.toBe(firstPicture);
+  click("teaching-your-turn");
+  expect(q("muse-facts")).toBeNull();
+  expect(q("muse-" + studio).textContent).not.toContain(m.guided.choices[m.guided.correct]!.label);
+  const wrong = (m.guided.correct + 1) % 3;
+  click("teaching-choice-" + wrong);
+  expect(host.textContent).toContain(m.guided.choices[wrong]!.feedback);
+  click("teaching-choice-" + m.guided.correct); click("teaching-guided-next");
+  click("teaching-claim-no"); click("teaching-reteach");
+  for (let i = 1; i < m.misconception.reteach.length; i++) click("teaching-next");
+  click("teaching-your-turn");
+  click("teaching-choice-" + m.misconception.fresh.correct); click("teaching-guided-next");
+  click("muse-create-first"); click("muse-save");
+  const artifact = JSON.parse(window.sessionStorage.getItem("muse-artifact/" + segment.segmentId)!);
+  expect(artifact.state).toEqual(m.create.options[0]!.state);
+  expect(artifact).not.toHaveProperty("score");
+  expect(artifact).not.toHaveProperty("mastery");
+  if (kind === "collage_board") expect(artifact.state.data.pieces.every((p: { source: string }) => p.source.length > 0)).toBe(true);
+  click("muse-create-next"); click("teaching-done");
+  expect(onDone).toHaveBeenCalledOnce();
+});
+it("keeps a new studio artifact unsaved when local storage is unavailable, then allows a retry", () => {
+  const segment = generateMuseSegment({ kind: "collage_board", focus: "repair", scenario: "harbor", gradeBand: "prek2" }, { segmentId: "storage-failure" })!;
+  const m = segment.model as unknown as DisplayModel;
+  host = document.createElement("div"); document.body.append(host); root = createRoot(host);
+  act(() => root.render(<MuseStudio segment={segment} tutor={getTutorShell("muse")!} interestSlug={null} largeText={false} reducedMotion awaitingNext={false} onDone={() => {}} />));
+  click("teaching-skip"); click("teaching-choice-" + m.guided.correct); click("teaching-guided-next");
+  click("teaching-claim-no"); click("teaching-reteach"); click("teaching-next"); click("teaching-your-turn");
+  click("teaching-choice-" + m.misconception.fresh.correct); click("teaching-guided-next"); click("muse-create-first");
+  const storage = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("Storage unavailable"); });
+  click("muse-save"); expect(q("muse-create-next").disabled).toBe(true);
+  storage.mockRestore(); click("muse-save"); expect(q("muse-create-next").disabled).toBe(false);
+});
+
+it("renders a notes-only process panel without an empty SVG", () => {
+  const segment = generateMuseSegment({ kind: "paint_layers", focus: "acrylic_stages", scenario: "garden", gradeBand: "35" }, { segmentId: "notes-only" })!;
+  const state = (segment.model as unknown as DisplayModel).guided.state;
+  if (!("studio" in state)) throw new Error("Expected a workshop state");
+  host = document.createElement("div"); document.body.append(host); root = createRoot(host);
+  act(() => root.render(<MuseStateView state={state} focus="acrylic_stages" task />));
+  expect(host.textContent).toContain("Recorded process");
+  expect(host.querySelectorAll('[data-testid="muse-workshop-panel"]').length).toBe(state.visual.filter(p => p.marks.length > 0).length);
+  expect(host.textContent).toContain("underlayer is allowed to dry");
+});

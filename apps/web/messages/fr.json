@@ -3671,6 +3671,11 @@
           "pixel": {},
           "forge": {},
           "muse": {
+              "drawingStudio": "Étapes du dessin",
+              "paintingStudio": "Essais de peinture",
+              "collageStudio": "Support de collage",
+              "printingStudio": "Atelier de gravure",
+              "screenPlan": "Ce plan à l’écran n’est pas noté et ne prouve pas la maîtrise physique des outils.",
             "plainVersion": "Utiliser des formes neutres",
             "themedVersion": "Utiliser mon thème",
             "canvasLabel": "Grille de composition de dix sur dix",
