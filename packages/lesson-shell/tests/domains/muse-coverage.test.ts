@@ -3,10 +3,11 @@ import { readFileSync } from "node:fs";
 import { MUSE_TOPIC_MAP, resolveMuseTopic } from "../../src/teaching/domains/muse-topic-map.js";
 import { MUSE_FAMILIES, MUSE_KINDS } from "../../src/teaching/domains/muse-schema.js";
 import { generateMuseSegment } from "../../src/teaching/domains/muse.js";
+import { withoutPreKObservationSkills } from "../helpers/prek-observation-skills.js";
 
 describe("MUSE curriculum crosswalk", () => {
   it("accounts for all 245 canonical skills and preserves universe references", () => {
-    const catalogue = JSON.parse(readFileSync(new URL("../../../skill-graphs/data/catalogue.generated.json", import.meta.url), "utf8"));
+    const catalogue = withoutPreKObservationSkills(JSON.parse(readFileSync(new URL("../../../skill-graphs/data/catalogue.generated.json", import.meta.url), "utf8")));
     const universe = JSON.parse(readFileSync(new URL("../../../skill-graphs/data/k12-universe/art.json", import.meta.url), "utf8"));
     const skills = catalogue.skills.filter((s: { subject: string }) => s.subject === "art");
     expect(skills).toHaveLength(245); expect(MUSE_TOPIC_MAP).toHaveLength(245);

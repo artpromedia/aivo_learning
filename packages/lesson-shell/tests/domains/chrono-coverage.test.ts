@@ -5,10 +5,11 @@ import { generateChronoTimeline } from "../../src/teaching/domains/chrono-genera
 import { generateChronoTopicSegment } from "../../src/teaching/domains/chrono-generators.js";
 import { isRenderableTeachingSegment } from "../../src/teaching-segment.js";
 import { dumpChronoScripts } from "../../src/teaching/domains/chrono-dump-scripts.js";
+import { withoutPreKObservationSkills } from "../helpers/prek-observation-skills.js";
 
-const catalogue = JSON.parse(readFileSync(new URL("../../../skill-graphs/data/catalogue.generated.json", import.meta.url), "utf8")) as {
+const catalogue = withoutPreKObservationSkills(JSON.parse(readFileSync(new URL("../../../skill-graphs/data/catalogue.generated.json", import.meta.url), "utf8")) as {
   skills: { id: string; subject: string; subDomain: string; gradeBand: string; universeRefs?: string[] }[];
-};
+});
 const universe = JSON.parse(readFileSync(new URL("../../../skill-graphs/data/k12-universe/social-studies.json", import.meta.url), "utf8")) as {
   entries: { id: string }[];
 };

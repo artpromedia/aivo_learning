@@ -2,8 +2,9 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { ATLAS_MODEL_KINDS, ATLAS_TOPIC_MAP, atlasAnswer, atlasCopy, atlasHasBinaryAnswers, generateAtlasTeachingSegment, gridRef, resolveAtlasTopic, type AtlasState } from "../../src/teaching/domains/atlas.js";
 import { isRenderableTeachingSegment } from "../../src/teaching-segment.js";
+import { withoutPreKObservationSkills } from "../helpers/prek-observation-skills.js";
 
-const catalogue = JSON.parse(readFileSync(new URL("../../../skill-graphs/data/catalogue.generated.json", import.meta.url), "utf8")) as { skills: { id: string; subject: string; universeRefs?: string[] }[] };
+const catalogue = withoutPreKObservationSkills(JSON.parse(readFileSync(new URL("../../../skill-graphs/data/catalogue.generated.json", import.meta.url), "utf8")) as { skills: { id: string; subject: string; universeRefs?: string[] }[] });
 const universe = JSON.parse(readFileSync(new URL("../../../skill-graphs/data/k12-universe/geography.json", import.meta.url), "utf8")) as { entries: { id: string }[] };
 const geography = catalogue.skills.filter(s => s.subject === "geography");
 

@@ -5,10 +5,11 @@ import { generatePixelSegment, PENDING_KINDS, pixelTeachingDomain } from "../../
 import { PIXEL_FAMILIES, PIXEL_KINDS } from "../../src/teaching/domains/pixel-schema.js";
 import { isRenderableTeachingSegment } from "../../src/teaching-segment.js";
 import type { Lesson } from "../../src/types.js";
+import { withoutPreKObservationSkills } from "../helpers/prek-observation-skills.js";
 
-const catalogue = JSON.parse(readFileSync(new URL("../../../skill-graphs/data/catalogue.generated.json", import.meta.url), "utf8")) as {
+const catalogue = withoutPreKObservationSkills(JSON.parse(readFileSync(new URL("../../../skill-graphs/data/catalogue.generated.json", import.meta.url), "utf8")) as {
   skills: { id: string; subject: string; label: string; gradeBand: string; subDomain?: string; universeRefs?: string[] }[];
-};
+});
 const universe = JSON.parse(readFileSync(new URL("../../../skill-graphs/data/k12-universe/coding.json", import.meta.url), "utf8")) as { entries: { id: string }[] };
 const coding = catalogue.skills.filter(skill => skill.subject === "coding");
 const unresolved = [

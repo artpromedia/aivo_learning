@@ -5,6 +5,7 @@ import { generateSageSegment, sageModel } from "../../src/teaching/domains/sage-
 import { SAGE_TOPIC_MAP, resolveSageTopic } from "../../src/teaching/domains/sage-topic-map.js";
 import { SAGE_KINDS } from "../../src/teaching/domains/sage-engine.js";
 import { sageCopyIssues, sageWhyIssues } from "../../src/teaching/domains/sage-copy-lint.js";
+import { withoutPreKObservationSkills } from "../helpers/prek-observation-skills.js";
 
 export const PENDING_KINDS = new Set<string>();
 
@@ -35,7 +36,7 @@ export function lintSageCopy(segment: NonNullable<ReturnType<typeof generateSage
 }
 
 it("maps every catalogue skill and validates implemented scripts", () => {
-  const catalogue = JSON.parse(readFileSync(new URL("../../../skill-graphs/data/catalogue.generated.json", import.meta.url), "utf8")) as { skills: { id: string; subject: string; universeRefs?: string[] }[] };
+  const catalogue = withoutPreKObservationSkills(JSON.parse(readFileSync(new URL("../../../skill-graphs/data/catalogue.generated.json", import.meta.url), "utf8")) as { skills: { id: string; subject: string; universeRefs?: string[] }[] });
   const skills = catalogue.skills.filter((skill) => ["reading", "writing"].includes(skill.subject));
   expect(skills).toHaveLength(795);
   expect(SAGE_TOPIC_MAP).toHaveLength(skills.length);

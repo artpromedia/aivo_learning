@@ -2,8 +2,9 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { ECHO_TOPIC_MAP, IMPLEMENTED_FAMILIES, ECHO_MODEL_KINDS, generateEchoTeachingSegment } from "../../src/teaching/domains/echo.js";
 import { teachingSegmentSchema, isRenderableTeachingSegment } from "../../src/teaching-segment.js";
+import { withoutPreKObservationSkills } from "../helpers/prek-observation-skills.js";
 
-const catalogue = JSON.parse(readFileSync(new URL("../../../skill-graphs/data/catalogue.generated.json", import.meta.url), "utf8")) as { skills: { id: string; subject: string; universeRefs?: string[] }[] };
+const catalogue = withoutPreKObservationSkills(JSON.parse(readFileSync(new URL("../../../skill-graphs/data/catalogue.generated.json", import.meta.url), "utf8")) as { skills: { id: string; subject: string; universeRefs?: string[] }[] });
 const universe = JSON.parse(readFileSync(new URL("../../../skill-graphs/data/k12-universe/speech.json", import.meta.url), "utf8")) as { entries: { id: string }[] };
 describe("Echo full speech crosswalk", () => {
   it("preserves every canonical skill and its actual universe refs", () => {

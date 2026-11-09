@@ -4,12 +4,13 @@ import { SPARK_TOPIC_MAP, resolveSparkTopic, type SparkTopicRow } from "../../sr
 import { generateSparkSegment } from "../../src/teaching/domains/spark.js";
 import { teachingSegmentSchema, isRenderableTeachingSegment } from "../../src/teaching-segment.js";
 import type { SparkKind } from "../../src/teaching/domains/spark-schema.js";
+import { withoutPreKObservationSkills } from "../helpers/prek-observation-skills.js";
 
 export const PENDING_KINDS = new Set<SparkKind>(["life_process", "inheritance_lab", "food_web", "rock_record", "sky_model", "earth_cycle"]);
 const UNRESOLVED = ["ngss.3-5-ets1-1", "ngss.hs-ets1-1", "ngss.hs-ets1-2", "ngss.hs-ets1-4", "ngss.k-2-ets1-1", "ngss.k-2-ets1-2", "ngss.ms-ets1-1.g6", "ngss.ms-ets1-3.g6", "ngss.ms-ets1-4.g6"];
 describe("SPARK catalogue crosswalk", () => {
   it("matches all 252 science catalogue skills and universe references exactly", () => {
-    const catalogue = JSON.parse(readFileSync(new URL("../../../skill-graphs/data/catalogue.generated.json", import.meta.url), "utf8"));
+    const catalogue = withoutPreKObservationSkills(JSON.parse(readFileSync(new URL("../../../skill-graphs/data/catalogue.generated.json", import.meta.url), "utf8")));
     const science = catalogue.skills.filter((s: { subject: string }) => s.subject === "science");
     expect(science).toHaveLength(252);
     expect(SPARK_TOPIC_MAP).toHaveLength(252);

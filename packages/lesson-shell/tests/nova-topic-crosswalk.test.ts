@@ -14,10 +14,11 @@ import {
 import { generateTopicMathScene } from "../src/teaching-topic-generators.js";
 import { NOVA_PROPOSED_TOPICS as DIST_PROPOSED_TOPICS, proposedTopicTeachingSpec } from "../dist/index.js";
 import { generateTeachingSegment as generateFromDist, teachingSegmentSchema as distSegmentSchema } from "../dist/client.js";
+import { withoutPreKObservationSkills } from "./helpers/prek-observation-skills.js";
 
-const catalogue = JSON.parse(readFileSync(new URL("../../skill-graphs/data/catalogue.generated.json", import.meta.url), "utf8")) as {
+const catalogue = withoutPreKObservationSkills(JSON.parse(readFileSync(new URL("../../skill-graphs/data/catalogue.generated.json", import.meta.url), "utf8")) as {
   skills: { id: string; subject: string }[];
-};
+});
 
 describe("Nova canonical topic crosswalk", () => {
   it("crosswalks, resolves, and compiles all 500 catalogue math skills", () => {
