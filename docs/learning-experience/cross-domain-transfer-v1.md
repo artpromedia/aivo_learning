@@ -42,7 +42,7 @@ master template is not touched.
   - Refuses trials whose source evidence was retracted.
   - Never resurrects a superseded hypothesis from a late redelivery.
   - Monitor agent annotations skip transfer hypotheses.
-- **Rollout gate** `AIVO_FEATURE_CROSS_DOMAIN_SUPPORT`, per tenant, default **OFF**; also added to the configmap.
+- **Rollout gate** `AIVO_FEATURE_CROSS_DOMAIN_SUPPORT`, per tenant, default **ON** since 2026-11-09 (product owner's decision; it was OFF before). It still serves only relations whose human review matches their current digest, and only for learners with personalization consent and no decline. A tenant opts out with `"false"`; `AIVO_KILL_CROSS_DOMAIN_SUPPORT` turns it off everywhere. The configmap now sets `"true"`.
 - **Full-topic ledger** `pnpm cross-domain:coverage[:check]` → `docs/curriculum/cross-domain-coverage.{json,md}`, plus `docs/curriculum/cross-domain-review-decisions.json` for explicit no-valid-bridge decisions (currently empty).
 - **Web**: `transfer_hypothesis` finding type, chip and label in all 10 locales.
 

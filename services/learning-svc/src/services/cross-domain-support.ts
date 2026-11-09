@@ -16,7 +16,8 @@
  *
  * The target lesson is resolved by its own authority BEFORE this runs; the
  * plan never changes the target, blocks it or credits it. Behind the
- * per-tenant `AIVO_FEATURE_CROSS_DOMAIN_SUPPORT` gate (default off).
+ * per-tenant `AIVO_FEATURE_CROSS_DOMAIN_SUPPORT` gate (default on; kill
+ * switch AIVO_KILL_CROSS_DOMAIN_SUPPORT).
  */
 import { and, eq, gte, inArray, desc, isNull } from "drizzle-orm";
 import {

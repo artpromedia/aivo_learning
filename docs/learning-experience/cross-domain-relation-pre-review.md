@@ -132,4 +132,5 @@ from a multiple-meaning context?
    digest; any edit to the relation (copy or tool included) produces a new
    digest and needs fresh reviews. Reviews expire after 365 days.
 4. Even then, delivery stays behind `AIVO_FEATURE_CROSS_DOMAIN_SUPPORT`
-   (default off) and per-learner consent.
+   (default on since 2026-11-09; per-tenant opt-out and a kill switch) and
+   per-learner consent.

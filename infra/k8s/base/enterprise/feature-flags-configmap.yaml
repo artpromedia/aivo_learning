@@ -207,8 +207,10 @@ data:
   AIVO_FEATURE_TEACHING_PROGRAMS: "false"
   # Cross-domain learning support (presentation + reviewed bridges from this
   # learner's other-subject evidence; target-verified transfer hypotheses).
-  # Rollout gate, OFF until a tenant cohort is opted in.
-  AIVO_FEATURE_CROSS_DOMAIN_SUPPORT: "false"
+  # ON by default (product decision 2026-11-09). Still serves only
+  # digest-matched human-reviewed relations, only with personalization
+  # consent and no learner/adult decline. Kill: AIVO_KILL_CROSS_DOMAIN_SUPPORT.
+  AIVO_FEATURE_CROSS_DOMAIN_SUPPORT: "true"
   # P8 whole-learner HEALTH and SEL content (Harmony HAR-* / Vigor VIG-*):
   # the release gate. OFF everywhere until the content is signed off —
   # learning-svc serves no health/SEL task to any tenant regardless of
