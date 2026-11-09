@@ -1065,7 +1065,12 @@
         "echo": {},
         "harmony": {},
         "pixel": {},
-        "forge": {},
+        "forge": {
+          "measurements": "측정값",
+          "resultsHidden": "고를 때까지 결과는 숨겨져 있어요.",
+          "plainVersion": "기본 버전",
+          "themedVersion": "테마 버전"
+        },
         "muse": {},
         "cadence": {},
         "vigor": {},

@@ -1065,7 +1065,12 @@
         "echo": {},
         "harmony": {},
         "pixel": {},
-        "forge": {},
+        "forge": {
+          "measurements": "माप",
+          "resultsHidden": "जब तक तुम चुनो नहीं, परिणाम छिपे रहते हैं।",
+          "plainVersion": "सरल संस्करण",
+          "themedVersion": "थीम वाला संस्करण"
+        },
         "muse": {},
         "cadence": {},
         "vigor": {},

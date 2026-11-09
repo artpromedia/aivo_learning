@@ -3669,7 +3669,12 @@
         "echo": {},
         "harmony": {},
         "pixel": {},
-        "forge": {},
+        "forge": {
+          "measurements": "القياسات",
+          "resultsHidden": "تبقى النتائج مخفية حتى تختار.",
+          "plainVersion": "النسخة البسيطة",
+          "themedVersion": "النسخة ذات الموضوع"
+        },
         "muse": {},
         "cadence": {},
         "vigor": {},
