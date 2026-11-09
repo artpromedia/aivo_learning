@@ -14,12 +14,13 @@
  */
 import { and, desc, eq, isNull } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
-import { spedIepPlans, spedLifecycleTransitions, spedNotices, spedTeamMemberships, type Database } from "@aivo/db";
+import { assessmentEvidence, spedIepPlans, spedLifecycleTransitions, spedNotices, spedTeamMemberships, type Database } from "@aivo/db";
 import { EVENTS } from "@aivo/events";
 import { authenticate, supportReasonFrom } from "../lib/auth.js";
 import { requireStaffOnLearner } from "../lib/authz.js";
 import { actionAuditStamp, authorizeIepAction, IEP_DENIED_MESSAGE } from "../lib/iep-actions.js";
 import { emitIepAudit } from "../lib/audit.js";
+import { ingestEvidence } from "../lib/evidence-ingestion.js";
 import { enqueueOutboxEvent } from "../lib/outbox.js";
 import { validateTransition } from "../domain/lifecycle.js";
 import {
@@ -121,6 +122,50 @@ export function registerPlansRoutes(app: FastifyInstance, db: Database): void {
           correlationId: req.id,
           payload: { planId: row!.id, learnerId: learner.id, lifecycleState: row!.lifecycleState, caseManagerId: claims.sub, authorityBasis: access.authorityBasis },
         });
+
+        // IEP-02: Reconcile pre-plan canonical assessment/baseline evidence
+        // already recorded for this learner into parked unlinked observations
+        // + human review tasks on the newly created plan (preserving original
+        // observed timestamp and stable canonical sourceEventId).
+        const priorEvidenceRows = await tx
+          .select({
+            sourceAssessmentId: assessmentEvidence.sourceAssessmentId,
+            sourceKind: assessmentEvidence.sourceKind,
+            observedTo: assessmentEvidence.observedTo,
+            createdAt: assessmentEvidence.createdAt,
+          })
+          .from(assessmentEvidence)
+          .where(and(eq(assessmentEvidence.tenantId, learner.tenantId), eq(assessmentEvidence.learnerId, learner.id)))
+          .orderBy(desc(assessmentEvidence.createdAt))
+          .limit(50);
+        const seenSources = new Set<string>();
+        for (const ev of priorEvidenceRows) {
+          if (!ev.sourceAssessmentId) continue;
+          const kind = ev.sourceKind ?? "assessment_evidence";
+          const sourceKey = `canonical:${kind}:${ev.sourceAssessmentId}:iep`;
+          if (seenSources.has(sourceKey)) continue;
+          seenSources.add(sourceKey);
+          const observedAt = (ev.observedTo ?? ev.createdAt ?? new Date()).toISOString();
+          await ingestEvidence(tx, {
+            tenantId: learner.tenantId,
+            learnerId: learner.id,
+            planId: row!.id,
+            sourceKind: "external_assessment",
+            instrument: kind,
+            observerRole: "system",
+            setting: "external",
+            channel: "supported",
+            supportDetail: "reconciled_from_pre_plan_canonical_evidence",
+            quality: "medium",
+            observedAt,
+            evidenceArtifact: { evidenceId: ev.sourceAssessmentId, kind: "assessment" as const },
+            sourceEventId: sourceKey,
+            allowDraftPlanParking: true,
+            recordSource: "integration_sync",
+            correlationId: req.id,
+          });
+        }
+
         return row!;
       });
 

@@ -25,6 +25,7 @@ import { useApp, useLearnerApiId, useRouteIntent } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
 import { useGuardianLearners } from "@mobile/components/LearnerPicker";
 import { AccessRevoked, SyncPendingBadge } from "@mobile/components/StateKit";
+import { CrossDomainControlsNative } from "@mobile/components/CrossDomainNative";
 import {
   learningProfileCache,
   learningProfileAckOutbox,
@@ -353,6 +354,9 @@ export function LearningProfile({ tablet }: { tablet?: boolean }) {
           </View>
         )}
       </View>
+
+      {/* Support from other subjects (cross-domain-controls/v1) — web parity. */}
+      <CrossDomainControlsNative learnerId={learnerId} learnerName={learnerName} />
     </View>
     </ParentPage>
   );

@@ -20,7 +20,18 @@ import { and, eq } from "drizzle-orm";
 import { appendAudit, auditEvents, learningContentReviews } from "@aivo/db";
 import { CLIENT_KEY_RE, callerOf, refuse } from "../lib/learning-experience.js";
 import { CONTENT_REVIEW_KINDS, REVIEWER_QUALIFICATIONS, findReviewableItem, listReviewableItems } from "../services/content-review/registry.js";
-import { deriveItemState, listItemReviewStates } from "../services/content-review/status.js";
+import { deriveItemState, listItemReviewStates, loadReviewerSubjects } from "../services/content-review/status.js";
+import {
+  assignReview,
+  buildQueue,
+  conflictingLeases,
+  releaseAssignment,
+  settleAssignmentsForReview,
+  sweepExpiredAssignments,
+  upsertReviewer,
+  validateReviewerInput,
+} from "../services/content-review/queue.js";
+import { contentReviewAssignments, contentReviewers } from "@aivo/db";
 
 const CONTRACT = "learning-content-review/v1";
 const DIGEST_RE = /^[0-9a-f]{64}$/;
@@ -80,6 +91,18 @@ export function registerContentReviewRoutes(app: FastifyInstance, db: any): void
         recovery: { action: "regenerate_review_packet" },
       });
 
+    // Queue lease rule: a review that would satisfy a group leased to someone
+    // else is refused unless the operator explicitly overrides (with a reason).
+    await sweepExpiredAssignments(db);
+    const conflicts = await conflictingLeases(db, item, reviewer.id.trim(), reviewer.qualification);
+    const override = b.overrideLease === true && typeof b.overrideReason === "string" && b.overrideReason.trim().length >= 3;
+    if (conflicts.length && !override)
+      return refuse(reply, 409, "assignment_held_by_other", "this review is leased to another reviewer; release the lease or override with a reason", {
+        retryable: false,
+        leases: conflicts.map((c) => ({ id: c.id, groupId: c.groupId, reviewerId: c.reviewerId, leaseExpiresAt: c.leaseExpiresAt.toISOString() })),
+        recovery: { action: "release_or_override_lease" },
+      });
+
     const values = {
       contentKind: item.kind,
       contentKey: item.key,
@@ -125,10 +148,114 @@ export function registerContentReviewRoutes(app: FastifyInstance, db: any): void
         request.log.warn({ err: (err as Error).message }, "content review audit append failed");
       }
     }
+    const settled = await settleAssignmentsForReview(db, { item, reviewerId: values.reviewerId, qualification: values.reviewerQualification, reviewId: row.id, overridden: override ? conflicts : [] });
     const rows = await db
       .select()
       .from(learningContentReviews)
       .where(and(eq(learningContentReviews.contentKind, item.kind), eq(learningContentReviews.contentKey, item.key), eq(learningContentReviews.contentVersion, item.version)));
-    return reply.code(replayed ? 200 : 201).send({ contract: CONTRACT, replayed, reviewId: row.id, item: { kind: item.kind, key: item.key, version: item.version, digest: item.digest }, review: deriveItemState(item, rows) });
+    return reply.code(replayed ? 200 : 201).send({ contract: CONTRACT, replayed, reviewId: row.id, item: { kind: item.kind, key: item.key, version: item.version, digest: item.digest }, review: deriveItemState(item, rows, await loadReviewerSubjects(db)), assignments: settled });
   });
+
+  // -------------------------------------------------------------------------
+  // Review capacity (migration 0389): reviewer registry + leased queue
+  // -------------------------------------------------------------------------
+  const operator = (request: any, reply: any, write: boolean) => {
+    const caller = callerOf(request);
+    if (!caller) return refuse(reply, 401, "authentication_required", "sign in to continue"), null;
+    if (write && caller.isService) return refuse(reply, 403, "human_operator_required", "review routing is done by an authenticated person"), null;
+    if (!(caller.role === "PLATFORM_ADMIN" || (!write && caller.isService && caller.serviceName))) return refuse(reply, 403, "platform_admin_required", "review routing is an operator surface"), null;
+    return caller;
+  };
+
+  app.post("/api/learning/content-reviewers", async (request, reply) => {
+    const caller = operator(request, reply, true);
+    if (!caller) return;
+    const parsed = validateReviewerInput((request.body ?? {}) as Record<string, any>);
+    if (Array.isArray(parsed)) return refuse(reply, 400, "invalid_reviewer", "some fields are missing or invalid", { fields: parsed });
+    const row = await upsertReviewer(db, parsed, caller.sub);
+    try {
+      await appendAudit(db, "audit_events", auditEvents, {
+        tenantId: null, userId: caller.sub, onBehalfOfId: null, eventType: "CONTENT_REVIEWER_REGISTERED",
+        resourceType: "content_reviewer", resourceId: row.id,
+        details: { reviewerId: row.reviewerId, qualifications: row.qualifications, subjectKeys: row.subjectKeys, active: row.active },
+        ipAddress: request.ip ?? null, userAgent: request.headers["user-agent"] ?? null,
+      });
+    } catch (err) {
+      request.log.warn({ err: (err as Error).message }, "reviewer audit append failed");
+    }
+    return reply.code(201).send({ contract: CONTRACT, reviewer: row });
+  });
+
+  app.get("/api/learning/content-reviewers", async (request, reply) => {
+    if (!operator(request, reply, false)) return;
+    return { contract: CONTRACT, reviewers: await db.select().from(contentReviewers) };
+  });
+
+  app.get<{ Querystring: { kind?: string; skillIds?: string } }>("/api/learning/content-reviews/queue", async (request, reply) => {
+    if (!operator(request, reply, false)) return;
+    const sweep = await sweepExpiredAssignments(db);
+    const kind = request.query?.kind;
+    let items = listReviewableItems().filter((i) => !kind || i.kind === kind);
+    // Per-skill decisions are queued only for the skills asked about, plus
+    // any that already have queue history (never all 4,485 at once).
+    if (!kind || kind === "cross_domain_no_bridge") {
+      const asked = String(request.query?.skillIds ?? "").split(",").map((s) => s.trim()).filter(Boolean).slice(0, 200);
+      const queued = await db.selectDistinct({ key: contentReviewAssignments.contentKey }).from(contentReviewAssignments).where(eq(contentReviewAssignments.contentKind, "cross_domain_no_bridge"));
+      for (const key of new Set([...asked, ...queued.map((q: { key: string }) => q.key)])) {
+        const it = findReviewableItem("cross_domain_no_bridge", key);
+        if (it) items.push(it);
+      }
+    }
+    const queue = await buildQueue(db, items);
+    const groups = queue.flatMap((q) => q.groups);
+    return {
+      contract: CONTRACT,
+      sweep,
+      totals: {
+        items: queue.length,
+        groups: groups.length,
+        assigned: groups.filter((g) => g.state === "assigned").length,
+        unassigned: groups.filter((g) => g.state === "unassigned").length,
+        noQualifiedReviewer: groups.filter((g) => g.state === "no_qualified_reviewer").length,
+        escalated: groups.filter((g) => g.state === "escalated").length,
+      },
+      queue,
+    };
+  });
+
+  app.post("/api/learning/content-reviews/assignments", async (request, reply) => {
+    const caller = operator(request, reply, true);
+    if (!caller) return;
+    const b = (request.body ?? {}) as Record<string, any>;
+    if (!(CONTENT_REVIEW_KINDS as readonly string[]).includes(b.contentKind) || typeof b.contentKey !== "string" || typeof b.groupId !== "string")
+      return refuse(reply, 400, "invalid_assignment", "contentKind, contentKey and groupId are required");
+    const item = findReviewableItem(b.contentKind, b.contentKey);
+    if (!item) return refuse(reply, 404, "content_item_not_found", "unknown reviewable item");
+    const result = await assignReview(db, { item, groupId: b.groupId, reviewerId: typeof b.reviewerId === "string" ? b.reviewerId : null, actorUserId: caller.sub, leaseDays: Number.isInteger(b.leaseDays) && b.leaseDays >= 1 && b.leaseDays <= 30 ? b.leaseDays : undefined });
+    switch (result.status) {
+      case "assigned":
+      case "already_assigned":
+        return reply.code(result.status === "assigned" ? 201 : 200).send({ contract: CONTRACT, status: result.status, assignment: result.assignment });
+      case "no_qualified_reviewer":
+        return refuse(reply, 409, "no_qualified_reviewer", "no registered, active, qualified reviewer with capacity is available for this group; the item stays pending", {
+          retryable: true,
+          recovery: { action: "register_or_free_a_qualified_reviewer" },
+        });
+      case "reviewer_not_eligible":
+        return refuse(reply, 409, "reviewer_not_eligible", "that reviewer is inactive, not qualified for this group or subject, or at capacity");
+      default:
+        return refuse(reply, 409, "group_not_pending", "this group is not pending review for the current version");
+    }
+  });
+
+  app.post<{ Params: { id: string } }>("/api/learning/content-reviews/assignments/:id/release", async (request, reply) => {
+    const caller = operator(request, reply, true);
+    if (!caller) return;
+    const reason = String(((request.body ?? {}) as Record<string, unknown>).reason ?? "").trim();
+    if (reason.length < 3) return refuse(reply, 400, "reason_required", "say why the lease is released");
+    const row = await releaseAssignment(db, request.params.id, reason);
+    if (!row) return refuse(reply, 404, "assignment_not_active", "no active lease with that id");
+    return { contract: CONTRACT, assignment: row };
+  });
+
 }

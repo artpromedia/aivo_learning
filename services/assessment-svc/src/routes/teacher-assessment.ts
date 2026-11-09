@@ -225,14 +225,41 @@ export async function registerTeacherAssessmentRoutes(app: FastifyInstance) {
       }
 
       // Idempotent replay for outbox retries: same clientAssessmentId →
-      // return the existing row instead of appending a duplicate.
+      // return the existing row instead of appending a duplicate, ONLY when
+      // scope and payload match (AA-07).
       if (typeof body.clientAssessmentId === "string" && body.clientAssessmentId) {
         const [existing] = await db
-          .select({ id: teacherAssessments.id, completedAt: teacherAssessments.completedAt })
+          .select({
+            id: teacherAssessments.id,
+            completedAt: teacherAssessments.completedAt,
+            tenantId: teacherAssessments.tenantId,
+            learnerId: teacherAssessments.learnerId,
+            submittedBy: teacherAssessments.submittedBy,
+            instrumentVersion: teacherAssessments.instrumentVersion,
+            observations: teacherAssessments.observations,
+          })
           .from(teacherAssessments)
           .where(eq(teacherAssessments.clientAssessmentId, body.clientAssessmentId))
           .limit(1);
         if (existing) {
+          const expectedSubmitter = isUuid(claims.sub) ? claims.sub : null;
+          const scopeMismatch =
+            (existing.learnerId !== undefined && existing.learnerId !== body.learnerId) ||
+            (existing.tenantId !== undefined && existing.tenantId !== tenantId) ||
+            (existing.submittedBy !== undefined && existing.submittedBy !== expectedSubmitter) ||
+            (existing.instrumentVersion !== undefined &&
+              existing.instrumentVersion !== (body.instrumentVersion ?? null));
+          const payloadMismatch =
+            existing.observations !== undefined &&
+            existing.observations !== (body.observations || null);
+          if (scopeMismatch || payloadMismatch) {
+            return reply.status(409).send({
+              error: "client_assessment_id_conflict",
+              code: "client_assessment_id_conflict",
+              message:
+                "clientAssessmentId is already bound to a different learner, submitter, instrument version, or payload",
+            });
+          }
           assessmentSubmissionSyncTotal.increment(1, {
             role: "teacher",
             status: "idempotent_replay",

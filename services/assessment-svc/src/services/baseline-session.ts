@@ -167,6 +167,10 @@ export interface SubmitServerInput {
   responseTimeMs?: number;
   affect?: ItemResponse["affect"];
   consumedModality?: ItemResponse["consumedModality"];
+  telemetry?: ItemResponse["telemetry"];
+  supportRendered?: boolean;
+  supportUsed?: boolean;
+  actualResponseMode?: string;
 }
 
 export type SubmitServerResult =
@@ -230,6 +234,11 @@ export function submitServerResponse(input: SubmitServerInput): SubmitServerResu
       correctWithSupport: correct,
       promptType: supportForItem(item).promptType,
       skipped: skipped || barrier !== null,
+      responseTimeMs: input.responseTimeMs,
+      supportRendered: input.supportRendered,
+      supportUsed: input.supportUsed,
+      actualResponseMode: input.actualResponseMode,
+      telemetry: input.telemetry,
     });
     if (!outcome.ok) return { ok: false, reason: outcome.reason };
     return {
@@ -259,6 +268,7 @@ export function submitServerResponse(input: SubmitServerInput): SubmitServerResu
     responseTimeMs: input.responseTimeMs,
     affect: input.affect,
     consumedModality: input.consumedModality,
+    telemetry: input.telemetry,
     skipped,
     accessBarrier: barrier ?? undefined,
     enableSupportedRetest: true,

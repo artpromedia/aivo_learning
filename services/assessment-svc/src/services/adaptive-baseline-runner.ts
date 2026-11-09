@@ -346,6 +346,7 @@ export interface RespondInput {
   responseTimeMs?: number;
   affect?: ItemResponse["affect"];
   consumedModality?: ItemResponse["consumedModality"];
+  telemetry?: ItemResponse["telemetry"];
   /**
    * True when the learner explicitly skipped the served item (ADR 0009 §4).
    * The skip is recorded (item never re-served, MAX cap still applies) but
@@ -428,6 +429,7 @@ export function respondToItem(input: RespondInput): RespondResult {
       responseTimeMs: input.responseTimeMs ?? 0,
       ...(input.affect ? { affect: input.affect } : {}),
       ...(input.consumedModality ? { consumedModality: input.consumedModality } : {}),
+      ...(input.telemetry ? { telemetry: input.telemetry } : {}),
     };
     state = recordResponse({ state: session.state, item, response });
   }
@@ -519,6 +521,11 @@ export interface RetestRespondInput {
    * attempt, so it can neither help nor hurt the support-boost signal.
    */
   skipped?: boolean;
+  responseTimeMs?: number;
+  supportRendered?: boolean;
+  supportUsed?: boolean;
+  actualResponseMode?: string;
+  telemetry?: ItemResponse["telemetry"];
 }
 
 export type RetestRespondResult =
@@ -545,12 +552,24 @@ export function respondToRetest(input: RetestRespondInput): RetestRespondResult 
     return { ok: false, reason: "duplicate_item" };
   }
 
-  const supportedRetest: SupportedRetestRecord[] = input.skipped
-    ? session.supportedRetest // skip = no attempt; the boost signal is untouched
-    : [
-        ...session.supportedRetest,
-        { itemId, correctWithSupport: input.correctWithSupport, promptType: input.promptType },
-      ];
+  // T03: An unrendered support is a delivery barrier, not a valid supported attempt.
+  const unrenderedSupport = input.supportRendered === false;
+  const supportedRetest: SupportedRetestRecord[] =
+    input.skipped || unrenderedSupport
+      ? session.supportedRetest // skip or unrendered support = no attempt; boost signal untouched
+      : [
+          ...session.supportedRetest,
+          {
+            itemId,
+            correctWithSupport: input.correctWithSupport,
+            promptType: input.promptType,
+            ...(input.responseTimeMs !== undefined ? { responseTimeMs: input.responseTimeMs } : {}),
+            ...(input.supportRendered !== undefined ? { supportRendered: input.supportRendered } : {}),
+            ...(input.supportUsed !== undefined ? { supportUsed: input.supportUsed } : {}),
+            ...(input.actualResponseMode ? { actualResponseMode: input.actualResponseMode } : {}),
+            ...(input.telemetry ? { telemetry: input.telemetry } : {}),
+          },
+        ];
   const retestQueue = session.retestQueue.filter((id) => id !== itemId);
   const nextItemId = retestQueue[0] ?? null;
   return {
@@ -584,6 +603,7 @@ export function summarizeRetestBySubject(
   const itemById = new Map(bank.map((it) => [it.id, it]));
   const grouped = new Map<string, SupportedRetestRecord[]>();
   for (const rec of session.supportedRetest) {
+    if (rec.supportRendered === false) continue;
     const subject = itemById.get(rec.itemId)?.subjectId;
     const key = canonicalSubjectKey(subject ?? null);
     if (!key) continue;
@@ -638,6 +658,7 @@ export function retestEvidenceBySubject(
   const itemById = new Map(bank.map((it) => [it.id, it]));
   const out: Record<string, SubjectRetestEvidence> = {};
   for (const rec of session.supportedRetest) {
+    if (rec.supportRendered === false) continue;
     const item = itemById.get(rec.itemId);
     const key = canonicalSubjectKey(item?.subjectId ?? null);
     if (!item || !key) continue;

@@ -246,25 +246,41 @@ async function processInTransaction(
     const isNew = await claimEvent(tx, CONSUMER_NAME, claimKey);
     if (!isNew) return { processed: false as const, reason: "duplicate" as const };
 
-    // C06: `ingestEvidence` is typed on the transaction handle itself — this
-    // consumer's transaction is the single owner of claim + observation +
-    // task + outbox event, and the tx is passed straight through (no cast).
+    const isMasteryEvent = event.eventType === EVENTS.MASTERY_UPDATED;
+    const measurementUnit = pickString(payload, "unit", "measurementUnit");
+    const measurementScale = pickString(payload, "scale", "measurementScale");
+    const isProbabilityScale =
+      measurementScale === "probability_0_1" || measurementUnit === "mastery_probability";
+    const numericScore =
+      typeof payload.newScore === "number" && Number.isFinite(payload.newScore)
+        ? payload.newScore
+        : undefined;
+
+    // C06 + IEP-02 + IEP-10: `ingestEvidence` runs on the consumer's transaction,
+    // parks pre-activation evidence onto in-flight initial/draft plans when
+    // present (`allowDraftPlanParking: true`), and gates `mastery_evidence`
+    // values against goal measurement-plan units so 0..1 model probabilities
+    // never contaminate native percent/frequency/duration/rubric measurements.
     const ingestion = await ingestEvidence(tx, {
       tenantId: event.tenantId!,
       learnerId: event.learnerId!,
       goalId: pickGoalId(payload),
       objectiveId: pickString(payload, "objectiveId", "explicitObjectiveId"),
       skillRefs: pickSkillRefs(payload),
-      sourceKind: event.eventType === EVENTS.MASTERY_UPDATED ? "mastery_evidence" : "external_assessment",
+      sourceKind: isMasteryEvent ? "mastery_evidence" : "external_assessment",
       instrument: pickString(payload, "canonicalSourceType", "instrument") ?? event.eventType,
       observerRole: "system",
       setting: "external",
       channel,
       supportDetail,
+      allowDraftPlanParking: true,
+      measurementUnit,
+      measurementScale,
       // A score-less event is an EXPLICIT unknown (no `value`), never a
       // fabricated 0 — assessment.canonical_completed carries no score field
       // at all, and an invented zero would be a false below-aim data point.
-      value: typeof payload.newScore === "number" ? { raw: payload.newScore } : undefined,
+      value: numericScore !== undefined ? { raw: numericScore } : undefined,
+      normalizedValue: isProbabilityScale && numericScore !== undefined ? numericScore : undefined,
       quality: "medium",
       observedAt: occurredAt ?? new Date().toISOString(),
       evidenceArtifact: pickString(payload, "canonicalSourceId")
@@ -277,9 +293,9 @@ async function processInTransaction(
       recordSource: "integration_sync",
     });
 
-    // Nothing was written for this learner (no active plan): roll the claim
-    // back with the (empty) unit so the key is still free for a redelivery
-    // once a plan is active. See the doc on `processIncomingEvidenceEvent`.
+    // Nothing was written for this learner (no active or pending draft plan):
+    // roll the claim back with the (empty) unit so the key is still free for a
+    // redelivery once a plan is created/activated.
     if (!ingestion.linked && ingestion.reason === "no_active_plan") throw new NoActivePlanRefusal();
 
     return { processed: true, ingestion };
@@ -328,6 +344,7 @@ export async function subscribeExternalEvidenceEvents(
       const unsub = await bus.subscribe(subjectFor(type as EventName), (raw) => {
         const envelope = raw as {
           id?: string;
+          idempotencyKey?: string;
           tenantId?: string;
           learnerId?: string;
           /** Canonical envelope original-event time. */
@@ -336,7 +353,8 @@ export async function subscribeExternalEvidenceEvents(
           at?: string;
           payload?: Record<string, unknown>;
         };
-        if (!envelope?.id) return;
+        const eventKey = envelope?.id ?? envelope?.idempotencyKey;
+        if (!eventKey) return;
         // A processing failure here leaves NO claim (the tx rolled back), so
         // a bus redelivery — or the producer's HTTP outbox path — can still
         // complete the work; the error is logged, never swallowed as done.
@@ -344,7 +362,7 @@ export async function subscribeExternalEvidenceEvents(
           eventType: type,
           tenantId: envelope.tenantId,
           learnerId: envelope.learnerId,
-          idempotencyKey: envelope.id,
+          idempotencyKey: eventKey,
           occurredAt: typeof envelope.occurredAt === "string" ? envelope.occurredAt : envelope.at,
           payload: envelope.payload ?? {},
         }).catch((err) => log.error({ err: String(err), type }, "[iep-svc] evidence-event processing failed"));

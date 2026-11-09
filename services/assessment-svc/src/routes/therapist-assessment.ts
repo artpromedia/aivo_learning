@@ -226,14 +226,43 @@ export async function registerTherapistAssessmentRoutes(app: FastifyInstance) {
         });
       }
 
-      // Idempotent replay for outbox retries (ADR 0009 §3).
+      // Idempotent replay for outbox retries (ADR 0009 §3, AA-07).
       if (typeof body.clientAssessmentId === "string" && body.clientAssessmentId) {
         const [existing] = await db
-          .select({ id: therapistAssessments.id, completedAt: therapistAssessments.completedAt })
+          .select({
+            id: therapistAssessments.id,
+            completedAt: therapistAssessments.completedAt,
+            tenantId: therapistAssessments.tenantId,
+            learnerId: therapistAssessments.learnerId,
+            submittedBy: therapistAssessments.submittedBy,
+            therapyDiscipline: therapistAssessments.therapyDiscipline,
+            instrumentVersion: therapistAssessments.instrumentVersion,
+            observations: therapistAssessments.observations,
+          })
           .from(therapistAssessments)
           .where(eq(therapistAssessments.clientAssessmentId, body.clientAssessmentId))
           .limit(1);
         if (existing) {
+          const expectedSubmitter = isUuid(claims.sub) ? claims.sub : null;
+          const scopeMismatch =
+            (existing.learnerId !== undefined && existing.learnerId !== body.learnerId) ||
+            (existing.tenantId !== undefined && existing.tenantId !== tenantId) ||
+            (existing.submittedBy !== undefined && existing.submittedBy !== expectedSubmitter) ||
+            (existing.therapyDiscipline !== undefined &&
+              existing.therapyDiscipline !== (body.therapyDiscipline || null)) ||
+            (existing.instrumentVersion !== undefined &&
+              existing.instrumentVersion !== (body.instrumentVersion ?? null));
+          const payloadMismatch =
+            existing.observations !== undefined &&
+            existing.observations !== (body.observations || null);
+          if (scopeMismatch || payloadMismatch) {
+            return reply.status(409).send({
+              error: "client_assessment_id_conflict",
+              code: "client_assessment_id_conflict",
+              message:
+                "clientAssessmentId is already bound to a different learner, submitter, discipline, instrument version, or payload",
+            });
+          }
           assessmentSubmissionSyncTotal.increment(1, {
             role: "therapist",
             status: "idempotent_replay",

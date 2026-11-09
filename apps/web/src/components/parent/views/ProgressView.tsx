@@ -45,7 +45,10 @@ export function ParentProgressPanel({ learnerId }: { learnerId: string }) {
   const onGrade = m.skills.filter((s) => s.level === "on_grade" || s.level === "advanced").length;
   const stretching = m.skills.filter((s) => s.level === "new").length;
   const strongest = [...m.bySubject].sort((a, b) => b.pct - a.pct)[0];
-  const deltaStr = `${m.deltaPct >= 0 ? "+" : ""}${m.deltaPct}%`;
+  const deltaStr =
+    m.deltaComparable === false || m.deltaPct == null
+      ? "no prior comparable window"
+      : `${m.deltaPct >= 0 ? "+" : ""}${m.deltaPct}%`;
 
   return (
     <div className="space-y-5">

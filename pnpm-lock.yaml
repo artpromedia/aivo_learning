@@ -2748,6 +2748,9 @@ importers:
       '@aivo/observability':
         specifier: workspace:*
         version: link:../../packages/observability
+      '@aivo/pedagogy':
+        specifier: workspace:*
+        version: link:../../packages/pedagogy
       '@aivo/scheduling':
         specifier: workspace:*
         version: link:../../packages/scheduling

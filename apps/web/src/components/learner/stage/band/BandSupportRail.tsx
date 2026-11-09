@@ -11,12 +11,28 @@
  * one coach line: help and verdicts are announced once, in order.
  */
 import * as React from "react";
+import { Handshake, Heart, Leaf, Lightbulb, RefreshCw, Star, WifiOff, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { LearnerUiIcon } from "@/components/learner/LearnerUiIcon";
 import type { TutorShellIdentity } from "@aivo/lesson-shell/client";
 import { cn } from "@/lib/cn";
 import { FOCUS_RING, ringStyle } from "../../lesson-shell/identity";
-import type { BandFeedbackTone, BandHelpRung, SupportLadder } from "./useSupportLadder";
+import type { BandFeedbackTone, BandHelpRung, BandIconName, SupportLadder } from "./useSupportLadder";
+
+const BAND_ICON: Record<BandIconName, LucideIcon> = {
+  lightbulb: Lightbulb,
+  refresh: RefreshCw,
+  heart: Heart,
+  leaf: Leaf,
+  handshake: Handshake,
+  star: Star,
+  wifiOff: WifiOff,
+};
+
+function BandIcon({ name, className }: { name: BandIconName; className: string }) {
+  const Icon = BAND_ICON[name];
+  return <Icon aria-hidden="true" className={className} />;
+}
 
 const CARD_SKIN: Record<BandHelpRung, { background: string; borderColor: string }> = {
   hint: { background: "#FFFBEB", borderColor: "#FDE68A" },
@@ -86,7 +102,7 @@ export function BandSupportRail({ ladder, tutor, online }: BandSupportRailProps)
             style={CARD_SKIN[card.rung]}
           >
             <span aria-hidden className="text-base leading-6">
-              {card.icon}
+              <BandIcon name={card.icon} className="size-4" />
             </span>
             <p className="text-sm font-bold leading-relaxed text-slate-700">
               <span className="sr-only">{t(CARD_LABEL[card.rung])}: </span>
@@ -100,7 +116,7 @@ export function BandSupportRail({ ladder, tutor, online }: BandSupportRailProps)
             style={TONE_SKIN[feedback.tone]}
           >
             <span aria-hidden className="text-2xl leading-7 motion-safe:animate-pop-in">
-              {feedback.icon}
+              <BandIcon name={feedback.icon} className="size-6" />
             </span>
             <p className="flex-1 text-base font-extrabold leading-relaxed" style={{ color: TONE_SKIN[feedback.tone].color }}>
               <span className="sr-only">{t(TONE_LABEL[feedback.tone])}: </span>

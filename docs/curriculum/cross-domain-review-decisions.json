@@ -1,0 +1,5 @@
+{
+  "schema": "cross-domain-review-decisions/v1",
+  "note": "Explicit per-skill cross-domain review decisions (e.g. no_valid_bridge). Each entry needs a real reviewer record — never synthesized. Empty means no skill has been reviewed for cross-domain bridges yet; it does not mean none exist.",
+  "decisions": []
+}

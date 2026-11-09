@@ -132,3 +132,23 @@ test("no subject argument keeps the legacy global resolution untouched", () => {
   assert.equal(r.deliveryLevel, "3");
   assert.equal(r.source, "alignment");
 });
+
+test("PI-03: unmeasured subject backfill in delivery_levels_status returns alignment_partial instead of alignment_subject", () => {
+  const r = resolveGradeTargets({
+    alignment: {
+      grade_band: "6",
+      delivery_level: "5",
+      delivery_levels: { math: "5", science: "6" },
+      delivery_levels_status: { math: "placed", science: "not_measured" },
+    },
+    learnerGradeLevel: "6",
+    subject: "Science",
+  });
+  assert.deepEqual(r, {
+    ok: true,
+    gradeTarget: "6",
+    deliveryLevel: "6",
+    source: "alignment_partial",
+  });
+});
+

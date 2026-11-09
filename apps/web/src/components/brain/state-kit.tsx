@@ -80,7 +80,8 @@ export type FindingKind =
   | "mastered_with_support"
   | "access_barrier"
   | "prerequisite_gap"
-  | "not_assessed";
+  | "not_assessed"
+  | "transfer_hypothesis";
 
 const FINDING_STYLE: Record<string, { icon: React.ElementType; tone: string }> = {
   progressing: { icon: TrendingUp, tone: "bg-emerald-50 text-emerald-700" },
@@ -95,6 +96,7 @@ const FINDING_STYLE: Record<string, { icon: React.ElementType; tone: string }> =
   rebaseline_due: { icon: Clock, tone: "bg-slate-100 text-slate-600" },
   insufficient_evidence: { icon: Sprout, tone: "bg-slate-100 text-slate-500" },
   not_assessed: { icon: HelpCircle, tone: "bg-slate-100 text-slate-500" },
+  transfer_hypothesis: { icon: Link2, tone: "bg-sky-50 text-sky-700" },
 };
 
 export function FindingTypeChip({ type }: { type: string }) {

@@ -181,8 +181,8 @@ const wholeSchema = z
  * areas (a bar, a train's cargo panel, a fruit cut into sectors) but never
  * as a set of counted objects (four train cars), which is a different idea.
  */
-export const FRACTION_CONSTRUCTS = ["area_part_whole"] as const;
-export type FractionConstruct = (typeof FRACTION_CONSTRUCTS)[number];
+export const SEGMENT_FRACTION_CONSTRUCTS = ["area_part_whole"] as const;
+export type SegmentFractionConstruct = (typeof SEGMENT_FRACTION_CONSTRUCTS)[number];
 
 export const FRACTION_VARIANTS = ["plain", "train_cargo", "orange", "apple"] as const;
 export type FractionVariant = (typeof FRACTION_VARIANTS)[number];
@@ -195,7 +195,7 @@ export const FRACTION_VARIANT_SHAPE: Record<FractionVariant, "bar" | "panel" | "
   apple: "disc",
 };
 
-export const CONSTRUCT_VARIANTS: Record<FractionConstruct, readonly FractionVariant[]> = {
+export const CONSTRUCT_VARIANTS: Record<SegmentFractionConstruct, readonly FractionVariant[]> = {
   area_part_whole: ["plain", "train_cargo", "orange", "apple"],
 };
 
@@ -216,7 +216,7 @@ const INTEREST_VARIANT: Record<string, FractionVariant> = {
  * interest has no realization this construct allows. Null means "offer a
  * choice or teach plainly", never "invent an interest".
  */
-export function variantForInterest(slug: string | null | undefined, construct: FractionConstruct): FractionVariant | null {
+export function variantForInterest(slug: string | null | undefined, construct: SegmentFractionConstruct): FractionVariant | null {
   if (!slug) return null;
   const v = INTEREST_VARIANT[slug.trim().toLowerCase()];
   return v && CONSTRUCT_VARIANTS[construct].includes(v) ? v : null;
@@ -326,7 +326,7 @@ const misconceptionSchema = z
 export const fractionAreaModelSchema = z
   .object({
     kind: z.literal("fraction_area"),
-    construct: z.enum(FRACTION_CONSTRUCTS),
+    construct: z.enum(SEGMENT_FRACTION_CONSTRUCTS),
     beats: z.array(beatSchema).min(2).max(10),
     guided: guidedTaskSchema,
     misconception: misconceptionSchema.optional(),

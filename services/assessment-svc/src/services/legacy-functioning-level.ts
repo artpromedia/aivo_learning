@@ -44,7 +44,11 @@ export interface AccessCompatLevel {
 export function deriveLegacyAccessCompatLevel(signals: AccessCompatSignals): AccessCompatLevel {
   const { communicationMode, deviceInteraction, responseMethod } = signals;
 
-  if (communicationMode === "pre_symbolic" || deviceInteraction === "partner_assisted") {
+  if (
+    communicationMode === "pre_symbolic" ||
+    deviceInteraction === "partner_assisted" ||
+    deviceInteraction === "hand_over_hand"
+  ) {
     return {
       level: "PRE_SYMBOLIC",
       confidence: 85,
@@ -54,7 +58,11 @@ export function deriveLegacyAccessCompatLevel(signals: AccessCompatSignals): Acc
     };
   }
 
-  if (communicationMode === "non_verbal" || deviceInteraction === "eye_gaze") {
+  if (
+    communicationMode === "non_verbal" ||
+    deviceInteraction === "eye_gaze" ||
+    responseMethod === "eye_gaze"
+  ) {
     return {
       level: "NON_VERBAL",
       confidence: 80,
@@ -81,7 +89,8 @@ export function deriveLegacyAccessCompatLevel(signals: AccessCompatSignals): Acc
   if (
     communicationMode === "aac_device" ||
     communicationMode === "sign_language" ||
-    deviceInteraction === "guided"
+    deviceInteraction === "guided" ||
+    deviceInteraction === "with_prompts"
   ) {
     return {
       level: "SUPPORTED",

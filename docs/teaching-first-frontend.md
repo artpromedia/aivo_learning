@@ -126,7 +126,23 @@ for scoring. Leaving the studio sends the teach step's existing
 `{acknowledged: true}`, which is unscored (`isScoredKind("teach") === false`).
 Independent evidence stays with the lesson's later server-scored steps.
 
-## Backend contract requests (Claude/Codex — not implemented here)
+## Backend contract requests: implemented (teaching-runtime/v1)
+
+All five are implemented on the backend. The contract is in
+`docs/learning-experience/teaching-runtime-v1.md`; the shared module is
+`@aivo/lesson-shell` `teaching-runtime.ts`. Frontend status after merging
+batch 1 into the backend branch:
+
+| # | Backend | Frontend wiring |
+|---|---|---|
+| 1 | Prepare/resume return `teachingVariant`; `teaching_variant_chosen` saves the learner's picture | Web and native: the server picture wins over the client `/learner-interests` read (a client read remains the fallback when the server sends none). A picture change in the studio is posted. |
+| 2 | `teaching_cursor` is durable and returned on resume | Web: `ServerCursorBridge` seeds each studio's sessionStorage cursor from the server and posts cursor moves (every studio that stores `{stage, beat, variant}`). Native: the fraction and math-scene studios take `initialCursor` / `onCursorChange`; other native studios are not synced yet. |
+| 3 | Help-history events, validated and replay-safe | Web bridge posts `teaching_reteach_viewed` and `teaching_skipped` from the studio cursor. **Not posted yet:** `teaching_beat_viewed`, `teaching_guided_attempt` and `teaching_misconception_answered`. These need per-studio calls to `view.teachingEvent(...)`. |
+| 4 | `speak_model_revealed` makes the check answer modelled; taps are `tap_attestation` | Web `SpeakPanel` and native `SpeakCard` post it once when a CHECK step's example is chosen (Hear it / Show the example). |
+| 5 | Unresumable `resumeSessionId` → opt-in `409 resume_unavailable`, else `resumeOutcome` on the fresh lesson | **Not wired:** the shell does not opt in yet, so it still gets a fresh lesson, now labelled `resumeOutcome`. Showing "that lesson can't be resumed" needs copy in the 10 locales. |
+
+The original requests, for reference:
+
 
 1. **Prepare-time interest + variant**: return `teachingVariant` (selected
    variant id, source `profile_interest|learner_choice|plain`) on prepare. Today
@@ -180,5 +196,5 @@ renderer fails `isRenderableTeachingSegment`, and the step keeps its authored ch
 - mathlab modes other than linear function and simple equation, and novaMath
   tools other than count/bond/array/line/fraction, fall back to authored chunks.
 - The other 15 domains still need model kinds and renderer coverage.
-- The cursor and assistance history are client-local until requests 2 and 3 ship.
+- The cursor is server-durable on web (all studios via the bridge) and on native for the fraction and math-scene studios; the remaining native studios and three help-history events still need wiring (see the table above).
 - Captions are authored English, like every existing template chunk.
