@@ -823,6 +823,57 @@ function generateBatchTwoMathScene(spec: TopicSpec, segmentId: string): Teaching
       ...(text("theorem") ? { theorem: text("theorem") } : {}),
       ...(text("axis") === "x" || text("axis") === "y" ? { axis: text("axis") as "x" | "y" } : {}),
       ...(text("unit") ? { unit: text("unit") } : {}),
+      ...(kind === "ratio_table" && focus === "unit_rate"
+        ? { quantityLabels: ["miles", "hours"] as [string, string] }
+        : {}),
+      ...(kind === "probability" && focus === "two_way"
+        ? { tableCounts: [Number(b), Math.max(0, Number(second) - Number(b)), null, null] as [number, number, null, null] }
+        : {}),
+      ...(kind === "proof_steps" ? {
+        proofSteps: (() => {
+          const theorem = text("theorem");
+          if (theorem === "triangle_sum") return [
+            { statement: `∠A = ${a}°`, reason: "Given" },
+            { statement: `∠B = ${b}°`, reason: "Given" },
+            { statement: `∠C = ${c}°`, reason: `180° − ${a}° − ${b}° (triangle angle-sum theorem)` },
+          ];
+          if (theorem === "vertical_angles") return [
+            { statement: `∠1 = ${a}°`, reason: "Given" },
+            { statement: "∠1 = ∠3", reason: "Vertical angles are congruent" },
+            { statement: `∠3 = ${a}°`, reason: "Substitution" },
+          ];
+          if (theorem === "linear_equation_steps") return [
+            { statement: `${values?.[0] ?? a} + ${b} = ${values?.[1] ?? 0}`, reason: "Given equation after multiplying by the coefficient" },
+            { statement: `${values?.[0] ?? a} = ${(values?.[1] ?? 0) - Number(b)}`, reason: `Subtract ${b} from both sides` },
+            { statement: `x = ${a}`, reason: "Divide both sides by the coefficient" },
+          ];
+          if (theorem === "polynomial_identity") return [
+            { statement: `(x + ${a})²`, reason: "Given expression" },
+            { statement: `x² + ${2 * Number(a)}x + ${Number(a) * Number(a)}`, reason: "Multiply each term in the binomial" },
+            { statement: `a² + 2ax + x²`, reason: "Commutative property of addition" },
+          ];
+          if (theorem === "isosceles_base") return [
+            { statement: `∠B = ${a}°`, reason: "Given base angle" },
+            { statement: "AB = AC", reason: "Definition of an isosceles triangle" },
+            { statement: `∠C = ${a}°`, reason: "Base angles of an isosceles triangle are congruent" },
+          ];
+          if (theorem === "parallelogram_diagonals") return [
+            { statement: `AO = ${a}`, reason: "Given diagonal segment" },
+            { statement: "AO = OC", reason: "Diagonals of a parallelogram bisect each other" },
+            { statement: `AC = ${2 * Number(a)}`, reason: "Segment addition" },
+          ];
+          if (theorem === "construct_perpendicular_bisector") return [
+            { statement: `PA = ${a}`, reason: "Compass arcs use the same radius" },
+            { statement: "PB = PA", reason: "Equal-radius arcs" },
+            { statement: `PB = ${a}`, reason: "Substitution" },
+          ];
+          return [
+            { statement: `a² + b² = ${Number(a) ** 2 + Number(b) ** 2}`, reason: "Areas of the two leg squares add" },
+            { statement: `c² = ${Number(a) ** 2 + Number(b) ** 2}`, reason: "The large square has the same area" },
+            { statement: "a² + b² = c²", reason: "Pythagorean theorem" },
+          ];
+        })().slice(0, showAnswer ? 3 : 1),
+      } : {}),
       ...(values ? { values } : {}),
       ...(pieces ? { pieces } : {}),
       ...(variable ? { variable } : {}),
@@ -841,7 +892,7 @@ function generateBatchTwoMathScene(spec: TopicSpec, segmentId: string): Teaching
       ...(target !== undefined ? { target } : {}),
       ...(kind === "unit_circle" ? { degree: a as number } : {}),
       ...(kind === "function_family" ? { degree } : {}),
-      ...(kind === "right_triangle" ? { degree: focus === "area_sine" ? 90 : 60 } : {}),
+      ...(kind === "right_triangle" ? { degree: focus === "law_of_cosines" ? num("degrees", 60) : focus === "area_sine" ? num("degrees", 90) : 90 } : {}),
       ...(kind === "expression" ? { ledger: expressionLedger({ focus, a, b, c } as BatchTwoState) } : {}),
       ...(claim ? { claim } : {}),
       showAnswer,

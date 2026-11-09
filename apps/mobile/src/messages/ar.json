@@ -1057,6 +1057,7 @@
   "learner": {
     "lesson": {
       "teaching": {
+        "sceneWorkspace": "مساحة عمل {kind} الرياضية: {focus}",
         "domains": {
         "sage": {},
         "spark": {},

@@ -1057,6 +1057,7 @@
   "learner": {
     "lesson": {
       "teaching": {
+        "sceneWorkspace": "{kind} workspace for {focus}",
         "domains": {
         "sage": {},
         "spark": {},

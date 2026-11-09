@@ -1057,6 +1057,7 @@
   "learner": {
     "lesson": {
       "teaching": {
+        "sceneWorkspace": "{kind} 수학 작업 공간: {focus}",
         "domains": {
         "sage": {},
         "spark": {},
