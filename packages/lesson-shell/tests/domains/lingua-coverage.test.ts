@@ -1,0 +1,25 @@
+import { readFileSync } from "node:fs";
+import { expect, it } from "vitest";
+import { LINGUA_TOPIC_MAP, LINGUA_KINDS, generateLinguaTeachingSegment, linguaTeachingSegmentSchema } from "../../src/teaching/domains/lingua.js";
+
+it("accounts for every catalogue skill, including explicit content gaps", () => {
+  const catalogue = JSON.parse(readFileSync(new URL("../../../skill-graphs/data/catalogue.generated.json", import.meta.url), "utf8")).skills.filter((s: { subject: string }) => s.subject === "world-languages");
+  const universe = JSON.parse(readFileSync(new URL("../../../skill-graphs/data/k12-universe/world-languages.json", import.meta.url), "utf8")).entries;
+  expect(catalogue).toHaveLength(228);
+  expect(LINGUA_TOPIC_MAP.map(r => r.skillId).sort()).toEqual(catalogue.map((s: { id: string }) => s.id).sort());
+  for (const skill of catalogue) {
+    const row = LINGUA_TOPIC_MAP.find(r => r.skillId === skill.id)!;
+    expect(row.universeRefs).toEqual(skill.universeRefs ?? []);
+    expect(LINGUA_KINDS).toContain(row.kind);
+    for (const ref of row.universeRefs) expect(universe.some((entry: { id: string }) => entry.id === ref), ref).toBe(true);
+    if (!row.universeRefs.length) expect(row.universeReason).toBeTruthy();
+    if (row.binding === "mapped") {
+      expect(row.spec).toBeTruthy();
+      const segment = generateLinguaTeachingSegment(row.spec!.kind, row.spec!, { segmentId: row.skillId.slice(0, 80) });
+      expect(segment, row.skillId).not.toBeNull();
+      expect(linguaTeachingSegmentSchema.safeParse(segment).success, row.skillId).toBe(true);
+    } else if (row.binding === "pending_studio") {
+      expect(["lingua_entry_map", "lingua_script_board", "lingua_lexical_map", "lingua_form_builder", "lingua_speech_rehearsal", "lingua_text_reader", "lingua_composer", "lingua_mediation_bridge"]).toContain(row.kind);
+    } else expect(row.unresolvedReason).toBeTruthy();
+  }
+});

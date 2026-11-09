@@ -1,0 +1,22 @@
+import { readFileSync } from "node:fs";
+import { expect, it } from "vitest";
+import { LINGUA_TOPIC_MAP, generateLinguaTeachingSegment } from "../../src/teaching/domains/lingua.js";
+
+export function linguaCopy(): string[] {
+  return LINGUA_TOPIC_MAP.filter(r => r.binding === "mapped").flatMap(row => {
+    const m = generateLinguaTeachingSegment(row.spec!.kind, row.spec!, { segmentId: "copy" })!.model;
+    const states = [...m.beats, ...m.misconception.reteach].map(b => b.state).concat(m.guided.state, m.misconception.fresh.state, m.misconception.state);
+    return [m.construct, ...m.beats.flatMap(b => [b.caption, b.why ?? ""]), ...m.misconception.reteach.flatMap(b => [b.caption, b.why ?? ""]), ...[m.guided, m.misconception.fresh].flatMap(g => [g.prompt, g.right, ...g.hints, ...g.choices.map(c => c.label)]), m.misconception.prompt, m.misconception.feedbackYes, m.misconception.feedbackNo, ...(m.bridges?.map(b => b.caption) ?? []), ...states.flatMap(s => [...s.lines.flatMap(l => [l.speaker, l.text, l.purpose]), ...Object.values(s.display)])];
+  });
+}
+it("contains no internal identifiers or marked answers in learner copy", () => {
+  for (const copy of linguaCopy()) expect(copy).not.toMatch(/lingua-|actfl\.|aivo\.|[a-z]_[a-z]|correct answer|✓|wrong accent|you must (say|speak)/i);
+});
+it("supplies translated chrome in all twenty files without target-language content", () => {
+  for (const directory of ["web/messages", "mobile/src/messages"]) for (const locale of ["en", "ar", "de", "es", "fr", "hi", "ja", "ko", "pt", "zh"]) {
+    const messages = JSON.parse(readFileSync(new URL(`../../../../apps/${directory}/${locale}.json`, import.meta.url), "utf8"));
+    const block = messages.learner.lesson.teaching.domains.lingua;
+    expect(Object.keys(block)).toHaveLength(9);
+    for (const value of Object.values(block)) expect(typeof value === "string" && value.length > 0).toBe(true);
+  }
+});

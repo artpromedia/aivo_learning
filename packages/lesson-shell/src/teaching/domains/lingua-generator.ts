@@ -1,0 +1,50 @@
+import { linguaChoiceSatisfies, linguaDisplay, linguaSelect, type LinguaState } from "./lingua-engine.js";
+import { linguaTeachingSegmentSchema, type LinguaModel, type LinguaSegment } from "./lingua-model.js";
+import type { LinguaExample, LinguaSpec } from "./lingua-specs.js";
+
+function state(example: LinguaExample): LinguaState {
+  const base = { lines: example.lines, options: example.options, selected: null, goal: example.goal, register: example.register };
+  return { ...base, display: linguaDisplay(base) };
+}
+function task(example: LinguaExample, kind: LinguaSpec["kind"], id: string): LinguaModel["guided"] {
+  const initial = state(example);
+  const choices = initial.options.map((_, selected) => {
+    const next = linguaSelect(initial, selected);
+    return { label: next.display.message, state: next, ...(linguaChoiceSatisfies(next) ? {} : { misconception: kind === "lingua_listening_timeline" ? "detail_from_wrong_line" as const : "partner_detail_mismatch" as const }) };
+  });
+  return { id, prompt: example.prompt, state: initial, choices, correct: choices.findIndex(c => linguaChoiceSatisfies(c.state)), hints: [example.explanation], right: example.explanation };
+}
+export function generateLinguaTeachingSegment(kind: LinguaSpec["kind"], spec: LinguaSpec, options: { segmentId: string; avoid?: readonly string[] }): LinguaSegment | null {
+  if (kind !== spec.kind) return null;
+  const demo = state(spec.demo);
+  const demoText = [...demo.lines.map(l => l.text), ...demo.options.map(o => o.message)].join(" ").normalize("NFC").toLocaleLowerCase("es");
+  if (options.avoid?.some(token => token.trim() && demoText.includes(token.trim().normalize("NFC").toLocaleLowerCase("es")))) return null;
+  const selected = demo.options.findIndex((_, index) => linguaChoiceSatisfies(linguaSelect(demo, index)));
+  if (selected < 0) return null;
+  const guided = task(spec.guided, kind, "together");
+  const wrong = guided.choices.find(c => c.misconception);
+  if (!wrong?.misconception) return null;
+  const result = {
+    version: "teaching-segment/v1", segmentId: options.segmentId, domain: "world_languages",
+    model: {
+      kind, family: kind === "lingua_listening_timeline" ? "lingua-03" : "lingua-09", construct: spec.construct,
+      beats: [
+        { id: "read", caption: spec.demo.prompt, state: demo },
+        { id: "connect", caption: `I choose: “${demo.options[selected]!.message}”`, why: spec.demo.explanation, state: linguaSelect(demo, selected) },
+      ], guided,
+      misconception: {
+        id: wrong.misconception, prompt: `Does “${wrong.label}” give the detail this example needs?`, state: wrong.state, claimHolds: false,
+        feedbackYes: spec.guided.explanation, feedbackNo: spec.guided.explanation,
+        reteach: [{ id: "compare", caption: spec.guided.explanation, why: "Connect the reply to the detail requested, not just to a word that appears in the transcript.", state: guided.choices[guided.correct]!.state }],
+        fresh: task(spec.fresh, kind, "new-scene"),
+      },
+      bridges: [
+        { interest: "trains", caption: "Like checking a station notice, connect each detail to the question you need to answer." },
+        { interest: "space", caption: "Imagine checking a message for a space crew. Read the details before choosing a reply." },
+        { interest: "dinosaurs", caption: "Like checking a museum label, use what the message actually says rather than guessing." },
+      ],
+    },
+  };
+  const parsed = linguaTeachingSegmentSchema.safeParse(result);
+  return parsed.success ? parsed.data : null;
+}
