@@ -1,151 +1,293 @@
-# Harmony teaching package — batches 1–4
+# Harmony teaching: coverage, contracts and dependencies
 
-The SEL `feeling_explorer`, `support_menu`, `strength_evidence` and `goal_plan`
-models, plus `consent_check`, `conversation_repair`, `perspective_board`,
-`negotiation_table`, `decision_board`, `request_composer`, `share_check` and
-`setting_guide`, are registered at package level. The crosswalk contains all 209 catalogue
-social skills: 209 authored bindings (har-01 through har-10) and zero
-`pending_studio` bindings. This is semantic package
-coverage, not web/native renderer qualification.
+Harmony has authored package content and web/native teaching studios for all
+**209 catalogue social skills**, across **10 families and 12 model kinds**.
+The segment domain is `sel`; the supported contract is
+`teaching-segment/v1`. Harmony does not extend the fractions-only
+`teaching-program/v1` or `worked-model/v1` contracts.
 
-## Contract
+This is package and studio coverage, **not delivered server lessons**.
+**No row is marked "learner journey delivered", because no server lessons exist
+for these objectives.** A mapped binding, a passing renderer test or a completed
+teaching interaction does not establish an independently assessed learner journey.
 
-`harmony.ts` exports the engine, schema factory, generator, topic map and feeling
-specifications. Candidates cite clue ids; displayed `plausibleWords` must match
-the engine. Supported, uncontradicted words form a set, so two feelings can fit
-simultaneously. A clarifying question is also a workspace action. Intensity can
-be omitted or skipped. Fictional practice never requires a personal disclosure
-and is always skippable and unscored.
+## Family-by-family implementation
 
-Support menus match strategy requirements against available conditions and the
-person's stated need. An opt-out and a usable non-breathing tool are required.
-The opt-out is separate from the guided comparison, never a wrong-answer choice.
-Help is available before any tool trial, not earned by returning to work. For an
-explicit immediate-danger scene, only protective adult support is a fitting
-strategy and a trusted-adult support caption is required. No diagnosis or
-therapy is inferred from a body clue or check-in.
+Paths used below:
 
-Strength portfolios cite an artifact that shows the specific action claimed.
-Global labels and mismatched citations are unsupported. Goal notebooks make a
-finish observable, order steps before a deadline, include a review and fallback,
-and preserve recovery when the fictional context requires it. Derived portfolio,
-menu and plan display facts are checked against their engines in strict state
-schemas. Invalid plans can appear as comparison drafts, but cannot carry invented
-validity labels.
+- Package models: `packages/lesson-shell/src/teaching/domains/harmony-model.ts`.
+  The table names the exported model schemas.
+- Package tests: `packages/lesson-shell/tests/domains/`.
+- Web studio/test: `apps/web/src/components/learner/lesson-shell/teaching/domains/harmony/`.
+- Native studio/test: `apps/mobile/src/components/teaching/domains/harmony/`.
 
-Goal schedules retain numeric indices only for engine ordering; learner copy uses
-weekdays and week numbers for longer plans. Default recovery dates avoid progress
-checks and work steps. Support comparisons use plausible setting mismatches and
-explicitly reject making help conditional on finishing work; breathing is not a
-stock distractor.
+Family labels HAR-01…HAR-10 correspond to code IDs `har-01`…`har-10`.
+Both platforms use a shared Harmony player in `index.tsx` and per-kind state
+views in `HarmonySceneView.tsx`. Their tests are parameterized across all 12
+kinds; there are not ten separate family-specific studio files.
 
-Consent distinguishes yes, no, uncertainty and silence, and routes harm or
-pressure to protective adult help. A yes permits only the stated safe activity;
-it never creates an obligation. Conversation repairs address a named mismatch
-between intended and understood meaning, equally through text, AAC and gesture.
-Perspective boards separately derive received facts, unknown information and
-unverified assumptions. They never infer a diagnosis or a person's thoughts.
-Negotiation requires every stated need and, for repair, a concrete action.
-Threats or unequal power require protective support rather than compromise.
-Forgiveness is never a condition of repair or access to help.
+| Family    | Kinds                                      | Rows mapped | Package model/tests                                                                                      | Web studio/test                                                | Native studio/test                                                       |
+| --------- | ------------------------------------------ | ----------: | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| HAR-01    | `feeling_explorer`                         |          14 | `feelingExplorerModelSchema`; `harmony-feeling.test.ts`                                                  | `index.tsx` + `HarmonySceneView.tsx`; `HarmonyStudio.test.tsx` | `index.tsx` + `HarmonySceneView.tsx`; `__tests__/HarmonyStudio.test.tsx` |
+| HAR-02    | `support_menu`                             |          27 | `supportMenuModelSchema`; `harmony-support.test.ts`                                                      | `index.tsx` + `HarmonySceneView.tsx`; `HarmonyStudio.test.tsx` | `index.tsx` + `HarmonySceneView.tsx`; `__tests__/HarmonyStudio.test.tsx` |
+| HAR-03    | `strength_evidence` (16), `goal_plan` (17) |          33 | `strengthEvidenceModelSchema`, `goalPlanModelSchema`; `harmony-strength.test.ts`, `harmony-goal.test.ts` | `index.tsx` + `HarmonySceneView.tsx`; `HarmonyStudio.test.tsx` | `index.tsx` + `HarmonySceneView.tsx`; `__tests__/HarmonyStudio.test.tsx` |
+| HAR-04    | `consent_check`                            |          11 | `consentCheckModelSchema`; `harmony-interaction.test.ts`                                                 | `index.tsx` + `HarmonySceneView.tsx`; `HarmonyStudio.test.tsx` | `index.tsx` + `HarmonySceneView.tsx`; `__tests__/HarmonyStudio.test.tsx` |
+| HAR-05    | `conversation_repair`                      |           9 | `conversationRepairModelSchema`; `harmony-interaction.test.ts`                                           | `index.tsx` + `HarmonySceneView.tsx`; `HarmonyStudio.test.tsx` | `index.tsx` + `HarmonySceneView.tsx`; `__tests__/HarmonyStudio.test.tsx` |
+| HAR-06    | `perspective_board`                        |          31 | `perspectiveBoardModelSchema`; `harmony-interaction.test.ts`                                             | `index.tsx` + `HarmonySceneView.tsx`; `HarmonyStudio.test.tsx` | `index.tsx` + `HarmonySceneView.tsx`; `__tests__/HarmonyStudio.test.tsx` |
+| HAR-07    | `negotiation_table`                        |          21 | `negotiationTableModelSchema`; `harmony-interaction.test.ts`                                             | `index.tsx` + `HarmonySceneView.tsx`; `HarmonyStudio.test.tsx` | `index.tsx` + `HarmonySceneView.tsx`; `__tests__/HarmonyStudio.test.tsx` |
+| HAR-08    | `decision_board`                           |          37 | `decisionBoardModelSchema`; `harmony-choice.test.ts`                                                     | `index.tsx` + `HarmonySceneView.tsx`; `HarmonyStudio.test.tsx` | `index.tsx` + `HarmonySceneView.tsx`; `__tests__/HarmonyStudio.test.tsx` |
+| HAR-09    | `request_composer`                         |          12 | `requestComposerModelSchema`; `harmony-choice.test.ts`                                                   | `index.tsx` + `HarmonySceneView.tsx`; `HarmonyStudio.test.tsx` | `index.tsx` + `HarmonySceneView.tsx`; `__tests__/HarmonyStudio.test.tsx` |
+| HAR-10    | `share_check` (5), `setting_guide` (9)     |          14 | `shareCheckModelSchema`, `settingGuideModelSchema`; `harmony-choice.test.ts`                             | `index.tsx` + `HarmonySceneView.tsx`; `HarmonyStudio.test.tsx` | `index.tsx` + `HarmonySceneView.tsx`; `__tests__/HarmonyStudio.test.tsx` |
+| **Total** | **12 kinds**                               |     **209** | **12 strict model schemas**                                                                              | **12 registered kinds**                                        | **12 registered kinds**                                                  |
 
-Decision boards separate must-have conditions from preferences and retain all
-tied preferred options, rather than choosing an arbitrary winner. Guided tasks
-compare a valid route with an invalid route; the engine also accepts other tied
-options in the workspace. New evidence can remove or add criterion coverage,
-and authored demonstrations revise their route when a requirement is lost.
-Short- and long-term consequences and affected people stay in state.
+Additional package tests shared across families:
 
-Requests name a need, specific action, timing and a capable helper role. A distinct
-available fallback and trusted-adult escalation route are required; unavailable
-helpers do not count as capable current routes. No real contacts are requested.
-Sharing uses paper-only fictional cards: harm takes priority over privacy,
-refusal and missing permission. A no is respected without asking again. No
-account, contact, send or posting operation exists. Curated-feed comparisons also
-retain a supplied fuller account and reject treating a selected moment as a
-whole life, independently of whether the privacy action is appropriate.
-Setting guides distinguish
-confirmed written or unwritten expectations from guesses; asking and observing
-are always available, and optional customs do not become universal requirements.
+- `harmony.test.ts`: registration and safe teaching attachment.
+- `harmony-coverage.test.ts`: independent catalogue enumeration, exact crosswalk
+  metadata, all mapped generators, schema validity and shared renderability.
+- `harmony-copy.test.ts`: learner-copy lint and mutation regressions.
+- `harmony-dump.test.ts`: all 209 full scripts and their copy audit.
 
-All guided prompts, hints, outcomes, misconception probes, feedback and reteach
-captions cite that example's people, evidence or plan. Feeling clues use natural
-reports rather than a repeated negative sentence that reveals the distractor.
+## Crosswalk summary
 
-Strict schemas check engine labels, unique guided answers, named distractors,
-claim truth, explanatory beats, fresh content and separation of demo messages
-from task targets. Extra answer flags, answer marks and score/mastery fields are
-rejected. Generation is deterministic and returns null when demo content
-overlaps an avoided scored-answer token. Attachment preserves authored teaching
-and skips steps carrying `teachingModel`, including present-but-null fields.
-It fails closed for unknown content, adaptive steps or avoided answers.
-Backend evidence helpers are not wired before their pending merge. Mapped package
-content does not qualify a server lesson, independent evidence or a delivered
-learner journey.
+The source catalogue is
+`packages/skill-graphs/data/catalogue.generated.json`, filtered to
+`subject: "social"`. The crosswalk is
+`packages/lesson-shell/src/teaching/domains/harmony-topic-map.ts`.
 
-The neutral scene is complete without interest bridges. Optional bridges use
-the profile's `trains`, `space`, `dinosaurs` slugs and the shell's apple/orange
-aliases. Clients can choose a bridge or use plain; no theme is required.
+- **209/209 mapped**; **0 pending studio bindings**; **0 unresolved bindings**.
+- All rows have a family, kind and authored specification.
+- Grades, subdomains and exact `universeRefs` arrays are preserved from the
+  catalogue; references point into
+  `packages/skill-graphs/data/k12-universe/social.json`.
+- **194 rows are universe-bound; 15 have empty `universeRefs`** and retain
+  `universeStatus: "unresolved"`. Universe resolution is separate from the
+  teaching binding: these 15 rows are still authored and mapped. No canonical
+  universe IDs are invented.
 
-## Crosswalk review decisions
+Every empty-reference row carries the same explicit `universeReason`:
+**Catalogue has no universeRefs; no canonical universe binding is asserted.**
 
-Grades, subdomains and exact universe reference arrays are copied from the
-catalogue. Legacy anchors without universeRefs are explicitly universe-unresolved
-with a reason; no universe ids are invented. No skill is family-unresolved.
+| Skill ID with empty universeRefs            | Family | Reason                                                                    |
+| ------------------------------------------- | ------ | ------------------------------------------------------------------------- |
+| `casel.g1.social_awareness.friend_feelings` | HAR-06 | Catalogue has no universeRefs; no canonical universe binding is asserted. |
+| `casel.rdm.choices.5`                       | HAR-08 | Catalogue has no universeRefs; no canonical universe binding is asserted. |
+| `casel.rdm.civic.12`                        | HAR-08 | Catalogue has no universeRefs; no canonical universe binding is asserted. |
+| `casel.rdm.evaluate.9`                      | HAR-08 | Catalogue has no universeRefs; no canonical universe binding is asserted. |
+| `casel.rs.collab.10`                        | HAR-07 | Catalogue has no universeRefs; no canonical universe binding is asserted. |
+| `casel.rs.communicate.4`                    | HAR-05 | Catalogue has no universeRefs; no canonical universe binding is asserted. |
+| `casel.rs.conflict.7`                       | HAR-07 | Catalogue has no universeRefs; no canonical universe binding is asserted. |
+| `casel.sa.feelings.3`                       | HAR-01 | Catalogue has no universeRefs; no canonical universe binding is asserted. |
+| `casel.sa.identity.9`                       | HAR-03 | Catalogue has no universeRefs; no canonical universe binding is asserted. |
+| `casel.sa.strengths.6`                      | HAR-03 | Catalogue has no universeRefs; no canonical universe binding is asserted. |
+| `casel.sm.stress.10`                        | HAR-02 | Catalogue has no universeRefs; no canonical universe binding is asserted. |
+| `casel.soa.diversity.8`                     | HAR-06 | Catalogue has no universeRefs; no canonical universe binding is asserted. |
+| `casel.soa.empathy.5`                       | HAR-06 | Catalogue has no universeRefs; no canonical universe binding is asserted. |
+| `casel.soa.systems.11`                      | HAR-06 | Catalogue has no universeRefs; no canonical universe binding is asserted. |
+| `prek.sel.name-feeling`                     | HAR-01 | Catalogue has no universeRefs; no canonical universe binding is asserted. |
 
-These primary-workspace choices span constructs and merit review in later batches:
+### Judgment-call family assignments
 
-- `aivo.sel.k.show-likes-dislikes`: har-03 strength/evidence, grounding a
-  preference statement rather than inferring a feeling.
-- `aivo.sel.5.strengths-profile-page`: har-03 strength/evidence; support requests
-  are secondary, unlike transition/support profiles assigned to har-09.
-- `aivo.sel.6.cool-down-group-chat`: har-07 negotiation/repair, with clarification
-  as a repair move, rather than privacy/share checking.
-- `aivo.sel.7.two-tone-rewrite`: har-05 conversation repair despite its
-  social-awareness subdomain, because wording and interpretation are central.
-- `aivo.social.9.analyze-own-conflict-role`: har-07 negotiation/repair despite its
-  self-awareness subdomain; observations, actions and effects inform repair.
-- `aivo.social.9.setback-debrief`: har-03 goal plan/reflection; a feasible revised
-  next action rather than a global judgment of the person.
-- `aivo.social.12.assess-community-need`: har-06 perspective/evidence; check the
-  reported need with affected people before recommending an option.
-- `casel.soa.systems.11`: har-06 perspective/evidence for structural conditions
-  versus assumptions; this broad framework anchor needs future content review.
+The primary workspace determines the family; a catalogue subdomain alone does
+not dictate the assignment. These cross-construct decisions are explicit:
 
-Mapped feeling skills have distinct fictional demo, guided and fresh examples.
-They do not qualify later scored evidence or require the learner's private data.
+| Skill ID                                  | Assignment                     | Rationale                                                                                                                                            |
+| ----------------------------------------- | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `aivo.sel.k.show-likes-dislikes`          | HAR-03 / `strength_evidence`   | Ground a preference statement in evidence rather than infer a feeling.                                                                               |
+| `aivo.sel.5.strengths-profile-page`       | HAR-03 / `strength_evidence`   | Strength evidence is primary; support requests are secondary. Transition/support profiles instead use HAR-09.                                        |
+| `aivo.sel.6.cool-down-group-chat`         | HAR-07 / `negotiation_table`   | Needs and repair are primary, including clarification as a repair move, rather than a privacy/share check.                                           |
+| `aivo.sel.7.two-tone-rewrite`             | HAR-05 / `conversation_repair` | Wording and interpretation are central despite the social-awareness subdomain.                                                                       |
+| `aivo.social.9.analyze-own-conflict-role` | HAR-07 / `negotiation_table`   | Observed actions and effects inform repair despite the self-awareness subdomain.                                                                     |
+| `aivo.social.9.setback-debrief`           | HAR-03 / `goal_plan`           | Revise a feasible next action rather than make a global judgment of the person.                                                                      |
+| `aivo.social.12.assess-community-need`    | HAR-06 / `perspective_board`   | Check reported needs with affected people before recommending an option.                                                                             |
+| `casel.soa.systems.11`                    | HAR-06 / `perspective_board`   | Separate structural evidence from assumptions. This broad framework anchor remains a content-review judgment call, not an unresolved family binding. |
 
-## Checks
+## Safety and content contracts
 
-From `packages/lesson-shell`:
+### Teaching model and content integrity
+
+- Fictional demo, guided and fresh examples are distinct. Practice is optional,
+  skippable and unscored, supports choose/typed/symbols modes, and never requires
+  a personal disclosure or a speech-only response.
+- Strict state schemas validate engine-derived display facts and references.
+  Guided comparisons have exactly one satisfying displayed choice and named
+  misconceptions on distractors. This does not reduce set-valued engine results
+  to a single possible feeling, action or defensible decision.
+- Choice labels are unmarked engine messages. A key worked beat explains why;
+  misconception truth matches the engine; fresh prompts and targets differ;
+  worked demonstrations do not reuse guided/fresh target messages. Extra answer
+  flags, correctness marks and score/mastery fields are rejected.
+- Generation is deterministic and fails closed when an avoided scored-answer
+  token overlaps demonstration content. Attachment preserves existing authored
+  teaching and skips any step carrying `teachingModel`, including a
+  present-but-null/undefined field. Unknown topics, unsuitable adaptive/reteach
+  steps, failed validation or unsafe answer reuse do not acquire new teaching.
+- Learner copy uses natural, subject-bearing sentences. Copy lint covers nested
+  quotes, lowercase sentence starts, leaked IDs/enums/answer marks, feedback
+  containing the full `right` text and feedback/reteach length. Explanations
+  must address this example's facts rather than append its answer verbatim.
+
+### Domain-specific safeguards
+
+- **Feelings:** candidate words cite supporting/conflicting clues. Several
+  feelings can fit together. A face or body clue does not prove a feeling,
+  diagnosis or intent. Clarifying questions and omitted/skipped intensity remain
+  available.
+- **Support:** regulation is a choice, not compliance. An opt-out, a usable
+  non-breathing option and help before any tool trial are required. Help is never
+  earned by returning to work. Immediate danger routes to protective adult help.
+- **Strengths and goals:** claims cite the specific observed action or artifact,
+  not fixed/global labels. Plans need an observable measure, ordered steps,
+  deadline, review and support/fallback; recovery is protected when required.
+  Comparison drafts may be invalid, but their displayed validity cannot be
+  invented. Learner-facing schedules use weekdays/week numbers, not raw indices.
+- **Consent:** distinguish yes, no, unsure and no answer. Silence and uncertainty
+  do not grant permission. A yes covers only the stated safe activity and never
+  creates an obligation. Pressure or harm routes to a trusted adult.
+- **Conversation:** repair the particular intended/understood meaning mismatch.
+  Text, AAC and gesture are equally valid communication modalities.
+- **Perspective:** keep known, unknown and assumed information separate. Do not
+  mind-read or infer a diagnosis. A clarifying question can check missing facts.
+- **Negotiation and repair:** respect every party's stated need; repair requires
+  a concrete action. Threats, harm or unequal power require protective support,
+  not bargaining away safety. Forgiveness is never required for repair or help.
+- **Decisions:** distinguish must-haves from preferences, retain every tied
+  preferred option and allow multiple defensible routes. Show short-/long-term
+  effects and affected people; revise a route when supplied evidence changes.
+- **Requests:** use capable, available helper roles, never real contacts. Name
+  the need, specific action and timing; include a distinct available alternative
+  helper and a trusted-adult escalation route if help is unavailable or declined.
+- **Sharing:** use paper-only fictional cards and pretend audiences; no real
+  accounts, contacts, sending or posting. Check harm, private details and each
+  shown person's permission separately. Respect a refusal without asking again.
+  A selected/curated moment is not a whole life; fuller supplied context remains
+  distinct from the privacy/consent action.
+- **Settings:** distinguish written/unwritten and verified/unverified
+  expectations. Asking and observing remain available. Optional customs are not
+  universal obligations; culture, eye contact or movement does not prove intent.
+
+### Studio presentation
+
+Both players proceed through worked beats → guided choices/hints →
+misconception yes/no → reteach → fresh task → optional practice, with a support
+caption. They provide replay/back/next, visible captions and a static view of all
+worked steps without exposing guided outcomes. Correctness and derived answer
+classifications are not marked before selection. Clients display facts supplied
+in segment state and do not recompute Harmony engine semantics; package imports
+in production studio code are type-only.
+
+The web uses semantic controls, visible focus styles, wrapping layout and the
+explicit/system reduced-motion preference. Native uses the existing
+`useReducedMotion` hook, accessibility roles/labels/states and at least 48pt tap
+targets. Both players are manually paced with no animation. UI chrome has real
+translations in all ten locales: ar, de, en, es, fr, hi, ja, ko, pt and zh.
+Package-authored script content remains English; chrome localization is not
+translation of the teaching scripts.
+
+## Personalization
+
+The neutral scene is complete without an interest, theme or picture choice.
+Package models may carry optional authored interest bridges, but a theme is not
+required to learn the construct.
+
+When `lesson.teaching.realization` is present, it is authoritative: **no client
+interest override is offered for that lesson**. The current Harmony web and
+native players expose no client interest override at all, including when
+realization is absent. They display the supplied segment rather than offering a
+bridge/plain switch or re-realizing content on the client.
+
+## Evidence policy
+
+Teaching interactions are **unscored exposure/participation, never independent
+evidence**. Watching, selecting a guided option, requesting a hint, seeing a
+reteach, or acknowledging optional practice does not establish mastery.
+The existing completion callback acknowledges the teaching step; it does not
+submit a scored response or create independent evidence. Typed/symbol practice
+drafts stay local and are not submitted as evidence.
+
+Once the backend evidence helpers land in the base and are integrated, guided
+tasks are intended to carry **stage `"guided"` / purpose `"practice"`**, with
+server reason **`teaching_guided_phase`**. This is a pending server contract,
+not a claim that the current studio callbacks emit that metadata. Neither
+platform adds unsupported stage/purpose event fields or new scoring paths.
+
+There is **no client path revealing a scored item's answer**. Authored
+teaching-model feedback after a selection is distinct from a scored-answer
+reveal. A shown scored answer must be classified by the server as
+`creditBasis: "shown"`, not credited as independent evidence. The backend
+helpers enforcing this evidence classification are **not yet wired**; integration
+is pending the backend merge into the base.
+
+## Open scope and backend dependencies
+
+- **No browser/device visual verification has been performed yet.** Render and
+  guided-interaction tests do not qualify screenshots, 390px browser layout,
+  on-device wrapping or real assistive-technology operation.
+- **Native Harmony Jest needs a scoped `testMatch`.** The default native Jest
+  configuration discovers centralized component tests, not the Harmony
+  component-local `__tests__` directory. The scoped command below uses the
+  existing native test harness; no shared Jest configuration was changed.
+- Evidence helpers remain unwired pending the backend merge into the base.
+- Web session-storage and native in-memory cursors provide local position only;
+  they are not server cursors, durable cross-device resume or server-saved
+  demonstration position.
+
+**Backend owner: Claude backend. None of the following dependencies has been
+delivered for Harmony yet.** Local controls or test fixtures do not satisfy these
+server dependencies.
+
+| Dependency                                          | Owner          | Delivery status |
+| --------------------------------------------------- | -------------- | --------------- |
+| Server cursor / server-saved demonstration position | Claude backend | Not delivered   |
+| Help/assistance history events                      | Claude backend | Not delivered   |
+| Distinct refusal for invalid resume links           | Claude backend | Not delivered   |
+| Saving the learner's picture choice                 | Claude backend | Not delivered   |
+| Recording the speaking-example reveal               | Claude backend | Not delivered   |
+| Reviewer queues for teaching content                | Claude backend | Not delivered   |
+| Invalidating stale evidence when content changes    | Claude backend | Not delivered   |
+| Evidence/artifact persistence                       | Claude backend | Not delivered   |
+
+Until server lessons for these objectives and their evidence contracts exist,
+all 209 rows remain package/studio coverage only, not "learner journey delivered".
+
+## Shared file requests
+
+**None needed for Harmony.** Package, web and native integration required no
+shared registry, shared type, manifest, math-topic-map or test-configuration
+requests. The backend dependencies above remain separately owned pending work.
+
+## Verification and script dump
+
+The completed studio checks recorded 176 passing web teaching-folder tests
+(including 17 Harmony cases), 1,373 passing native Node tests and 18 passing scoped
+native Harmony Jest tests. Web/native typechecks and the native copy audit passed;
+the root i18n audit reported zero findings after each studio batch. These are
+automated checks, not browser/device visual qualification.
+
+With the repository's Node 24 environment loaded, run from the repo root:
 
 ```sh
-pnpm run build
-pnpm exec vitest run tests/domains
+(cd packages/lesson-shell && pnpm run build && pnpm exec vitest run tests/domains)
+(cd apps/web && pnpm exec vitest run src/components/learner/lesson-shell/teaching && pnpm exec tsc --noEmit)
+(cd apps/mobile && pnpm test && pnpm exec tsc --noEmit && pnpm audit:copy)
+(cd apps/mobile && pnpm exec jest --config jest.config.cjs --runInBand --testMatch '<rootDir>/src/components/teaching/domains/harmony/**/__tests__/*.test.tsx')
+pnpm i18n:audit
+git diff --check
 ```
 
-`harmony-coverage.test.ts` independently enumerates catalogue social skills,
-checks exact metadata and validates every mapped segment through Harmony's
-schema and the shared renderability gate. The named current-pending assertion
-is now zero, with all 209 rows mapped. `harmony-feeling.test.ts`
-covers semantic rejection, engine truth, determinism, plain/interest routes and
-avoid lists. `harmony.test.ts` keeps registration and safe attachment coverage.
-The support, strength and goal test files additionally cover all newly mapped
-specifications, optional regulation, immediate-danger routing, portfolio citation
-truth and each plan-validity condition.
-`harmony-interaction.test.ts` covers each of the four interaction kinds, all 72
-new authored specifications, strict display guards, safety gates, source tracking
-and equal communication modalities.
-`harmony-choice.test.ts` covers all 63 final-family specs, tied decision options,
-evidence revisions, helper capacity and fallback, fictional privacy/consent/harm
-ordering, and verified local expectations.
+The i18n audit regenerates `docs/i18n/platform-i18n-matrix.json` and
+`docs/i18n/runtime-fallback-report.json`; those generated report changes were
+reverted after the studio checks and are not part of Harmony's changes.
 
-`harmony-copy.test.ts` lints all visible script fields for nested quotes, lowercase
-sentence starts, internal identifiers/enums, answer marks, subjectless choices,
-machine-like lists and feedback that contains the guided `right` text. Feedback
-and reteach explanations are limited to one or two sentences.
-`harmony-dump.test.ts` generates and audits all 209 full scripts, writing the
-uncommitted text to `packages/lesson-shell/node_modules/.cache/harmony/all-topics.txt`
-and retaining a persistent copy at `~/harmony-dumps/all-topics.txt`. Workspace
-state is omitted from this copy-review dump; all beats, tasks, choices, hints,
-outcomes, misconception branches, reteach, practice, bridges and support remain.
+For a fresh full-script dump, run from `packages/lesson-shell`:
+
+```sh
+pnpm exec vitest run tests/domains/harmony-dump.test.ts
+```
+
+The dump test writes every mapped topic's captions, prompts, choices, hints,
+feedback, reteach, fresh task, optional practice, bridges and support caption,
+omitting workspace state, to the ignored
+`packages/lesson-shell/node_modules/.cache/harmony/all-topics.txt` and copies it
+to `$HOME/harmony-dumps/all-topics.txt`. It audits all 209 scripts with
+`harmonyCopyIssues`; generated dump output is not committed.
