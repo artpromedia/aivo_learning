@@ -39,11 +39,15 @@ describe("pixel command grid studio", () => {
     const { model, props } = render(focus);
     expect(q("pixel-state")).not.toBeNull();
     expect(q("pixel-robot")).not.toBeNull();
+    expect(q("pixel-robot")!.textContent).toContain(model.beats[0]!.state.derived.square);
+    expect(q("pixel-robot")!.getAttribute("aria-label")).toContain(model.beats[0]!.state.derived.square);
     expect(q("pixel-trace")).not.toBeNull();
     expect(q("teaching-caption")!.textContent).toBeTruthy();
     expect(q("teaching-play")!.hasAttribute("disabled")).toBe(true);
     expect(q("teaching-choice-0")).toBeNull();
     click("teaching-next");
+    expect(q("teaching-caption")!.textContent).not.toMatch(/\(\d, \d\)/);
+    expect(q("pixel-trace")!.textContent).toContain(model.beats[1]!.state.derived.pose);
     expect(q("pixel-trace")!.textContent).toContain(model.beats[1]!.state.derived.trace[0]!.notation);
     expect(host!.querySelector('[aria-current="step"]')).not.toBeNull();
     click("teaching-skip");

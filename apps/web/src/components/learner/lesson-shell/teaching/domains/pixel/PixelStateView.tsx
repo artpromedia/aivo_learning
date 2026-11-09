@@ -6,8 +6,9 @@ export interface PixelState {
   goal: { x: number; y: number } | null;
   derived: {
     position: { x: number; y: number; heading: string }; pose: string;
+    cells: { x: number; y: number; label: string }[];
     commands: { number: number; notation: string; current: boolean; part: number }[];
-    trace: { command: number; notation: string; position: { x: number; y: number; heading: string }; blocked: boolean }[];
+    trace: { command: number; notation: string; pose: string; position: { x: number; y: number; heading: string }; blocked: boolean }[];
     routes: string[];
   };
 }
@@ -25,14 +26,13 @@ export function PixelStateView({ state }: { state: PixelState }) {
   return <div className="min-w-0 space-y-3" data-testid="pixel-state">
     <p>{s("position", { pose: state.derived.pose })}</p>
     <div role="group" dir="ltr" aria-label={s("grid")} className="grid w-full max-w-sm gap-1" style={{ gridTemplateColumns: `repeat(${state.program.width}, minmax(0, 1fr))` }}>
-      {Array.from({ length: state.program.width * state.program.height }, (_, index) => {
-        const x = index % state.program.width, y = Math.floor(index / state.program.width);
+      {state.derived.cells.map(({ x, y, label: square }, index) => {
         const robot = x === state.derived.position.x && y === state.derived.position.y;
         const goal = x === state.goal?.x && y === state.goal.y;
         const obstacle = state.program.obstacles?.some(o => o.x === x && o.y === y);
-        const label = `${s("cell", { x, y })}${robot ? ` · ${s("robot")} ${arrows[state.derived.position.heading]}` : ""}${goal ? ` · ${s("goal")}` : ""}${obstacle ? ` · ${s("obstacle")}` : ""}`;
+        const label = `${square}${robot ? ` · ${s("robot")} ${arrows[state.derived.position.heading]}` : ""}${goal ? ` · ${s("goal")}` : ""}${obstacle ? ` · ${s("obstacle")}` : ""}`;
         return <span key={index} role="img" aria-label={label} data-testid={robot ? "pixel-robot" : undefined} className="flex min-w-0 flex-col items-center justify-center rounded border border-current text-xs" style={{ aspectRatio: "1" }}>
-          <span aria-hidden="true">{robot ? arrows[state.derived.position.heading] + (goal ? "◎" : "") : obstacle ? "■" : goal ? "◎" : "·"}</span><span aria-hidden="true">{x},{y}</span>
+          <span aria-hidden="true">{robot ? arrows[state.derived.position.heading] + (goal ? "◎" : "") : obstacle ? "■" : goal ? "◎" : "·"}</span><span aria-hidden="true">{square}</span>
         </span>;
       })}
     </div>
@@ -43,7 +43,7 @@ export function PixelStateView({ state }: { state: PixelState }) {
     </li>)}</ol>
     {state.derived.routes.length > 0 && <><h4 className="font-bold">{s("routes")}</h4><ol>{state.derived.routes.map((route, i) => <li key={i} className="break-words"><code className="whitespace-pre-wrap break-words">{route}</code></li>)}</ol></>}
     <table className="w-full table-fixed text-left text-sm" data-testid="pixel-trace"><caption>{s("trace")}</caption><thead><tr><th>{s("card")}</th><th>{s("state")}</th></tr></thead>
-      <tbody>{state.derived.trace.map((row, i) => <tr key={i}><td className="break-words">{row.command}. <code className="whitespace-pre-wrap break-words">{row.notation}</code></td><td className="break-words">({row.position.x}, {row.position.y}) {arrows[row.position.heading]}{row.blocked && ` · ${s("blocked")}`}</td></tr>)}</tbody>
+      <tbody>{state.derived.trace.map((row, i) => <tr key={i}><td className="break-words">{row.command}. <code className="whitespace-pre-wrap break-words">{row.notation}</code></td><td className="break-words">{row.pose}{row.blocked && ` · ${s("blocked")}`}</td></tr>)}</tbody>
     </table>
   </div>;
 }

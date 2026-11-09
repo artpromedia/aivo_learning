@@ -8,8 +8,9 @@ export interface PixelState {
   goal: { x: number; y: number } | null;
   derived: {
     position: { x: number; y: number; heading: string }; pose: string;
+    cells: { x: number; y: number; label: string }[];
     commands: { number: number; notation: string; current: boolean; part: number }[];
-    trace: { command: number; notation: string; position: { x: number; y: number; heading: string }; blocked: boolean }[];
+    trace: { command: number; notation: string; pose: string; position: { x: number; y: number; heading: string }; blocked: boolean }[];
     routes: string[];
   };
 }
@@ -30,13 +31,13 @@ export function PixelStateView({ state, large = false }: { state: PixelState; la
     <Text style={body}>{s("position", { pose: state.derived.pose })}</Text>
     <View accessibilityLabel={s("grid")} style={styles.grid}>
       {Array.from({ length: state.program.height }, (_, y) => <View key={y} style={styles.row}>
-        {Array.from({ length: state.program.width }, (_, x) => {
+        {state.derived.cells.filter(cell => cell.y === y).map(({ x, label: square }) => {
           const robot = x === state.derived.position.x && y === state.derived.position.y;
           const goal = x === state.goal?.x && y === state.goal.y;
           const obstacle = state.program.obstacles?.some(o => o.x === x && o.y === y);
-          const label = s("cell", { x, y }) + (robot ? " · " + s("robot") + " " + arrows[state.derived.position.heading] : "") + (goal ? " · " + s("goal") : "") + (obstacle ? " · " + s("obstacle") : "");
+          const label = square + (robot ? " · " + s("robot") + " " + arrows[state.derived.position.heading] : "") + (goal ? " · " + s("goal") : "") + (obstacle ? " · " + s("obstacle") : "");
           return <View key={x} accessible accessibilityLabel={label} style={styles.cell} testID={robot ? "pixel-robot" : undefined}>
-            <Text style={styles.symbol}>{robot ? arrows[state.derived.position.heading] + (goal ? "◎" : "") : obstacle ? "■" : goal ? "◎" : "·"}</Text><Text style={styles.coordinate}>{x},{y}</Text>
+            <Text style={styles.symbol}>{robot ? arrows[state.derived.position.heading] + (goal ? "◎" : "") : obstacle ? "■" : goal ? "◎" : "·"}</Text><Text style={styles.coordinate}>{square}</Text>
           </View>;
         })}
       </View>)}
@@ -48,7 +49,7 @@ export function PixelStateView({ state, large = false }: { state: PixelState; la
     </View>)}
     {state.derived.routes.length > 0 && <><Text style={body}>{s("routes")}</Text>{state.derived.routes.map((route, i) => <Text style={body} key={i}>{route}</Text>)}</>}
     <View testID="pixel-trace" style={styles.wrap}><Text style={body}>{s("trace")}</Text>
-      {state.derived.trace.map((row, i) => <Text key={i} style={body}>{row.command}. {row.notation} · ({row.position.x}, {row.position.y}) {arrows[row.position.heading]}{row.blocked ? " · " + s("blocked") : ""}</Text>)}
+      {state.derived.trace.map((row, i) => <Text key={i} style={body}>{row.command}. {row.notation} · {row.pose}{row.blocked ? " · " + s("blocked") : ""}</Text>)}
     </View>
   </View>;
 }

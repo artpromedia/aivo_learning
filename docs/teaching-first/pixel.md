@@ -115,6 +115,11 @@ route-selection tasks do not display a privileged solution command list.
 Task traces stay empty until a teaching demonstration is shown. Scored-answer
 avoidance normalizes notation and fails closed when safe fixtures run out.
 
+PreK–2 and grades 3–5 use square names such as **C4 ↓** (column C, row 4) in
+captions, answers, feedback, trace rows and the grid itself. Grades 6–8 and 9–12
+retain coordinates. Both formats keep heading arrows. Square names are derived
+and schema-checked; answer avoidance recognizes equivalent coordinate notation.
+
 Both clients implement manual/replay/play controls, static steps, practice-only
 feedback, a neutral/space-theme toggle and reduced-motion support. Web uses a
 segment-scoped session-storage cursor; native resumes within the running app

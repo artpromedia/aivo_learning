@@ -38,7 +38,7 @@ describe("command grid teaching", () => {
       expect(task.choices[task.correct]!.label).toBe(gridAnswer(task.state, task.ask));
       expect(task.state.cursor).toBe(0);
       expect(task.state.derived.trace).toEqual([]);
-      expect(task.state.derived.pose).toBe(gridPose(task.state.program.start));
+      expect(task.state.derived.pose).toBe(gridPose(task.state.program.start, task.state.squareLabels));
       expect(task.state.derived).not.toHaveProperty("answer");
       expect(task.state.derived).not.toHaveProperty("reachedGoal");
       if (task.ask === "landing" || task.ask === "checkpoint") expect(task.state.goal).toBeNull();
@@ -76,6 +76,20 @@ describe("command grid teaching", () => {
     expect(runCommandGrid(program).position).toEqual(program.start);
     expect(runCommandGrid(program).blocked).toBe(2);
     expect(() => runCommandGrid(program, 1)).toThrow();
+  });
+  it.each(["prek2", "35", "68", "912"] as const)("uses consistent square labels for %s in states, choices and copy", band => {
+    const model = generated("follow-cards", "labels", band), early = band === "prek2" || band === "35";
+    expect(model.beats[0]!.state.derived.pose).toBe(early ? "A1 →" : "(0, 0) →");
+    for (const state of [...model.beats, ...model.misconception.reteach].map(b => b.state)) {
+      expect(state.derived.cells[2]!.label).toBe(early ? "C1" : "(2, 0)");
+      for (const row of state.derived.trace) expect(row.pose).toBe(gridPose(row.position, state.squareLabels));
+    }
+    for (const task of [model.guided, model.misconception.fresh]) for (const choice of task.choices) expect(choice.label).toMatch(early ? /^[A-G][1-7] [→↓←↑]$/ : /^\(\d, \d\) [→↓←↑]$/);
+    if (early) expect(JSON.stringify([model.beats.map(b => b.caption), model.misconception.feedbackYes, model.misconception.feedbackNo, model.guided.choices])).not.toMatch(/\(\d, \d\)/);
+    const tampered = structuredClone(model);
+    tampered.beats[0]!.state.derived.cells[0]!.label = "Wrong square";
+    expect(commandGridModelSchema.safeParse(tampered).success).toBe(false);
+    expect(normalizePixelAnswer("(2, 3) ↓")).toBe(normalizePixelAnswer("C4 ↓"));
   });
   it("rejects tampered engine facts, claims, choices, leaked state and duplicate themes", () => {
     const changes: ((model: CommandGridModel) => void)[] = [

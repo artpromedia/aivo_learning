@@ -50,7 +50,10 @@ export function runCommandGrid(input: GridProgram, stepLimit = 160): GridResult 
 export function gridNotation(command: z.infer<typeof gridCommandSchema>): string {
   return command.op === "move" ? `move ${command.steps}` : command.op === "turn" ? `turn ${command.direction}` : "wait";
 }
-export function gridPose(position: GridPosition): string {
+export function gridSquare(position: Pick<GridPosition, "x" | "y">, labels: "landmark" | "coordinates" = "coordinates"): string {
+  return labels === "landmark" ? `${"ABCDEFG"[position.x]}${position.y + 1}` : `(${position.x}, ${position.y})`;
+}
+export function gridPose(position: GridPosition, labels: "landmark" | "coordinates" = "coordinates"): string {
   const arrows = { east: "→", south: "↓", west: "←", north: "↑" };
-  return `(${position.x}, ${position.y}) ${arrows[position.heading]}`;
+  return `${gridSquare(position, labels)} ${arrows[position.heading]}`;
 }

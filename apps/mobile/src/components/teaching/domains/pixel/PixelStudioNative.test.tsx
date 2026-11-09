@@ -32,6 +32,8 @@ describe("native pixel command grid", () => {
     const press = (id: string) => fireEvent.press(view.getByTestId(id));
     expect(view.getByTestId("pixel-state")).toBeTruthy();
     expect(view.getByTestId("pixel-robot")).toBeTruthy();
+    expect(view.getByTestId("pixel-robot").props.accessibilityLabel).toContain(model.beats[0]!.state.derived.square);
+    expect(view.getByText(model.beats[0]!.state.derived.square)).toBeTruthy();
     expect(view.getByTestId("pixel-trace")).toBeTruthy();
     expect(view.getByTestId("teaching-play")).toBeDisabled();
     expect(view.queryByTestId("teaching-choice-0")).toBeNull();
