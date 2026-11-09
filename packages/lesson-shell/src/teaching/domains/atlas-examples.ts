@@ -93,6 +93,10 @@ export function atlasExample<K extends AtlasModelKind>(kind: K, focus: AtlasStat
   }
   if (kind === "atlas_decision_matrix") {
     const s = state as AtlasStates["atlas_decision_matrix"];
+    if (focus === "hazard_vs_disaster") {
+      s.options.unshift(s.options.splice(phase, 1)[0]!);
+      s.scores.unshift(s.scores.splice(phase, 1)[0]!);
+    }
     s.options[0]!.exposure = focus === "hazard_vs_disaster" ? (phase === 1 ? 3 : 0) : 2 + phase;
     if (focus === "rank_change_when_weights_change") s.scores = s.options.map((_, i) => i === phase ? [5, 0] : [1, 4]);
     if (focus === "carrying_capacity") s.supply = [130, 150, 180][phase]!;

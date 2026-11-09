@@ -71,6 +71,9 @@ describe("Atlas authored teaching quality", () => {
     const s = generateAtlasTeachingSegment({ kind: "atlas_decision_matrix", focus: "hazard_vs_disaster", family: "ATL-11", title: "Hazard and exposure", context: "Compare exposure." }, { segmentId: "binary" })!;
     expect(atlasAnswer(s.model.kind, s.model.beats[0]!.state)).toBe(atlasAnswer(s.model.kind, s.model.misconception.fresh.state));
     expect(atlasSceneSchemaForKind(s.model.kind).safeParse(s.model).success).toBe(true);
+    const demo = s.model.beats[0]!.state, fresh = s.model.misconception.fresh.state;
+    expect("options" in demo && "options" in fresh && demo.options[0]!.name !== fresh.options[0]!.name).toBe(true);
+    expect(atlasLessonCopy(s.model.kind, fresh).prompt).not.toBe(atlasLessonCopy(s.model.kind, demo).prompt);
     expect(atlasHasBinaryAnswers(atlasExample("atlas_grid_map", "map_key"))).toBe(false);
     expect(atlasHasBinaryAnswers(atlasExample("atlas_grid_map", "land_water"))).toBe(false);
     expect(atlasHasBinaryAnswers(atlasExample("atlas_region_compare", "claim_uniform"))).toBe(false);

@@ -24,7 +24,10 @@ export function average_is_everyone(s: Region): AtlasDistractor { const values =
 export function uniform_region(s: Region): AtlasDistractor { return mistake("uniform_region", s.uniformQuestion === "counterexample" ? "none" : "every member fits", `I assumed every place in ${s.regions[s.target]!.name} has value ${s.claim} because it shares a region label.`); }
 export function total_not_density(s: AtlasStates["atlas_population"] | AtlasStates["atlas_data_layers"]): AtlasDistractor { const z = "zones" in s ? s.zones[0]! : s.cells[0]!; return mistake("total_not_density", `${z.people} people/km²`, `I used the total of ${z.people} people without dividing by ${z.areaKm2} km².`); }
 export function hazard_equals_disaster(s: Decision): AtlasDistractor { const o = s.options[0]!; return mistake("hazard_equals_disaster", s.focus === "risk_index" ? `${o.hazard} index units` : "hazard with exposed people", `I saw hazard rating ${o.hazard} at ${o.name} and ignored exposure ${o.exposure} and vulnerability ${o.vulnerability}.`); }
-export function correlation_is_cause(s: Climate): AtlasDistractor { return mistake("correlation_is_cause", Math.abs(s.latitude) < Math.abs(s.otherLatitude) ? "first chart warmer" : "second chart warmer", `I decided which chart was warmer from latitude alone, without averaging its temperatures.`); }
+export function correlation_is_cause(s: Climate): AtlasDistractor {
+  const a = Math.abs(s.latitude), b = Math.abs(s.otherLatitude);
+  return mistake("correlation_is_cause", a === b ? "same mean" : a < b ? "first chart warmer" : "second chart warmer", `I assumed latitude alone caused the climate: ${s.latitude}° and ${s.otherLatitude}° must determine the means without reading temperatures.`);
+}
 
 function gridMistakes(s: Grid): AtlasDistractor[] {
   const [a, b] = places(s), other = s.features.find(f => f.id !== s.to && f.id !== s.from) ?? a;
