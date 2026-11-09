@@ -1,6 +1,58 @@
 import type { TeachingDomainModule } from "./types.js";
+import { generatePulseModel, pulseModelSchema, PULSE_FOCUSES, PULSE_SCENARIOS } from "./cadence-pulse.js";
+import { generateRhythmModel, rhythmModelSchema, RHYTHM_FOCUSES, RHYTHM_SCENARIOS } from "./cadence-rhythm.js";
+import { generateStaffModel, staffModelSchema, STAFF_FOCUSES, STAFF_SCENARIOS } from "./cadence-staff.js";
+import { resolveCadenceTopic, type CadenceTopicRow } from "./cadence-topic-map.js";
+import { normalizeCadenceAnswerToken, cadenceScoredAnswerTokens } from "./cadence-copy.js";
+import { CADENCE_KINDS, type CadenceSpec, type CadenceKind } from "./cadence-schema.js";
+import type { Lesson } from "../../types.js";
+import type { TeachingSegment } from "../../teaching-segment.js";
 
-export const cadenceTeachingDomain: TeachingDomainModule = {
-  tutor: "cadence",
-  modelSchemas: [],
+export interface CadenceBoundSpec extends CadenceSpec { kind: CadenceKind }
+export function structuredCadenceSpec(lesson: Lesson): CadenceBoundSpec | null {
+  for (const step of lesson.steps) {
+    const value = (step as unknown as { cadenceSpec?: CadenceBoundSpec }).cadenceSpec;
+    if (value && CADENCE_KINDS.includes(value.kind) && ["prek2", "35", "68", "912"].includes(value.gradeBand)) return value;
+  }
+  return null;
+}
+export function generateCadenceSegment(row: CadenceTopicRow | CadenceBoundSpec, options: { segmentId: string; avoid?: ReadonlySet<string> }): TeachingSegment | null {
+  if (!options.segmentId || options.segmentId.length > 80) return null;
+  if ("status" in row && row.status !== "mapped") return null;
+  const spec = "status" in row ? row.spec : row;
+  if (!["pulse_grid", "rhythm_grid", "staff_reader"].includes(row.kind) || !["prek2", "35", "68", "912"].includes(spec.gradeBand)) return null;
+  const focuses: readonly string[] = row.kind === "pulse_grid" ? PULSE_FOCUSES : row.kind === "rhythm_grid" ? RHYTHM_FOCUSES : STAFF_FOCUSES;
+  const scenarios: readonly string[] = row.kind === "pulse_grid" ? PULSE_SCENARIOS : row.kind === "rhythm_grid" ? RHYTHM_SCENARIOS : STAFF_SCENARIOS;
+  if (!focuses.includes(spec.focus) || !scenarios.includes(spec.scenario)) return null;
+  const avoid = new Set([...(options.avoid ?? [])].map(normalizeCadenceAnswerToken));
+  for (const scenario of [spec.scenario, ...scenarios.filter(s => s !== spec.scenario)]) for (const variant of [0, 1, 2]) {
+    try {
+      const model = row.kind === "pulse_grid" ? generatePulseModel({ ...spec, scenario }, options.segmentId, variant) : row.kind === "rhythm_grid" ? generateRhythmModel({ ...spec, scenario }, options.segmentId, variant) : generateStaffModel({ ...spec, scenario }, options.segmentId, variant);
+      const answers = [model.guided, model.misconception.fresh].map(t => t.choices[t.correct]!.label);
+      const collect = (value: unknown): void => {
+        if (typeof value === "string" || typeof value === "number") answers.push(String(value));
+        else if (Array.isArray(value)) value.forEach(collect);
+        else if (value && typeof value === "object") Object.values(value).forEach(collect);
+      };
+      [...model.beats, ...model.misconception.reteach, model.guided, model.misconception.fresh, ...model.create.options].forEach(b => collect(b.state.derived));
+      if (answers.some(a => avoid.has(normalizeCadenceAnswerToken(a)))) continue;
+      return { version: "teaching-segment/v1", segmentId: options.segmentId, domain: "music", model } as unknown as TeachingSegment;
+    } catch { continue; }
+  }
+  return null;
+}
+const attachCadenceTeachingSegments: NonNullable<TeachingDomainModule["attach"]> = (lesson, ctx) => {
+  if (ctx.tutorSlug !== "cadence") return lesson;
+  const index = lesson.steps.findIndex(s => s.stage === "learn" && s.kind === "teach" && !s.teaching && !s.id.includes("~reteach") && !/~a\d+(?:-|$)/.test(s.id));
+  if (index < 0) return lesson;
+  const structured = structuredCadenceSpec(lesson);
+  if (!structured && lesson.steps.some(s => "cadenceSpec" in s)) return lesson;
+  const topic = structured ?? resolveCadenceTopic([...(ctx.graphSkillIds ?? []), ...(ctx.skillCode ? [ctx.skillCode] : [])]);
+  if (!topic) return lesson;
+  const step = lesson.steps[index]!;
+  const teaching = generateCadenceSegment(topic, { segmentId: `${ctx.templateId}#${step.id}/auto`.slice(0, 80), avoid: cadenceScoredAnswerTokens(lesson) });
+  if (!teaching) return lesson;
+  const steps = lesson.steps.slice(); steps[index] = { ...step, teaching };
+  return { ...lesson, steps };
 };
+export const cadenceTeachingDomain: TeachingDomainModule = { tutor: "cadence", modelSchemas: [pulseModelSchema, rhythmModelSchema, staffModelSchema], attach: attachCadenceTeachingSegments };
