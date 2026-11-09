@@ -1058,7 +1058,8 @@ function roundedRatio(numerator: bigint, denominator: bigint): number {
 }
 
 function moneyLabel(cents: number): string {
-  return `$${Math.floor(cents / 100).toLocaleString("en-US")}.${String(cents % 100).padStart(2, "0")}`;
+  const amount = Math.abs(Math.trunc(cents));
+  return `${cents < 0 ? "−" : ""}$${Math.floor(amount / 100).toLocaleString("en-US")}.${String(amount % 100).padStart(2, "0")}`;
 }
 
 export function logicGraphResult(s: SpecialDetail): string {
@@ -1104,13 +1105,7 @@ export function financeLedgerResult(s: SpecialDetail): number {
     return discounted + roundedRatio(BigInt(discounted) * BigInt(c), 10000n);
   }
   if (s.focus === "simple_interest") return roundedRatio(BigInt(a) * BigInt(b) * BigInt(c), 10000n);
-  if (s.focus === "loan_total") {
-    const rate = BigInt(b);
-    const count = BigInt(c);
-    const factor = (10000n + rate) ** count;
-    const payment = roundedRatio(BigInt(a) * rate * factor, 10000n * (factor - 10000n ** count));
-    return payment * Number(count);
-  }
+  if (s.focus === "loan_total") return financeLedgerPaymentCents(a, b, c) * c;
   if (s.focus === "insurance_ev") return roundedRatio(BigInt(a) * BigInt(b), 10000n);
   const factor = BigInt(10000 + b) ** BigInt(c);
   const denominator = 10000n ** BigInt(c);
@@ -1119,16 +1114,24 @@ export function financeLedgerResult(s: SpecialDetail): number {
   return total - a;
 }
 
+export function financeLedgerPaymentCents(principalCents: number, monthlyRateBasisPoints: number, payments: number): number {
+  if (payments <= 0) return 0;
+  if (monthlyRateBasisPoints <= 0) return roundedRatio(BigInt(principalCents), BigInt(payments));
+  const rate = BigInt(monthlyRateBasisPoints);
+  const count = BigInt(payments);
+  const factor = (10000n + rate) ** count;
+  return roundedRatio(BigInt(principalCents) * rate * factor, 10000n * (factor - 10000n ** count));
+}
+
 export function financeLedgerTimeline(s: SpecialDetail): { period: number; balanceCents: number }[] {
   const [principal = 0, rate = 0, count = 0] = s.values;
   if (s.focus === "loan_total") {
-    const factor = BigInt(10000 + rate) ** BigInt(count);
-    const payment = roundedRatio(BigInt(principal) * BigInt(rate) * factor, 10000n * (factor - 10000n ** BigInt(count)));
+    const payment = financeLedgerPaymentCents(principal, rate, count);
     let balance = principal;
     const timeline = [{ period: 0, balanceCents: balance }];
     for (let period = 1; period <= count; period++) {
       const accrued = roundedRatio(BigInt(balance) * BigInt(10000 + rate), 10000n);
-      balance = period === count ? 0 : Math.max(0, accrued - Number(payment));
+      balance = period === count ? 0 : Math.max(0, accrued - payment);
       timeline.push({ period, balanceCents: balance });
     }
     return timeline;

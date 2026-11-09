@@ -71,6 +71,21 @@ function task(model, stage) {
   return stage === "guided" ? model.guided : model.misconception?.fresh;
 }
 
+async function waitForHydration(page) {
+  await page.waitForFunction(() => {
+    const button = document.querySelector('[data-testid="teaching-show-all"]');
+    return button && Object.keys(button).some((key) => key.startsWith("__reactProps$"));
+  }, null, { timeout: 15000 });
+}
+
+async function stubUnrelatedCommsThreads(context) {
+  await context.route("**/api/bff/comms/api/comms/threads**", (route) => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({ threads: [] }),
+  }));
+}
+
 async function answerTask(page, model, stage) {
   const item = task(model, stage);
   if (!item) throw new Error(`${stage} task is missing`);
@@ -104,14 +119,17 @@ async function stepBeats(page, count) {
 async function runTopic(page, topic, viewport, screenshotTaken) {
   const errors = [];
   const answerRequests = [];
+  const failedResponses = [];
   const onConsole = (message) => { if (message.type() === "error") errors.push(message.text()); };
   const onPageError = (error) => errors.push(error.message);
+  const onResponse = (response) => { if (response.status() >= 500) failedResponses.push(`${response.status()} ${response.url()}`); };
   const onRequest = (request) => {
     const pathname = new URL(request.url()).pathname;
     if (/lesson/i.test(pathname) && /(answer|ack)/i.test(pathname)) answerRequests.push(request.url());
   };
   page.on("console", onConsole);
   page.on("pageerror", onPageError);
+  page.on("response", onResponse);
   page.on("request", onRequest);
   const entry = {
     topicId: topic.id,
@@ -126,6 +144,7 @@ async function runTopic(page, topic, viewport, screenshotTaken) {
     await page.goto(`${baseUrl}/teacher/teaching-preview?topic=${encodeURIComponent(topic.id)}`, { waitUntil: "domcontentloaded", timeout: 45000 });
     await page.getByTestId("teaching-studio").waitFor({ timeout: 45000 });
     await page.getByTestId("teaching-preview-banner").waitFor();
+    await waitForHydration(page);
     const model = topic.segment.model;
 
     if (!screenshotTaken.has(topic.family)) {
@@ -157,13 +176,14 @@ async function runTopic(page, topic, viewport, screenshotTaken) {
 
     await page.getByTestId("teaching-done").click();
     if (answerRequests.length) throw new Error(`Lesson answer/ack request observed: ${answerRequests[0]}`);
-    if (errors.length) throw new Error(`Console error: ${errors[0]}`);
+    if (errors.length) throw new Error(`Console error: ${errors[0]}${failedResponses.length ? `; failed resource ${failedResponses[0]}` : ""}`);
     entry.passed = true;
   } catch (error) {
     entry.failureReason = error instanceof Error ? error.message : String(error);
   } finally {
     page.off("console", onConsole);
     page.off("pageerror", onPageError);
+    page.off("response", onResponse);
     page.off("request", onRequest);
   }
   result.results.push(entry);
@@ -176,6 +196,7 @@ async function main() {
     const first = topics[0];
     const viewport = viewports[0];
     const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height } });
+    await stubUnrelatedCommsThreads(context);
     const cookie = mintCookie("teacher");
     await context.addCookies([{ name: "aivo_session", value: cookie.slice(cookie.indexOf("=") + 1), url: baseUrl }]);
     const page = await context.newPage();
@@ -184,6 +205,7 @@ async function main() {
       if (new URL(page.url()).pathname === "/signin") throw new Error("Local teacher session was redirected to sign-in");
       await page.getByTestId("teaching-studio").waitFor({ timeout: smokeTimeout });
       if (!(await page.getByTestId("teaching-preview-banner").count())) throw new Error("Preview banner was not rendered");
+      await waitForHydration(page);
     } catch (error) {
       result.authBlocker = error instanceof Error ? error.message : String(error);
       recordBlockedJourneys(result.authBlocker);
@@ -205,6 +227,7 @@ async function main() {
 
     for (const size of viewports) {
       const context = await browser.newContext({ viewport: { width: size.width, height: size.height } });
+      await stubUnrelatedCommsThreads(context);
       const cookie = mintCookie("teacher");
       await context.addCookies([{ name: "aivo_session", value: cookie.slice(cookie.indexOf("=") + 1), url: baseUrl }]);
       const screenshotTaken = new Set();

@@ -15,7 +15,9 @@ import {
   dataDisplayClaimHolds,
   dataDisplayStats,
   financeLedgerAnswer,
+  financeLedgerPaymentCents,
   financeLedgerResult,
+  financeLedgerTimeline,
   fractionOperationResult,
   fractionOpsClaimHolds,
   measurementClaimHolds,
@@ -208,6 +210,17 @@ function isBatchTwoKind(kind: TopicKind): kind is BatchTwoKind {
   return (BATCH_TWO_KINDS as readonly string[]).includes(kind);
 }
 
+const SHORTEST_PATH_TASK_GRAPHS = [
+  {
+    nodes: ["A", "B", "C", "D", "E"],
+    edges: [["A", "B", 1], ["B", "E", 11], ["A", "C", 4], ["C", "D", 2], ["D", "E", 2], ["C", "E", 9]],
+  },
+  {
+    nodes: ["A", "B", "C", "D", "E"],
+    edges: [["A", "B", 1], ["B", "E", 12], ["A", "C", 4], ["C", "D", 1], ["D", "E", 1], ["C", "E", 8]],
+  },
+] as const;
+
 function specialDetail(kind: "logic_graph" | "finance_ledger", focus: string, raw: Record<string, unknown>, variant: number) {
   const values: number[] = [];
   const text: string[] = [];
@@ -221,10 +234,14 @@ function specialDetail(kind: "logic_graph" | "finance_ledger", focus: string, ra
     } else if (focus === "truth_table") values.push(variant ? 1 : 0, variant === 0 ? 0 : variant === 1 ? 0 : 1);
     else if (focus === "recursion_trace") values.push(Number(raw.a1 ?? 3) + variant, Number(raw.add ?? 4) + (variant ? -1 : 0), Number(raw.n ?? 5) - variant);
     else if (focus === "shortest_path") {
-      nodes.push(...(Array.isArray(raw.nodes) ? raw.nodes.map(String) : ["A", "B", "C", "D", "E"]));
-      const source = Array.isArray(raw.edges) ? raw.edges : [["A", "B", 2], ["B", "E", 10], ["A", "C", 5], ["C", "D", 1], ["D", "E", 1]];
-      edges = source.map((edge) => [String(edge[0]), String(edge[1]), Number(edge[2]) + variant]);
-      text.push("A-B-E");
+      const graph = variant === 0
+        ? {
+          nodes: Array.isArray(raw.nodes) ? raw.nodes.map(String) : ["A", "B", "C", "D", "E"],
+          edges: Array.isArray(raw.edges) ? raw.edges : [["A", "B", 2], ["B", "E", 10], ["A", "C", 5], ["C", "D", 1], ["D", "E", 1]],
+        }
+        : SHORTEST_PATH_TASK_GRAPHS[variant - 1]!;
+      nodes.push(...graph.nodes);
+      edges = graph.edges.map((edge) => [String(edge[0]), String(edge[1]), Number(edge[2])]);
     } else values.push(Number(raw.testedStart ?? 0), Number(raw.testedThrough ?? 39) - variant, Number(raw.counterexample ?? 40));
   } else if (focus === "make_change") values.push(variant === 0 ? Number(raw.priceCents) : variant === 1 ? 425 : 278, Number(raw.paidCents ?? 500));
   else if (focus === "budget") values.push(variant === 0 ? Number(raw.incomeCents) : variant === 1 ? 8000 : 7500, variant === 0 ? Number(raw.savingsGoalCents) : variant === 1 ? 2500 : 2000, ...(variant === 0 ? raw.expensesCents as number[] : variant === 1 ? [2000, 1150, 1225] : [1800, 1000, 950]));
@@ -268,8 +285,218 @@ function specialPrompt(kind: "logic_graph" | "finance_ledger", s: ReturnType<typ
   return `With ${s.text[0] === "risk_neutral" ? "risk-neutral preferences" : "the stated risk preference"}, compare the expected loss of ${moneyCents(financeLedgerResult(s))} with the ${moneyCents(s.values[2]!)} premium.`;
 }
 
+type SpecialState = ReturnType<typeof specialDetail>;
+type Route = { path: string[]; cost: number };
+
+function enumerateRoutes(s: SpecialState): Route[] {
+  const start = s.nodes[0] ?? "A";
+  const goal = s.nodes.at(-1) ?? "E";
+  const routes: Route[] = [];
+  const visit = (node: string, path: string[], cost: number) => {
+    if (node === goal) {
+      routes.push({ path, cost });
+      return;
+    }
+    for (const [from, to, weight] of s.edges) {
+      const next = from === node ? to : to === node ? from : "";
+      if (next && !path.includes(next)) visit(next, [...path, next], cost + weight);
+    }
+  };
+  visit(start, [start], 0);
+  return routes.sort((left, right) => left.cost - right.cost || left.path.join("").localeCompare(right.path.join("")));
+}
+
+function routeLabel(route: Route): string {
+  return `${route.path.join(" → ")} (${route.cost})`;
+}
+
+function shortestPathChoices(s: SpecialState): string[] {
+  const routes = enumerateRoutes(s);
+  const shortest = routes[0];
+  const start = s.nodes[0] ?? "A";
+  const greedyEdge = s.edges
+    .filter(([from, to]) => from === start || to === start)
+    .sort((left, right) => left[2] - right[2])[0];
+  const greedyNext = greedyEdge ? (greedyEdge[0] === start ? greedyEdge[1] : greedyEdge[0]) : undefined;
+  const greedy = routes.find((route) => route !== shortest && route.path[1] === greedyNext);
+  const alternative = routes.find((route) => route !== shortest && route !== greedy);
+  if (!shortest || !greedy || !alternative) {
+    throw new Error("Shortest-path task graph must provide an optimal route, a greedy distractor, and another route");
+  }
+  return [shortest, greedy, alternative].map(routeLabel);
+}
+
+function setValues(through: number, predicate: (value: number) => boolean): number[] {
+  return Array.from({ length: through }, (_, index) => index + 1).filter(predicate);
+}
+
+function setLabel(values: number[]): string {
+  return `{${values.join(", ")}}`;
+}
+
+function specialWorkedExplanation(kind: "logic_graph" | "finance_ledger", s: SpecialState): string {
+  const [a = 0, b = 0, c = 0] = s.values;
+  if (kind === "logic_graph") {
+    if (s.focus === "venn_sets") {
+      const even = setValues(a, (value) => value % 2 === 0);
+      const multiples = setValues(a, (value) => value % 3 === 0);
+      const common = even.filter((value) => multiples.includes(value));
+      return `A = ${setLabel(even)} and B = ${setLabel(multiples)}; A ∩ B = ${logicGraphResult(s)}, so |A ∪ B| = ${even.length} + ${multiples.length} − ${common.length} = ${even.length + multiples.length - common.length}.`;
+    }
+    if (s.focus === "conditional") return `${a} is even, but ${a} is not divisible by 4, so the converse is false.`;
+    if (s.focus === "truth_table") {
+      const result = logicGraphResult(s) === "true" ? "true" : "false";
+      return `With p ${a ? "true" : "false"} and q ${b ? "true" : "false"}, p → q is ${result}; implication is false only for true → false.`;
+    }
+    if (s.focus === "recursion_trace") return `a${c} = ${a} + (${c} − 1) × ${b} = ${logicGraphResult(s)}.`;
+    if (s.focus === "shortest_path") return `${enumerateRoutes(s).map(routeLabel).join("; ")}. The least total is ${logicGraphResult(s)}.`;
+    const counterexample = s.values[2] ?? 40;
+    return `At n = ${counterexample}, n² + n + 41 = ${counterexample * counterexample + counterexample + 41} = 41², so it is composite.`;
+  }
+  if (s.focus === "make_change") {
+    const nextDollar = Math.floor(a / 100) * 100 + 100;
+    return `Count up from ${moneyCents(a)}: ${moneyCents(nextDollar - a)} to ${moneyCents(nextDollar)}, then ${moneyCents(b - nextDollar)} to ${moneyCents(b)}; the change is ${moneyCents(financeLedgerResult(s))}.`;
+  }
+  if (s.focus === "budget") {
+    const expenses = s.values.slice(2);
+    const sum = expenses.reduce((total, value) => total + value, 0);
+    return `Expenses total ${expenses.map(moneyCents).join(" + ")} = ${moneyCents(sum)}; ${moneyCents(a)} − ${moneyCents(sum)} − ${moneyCents(b)} savings = ${moneyCents(financeLedgerResult(s))} left.`;
+  }
+  if (s.focus === "discount_tax") {
+    const discount = Math.round(a * b / 10000);
+    const discounted = a - discount;
+    const tax = Math.round(discounted * c / 10000);
+    return `${b / 100}% of ${moneyCents(a)} is ${moneyCents(discount)}; the reduced price is ${moneyCents(discounted)}. Tax is ${moneyCents(tax)}, so the total is ${moneyCents(financeLedgerResult(s))}.`;
+  }
+  if (s.focus === "simple_interest") return `I = P × r × t = ${moneyCents(a)} × ${b / 100}% × ${c} = ${moneyCents(financeLedgerResult(s))} simple interest.`;
+  if (s.focus === "compound_interest") {
+    const balances = financeLedgerTimeline(s).map((point) => `year ${point.period}: ${moneyCents(point.balanceCents)}`);
+    return `Compound each year's balance at ${b / 100}%: ${balances.join("; ")}.`;
+  }
+  if (s.focus === "loan_total") {
+    const payment = financeLedgerPaymentCents(a, b, c);
+    return `${moneyCents(a)} at ${b / 100}% monthly gives a payment of ${moneyCents(payment)}; ${moneyCents(payment)} × ${c} = ${moneyCents(financeLedgerResult(s))}.`;
+  }
+  if (s.focus === "inflation") {
+    return `Apply ${b / 100}% each year: ${financeLedgerTimeline(s).map((point) => `year ${point.period} ${moneyCents(point.balanceCents)}`).join(" → ")}.`;
+  }
+  return `${moneyCents(a)} × ${b / 100}% = ${moneyCents(financeLedgerResult(s))} expected loss, compared with the ${moneyCents(s.values[2] ?? 0)} premium.`;
+}
+
+function specialRight(kind: "logic_graph" | "finance_ledger", s: SpecialState): string {
+  if (kind === "finance_ledger") return financeLedgerAnswer(s);
+  if (s.focus === "venn_sets") return `A ∩ B = ${logicGraphResult(s)}.`;
+  if (s.focus === "conditional") return `No. ${logicGraphResult(s)}`;
+  if (s.focus === "truth_table") return `p → q is ${logicGraphResult(s)}.`;
+  if (s.focus === "recursion_trace") return `a${s.values[2]} = ${logicGraphResult(s)}.`;
+  if (s.focus === "shortest_path") return `Shortest route: ${logicGraphResult(s)}.`;
+  return logicGraphResult(s);
+}
+
+function specialStrategy(kind: "logic_graph" | "finance_ledger", s: SpecialState): string {
+  if (kind === "logic_graph") {
+    if (s.focus === "venn_sets") return "An even number is divisible by 2; a multiple of 3 is divisible by 3; the overlap must pass both tests.";
+    if (s.focus === "conditional") return "A conditional and its converse are different statements; test the converse with an even number not divisible by 4.";
+    if (s.focus === "truth_table") return "For implication, only true → false makes the statement false.";
+    if (s.focus === "recursion_trace") return "From a₁ to aₙ there are n − 1 additions, not n.";
+    if (s.focus === "shortest_path") return "Compare complete route totals; the smallest first edge does not guarantee the least total.";
+    return "A finite list of prime values cannot prove a claim for every integer; one counterexample disproves it.";
+  }
+  if (s.focus === "make_change") return "Regroup one dollar as 100 cents, or count up from the price to the amount paid.";
+  if (s.focus === "budget") return "Add every expense first, then subtract that total and the savings goal from income.";
+  if (s.focus === "discount_tax") return "Take the discount first, then calculate tax on the reduced price.";
+  if (s.focus === "simple_interest") return "Simple interest uses the original principal for every year: I = P × r × t.";
+  if (s.focus === "compound_interest") return "Compound interest applies the rate to each new balance, including earlier interest.";
+  if (s.focus === "loan_total") return "Find the fixed monthly payment from the amortized balance, then multiply by the number of payments.";
+  if (s.focus === "inflation") return "Inflation compounds: each year's percentage applies to that year's current price.";
+  return "Compare expected loss with the premium; risk preference determines whether certainty is worth the extra cost.";
+}
+
+function specialHints(kind: "logic_graph" | "finance_ledger", s: SpecialState): [string, string] {
+  const [a = 0, b = 0, c = 0] = s.values;
+  if (kind === "logic_graph") {
+    if (s.focus === "venn_sets") return ["List the even values and the multiples of 3 separately.", "Keep only values that pass both divisibility tests."];
+    if (s.focus === "conditional") return [`Check whether ${a} is divisible by 4.`, "A counterexample to the converse must be even but not a multiple of 4."];
+    if (s.focus === "truth_table") return ["Find the one implication row that is false.", "A false premise makes the implication true."];
+    if (s.focus === "recursion_trace") return [`Count the additions from a₁ to a${c}.`, `There are ${c - 1} additions after the first term.`];
+    if (s.focus === "shortest_path") return ["Add all edge weights along each complete route.", "Compare the greedy route total with the other route totals."];
+    return ["Check the stated values n = 0 through 39.", `Test n = ${s.values[2] ?? 40} in the expression.`];
+  }
+  if (s.focus === "make_change") return [`Regroup ${moneyCents(Math.floor(a / 100) * 100 + 100)} as 100 cents before subtracting.`, `Count up from ${moneyCents(a)} to ${moneyCents(b)}.`];
+  if (s.focus === "budget") return [`Add the expenses ${s.values.slice(2).map(moneyCents).join(", ")}.`, `Subtract the ${moneyCents(b)} savings goal after expenses.`];
+  if (s.focus === "discount_tax") return [`Find ${b / 100}% of ${moneyCents(a)}, then subtract it.`, `Apply ${c / 100}% tax to the reduced price.`];
+  if (s.focus === "simple_interest") return [`Convert ${b / 100}% to ${b / 10000}.`, `Multiply the principal by the rate for all ${c} years.`];
+  if (s.focus === "compound_interest") return [`Find the balance after year 1.`, `Apply ${b / 100}% again to each new balance for ${c} years.`];
+  if (s.focus === "loan_total") return [`Calculate one fixed payment for ${c} months.`, `Multiply that monthly payment by all ${c} payments.`];
+  if (s.focus === "inflation") return [`Increase ${moneyCents(a)} by ${b / 100}% for year 1.`, `Apply ${b / 100}% to the new price for ${c} years.`];
+  return [`Multiply the ${moneyCents(a)} loss by the ${b / 100}% chance.`, `Compare the ${moneyCents(financeLedgerResult(s))} expected loss with the ${moneyCents(s.values[2] ?? 0)} premium.`];
+}
+
+function specialMisconception(kind: "logic_graph" | "finance_ledger", s: SpecialState): { prompt: string; feedbackYes: string; feedbackNo: string } {
+  const [a = 0, b = 0, c = 0] = s.values;
+  let prompt: string;
+  if (kind === "logic_graph") {
+    if (s.focus === "venn_sets") prompt = `Sam says |A ∪ B| = 6 + 4 = 10 for the 6 even numbers and 4 multiples of 3 from 1 to ${a}. Is he right?`;
+    else if (s.focus === "conditional") prompt = `Mia says every even number is a multiple of 4. Is she right? Test ${a}.`;
+    else if (s.focus === "truth_table") prompt = "Sam says p → q is false when p = F and q = F. Is he right?";
+    else if (s.focus === "recursion_trace") prompt = `Sam says a${c} = ${a} + ${c} × ${b} = ${a + c * b}. Is he right?`;
+    else if (s.focus === "shortest_path") {
+      const routes = enumerateRoutes(s);
+      const greedy = routes.find((route) => route.path[1] === "B");
+      const shortest = routes[0];
+      prompt = `Sam says ${greedy ? routeLabel(greedy) : "the route starting with the smallest edge"} is shortest because its first edge is smallest. Is he right?`;
+      if (shortest) prompt += ` Compare it with ${routeLabel(shortest)}.`;
+    } else {
+      const counterexample = s.values[2] ?? 40;
+      const result = counterexample * counterexample + counterexample + 41;
+      prompt = `Checking n = 0 through 39 proves n² + n + 41 is always prime. Is that enough? At n = ${counterexample}, the value is ${result}.`;
+    }
+  } else if (s.focus === "make_change") {
+    prompt = `Sam pays ${moneyCents(b)} for an item costing ${moneyCents(a)} and says that subtracting without regrouping gives $2.40 change. Is he right?`;
+  } else if (s.focus === "budget") {
+    const expenses = s.values.slice(2);
+    const total = expenses.reduce((sum, value) => sum + value, 0);
+    prompt = `Maya spends ${expenses.map(moneyCents).join(" + ")} = ${moneyCents(total)} from ${moneyCents(a)} and says ${moneyCents(a - total)} is left after saving ${moneyCents(b)}. Is she right?`;
+  } else if (s.focus === "discount_tax") {
+    const price = moneyCents(a);
+    const discount = Math.round(a * b / 10000);
+    const reduced = a - discount;
+    const tax = Math.round(reduced * c / 10000);
+    const combinedRate = 10000 - b + c;
+    const mistaken = Math.round(a * combinedRate / 10000);
+    prompt = `Sam says ${b / 100}% off ${price}, then ${c / 100}% tax, is just ${b / 100 - c / 100}% off, for ${moneyCents(mistaken)}. Is he right?`;
+    prompt += ` The steps give ${moneyCents(reduced)} + ${moneyCents(tax)} tax.`;
+  } else if (s.focus === "simple_interest") {
+    const compoundTotal = financeLedgerResult({ ...s, focus: "compound_interest" });
+    prompt = `Sam says simple interest on ${moneyCents(a)} at ${b / 100}% for ${c} years is ${moneyCents(compoundTotal - a)} because interest earns interest. Is he right?`;
+  } else if (s.focus === "compound_interest") {
+    const simpleTotal = a + financeLedgerResult({ ...s, focus: "simple_interest" });
+    prompt = `Sam says the balance on ${moneyCents(a)} at ${b / 100}% compounded for ${c} years equals the simple-interest balance ${moneyCents(simpleTotal)}. Is he right?`;
+  } else if (s.focus === "loan_total") {
+    prompt = `Sam says ${c} monthly payments on ${moneyCents(a)} at ${b / 100}% monthly total only ${moneyCents(a)}. Is he right?`;
+  } else if (s.focus === "inflation") {
+    const oneYear = Math.round(a * (10000 + b) / 10000);
+    prompt = `After ${c} years of ${b / 100}% inflation, Sam says ${moneyCents(a)} costs only ${moneyCents(oneYear)} because he added one year's inflation once. Is he right?`;
+  } else {
+    const expectedLoss = financeLedgerResult(s);
+    prompt = `With risk-neutral preferences, Sam says the ${moneyCents(s.values[2] ?? 0)} premium is always a good deal even though the expected loss is ${moneyCents(expectedLoss)}. Is he right?`;
+  }
+  const explanation = specialWorkedExplanation(kind, s);
+  const feedback = kind === "finance_ledger" && s.focus === "discount_tax"
+    ? `25% off ${moneyCents(a)} is ${moneyCents(a - Math.round(a * b / 10000))}; 8% tax adds ${moneyCents(Math.round((a - Math.round(a * b / 10000)) * c / 10000))}, so the total is ${moneyCents(financeLedgerResult(s))}, not 17% off (${moneyCents(Math.round(a * (10000 - b + c) / 10000))}). Reversing the order gives the same total.`
+    : kind === "finance_ledger" && s.focus === "insurance_ev"
+      ? `Expected loss is ${moneyCents(financeLedgerResult(s))} versus the ${moneyCents(s.values[2] ?? 0)} premium. A risk-neutral buyer declines; a risk-averse buyer may pay for certainty.`
+      : explanation;
+  return {
+    prompt,
+    feedbackYes: `No. ${feedback}`,
+    feedbackNo: `Correct. ${feedback}`,
+  };
+}
+
 function moneyCents(cents: number): string {
-  return `$${Math.floor(cents / 100)}.${String(cents % 100).padStart(2, "0")}`;
+  const amount = Math.abs(Math.trunc(cents));
+  return `${cents < 0 ? "−" : ""}$${Math.floor(amount / 100).toLocaleString("en-US")}.${String(amount % 100).padStart(2, "0")}`;
 }
 
 function generateSpecialMathScene(spec: TopicSpec, segmentId: string): TeachingSegment {
@@ -285,58 +512,83 @@ function generateSpecialMathScene(spec: TopicSpec, segmentId: string): TeachingS
   const demo = details(0);
   const guided = details(1);
   const fresh = details(2);
-  const answer = specialAnswer(kind, guided);
   const choices = (d: ReturnType<typeof specialDetail>, correct: string) => {
     let distractors: string[];
-    if (kind === "finance_ledger") distractors = [moneyCents(financeLedgerResult(d) + 100), moneyCents(Math.max(0, financeLedgerResult(d) - 100))];
-    else if (focus === "conditional") distractors = ["Yes", "Cannot tell"];
-    else if (focus === "truth_table") distractors = correct === "True" ? ["False", "Not enough information"] : ["True", "Not enough information"];
-    else if (focus === "recursion_trace") distractors = [String(Number(correct) + d.values[1]!), String(Number(correct) - 1)];
-    else if (focus === "shortest_path") distractors = ["A → B → E (12)", "A → C → D → E (7)"].filter((x) => x !== correct).concat("A → E (20)").slice(0, 2);
-    else if (focus === "venn_sets") distractors = ["{2, 4, 8, 10}", "{3, 6, 9}"];
+    if (kind === "finance_ledger") {
+      const [a = 0, b = 0, c = 0] = d.values;
+      const round = (numerator: number, denominator: number) => Math.floor((numerator * 2 + denominator) / (denominator * 2));
+      let wrong: number[];
+      if (d.focus === "make_change") wrong = [b - Math.floor(a / 100) * 100, b - Math.ceil(a / 100) * 100];
+      else if (d.focus === "budget") {
+        const expenses = d.values.slice(2);
+        const remaining = financeLedgerResult(d);
+        wrong = [remaining + b, remaining + Math.max(...expenses)];
+      } else if (d.focus === "discount_tax") {
+        const discount = round(a * b, 10000);
+        const discounted = a - discount;
+        const noNetting = round(a * (10000 - b + c), 10000);
+        const taxOnDiscount = discounted - round(discount * c, 10000);
+        wrong = [noNetting, taxOnDiscount];
+      } else if (d.focus === "simple_interest") {
+        const oneYear = round(a * b, 10000);
+        wrong = [oneYear, oneYear * (c + 1)];
+      } else if (d.focus === "compound_interest") {
+        wrong = [a + financeLedgerResult({ ...d, focus: "simple_interest" }), a];
+      } else if (d.focus === "loan_total") {
+        const payment = financeLedgerPaymentCents(a, b, c);
+        const simpleTotal = a + round(a * b * c, 10000);
+        wrong = [a, simpleTotal, payment * Math.max(0, c - 1)];
+      } else if (d.focus === "inflation") {
+        wrong = [a, a + round(a * b, 10000)];
+      } else {
+        wrong = [d.values[2] ?? 0, a];
+      }
+      distractors = [...new Set(wrong.filter((value) => value !== financeLedgerResult(d)).map(moneyCents))];
+    } else if (d.focus === "shortest_path") {
+      distractors = shortestPathChoices(d).slice(1);
+    } else if (d.focus === "venn_sets") {
+      const [limit = 0] = d.values;
+      distractors = [
+        setLabel(setValues(limit, (value) => value % 2 === 0 && value % 3 !== 0)),
+        setLabel(setValues(limit, (value) => value % 3 === 0)),
+      ];
+    } else if (d.focus === "conditional") distractors = ["Yes", "Cannot tell"];
+    else if (d.focus === "truth_table") distractors = correct === "True" ? ["False", "Not enough information"] : ["True", "Not enough information"];
+    else if (d.focus === "recursion_trace") distractors = [String(Number(correct) + d.values[1]!), String(Number(correct) - d.values[1]!)];
     else distractors = ["Yes; the checked cases prove it.", "No; every value is composite."];
+    distractors = distractors.filter((label) => label !== correct);
     return [correct, ...distractors].map((label) => ({
       label,
       state: { focus, showAnswer: false, ...(kind === "logic_graph" ? { logic: d } : { finance: d }) },
     }));
   };
-  const taskFor = (id: string, d: ReturnType<typeof specialDetail>) => {
+  const taskFor = (id: string, variant: number, d: ReturnType<typeof specialDetail>) => {
     const correct = specialAnswer(kind, d);
     return task(segmentId, kind, id, specialPrompt(kind, d), choices(d, correct), 0,
-      kind === "finance_ledger" ? financeLedgerAnswer(d) : `The result is ${correct}.`,
-      { ...modelState(d === demo ? 0 : d === guided ? 1 : 2, false) });
+      specialRight(kind, d),
+      { ...modelState(variant, false) },
+      specialHints(kind, d));
   };
-  const wrongClaim = focus === "venn_sets" ? "Count the overlap twice."
-    : focus === "conditional" ? "The converse must always be true."
-      : focus === "truth_table" ? "F → F is false."
-        : focus === "recursion_trace" ? "Use a₁ + n × the step."
-            : focus === "shortest_path" ? "The first route found is shortest."
-              : focus === "pattern_vs_proof" ? "Checking many values proves the rule."
-              : focus === "make_change" ? "Subtracting without regrouping gives $2.40."
-                : focus === "budget" ? "Money left before saving is the final amount."
-                  : focus === "discount_tax" ? "A 25% discount and 8% tax make 17% off."
-                    : focus === "simple_interest" ? "Simple interest is earned on the growing balance."
-                      : focus === "compound_interest" ? "Compound interest equals simple interest."
-                        : focus === "loan_total" ? "The total paid is just the principal."
-                          : focus === "inflation" ? "Add one year's inflation only once."
-                            : "Insurance is always a good deal.";
+  const misconceptionCopy = specialMisconception(kind, demo);
   const claimState = modelState(0, true, `${focus.replaceAll("_", "-")}-claim`);
   const claimCheck = batchTwoClaimHolds(kind, claimState as BatchTwoState);
+  const strategy = specialStrategy(kind, demo);
+  const worked = specialWorkedExplanation(kind, demo);
   return segment(segmentId, {
     kind, construct: focus,
     beats: [
-      beat("model", specialPrompt(kind, demo), modelState(0, true), "Read every value from the task state."),
-      beat("result", kind === "finance_ledger" ? financeLedgerAnswer(demo) : `The result is ${specialAnswer(kind, demo)}.`, modelState(0, true), "Use the engine result for this exact state."),
-      beat("strategy", kind === "finance_ledger" ? "Keep amounts in cents for every calculation, then format dollars." : "Use the same rule to check each part of the logic state.", modelState(0, true), "The rule stays fixed while the task values change."),
+      beat("model", specialPrompt(kind, demo), modelState(0, true), strategy),
+      beat("result", worked, modelState(0, true), specialRight(kind, demo)),
+      beat("strategy", strategy, modelState(0, true), worked),
     ],
-    guided: taskFor("guided", guided),
+    guided: taskFor("guided", 1, guided),
     misconception: {
-      id: "check-the-claim", prompt: wrongClaim, claimHolds: claimCheck,
+      id: "check-the-claim", prompt: misconceptionCopy.prompt, claimHolds: claimCheck,
       state: claimState,
-      feedbackYes: "Check the stated values before accepting that claim.",
-      feedbackNo: "Compare the claim with the result computed from this state.",
-      reteach: [beat("reteach", kind === "finance_ledger" ? financeLedgerAnswer(demo) : `Recompute from the stated inputs: ${specialAnswer(kind, demo)}.`, modelState(0, true), "The displayed numbers come from the task state.")],
-      fresh: taskFor("fresh", fresh),
+      feedbackYes: misconceptionCopy.feedbackYes,
+      feedbackNo: misconceptionCopy.feedbackNo,
+      reteach: [beat("reteach", worked, modelState(0, true), strategy)],
+      fresh: taskFor("fresh", 2, fresh),
     },
   });
 }

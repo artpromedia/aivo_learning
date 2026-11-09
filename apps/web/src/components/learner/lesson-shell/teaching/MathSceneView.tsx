@@ -34,6 +34,10 @@ import type { BatchTwoSceneKind } from "./scenes/BatchTwoScene";
 type MathKind = Extract<MathSceneModel["kind"], string>;
 type StateFor<K extends MathKind> = Extract<MathSceneModel, { kind: K }>["beats"][number]["state"];
 
+function svgCoordinate(value: number): number {
+  return Math.round(value * 10_000) / 10_000;
+}
+
 export interface MathSceneViewProps {
   kind: MathKind;
   state: unknown;
@@ -75,10 +79,10 @@ export function MathSceneView({ kind, state: raw, mini = false, reducedMotion, l
     const radius = 55 * (state.rayScale ?? 1);
     const overlayRadius = 55 * (state.overlayScale ?? 0.4);
     const radians = (state.degrees * Math.PI) / 180;
-    const ex = 110 + radius * Math.cos(radians);
-    const ey = 112 - radius * Math.sin(radians);
-    const overlayX = 110 + overlayRadius * Math.cos(radians);
-    const overlayY = 112 - overlayRadius * Math.sin(radians);
+    const ex = svgCoordinate(110 + radius * Math.cos(radians));
+    const ey = svgCoordinate(112 - radius * Math.sin(radians));
+    const overlayX = svgCoordinate(110 + overlayRadius * Math.cos(radians));
+    const overlayY = svgCoordinate(112 - overlayRadius * Math.sin(radians));
     const angleLabels = {
       acute: t("angleKinds.acute"),
       right: t("angleKinds.right"),
@@ -183,7 +187,7 @@ export function MathSceneView({ kind, state: raw, mini = false, reducedMotion, l
     const facts = shapeFacts(state.shape);
     aria = t("topicModel", { kind: `${state.shape}: ${facts.sides} sides, ${facts.vertices} vertices` });
     const points = facts.sides >= 3 && facts.sides < 20
-      ? Array.from({ length: facts.sides }, (_, i) => `${160 + 58 * Math.cos((i * 2 * Math.PI) / facts.sides - Math.PI / 2)},${90 + 58 * Math.sin((i * 2 * Math.PI) / facts.sides - Math.PI / 2)}`).join(" ")
+      ? Array.from({ length: facts.sides }, (_, i) => `${svgCoordinate(160 + 58 * Math.cos((i * 2 * Math.PI) / facts.sides - Math.PI / 2))},${svgCoordinate(90 + 58 * Math.sin((i * 2 * Math.PI) / facts.sides - Math.PI / 2))}`).join(" ")
       : "105,50 205,50 205,130 105,130";
     content = state.shape === "circle"
       ? <circle cx="160" cy="90" r="58" fill="#ede9fe" stroke={accent} strokeWidth="4" />
@@ -194,7 +198,13 @@ export function MathSceneView({ kind, state: raw, mini = false, reducedMotion, l
     aria = t("topicModel", { kind: `${state.tool}: ${value} ${state.unit}` });
     if (state.tool === "clock") {
       const hands = clockHands(state.value);
-      content = <><circle cx="160" cy="90" r="60" fill="white" stroke={ink} strokeWidth="3" /><line x1="160" y1="90" x2={160 + 44 * Math.sin(hands.minuteDegrees * Math.PI / 180)} y2={90 - 44 * Math.cos(hands.minuteDegrees * Math.PI / 180)} stroke={accent} strokeWidth="3" /><line x1="160" y1="90" x2={160 + 30 * Math.sin(hands.hourDegrees * Math.PI / 180)} y2={90 - 30 * Math.cos(hands.hourDegrees * Math.PI / 180)} stroke={ink} strokeWidth="5" /></>;
+      const minuteRadians = hands.minuteDegrees * Math.PI / 180;
+      const hourRadians = hands.hourDegrees * Math.PI / 180;
+      content = <>
+        <circle cx="160" cy="90" r="60" fill="white" stroke={ink} strokeWidth="3" />
+        <line x1="160" y1="90" x2={svgCoordinate(160 + 44 * Math.sin(minuteRadians))} y2={svgCoordinate(90 - 44 * Math.cos(minuteRadians))} stroke={accent} strokeWidth="3" />
+        <line x1="160" y1="90" x2={svgCoordinate(160 + 30 * Math.sin(hourRadians))} y2={svgCoordinate(90 - 30 * Math.cos(hourRadians))} stroke={ink} strokeWidth="5" />
+      </>;
     } else if (state.tool === "coins") {
       content = <>{state.coins?.map((coin, i) => <g key={i}><circle cx={70 + i * 58} cy="90" r={18 + Math.min(coin.denomination / 5, 8)} fill="#fde68a" stroke={ink} strokeWidth="2" /><text x={70 + i * 58} y="95" textAnchor="middle" fontSize={miniFontSize(12)}>{coin.denomination}¢</text></g>)}</>;
     } else {

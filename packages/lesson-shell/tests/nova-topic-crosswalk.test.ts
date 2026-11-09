@@ -62,7 +62,7 @@ describe("Nova canonical topic crosswalk", () => {
 
   it("generates schema-valid proposed tasks whose choices match independent answers", () => {
     const round = (n: bigint, d: bigint) => Number((n * 2n + d) / (d * 2n));
-    const money = (cents: number) => `$${Math.floor(cents / 100)}.${String(cents % 100).padStart(2, "0")}`;
+    const money = (cents: number) => `$${Math.floor(cents / 100).toLocaleString("en-US")}.${String(cents % 100).padStart(2, "0")}`;
     for (const topic of NOVA_PROPOSED_TOPICS) {
       const segment = generateTeachingSegment({ kind: topic.kind, focus: topic.focus, ...topic.spec }, { segmentId: `proposed-${topic.id.replaceAll(":", "-")}` });
       if (!segment) generateTopicMathScene({ kind: topic.kind, focus: topic.focus, ...topic.spec }, `proposed-${topic.id.replaceAll(":", "-")}`);
@@ -82,10 +82,13 @@ describe("Nova canonical topic crosswalk", () => {
         ...model.misconception.fresh.choices.map((choice) => choice.label),
       ].join(" ");
       expect(copy).not.toMatch(/result of|\(s\)|\+ -| - -/i);
+      expect(copy).not.toMatch(/Read every value from the task state\.|Use the engine result for this exact state\.|Use the same rule to check each part of the logic state\.|The displayed numbers come from the task state\.|Check the stated values before accepting that claim\./i);
+      expect(copy).not.toMatch(/\$\d{4,}\.\d{2}/);
       expect(model.beats.map((beat) => beat.why ?? "").join(" ")).not.toMatch(/^\s*(Right|No)\b/im);
       for (const task of [model.guided, model.misconception.fresh]) {
-        expect(task.choices).toHaveLength(3);
-        expect(new Set(task.choices.map((choice) => choice.label)).size).toBe(3);
+        const choiceCount = task.state.finance?.focus === "loan_total" ? 4 : 3;
+        expect(task.choices).toHaveLength(choiceCount);
+        expect(new Set(task.choices.map((choice) => choice.label)).size).toBe(choiceCount);
         expect(task.choices.every((choice) => choice.state?.showAnswer !== true)).toBe(true);
         const correct = task.choices[task.correct]!.label;
         if (topic.kind === "finance_ledger") {
@@ -121,23 +124,44 @@ describe("Nova canonical topic crosswalk", () => {
           expect(correct).toBe(`{${common.join(", ")}}`);
         }
         if (s.focus === "shortest_path") {
-          const visit = (node: string, goal: string, seen: Set<string>): { path: string[]; cost: number } | null => {
-            if (node === goal) return { path: [goal], cost: 0 };
+          const start = s.nodes[0]!;
+          const goal = s.nodes.at(-1)!;
+          const distances = new Map(s.nodes.map((node) => [node, Number.POSITIVE_INFINITY]));
+          const previous = new Map<string, string>();
+          const remaining = new Set(s.nodes);
+          distances.set(start, 0);
+          while (remaining.size) {
+            const current = [...remaining].sort((left, right) => distances.get(left)! - distances.get(right)!)[0]!;
+            remaining.delete(current);
             for (const [from, to, weight] of s.edges) {
-              const next = from === node ? to : to === node ? from : "";
-              if (!next || seen.has(next)) continue;
-              const rest = visit(next, goal, new Set([...seen, next]));
-              if (rest) return { path: [node, ...rest.path], cost: weight + rest.cost };
+              const next = from === current ? to : to === current ? from : "";
+              if (next && remaining.has(next) && distances.get(current)! + weight < distances.get(next)!) {
+                distances.set(next, distances.get(current)! + weight);
+                previous.set(next, current);
+              }
             }
-            return null;
-          };
-          const options = s.nodes.slice(1).flatMap((next) => {
-            const edge = s.edges.find(([from, to]) => from === s.nodes[0] && to === next);
-            if (!edge) return [];
-            const rest = visit(next, s.nodes.at(-1)!, new Set([s.nodes[0]!, next]));
-            return rest ? [{ path: [s.nodes[0]!, ...rest.path], cost: edge[2] + rest.cost }] : [];
-          }).sort((left, right) => left.cost - right.cost);
-          expect(correct).toBe(`${options[0]!.path.join(" → ")} (${options[0]!.cost})`);
+          }
+          const shortestPath = [goal];
+          while (shortestPath[0] !== start) shortestPath.unshift(previous.get(shortestPath[0]!)!);
+          expect(correct).toBe(`${shortestPath.join(" → ")} (${distances.get(goal)})`);
+          const parsedRoutes = task.choices.map(({ label }) => {
+            const match = label.match(/^(.*) \((\d+)\)$/);
+            expect(match, label).not.toBeNull();
+            const path = match![1]!.split(" → ");
+            expect(path[0]).toBe(start);
+            expect(path.at(-1)).toBe(goal);
+            const cost = path.slice(1).reduce((total, node, index) => {
+              const from = path[index]!;
+              const edge = s.edges.find(([left, right]) => left === from && right === node || left === node && right === from);
+              expect(edge, `${from} to ${node}`).toBeDefined();
+              return total + edge![2];
+            }, 0);
+            expect(cost).toBe(Number(match![2]));
+            return path;
+          });
+          const greedyEdge = s.edges.filter(([from, to]) => from === start || to === start).sort((left, right) => left[2] - right[2])[0]!;
+          const greedyNext = greedyEdge[0] === start ? greedyEdge[1] : greedyEdge[0];
+          expect(parsedRoutes.some((path) => path[1] === greedyNext && path.join(" → ") !== shortestPath.join(" → "))).toBe(true);
         }
         if (s.focus === "pattern_vs_proof") {
           const value = c * c + c + 41;
