@@ -1342,6 +1342,12 @@
         "cadence": {},
         "vigor": {},
         "lingua": {
+          "originalText": "Originaltext",
+          "glosses": "Worterklärungen",
+          "showGlosses": "Erklärungen anzeigen",
+          "hideGlosses": "Erklärungen ausblenden",
+          "selectedEvidence": "Ausgewählte Belege",
+          "structureMap": "Textstruktur",
           "practiceOnly": "Dies ist eine Lernübung, kein Test. Es werden weder Punkte noch Lernbeherrschung erfasst.",
           "plain": "Schlichte Darstellung",
           "simulation": "Nur eine fiktive Simulation. Es wird nichts an andere gesendet.",

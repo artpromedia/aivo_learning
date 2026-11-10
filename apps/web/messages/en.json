@@ -7743,6 +7743,12 @@
         "cadence": {},
         "vigor": {},
         "lingua": {
+          "originalText": "Original text",
+          "glosses": "Word glosses",
+          "showGlosses": "Show glosses",
+          "hideGlosses": "Hide glosses",
+          "selectedEvidence": "Selected evidence",
+          "structureMap": "Text structure",
           "practiceOnly": "This is teaching practice, not a test. No score or mastery is recorded.",
           "plain": "Use plain",
           "simulation": "Fictional simulation only. Nothing is sent to anyone.",

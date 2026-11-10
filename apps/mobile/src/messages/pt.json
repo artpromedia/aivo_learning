@@ -1342,6 +1342,12 @@
         "cadence": {},
         "vigor": {},
         "lingua": {
+          "originalText": "Texto original",
+          "glosses": "Explicações de palavras",
+          "showGlosses": "Mostrar explicações",
+          "hideGlosses": "Ocultar explicações",
+          "selectedEvidence": "Evidências selecionadas",
+          "structureMap": "Estrutura do texto",
           "practiceOnly": "Esta é uma prática de aprendizagem, não uma prova. Não são registrados pontos nem domínio.",
           "plain": "Usar versão simples",
           "simulation": "Apenas uma simulação fictícia. Nada é enviado a ninguém.",

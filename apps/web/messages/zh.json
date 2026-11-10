@@ -3963,6 +3963,12 @@
         "cadence": {},
         "vigor": {},
         "lingua": {
+          "originalText": "原文",
+          "glosses": "词语释义",
+          "showGlosses": "显示释义",
+          "hideGlosses": "隐藏释义",
+          "selectedEvidence": "所选依据",
+          "structureMap": "文本结构",
           "practiceOnly": "这是学习练习，不是考试。不会记录分数或掌握程度。",
           "plain": "使用简洁版本",
           "simulation": "仅为虚构情境练习。不会向任何人发送内容。",

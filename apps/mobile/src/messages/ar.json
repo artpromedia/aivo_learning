@@ -1342,6 +1342,12 @@
         "cadence": {},
         "vigor": {},
         "lingua": {
+          "originalText": "النص الأصلي",
+          "glosses": "شروح الكلمات",
+          "showGlosses": "إظهار الشروح",
+          "hideGlosses": "إخفاء الشروح",
+          "selectedEvidence": "الأدلة المحددة",
+          "structureMap": "بنية النص",
           "practiceOnly": "هذا تدريب تعليمي وليس اختبارًا. لا تُسجَّل درجة أو إتقان.",
           "plain": "استخدم العرض البسيط",
           "simulation": "محاكاة خيالية فقط. لا يُرسل شيء إلى أي شخص.",

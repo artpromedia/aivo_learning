@@ -1342,6 +1342,12 @@
         "cadence": {},
         "vigor": {},
         "lingua": {
+          "originalText": "Texte original",
+          "glosses": "Explications des mots",
+          "showGlosses": "Afficher les explications",
+          "hideGlosses": "Masquer les explications",
+          "selectedEvidence": "Indices sélectionnés",
+          "structureMap": "Structure du texte",
           "practiceOnly": "Ceci est un entraînement, pas un test. Aucun score ni niveau de maîtrise n’est enregistré.",
           "plain": "Utiliser la version simple",
           "simulation": "Simulation fictive uniquement. Rien n’est envoyé à qui que ce soit.",

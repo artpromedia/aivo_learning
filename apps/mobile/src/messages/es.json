@@ -1342,6 +1342,12 @@
         "cadence": {},
         "vigor": {},
         "lingua": {
+          "originalText": "Texto original",
+          "glosses": "Glosas de palabras",
+          "showGlosses": "Mostrar glosas",
+          "hideGlosses": "Ocultar glosas",
+          "selectedEvidence": "Evidencia seleccionada",
+          "structureMap": "Estructura del texto",
           "practiceOnly": "Esta es una práctica de aprendizaje, no un examen. No se registran notas ni dominio.",
           "plain": "Usar versión sencilla",
           "simulation": "Solo es una simulación ficticia. No se envía nada a nadie.",

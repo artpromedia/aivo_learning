@@ -1342,6 +1342,12 @@
         "cadence": {},
         "vigor": {},
         "lingua": {
+          "originalText": "원문",
+          "glosses": "단어 풀이",
+          "showGlosses": "풀이 보기",
+          "hideGlosses": "풀이 숨기기",
+          "selectedEvidence": "선택한 근거",
+          "structureMap": "글의 구조",
           "practiceOnly": "이 활동은 학습 연습이며 시험이 아닙니다. 점수나 숙련도를 기록하지 않습니다.",
           "plain": "기본 표현 사용",
           "simulation": "가상 상황 연습입니다. 누구에게도 전송되지 않습니다.",

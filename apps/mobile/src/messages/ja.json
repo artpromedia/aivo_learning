@@ -1342,6 +1342,12 @@
         "cadence": {},
         "vigor": {},
         "lingua": {
+          "originalText": "原文",
+          "glosses": "語句の意味",
+          "showGlosses": "語句の意味を表示",
+          "hideGlosses": "語句の意味を非表示",
+          "selectedEvidence": "選択した根拠",
+          "structureMap": "文章の構成",
           "practiceOnly": "これは学習練習であり、テストではありません。点数や習得度は記録されません。",
           "plain": "シンプルな表示にする",
           "simulation": "架空のシミュレーションです。誰にも送信されません。",
