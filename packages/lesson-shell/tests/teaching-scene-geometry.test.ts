@@ -9,7 +9,7 @@ import {
   teachingSegmentSchema,
 } from "../src/index.js";
 import type { MathSceneModel } from "../src/teaching-segment.js";
-import { formatCoefficientTerm, formatMathExpression, formatMathTextExpression } from "../src/teaching-math-format.js";
+import { formatCoefficientTerm, formatExactRatio, formatMathExpression, formatMathTextExpression, formatRatioCoefficientTerm } from "../src/teaching-math-format.js";
 
 const topics = [
   ...MATH_TOPIC_MAP.map((row) => ({ id: row.key, kind: row.kind, spec: topicTeachingSpec(row) })),
@@ -54,6 +54,15 @@ describe("platform-neutral lesson scene geometry", () => {
     expect(formatCoefficientTerm(-1, "y")).toBe("−y");
     expect(formatMathExpression([{ coefficient: 1, variable: "x" }, { coefficient: -1, variable: "y" }])).toBe("x − y");
     expect(formatMathTextExpression([{ coefficient: "1/3", variable: "x", exponent: 3 }, { coefficient: "−1/2", variable: "x" }])).toBe("1/3x³ − 1/2x");
+  });
+
+  it("keeps ratio values exact when their decimal expansion repeats or needs more than three places", () => {
+    expect(formatExactRatio(2, 3)).toBe("2/3");
+    expect(formatExactRatio(0.5, 0.3)).toBe("5/3");
+    expect(formatExactRatio(1, 8)).toBe("0.125");
+    expect(formatExactRatio(1, 16)).toBe("0.0625");
+    expect(formatRatioCoefficientTerm(2, 3, "x")).toBe("2/3x");
+    expect(formatRatioCoefficientTerm(2, 5, "x")).toBe("0.4x");
   });
 
   it("generates state-bound geometry for every canonical map row and proposed topic", () => {
@@ -245,6 +254,17 @@ describe("platform-neutral lesson scene geometry", () => {
       ];
       for (const text of copies) {
         for (const pattern of forbidden) expect(text, `${topic.id}: ${text}`).not.toMatch(pattern);
+      }
+      const topicFocus = String((topic.spec as { focus?: unknown }).focus ?? "");
+      if (!["decimal_add", "decimal_compare", "repeating_decimal"].includes(topicFocus)) {
+        for (const text of copies) {
+          expect(text, `${topic.id} has a three-place decimal outside an explicit decimal focus: ${text}`)
+            .not.toMatch(/\d+\.\d{3,}/);
+        }
+      }
+      if (topic.id === "6.RP.A.3a") {
+        expect(copies.join("\n")).toContain("2/3x");
+        expect(copies.join("\n")).not.toContain("0.667");
       }
       if (segment.model.kind === "fraction_area") continue;
       const model = segment.model;

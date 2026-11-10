@@ -21,7 +21,7 @@
  */
 import { z } from "zod";
 import { getTeachingDomainModelSchemas } from "./teaching/domains/index.js";
-import { formatCoefficientTerm, formatMathExpression, formatMathTextExpression } from "./teaching-math-format.js";
+import { formatCoefficientTerm, formatExactRatio, formatMathExpression, formatMathTextExpression, formatRatioCoefficientTerm, fraction } from "./teaching-math-format.js";
 
 export const TEACHING_SEGMENT_VERSION = "teaching-segment/v1" as const;
 
@@ -1224,10 +1224,6 @@ export function batchTwoResult(kind: string, s: BatchTwoState): string {
   const bm = matrix(s.b);
   const fmt = (n: number) => Number.isInteger(n) ? String(n) : String(Number(n.toFixed(2)));
   const gcd = (x: number, y: number): number => y ? gcd(y, x % y) : Math.abs(x);
-  const fraction = (n: number, d: number) => {
-    const g = gcd(n, d) || 1;
-    return d / g === 1 ? String(n / g) : `${n / g}/${d / g}`;
-  };
   const sqrtLabel = (n: number) => {
     if (n < 0) return `${fmt(Math.sqrt(-n))}i`;
     let outside = 1;
@@ -1246,11 +1242,8 @@ export function batchTwoResult(kind: string, s: BatchTwoState): string {
     case "ratio_table":
       if (s.focus === "percent") return `${fmt(a * b / 100)} ${s.unit ?? ""}`.trim();
       if (s.focus === "convert") return `${fmt(a * b)} ${s.unit?.split("→")[1] ?? ""}`.trim();
-      if (s.focus === "proportional_graph") {
-        const slope = fraction(b < 0 ? -a : a, Math.abs(b || 1));
-        return `y = ${formatMathTextExpression([{ coefficient: slope, variable: "x" }])}`;
-      }
-      if (s.focus === "density" || s.focus === "unit_rate") return fmt(a / (b || 1));
+      if (s.focus === "proportional_graph") return `y = ${formatRatioCoefficientTerm(a, b || 1, "x")}`;
+      if (s.focus === "density" || s.focus === "unit_rate") return formatExactRatio(a, b || 1);
       if (s.focus === "table") {
         const factor = s.second ?? 2;
         return `${fmt(a * factor)}:${fmt(b * factor)}`;

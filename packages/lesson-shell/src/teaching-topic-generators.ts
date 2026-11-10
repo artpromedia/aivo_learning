@@ -1,4 +1,4 @@
-import { formatCoefficientTerm, formatMathExpression, formatSignedTerm as signedTerm } from "./teaching-math-format.js";
+import { formatCoefficientTerm, formatExactRatio, formatMathExpression, formatMathTextExpression, formatRatioCoefficientTerm, formatSignedTerm as signedTerm } from "./teaching-math-format.js";
 import {
   arrayAnswer,
   areaModelClaimHolds,
@@ -1654,7 +1654,13 @@ function generateBatchTwoMathScene(spec: TopicSpec, segmentId: string): Teaching
         .slice(0, 3);
       correct = 0;
     } else if (kind === "ratio_table" && focus === "proportional_graph") {
-      labels = [answer, result({ ...s, a: s.b, b: s.a }), `${answer} ${signedTerm(Number(s.c))}`.trim()]
+      const numerator = Number(s.a), denominator = Number(s.b);
+      const inverseSlope = formatRatioCoefficientTerm(denominator, numerator, "x");
+      const slopeWithIntercept = formatMathTextExpression([
+        { coefficient: formatExactRatio(numerator, denominator), variable: "x" },
+        { coefficient: String(s.c) },
+      ]);
+      labels = [answer, `y = ${inverseSlope}`, `y = ${slopeWithIntercept}`]
         .filter((label, index, all) => all.indexOf(label) === index)
         .slice(0, 3);
       correct = 0;
