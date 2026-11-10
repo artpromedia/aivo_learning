@@ -3999,6 +3999,7 @@
         "together": "Ensemble",
         "picture": "Image : {label}",
         "fromInterests": "choisie selon ce que tu aimes",
+        "youPickedThis": "C'est toi qui l'as choisie",
         "changePicture": "Changer d’image",
         "usePlain": "Version simple",
         "variant": {
@@ -9379,6 +9380,8 @@
       "previewJourney": "Parcours d’aperçu",
       "learnerJourney": "Parcours de l’apprenant",
       "notRun": "Non exécuté",
+      "passed": "Réussi",
+      "previewRunEvidence": "Banc d’aperçu · 908139bc0 · 1 028/1 028 parcours réussis.",
       "blockedBackend": "Bloqué : lancement de leçon serveur requis",
       "serverProgramGatedOff": "Programme pédagogique serveur non activé",
       "unavailable": "Impossible de générer un segment pédagogique pour ce sujet."

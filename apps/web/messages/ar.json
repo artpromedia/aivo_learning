@@ -3999,6 +3999,7 @@
         "together": "معًا",
         "picture": "الصورة: {label}",
         "fromInterests": "اختيرت مما تحبه",
+        "youPickedThis": "أنت اخترت هذه",
         "changePicture": "تغيير الصورة",
         "usePlain": "استخدم الشكل البسيط",
         "variant": {
@@ -9379,6 +9380,8 @@
       "previewJourney": "مسار المعاينة",
       "learnerJourney": "مسار المتعلم",
       "notRun": "لم يُشغّل",
+      "passed": "اجتاز",
+      "previewRunEvidence": "اختبار المعاينة · 908139bc0 · نجحت 1,028 من 1,028 رحلة.",
       "blockedBackend": "محظور: يتطلب بدء درس من الخادم",
       "serverProgramGatedOff": "برنامج التدريس على الخادم غير مفعّل",
       "unavailable": "تعذر إنشاء مقطع تدريس لهذا الموضوع."

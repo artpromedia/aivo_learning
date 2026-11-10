@@ -3999,6 +3999,7 @@
         "together": "Juntos",
         "picture": "Imagen: {label}",
         "fromInterests": "elegida según lo que te gusta",
+        "youPickedThis": "Tú elegiste esta",
         "changePicture": "Cambiar imagen",
         "usePlain": "Usar sencillo",
         "variant": {
@@ -9379,6 +9380,8 @@
       "previewJourney": "Recorrido de vista previa",
       "learnerJourney": "Recorrido del estudiante",
       "notRun": "Sin ejecutar",
+      "passed": "Aprobado",
+      "previewRunEvidence": "Prueba de vista previa · 908139bc0 · 1.028/1.028 recorridos aprobados.",
       "blockedBackend": "Bloqueado: se requiere iniciar una lección en el servidor",
       "serverProgramGatedOff": "Programa de enseñanza del servidor no habilitado",
       "unavailable": "No se pudo generar un segmento de enseñanza para este tema."

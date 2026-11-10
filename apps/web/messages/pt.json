@@ -3999,6 +3999,7 @@
         "together": "Juntos",
         "picture": "Imagem: {label}",
         "fromInterests": "escolhida pelo que você gosta",
+        "youPickedThis": "Você escolheu esta",
         "changePicture": "Trocar imagem",
         "usePlain": "Usar simples",
         "variant": {
@@ -9379,6 +9380,8 @@
       "previewJourney": "Jornada de prévia",
       "learnerJourney": "Jornada do estudante",
       "notRun": "Não executada",
+      "passed": "Aprovado",
+      "previewRunEvidence": "Teste de prévia · 908139bc0 · 1.028/1.028 jornadas aprovadas.",
       "blockedBackend": "Bloqueada: requer iniciar a aula no servidor",
       "serverProgramGatedOff": "Programa de ensino do servidor não ativado",
       "unavailable": "Não foi possível gerar um segmento de ensino para este tópico."

@@ -1074,6 +1074,8 @@
   "learner": {
     "lesson": {
       "teaching": {
+        "fromInterests": "passend zu dem, was du magst",
+        "youPickedThis": "Die hast du ausgewählt",
         "sceneWorkspace": "Arbeitsbereich {kind}: {focus}",
         "domains": {
         "sage": {

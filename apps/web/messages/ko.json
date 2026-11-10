@@ -3999,6 +3999,7 @@
         "together": "함께",
         "picture": "그림: {label}",
         "fromInterests": "좋아하는 것에서 골랐어요",
+        "youPickedThis": "네가 골랐어요",
         "changePicture": "그림 바꾸기",
         "usePlain": "기본 그림 사용",
         "variant": {
@@ -9379,6 +9380,8 @@
       "previewJourney": "미리보기 여정",
       "learnerJourney": "학습자 여정",
       "notRun": "실행되지 않음",
+      "passed": "통과",
+      "previewRunEvidence": "미리보기 하네스 · 908139bc0 · 1,028/1,028 여정 통과",
       "blockedBackend": "차단됨: 백엔드 레슨 시작이 필요해요",
       "serverProgramGatedOff": "서버 수업 프로그램이 활성화되지 않았어요",
       "unavailable": "이 주제의 수업 세그먼트를 생성할 수 없어요."

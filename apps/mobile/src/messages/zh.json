@@ -1074,6 +1074,8 @@
   "learner": {
     "lesson": {
       "teaching": {
+        "fromInterests": "根据你喜欢的东西挑选",
+        "youPickedThis": "这是你选的",
         "sceneWorkspace": "{kind}数学工作区：{focus}",
         "domains": {
         "sage": {

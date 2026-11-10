@@ -1,5 +1,6 @@
 import type { MathSceneModel } from "./teaching-segment.js";
 import { batchTwoResult } from "./teaching-segment.js";
+import { formatCoefficientTerm, formatMathExpression } from "./teaching-math-format.js";
 
 export interface ScenePoint {
   x: number;
@@ -161,12 +162,21 @@ function resultFor(kind: string, state: State) {
 function draw(g: TeachingSceneGeometry, label: ReturnType<typeof empty>["label"], kind: string, s: State) {
   const focus = String(s.focus ?? s.view ?? s.op ?? s.theorem ?? "default");
   if (kind === "rate_of_change") {
-    const { px, py } = axes(g, -5, 5, 32, 300, 26, 138);
     if (focus === "derivative_rule") {
       const values = Array.isArray(s.values) ? s.values as number[] : [];
       const rows = s.rule === "chain"
-        ? [`Outer: (u)${String(s.outer ?? 2)}`, `Inner: ${((s.inner as number[] | undefined)?.[0] ?? 1)}x + ${((s.inner as number[] | undefined)?.[1] ?? 0)}`, `Multiply by the inner derivative`]
-        : values.map((coefficient, i) => `${coefficient}x${["³", "²", ""][i] ?? ""} → ${coefficient * (3 - i)}x${["²", "¹", ""][i] ?? ""}`).filter((_, i) => i < 3);
+        ? [`Outer: (u)${String(s.outer ?? 2)}`, `Inner: ${formatMathExpression([
+          { coefficient: (s.inner as number[] | undefined)?.[0] ?? 1, variable: "x" },
+          { coefficient: (s.inner as number[] | undefined)?.[1] ?? 0 },
+        ])}`, `Multiply by the inner derivative`]
+        : values.slice(0, 3).map((coefficient, i) => ({ coefficient, i })).filter(({ coefficient }) => coefficient !== 0).map(({ coefficient, i }) => {
+          const exponent = 2 - i;
+          const source = formatCoefficientTerm(coefficient, exponent > 0 ? "x" : "", exponent);
+          const derivative = exponent > 0
+            ? formatCoefficientTerm(coefficient * exponent, exponent > 1 ? "x" : "", exponent - 1)
+            : "0";
+          return `${source} → ${derivative}`;
+        }).filter((_, i) => i < 3);
       label("derivative-table-title", s.rule === "chain" ? "Chain-rule factors" : "Power-rule terms", 160, 35, 10);
       rows.forEach((text, i) => {
         g.shapes.push({ type: "rect", id: `derivative-cell-${i}`, x: 44, y: 48 + i * 28, width: 232, height: 24, fill: i % 2 ? "#fff" : "#eff6ff", stroke: "#cbd5e1" });
@@ -175,6 +185,7 @@ function draw(g: TeachingSceneGeometry, label: ReturnType<typeof empty>["label"]
       if (s.showAnswer === true) label("derivative-answer", resultFor(kind, s), 160, 171, 9);
       return;
     }
+    const { px, py } = axes(g, -5, 5, 32, 300, 26, 138);
     const samples = Array.from({ length: 101 }, (_, i) => -5 + i / 10);
     const pts = samples.map((x) => ({ x: px(x), y: py(polynomial(s, x)) }));
     g.samples = samples.map((x) => ({ x, y: polynomial(s, x) }));
@@ -280,7 +291,7 @@ function draw(g: TeachingSceneGeometry, label: ReturnType<typeof empty>["label"]
     }
     if (focus === "polynomial_multiply" || focus === "binomial" || focus === "factor") {
       const x = 74, y = 48, cell = 62;
-      [[0, 0, "x²"], [1, 0, `${ys(s)}x`], [0, 1, `${xs(s)}x`], [1, 1, `${xs(s) * ys(s)}`]].forEach(([r, c, text], i) => {
+      [[0, 0, "x²"], [1, 0, formatCoefficientTerm(ys(s), "x")], [0, 1, formatCoefficientTerm(xs(s), "x")], [1, 1, `${xs(s) * ys(s)}`]].forEach(([r, c, text], i) => {
         g.shapes.push({ type: "rect", id: `area-cell-${i}`, x: x + Number(c) * cell, y: y + Number(r) * cell, width: cell, height: cell, fill: i === 0 ? "#bfdbfe" : i === 3 ? "#dcfce7" : "#fef3c7", stroke: BLUE, role: "area-cell" });
         label(`area-term-${i}`, String(text), x + Number(c) * cell + cell / 2, y + Number(r) * cell + cell / 2 + 4, 9);
       });
@@ -349,29 +360,37 @@ function draw(g: TeachingSceneGeometry, label: ReturnType<typeof empty>["label"]
       const counts = Array.isArray(s.tableCounts) ? s.tableCounts as (number | null)[] : [ys(s), Number(s.second ?? xs(s)) - ys(s), null, null];
       const x0 = 75, y0 = 42, cw = 70, ch = 34;
       ["Trait", "No trait", "Total"].forEach((t, i) => label(`col-${i}`, t, x0 + (i + .5) * cw, y0 - 5, 8));
-      ["Given group", "Other group", "Total"].forEach((t, i) => label(`row-${i}`, t, 8, y0 + (i + .65) * ch, 8, "start"));
-      for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+      const hasOtherGroup = counts[2] != null && counts[3] != null;
+      const rowLabels = hasOtherGroup ? ["Given group", "Other group", "Total"] : ["Given group"];
+      rowLabels.forEach((t, i) => label(`row-${i}`, t, 8, y0 + (i + .65) * ch, 8, "start"));
+      for (let r = 0; r < rowLabels.length; r++) for (let c = 0; c < 3; c++) {
         const cells = counts.slice(0, 4);
         const val = r < 2 && c < 2 ? cells[r * 2 + c]
           : r < 2 ? (cells[r * 2] == null || cells[r * 2 + 1] == null ? null : Number(cells[r * 2]) + Number(cells[r * 2 + 1]))
             : c < 2 ? (cells[c] == null || cells[2 + c] == null ? null : Number(cells[c]) + Number(cells[2 + c]))
               : cells.every((n) => n != null) ? cells.reduce<number>((sum, n) => sum + Number(n), 0) : null;
-        g.shapes.push({ type: "rect", id: `table-${r}-${c}`, x: x0 + c * cw, y: y0 + r * ch, width: cw, height: ch, fill: r === 0 || (r === 2 && c === 0) ? "#dbeafe" : "#fff", stroke: "#64748b", role: r === 0 && c === 0 ? "target-cell" : undefined });
+        g.shapes.push({ type: "rect", id: `table-${r}-${c}`, x: x0 + c * cw, y: y0 + r * ch, width: cw, height: ch, fill: val != null && (r === 0 || (r === 2 && c === 0)) ? "#dbeafe" : "#fff", stroke: "#64748b", role: r === 0 && c === 0 ? "target-cell" : undefined });
         label(`count-${r}-${c}`, val == null ? "—" : String(val), x0 + (c + .5) * cw, y0 + (r + .66) * ch, 9);
       }
       return;
     }
     if (focus === "tree") {
-      const p = xs(s) ? ys(s) / xs(s) : 0, qDen = Number(s.second ?? xs(s)) || 1, q = ys(s) / qDen;
+      const pNumerator = ys(s), pDenominator = xs(s) || 1;
+      const qDenominator = Number(s.second ?? xs(s)) || 1;
+      const qNumerator = 1;
       const root = { x: 24, y: 90 }, first = [{ x: 112, y: 48 }, { x: 112, y: 132 }];
       const leaves = [{ x: 262, y: 24 }, { x: 262, y: 66 }, { x: 262, y: 114 }, { x: 262, y: 156 }];
       line(g, "branch-a", root.x, root.y, first[0]!.x, first[0]!.y, BLUE, 2); line(g, "branch-not-a", root.x, root.y, first[1]!.x, first[1]!.y, BLUE, 2);
       for (let i = 0; i < 2; i++) { line(g, `branch-b-${i}`, first[i]!.x, first[i]!.y, leaves[i * 2]!.x, leaves[i * 2]!.y, PURPLE, 2); line(g, `branch-not-b-${i}`, first[i]!.x, first[i]!.y, leaves[i * 2 + 1]!.x, leaves[i * 2 + 1]!.y, PURPLE, 2); }
-      label("p-a", `A ${p.toFixed(2)}`, 66, 56, 8); label("p-not-a", `not A ${(1 - p).toFixed(2)}`, 65, 126, 8);
-      label("p-b1", `B ${q.toFixed(2)}`, 174, 36, 8); label("p-not-b1", `not B ${(1 - q).toFixed(2)}`, 176, 68, 8);
-      label("p-b2", `B ${q.toFixed(2)}`, 174, 118, 8); label("p-not-b2", `not B ${(1 - q).toFixed(2)}`, 176, 150, 8);
+      label("p-a", `A ${pNumerator}/${pDenominator}`, 66, 56, 8); label("p-not-a", `not A ${pDenominator - pNumerator}/${pDenominator}`, 65, 126, 8);
+      label("p-b1", `B ${qNumerator}/${qDenominator}`, 174, 36, 8); label("p-not-b1", `not B ${qDenominator - qNumerator}/${qDenominator}`, 176, 68, 8);
+      label("p-b2", `B ${qNumerator}/${qDenominator}`, 174, 118, 8); label("p-not-b2", `not B ${qDenominator - qNumerator}/${qDenominator}`, 176, 150, 8);
       g.shapes.push(...leaves.map((point, i) => ({ type: "circle" as const, id: `leaf-${i}`, cx: point.x, cy: point.y, r: 3, fill: BLUE })));
-      if (s.showAnswer === true) leaves.forEach((point, i) => label(`leaf-product-${i}`, (i % 2 ? 1 - q : q).toFixed(2), point.x + 30, point.y, 8));
+      if (s.showAnswer === true) leaves.forEach((point, i) => {
+        const firstNumerator = i < 2 ? pNumerator : pDenominator - pNumerator;
+        const secondNumerator = i % 2 ? qDenominator - qNumerator : qNumerator;
+        label(`leaf-product-${i}`, `${firstNumerator * secondNumerator}/${pDenominator * qDenominator}`, point.x + 30, point.y, 8);
+      });
       return;
     }
     if (focus === "venn") {
@@ -403,8 +422,38 @@ function draw(g: TeachingSceneGeometry, label: ReturnType<typeof empty>["label"]
     const map = (pts: number[][]) => pts.map(([x, y]) => ({ x: px(x ?? 0), y: py(y ?? 0) }));
     if (points.length) poly(g, "pre-image", map(points), "polygon", BLUE, "#bfdbfe55");
     if (image.length) poly(g, "image", map(image), "polygon", PURPLE, "#ddd6fe55");
-    points.forEach(([x, y], i) => label(`source-${i}`, `P${i + 1}`, px(x ?? 0), py(y ?? 0) - 6, 7));
-    image.forEach(([x, y], i) => label(`image-${i}`, `P′${i + 1}`, px(x ?? 0), py(y ?? 0) + 12, 7));
+    const placeLabel = (id: string, text: string, point: ScenePoint) => {
+      let best: SceneLabel[] = [];
+      let bestScore = Number.POSITIVE_INFINITY;
+      for (const radius of [10, 18, 26, 34]) {
+        for (const [dx, dy] of [
+          [-radius, -radius], [0, -radius], [radius, -radius],
+          [-radius, 0], [radius, 0],
+          [-radius, radius], [0, radius], [radius, radius],
+        ]) {
+          const start = g.labels.length;
+          const anchor: SceneLabel["anchor"] = dx < 0 ? "end" : dx > 0 ? "start" : "middle";
+          label(id, text, point.x + dx!, point.y + dy!, 7, anchor);
+          const candidate = g.labels.splice(start);
+          const score = candidate.reduce((sum, current) => sum + g.labels.filter((existing) =>
+            current.bounds.left < existing.bounds.right + 1 &&
+            current.bounds.right + 1 > existing.bounds.left &&
+            current.bounds.top < existing.bounds.bottom + 1 &&
+            current.bounds.bottom + 1 > existing.bounds.top).length, 0);
+          if (score < bestScore) {
+            best = candidate;
+            bestScore = score;
+          }
+          if (score === 0) {
+            g.labels.push(...candidate);
+            return;
+          }
+        }
+      }
+      g.labels.push(...best);
+    };
+    points.forEach(([x, y], i) => placeLabel(`source-${i}`, `P${i + 1}`, { x: px(x ?? 0), y: py(y ?? 0) }));
+    image.forEach(([x, y], i) => placeLabel(`image-${i}`, `P′${i + 1}`, { x: px(x ?? 0), y: py(y ?? 0) }));
     return;
   }
   if (kind === "vector_plane") {
@@ -434,7 +483,7 @@ function draw(g: TeachingSceneGeometry, label: ReturnType<typeof empty>["label"]
       const eqs = (A ?? []).slice(0, 2).map((row, i) => {
         const rhs = B?.[i]?.[0] ?? 0, slope = -(row?.[0] ?? 0) / (row?.[1] || 1), intercept = rhs / (row?.[1] || 1);
         line(g, `equation-${i}`, px(-5), py(slope * -5 + intercept), px(5), py(slope * 5 + intercept), i ? PURPLE : BLUE, 2);
-        return `${row?.[0] ?? 0}x + ${row?.[1] ?? 0}y = ${rhs}`;
+        return `${formatMathExpression([{ coefficient: row?.[0] ?? 0, variable: "x" }, { coefficient: row?.[1] ?? 0, variable: "y" }])} = ${rhs}`;
       });
       label("equation-label-1", eqs[0] ?? "", 108, 18, 7, "start"); label("equation-label-2", eqs[1] ?? "", 215, 18, 7, "start");
       if (s.showAnswer === true) {
@@ -473,6 +522,12 @@ function draw(g: TeachingSceneGeometry, label: ReturnType<typeof empty>["label"]
       face("net-back", x0 + 2 * w * scale + l * scale, y0, l * scale, h * scale);
       face("net-top", x0 + w * scale, y0 - w * scale, l * scale, w * scale);
       face("net-bottom", x0 + w * scale, y0 + h * scale, l * scale, w * scale);
+      label("net-front-dimensions", `${l} × ${h}`, x0 + (w + l / 2) * scale, y0 + h * scale / 2, 8);
+      label("net-left-dimensions", `${w} × ${h}`, x0 + w * scale / 2, y0 + h * scale / 2, 8);
+      label("net-right-dimensions", `${w} × ${h}`, x0 + (w + l + w / 2) * scale, y0 + h * scale / 2, 8);
+      label("net-back-dimensions", `${l} × ${h}`, x0 + (2 * w + 1.5 * l) * scale, y0 + h * scale / 2, 8);
+      label("net-top-dimensions", `${l} × ${w}`, x0 + (w + l / 2) * scale, y0 - w * scale / 2, 8);
+      label("net-bottom-dimensions", `${l} × ${w}`, x0 + (w + l / 2) * scale, y0 + (h + w / 2) * scale, 8);
     } else {
       const shape = String(s.shape ?? "prism");
       if (shape === "cylinder") {
@@ -510,7 +565,7 @@ function draw(g: TeachingSceneGeometry, label: ReturnType<typeof empty>["label"]
     });
     if (focus === "triangle_sum") {
       poly(g, "proof-triangle", [{ x: 190, y: 163 }, { x: 280, y: 163 }, { x: 235, y: 115 }], "polygon", BLUE, "none");
-      label("angle-a", `${xs(s)}°`, 199, 154, 7); label("angle-b", `${ys(s)}°`, 270, 154, 7); label("angle-c", `${z(s)}°`, 235, 144, 7);
+      label("angle-a", `${xs(s)}°`, 199, 144, 7); label("angle-b", `${ys(s)}°`, 270, 144, 7); label("angle-c", `${z(s)}°`, 235, 121, 7);
     }
     return;
   }

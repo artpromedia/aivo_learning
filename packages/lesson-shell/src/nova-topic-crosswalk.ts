@@ -128,7 +128,7 @@ export interface NovaCanonicalSkillCrosswalk {
   semanticallyValidated: boolean;
   renderedWeb: boolean;
   renderedNative: boolean;
-  previewJourney: "not_run";
+  previewJourney: "not_run" | "passed";
   learnerJourney: "blocked_backend" | "server_program_gated_off";
   learnerJourneyNote?: string;
   zeroEvidenceStatements: boolean;
@@ -153,7 +153,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -175,7 +175,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -197,7 +197,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -219,7 +219,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -241,7 +241,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -263,7 +263,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -285,7 +285,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -307,7 +307,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -329,7 +329,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -351,7 +351,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -373,7 +373,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -395,7 +395,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -417,7 +417,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -439,7 +439,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -461,7 +461,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -483,7 +483,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -505,7 +505,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -527,7 +527,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -549,7 +549,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -571,7 +571,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -593,7 +593,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -615,7 +615,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -637,7 +637,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -659,7 +659,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -681,7 +681,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -703,7 +703,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -725,7 +725,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -747,7 +747,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -769,7 +769,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -791,7 +791,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -813,7 +813,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -835,7 +835,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -858,7 +858,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -880,7 +880,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -902,7 +902,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -924,7 +924,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -946,7 +946,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -968,7 +968,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -990,7 +990,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -1012,7 +1012,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -1034,7 +1034,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -1056,7 +1056,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -1078,7 +1078,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -1100,7 +1100,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -1122,7 +1122,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -1144,7 +1144,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -1166,7 +1166,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -1188,7 +1188,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -1210,7 +1210,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -1232,7 +1232,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -1254,7 +1254,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -1276,7 +1276,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -1298,7 +1298,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -1320,7 +1320,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -1342,7 +1342,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -1364,7 +1364,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -1386,7 +1386,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -1408,7 +1408,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -1430,7 +1430,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -1452,7 +1452,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -1474,7 +1474,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -1496,7 +1496,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -1518,7 +1518,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -1540,7 +1540,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -1562,7 +1562,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -1584,7 +1584,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -1606,7 +1606,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -1628,7 +1628,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -1650,7 +1650,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -1672,7 +1672,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -1694,7 +1694,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -1716,7 +1716,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -1738,7 +1738,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -1760,7 +1760,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -1782,7 +1782,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -1804,7 +1804,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -1826,7 +1826,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -1848,7 +1848,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -1870,7 +1870,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -1892,7 +1892,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -1914,7 +1914,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -1936,7 +1936,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -1958,7 +1958,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -1980,7 +1980,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -2004,7 +2004,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -2026,7 +2026,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -2049,7 +2049,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -2071,7 +2071,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -2093,7 +2093,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -2115,7 +2115,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -2137,7 +2137,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -2159,7 +2159,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -2181,7 +2181,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -2203,7 +2203,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -2225,7 +2225,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -2247,7 +2247,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "server_program_gated_off",
     "learnerJourneyNote": "Compiled template nova.unit-fractions.v1 is gated by AIVO_FEATURE_TEACHING_PROGRAMS.",
     "zeroEvidenceStatements": false
@@ -2270,7 +2270,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -2293,7 +2293,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -2316,7 +2316,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -2338,7 +2338,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -2360,7 +2360,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -2382,7 +2382,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -2404,7 +2404,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -2426,7 +2426,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -2448,7 +2448,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -2470,7 +2470,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -2492,7 +2492,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -2514,7 +2514,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -2536,7 +2536,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -2558,7 +2558,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -2580,7 +2580,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -2602,7 +2602,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -2624,7 +2624,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -2646,7 +2646,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -2668,7 +2668,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -2690,7 +2690,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -2712,7 +2712,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -2734,7 +2734,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -2758,7 +2758,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -2780,7 +2780,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -2802,7 +2802,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -2824,7 +2824,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -2846,7 +2846,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -2868,7 +2868,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -2890,7 +2890,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -2912,7 +2912,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -2934,7 +2934,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -2956,7 +2956,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -2978,7 +2978,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -3001,7 +3001,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -3024,7 +3024,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -3046,7 +3046,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -3068,7 +3068,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -3090,7 +3090,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -3113,7 +3113,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -3135,7 +3135,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -3157,7 +3157,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -3179,7 +3179,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -3201,7 +3201,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -3223,7 +3223,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -3245,7 +3245,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -3267,7 +3267,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -3289,7 +3289,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -3311,7 +3311,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -3333,7 +3333,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -3355,7 +3355,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -3377,7 +3377,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -3399,7 +3399,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -3421,7 +3421,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -3443,7 +3443,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -3465,7 +3465,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -3489,7 +3489,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -3511,7 +3511,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -3533,7 +3533,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -3556,7 +3556,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -3578,7 +3578,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -3600,7 +3600,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -3622,7 +3622,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -3645,7 +3645,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -3668,7 +3668,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -3690,7 +3690,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -3712,7 +3712,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -3734,7 +3734,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -3756,7 +3756,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -3778,7 +3778,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -3800,7 +3800,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -3822,7 +3822,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -3845,7 +3845,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -3867,7 +3867,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -3891,7 +3891,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -3913,7 +3913,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -3936,7 +3936,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -3959,7 +3959,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -3981,7 +3981,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -4003,7 +4003,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -4025,7 +4025,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -4047,7 +4047,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -4069,7 +4069,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -4092,7 +4092,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -4114,7 +4114,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -4137,7 +4137,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -4159,7 +4159,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -4181,7 +4181,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -4203,7 +4203,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -4225,7 +4225,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -4247,7 +4247,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -4269,7 +4269,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -4291,7 +4291,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -4313,7 +4313,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -4335,7 +4335,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -4357,7 +4357,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -4379,7 +4379,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -4401,7 +4401,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -4423,7 +4423,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -4445,7 +4445,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -4467,7 +4467,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -4489,7 +4489,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -4511,7 +4511,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -4533,7 +4533,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -4555,7 +4555,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -4578,7 +4578,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -4601,7 +4601,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -4623,7 +4623,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -4646,7 +4646,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -4668,7 +4668,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -4690,7 +4690,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -4712,7 +4712,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -4734,7 +4734,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -4757,7 +4757,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -4779,7 +4779,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -4801,7 +4801,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -4823,7 +4823,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -4845,7 +4845,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -4867,7 +4867,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -4889,7 +4889,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -4911,7 +4911,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -4933,7 +4933,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -4956,7 +4956,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -4978,7 +4978,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -5000,7 +5000,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -5022,7 +5022,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -5044,7 +5044,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -5066,7 +5066,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -5089,7 +5089,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -5112,7 +5112,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -5134,7 +5134,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -5156,7 +5156,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -5178,7 +5178,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -5200,7 +5200,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -5222,7 +5222,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -5244,7 +5244,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -5266,7 +5266,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -5288,7 +5288,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -5311,7 +5311,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -5334,7 +5334,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -5356,7 +5356,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -5379,7 +5379,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -5402,7 +5402,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -5424,7 +5424,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -5446,7 +5446,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -5468,7 +5468,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -5490,7 +5490,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -5514,7 +5514,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -5536,7 +5536,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -5558,7 +5558,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -5580,7 +5580,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -5602,7 +5602,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -5624,7 +5624,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -5646,7 +5646,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -5668,7 +5668,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -5690,7 +5690,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -5712,7 +5712,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -5735,7 +5735,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -5758,7 +5758,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -5781,7 +5781,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -5804,7 +5804,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -5826,7 +5826,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -5848,7 +5848,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -5870,7 +5870,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -5892,7 +5892,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -5914,7 +5914,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -5936,7 +5936,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -5958,7 +5958,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -5980,7 +5980,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -6003,7 +6003,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -6025,7 +6025,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -6048,7 +6048,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -6070,7 +6070,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -6092,7 +6092,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -6114,7 +6114,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -6136,7 +6136,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -6158,7 +6158,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -6180,7 +6180,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -6202,7 +6202,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -6227,7 +6227,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -6249,7 +6249,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -6271,7 +6271,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -6293,7 +6293,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -6315,7 +6315,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -6337,7 +6337,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -6359,7 +6359,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -6381,7 +6381,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -6403,7 +6403,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -6425,7 +6425,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -6447,7 +6447,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -6469,7 +6469,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -6491,7 +6491,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -6513,7 +6513,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -6535,7 +6535,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -6557,7 +6557,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -6579,7 +6579,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -6601,7 +6601,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -6623,7 +6623,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -6645,7 +6645,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -6667,7 +6667,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -6689,7 +6689,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -6711,7 +6711,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -6733,7 +6733,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -6755,7 +6755,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -6777,7 +6777,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -6799,7 +6799,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -6821,7 +6821,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -6843,7 +6843,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -6866,7 +6866,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -6888,7 +6888,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -6911,7 +6911,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -6933,7 +6933,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -6955,7 +6955,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -6977,7 +6977,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -6999,7 +6999,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -7021,7 +7021,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -7043,7 +7043,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -7065,7 +7065,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -7087,7 +7087,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -7109,7 +7109,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -7132,7 +7132,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -7155,7 +7155,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -7177,7 +7177,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -7201,7 +7201,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -7224,7 +7224,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -7246,7 +7246,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -7268,7 +7268,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -7291,7 +7291,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -7314,7 +7314,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -7337,7 +7337,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -7359,7 +7359,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -7381,7 +7381,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -7405,7 +7405,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -7428,7 +7428,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -7451,7 +7451,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -7473,7 +7473,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -7495,7 +7495,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -7517,7 +7517,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -7539,7 +7539,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -7561,7 +7561,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -7583,7 +7583,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -7605,7 +7605,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -7627,7 +7627,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -7652,7 +7652,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -7675,7 +7675,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -7698,7 +7698,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -7721,7 +7721,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -7744,7 +7744,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -7767,7 +7767,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -7787,7 +7787,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": true
   },
@@ -7810,7 +7810,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -7833,7 +7833,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -7855,7 +7855,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -7879,7 +7879,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -7903,7 +7903,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -7926,7 +7926,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -7948,7 +7948,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -7970,7 +7970,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -7992,7 +7992,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -8014,7 +8014,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -8036,7 +8036,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -8058,7 +8058,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -8080,7 +8080,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -8102,7 +8102,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -8124,7 +8124,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -8146,7 +8146,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -8168,7 +8168,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -8190,7 +8190,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -8212,7 +8212,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -8234,7 +8234,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -8256,7 +8256,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -8278,7 +8278,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -8300,7 +8300,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -8322,7 +8322,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -8344,7 +8344,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -8366,7 +8366,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -8388,7 +8388,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -8410,7 +8410,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -8432,7 +8432,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -8454,7 +8454,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -8474,7 +8474,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": true
   },
@@ -8496,7 +8496,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -8518,7 +8518,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -8540,7 +8540,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -8562,7 +8562,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -8584,7 +8584,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -8606,7 +8606,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -8628,7 +8628,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -8650,7 +8650,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -8672,7 +8672,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -8694,7 +8694,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -8716,7 +8716,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -8738,7 +8738,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -8760,7 +8760,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -8782,7 +8782,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -8804,7 +8804,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -8826,7 +8826,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -8848,7 +8848,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -8870,7 +8870,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -8892,7 +8892,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -8914,7 +8914,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -8936,7 +8936,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -8959,7 +8959,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -8982,7 +8982,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -9004,7 +9004,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -9026,7 +9026,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -9048,7 +9048,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -9070,7 +9070,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -9092,7 +9092,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -9114,7 +9114,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -9136,7 +9136,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -9158,7 +9158,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -9180,7 +9180,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -9202,7 +9202,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -9224,7 +9224,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -9246,7 +9246,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -9268,7 +9268,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -9290,7 +9290,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -9312,7 +9312,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -9334,7 +9334,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -9356,7 +9356,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -9378,7 +9378,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -9400,7 +9400,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -9422,7 +9422,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -9444,7 +9444,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -9466,7 +9466,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -9488,7 +9488,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -9510,7 +9510,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -9532,7 +9532,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -9554,7 +9554,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -9576,7 +9576,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -9598,7 +9598,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -9620,7 +9620,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -9643,7 +9643,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -9666,7 +9666,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -9689,7 +9689,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -9712,7 +9712,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -9735,7 +9735,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -9757,7 +9757,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -9779,7 +9779,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -9801,7 +9801,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -9823,7 +9823,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -9845,7 +9845,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -9867,7 +9867,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -9889,7 +9889,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -9911,7 +9911,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -9933,7 +9933,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -9955,7 +9955,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -9977,7 +9977,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -9999,7 +9999,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -10021,7 +10021,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -10043,7 +10043,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -10065,7 +10065,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -10087,7 +10087,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -10109,7 +10109,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -10131,7 +10131,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -10153,7 +10153,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -10175,7 +10175,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -10197,7 +10197,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -10219,7 +10219,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -10241,7 +10241,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -10263,7 +10263,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -10285,7 +10285,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -10307,7 +10307,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -10329,7 +10329,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -10351,7 +10351,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -10374,7 +10374,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -10397,7 +10397,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -10420,7 +10420,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -10442,7 +10442,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -10464,7 +10464,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -10486,7 +10486,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -10508,7 +10508,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -10530,7 +10530,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -10552,7 +10552,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -10574,7 +10574,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -10597,7 +10597,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -10620,7 +10620,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -10642,7 +10642,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -10664,7 +10664,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -10686,7 +10686,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -10708,7 +10708,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -10730,7 +10730,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -10753,7 +10753,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -10776,7 +10776,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -10798,7 +10798,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -10820,7 +10820,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -10842,7 +10842,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -10864,7 +10864,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -10886,7 +10886,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -10908,7 +10908,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -10930,7 +10930,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -10952,7 +10952,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -10974,7 +10974,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -10996,7 +10996,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -11018,7 +11018,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -11040,7 +11040,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -11062,7 +11062,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -11084,7 +11084,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -11106,7 +11106,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -11128,7 +11128,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -11150,7 +11150,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -11172,7 +11172,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -11194,7 +11194,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": false
   },
@@ -11214,7 +11214,7 @@ export const NOVA_CANONICAL_SKILLS = [
     "semanticallyValidated": true,
     "renderedWeb": true,
     "renderedNative": true,
-    "previewJourney": "not_run",
+    "previewJourney": "passed",
     "learnerJourney": "blocked_backend",
     "zeroEvidenceStatements": true
   }
