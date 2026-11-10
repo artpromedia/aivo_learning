@@ -10,12 +10,15 @@ it("keeps identifiers, placeholders, long copy and answers out of learner instru
     const copy = [m.construct, ...m.beats.flatMap(b => [b.caption, b.why ?? ""]), m.misconception.prompt, m.misconception.feedbackYes, m.misconception.feedbackNo, ...m.misconception.reteach.flatMap(b => [b.caption, b.why ?? ""]), m.create.prompt, ...m.create.options.map(o => o.label), ...m.create.reflectionStems];
     for (const t of [m.guided, m.misconception.fresh]) {
       copy.push(t.prompt, ...t.hints, t.right, ...t.choices.flatMap(c => [c.label, c.feedback ?? ""]));
-      for (const c of t.choices.filter((_, i) => i !== t.correct)) expect(c.feedback?.toLowerCase()).toContain(t.state.title.toLowerCase());
+      for (const c of t.choices.filter((_, i) => i !== t.correct)) expect(c.feedback?.toLowerCase().startsWith(t.state.title.toLowerCase())).toBe(false);
       const wrong = t.choices.filter((_, i) => i !== t.correct);
       expect(new Set(wrong.map(c => c.feedback)).size).toBe(2);
       for (const c of wrong) expect(c.feedback).toMatch(/^\p{Lu}/u);
       expect(new Set(wrong.map(c => c.feedback?.replace(/“[^”]+”/g, ""))).size).toBe(2);
       for (const text of [t.prompt, ...t.hints]) expect(text.toLowerCase()).not.toContain(t.choices[t.correct]!.label.toLowerCase());
+    }
+    for (const text of [m.misconception.feedbackYes, m.misconception.feedbackNo, ...m.misconception.reteach.map(b => b.caption)]) {
+      for (const state of [m.guided.state, m.misconception.fresh.state, ...m.beats.map(b => b.state)]) expect(text.toLowerCase().startsWith(state.title.toLowerCase())).toBe(false);
     }
     for (const text of copy) { expect(text.length).toBeLessThanOrEqual(280); expect(text).not.toMatch(/_|aivo\.|u\.art\.|TODO|TBD|placeholder|composition_canvas|color_lab|Here the result is|visible-area times|the number marks stacking/); }
     expect(new Set(m.create.options.map(o => o.label)).size).toBe(m.create.options.length);

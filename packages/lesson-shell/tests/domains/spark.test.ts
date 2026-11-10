@@ -23,7 +23,7 @@ describe("spark teaching domain", () => {
   });
   it("is registered", () => {
     expect(getTeachingDomain("spark")?.tutor).toBe("spark");
-    expect(sparkTeachingDomain.modelSchemas).toHaveLength(8);
+    expect(sparkTeachingDomain.modelSchemas).toHaveLength(14);
   });
   it("attaches to the first eligible teach step of a spark template", () => {
     const lesson = structuredClone(SPARK_TEMPLATES[0]!.lesson) as Lesson;
@@ -35,11 +35,11 @@ describe("spark teaching domain", () => {
     expect(teachingSegmentSchema.safeParse(step?.teaching).success).toBe(true);
     expect(lesson.steps.every(s => !s.teaching)).toBe(true);
   });
-  it("fails closed for unknown, pending or unresolved topics and other tutors", () => {
+  it("fails closed for unknown or unresolved topics and other tutors, and attaches life science", () => {
     const lesson = structuredClone(SPARK_TEMPLATES[0]!.lesson) as Lesson;
     expect(sparkTeachingDomain.attach!(lesson, { ...ctx, graphSkillIds: ["unknown"] })).toBe(lesson);
     expect(sparkTeachingDomain.attach!(lesson, { ...ctx, tutorSlug: "nova" })).toBe(lesson);
-    expect(sparkTeachingDomain.attach!(lesson, { ...ctx, graphSkillIds: ["ngss.3-ls1-1"] })).toBe(lesson);
+    expect(sparkTeachingDomain.attach!(lesson, { ...ctx, graphSkillIds: ["ngss.3-ls1-1"] })).not.toBe(lesson);
     expect(sparkTeachingDomain.attach!(lesson, { ...ctx, graphSkillIds: ["ngss.hs-ets1-2"] })).toBe(lesson);
   });
   it("regenerates alternate scenarios and returns null when every answer collides", () => {

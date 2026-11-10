@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTeachingTelemetry } from "../../TeachingTelemetry";
 import { useTranslations } from "next-intl";
 import { useMediaFlag } from "@/hooks/useMediaFlag";
 import type { TeachingStudioProps } from "../../TeachingStudio";
@@ -11,6 +12,7 @@ const stages: Stage[] = ["model", "guided", "misconception", "reteach", "fresh",
 export function ForgeStudio({ segment, tutor, interestSlug, largeText, reducedMotion, awaitingNext, cursorKey, onSpeak, onDone }: TeachingStudioProps) {
   const t = useTranslations("learner.lesson.teaching"), s = useTranslations("learner.lesson.teaching.domains.forge");
   const model = segment.model as unknown as DisplayModel;
+  const telemetry = useTeachingTelemetry();
   const [cursor, setCursor] = React.useState<{ stage: Stage; beat: number }>(() => {
     try {
       const saved = JSON.parse(cursorKey ? window.sessionStorage.getItem(cursorKey) ?? "null" : "null");
@@ -28,6 +30,15 @@ export function ForgeStudio({ segment, tutor, interestSlug, largeText, reducedMo
   const move = (stage: Stage, beat = 0) => { setCursor({ stage, beat }); setPick(null); setClaim(null); setFails(0); setPlaying(false); };
   const beats = cursor.stage === "reteach" ? model.misconception.reteach : model.beats;
   const inPlayer = cursor.stage === "model" || cursor.stage === "reteach", beat = beats[cursor.beat]!;
+  React.useEffect(() => {
+    const shown = showAll
+      ? [...model.beats.map((b, i) => ({ b, i, stage: "model" })), ...model.misconception.reteach.map((b, i) => ({ b, i: model.beats.length + i, stage: "reteach" }))]
+      : inPlayer ? [{ b: beat, i: cursor.stage === "reteach" ? model.beats.length + cursor.beat : cursor.beat, stage: cursor.stage }] : [];
+    for (const { b, i, stage } of shown) telemetry.beatViewed({ segmentId: segment.segmentId, beat: i, beatId: b.id, stage });
+  }, [showAll, model, inPlayer, beat, cursor.beat, cursor.stage, segment.segmentId, telemetry]);
+  React.useEffect(() => {
+    if (cursor.stage === "reteach") telemetry.reteachViewed({ segmentId: segment.segmentId });
+  }, [cursor.stage, segment.segmentId, telemetry]);
   React.useEffect(() => { if (cursorKey) try { window.sessionStorage.setItem(cursorKey, JSON.stringify(cursor)); } catch { /* memory-only resume */ } }, [cursor, cursorKey]);
   React.useEffect(() => {
     if (!playing || reduced || !inPlayer || cursor.beat >= beats.length - 1) { setPlaying(false); return; }
@@ -48,19 +59,19 @@ export function ForgeStudio({ segment, tutor, interestSlug, largeText, reducedMo
         {onSpeak && button(t("hearStep"), () => onSpeak(realize(beat.caption)))}
         {button(t("allSteps"), () => { setPlaying(false); setShowAll(true); })}
         {cursor.beat < beats.length - 1 ? button(t("next"), () => move(cursor.stage, cursor.beat + 1), "teaching-next") : button(t(cursor.stage === "model" ? "yourTurn" : "tryNewOne"), () => move(cursor.stage === "model" ? "guided" : "fresh"), "teaching-your-turn")}
-        {cursor.stage === "model" && button(t("skipToTurn"), () => move("guided"), "teaching-skip")}
+        {cursor.stage === "model" && button(t("skipToTurn"), () => { telemetry.skipped({ segmentId: segment.segmentId, stage: cursor.stage }); move("guided"); }, "teaching-skip")}
       </div>
     </> : cursor.stage === "guided" || cursor.stage === "fresh" ? (() => {
       const task = cursor.stage === "guided" ? model.guided : model.misconception.fresh;
       const right = pick === task.correct;
       return <><p>{format(task.prompt, task.state)}</p><ForgeStateView state={task.state} realize={realize} />
-        <div className="grid gap-2">{task.choices.map((c, i) => <React.Fragment key={i}>{button(realize(c.label), () => { setPick(i); if (i !== task.correct) setFails(n => n + 1); }, `teaching-choice-${i}`, right, task.state)}</React.Fragment>)}</div>
+        <div className="grid gap-2">{task.choices.map((c, i) => <React.Fragment key={i}>{button(realize(c.label), () => { telemetry.guidedAttempt({ segmentId: segment.segmentId, taskId: task.id, pickedCount: fails + 1, correct: i === task.correct, hintIndex: Math.min(fails + (i === task.correct ? 0 : 1), task.hints.length) }); setPick(i); if (i !== task.correct) setFails(n => n + 1); }, `teaching-choice-${i}`, right, task.state)}</React.Fragment>)}</div>
         {pick !== null && <p role="status" data-testid={right ? "teaching-guided-right" : "teaching-hint"}>{format(right ? task.right : task.choices[pick]!.feedback ?? "", task.state)} {right ? t("practiceNote") : format(task.hints[Math.min(fails - 1, task.hints.length - 1)]!, task.state)}</p>}
         {button(t("next"), () => move(cursor.stage === "guided" ? "misconception" : "done"), "teaching-guided-next", !right)}
       </>;
     })() : cursor.stage === "misconception" ? <>
       <p>{format(model.misconception.prompt, model.misconception.state)}</p><ForgeStateView state={model.misconception.state} realize={realize} />
-      <div className="flex flex-wrap gap-2">{button(t("yesItIs"), () => setClaim(true), "teaching-claim-yes")}{button(t("noItIsNot"), () => setClaim(false), "teaching-claim-no")}</div>
+      <div className="flex flex-wrap gap-2">{button(t("yesItIs"), () => { telemetry.misconceptionAnswered({ segmentId: segment.segmentId, claimId: model.misconception.id, correct: model.misconception.claimHolds }); setClaim(true); }, "teaching-claim-yes")}{button(t("noItIsNot"), () => { telemetry.misconceptionAnswered({ segmentId: segment.segmentId, claimId: model.misconception.id, correct: !model.misconception.claimHolds }); setClaim(false); }, "teaching-claim-no")}</div>
       {claim !== null && <p role="status">{format(claim ? model.misconception.feedbackYes : model.misconception.feedbackNo, model.misconception.state)}</p>}
       {button(t("showWhy"), () => move("reteach"), "teaching-reteach", claim === null)}
     </> : <><p>{t("doneNote")}</p>{button(t("readyToPractice"), () => { if (!done.current && !awaitingNext) { done.current = true; onDone(); } }, "teaching-done", awaitingNext)}{button(t("watchAgain"), () => { done.current = false; move("model"); })}</>}

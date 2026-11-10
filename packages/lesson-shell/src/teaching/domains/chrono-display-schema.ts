@@ -8,7 +8,7 @@ export interface ChronoDisplay {
   lanes: { label: string; events: { label: string; date: string; status?: string }[] }[];
   map?: { north: string; scale: string; key: { glyph: string; label: string }[]; points: { x: number; y: number; glyph: string; marker: string; label: string; symbolLabel: string; positionLabel: string }[]; routes: { x1: number; y1: number; x2: number; y2: number; label: string }[] };
 }
-export interface ChronoTaskPresentation { choices: { id: string; label: string }[]; responses: { id: string; explanation: string }[] }
+export interface ChronoTaskPresentation { choices: { id: string; label: string }[]; responses: { id: string; accepted: boolean; explanation: string }[] }
 export const chronoDisplaySchema: z.ZodType<ChronoDisplay> = z.object({
   title: text,
   context: text.optional(),
@@ -20,5 +20,5 @@ export const chronoDisplaySchema: z.ZodType<ChronoDisplay> = z.object({
 }).strict();
 export const chronoTaskPresentationSchema: z.ZodType<ChronoTaskPresentation> = z.object({
   choices: z.array(z.object({ id: text, label: text }).strict()).min(1),
-  responses: z.array(z.object({ id: text, explanation: text }).strict()).min(1),
+  responses: z.array(z.object({ id: text, accepted: z.boolean(), explanation: text }).strict()).min(1),
 }).strict();

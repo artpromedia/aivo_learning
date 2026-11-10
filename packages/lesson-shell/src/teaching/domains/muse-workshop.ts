@@ -62,6 +62,12 @@ export function workshopModel<S extends WorkshopState>(options: {
   copy: (s: S) => WorkshopCopy<S>; answer: (s: S) => string;
   create: [S, S]; prompt: string;
 }): MuseModel<S> {
+  const title = (state: S): S => {
+    const subjects: Record<string, string> = { drawing: "drawing study", painting: "paint trial", collage: "collage", printing: "print", sculpture: "block sculpture", craft: "clay and fiber plan", photo: "supplied frame study", layout: "design layout", planning: "space model" };
+    const form = subjects[state.studio];
+    return form ? { ...state, title: state.title.split(/ by | at | in | on |:/)[0] + " " + form } : state;
+  };
+  options = { ...options, guided: title(options.guided), fresh: title(options.fresh), beats: options.beats.map(b => ({ ...b, state: title(b.state) })), create: options.create.map(title) as [S, S] };
   const copyFor = (state: S) => {
     const raw = options.copy(state), young = options.spec.gradeBand === "prek2" ? youngWorkshopCopy[options.spec.focus] : undefined;
     return { ...raw, prompt: workshopText(options.spec.focus === "repair" ? raw.prompt : young?.[0] ?? raw.prompt), caption: workshopText(young?.[1] ?? raw.caption), why: workshopText(young?.[2] ?? raw.why),
@@ -70,7 +76,7 @@ export function workshopModel<S extends WorkshopState>(options: {
   const task = (state: S, id: string) => {
     const copy = copyFor(state), correct = museChoicePosition(options.id, id);
     const choices: { label: string; feedback?: string; misconception?: string }[] = copy.wrong.map(w => ({
-      label: w.label, misconception: w.misconception, feedback: state.title + ". " + w.feedback,
+      label: w.label, misconception: w.misconception, feedback: w.feedback,
     }));
     choices.splice(correct, 0, { label: workshopText(options.answer(state)) });
     return { id, state, ask: options.spec.focus, prompt: copy.prompt, choices, correct, hints: copy.hints, right: copy.caption };

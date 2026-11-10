@@ -96,7 +96,7 @@ import {
   applyTeachingEvent,
   isTeachingShellEventType,
   teachingLedgerOf,
-  teachingWireOf,
+  teachingWireForClient,
   validateTeachingEvent,
   composeAdaptation,
   inPlaceTextOf,
@@ -1555,7 +1555,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           lesson: projectLessonForClient(withholdWholeLearnerSteps(await hydrate(replaySession.shell.lesson), await servePolicyFor()), replaySession.shell.renderProfile),
           renderProfile: replaySession.shell.renderProfile,
           shellState: pickShellState(replaySession.shell.state),
-          ...teachingWireOf(replaySession.shell.state),
+          ...teachingWireForClient(replaySession.shell.state),
           entry: replaySession.shell.entry ?? null,
           progress: progressFor(replaySession.shell),
           stepIndex: replaySession.shell.state.stepIndex ?? 0,
@@ -1695,7 +1695,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             lesson: projectLessonForClient(withholdWholeLearnerSteps(await hydrate(existingShell.lesson), await servePolicyFor()), existingShell.renderProfile),
             renderProfile: existingShell.renderProfile,
             shellState: pickShellState(existingShell.state),
-            ...teachingWireOf(existingShell.state),
+            ...teachingWireForClient(existingShell.state),
             stepIndex: existingShell.state.stepIndex ?? 0,
             replayed: true,
           });
@@ -2146,7 +2146,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           supports: resumed.supportLedger ? projectSupportsForClient(resumed.supportLedger) : null,
           planVersion: resumed.state.adaptive?.planVersion ?? 0,
           // teaching-runtime/v1: the saved picture, demonstration position and help history.
-          ...teachingWireOf(resumed.state),
+          ...teachingWireForClient(resumed.state),
           // task-support@v1: saved partial work + served supports (classes only).
           taskSupport: taskSupportWire(resumed.state),
           agentic: await agenticProbe,
@@ -4383,7 +4383,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     return state(servedStatus, {
       ...(placementDeferral ? { placementDeferral: placementDeferralWire(placementDeferral) } : {}),
       ...(resumeMiss ? { resumeOutcome: { requestedSessionId: resumeMiss.requestedSessionId, status: "not_resumed" as const, reason: resumeMiss.reason } } : {}),
-      ...teachingWireOf(shellState),
+      ...teachingWireForClient(shellState),
       sessionId: session.id,
       // The stored lesson (sessionData.lessonShell.lesson) keeps every answer
       // key because the answer route grades from it; the learner client only
@@ -5233,7 +5233,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       );
     }
     if ("replayed" in applied) {
-      return { accepted: true, replayed: true, support: null, shellState: pickShellState(applied.state), ...teachingWireOf(applied.state) };
+      return { accepted: true, replayed: true, support: null, shellState: pickShellState(applied.state), ...teachingWireForClient(applied.state) };
     }
     const { state, supportText, supportKind } = applied;
     if (!("teachingLogged" in applied)) {
@@ -5248,7 +5248,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       accepted: true,
       support: supportText ? { kind: supportKind, text: supportText } : null,
       shellState: pickShellState(state),
-      ...(teachingPayload ? teachingWireOf(state) : {}),
+      ...(teachingPayload ? teachingWireForClient(state) : {}),
     };
   });
 

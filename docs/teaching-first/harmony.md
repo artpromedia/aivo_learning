@@ -7,8 +7,14 @@ The segment domain is `sel`; the supported contract is
 `teaching-program/v1` or `worked-model/v1` contracts.
 
 This is package and studio coverage, **not delivered server lessons**.
-**No row is marked "learner journey delivered", because no server lessons exist
-for these objectives.** A mapped binding, a passing renderer test or a completed
+**No row is marked "learner journey delivered" by this wiring change.**
+Server content does exist for some mapped objectives: `harmony.how-are-you-feeling.v1`
+in `packages/lesson-shell/src/templates/harmony.ts` binds `casel.sa.feelings.3`;
+the registered `packages/content-pack/src/seeds/sel-6-8-fall-2026.ts` includes
+instruction, guided/independent practice and assessments for eight mapped SEL
+objectives (for example `aivo.sel.6.four-part-stress-story`). These are not proof
+of an end-to-end delivered journey for all 209 objectives. A mapped binding,
+a passing renderer test or a completed
 teaching interaction does not establish an independently assessed learner journey.
 
 ## Family-by-family implementation
@@ -205,18 +211,16 @@ The existing completion callback acknowledges the teaching step; it does not
 submit a scored response or create independent evidence. Typed/symbol practice
 drafts stay local and are not submitted as evidence.
 
-Once the backend evidence helpers land in the base and are integrated, guided
-tasks are intended to carry **stage `"guided"` / purpose `"practice"`**, with
-server reason **`teaching_guided_phase`**. This is a pending server contract,
-not a claim that the current studio callbacks emit that metadata. Neither
-platform adds unsupported stage/purpose event fields or new scoring paths.
+The shared teaching-runtime/v1 contract records these actions as unscored
+assistance, not answer evidence. Neither platform adds unsupported stage/purpose
+event fields or new scoring paths.
 
 There is **no client path revealing a scored item's answer**. Authored
 teaching-model feedback after a selection is distinct from a scored-answer
 reveal. A shown scored answer must be classified by the server as
-`creditBasis: "shown"`, not credited as independent evidence. The backend
-helpers enforcing this evidence classification are **not yet wired**; integration
-is pending the backend merge into the base.
+`creditBasis: "shown"`, not credited as independent evidence. The runtime
+contract classifies scored-answer support separately; Harmony does
+not add any scored-answer reveal.
 
 ## Open scope and backend dependencies
 
@@ -227,34 +231,56 @@ is pending the backend merge into the base.
   configuration discovers centralized component tests, not the Harmony
   component-local `__tests__` directory. The scoped command below uses the
   existing native test harness; no shared Jest configuration was changed.
-- Evidence helpers remain unwired pending the backend merge into the base.
-- Web session-storage and native in-memory cursors provide local position only;
-  they are not server cursors, durable cross-device resume or server-saved
-  demonstration position.
+## Telemetry and durable cursor wiring
 
-**Backend owner: Claude backend. None of the following dependencies has been
-delivered for Harmony yet.** Local controls or test fixtures do not satisfy these
-server dependencies.
+All **12/12 web and 12/12 native kinds** call `useTeachingTelemetry()` through
+their shared Harmony player. Each shown model/reteach beat emits `beatViewed`;
+the static all-steps view reports every model beat. Reteach beat numbers are
+offset by the model beat count so provider deduplication by segment/beat does
+not suppress reteach exposure. Replay does not duplicate exposure events.
 
-| Dependency                                          | Owner          | Delivery status |
-| --------------------------------------------------- | -------------- | --------------- |
-| Server cursor / server-saved demonstration position | Claude backend | Not delivered   |
-| Help/assistance history events                      | Claude backend | Not delivered   |
-| Distinct refusal for invalid resume links           | Claude backend | Not delivered   |
-| Saving the learner's picture choice                 | Claude backend | Not delivered   |
-| Recording the speaking-example reveal               | Claude backend | Not delivered   |
-| Reviewer queues for teaching content                | Claude backend | Not delivered   |
-| Invalidating stale evidence when content changes    | Claude backend | Not delivered   |
-| Evidence/artifact persistence                       | Claude backend | Not delivered   |
+Each guided or fresh selection emits one `guidedAttempt` with the task ID,
+one-based attempt count, correctness and number of hints shown. Attempts and
+hints reset when moving stages. Each yes/no response emits
+`misconceptionAnswered`; entering reteach emits `reteachViewed`; "Skip to my
+turn" emits `skipped`. No provider is required: the shared hook is a no-op
+outside the lesson shell. Practice drafts are never telemetry payloads.
 
-Until server lessons for these objectives and their evidence contracts exist,
-all 209 rows remain package/studio coverage only, not "learner journey delivered".
+Native implements `TeachingCursorProps`: `initialCursor` restores stage and
+beat, valid local in-memory state takes precedence, unknown stages and invalid
+beats fall back to the first model beat, and oversized beats are clamped.
+`onCursorChange` reports subsequent moves, without echoing the initial restore.
+The existing native server bridge persists these moves. Web retains its
+session-storage cursor and uses the existing server cursor bridge. Shared
+providers and runtime transport are unchanged.
+
+The Harmony-only `harmony-client.ts` barrel is exported by
+`@aivo/lesson-shell/client`; application Harmony files (including tests) no
+longer import package source paths. It exports authored unscored teaching
+content, not server-scored lesson answer keys. No new learner copy was added.
+
+**Backend owner: Claude backend.** The merged teaching-runtime/v1 contract now
+provides cursor persistence and assistance events; this change connects Harmony
+to those existing frontend bridges. Remaining dependencies are:
+
+| Dependency | Owner | Delivery status |
+| --- | --- | --- |
+| Picture variants beyond Nova's four (`plain`, `train_cargo`, `orange`, `apple`) | Claude backend | Open |
+| Web in-process prepare parity | Claude backend | Open |
+| Reviewer queues for teaching content | Claude backend | Open |
+| Invalidating stale evidence when content changes | Claude backend | Open |
+
+Server content must exist for the exact objective before a learner journey can
+be marked delivered. Package/studio coverage and telemetry tests alone do not
+establish delivery; no additional journey is claimed here.
 
 ## Shared file requests
 
-**None needed for Harmony.** Package, web and native integration required no
-shared registry, shared type, manifest, math-topic-map or test-configuration
-requests. The backend dependencies above remain separately owned pending work.
+The approved shared edits are one export line each in
+`packages/lesson-shell/src/client.ts` and `packages/lesson-shell/src/index.ts`,
+pointing to Harmony's client-safe barrel (the Echo precedent).
+No shared telemetry, session, shell, runtime, types, configuration or other
+tutor's files were changed.
 
 ## Verification and script dump
 

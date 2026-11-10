@@ -22,7 +22,7 @@ for (const kind of ["composition_canvas", "color_lab"] as const) describe(kind, 
       expect(t.choices[t.correct]!.label).toBe(expected);
       expect(t.prompt.toLowerCase()).not.toContain(expected.toLowerCase());
       for (const h of t.hints) expect(h.toLowerCase()).not.toContain(expected.toLowerCase());
-      t.choices.forEach((c, i) => { if (i === t.correct) expect(c.feedback).toBeUndefined(); else { expect(c.feedback?.toLowerCase()).toContain(t.state.title.toLowerCase()); expect(c.misconception).toBeTruthy(); } });
+      t.choices.forEach((c, i) => { if (i === t.correct) expect(c.feedback).toBeUndefined(); else { expect(c.feedback?.toLowerCase().startsWith(t.state.title.toLowerCase())).toBe(false); expect(c.misconception).toBeTruthy(); } });
     }
     const states = [...model.beats, ...model.misconception.reteach, model.guided, model.misconception.fresh, ...model.create.options].map(b => b.state);
     for (const state of states) expect(state.derived).toEqual("shapes" in state ? deriveComposition(state) : deriveColor(state));

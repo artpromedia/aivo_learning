@@ -16,10 +16,10 @@ export interface PixelDisplayModel<S = PixelState> {
   construct: string;
   beats: { id: string; state: S; caption: string; why?: string }[];
   guided: PixelDisplayTask<S>;
-  misconception: { prompt: string; state: S; feedbackYes: string; feedbackNo: string; reteach: PixelDisplayModel<S>["beats"]; fresh: PixelDisplayTask<S> };
+  misconception: { id: string; claimHolds: boolean; prompt: string; state: S; feedbackYes: string; feedbackNo: string; reteach: PixelDisplayModel<S>["beats"]; fresh: PixelDisplayTask<S> };
   themes?: { variant: string; label: string; nouns: Record<string, string> }[];
 }
-export interface PixelDisplayTask<S = PixelState> { prompt: string; state: S; choices: { label: string; feedback?: string }[]; correct: number; hints: string[]; right: string }
+export interface PixelDisplayTask<S = PixelState> { id: string; prompt: string; state: S; choices: { label: string; feedback?: string }[]; correct: number; hints: string[]; right: string }
 const arrows: Record<string, string> = { east: "→", south: "↓", west: "←", north: "↑" };
 export function PixelStateView({ state }: { state: PixelState }) {
   const s = useTranslations("learner.lesson.teaching.domains.pixel");

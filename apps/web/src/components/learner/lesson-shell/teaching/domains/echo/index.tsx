@@ -3,6 +3,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import type { TeachingStudioProps } from "../../TeachingStudio";
 import { ECHO_MODEL_KINDS, type AacState, type EchoSceneModel } from "@aivo/lesson-shell/client";
+import { useTeachingTelemetry } from "../../TeachingTelemetry";
 import { EchoSceneView } from "./EchoSceneView";
 
 const STAGES = ["model", "guided", "misconception", "reteach", "fresh", "done"] as const;
@@ -21,8 +22,11 @@ export function EchoTeachingStudio(props: TeachingStudioProps) {
 function EchoPlayer({ segment, interestSlug, largeText, reducedMotion, awaitingNext, cursorKey, onSpeak, onDone }: TeachingStudioProps) {
   const t = useTranslations("learner.lesson.teaching");
   const e = useTranslations("learner.lesson.teaching.domains.echo");
+  const telemetry = useTeachingTelemetry();
   const model = segment.model as unknown as EchoSceneModel;
+  const segmentId = segment.segmentId;
   const [cursor, setCursor] = React.useState(() => restore(cursorKey));
+  const [attempts, setAttempts] = React.useState({ count: 0, wrong: 0 });
   const [playing, setPlaying] = React.useState(false);
   const [all, setAll] = React.useState(false);
   const [choice, setChoice] = React.useState<number | null>(null);
@@ -38,8 +42,22 @@ function EchoPlayer({ segment, interestSlug, largeText, reducedMotion, awaitingN
   const beat = beats[index]!;
   const guided = cursor.stage === "fresh" ? model.misconception.fresh : model.guided;
   const bridge = !plain && model.bridges?.find(b => b.interest === interestSlug);
-  const move = (stage: Stage, beat = 0) => { setCursor({ stage, beat }); setChoice(null); setClaim(null); setPlaying(false); };
+  const move = (stage: Stage, beat = 0) => { setCursor({ stage, beat }); setChoice(null); setClaim(null); setPlaying(false); setAttempts({ count: 0, wrong: 0 }); };
+  const pick = (i: number) => {
+    const correct = i === guided.correct;
+    const next = { count: attempts.count + 1, wrong: attempts.wrong + (correct ? 0 : 1) };
+    telemetry.guidedAttempt({ segmentId, taskId: guided.id, pickedCount: next.count, correct, hintIndex: next.wrong ? 1 : 0 });
+    setAttempts(next); setChoice(i);
+  };
+  const answerClaim = (yes: boolean) => { telemetry.misconceptionAnswered({ segmentId, claimId: model.misconception.id, correct: yes === model.misconception.claimHolds }); setClaim(yes); };
+  const skip = (to: Stage) => { telemetry.skipped({ segmentId, stage: cursor.stage }); move(to); };
   const next = () => index < beats.length - 1 ? move(cursor.stage, index + 1) : move(cursor.stage === "reteach" ? "fresh" : "guided");
+  React.useEffect(() => {
+    if (player) telemetry.beatViewed({ segmentId, beat: index, beatId: beat.id, stage: cursor.stage });
+  }, [player, index, beat.id, cursor.stage, segmentId, telemetry]);
+  React.useEffect(() => {
+    if (cursor.stage === "reteach") telemetry.reteachViewed({ segmentId });
+  }, [cursor.stage, segmentId, telemetry]);
   React.useEffect(() => { if (cursorKey) try { sessionStorage.setItem(cursorKey, JSON.stringify(cursor)); } catch { /* Keep memory cursor. */ } }, [cursorKey, cursor]);
   React.useEffect(() => {
     if (!playing || !player || all || reducedMotion || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
@@ -60,19 +78,20 @@ function EchoPlayer({ segment, interestSlug, largeText, reducedMotion, awaitingN
           <button type="button" data-testid="echo-next" onClick={next}>{t("next")}</button>
           {!reducedMotion && <button type="button" onClick={() => setPlaying(!playing)}>{t(playing ? "pause" : "play")}</button>}
           {onSpeak && <button type="button" onClick={() => onSpeak(beat.caption)}>{t("hearStep")}</button>}
+          {cursor.stage === "model" && index < beats.length - 1 && <button type="button" data-testid="echo-skip" onClick={() => skip("guided")}>{t("skipToTurn")}</button>}
         </div>
       </>}
       {(cursor.stage === "guided" || cursor.stage === "fresh") && <section>
         <h3>{t("yourTurn")}</h3><p>{guided.prompt}</p><EchoSceneView state={guided.state} />
-        <div className="flex flex-col gap-2">{guided.choices.map((c, i) => <button type="button" className="min-h-12 rounded-lg border p-3 text-left" key={i} data-testid={`echo-choice-${i}`} onClick={() => setChoice(i)}>{c.label}</button>)}</div>
+        <div className="flex flex-col gap-2">{guided.choices.map((c, i) => <button type="button" className="min-h-12 rounded-lg border p-3 text-left" key={i} data-testid={`echo-choice-${i}`} onClick={() => pick(i)}>{c.label}</button>)}</div>
         {choice !== null && <p role="status">{choice === guided.correct ? guided.right : guided.hints[0]}</p>}
         {choice !== null && (["conversation_map", "story_sequence", "sound_contrast", "phrase_contour", "message_composer"].includes(model.kind)) && <div data-testid="echo-response"><EchoSceneView state={guided.choices[choice]!.state} /></div>}
         {choice === guided.correct && <button type="button" data-testid="echo-guided-next" onClick={() => move(cursor.stage === "fresh" ? "done" : "misconception")}>{t("next")}</button>}
-        {(["conversation_map", "story_sequence", "sound_contrast", "phrase_contour", "message_composer"].includes(model.kind)) && <button type="button" onClick={() => move(cursor.stage === "fresh" ? "done" : "misconception")}>{t("skipTogether")}</button>}
+        {(["conversation_map", "story_sequence", "sound_contrast", "phrase_contour", "message_composer"].includes(model.kind)) && <button type="button" onClick={() => skip(cursor.stage === "fresh" ? "done" : "misconception")}>{t("skipTogether")}</button>}
       </section>}
       {cursor.stage === "misconception" && <section>
         <p>{model.misconception.prompt}</p><EchoSceneView state={model.misconception.state} />
-        <button type="button" onClick={() => setClaim(true)}>{t("yesItIs")}</button><button type="button" onClick={() => setClaim(false)}>{t("noItIsNot")}</button>
+        <button type="button" onClick={() => answerClaim(true)}>{t("yesItIs")}</button><button type="button" onClick={() => answerClaim(false)}>{t("noItIsNot")}</button>
         {claim !== null && <><p role="status">{claim ? model.misconception.feedbackYes : model.misconception.feedbackNo}</p><button type="button" onClick={() => move("reteach")}>{t("showWhy")}</button></>}
       </section>}
       {cursor.stage === "done" && <><p>{t("doneNote")}</p><button type="button" disabled={awaitingNext} onClick={() => { if (!acknowledged.current) { acknowledged.current = true; onDone(); } }}>{t("readyToPractice")}</button></>}

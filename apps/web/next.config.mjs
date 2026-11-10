@@ -13,7 +13,7 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 const HELP_CENTER_URL = (process.env.NEXT_PUBLIC_HELP_CENTER_URL ?? "https://help.aivolearning.com").replace(/\/$/, "");
 const HELP_REDIRECTS_PERMANENT = process.env.HELP_REDIRECTS_PERMANENT === "true";
 const serverBuild = process.env.NEXT_BUILD_TARGET === "server";
-// Container image and E2E builds set NEXT_SKIP_BUILD_CHECKS=1: CI's
+// CI verification, container image and E2E builds set NEXT_SKIP_BUILD_CHECKS=1: CI's
 // `pnpm turbo typecheck` / `pnpm turbo lint` already gate every candidate commit, and
 // re-running both inside `next build` exhausts the 4 GB builder heap.
 const skipBuildChecks = process.env.NEXT_SKIP_BUILD_CHECKS === "1";

@@ -11,6 +11,9 @@
       "dependsOn": [
         "^build"
       ],
+      "env": [
+        "NEXT_SKIP_BUILD_CHECKS"
+      ],
       "outputs": [
         "dist/**",
         ".next/**"

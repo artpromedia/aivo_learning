@@ -1,3 +1,4 @@
+import { TeachingTelemetryProvider } from "@mobile/components/teaching/TeachingTelemetry";
 import * as React from "react";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -38,9 +39,9 @@ it("keeps guided and fresh captions and headings free of choice text for every m
   expect(mapped).toBe(502);
   expect(kinds.size).toBe(7);
 });
-async function mount(segment = fixtures["chrono-timeline"], overrides: Partial<TeachingStudioNativeProps> = {}) {
+async function mount(segment = fixtures["chrono-timeline"], overrides: Partial<TeachingStudioNativeProps> = {}, onTeachingEvent?: ReturnType<typeof jest.fn>) {
   const props: TeachingStudioNativeProps = { segment, tutorName: "Your guide", tutorColor: "unused", interestSlug: null, large: false, awaitingNext: false, onDone: jest.fn(), ...overrides };
-  const ui = render(<ChronoTeachingStudioNative {...props} />);
+  const ui = render(onTeachingEvent ? <TeachingTelemetryProvider stepId="teach" onTeachingEvent={onTeachingEvent}><ChronoTeachingStudioNative {...props} /></TeachingTelemetryProvider> : <ChronoTeachingStudioNative {...props} />);
   await act(async () => undefined);
   return { ...ui, props };
 }
@@ -97,4 +98,59 @@ describe("native Chrono studios with generated domain segments", () => {
     let change!: (enabled: boolean) => void; const remove = jest.fn(); jest.spyOn(AccessibilityInfo, "addEventListener").mockImplementation((_event, handler) => { change = handler as (enabled: boolean) => void; return { remove }; });
     const ui = await mount(); await waitFor(() => expect(ui.getByRole("button", { name: "Play steps" })).toBeTruthy()); jest.useFakeTimers(); fireEvent.press(ui.getByRole("button", { name: "Play steps" })); act(() => { jest.advanceTimersByTime(5000); }); expect(ui.getByText("Step 2 of 3")).toBeTruthy(); act(() => change(true)); expect(ui.queryByRole("button", { name: "Pause playback" })).toBeNull(); ui.unmount(); expect(remove).toHaveBeenCalled();
   });
+});
+it("records one telemetry event per teaching action with task-local counts", async () => {
+  const event = jest.fn(); const ui = await mount(undefined, {}, event);
+  const press = (name: string) => fireEvent.press(ui.getByRole("button", { name }));
+  const model = fixtures["chrono-timeline"].model as unknown as ChronoModel;
+  expect(event.mock.calls.map((call) => call[0])).toEqual(["teaching_beat_viewed"]);
+  press("Next step");
+  expect(event.mock.calls.filter((call) => call[0] === "teaching_beat_viewed")).toHaveLength(2);
+  press("Your turn");
+  expect(event.mock.calls.filter((call) => call[0] === "teaching_skipped")).toHaveLength(1);
+  press("Show a hint");
+  for (const correct of [false, true]) {
+    const index = model.guided.presentation.responses.findIndex((response) => response.accepted === correct);
+    fireEvent.press(ui.getByTestId(`chrono-choice-${index}`));
+  }
+  expect(event.mock.calls.filter((call) => call[0] === "teaching_guided_attempt").map((call) => call[2])).toEqual([
+    expect.objectContaining({ taskId: model.guided.id, pickedCount: 1, correct: false, hintIndex: 1 }),
+    expect.objectContaining({ taskId: model.guided.id, pickedCount: 2, correct: true, hintIndex: 1 }),
+  ]);
+  press("Continue"); press("I think so"); press("I don't think so");
+  expect(event.mock.calls.filter((call) => call[0] === "teaching_misconception_answered").map((call) => call[2].correct)).toEqual([false, true]);
+  press("Look at the example again");
+  expect(event.mock.calls.filter((call) => call[0] === "teaching_reteach_viewed")).toHaveLength(1);
+  press("Try a new task");
+  const index = 0; fireEvent.press(ui.getByTestId(`chrono-choice-${index}`));
+  expect(event.mock.calls.filter((call) => call[0] === "teaching_guided_attempt").at(-1)?.[2]).toEqual(expect.objectContaining({ taskId: model.fresh.id, pickedCount: 1, correct: model.fresh.presentation.responses[0]!.accepted, hintIndex: 0 }));
+});
+
+it.each([{ stage: "model", beat: 1 }, { stage: "reteach", beat: 0 }])("restores server cursor %j without reporting mount", async (initialCursor) => {
+  const onCursorChange = jest.fn(); const ui = await mount(undefined, { initialCursor, onCursorChange });
+  const model = fixtures["chrono-timeline"].model as unknown as ChronoModel;
+  expect(ui.getByTestId("chrono-caption").props.children).toBe((initialCursor.stage === "reteach" ? model.misconception.reteach : model.beats)[initialCursor.beat]!.caption);
+  expect(onCursorChange).not.toHaveBeenCalled();
+  fireEvent.press(ui.getByTestId("chrono-turn"));
+  expect(onCursorChange).toHaveBeenCalledTimes(1);
+  expect(onCursorChange).toHaveBeenCalledWith({ stage: initialCursor.stage === "reteach" ? "fresh" : "guided", beat: 0 });
+});
+it("does not count the final model handover as a skip or the static list as beat views", async () => {
+  const event = jest.fn(); const ui = await mount(undefined, {}, event); const press = (name: string) => fireEvent.press(ui.getByRole("button", { name }));
+  press("All steps"); press("Back to player");
+  expect(event).toHaveBeenCalledTimes(1);
+  press("Next step"); press("Next step"); press("Your turn");
+  expect(event.mock.calls.filter((call) => call[0] === "teaching_skipped")).toHaveLength(0);
+  expect(event.mock.calls.filter((call) => call[0] === "teaching_beat_viewed")).toHaveLength(3);
+});
+it.each([
+  [{ stage: "unknown", beat: 1 }, 0],
+  [{ stage: "model", beat: -10 }, 0],
+  [{ stage: "model", beat: 999 }, 2],
+  [{ stage: "model", beat: 1.5 }, 0],
+])("validates and clamps initial cursor %j", async (initialCursor, expectedBeat) => {
+  const onCursorChange = jest.fn(); const ui = await mount(undefined, { initialCursor, onCursorChange });
+  const model = fixtures["chrono-timeline"].model as unknown as ChronoModel;
+  expect(ui.getByTestId("chrono-caption").props.children).toBe(model.beats[expectedBeat]!.caption);
+  expect(onCursorChange).not.toHaveBeenCalled();
 });

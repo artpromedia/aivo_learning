@@ -1,4 +1,5 @@
 import * as React from "react";
+import { useTeachingTelemetry, type TeachingCursorProps } from "@mobile/components/teaching/TeachingTelemetry";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import type { TeachingSegment } from "@aivo/lesson-shell/client";
 import { useTranslations } from "@mobile/i18n";
@@ -11,25 +12,39 @@ type Stage = "model" | "guided" | "misconception" | "reteach" | "fresh" | "done"
 interface Cursor { stage: Stage; beat: number; segmentId: string; theme: string; drafts: Record<string, string> }
 const CURSORS = new Map<string, Cursor>();
 
-export function SageStudioNative({ segment, tutorName, tutorColor, large, awaitingNext, cursorKey, interestSlug, onDone }: {
+export function SageStudioNative({ segment, tutorName, tutorColor, large, awaitingNext, cursorKey, interestSlug, initialCursor, onCursorChange, onDone }: {
   segment: TeachingSegment;
   tutorName: string;
   tutorColor: string;
   large: boolean;
   awaitingNext: boolean;
   cursorKey?: string | null;
+  initialCursor?: TeachingCursorProps["initialCursor"];
+  onCursorChange?: TeachingCursorProps["onCursorChange"];
   interestSlug?: string | null;
   onDone: () => void;
 }) {
   const t = useTranslations("learner.lesson.teaching");
+  const telemetry = useTeachingTelemetry();
   const sage = useTranslations("learner.lesson.teaching.domains.sage");
   const model = segment.model as unknown as SageModel;
   const [cursor, setCursor] = React.useState<Cursor>(() => {
     const saved = cursorKey ? CURSORS.get(cursorKey) : undefined;
     const theme = model.themes?.some((item) => item.interest === interestSlug) ? interestSlug! : "plain";
-    return saved?.segmentId === segment.segmentId ? { ...saved, theme: saved.theme === "plain" || saved.theme === interestSlug ? saved.theme : theme } : { stage: "model", beat: 0, segmentId: segment.segmentId, theme, drafts: {} };
+    if (saved?.segmentId === segment.segmentId) return { ...saved, theme: saved.theme === "plain" || saved.theme === interestSlug ? saved.theme : theme };
+    const stage = initialCursor && ["model", "guided", "misconception", "reteach", "fresh", "done"].includes(initialCursor.stage) ? initialCursor.stage as Stage : "model";
+    const beats = stage === "reteach" ? model.misconception?.reteach ?? [] : model.beats;
+    const beat = Math.max(0, Math.min(Number.isFinite(initialCursor?.beat) ? Math.floor(initialCursor!.beat) : 0, beats.length - 1));
+    return { stage, beat, segmentId: segment.segmentId, theme, drafts: {} };
   });
   React.useEffect(() => { if (cursorKey) CURSORS.set(cursorKey, cursor); }, [cursorKey, cursor]);
+  const report = React.useRef(onCursorChange);
+  report.current = onCursorChange;
+  const first = React.useRef(true);
+  React.useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    report.current?.({ stage: cursor.stage, beat: cursor.beat });
+  }, [cursor.stage, cursor.beat]);
   const [choice, setChoice] = React.useState<number | null>(null);
   const [fails, setFails] = React.useState(0);
   const [claim, setClaim] = React.useState<"yes" | "no" | null>(null);
@@ -55,6 +70,12 @@ export function SageStudioNative({ segment, tutorName, tutorColor, large, awaiti
   const inPlayer = cursor.stage === "model" || cursor.stage === "reteach";
   const beats = cursor.stage === "reteach" ? model.misconception?.reteach ?? [] : model.beats;
   const current = inPlayer ? beats[Math.min(cursor.beat, beats.length - 1)] : undefined;
+  React.useEffect(() => {
+    if (current) telemetry.beatViewed({ segmentId: segment.segmentId, beat: cursor.beat, beatId: current.id, stage: cursor.stage });
+  }, [current, cursor.beat, cursor.stage, segment.segmentId, telemetry]);
+  React.useEffect(() => {
+    if (cursor.stage === "reteach") telemetry.reteachViewed({ segmentId: segment.segmentId });
+  }, [cursor.stage, segment.segmentId, telemetry]);
   const all = [...model.beats, ...(model.misconception?.reteach ?? [])];
   if (showAll) return <View style={s.wrap} testID="teaching-static">
     {all.map((item, i) => <View key={item.id} style={s.card}>
@@ -87,7 +108,7 @@ export function SageStudioNative({ segment, tutorName, tutorColor, large, awaiti
       <View style={s.row}>
         {last ? <Button primary label={cursor.stage === "model" ? t("yourTurn") : t("tryNewOne")} onPress={leave} testID="teaching-your-turn" /> :
           <Button primary label={t("next")} onPress={() => setBeat(cursor.beat + 1)} testID="teaching-next" />}
-        {cursor.stage === "model" && !last ? <Button label={t("skipToTurn")} onPress={() => setStage("guided")} testID="teaching-skip" /> : null}
+        {cursor.stage === "model" && !last ? <Button label={t("skipToTurn")} onPress={() => { telemetry.skipped({ segmentId: segment.segmentId, stage: "model" }); setStage("guided"); }} testID="teaching-skip" /> : null}
       </View>
     </View>;
   }
@@ -111,7 +132,9 @@ export function SageStudioNative({ segment, tutorName, tutorColor, large, awaiti
         <Text style={s.body} accessibilityRole="header">{sage("draftChecklist")}</Text>
         <View style={s.card} testID="teaching-draft-checklist">{checklist.map((item, i) => <Text key={i} style={[s.body, large && s.largeBody]}>{item}</Text>)}</View>
       </View> : task.choices.map((item, i) => <Pressable key={`${item.label}-${i}`} testID={`teaching-choice-${i}`} accessibilityRole="button" accessibilityLabel={item.label} disabled={choice === task.correct} onPress={() => {
-        if (i === task.correct) setChoice(i);
+        const correct = i === task.correct;
+        telemetry.guidedAttempt({ segmentId: segment.segmentId, taskId: task.id, pickedCount: fails + 1, correct, hintIndex: correct ? fails : Math.min(fails + 1, task.hints.length) });
+        if (correct) setChoice(i);
         else setFails((n) => Math.min(n + 1, task.hints.length));
       }} style={[s.choice, { borderColor: tutorColor }]}>
         {item.state ? <SageSceneViewNative kind={model.kind} state={item.state} mini large={large} /> : null}
@@ -133,8 +156,8 @@ export function SageStudioNative({ segment, tutorName, tutorColor, large, awaiti
       <Text style={[s.body, large && s.largeBody]}>{m.prompt}</Text>
       <SageSceneViewNative kind={model.kind} state={m.state} large={large} />
       <View style={s.row}>
-        <Button label={t("yesItIs")} selected={claim === "yes"} onPress={() => setClaim("yes")} testID="teaching-claim-yes" />
-        <Button label={t("noItIsNot")} selected={claim === "no"} onPress={() => setClaim("no")} testID="teaching-claim-no" />
+        <Button label={t("yesItIs")} selected={claim === "yes"} onPress={() => { telemetry.misconceptionAnswered({ segmentId: segment.segmentId, claimId: m.id, correct: m.claimHolds }); setClaim("yes"); }} testID="teaching-claim-yes" />
+        <Button label={t("noItIsNot")} selected={claim === "no"} onPress={() => { telemetry.misconceptionAnswered({ segmentId: segment.segmentId, claimId: m.id, correct: !m.claimHolds }); setClaim("no"); }} testID="teaching-claim-no" />
       </View>
       {claim ? <Text style={correct ? s.right : s.hint} accessibilityLiveRegion="polite" testID="teaching-misconception-feedback">{claim === "yes" ? m.feedbackYes : m.feedbackNo}</Text> : null}
       {claim ? <Button primary label={t("showWhy")} onPress={() => setStage("reteach")} testID="teaching-reteach" /> : null}

@@ -16,13 +16,15 @@
  * `e2e/` keeps its own copy (`e2e/utils/steps.ts`) on purpose — that package
  * is outside the pnpm workspace and cannot import workspace code.
  */
+import { createHash } from "crypto";
 import type { SceneSpec } from "@aivo/content-pack/scene-spec";
 import { canonicalProofOrder } from "@aivo/content-pack";
 import { isP4ActivityKind } from "@aivo/content-pack";
 import { expandedSources, expandedZones, shortestCodePlan, type SceneResponse } from "@aivo/content-pack/scene-answer";
 import { projectSceneForClient, type SceneProjectionOptions } from "@aivo/content-pack/scene-client";
 import { correctChoiceIndexes, effectiveScaffolds, type RawAnswer } from "./score.js";
-import { STEP_SERVER_HELD_COPY_FIELDS, type AnswerReveal, type ClientLesson, type ClientStep, type Lesson, type Step } from "./types.js";
+import { STEP_SERVER_HELD_COPY_FIELDS, type AnswerReveal, type ClientLesson, type ClientStep, type Lesson, type LessonShellState, type Step } from "./types.js";
+import { teachingWireOf, type TeachingWire } from "./teaching-runtime.js";
 
 /**
  * A correct placement: every non-distractor source goes to the first zone
@@ -289,6 +291,24 @@ export function learnerSceneSkill(scene: Pick<SceneSpec, "skill" | "title">): st
   return scrubGradeWords(scene.skill, true) || scrubGradeWords(scene.title ?? "", false);
 }
 
+/** Generated segment IDs carry private grade/delivery provenance. Keep wire IDs stable across cursor round trips. */
+function clientTeachingSegmentId(segmentId: string): string {
+  if (/^teach-[a-f0-9]{64}$/.test(segmentId)) return segmentId;
+  return `teach-${createHash("sha256").update(segmentId).digest("hex")}`;
+}
+
+/** Project legacy persisted cursors as well as cursors submitted with an already-public segment ID. */
+export function teachingWireForClient(state: Pick<LessonShellState, "teaching">): TeachingWire {
+  const wire = teachingWireOf(state);
+  const cursor = wire.teachingCursor;
+  return {
+    ...wire,
+    teachingCursor: cursor?.segmentId
+      ? { ...cursor, segmentId: clientTeachingSegmentId(cursor.segmentId) }
+      : cursor,
+  };
+}
+
 /** One step with every server-held key — and every server-served copy field — removed. */
 export function projectStepForClient(step: Step, opts: ClientProjectionOptions = {}): ClientStep {
   const {
@@ -300,6 +320,7 @@ export function projectStepForClient(step: Step, opts: ClientProjectionOptions =
     choices,
     subjects,
     scene,
+    teaching,
     reduced,
     // teaching-program/v1: the contingent reteach branch carries a keyed
     // follow-up item — server-held until the branch is actually inserted
@@ -315,6 +336,7 @@ export function projectStepForClient(step: Step, opts: ClientProjectionOptions =
   if (subjects) projected.subjects = subjects.map(({ correct: _correct, ...subject }) => subject);
   if (reduced && opts.reducedChoices) projected.reduced = [...reduced];
   if (scene) projected.scene = { ...projectSceneForClient(scene, opts), skill: learnerSceneSkill(scene) };
+  if (teaching) projected.teaching = { ...teaching, segmentId: clientTeachingSegmentId(teaching.segmentId) };
   return projected;
 }
 

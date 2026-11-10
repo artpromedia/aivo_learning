@@ -30,7 +30,10 @@ import {
   projectStepsForClient,
   revealFor,
   stepCopyPaths,
+  teachingWireForClient,
 } from "../src/answer-key.js";
+import { generateTeachingSegment } from "../src/teaching-generators.js";
+import { applyTeachingEvent, teachingLedgerOf, validateTeachingEvent } from "../src/teaching-runtime.js";
 import { effectiveScaffolds, scoreAnswer } from "../src/score.js";
 import { getTutorShell, HOMEWORK_SHELL, TUTOR_SHELLS } from "../src/registry.js";
 import { planContinuation } from "../src/reteach.js";
@@ -80,6 +83,49 @@ function templateSceneSteps(): Array<{ templateId: string; step: Step; scene: Sc
 }
 
 describe("projectLessonForClient strips every server-held key, including inside scene subtrees", () => {
+  it.each([
+    "gen-nova-ccss-math-4-g-a-1-g4-d4#s2/auto",
+    "gen-nova-ccss-math-4-nbt-b-4-g4-d3#s2/auto",
+    "nova.comparing-fractions.v1#n4/auto",
+  ])("keeps teaching identities opaque and stable on every projection: %s", (segmentId) => {
+    const teaching = generateTeachingSegment(
+      { kind: "fraction_area", numerator: 2, denominator: 5 },
+      { segmentId },
+    )!;
+    const step: Step = { id: "s2", kind: "teach", stage: "learn", prompt: "Explore fractions.", hints: [], teaching };
+    const lesson: Lesson = { ...HOMEWORK_TEMPLATE.lesson, steps: [step] };
+    const before = JSON.stringify(lesson);
+    const projected = projectStepForClient(step);
+    const publicId = projected.teaching!.segmentId;
+    expect(publicId).toMatch(/^teach-[a-f0-9]{64}$/);
+    expect(publicId).not.toBe(segmentId);
+    expect(projected.teaching).toEqual({ ...teaching, segmentId: publicId });
+    expect(projectLessonForClient(lesson).steps[0]).toEqual(projected);
+    expect(projectStepsForClient([step])[0]).toEqual(projected);
+    expect(projectStepForClient({ ...step, teaching: { ...teaching, segmentId: `${segmentId}-other` } }).teaching!.segmentId).not.toBe(publicId);
+
+    const at = "2026-11-09T10:00:00.000Z";
+    const legacy = applyTeachingEvent(teachingLedgerOf({}), "teaching_cursor", step.id, {
+      segmentId, stage: "model", beat: 2,
+    }, at);
+    const wire = teachingWireForClient({ teaching: legacy });
+    expect(wire.teachingCursor).toEqual({ ...legacy.cursor, segmentId: publicId });
+    expect(legacy.cursor!.segmentId).toBe(segmentId);
+    const payload = { segmentId: publicId, stage: "model", beat: 2 };
+    expect(validateTeachingEvent("teaching_cursor", step.id, payload).ok).toBe(true);
+    const roundTrip = applyTeachingEvent(legacy, "teaching_cursor", step.id, payload, at);
+    expect(teachingWireForClient({ teaching: roundTrip })).toEqual(wire);
+    expect(JSON.stringify(lesson)).toBe(before);
+  });
+
+  it("preserves absent teaching cursors and cursors without a segment", () => {
+    expect(teachingWireForClient({}).teachingCursor).toBeNull();
+    const teaching = applyTeachingEvent(teachingLedgerOf({}), "teaching_cursor", "s2", {
+      stage: "model", beat: 0,
+    }, "2026-11-09T10:00:00.000Z");
+    expect(teachingWireForClient({ teaching }).teachingCursor).toEqual(teaching.cursor);
+  });
+
   it("from every step of every authored template (no scene exemption)", () => {
     let checked = 0;
     let sceneSteps = 0;

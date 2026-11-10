@@ -15,11 +15,11 @@ export interface SceneState {
   };
 }
 export interface Beat { id: string; caption: string; why?: string; state: SceneState }
-export interface Task { prompt: string; state: SceneState; choices: { label: string }[]; correct: number; hints: string[]; right: string }
+export interface Task { id: string; prompt: string; state: SceneState; choices: { label: string }[]; correct: number; hints: string[]; right: string }
 export interface AtlasSegment {
   segmentId: string; path?: string;
   model: { kind: string; construct: string; beats: Beat[]; guided: Task;
     variants?: { variant: string; label: string; beats: Beat[] }[];
-    misconception: { prompt: string; state: SceneState; feedbackYes: string; feedbackNo: string; reteach: Beat[]; fresh: Task };
+    misconception: { prompt: string; state: SceneState; claimHolds: boolean; feedbackYes: string; feedbackNo: string; reteach: Beat[]; fresh: Task };
   };
 }

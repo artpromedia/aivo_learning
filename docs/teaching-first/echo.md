@@ -16,6 +16,35 @@ All 261 canonical speech skills are mapped to implemented studios, with zero pen
 | echo-10 | message_composer | 8 | Web/native | Package + guided web/native |
 | Total | Ten kinds | 261 | Web/native | One guided render case per kind/platform |
 
+## teaching-runtime/v1 telemetry and cursor
+
+Echo uses one player for all ten kinds on each platform, so web and native each wire `useTeachingTelemetry()` once, and that covers all ten studio kinds (see [TELEMETRY.md](TELEMETRY.md) and [teaching-runtime-v1.md](../learning-experience/teaching-runtime-v1.md)). Every event is unscored:
+
+| Learner action | Event payload |
+| --- | --- |
+| A model or reteach beat is shown in the player | `beatViewed({ segmentId, beat, beatId, stage })` |
+| A guided or fresh choice is picked | `guidedAttempt({ segmentId, taskId: guided.id, pickedCount, correct, hintIndex })`. `pickedCount` counts picks for this task. `hintIndex` is 1 once the single hint has been shown, otherwise 0. |
+| Yes / No on the misconception claim | `misconceptionAnswered({ segmentId, claimId: misconception.id, correct })` |
+| Reteach begins | `reteachViewed({ segmentId })` |
+| "Skip to my turn" (new, model stage) or "Skip together" (guided/fresh comparisons) | `skipped({ segmentId, stage })` |
+
+- **Native cursor.** The native player implements `TeachingCursorProps`. The in-memory cursor for this `cursorKey` wins. If there is none, a valid `initialCursor` (a known stage and an integer beat of 0 or more) restores the same stage and beat. Anything else starts at model beat 0. The mount cursor is not reported back; each later move is reported through `onCursorChange({ stage, beat })`.
+- **Web cursor.** The web player keeps its `{ stage, beat }` sessionStorage cursor, which `ServerCursorBridge` seeds and syncs.
+- **No variant.** Echo sends no `variant`: its interest bridges (`trains`, `space`, `dinosaurs`) are not among the server's four pictures.
+- **Payloads.** Payloads carry only ids, counts, stages and booleans for unscored teaching choices. No scored item, key or answer is read or sent. Without a provider every call is a no-op.
+- **Tests.** Per kind on both platforms, the tests check exactly one event per action with the exact payload, no network or event calls without a provider, and (native) server-cursor restore, invalid-cursor fallback, in-memory precedence and move reporting. Segments come from the root `getTeachingDomain("echo").attach`. The tests no longer import `packages/lesson-shell/src` by relative path.
+
+### Learner journeys delivered
+
+A journey counts as delivered only if a server lesson exists for that objective. Three server templates attach an Echo segment, and all of them serve `asha.early.artic.initial` (echo-08, `sound_contrast`): `echo.the-s-sound.v1`, `echo.stage-handoff.v1` and `echo.all-tutors.v1`. That one objective is delivered. The other 260 mapped skills have renderable, tested studios but no server lesson, so they are **not** delivered learner journeys.
+
+### Still open on the backend (owner: Claude backend)
+
+- Picture variants beyond Nova's four. Echo bridges and the "Use plain" choice are not persisted server-side.
+- Web in-process prepare parity: starting picture and `resumeOutcome`.
+- Reviewer queues for teaching content, including the SLP review items below.
+- Invalidating stale teaching evidence and cursors when content changes.
+
 ## Final batch: awareness, choice and privacy
 
 The remaining 94 labels, summaries and evidence statements were rechecked without changing assignments: sound/word awareness and clarity in echo-08; fluency, voice and prosody choices in echo-09; mock calls, transactions and post-school support messages in echo-10. Historical production-oriented ASHA labels do not authorize this frontend to judge articulation, fluency or voice identity.
@@ -64,13 +93,13 @@ Conversation and story examples likewise teach bounded planning decisions, not u
 
 | Area | Current boundary / blocker | Owner |
 | --- | --- | --- |
-| Server cursor | Web session-storage and native in-process cursors only; cross-device resume needs versioning, stale-version recovery and idempotent updates. | Lesson runtime/backend owners |
+| Server cursor | Server cursor storage and resume ship in teaching-runtime/v1. Native Echo honours `initialCursor`/`onCursorChange`, and web syncs through `ServerCursorBridge`. Stale-cursor invalidation when content changes is still open. | Claude backend |
 | Evidence | Teaching completion is acknowledgement and a practice tap is participation, not speech evidence. Independent accessible evidence needs a separate authorized contract. | Evidence/assessment backend owners |
 | Artifacts | No recordings or uploads; future optional artifacts need consent, private access, retention/deletion. Preview drafts must never be sent or silently persisted. | Artifact/privacy backend owners |
-| Review queues | Supplemental word models, dialect alternatives, mouth cues, care information and individual strategy suitability need qualified review. Clinical production assessment stays outside this UI. | SLP/content-review owners |
+| Review queues | Supplemental word models, dialect alternatives, mouth cues, care information and individual strategy suitability need qualified review; teaching-content reviewer queues are still open. Clinical production assessment stays outside this UI. | Claude backend, SLP/content-review owners |
 | Curriculum identifiers | 33 missing universe references remain unresolved rather than guessed. | Skill-graph/content owners |
 | Shared APIs/types | Direct tutor-owned imports and Echo casts remain; registered-validator imports cause an initialization cycle. | Shared lesson-shell owners |
-| Existing gates | Native Jest needs an explicit Echo test-match override. Full lesson-shell has two existing entry-point failures; native design has 49 existing non-Echo raw-color findings, reproduced on base 63962e96e. | Mobile harness, lesson-shell and shared/Nova theme owners |
+| Existing gates | Native Jest still needs an explicit Echo test-match override. On base 54166ffff (no Echo change involved), these fail: lesson-shell `entry-points` (`teachingVariantSourceLabelKey` is on the client but not the root), lesson-shell `math-topic-coverage` (Nova 6.RP.A.3a decimals), and web `tsc` (`teacherTeachingPreview` is missing from `EnterpriseFeatureFlags`). | Mobile harness, lesson-shell, Nova and web flag owners |
 | Visual/accessibility sign-off | No browser/device screenshots, 390px visual sign-off or hardware/assistive-technology verification. | Frontend QA/accessibility owners |
 
 Specialized AAC device navigation, prediction, editable layouts and phrase libraries remain open. Media creation, independent research, unconstrained multi-turn role-play and opt-in private sample review are not replaced by bounded choices. Standards requesting production accuracy, disfluency reduction or clinical measurements require qualified separate assessment, never teaching scores. No blocker is hidden by the zero-pending studio count.
@@ -79,6 +108,7 @@ Specialized AAC device navigation, prediction, editable layouts and phrase libra
 
 - Shared lesson-shell owners: export Echo model types, engines, generators and topic map through supported client/root APIs; generalize shared teaching-model types and provide a cycle-safe registered-schema accessor. Until then, retain tutor-owned imports, casts and local strict validation plus registered-schema coverage tests.
 - Mobile test-harness owners: include tutor-owned Echo test paths in Jest discovery; until then, use the explicit Echo test-match override.
+- TeachingTelemetry owners (web and native): add `stage` to the beat-view debounce key. With `(segmentId, beat)` alone, reteach beat N is dropped after model beat N has been viewed. The Echo tests document the current behaviour.
 - Lesson runtime/backend owners: provide versioned, idempotent server cursor storage with stale-version recovery for cross-device continuation; never store optional practice drafts in the cursor.
 - Evidence/assessment backend owners: keep teaching acknowledgement and practice participation separate from independent accessible evidence and mastery; production judgments require a separately authorized qualified assessment path.
 - Artifact/privacy backend owners: define opt-in consent, private artifact access, retention and deletion before adding recording or uploads; simulated message previews must never be sent or silently persisted.

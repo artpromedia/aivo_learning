@@ -137,21 +137,21 @@ async function main(): Promise<void> {
     fam: { learnerId: string; token: string },
     tutorSlug: string,
     grade: string,
-  ): Promise<{ code: CellCode; role: string | null }> {
+  ): Promise<{ code: CellCode; role: string | null; refusal?: string }> {
     const res = await app.inject({
       method: "POST",
       url: "/api/learning/lesson-shell/prepare",
       headers: { authorization: `Bearer ${fam.token}` },
       payload: { learnerId: fam.learnerId, tutorSlug, mode: "lesson", startFresh: true },
     });
-    if (res.statusCode !== 200) return { code: "U", role: null };
+    if (res.statusCode !== 200) return { code: "U", role: null, refusal: `${res.statusCode}: ${res.body}` };
     const body = res.json() as Record<string, any>;
     if (body.status !== "ready") {
       const typed =
         body.status === "empty_curriculum" ||
         body.status === "content_variant_unavailable" ||
         body.status === "support_unavailable";
-      return { code: typed ? "E" : "U", role: null };
+      return { code: typed ? "E" : "U", role: null, refusal: JSON.stringify(body) };
     }
     const role = body.lessonGoal?.role ?? null;
     if (role === "target" || role === "bridge") return { code: "S", role };
@@ -202,14 +202,14 @@ async function main(): Promise<void> {
     for (const grade of GRADES) {
       const fam = await seedLearner(grade);
       for (const tutor of ALL_TUTOR_KEYS) {
-        const { code, role } = await prepareCell(fam, tutor, grade);
+        const { code, role, refusal } = await prepareCell(fam, tutor, grade);
         (matrix[pass][tutor] ??= {})[grade] = code;
         matrix.totals[pass][code] += 1;
         if (pass === "record") {
           if (role === "target") matrix.servedRoleTargetCount += 1;
           else if (role === "bridge") matrix.servedRoleBridgeCount += 1;
         }
-        process.stdout.write(`${pass} ${tutor}×${grade}: ${code}${role ? ` (${role})` : ""}\n`);
+        process.stdout.write(`${pass} ${tutor}×${grade}: ${code}${role ? ` (${role})` : ""}${refusal ? ` ${refusal}` : ""}\n`);
       }
     }
   }

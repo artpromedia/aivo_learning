@@ -105,9 +105,11 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Typecheck (incl. the frozen contract schemas)
-        run: pnpm turbo typecheck
+        run: pnpm turbo typecheck --concurrency=2
         env:
-          NODE_OPTIONS: --max-old-space-size=4096
+          # The merged teaching model types exceed a 4 GB heap (~5.3 GB RSS
+          # measured for web alone). Limit parallelism on the 16 GB runner.
+          NODE_OPTIONS: --max-old-space-size=8192
 
       - name: Lint
         run: pnpm turbo lint
@@ -563,6 +565,9 @@ jobs:
         run: pnpm turbo build --concurrency=2
         env:
           NODE_OPTIONS: --max-old-space-size=4096
+          # verify-static separately blocks on lint and typecheck. Repeating
+          # both in Next's build worker exhausts its heap and stalls this leg.
+          NEXT_SKIP_BUILD_CHECKS: "1"
 
       # OpenAPI coverage ratchet (mirrors the DB schema-drift guard): boots family-svc in-process,
       # reads the generated spec, and fails if any parent-flow route regresses below the committed

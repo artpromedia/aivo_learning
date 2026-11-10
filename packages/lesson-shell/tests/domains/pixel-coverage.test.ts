@@ -1,3 +1,7 @@
+import { networkPathModelSchema } from "../../src/teaching/domains/pixel-network-model.js";
+import { NETWORK_SCENARIOS } from "../../src/teaching/domains/pixel-network-scenarios.js";
+import { dataQueryModelSchema } from "../../src/teaching/domains/pixel-query-model.js";
+import { QUERY_SCENARIOS } from "../../src/teaching/domains/pixel-query-scenarios.js";
 import { uiEventFlowModelSchema } from "../../src/teaching/domains/pixel-ui-model.js";
 import { UI_SCENARIOS } from "../../src/teaching/domains/pixel-ui-scenarios.js";
 import { moduleContractModelSchema } from "../../src/teaching/domains/pixel-module-model.js";
@@ -83,6 +87,12 @@ describe("pixel catalogue crosswalk", () => {
         } else if (row.kind === "data_structure") {
           expect(STRUCTURE_SCENARIOS.some(s => s.id === row.spec.scenario)).toBe(true);
           expect(dataStructureModelSchema.safeParse(segment?.model).success, row.skillId).toBe(true);
+        } else if (row.kind === "network_path") {
+          expect(NETWORK_SCENARIOS.some(s => s.id === row.spec.scenario)).toBe(true);
+          expect(networkPathModelSchema.safeParse(segment?.model).success, row.skillId).toBe(true);
+        } else if (row.kind === "data_query") {
+          expect(QUERY_SCENARIOS.some(s => s.id === row.spec.scenario)).toBe(true);
+          expect(dataQueryModelSchema.safeParse(segment?.model).success, row.skillId).toBe(true);
         } else if (row.kind === "ui_event_flow") {
           expect(UI_SCENARIOS.some(s => s.id === row.spec.scenario)).toBe(true);
           expect(uiEventFlowModelSchema.safeParse(segment?.model).success, row.skillId).toBe(true);
@@ -99,7 +109,7 @@ describe("pixel catalogue crosswalk", () => {
         }
       }
     }
-    expect(rows.filter(row => !PENDING_KINDS.includes(row.kind))).toHaveLength(59);
+    expect(rows.filter(row => !PENDING_KINDS.includes(row.kind))).toHaveLength(76);
   });
   it("resolves case-insensitive canonical and universe ids, preferring canonical matches", () => {
     for (const row of PIXEL_TOPIC_MAP) expect(resolvePixelTopic([row.skillId.toUpperCase()])?.skillId).toBe(row.skillId);

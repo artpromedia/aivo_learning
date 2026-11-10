@@ -163,6 +163,7 @@ describe("@aivo/lesson-shell/client", () => {
       "revealFor",
       "selectLesson",
       "stepCopyPaths",
+      "teachingWireForClient",
       "templateBindsSkill",
       "topicTeachingSpec",
     ]);

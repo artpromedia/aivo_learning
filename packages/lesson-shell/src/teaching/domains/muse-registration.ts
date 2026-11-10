@@ -9,11 +9,14 @@ import { craftModelSchema } from "./muse-craft.js";
 import { frameModelSchema } from "./muse-frame.js";
 import { layoutModelSchema } from "./muse-layout.js";
 import { planModelSchema } from "./muse-plan.js";
+import { contextModelSchema } from "./muse-context.js";
+import { critiqueModelSchema } from "./muse-critique.js";
+import { portfolioModelSchema } from "./muse-portfolio.js";
 import type { TeachingDomainModule } from "./types.js";
 
 let attach: TeachingDomainModule["attach"];
 export function registerMuseAttach(handler: NonNullable<TeachingDomainModule["attach"]>): void { attach = handler; }
 export const museTeachingDomain: TeachingDomainModule = {
-  tutor: "muse", modelSchemas: [compositionModelSchema, colorModelSchema, drawingModelSchema, paintModelSchema, collageModelSchema, printModelSchema, formModelSchema, craftModelSchema, frameModelSchema, layoutModelSchema, planModelSchema],
+  tutor: "muse", modelSchemas: [compositionModelSchema, colorModelSchema, drawingModelSchema, paintModelSchema, collageModelSchema, printModelSchema, formModelSchema, craftModelSchema, frameModelSchema, layoutModelSchema, planModelSchema, contextModelSchema, critiqueModelSchema, portfolioModelSchema],
   attach: (lesson, ctx) => attach?.(lesson, ctx) ?? lesson,
 };

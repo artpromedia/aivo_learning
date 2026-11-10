@@ -1048,13 +1048,14 @@ test.describe("baseline readiness — real services", () => {
       [fam.learnerId],
     );
     const readinessRows = all.filter((r: any) => READINESS_EVENTS.includes(r.event_type));
-    // Two audiences by design (ADR 0014 + design doc 11): every readiness
+    // Three audiences (ADR 0014, design doc 11, IEP-01): every readiness
     // event reaches brain-svc's recheck route; parent-notifiable events
     // (readiness_changed / canonical_completed) are ALSO addressed to
-    // comms-svc's notification consumer. No other audience may appear.
+    // comms-svc, and canonical completions feed the IEP evidence loop.
     const brainRows = readinessRows.filter((r: any) => r.audience === "brain-svc");
     const commsRows = readinessRows.filter((r: any) => r.audience === "comms-svc");
-    expect(readinessRows.length).toBe(brainRows.length + commsRows.length);
+    const iepRows = readinessRows.filter((r: any) => r.audience === "iep-svc");
+    expect(readinessRows.length).toBe(brainRows.length + commsRows.length + iepRows.length);
     const brainTypes = brainRows.map((r: any) => r.event_type);
     for (const wanted of READINESS_EVENTS) expect(brainTypes).toContain(wanted);
     for (const row of brainRows) {
@@ -1068,6 +1069,11 @@ test.describe("baseline readiness — real services", () => {
         row.event_type,
       );
       expect(row.target_path).toBe("/api/comms/internal/baseline-readiness-event");
+    }
+    expect(iepRows.length).toBeGreaterThan(0);
+    for (const row of iepRows) {
+      expect(row.event_type).toBe("assessment.canonical_completed");
+      expect(row.target_path).toBe("/api/iep/internal/events");
     }
     const rows = brainRows;
     const readinessChanged = rows.find((r: any) => r.event_type === "baseline.readiness_changed");

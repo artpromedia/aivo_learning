@@ -109,6 +109,8 @@ Postgres database**. A local CRM receiver records the real handoff; the suite
 verifies its signature. No intake response, lead queue or backend is substituted
 with fixtures. The operator session uses the existing signed platform-session
 harness; login and Cloudflare Access are not claimed as evidence by this lane.
+Both isolated Next dev processes use a 4 GB heap: the former 3 GB limit
+triggered Next's 80% memory restart between the discovery and partner forms.
 
 ```bash
 # After installing the root workspace, installing e2e dependencies and Chromium:

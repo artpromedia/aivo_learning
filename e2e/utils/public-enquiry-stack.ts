@@ -193,7 +193,8 @@ export async function startPublicEnquiryStack(): Promise<PublicEnquiryStack> {
       PLATFORM_ADMIN_ALLOWED_HOSTS: `127.0.0.1:${ports.platform}`,
       ADMIN_SVC_URL: adminUrl,
       PGLITE_DATA_DIR: path.join(temp, "web-db"),
-      NODE_OPTIONS: "--max-old-space-size=3072",
+      // Next dev restarts at 80% of its heap limit; 3 GB restarted mid-enquiry.
+      NODE_OPTIONS: "--max-old-space-size=4096",
       TZ: "UTC",
     };
     delete nextEnv.DATABASE_URL;

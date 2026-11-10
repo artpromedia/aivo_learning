@@ -382,7 +382,7 @@ describe("C06 probes (verify round 2) — cross-entry-point serialization, unlin
       learnerId: scope.identity.learnerId,
       idempotencyKey: key,
       occurredAt: "2026-09-10T14:00:00.000Z",
-      payload: { newScore: 40, goalId: scope.goalA.goalId },
+      payload: { newScore: 40, unit: "wcpm", goalId: scope.goalA.goalId },
     });
     expect(first.statusCode, first.body).toBe(200);
     expect(first.json().processed).toBe(true);

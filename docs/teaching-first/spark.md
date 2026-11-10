@@ -2,7 +2,7 @@
 
 ## Delivery status and scope boundary
 
-This run ends with S01–S08. **S09–S14 are mapped only; their studios will not be implemented in this run.** Counts below are catalogue rows, not distinct universe entries. “Tested” for an implemented family means package domain coverage plus web/native studio tests; it does not mean visual approval.
+All 14 families now have an engine, generator, schema and web + native renderer. “Tested” means package domain coverage plus web/native studio tests (render, guided check, telemetry, native cursor restore); it does **not** mean visual approval. **No SPARK learner journey is delivered yet:** the only server teaching program is Nova 3.NF.A.1 (`packages/lesson-shell/src/teaching/programs/nova-unit-fractions.ts`), so no science objective has a server lesson. SPARK teaching attaches only through the lesson-shell domain hook.
 
 | Family | Kind | Rows mapped | Studio implemented | Tested |
 | --- | --- | ---: | --- | --- |
@@ -14,15 +14,46 @@ This run ends with S01–S08. **S09–S14 are mapped only; their studios will no
 | S06 | `energy_bar` | 16 | Yes | Yes |
 | S07 | `wave_lab` | 15 | Yes | Yes |
 | S08 | `circuit_bench` | 5 | Yes | Yes |
-| S09 | `life_process` | 21 | Pending | Crosswalk only; studio pending |
-| S10 | `inheritance_lab` | 23 | Pending | Crosswalk only; studio pending |
-| S11 | `food_web` | 23 | Pending | Crosswalk only; studio pending |
-| S12 | `rock_record` | 15 | Pending | Crosswalk only; studio pending |
-| S13 | `sky_model` | 10 | Pending | Crosswalk only; studio pending |
-| S14 | `earth_cycle` | 30 | Pending | Crosswalk only; studio pending |
-| **Total mapped** | | **243** | **121 implemented rows; 122 pending rows** | |
+| S09 | `life_process` | 21 | Yes | Yes |
+| S10 | `inheritance_lab` | 23 | Yes | Yes |
+| S11 | `food_web` | 23 | Yes | Yes |
+| S12 | `rock_record` | 16 | Yes | Yes |
+| S13 | `sky_model` | 10 | Yes | Yes |
+| S14 | `earth_cycle` | 29 | Yes | Yes |
+| **Total mapped** | | **243** | **243 implemented rows; 0 pending** | |
 
-Canonical totals: **252 science catalogue rows = 243 mapped + 9 unresolved**. The nine unresolved IDs are `ngss.3-5-ets1-1`, `ngss.hs-ets1-1`, `ngss.hs-ets1-2`, `ngss.hs-ets1-4`, `ngss.k-2-ets1-1`, `ngss.k-2-ets1-2`, `ngss.ms-ets1-1.g6`, `ngss.ms-ets1-3.g6`, and `ngss.ms-ets1-4.g6`. Each carries the exact reason **“engineering design practice outside SPARK families; owner: forge/curriculum review”**. No speculative SPARK studio substitutes for those rows.
+Canonical totals: **252 science catalogue rows = 243 mapped + 9 unresolved**. The nine unresolved IDs are `ngss.3-5-ets1-1`, `ngss.hs-ets1-1`, `ngss.hs-ets1-2`, `ngss.hs-ets1-4`, `ngss.k-2-ets1-1`, `ngss.k-2-ets1-2`, `ngss.ms-ets1-1.g6`, `ngss.ms-ets1-3.g6`, and `ngss.ms-ets1-4.g6`. Each carries the exact reason **“engineering design practice outside SPARK families; owner: forge/curriculum review”** and stays explicitly unresolved. No speculative SPARK studio substitutes for those rows.
+
+## Teaching runtime wiring (teaching-runtime/v1)
+
+`SparkStudio` (web) and `SparkStudioNative` render all 14 kinds and call `useTeachingTelemetry()`; payload types come from `@aivo/lesson-shell/client` via the shared hook:
+
+| Learner action | Event |
+| --- | --- |
+| A model or reteach beat is shown (player view) | `beatViewed({ segmentId, beat, beatId, stage })` (provider debounces per segment and beat) |
+| A guided or fresh choice is checked | `guidedAttempt({ segmentId, taskId, pickedCount, correct, hintIndex })` |
+| Yes/No on the misconception claim | `misconceptionAnswered({ segmentId, claimId, correct })` |
+| Reteach begins | `reteachViewed({ segmentId })` |
+| “Skip to my turn” | `skipped({ segmentId, stage: "model" })` |
+
+Without a provider every call is a no-op. Web cursors stay in sessionStorage under `cursorKey`, which `ServerCursorBridge` seeds and syncs. Native implements `TeachingCursorProps`: `initialCursor` restores the same stage and beat (clamped to the beats available; unknown stages start at the first beat; an in-memory cursor for the same `cursorKey` wins), and `onCursorChange` reports later moves, never the mount. Teaching events carry no answers or scores; the guided-check payload is a pick count and a boolean only. Scored-answer collisions still regenerate with another scenario, and generation declines when every scenario collides.
+
+Tests: `SparkTelemetry.test.tsx` (web) and `__tests__/SparkTelemetryNative.test.tsx` (native) loop over all 14 kinds: one event per action, no events and no crash without a provider, plus (native) cursor restore, clamping and reporting.
+
+## Life and Earth/space studios (S09–S14)
+
+`spark-field-kit.ts` is a shared engine kit. Each focus declares a zod inputs schema, at least three named scenarios (optionally grade-band limited), an answer engine, misconception claim evaluator and a counterexample scenario. The state carries `inputs` plus engine-`derived` `{ answer, display }`; the model schema re-derives every state, rejects inputs that fail the focus schema, checks each correct choice against the answer engine, and checks claim truth (all claims are false on their counterexample). Display adds `nodes/links` (pathways, food webs), `grid` (allele squares, trait matrices), `layers` (rock columns), `bodies` (sky models), plus the shared `bars`, `graph`, `arrows`, `ledger`, `givens` and `results`. In guided/fresh task states the renderers hide `results`, `secret` pathway stops, secret allele boxes and “after” bars, so the task cannot be read off the picture.
+
+| Kind | Focuses (engine) |
+| --- | --- |
+| `life_process` | structure_function, plant_needs (single-need control), body_systems (signal pathway), photosynthesis and respiration (atom ledgers that balance exactly), feedback (set point ± band), life_cycle |
+| `inheritance_lab` | punnett (complete dominance, 4-box square), variation (inherited vs acquired from offspring evidence), selection (survival percentages shift shares), gene_expression (template DNA → mRNA → amino acids, point mutation counterexample), ancestry (shared derived traits), artificial_selection |
+| `food_web` | mutualism, sampling (prek2: busiest square; otherwise quadrat average × area), removal (first-order effects along eating arrows), adaptation, web (35: who eats; 68+: 10% energy rule), energy_flow, habitat_change, habitat |
+| `rock_record` | weathering (prek2 fast/slow; otherwise rate × time), layers (superposition + cross-cutting), topo (contour interval; close lines = steep), plate_motion (cm/yr → km), rock_cycle, resource_formation |
+| `sky_model` | moon_phase (Sun–Earth–Moon angle), seasons (tilt, not distance), brightness (inverse square; 912 states the ratio), day_night (rotation), orbit (T² = a³ in AU/years, independent of planet mass), scale |
+| `earth_cycle` | reservoirs (water path or store budget), weather_vs_climate (weekly tally or week vs 30-year average), hazard (decade trend), energy_balance, carbon_ledger (signed flows), human_impact (runoff by land use) |
+
+Rows carry their catalogue labels, which contextualize the construct, hints and key why, so copy reuse stays within three topic rows. Label review changed three mappings: `ngss.1-ls3-1` → `variation` (a Punnett square is above grade 1), `ngss.3-ls1-1` → new `life_cycle` focus, and `ngss.4-ess2-1` (“Weathering and erosion”) → S12 `rock_record` weathering, which moves S12 to 16 rows and S14 to 29. Other S09–S14 rows keep their focus even where the catalogue label is broader (for example `ngss.4-ess3-1` energy resources → energy_balance; `ngss.3-ls2-1` and `ngss.hs-ls2-8` groups → removal); a per-row S09–S14 label review like Batches 4–5 is still open for curriculum review. Package tests: `tests/domains/spark-field.test.ts` plus the existing coverage, copy-lint, copy-reuse and dump suites, which now include all 243 mapped rows.
 
 ### Verified universe accounting
 
@@ -35,23 +66,23 @@ The crosswalk carries each catalogue row’s `universeRefs` unchanged as `univer
 
 ### Open scope, dependencies and owners
 
-Open scope after this delivery: the 122 mapped-only S09–S14 rows; curriculum/content QA; the nine unresolved engineering rows; universe reconciliation; production backend integration; shared exports/test discovery; and visual review. Pending/unresolved rows retain their authored teaching unchanged. No backend, shared registry, public type, generated catalogue or shared test configuration is changed by this finishing batch.
+Open scope: curriculum/content QA, including the per-row S09–S14 label review; the nine unresolved engineering rows; universe reconciliation; visual review; and a server lesson per science objective before any SPARK journey counts as delivered.
 
-Backend dependencies — **owner: backend/Claude**. These are integration requirements; server implementation was not audited in this frontend run:
+Still open on the backend — **owner: Claude backend** (see `docs/learning-experience/teaching-runtime-v1.md`):
 
-| Dependency | Required boundary / acceptance |
+| Dependency | Status |
 | --- | --- |
-| Server-side teaching cursor persistence | Persist and resume learner/lesson/segment stage, beat and participation cursor; version the cursor and isolate learner access. Current client cursor retention is not evidence of server persistence. |
-| Evidence boundary keeping teaching unscored | Enforce server-side separation of teaching participation/cursor events from assessment, score and mastery evidence; Done acknowledges participation only. |
-| Artifact storage for learner data tables | Store learner-authored tables with ownership, access control, provenance and versioning; distinguish learner observations from simulated authored records. |
-| Review queues | Provide queues and review status for unresolved rows and content QA, with assignment to forge/curriculum reviewers and auditable approval. |
+| Picture variants beyond Nova's four | Server vocabulary is `plain`, `train_cargo`, `orange`, `apple` and only Nova lessons offer a picture; SPARK ships a plain theme only. |
+| Web in-process prepare parity | The web prepare computes no starting picture or `resumeOutcome`; only its event route matches learning-svc. |
+| Reviewer queues for teaching content | No queue or approval status for generated teaching, the unresolved rows or content QA. |
+| Invalidating stale evidence when content changes | Saved cursors and teaching-assistance counts are not invalidated when a segment's content or version changes. |
 
-Shared-file requests remain open, not implemented here:
+Delivered by the backend and now used by the studios: durable cursor (`teaching_cursor`), unscored assistance ledger events, and the evidence boundary (teaching events never score).
 
-- **Shared package owner:** re-export SPARK schemas, types, generators and topic map from `packages/lesson-shell/src/client.ts`; coordinate public science typing. Owned studios currently use local structural display types and runtime schema registration.
-- **Mobile test/config owner:** add `src/components/teaching/domains/spark/**/*.test.tsx` to the default `testMatch` in `apps/mobile/jest.config.cjs`. The explicit native SPARK Jest command remains required today.
+Shared-file requests, not implemented here:
 
-Blockers/ownership: production persistence, evidence enforcement, artifact storage and review infrastructure → **backend/Claude**; unresolved content/universe reconciliation → **forge/curriculum review + catalogue/universe owners**; public exports → **shared package owner**; default native test discovery → **mobile test/config owner**. Future S09–S14 studios require a separate curriculum/frontend scope, not continuation of this run.
+- **Mobile test/config owner:** add `src/components/teaching/domains/**/*.test.tsx` to the default `testMatch` in `apps/mobile/jest.config.cjs`. Until then the native SPARK tests need the explicit command below.
+- **Shared package owner:** an optional SPARK client barrel (`@aivo/lesson-shell/client`) would let app tests import generators without relative `packages/lesson-shell/src` paths. Production app code doesn't need it (studios type state structurally), and the entry-points guard skips test files.
 
 **UI is not visually verified at 390px**, on web or native. Render/guided tests do not substitute for screenshots or device/browser layout review; visual sign-off remains with **frontend QA**.
 
@@ -71,15 +102,15 @@ S04 (`reaction_ledger`) parses element subscripts and parenthesized groups, chec
 
 Misconception generation favors demonstrated counterexamples; copy lint requires at least 80% false claims per implemented kind and an explicit limit for any true boundary case. Factor labels carry authored noun phrases for use inside sentences.
 
-`spark-topic-map.ts` includes all 252 science catalogue skills, canonical/universe identifiers, grades, subdomains and concrete specifications. Nine engineering practices remain unresolved for Forge/curriculum review. S09–S14 are assigned but not implemented; coverage explicitly tracks their kinds in `PENDING_KINDS`. Pending/unresolved topics retain authored teaching unchanged.
+`spark-topic-map.ts` includes all 252 science catalogue skills, canonical/universe identifiers, grades, subdomains and concrete specifications. Nine engineering practices remain unresolved for Forge/curriculum review. All 14 families generate; `PENDING_KINDS` is empty. Unresolved topics retain authored teaching unchanged.
 
 Attachment selects the first eligible learn/teach step, preserves existing teaching, excludes adaptive/reteach IDs, and resolves canonical or universe IDs. The structured-science hook currently returns null because templates carry no supported structured science specification. Scored answer collisions select alternate scenarios; exhaustion returns the unchanged lesson.
 
 Both studios follow model → guided → misconception → alternate-representation reteach → fresh → done. Only Done acknowledges the step. Both retain cursor state, provide static views and captions, display wrong-choice feedback, and offer a plain version when an interest theme exists. Native is manual-paced; web disables replay/play under reduced motion. Tables and stacked cards require neither dragging nor color discrimination.
 
-Run `SPARK_DUMP=1 pnpm exec vitest run tests/domains` in `packages/lesson-shell` to write every topic's full script or explicit pending/unresolved status to `~/spark-work/spark-scripts-dump.txt`. Native tests require `npx jest --config jest.config.cjs --testMatch '<rootDir>/src/components/teaching/domains/spark/**/*.test.tsx'` in `apps/mobile`.
+Run `SPARK_DUMP=1 pnpm exec vitest run tests/domains` in `packages/lesson-shell` to write every topic's full script or explicit unresolved status to `~/spark-work/spark-scripts-dump.txt`. Native tests require `npx jest --config jest.config.cjs --testMatch '<rootDir>/src/components/teaching/domains/spark/**/*.test.tsx'` in `apps/mobile`.
 
-The public TypeScript `TeachingSegment` union still names math models only. Studios use local structural display types and never import a solver. Runtime schema registration validates science segments. Client exports and native default test discovery are requested separately, without shared-file edits.
+The public TypeScript `TeachingSegment` union still names math models only. Studios use local structural display types and never import a solver. Runtime schema registration validates science segments. Native default test discovery is requested separately, without shared-file edits.
 
 ## Force and energy studios
 

@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import * as React from "react";
+import { TeachingTelemetryProvider } from "../../TeachingTelemetry";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vitest";
@@ -8,6 +9,24 @@ import { generateSageSegment, sageModel } from "../../../../../../../../../packa
 import { SageStudio } from "./SageStudio";
 import { SAGE_KINDS } from "./sage-types";
 import type { TeachingStudioProps } from "../../TeachingStudio";
+it("does not evaluate a fresh practice draft", () => {
+  const segment = generateSageSegment({ kind: "revision_lab", family: "WRITE-12", mode: "add_detail" }, { segmentId: "draft-telemetry" })!;
+  window.sessionStorage.setItem("draft-telemetry", JSON.stringify({ segmentId: segment.segmentId, stage: "fresh", beat: 0 }));
+  const onTeachingEvent = vi.fn();
+  host = document.createElement("div"); document.body.appendChild(host); root = createRoot(host);
+  act(() => root.render(<TeachingTelemetryProvider stepId="step" onTeachingEvent={onTeachingEvent}>
+    <SageStudio segment={segment} tutor={getTutorShell("sage")!} largeText={false} reducedMotion awaitingNext={false} cursorKey="draft-telemetry" onDone={() => {}} />
+  </TeachingTelemetryProvider>));
+  const input = host.querySelector('[data-testid="teaching-draft-input"]') as HTMLTextAreaElement;
+  act(() => {
+    Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, "value")!.set!.call(input, "");
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  act(() => (host.querySelector('[data-testid="teaching-guided-next"]') as HTMLButtonElement).click());
+  expect(host.querySelector('[data-testid="teaching-studio"]')?.getAttribute("data-stage")).toBe("done");
+  expect(onTeachingEvent).not.toHaveBeenCalled();
+});
+
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 vi.mock("next-intl", () => ({ useTranslations: () => (key: string) => key }));
@@ -124,4 +143,43 @@ it("keeps the local renderer kinds equal to the registered package kinds", () =>
     const segment = generateSageSegment({ kind, family, mode }, { segmentId: kind })!;
     expect(schemas.some((schema) => schema.safeParse(segment.model).success)).toBe(true);
   }
+});
+
+it("emits unscored teaching actions once and debounces revisited beats", () => {
+  const segment = generateSageSegment({ kind: "sound_boxes", family: "READ-03", mode: "digraph" }, { segmentId: "telemetry-sage" })!;
+  const model = sageModel(segment);
+  const onTeachingEvent = vi.fn();
+  host = document.createElement("div"); document.body.appendChild(host); root = createRoot(host);
+  act(() => root.render(<TeachingTelemetryProvider stepId="step" onTeachingEvent={onTeachingEvent}>
+    <SageStudio segment={segment} tutor={getTutorShell("sage")!} largeText={false} reducedMotion awaitingNext={false} onDone={() => {}} />
+  </TeachingTelemetryProvider>));
+  const click = (id: string) => act(() => (host.querySelector(`[data-testid="${id}"]`) as HTMLButtonElement).click());
+  const expected: unknown[][] = [];
+  const event = (type: string, payload: Record<string, unknown>) => {
+    expected.push([type, "step", { segmentId: segment.segmentId, ...payload }]);
+    expect(onTeachingEvent.mock.calls).toEqual(expected);
+  };
+  event("teaching_beat_viewed", { beat: 0, beatId: model.beats[0]!.id, stage: "model" });
+  click("teaching-next");
+  event("teaching_beat_viewed", { beat: 1, beatId: model.beats[1]!.id, stage: "model" });
+  act(() => Array.from(host.querySelectorAll("button")).find((button) => button.textContent === "back")!.click());
+  expect(onTeachingEvent.mock.calls).toEqual(expected);
+  click("teaching-skip");
+  event("teaching_skipped", { stage: "model" });
+  click(`teaching-choice-${(model.guided.correct + 1) % model.guided.choices.length}`);
+  event("teaching_guided_attempt", { taskId: model.guided.id, pickedCount: 1, correct: false, hintIndex: 1 });
+  click(`teaching-choice-${model.guided.correct}`);
+  event("teaching_guided_attempt", { taskId: model.guided.id, pickedCount: 2, correct: true, hintIndex: 1 });
+  click("teaching-guided-next"); click("teaching-claim-no");
+  event("teaching_misconception_answered", { claimId: model.misconception.id, correct: !model.misconception.claimHolds });
+  click("teaching-claim-yes");
+  event("teaching_misconception_answered", { claimId: model.misconception.id, correct: model.misconception.claimHolds });
+  click("teaching-reteach");
+  event("teaching_reteach_viewed", {});
+  click("teaching-your-turn");
+  const task = model.misconception.fresh;
+  click(`teaching-choice-${(task.correct + 1) % task.choices.length}`);
+  event("teaching_guided_attempt", { taskId: task.id, pickedCount: 1, correct: false, hintIndex: 1 });
+  click(`teaching-choice-${task.correct}`);
+  event("teaching_guided_attempt", { taskId: task.id, pickedCount: 2, correct: true, hintIndex: 1 });
 });

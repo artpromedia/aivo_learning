@@ -5,8 +5,8 @@
  * when its link is missing — never a mocked envelope, never a seeded shortcut
  * where a real HTTP contract exists:
  *
- *   provision grade-7 learner → deterministic baseline places each subject
- *   (reading low, math mid, science below grade) → the hub's per-tutor
+ *   provision grade-5 learner → deterministic baseline places each subject
+ *   (reading below grade, math at grade, science below grade) → the hub's per-tutor
  *   readiness → Sage serves a below-grade BOUND lesson labelled honestly →
  *   completion writes GRAPH-keyed mastery evidence + server-computed XP
  *   (engagement-svc) → sustained bound completions produce a "Raise delivery
@@ -21,12 +21,9 @@
  * hosted-model configuration present (mirrors evals/cli.ts
  * hostedModelConfigError) — this walk proves the self-hosted path only.
  *
- * Delivery policy: AIVO_DELIVERY_POLICY=2 (BX02 item 7 — the enrollment-
- * relative ladder policy the v2 bank is authored on). Under the default v1
- * policy a grade-7 learner can never be served below grade 4, so a
- * below-grade reading placement deeper than that is only reachable — and
- * therefore only provable — under policy 2. What the engine can actually
- * measure for this learner is documented at LANE_POLICY below.
+ * Delivery policy: AIVO_DELIVERY_POLICY=1, matching the approved profile's
+ * operational policy (Discovery implementation contract §5.2). Policy 2
+ * remains shadow-only pending product and psychometric sign-off.
  *
  * Run:  pnpm e2e:learning-loop   (from the repo root)
  */
@@ -144,11 +141,9 @@ const bandNum = (b: string | null | undefined) => (b === "K" ? 0 : Number.parseI
 //
 // The v2 bank is authored on the grade ladder b = (grade − 4) · 0.55. The
 // responder answers each subject's items correctly iff the ITEM sits at or
-// below the subject's target grade on that ladder, so the per-subject θ
-// converges near the target boundary and delivery-policy/2 projects the
-// intended band. Answer keys come from the server-held bank via the sidecar
-// (the wire never exposes them). Supported (teach-prompt retest) servings are
-// answered correctly, like the golden journey's responder.
+// below the subject's difficulty threshold. Operational bands use policy 1.
+// Answer keys come from the server-held bank via the sidecar (never the wire).
+// Supported retests use the same threshold rather than automatic success.
 const LADDER_STEP = 0.55;
 const LADDER_ANCHOR = 4;
 const targetB = (grade: number) => (grade - LADDER_ANCHOR) * LADDER_STEP + 0.01;
@@ -182,21 +177,11 @@ function wrongChoice(item: any, answerKey: string): string {
  *  -Infinity = everything wrong; +Infinity = everything right. */
 type AnswerPolicy = Record<string, number>;
 
-/** The lane's policy, CALIBRATED against the real engine. Two engine facts
- *  bound what any deterministic answer script can place (both recorded as
- *  reality deviations in the lane's docs):
- *    1. the serving pool for a grade-7 learner only holds items around the
- *       enrolled band (observed b ∈ [0.65, 2.05] ≈ grades 5–8), and the
- *       per-subject SGD estimate is seeded at 0 — a grade-3 ability is not
- *       reachable evidence, only "below grade" is;
- *    2. item selection uses a per-session EXPOSURE SEED minted per run
- *       (GL-A5-2 randomesque pick), so the served sequence — and with it a
- *       fixed answer script's exact θ — varies between runs.
- *  Therefore: reading/writing/science answer everything wrong (θ lands in
- *  ≈[−0.5, −0.2] → band 3 or 4, always below grade); MATH is steered
- *  adaptively against the engine's own SGD replay (sidecar
- *  /baseline-sgd-theta) toward the grade-5 ladder point θ=0.55, which holds
- *  band 5 across serve orders; the rest answer everything right. */
+/** Grade 5 has authored inventory for both the below-grade lesson and its
+ *  approved one-band raise. The exposure seed varies the item sequence, so
+ *  reading/science stay all-wrong while math/writing are steered with the
+ *  engine's SGD replay toward theta 0.55 (at grade under policy 1).
+ *  This exercises the loop without inventing qualified grade-6 inventory. */
 const LANE_POLICY: AnswerPolicy = {
   reading: Number.NEGATIVE_INFINITY,
   science: Number.NEGATIVE_INFINITY,
@@ -209,10 +194,9 @@ const STEERED_TARGET_THETA: Record<string, number> = {
   math: targetB(5) - 0.01, // the authored grade-5 ladder point (0.55)
   // Sage's subject is the UMBRELLA "Reading & Writing": the planner binds it
   // at the LOWER of the reading and writing bands (BX02 item 8, pedagogy
-  // resolveGradeTargets). Writing is steered to band 5 so the umbrella band
+  // resolveGradeTargets). Writing is steered above reading so the umbrella band
   // IS the reading band and the reading raise (steps 6-8) moves what Sage
-  // serves; an all-wrong writing script pinned Sage at writing's band 3
-  // under a reading placement of 4 (run of 2026-10-25).
+  // serves and the parent-approved reading raise moves the served band.
   writing: targetB(5) - 0.01,
 };
 
@@ -241,7 +225,9 @@ async function runSteeredBaseline(
     const steerTarget = STEERED_TARGET_THETA[known!.subject];
     let correct: boolean;
     if (supported) {
-      correct = true;
+      // Supported success can raise the approved instructional frontier.
+      // Do not fabricate grade-level success for this below-grade learner.
+      correct = known!.irtB <= (steerTarget ?? policy[known!.subject] ?? Number.POSITIVE_INFINITY);
     } else if (steerTarget !== undefined) {
       // Greedy steering with the engine's own estimator: answer whichever
       // way lands the subject's SGD θ closer to the target band point.
@@ -375,9 +361,8 @@ test.describe("the learning loop — real services, one family", () => {
       aiStub: true,
       extraEnv: {
         E2E_BANK: "v2",
-        // BX02 item 7: the enrollment-relative ladder policy SERVES, so a
-        // grade-7 learner can be placed (and taught) at grade 3.
-        AIVO_DELIVERY_POLICY: "2",
+        // Match the approved Discovery profile; policy 2 is shadow-only.
+        AIVO_DELIVERY_POLICY: "1",
         // BX03: generation on, authored templates still preferred when bound;
         // the launcher's local ai-svc double (model "aivo-educore") serves
         // any generated cell. No hosted model is reachable from this stack.
@@ -391,11 +376,11 @@ test.describe("the learning loop — real services, one family", () => {
   });
 
   // ── 1 ──────────────────────────────────────────────────────────────────────
-  test("a parent provisions a grade-7 learner", async ({ page }) => {
+  test("a parent provisions a grade-5 learner", async ({ page }) => {
     test.setTimeout(120_000);
     const tenantId = await seedTenant(stack, "learning-loop-e2e");
     const parent = await seedUser(stack, tenantId, "PARENT", "Loop Parent");
-    const learnerId = await seedLearner(stack, tenantId, parent.id, "Loop Learner", "7");
+    const learnerId = await seedLearner(stack, tenantId, parent.id, "Loop Learner", "5");
     await seedPremiumPlan(stack, learnerId, tenantId, parent.id);
     const parentToken = await stack.signJwt({ sub: parent.id, role: "PARENT", tenantId, email: parent.email });
     fam = { tenantId, parent, parentToken, learnerId };
@@ -439,9 +424,9 @@ test.describe("the learning loop — real services, one family", () => {
       `SELECT grade_level FROM learners WHERE id = $1`,
       [learnerId],
     );
-    expect(learnerRows[0].grade_level).toBe("7");
+    expect(learnerRows[0].grade_level).toBe("5");
 
-    await snap(page, "01-provision", "A parent provisions a grade-7 learner", {
+    await snap(page, "01-provision", "A parent provisions a grade-5 learner", {
       tenantId,
       learnerId,
       gradeLevel: learnerRows[0].grade_level,
@@ -450,7 +435,7 @@ test.describe("the learning loop — real services, one family", () => {
   });
 
   // ── 2 ──────────────────────────────────────────────────────────────────────
-  test("baseline places reading below grade (3-4), math 5, science below grade", async ({ page }) => {
+  test("baseline places reading below grade, math at grade, science below grade", async ({ page }) => {
     test.setTimeout(240_000);
     const keys = await bankItems();
     const run = await runSteeredBaseline(fam.learnerId, fam.parentToken, keys);
@@ -480,23 +465,19 @@ test.describe("the learning loop — real services, one family", () => {
     const science = placementOf(view, "science");
     const coding = placementOf(view, "coding");
 
-    expect(view.gradeBand).toBe("7");
+    expect(view.gradeBand).toBe("5");
     expect(reading.status, JSON.stringify(reading)).toBe("placed");
-    // REALITY (recorded deviation from the brief's exact "reading 3"): the
-    // serving pool for a grade-7 learner holds no items below ≈grade 5 and
-    // the per-session exposure seed varies the served sequence, so an
-    // all-wrong reading script lands the measured below-grade band at 3 OR 4
-    // — never deterministically 3. The lane pins the window and the ordering
-    // (reading strictly below math, math exactly 5 via estimator steering).
+    // The operational policy is enrollment-relative. Keep the below-grade
+    // promise without activating the unapproved ladder-policy cutover.
     readingBand = String(reading.deliveryBand);
-    expect(bandNum(readingBand), `reading placed at ${JSON.stringify(reading)}`).toBeGreaterThanOrEqual(3);
-    expect(bandNum(readingBand), `reading placed at ${JSON.stringify(reading)}`).toBeLessThanOrEqual(4);
+    expect(bandNum(readingBand), `reading placed at ${JSON.stringify(reading)}`).toBeGreaterThanOrEqual(2);
+    expect(bandNum(readingBand), `reading placed at ${JSON.stringify(reading)}`).toBeLessThan(5);
     expect(math.status, JSON.stringify(math)).toBe("placed");
     expect(math.deliveryBand, `math placed at ${JSON.stringify(math)}`).toBe("5");
     expect(bandNum(readingBand)).toBeLessThan(bandNum(String(math.deliveryBand)));
     raisedBand = String(bandNum(readingBand) + 1);
     // The umbrella rule, pinned: Sage serves "Reading & Writing" at the LOWER
-    // of the two measured bands, so writing (steered to 5) must sit at or
+    // of the two measured bands, so writing must sit at or
     // above reading for the reading band to be the band Sage serves and the
     // reading raise to move it.
     const writing = placementOf(view, "writing");
@@ -511,13 +492,13 @@ test.describe("the learning loop — real services, one family", () => {
     // lane holds is: science measured, below grade.
     expect(science.status, JSON.stringify(science)).toBe("placed");
     expect(science.itemsSeen).toBeGreaterThanOrEqual(4);
-    expect(Number(science.deliveryBand === "K" ? 0 : science.deliveryBand)).toBeLessThan(7);
+    expect(Number(science.deliveryBand === "K" ? 0 : science.deliveryBand)).toBeLessThan(5);
 
     // Coding has NO items in the v2 bank: honestly not measured — the Pixel
     // placement probe's precondition (asserted again in step 10).
     expect(coding.status, JSON.stringify(coding)).toBe("not_measured");
 
-    await snap(page, "02-baseline-placements", "Baseline placements (grade-7 learner, v2 bank, delivery-policy/2)", view);
+    await snap(page, "02-baseline-placements", "Baseline placements (grade-5 learner, v2 bank, delivery-policy/1)", view);
   });
 
   // ── 3 ──────────────────────────────────────────────────────────────────────
@@ -548,22 +529,14 @@ test.describe("the learning loop — real services, one family", () => {
     sageSessionId = prepare.json.sessionId as string;
 
     const plan = await latestPlan();
-    // The plan keeps the grade-7 goal and serves at the measured below-grade
+    // The plan keeps the grade-5 goal and serves at the measured below-grade
     // band (the instruction contract's operational delivery band).
-    expect(String(plan.target.targetGrade ?? plan.target.grade ?? "")).toBe("7");
+    expect(String(plan.target.targetGrade ?? plan.target.grade ?? "")).toBe("5");
     expect(String(plan.deliveryLevel ?? ""), JSON.stringify({ contractDelivery: plan.deliveryLevel, readingDemand: plan.reading_demand })).toBe(readingBand);
-    // REALITY (recorded): the access plan's reading demand is the subject's
-    // delivery band floored by the approved revision's readingAccessLevel
-    // (the reading placement's independent level), which the finalizer
-    // derives under the LEGACY v1 band projection (here grade 5: v1 caps a
-    // grade-7 learner 2 bands below), not the served delivery-policy/2 band 3
-    // the contract binds. Since D7 the baseline's global language band
-    // (baselineLanguageLevel) no longer overrides the subject band. The lane
-    // pins the operational band exactly and holds the reading demand to
-    // "below the enrolled grade" — the cross-policy accessProfile seam is a
-    // finding, not something to paper over with a looser serve.
+    // Reading demand also honors the approved revision's reading access
+    // level; it must remain below enrollment, not erase the measured gap.
     const demand = plan.reading_demand === "K" ? 0 : Number.parseInt(String(plan.reading_demand), 10);
-    expect(demand, `reading_demand=${plan.reading_demand}`).toBeLessThan(7);
+    expect(demand, `reading_demand=${plan.reading_demand}`).toBeLessThan(5);
 
     // The label is honest: a bound serve claims the objective (target/bridge);
     // an unbound serve says practice and claims no standard. Assert what the
@@ -585,10 +558,10 @@ test.describe("the learning loop — real services, one family", () => {
       const span = String(state.lessonGradeBand);
       const lo = span.split("-")[0];
       const loNum = lo === "K" ? 0 : Number.parseInt(lo, 10);
-      expect(loNum, `served band ${span} starts at or below the enrolled grade`).toBeLessThanOrEqual(7);
+      expect(loNum, `served band ${span} starts at or below the enrolled grade`).toBeLessThanOrEqual(5);
     }
 
-    await snap(page, "04-sage-bound-lesson", "Sage serves a below-grade bound lesson (measured band, grade-7 goal)", {
+    await snap(page, "04-sage-bound-lesson", "Sage serves a below-grade bound lesson (measured band, grade-5 goal)", {
       status: prepare.json.status,
       sessionId: sageSessionId,
       lessonGoal: goal,
@@ -799,7 +772,7 @@ test.describe("the learning loop — real services, one family", () => {
     expect(["ready", "resume"]).toContain(prepare.json.status);
 
     const plan = await latestPlan();
-    expect(String(plan.target.targetGrade ?? plan.target.grade ?? "")).toBe("7");
+    expect(String(plan.target.targetGrade ?? plan.target.grade ?? "")).toBe("5");
     expect(String(plan.deliveryLevel ?? ""), JSON.stringify({ contractDelivery: plan.deliveryLevel, readingDemand: plan.reading_demand })).toBe(raisedBand);
 
     await snap(page, "08-next-lesson-raised-band", "The next Sage lesson serves one band higher", {
@@ -819,15 +792,15 @@ test.describe("the learning loop — real services, one family", () => {
     expect(res.status, JSON.stringify(res.json).slice(0, 500)).toBe(200);
     const reading = res.json.subjects?.reading;
     expect(reading, JSON.stringify(res.json.subjects ? Object.keys(res.json.subjects) : res.json)).toBeTruthy();
-    expect(reading.gradeBand).toBe("7");
+    expect(reading.gradeBand).toBe("5");
     expect(reading.deliveryLevel).toBe(raisedBand);
-    expect(reading.gapBands).toBe(7 - bandNum(raisedBand));
+    expect(reading.gapBands).toBe(5 - bandNum(raisedBand));
     expect(reading.caughtUp).toBe(false);
     expect(typeof reading.skillsToGrade).toBe("number");
     // The three completions left real graph-skill evidence on the path.
     expect(reading.distinctSkills).toBeGreaterThanOrEqual(3);
 
-    await snap(page, "09-progress-path", "Progress to grade level shows the move (reading raised, target 7)", res.json);
+    await snap(page, "09-progress-path", "Progress to grade level shows the move (reading raised, target 5)", res.json);
   });
 
   // ── 10 ─────────────────────────────────────────────────────────────────────

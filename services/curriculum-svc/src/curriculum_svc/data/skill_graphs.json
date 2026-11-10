@@ -4713,6 +4713,323 @@
       "source": "NCAS — K12-2 Wave 2 — authored against data/k12-universe/art.json; ai_drafted, reviewer null (seed k12w2-art-k-8, original id aivo.art.K.sort-light-dark)"
     },
     {
+      "id": "aivo.art.prek.choose-start-making",
+      "subject": "art",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Choose and start making",
+      "summary": "I can choose between two materials and start making something with my choice.",
+      "prerequisites": [],
+      "source": "NCAS — K12-5 PreK repair — authored against data/k12-universe/art.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-art, original id aivo.art.prek.choose-start-making)"
+    },
+    {
+      "id": "aivo.art.prek.make-varied-marks",
+      "subject": "art",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Make dots, lines and zigzags",
+      "summary": "I can make dots, straight lines and zigzag marks on big paper.",
+      "prerequisites": [
+        "aivo.art.prek.mark-with-tools"
+      ],
+      "source": "NCAS — K12-5 PreK repair — authored against data/k12-universe/art.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-art, original id aivo.art.prek.make-varied-marks)"
+    },
+    {
+      "id": "aivo.art.prek.mark-with-tools",
+      "subject": "art",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Make marks with three tools",
+      "summary": "I can make marks on big paper with a crayon, a marker and a chunky brush.",
+      "prerequisites": [],
+      "source": "NCAS — K12-5 PreK repair — authored against data/k12-universe/art.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-art, original id aivo.art.prek.mark-with-tools)"
+    },
+    {
+      "id": "aivo.art.prek.match-basic-shapes",
+      "subject": "art",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Match shapes to outlines",
+      "summary": "I can put the circle, square and triangle cutouts on their matching outlines.",
+      "prerequisites": [],
+      "source": "NCAS — K12-5 PreK repair — authored against data/k12-universe/art.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-art, original id aivo.art.prek.match-basic-shapes)"
+    },
+    {
+      "id": "aivo.art.prek.match-color-objects",
+      "subject": "art",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Match things of the same color",
+      "summary": "I can put red things in the red circle and blue things in the blue circle.",
+      "prerequisites": [
+        "aivo.art.prek.point-named-color"
+      ],
+      "source": "NCAS — K12-5 PreK repair — authored against data/k12-universe/art.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-art, original id aivo.art.prek.match-color-objects)"
+    },
+    {
+      "id": "aivo.art.prek.point-named-color",
+      "subject": "art",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Point to the color I hear",
+      "summary": "I can point to red, blue or yellow when someone says the color.",
+      "prerequisites": [],
+      "source": "NCAS — K12-5 PreK repair — authored against data/k12-universe/art.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-art, original id aivo.art.prek.point-named-color)"
+    },
+    {
+      "id": "aivo.art.prek.share-finished-work",
+      "subject": "art",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Show my finished work",
+      "summary": "I can hold up my finished piece or put it on the share shelf.",
+      "prerequisites": [
+        "aivo.art.prek.stay-with-piece"
+      ],
+      "source": "NCAS — K12-5 PreK repair — authored against data/k12-universe/art.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-art, original id aivo.art.prek.share-finished-work)"
+    },
+    {
+      "id": "aivo.art.prek.sort-rough-smooth",
+      "subject": "art",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Sort rough and smooth",
+      "summary": "I can feel texture cards and sort them into rough and smooth trays.",
+      "prerequisites": [],
+      "source": "NCAS — K12-5 PreK repair — authored against data/k12-universe/art.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-art, original id aivo.art.prek.sort-rough-smooth)"
+    },
+    {
+      "id": "aivo.art.prek.spread-chosen-color",
+      "subject": "art",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Paint with the color I pick",
+      "summary": "I can pick one paint color and spread it across my paper.",
+      "prerequisites": [
+        "aivo.art.prek.mark-with-tools",
+        "aivo.art.prek.point-named-color"
+      ],
+      "source": "NCAS — K12-5 PreK repair — authored against data/k12-universe/art.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-art, original id aivo.art.prek.spread-chosen-color)"
+    },
+    {
+      "id": "aivo.art.prek.squeeze-roll-dough",
+      "subject": "art",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Squeeze and roll dough",
+      "summary": "I can squeeze, pat and roll dough into balls and snakes.",
+      "prerequisites": [],
+      "source": "NCAS — K12-5 PreK repair — authored against data/k12-universe/art.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-art, original id aivo.art.prek.squeeze-roll-dough)"
+    },
+    {
+      "id": "aivo.art.prek.stay-with-piece",
+      "subject": "art",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Keep working on my piece",
+      "summary": "I can keep working on one piece for several minutes before I start something new.",
+      "prerequisites": [
+        "aivo.art.prek.choose-start-making"
+      ],
+      "source": "NCAS — K12-5 PreK repair — authored against data/k12-universe/art.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-art, original id aivo.art.prek.stay-with-piece)"
+    },
+    {
+      "id": "aivo.art.prek.tear-stick-paper",
+      "subject": "art",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Tear paper and stick it",
+      "summary": "I can tear or snip paper and press the pieces onto sticky paper.",
+      "prerequisites": [
+        "aivo.art.prek.mark-with-tools"
+      ],
+      "source": "NCAS — K12-5 PreK repair — authored against data/k12-universe/art.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-art, original id aivo.art.prek.tear-stick-paper)"
+    },
+    {
+      "id": "aivo.coding.prek.activate-cause-effect-toy",
+      "subject": "coding",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Make the toy go",
+      "summary": "I can press the button or switch on purpose to make a toy light up, move or sing.",
+      "prerequisites": [],
+      "source": "CSTA — K12-5 PreK repair — authored against data/k12-universe/coding.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-coding, original id aivo.coding.prek.activate-cause-effect-toy)"
+    },
+    {
+      "id": "aivo.coding.prek.copy-action-pattern",
+      "subject": "coding",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Copy two actions in order",
+      "summary": "I can copy 'tap the drum, then shake the bell' in the same order.",
+      "prerequisites": [],
+      "source": "CSTA — K12-5 PreK repair — authored against data/k12-universe/coding.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-coding, original id aivo.coding.prek.copy-action-pattern)"
+    },
+    {
+      "id": "aivo.coding.prek.find-the-go-part",
+      "subject": "coding",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Find the part that makes it go",
+      "summary": "I can point to the button, switch or screen that makes a toy go.",
+      "prerequisites": [
+        "aivo.coding.prek.activate-cause-effect-toy"
+      ],
+      "source": "CSTA — K12-5 PreK repair — authored against data/k12-universe/coding.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-coding, original id aivo.coding.prek.find-the-go-part)"
+    },
+    {
+      "id": "aivo.coding.prek.follow-two-step-cards",
+      "subject": "coding",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Follow two picture cards",
+      "summary": "I can do what two picture cards show, in order, like get the cup then pour.",
+      "prerequisites": [
+        "aivo.coding.prek.copy-action-pattern"
+      ],
+      "source": "CSTA — K12-5 PreK repair — authored against data/k12-universe/coding.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-coding, original id aivo.coding.prek.follow-two-step-cards)"
+    },
+    {
+      "id": "aivo.coding.prek.handle-device-gently",
+      "subject": "coding",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Carry the tablet gently",
+      "summary": "I can carry the tablet with two hands and put it back in its spot.",
+      "prerequisites": [],
+      "source": "CSTA — K12-5 PreK repair — authored against data/k12-universe/coding.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-coding, original id aivo.coding.prek.handle-device-gently)"
+    },
+    {
+      "id": "aivo.coding.prek.match-device-to-use",
+      "subject": "coding",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Match the device to what it does",
+      "summary": "I can match a phone to talking to someone and a camera to taking a picture.",
+      "prerequisites": [
+        "aivo.coding.prek.find-the-go-part"
+      ],
+      "source": "CSTA — K12-5 PreK repair — authored against data/k12-universe/coding.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-coding, original id aivo.coding.prek.match-device-to-use)"
+    },
+    {
+      "id": "aivo.coding.prek.match-identical-pairs",
+      "subject": "coding",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Match the pairs",
+      "summary": "I can match things that are the same into pairs.",
+      "prerequisites": [],
+      "source": "CSTA — K12-5 PreK repair — authored against data/k12-universe/coding.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-coding, original id aivo.coding.prek.match-identical-pairs)"
+    },
+    {
+      "id": "aivo.coding.prek.order-routine-cards",
+      "subject": "coding",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Put a routine in order",
+      "summary": "I can put three hand-washing pictures in first-next-last order.",
+      "prerequisites": [
+        "aivo.coding.prek.follow-two-step-cards"
+      ],
+      "source": "CSTA — K12-5 PreK repair — authored against data/k12-universe/coding.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-coding, original id aivo.coding.prek.order-routine-cards)"
+    },
+    {
+      "id": "aivo.coding.prek.point-to-more",
+      "subject": "coding",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Point to the group with more",
+      "summary": "I can point to the group that has more when two groups are very different.",
+      "prerequisites": [
+        "aivo.coding.prek.sort-by-one-feature"
+      ],
+      "source": "CSTA — K12-5 PreK repair — authored against data/k12-universe/coding.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-coding, original id aivo.coding.prek.point-to-more)"
+    },
+    {
+      "id": "aivo.coding.prek.sort-by-one-feature",
+      "subject": "coding",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Sort into two bins",
+      "summary": "I can sort things into two bins by colour or size, putting every one in a bin.",
+      "prerequisites": [
+        "aivo.coding.prek.match-identical-pairs"
+      ],
+      "source": "CSTA — K12-5 PreK repair — authored against data/k12-universe/coding.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-coding, original id aivo.coding.prek.sort-by-one-feature)"
+    },
+    {
+      "id": "aivo.coding.prek.take-device-turns",
+      "subject": "coding",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Give the tablet when my turn ends",
+      "summary": "I can hand over or set down the tablet when the timer or card says my turn is over.",
+      "prerequisites": [
+        "aivo.coding.prek.handle-device-gently"
+      ],
+      "source": "CSTA — K12-5 PreK repair — authored against data/k12-universe/coding.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-coding, original id aivo.coding.prek.take-device-turns)"
+    },
+    {
+      "id": "aivo.coding.prek.tap-screen-on-purpose",
+      "subject": "coding",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Tap the screen and see what changes",
+      "summary": "I can tap or swipe a tablet on purpose and look for what changes.",
+      "prerequisites": [
+        "aivo.coding.prek.activate-cause-effect-toy"
+      ],
+      "source": "CSTA — K12-5 PreK repair — authored against data/k12-universe/coding.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-coding, original id aivo.coding.prek.tap-screen-on-purpose)"
+    },
+    {
       "id": "aivo.engineering.1.fold-standing-paper",
       "subject": "engineering",
       "gradeBand": "1",
@@ -6036,6 +6353,127 @@
         "aivo.engineering.k.copy-structure-model"
       ],
       "source": "NGSS-Engineering — K12-2 Wave 2 — authored against data/k12-universe/engineering.json; ai_drafted, reviewer null (seed k12w2-engineering-k-8, original id aivo.engineering.k.pick-steady-base)"
+    },
+    {
+      "id": "aivo.engineering.prek.choose-material-fix",
+      "subject": "engineering",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Pick a piece to close the gap",
+      "summary": "I can pick one of three pieces and use it to close a gap in a block road.",
+      "prerequisites": [
+        "aivo.engineering.prek.spot-the-gap"
+      ],
+      "source": "NGSS-Engineering — K12-5 PreK repair — authored against data/k12-universe/engineering.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-engineering, original id aivo.engineering.prek.choose-material-fix)"
+    },
+    {
+      "id": "aivo.engineering.prek.imitate-modeled-fix",
+      "subject": "engineering",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Copy the fix I was shown",
+      "summary": "I can do the same fix after I watch someone fix a matching toy.",
+      "prerequisites": [
+        "aivo.engineering.prek.point-to-problem"
+      ],
+      "source": "NGSS-Engineering — K12-5 PreK repair — authored against data/k12-universe/engineering.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-engineering, original id aivo.engineering.prek.imitate-modeled-fix)"
+    },
+    {
+      "id": "aivo.engineering.prek.make-block-bridge",
+      "subject": "engineering",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Build a bridge",
+      "summary": "I can lay a flat block across two supports so a toy can go under it.",
+      "prerequisites": [
+        "aivo.engineering.prek.stack-five-tower"
+      ],
+      "source": "NGSS-Engineering — K12-5 PreK repair — authored against data/k12-universe/engineering.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-engineering, original id aivo.engineering.prek.make-block-bridge)"
+    },
+    {
+      "id": "aivo.engineering.prek.point-to-problem",
+      "subject": "engineering",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Show what needs fixing",
+      "summary": "I can point to the broken or stuck part of a toy or block build.",
+      "prerequisites": [
+        "aivo.engineering.prek.spot-the-gap"
+      ],
+      "source": "NGSS-Engineering — K12-5 PreK repair — authored against data/k12-universe/engineering.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-engineering, original id aivo.engineering.prek.point-to-problem)"
+    },
+    {
+      "id": "aivo.engineering.prek.rebuild-wider-base",
+      "subject": "engineering",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Make the bottom wider",
+      "summary": "I can rebuild a fallen tower so the bottom is wider than the top.",
+      "prerequisites": [
+        "aivo.engineering.prek.stack-five-tower"
+      ],
+      "source": "NGSS-Engineering — K12-5 PreK repair — authored against data/k12-universe/engineering.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-engineering, original id aivo.engineering.prek.rebuild-wider-base)"
+    },
+    {
+      "id": "aivo.engineering.prek.signal-a-need",
+      "subject": "engineering",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Ask for more blocks or help",
+      "summary": "I can ask for more blocks or for help with a gesture, a picture or my device.",
+      "prerequisites": [],
+      "source": "NGSS-Engineering — K12-5 PreK repair — authored against data/k12-universe/engineering.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-engineering, original id aivo.engineering.prek.signal-a-need)"
+    },
+    {
+      "id": "aivo.engineering.prek.spot-the-gap",
+      "subject": "engineering",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Find the missing piece",
+      "summary": "I can point to where a piece is missing in a toy road or train track.",
+      "prerequisites": [],
+      "source": "NGSS-Engineering — K12-5 PreK repair — authored against data/k12-universe/engineering.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-engineering, original id aivo.engineering.prek.spot-the-gap)"
+    },
+    {
+      "id": "aivo.engineering.prek.stack-five-tower",
+      "subject": "engineering",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Build a tower of five",
+      "summary": "I can stack five blocks into a tower that stands by itself.",
+      "prerequisites": [],
+      "source": "NGSS-Engineering — K12-5 PreK repair — authored against data/k12-universe/engineering.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-engineering, original id aivo.engineering.prek.stack-five-tower)"
+    },
+    {
+      "id": "aivo.engineering.prek.try-another-way",
+      "subject": "engineering",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Try another way",
+      "summary": "I can try a different way, like turning or flipping the piece, when my first fix does not work.",
+      "prerequisites": [
+        "aivo.engineering.prek.choose-material-fix",
+        "aivo.engineering.prek.imitate-modeled-fix"
+      ],
+      "source": "NGSS-Engineering — K12-5 PreK repair — authored against data/k12-universe/engineering.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-engineering, original id aivo.engineering.prek.try-another-way)"
     },
     {
       "id": "aivo.executive-function.1.collect-three-items",
@@ -8681,6 +9119,196 @@
         "aivo.executive-function.k.check-whats-next"
       ],
       "source": "CEC-LS — K12-2 Wave 2 — authored against data/k12-universe/executive-function.json; ai_drafted, reviewer null (seed k12w2-executive-function-k-8, original id aivo.executive-function.K.work-until-timer-ends)"
+    },
+    {
+      "id": "aivo.executive-function.prek.accept-changed-card",
+      "subject": "executive-function",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Move on when the plan changes",
+      "summary": "I can move to the new activity when a schedule card changes, with a warning and help.",
+      "prerequisites": [
+        "aivo.executive-function.prek.point-to-now",
+        "aivo.executive-function.prek.pretend-new-use"
+      ],
+      "source": "CEC-LS — K12-5 PreK repair — authored against data/k12-universe/executive-function.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-executive-function, original id aivo.executive-function.prek.accept-changed-card)"
+    },
+    {
+      "id": "aivo.executive-function.prek.choice-board-pick",
+      "subject": "executive-function",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Pick my next activity",
+      "summary": "I can pick my next play activity by putting its photo on the choice board.",
+      "prerequisites": [],
+      "source": "CEC-LS — K12-5 PreK repair — authored against data/k12-universe/executive-function.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-executive-function, original id aivo.executive-function.prek.choice-board-pick)"
+    },
+    {
+      "id": "aivo.executive-function.prek.find-hidden-object",
+      "subject": "executive-function",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Find the hidden toy",
+      "summary": "I can find the toy under one of two cups after I watch it being hidden.",
+      "prerequisites": [
+        "aivo.executive-function.prek.follow-one-step"
+      ],
+      "source": "CEC-LS — K12-5 PreK repair — authored against data/k12-universe/executive-function.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-executive-function, original id aivo.executive-function.prek.find-hidden-object)"
+    },
+    {
+      "id": "aivo.executive-function.prek.first-next-play-cards",
+      "subject": "executive-function",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Show first and next",
+      "summary": "I can put two picture cards in first-next order before I play.",
+      "prerequisites": [
+        "aivo.executive-function.prek.follow-one-step"
+      ],
+      "source": "CEC-LS — K12-5 PreK repair — authored against data/k12-universe/executive-function.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-executive-function, original id aivo.executive-function.prek.first-next-play-cards)"
+    },
+    {
+      "id": "aivo.executive-function.prek.first-then-start",
+      "subject": "executive-function",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Start after the first-then board",
+      "summary": "I can start the shown activity after an adult shows me the first-then board.",
+      "prerequisites": [
+        "aivo.executive-function.prek.first-next-play-cards"
+      ],
+      "source": "CEC-LS — K12-5 PreK repair — authored against data/k12-universe/executive-function.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-executive-function, original id aivo.executive-function.prek.first-then-start)"
+    },
+    {
+      "id": "aivo.executive-function.prek.follow-one-step",
+      "subject": "executive-function",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Do one thing I am shown",
+      "summary": "I can carry out one direction given with a gesture or picture, like put the ball in the bin.",
+      "prerequisites": [],
+      "source": "CEC-LS — K12-5 PreK repair — authored against data/k12-universe/executive-function.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-executive-function, original id aivo.executive-function.prek.follow-one-step)"
+    },
+    {
+      "id": "aivo.executive-function.prek.follow-transition-cue",
+      "subject": "executive-function",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Move to the next area with my cue",
+      "summary": "I can go to the next activity area when I am handed its object or picture.",
+      "prerequisites": [
+        "aivo.executive-function.prek.choice-board-pick"
+      ],
+      "source": "CEC-LS — K12-5 PreK repair — authored against data/k12-universe/executive-function.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-executive-function, original id aivo.executive-function.prek.follow-transition-cue)"
+    },
+    {
+      "id": "aivo.executive-function.prek.match-spot-cleanup",
+      "subject": "executive-function",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Put it back in its picture spot",
+      "summary": "I can put materials back in the spot with their picture at cleanup.",
+      "prerequisites": [
+        "aivo.executive-function.prek.sort-two-bins"
+      ],
+      "source": "CEC-LS — K12-5 PreK repair — authored against data/k12-universe/executive-function.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-executive-function, original id aivo.executive-function.prek.match-spot-cleanup)"
+    },
+    {
+      "id": "aivo.executive-function.prek.match-to-model",
+      "subject": "executive-function",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Check my work against the picture",
+      "summary": "I can look at the model picture and point to the parts of my work that match.",
+      "prerequisites": [
+        "aivo.executive-function.prek.sort-two-bins"
+      ],
+      "source": "CEC-LS — K12-5 PreK repair — authored against data/k12-universe/executive-function.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-executive-function, original id aivo.executive-function.prek.match-to-model)"
+    },
+    {
+      "id": "aivo.executive-function.prek.point-to-now",
+      "subject": "executive-function",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Show what we are doing now",
+      "summary": "I can point to the picture of what we are doing right now on the daily schedule.",
+      "prerequisites": [
+        "aivo.executive-function.prek.first-next-play-cards"
+      ],
+      "source": "CEC-LS — K12-5 PreK repair — authored against data/k12-universe/executive-function.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-executive-function, original id aivo.executive-function.prek.point-to-now)"
+    },
+    {
+      "id": "aivo.executive-function.prek.pretend-new-use",
+      "subject": "executive-function",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Pretend it is something else",
+      "summary": "I can use a block as a phone in pretend play after I see it done.",
+      "prerequisites": [],
+      "source": "CEC-LS — K12-5 PreK repair — authored against data/k12-universe/executive-function.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-executive-function, original id aivo.executive-function.prek.pretend-new-use)"
+    },
+    {
+      "id": "aivo.executive-function.prek.show-help-card",
+      "subject": "executive-function",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Show I need help",
+      "summary": "I can show my help card, sign or gesture when I am stuck, before I leave the task.",
+      "prerequisites": [],
+      "source": "CEC-LS — K12-5 PreK repair — authored against data/k12-universe/executive-function.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-executive-function, original id aivo.executive-function.prek.show-help-card)"
+    },
+    {
+      "id": "aivo.executive-function.prek.sort-two-bins",
+      "subject": "executive-function",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Sort into two bins",
+      "summary": "I can sort toys into two labeled bins by type.",
+      "prerequisites": [
+        "aivo.executive-function.prek.follow-one-step"
+      ],
+      "source": "CEC-LS — K12-5 PreK repair — authored against data/k12-universe/executive-function.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-executive-function, original id aivo.executive-function.prek.sort-two-bins)"
+    },
+    {
+      "id": "aivo.executive-function.prek.stop-at-timer-end",
+      "subject": "executive-function",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Finish when the timer ends",
+      "summary": "I can end or hand over an activity when the visual timer runs out, after one warning.",
+      "prerequisites": [
+        "aivo.executive-function.prek.follow-transition-cue",
+        "aivo.executive-function.prek.point-to-now"
+      ],
+      "source": "CEC-LS — K12-5 PreK repair — authored against data/k12-universe/executive-function.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-executive-function, original id aivo.executive-function.prek.stop-at-timer-end)"
     },
     {
       "id": "aivo.geography.1.compare-city-farm",
@@ -12012,6 +12640,243 @@
         "aivo.geography.k.sort-land-water"
       ],
       "source": "NCGE — K12-2 Wave 2 — authored against data/k12-universe/geography.json; ai_drafted, reviewer null (seed k12w2-geography-k-8, original id aivo.geography.K.touch-globe-land-water)"
+    },
+    {
+      "id": "aivo.geography.prek.choose-place-activity",
+      "subject": "geography",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Pick where it happens",
+      "summary": "I can pick the picture of the kitchen when someone asks where we cook.",
+      "prerequisites": [
+        "aivo.geography.prek.sort-place-photos"
+      ],
+      "source": "NCGE — K12-5 PreK repair — authored against data/k12-universe/geography.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-geography, original id aivo.geography.prek.choose-place-activity)"
+    },
+    {
+      "id": "aivo.geography.prek.follow-picture-path",
+      "subject": "geography",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Follow the picture path",
+      "summary": "I can follow three pictures, rug to shelf to door, to find a hidden toy.",
+      "prerequisites": [
+        "aivo.geography.prek.go-to-shown-spot",
+        "aivo.geography.prek.match-photo-place"
+      ],
+      "source": "NCGE — K12-5 PreK repair — authored against data/k12-universe/geography.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-geography, original id aivo.geography.prek.follow-picture-path)"
+    },
+    {
+      "id": "aivo.geography.prek.go-to-shown-spot",
+      "subject": "geography",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Go to the spot in the picture",
+      "summary": "I can go to the rug or the door when I see its photo or symbol.",
+      "prerequisites": [],
+      "source": "NCGE — K12-5 PreK repair — authored against data/k12-universe/geography.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-geography, original id aivo.geography.prek.go-to-shown-spot)"
+    },
+    {
+      "id": "aivo.geography.prek.match-helper-workplace",
+      "subject": "geography",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Match helpers to where they work",
+      "summary": "I can match the firefighter to the fire station and the doctor to the clinic.",
+      "prerequisites": [],
+      "source": "NCGE — K12-5 PreK repair — authored against data/k12-universe/geography.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-geography, original id aivo.geography.prek.match-helper-workplace)"
+    },
+    {
+      "id": "aivo.geography.prek.match-photo-place",
+      "subject": "geography",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Carry the photo to its place",
+      "summary": "I can carry a photo of a classroom area to the real area.",
+      "prerequisites": [
+        "aivo.geography.prek.go-to-shown-spot"
+      ],
+      "source": "NCGE — K12-5 PreK repair — authored against data/k12-universe/geography.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-geography, original id aivo.geography.prek.match-photo-place)"
+    },
+    {
+      "id": "aivo.geography.prek.pair-people-places",
+      "subject": "geography",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Match people to where they go",
+      "summary": "I can put a classmate's photo next to the school and a family photo next to home.",
+      "prerequisites": [
+        "aivo.geography.prek.sort-place-photos"
+      ],
+      "source": "NCGE — K12-5 PreK repair — authored against data/k12-universe/geography.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-geography, original id aivo.geography.prek.pair-people-places)"
+    },
+    {
+      "id": "aivo.geography.prek.pick-best-spot",
+      "subject": "geography",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Pick the better spot",
+      "summary": "I can pick the sunny window for a plant instead of the dark cupboard.",
+      "prerequisites": [
+        "aivo.geography.prek.water-class-plant"
+      ],
+      "source": "NCGE — K12-5 PreK repair — authored against data/k12-universe/geography.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-geography, original id aivo.geography.prek.pick-best-spot)"
+    },
+    {
+      "id": "aivo.geography.prek.pick-job-props",
+      "subject": "geography",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Pick the tools for the job",
+      "summary": "I can pick the toy stethoscope for the doctor and the hose for the firefighter.",
+      "prerequisites": [
+        "aivo.geography.prek.match-helper-workplace"
+      ],
+      "source": "NCGE — K12-5 PreK repair — authored against data/k12-universe/geography.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-geography, original id aivo.geography.prek.pick-job-props)"
+    },
+    {
+      "id": "aivo.geography.prek.pick-weather-gear",
+      "subject": "geography",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Pick what to wear for the weather",
+      "summary": "I can pick the umbrella, sun hat or coat card that matches the weather outside.",
+      "prerequisites": [
+        "aivo.geography.prek.show-todays-weather"
+      ],
+      "source": "NCGE — K12-5 PreK repair — authored against data/k12-universe/geography.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-geography, original id aivo.geography.prek.pick-weather-gear)"
+    },
+    {
+      "id": "aivo.geography.prek.place-animal-habitat",
+      "subject": "geography",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Put animals where they live",
+      "summary": "I can put the fish on the water, the bird in the tree and the cow on the grass.",
+      "prerequisites": [],
+      "source": "NCGE — K12-5 PreK repair — authored against data/k12-universe/geography.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-geography, original id aivo.geography.prek.place-animal-habitat)"
+    },
+    {
+      "id": "aivo.geography.prek.place-object-position",
+      "subject": "geography",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Put the toy on, under or in",
+      "summary": "I can put a toy on, under or in a container when I hear the word with a gesture or picture.",
+      "prerequisites": [],
+      "source": "NCGE — K12-5 PreK repair — authored against data/k12-universe/geography.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-geography, original id aivo.geography.prek.place-object-position)"
+    },
+    {
+      "id": "aivo.geography.prek.show-story-places",
+      "subject": "geography",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Show where the story happened",
+      "summary": "I can put pictures of story events on the scene board where they happened.",
+      "prerequisites": [
+        "aivo.geography.prek.sort-place-photos"
+      ],
+      "source": "NCGE — K12-5 PreK repair — authored against data/k12-universe/geography.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-geography, original id aivo.geography.prek.show-story-places)"
+    },
+    {
+      "id": "aivo.geography.prek.show-todays-weather",
+      "subject": "geography",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Show today's weather",
+      "summary": "I can choose the card that shows today's weather after I look outside.",
+      "prerequisites": [],
+      "source": "NCGE — K12-5 PreK repair — authored against data/k12-universe/geography.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-geography, original id aivo.geography.prek.show-todays-weather)"
+    },
+    {
+      "id": "aivo.geography.prek.sort-place-photos",
+      "subject": "geography",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Sort home, school and park",
+      "summary": "I can sort photos of home, school and the park into the right groups.",
+      "prerequisites": [
+        "aivo.geography.prek.touch-room-features"
+      ],
+      "source": "NCGE — K12-5 PreK repair — authored against data/k12-universe/geography.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-geography, original id aivo.geography.prek.sort-place-photos)"
+    },
+    {
+      "id": "aivo.geography.prek.sort-trash-recycle",
+      "subject": "geography",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Sort trash and recycling",
+      "summary": "I can put clean trash and recyclables into the right bins using the picture labels.",
+      "prerequisites": [],
+      "source": "NCGE — K12-5 PreK repair — authored against data/k12-universe/geography.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-geography, original id aivo.geography.prek.sort-trash-recycle)"
+    },
+    {
+      "id": "aivo.geography.prek.sort-weather-pictures",
+      "subject": "geography",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Sort sunny and rainy",
+      "summary": "I can sort pictures of sunny days and rainy days into two groups.",
+      "prerequisites": [
+        "aivo.geography.prek.show-todays-weather"
+      ],
+      "source": "NCGE — K12-5 PreK repair — authored against data/k12-universe/geography.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-geography, original id aivo.geography.prek.sort-weather-pictures)"
+    },
+    {
+      "id": "aivo.geography.prek.touch-room-features",
+      "subject": "geography",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Touch the door and the window",
+      "summary": "I can point to or touch the door, the window and other parts of the room when they are named.",
+      "prerequisites": [],
+      "source": "NCGE — K12-5 PreK repair — authored against data/k12-universe/geography.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-geography, original id aivo.geography.prek.touch-room-features)"
+    },
+    {
+      "id": "aivo.geography.prek.water-class-plant",
+      "subject": "geography",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Water the class plant",
+      "summary": "I can water the plant at the soil when I see its care card.",
+      "prerequisites": [],
+      "source": "NCGE — K12-5 PreK repair — authored against data/k12-universe/geography.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-geography, original id aivo.geography.prek.water-class-plant)"
     },
     {
       "id": "aivo.life.1.ask-before-tapping",
@@ -16066,6 +16931,180 @@
       "source": "CEC-LS — K12-2 Wave 2 — authored against data/k12-universe/life.json; ai_drafted, reviewer null (seed k12w2-life-k-8, original id aivo.life.K.wash-dry-hands-routine)"
     },
     {
+      "id": "aivo.life.prek.arms-through-sleeves",
+      "subject": "life",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Push my arms through the sleeves",
+      "summary": "I can push my arms through my sleeves and my feet into my shoes while a grown-up holds them steady.",
+      "prerequisites": [
+        "aivo.life.prek.remove-shoes-socks"
+      ],
+      "source": "CEC-LS — K12-5 PreK repair — authored against data/k12-universe/life.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-life, original id aivo.life.prek.arms-through-sleeves)"
+    },
+    {
+      "id": "aivo.life.prek.choose-between-two",
+      "subject": "life",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Choose one of two",
+      "summary": "I can choose one of two things by pointing, reaching or looking.",
+      "prerequisites": [],
+      "source": "CEC-LS — K12-5 PreK repair — authored against data/k12-universe/life.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-life, original id aivo.life.prek.choose-between-two)"
+    },
+    {
+      "id": "aivo.life.prek.drink-open-cup",
+      "subject": "life",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Drink from an open cup",
+      "summary": "I can drink from an open cup with two hands with only small spills.",
+      "prerequisites": [],
+      "source": "CEC-LS — K12-5 PreK repair — authored against data/k12-universe/life.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-life, original id aivo.life.prek.drink-open-cup)"
+    },
+    {
+      "id": "aivo.life.prek.first-then-board",
+      "subject": "life",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Finish first, then start the next",
+      "summary": "I can finish the first pictured activity and then start the second.",
+      "prerequisites": [],
+      "source": "CEC-LS — K12-5 PreK repair — authored against data/k12-universe/life.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-life, original id aivo.life.prek.first-then-board)"
+    },
+    {
+      "id": "aivo.life.prek.order-two-pictures",
+      "subject": "life",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Put wash and dry in order",
+      "summary": "I can put two photos of a routine, like wash then dry, in the order it happens.",
+      "prerequisites": [
+        "aivo.life.prek.first-then-board"
+      ],
+      "source": "CEC-LS — K12-5 PreK repair — authored against data/k12-universe/life.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-life, original id aivo.life.prek.order-two-pictures)"
+    },
+    {
+      "id": "aivo.life.prek.remove-shoes-socks",
+      "subject": "life",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Take off my shoes and socks",
+      "summary": "I can take off my shoes and socks and put them in my cubby when I am shown where.",
+      "prerequisites": [],
+      "source": "CEC-LS — K12-5 PreK repair — authored against data/k12-universe/life.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-life, original id aivo.life.prek.remove-shoes-socks)"
+    },
+    {
+      "id": "aivo.life.prek.request-preferred-item",
+      "subject": "life",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Ask for what I want",
+      "summary": "I can ask for a wanted item by reaching, pointing, giving a picture or pressing a button.",
+      "prerequisites": [
+        "aivo.life.prek.choose-between-two"
+      ],
+      "source": "CEC-LS — K12-5 PreK repair — authored against data/k12-universe/life.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-life, original id aivo.life.prek.request-preferred-item)"
+    },
+    {
+      "id": "aivo.life.prek.signal-no-done",
+      "subject": "life",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Say no or all done",
+      "summary": "I can show no or all done with a gesture, a sign or a symbol to stop an activity.",
+      "prerequisites": [
+        "aivo.life.prek.choose-between-two"
+      ],
+      "source": "CEC-LS — K12-5 PreK repair — authored against data/k12-universe/life.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-life, original id aivo.life.prek.signal-no-done)"
+    },
+    {
+      "id": "aivo.life.prek.stay-in-boundaries",
+      "subject": "life",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Stay inside the line",
+      "summary": "I can stay inside the fence, the carpet or the taped line during activities.",
+      "prerequisites": [
+        "aivo.life.prek.stop-on-signal"
+      ],
+      "source": "CEC-LS — K12-5 PreK repair — authored against data/k12-universe/life.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-life, original id aivo.life.prek.stay-in-boundaries)"
+    },
+    {
+      "id": "aivo.life.prek.stop-on-signal",
+      "subject": "life",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Stop on the stop sign",
+      "summary": "I can stop moving when a grown-up gives the stop word or sign.",
+      "prerequisites": [
+        "aivo.life.prek.first-then-board"
+      ],
+      "source": "CEC-LS — K12-5 PreK repair — authored against data/k12-universe/life.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-life, original id aivo.life.prek.stop-on-signal)"
+    },
+    {
+      "id": "aivo.life.prek.two-step-routine",
+      "subject": "life",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Do a two-step routine",
+      "summary": "I can do a two-step routine shown in pictures, like cup to the table then sit down.",
+      "prerequisites": [
+        "aivo.life.prek.order-two-pictures"
+      ],
+      "source": "CEC-LS — K12-5 PreK repair — authored against data/k12-universe/life.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-life, original id aivo.life.prek.two-step-routine)"
+    },
+    {
+      "id": "aivo.life.prek.use-stair-railing",
+      "subject": "life",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Hold the rail on the stairs",
+      "summary": "I can hold the handrail and take one step at a time on the stairs.",
+      "prerequisites": [
+        "aivo.life.prek.stop-on-signal"
+      ],
+      "source": "CEC-LS — K12-5 PreK repair — authored against data/k12-universe/life.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-life, original id aivo.life.prek.use-stair-railing)"
+    },
+    {
+      "id": "aivo.life.prek.wash-hands-pictures",
+      "subject": "life",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Wash my hands with the pictures",
+      "summary": "I can wet, soap and rinse my hands by following three pictures at the sink.",
+      "prerequisites": [
+        "aivo.life.prek.two-step-routine"
+      ],
+      "source": "CEC-LS — K12-5 PreK repair — authored against data/k12-universe/life.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-life, original id aivo.life.prek.wash-hands-pictures)"
+    },
+    {
       "id": "aivo.math.11.basic-derivative-rules",
       "subject": "math",
       "gradeBand": "11",
@@ -16418,6 +17457,220 @@
         "aivo.math.11.basic-derivative-rules"
       ],
       "source": "CCSS-Math — K12-2 Wave 2 — authored against data/k12-universe/math.json; ai_drafted, reviewer null (seed k12w2-math-9-12, original id aivo.math.12.write-antiderivatives)"
+    },
+    {
+      "id": "aivo.math.prek.compare-length-directly",
+      "subject": "math",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Find the longer one",
+      "summary": "I can line up two things and point to the longer one.",
+      "prerequisites": [
+        "aivo.math.prek.sort-by-one-feature"
+      ],
+      "source": "CCSS-Math — K12-5 PreK repair — authored against data/k12-universe/math.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-math, original id aivo.math.prek.compare-length-directly)"
+    },
+    {
+      "id": "aivo.math.prek.copy-block-structure",
+      "subject": "math",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Build what I see",
+      "summary": "I can copy a little block building with two or three blocks.",
+      "prerequisites": [
+        "aivo.math.prek.follow-position-words"
+      ],
+      "source": "CCSS-Math — K12-5 PreK repair — authored against data/k12-universe/math.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-math, original id aivo.math.prek.copy-block-structure)"
+    },
+    {
+      "id": "aivo.math.prek.copy-two-step-pattern",
+      "subject": "math",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Copy a two-color pattern",
+      "summary": "I can copy a red-blue-red-blue pattern with blocks.",
+      "prerequisites": [
+        "aivo.math.prek.sort-by-one-feature"
+      ],
+      "source": "CCSS-Math — K12-5 PreK repair — authored against data/k12-universe/math.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-math, original id aivo.math.prek.copy-two-step-pattern)"
+    },
+    {
+      "id": "aivo.math.prek.count-three-by-touch",
+      "subject": "math",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Touch and count to three",
+      "summary": "I can touch each thing one time while I count, and stop at the last one.",
+      "prerequisites": [
+        "aivo.math.prek.give-one-each"
+      ],
+      "source": "CCSS-Math — K12-5 PreK repair — authored against data/k12-universe/math.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-math, original id aivo.math.prek.count-three-by-touch)"
+    },
+    {
+      "id": "aivo.math.prek.extend-pattern-next",
+      "subject": "math",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Pick what comes next",
+      "summary": "I can choose the block that comes next in a red-blue pattern.",
+      "prerequisites": [
+        "aivo.math.prek.copy-two-step-pattern"
+      ],
+      "source": "CCSS-Math — K12-5 PreK repair — authored against data/k12-universe/math.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-math, original id aivo.math.prek.extend-pattern-next)"
+    },
+    {
+      "id": "aivo.math.prek.follow-position-words",
+      "subject": "math",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Put it in, on or under",
+      "summary": "I can put a toy in, on or under a box when I am asked.",
+      "prerequisites": [],
+      "source": "CCSS-Math — K12-5 PreK repair — authored against data/k12-universe/math.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-math, original id aivo.math.prek.follow-position-words)"
+    },
+    {
+      "id": "aivo.math.prek.full-empty-containers",
+      "subject": "math",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Show full and empty",
+      "summary": "I can show which container is full and which is empty.",
+      "prerequisites": [],
+      "source": "CCSS-Math — K12-5 PreK repair — authored against data/k12-universe/math.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-math, original id aivo.math.prek.full-empty-containers)"
+    },
+    {
+      "id": "aivo.math.prek.give-one-each",
+      "subject": "math",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Give one to each",
+      "summary": "I can give each toy animal exactly one cup.",
+      "prerequisites": [],
+      "source": "CCSS-Math — K12-5 PreK repair — authored against data/k12-universe/math.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-math, original id aivo.math.prek.give-one-each)"
+    },
+    {
+      "id": "aivo.math.prek.match-shapes-outlines",
+      "subject": "math",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Fit shapes to their outlines",
+      "summary": "I can put the circle, square and triangle in the places where they fit.",
+      "prerequisites": [],
+      "source": "CCSS-Math — K12-5 PreK repair — authored against data/k12-universe/math.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-math, original id aivo.math.prek.match-shapes-outlines)"
+    },
+    {
+      "id": "aivo.math.prek.pick-heavier-object",
+      "subject": "math",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Find the heavier one",
+      "summary": "I can hold two things and pick the heavier one.",
+      "prerequisites": [
+        "aivo.math.prek.sort-by-one-feature"
+      ],
+      "source": "CCSS-Math — K12-5 PreK repair — authored against data/k12-universe/math.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-math, original id aivo.math.prek.pick-heavier-object)"
+    },
+    {
+      "id": "aivo.math.prek.point-more-fewer",
+      "subject": "math",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Show more and fewer",
+      "summary": "I can point to the tray that has more and the tray that has fewer.",
+      "prerequisites": [
+        "aivo.math.prek.give-one-each"
+      ],
+      "source": "CCSS-Math — K12-5 PreK repair — authored against data/k12-universe/math.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-math, original id aivo.math.prek.point-more-fewer)"
+    },
+    {
+      "id": "aivo.math.prek.show-one-more",
+      "subject": "math",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Make one more",
+      "summary": "I can add one block to a group and show how many there are now.",
+      "prerequisites": [
+        "aivo.math.prek.count-three-by-touch",
+        "aivo.math.prek.subitize-to-three"
+      ],
+      "source": "CCSS-Math — K12-5 PreK repair — authored against data/k12-universe/math.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-math, original id aivo.math.prek.show-one-more)"
+    },
+    {
+      "id": "aivo.math.prek.sort-by-one-feature",
+      "subject": "math",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Sort big and little",
+      "summary": "I can sort things into big and little and show where a new one goes.",
+      "prerequisites": [],
+      "source": "CCSS-Math — K12-5 PreK repair — authored against data/k12-universe/math.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-math, original id aivo.math.prek.sort-by-one-feature)"
+    },
+    {
+      "id": "aivo.math.prek.sort-shape-blocks",
+      "subject": "math",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Sort circles and triangles",
+      "summary": "I can sort blocks into circles and triangles even when they are different sizes and colors.",
+      "prerequisites": [
+        "aivo.math.prek.match-shapes-outlines",
+        "aivo.math.prek.sort-by-one-feature"
+      ],
+      "source": "CCSS-Math — K12-5 PreK repair — authored against data/k12-universe/math.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-math, original id aivo.math.prek.sort-shape-blocks)"
+    },
+    {
+      "id": "aivo.math.prek.subitize-to-three",
+      "subject": "math",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "See how many without counting",
+      "summary": "I can show how many dots there are, one, two or three, just by looking.",
+      "prerequisites": [],
+      "source": "CCSS-Math — K12-5 PreK repair — authored against data/k12-universe/math.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-math, original id aivo.math.prek.subitize-to-three)"
+    },
+    {
+      "id": "aivo.math.prek.take-one-away",
+      "subject": "math",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Take one away",
+      "summary": "I can take one away and show how many are left.",
+      "prerequisites": [
+        "aivo.math.prek.show-one-more"
+      ],
+      "source": "CCSS-Math — K12-5 PreK repair — authored against data/k12-universe/math.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-math, original id aivo.math.prek.take-one-away)"
     },
     {
       "id": "aivo.music.1.answer-pattern-improv",
@@ -19671,6 +20924,169 @@
       "source": "NCAS — K12-2 Wave 2 — authored against data/k12-universe/music.json; ai_drafted, reviewer null (seed k12w2-music-k-8, original id aivo.music.K.trace-melodic-contour)"
     },
     {
+      "id": "aivo.music.prek.copy-loud-quiet",
+      "subject": "music",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Play loud and quiet",
+      "summary": "I can play the drum loud or quiet to copy the adult.",
+      "prerequisites": [
+        "aivo.music.prek.copy-one-move"
+      ],
+      "source": "NCAS — K12-5 PreK repair — authored against data/k12-universe/music.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-music, original id aivo.music.prek.copy-loud-quiet)"
+    },
+    {
+      "id": "aivo.music.prek.copy-one-move",
+      "subject": "music",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Copy one clap",
+      "summary": "I can copy one clap or one stomp right after someone shows me.",
+      "prerequisites": [],
+      "source": "NCAS — K12-5 PreK repair — authored against data/k12-universe/music.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-music, original id aivo.music.prek.copy-one-move)"
+    },
+    {
+      "id": "aivo.music.prek.find-the-sound",
+      "subject": "music",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Find where the sound is",
+      "summary": "I can turn toward or point to where a sound is coming from.",
+      "prerequisites": [],
+      "source": "NCAS — K12-5 PreK repair — authored against data/k12-universe/music.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-music, original id aivo.music.prek.find-the-sound)"
+    },
+    {
+      "id": "aivo.music.prek.match-high-low-picture",
+      "subject": "music",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Point to the bird or the bear",
+      "summary": "I can point to the bird for a high sound and the bear for a low sound.",
+      "prerequisites": [
+        "aivo.music.prek.show-high-low"
+      ],
+      "source": "NCAS — K12-5 PreK repair — authored against data/k12-universe/music.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-music, original id aivo.music.prek.match-high-low-picture)"
+    },
+    {
+      "id": "aivo.music.prek.match-sound-instrument",
+      "subject": "music",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Which one made the sound?",
+      "summary": "I can point to the drum or the bell to show which one just played.",
+      "prerequisites": [
+        "aivo.music.prek.find-the-sound"
+      ],
+      "source": "NCAS — K12-5 PreK repair — authored against data/k12-universe/music.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-music, original id aivo.music.prek.match-sound-instrument)"
+    },
+    {
+      "id": "aivo.music.prek.move-and-freeze",
+      "subject": "music",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Move and freeze",
+      "summary": "I can move when the music plays and freeze when it stops.",
+      "prerequisites": [
+        "aivo.music.prek.find-the-sound"
+      ],
+      "source": "NCAS — K12-5 PreK repair — authored against data/k12-universe/music.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-music, original id aivo.music.prek.move-and-freeze)"
+    },
+    {
+      "id": "aivo.music.prek.move-fast-slow",
+      "subject": "music",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Move fast and slow with the music",
+      "summary": "I can move fast when the music is fast and slow when it is slow.",
+      "prerequisites": [
+        "aivo.music.prek.pat-steady-beat"
+      ],
+      "source": "NCAS — K12-5 PreK repair — authored against data/k12-universe/music.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-music, original id aivo.music.prek.move-fast-slow)"
+    },
+    {
+      "id": "aivo.music.prek.move-to-volume",
+      "subject": "music",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Big moves for loud, small moves for quiet",
+      "summary": "I can make big movements for loud music and small movements for quiet music.",
+      "prerequisites": [
+        "aivo.music.prek.copy-loud-quiet",
+        "aivo.music.prek.move-fast-slow"
+      ],
+      "source": "NCAS — K12-5 PreK repair — authored against data/k12-universe/music.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-music, original id aivo.music.prek.move-to-volume)"
+    },
+    {
+      "id": "aivo.music.prek.pat-steady-beat",
+      "subject": "music",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Pat the beat",
+      "summary": "I can pat a steady beat on my knees or a drum along with a song I know.",
+      "prerequisites": [
+        "aivo.music.prek.copy-one-move"
+      ],
+      "source": "NCAS — K12-5 PreK repair — authored against data/k12-universe/music.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-music, original id aivo.music.prek.pat-steady-beat)"
+    },
+    {
+      "id": "aivo.music.prek.show-high-low",
+      "subject": "music",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Reach high and crouch low",
+      "summary": "I can reach up tall for high sounds and crouch down for low sounds.",
+      "prerequisites": [],
+      "source": "NCAS — K12-5 PreK repair — authored against data/k12-universe/music.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-music, original id aivo.music.prek.show-high-low)"
+    },
+    {
+      "id": "aivo.music.prek.stop-start-play",
+      "subject": "music",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Start and stop with the music",
+      "summary": "I can start shaking my shaker when the music starts and stop when it stops.",
+      "prerequisites": [
+        "aivo.music.prek.move-and-freeze"
+      ],
+      "source": "NCAS — K12-5 PreK repair — authored against data/k12-universe/music.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-music, original id aivo.music.prek.stop-start-play)"
+    },
+    {
+      "id": "aivo.music.prek.trace-sound-direction",
+      "subject": "music",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Trace the siren in the air",
+      "summary": "I can move my arm up when a siren sound goes up and down when it goes down.",
+      "prerequisites": [
+        "aivo.music.prek.show-high-low"
+      ],
+      "source": "NCAS — K12-5 PreK repair — authored against data/k12-universe/music.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-music, original id aivo.music.prek.trace-sound-direction)"
+    },
+    {
       "id": "aivo.physical-education.1.change-after-cue",
       "subject": "physical-education",
       "gradeBand": "1",
@@ -22456,6 +23872,336 @@
       "source": "SHAPE — K12-2 Wave 2 — authored against data/k12-universe/physical-education.json; ai_drafted, reviewer null (seed k12w2-physical-education-k-8, original id aivo.physical-education.k.wait-for-turn)"
     },
     {
+      "id": "aivo.physical-education.prek.fast-slow-cues",
+      "subject": "physical-education",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Go fast and slow on cue",
+      "summary": "I can change between fast and slow moving when I see the picture or hand signal.",
+      "prerequisites": [
+        "aivo.physical-education.prek.travel-open-space"
+      ],
+      "source": "SHAPE — K12-5 PreK repair — authored against data/k12-universe/physical-education.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-physical-education, original id aivo.physical-education.prek.fast-slow-cues)"
+    },
+    {
+      "id": "aivo.physical-education.prek.hold-steady-balance",
+      "subject": "physical-education",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Hold still and steady",
+      "summary": "I can hold a steady balance on my feet, my seat or my hands and knees for three seconds.",
+      "prerequisites": [
+        "aivo.physical-education.prek.travel-open-space"
+      ],
+      "source": "SHAPE — K12-5 PreK repair — authored against data/k12-universe/physical-education.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-physical-education, original id aivo.physical-education.prek.hold-steady-balance)"
+    },
+    {
+      "id": "aivo.physical-education.prek.roll-ball-target",
+      "subject": "physical-education",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Roll the ball to a partner",
+      "summary": "I can roll or push a big ball toward a partner or a big target.",
+      "prerequisites": [
+        "aivo.physical-education.prek.travel-open-space"
+      ],
+      "source": "SHAPE — K12-5 PreK repair — authored against data/k12-universe/physical-education.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-physical-education, original id aivo.physical-education.prek.roll-ball-target)"
+    },
+    {
+      "id": "aivo.physical-education.prek.stay-inside-boundaries",
+      "subject": "physical-education",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Stay inside the cones",
+      "summary": "I can stay inside the cones or lines during play.",
+      "prerequisites": [
+        "aivo.physical-education.prek.stay-personal-space"
+      ],
+      "source": "SHAPE — K12-5 PreK repair — authored against data/k12-universe/physical-education.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-physical-education, original id aivo.physical-education.prek.stay-inside-boundaries)"
+    },
+    {
+      "id": "aivo.physical-education.prek.stay-personal-space",
+      "subject": "physical-education",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Stay in my space bubble",
+      "summary": "I can stay near my own spot during group movement.",
+      "prerequisites": [
+        "aivo.physical-education.prek.travel-open-space"
+      ],
+      "source": "SHAPE — K12-5 PreK repair — authored against data/k12-universe/physical-education.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-physical-education, original id aivo.physical-education.prek.stay-personal-space)"
+    },
+    {
+      "id": "aivo.physical-education.prek.stop-look-adult",
+      "subject": "physical-education",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Stop and look on the signal",
+      "summary": "I can stop moving and look to the adult when the stop signal comes.",
+      "prerequisites": [
+        "aivo.physical-education.prek.fast-slow-cues"
+      ],
+      "source": "SHAPE — K12-5 PreK repair — authored against data/k12-universe/physical-education.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-physical-education, original id aivo.physical-education.prek.stop-look-adult)"
+    },
+    {
+      "id": "aivo.physical-education.prek.take-turn-equipment",
+      "subject": "physical-education",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Take a turn and pass it on",
+      "summary": "I can take my turn with the ball or hoop and pass it on when the adult signals.",
+      "prerequisites": [
+        "aivo.physical-education.prek.roll-ball-target"
+      ],
+      "source": "SHAPE — K12-5 PreK repair — authored against data/k12-universe/physical-education.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-physical-education, original id aivo.physical-education.prek.take-turn-equipment)"
+    },
+    {
+      "id": "aivo.physical-education.prek.travel-open-space",
+      "subject": "physical-education",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Move through open space",
+      "summary": "I can move across the room without bumping into people or things.",
+      "prerequisites": [],
+      "source": "SHAPE — K12-5 PreK repair — authored against data/k12-universe/physical-education.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-physical-education, original id aivo.physical-education.prek.travel-open-space)"
+    },
+    {
+      "id": "aivo.physical-education.prek.wait-go-signal",
+      "subject": "physical-education",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Wait for the go signal",
+      "summary": "I can wait for the adult's go signal before I get on the climbing frame or swing.",
+      "prerequisites": [
+        "aivo.physical-education.prek.stop-look-adult"
+      ],
+      "source": "SHAPE — K12-5 PreK repair — authored against data/k12-universe/physical-education.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-physical-education, original id aivo.physical-education.prek.wait-go-signal)"
+    },
+    {
+      "id": "aivo.reading.prek.answer-by-pointing",
+      "subject": "reading",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Point to the answer",
+      "summary": "I can point to the picture that answers a question about an information book.",
+      "prerequisites": [
+        "aivo.reading.prek.match-photo-to-object",
+        "aivo.reading.prek.show-what-happened"
+      ],
+      "source": "CCSS-ELA — K12-5 PreK repair — authored against data/k12-universe/reading.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-reading, original id aivo.reading.prek.answer-by-pointing)"
+    },
+    {
+      "id": "aivo.reading.prek.book-right-side-up",
+      "subject": "reading",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Hold the book and turn the pages",
+      "summary": "I can hold a book the right way up and turn one page at a time.",
+      "prerequisites": [
+        "aivo.reading.prek.find-front-cover"
+      ],
+      "source": "CCSS-ELA — K12-5 PreK repair — authored against data/k12-universe/reading.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-reading, original id aivo.reading.prek.book-right-side-up)"
+    },
+    {
+      "id": "aivo.reading.prek.clap-word-beats",
+      "subject": "reading",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Clap the beats in words",
+      "summary": "I can clap, tap or press along with the parts of my name and other words.",
+      "prerequisites": [],
+      "source": "CCSS-ELA — K12-5 PreK repair — authored against data/k12-universe/reading.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-reading, original id aivo.reading.prek.clap-word-beats)"
+    },
+    {
+      "id": "aivo.reading.prek.find-front-cover",
+      "subject": "reading",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Find the front of the book",
+      "summary": "I can show the front of a book and open it to start.",
+      "prerequisites": [],
+      "source": "CCSS-ELA — K12-5 PreK repair — authored against data/k12-universe/reading.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-reading, original id aivo.reading.prek.find-front-cover)"
+    },
+    {
+      "id": "aivo.reading.prek.find-named-pictures",
+      "subject": "reading",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Find the picture I hear",
+      "summary": "I can point to the dog, the ball or the jumping child in a book when someone says the word.",
+      "prerequisites": [],
+      "source": "CCSS-ELA — K12-5 PreK repair — authored against data/k12-universe/reading.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-reading, original id aivo.reading.prek.find-named-pictures)"
+    },
+    {
+      "id": "aivo.reading.prek.find-the-character",
+      "subject": "reading",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Find the character",
+      "summary": "I can point to the character someone names while we read a story I know.",
+      "prerequisites": [
+        "aivo.reading.prek.find-named-pictures"
+      ],
+      "source": "CCSS-ELA — K12-5 PreK repair — authored against data/k12-universe/reading.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-reading, original id aivo.reading.prek.find-the-character)"
+    },
+    {
+      "id": "aivo.reading.prek.find-the-words",
+      "subject": "reading",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Show where the words are",
+      "summary": "I can point to the words, not the picture, when someone asks where the words are.",
+      "prerequisites": [
+        "aivo.reading.prek.book-right-side-up"
+      ],
+      "source": "CCSS-ELA — K12-5 PreK repair — authored against data/k12-universe/reading.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-reading, original id aivo.reading.prek.find-the-words)"
+    },
+    {
+      "id": "aivo.reading.prek.finish-the-rhyme",
+      "subject": "reading",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Finish the rhyme",
+      "summary": "I can pick the picture of the missing rhyming word in a song I know.",
+      "prerequisites": [
+        "aivo.reading.prek.clap-word-beats",
+        "aivo.reading.prek.find-named-pictures"
+      ],
+      "source": "CCSS-ELA — K12-5 PreK repair — authored against data/k12-universe/reading.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-reading, original id aivo.reading.prek.finish-the-rhyme)"
+    },
+    {
+      "id": "aivo.reading.prek.join-repeated-line",
+      "subject": "reading",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Join in the repeated line",
+      "summary": "I can join in the part of the story that repeats, with a gesture, a prop, a sign or a button.",
+      "prerequisites": [
+        "aivo.reading.prek.find-the-character"
+      ],
+      "source": "CCSS-ELA — K12-5 PreK repair — authored against data/k12-universe/reading.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-reading, original id aivo.reading.prek.join-repeated-line)"
+    },
+    {
+      "id": "aivo.reading.prek.match-photo-to-object",
+      "subject": "reading",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Match the photo to the real thing",
+      "summary": "I can match a photo in a book to the real object or the part of my body it shows.",
+      "prerequisites": [
+        "aivo.reading.prek.find-named-pictures"
+      ],
+      "source": "CCSS-ELA — K12-5 PreK repair — authored against data/k12-universe/reading.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-reading, original id aivo.reading.prek.match-photo-to-object)"
+    },
+    {
+      "id": "aivo.reading.prek.name-book-pictures",
+      "subject": "reading",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Name the pictures",
+      "summary": "I can say, sign or press a button to name pictures in a book.",
+      "prerequisites": [
+        "aivo.reading.prek.find-named-pictures"
+      ],
+      "source": "CCSS-ELA — K12-5 PreK repair — authored against data/k12-universe/reading.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-reading, original id aivo.reading.prek.name-book-pictures)"
+    },
+    {
+      "id": "aivo.reading.prek.pick-the-rhyme",
+      "subject": "reading",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Pick the word that rhymes",
+      "summary": "I can pick the picture that rhymes with a word I hear.",
+      "prerequisites": [
+        "aivo.reading.prek.finish-the-rhyme"
+      ],
+      "source": "CCSS-ELA — K12-5 PreK repair — authored against data/k12-universe/reading.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-reading, original id aivo.reading.prek.pick-the-rhyme)"
+    },
+    {
+      "id": "aivo.reading.prek.pick-topic-book",
+      "subject": "reading",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Pick the book about the topic",
+      "summary": "I can choose the book about dogs or trucks when someone names the topic.",
+      "prerequisites": [
+        "aivo.reading.prek.find-named-pictures"
+      ],
+      "source": "CCSS-ELA — K12-5 PreK repair — authored against data/k12-universe/reading.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-reading, original id aivo.reading.prek.pick-topic-book)"
+    },
+    {
+      "id": "aivo.reading.prek.show-big-and-little",
+      "subject": "reading",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Show big and little",
+      "summary": "I can point to the big one and the little one.",
+      "prerequisites": [
+        "aivo.reading.prek.find-named-pictures"
+      ],
+      "source": "CCSS-ELA — K12-5 PreK repair — authored against data/k12-universe/reading.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-reading, original id aivo.reading.prek.show-big-and-little)"
+    },
+    {
+      "id": "aivo.reading.prek.show-what-happened",
+      "subject": "reading",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Show what happened",
+      "summary": "I can pick the picture that shows something that happened in the story we just read.",
+      "prerequisites": [
+        "aivo.reading.prek.find-the-character"
+      ],
+      "source": "CCSS-ELA — K12-5 PreK repair — authored against data/k12-universe/reading.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-reading, original id aivo.reading.prek.show-what-happened)"
+    },
+    {
       "id": "aivo.science.1.chart-change-over-time",
       "subject": "science",
       "gradeBand": "1",
@@ -22952,6 +24698,180 @@
       "summary": "I can look at one object closely and record two things I notice about it.",
       "prerequisites": [],
       "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id aivo.science.k.record-two-features)"
+    },
+    {
+      "id": "aivo.science.prek.compare-side-by-side",
+      "subject": "science",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Compare two things",
+      "summary": "I can stand two things side by side and point to the bigger or longer one.",
+      "prerequisites": [
+        "aivo.science.prek.explore-with-senses"
+      ],
+      "source": "NGSS — K12-5 PreK repair — authored against data/k12-universe/science.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-science, original id aivo.science.prek.compare-side-by-side)"
+    },
+    {
+      "id": "aivo.science.prek.explore-earth-materials",
+      "subject": "science",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Explore water, sand and rocks",
+      "summary": "I can play with water, sand and rocks and put each one back in its picture bin.",
+      "prerequisites": [
+        "aivo.science.prek.explore-with-senses"
+      ],
+      "source": "NGSS — K12-5 PreK repair — authored against data/k12-universe/science.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-science, original id aivo.science.prek.explore-earth-materials)"
+    },
+    {
+      "id": "aivo.science.prek.explore-light-and-dark",
+      "subject": "science",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Find where the light lands",
+      "summary": "I can cover and uncover a flashlight and point to where the light lands or where the shadow is.",
+      "prerequisites": [
+        "aivo.science.prek.push-pull-and-watch"
+      ],
+      "source": "NGSS — K12-5 PreK repair — authored against data/k12-universe/science.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-science, original id aivo.science.prek.explore-light-and-dark)"
+    },
+    {
+      "id": "aivo.science.prek.explore-with-senses",
+      "subject": "science",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Explore with my senses",
+      "summary": "I can look at, touch and listen to a safe material and put it in the rough or smooth tray.",
+      "prerequisites": [],
+      "source": "NGSS — K12-5 PreK repair — authored against data/k12-universe/science.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-science, original id aivo.science.prek.explore-with-senses)"
+    },
+    {
+      "id": "aivo.science.prek.find-sun-and-moon",
+      "subject": "science",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Find the sun and the moon",
+      "summary": "I can point to the sun or the moon in the sky or in a picture when it is named.",
+      "prerequisites": [
+        "aivo.science.prek.match-weather-card"
+      ],
+      "source": "NGSS — K12-5 PreK repair — authored against data/k12-universe/science.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-science, original id aivo.science.prek.find-sun-and-moon)"
+    },
+    {
+      "id": "aivo.science.prek.match-animal-families",
+      "subject": "science",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Match animal parents and babies",
+      "summary": "I can match the dog to the puppy and the cat to the kitten.",
+      "prerequisites": [
+        "aivo.science.prek.sort-living-not-living"
+      ],
+      "source": "NGSS — K12-5 PreK repair — authored against data/k12-universe/science.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-science, original id aivo.science.prek.match-animal-families)"
+    },
+    {
+      "id": "aivo.science.prek.match-weather-card",
+      "subject": "science",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Match today's weather",
+      "summary": "I can look out the window and pick the picture that matches today's weather.",
+      "prerequisites": [],
+      "source": "NGSS — K12-5 PreK repair — authored against data/k12-universe/science.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-science, original id aivo.science.prek.match-weather-card)"
+    },
+    {
+      "id": "aivo.science.prek.pick-what-to-explore",
+      "subject": "science",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Choose what to find out about",
+      "summary": "I can pick one of two things to explore next.",
+      "prerequisites": [],
+      "source": "NGSS — K12-5 PreK repair — authored against data/k12-universe/science.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-science, original id aivo.science.prek.pick-what-to-explore)"
+    },
+    {
+      "id": "aivo.science.prek.push-pull-and-watch",
+      "subject": "science",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Push, pull and watch",
+      "summary": "I can push, pull, roll and drop safe things and show what they did.",
+      "prerequisites": [],
+      "source": "NGSS — K12-5 PreK repair — authored against data/k12-universe/science.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-science, original id aivo.science.prek.push-pull-and-watch)"
+    },
+    {
+      "id": "aivo.science.prek.show-what-happened",
+      "subject": "science",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Show what happened",
+      "summary": "I can show a partner what happened after I did something, like the water that spilled.",
+      "prerequisites": [
+        "aivo.science.prek.push-pull-and-watch"
+      ],
+      "source": "NGSS — K12-5 PreK repair — authored against data/k12-universe/science.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-science, original id aivo.science.prek.show-what-happened)"
+    },
+    {
+      "id": "aivo.science.prek.sort-by-feel",
+      "subject": "science",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Sort hard and soft",
+      "summary": "I can sort things into hard and soft bins by how they feel.",
+      "prerequisites": [
+        "aivo.science.prek.explore-with-senses"
+      ],
+      "source": "NGSS — K12-5 PreK repair — authored against data/k12-universe/science.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-science, original id aivo.science.prek.sort-by-feel)"
+    },
+    {
+      "id": "aivo.science.prek.sort-living-not-living",
+      "subject": "science",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Sort living and not living",
+      "summary": "I can put pictures of living things like a bird in one group and not-living things like a rock in another.",
+      "prerequisites": [
+        "aivo.science.prek.explore-with-senses"
+      ],
+      "source": "NGSS — K12-5 PreK repair — authored against data/k12-universe/science.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-science, original id aivo.science.prek.sort-living-not-living)"
+    },
+    {
+      "id": "aivo.science.prek.tend-a-plant",
+      "subject": "science",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Help care for a plant",
+      "summary": "I can help water the class plant and point to its leaf, stem or flower.",
+      "prerequisites": [
+        "aivo.science.prek.sort-living-not-living"
+      ],
+      "source": "NGSS — K12-5 PreK repair — authored against data/k12-universe/science.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-science, original id aivo.science.prek.tend-a-plant)"
     },
     {
       "id": "aivo.sel.1.choose-strength-card",
@@ -27275,6 +29195,175 @@
       "source": "C3 — K12-2 Wave 1 — authored against data/k12-universe/social-studies.json (seed k12w1-social-studies-k-8, original id aivo.social-studies.K.where-money-comes-from)"
     },
     {
+      "id": "aivo.social-studies.prek.baby-now-sort",
+      "subject": "social-studies",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Sort baby-me and now-me",
+      "summary": "I can sort photos onto the me-as-a-baby board and the me-now board.",
+      "prerequisites": [
+        "aivo.social-studies.prek.order-daily-photos"
+      ],
+      "source": "C3 — K12-5 PreK repair — authored against data/k12-universe/social-studies.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-social-studies, original id aivo.social-studies.prek.baby-now-sort)"
+    },
+    {
+      "id": "aivo.social-studies.prek.choose-and-give-up",
+      "subject": "social-studies",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Choose one and let go of the other",
+      "summary": "I can pick one thing from two and know I do not get the other one.",
+      "prerequisites": [],
+      "source": "C3 — K12-5 PreK repair — authored against data/k12-universe/social-studies.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-social-studies, original id aivo.social-studies.prek.choose-and-give-up)"
+    },
+    {
+      "id": "aivo.social-studies.prek.cleanup-matching-bins",
+      "subject": "social-studies",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Clean up into the matching bins",
+      "summary": "I can put things back in the bin with the same picture when the clean-up signal comes.",
+      "prerequisites": [
+        "aivo.social-studies.prek.follow-picture-rules"
+      ],
+      "source": "C3 — K12-5 PreK repair — authored against data/k12-universe/social-studies.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-social-studies, original id aivo.social-studies.prek.cleanup-matching-bins)"
+    },
+    {
+      "id": "aivo.social-studies.prek.follow-picture-rules",
+      "subject": "social-studies",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Follow the picture rules",
+      "summary": "I can follow two classroom rules when an adult points to the pictures.",
+      "prerequisites": [],
+      "source": "C3 — K12-5 PreK repair — authored against data/k12-universe/social-studies.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-social-studies, original id aivo.social-studies.prek.follow-picture-rules)"
+    },
+    {
+      "id": "aivo.social-studies.prek.match-worker-products",
+      "subject": "social-studies",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Match workers to what they make",
+      "summary": "I can match the baker to the bread and the builder to the house.",
+      "prerequisites": [],
+      "source": "C3 — K12-5 PreK repair — authored against data/k12-universe/social-studies.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-social-studies, original id aivo.social-studies.prek.match-worker-products)"
+    },
+    {
+      "id": "aivo.social-studies.prek.move-toy-directions",
+      "subject": "social-studies",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Move the toy where I am shown",
+      "summary": "I can move a toy up, down, in and out of a box when I see the picture and the gesture.",
+      "prerequisites": [],
+      "source": "C3 — K12-5 PreK repair — authored against data/k12-universe/social-studies.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-social-studies, original id aivo.social-studies.prek.move-toy-directions)"
+    },
+    {
+      "id": "aivo.social-studies.prek.object-box-explore",
+      "subject": "social-studies",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Find the object that answers",
+      "summary": "I can look in a box of real things and hold up the one that answers a show-me question.",
+      "prerequisites": [],
+      "source": "C3 — K12-5 PreK repair — authored against data/k12-universe/social-studies.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-social-studies, original id aivo.social-studies.prek.object-box-explore)"
+    },
+    {
+      "id": "aivo.social-studies.prek.order-daily-photos",
+      "subject": "social-studies",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Put my day in order",
+      "summary": "I can put arrive, play and go home in first-next-last order.",
+      "prerequisites": [],
+      "source": "C3 — K12-5 PreK repair — authored against data/k12-universe/social-studies.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-social-studies, original id aivo.social-studies.prek.order-daily-photos)"
+    },
+    {
+      "id": "aivo.social-studies.prek.point-activity-places",
+      "subject": "social-studies",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Show where things happen",
+      "summary": "I can point to where we eat, sleep and play in photos of rooms.",
+      "prerequisites": [],
+      "source": "C3 — K12-5 PreK repair — authored against data/k12-universe/social-studies.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-social-studies, original id aivo.social-studies.prek.point-activity-places)"
+    },
+    {
+      "id": "aivo.social-studies.prek.point-past-events",
+      "subject": "social-studies",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Find past events in our photo book",
+      "summary": "I can point to pictures of things that happened before when an adult names them.",
+      "prerequisites": [
+        "aivo.social-studies.prek.order-daily-photos"
+      ],
+      "source": "C3 — K12-5 PreK repair — authored against data/k12-universe/social-studies.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-social-studies, original id aivo.social-studies.prek.point-past-events)"
+    },
+    {
+      "id": "aivo.social-studies.prek.point-photo-answers",
+      "subject": "social-studies",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Point to the answer in a photo",
+      "summary": "I can point to the part of a class photo that answers a who or where question.",
+      "prerequisites": [
+        "aivo.social-studies.prek.object-box-explore",
+        "aivo.social-studies.prek.point-past-events"
+      ],
+      "source": "C3 — K12-5 PreK repair — authored against data/k12-universe/social-studies.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-social-studies, original id aivo.social-studies.prek.point-photo-answers)"
+    },
+    {
+      "id": "aivo.social-studies.prek.take-turns-signal",
+      "subject": "social-studies",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Take turns with the timer",
+      "summary": "I can hand over a shared toy when the timer or card shows my turn is done.",
+      "prerequisites": [
+        "aivo.social-studies.prek.follow-picture-rules"
+      ],
+      "source": "C3 — K12-5 PreK repair — authored against data/k12-universe/social-studies.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-social-studies, original id aivo.social-studies.prek.take-turns-signal)"
+    },
+    {
+      "id": "aivo.social-studies.prek.token-for-item",
+      "subject": "social-studies",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Trade a token for an item",
+      "summary": "I can hand a token to the pretend shopkeeper to get one thing in store play.",
+      "prerequisites": [
+        "aivo.social-studies.prek.choose-and-give-up"
+      ],
+      "source": "C3 — K12-5 PreK repair — authored against data/k12-universe/social-studies.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-social-studies, original id aivo.social-studies.prek.token-for-item)"
+    },
+    {
       "id": "aivo.social.10.decide-under-uncertainty",
       "subject": "social",
       "gradeBand": "10",
@@ -28138,6 +30227,204 @@
       "summary": "I can weigh two things that matter to me when I cannot act on both in the same way.",
       "prerequisites": [],
       "source": "CASEL — K12-2 Wave 2 — authored against data/k12-universe/social.json; ai_drafted, reviewer null (seed k12w2-sel-9-12, original id aivo.social.9.values-in-tension)"
+    },
+    {
+      "id": "aivo.social.prek.back-and-forth-turns",
+      "subject": "social",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Roll the ball back and forth",
+      "summary": "I can roll a ball to a partner and get it back for several turns.",
+      "prerequisites": [
+        "aivo.social.prek.exchange-toy-play"
+      ],
+      "source": "CASEL — K12-5 PreK repair — authored against data/k12-universe/social.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-social, original id aivo.social.prek.back-and-forth-turns)"
+    },
+    {
+      "id": "aivo.social.prek.caring-pretend-play",
+      "subject": "social",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Show caring in pretend play",
+      "summary": "I can copy caring actions, like feeding a doll or patting a stuffed animal gently.",
+      "prerequisites": [],
+      "source": "CASEL — K12-5 PreK repair — authored against data/k12-universe/social.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-social, original id aivo.social.prek.caring-pretend-play)"
+    },
+    {
+      "id": "aivo.social.prek.choose-between-two",
+      "subject": "social",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Choose between two",
+      "summary": "I can choose one of two things by pointing, reaching or placing a card.",
+      "prerequisites": [],
+      "source": "CASEL — K12-5 PreK repair — authored against data/k12-universe/social.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-social, original id aivo.social.prek.choose-between-two)"
+    },
+    {
+      "id": "aivo.social.prek.cleanup-when-cued",
+      "subject": "social",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Clean up when the song starts",
+      "summary": "I can put toys in the labeled bin when the clean-up song starts.",
+      "prerequisites": [
+        "aivo.social.prek.choose-between-two"
+      ],
+      "source": "CASEL — K12-5 PreK repair — authored against data/k12-universe/social.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-social, original id aivo.social.prek.cleanup-when-cued)"
+    },
+    {
+      "id": "aivo.social.prek.copy-slow-breathing",
+      "subject": "social",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Copy slow breathing",
+      "summary": "I can copy slow breathing like smelling a flower and blowing a pinwheel.",
+      "prerequisites": [],
+      "source": "CASEL — K12-5 PreK repair — authored against data/k12-universe/social.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-social, original id aivo.social.prek.copy-slow-breathing)"
+    },
+    {
+      "id": "aivo.social.prek.exchange-toy-play",
+      "subject": "social",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Pass a toy during play",
+      "summary": "I can hand a toy to a friend or take a toy a friend offers while we play side by side.",
+      "prerequisites": [
+        "aivo.social.prek.respond-to-greeting"
+      ],
+      "source": "CASEL — K12-5 PreK repair — authored against data/k12-universe/social.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-social, original id aivo.social.prek.exchange-toy-play)"
+    },
+    {
+      "id": "aivo.social.prek.favorite-activity-photo",
+      "subject": "social",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Show what I like",
+      "summary": "I can pick the photo of my favorite activity to show what I like.",
+      "prerequisites": [],
+      "source": "CASEL — K12-5 PreK repair — authored against data/k12-universe/social.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-social, original id aivo.social.prek.favorite-activity-photo)"
+    },
+    {
+      "id": "aivo.social.prek.feeling-symbol-checkin",
+      "subject": "social",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Check in with a feeling symbol",
+      "summary": "I can point to or place a feeling symbol when an adult asks how I feel.",
+      "prerequisites": [
+        "aivo.social.prek.match-feeling-faces"
+      ],
+      "source": "CASEL — K12-5 PreK repair — authored against data/k12-universe/social.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-social, original id aivo.social.prek.feeling-symbol-checkin)"
+    },
+    {
+      "id": "aivo.social.prek.follow-safety-cue",
+      "subject": "social",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Follow the safety picture",
+      "summary": "I can stop at the red stop sign on the door.",
+      "prerequisites": [
+        "aivo.social.prek.choose-between-two"
+      ],
+      "source": "CASEL — K12-5 PreK repair — authored against data/k12-universe/social.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-social, original id aivo.social.prek.follow-safety-cue)"
+    },
+    {
+      "id": "aivo.social.prek.match-feeling-faces",
+      "subject": "social",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Match feeling faces",
+      "summary": "I can match a happy, sad or mad face card to the puppet that feels the same way.",
+      "prerequisites": [],
+      "source": "CASEL — K12-5 PreK repair — authored against data/k12-universe/social.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-social, original id aivo.social.prek.match-feeling-faces)"
+    },
+    {
+      "id": "aivo.social.prek.point-to-feeling-child",
+      "subject": "social",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Find the child who feels that way",
+      "summary": "I can point to the child in a photo who looks happy, sad or mad.",
+      "prerequisites": [
+        "aivo.social.prek.match-feeling-faces"
+      ],
+      "source": "CASEL — K12-5 PreK repair — authored against data/k12-universe/social.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-social, original id aivo.social.prek.point-to-feeling-child)"
+    },
+    {
+      "id": "aivo.social.prek.respond-to-greeting",
+      "subject": "social",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Answer a hello",
+      "summary": "I can wave, nod, sign or press a button when someone says hello to me.",
+      "prerequisites": [],
+      "source": "CASEL — K12-5 PreK repair — authored against data/k12-universe/social.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-social, original id aivo.social.prek.respond-to-greeting)"
+    },
+    {
+      "id": "aivo.social.prek.return-dropped-toy",
+      "subject": "social",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Give back a dropped toy",
+      "summary": "I can hand a dropped toy back to a friend when an adult shows me what happened.",
+      "prerequisites": [
+        "aivo.social.prek.caring-pretend-play"
+      ],
+      "source": "CASEL — K12-5 PreK repair — authored against data/k12-universe/social.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-social, original id aivo.social.prek.return-dropped-toy)"
+    },
+    {
+      "id": "aivo.social.prek.use-calm-space",
+      "subject": "social",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Go to the calm space",
+      "summary": "I can go to the calm-down space or take a squeeze toy or headphones when I have a big feeling.",
+      "prerequisites": [
+        "aivo.social.prek.copy-slow-breathing"
+      ],
+      "source": "CASEL — K12-5 PreK repair — authored against data/k12-universe/social.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-social, original id aivo.social.prek.use-calm-space)"
+    },
+    {
+      "id": "aivo.social.prek.wait-with-sand-timer",
+      "subject": "social",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Wait with the sand timer",
+      "summary": "I can wait for my turn while I watch the sand timer and an adult talks me through it.",
+      "prerequisites": [
+        "aivo.social.prek.copy-slow-breathing"
+      ],
+      "source": "CASEL — K12-5 PreK repair — authored against data/k12-universe/social.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-social, original id aivo.social.prek.wait-with-sand-timer)"
     },
     {
       "id": "aivo.speech.1.answer-with-device",
@@ -29882,6 +32169,292 @@
         "aivo.speech.k.sort-voice-habits"
       ],
       "source": "ASHA — K12-2 Wave 2 — authored against data/k12-universe/speech.json; ai_drafted, reviewer null (seed k12w2-speech-k-8, original id aivo.speech.k.voice-level-chart)"
+    },
+    {
+      "id": "aivo.speech.prek.choose-between-two",
+      "subject": "speech",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Choose with two symbols",
+      "summary": "I can choose between two real things or two symbols to ask for a snack or a toy.",
+      "prerequisites": [
+        "aivo.speech.prek.switch-makes-it-go"
+      ],
+      "source": "ASHA — K12-5 PreK repair — authored against data/k12-universe/speech.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-speech, original id aivo.speech.prek.choose-between-two)"
+    },
+    {
+      "id": "aivo.speech.prek.find-named-things",
+      "subject": "speech",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Find what I hear",
+      "summary": "I can look at or point to things, people and pictures when someone names them.",
+      "prerequisites": [],
+      "source": "ASHA — K12-5 PreK repair — authored against data/k12-universe/speech.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-speech, original id aivo.speech.prek.find-named-things)"
+    },
+    {
+      "id": "aivo.speech.prek.follow-one-step",
+      "subject": "speech",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Follow one direction",
+      "summary": "I can follow a one-step direction like 'get the ball' without being shown.",
+      "prerequisites": [
+        "aivo.speech.prek.find-named-things"
+      ],
+      "source": "ASHA — K12-5 PreK repair — authored against data/k12-universe/speech.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-speech, original id aivo.speech.prek.follow-one-step)"
+    },
+    {
+      "id": "aivo.speech.prek.get-attention-first",
+      "subject": "speech",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Get attention first",
+      "summary": "I can tap, make a sound or press a button to get someone's attention before I tell them something.",
+      "prerequisites": [],
+      "source": "ASHA — K12-5 PreK repair — authored against data/k12-universe/speech.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-speech, original id aivo.speech.prek.get-attention-first)"
+    },
+    {
+      "id": "aivo.speech.prek.greet-and-goodbye",
+      "subject": "speech",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Say hello and goodbye",
+      "summary": "I can greet and say goodbye to people with a wave, a sign, a word or my device.",
+      "prerequisites": [],
+      "source": "ASHA — K12-5 PreK repair — authored against data/k12-universe/speech.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-speech, original id aivo.speech.prek.greet-and-goodbye)"
+    },
+    {
+      "id": "aivo.speech.prek.hear-minimal-pairs",
+      "subject": "speech",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Hear the different word",
+      "summary": "I can point to the right picture when two words sound almost the same, like 'bear' and 'pear'.",
+      "prerequisites": [
+        "aivo.speech.prek.find-named-things"
+      ],
+      "source": "ASHA — K12-5 PreK repair — authored against data/k12-universe/speech.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-speech, original id aivo.speech.prek.hear-minimal-pairs)"
+    },
+    {
+      "id": "aivo.speech.prek.hear-smooth-bumpy",
+      "subject": "speech",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Hear smooth and bumpy talking",
+      "summary": "I can point to the smooth road or the bumpy road to show how a sentence sounded.",
+      "prerequisites": [
+        "aivo.speech.prek.find-named-things"
+      ],
+      "source": "ASHA — K12-5 PreK repair — authored against data/k12-universe/speech.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-speech, original id aivo.speech.prek.hear-smooth-bumpy)"
+    },
+    {
+      "id": "aivo.speech.prek.imitate-early-sounds",
+      "subject": "speech",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Play with early sounds",
+      "summary": "I can copy sounds like 'ba-ba' and 'ma-ma' in sound play.",
+      "prerequisites": [],
+      "source": "ASHA — K12-5 PreK repair — authored against data/k12-universe/speech.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-speech, original id aivo.speech.prek.imitate-early-sounds)"
+    },
+    {
+      "id": "aivo.speech.prek.imitate-high-low",
+      "subject": "speech",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Make high and low voices",
+      "summary": "I can make a high bird voice and a low bear voice in pretend play.",
+      "prerequisites": [
+        "aivo.speech.prek.imitate-early-sounds",
+        "aivo.speech.prek.match-loud-quiet"
+      ],
+      "source": "ASHA — K12-5 PreK repair — authored against data/k12-universe/speech.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-speech, original id aivo.speech.prek.imitate-high-low)"
+    },
+    {
+      "id": "aivo.speech.prek.imitate-turtle-talk",
+      "subject": "speech",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Try turtle talk",
+      "summary": "I can copy slow, stretchy turtle talk on one word.",
+      "prerequisites": [
+        "aivo.speech.prek.hear-smooth-bumpy",
+        "aivo.speech.prek.imitate-early-sounds"
+      ],
+      "source": "ASHA — K12-5 PreK repair — authored against data/k12-universe/speech.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-speech, original id aivo.speech.prek.imitate-turtle-talk)"
+    },
+    {
+      "id": "aivo.speech.prek.inside-voice-cue",
+      "subject": "speech",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Use my inside voice",
+      "summary": "I can use a quiet play voice when I see the inside-voice picture.",
+      "prerequisites": [
+        "aivo.speech.prek.match-loud-quiet"
+      ],
+      "source": "ASHA — K12-5 PreK repair — authored against data/k12-universe/speech.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-speech, original id aivo.speech.prek.inside-voice-cue)"
+    },
+    {
+      "id": "aivo.speech.prek.keep-final-sounds",
+      "subject": "speech",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Keep the last sound",
+      "summary": "I can say the ending sound in words like 'cup' and 'hat'.",
+      "prerequisites": [
+        "aivo.speech.prek.imitate-early-sounds"
+      ],
+      "source": "ASHA — K12-5 PreK repair — authored against data/k12-universe/speech.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-speech, original id aivo.speech.prek.keep-final-sounds)"
+    },
+    {
+      "id": "aivo.speech.prek.label-people-things",
+      "subject": "speech",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Name people and things",
+      "summary": "I can say or pick the names of people, things and actions in books and play.",
+      "prerequisites": [
+        "aivo.speech.prek.request-with-words"
+      ],
+      "source": "ASHA — K12-5 PreK repair — authored against data/k12-universe/speech.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-speech, original id aivo.speech.prek.label-people-things)"
+    },
+    {
+      "id": "aivo.speech.prek.match-loud-quiet",
+      "subject": "speech",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Match loud and quiet",
+      "summary": "I can match a loud toy sound to the big picture and a quiet sound to the small picture.",
+      "prerequisites": [
+        "aivo.speech.prek.find-named-things"
+      ],
+      "source": "ASHA — K12-5 PreK repair — authored against data/k12-universe/speech.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-speech, original id aivo.speech.prek.match-loud-quiet)"
+    },
+    {
+      "id": "aivo.speech.prek.one-button-greetings",
+      "subject": "speech",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Press one button to say hi or take a turn",
+      "summary": "I can press a single-message button to greet people or take my turn in a group.",
+      "prerequisites": [
+        "aivo.speech.prek.switch-makes-it-go"
+      ],
+      "source": "ASHA — K12-5 PreK repair — authored against data/k12-universe/speech.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-speech, original id aivo.speech.prek.one-button-greetings)"
+    },
+    {
+      "id": "aivo.speech.prek.request-with-words",
+      "subject": "speech",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Ask with a word",
+      "summary": "I can say or pick one word to ask for something I want or for help.",
+      "prerequisites": [
+        "aivo.speech.prek.find-named-things"
+      ],
+      "source": "ASHA — K12-5 PreK repair — authored against data/k12-universe/speech.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-speech, original id aivo.speech.prek.request-with-words)"
+    },
+    {
+      "id": "aivo.speech.prek.share-interest",
+      "subject": "speech",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Show someone what I like",
+      "summary": "I can point to or show a toy to a partner and check their face.",
+      "prerequisites": [
+        "aivo.speech.prek.get-attention-first"
+      ],
+      "source": "ASHA — K12-5 PreK repair — authored against data/k12-universe/speech.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-speech, original id aivo.speech.prek.share-interest)"
+    },
+    {
+      "id": "aivo.speech.prek.show-position-words",
+      "subject": "speech",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Put it in, on or under",
+      "summary": "I can put an object in, on or under a box when I hear the word.",
+      "prerequisites": [
+        "aivo.speech.prek.follow-one-step"
+      ],
+      "source": "ASHA — K12-5 PreK repair — authored against data/k12-universe/speech.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-speech, original id aivo.speech.prek.show-position-words)"
+    },
+    {
+      "id": "aivo.speech.prek.switch-makes-it-go",
+      "subject": "speech",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Press to make it go",
+      "summary": "I can press a switch or big button to start a toy, a song or a game.",
+      "prerequisites": [],
+      "source": "ASHA — K12-5 PreK repair — authored against data/k12-universe/speech.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-speech, original id aivo.speech.prek.switch-makes-it-go)"
+    },
+    {
+      "id": "aivo.speech.prek.two-word-combos",
+      "subject": "speech",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Put two words together",
+      "summary": "I can say or pick two words together like 'more juice' or 'daddy go'.",
+      "prerequisites": [
+        "aivo.speech.prek.label-people-things"
+      ],
+      "source": "ASHA — K12-5 PreK repair — authored against data/k12-universe/speech.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-speech, original id aivo.speech.prek.two-word-combos)"
+    },
+    {
+      "id": "aivo.speech.prek.unhurried-turns",
+      "subject": "speech",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Take slow turns talking",
+      "summary": "I can take my talking turn slowly and wait when the adult pauses.",
+      "prerequisites": [
+        "aivo.speech.prek.imitate-turtle-talk"
+      ],
+      "source": "ASHA — K12-5 PreK repair — authored against data/k12-universe/speech.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-speech, original id aivo.speech.prek.unhurried-turns)"
     },
     {
       "id": "aivo.world-languages.1.act-greeting-custom",
@@ -32687,6 +35260,99 @@
       "source": "ACTFL — K12-2 Wave 2 — authored against data/k12-universe/world-languages.json; ai_drafted, reviewer null (seed k12w2-world-languages-k-8, original id aivo.world-languages.k.spot-language-around)"
     },
     {
+      "id": "aivo.world-languages.prek.explore-culture-objects",
+      "subject": "world-languages",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Explore things from another community",
+      "summary": "I can explore objects, music or picture books from another community and pick one to look at longer.",
+      "prerequisites": [],
+      "source": "ACTFL — K12-5 PreK repair — authored against data/k12-universe/world-languages.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-world-languages, original id aivo.world-languages.prek.explore-culture-objects)"
+    },
+    {
+      "id": "aivo.world-languages.prek.hand-over-named-object",
+      "subject": "world-languages",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Give the toy I hear named",
+      "summary": "I can hand over or reach for a toy when I hear its word in another language and see the toy.",
+      "prerequisites": [
+        "aivo.world-languages.prek.respond-target-greeting"
+      ],
+      "source": "ACTFL — K12-5 PreK repair — authored against data/k12-universe/world-languages.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-world-languages, original id aivo.world-languages.prek.hand-over-named-object)"
+    },
+    {
+      "id": "aivo.world-languages.prek.join-target-song-gesture",
+      "subject": "world-languages",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Join the action song",
+      "summary": "I can copy one gesture or make a sound at the repeated part of a song in another language.",
+      "prerequisites": [
+        "aivo.world-languages.prek.orient-to-target-song"
+      ],
+      "source": "ACTFL — K12-5 PreK repair — authored against data/k12-universe/world-languages.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-world-languages, original id aivo.world-languages.prek.join-target-song-gesture)"
+    },
+    {
+      "id": "aivo.world-languages.prek.notice-two-ways-to-say",
+      "subject": "world-languages",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Notice two words for one thing",
+      "summary": "I can look or point when I hear a familiar thing named in two languages.",
+      "prerequisites": [
+        "aivo.world-languages.prek.hand-over-named-object"
+      ],
+      "source": "ACTFL — K12-5 PreK repair — authored against data/k12-universe/world-languages.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-world-languages, original id aivo.world-languages.prek.notice-two-ways-to-say)"
+    },
+    {
+      "id": "aivo.world-languages.prek.orient-to-target-song",
+      "subject": "world-languages",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Notice the song in another language",
+      "summary": "I can turn toward or move along when a song in another language starts.",
+      "prerequisites": [],
+      "source": "ACTFL — K12-5 PreK repair — authored against data/k12-universe/world-languages.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-world-languages, original id aivo.world-languages.prek.orient-to-target-song)"
+    },
+    {
+      "id": "aivo.world-languages.prek.point-two-target-words",
+      "subject": "world-languages",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Point to the word I hear",
+      "summary": "I can point to one of two toys when I hear its word in another language with a gesture.",
+      "prerequisites": [
+        "aivo.world-languages.prek.hand-over-named-object",
+        "aivo.world-languages.prek.orient-to-target-song"
+      ],
+      "source": "ACTFL — K12-5 PreK repair — authored against data/k12-universe/world-languages.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-world-languages, original id aivo.world-languages.prek.point-two-target-words)"
+    },
+    {
+      "id": "aivo.world-languages.prek.respond-target-greeting",
+      "subject": "world-languages",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Answer a hello in another language",
+      "summary": "I can wave, look, sign or press my button when someone greets me in another language.",
+      "prerequisites": [],
+      "source": "ACTFL — K12-5 PreK repair — authored against data/k12-universe/world-languages.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-world-languages, original id aivo.world-languages.prek.respond-target-greeting)"
+    },
+    {
       "id": "aivo.writing.1.fix-wrong-letter",
       "subject": "writing",
       "gradeBand": "1",
@@ -32979,6 +35645,98 @@
       "summary": "I can find the letters of my name on a keyboard and press them in order.",
       "prerequisites": [],
       "source": "CCSS-ELA — K12-2 Wave 1 — authored against data/k12-universe/writing.json (seed k12w1-writing-k-8, original id aivo.writing.K.type-own-name)"
+    },
+    {
+      "id": "aivo.writing.prek.combine-two-symbols",
+      "subject": "writing",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Put two words together",
+      "summary": "I can put an action with a thing, like 'eat apple', to send one message.",
+      "prerequisites": [],
+      "source": "CCSS-ELA — K12-5 PreK repair — authored against data/k12-universe/writing.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-writing, original id aivo.writing.prek.combine-two-symbols)"
+    },
+    {
+      "id": "aivo.writing.prek.imitate-basic-strokes",
+      "subject": "writing",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Copy a line and a circle",
+      "summary": "I can draw a line down, a line across and a round shape right after I watch someone do it.",
+      "prerequisites": [
+        "aivo.writing.prek.make-purposeful-marks"
+      ],
+      "source": "CCSS-ELA — K12-5 PreK repair — authored against data/k12-universe/writing.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-writing, original id aivo.writing.prek.imitate-basic-strokes)"
+    },
+    {
+      "id": "aivo.writing.prek.make-purposeful-marks",
+      "subject": "writing",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Make marks on purpose",
+      "summary": "I can make dots and lines on paper with a chunky crayon or marker.",
+      "prerequisites": [],
+      "source": "CCSS-ELA — K12-5 PreK repair — authored against data/k12-universe/writing.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-writing, original id aivo.writing.prek.make-purposeful-marks)"
+    },
+    {
+      "id": "aivo.writing.prek.mark-for-name",
+      "subject": "writing",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Make my own name mark",
+      "summary": "I can make the same special mark to stand for my name on my work.",
+      "prerequisites": [
+        "aivo.writing.prek.imitate-basic-strokes"
+      ],
+      "source": "CCSS-ELA — K12-5 PreK repair — authored against data/k12-universe/writing.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-writing, original id aivo.writing.prek.mark-for-name)"
+    },
+    {
+      "id": "aivo.writing.prek.order-message-cards",
+      "subject": "writing",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Put the message cards in order",
+      "summary": "I can put the who, the action and the what in order to make a message.",
+      "prerequisites": [
+        "aivo.writing.prek.combine-two-symbols"
+      ],
+      "source": "CCSS-ELA — K12-5 PreK repair — authored against data/k12-universe/writing.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-writing, original id aivo.writing.prek.order-message-cards)"
+    },
+    {
+      "id": "aivo.writing.prek.tap-large-keys",
+      "subject": "writing",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Tap the big keys",
+      "summary": "I can tap the big key or switch I mean to tap.",
+      "prerequisites": [],
+      "source": "CCSS-ELA — K12-5 PreK repair — authored against data/k12-universe/writing.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-writing, original id aivo.writing.prek.tap-large-keys)"
+    },
+    {
+      "id": "aivo.writing.prek.three-word-message",
+      "subject": "writing",
+      "gradeBand": "PRE_K",
+      "normalizedGradeBands": [
+        "PRE_K"
+      ],
+      "label": "Say a three-word message",
+      "summary": "I can tell a three-word message like 'want more juice' with my voice, my hands or my buttons.",
+      "prerequisites": [
+        "aivo.writing.prek.order-message-cards"
+      ],
+      "source": "CCSS-ELA — K12-5 PreK repair — authored against data/k12-universe/writing.json PreK entries; ai_drafted, owner-approved 2026-11-08 (seed k12w5-prek-writing, original id aivo.writing.prek.three-word-message)"
     },
     {
       "id": "asha.early.aac.request",
@@ -76727,6 +79485,18 @@
         "aivo.art.k.rub-paired-textures",
         "aivo.art.k.signal-work-done",
         "aivo.art.k.sort-light-dark",
+        "aivo.art.prek.choose-start-making",
+        "aivo.art.prek.make-varied-marks",
+        "aivo.art.prek.mark-with-tools",
+        "aivo.art.prek.match-basic-shapes",
+        "aivo.art.prek.match-color-objects",
+        "aivo.art.prek.point-named-color",
+        "aivo.art.prek.share-finished-work",
+        "aivo.art.prek.sort-rough-smooth",
+        "aivo.art.prek.spread-chosen-color",
+        "aivo.art.prek.squeeze-roll-dough",
+        "aivo.art.prek.stay-with-piece",
+        "aivo.art.prek.tear-stick-paper",
         "ncas.arts.depth.1.compare-images",
         "ncas.arts.depth.1.explore-tools",
         "ncas.arts.depth.1.investigate-ideas",
@@ -76775,6 +79545,18 @@
       "scope": "aivo_global",
       "districtIds": [],
       "skillIds": [
+        "aivo.coding.prek.activate-cause-effect-toy",
+        "aivo.coding.prek.copy-action-pattern",
+        "aivo.coding.prek.find-the-go-part",
+        "aivo.coding.prek.follow-two-step-cards",
+        "aivo.coding.prek.handle-device-gently",
+        "aivo.coding.prek.match-device-to-use",
+        "aivo.coding.prek.match-identical-pairs",
+        "aivo.coding.prek.order-routine-cards",
+        "aivo.coding.prek.point-to-more",
+        "aivo.coding.prek.sort-by-one-feature",
+        "aivo.coding.prek.take-device-turns",
+        "aivo.coding.prek.tap-screen-on-purpose",
         "csta.1a-ap-08.follow",
         "csta.1a-ap-09",
         "csta.1a-cs-01.software",
@@ -77027,6 +79809,15 @@
         "aivo.engineering.k.copy-structure-model",
         "aivo.engineering.k.enclose-toy-animal",
         "aivo.engineering.k.pick-steady-base",
+        "aivo.engineering.prek.choose-material-fix",
+        "aivo.engineering.prek.imitate-modeled-fix",
+        "aivo.engineering.prek.make-block-bridge",
+        "aivo.engineering.prek.point-to-problem",
+        "aivo.engineering.prek.rebuild-wider-base",
+        "aivo.engineering.prek.signal-a-need",
+        "aivo.engineering.prek.spot-the-gap",
+        "aivo.engineering.prek.stack-five-tower",
+        "aivo.engineering.prek.try-another-way",
         "ngss.eng.3-5.ets1-1",
         "ngss.eng.3-5.ets1-2",
         "ngss.eng.3-5.ets1-3.iterate",
@@ -77266,6 +80057,20 @@
         "aivo.executive-function.k.two-item-work-check",
         "aivo.executive-function.k.two-step-direction",
         "aivo.executive-function.k.work-until-timer-ends",
+        "aivo.executive-function.prek.accept-changed-card",
+        "aivo.executive-function.prek.choice-board-pick",
+        "aivo.executive-function.prek.find-hidden-object",
+        "aivo.executive-function.prek.first-next-play-cards",
+        "aivo.executive-function.prek.first-then-start",
+        "aivo.executive-function.prek.follow-one-step",
+        "aivo.executive-function.prek.follow-transition-cue",
+        "aivo.executive-function.prek.match-spot-cleanup",
+        "aivo.executive-function.prek.match-to-model",
+        "aivo.executive-function.prek.point-to-now",
+        "aivo.executive-function.prek.pretend-new-use",
+        "aivo.executive-function.prek.show-help-card",
+        "aivo.executive-function.prek.sort-two-bins",
+        "aivo.executive-function.prek.stop-at-timer-end",
         "executive.function.1.organize",
         "executive.function.10.strategies",
         "executive.function.11.independent",
@@ -77540,6 +80345,24 @@
         "aivo.geography.k.spot-neighborhood-places",
         "aivo.geography.k.tend-class-garden",
         "aivo.geography.k.touch-globe-land-water",
+        "aivo.geography.prek.choose-place-activity",
+        "aivo.geography.prek.follow-picture-path",
+        "aivo.geography.prek.go-to-shown-spot",
+        "aivo.geography.prek.match-helper-workplace",
+        "aivo.geography.prek.match-photo-place",
+        "aivo.geography.prek.pair-people-places",
+        "aivo.geography.prek.pick-best-spot",
+        "aivo.geography.prek.pick-job-props",
+        "aivo.geography.prek.pick-weather-gear",
+        "aivo.geography.prek.place-animal-habitat",
+        "aivo.geography.prek.place-object-position",
+        "aivo.geography.prek.show-story-places",
+        "aivo.geography.prek.show-todays-weather",
+        "aivo.geography.prek.sort-place-photos",
+        "aivo.geography.prek.sort-trash-recycle",
+        "aivo.geography.prek.sort-weather-pictures",
+        "aivo.geography.prek.touch-room-features",
+        "aivo.geography.prek.water-class-plant",
         "ncge.depth.1.s1.symbols",
         "ncge.depth.1.s3.position",
         "ncge.depth.1.s4.community",
@@ -77867,6 +80690,19 @@
         "aivo.life.k.stop-at-signal",
         "aivo.life.k.use-help-card",
         "aivo.life.k.wash-dry-hands-routine",
+        "aivo.life.prek.arms-through-sleeves",
+        "aivo.life.prek.choose-between-two",
+        "aivo.life.prek.drink-open-cup",
+        "aivo.life.prek.first-then-board",
+        "aivo.life.prek.order-two-pictures",
+        "aivo.life.prek.remove-shoes-socks",
+        "aivo.life.prek.request-preferred-item",
+        "aivo.life.prek.signal-no-done",
+        "aivo.life.prek.stay-in-boundaries",
+        "aivo.life.prek.stop-on-signal",
+        "aivo.life.prek.two-step-routine",
+        "aivo.life.prek.use-stair-railing",
+        "aivo.life.prek.wash-hands-pictures",
         "cec.ls.6.advocacy.request",
         "cec.ls.6.community.navigate",
         "cec.ls.6.daily.routine",
@@ -77946,6 +80782,22 @@
         "aivo.math.12.solve-optimization",
         "aivo.math.12.two-sample-inference",
         "aivo.math.12.write-antiderivatives",
+        "aivo.math.prek.compare-length-directly",
+        "aivo.math.prek.copy-block-structure",
+        "aivo.math.prek.copy-two-step-pattern",
+        "aivo.math.prek.count-three-by-touch",
+        "aivo.math.prek.extend-pattern-next",
+        "aivo.math.prek.follow-position-words",
+        "aivo.math.prek.full-empty-containers",
+        "aivo.math.prek.give-one-each",
+        "aivo.math.prek.match-shapes-outlines",
+        "aivo.math.prek.pick-heavier-object",
+        "aivo.math.prek.point-more-fewer",
+        "aivo.math.prek.show-one-more",
+        "aivo.math.prek.sort-by-one-feature",
+        "aivo.math.prek.sort-shape-blocks",
+        "aivo.math.prek.subitize-to-three",
+        "aivo.math.prek.take-one-away",
         "ccss.math.1.g.a.1",
         "ccss.math.1.g.a.2",
         "ccss.math.1.g.a.3",
@@ -78670,6 +81522,18 @@
         "aivo.music.k.show-long-short",
         "aivo.music.k.sounds-for-story",
         "aivo.music.k.trace-melodic-contour",
+        "aivo.music.prek.copy-loud-quiet",
+        "aivo.music.prek.copy-one-move",
+        "aivo.music.prek.find-the-sound",
+        "aivo.music.prek.match-high-low-picture",
+        "aivo.music.prek.match-sound-instrument",
+        "aivo.music.prek.move-and-freeze",
+        "aivo.music.prek.move-fast-slow",
+        "aivo.music.prek.move-to-volume",
+        "aivo.music.prek.pat-steady-beat",
+        "aivo.music.prek.show-high-low",
+        "aivo.music.prek.stop-start-play",
+        "aivo.music.prek.trace-sound-direction",
         "ncas.music.10.create-perform-respond",
         "ncas.music.11.create-perform-respond",
         "ncas.music.12.create-perform-respond",
@@ -78922,6 +81786,15 @@
         "aivo.physical-education.k.trap-large-ball",
         "aivo.physical-education.k.travel-three-directions",
         "aivo.physical-education.k.wait-for-turn",
+        "aivo.physical-education.prek.fast-slow-cues",
+        "aivo.physical-education.prek.hold-steady-balance",
+        "aivo.physical-education.prek.roll-ball-target",
+        "aivo.physical-education.prek.stay-inside-boundaries",
+        "aivo.physical-education.prek.stay-personal-space",
+        "aivo.physical-education.prek.stop-look-adult",
+        "aivo.physical-education.prek.take-turn-equipment",
+        "aivo.physical-education.prek.travel-open-space",
+        "aivo.physical-education.prek.wait-go-signal",
         "nhes.s1.5",
         "nhes.s2.8",
         "nhes.s3.11",
@@ -78976,6 +81849,21 @@
       "scope": "aivo_global",
       "districtIds": [],
       "skillIds": [
+        "aivo.reading.prek.answer-by-pointing",
+        "aivo.reading.prek.book-right-side-up",
+        "aivo.reading.prek.clap-word-beats",
+        "aivo.reading.prek.find-front-cover",
+        "aivo.reading.prek.find-named-pictures",
+        "aivo.reading.prek.find-the-character",
+        "aivo.reading.prek.find-the-words",
+        "aivo.reading.prek.finish-the-rhyme",
+        "aivo.reading.prek.join-repeated-line",
+        "aivo.reading.prek.match-photo-to-object",
+        "aivo.reading.prek.name-book-pictures",
+        "aivo.reading.prek.pick-the-rhyme",
+        "aivo.reading.prek.pick-topic-book",
+        "aivo.reading.prek.show-big-and-little",
+        "aivo.reading.prek.show-what-happened",
         "ccss.ela.1.l.1",
         "ccss.ela.1.l.4",
         "ccss.ela.1.l.4a",
@@ -79497,6 +82385,19 @@
         "aivo.science.k.measure-with-cubes",
         "aivo.science.k.point-to-evidence",
         "aivo.science.k.record-two-features",
+        "aivo.science.prek.compare-side-by-side",
+        "aivo.science.prek.explore-earth-materials",
+        "aivo.science.prek.explore-light-and-dark",
+        "aivo.science.prek.explore-with-senses",
+        "aivo.science.prek.find-sun-and-moon",
+        "aivo.science.prek.match-animal-families",
+        "aivo.science.prek.match-weather-card",
+        "aivo.science.prek.pick-what-to-explore",
+        "aivo.science.prek.push-pull-and-watch",
+        "aivo.science.prek.show-what-happened",
+        "aivo.science.prek.sort-by-feel",
+        "aivo.science.prek.sort-living-not-living",
+        "aivo.science.prek.tend-a-plant",
         "ngss.1-ess1-1",
         "ngss.1-ess1-2",
         "ngss.1-ls1-1",
@@ -79922,6 +82823,21 @@
         "aivo.social.9.semester-milestones",
         "aivo.social.9.setback-debrief",
         "aivo.social.9.values-in-tension",
+        "aivo.social.prek.back-and-forth-turns",
+        "aivo.social.prek.caring-pretend-play",
+        "aivo.social.prek.choose-between-two",
+        "aivo.social.prek.cleanup-when-cued",
+        "aivo.social.prek.copy-slow-breathing",
+        "aivo.social.prek.exchange-toy-play",
+        "aivo.social.prek.favorite-activity-photo",
+        "aivo.social.prek.feeling-symbol-checkin",
+        "aivo.social.prek.follow-safety-cue",
+        "aivo.social.prek.match-feeling-faces",
+        "aivo.social.prek.point-to-feeling-child",
+        "aivo.social.prek.respond-to-greeting",
+        "aivo.social.prek.return-dropped-toy",
+        "aivo.social.prek.use-calm-space",
+        "aivo.social.prek.wait-with-sand-timer",
         "casel.g1.self_awareness.body_clues",
         "casel.g1.self_management.calm_choice",
         "casel.g1.social_awareness.friend_feelings",
@@ -80161,6 +83077,19 @@
         "aivo.social-studies.k.token-class-vote",
         "aivo.social-studies.k.walk-the-route",
         "aivo.social-studies.k.where-money-comes-from",
+        "aivo.social-studies.prek.baby-now-sort",
+        "aivo.social-studies.prek.choose-and-give-up",
+        "aivo.social-studies.prek.cleanup-matching-bins",
+        "aivo.social-studies.prek.follow-picture-rules",
+        "aivo.social-studies.prek.match-worker-products",
+        "aivo.social-studies.prek.move-toy-directions",
+        "aivo.social-studies.prek.object-box-explore",
+        "aivo.social-studies.prek.order-daily-photos",
+        "aivo.social-studies.prek.point-activity-places",
+        "aivo.social-studies.prek.point-past-events",
+        "aivo.social-studies.prek.point-photo-answers",
+        "aivo.social-studies.prek.take-turns-signal",
+        "aivo.social-studies.prek.token-for-item",
         "c3.3.d1.q1",
         "c3.3.d1.q2",
         "c3.3.d1.q3",
@@ -80625,6 +83554,27 @@
         "aivo.speech.k.two-symbol-messages",
         "aivo.speech.k.use-core-words",
         "aivo.speech.k.voice-level-chart",
+        "aivo.speech.prek.choose-between-two",
+        "aivo.speech.prek.find-named-things",
+        "aivo.speech.prek.follow-one-step",
+        "aivo.speech.prek.get-attention-first",
+        "aivo.speech.prek.greet-and-goodbye",
+        "aivo.speech.prek.hear-minimal-pairs",
+        "aivo.speech.prek.hear-smooth-bumpy",
+        "aivo.speech.prek.imitate-early-sounds",
+        "aivo.speech.prek.imitate-high-low",
+        "aivo.speech.prek.imitate-turtle-talk",
+        "aivo.speech.prek.inside-voice-cue",
+        "aivo.speech.prek.keep-final-sounds",
+        "aivo.speech.prek.label-people-things",
+        "aivo.speech.prek.match-loud-quiet",
+        "aivo.speech.prek.one-button-greetings",
+        "aivo.speech.prek.request-with-words",
+        "aivo.speech.prek.share-interest",
+        "aivo.speech.prek.show-position-words",
+        "aivo.speech.prek.switch-makes-it-go",
+        "aivo.speech.prek.two-word-combos",
+        "aivo.speech.prek.unhurried-turns",
         "asha.early.aac.request",
         "asha.early.artic.initial",
         "asha.early.convo.turn",
@@ -81016,6 +83966,13 @@
         "aivo.world-languages.k.point-named-pictures",
         "aivo.world-languages.k.show-name-favorite",
         "aivo.world-languages.k.spot-language-around",
+        "aivo.world-languages.prek.explore-culture-objects",
+        "aivo.world-languages.prek.hand-over-named-object",
+        "aivo.world-languages.prek.join-target-song-gesture",
+        "aivo.world-languages.prek.notice-two-ways-to-say",
+        "aivo.world-languages.prek.orient-to-target-song",
+        "aivo.world-languages.prek.point-two-target-words",
+        "aivo.world-languages.prek.respond-target-greeting",
         "prek.world-languages.greeting"
       ],
       "frameworkCode": "AIVO"
@@ -81064,6 +84021,13 @@
         "aivo.writing.k.print-first-name",
         "aivo.writing.k.three-finger-grip",
         "aivo.writing.k.type-own-name",
+        "aivo.writing.prek.combine-two-symbols",
+        "aivo.writing.prek.imitate-basic-strokes",
+        "aivo.writing.prek.make-purposeful-marks",
+        "aivo.writing.prek.mark-for-name",
+        "aivo.writing.prek.order-message-cards",
+        "aivo.writing.prek.tap-large-keys",
+        "aivo.writing.prek.three-word-message",
         "ccss.writing.1.l.1.word-forms",
         "ccss.writing.1.l.1a",
         "ccss.writing.1.l.1b",
@@ -86208,5 +89172,5 @@
       "frameworkCode": "US-CCSS"
     }
   ],
-  "curriculumVersion": "cv-3314476e70e42fb3"
+  "curriculumVersion": "cv-35920b54b946d4bd"
 }

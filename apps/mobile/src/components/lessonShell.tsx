@@ -547,6 +547,8 @@ function ServerTeachingStudio({
       <Studio
         {...rest}
         interestSlug={serverPicture ? interestSlugForTeachingVariant(serverPicture.variantId) : interestSlug}
+        teachingVariantSource={serverPicture?.source}
+        serverVariant={serverPicture?.variantId}
         initialCursor={serverCursor ? { stage: serverCursor.stage, beat: serverCursor.beat, variant: serverCursor.variant ?? (serverPicture?.source === "learner_choice" ? serverPicture.variantId : null) } : null}
         onCursorChange={onCursorChange}
       />

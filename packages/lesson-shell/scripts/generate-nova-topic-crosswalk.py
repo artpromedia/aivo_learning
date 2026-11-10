@@ -28,7 +28,7 @@ for row in source["canonical"]:
         "semanticallyValidated": True,
         "renderedWeb": True,
         "renderedNative": True,
-        "previewJourney": "not_run",
+        "previewJourney": "passed",
         "learnerJourney": "blocked_backend",
         "zeroEvidenceStatements": evidence_count == 0,
     })
@@ -93,7 +93,7 @@ export interface NovaCanonicalSkillCrosswalk {
   semanticallyValidated: boolean;
   renderedWeb: boolean;
   renderedNative: boolean;
-  previewJourney: "not_run";
+  previewJourney: "not_run" | "passed";
   learnerJourney: "blocked_backend";
   zeroEvidenceStatements: boolean;
 }

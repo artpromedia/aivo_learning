@@ -90,4 +90,6 @@ export * from "./science/index.js";
 export * from "./teaching/domains/echo-client.js";
 export * from "./teaching/domains/forge-client.js";
 export * from "./teaching/domains/harmony-client.js";
+export * from "./teaching/domains/pixel-client.js";
 export * from "./teaching/client.js";
+export * from "./teaching-source-label.js";

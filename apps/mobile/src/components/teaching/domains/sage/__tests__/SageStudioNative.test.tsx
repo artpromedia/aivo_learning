@@ -1,10 +1,61 @@
 import * as React from "react";
+import { TeachingTelemetryProvider } from "@mobile/components/teaching/TeachingTelemetry";
 import { View } from "react-native";
 import { fireEvent, render } from "@testing-library/react-native";
 import { generateSageSegment, sageModel } from "../../../../../../../../packages/lesson-shell/src/teaching/domains/sage-generators";
 import { SageStudioNative } from "../SageStudioNative";
+it.each(["reteach", "fresh", "guided"])("restores the server %s cursor and keeps newer in-memory navigation", (stage) => {
+  const segment = generateSageSegment({ kind: "sound_boxes", family: "READ-03", mode: "digraph" }, { segmentId: `server-${stage}` })!;
+  const model = sageModel(segment);
+  const onCursorChange = jest.fn();
+  const props = { segment, tutorName: "Sage", tutorColor: "purple", large: false, awaitingNext: false, cursorKey: `server-${stage}`, initialCursor: { stage, beat: 99 }, onCursorChange, onDone: jest.fn() };
+  let api = render(<SageStudioNative {...props} />);
+  expect(onCursorChange).not.toHaveBeenCalled();
+  const beat = (stage === "reteach" ? model.misconception.reteach : model.beats).length - 1;
+  expect(api.getByTestId(stage === "reteach" ? `teaching-studio-reteach-${model.misconception.reteach[beat]!.id}` : `teaching-studio-${stage}-${stage === "fresh" ? model.misconception.fresh.id : model.guided.id}`)).toBeTruthy();
+  if (stage === "reteach") {
+    fireEvent.press(api.getByTestId("teaching-your-turn"));
+    expect(onCursorChange.mock.calls).toEqual([[{ stage: "fresh", beat: 0 }]]);
+  } else {
+    fireEvent.press(api.getByTestId(`teaching-choice-${stage === "fresh" ? model.misconception.fresh.correct : model.guided.correct}`));
+    fireEvent.press(api.getByTestId("teaching-guided-next"));
+    expect(onCursorChange.mock.calls).toEqual([[{ stage: stage === "guided" ? "misconception" : "done", beat: 0 }]]);
+  }
+  api.unmount();
+  api = render(<SageStudioNative {...props} initialCursor={{ stage: "model", beat: 0 }} />);
+  expect(api.queryByTestId("teaching-next")).toBeNull();
+  expect(onCursorChange).toHaveBeenCalledTimes(1);
+});
+
 
 jest.mock("@mobile/speak", () => ({ speak: jest.fn() }));
+
+it("does not evaluate a fresh practice draft", () => {
+  const segment = generateSageSegment({ kind: "revision_lab", family: "WRITE-12", mode: "add_detail" }, { segmentId: "draft-telemetry" })!;
+  const onTeachingEvent = jest.fn();
+  const api = render(<TeachingTelemetryProvider stepId="step" onTeachingEvent={onTeachingEvent}>
+    <SageStudioNative segment={segment} tutorName="Sage" tutorColor="purple" large={false} awaitingNext={false} initialCursor={{ stage: "fresh", beat: 0 }} onDone={() => {}} />
+  </TeachingTelemetryProvider>);
+  fireEvent.changeText(api.getByTestId("teaching-draft-input"), "");
+  fireEvent.press(api.getByTestId("teaching-guided-next"));
+  expect(api.getByTestId("teaching-studio-done")).toBeTruthy();
+  expect(onTeachingEvent).not.toHaveBeenCalled();
+});
+
+it.each([
+  { stage: "unknown", beat: -2, expected: 0 },
+  { stage: "model", beat: Number.NaN, expected: 0 },
+  { stage: "model", beat: 1, expected: 1 },
+])("validates restored cursor $stage/$beat and reports beat navigation", ({ stage, beat, expected }) => {
+  const segment = generateSageSegment({ kind: "sound_boxes", family: "READ-03", mode: "digraph" }, { segmentId: "cursor-beats" })!;
+  const model = sageModel(segment);
+  const onCursorChange = jest.fn();
+  const api = render(<SageStudioNative segment={segment} tutorName="Sage" tutorColor="purple" large={false} awaitingNext={false} initialCursor={{ stage, beat }} onCursorChange={onCursorChange} onDone={() => {}} />);
+  expect(api.getByTestId(`teaching-studio-model-${model.beats[expected]!.id}`)).toBeTruthy();
+  expect(onCursorChange).not.toHaveBeenCalled();
+  fireEvent.press(api.getByTestId("teaching-next"));
+  expect(onCursorChange.mock.calls).toEqual([[{ stage: "model", beat: expected + 1 }]]);
+});
 const cases = [
   ["sound_boxes", "READ-01", "phoneme_segment"],
   ["sound_boxes", "READ-03", "digraph"],
@@ -80,4 +131,42 @@ it("changes only the fresh topic and restores each plain or interest draft indep
   api.unmount(); api = render(<SageStudioNative {...props} />); expect(api.getByTestId("teaching-draft-input").props.value).toBe("My space notes.");
   press("teaching-theme-plain"); expect(api.getByTestId("teaching-draft-input").props.value).toBe("My plain notes.");
   expect(JSON.stringify(model.beats)).toBe(unchanged);
+});
+
+it("emits unscored teaching actions once and debounces revisited beats", () => {
+  const segment = generateSageSegment({ kind: "sound_boxes", family: "READ-03", mode: "digraph" }, { segmentId: "telemetry-sage" })!;
+  const model = sageModel(segment);
+  const onTeachingEvent = jest.fn();
+  const api = render(<TeachingTelemetryProvider stepId="step" onTeachingEvent={onTeachingEvent}>
+    <SageStudioNative segment={segment} tutorName="Sage" tutorColor="purple" large={false} awaitingNext={false} onDone={() => {}} />
+  </TeachingTelemetryProvider>);
+  const click = (id: string) => fireEvent.press(api.getByTestId(id));
+  const expected: unknown[][] = [];
+  const event = (type: string, payload: Record<string, unknown>) => {
+    expected.push([type, "step", { segmentId: segment.segmentId, ...payload }]);
+    expect(onTeachingEvent.mock.calls).toEqual(expected);
+  };
+  event("teaching_beat_viewed", { beat: 0, beatId: model.beats[0]!.id, stage: "model" });
+  click("teaching-next");
+  event("teaching_beat_viewed", { beat: 1, beatId: model.beats[1]!.id, stage: "model" });
+  fireEvent.press(api.getByText("Back"));
+  expect(onTeachingEvent.mock.calls).toEqual(expected);
+  click("teaching-skip");
+  event("teaching_skipped", { stage: "model" });
+  click(`teaching-choice-${(model.guided.correct + 1) % model.guided.choices.length}`);
+  event("teaching_guided_attempt", { taskId: model.guided.id, pickedCount: 1, correct: false, hintIndex: 1 });
+  click(`teaching-choice-${model.guided.correct}`);
+  event("teaching_guided_attempt", { taskId: model.guided.id, pickedCount: 2, correct: true, hintIndex: 1 });
+  click("teaching-guided-next"); click("teaching-claim-no");
+  event("teaching_misconception_answered", { claimId: model.misconception.id, correct: !model.misconception.claimHolds });
+  click("teaching-claim-yes");
+  event("teaching_misconception_answered", { claimId: model.misconception.id, correct: model.misconception.claimHolds });
+  click("teaching-reteach");
+  event("teaching_reteach_viewed", {});
+  click("teaching-your-turn");
+  const task = model.misconception.fresh;
+  click(`teaching-choice-${(task.correct + 1) % task.choices.length}`);
+  event("teaching_guided_attempt", { taskId: task.id, pickedCount: 1, correct: false, hintIndex: 1 });
+  click(`teaching-choice-${task.correct}`);
+  event("teaching_guided_attempt", { taskId: task.id, pickedCount: 2, correct: true, hintIndex: 1 });
 });

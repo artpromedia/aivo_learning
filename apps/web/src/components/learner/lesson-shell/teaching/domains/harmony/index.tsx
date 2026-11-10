@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useMediaFlag } from "@/hooks/useMediaFlag";
 import type { TeachingStudioProps } from "../../TeachingStudio";
 import type { HarmonySceneModel } from "@aivo/lesson-shell/client";
+import { useTeachingTelemetry } from "../../TeachingTelemetry";
 import { HarmonySceneView } from "./HarmonySceneView";
 
 const KINDS = ["feeling_explorer", "support_menu", "strength_evidence", "goal_plan", "consent_check", "conversation_repair", "perspective_board", "negotiation_table", "decision_board", "request_composer", "share_check", "setting_guide"] as const;
@@ -32,6 +33,8 @@ export function HarmonyTeachingStudio(props: TeachingStudioProps) {
 function HarmonyPlayer({ segment, largeText, reducedMotion, awaitingNext, cursorKey, onSpeak, onDone }: TeachingStudioProps) {
   const t = useTranslations("learner.lesson.teaching.domains.harmony");
   const model = segment.model as unknown as HarmonySceneModel;
+  const telemetry = useTeachingTelemetry();
+  const attempts = React.useRef(0);
   const osReducedMotion = useMediaFlag("(prefers-reduced-motion: reduce)", false);
   const [cursor, setCursor] = React.useState(() => restore(cursorKey, model));
   const [all, setAll] = React.useState(false);
@@ -49,11 +52,36 @@ function HarmonyPlayer({ segment, largeText, reducedMotion, awaitingNext, cursor
   const beats = cursor.stage === "reteach" ? model.misconception.reteach : model.beats;
   const beat = beats[cursor.beat]!;
   const task = cursor.stage === "fresh" ? model.misconception.fresh : model.guided;
-  const move = (stage: Stage, index = 0) => { touched.current = true; setCursor({ stage, beat: index }); setChoice(null); setClaim(null); setHints(0); };
+  const move = (stage: Stage, index = 0) => { touched.current = true; setCursor({ stage, beat: index }); setChoice(null); setClaim(null); setHints(0); attempts.current = 0; };
   const next = () => cursor.beat < beats.length - 1 ? move(cursor.stage, cursor.beat + 1) : move(cursor.stage === "reteach" ? "fresh" : "guided");
   const practice = () => move(model.practice ? "practice" : "done");
   React.useEffect(() => { if (cursorKey) try { sessionStorage.setItem(cursorKey, JSON.stringify(cursor)); } catch { /* Continue in memory. */ } }, [cursorKey, cursor]);
   React.useEffect(() => { if (touched.current) heading.current?.focus(); }, [cursor, all]);
+  React.useEffect(() => {
+    const shown = all ? model.beats : player ? [beat] : [];
+    shown.forEach(b => {
+      const stage = all ? "model" : cursor.stage;
+      const index = (stage === "reteach" ? model.misconception.reteach : model.beats).findIndex(candidate => candidate.id === b.id);
+      telemetry.beatViewed({ segmentId: segment.segmentId, beat: stage === "reteach" ? model.beats.length + index : index, beatId: b.id, stage });
+    });
+  }, [all, player, beat, cursor.stage, model, segment.segmentId, telemetry]);
+  const pick = (i: number) => {
+    attempts.current += 1;
+    telemetry.guidedAttempt({ segmentId: segment.segmentId, taskId: task.id, pickedCount: attempts.current, correct: i === task.correct, hintIndex: hints });
+    setChoice(i);
+  };
+  const answerClaim = (value: boolean) => {
+    telemetry.misconceptionAnswered({ segmentId: segment.segmentId, claimId: model.misconception.id, correct: value === model.misconception.claimHolds });
+    setClaim(value);
+  };
+  React.useEffect(() => {
+    if (cursor.stage === "reteach") telemetry.reteachViewed({ segmentId: segment.segmentId });
+  }, [cursor.stage, segment.segmentId, telemetry]);
+  const reteach = () => move("reteach");
+  const skip = () => {
+    telemetry.skipped({ segmentId: segment.segmentId, stage: cursor.stage });
+    if (cursor.stage === "fresh") practice(); else move("misconception");
+  };
   const scene = (state: HarmonySceneModel["guided"]["state"], reveal: boolean) => <HarmonySceneView kind={model.kind} state={state} reveal={reveal} />;
   const worked = (b: HarmonySceneModel["beats"][number]) => <section key={b.id} className="space-y-3"><p>{b.caption}</p>{b.why && <p><strong>{t("why")}: </strong>{b.why}</p>}{scene(b.state, true)}</section>;
 
@@ -70,16 +98,16 @@ function HarmonyPlayer({ segment, largeText, reducedMotion, awaitingNext, cursor
       </nav></>}
       {(cursor.stage === "guided" || cursor.stage === "fresh") && <section className="space-y-3" aria-labelledby={`${id}-task`}>
         <p id={`${id}-task`}>{task.prompt}</p>{scene(task.state, false)}
-        <div role="group" aria-labelledby={`${id}-task`} className="flex min-w-0 flex-col gap-2">{task.choices.map((c, i) => <button type="button" className={`${button} w-full whitespace-normal`} data-testid={`harmony-choice-${i}`} aria-pressed={choice === i} key={i} onClick={() => setChoice(i)}>{c.label}</button>)}</div>
+        <div role="group" aria-labelledby={`${id}-task`} className="flex min-w-0 flex-col gap-2">{task.choices.map((c, i) => <button type="button" className={`${button} w-full whitespace-normal`} data-testid={`harmony-choice-${i}`} aria-pressed={choice === i} key={i} onClick={() => pick(i)}>{c.label}</button>)}</div>
         <button type="button" className={button} disabled={hints === task.hints.length} onClick={() => setHints(hints + 1)}>{t("hint")}</button>
         {task.hints.slice(0, hints).map((hint, i) => <p key={i}>{hint}</p>)}
         {choice !== null && <div data-testid="harmony-response" className="space-y-3"><p role="status">{choice === task.correct ? task.right : task.hints[0]}</p>{scene(task.choices[choice]!.state, true)}</div>}
         {choice === task.correct && <button type="button" className={button} data-testid="harmony-guided-next" onClick={() => cursor.stage === "fresh" ? practice() : move("misconception")}>{t("next")}</button>}
-        <button type="button" className={button} onClick={() => cursor.stage === "fresh" ? practice() : move("misconception")}>{t("skipTurn")}</button>
+        <button type="button" className={button} onClick={skip}>{t("skipTurn")}</button>
       </section>}
       {cursor.stage === "misconception" && <section className="space-y-3"><p>{model.misconception.prompt}</p>{scene(model.misconception.state, claim !== null)}
-        <div className="flex flex-wrap gap-2"><button type="button" className={button} aria-pressed={claim === true} onClick={() => setClaim(true)}>{t("yes")}</button><button type="button" className={button} aria-pressed={claim === false} onClick={() => setClaim(false)}>{t("no")}</button></div>
-        {claim !== null && <><p role="status">{claim ? model.misconception.feedbackYes : model.misconception.feedbackNo}</p><button type="button" className={button} onClick={() => move("reteach")}>{t("showWhy")}</button></>}
+        <div className="flex flex-wrap gap-2"><button type="button" className={button} aria-pressed={claim === true} onClick={() => answerClaim(true)}>{t("yes")}</button><button type="button" className={button} aria-pressed={claim === false} onClick={() => answerClaim(false)}>{t("no")}</button></div>
+        {claim !== null && <><p role="status">{claim ? model.misconception.feedbackYes : model.misconception.feedbackNo}</p><button type="button" className={button} onClick={reteach}>{t("showWhy")}</button></>}
       </section>}
       {cursor.stage === "practice" && model.practice && <section className="space-y-3"><p>{model.practice.prompt}</p><p>{t("practiceOnly")}</p>
         <div role="group" aria-label={t("practiceMode")} className="flex flex-wrap gap-2">{model.practice.modes.map(m => <button type="button" key={m} className={button} aria-pressed={mode === m} onClick={() => setMode(m)}>{t(m)}</button>)}</div>

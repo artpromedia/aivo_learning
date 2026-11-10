@@ -5,6 +5,7 @@ export * from "./teaching/domains/index.js";
 export * from "./teaching/domains/echo-client.js";
 export * from "./teaching/domains/forge-client.js";
 export * from "./teaching/domains/harmony-client.js";
+export * from "./teaching/domains/pixel-client.js";
 export * from "./teaching-generators.js";
 export * from "./math-topic-map.js";
 export * from "./nova-topic-crosswalk.js";
@@ -87,3 +88,4 @@ export * from "./teaching/index.js";
 // composed lesson (presentation flags + reviewed bridge steps).
 export * from "./cross-domain.js";
 export * from "./teaching-runtime.js";
+export * from "./teaching-source-label.js";

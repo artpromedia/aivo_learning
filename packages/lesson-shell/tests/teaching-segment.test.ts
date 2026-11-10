@@ -3,6 +3,7 @@ import {
   CONSTRUCT_VARIANTS,
   TEACHING_DOMAINS,
   TEACHING_STUDIOS,
+  batchTwoResult,
   compareShaded,
   fractionLabel,
   isEqualPartition,
@@ -20,6 +21,17 @@ import { NOVA_TEMPLATES } from "../src/templates/nova.js";
 const n4 = NOVA_TEMPLATES[0]!.lesson.steps.find((s) => s.id === "n4")!;
 
 describe("teaching-segment/v1 math engine", () => {
+  it.each([
+    [6, 9, "y = 2/3x"],
+    [2, 5, "y = 2/5x"],
+    [-6, 9, "y = −2/3x"],
+    [6, -9, "y = −2/3x"],
+    [3, 3, "y = x"],
+    [0, 3, "y = 0"],
+  ])("keeps the proportional rule for (%s, %s) exact", (a, b, expected) => {
+    expect(batchTwoResult("ratio_table", { focus: "proportional_graph", a, b })).toBe(expected);
+  });
+
   it("labels equal partitions from the model and refuses to name an unequal part", () => {
     expect(fractionLabel({ parts: 4, shaded: [0] })).toBe("1/4");
     expect(fractionLabel({ parts: 3, shaded: [0, 2] })).toBe("2/3");

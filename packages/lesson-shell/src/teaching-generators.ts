@@ -1,4 +1,5 @@
 import { isScoredKind, type Lesson, type Step } from "./types.js";
+import { formatMathExpression } from "./teaching-math-format.js";
 import {
   arrayAnswer,
   angleCombinedMeasure,
@@ -416,7 +417,7 @@ function generateMathScene(spec: Exclude<TeachingSpec, { kind: "fraction_area" }
       { label: `${a3} from the left only`, state: s(a3, b3, a3, 0) },
       { label: `${b3} from both sides`, state: s(a3, b3, b3, b3) },
     ];
-    const equation = (left: number, right: number) => `${xCount === 1 ? "x" : `${xCount}x`}${left ? ` + ${left}` : ""} = ${right}`;
+    const equation = (left: number, right: number) => `${formatMathExpression([{ coefficient: xCount, variable: "x" }, { coefficient: left }])} = ${right}`;
     model = {
       kind: spec.kind, construct: "balance_equation",
       beats: [

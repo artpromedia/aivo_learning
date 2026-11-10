@@ -1,4 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { extractProseFromLesson, fleschKincaidGrade } from "@aivo/pedagogy";
+import { deriveAdaptationProfile } from "../../src/adaptation.js";
+import { composeLesson } from "../../src/compose.js";
+import { getTemplateById } from "../../src/templates/index.js";
 import { CHRONO_TOPIC_MAP } from "../../src/teaching/domains/chrono-topic-map.js";
 import { generateChronoTopicSegment } from "../../src/teaching/domains/chrono-generators.js";
 import { chronoMapChoices, chronoMapFacts, chronoMapFeedback } from "../../src/teaching/domains/chrono-place-map.js";
@@ -16,6 +20,22 @@ function copyStrings(value: unknown, parent = ""): string[] {
 }
 
 describe("chrono learner copy and construct-specific tasks", () => {
+  it("keeps the composed grade-five timeline within the instruction contract's reading ceiling", () => {
+    const template = getTemplateById("chrono.moving-west.v1")!;
+    const { lesson } = composeLesson({
+      template,
+      adaptation: deriveAdaptationProfile({
+        learnerTenantId: "chrono-copy",
+        tutorSlug: "chrono",
+        gradeLevel: "5",
+        brain: null,
+      }),
+      mode: "lesson",
+    });
+    expect(lesson.steps.some((step) => step.teaching?.model.kind === "chrono-timeline")).toBe(true);
+    expect(fleschKincaidGrade(extractProseFromLesson(lesson))).toBeLessThanOrEqual(6);
+  });
+
   it("rejects internal names, type-label suffixes, raw IDs and unframed misconceptions", () => {
     for (const row of CHRONO_TOPIC_MAP) {
       if (row.status !== "mapped") continue;

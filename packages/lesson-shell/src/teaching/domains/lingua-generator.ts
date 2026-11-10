@@ -1,0 +1,50 @@
+import { linguaChoiceSatisfies, linguaDisplay, linguaSelect, type LinguaState } from "./lingua-engine.js";
+import { linguaTeachingSegmentSchema, type LinguaModel, type LinguaSegment } from "./lingua-model.js";
+import type { LinguaExample, LinguaSpec } from "./lingua-specs.js";
+
+function state(example: LinguaExample): LinguaState {
+  const base = { lines: example.lines, options: example.options, selected: null, goal: example.goal, register: example.register, ...(example.interaction ? { interaction: example.interaction } : {}), ...(example.speech ? { speech: example.speech } : {}), ...(example.reading ? { reading: example.reading } : {}) };
+  return { ...base, display: linguaDisplay(base) };
+}
+function task(example: LinguaExample, kind: LinguaSpec["kind"], id: string): LinguaModel["guided"] {
+  const initial = state(example);
+  const choices = initial.options.map((_, selected) => {
+    const next = linguaSelect(initial, selected);
+    return { label: next.display.message, state: next, ...(linguaChoiceSatisfies(next) ? {} : { misconception: example.misconceptions?.[selected] ?? (kind === "lingua_listening_timeline" ? "detail_from_wrong_line" as const : "partner_detail_mismatch" as const) }) };
+  });
+  return { id, prompt: example.prompt, state: initial, choices, correct: choices.findIndex(c => linguaChoiceSatisfies(c.state)), hints: [example.explanation], right: example.explanation };
+}
+export function generateLinguaTeachingSegment(kind: LinguaSpec["kind"], spec: LinguaSpec, options: { segmentId: string; avoid?: readonly string[] }): LinguaSegment | null {
+  if (kind !== spec.kind) return null;
+  const demo = state(spec.demo);
+  const demoText = [...(demo.speech ? [JSON.stringify({ ...demo.speech, explanation: spec.demo.explanation })] : []), ...demo.lines.map(l => l.text), ...demo.options.map(o => o.message)].join(" ").normalize("NFC").toLocaleLowerCase("es");
+  if (options.avoid?.some(token => token.trim() && demoText.includes(token.trim().normalize("NFC").toLocaleLowerCase("es")))) return null;
+  const selected = demo.options.findIndex((_, index) => linguaChoiceSatisfies(linguaSelect(demo, index)));
+  if (selected < 0) return null;
+  const guided = task(spec.guided, kind, "together");
+  const wrong = guided.choices.find(c => c.misconception);
+  if (!wrong?.misconception) return null;
+  const result = {
+    version: "teaching-segment/v1", segmentId: options.segmentId, domain: "world_languages",
+    model: {
+      kind, family: kind === "lingua_listening_timeline" ? "lingua-03" : kind === "lingua_text_reader" ? "lingua-07" : kind === "lingua_speech_rehearsal" ? "lingua-06" : "lingua-09", construct: spec.construct,
+      beats: [
+        { id: "read", caption: spec.demo.prompt, state: demo },
+        { id: "connect", caption: `I choose: “${demo.options[selected]!.message}”${demo.interaction ? ` This reply also fits: “${demo.interaction.alternative.message}”` : ""}`, why: spec.demo.explanation, state: linguaSelect(demo, selected) },
+      ], guided,
+      misconception: {
+        id: wrong.misconception, prompt: `Does “${wrong.label}” give the detail this example needs?`, state: wrong.state, claimHolds: false,
+        feedbackYes: spec.guided.explanation, feedbackNo: spec.guided.explanation,
+        reteach: [{ id: "compare", caption: `${spec.guided.prompt}${spec.guided.interaction ? ` This reply also fits: “${spec.guided.interaction.alternative.message}”` : ""}`, why: spec.guided.explanation, state: guided.choices[guided.correct]!.state }],
+        fresh: task(spec.fresh, kind, "new-scene"),
+      },
+      bridges: [
+        { interest: "trains", caption: "Read it like a train sign. Match each detail to the question." },
+        { interest: "space", caption: "Pretend you check a note for a space crew. Read it all before you reply." },
+        { interest: "dinosaurs", caption: "Read it like a museum sign. Use what the note says. Do not guess." },
+      ],
+    },
+  };
+  const parsed = linguaTeachingSegmentSchema.safeParse(result);
+  return parsed.success ? parsed.data : null;
+}

@@ -6,6 +6,7 @@ import { commandGridModelSchema } from "../../../../../../../packages/lesson-she
 import { GRID_FOCUSES, type GridFocus } from "../../../../../../../packages/lesson-shell/src/teaching/domains/pixel-grid-scenarios.js";
 import { PixelStudioNative } from "./PixelStudioNative";
 import { pixelTeachingDomain } from "./index";
+import { TeachingTelemetryProvider } from "@mobile/components/teaching/TeachingTelemetry";
 
 jest.mock("@mobile/speak", () => ({ speak: jest.fn() }));
 jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockResolvedValue(true);
@@ -19,16 +20,75 @@ jest.mock("@mobile/i18n", () => ({
     return Object.entries(values ?? {}).reduce((s, [k, v]) => s.replaceAll("{" + k + "}", String(v)), value);
   },
 }));
-async function setup(focus: GridFocus = "follow-cards", cursorKey?: string, interestSlug: string | null = null) {
+async function setup(focus: GridFocus = "follow-cards", cursorKey?: string, interestSlug: string | null = null, events?: jest.Mock) {
   const segment = generatePixelSegment({ kind: "command_grid", focus, scenario: focus === "sequence" ? "two-cards-home" : "parcel-corner", gradeBand: "prek2" }, { segmentId: "native-" + focus })!;
   const model = commandGridModelSchema.parse(segment.model), onDone = jest.fn();
-  const view = render(<PixelStudioNative segment={segment} tutorName="Pixel" tutorColor="" interestSlug={interestSlug} large awaitingNext={false} cursorKey={cursorKey} onDone={onDone} />);
+  const studio = <PixelStudioNative segment={segment} tutorName="Pixel" tutorColor="" interestSlug={interestSlug} large awaitingNext={false} cursorKey={cursorKey} onDone={onDone} />;
+  const view = render(events ? <TeachingTelemetryProvider stepId="teach" onTeachingEvent={events}>{studio}</TeachingTelemetryProvider> : studio);
   await act(async () => {});
   return { view, model, onDone };
 }
 describe("native pixel command grid", () => {
+  it.each(["model", "reteach"] as const)("restores the server %s beat ahead of memory and reports moves", async stage => {
+    const { view } = await setup("sequence", "server-wins-" + stage);
+    fireEvent.press(view.getByTestId("teaching-skip"));
+    view.unmount();
+    const segment = generatePixelSegment({ kind: "command_grid", focus: "sequence", scenario: "two-cards-home", gradeBand: "prek2" }, { segmentId: "native-sequence" })!;
+    const model = commandGridModelSchema.parse(segment.model), onCursorChange = jest.fn(), events = jest.fn();
+    const resumed = render(<TeachingTelemetryProvider stepId="teach" onTeachingEvent={events}><PixelStudioNative segment={segment} tutorName="Pixel" tutorColor="" interestSlug="space" large awaitingNext={false} cursorKey={"server-wins-" + stage} initialCursor={{ stage, beat: 1, variant: "plain" }} onCursorChange={onCursorChange} onDone={jest.fn()} /></TeachingTelemetryProvider>);
+    await act(async () => {});
+    expect(resumed.getByTestId("teaching-studio-" + stage)).toBeTruthy();
+    expect(resumed.getByText((stage === "model" ? model.beats : model.misconception.reteach)[1]!.caption)).toBeTruthy();
+    expect(onCursorChange).not.toHaveBeenCalled();
+    expect(events.mock.calls.filter(call => call[0] === "teaching_beat_viewed")).toEqual([
+      ["teaching_beat_viewed", "teach", { segmentId: "native-sequence", beat: 1, beatId: (stage === "model" ? model.beats : model.misconception.reteach)[1]!.id, stage }],
+    ]);
+    fireEvent.press(resumed.getByText("Back"));
+    expect(onCursorChange).toHaveBeenCalledTimes(1);
+    expect(onCursorChange).toHaveBeenLastCalledWith({ stage, beat: 0, variant: "plain" });
+  });
+  it.each([
+    { stage: "invalid", beat: 99, expected: 0 },
+    { stage: "model", beat: -3, expected: 0 },
+    { stage: "model", beat: NaN, expected: 0 },
+    { stage: "model", beat: 999, expected: -1 },
+  ])("validates a server cursor $stage/$beat", async ({ stage, beat, expected }) => {
+    const segment = generatePixelSegment({ kind: "command_grid", focus: "sequence", scenario: "two-cards-home", gradeBand: "prek2" }, { segmentId: "invalid-cursor" })!;
+    const model = commandGridModelSchema.parse(segment.model);
+    const view = render(<PixelStudioNative segment={segment} tutorName="Pixel" tutorColor="" interestSlug={null} large awaitingNext={false} initialCursor={{ stage, beat }} onDone={jest.fn()} />);
+    await act(async () => {});
+    expect(view.getByText(model.beats[expected < 0 ? model.beats.length - 1 : expected]!.caption)).toBeTruthy();
+  });
+  it("emits one unscored telemetry event per learner action", async () => {
+    const events = jest.fn();
+    const { view, model } = await setup("sequence", undefined, null, events);
+    const click = (id: string) => fireEvent.press(view.getByTestId(id));
+    const payloads = (type: string) => events.mock.calls.filter(call => call[0] === type).map(call => call[2]);
+    expect(payloads("teaching_beat_viewed")).toEqual([{ segmentId: "native-sequence", beat: 0, beatId: model.beats[0]!.id, stage: "model" }]);
+    click("teaching-next");
+    expect(payloads("teaching_beat_viewed")).toHaveLength(2);
+    click("teaching-skip");
+    expect(payloads("teaching_skipped")).toEqual([{ segmentId: "native-sequence", stage: "model" }]);
+    click("teaching-choice-" + (model.guided.correct + 1) % 3);
+    click("teaching-choice-" + model.guided.correct);
+    expect(payloads("teaching_guided_attempt")).toEqual([
+      { segmentId: "native-sequence", taskId: model.guided.id, pickedCount: 1, correct: false, hintIndex: 1 },
+      { segmentId: "native-sequence", taskId: model.guided.id, pickedCount: 2, correct: true, hintIndex: 1 },
+    ]);
+    click("teaching-guided-next");
+    click("teaching-claim-yes"); click("teaching-claim-no");
+    expect(payloads("teaching_misconception_answered")).toEqual([
+      { segmentId: "native-sequence", claimId: model.misconception.id, correct: model.misconception.claimHolds },
+      { segmentId: "native-sequence", claimId: model.misconception.id, correct: !model.misconception.claimHolds },
+    ]);
+    click("teaching-reteach");
+    expect(payloads("teaching_reteach_viewed")).toEqual([{ segmentId: "native-sequence" }]);
+    click("teaching-next"); click("teaching-your-turn");
+    click("teaching-choice-" + model.misconception.fresh.correct);
+    expect(payloads("teaching_guided_attempt")[2]).toEqual({ segmentId: "native-sequence", taskId: model.misconception.fresh.id, pickedCount: 1, correct: true, hintIndex: 0 });
+  });
   it.each(GRID_FOCUSES)("%s renders and completes a guided, claim, reteach and fresh cycle without scoring", async focus => {
-    expect(pixelTeachingDomain.kinds).toEqual(["command_grid", "block_events", "text_trace", "debug_test", "data_structure", "algorithm_trace", "module_contract", "ui_event_flow"]);
+    expect(pixelTeachingDomain.kinds).toEqual(["command_grid", "block_events", "text_trace", "debug_test", "data_structure", "algorithm_trace", "module_contract", "ui_event_flow", "data_query", "network_path"]);
     const { view, model, onDone } = await setup(focus);
     const press = (id: string) => fireEvent.press(view.getByTestId(id));
     expect(view.getByTestId("pixel-state")).toBeTruthy();

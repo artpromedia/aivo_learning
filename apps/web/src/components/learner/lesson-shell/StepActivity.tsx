@@ -234,6 +234,8 @@ export function StepActivity({
             segment={step.teaching}
             tutor={tutor}
             interestSlug={interestSlug}
+            teachingVariantSource={serverPicture?.source}
+            serverVariant={serverPicture?.variantId}
             allowPictureChange={!hidePicturePicker}
             largeText={largeText}
             reducedMotion={!!reducedMotion || !!renderProfile?.reducedMotion}

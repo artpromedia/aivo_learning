@@ -29,7 +29,7 @@ export const CHRONO_HISTORY_TIMELINES = {
     [["A road reaches the town", 1980], ["A shared well opens", 1960], ["A clinic opens", 2000], ["A new school opens", 2025]],
     [["A fictional town gets a health centre", 2010], ["A fictional town opens a market", 1950], ["A fictional town opens a station", 1970], ["A fictional town opens a library", 1990]],
     [["A fictional port adds a bridge", 1975], ["A fictional port builds a landing", 1925], ["A fictional port opens a school", 1955], ["A fictional port restores a wetland", 2015]]),
-  earlyAmerica: timelines("Selected early North American developments", "Indigenous societies existed long before European colonies and continue today. These selected dates are not a complete history or a claim that colonisation was inevitable.",
+  earlyAmerica: timelines("Early North America", "Native peoples lived here long before European colonists arrived. Their nations are still here. These dates show only part of the past. People made choices; these events did not have to unfold in this way.",
     [["Jamestown is established", 1607], ["Cahokia flourishes around this period", 1100], ["The Declaration of Independence is adopted", 1776]],
     [["The US Constitution is signed", 1787], ["The Mayflower reaches New England", 1620], ["The Stamp Act is passed", 1765]],
     [["The Bill of Rights is ratified", 1791], ["The Pueblo Revolt begins", 1680], ["The Treaty of Paris ends the American Revolutionary War", 1783]]),
