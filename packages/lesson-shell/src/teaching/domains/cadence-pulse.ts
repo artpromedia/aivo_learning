@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { cadenceEventSchema, cadenceModelSchemaForKind, type CadenceSpec } from "./cadence-schema.js";
 import { cadenceWorkedModel, type CadenceExample } from "./cadence-model.js";
+import { cadenceQuantity } from "./cadence-copy.js";
 
 export const PULSE_GLYPHS = { beat: "●", silence: "○", bar: "|" } as const;
 export const PULSE_FOCUSES = ["count_beats", "on_or_off", "strong_beat", "seconds_per_beat", "beat_group"] as const;
@@ -22,7 +23,7 @@ export function pulseAnswer(s: PulseState, ask: string): string {
     case "count_beats": return `${d.totalBeats} beats`;
     case "on_or_off": return !Number.isInteger(n.onsetBeat) ? "Between beats" : n.onsetBeat % s.beatsPerBar === 0 ? "At a bar start" : "On a beat inside the bar";
     case "strong_beat": return `Beat ${d.strongBeats.at(-1)}`;
-    case "seconds_per_beat": return `${d.secondsPerBeat} seconds`;
+    case "seconds_per_beat": return cadenceQuantity(d.secondsPerBeat, "second");
     case "beat_group": return `${s.beatsPerBar} in each group`;
     default: throw new Error("Unknown pulse question");
   }
@@ -49,9 +50,9 @@ export function generatePulseModel(spec: CadenceSpec, segment: string, variant =
       case "count_beats":
         prompt = "Count the pulse spaces across the whole grid, including spaces with no sound. How many are there?";
         hints = ["Count every pulse space once. Do not count only the sound marks."];
-        explanation = `${s.bars} bars with ${s.beatsPerBar} pulse spaces each give ${answer}. The ${label.toLowerCase()} and soft tap do not fill every space.`;
+        explanation = `${s.bars} ${s.bars === 1 ? "bar" : "bars"} with ${s.beatsPerBar} pulse spaces ${s.bars === 1 ? "gives" : "each give"} ${answer}. The ${label.toLowerCase()} and soft tap do not fill every space.`;
         wrong = [`${d.totalBeats + s.sounds.length} beats`, `${d.totalBeats + 1} beats`];
-        reasons = [`The ${label.toLowerCase()} and soft tap are sound events, not extra pulse spaces. The grid has ${s.bars} equal groups of ${s.beatsPerBar}.`, `The end edge after ${d.totalBeats} spaces is not another beat. Count spaces, not both edges.`];
+        reasons = [`The ${label.toLowerCase()} and soft tap are sound events, not extra pulse spaces. The grid has ${s.bars} equal ${s.bars === 1 ? "group" : "groups"} of ${s.beatsPerBar}.`, `The end edge after ${d.totalBeats} spaces is not another beat. Count spaces, not both edges.`];
         ids = ["sounds_are_pulse", "count_end_edge"]; break;
       case "on_or_off":
         prompt = `Where does the ${label.toLowerCase()} land in this grid?`;
@@ -70,7 +71,7 @@ export function generatePulseModel(spec: CadenceSpec, segment: string, variant =
         prompt = "At the marked tempo, how long is the gap from one pulse to the next?";
         hints = ["A minute has sixty seconds. Divide that time by the number of pulses in a minute."];
         explanation = `At ${s.tempoBpm} pulses per minute, divide 60 by ${s.tempoBpm}: ${answer}. Adding a soft tap between pulses does not change this gap.`;
-        wrong = [`${d.secondsPerBeat * 2} seconds`, `${d.secondsPerBeat / 2} seconds`];
+        wrong = [cadenceQuantity(d.secondsPerBeat * 2, "second"), cadenceQuantity(d.secondsPerBeat / 2, "second")];
         reasons = [`That is the time for two pulses at ${s.tempoBpm} per minute, not the gap between neighbors.`, `That is half a pulse gap at ${s.tempoBpm} per minute. An extra sound between beats does not double the tempo.`]; ids = ["group_is_beat", "more_sounds_faster"]; break;
       default:
         prompt = "How many pulse spaces belong to each bar group?";
@@ -86,6 +87,6 @@ export function generatePulseModel(spec: CadenceSpec, segment: string, variant =
   const start = { ...startRaw, derived: derivePulse(startRaw) };
   return pulseModelSchema.parse(cadenceWorkedModel({ kind: "pulse_grid", family: "music_beat_pulse", spec, segment, start, guided, fresh,
     construct: "A pulse keeps equal time, even when the sounds change.", opening: `Follow the equal spaces. ${label} is a sound placed on this pulse grid. Empty spaces still take time.`, why: "The grid measures the pulse. Extra sounds and silence change the rhythm, not the pulse spacing.",
-    claim, claimPrompt: `A learner predicts “${fresh.answer}” for this grid. Does the grid support that prediction?`, claimHolds: pulseClaim(a, claim), reteach: guided.distractors[0]!.feedback,
+    claim, claimPrompt: `A learner predicts “${fresh.answer}” for this grid. Does the grid support that prediction?`, claimHolds: pulseClaim(a, claim), reteach: `Trace the grid from left to right. Mark ${a.beatsPerBar} pulse spaces in each bar, across ${a.bars} ${a.bars === 1 ? "bar" : "bars"}. Keep the ${a.tempoBpm} pulses per minute separate from the ${a.sounds.length} sound marks.`,
     createPrompt: "Plan a pulse pattern. You can tap, use a switch, or just follow the grid silently. Nothing here is scored.", createLabels: ["Start with the first grid", "Start with the second grid"], reflectionStems: ["The pulse keeps going when…", "I placed a sound…"] }));
 }

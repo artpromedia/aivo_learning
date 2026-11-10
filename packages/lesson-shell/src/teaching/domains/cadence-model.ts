@@ -25,7 +25,7 @@ export function cadenceWorkedModel<S>(config: {
     guided: task(config.guided, "guided"),
     misconception: { id: "check", prompt: config.claimPrompt, state: config.guided.state, claim: config.claim, claimHolds: config.claimHolds,
       feedbackYes: config.reteach, feedbackNo: config.guided.explanation,
-      reteach: [{ id: "isolate", state: config.start, caption: config.reteach }, { id: "rebuild", state: config.guided.state, caption: config.guided.explanation, why: config.why }], fresh: task(config.fresh, "fresh") },
+      reteach: [{ id: "isolate", state: config.guided.state, caption: config.reteach }, { id: "rebuild", state: config.guided.state, caption: config.guided.explanation, why: config.why }], fresh: task(config.fresh, "fresh") },
     create: { prompt: config.createPrompt, options: [config.guided.state, config.fresh.state].map((state, i) => ({ id: `plan-${i}`, label: config.createLabels[i]!, state })), reflectionStems: config.reflectionStems },
     themes: [{ variant: "plain", label: "Plain", nouns: {} }],
   };

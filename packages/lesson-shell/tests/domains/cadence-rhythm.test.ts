@@ -71,3 +71,39 @@ it("counts compound meter, dots, rests and tied attacks exactly", () => {
   expect(() => rhythmAnswer({ ...raw, derived: d }, "missing_value")).toThrow();
   expect(() => rhythmAnswer({ ...raw, derived: d }, "unknown")).toThrow();
 });
+
+it("derives mixed meters, unequal groups, rational tuplets, intersecting layers and swing timing", () => {
+  const model = (focus: string) => generateRhythmModel({ focus, scenario: "simple-march", gradeBand: "912" }, "advanced");
+  const mixed = model("meter_change");
+  expect(mixed.guided.state.derived.firstMeterChange).toBe(2);
+  expect(mixed.misconception.fresh.state.derived.firstMeterChange).toBe(3);
+  expect(mixed.guided.state.derived.meterTimeline!.map(m => m.beats)).toEqual([4, 3, 4]);
+  expect(mixed.misconception.fresh.state.derived.meterTimeline!.map(m => m.beats)).toEqual([4, 4, 3]);
+  expect(mixed.guided.state.derived.events.map(e => e.atBeat)).toEqual([0, 4, 7]);
+  expect(model("beats_in_bar").guided.state.derived.meterTimeline![1]!.beats).toBe(3);
+  const unequal = model("long_beat");
+  expect(unequal.guided.state.beatGroups).toEqual([2, 2, 3]); expect(unequal.guided.state.derived.longGroup).toBe(3);
+  expect(unequal.misconception.fresh.state.derived.longGroup).toBe(1);
+  expect(unequal.guided.state.derived.events.map(e => e.beats)).toEqual([1, 1, 1.5]);
+  const tuplet = model("tuplet_count").guided.state.derived;
+  expect(tuplet.events).toHaveLength(3); expect(tuplet.events.map(e => e.atBeat)).toEqual([0, 1 / 3, 2 / 3]);
+  expect(tuplet.events.reduce((n, e) => n + e.beats, 0)).toBe(1);
+  expect(model("layer_coincidence").guided.state.derived.coincidences).toEqual([1]);
+  expect(model("layer_coincidence").misconception.fresh.state.derived.coincidences).toEqual([4]);
+  const swing = model("swung_pattern").guided.state.derived;
+  expect(swing.swung).toBe("A"); expect(swing.events[0]!.beats).toBe(2 / 3); expect(swing.events[2]!.beats).toBe(0.5);
+  for (const [focus, edit] of [
+    ["meter_change", (s: any) => { s.queryBar = 8; }],
+    ["meter_change", (s: any) => { s.barMeters = []; }],
+    ["meter_change", (s: any) => { s.barMeters[1].groups = [2, 2]; }],
+    ["long_beat", (s: any) => { s.beatGroups = [2, 2]; }],
+    ["tuplet_count", (s: any) => { s.tuplet.notes = 0; }],
+    ["tuplet_count", (s: any) => { delete s.tuplet; }],
+    ["tuplet_count", (s: any) => { s.beatGroups = [2, 2, 3]; }],
+    ["layer_coincidence", (s: any) => { s.layers.first = [0, 6]; }],
+    ["layer_coincidence", (s: any) => { s.layers.second = []; }],
+    ["swung_pattern", (s: any) => { s.feels[1].ratio = [2, 1]; }],
+    ["swung_pattern", (s: any) => { s.feels[1].ratio = [1, 2]; }],
+  ] as const) { const m = model(focus); edit(m.guided.state); expect(rhythmModelSchema.safeParse(m).success).toBe(false); }
+  const forged = model("layer_coincidence"); forged.guided.state.derived.coincidences = [6]; expect(rhythmModelSchema.safeParse(forged).success).toBe(false);
+});

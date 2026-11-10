@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { generateStaffModel, staffModelSchema, deriveStaff, staffAnswer, staffClaim, staffCreateValid, STAFF_FOCUSES, STAFF_SCENARIOS } from "../../src/teaching/domains/cadence-staff.js";
+import { generateStaffModel, staffModelSchema, deriveStaff, staffAnswer, staffClaim, staffCreateValid, staffPlayOrder, STAFF_FOCUSES, STAFF_SCENARIOS } from "../../src/teaching/domains/cadence-staff.js";
 import type { CadenceGradeBand } from "../../src/teaching/domains/cadence-schema.js";
 
 describe("CADENCE staff", () => {
@@ -70,6 +70,45 @@ it("carries accidentals only for a matching letter and octave until a bar line",
   expect(d.events.map(e => e.atBeat)).toEqual([0, 1, 2, 4]);
   expect(deriveStaff({ ...raw, clef: "bass", keyFifths: -1, notes: [{ step: 2, accidental: "none", units: 4, bar: 1 }, { step: 2, accidental: "none", units: 4, bar: 1 }] }).names).toEqual(["B♭2", "B♭2"]);
   expect(staffCreateValid({ ...raw, notes: [], derived: d })).toBe(false);
-  expect(staffCreateValid({ ...raw, keyFifths: 5, derived: d })).toBe(false);
+  expect(staffCreateValid({ ...raw, keyFifths: 8, derived: d })).toBe(false);
   expect(() => staffAnswer({ ...raw, derived: d }, "unknown")).toThrow();
+});
+
+it("reads seven-sign signatures, exact transpositions, score parts and graphic rules", () => {
+  const model = (focus: string, scenario = "treble-song") => generateStaffModel({ focus, scenario, gradeBand: "912" }, "advanced");
+  expect(model("fifths_neighbor").guided.state.derived.fifthsNeighbor).toBe("C♯ major");
+  expect(model("fifths_neighbor").misconception.fresh.state.derived.fifthsNeighbor).toBe("C♭ major");
+  expect(model("concert_pitch").guided.state.derived.concertMidi).toBe(58);
+  expect(model("concert_pitch", "bass-line").guided.state.derived.concertMidi).toBe(51);
+  expect(model("concert_pitch", "key-signature").guided.state.derived.concertMidi).toBe(53);
+  expect(model("concert_pitch", "key-signature").guided.state.derived.transpositionInterval).toBe("Perfect fifth down");
+  const transposed = model("concert_pitch").guided.state;
+  expect(deriveStaff({ ...transposed, transposing: { instrument: "B♭ clarinet", writtenMidi: 63 } }).concertName).toBe("D♭4");
+  expect(deriveStaff({ ...transposed, transposing: { instrument: "E♭ alto saxophone", writtenMidi: 66 } }).concertName).toBe("A3");
+  expect(deriveStaff({ ...transposed, transposing: { instrument: "F horn", writtenMidi: 66 } }).concertName).toBe("B3");
+  expect(model("score_part").guided.state.derived.matchingPart).toBe("Flute");
+  expect(model("score_part").misconception.fresh.state.derived.matchingPart).toBe("Clarinet");
+  expect(model("legend_sound").guided.state.derived.events.map(e => e.midi)).toEqual([60, 72]);
+  const signature = model("note_name").guided.state;
+  expect(deriveStaff({ ...signature, keyFifths: 7 }).keyName).toBe("C♯ major");
+  expect(deriveStaff({ ...signature, keyFifths: -7 }).keyName).toBe("C♭ major");
+  const malformed = model("legend_sound"); malformed.guided.state.graphic!.legend.pop(); malformed.guided.state.graphic!.symbols[0] = "Square";
+  expect(staffModelSchema.safeParse(malformed).success).toBe(false);
+  const wrongPart = model("score_part"); wrongPart.guided.state.fullScore!.extracted.writtenMidi = [60, 61]; expect(staffModelSchema.safeParse(wrongPart).success).toBe(false);
+  const forged = model("concert_pitch"); forged.guided.state.derived.concertMidi = 60; expect(staffModelSchema.safeParse(forged).success).toBe(false);
+  for (const [focus, edit] of [
+    ["concert_pitch", (s: any) => { delete s.transposing; }],
+    ["roadmap_order", (s: any) => { s.roadmap = []; }],
+    ["score_part", (s: any) => { s.fullScore.parts = []; }],
+    ["legend_sound", (s: any) => { s.graphic.symbols = []; }],
+    ["fifths_neighbor", (s: any) => { s.keyFifths = 7; }],
+  ] as const) { const m = model(focus); edit(m.guided.state); expect(staffModelSchema.safeParse(m).success).toBe(false); }
+});
+
+it("follows repeats, D.C. al Fine and D.S. al Coda without inventing backwards playback", () => {
+  expect(staffPlayOrder([{ letter: "A", repeatStart: true }, { letter: "B", repeatEnd: true }, { letter: "C" }])).toEqual(["A", "B", "A", "B", "C"]);
+  expect(staffPlayOrder([{ letter: "A" }, { letter: "B", fine: true }, { letter: "C", jump: "dc" }])).toEqual(["A", "B", "C", "A", "B"]);
+  expect(staffPlayOrder([{ letter: "A" }, { letter: "B", segno: true }, { letter: "C", toCoda: true }, { letter: "D", jump: "ds" }, { letter: "E", coda: true }])).toEqual(["A", "B", "C", "D", "B", "C", "E"]);
+  expect(() => staffPlayOrder([{ letter: "A" }, { letter: "B", jump: "ds" }])).toThrow("Missing segno");
+  expect(() => staffPlayOrder([{ letter: "A", coda: true, toCoda: true }, { letter: "B", jump: "dc" }])).toThrow("does not terminate");
 });

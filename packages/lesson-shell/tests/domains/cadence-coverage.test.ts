@@ -12,12 +12,7 @@ import { cadenceScoredAnswerTokens, normalizeCadenceAnswerToken } from "../../sr
 import type { Lesson } from "../../src/types.js";
 
 const PENDING_KINDS = ["pitch_contour", "chord_stack", "form_map", "expression_compare", "listening_map", "vocal_phrase", "practice_loop", "ensemble_parts", "motif_workshop", "track_mixer", "context_listening", "rehearsal_log"] as const;
-const UNRESOLVED = [
-  "aivo.music.10.changing-meter-passages", "aivo.music.10.perform-tuplets", "aivo.music.11.transposing-instruments",
-  "aivo.music.12.engrave-arrangement", "aivo.music.12.interpret-graphic-scores", "aivo.music.6.switch-mixed-meters",
-  "aivo.music.7.asymmetric-meters", "aivo.music.7.follow-roadmap-signs", "aivo.music.8.two-against-three",
-  "aivo.music.9.circle-of-fifths", "aivo.music.9.swing-versus-straight",
-];
+const UNRESOLVED: string[] = [];
 describe("CADENCE crosswalk", () => {
   it("accounts for all 249 skills, including explicit unresolved bindings", () => {
     const catalogue = JSON.parse(readFileSync(new URL("../../../skill-graphs/data/catalogue.generated.json", import.meta.url), "utf8"));
@@ -68,6 +63,9 @@ describe("CADENCE crosswalk", () => {
     expect(pulseModelSchema.parse(first!.model).guided.choices.some(c => c.label === "0.75 seconds")).toBe(true);
   });
   it("normalizes and collects nested scored tokens, never learning or reteach answers", () => {
+    expect(normalizeCadenceAnswerToken(" 1 SECOND! ")).toBe(normalizeCadenceAnswerToken("1 seconds"));
+    expect(normalizeCadenceAnswerToken("1 beat")).toBe(normalizeCadenceAnswerToken("1 beats"));
+    expect(normalizeCadenceAnswerToken("")).toBe("");
     const lesson = { steps: [
       { id: "teach", stage: "learn", kind: "teach", choices: [{ t: "C4", correct: true }] },
       { id: "practice~reteach", stage: "practice", kind: "mcq", choices: [{ t: "F4", correct: true }] },

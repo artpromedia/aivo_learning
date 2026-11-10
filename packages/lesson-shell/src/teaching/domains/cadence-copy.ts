@@ -5,7 +5,8 @@ export function cadenceChoicePosition(segment: string, task: string): number {
   for (const c of `${segment}:${task}`) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
   return h % 3;
 }
-export const normalizeCadenceAnswerToken = (s: string): string => s.normalize("NFKC").trim().toLowerCase().replace(/[.!?]+$/, "");
+export const normalizeCadenceAnswerToken = (s: string): string => s.normalize("NFKC").trim().toLowerCase().replace(/[.!?]+$/, "").replace(/^(\d+(?:\.\d+)?) (second|beat)s?$/, "$1 $2s");
+export const cadenceQuantity = (value: number, unit: string): string => `${value} ${unit}${value === 1 ? "" : "s"}`;
 export function cadenceScoredAnswerTokens(lesson: Lesson): Set<string> {
   const out = new Set<string>();
   const walk = (v: unknown, answer = false) => {
