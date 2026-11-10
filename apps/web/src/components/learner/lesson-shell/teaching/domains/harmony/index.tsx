@@ -4,7 +4,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { useMediaFlag } from "@/hooks/useMediaFlag";
 import type { TeachingStudioProps } from "../../TeachingStudio";
-import type { HarmonySceneModel } from "../../../../../../../../../packages/lesson-shell/src/teaching/domains/harmony-model";
+import type { HarmonySceneModel } from "@aivo/lesson-shell/client";
 import { HarmonySceneView } from "./HarmonySceneView";
 
 const KINDS = ["feeling_explorer", "support_menu", "strength_evidence", "goal_plan", "consent_check", "conversation_repair", "perspective_board", "negotiation_table", "decision_board", "request_composer", "share_check", "setting_guide"] as const;

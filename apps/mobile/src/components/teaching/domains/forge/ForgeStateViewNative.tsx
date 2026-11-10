@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from "react-native";
 import Svg, { Circle, Line, Polyline, Rect, Text as SvgText } from "react-native-svg";
 import { useTranslations } from "@mobile/i18n";
 import { C, FONT, RADIUS } from "@mobile/theme";
-import type { ForgeShape, ForgeState } from "../../../../../../../packages/lesson-shell/src/teaching/domains/forge-schema";
+import type { ForgeShape, ForgeState } from "@aivo/lesson-shell/client";
 
 const STROKE: Record<ForgeShape["tone"], string> = { ink: C.ink, muted: "#94a3b8", accent: "#2563eb", good: "#15803d", bad: "#b91c1c" };
 function Shape({ s }: { s: ForgeShape }) {

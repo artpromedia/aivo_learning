@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useTranslations } from "@mobile/i18n";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { useReducedMotion } from "@mobile/features/activation-v2/accessibility/a11y";
-import type { HarmonySceneModel } from "../../../../../../../packages/lesson-shell/src/teaching/domains/harmony-model";
+import type { HarmonySceneModel } from "@aivo/lesson-shell/client";
 import type { TeachingStudioNativeProps } from "../../../TeachingStudioNative";
 import { HarmonySceneView } from "./HarmonySceneView";
 

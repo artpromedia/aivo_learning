@@ -24,15 +24,15 @@ import { C, FONT, RADIUS } from "@mobile/theme";
 import { ScanTarget } from "@mobile/components/SwitchScan";
 
 export type BridgeTool = NonNullable<ClientStep["bridgeTool"]>;
-type Role = "given" | "asked" | "extra";
-const ROLES: readonly Role[] = ["given", "asked", "extra"];
-const ROLE_KEY: Record<Role, string> = { given: "bridgeGiven", asked: "bridgeAsked", extra: "bridgeExtra" };
+type BridgeRole = "given" | "asked" | "extra";
+const ROLES: readonly BridgeRole[] = ["given", "asked", "extra"];
+const ROLE_KEY: Record<BridgeRole, string> = { given: "bridgeGiven", asked: "bridgeAsked", extra: "bridgeExtra" };
 
 export function BridgeToolNative({ tool, tutor, largeText }: { tool: BridgeTool; tutor: Pick<TutorShellIdentity, "color" | "border">; largeText: boolean }) {
   const t = useTranslations("learner.lesson");
   const [checked, setChecked] = React.useState(false);
   const [picked, setPicked] = React.useState<number[]>([]);
-  const [sorted, setSorted] = React.useState<Record<number, Role>>({});
+  const [sorted, setSorted] = React.useState<Record<number, BridgeRole>>({});
   const body = [st.body, largeText && st.large];
   const toggle = (i: number, single = false) => setPicked((p) => (single ? [i] : p.includes(i) ? p.filter((x) => x !== i) : [...p, i]));
   const reset = () => {

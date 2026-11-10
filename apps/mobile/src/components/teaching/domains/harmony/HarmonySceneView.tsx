@@ -2,7 +2,7 @@ import * as React from "react";
 import { StyleSheet, Text, View, type TextProps } from "react-native";
 import { useTranslations } from "@mobile/i18n";
 import { C, FONT, RADIUS } from "@mobile/theme";
-import type { HarmonySceneModel } from "../../../../../../../packages/lesson-shell/src/teaching/domains/harmony-model";
+import type { HarmonySceneModel } from "@aivo/lesson-shell/client";
 
 type Kind = HarmonySceneModel["kind"];
 type State = HarmonySceneModel["guided"]["state"];

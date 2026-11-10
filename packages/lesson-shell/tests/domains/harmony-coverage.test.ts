@@ -3,10 +3,11 @@ import { describe, expect, it } from "vitest";
 import { HARMONY_FAMILIES, HARMONY_MODEL_KINDS, HARMONY_TOPIC_MAP, HARMONY_FEELING_SPECS, HARMONY_SUPPORT_SPECS, HARMONY_STRENGTH_SPECS, HARMONY_GOAL_SPECS, HARMONY_CONSENT_SPECS, HARMONY_CONVERSATION_SPECS, HARMONY_PERSPECTIVE_SPECS, HARMONY_NEGOTIATION_SPECS, generateHarmonyTeachingSegment, harmonyTeachingSegmentSchema, resolveHarmonyTopic } from "../../src/teaching/domains/harmony.js";
 import { isRenderableTeachingSegment } from "../../src/teaching-segment.js";
 import { HARMONY_DECISION_SPECS, HARMONY_REQUEST_SPECS, HARMONY_SHARE_SPECS, HARMONY_SETTING_SPECS } from "../../src/teaching/domains/harmony-choice-specs.js";
+import { withoutPreKObservationSkills } from "../helpers/prek-observation-skills.js";
 
-const catalogue = JSON.parse(readFileSync(new URL("../../../skill-graphs/data/catalogue.generated.json", import.meta.url), "utf8")) as {
+const catalogue = withoutPreKObservationSkills(JSON.parse(readFileSync(new URL("../../../skill-graphs/data/catalogue.generated.json", import.meta.url), "utf8")) as {
   skills: { id: string; subject: string; gradeBand: string; subDomain: string; universeRefs?: string[] }[];
-};
+});
 const social = catalogue.skills.filter(s => s.subject === "social");
 
 describe("Harmony catalogue crosswalk", () => {

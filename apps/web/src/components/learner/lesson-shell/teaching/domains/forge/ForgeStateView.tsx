@@ -1,6 +1,6 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import type { ForgeModel, ForgeShape, ForgeState } from "../../../../../../../../../packages/lesson-shell/src/teaching/domains/forge-schema";
+import type { ForgeModel, ForgeShape, ForgeState } from "@aivo/lesson-shell/client";
 
 export type ForgeDisplayModel = ForgeModel;
 const STROKE: Record<NonNullable<ForgeShape["tone"]>, string> = { ink: "currentColor", muted: "#94a3b8", accent: "#2563eb", good: "#15803d", bad: "#b91c1c" };

@@ -3,8 +3,9 @@ import { describe, expect, it } from "vitest";
 import { FORGE_TOPIC_MAP, FORGE_UNIVERSE_ONLY, resolveForgeTopic } from "../../src/teaching/domains/forge-topic-map.js";
 import { FORGE_IMPLEMENTED_KINDS, generateForgeSegment } from "../../src/teaching/domains/forge.js";
 import { isRenderableTeachingSegment, teachingSegmentSchema } from "../../src/teaching-segment.js";
+import { withoutPreKObservationSkills } from "../helpers/prek-observation-skills.js";
 
-const catalogue = JSON.parse(readFileSync(new URL("../../../skill-graphs/data/catalogue.generated.json", import.meta.url), "utf8"));
+const catalogue = withoutPreKObservationSkills(JSON.parse(readFileSync(new URL("../../../skill-graphs/data/catalogue.generated.json", import.meta.url), "utf8")));
 const engineering = catalogue.skills.filter((s: { subject: string }) => s.subject === "engineering");
 const universe = JSON.parse(readFileSync(new URL("../../../skill-graphs/data/k12-universe/engineering.json", import.meta.url), "utf8"));
 describe("FORGE catalogue crosswalk", () => {

@@ -4,7 +4,7 @@ import { useTranslations } from "@mobile/i18n";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { speak } from "@mobile/speak";
 import type { TeachingStudioNativeProps } from "../../../TeachingStudioNative";
-import type { ForgeModel as DisplayModel } from "../../../../../../../packages/lesson-shell/src/teaching/domains/forge-schema";
+import type { ForgeModel as DisplayModel } from "@aivo/lesson-shell/client";
 import { ForgeStateViewNative } from "./ForgeStateViewNative";
 
 type Stage = "model" | "guided" | "misconception" | "reteach" | "fresh" | "done";
