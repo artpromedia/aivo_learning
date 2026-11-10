@@ -3705,6 +3705,7 @@
             "afterLabel": "Version travaillée"
           },
           "atlas": {
+            "skipToTurn": "Passer à mon tour",
             "studio": "Exemple guidé de géographie",
             "table": "Version équivalente en texte et tableau",
             "schematic": "Quadrillage mondial schématique — ce n’est pas une carte détaillée des côtes",

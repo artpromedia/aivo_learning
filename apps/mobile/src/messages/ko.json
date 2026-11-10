@@ -1089,6 +1089,7 @@
           "afterLabel": "작업한 예시"
         },
         "atlas": {
+          "skipToTurn": "내 차례로 건너뛰기",
           "studio": "지리 풀이 예시",
           "table": "같은 내용을 담은 글과 표",
           "hideTable": "글과 표 숨기기",

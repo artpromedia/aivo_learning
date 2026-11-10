@@ -1089,6 +1089,7 @@
           "afterLabel": "Worked version"
         },
         "atlas": {
+          "skipToTurn": "Skip to my turn",
           "studio": "Geography worked example",
           "table": "Text and table equivalent",
           "hideTable": "Hide the text and table equivalent",

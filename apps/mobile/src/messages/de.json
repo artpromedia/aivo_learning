@@ -1089,6 +1089,7 @@
           "afterLabel": "Bearbeitete Fassung"
         },
         "atlas": {
+          "skipToTurn": "Gleich selbst probieren",
           "studio": "Geografisches Lösungsbeispiel",
           "table": "Gleichwertige Text- und Tabellenansicht",
           "hideTable": "Text- und Tabellenansicht ausblenden",

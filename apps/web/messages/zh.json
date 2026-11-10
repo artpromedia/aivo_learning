@@ -3705,6 +3705,7 @@
           "afterLabel": "处理后的示例"
         },
         "atlas": {
+          "skipToTurn": "直接轮到我",
           "studio": "地理讲解示例",
           "table": "内容相同的文字和表格",
           "schematic": "世界经纬网示意图——并非详细的海岸线地图",
