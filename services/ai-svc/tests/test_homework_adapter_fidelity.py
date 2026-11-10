@@ -1,5 +1,6 @@
 """Regression tests for BH03 homework adaptation source fidelity."""
 
+# ruff: noqa: E402 - the optional-module stub must precede the imports it gates
 from __future__ import annotations
 
 import sys

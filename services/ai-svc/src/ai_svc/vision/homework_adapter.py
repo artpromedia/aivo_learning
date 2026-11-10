@@ -746,7 +746,7 @@ def _backfill_source_fidelity_fields(
 _NEGATION_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"(?<![a-z])(?:not|cannot|never|false|incorrect|untrue|wrong)(?![a-z])", re.IGNORECASE),
     re.compile(r"(?<![a-z])none\s+of(?![a-z])", re.IGNORECASE),
-    re.compile(r"\b[a-z]+n['’]t\b", re.IGNORECASE),
+    re.compile(r"\b[a-z]+n['\u2019]t\b", re.IGNORECASE),
 )
 _EXCEPTION_PATTERN = re.compile(
     r"(?<![a-z])(?:except|excluding|other\s+than)(?![a-z])", re.IGNORECASE
