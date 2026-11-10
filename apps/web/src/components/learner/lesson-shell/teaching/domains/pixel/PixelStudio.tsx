@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTeachingTelemetry } from "../../TeachingTelemetry";
 import { useTranslations } from "next-intl";
 import { useMediaFlag } from "@/hooks/useMediaFlag";
 import type { TeachingStudioProps } from "../../TeachingStudio";
@@ -21,6 +22,8 @@ export function PixelStudio(props: TeachingStudioProps) {
   return <CommandGridStudio key={props.segment.segmentId} {...props} />;
 }
 function CommandGridStudio({ segment, tutor, interestSlug, largeText, reducedMotion, awaitingNext, cursorKey, onSpeak, onDone }: TeachingStudioProps) {
+  const telemetry = useTeachingTelemetry();
+  const attempts = React.useRef({ picks: 0, hints: 0 });
   const t = useTranslations("learner.lesson.teaching"), s = useTranslations("learner.lesson.teaching.domains.pixel");
   const model = segment.model as unknown as PixelDisplayModel<PixelState | PixelEventState | PixelTraceState | PixelDebugState | PixelStructureState | PixelAlgorithmState | PixelModuleState | PixelUiState>;
   const [cursor, setCursor] = React.useState<{ stage: Stage; beat: number; plain: boolean }>(() => {
@@ -39,9 +42,32 @@ function CommandGridStudio({ segment, tutor, interestSlug, largeText, reducedMot
   const theme = cursor.plain ? undefined : variant;
   const realize = (text: string) => Object.entries(theme?.nouns ?? {}).reduce((out, [from, to]) => out.split(from).join(to), text);
   const stateView = (state: PixelState | PixelEventState | PixelTraceState | PixelDebugState | PixelStructureState | PixelAlgorithmState | PixelModuleState | PixelUiState) => "ui" in state ? <PixelUiStateView state={state} /> : "module" in state ? <PixelModuleStateView state={state} /> : "algorithm" in state ? <PixelAlgorithmStateView state={state} /> : "structure" in state ? <PixelStructureStateView state={state} /> : "bench" in state ? <PixelDebugStateView state={state} /> : "language" in state ? <PixelTraceStateView state={state} /> : "world" in state ? <PixelEventStateView state={state} /> : <PixelStateView state={state} />;
-  const move = (stage: Stage, beat = 0) => { setCursor(c => ({ ...c, stage, beat })); setPick(null); setClaim(null); setPlaying(false); };
+  const move = (stage: Stage, beat = 0) => { attempts.current = { picks: 0, hints: 0 }; setCursor(c => ({ ...c, stage, beat })); setPick(null); setClaim(null); setPlaying(false); };
   const beats = cursor.stage === "reteach" ? model.misconception.reteach : model.beats;
   const inPlayer = cursor.stage === "model" || cursor.stage === "reteach", beat = beats[cursor.beat]!;
+  React.useEffect(() => {
+    if (!inPlayer) return;
+    const shown = showAll ? [...model.beats, ...model.misconception.reteach] : [beat];
+    shown.forEach(b => {
+      const reteach = model.misconception.reteach.includes(b);
+      telemetry.beatViewed({ segmentId: segment.segmentId, beat: (reteach ? model.misconception.reteach : model.beats).indexOf(b), beatId: b.id, stage: reteach ? "reteach" : "model" });
+    });
+  }, [inPlayer, showAll, beat, model, segment.segmentId, telemetry]);
+  React.useEffect(() => {
+    if (cursor.stage === "reteach") telemetry.reteachViewed({ segmentId: segment.segmentId });
+  }, [cursor.stage, segment.segmentId, telemetry]);
+  const choose = (i: number) => {
+    const task = cursor.stage === "guided" ? model.guided : model.misconception.fresh;
+    const correct = i === task.correct;
+    attempts.current.picks += 1;
+    if (!correct) attempts.current.hints = 1;
+    telemetry.guidedAttempt({ segmentId: segment.segmentId, taskId: task.id, pickedCount: attempts.current.picks, correct, hintIndex: attempts.current.hints });
+    setPick(i);
+  };
+  const answerClaim = (answer: boolean) => {
+    telemetry.misconceptionAnswered({ segmentId: segment.segmentId, claimId: model.misconception.id, correct: answer === model.misconception.claimHolds });
+    setClaim(answer);
+  };
   React.useEffect(() => { if (cursorKey) try { window.sessionStorage.setItem(cursorKey, JSON.stringify({ ...cursor, segmentId: segment.segmentId })); } catch { /* memory-only cursor */ } }, [cursor, cursorKey, segment.segmentId]);
   React.useEffect(() => {
     if (!playing || reduced || showAll || !inPlayer || cursor.beat >= beats.length - 1) { setPlaying(false); return; }
@@ -61,15 +87,15 @@ function CommandGridStudio({ segment, tutor, interestSlug, largeText, reducedMot
         {onSpeak && button(t("hearStep"), () => onSpeak(realize(beat.caption)))}
         {button(t("allSteps"), () => { setPlaying(false); setShowAll(true); }, "teaching-all")}
         {cursor.beat < beats.length - 1 ? button(t("next"), () => move(cursor.stage, cursor.beat + 1), "teaching-next") : button(t(cursor.stage === "model" ? "yourTurn" : "tryNewOne"), () => move(cursor.stage === "model" ? "guided" : "fresh"), "teaching-your-turn")}
-        {cursor.stage === "model" && button(t("skipToTurn"), () => move("guided"), "teaching-skip")}
+        {cursor.stage === "model" && button(t("skipToTurn"), () => { telemetry.skipped({ segmentId: segment.segmentId, stage: "model" }); move("guided"); }, "teaching-skip")}
       </div>
     </> : cursor.stage === "guided" || cursor.stage === "fresh" ? (() => {
       const task = cursor.stage === "guided" ? model.guided : model.misconception.fresh, right = pick === task.correct;
-      return <><p>{realize(task.prompt)}</p>{stateView(task.state)}<div className="grid min-w-0 gap-2">{task.choices.map((c, i) => <React.Fragment key={i}>{button(c.label, () => setPick(i), `teaching-choice-${i}`, right)}</React.Fragment>)}</div>
+      return <><p>{realize(task.prompt)}</p>{stateView(task.state)}<div className="grid min-w-0 gap-2">{task.choices.map((c, i) => <React.Fragment key={i}>{button(c.label, () => choose(i), `teaching-choice-${i}`, right)}</React.Fragment>)}</div>
         {pick !== null && <p role="status" data-testid={right ? "teaching-guided-right" : "teaching-hint"}>{realize(right ? task.right : `${task.choices[pick]!.feedback} ${task.hints[0]}`)} {right && t("practiceNote")}</p>}
         {button(t("next"), () => move(cursor.stage === "guided" ? "misconception" : "done"), "teaching-guided-next", !right)}</>;
     })() : cursor.stage === "misconception" ? <>
-      <p>{realize(model.misconception.prompt)}</p>{stateView(model.misconception.state)}<div className="flex flex-wrap gap-2">{button(t("yesItIs"), () => setClaim(true), "teaching-claim-yes")}{button(t("noItIsNot"), () => setClaim(false), "teaching-claim-no")}</div>
+      <p>{realize(model.misconception.prompt)}</p>{stateView(model.misconception.state)}<div className="flex flex-wrap gap-2">{button(t("yesItIs"), () => answerClaim(true), "teaching-claim-yes")}{button(t("noItIsNot"), () => answerClaim(false), "teaching-claim-no")}</div>
       {claim !== null && <p role="status">{realize(claim ? model.misconception.feedbackYes : model.misconception.feedbackNo)}</p>}{button(t("showWhy"), () => move("reteach"), "teaching-reteach", claim === null)}
     </> : <><p>{t("doneNote")}</p>{button(t("readyToPractice"), () => { if (!done.current && !awaitingNext) { done.current = true; onDone(); } }, "teaching-done", awaitingNext)}{button(t("watchAgain"), () => { done.current = false; move("model"); })}</>}
   </section>;
