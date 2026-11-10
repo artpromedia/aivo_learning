@@ -480,6 +480,25 @@ export function curriculumContextFor(cell: LeveledCell): Record<string, unknown>
   };
 }
 
+/**
+ * SG13 — the WORDS this cell asks the lesson to teach, for the
+ * objective-alignment gate. The class objective's text counts only when the
+ * lesson teaches it (`validated`): a bridge or practice lesson is judged
+ * against its own target skill, never against the class objective it merely
+ * builds toward. Ids and standard codes are deliberately absent.
+ */
+export function objectiveReferenceFor(cell: LeveledCell): { texts: Array<string | null>; locale: string } {
+  const c = cell.instructionContract ?? null;
+  return {
+    texts: [
+      c && c.curriculum.targetStatus === "validated" ? c.curriculum.objectiveText : null,
+      c?.skills.targetSkill?.title ?? null,
+      cell.topic,
+    ],
+    locale: cell.locale,
+  };
+}
+
 function generationInputsFor(
   cell: LeveledCell,
   groundingKey: string,
@@ -579,6 +598,7 @@ function computeGroundingReceipt(
     requestedReadingDemand: cell.readingDemand ?? null,
     pinnedSources,
     citedSourceChunkIds: extras.citedSourceChunkIds ?? [],
+    objectiveReference: objectiveReferenceFor(cell),
   });
   return buildGroundingReceipt({
     curriculumSource: curriculumVersionId,
