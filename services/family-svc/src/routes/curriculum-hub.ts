@@ -56,31 +56,16 @@ import {
 } from "@aivo/db";
 import { authenticateRequest, isUuid, verifyLearnerAccess, verifyParentOwnership } from "../auth.js";
 import { CURRICULUM_HUB_READ, sendLearnerReadDenied } from "../lib/learner-read-access.js";
+import { fetchCurriculumContext } from "../lib/curriculum-context-client.js";
+import { registerCurriculumEffectiveSourcesRoutes } from "./curriculum-effective-sources.js";
 import { getLearnerCurriculumHubSchema } from "./schemas.js";
-
-const BRAIN_SVC_URL = process.env.BRAIN_SVC_URL || "http://localhost:8010";
-const INTERNAL_SERVICE_TOKEN = process.env.INTERNAL_SERVICE_TOKEN || "aivo-internal-dev-token";
 
 /** Subjects the hub always shows (canonical short keys). */
 const HUB_SUBJECTS = ["math", "reading", "science", "social_studies"] as const;
 
 const OPEN_REQUEST_STATUSES = ["SENT", "DELIVERED", "ACCEPTED"] as const;
 
-async function fetchContext(learnerId: string, subject: string): Promise<any | null> {
-  try {
-    const res = await fetch(
-      `${BRAIN_SVC_URL}/api/brain/${encodeURIComponent(learnerId)}/curriculum-context?subject=${encodeURIComponent(subject)}`,
-      {
-        headers: { "x-service-token": INTERNAL_SERVICE_TOKEN },
-        signal: AbortSignal.timeout(4000),
-      },
-    );
-    if (!res.ok) return null;
-    return await res.json();
-  } catch {
-    return null;
-  }
-}
+const fetchContext = (learnerId: string, subject: string) => fetchCurriculumContext(learnerId, subject);
 
 export interface LmsStatus {
   /** LMS_CONNECTED | LMS_SYNC_STALE | LMS_PERMISSION_REQUIRED | LMS_NO_MAPPED_COURSES | LMS_PARTIAL_SYNC */
@@ -449,4 +434,8 @@ export async function registerCurriculumHubRoutes(app: FastifyInstance) {
       readOnly: claims.role === "CAREGIVER",
     };
   });
+
+  // Contract §4: the per-subject, per-week effective source (same access
+  // rules as the hub above).
+  await registerCurriculumEffectiveSourcesRoutes(app, { baseSubjects: HUB_SUBJECTS });
 }

@@ -201,6 +201,37 @@ export const curriculumParseJobs = pgTable(
 );
 
 /**
+ * Durable upload link INTENT (migration 0393, SG06): which class a teacher
+ * meant an uploaded syllabus for, so the review → publish → link journey
+ * survives a reload. Never an authority and never a status: the link state
+ * is derived at read time from the parse job, the draft version and the
+ * class's live assignments, and class ownership is re-checked on every read.
+ */
+export const curriculumLinkIntents = pgTable(
+  "curriculum_link_intents",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tenantId: uuid("tenant_id").references(() => tenants.id),
+    /** FK to classrooms(id) ON DELETE CASCADE (authored in migration 0393). */
+    classroomId: uuid("classroom_id").notNull(),
+    documentId: uuid("document_id")
+      .notNull()
+      .references(() => curriculumDocuments.id, { onDelete: "cascade" }),
+    parseJobId: uuid("parse_job_id").references(() => curriculumParseJobs.id, { onDelete: "set null" }),
+    requestedBy: uuid("requested_by")
+      .notNull()
+      .references(() => users.id),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("curriculum_link_intents_class_document_uq").on(t.classroomId, t.documentId),
+    index("curriculum_link_intents_job_idx").on(t.parseJobId),
+    index("curriculum_link_intents_requester_idx").on(t.requestedBy, t.updatedAt),
+  ],
+);
+
+/**
  * A curriculum version: the reviewable/publishable unit of curriculum
  * content for (subject, grade, academic year, term). DRAFT/NEEDS_REVIEW
  * rows are editable; PUBLISHED rows are immutable and only leave service

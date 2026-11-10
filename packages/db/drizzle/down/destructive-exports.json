@@ -49,6 +49,11 @@
       "where": "source_anchor IS NOT NULL OR teacher_constraints <> '[]'::jsonb"
     }
   ],
+  "0393_curriculum_link_intents": [
+    {
+      "table": "curriculum_link_intents"
+    }
+  ],
   "0390_content_reviewer_contact": [
     {
       "table": "content_reviewers",

@@ -2752,6 +2752,13 @@
       "when": 1792526604501,
       "tag": "0392_curriculum_ingestion_fidelity",
       "breakpoints": true
+    },
+    {
+      "idx": 393,
+      "version": "7",
+      "when": 1792526704501,
+      "tag": "0393_curriculum_link_intents",
+      "breakpoints": true
     }
   ]
 }
