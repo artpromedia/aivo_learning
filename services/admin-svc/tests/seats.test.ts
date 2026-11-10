@@ -216,6 +216,15 @@ test("seats list pages every tenant by keyset cursor; tab and q filter server-si
     } while (cursor && pages < 10_000);
     assert.equal(seen.size, total, "following nextCursor reaches the whole population");
 
+    const p1 = (await get("?size=2")).json();
+    assert.equal(p1.offset, 1);
+    assert.equal(p1.prevCursor, null);
+    const p2 = (await get(`?size=2&cursor=${encodeURIComponent(p1.nextCursor)}`)).json();
+    assert.equal(p2.offset, 3);
+    const back = (await get(`?size=2&cursor=${encodeURIComponent(p2.prevCursor)}`)).json();
+    assert.equal(back.offset, 1);
+    assert.deepEqual(back.rows.map((r: any) => r.tenantId), p1.rows.map((r: any) => r.tenantId));
+
     const overTab = (await get(`?tab=${encodeURIComponent("Over capacity")}&size=1000`)).json();
     assert.ok(overTab.rows.every((r: any) => r.status === "over"));
     assert.ok(overTab.rows.some((r: any) => r.tenantId === over));

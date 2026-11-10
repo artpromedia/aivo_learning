@@ -2221,7 +2221,9 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
       const search = (q.q ?? "").trim();
       if (search.length > 200) return reply.status(422).send({ error: "invalid_q" });
       const cursor = decodeKeyset(q.cursor, (v) =>
-        typeof v.name === "string" && typeof v.id === "string" && /^[0-9a-f-]{36}$/i.test(v.id) ? { name: v.name, id: v.id } : null,
+        typeof v.name === "string" && typeof v.id === "string" && /^[0-9a-f-]{36}$/i.test(v.id)
+          ? { name: v.name, id: v.id, back: v.d === "prev" }
+          : null,
       );
       if (cursor === null) return reply.status(422).send({ error: "invalid_cursor" });
 
@@ -2229,7 +2231,12 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
       if (status) filters.push(sql`status = ${status}`);
       if (search) filters.push(sql`name ILIKE ${`%${search.replace(/[\\%_]/g, (c) => `\\${c}`)}%`}`);
       const filterSql = sql.join(filters, sql` AND `);
-      const keyset = cursor ? sql`AND (name, id) > (${cursor.name}, ${cursor.id}::uuid)` : sql``;
+      const back = cursor?.back === true;
+      const keyset = cursor
+        ? back
+          ? sql`AND (name, id) < (${cursor.name}, ${cursor.id}::uuid)`
+          : sql`AND (name, id) > (${cursor.name}, ${cursor.id}::uuid)`
+        : sql``;
       // Same cap/status rules as the totals below; keyset (name, id) so every
       // tenant is reachable one bounded page at a time.
       const seatRowsCte = sql`
@@ -2252,15 +2259,24 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
       const rows = await db.execute(sql`
         ${seatRowsCte}
         SELECT * FROM r WHERE ${filterSql} ${keyset}
-        ORDER BY name ASC, id ASC
-        LIMIT ${limit + 1}
+        ORDER BY ${back ? sql`name DESC, id DESC` : sql`name ASC, id ASC`}
+        LIMIT ${limit}
       `);
       const matchedRows = await db.execute(sql`${seatRowsCte} SELECT count(*)::int AS n FROM r WHERE ${filterSql}`);
       const fetched = (Array.isArray(rows) ? rows : (rows as any).rows) as any[];
-      const list = fetched.slice(0, limit);
+      const list = back ? [...fetched].reverse() : fetched;
+      const first = list[0];
       const last = list[list.length - 1];
-      const nextCursor = fetched.length > limit && last ? encodeKeyset({ name: last.name, id: String(last.id) }) : null;
       const matched = Number(((Array.isArray(matchedRows) ? matchedRows : (matchedRows as any).rows) as any[])[0]?.n ?? 0);
+      // 1-based position of this page's first row within the filtered list.
+      const before = first
+        ? await db.execute(
+            sql`${seatRowsCte} SELECT count(*)::int AS n FROM r WHERE ${filterSql} AND (name, id) < (${first.name}, ${first.id}::uuid)`,
+          )
+        : null;
+      const offset = before ? Number(((Array.isArray(before) ? before : (before as any).rows) as any[])[0]?.n ?? 0) + 1 : 1;
+      const nextCursor = last && offset - 1 + list.length < matched ? encodeKeyset({ name: last.name, id: String(last.id) }) : null;
+      const prevCursor = first && offset > 1 ? encodeKeyset({ name: first.name, id: String(first.id), d: "prev" }) : null;
       const seats = list.map((r) => {
         const cap = r.cap == null ? null : Number(r.cap);
         const used = Number(r.used ?? 0);
@@ -2318,6 +2334,8 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
         rows: seats,
         seats,
         nextCursor,
+        prevCursor,
+        offset,
         total: matched,
         limit,
         totals,
