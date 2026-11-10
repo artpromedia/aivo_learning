@@ -1,13 +1,16 @@
+import { assertCadenceDemo } from "./cadence-test-helpers.js";
 import { describe, expect, it } from "vitest";
 import { generateRhythmModel, rhythmModelSchema, deriveRhythm, rhythmAnswer, rhythmClaim, rhythmCreateValid, RHYTHM_FOCUSES, RHYTHM_SCENARIOS } from "../../src/teaching/domains/cadence-rhythm.js";
 import type { CadenceGradeBand } from "../../src/teaching/domains/cadence-schema.js";
 
+const outcomeCounts: Record<string, number> = {"missing_value":3,"beats_in_note":3,"complete_bar":3,"starts_on_count":3,"beats_per_bar":3,"meter_change":3,"beats_in_bar":3,"long_beat":3,"tuplet_count":3,"layer_coincidence":3,"swung_pattern":2,"attacks_in_beat":3};
 describe("CADENCE rhythm", () => {
   for (const gradeBand of ["prek2", "35", "68", "912"] as CadenceGradeBand[]) for (const focus of RHYTHM_FOCUSES) for (const scenario of RHYTHM_SCENARIOS) for (const variant of [0, 1, 2]) {
     it(`${gradeBand} ${focus} ${scenario} variant ${variant}`, () => {
       const spec = { focus, scenario, gradeBand }, model = generateRhythmModel(spec, "test", variant);
       expect(generateRhythmModel(spec, "test", variant)).toEqual(model);
       expect(rhythmModelSchema.safeParse(model).success).toBe(true);
+      assertCadenceDemo(model, rhythmAnswer, outcomeCounts[focus]!);
       for (const task of [model.guided, model.misconception.fresh]) {
         const expected = rhythmAnswer(task.state, task.ask);
         expect(task.choices[task.correct]!.label).toBe(expected);

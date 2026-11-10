@@ -1,13 +1,16 @@
+import { assertCadenceDemo } from "./cadence-test-helpers.js";
 import { describe, expect, it } from "vitest";
 import { generatePulseModel, pulseModelSchema, derivePulse, pulseAnswer, pulseClaim, pulseCreateValid, PULSE_FOCUSES, PULSE_SCENARIOS } from "../../src/teaching/domains/cadence-pulse.js";
 import type { CadenceGradeBand } from "../../src/teaching/domains/cadence-schema.js";
 
+const outcomeCounts: Record<string, number> = {"count_beats":3,"on_or_off":3,"strong_beat":3,"seconds_per_beat":3,"beat_group":3,"tempo_direction":3,"new_tempo":3,"held_seconds":3,"return_tempo":3};
 describe("CADENCE pulse", () => {
   for (const gradeBand of ["prek2", "35", "68", "912"] as CadenceGradeBand[]) for (const focus of PULSE_FOCUSES) for (const scenario of PULSE_SCENARIOS) for (const variant of [0, 1, 2]) {
     it(`${gradeBand} ${focus} ${scenario} variant ${variant}`, () => {
       const spec = { focus, scenario, gradeBand }, model = generatePulseModel(spec, "test", variant);
       expect(generatePulseModel(spec, "test", variant)).toEqual(model);
       expect(pulseModelSchema.safeParse(model).success).toBe(true);
+      assertCadenceDemo(model, pulseAnswer, outcomeCounts[focus]!);
       for (const task of [model.guided, model.misconception.fresh]) {
         const expected = pulseAnswer(task.state, task.ask);
         expect(task.choices[task.correct]!.label).toBe(expected);

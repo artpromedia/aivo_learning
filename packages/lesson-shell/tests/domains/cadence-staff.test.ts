@@ -1,13 +1,16 @@
+import { assertCadenceDemo } from "./cadence-test-helpers.js";
 import { describe, expect, it } from "vitest";
 import { generateStaffModel, staffModelSchema, deriveStaff, staffAnswer, staffClaim, staffCreateValid, staffPlayOrder, STAFF_FOCUSES, STAFF_SCENARIOS } from "../../src/teaching/domains/cadence-staff.js";
 import type { CadenceGradeBand } from "../../src/teaching/domains/cadence-schema.js";
 
+const outcomeCounts: Record<string, number> = {"note_name":3,"accidental_effect":3,"which_higher":3,"key_name":3,"fifths_neighbor":3,"concert_pitch":3,"roadmap_order":3,"score_part":3,"legend_sound":3,"incomplete_bar":3};
 describe("CADENCE staff", () => {
   for (const gradeBand of ["prek2", "35", "68", "912"] as CadenceGradeBand[]) for (const focus of STAFF_FOCUSES) for (const scenario of STAFF_SCENARIOS) for (const variant of [0, 1, 2]) {
     it(`${gradeBand} ${focus} ${scenario} variant ${variant}`, () => {
       const spec = { focus, scenario, gradeBand }, model = generateStaffModel(spec, "test", variant);
       expect(generateStaffModel(spec, "test", variant)).toEqual(model);
       expect(staffModelSchema.safeParse(model).success).toBe(true);
+      assertCadenceDemo(model, staffAnswer, outcomeCounts[focus]!);
       for (const task of [model.guided, model.misconception.fresh]) {
         const expected = staffAnswer(task.state, task.ask);
         expect(task.choices[task.correct]!.label).toBe(expected);

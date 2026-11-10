@@ -5,13 +5,16 @@ import { CADENCE_FAMILIES, CADENCE_KINDS } from "../../src/teaching/domains/cade
 import { generateCadenceSegment, cadenceTeachingDomain, structuredCadenceSpec } from "../../src/teaching/domains/cadence.js";
 import { pulseModelSchema } from "../../src/teaching/domains/cadence-pulse.js";
 import { rhythmModelSchema } from "../../src/teaching/domains/cadence-rhythm.js";
+import { pitchModelSchema } from "../../src/teaching/domains/cadence-pitch.js";
+import { chordModelSchema } from "../../src/teaching/domains/cadence-chord.js";
+import { formModelSchema } from "../../src/teaching/domains/cadence-form.js";
 import { staffModelSchema } from "../../src/teaching/domains/cadence-staff.js";
 import { teachingSegmentSchema, buildTeachingModelSchema } from "../../src/teaching-segment.js";
 import { getTeachingDomainModelSchemas } from "../../src/teaching/domains/index.js";
 import { cadenceScoredAnswerTokens, normalizeCadenceAnswerToken } from "../../src/teaching/domains/cadence-copy.js";
 import type { Lesson } from "../../src/types.js";
 
-const PENDING_KINDS = ["pitch_contour", "chord_stack", "form_map", "expression_compare", "listening_map", "vocal_phrase", "practice_loop", "ensemble_parts", "motif_workshop", "track_mixer", "context_listening", "rehearsal_log"] as const;
+const PENDING_KINDS = ["expression_compare", "listening_map", "vocal_phrase", "practice_loop", "ensemble_parts", "motif_workshop", "track_mixer", "context_listening", "rehearsal_log"] as const;
 const UNRESOLVED: string[] = [];
 describe("CADENCE crosswalk", () => {
   it("accounts for all 249 skills, including explicit unresolved bindings", () => {
@@ -37,14 +40,14 @@ describe("CADENCE crosswalk", () => {
     expect(new Set(CADENCE_TOPIC_MAP.map(r => r.family)).size).toBe(15);
     expect(resolveCadenceTopic([])).toBeNull(); expect(resolveCadenceTopic(["unknown"])).toBeNull();
   });
-  it("validates every implemented mapping through both kind and shared segment schemas; twelve kinds are pending", () => {
-    expect(PENDING_KINDS).toHaveLength(12);
+  it("validates every implemented mapping through both kind and shared segment schemas; nine kinds are pending", () => {
+    expect(PENDING_KINDS).toHaveLength(9);
     const registered = buildTeachingModelSchema(getTeachingDomainModelSchemas());
     for (const row of CADENCE_TOPIC_MAP) {
       const segment = generateCadenceSegment(row, { segmentId: "coverage" });
       if (row.status === "unresolved" || (PENDING_KINDS as readonly string[]).includes(row.kind)) { expect(segment, row.skillId).toBeNull(); continue; }
       expect(segment, row.skillId).not.toBeNull();
-      const schema = row.kind === "pulse_grid" ? pulseModelSchema : row.kind === "rhythm_grid" ? rhythmModelSchema : staffModelSchema;
+      const schema = row.kind === "pulse_grid" ? pulseModelSchema : row.kind === "rhythm_grid" ? rhythmModelSchema : row.kind === "staff_reader" ? staffModelSchema : row.kind === "pitch_contour" ? pitchModelSchema : row.kind === "chord_stack" ? chordModelSchema : formModelSchema;
       expect(schema.safeParse(segment!.model).success, row.skillId).toBe(true);
       expect(registered.safeParse(segment!.model).success, row.skillId).toBe(true);
       expect(teachingSegmentSchema.safeParse(segment).success, row.skillId).toBe(true);
@@ -60,7 +63,7 @@ describe("CADENCE crosswalk", () => {
     expect(generateCadenceSegment(spec, { segmentId: "avoid", avoid: new Set(["0.5"]) })).toBeNull();
     const first = generateCadenceSegment({ ...spec, focus: "seconds_per_beat" }, { segmentId: "retry", avoid: new Set(["1 seconds"]) });
     expect(first).not.toBeNull();
-    expect(pulseModelSchema.parse(first!.model).guided.choices.some(c => c.label === "0.75 seconds")).toBe(true);
+    expect(pulseModelSchema.parse(first!.model).guided.choices.some(c => c.label === "three quarters of a second")).toBe(true);
   });
   it("normalizes and collects nested scored tokens, never learning or reteach answers", () => {
     expect(normalizeCadenceAnswerToken(" 1 SECOND! ")).toBe(normalizeCadenceAnswerToken("1 seconds"));
@@ -91,7 +94,7 @@ describe("CADENCE crosswalk", () => {
     expect(cadenceTeachingDomain.attach!(empty, ctx)).toBe(empty);
     const unknown = { steps: [{ id: "intro", stage: "learn", kind: "teach", cadenceSpec: { ...spec, focus: "unknown" } }] } as unknown as Lesson;
     expect(cadenceTeachingDomain.attach!(unknown, ctx)).toBe(unknown);
-    const pending = { steps: [{ id: "intro", stage: "learn", kind: "teach", cadenceSpec: { ...spec, kind: "pitch_contour" } }] } as unknown as Lesson;
+    const pending = { steps: [{ id: "intro", stage: "learn", kind: "teach", cadenceSpec: { ...spec, kind: "track_mixer" } }] } as unknown as Lesson;
     expect(cadenceTeachingDomain.attach!(pending, ctx)).toBe(pending);
     const plain = { steps: [{ id: "intro", stage: "learn", kind: "teach" }] } as unknown as Lesson;
     expect(cadenceTeachingDomain.attach!(plain, { ...ctx, skillCode: "PREK.MUSIC.KEEP-BEAT", graphSkillIds: [] })!.steps[0]!.teaching).toBeDefined();

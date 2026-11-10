@@ -7,12 +7,15 @@ export interface CadenceExample<S> {
 }
 export function cadenceWorkedModel<S>(config: {
   kind: CadenceKind; family: CadenceFamily; spec: CadenceSpec; segment: string;
-  start: S; guided: CadenceExample<S>; fresh: CadenceExample<S>;
+  demo: CadenceExample<S> & { look: string; mark: string }; guided: CadenceExample<S>; fresh: CadenceExample<S>;
+  demoMayRepeatFresh?: boolean;
   opening: string; why: string; construct: string;
   claim: { type: string; params: Record<string, string | number> };
   claimPrompt: string; claimHolds: boolean; reteach: string;
   createPrompt: string; createLabels: [string, string]; reflectionStems: string[];
 }): CadenceModel<S> {
+  const practice = [config.guided, config.fresh], captions = [config.demo.look, config.demo.mark, config.demo.explanation];
+  if ([config.demo, ...practice].some(example => !example.answer.trim()) || config.guided.answer === config.fresh.answer || config.demo.answer === config.guided.answer || !config.demoMayRepeatFresh && config.demo.answer === config.fresh.answer || practice.some(example => JSON.stringify(example.state) === JSON.stringify(config.demo.state) || captions.some(caption => caption.toLowerCase().includes(example.answer.toLowerCase())))) throw new Error("CADENCE needs a distinct demo without practice answer labels");
   const task = (example: CadenceExample<S>, id: string): CadenceTask<S> => {
     const correct = cadenceChoicePosition(config.segment, id);
     const choices: CadenceTask<S>["choices"] = [...example.distractors];
@@ -21,7 +24,7 @@ export function cadenceWorkedModel<S>(config: {
   };
   return {
     kind: config.kind, family: config.family, focus: config.spec.focus, construct: config.construct,
-    beats: [{ id: "look", state: config.start, caption: config.opening }, { id: "explain", state: config.guided.state, caption: config.guided.explanation, why: config.why }],
+    beats: [{ id: "look", state: { ...config.demo.state, highlight: false } as S, caption: config.demo.look }, { id: "mark", state: { ...config.demo.state, highlight: true } as S, caption: config.demo.mark }, { id: "conclude", state: { ...config.demo.state, highlight: true } as S, caption: config.demo.explanation, why: config.why }],
     guided: task(config.guided, "guided"),
     misconception: { id: "check", prompt: config.claimPrompt, state: config.guided.state, claim: config.claim, claimHolds: config.claimHolds,
       feedbackYes: config.reteach, feedbackNo: config.guided.explanation,
