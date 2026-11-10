@@ -72,6 +72,13 @@ function deferred(): { promise: Promise<void>; release: () => void } {
 }
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+/** Wait until `n` model calls have started (bounded), not for a fixed time:
+ *  a slow runner can take longer than any fixed sleep to reach the model. */
+async function reachedModel(hz: { aiCalls: unknown[] }, n: number, deadlineMs = 10_000): Promise<void> {
+  const until = Date.now() + deadlineMs;
+  while (hz.aiCalls.length < n && Date.now() < until) await sleep(10);
+}
+
 async function bootstrap(): Promise<Harness> {
   const proposals: Harness["proposals"] = [];
   const pendingByLearnerType = new Map<string, string>();
@@ -370,7 +377,7 @@ describe("C05 verify-2 probes — effect fencing of a lost claim, recommendation
     hz.gate = deferred();
     const gateA = hz.gate;
     const pA = postTurn(hz, sessionId, obs);
-    await sleep(150);
+    await reachedModel(hz, 1);
     assert.equal(hz.aiCalls.length, 1, "A is at the model");
     const [rec] = await decisions(hz, sessionId);
     assert.equal(rec.status, "in_progress");

@@ -4,7 +4,7 @@ import { resolveCorsOrigins } from "@aivo/security";
 import swagger from "@fastify/swagger";
 import swaggerUI from "@fastify/swagger-ui";
 import { createLogger, registerObservabilityPlugin, registerSafeErrorHandler } from "@aivo/observability";
-import { adaptiveOutboxBacklog, createDb, drainAdaptiveOutboxOnce } from "@aivo/db";
+import { adaptiveOutboxBacklog, closeDb, createDb, drainAdaptiveOutboxOnce } from "@aivo/db";
 import {
   createDrizzleAdvisoryLock,
   createDrizzleLedger,
@@ -79,6 +79,10 @@ const PORT = parseInt(process.env.PORT || process.env.LEARNING_PORT || "3005", 1
 export async function buildApp() {
   const db = createDb(process.env.DATABASE_URL ?? "");
   const app = Fastify({ logger: false });
+  // onClose hooks run LIFO, so registering first ends the pool only after
+  // every worker and subscription hook below has stopped. Without this the
+  // idle pool holds the process open for PG_POOL_IDLE_TIMEOUT_SEC.
+  app.addHook("onClose", async () => closeDb(db));
 
   // Structured request logging + /metrics for Prometheus scrape (Supp A).
   registerObservabilityPlugin(app, "learning-svc");
