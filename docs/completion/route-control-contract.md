@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 372 | 288 | 735 |
+| apps/web | 372 | 288 | 732 |
 | apps/platform-admin | 81 | 17 | 705 |
 | apps/help-center | 15 | 10 | 70 |
 | apps/mobile | 107 (107 registered) | — | 293 |
-| **Repo** | **468 + 107 screens** | **315** | **1803** |
+| **Repo** | **468 + 107 screens** | **315** | **1800** |
 
 ## apps/web
 
@@ -357,7 +357,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/teacher/students/[learnerId]/adaptive` | teacher | getTeamBrainSummary (next-local → web-bff) |
 | `/teacher/students/[learnerId]/corrections/[incidentId]` | teacher | getCorrectionExplanation (service → services/learning-svc) |
 | `/teacher/students/[learnerId]/work` | teacher | getScratchPadHistory (service → services/learning-svc)<br>sendScratchPadFeedback (service → services/learning-svc) |
-| `/teacher/syllabus` | teacher | actOnCurriculumRequest (service → services/family-svc)<br>archiveCurriculumVersion (service → services/family-svc)<br>getCurriculumVersion (service → services/family-svc)<br>listAssignableCurriculumTargets (service → services/family-svc)<br>listCurriculumDocuments (service → services/family-svc)<br>listCurriculumVersions (service → services/family-svc)<br>listTeacherCurriculumRequests (service → services/family-svc)<br>publishCurriculumVersion (service → services/family-svc)<br>retryCurriculumParse (service → services/family-svc)<br>saveCurriculumVersionUnits (service → services/family-svc)<br>updateCurriculumVersionMeta (service → services/family-svc)<br>uploadCurriculumDocument (service → services/family-svc)<br>validateCurriculumStandards (service → services/family-svc) |
+| `/teacher/syllabus` | teacher | actOnCurriculumRequest (service → services/family-svc)<br>archiveCurriculumVersion (service → services/family-svc)<br>listAssignableCurriculumTargets (service → services/family-svc)<br>listCurriculumDocuments (service → services/family-svc)<br>listCurriculumVersions (service → services/family-svc)<br>listTeacherCurriculumRequests (service → services/family-svc)<br>retryCurriculumParse (service → services/family-svc)<br>saveCurriculumVersionUnits (service → services/family-svc)<br>updateCurriculumVersionMeta (service → services/family-svc)<br>uploadCurriculumDocument (service → services/family-svc) |
 | `/teacher/syllabus/assistant` | teacher | — |
 | `/teacher/teach` | teacher | — |
 | `/teacher/teach/[sessionId]` | teacher | — |
@@ -626,7 +626,7 @@ this contract — drift means an unreviewed surface shipped.
 | TeacherIep | yes | listStudentsForTeacher (service → services/family-svc) |
 | TeacherImplementation | yes | — |
 | TeacherQuizzes | yes | addQuizQuestion (service → services/family-svc)<br>createQuiz (service → services/family-svc)<br>deleteQuiz (service → services/family-svc)<br>deleteQuizQuestion (service → services/family-svc)<br>getQuiz (service → services/family-svc)<br>getQuizImpact (service → services/family-svc)<br>getQuizResults (service → services/family-svc)<br>listQuizzes (service → services/family-svc)<br>updateQuiz (service → services/family-svc) |
-| TeacherSyllabus | yes | actOnCurriculumRequest (service → services/family-svc)<br>archiveCurriculumVersion (service → services/family-svc)<br>getCurriculumVersion (service → services/family-svc)<br>listAssignableCurriculumTargets (service → services/family-svc)<br>listCurriculumDocuments (service → services/family-svc)<br>listCurriculumVersions (service → services/family-svc)<br>listTeacherCurriculumRequests (service → services/family-svc)<br>publishCurriculumVersion (service → services/family-svc)<br>retryCurriculumParse (service → services/family-svc)<br>saveCurriculumVersionUnits (service → services/family-svc)<br>updateCurriculumVersionMeta (service → services/family-svc)<br>uploadCurriculumDocument (service → services/family-svc)<br>validateCurriculumStandards (service → services/family-svc) |
+| TeacherSyllabus | yes | actOnCurriculumRequest (service → services/family-svc)<br>archiveCurriculumVersion (service → services/family-svc)<br>createWebHandoff (next-local → web-bff)<br>listAssignableCurriculumTargets (service → services/family-svc)<br>listCurriculumDocuments (service → services/family-svc)<br>listCurriculumVersions (service → services/family-svc)<br>listTeacherCurriculumRequests (service → services/family-svc)<br>publishCurriculumVersion (service → services/family-svc)<br>retryCurriculumParse (service → services/family-svc)<br>saveCurriculumVersionUnits (service → services/family-svc)<br>updateCurriculumVersionMeta (service → services/family-svc)<br>uploadCurriculumDocument (service → services/family-svc)<br>validateCurriculumStandards (service → services/family-svc) |
 | TeacherTeach | yes | — |
 | TeacherTeachLive | yes | — |
 | TeacherTeachReview | yes | — |

@@ -8758,7 +8758,10 @@ export interface operations {
     };
     getAdminSvcJobs: {
         parameters: {
-            query?: never;
+            query?: {
+                tab?: string;
+                q?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -8767,6 +8770,17 @@ export interface operations {
         responses: {
             /** @description Default Response */
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

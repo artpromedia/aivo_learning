@@ -17,8 +17,8 @@
       "teacher": 31,
       "therapist": 13
     },
-    "controls": 735,
-    "serviceWired": 526,
+    "controls": 732,
+    "serviceWired": 523,
     "nextLocal": 209,
     "unwired": 0,
     "auditedNextLocalHandlers": 28,
@@ -26,7 +26,7 @@
       "web": {
         "routes": 372,
         "apis": 288,
-        "controls": 735
+        "controls": 732
       },
       "platform-admin": {
         "routes": 81,
@@ -48,7 +48,7 @@
       "routes": 468,
       "apis": 315,
       "screens": 107,
-      "controls": 1803
+      "controls": 1800
     }
   },
   "routes": [
@@ -7073,13 +7073,6 @@
           "auditWired": null
         },
         {
-          "name": "getCurriculumVersion",
-          "wire": "service",
-          "store": "services/family-svc",
-          "path": "/api/teacher/curriculum/versions/${encodeURIComponent(versionId)}",
-          "auditWired": null
-        },
-        {
           "name": "listAssignableCurriculumTargets",
           "wire": "service",
           "store": "services/family-svc",
@@ -7108,13 +7101,6 @@
           "auditWired": null
         },
         {
-          "name": "publishCurriculumVersion",
-          "wire": "service",
-          "store": "services/family-svc",
-          "path": "/api/teacher/curriculum/versions/${encodeURIComponent(versionId)}/publish",
-          "auditWired": null
-        },
-        {
           "name": "retryCurriculumParse",
           "wire": "service",
           "store": "services/family-svc",
@@ -7140,13 +7126,6 @@
           "wire": "service",
           "store": "services/family-svc",
           "path": "/api/teacher/curriculum/documents",
-          "auditWired": null
-        },
-        {
-          "name": "validateCurriculumStandards",
-          "wire": "service",
-          "store": "services/family-svc",
-          "path": "/api/teacher/curriculum/versions/${encodeURIComponent(versionId)}/validate-standards",
           "auditWired": null
         }
       ]
@@ -16705,10 +16684,10 @@
             "path": "/api/teacher/curriculum/versions/${encodeURIComponent(versionId)}/archive"
           },
           {
-            "name": "getCurriculumVersion",
-            "wire": "service",
-            "store": "services/family-svc",
-            "path": "/api/teacher/curriculum/versions/${encodeURIComponent(versionId)}"
+            "name": "createWebHandoff",
+            "wire": "next-local",
+            "store": "web-bff",
+            "path": "/api/handoffs"
           },
           {
             "name": "listAssignableCurriculumTargets",
