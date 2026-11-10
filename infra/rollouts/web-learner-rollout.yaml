@@ -43,9 +43,13 @@ spec:
           livenessProbe:
             httpGet: { path: /api/health, port: http }
             initialDelaySeconds: 15
+          # Same heap ceiling and memory sizing as infra/k8s/web/base/web-learner.yaml.
+          env:
+            - name: NODE_OPTIONS
+              value: "--max-old-space-size=1536"
           resources:
-            requests: { cpu: 100m, memory: 256Mi }
-            limits: { cpu: "1", memory: 1Gi }
+            requests: { cpu: 100m, memory: 768Mi }
+            limits: { cpu: "1", memory: 2Gi }
   strategy:
     canary:
       canaryService: web-learner-canary

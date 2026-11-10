@@ -97,6 +97,16 @@ spec:
                 secretKeyRef:
                   name: aivo-web-env
                   key: DATABASE_URL
+            # Explicit heap ceiling. Left to itself Node sizes old space from
+            # the container limit (about half), and the server bootstrap,
+            # which loads the whole teaching catalogue on the first
+            # /api/ready, no longer fits in that: the pod died with "heap out
+            # of memory" on its first readiness probe and the rollout timed
+            # out. Measured: fails at 512 MB, settles near 1 GiB resident with
+            # 768 MB or more. Keep this below the memory limit with room for
+            # non-heap memory.
+            - name: NODE_OPTIONS
+              value: "--max-old-space-size=1536"
           # Readiness = the session-bridge boot contract (/api/ready): a pod
           # missing its cookie secret, IDENTITY_SVC_URL, or Clerk publishable
           # configuration NEVER takes auth traffic — `kubectl rollout status`
@@ -118,8 +128,8 @@ spec:
             readOnlyRootFilesystem: true
             capabilities: { drop: ["ALL"] }
           resources:
-            requests: { cpu: 100m, memory: 256Mi }
-            limits: { cpu: "1", memory: 1Gi }
+            requests: { cpu: 100m, memory: 768Mi }
+            limits: { cpu: "1", memory: 2Gi }
 ---
 apiVersion: v1
 kind: Service
