@@ -385,6 +385,7 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "POST", pattern: "/api/teacher/curriculum/documents/:param/parse" },
     { method: "GET", pattern: "/api/teacher/curriculum/versions" },
     { method: "GET", pattern: "/api/teacher/curriculum/versions/:param" },
+    { method: "GET", pattern: "/api/teacher/curriculum/versions/:param/objectives/:param/source" },
     { method: "PATCH", pattern: "/api/teacher/curriculum/versions/:param" },
     { method: "POST", pattern: "/api/teacher/curriculum/versions/:param/archive" },
     // IX03: the teacher's objective-mapping review screen (BX06).

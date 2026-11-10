@@ -406,6 +406,7 @@ export function TeacherSyllabus() {
         ] as [Section, string][]).map(([id, label]) => (
           <Pressable
             key={id}
+            testID={`syllabus-section-${id}`}
             accessibilityRole="button"
             accessibilityState={{ selected: section === id }}
             onPress={() => setSection(id)}
@@ -601,6 +602,7 @@ export function TeacherSyllabus() {
                   return (
                     <Pressable
                       key={v.id}
+                      testID={`curriculum-version-${v.id}`}
                       accessibilityRole={openable ? "button" : undefined}
                       disabled={!openable}
                       onPress={() => setReviewId(v.id)}
@@ -670,7 +672,7 @@ export function TeacherSyllabus() {
               {publishedRows.map((v) => {
                 const chip = versionStatusChip(v.status, t);
                 return (
-                  <MobileCard key={v.id}>
+                  <MobileCard key={v.id} testID={`curriculum-version-${v.id}`}>
                     <View style={{ flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: SPACE.sm }}>
                       <View style={{ flex: 1, minWidth: 0 }}>
                         <Text style={s.reqLearner} numberOfLines={1}>{v.title}</Text>
@@ -1414,7 +1416,7 @@ function ReviewView({
 
   return (
     <View>
-      <Pressable onPress={requestBack} accessibilityRole="button" style={{ marginBottom: SPACE.md }}>
+      <Pressable onPress={requestBack} accessibilityRole="button" style={{ marginBottom: SPACE.md }} testID="review-back">
         <Text style={s.backText}>{backArrow} {tm("back")}</Text>
       </Pressable>
 
@@ -1433,7 +1435,7 @@ function ReviewView({
               >
                 <Text style={s.smallBtnText}>{tm("leaveSave")}</Text>
               </Pressable>
-              <Pressable accessibilityRole="button" onPress={() => setLeaveConfirm(false)} style={[s.smallBtnGhost, s.touch]}>
+              <Pressable accessibilityRole="button" onPress={() => setLeaveConfirm(false)} style={[s.smallBtnGhost, s.touch]} testID="review-leave-stay">
                 <Text style={s.smallBtnGhostText}>{tm("leaveStay")}</Text>
               </Pressable>
               <Pressable
@@ -1441,6 +1443,7 @@ function ReviewView({
                 disabled={saving}
                 onPress={discardAndLeave}
                 style={[s.smallBtn, s.smallBtnDanger, s.touch, saving && s.btnDisabled]}
+                testID="review-leave-discard"
               >
                 <Text style={s.smallBtnDangerText}>{tm("leaveDiscard")}</Text>
               </Pressable>
@@ -1719,7 +1722,7 @@ function ReviewView({
                       </Pressable>
                     </View>
 
-                    {unit.objectives.map((obj) => (
+                    {unit.objectives.map((obj, objectiveIndex) => (
                       <View
                         key={obj.key}
                         style={s.objBox}
@@ -1734,6 +1737,7 @@ function ReviewView({
                           onChangeText={(v) => patchObjective(unit.key, obj.key, { text: v })}
                           editable={fieldsEditable}
                           multiline
+                          testID={`objective-text-${index + 1}-${objectiveIndex + 1}`}
                           accessibilityLabel={t("review.objectives")}
                           placeholderTextColor={C.muted}
                           style={[s.input, s.objInput]}
@@ -2322,6 +2326,7 @@ function PublishPanel({
               return (
                 <Pressable
                   key={l.id}
+                  testID={`publish-target-learner-${l.id}`}
                   accessibilityRole="checkbox"
                   accessibilityState={{ checked: selected }}
                   onPress={() => toggleLearner(l.id)}
@@ -2400,7 +2405,7 @@ function PublishPanel({
       ) : null}
 
       <View style={{ marginTop: 14, opacity: canPublish ? 1 : 0.5 }}>
-        <MobileButton label={t("publish.cta")} onPress={submit} />
+        <MobileButton label={t("publish.cta")} onPress={submit} testID="publish-confirm" />
       </View>
       <Pressable accessibilityRole="button" onPress={onClose} disabled={busy}>
         <Text style={s.cancelLink}>{tc("actions.cancel")}</Text>
