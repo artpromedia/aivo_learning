@@ -10521,6 +10521,7 @@
         "keepNew": "Neuen Plan verwenden",
         "keepExisting": "Bestehenden Plan behalten",
         "existingUnknown": "Der Plan, der diese Woche bereits abdeckt",
+        "existingUnavailable": "Der andere Plan konnte nicht geladen werden. Aktualisieren Sie die Liste und prüfen Sie erneut, bevor Sie diesen Konflikt lösen.",
         "failed": "Das wurde nicht gespeichert. Nichts hat sich geändert — erneut versuchen."
       },
       "listTitle": "Wochenpläne",

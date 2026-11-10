@@ -10521,6 +10521,7 @@
         "keepNew": "새 계획 사용",
         "keepExisting": "기존 계획 유지",
         "existingUnknown": "이미 이 주를 다루는 계획",
+        "existingUnavailable": "다른 계획을 불러오지 못했습니다. 이 충돌을 해결하기 전에 목록을 새로 고쳐 다시 확인하세요.",
         "failed": "저장되지 않았습니다. 아무것도 바뀌지 않았습니다 — 다시 시도해 주세요."
       },
       "listTitle": "주간 계획",

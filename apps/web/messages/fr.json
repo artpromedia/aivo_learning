@@ -10521,6 +10521,7 @@
         "keepNew": "Utiliser le nouveau plan",
         "keepExisting": "Garder le plan existant",
         "existingUnknown": "Le plan couvrant déjà cette semaine",
+        "existingUnavailable": "Impossible de charger l’autre plan. Actualisez la liste et vérifiez à nouveau avant de résoudre ce conflit.",
         "failed": "Enregistrement impossible. Rien n'a changé — réessayez."
       },
       "listTitle": "Plans hebdomadaires",

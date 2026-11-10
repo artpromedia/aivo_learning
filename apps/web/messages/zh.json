@@ -10521,6 +10521,7 @@
         "keepNew": "使用新计划",
         "keepExisting": "保留现有计划",
         "existingUnknown": "已覆盖本周的计划",
+        "existingUnavailable": "无法加载另一个计划。解决此冲突前，请刷新列表并重新检查。",
         "failed": "未能保存。没有任何更改 — 请重试。"
       },
       "listTitle": "每周计划",

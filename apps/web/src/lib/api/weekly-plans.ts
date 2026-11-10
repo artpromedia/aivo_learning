@@ -191,28 +191,22 @@ export const withdrawWeeklyPlan = (planId: string, expectedRevision?: number) =>
     unavailable,
   );
 
-/**
- * With `binding`, sends the contract body: both plan ids and the revision
- * of each that the adult compared. Without it, the legacy `{ keep }` body
- * for callers that predate the contract.
- */
+/** Binds the explicit choice to both plan ids and the revisions compared. */
 export const resolveWeeklyPlanConflict = (
   planId: string,
   keep: "this" | "existing",
-  binding?: { otherPlanId: string; expectedRevisions: Record<string, number> },
+  binding: { otherPlanId: string; expectedRevisions: Record<string, number> },
 ) =>
   viaServiceWrite<{ plan?: WeeklyPlan }, WeeklyPlan | null>(
     "family",
     `/api/teacher/weekly-plans/${enc(planId)}/resolve-conflict`,
     {
       method: "POST",
-      body: binding
-        ? {
-            keepPlanId: keep === "this" ? planId : binding.otherPlanId,
-            otherPlanId: keep === "this" ? binding.otherPlanId : planId,
-            expectedRevisions: binding.expectedRevisions,
-          }
-        : { keep },
+      body: {
+        keepPlanId: keep === "this" ? planId : binding.otherPlanId,
+        otherPlanId: keep === "this" ? binding.otherPlanId : planId,
+        expectedRevisions: binding.expectedRevisions,
+      },
     },
     (w) => w?.plan ?? null,
     unavailable,

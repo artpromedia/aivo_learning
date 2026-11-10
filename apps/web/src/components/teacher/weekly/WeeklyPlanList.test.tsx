@@ -189,8 +189,8 @@ describe("WeeklyPlanList", () => {
 
   it("a conflict resolves only by an explicit pick", async () => {
     resolveWeeklyPlanConflict.mockResolvedValue({ status: "success", data: plan({}) });
-    const existing = plan({ id: "p-old", objectives: [{ orderIndex: 0, text: "Old objective" }] });
-    const conflicted = plan({ id: "p-new", state: "CONFLICT", status: "conflict", conflictWithId: "p-old" });
+    const existing = plan({ id: "p-old", revision: 7, objectives: [{ orderIndex: 0, text: "Old objective" }] });
+    const conflicted = plan({ id: "p-new", revision: 3, state: "CONFLICT", status: "conflict", conflictWithId: "p-old" });
     render(<WeeklyPlanList plans={[conflicted, existing]} onChanged={() => {}} />);
     expect(host!.textContent).toContain("Two plans cover the same week");
     expect(host!.textContent).toContain("the newer plan never silently wins");
@@ -198,7 +198,21 @@ describe("WeeklyPlanList", () => {
     const keepNew = [...host!.querySelectorAll("button")].find((b) => b.textContent?.includes("Use the new plan"))!;
     await act(async () => keepNew.click());
     await flush();
-    expect(resolveWeeklyPlanConflict).toHaveBeenCalledWith("p-new", "this");
+    expect(resolveWeeklyPlanConflict).toHaveBeenCalledWith("p-new", "this", {
+      otherPlanId: "p-old",
+      expectedRevisions: { "p-new": 3, "p-old": 7 },
+    });
+  });
+
+  it("disables both conflict choices and explains when the other plan cannot be loaded", () => {
+    const conflicted = plan({ id: "p-new", state: "CONFLICT", status: "conflict", conflictWithId: "p-old" });
+    render(<WeeklyPlanList plans={[conflicted]} onChanged={() => {}} />);
+
+    const keepNew = [...host!.querySelectorAll("button")].find((b) => b.textContent?.includes("Use the new plan"))!;
+    const keepExisting = [...host!.querySelectorAll("button")].find((b) => b.textContent?.includes("Keep the existing plan"))!;
+    expect(keepNew.disabled).toBe(true);
+    expect(keepExisting.disabled).toBe(true);
+    expect(host!.textContent).toContain("We couldn't load the other plan. Refresh the list and check again before resolving this conflict.");
   });
 
   it("an expired plan reads 'Past week' — never anything current", () => {

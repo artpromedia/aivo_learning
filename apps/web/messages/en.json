@@ -11047,6 +11047,7 @@
         "keepNew": "Use the new plan",
         "keepExisting": "Keep the existing plan",
         "existingUnknown": "The plan already covering this week",
+        "existingUnavailable": "We couldn't load the other plan. Refresh the list and check again before resolving this conflict.",
         "failed": "That didn't save. Nothing changed — try again."
       },
       "listTitle": "Weekly plans",
