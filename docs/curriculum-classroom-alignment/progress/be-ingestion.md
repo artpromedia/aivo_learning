@@ -16,16 +16,34 @@ Branch: `devin/1794335004-sca-be-ingestion` (base `devin/1794335004-syllabus-cla
   unreadable ⇒ no draft, lease/heartbeat/reclaim, bounded attempts, parser deadline, unique enqueue,
   one transaction for version + units + objectives + standards + job/document success.
   `test/sca-ingestion-parse-jobs.test.ts` 10/10 on real Postgres (parser stubbed at fetch).
-- `services/family-svc/src/lib/source-fidelity.ts`: contract §2/§3 shapes for serializers.
+- `services/family-svc/src/lib/source-fidelity.ts`: contract §2/§3 shapes for serializers, including
+  `documentExtractionInfo(doc)` and `sourceInfoForVersion(version, doc)`.
+- `GET /api/teacher/curriculum/documents` now includes each row's `extraction` fidelity field.
+- Family-svc verification:
+  - Typecheck: `pnpm --filter @aivo/family-svc exec tsc --noEmit -p .` passed. There is no
+    `typecheck` script in `services/family-svc/package.json`.
+  - `sca-ingestion-extraction`: 11/11 passed.
+  - `sca-ingestion-parse-jobs`: 10/10 passed on a clean isolated Postgres database. The first run
+    against `aivo_sca_ingest` encountered three pre-existing pending parse jobs, which its worker
+    processed before reaching the test's job; the clean rerun passed.
+  - `bx06-objective-mapping`: 13/13 passed.
+  - `bx06-mapping-grade-validation`: 21/21 passed.
+  - `syllabus-link`: 5/5 passed.
+  - `planning-assistant`: 18/18 passed.
+  - `planning-assistant-ops`: 4/4 passed.
+  - `planning-assistant-redteam`: 10/10 passed.
+  - `planning-assistant-teacher`: 5/5 passed.
+  - `planning-assistant-units`: 15/15 passed.
+  - `curriculum-alignment-lifecycle`: 5/5 passed; this is the additional test file matching
+    `/api/teacher/curriculum/documents`.
+  - Base comparison for `sca-ingestion-parse-jobs`: not run; that test file is absent from the base
+    branch.
 
-## Still to do (not done yet when this file was last pushed)
-- Document list `extraction` field: one line in `routes/curriculum-workspace.ts` (be-authoring's file).
-- Rerun existing family-svc suites after the runner change: `bx06-objective-mapping`,
-  `bx06-mapping-grade-validation`, `syllabus-link`, `planning-assistant-*` (already re-run and
-  passing: `curriculum-alignment-lifecycle`, `weekly-plan-parse-bridge`, `teacher-syllabus`,
-  `ocr-child-env`).
+## Still to do
 - `docs/curriculum-classroom-alignment/contracts/be-ingestion.md` (notes for other areas; no wire
   deviation so far).
+- `weekly-plan-parse-bridge`, `teacher-syllabus`, and `ocr-child-env`: not run in this pass; their
+  earlier passing results remain as previously recorded.
 
 ## Not in this area / left for others
 - Version detail `source`, objective `sourceAnchor` / `teacherConstraints`, unit `termLabel` /
