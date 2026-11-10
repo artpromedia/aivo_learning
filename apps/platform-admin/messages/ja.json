@@ -7643,6 +7643,9 @@
         "seatUtilizationHint": "上限設定のある組織の使用枠合計÷上限合計。定員を取得できない場合は利用不可。",
         "mrr": "月間経常収益",
         "mrrBasis": "請求アカウントが報告したアカウント別経常収益を月単位に正規化して合算。",
+        "mrrNotReported": "{count, plural, other {MRR未報告のアカウント#件}} — 合計は不明",
+        "pastDueRevenueUnknown": "{count, plural, other {支払い遅延アカウント#件}}。リスクのある収益は未報告です。",
+        "notReported": "未報告",
         "signupsday": "登録数/日",
         "growthUnavailable": "成長系列を取得できないため、数値は表示されません。",
         "openLearners": "学習者を開く",
@@ -7800,7 +7803,8 @@
         "resolvedCasesInRead": "解決済みケース（取得内）",
         "startImpersonation": "代理ログインを開始",
         "unknownReason": "利用不可",
-        "seatsUsedCapacity": "{capacity}枠中{used}枠"
+        "seatsUsedCapacity": "{capacity}枠中{used}枠",
+        "seatsUsedCapacityExcluding": "{capacity}枠中{used}枠 · {count, plural, other {上限なしのテナント#件を除外}}"
       },
       "status": {
         "ok": "正常",

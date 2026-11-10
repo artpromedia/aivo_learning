@@ -7643,6 +7643,9 @@
         "seatUtilizationHint": "Genutzte Plätze ÷ Platzgrenzen aller Mandanten mit konfigurierter Grenze; bei unlesbarer Kapazität nicht verfügbar.",
         "mrr": "Monatlich wiederkehrender Umsatz",
         "mrrBasis": "Summe der von Abrechnungskonten gemeldeten wiederkehrenden Umsätze, auf Monatsbasis normiert.",
+        "mrrNotReported": "{count, plural, one {# Konto ohne gemeldeten MRR} other {# Konten ohne gemeldeten MRR}} — Summe unbekannt",
+        "pastDueRevenueUnknown": "{count, plural, one {# Konto überfällig} other {# Konten überfällig}}; gefährdeter Umsatz nicht gemeldet.",
+        "notReported": "nicht gemeldet",
         "signupsday": "Anmeldungen/Tag",
         "growthUnavailable": "Wachstumsreihe nicht lesbar – keine Zahlen angezeigt.",
         "openLearners": "Lernende öffnen",
@@ -7800,7 +7803,8 @@
         "resolvedCasesInRead": "Gelöste Fälle (im Abruf)",
         "startImpersonation": "Identitätsübernahme starten",
         "unknownReason": "nicht verfügbar",
-        "seatsUsedCapacity": "{used} von {capacity} Plätzen"
+        "seatsUsedCapacity": "{used} von {capacity} Plätzen",
+        "seatsUsedCapacityExcluding": "{used} von {capacity} Plätzen · {count, plural, one {# Mandant ohne Limit ausgenommen} other {# Mandanten ohne Limit ausgenommen}}"
       },
       "status": {
         "ok": "Fehlerfrei",

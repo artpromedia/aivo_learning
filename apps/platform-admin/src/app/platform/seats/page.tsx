@@ -1,3 +1,4 @@
+import { summarizeSeatUtilization } from "@aivo/admin-contracts";
 import { requireConsole, mayManage, operatorOf } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
@@ -24,14 +25,16 @@ export default async function SeatsPage() {
   // The stat strip reads the CURRENT summary server-side; the list itself is
   // fetched by the grid through the cursor endpoint one page at a time.
   const src = await readSeatsSource();
-  const rows = src.data ?? [];
-  const v = (s: string) => (src.data == null ? null : s);
+  const rows = src.data?.rows ?? [];
+  const totals = src.data ? (src.data.totals ?? (src.data.truncated ? null : summarizeSeatUtilization(rows))) : null;
+  const v = (s: string) => (totals == null ? null : s);
 
-  const cappedRows = rows.filter((r) => r.seatLimit != null);
-  const capacity = cappedRows.reduce((n, r) => n + (r.seatLimit ?? 0), 0);
-  const used = cappedRows.reduce((n, r) => n + r.used, 0);
-  const over = rows.filter((r) => r.status === "over").length;
-  const near = rows.filter((r) => r.status === "warn").length;
+  // Whole-population matched finite-cap totals from admin-svc (PD-A09);
+  // never a figure derived from the bounded row page.
+  const capacity = totals?.capped.capacity ?? 0;
+  const used = totals?.capped.used ?? 0;
+  const over = totals?.overCap ?? 0;
+  const near = totals?.nearCap ?? 0;
 
   return (
     <>
@@ -44,7 +47,7 @@ export default async function SeatsPage() {
         sourceId={SOURCE_IDS.seats}
         provenance={src}
         items={[
-          { label: tb("tenants"), value: v(String(rows.length)), foot: tb("statFoots.seatLicensed") },
+          { label: tb("tenants"), value: v(String(totals?.tenants ?? 0)), foot: tb("statFoots.seatLicensed") },
           { label: tb("usedCapacity"), value: v(`${used.toLocaleString(locale)} / ${capacity.toLocaleString(locale)}`), foot: tb("statFoots.unlimitedExcluded") },
           { label: tb("near"), value: v(String(near)), foot: tb("statFoots.nearThreshold"), tone: near > 0 ? "warn" : "neutral" },
           { label: tb("over"), value: v(String(over)), tone: over > 0 ? "danger" : "ok" },

@@ -7643,6 +7643,9 @@
         "seatUtilizationHint": "Total des places utilisées ÷ total des plafonds des organisations configurées ; indisponible si la capacité est illisible.",
         "mrr": "Revenu mensuel récurrent",
         "mrrBasis": "Somme des revenus récurrents par compte déclarés par la facturation, normalisés par mois.",
+        "mrrNotReported": "{count, plural, one {# compte sans MRR déclaré} other {# comptes sans MRR déclaré}} — total inconnu",
+        "pastDueRevenueUnknown": "{count, plural, one {# compte en retard} other {# comptes en retard}} ; revenu à risque non déclaré.",
+        "notReported": "non déclaré",
         "signupsday": "Inscriptions/jour",
         "growthUnavailable": "Série de croissance illisible ; aucun chiffre affiché.",
         "openLearners": "Ouvrir les apprenants",
@@ -7800,7 +7803,8 @@
         "resolvedCasesInRead": "Dossiers résolus (dans la lecture)",
         "startImpersonation": "Démarrer une usurpation",
         "unknownReason": "indisponible",
-        "seatsUsedCapacity": "{used} places sur {capacity}"
+        "seatsUsedCapacity": "{used} places sur {capacity}",
+        "seatsUsedCapacityExcluding": "{used} places sur {capacity} · {count, plural, one {# locataire sans plafond exclu} other {# locataires sans plafond exclus}}"
       },
       "status": {
         "ok": "Saine",

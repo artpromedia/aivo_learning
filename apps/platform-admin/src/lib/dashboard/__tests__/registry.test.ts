@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createTranslator } from "next-intl";
+import { summarizeSeatUtilization } from "@aivo/admin-contracts";
+import type { SeatRow, SeatsRead } from "@/lib/platform-api/types";
 import enMessages from "../../../../messages/en.json";
 import deMessages from "../../../../messages/de.json";
 import arMessages from "../../../../messages/ar.json";
@@ -59,6 +61,8 @@ const METRICS: PlatformMetrics = {
   ok: true,
 };
 
+const seatsRead = (rows: SeatRow[]): SeatsRead => ({ rows, totals: summarizeSeatUtilization(rows), truncated: false });
+
 function fullBag(): SourceBag {
   return {
     metrics: { ...ok<PlatformMetrics>(METRICS, "admin-svc · system-health"), state: "ok" },
@@ -68,9 +72,9 @@ function fullBag(): SourceBag {
       { id: "t1", name: "Riverside", mono: "R", color: "#111111", type: "district" as const, seats: 10, status: "active" as const, created: "2026-08-01" },
       { id: "t2", name: "Lakeside", mono: "L", color: "#111111", type: "school" as const, seats: 5, status: "trial" as const, created: "2026-06-01" },
     ], "admin-svc · tenants"),
-    seats: ok([
+    seats: ok(seatsRead([
       { tenantId: "t1", name: "Riverside", type: "district", seatLimit: 100, used: 50, allocated: 90, utilizationPct: 50, status: "ok" as const },
-    ], "admin-svc · seats"),
+    ]), "admin-svc · seats"),
     emails: ok({ total: 1, byStatus: { sent: 1 } }, "admin-svc · email outbox"),
     billing: ok([
       { tenant: "Riverside", plan: "Enterprise", mrr: 41000, seats: 100, status: "current" as const },
@@ -263,12 +267,49 @@ describe("zero versus unavailable — a failed read never renders 0", () => {
 
   it("marks seat utilization unavailable when capacity is unreadable (A2 regression)", () => {
     const bag = bagFor("finance");
-    bag.seats = ok([
+    bag.seats = ok(seatsRead([
       { tenantId: "t1", name: "Riverside", type: "district", seatLimit: null, used: 50, allocated: null, utilizationPct: null, status: "unlimited" as const },
-    ], "admin-svc · seats");
+    ]), "admin-svc · seats");
     const kpi = build("finance", bag).kpis.find((k) => k.id === "seat-utilization");
     expect(kpi?.value).toBeNull();
     expect(kpi?.state).toBe("unavailable");
+  });
+
+  it("keeps MRR unknown when an account reports no amount (PD-02)", () => {
+    const bag = bagFor("finance");
+    bag.billing = ok([
+      { tenant: "Riverside", plan: "Enterprise", mrr: 41000, seats: 100, status: "current" as const },
+      { tenant: "Lakeside", plan: "Growth", mrr: null, seats: null, status: "past_due" as const },
+    ], "admin-svc · billing accounts");
+    const vm = build("finance", bag);
+    const kpi = vm.kpis.find((k) => k.id === "mrr");
+    expect(kpi?.value).toBeNull();
+    expect(kpi?.state).toBe("unavailable");
+    expect(kpi?.caption).toContain("1 account has no reported MRR");
+    expect(vm.attention.find((a) => a.id === "billing-past-due")?.detail).toContain("revenue at risk not reported");
+  });
+
+  it("measures seat utilization over matched finite caps only (PD-A09)", () => {
+    const bag = bagFor("finance");
+    bag.seats = ok(seatsRead([
+      { tenantId: "t1", name: "Riverside", type: "district", seatLimit: 100, used: 50, allocated: null, utilizationPct: 50, status: "ok" as const },
+      { tenantId: "t2", name: "Lakeside", type: "school", seatLimit: null, used: 100, allocated: null, utilizationPct: null, status: "unlimited" as const },
+    ]), "admin-svc · seats");
+    const kpi = build("finance", bag).kpis.find((k) => k.id === "seat-utilization");
+    expect(kpi?.value).toBe("50%");
+    expect(kpi?.caption).toContain("50 of 100 seats");
+    expect(kpi?.caption).toContain("1 uncapped tenant excluded");
+  });
+
+  it("prefers the source's whole-population seat totals over a truncated page", () => {
+    const bag = bagFor("finance");
+    const rows = [{ tenantId: "t1", name: "Riverside", type: "district", seatLimit: 100, used: 99, allocated: null, utilizationPct: 99, status: "warn" as const }];
+    bag.seats = ok({ rows, truncated: true, totals: summarizeSeatUtilization([{ seatLimit: 100, used: 99 }, { seatLimit: 900, used: 1 }]) }, "admin-svc · seats");
+    expect(build("finance", bag).kpis.find((k) => k.id === "seat-utilization")?.value).toBe("10%");
+    bag.seats = ok({ rows, truncated: true, totals: null }, "admin-svc · seats");
+    const unknown = build("finance", bag).kpis.find((k) => k.id === "seat-utilization");
+    expect(unknown?.value).toBeNull();
+    expect(unknown?.state).toBe("unavailable");
   });
 
   it("keeps permission-limited sources dataless without faking attention destinations", () => {

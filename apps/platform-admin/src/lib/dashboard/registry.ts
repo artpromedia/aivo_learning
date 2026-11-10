@@ -3,6 +3,7 @@ import {
   METRIC_FORMATS,
   isSafeRecordId,
   recordHref,
+  summarizeSeatUtilization,
   withParams,
   validateCategoryData,
   validateTrendSeries,
@@ -303,6 +304,16 @@ function emailAttention(items: AttentionItem[], bag: SourceBag): void {
   }
 }
 
+/** Sum that is unknown (null) when any addend is unknown. */
+function sumKnown(values: Array<number | null>): number | null {
+  let total = 0;
+  for (const v of values) {
+    if (v == null || !Number.isFinite(v)) return null;
+    total += v;
+  }
+  return total;
+}
+
 function billingAttention(items: AttentionItem[], bag: SourceBag): void {
   const r = bag.billing;
   if (!r) return;
@@ -310,10 +321,12 @@ function billingAttention(items: AttentionItem[], bag: SourceBag): void {
   if (!isReadable(r.state) || !r.data) return;
   const pastDue = r.data.filter((b) => b.status === "past_due");
   if (pastDue.length > 0) {
-    const exposure = pastDue.reduce((s, b) => s + b.mrr, 0);
+    const exposure = sumKnown(pastDue.map((b) => b.mrr));
     items.push({
       id: "billing-past-due", severity: "high", title: message("attention.billingPastDue"), count: pastDue.length,
-      detail: message("copy.mrrAtRisk", { amount: fmtMoney(exposure), count: pastDue.length }),
+      detail: exposure == null
+        ? message("copy.pastDueRevenueUnknown", { count: pastDue.length })
+        : message("copy.mrrAtRisk", { amount: fmtMoney(exposure), count: pastDue.length }),
       consoleLabel: message("copy.billing"), source: r.source, href: "/platform/billing?tab=Past%20due",
     });
   }
@@ -324,10 +337,11 @@ function seatsAttention(items: AttentionItem[], bag: SourceBag): void {
   if (!r) return;
   pushUnreadableAttention(items, "seats", r, { consoleLabel: message("copy.seats"), href: "/platform/seats", critical: false });
   if (!isReadable(r.state) || !r.data) return;
-  const over = r.data.filter((s) => s.status === "over");
-  if (over.length > 0) {
+  const over = r.data.rows.filter((s) => s.status === "over");
+  const overCount = r.data.totals?.overCap ?? over.length;
+  if (overCount > 0) {
     items.push({
-      id: "seats-over", severity: "high", title: message("attention.seatsOver"), count: over.length,
+      id: "seats-over", severity: "high", title: message("attention.seatsOver"), count: overCount,
       detail: message("copy.seatsOverCap", { names: `${over.map((s) => s.name).slice(0, 3).join(", ")}${over.length > 3 ? "…" : ""}` }),
       consoleLabel: message("copy.seats"), source: r.source, href: "/platform/seats?tab=Over%20capacity",
     });
@@ -385,18 +399,20 @@ function seatUtilKpi(bag: SourceBag): KpiView | null {
   let caption: string | undefined;
   let status: KpiView["status"];
   if (readable) {
-    const used = r.data!.reduce((n, s) => n + s.used, 0);
-    const cap = r.data!.reduce((n, s) => n + (s.seatLimit ?? 0), 0);
-    // Unavailable when the capacity denominator is unknowable (fixes A2) —
-    // never a fabricated 0%.
-    const util = pctOf(used, cap > 0 ? cap : null);
-    if (util != null) {
+    // Whole-population matched finite-cap aggregate (PD-A09): uncapped and
+    // zero-cap tenants never enter the numerator or the denominator.
+    const summary = r.data!.totals ?? (r.data!.truncated ? null : summarizeSeatUtilization(r.data!.rows));
+    const util = summary?.utilizationPct ?? null;
+    if (summary && util != null) {
       value = `${util}%`;
-      caption = message("copy.seatsUsedCapacity", { used: fmtInt(used), capacity: fmtInt(cap) });
-      const over = r.data!.some((s) => s.status === "over");
-      status = over ? "danger" : util >= THRESHOLDS.seatUtilizationWarnPct ? "warn" : undefined;
+      const excluded = summary.uncapped.tenants + summary.zeroCap.tenants;
+      const counts = { used: fmtInt(summary.capped.used), capacity: fmtInt(summary.capped.capacity) };
+      caption = excluded > 0
+        ? message("copy.seatsUsedCapacityExcluding", { ...counts, count: excluded })
+        : message("copy.seatsUsedCapacity", counts);
+      status = summary.overCap > 0 ? "danger" : util >= THRESHOLDS.seatUtilizationWarnPct ? "warn" : undefined;
     } else {
-      caption = r.data!.length === 0 ? message("copy.noSeatRowsReported") : message("copy.capacityNotReported");
+      caption = !summary ? message("copy.capacityNotReported") : summary.tenants === 0 ? message("copy.noSeatRowsReported") : message("copy.capacityNotReported");
     }
   }
   return {
@@ -413,12 +429,19 @@ function mrrKpi(bag: SourceBag): KpiView | null {
   const r = bag.billing;
   if (!r) return null;
   const readable = isReadable(r.state) && r.data != null;
-  const total = readable ? r.data!.reduce((s, b) => s + b.mrr, 0) : null;
+  // An account without a reported amount makes the sum unknowable — it is
+  // never silently counted as $0 (PD-02).
+  const total = readable ? sumKnown(r.data!.map((b) => b.mrr)) : null;
+  const unreported = readable ? r.data!.filter((b) => b.mrr == null).length : 0;
   return {
     id: "mrr", label: message("copy.mrr"),
     value: total == null ? null : fmtMoney(total),
-    caption: readable ? message("copy.billingAccountCount", { count: r.data!.length }) : undefined,
-    periodLabel: SNAPSHOT, state: r.state, ...provenance(r), href: "/platform/billing",
+    caption: readable
+      ? unreported > 0
+        ? message("copy.mrrNotReported", { count: unreported })
+        : message("copy.billingAccountCount", { count: r.data!.length })
+      : undefined,
+    periodLabel: SNAPSHOT, state: readable && total == null ? "unavailable" : r.state, ...provenance(r), href: "/platform/billing",
     methodology: message("copy.mrrBasis"),
   };
 }
@@ -531,7 +554,7 @@ function seatsPanel(bag: SourceBag): PanelView | null {
   if (!r) return null;
   const readable = isReadable(r.state) && r.data != null;
   const top = readable
-    ? [...r.data!]
+    ? [...r.data!.rows]
         .filter((s) => s.utilizationPct != null)
         .sort((a, b) => (b.utilizationPct ?? 0) - (a.utilizationPct ?? 0))
         .slice(0, 6)
@@ -880,7 +903,7 @@ function buildFinance(input: BuildInput): Omit<DashboardViewModel, "snapshot" | 
             cells: [
               { text: b.tenant, strong: true },
               { text: b.plan },
-              { text: fmtMoney(b.mrr) },
+              { text: b.mrr == null ? message("copy.notReported") : fmtMoney(b.mrr) },
               { text: message(`status.${b.status}`), tone: "warn" as const },
             ],
           })),
@@ -940,7 +963,7 @@ function buildSales(input: BuildInput): Omit<DashboardViewModel, "snapshot" | "p
   const t = bag.tenants;
   const s = bag.seats;
   if (t && isReadable(t.state) && t.data && s && isReadable(s.state) && s.data) {
-    const usedByTenant = new Map(s.data.map((row) => [row.tenantId, row.used]));
+    const usedByTenant = new Map(s.data.rows.map((row) => [row.tenantId, row.used]));
     const stalling = t.data.filter((x) => x.status === "trial" && (usedByTenant.get(x.id) ?? 0) === 0);
     if (stalling.length > 0) {
       items.push({
@@ -949,7 +972,7 @@ function buildSales(input: BuildInput): Omit<DashboardViewModel, "snapshot" | "p
         consoleLabel: message("copy.tenants"), source: t.source, href: "/platform/tenants?tab=Trial",
       });
     }
-    const over = s.data.filter((row) => row.status === "over");
+    const over = s.data.rows.filter((row) => row.status === "over");
     if (over.length > 0) {
       items.push({
         id: "seats-over-upsell", severity: "info", title: message("attention.seatsOverUpsell"), count: over.length,

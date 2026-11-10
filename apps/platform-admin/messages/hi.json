@@ -7643,6 +7643,9 @@
         "seatUtilizationHint": "उपयोग की गई कुल सीटें ÷ निर्धारित सीमा वाले संगठनों की कुल सीट सीमा; क्षमता न पढ़े जाने पर अनुपलब्ध।",
         "mrr": "मासिक आवर्ती राजस्व",
         "mrrBasis": "बिलिंग खातों द्वारा रिपोर्ट किए गए प्रति-खाता आवर्ती राजस्व का मासिक मानकीकृत योग।",
+        "mrrNotReported": "{count, plural, one {# खाते का MRR रिपोर्ट नहीं} other {# खातों का MRR रिपोर्ट नहीं}} — कुल अज्ञात",
+        "pastDueRevenueUnknown": "{count, plural, one {# खाता बकाया} other {# खाते बकाया}}; जोखिम में राजस्व रिपोर्ट नहीं।",
+        "notReported": "रिपोर्ट नहीं",
         "signupsday": "पंजीकरण/दिन",
         "growthUnavailable": "वृद्धि श्रृंखला पढ़ी नहीं जा सकी — कोई आँकड़ा नहीं दिखाया गया।",
         "openLearners": "शिक्षार्थी खोलें",
@@ -7800,7 +7803,8 @@
         "resolvedCasesInRead": "सुलझाए गए मामले (पठन में)",
         "startImpersonation": "प्रतिरूपण शुरू करें",
         "unknownReason": "अनुपलब्ध",
-        "seatsUsedCapacity": "{capacity} में से {used} सीटें"
+        "seatsUsedCapacity": "{capacity} में से {used} सीटें",
+        "seatsUsedCapacityExcluding": "{capacity} में से {used} सीटें · {count, plural, one {# बिना सीमा वाला टेनेंट शामिल नहीं} other {# बिना सीमा वाले टेनेंट शामिल नहीं}}"
       },
       "status": {
         "ok": "स्वस्थ",

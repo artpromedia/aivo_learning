@@ -7643,6 +7643,9 @@
         "seatUtilizationHint": "Suma de plazas usadas ÷ suma de límites de las organizaciones con límite configurado; no disponible si la capacidad no se puede leer.",
         "mrr": "Ingresos recurrentes mensuales",
         "mrrBasis": "Suma de los ingresos recurrentes por cuenta informados por facturación, normalizados mensualmente.",
+        "mrrNotReported": "{count, plural, one {# cuenta sin MRR informado} other {# cuentas sin MRR informado}} — total desconocido",
+        "pastDueRevenueUnknown": "{count, plural, one {# cuenta vencida} other {# cuentas vencidas}}; ingresos en riesgo no informados.",
+        "notReported": "no informado",
         "signupsday": "Registros/día",
         "growthUnavailable": "Serie de crecimiento ilegible; no se muestran cifras.",
         "openLearners": "Abrir estudiantes",
@@ -7800,7 +7803,8 @@
         "resolvedCasesInRead": "Casos resueltos (en la lectura)",
         "startImpersonation": "Iniciar suplantación",
         "unknownReason": "no disponible",
-        "seatsUsedCapacity": "{used} de {capacity} plazas"
+        "seatsUsedCapacity": "{used} de {capacity} plazas",
+        "seatsUsedCapacityExcluding": "{used} de {capacity} plazas · {count, plural, one {# inquilino sin límite excluido} other {# inquilinos sin límite excluidos}}"
       },
       "status": {
         "ok": "Correcta",

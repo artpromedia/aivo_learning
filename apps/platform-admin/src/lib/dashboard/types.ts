@@ -3,7 +3,7 @@ import type { PlatformRole } from "@/lib/rbac/roles";
 import type {
   AiCostRow, AuditRow, BillingRow, ContentItemRow, CouponAnalytics, CurriculumMappingRow,
   EmailOutboxSummary, ImpersonationRow, JobRow, LearnerRow, OverviewReadState, OverviewSourceResult,
-  PadWaitlistView, PilotStatusRow, PlatformHealthRow, PlatformMetrics, SeatRow,
+  PadWaitlistView, PilotStatusRow, PlatformHealthRow, PlatformMetrics, SeatsRead,
   SecurityIncidentRow, SupportTicketRow, TenantRow, UsageTrends,
 } from "@/lib/platform-api/types";
 
@@ -226,7 +226,7 @@ export interface SourceBag {
   trends?: OverviewSourceResult<UsageTrends>;
   health?: OverviewSourceResult<PlatformHealthRow[]>;
   tenants?: OverviewSourceResult<TenantRow[]>;
-  seats?: OverviewSourceResult<SeatRow[]>;
+  seats?: OverviewSourceResult<SeatsRead>;
   emails?: OverviewSourceResult<EmailOutboxSummary>;
   billing?: OverviewSourceResult<BillingRow[]>;
   jobs?: OverviewSourceResult<JobRow[]>;

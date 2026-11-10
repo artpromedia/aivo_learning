@@ -7643,6 +7643,9 @@
         "seatUtilizationHint": "مجموع المقاعد المستخدمة ÷ مجموع حدود المقاعد للمؤسسات ذات الحد المهيأ؛ غير متاح عند تعذر قراءة السعة.",
         "mrr": "الإيراد الشهري المتكرر",
         "mrrBasis": "مجموع الإيراد الشهري المتكرر لكل حساب كما تبلغه حسابات الفوترة، بعد توحيده شهرياً.",
+        "mrrNotReported": "{count, plural, one {حساب واحد بلا إيراد شهري مُبلَّغ} other {# حسابات بلا إيراد شهري مُبلَّغ}} — الإجمالي غير معروف",
+        "pastDueRevenueUnknown": "{count, plural, one {حساب واحد متأخر} other {# حسابات متأخرة}}؛ الإيراد المعرض للخطر غير مُبلَّغ.",
+        "notReported": "غير مُبلَّغ",
         "signupsday": "تسجيلات/يوم",
         "growthUnavailable": "تعذرت قراءة سلسلة النمو — لا تُعرض أرقام.",
         "openLearners": "فتح المتعلمين",
@@ -7800,7 +7803,8 @@
         "resolvedCasesInRead": "الحالات المحلولة (في القراءة)",
         "startImpersonation": "بدء انتحال الهوية",
         "unknownReason": "غير متاح",
-        "seatsUsedCapacity": "المقاعد: {used} من {capacity}"
+        "seatsUsedCapacity": "المقاعد: {used} من {capacity}",
+        "seatsUsedCapacityExcluding": "المقاعد: {used} من {capacity} · {count, plural, one {استُبعد مستأجر واحد بلا حد} other {استُبعد # مستأجرين بلا حد}}"
       },
       "status": {
         "ok": "سليمة",

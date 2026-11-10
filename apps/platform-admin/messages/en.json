@@ -7643,6 +7643,9 @@
         "seatUtilizationHint": "Σ seats in use ÷ Σ seat caps across tenants with a configured cap; unavailable when capacity is unreadable.",
         "mrr": "MRR",
         "mrrBasis": "Sum of per-account MRR as reported by billing accounts, normalized monthly.",
+        "mrrNotReported": "{count, plural, one {# account has no reported MRR} other {# accounts have no reported MRR}} — total unknown",
+        "pastDueRevenueUnknown": "{count, plural, one {# account past due} other {# accounts past due}}; revenue at risk not reported.",
+        "notReported": "not reported",
         "signupsday": "sign-ups/day",
         "growthUnavailable": "Growth series unreadable — no figures are shown.",
         "openLearners": "Open learners",
@@ -7800,7 +7803,8 @@
         "resolvedCasesInRead": "Resolved cases (in read)",
         "startImpersonation": "Start impersonation",
         "unknownReason": "unavailable",
-        "seatsUsedCapacity": "{used} of {capacity} seats"
+        "seatsUsedCapacity": "{used} of {capacity} seats",
+        "seatsUsedCapacityExcluding": "{used} of {capacity} seats · {count, plural, one {# uncapped tenant excluded} other {# uncapped tenants excluded}}"
       },
       "status": {
         "ok": "Healthy",
