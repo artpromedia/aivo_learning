@@ -1,17 +1,19 @@
 import * as React from "react";
 import { ResultState } from "@mobile/components/mobile-staff-caregiver";
-import { View, Text, Pressable, StyleSheet } from "react-native";
+import { AppState, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { C, FONT, RADIUS, TARGET, useResponsive, SPACE } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type {
   CurriculumRequest,
   CurriculumTeacherDocument,
   CurriculumVersionSummary,
-  CurriculumVersionUnit,
+  Result,
 } from "@mobile/shared";
-import { useRouteCommand, useRouteIntent } from "@mobile/AppContext";
+import { HANDOFF_ID } from "@/lib/handoff-destination";
+import { useRouteCommand, useRouteIntent, useSessionUserId } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
-import { useTranslations } from "@mobile/i18n";
+import { useLocale, useTranslations } from "@mobile/i18n";
 import { useErrorText } from "@mobile/lib/useErrorText";
 import { ConflictPanel, FieldError } from "@mobile/components/StateKit";
 import { useUnsavedChanges } from "@mobile/components/NavChromeBits";
@@ -19,6 +21,38 @@ import { MobileCard, MobileButton, MobileField, MobileState } from "@mobile/comp
 import { WillTeachSection } from "@mobile/components/WillTeachSection";
 import { TeacherAssistantSection } from "@mobile/components/TeacherAssistantSection";
 import { SUBJECT_IDS, normalizeSubjectId, subjectDisplayName } from "@/lib/subjects/canonical";
+import {
+  getCurriculumVersionDetail,
+  parseRevisionConflict,
+  publishCurriculumVersionAtRevision,
+  saveCurriculumVersionContent,
+  validateCurriculumStandardsAtRevision,
+  type CurriculumVersionDetail,
+  type DraftRevision,
+  type FieldDiff,
+  type RevisionConflict,
+} from "@mobile/lib/api/curriculumRevision";
+import { clearLocalDrafts, findLocalDraft, saveLocalDraft, type LocalDraft } from "@mobile/components/teacher-syllabus/draftStore";
+import {
+  catalogueKey,
+  catalogueTone,
+  computeFieldDiff,
+  countEdits,
+  handoffCounts,
+  nextKey,
+  rebaseOnto,
+  skillKey,
+  skillTone,
+  toEditable,
+  type DraftSnapshot,
+  type EditableObjective,
+  type EditableStandard,
+  type EditableUnit,
+  type HandoffCounts,
+} from "@mobile/components/teacher-syllabus/reviewModel";
+import { RevisionConflictCard } from "@mobile/components/teacher-syllabus/RevisionConflictCard";
+import { SourceExcerptCard, SourceView, WebHandoffCard, type HandoffState } from "@mobile/components/teacher-syllabus/SourceView";
+import { Chip, type Tone } from "@mobile/components/teacher-syllabus/ui";
 
 /**
  * TEACHER GEN-ED Curriculum workspace (ADR 0013) — mobile parity with web
@@ -42,28 +76,6 @@ const SUBJECT_OPTIONS = [...SUBJECT_IDS, "other"] as const;
 const EDITABLE_VERSION_STATUSES: ReadonlySet<string> = new Set(["DRAFT", "PARSING", "NEEDS_REVIEW", "APPROVED"]);
 const POLL_MS = 3000;
 const MAX_POLLS = 20; // ~60s, same budget as the web intake modal
-
-type Tone = "success" | "teal" | "info" | "warning" | "primary" | "error" | "neutral";
-const TONE_STYLE: Record<Tone, { bg: string; ink: string; dot: string }> = {
-  success: { bg: C.successWash, ink: C.successInkDeep, dot: C.successAccent },
-  teal: { bg: C.tealWash, ink: C.teal, dot: C.tealDot },
-  info: { bg: C.infoWash, ink: C.infoInk, dot: C.infoAccent },
-  warning: { bg: C.warnWash, ink: C.warnInk, dot: C.warnAccent },
-  primary: { bg: C.primaryWash, ink: C.primary, dot: C.primary },
-  error: { bg: C.dangerWash, ink: C.dangerInk, dot: C.dangerAccent },
-  neutral: { bg: C.slateSurface, ink: C.slateInk2, dot: C.slateMuted },
-};
-
-/** Status chip — dot + translated text, never color-only (web parity). */
-function Chip({ tone, label }: { tone: Tone; label: string }) {
-  const st = TONE_STYLE[tone];
-  return (
-    <View style={[s.chip, { backgroundColor: st.bg }]} accessibilityRole="text">
-      <View style={[s.chipDot, { backgroundColor: st.dot }]} />
-      <Text style={[s.chipText, { color: st.ink }]} numberOfLines={1}>{label}</Text>
-    </View>
-  );
-}
 
 type TFn = (key: string, vals?: Record<string, string | number>) => string;
 
@@ -711,92 +723,81 @@ export function TeacherSyllabus() {
 
 interface PublishOutcome { status: string; count: number; effectiveFrom: string }
 
-type VersionDetail = {
-  version: CurriculumVersionSummary & Record<string, unknown>;
-  units: CurriculumVersionUnit[];
-  assignments: Array<Record<string, unknown>>;
-};
-
-// ---------- local editable model (mirrors web ReviewEditor) ----------
-
-interface EditableStandard {
-  key: string;
-  code: string;
-  framework: string | null;
-  validationStatus: "valid" | "invalid" | "pending";
-}
-
-interface EditableObjective {
-  key: string;
-  text: string;
-  requirement: string;
-  cognitiveLevel: string | null;
-  standards: EditableStandard[];
-}
-
-interface EditableUnit {
-  key: string;
-  termNumber: number;
-  title: string;
-  durationWeeks: number;
-  topics: string[];
-  vocabulary: string[];
-  pacingStart: string | null;
-  pacingEnd: string | null;
-  confidence: number | null;
-  objectives: EditableObjective[];
-}
-
-let keySeq = 0;
-const nextKey = () => `k${++keySeq}`;
-
-function toEditable(units: CurriculumVersionUnit[]): EditableUnit[] {
-  return [...units]
-    .sort((a, b) => a.termNumber - b.termNumber || a.orderIndex - b.orderIndex)
-    .map((u) => ({
-      key: u.id || nextKey(),
-      termNumber: u.termNumber,
-      title: u.title,
-      durationWeeks: u.durationWeeks,
-      topics: u.topics ?? [],
-      vocabulary: u.vocabulary ?? [],
-      pacingStart: u.pacingStart,
-      pacingEnd: u.pacingEnd,
-      confidence: u.confidence,
-      objectives: [...(u.objectives ?? [])]
-        .sort((a, b) => a.orderIndex - b.orderIndex)
-        .map((o) => ({
-          key: o.id || nextKey(),
-          text: o.text,
-          requirement: o.requirement === "optional" ? "optional" : "required",
-          cognitiveLevel: o.cognitiveLevel,
-          standards: (o.standards ?? []).map((st) => ({
-            key: st.id || nextKey(),
-            code: st.code,
-            framework: st.framework ?? null,
-            validationStatus:
-              st.validationStatus === "valid" || st.validationStatus === "invalid"
-                ? st.validationStatus
-                : ("pending" as const),
-          })),
-        })),
-    }));
-}
+type VersionDetail = CurriculumVersionDetail;
+type ApiError = NonNullable<Result<unknown>["error"]>;
 
 function standardTone(status: EditableStandard["validationStatus"]): Tone {
   return status === "valid" ? "success" : status === "invalid" ? "error" : "neutral";
 }
 
+type ReviewSubView = "editor" | { source: { objectiveKey: string } };
+
+const webOrigin = () =>
+  (process.env.EXPO_PUBLIC_WEB_ORIGIN || "https://aivolearning.com").replace(/\/+$/, "");
+
 /**
- * Draft review + FULL unit editing (web ReviewEditor parity). Loads the real
- * version detail, edits a local draft, and saves via ONE wholesale
- * saveCurriculumVersionUnits call (array order = orderIndex); the version
- * title travels separately through updateCurriculumVersionMeta and only when
- * changed. A save/publish 409 (immutable status / concurrent publish) renders
- * an honest conflict state — the teacher chooses between keeping the local
- * draft and reloading the server's newest version; nothing auto-resolves.
- * PE-03: tablets render the unit editor and the source-document panel side by
- * side; phones stack them.
+ * The exact version-bound web deep link (CONTRACT §3) as an absolute URL, or
+ * null when it cannot be built safely — the handoff then stays closed.
+ */
+function syllabusWebTarget(versionId: string): { path: string; url: string } | null {
+  const origin = webOrigin();
+  if (!/^[A-Za-z0-9_-]{1,128}$/.test(versionId) || !/^https:\/\/[^/?#@\s]+$/.test(origin)) return null;
+  const path = `/teacher/syllabus?versionId=${versionId}`;
+  return { path, url: `${origin}${path}` };
+}
+
+/** Wholesale units payload: array order becomes orderIndex. */
+function unitsPayload(units: EditableUnit[], withIdentity: boolean): Array<Record<string, unknown>> {
+  return units.map((u, i) => ({
+    termNumber: u.termNumber,
+    orderIndex: i, // array order is the order
+    title: u.title,
+    durationWeeks: u.durationWeeks,
+    topics: u.topics,
+    vocabulary: u.vocabulary,
+    pacingStart: u.pacingStart,
+    pacingEnd: u.pacingEnd,
+    confidence: u.confidence,
+    // Revision path only: stated term label, objective identity, anchors and
+    // teacher constraints ride along so a wholesale save cannot drop what the
+    // source stated (the server may ignore any of them).
+    ...(withIdentity && u.termLabel ? { termLabel: u.termLabel } : {}),
+    objectives: u.objectives
+      .filter((o) => o.text.trim())
+      .map((o) => ({
+        ...(withIdentity && o.id ? { id: o.id } : {}),
+        text: o.text,
+        requirement: o.requirement,
+        cognitiveLevel: o.cognitiveLevel,
+        // {code, framework} objects — the route accepts both shapes and this
+        // one preserves each standard's framework across saves.
+        standards: o.standards.map((st) => ({ code: st.code, framework: st.framework })),
+        ...(withIdentity && o.sourceAnchor ? { sourceAnchor: o.sourceAnchor } : {}),
+        ...(withIdentity && o.teacherConstraints.length > 0 ? { teacherConstraints: o.teacherConstraints } : {}),
+      })),
+  }));
+}
+
+/**
+ * Draft review + FULL unit editing (web ReviewEditor parity).
+ *
+ * REVISION-SAFE PATH (CONTRACT §1, used whenever the detail carries
+ * `revision`): Save is ONE atomic write compare-and-set on the revision this
+ * phone loaded; the loaded snapshot is replaced from the SAVE RESPONSE (never
+ * a refetch that could overwrite newer typing); "Save & check" validates the
+ * revision the save returned; Publish is bound to that acknowledged revision
+ * and is off while the draft is dirty, saving, validating or in an unresolved
+ * conflict. A 409 opens a field-by-field comparison and applies nothing until
+ * the teacher chooses. Unsaved edits persist on the phone, keyed by version
+ * and base revision.
+ *
+ * LEGACY PATH (no `revision` on the detail): today's behaviour, unchanged —
+ * the title travels through updateCurriculumVersionMeta only when changed,
+ * units save wholesale through saveCurriculumVersionUnits, and a 409 renders
+ * the StateKit ConflictPanel. No revision wording is rendered.
+ *
+ * PE-03: tablets render the unit editor and the source panel side by side;
+ * phones stack them and open "where this came from" as its own view.
  */
 function ReviewView({
   versionId,
@@ -813,10 +814,12 @@ function ReviewView({
   const tc = useTranslations("common");
   const tm = useTranslations("mobile.pages.teacherSyllabus");
   const ta = useTranslations("mobile.actions");
+  const { layoutDirection } = useLocale();
   const { tablet } = useResponsive();
+  const userId = useSessionUserId();
 
   const detail = useData<VersionDetail | null>(
-    () => api.getCurriculumVersion(versionId),
+    () => getCurriculumVersionDetail(versionId),
     [versionId],
     null,
   );
@@ -837,20 +840,122 @@ function ReviewView({
   const [removeArmedKey, setRemoveArmedKey] = React.useState<string | null>(null);
   const [leaveConfirm, setLeaveConfirm] = React.useState(false);
 
-  React.useEffect(() => {
-    if (detail.status === "success" && detail.data) {
-      const draft = toEditable(detail.data.units);
-      const title = String(detail.data.version.title ?? "");
-      setUnits(draft);
-      setVersionTitle(title);
-      setLoadedSnapshot(JSON.stringify({ title, units: draft }));
-      setRemoveArmedKey(null);
-    }
-  }, [detail.status, detail.data]);
+  // ---- revision safety (CONTRACT §1) -----------------------------------------
+  /** The content the server last CONFIRMED (load, save response, explicit take). */
+  const [server, setServer] = React.useState<VersionDetail | null>(null);
+  /** The revision this phone's draft is based on; null = no revision capability. */
+  const [baseRevision, setBaseRevision] = React.useState<DraftRevision | null>(null);
+  /** The revision number whose standards were checked; Publish needs it === base. */
+  const [validatedRevision, setValidatedRevision] = React.useState<number | null>(null);
+  /** An unresolved revision conflict. Nothing is applied until the teacher chooses. */
+  const [remote, setRemote] = React.useState<RevisionConflict | null>(null);
+  const [resolving, setResolving] = React.useState(false);
+  const [view, setView] = React.useState<ReviewSubView>("editor");
+  const [handoff, setHandoff] = React.useState<HandoffState>("idle");
+  /** "checking" until local storage answered; a draft = offer it back first. */
+  const [draftOffer, setDraftOffer] = React.useState<"checking" | LocalDraft | null>("checking");
+  /** Tablet: where the chosen goal sits, so its excerpt lands beside it. */
+  const [sourceOffset, setSourceOffset] = React.useState(0);
+  const [docsHeight, setDocsHeight] = React.useState(0);
+  const columnsRef = React.useRef<View>(null);
+  const objectiveNodes = React.useRef(new Map<string, View>());
 
+  const applyServer = React.useCallback((next: VersionDetail) => {
+    const draft = toEditable(next.units);
+    const title = String(next.version.title ?? "");
+    setServer(next);
+    setUnits(draft);
+    setVersionTitle(title);
+    setLoadedSnapshot(JSON.stringify({ title, units: draft }));
+    setBaseRevision(next.revision);
+    setValidatedRevision(next.validatedRevision);
+    setRemoveArmedKey(null);
+  }, []);
+
+  React.useEffect(() => {
+    if (detail.status === "success" && detail.data) applyServer(detail.data);
+  }, [detail.status, detail.data, applyServer]);
+
+  const capable = baseRevision !== null;
   const dirty =
     loadedSnapshot !== null && JSON.stringify({ title: versionTitle, units }) !== loadedSnapshot;
   useUnsavedChanges("teacher-syllabus-review", dirty, tm("unsavedDraft"));
+
+  /** Changed ENTRIES (title, units, goals) — never characters. */
+  const editCount = React.useMemo(() => {
+    if (!dirty || loadedSnapshot === null) return 0;
+    try {
+      return Math.max(1, countEdits(JSON.parse(loadedSnapshot) as DraftSnapshot, { title: versionTitle, units }));
+    } catch {
+      return 1;
+    }
+  }, [dirty, loadedSnapshot, versionTitle, units]);
+
+  const latest = React.useRef({ dirty, units, versionTitle, baseRevision });
+  latest.current = { dirty, units, versionTitle, baseRevision };
+
+  // ---- unsaved copy on this phone -------------------------------------------
+  const draftWritten = React.useRef(false);
+  const skipDraft = React.useRef(false);
+
+  React.useEffect(() => {
+    let live = true;
+    void findLocalDraft(versionId, userId).then((found) => {
+      if (live) setDraftOffer(found);
+    });
+    return () => {
+      live = false;
+    };
+  }, [versionId, userId]);
+
+  React.useEffect(() => {
+    if (!baseRevision || draftOffer !== null) return undefined;
+    if (!dirty) {
+      if (draftWritten.current) {
+        draftWritten.current = false;
+        void clearLocalDrafts(versionId);
+      }
+      return undefined;
+    }
+    const timer = setTimeout(() => {
+      draftWritten.current = true;
+      void saveLocalDraft({ versionId, userId, baseRevision, title: versionTitle, units });
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [dirty, units, versionTitle, baseRevision, draftOffer, versionId, userId]);
+
+  // Leaving without saving (nav guard, tab switch): the copy stays on this phone.
+  React.useEffect(
+    () => () => {
+      const now = latest.current;
+      if (skipDraft.current || !now.dirty || !now.baseRevision) return;
+      void saveLocalDraft({ versionId, userId, baseRevision: now.baseRevision, title: now.versionTitle, units: now.units });
+    },
+    [versionId, userId],
+  );
+
+  const forgetLocalDraft = () => {
+    draftWritten.current = false;
+    void clearLocalDrafts(versionId);
+  };
+
+  const restoreDraft = (draft: LocalDraft) => {
+    setUnits(draft.units);
+    setVersionTitle(draft.title);
+    setDraftOffer(null);
+    draftWritten.current = true;
+    if (baseRevision && server && draft.baseRevision.id !== baseRevision.id) {
+      // The saved copy moved on since these edits were typed: the same
+      // explicit choice as a 409 — never a silent overwrite either way.
+      setRemote({
+        message: tm("draftStale", { from: draft.baseRevision.number, to: baseRevision.number }),
+        currentRevision: baseRevision,
+        diff: null,
+        stored: { title: String(server.version.title ?? ""), units: server.units },
+      });
+      setBaseRevision(draft.baseRevision);
+    }
+  };
 
   const requestBack = () => {
     if (dirty) setLeaveConfirm(true);
@@ -875,6 +980,7 @@ function ReviewView({
       {
         key: nextKey(),
         termNumber: prev.length > 0 ? prev[prev.length - 1].termNumber : 1,
+        termLabel: null,
         title: "",
         durationWeeks: 1,
         topics: [],
@@ -882,6 +988,7 @@ function ReviewView({
         pacingStart: null,
         pacingEnd: null,
         confidence: null,
+        sourceAnchor: null,
         objectives: [],
       },
     ]);
@@ -900,6 +1007,173 @@ function ReviewView({
       ),
     );
 
+  /** Changing a goal's codes puts its catalogue status back to pending (as the server will). */
+  const patchStandards = (unitKey: string, obj: EditableObjective, standards: EditableStandard[]) =>
+    patchObjective(unitKey, obj.key, {
+      standards,
+      ...(obj.catalogueStatus !== null ? { catalogueStatus: "pending" } : {}),
+    });
+
+  // ---- revision conflict (5b) ------------------------------------------------
+
+  /**
+   * A 409 on the revision path. The stored content is read into MEMORY when
+   * the 409 did not carry it — it is held for the comparison and applied only
+   * if the teacher takes it. A 409 that is not about the revision (immutable
+   * status, concurrent publish) keeps the existing honest ConflictPanel.
+   */
+  const openConflict = async (error: ApiError | undefined) => {
+    setPublishOpen(false);
+    setView("editor"); // the choice is made at the top of the review
+    const base = latest.current.baseRevision;
+    let found = parseRevisionConflict(error);
+    if (base && (!found || !found.stored)) {
+      const held = await getCurriculumVersionDetail(versionId);
+      const current = held.status === "success" ? held.data?.revision : null;
+      if (held.data && current && (found || current.id !== base.id)) {
+        found = {
+          message: found?.message || error?.message || "",
+          currentRevision: current,
+          diff: found && found.currentRevision.id === current.id ? found.diff : null,
+          stored: { title: String(held.data.version.title ?? ""), units: held.data.units },
+        };
+      }
+    }
+    if (found) setRemote(found);
+    else setConflict(error?.message || "");
+  };
+
+  const conflictRows = React.useMemo<FieldDiff[]>(() => {
+    if (!remote) return [];
+    if (remote.diff && remote.diff.length > 0) return remote.diff;
+    if (!remote.stored) return [];
+    const n = (value: number) => String(value);
+    return computeFieldDiff(
+      { title: versionTitle, units },
+      { title: remote.stored.title ?? versionTitle, units: toEditable(remote.stored.units) },
+      {
+        title: t("intake.titleLabel"),
+        unitTitle: (u) => tm("diffUnitTitle", { unit: n(u) }),
+        unitWeeks: (u) => tm("diffUnitWeeks", { unit: n(u) }),
+        unitTerm: (u) => tm("diffUnitTerm", { unit: n(u) }),
+        unitTopics: (u) => tm("diffUnitTopics", { unit: n(u) }),
+        unitVocabulary: (u) => tm("diffUnitVocabulary", { unit: n(u) }),
+        goal: (u, g) => tm("diffGoal", { unit: n(u), goal: n(g) }),
+        goalStandards: (u, g) => tm("diffGoalStandards", { unit: n(u), goal: n(g) }),
+      },
+    );
+  }, [remote, versionTitle, units, t, tm]);
+
+  /** Keep mine on top of rev n: every local word stays, re-based onto the newer revision; still dirty. */
+  const keepMine = () => {
+    if (!remote) return;
+    const stored = remote.stored;
+    if (stored) {
+      const theirs = toEditable(stored.units);
+      const title = stored.title ?? String(server?.version.title ?? "");
+      setUnits((prev) => rebaseOnto(prev, theirs));
+      setLoadedSnapshot(JSON.stringify({ title, units: theirs }));
+      setServer((prev) =>
+        prev
+          ? { ...prev, version: { ...prev.version, title }, units: stored.units, revision: remote.currentRevision, validatedRevision: null }
+          : prev,
+      );
+    }
+    setBaseRevision(remote.currentRevision);
+    setValidatedRevision(null);
+    setRemote(null);
+    forgetLocalDraft();
+  };
+
+  /** Take rev n, discard mine: the ONLY path that replaces local content after a conflict. */
+  const takeTheirs = async () => {
+    if (!remote || resolving) return;
+    const stored = remote.stored;
+    if (stored && server) {
+      applyServer({
+        ...server,
+        version: { ...server.version, title: stored.title ?? server.version.title },
+        units: stored.units,
+        revision: remote.currentRevision,
+        validatedRevision: null,
+      });
+    } else {
+      setResolving(true);
+      const fresh = await getCurriculumVersionDetail(versionId);
+      setResolving(false);
+      if (fresh.status !== "success" || !fresh.data?.revision) {
+        setBanner({ text: errorText(fresh.error, tc("states.errorToast")), warn: true });
+        return;
+      }
+      applyServer(fresh.data);
+    }
+    setRemote(null);
+    setPublishOpen(false);
+    forgetLocalDraft();
+  };
+
+  // ---- saves -----------------------------------------------------------------
+
+  /**
+   * Revision path: ONE atomic write, compare-and-set on the base revision.
+   * Returns the revision the server wrote, or null (failure or conflict).
+   */
+  const saveAtRevision = async (): Promise<DraftRevision | null> => {
+    const base = baseRevision;
+    const current = server;
+    if (saving || !base || !current) return null;
+    setSaving(true);
+    setBanner(null);
+    const sent = JSON.stringify({ title: versionTitle, units });
+    const trimmedTitle = versionTitle.trim();
+    const r = await saveCurriculumVersionContent(versionId, {
+      expectedRevision: base.number,
+      ...(trimmedTitle ? { title: trimmedTitle } : {}),
+      units: unitsPayload(units, true),
+    });
+    if (r.status === "success" && r.data) {
+      const saved = r.data;
+      const version = saved.version ?? { ...current.version, title: trimmedTitle || current.version.title };
+      const now = latest.current;
+      const typedSince = JSON.stringify({ title: now.versionTitle, units: now.units }) !== sent;
+      if (saved.units.length === 0) {
+        // The response named the revision but not the content: what was sent IS the saved copy.
+        setServer({ ...current, version, revision: saved.revision, validatedRevision: saved.validatedRevision });
+        setLoadedSnapshot(sent);
+        setBaseRevision(saved.revision);
+        setValidatedRevision(saved.validatedRevision);
+      } else {
+        const next: VersionDetail = { ...current, version, units: saved.units, revision: saved.revision, validatedRevision: saved.validatedRevision };
+        if (!typedSince) {
+          // The loaded snapshot comes from the SAVE RESPONSE — no refetch.
+          applyServer(next);
+        } else {
+          // Typed while the save was in flight: keep those words, stay dirty against the new saved copy.
+          const theirs = toEditable(next.units);
+          setServer(next);
+          setLoadedSnapshot(JSON.stringify({ title: String(next.version.title ?? ""), units: theirs }));
+          setBaseRevision(next.revision);
+          setValidatedRevision(next.validatedRevision);
+          setUnits((prev) => rebaseOnto(prev, theirs));
+        }
+      }
+      forgetLocalDraft();
+      setSaving(false);
+      setBanner({ text: t("review.savedToast") });
+      return saved.revision;
+    }
+    if (r.error?.code === "SVC_409") {
+      // Never resolved silently: the comparison opens and nothing is applied.
+      await openConflict(r.error);
+      setSaving(false);
+      return null;
+    }
+    setSaving(false);
+    setBanner({ text: errorText(r.error, tc("validation.saveFailed")), warn: true });
+    return null;
+  };
+
+  /** Legacy path (no revision capability): today's two-call save, unchanged. */
   const save = async () => {
     const data = detail.data;
     if (saving || !data) return;
@@ -921,28 +1195,7 @@ function ReviewView({
         return;
       }
     }
-    const payload = units.map((u, i) => ({
-      termNumber: u.termNumber,
-      orderIndex: i, // array order is the order
-      title: u.title,
-      durationWeeks: u.durationWeeks,
-      topics: u.topics,
-      vocabulary: u.vocabulary,
-      pacingStart: u.pacingStart,
-      pacingEnd: u.pacingEnd,
-      confidence: u.confidence,
-      objectives: u.objectives
-        .filter((o) => o.text.trim())
-        .map((o) => ({
-          text: o.text,
-          requirement: o.requirement,
-          cognitiveLevel: o.cognitiveLevel,
-          // {code, framework} objects — the route accepts both shapes and this
-          // one preserves each standard's framework across saves.
-          standards: o.standards.map((st) => ({ code: st.code, framework: st.framework })),
-        })),
-    }));
-    const r = await api.saveCurriculumVersionUnits(versionId, payload);
+    const r = await api.saveCurriculumVersionUnits(versionId, unitsPayload(units, false));
     setSaving(false);
     if (r.status === "success" && r.data) {
       setBanner({ text: t("review.savedToast") });
@@ -959,6 +1212,46 @@ function ReviewView({
     setBanner({ text: errorText(r.error, tc("validation.saveFailed")), warn: true });
   };
 
+  /** Revision path: check the standards of exactly `rev` (409 on mismatch). */
+  const validateAtRevision = async (rev: DraftRevision) => {
+    if (validating) return;
+    setValidating(true);
+    const r = await validateCurriculumStandardsAtRevision(versionId, rev.number);
+    if (r.status === "success" && r.data) {
+      // A 200 to { expectedRevision } is the server's statement that THIS
+      // revision was checked (a mismatch would have been a 409).
+      const checked = r.data.validatedRevision ?? rev.number;
+      setBanner(
+        r.data.catalogueAvailable
+          ? { text: t("review.validatedToast", { valid: r.data.valid, invalid: r.data.invalid }) }
+          : { text: t("review.catalogueDown"), warn: true },
+      );
+      // Pull the per-standard results for that same revision. Applied only
+      // when nothing was typed meanwhile and the revision is still the one
+      // that was checked; otherwise the screen keeps what it has.
+      const fresh = await getCurriculumVersionDetail(versionId);
+      const now = latest.current;
+      if (fresh.status === "success" && fresh.data?.revision?.id === rev.id && !now.dirty) {
+        applyServer(fresh.data);
+        setValidatedRevision(fresh.data.validatedRevision ?? checked);
+      } else {
+        setValidatedRevision(checked);
+      }
+    } else if (r.error?.code === "SVC_409") {
+      await openConflict(r.error);
+    } else {
+      setBanner({ text: errorText(r.error, tc("states.errorToast")), warn: true });
+    }
+    setValidating(false);
+  };
+
+  /** Save & check: one save, then one validate of the revision that save returned. */
+  const saveAndCheck = async () => {
+    const rev = dirty ? await saveAtRevision() : baseRevision;
+    if (rev) await validateAtRevision(rev);
+  };
+
+  /** Legacy path (no revision capability). */
   const validate = async () => {
     if (validating) return;
     setValidating(true);
@@ -976,13 +1269,187 @@ function ReviewView({
     }
   };
 
+  // ---- leaving (5b) ----------------------------------------------------------
+
+  const saveAndLeave = async () => {
+    const rev = await saveAtRevision();
+    setLeaveConfirm(false);
+    if (!rev) return; // stays here; the banner (or the comparison) says why
+    skipDraft.current = true;
+    onBack();
+  };
+
+  const discardAndLeave = () => {
+    skipDraft.current = true;
+    forgetLocalDraft();
+    setLeaveConfirm(false);
+    onBack();
+  };
+
+  // ---- publish gate ----------------------------------------------------------
+  const conflicted = remote !== null || conflict !== null;
+  const checkedThisRevision = baseRevision !== null && validatedRevision === baseRevision.number;
+  const publishAllowed = capable && !dirty && !saving && !validating && !resolving && !conflicted && checkedThisRevision;
+  const publishHint = !capable || publishAllowed || saving || validating || resolving
+    ? null
+    : conflicted
+      ? tm("publishHintConflict")
+      : dirty
+        ? tm("publishHintSave")
+        : tm("publishHintCheck");
+
+  // Publish never runs against a stored version while the draft differs from it.
+  React.useEffect(() => {
+    if (capable && publishOpen && !publishAllowed) setPublishOpen(false);
+  }, [capable, publishOpen, publishAllowed]);
+
+  // ---- where this came from + web handoff (5c) -------------------------------
+  const counts = handoffCounts(server?.units ?? [], server?.source ?? null);
+  const sourceObjective =
+    view === "editor"
+      ? null
+      : units.flatMap((u) => u.objectives).find((o) => o.key === view.source.objectiveKey) ?? null;
+  const sourceTarget =
+    sourceObjective && sourceObjective.id && sourceObjective.sourceAnchor
+      ? { id: sourceObjective.id, anchor: sourceObjective.sourceAnchor, text: sourceObjective.text }
+      : null;
+
+  const openSource = (objectiveKey: string) => {
+    setHandoff("idle");
+    setView({ source: { objectiveKey } });
+    const node = objectiveNodes.current.get(objectiveKey);
+    if (tablet && node && columnsRef.current) {
+      node.measureLayout(columnsRef.current, (_x, y) => setSourceOffset(y), () => setSourceOffset(0));
+    }
+  };
+  const closeSource = () => setView("editor");
+
+  /** Set once the browser was opened; cleared when the return read shows the web changed something. */
+  const handoffPending = React.useRef<HandoffCounts | null>(null);
+
+  const openOnWeb = async () => {
+    if (handoff === "opening") return;
+    const target = syllabusWebTarget(versionId);
+    if (!target) {
+      setHandoff("failed");
+      return;
+    }
+    setHandoff("opening");
+    if (dirty) {
+      // Edits are saved first so the web opens the same draft; a failed save aborts the handoff.
+      const rev = await saveAtRevision();
+      if (!rev) {
+        setHandoff("saveFailed");
+        return;
+      }
+    }
+    let url = target.url;
+    try {
+      const receipt = await api.createWebHandoff(target.path);
+      if (receipt.status === "success" && receipt.data && HANDOFF_ID.test(receipt.data.id)) {
+        url = `${target.url}&handoff=${receipt.data.id}`;
+      }
+    } catch {
+      /* No receipt: the exact link still opens; the web signs the teacher in itself. */
+    }
+    try {
+      await Linking.openURL(url);
+      handoffPending.current = counts;
+      setHandoff("opened");
+    } catch {
+      setHandoff("failed");
+    }
+  };
+
+  /** Back from the browser: re-read the version; say what the web changed, apply nothing over unsaved edits. */
+  const refreshAfterHandoff = async () => {
+    const before = handoffPending.current;
+    if (!before) return;
+    const fresh = await getCurriculumVersionDetail(versionId);
+    const now = latest.current;
+    if (fresh.status !== "success" || !fresh.data?.revision || !now.baseRevision) return;
+    const data = fresh.data;
+    const revision = fresh.data.revision;
+    const moved = revision.id !== now.baseRevision.id;
+    const after = handoffCounts(data.units, data.source);
+    const confirmed = Math.max(0, after.skillsConfirmed - before.skillsConfirmed);
+    const resolved = Math.max(0, before.omittedSections - after.omittedSections);
+    if (!moved && confirmed === 0 && resolved === 0) return; // nothing changed yet
+    handoffPending.current = null;
+    setHandoff("idle");
+    if (now.dirty) {
+      if (moved) {
+        setRemote({
+          message: tm("changedOnWeb", { revision: revision.number }),
+          currentRevision: revision,
+          diff: null,
+          stored: { title: String(data.version.title ?? ""), units: data.units },
+        });
+      }
+      return;
+    }
+    applyServer(data);
+    setView("editor");
+    setBanner({
+      text: [
+        moved ? tm("webReturnRevision", { revision: revision.number }) : tm("webReturn"),
+        confirmed > 0 ? tm("webReturnSkills", { count: confirmed }) : "",
+        resolved > 0 ? tm("webReturnSections", { count: resolved }) : "",
+      ].filter(Boolean).join(" "),
+    });
+  };
+  const refreshRef = React.useRef(refreshAfterHandoff);
+  refreshRef.current = refreshAfterHandoff;
+
+  React.useEffect(() => {
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "active") void refreshRef.current();
+    });
+    return () => subscription.remove();
+  }, []);
+
+  const offer = capable && draftOffer !== null && draftOffer !== "checking" ? draftOffer : null;
+  const backArrow = layoutDirection === "rtl" ? "→" : "←";
+  const chevron = layoutDirection === "rtl" ? "‹" : "›";
+
   return (
     <View>
       <Pressable onPress={requestBack} accessibilityRole="button" style={{ marginBottom: SPACE.md }}>
-        <Text style={s.backText}>← {tm("back")}</Text>
+        <Text style={s.backText}>{backArrow} {tm("back")}</Text>
       </Pressable>
 
-      {leaveConfirm ? (
+      {leaveConfirm && baseRevision ? (
+        <View style={{ marginBottom: 14 }} testID="review-leave-card">
+          <MobileCard>
+            <Text style={s.cardHead} accessibilityRole="header">{tm("leaveTitle", { count: editCount })}</Text>
+            <Text style={s.metaLine}>{tm("leaveBody", { revision: baseRevision.number })}</Text>
+            <View style={s.actionRow}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityState={{ disabled: saving || conflicted, busy: saving }}
+                disabled={saving || conflicted}
+                onPress={() => void saveAndLeave()}
+                style={[s.smallBtn, s.touch, (saving || conflicted) && s.btnDisabled]}
+              >
+                <Text style={s.smallBtnText}>{tm("leaveSave")}</Text>
+              </Pressable>
+              <Pressable accessibilityRole="button" onPress={() => setLeaveConfirm(false)} style={[s.smallBtnGhost, s.touch]}>
+                <Text style={s.smallBtnGhostText}>{tm("leaveStay")}</Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                disabled={saving}
+                onPress={discardAndLeave}
+                style={[s.smallBtn, s.smallBtnDanger, s.touch, saving && s.btnDisabled]}
+              >
+                <Text style={s.smallBtnDangerText}>{tm("leaveDiscard")}</Text>
+              </Pressable>
+            </View>
+          </MobileCard>
+        </View>
+      ) : null}
+
+      {leaveConfirm && !baseRevision ? (
         <View style={{ marginBottom: 14 }}>
           <MobileCard>
             <Text style={s.cardHead}>{ta("discardTitle")}</Text>
@@ -1004,11 +1471,12 @@ function ReviewView({
       ) : null}
 
       <ResultState<VersionDetail | null> r={detail} isEmpty={(d) => !d}>
-        {(data) => {
-          const version = data!.version;
+        {(loaded) => {
+          const data = server ?? loaded!;
+          const version = data.version;
           const editable = EDITABLE_VERSION_STATUSES.has(String(version.status));
           // Server-truth standard states drive the publish acknowledgement gate.
-          const serverStandards = data!.units.flatMap((u) => u.objectives.flatMap((o) => o.standards));
+          const serverStandards = data.units.flatMap((u) => u.objectives.flatMap((o) => o.standards));
           const hasPendingStandards = serverStandards.some(
             (st) => st.validationStatus !== "valid" && st.validationStatus !== "invalid",
           );
@@ -1016,8 +1484,52 @@ function ReviewView({
           const chip = versionStatusChip(String(version.status), t);
           const sourceDocumentId = typeof version.documentId === "string" ? version.documentId : null;
 
+          if (draftOffer === "checking") return <MobileState kind="loading" />;
+
+          if (offer) {
+            const stale = baseRevision !== null && offer.baseRevision.id !== baseRevision.id;
+            return (
+              <MobileCard testID="review-draft-offer">
+                <Text style={s.cardHead} accessibilityRole="header">{tm("draftOfferTitle")}</Text>
+                <Text style={s.metaLine}>
+                  {stale && baseRevision
+                    ? tm("draftOfferStale", { from: offer.baseRevision.number, to: baseRevision.number })
+                    : tm("draftOfferBody", { revision: offer.baseRevision.number })}
+                </Text>
+                <View style={s.actionRow}>
+                  <Pressable accessibilityRole="button" onPress={() => restoreDraft(offer)} style={[s.smallBtn, s.touch]}>
+                    <Text style={s.smallBtnText}>{tm("draftOfferRestore")}</Text>
+                  </Pressable>
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => {
+                      setDraftOffer(null);
+                      forgetLocalDraft();
+                    }}
+                    style={[s.smallBtnGhost, s.touch]}
+                  >
+                    <Text style={s.smallBtnGhostText}>{tm("draftOfferDiscard")}</Text>
+                  </Pressable>
+                </View>
+              </MobileCard>
+            );
+          }
+
+          const fieldsEditable = editable && !saving;
+
           const editor = (
             <View style={{ gap: 14 }}>
+              {remote ? (
+                <RevisionConflictCard
+                  message={remote.message}
+                  revisionNumber={remote.currentRevision.number}
+                  rows={conflictRows}
+                  busy={resolving}
+                  onKeepMine={keepMine}
+                  onTakeTheirs={() => void takeTheirs()}
+                />
+              ) : null}
+
               <MobileCard>
                 <View style={{ flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: SPACE.sm }}>
                   <Text style={[s.cardHead, { flex: 1, minWidth: 0 }]}>{t("review.title")}</Text>
@@ -1026,7 +1538,7 @@ function ReviewView({
                 <MobileField label={t("intake.titleLabel")}
                   value={versionTitle}
                   onChangeText={setVersionTitle}
-                  editable={editable && !saving}
+                  editable={fieldsEditable}
                   maxLength={255}
                   accessibilityLabel={t("intake.titleLabel")}
                   placeholderTextColor={C.muted}
@@ -1040,6 +1552,18 @@ function ReviewView({
                 </View>
                 {editable ? <Text style={s.metaLine}>{t("review.banner")}</Text> : null}
               </MobileCard>
+
+              {baseRevision && dirty ? (
+                <View
+                  style={[s.banner, s.bannerWarn, { marginBottom: 0 }]}
+                  accessibilityLiveRegion="polite"
+                  testID="review-unsaved-banner"
+                >
+                  <Text style={[s.bannerText, s.bannerWarnText]}>
+                    {tm("unsavedBanner", { count: editCount, revision: baseRevision.number })}
+                  </Text>
+                </View>
+              ) : null}
 
               {banner ? (
                 <View style={[s.banner, banner.warn && s.bannerWarn, { marginBottom: 0 }]} accessibilityLiveRegion="polite">
@@ -1072,7 +1596,12 @@ function ReviewView({
                 return (
                   <MobileCard key={unit.key}>
                     <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: SPACE.sm }}>
-                      <Text style={s.metaLabel}>{t("review.term", { n: unit.termNumber })}</Text>
+                      <Text style={[s.metaLabel, { flex: 1, minWidth: 0 }]}>
+                        {unit.termLabel ?? t("review.term", { n: unit.termNumber })}
+                        {unit.sourceAnchor ? (
+                          <Text style={s.anchorText} testID="unit-source-anchor"> · {unit.sourceAnchor.label}</Text>
+                        ) : null}
+                      </Text>
                       <View style={{ flexDirection: "row", gap: 6 }}>
                         <Pressable
                           accessibilityRole="button"
@@ -1100,7 +1629,7 @@ function ReviewView({
                     <MobileField label={t("review.unitTitle")}
                       value={unit.title}
                       onChangeText={(v) => patchUnit(unit.key, { title: v })}
-                      editable={editable}
+                      editable={fieldsEditable}
                       accessibilityLabel={t("review.unitTitle")}
                       placeholderTextColor={C.muted}
                       style={s.input}
@@ -1111,7 +1640,7 @@ function ReviewView({
                       onChangeText={(v) =>
                         patchUnit(unit.key, { durationWeeks: Math.max(1, Number(v.replace(/[^0-9]/g, "")) || 1) })
                       }
-                      editable={editable}
+                      editable={fieldsEditable}
                       keyboardType="number-pad"
                       accessibilityLabel={t("review.duration")}
                       placeholderTextColor={C.muted}
@@ -1169,7 +1698,18 @@ function ReviewView({
                           patchUnit(unit.key, {
                             objectives: [
                               ...unit.objectives,
-                              { key: nextKey(), text: "", requirement: "required", cognitiveLevel: null, standards: [] },
+                              {
+                                key: nextKey(),
+                                id: null,
+                                text: "",
+                                requirement: "required",
+                                cognitiveLevel: null,
+                                standards: [],
+                                sourceAnchor: null,
+                                catalogueStatus: null,
+                                skillMatchStatus: null,
+                                teacherConstraints: [],
+                              },
                             ],
                           })
                         }
@@ -1180,16 +1720,54 @@ function ReviewView({
                     </View>
 
                     {unit.objectives.map((obj) => (
-                      <View key={obj.key} style={s.objBox}>
+                      <View
+                        key={obj.key}
+                        style={s.objBox}
+                        collapsable={false}
+                        ref={(node) => {
+                          if (node) objectiveNodes.current.set(obj.key, node);
+                          else objectiveNodes.current.delete(obj.key);
+                        }}
+                      >
                         <MobileField label={t("review.objectives")}
                           value={obj.text}
                           onChangeText={(v) => patchObjective(unit.key, obj.key, { text: v })}
-                          editable={editable}
+                          editable={fieldsEditable}
                           multiline
                           accessibilityLabel={t("review.objectives")}
                           placeholderTextColor={C.muted}
                           style={[s.input, s.objInput]}
                         />
+
+                        {obj.catalogueStatus !== null || obj.skillMatchStatus !== null ? (
+                          <View style={s.chipRow}>
+                            {obj.catalogueStatus !== null ? (
+                              <Chip
+                                testID="objective-catalogue-chip"
+                                tone={catalogueTone(obj.catalogueStatus)}
+                                label={
+                                  obj.standards.length === 1
+                                    ? `${obj.standards[0].code} · ${tm(catalogueKey(obj.catalogueStatus))}`
+                                    : tm(catalogueKey(obj.catalogueStatus))
+                                }
+                              />
+                            ) : null}
+                            {obj.skillMatchStatus !== null ? (
+                              <Chip
+                                testID="objective-skill-chip"
+                                tone={skillTone(obj.skillMatchStatus)}
+                                label={tm(skillKey(obj.skillMatchStatus))}
+                              />
+                            ) : null}
+                          </View>
+                        ) : null}
+
+                        {obj.teacherConstraints.length > 0 ? (
+                          <Text style={s.metaLine} testID="objective-teacher-method">
+                            {tm("teacherMethod", { text: obj.teacherConstraints.join(" · ") })}
+                          </Text>
+                        ) : null}
+
                         <View style={{ flexDirection: "row", gap: SPACE.sm, marginTop: SPACE.sm, alignItems: "center", flexWrap: "wrap" }}>
                           {(["required", "optional"] as const).map((req) => (
                             <Pressable
@@ -1238,11 +1816,7 @@ function ReviewView({
                                   accessibilityLabel={`${tc("actions.remove")}: ${st.code}`}
                                   disabled={!editable}
                                   hitSlop={10}
-                                  onPress={() =>
-                                    patchObjective(unit.key, obj.key, {
-                                      standards: obj.standards.filter((x) => x.key !== st.key),
-                                    })
-                                  }
+                                  onPress={() => patchStandards(unit.key, obj, obj.standards.filter((x) => x.key !== st.key))}
                                 >
                                   <Text style={s.chipRemove}>×</Text>
                                 </Pressable>
@@ -1257,14 +1831,30 @@ function ReviewView({
                           addLabel={tc("actions.add")}
                           onAdd={(code, framework) => {
                             if (obj.standards.some((x) => x.code === code)) return;
-                            patchObjective(unit.key, obj.key, {
-                              standards: [
-                                ...obj.standards,
-                                { key: nextKey(), code, framework: framework || null, validationStatus: "pending" },
-                              ],
-                            });
+                            patchStandards(unit.key, obj, [
+                              ...obj.standards,
+                              { key: nextKey(), code, framework: framework || null, validationStatus: "pending" },
+                            ]);
                           }}
                         />
+
+                        {obj.id && obj.sourceAnchor ? (
+                          <Pressable
+                            accessibilityRole="button"
+                            accessibilityLabel={`${tm("seeSource")}, ${
+                              obj.sourceAnchor.page !== null
+                                ? [tm("anchorPage", { page: obj.sourceAnchor.page }), obj.sourceAnchor.locator].filter(Boolean).join(" ")
+                                : obj.sourceAnchor.label
+                            }`}
+                            onPress={() => openSource(obj.key)}
+                            style={s.sourceRow}
+                            testID="objective-source-row"
+                          >
+                            <Text style={s.sourceRowText}>{tm("seeSource")}</Text>
+                            <Text style={s.anchorText}>{obj.sourceAnchor.label}</Text>
+                            <Text style={s.sourceChevron}>{chevron}</Text>
+                          </Pressable>
+                        ) : null}
                       </View>
                     ))}
 
@@ -1312,45 +1902,97 @@ function ReviewView({
                 </Pressable>
               </View>
 
-              <View style={s.actionRow}>
-                <Pressable
-                  accessibilityRole="button"
-                  disabled={validating || !editable}
-                  onPress={validate}
-                  style={[s.smallBtnGhost, (validating || !editable) && s.btnDisabled]}
-                >
-                  <Text style={s.smallBtnGhostText}>{validating ? t("review.validating") : t("review.validate")}</Text>
-                </Pressable>
-                <Pressable
-                  accessibilityRole="button"
-                  disabled={saving || !editable}
-                  onPress={save}
-                  style={[s.smallBtn, (saving || !editable) && s.btnDisabled]}
-                >
-                  <Text style={s.smallBtnText}>{tc("actions.save")}</Text>
-                </Pressable>
-                {!publishOpen ? (
+              {capable ? (
+                // 2+1: Save and Save & check side by side, Publish full width below.
+                <View style={{ gap: SPACE.sm }}>
+                  <View style={s.actionPair}>
+                    <View style={s.actionCell}>
+                      <MobileButton
+                        testID="review-save"
+                        label={tc("actions.save")}
+                        loading={saving || validating}
+                        disabled={!editable || !dirty || conflicted || resolving}
+                        onPress={() => void saveAtRevision()}
+                      />
+                    </View>
+                    <View style={s.actionCell}>
+                      <MobileButton
+                        testID="review-check"
+                        variant="outline"
+                        label={dirty ? tm("saveAndCheck") : t("review.validate")}
+                        loading={saving || validating}
+                        disabled={!editable || conflicted || resolving}
+                        onPress={() => void saveAndCheck()}
+                      />
+                    </View>
+                  </View>
+                  {!publishOpen ? (
+                    <View>
+                      {/* Stays focusable while off, and says why. */}
+                      <Pressable
+                        testID="review-publish"
+                        accessibilityRole="button"
+                        accessibilityLabel={t("publish.cta")}
+                        accessibilityState={{ disabled: !editable || !publishAllowed }}
+                        accessibilityHint={publishHint ?? undefined}
+                        onPress={() => {
+                          if (editable && publishAllowed) setPublishOpen(true);
+                        }}
+                        style={[s.publishBtn, (!editable || !publishAllowed) && s.btnDisabled]}
+                      >
+                        <Text style={s.publishBtnText}>{t("publish.cta")}</Text>
+                      </Pressable>
+                      {publishHint ? <Text style={s.publishHint} testID="review-publish-hint">{publishHint}</Text> : null}
+                    </View>
+                  ) : null}
+                </View>
+              ) : (
+                <View style={s.actionRow}>
                   <Pressable
                     accessibilityRole="button"
-                    disabled={!editable}
-                    onPress={() => setPublishOpen(true)}
-                    style={[s.smallBtn, !editable && s.btnDisabled]}
+                    disabled={validating || !editable}
+                    onPress={validate}
+                    style={[s.smallBtnGhost, (validating || !editable) && s.btnDisabled]}
                   >
-                    <Text style={s.smallBtnText}>{t("publish.cta")}</Text>
+                    <Text style={s.smallBtnGhostText}>{validating ? t("review.validating") : t("review.validate")}</Text>
                   </Pressable>
-                ) : null}
-              </View>
+                  <Pressable
+                    accessibilityRole="button"
+                    disabled={saving || !editable}
+                    onPress={save}
+                    style={[s.smallBtn, (saving || !editable) && s.btnDisabled]}
+                  >
+                    <Text style={s.smallBtnText}>{tc("actions.save")}</Text>
+                  </Pressable>
+                  {!publishOpen ? (
+                    <Pressable
+                      accessibilityRole="button"
+                      disabled={!editable}
+                      onPress={() => setPublishOpen(true)}
+                      style={[s.smallBtn, !editable && s.btnDisabled]}
+                    >
+                      <Text style={s.smallBtnText}>{t("publish.cta")}</Text>
+                    </Pressable>
+                  ) : null}
+                </View>
+              )}
 
-              {publishOpen ? (
+              {publishOpen && (!capable || publishAllowed) ? (
                 <PublishPanel
                   versionId={versionId}
+                  expectedRevision={baseRevision ? baseRevision.number : null}
                   hasPendingStandards={hasPendingStandards}
                   hasInvalidStandards={hasInvalidStandards}
                   onClose={() => setPublishOpen(false)}
-                  onPublished={onPublished}
-                  onConflict={(message) => {
+                  onPublished={(outcome) => {
+                    skipDraft.current = true;
+                    forgetLocalDraft();
+                    onPublished(outcome);
+                  }}
+                  onConflict={(message, error) => {
                     setPublishOpen(false);
-                    setConflict(message);
+                    if (capable) void openConflict(error ?? { code: "SVC_409", message });
+                    else setConflict(message);
                   }}
                 />
               ) : null}
@@ -1361,14 +2003,53 @@ function ReviewView({
 
           // PE-03: side-by-side source view is tablet-preferred; phones stack.
           return tablet ? (
-            <View style={{ flexDirection: "row", gap: 14, alignItems: "flex-start" }}>
+            <View ref={columnsRef} collapsable={false} style={{ flexDirection: "row", gap: 14, alignItems: "flex-start" }}>
               <View style={{ flex: 3, minWidth: 0 }}>{editor}</View>
-              <View style={{ flex: 2, minWidth: 0 }}>{sourcePanel}</View>
+              <View style={{ flex: 2, minWidth: 0, gap: 14 }}>
+                <View onLayout={(e) => setDocsHeight(e.nativeEvent.layout.height)}>{sourcePanel}</View>
+                {sourceTarget ? (
+                  // The excerpt lands beside the goal it belongs to, highlighted.
+                  <View style={{ marginTop: Math.max(0, sourceOffset - docsHeight - 14), gap: SPACE.sm }} testID="source-side-panel">
+                    <SourceExcerptCard
+                      versionId={versionId}
+                      objectiveId={sourceTarget.id}
+                      anchor={sourceTarget.anchor}
+                      goalText={sourceTarget.text}
+                      fallbackSource={data.source}
+                      highlighted
+                    />
+                    <Pressable accessibilityRole="button" onPress={closeSource} style={[s.smallBtnGhost, s.touch, { alignSelf: "flex-start" }]}>
+                      <Text style={s.smallBtnGhostText}>{tc("actions.close")}</Text>
+                    </Pressable>
+                  </View>
+                ) : null}
+                <WebHandoffCard counts={counts} state={handoff} onOpen={() => void openOnWeb()} skillsOnly />
+              </View>
             </View>
           ) : (
             <View style={{ gap: 14 }}>
               {editor}
               {sourcePanel}
+              {/* Its own view on a phone; the review underneath keeps its scroll position. */}
+              <Modal visible={sourceTarget !== null} animationType="slide" onRequestClose={closeSource}>
+                <SafeAreaView style={s.sourceScreen} edges={["top", "bottom"]}>
+                  <ScrollView contentContainerStyle={s.sourceScroll}>
+                    {sourceTarget ? (
+                      <SourceView
+                        versionId={versionId}
+                        objectiveId={sourceTarget.id}
+                        anchor={sourceTarget.anchor}
+                        goalText={sourceTarget.text}
+                        source={data.source}
+                        counts={counts}
+                        handoffState={handoff}
+                        onBack={closeSource}
+                        onOpenWeb={() => void openOnWeb()}
+                      />
+                    ) : null}
+                  </ScrollView>
+                </SafeAreaView>
+              </Modal>
             </View>
           );
         }}
@@ -1543,6 +2224,7 @@ function SourceDocsPanel({ documentId }: { documentId: string | null }) {
 /** Publish targets + the three publication invariants (web PublishSheet parity). */
 function PublishPanel({
   versionId,
+  expectedRevision,
   hasPendingStandards,
   hasInvalidStandards,
   onClose,
@@ -1550,12 +2232,14 @@ function PublishPanel({
   onConflict,
 }: {
   versionId: string;
+  /** The revision the teacher acknowledged; null = no revision capability (legacy publish). */
+  expectedRevision: number | null;
   hasPendingStandards: boolean;
   hasInvalidStandards: boolean;
   onClose: () => void;
   onPublished: (outcome: PublishOutcome) => void;
-  /** A 409 (already published / stale status) — the caller renders the conflict state. */
-  onConflict: (message: string) => void;
+  /** A 409 (stale revision / already published / stale status) — the caller renders the conflict state. */
+  onConflict: (message: string, error?: ApiError) => void;
 }) {
   const t = useTranslations("teacher.curriculum");
   const toErrorText = useErrorText();
@@ -1587,14 +2271,19 @@ function PublishPanel({
     if (!canPublish) return;
     setErrorText(null);
     setBusy(true);
-    const r = await api.publishCurriculumVersion(versionId, {
+    const input = {
       learnerIds: learnerIds.length > 0 ? learnerIds : undefined,
       classroomId: classroomId || undefined,
       effectiveFrom,
       effectiveTo: effectiveTo || undefined,
       changeSummary: changeSummary.trim() || undefined,
       acceptUnverifiedStandards: hasPendingStandards && ackUnverified ? true : undefined,
-    });
+    };
+    // Publish is bound to the acknowledged revision whenever there is one; the
+    // server compares it inside the publish transaction (409 on mismatch).
+    const r = expectedRevision !== null
+      ? await publishCurriculumVersionAtRevision(versionId, { ...input, expectedRevision })
+      : await api.publishCurriculumVersion(versionId, input);
     setBusy(false);
     if (r.status === "success" && r.data) {
       onPublished({
@@ -1610,7 +2299,7 @@ function PublishPanel({
     else if (r.error?.code === "SVC_409") {
       // Concurrent publish / stale status — hand the server's own message to
       // the conflict state; the caller never auto-resolves it.
-      onConflict(r.error?.message || "");
+      onConflict(r.error?.message || "", r.error);
       return;
     }
     // Honest 403/anything-else: the service's own message.
@@ -1802,4 +2491,19 @@ const s = StyleSheet.create({
   chipRemove: { fontFamily: FONT.adultExtraBold, fontSize: 16, color: C.dangerInk, paddingHorizontal: SPACE.xs },
   objBox: { borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, padding: SPACE.md, marginTop: 10, backgroundColor: C.slateSurface },
   objInput: { height: 84, paddingTop: 10, textAlignVertical: "top" },
+  // ---- revision-safe review (5a–5c) ----
+  touch: { minHeight: TARGET.min, justifyContent: "center" },
+  anchorText: { fontFamily: Platform.OS === "ios" ? "Menlo" : "monospace", fontSize: 12, color: C.muted, letterSpacing: 0, writingDirection: "ltr" },
+  sourceRow: { minHeight: TARGET.min, flexDirection: "row", alignItems: "center", gap: SPACE.sm, marginTop: SPACE.md, borderTopWidth: 1, borderTopColor: C.divider, paddingTop: SPACE.xs },
+  sourceRowText: { flex: 1, minWidth: 0, fontFamily: FONT.adultExtraBold, fontSize: 14, color: C.primary },
+  sourceChevron: { fontFamily: FONT.adultExtraBold, fontSize: 16, color: C.muted },
+  actionPair: { flexDirection: "row", flexWrap: "wrap", gap: SPACE.sm },
+  actionCell: { flexGrow: 1, flexBasis: 140 },
+  publishBtn: { minHeight: TARGET.min, borderRadius: RADIUS.action, backgroundColor: C.actionBg, paddingHorizontal: SPACE.md, paddingVertical: SPACE.sm, alignItems: "center", justifyContent: "center" },
+  publishBtnText: { color: C.actionFg, fontFamily: FONT.adultExtraBold, fontSize: 16, textAlign: "center" },
+  publishHint: { fontSize: 12, color: C.muted, fontFamily: FONT.adultBold, lineHeight: 17, marginTop: SPACE.xs, textAlign: "center" },
+  sourceScreen: { flex: 1, backgroundColor: C.slateSurface },
+  sourceScroll: { padding: 18, paddingBottom: 48 },
 });
+
+export { ReviewView as TeacherSyllabusReview };
