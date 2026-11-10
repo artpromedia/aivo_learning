@@ -14,6 +14,7 @@ import type { TeachingSegment } from "../../teaching-segment.js";
 export interface CadenceBoundSpec extends CadenceSpec { kind: CadenceKind }
 export function structuredCadenceSpec(lesson: Lesson): CadenceBoundSpec | null {
   for (const step of lesson.steps) {
+    if (step.teachingModel) continue;
     const value = (step as unknown as { cadenceSpec?: CadenceBoundSpec }).cadenceSpec;
     if (value && CADENCE_KINDS.includes(value.kind) && ["prek2", "35", "68", "912"].includes(value.gradeBand)) return value;
   }
@@ -46,10 +47,10 @@ export function generateCadenceSegment(row: CadenceTopicRow | CadenceBoundSpec, 
 }
 const attachCadenceTeachingSegments: NonNullable<TeachingDomainModule["attach"]> = (lesson, ctx) => {
   if (ctx.tutorSlug !== "cadence") return lesson;
-  const index = lesson.steps.findIndex(s => s.stage === "learn" && s.kind === "teach" && !s.teaching && !s.id.includes("~reteach") && !/~a\d+(?:-|$)/.test(s.id));
+  const index = lesson.steps.findIndex(s => s.stage === "learn" && s.kind === "teach" && !s.teachingModel && !s.teaching && !s.id.includes("~reteach") && !/~a\d+(?:-|$)/.test(s.id));
   if (index < 0) return lesson;
   const structured = structuredCadenceSpec(lesson);
-  if (!structured && lesson.steps.some(s => "cadenceSpec" in s)) return lesson;
+  if (!structured && lesson.steps.some(s => !s.teachingModel && "cadenceSpec" in s)) return lesson;
   const topic = structured ?? resolveCadenceTopic([...(ctx.graphSkillIds ?? []), ...(ctx.skillCode ? [ctx.skillCode] : [])]);
   if (!topic) return lesson;
   const step = lesson.steps[index]!;

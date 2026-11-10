@@ -100,4 +100,30 @@ describe("CADENCE crosswalk", () => {
     expect(cadenceTeachingDomain.attach!(plain, { ...ctx, skillCode: "PREK.MUSIC.KEEP-BEAT", graphSkillIds: [] })!.steps[0]!.teaching).toBeDefined();
     expect(cadenceTeachingDomain.attach!(plain, { ...ctx, graphSkillIds: ["unknown"] })).toBe(plain);
   });
+  it("leaves a server teaching model opaque and untouched", () => {
+    const serverStep = { id: "server", stage: "learn", kind: "teach", teachingModel: { serverOnly: true }, cadenceSpec: { kind: "pulse_grid", focus: "count_beats", scenario: "drum-circle", gradeBand: "35" } };
+    const lesson = { steps: [serverStep] } as unknown as Lesson;
+    const ctx = { tutorSlug: "cadence", templateId: "server", graphSkillIds: ["prek.music.keep-beat"] };
+    expect(structuredCadenceSpec(lesson)).toBeNull();
+    expect(cadenceTeachingDomain.attach!(lesson, ctx)).toBe(lesson);
+    expect(serverStep.teachingModel).toEqual({ serverOnly: true });
+  });
+  it("skips a server model and binds the later client step's structured spec", () => {
+    const server = { id: "server", stage: "learn", kind: "teach", teachingModel: { serverOnly: true }, cadenceSpec: { kind: "pulse_grid", focus: "count_beats", scenario: "drum-circle", gradeBand: "35" } };
+    const spec = { kind: "staff_reader", focus: "note_name", scenario: "bass-line", gradeBand: "35" };
+    const client = { id: "client", stage: "learn", kind: "teach", cadenceSpec: spec };
+    const lesson = { steps: [server, client] } as unknown as Lesson;
+    const attached = cadenceTeachingDomain.attach!(lesson, { tutorSlug: "cadence", templateId: "server", graphSkillIds: [] })!;
+    expect(structuredCadenceSpec(lesson)).toEqual(spec);
+    expect(attached.steps[0]).toBe(server);
+    expect(attached.steps[0]!.teaching).toBeUndefined();
+    expect(staffModelSchema.safeParse(attached.steps[1]!.teaching!.model).success).toBe(true);
+  });
+  it("does not let an irrelevant server spec suppress a client crosswalk fallback", () => {
+    const server = { id: "server", stage: "learn", kind: "teach", teachingModel: { serverOnly: true }, cadenceSpec: { kind: "unknown" } };
+    const lesson = { steps: [server, { id: "client", stage: "learn", kind: "teach" }] } as unknown as Lesson;
+    const attached = cadenceTeachingDomain.attach!(lesson, { tutorSlug: "cadence", templateId: "fallback", graphSkillIds: ["prek.music.keep-beat"] })!;
+    expect(attached.steps[0]).toBe(server);
+    expect(pulseModelSchema.safeParse(attached.steps[1]!.teaching!.model).success).toBe(true);
+  });
 });
