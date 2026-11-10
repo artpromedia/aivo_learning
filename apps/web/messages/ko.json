@@ -4350,7 +4350,6 @@
           "form": "구간 순서"
         },
         "vigor": {},
-        "lingua": {},
         "compass": {
           "studio": "Compass 계획 스튜디오",
           "model": "예시 살펴보기",
@@ -4409,6 +4408,35 @@
           "yes": "네",
           "no": "아니요",
           "checkedPlan": "확인 항목을 통과하는 계획"
+        },
+        "lingua": {
+          "writtenMessage": "목표 언어로 쓴 메시지",
+          "purpose": "목적",
+          "audience": "전달 대상",
+          "syllables": "글로 보는 음절과 강세",
+          "pauseGroups": "쉬어 읽기 묶음과 억양 표기",
+          "selfRepair": "계획한 자기 수정",
+          "alternativeExpression": "다른 표현",
+          "practiceOptions": "글, 타이핑 또는 보완대체의사소통 기기를 사용할 수 있습니다. 말하기는 선택 사항입니다. 마이크, 녹음, 발음 점수는 사용하지 않습니다.",
+          "typedEquivalent": "타이핑으로 표현하기",
+          "practised": "연습했어요",
+          "participationNote": "참여는 이 카드에만 기록됩니다. 실제 말하기를 관찰하거나 평가하지 않았습니다.",
+          "accentNote": "말투나 억양 차이만으로 의사소통 실패가 되지는 않습니다. 특정 원어민 한 사람의 말하기를 흉내 낼 필요가 없습니다.",
+          "originalText": "원문",
+          "glosses": "단어 풀이",
+          "showGlosses": "풀이 보기",
+          "hideGlosses": "풀이 숨기기",
+          "selectedEvidence": "선택한 근거",
+          "structureMap": "글의 구조",
+          "practiceOnly": "이 활동은 학습 연습이며 시험이 아닙니다. 점수나 숙련도를 기록하지 않습니다.",
+          "plain": "기본 표현 사용",
+          "simulation": "가상 상황 연습입니다. 누구에게도 전송되지 않습니다.",
+          "unavailable": "오디오, 마이크 녹음 및 발음 평가는 제공되지 않습니다. 전체 대본은 항상 제공됩니다.",
+          "transcript": "전체 대본",
+          "speaker": "화자",
+          "target": "학습 언어: 스페인어",
+          "support": "설명과 도움: 영어",
+          "evidence": "근거"
         },
         "nova": {}
         },

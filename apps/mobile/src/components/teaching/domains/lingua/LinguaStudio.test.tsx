@@ -1,0 +1,147 @@
+import * as React from "react";
+import { act, fireEvent, render } from "@testing-library/react-native";
+import { LinguaTeachingStudio } from "./index";
+import type { TeachingStudioNativeProps } from "../../../TeachingStudioNative";
+import { cases } from "./test-cases";
+import { TeachingTelemetryProvider } from "../../TeachingTelemetry";
+
+jest.mock("@mobile/i18n", () => ({ useTranslations: () => (key: string) => key }));
+it.each(cases)("renders and guides $kind without scoring", async ({ segment, spec }) => {
+  const request = jest.spyOn(globalThis, "fetch");
+  const onDone = jest.fn();
+  const props = { segment, interestSlug: "trains", large: true, awaitingNext: false, cursorKey: `lingua-${spec.kind}-${spec.construct}`, onDone } as unknown as TeachingStudioNativeProps;
+  let api = render(<LinguaTeachingStudio {...props} />);
+  await act(async () => {});
+  expect(api.getByTestId("lingua-scene")).toBeTruthy();
+  expect(api.getByText(spec.demo.lines[0]!.text)).toBeTruthy();
+  if (spec.demo.display.speech) {
+    expect(api.getByTestId("lingua-speech")).toBeTruthy();
+    expect(api.getByTestId("lingua-stress").props.children).toBe(spec.demo.display.speech.focus);
+    fireEvent.press(api.getByText("syllables")); expect(api.getByTestId("lingua-syllables")).toBeTruthy();
+    fireEvent.press(api.getByText("syllables")); expect(api.queryByTestId("lingua-syllables")).toBeNull();
+    fireEvent.changeText(api.getByLabelText("typedEquivalent"), "Hola."); expect(api.getByLabelText("typedEquivalent").props.value).toBe("Hola.");
+    fireEvent.press(api.getByText("practised")); expect(api.getByTestId("lingua-participation").props.children).toBe("participationNote");
+    expect(api.getByText("accentNote")).toBeTruthy(); expect(api.getByText("practiceOptions")).toBeTruthy();
+  }
+  if (spec.demo.display.reading) {
+    const reading = spec.demo.display.reading;
+    expect(api.getByTestId("lingua-reading")).toBeTruthy();
+    fireEvent.press(api.getByTestId("lingua-span-1"));
+    expect(api.getByTestId("lingua-selected-evidence").props.children.join("")).toContain(reading.spans[0]!.label);
+    fireEvent.press(api.getByTestId("lingua-span-1"));
+    expect(api.getByTestId("lingua-span-1").props.accessibilityState.selected).toBe(false);
+    if (reading.glosses.length) { fireEvent.press(api.getByText("showGlosses")); expect(api.getByTestId("lingua-glosses")).toBeTruthy(); expect(api.getByText(spec.demo.lines[0]!.text)).toBeTruthy(); fireEvent.press(api.getByText("hideGlosses")); expect(api.queryByTestId("lingua-glosses")).toBeNull(); } else { expect(api.queryByText("showGlosses")).toBeNull(); }
+  }
+  if (spec.demo.interaction) {
+    expect(api.getByTestId("lingua-interaction")).toBeTruthy();
+    expect(api.getByText("Simulation only — nothing is sent or purchased.")).toBeTruthy();
+    expect(api.getByText(spec.demo.interaction.relationship)).toBeTruthy();
+    expect(api.getByTestId("lingua-repair").props.children).toBe(segment.model.beats[0]!.state.display.interaction!.repair);
+  }
+  expect(api.getByText("simulation")).toBeTruthy(); expect(api.getByText("unavailable")).toBeTruthy();
+  fireEvent.press(api.getByText("plain")); expect(api.getByText(spec.demo.lines[0]!.text)).toBeTruthy();
+  fireEvent.press(api.getByText("allSteps")); expect(api.getByText(segment.model.beats[1]!.caption)).toBeTruthy(); fireEvent.press(api.getByText("backToPlayer"));
+  fireEvent.press(api.getByTestId("lingua-next"));
+  api.unmount(); api = render(<LinguaTeachingStudio {...props} />); await act(async () => {});
+  expect(api.getByText(segment.model.beats[1]!.caption)).toBeTruthy();
+  if (spec.demo.interaction) expect(segment.model.beats[1]!.caption).toContain(spec.demo.interaction.alternative.message);
+  fireEvent.press(api.getByTestId("lingua-next"));
+  fireEvent.press(api.getByTestId("lingua-choice-0")); expect(onDone).not.toHaveBeenCalled();
+  expect(api.getByTestId("lingua-response")).toBeTruthy();
+  fireEvent.press(api.getByTestId("lingua-choice-1")); fireEvent.press(api.getByTestId("lingua-guided-next"));
+  fireEvent.press(api.getByText("noItIsNot")); fireEvent.press(api.getByText("showWhy")); fireEvent.press(api.getByTestId("lingua-next"));
+  expect(api.getByText(spec.fresh.prompt)).toBeTruthy();
+  fireEvent.press(api.getByTestId("lingua-choice-1")); fireEvent.press(api.getByTestId("lingua-guided-next"));
+  expect(onDone).not.toHaveBeenCalled();
+  fireEvent.press(api.getByText("readyToPractice")); fireEvent.press(api.getByText("readyToPractice"));
+  expect(onDone).toHaveBeenCalledTimes(1); expect(onDone).toHaveBeenCalledWith();
+  expect(request).not.toHaveBeenCalled(); request.mockRestore(); api.unmount();
+});
+
+it("keeps typing and self-attested practice separate from guided or observed-speech telemetry", async () => {
+  const { segment } = cases.find(c => c.spec.kind === "lingua_speech_rehearsal")!;
+  const send = jest.fn(); const onDone = jest.fn();
+  const props = { segment, onDone } as unknown as TeachingStudioNativeProps;
+  const api = render(<TeachingTelemetryProvider stepId="learn" onTeachingEvent={send}><LinguaTeachingStudio {...props} /></TeachingTelemetryProvider>);
+  await act(async () => {});
+  const initial = send.mock.calls.length;
+  fireEvent.changeText(api.getByLabelText("typedEquivalent"), "Texto de práctica.");
+  fireEvent.press(api.getByText("practised")); fireEvent.press(api.getByText("practised"));
+  expect(api.getAllByTestId("lingua-participation")).toHaveLength(1);
+  expect(send).toHaveBeenCalledTimes(initial); expect(onDone).not.toHaveBeenCalled();
+  expect(JSON.stringify(send.mock.calls)).not.toMatch(/observedSpeech|pronunciationScore/);
+  api.unmount();
+});
+
+it("emits one telemetry event per action without scoring", async () => {
+  const { segment } = cases.find(c => c.spec.kind === "lingua_register_roleplay")!;
+  const send = jest.fn();
+  const props = { segment, onDone: jest.fn() } as unknown as TeachingStudioNativeProps;
+  const api = render(<TeachingTelemetryProvider stepId="learn" onTeachingEvent={send}><LinguaTeachingStudio {...props} /></TeachingTelemetryProvider>);
+  await act(async () => {});
+  const events = (type: string) => send.mock.calls.filter(([event]) => event === type);
+  expect(events("teaching_beat_viewed")).toHaveLength(1);
+  fireEvent.press(api.getByTestId("lingua-next"));
+  fireEvent.press(api.getByText("allSteps")); fireEvent.press(api.getByText("backToPlayer"));
+  expect(events("teaching_beat_viewed")).toHaveLength(2);
+  fireEvent.press(api.getByTestId("lingua-next"));
+  fireEvent.press(api.getByTestId("lingua-choice-0")); fireEvent.press(api.getByTestId("lingua-choice-0")); fireEvent.press(api.getByTestId("lingua-choice-1"));
+  expect(events("teaching_guided_attempt").map(([, , payload]) => payload)).toEqual([
+    { segmentId: segment.segmentId, taskId: segment.model.guided.id, pickedCount: 1, correct: false, hintIndex: 1 },
+    { segmentId: segment.segmentId, taskId: segment.model.guided.id, pickedCount: 2, correct: false, hintIndex: 1 },
+    { segmentId: segment.segmentId, taskId: segment.model.guided.id, pickedCount: 3, correct: true, hintIndex: 1 },
+  ]);
+  fireEvent.press(api.getByTestId("lingua-guided-next")); fireEvent.press(api.getByText("noItIsNot")); fireEvent.press(api.getByText("showWhy"));
+  expect(events("teaching_misconception_answered")).toHaveLength(1);
+  expect(events("teaching_misconception_answered")[0]![2].correct).toBe(true);
+  expect(events("teaching_reteach_viewed")).toHaveLength(1);
+  expect(events("teaching_beat_viewed").map(([, , payload]) => payload.beat)).toEqual([0, 1, 2]);
+  fireEvent.press(api.getByTestId("lingua-next"));
+  for (let i = 0; i < 101; i++) fireEvent.press(api.getByTestId("lingua-choice-0"));
+  expect(events("teaching_guided_attempt")).toHaveLength(104);
+  expect(events("teaching_guided_attempt").at(-1)![2].pickedCount).toBe(100);
+  fireEvent.press(api.getByText("skipTogether"));
+  expect(events("teaching_skipped")).toEqual([["teaching_skipped", "learn", { segmentId: segment.segmentId, stage: "fresh" }]]);
+  expect(JSON.stringify(send.mock.calls)).not.toMatch(/score|mastery|answerText/);
+  api.unmount();
+});
+
+it.each(["model", "guided", "misconception", "reteach", "fresh", "done"])("restores the server %s cursor and publishes it once without a provider", async stage => {
+  const { segment } = cases[0]!;
+  const onCursorChange = jest.fn();
+  const initialCursor = { stage, beat: stage === "model" ? 1 : 0 };
+  const props = { segment, initialCursor, onCursorChange, onDone: jest.fn() } as unknown as TeachingStudioNativeProps;
+  const api = render(<LinguaTeachingStudio {...props} />);
+  await act(async () => {});
+  expect(onCursorChange.mock.calls).toEqual([[initialCursor]]);
+  if (stage === "model") {
+    expect(api.getByText(segment.model.beats[1]!.caption)).toBeTruthy();
+    fireEvent.press(api.getByTestId("lingua-next"));
+    expect(onCursorChange.mock.calls).toEqual([[initialCursor], [{ stage: "guided", beat: 0 }]]);
+  } else if (stage === "reteach") expect(api.getByText(segment.model.misconception.reteach[0]!.caption)).toBeTruthy();
+  else if (stage === "fresh") expect(api.getByText(segment.model.misconception.fresh.prompt)).toBeTruthy();
+  else if (stage === "guided") expect(api.getByText(segment.model.guided.prompt)).toBeTruthy();
+  else if (stage === "misconception") expect(api.getByText(segment.model.misconception.prompt)).toBeTruthy();
+  else expect(api.getByText("doneNote")).toBeTruthy();
+  api.unmount();
+});
+
+it.each([{ stage: "unknown", beat: 0 }, { stage: "model", beat: -1 }, { stage: "model", beat: 0.5 }])("rejects malformed server cursors %j", async initialCursor => {
+  const onCursorChange = jest.fn();
+  const props = { segment: cases[0]!.segment, initialCursor, onCursorChange, onDone: jest.fn() } as unknown as TeachingStudioNativeProps;
+  const api = render(<LinguaTeachingStudio {...props} />); await act(async () => {});
+  expect(onCursorChange).toHaveBeenCalledWith({ stage: "model", beat: 0 });
+  api.unmount();
+});
+
+it("clamps an oversized beat and keeps a same-key local cursor ahead of the server", async () => {
+  const { segment } = cases[0]!;
+  const onCursorChange = jest.fn();
+  const props = { segment, cursorKey: "lingua-server-precedence", initialCursor: { stage: "model", beat: 999 }, onCursorChange, onDone: jest.fn() } as unknown as TeachingStudioNativeProps;
+  let api = render(<LinguaTeachingStudio {...props} />); await act(async () => {});
+  expect(onCursorChange).toHaveBeenLastCalledWith({ stage: "model", beat: segment.model.beats.length - 1 });
+  fireEvent.press(api.getByTestId("lingua-next")); api.unmount(); onCursorChange.mockClear();
+  api = render(<LinguaTeachingStudio {...props} />); await act(async () => {});
+  expect(onCursorChange.mock.calls).toEqual([[{ stage: "guided", beat: 0 }]]);
+  expect(api.getByText(segment.model.guided.prompt)).toBeTruthy(); api.unmount();
+});

@@ -4350,7 +4350,6 @@
           "form": "区分の並び"
         },
         "vigor": {},
-        "lingua": {},
         "compass": {
           "studio": "Compass計画スタジオ",
           "model": "例を見てみよう",
@@ -4409,6 +4408,35 @@
           "yes": "はい",
           "no": "いいえ",
           "checkedPlan": "確認項目を満たす計画"
+        },
+        "lingua": {
+          "writtenMessage": "目標言語の書かれたメッセージ",
+          "purpose": "目的",
+          "audience": "伝える相手",
+          "syllables": "書かれた音節と強勢",
+          "pauseGroups": "区切りと文字による抑揚の目安",
+          "selfRepair": "予定した言い直し",
+          "alternativeExpression": "別の表現",
+          "practiceOptions": "文章、文字入力、またはAAC機器を使えます。話すことは任意です。マイク、録音、発音の採点は使いません。",
+          "typedEquivalent": "文字入力による代替",
+          "practised": "練習しました",
+          "participationNote": "参加の記録はこのカード内だけです。実際の発話は観察も評価もしていません。",
+          "accentNote": "アクセントの違いだけで伝達が失敗したことにはなりません。一人の母語話者の話し方をまねる必要はありません。",
+          "originalText": "原文",
+          "glosses": "語句の意味",
+          "showGlosses": "語句の意味を表示",
+          "hideGlosses": "語句の意味を非表示",
+          "selectedEvidence": "選択した根拠",
+          "structureMap": "文章の構成",
+          "practiceOnly": "これは学習練習であり、テストではありません。点数や習得度は記録されません。",
+          "plain": "シンプルな表示にする",
+          "simulation": "架空のシミュレーションです。誰にも送信されません。",
+          "unavailable": "音声、マイク録音、発音評価は利用できません。全文の書き起こしを常に表示します。",
+          "transcript": "全文の書き起こし",
+          "speaker": "話者",
+          "target": "学習する言語：スペイン語",
+          "support": "説明と支援：英語",
+          "evidence": "根拠"
         },
         "nova": {}
         },

@@ -1,0 +1,29 @@
+"use client";
+import { useTranslations } from "next-intl";
+import type { LinguaState } from "./types";
+import { ReadingPanel } from "./ReadingPanel";
+import { SpeechPanel } from "./SpeechPanel";
+
+export function LinguaSceneView({ state, caption }: { state: LinguaState; caption?: string }) {
+  const t = useTranslations("learner.lesson.teaching.domains.lingua");
+  return <section className="min-w-0 space-y-3 break-words rounded-lg border p-3" data-testid="lingua-scene" aria-label={t(state.display.speech ? "writtenMessage" : state.display.reading ? "originalText" : "transcript")}>
+    {!state.display.speech && !state.display.reading && <h4>{t("transcript")}</h4>}
+    {!state.display.speech && !state.display.reading && <ol className="min-w-0 space-y-3">{state.lines.map((line, index) => <li key={index}>
+      <p>{t("speaker")}: {line.speaker}</p>
+      <p>{t("target")}</p><p lang="es">{line.text}</p>
+      <p>{t("support")}: {line.purpose}</p>
+    </li>)}</ol>}
+    {state.display.speech && <SpeechPanel key={state.display.speech.message + state.display.message} speech={state.display.speech} />}
+    {state.display.reading && <ReadingPanel key={state.display.reading.title + state.display.message} reading={state.display.reading} />}
+    {state.display.interaction && <div className="min-w-0 space-y-2 break-words" lang="en" data-testid="lingua-interaction">
+      <p>{state.display.interaction.simulation}</p>
+      {!caption?.includes(state.display.interaction.context) && <p>{state.display.interaction.context}</p>}
+      <p>{state.display.interaction.relationship}</p>
+      <ul>{state.display.interaction.knowledge.map((fact, index) => <li key={index}>{fact}</li>)}</ul>
+      <p data-testid="lingua-repair">{state.display.interaction.repair}</p>
+    </div>}
+    <p lang="en">{state.display.register}</p>
+    <p>{state.display.message}</p>
+    <p>{t("evidence")}: <span lang="es">{state.display.evidence}</span></p>
+  </section>;
+}

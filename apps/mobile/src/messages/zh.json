@@ -1731,7 +1731,6 @@
           "form": "乐段顺序"
         },
         "vigor": {},
-        "lingua": {},
         "compass": {
           "studio": "Compass规划工作室",
           "model": "观察示例",
@@ -1790,6 +1789,35 @@
           "yes": "是的",
           "no": "不是",
           "checkedPlan": "通过各项检查的计划"
+        },
+        "lingua": {
+          "writtenMessage": "目标语言的书面表达",
+          "purpose": "表达目的",
+          "audience": "交流对象",
+          "syllables": "书面音节与重音",
+          "pauseGroups": "停顿分组与语调标注",
+          "selfRepair": "计划中的自我修正",
+          "alternativeExpression": "另一种表达方式",
+          "practiceOptions": "可以阅读文字、打字或使用辅助与替代沟通设备。说话是可选的。这里不使用麦克风、录音或发音评分。",
+          "typedEquivalent": "打字表达",
+          "practised": "我练习过了",
+          "participationNote": "参与情况仅记录在这张卡片中。没有观察或评估实际说话。",
+          "accentNote": "口音不同本身不代表交流失败。不必模仿某一位母语者。",
+          "originalText": "原文",
+          "glosses": "词语释义",
+          "showGlosses": "显示释义",
+          "hideGlosses": "隐藏释义",
+          "selectedEvidence": "所选依据",
+          "structureMap": "文本结构",
+          "practiceOnly": "这是学习练习，不是考试。不会记录分数或掌握程度。",
+          "plain": "使用简洁版本",
+          "simulation": "仅为虚构情境练习。不会向任何人发送内容。",
+          "unavailable": "不提供音频、麦克风录音或发音评分。始终提供完整文字稿。",
+          "transcript": "完整文字稿",
+          "speaker": "说话者",
+          "target": "目标语言：西班牙语",
+          "support": "说明与支持：英语",
+          "evidence": "依据"
         },
         "nova": {
           "vennWorkspace": "维恩图工作区",

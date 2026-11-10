@@ -1,0 +1,122 @@
+// @vitest-environment jsdom
+import * as React from "react";
+import { act } from "react";
+import { createRoot } from "react-dom/client";
+import { expect, it, vi } from "vitest";
+import type { TeachingStudioProps } from "../../TeachingStudio";
+import { LinguaTeachingStudio } from "./index";
+import { cases } from "./test-cases";
+import { TeachingTelemetryProvider } from "../../TeachingTelemetry";
+
+vi.mock("next-intl", () => ({ useTranslations: () => (key: string) => key }));
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+it.each(cases)("renders and guides $kind without scoring or sending", ({ segment, spec }) => {
+  const onDone = vi.fn();
+  const request = vi.spyOn(globalThis, "fetch");
+  const host = document.createElement("div"); document.body.appendChild(host);
+  let root = createRoot(host);
+  const cursorKey = `lingua-test-${spec.kind}`;
+  sessionStorage.removeItem(cursorKey);
+  const props = { segment, interestSlug: "trains", largeText: true, reducedMotion: true, awaitingNext: false, cursorKey, onDone } as unknown as TeachingStudioProps;
+  act(() => root.render(<LinguaTeachingStudio {...props} />));
+  const click = (selector: string) => act(() => { const node = host.querySelector(selector) as HTMLButtonElement; expect(node, selector).toBeTruthy(); node.click(); });
+  const button = (text: string) => act(() => { const node = [...host.querySelectorAll("button")].find(b => b.textContent === text)!; expect(node, text).toBeTruthy(); node.click(); });
+  expect(host.querySelector("[data-testid=lingua-scene]")).toBeTruthy();
+  expect(host.textContent).toContain(spec.demo.lines[0]!.text);
+  if (spec.demo.display.speech) {
+    expect(host.querySelector("[data-testid=lingua-speech]")).toBeTruthy();
+    expect(host.querySelector("[data-testid=lingua-stress]")?.textContent).toBe(spec.demo.display.speech.focus);
+    button("syllables"); expect(host.querySelector("[data-testid=lingua-syllables]")).toBeTruthy();
+    button("syllables"); expect(host.querySelector("[data-testid=lingua-syllables]")).toBeNull();
+    expect(host.querySelector("textarea")?.getAttribute("aria-label")).toBe("typedEquivalent");
+    button("practised"); expect(host.querySelector("[data-testid=lingua-participation]")?.textContent).toBe("participationNote");
+    expect(host.textContent).toContain("accentNote"); expect(host.textContent).toContain("practiceOptions");
+  }
+  if (spec.demo.display.reading) {
+    const reading = spec.demo.display.reading;
+    expect(host.querySelector("[data-testid=lingua-reading]")).toBeTruthy();
+    click("[data-testid=lingua-span-1]");
+    expect(host.querySelector("[data-testid=lingua-selected-evidence]")?.textContent).toContain(reading.spans[0]!.label);
+    click("[data-testid=lingua-span-1]");
+    expect(host.querySelector("[data-testid=lingua-span-1]")?.getAttribute("aria-pressed")).toBe("false");
+    if (reading.glosses.length) { button("showGlosses"); expect(host.querySelector("[data-testid=lingua-glosses]")).toBeTruthy(); expect(host.textContent).toContain(spec.demo.lines[0]!.text); button("hideGlosses"); expect(host.querySelector("[data-testid=lingua-glosses]")).toBeNull(); } else { expect([...host.querySelectorAll("button")].some(b => b.textContent === "showGlosses")).toBe(false); }
+  }
+  if (spec.demo.interaction) {
+    expect(host.querySelector("[data-testid=lingua-interaction]")?.textContent).toContain("Simulation only — nothing is sent or purchased.");
+    expect(host.textContent).toContain(spec.demo.interaction.relationship);
+    expect(host.textContent).toContain(spec.demo.interaction.selfKnowledge[0]!.value);
+    expect(host.querySelector("[data-testid=lingua-repair]")?.textContent).toBe(segment.model.beats[0]!.state.display.interaction!.repair);
+  }
+  expect(host.textContent).toContain("simulation"); expect(host.textContent).toContain("unavailable");
+  expect([...host.querySelectorAll("button")].some(b => b.textContent === "play")).toBe(false);
+  button("plain"); expect(host.textContent).toContain(spec.demo.lines[0]!.text);
+  button("allSteps"); expect(host.textContent).toContain(segment.model.beats[1]!.caption); button("backToPlayer");
+  click("[data-testid=lingua-next]");
+  act(() => root.unmount()); root = createRoot(host);
+  act(() => root.render(<LinguaTeachingStudio {...props} />));
+  expect(host.textContent).toContain(segment.model.beats[1]!.caption);
+  if (spec.demo.interaction) expect(host.textContent).toContain(spec.demo.interaction.alternative.message);
+  click("[data-testid=lingua-next]");
+  click("[data-testid=lingua-choice-0]"); expect(onDone).not.toHaveBeenCalled();
+  expect(host.querySelector("[data-testid=lingua-response]")?.textContent).toContain(segment.model.guided.choices[0]!.label);
+  click("[data-testid=lingua-choice-1]"); click("[data-testid=lingua-guided-next]");
+  button("noItIsNot"); button("showWhy"); click("[data-testid=lingua-next]");
+  expect(host.textContent).toContain(spec.fresh.prompt);
+  click("[data-testid=lingua-choice-1]"); click("[data-testid=lingua-guided-next]");
+  expect(onDone).not.toHaveBeenCalled(); button("readyToPractice"); button("readyToPractice");
+  expect(onDone).toHaveBeenCalledTimes(1); expect(onDone).toHaveBeenCalledWith();
+  expect(request).not.toHaveBeenCalled(); request.mockRestore();
+  act(() => root.unmount()); host.remove(); sessionStorage.removeItem(cursorKey);
+});
+
+it("keeps a self-attested practice tap out of guided and observed-speech telemetry", () => {
+  const { segment } = cases.find(c => c.spec.kind === "lingua_speech_rehearsal")!;
+  const send = vi.fn(); const onDone = vi.fn();
+  const host = document.createElement("div"); document.body.appendChild(host); const root = createRoot(host);
+  const props = { segment, reducedMotion: true, onDone } as unknown as TeachingStudioProps;
+  act(() => root.render(<TeachingTelemetryProvider stepId="learn" onTeachingEvent={send}><LinguaTeachingStudio {...props} /></TeachingTelemetryProvider>));
+  const initial = send.mock.calls.length;
+  const button = [...host.querySelectorAll("button")].find(b => b.textContent === "practised")!;
+  act(() => button.click()); act(() => button.click());
+  expect(button.disabled).toBe(true); expect(host.querySelectorAll("[data-testid=lingua-participation]")).toHaveLength(1);
+  expect(send).toHaveBeenCalledTimes(initial); expect(onDone).not.toHaveBeenCalled();
+  expect(JSON.stringify(send.mock.calls)).not.toMatch(/observedSpeech|pronunciationScore/);
+  act(() => root.unmount()); host.remove();
+});
+
+it("emits one unscored telemetry event per action and counts model and reteach beats separately", () => {
+  const { segment } = cases.find(c => c.spec.kind === "lingua_register_roleplay")!;
+  const send = vi.fn();
+  const host = document.createElement("div"); document.body.appendChild(host);
+  const root = createRoot(host);
+  const props = { segment, reducedMotion: true, onDone: vi.fn() } as unknown as TeachingStudioProps;
+  const draw = () => root.render(<TeachingTelemetryProvider stepId="learn" onTeachingEvent={send}><LinguaTeachingStudio {...props} /></TeachingTelemetryProvider>);
+  act(draw); act(draw);
+  const click = (selector: string) => act(() => { (host.querySelector(selector) as HTMLButtonElement).click(); });
+  const button = (label: string) => act(() => { [...host.querySelectorAll("button")].find(b => b.textContent === label)!.click(); });
+  const events = (type: string) => send.mock.calls.filter(([event]) => event === type);
+  expect(events("teaching_beat_viewed")).toHaveLength(1);
+  click("[data-testid=lingua-next]");
+  button("allSteps"); button("backToPlayer");
+  expect(events("teaching_beat_viewed")).toHaveLength(2);
+  click("[data-testid=lingua-next]");
+  click("[data-testid=lingua-choice-0]"); click("[data-testid=lingua-choice-0]"); click("[data-testid=lingua-choice-1]");
+  expect(events("teaching_guided_attempt").map(([, , payload]) => payload)).toEqual([
+    { segmentId: segment.segmentId, taskId: segment.model.guided.id, pickedCount: 1, correct: false, hintIndex: 1 },
+    { segmentId: segment.segmentId, taskId: segment.model.guided.id, pickedCount: 2, correct: false, hintIndex: 1 },
+    { segmentId: segment.segmentId, taskId: segment.model.guided.id, pickedCount: 3, correct: true, hintIndex: 1 },
+  ]);
+  click("[data-testid=lingua-guided-next]"); button("noItIsNot"); button("showWhy");
+  expect(events("teaching_misconception_answered")).toHaveLength(1);
+  expect(events("teaching_misconception_answered")[0]![2].correct).toBe(true);
+  expect(events("teaching_reteach_viewed")).toHaveLength(1);
+  expect(events("teaching_beat_viewed").map(([, , payload]) => payload.beat)).toEqual([0, 1, 2]);
+  click("[data-testid=lingua-next]");
+  for (let i = 0; i < 101; i++) click("[data-testid=lingua-choice-0]");
+  expect(events("teaching_guided_attempt")).toHaveLength(104);
+  expect(events("teaching_guided_attempt").at(-1)![2].pickedCount).toBe(100);
+  button("skipTogether");
+  expect(events("teaching_skipped")).toEqual([["teaching_skipped", "learn", { segmentId: segment.segmentId, stage: "fresh" }]]);
+  expect(JSON.stringify(send.mock.calls)).not.toMatch(/score|mastery|answerText/);
+  act(() => root.unmount()); host.remove();
+});

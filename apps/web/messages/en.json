@@ -8130,7 +8130,6 @@
           "form": "Section sequence"
         },
         "vigor": {},
-        "lingua": {},
         "compass": {
           "studio": "Compass planning studio",
           "model": "Watch the example",
@@ -8189,6 +8188,35 @@
           "yes": "Yes",
           "no": "No",
           "checkedPlan": "Plan that passes the checks"
+        },
+        "lingua": {
+          "writtenMessage": "Written target message",
+          "purpose": "Purpose",
+          "audience": "Audience",
+          "syllables": "Written syllables and stress",
+          "pauseGroups": "Pause groups and written intonation",
+          "selfRepair": "Planned self-repair",
+          "alternativeExpression": "Alternative expression",
+          "practiceOptions": "Use text, typing or your AAC device. Speaking is optional. No microphone, recording or pronunciation score is used.",
+          "typedEquivalent": "Typed equivalent",
+          "practised": "I practised",
+          "participationNote": "Participation noted on this card only. No speech was observed or assessed.",
+          "accentNote": "Accent differences alone do not mean communication failure. You never need to imitate one native-speaker model.",
+          "originalText": "Original text",
+          "glosses": "Word glosses",
+          "showGlosses": "Show glosses",
+          "hideGlosses": "Hide glosses",
+          "selectedEvidence": "Selected evidence",
+          "structureMap": "Text structure",
+          "practiceOnly": "This is teaching practice, not a test. No score or mastery is recorded.",
+          "plain": "Use plain",
+          "simulation": "Fictional simulation only. Nothing is sent to anyone.",
+          "unavailable": "Audio, microphone recording and pronunciation scoring are not available. The full transcript is always provided.",
+          "transcript": "Full transcript",
+          "speaker": "Speaker",
+          "target": "Target language: Spanish",
+          "support": "Instruction and support: English",
+          "evidence": "Evidence"
         },
         "nova": {}
         },

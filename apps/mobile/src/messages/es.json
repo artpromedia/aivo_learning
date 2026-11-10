@@ -1731,7 +1731,6 @@
           "form": "Secuencia de secciones"
         },
         "vigor": {},
-        "lingua": {},
         "compass": {
           "studio": "Estudio de planificación de Compass",
           "model": "Observa el ejemplo",
@@ -1790,6 +1789,35 @@
           "yes": "Sí",
           "no": "No se cumple",
           "checkedPlan": "Plan que supera las comprobaciones"
+        },
+        "lingua": {
+          "writtenMessage": "Mensaje escrito en la lengua meta",
+          "purpose": "Propósito",
+          "audience": "Destinatarios",
+          "syllables": "Sílabas y acento escrito",
+          "pauseGroups": "Grupos de pausa y entonación anotada",
+          "selfRepair": "Autocorrección planificada",
+          "alternativeExpression": "Otra forma de expresarlo",
+          "practiceOptions": "Puedes usar texto, escribir o utilizar tu dispositivo de comunicación aumentativa y alternativa. Hablar es opcional. No se usan micrófono, grabaciones ni puntuaciones de pronunciación.",
+          "typedEquivalent": "Equivalente tecleado",
+          "practised": "He practicado",
+          "participationNote": "La participación se anota solo en esta tarjeta. No se ha observado ni evaluado el habla.",
+          "accentNote": "Una diferencia de acento por sí sola no significa que la comunicación haya fallado. No necesitas imitar a un único hablante nativo.",
+          "originalText": "Texto original",
+          "glosses": "Glosas de palabras",
+          "showGlosses": "Mostrar glosas",
+          "hideGlosses": "Ocultar glosas",
+          "selectedEvidence": "Evidencia seleccionada",
+          "structureMap": "Estructura del texto",
+          "practiceOnly": "Esta es una práctica de aprendizaje, no un examen. No se registran notas ni dominio.",
+          "plain": "Usar versión sencilla",
+          "simulation": "Solo es una simulación ficticia. No se envía nada a nadie.",
+          "unavailable": "No hay audio, grabación de micrófono ni evaluación de pronunciación. Siempre se ofrece la transcripción completa.",
+          "transcript": "Transcripción completa",
+          "speaker": "Hablante",
+          "target": "Idioma de aprendizaje: español",
+          "support": "Instrucciones y apoyo: inglés",
+          "evidence": "Evidencia"
         },
         "nova": {
           "vennWorkspace": "Espacio de diagrama de Venn",

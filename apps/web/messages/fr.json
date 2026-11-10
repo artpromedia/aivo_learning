@@ -4350,7 +4350,6 @@
             "form": "Suite des sections"
           },
           "vigor": {},
-          "lingua": {},
           "compass": {
             "studio": "Atelier de planification Compass",
             "model": "Observe l’exemple",
@@ -4409,6 +4408,35 @@
             "yes": "Oui",
             "no": "Non",
             "checkedPlan": "Plan qui satisfait les vérifications"
+          },
+          "lingua": {
+            "writtenMessage": "Message cible écrit",
+            "purpose": "Objectif",
+            "audience": "Public",
+            "syllables": "Syllabes et accentuation à l’écrit",
+            "pauseGroups": "Groupes de pause et intonation notée",
+            "selfRepair": "Autocorrection prévue",
+            "alternativeExpression": "Autre formulation",
+            "practiceOptions": "Utilise le texte, le clavier ou ton outil de communication alternative et améliorée. Parler est facultatif. Aucun microphone, enregistrement ou score de prononciation n’est utilisé.",
+            "typedEquivalent": "Équivalent saisi au clavier",
+            "practised": "J’ai pratiqué",
+            "participationNote": "La participation est notée uniquement sur cette carte. Aucune parole n’a été observée ni évaluée.",
+            "accentNote": "Une différence d’accent ne signifie pas à elle seule un échec de communication. Tu n’as pas à imiter un seul modèle de locuteur natif.",
+            "originalText": "Texte original",
+            "glosses": "Explications des mots",
+            "showGlosses": "Afficher les explications",
+            "hideGlosses": "Masquer les explications",
+            "selectedEvidence": "Indices sélectionnés",
+            "structureMap": "Structure du texte",
+            "practiceOnly": "Ceci est un entraînement, pas un test. Aucun score ni niveau de maîtrise n’est enregistré.",
+            "plain": "Utiliser la version simple",
+            "simulation": "Simulation fictive uniquement. Rien n’est envoyé à qui que ce soit.",
+            "unavailable": "L’audio, l’enregistrement au microphone et l’évaluation de la prononciation ne sont pas disponibles. La transcription complète est toujours fournie.",
+            "transcript": "Transcription complète",
+            "speaker": "Locuteur",
+            "target": "Langue étudiée : espagnol",
+            "support": "Consignes et aide : anglais",
+            "evidence": "Élément de preuve"
           },
           "nova": {}
         },
