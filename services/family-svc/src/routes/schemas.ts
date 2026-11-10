@@ -1696,6 +1696,55 @@ export const getCurriculumVersionSchema = {
   },
 } as const;
 
+const pacingApplicationStatusEnum = { type: "string", enum: ["applied", "pending", "failed", "unknown"] } as const;
+
+export const getCurriculumApplicationStatusSchema = {
+  tags: ["Curriculum"],
+  operationId: "getCurriculumApplicationStatus",
+  summary: "GET /api/teacher/curriculum/versions/:versionId/application-status",
+  params: versionIdParams,
+  response: {
+    200: {
+      type: "object",
+      required: ["versionId", "pacing", "scopes"],
+      additionalProperties: false,
+      properties: {
+        versionId: { type: "string" },
+        pacing: {
+          type: "object",
+          required: ["status", "receiptId", "appliedAt"],
+          additionalProperties: false,
+          properties: {
+            status: pacingApplicationStatusEnum,
+            receiptId: { type: ["string", "null"] },
+            appliedAt: { type: ["string", "null"] },
+          },
+        },
+        scopes: {
+          type: "array",
+          items: {
+            type: "object",
+            required: ["scopeType", "scopeId", "status", "receiptId"],
+            additionalProperties: false,
+            properties: {
+              scopeType: { type: "string" },
+              scopeId: { type: "string" },
+              status: pacingApplicationStatusEnum,
+              receiptId: { type: ["string", "null"] },
+              detail: { type: ["string", "null"] },
+            },
+          },
+        },
+      },
+    },
+    400: errorResponse,
+    401: errorResponse,
+    403: errorResponse,
+    404: errorResponse,
+    503: errorResponse,
+  },
+} as const;
+
 export const updateCurriculumVersionMetaSchema = {
   tags: ["Curriculum"],
   operationId: "updateCurriculumVersionMeta",
