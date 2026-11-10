@@ -112,6 +112,8 @@ export function Baseline({
   // recovery instead of one generic "Try again" card.
   const [finalizeFailure, setFinalizeFailure] = React.useState<FinalizeFailure | null>(null);
   const shownAt = React.useRef(0);
+  const pauseStartedAt = React.useRef<number | null>(null);
+  const explicitPauseMs = React.useRef(0);
   // Server flips the run into supported_retest — answers to items served in
   // that phase must carry supported:true or the server 409s them.
   const inRetest = React.useRef(false);
@@ -120,6 +122,14 @@ export function Baseline({
   // extra break).
   const [discovery, setDiscovery] = React.useState<DiscoveryBundleCoverage | null>(null);
   const [showBreak, setShowBreak] = React.useState(false);
+  React.useEffect(() => {
+    if (showBreak) {
+      if (pauseStartedAt.current === null) pauseStartedAt.current = Date.now();
+    } else if (pauseStartedAt.current !== null) {
+      explicitPauseMs.current += Math.max(0, Date.now() - pauseStartedAt.current);
+      pauseStartedAt.current = null;
+    }
+  }, [showBreak]);
   // "unknown" until the consent ledger answers; a learner-run baseline only
   // reaches this screen already consented (the server gate still holds).
   const [consentState, setConsentState] = React.useState<"unknown" | "needed" | "active">(
@@ -221,11 +231,20 @@ export function Baseline({
     if (r.status === "success" && r.data) {
       setSessionId(r.data.sessionId);
       if (r.data.discovery) setDiscovery(r.data.discovery);
+      if (r.data.resumed) {
+        setAnswered(r.data.itemsAnswered ?? 0);
+        inRetest.current = r.data.phase === "supported_retest";
+      } else {
+        setAnswered(0);
+        inRetest.current = false;
+      }
       if (r.data.done || !r.data.item) {
         await finish(r.data.sessionId);
       } else {
         setItem(r.data.item);
         shownAt.current = Date.now();
+        explicitPauseMs.current = 0;
+        pauseStartedAt.current = null;
         setPhase("item");
       }
     } else if (r.status === "error" && r.error?.code === "COPPA_CONSENT_REQUIRED") {
@@ -263,14 +282,38 @@ export function Baseline({
   const pick = async (choiceId: string) => {
     if (busy || !item || !sessionId) return;
     setBusy(true);
+    const committedAtMs = Date.now();
+    const foregroundExposureMs = Math.max(
+      0,
+      committedAtMs - shownAt.current - explicitPauseMs.current,
+    );
+    const supportRendered = Boolean(inRetest.current && item?.support);
+    const actualResponseMode = responseMode === "speech" ? "touch" : (responseMode ?? "touch");
     const r = await respondAdaptiveBaseline(
       learnerId,
       sessionId,
       item.servedActivityId,
       choiceId,
-      Math.max(0, Date.now() - shownAt.current),
+      foregroundExposureMs,
       inRetest.current,
       item.servedItemId,
+      {
+        supportRendered,
+        supportUsed: Boolean(supportRendered && item?.support?.hint),
+        actualResponseMode,
+        telemetry: {
+          shownAtMs: shownAt.current,
+          committedAtMs,
+          foregroundExposureMs,
+          explicitPauseMs: explicitPauseMs.current,
+          readAloudBlockedForConstruct: readAloudBlocked,
+          supportRendered,
+          supportUsed: Boolean(supportRendered && item?.support?.hint),
+          selectedResponseMode: responseMode ?? "touch",
+          actualResponseMode,
+          partnerAssisted: responseMode === "partner",
+        },
+      },
     );
     setBusy(false);
     if (r.status !== "success" || !r.data) {
@@ -286,6 +329,8 @@ export function Baseline({
     } else {
       setItem(r.data.item);
       shownAt.current = Date.now();
+      explicitPauseMs.current = 0;
+      pauseStartedAt.current = null;
       // Four-area Discovery: offer a calm break at a section boundary.
       if (r.data.offerBreak) setShowBreak(true);
     }
@@ -580,6 +625,11 @@ export function Baseline({
         </View>
         <MobileCard style={s.card}>
           <Text style={s.prompt}>{item?.prompt}</Text>
+          {inRetest.current && item?.support?.hint ? (
+            <View testID="baseline-support-scaffold" style={s.warmup}>
+              <Text style={s.warmupText}>{item.support.hint}</Text>
+            </View>
+          ) : null}
           {canReadAloud ? (
             <MobileButton label={tae("readToMe")} variant="outline" onPress={() => item?.prompt && speak(item.prompt)} testID="baseline-read-aloud" />
           ) : null}

@@ -17,7 +17,7 @@
  */
 import { eq } from "drizzle-orm";
 import { learnerAccessibilityPrefs, type GoverningProfileLookup } from "@aivo/db";
-import type { AccessProfile, CognitiveLearningProfile, ContractSupports } from "@aivo/pedagogy";
+import type { AccessProfile, CognitiveLearningProfile, ContractSupports, DomainPlacement } from "@aivo/pedagogy";
 import { resolveSessionSupports } from "./support-delivery.js";
 
 export type PlannableProfileLookup = Extract<GoverningProfileLookup, { status: "approved" | "none_on_file" }>;
@@ -33,6 +33,7 @@ export interface GovernedPlanningInputs {
     activeAccommodations: string[];
     accessProfile: Partial<AccessProfile> | null;
     cognitiveProfile: Partial<CognitiveLearningProfile> | null;
+    academicPlacements: Record<string, DomainPlacement | undefined> | null;
     profileRevision: { id: string; profileVersion: number } | null;
   };
   /** The session support plan before any task is chosen; its REQUIRED supports floor the access plan (P06). */
@@ -77,6 +78,7 @@ export function governedPlanningInputs(args: {
       activeAccommodations: [...new Set([...args.brainAccommodations, ...requiredAccommodations])],
       accessProfile: (approvedRevision?.accessProfile ?? null) as Partial<AccessProfile> | null,
       cognitiveProfile: (approvedRevision?.cognitiveProfile ?? null) as Partial<CognitiveLearningProfile> | null,
+      academicPlacements: (approvedRevision?.academicPlacements ?? null) as Record<string, DomainPlacement | undefined> | null,
       profileRevision: approvedRevision
         ? { id: approvedRevision.id, profileVersion: approvedRevision.profileVersion }
         : null,

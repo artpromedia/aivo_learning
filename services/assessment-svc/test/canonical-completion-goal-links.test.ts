@@ -64,7 +64,7 @@ test("announceCanonicalCompletion omits goalLinks entirely when the caller has n
   const { db, rows } = fakeDb();
   await announceCanonicalCompletion(db as never, baseInput).catch(() => undefined);
 
-  assert.equal(rows.length, 2); // brain-svc + comms-svc audiences
+  assert.equal(rows.length, 3); // brain-svc + comms-svc + iep-svc audiences
   for (const row of rows) {
     const payload = row.payload as Record<string, unknown>;
     assert.equal(Object.prototype.hasOwnProperty.call(payload, "goalLinks"), false);
@@ -81,9 +81,9 @@ test("announceCanonicalCompletion forwards explicit goalLinks unchanged to every
   };
   await announceCanonicalCompletion(db as never, { ...baseInput, goalLinks }).catch(() => undefined);
 
-  assert.equal(rows.length, 2);
+  assert.equal(rows.length, 3);
   const audiences = rows.map((r) => r.audience);
-  assert.deepEqual(new Set(audiences), new Set(["brain-svc", "comms-svc"]));
+  assert.deepEqual(new Set(audiences), new Set(["brain-svc", "comms-svc", "iep-svc"]));
   for (const row of rows) {
     const payload = row.payload as { goalLinks?: typeof goalLinks };
     assert.deepEqual(payload.goalLinks, goalLinks);

@@ -15,7 +15,10 @@ import { AccessibilityInfo, AppState, findNodeHandle, Modal, Platform, Pressable
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { AGENT_ACTION_STATUS_KEYS, type AgentStatusActionKind } from "@aivo/lesson-shell/client";
-import { isolateMathRuns, isRenderableTeachingSegment } from "@aivo/lesson-shell/client";
+import { interestSlugForTeachingVariant, isolateMathRuns, isRenderableTeachingSegment, type TeachingShellEventType, type TeachingWire, type TeachingVariantSource } from "@aivo/lesson-shell/client";
+import type { TeachingStudioNativeProps } from "@mobile/components/TeachingStudioNative";
+import { TeachingTelemetryProvider } from "@mobile/components/teaching/TeachingTelemetry";
+import { WorkedModelViewNative } from "@mobile/components/WorkedModelViewNative";
 import { getTeachingStudioForKind } from "@mobile/components/teaching/domains/registry";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
 // C03: the shell renders the WIRE lesson (`projectLessonForClient`) — no
@@ -31,6 +34,7 @@ import { C, FONT, GRADIENT_CTA, RADIUS, shadow } from "@mobile/theme";
 import { speak, stopSpeaking } from "@mobile/speak";
 import { speechTargetOf } from "@/lib/speech-target";
 import { ScanControlBar, ScanTarget } from "@mobile/components/SwitchScan";
+import { BridgeToolNative } from "@mobile/components/BridgeToolNative";
 import { CodeGridNative } from "@mobile/components/stage/CodeGridNative";
 import { InkCanvasNative } from "@mobile/components/stage/InkCanvasNative";
 import { RhythmPadsNative } from "@mobile/components/stage/RhythmPadsNative";
@@ -77,6 +81,10 @@ export interface StepActivityProps {
   step: Step;
   /** Teach steps: the learner's usable profile-interest slug (null = none / not read). */
   teachingInterest?: string | null;
+  /** teaching-runtime/v1: the server's picture, demonstration cursor and help history. */
+  teaching?: TeachingWire | null;
+  /** teaching-runtime/v1: record an unscored teaching event (cursor, picture, speak reveal). */
+  onTeachingEvent?: (eventType: TeachingShellEventType, stepId: string | null, payload?: Record<string, unknown>) => void;
   learnerAgeBand?: AgeBand | null;
   hideVisual?: boolean;
   lesson: Lesson;
@@ -224,6 +232,15 @@ export function StepActivity(rawProps: StepActivityProps) {
       rawProps.onAnswer(response, inputMode === "tap" ? pickMode : inputMode, opts),
   };
   const { step } = props;
+  if (step.teachingModel?.mode === "stimulus") {
+    const withoutStimulus = { ...step, teachingModel: undefined };
+    return (
+      <View style={{ gap: 12 }}>
+        <WorkedModelViewNative model={step.teachingModel} tutorColor={props.tutor.color} largeText={Boolean(props.renderProfile?.largeText)} />
+        <StepActivity {...props} step={withoutStimulus} />
+      </View>
+    );
+  }
   // Read before the switch narrows `step` to `never` in the default branch.
   const stepKind: unknown = step.kind;
   switch (step.kind) {
@@ -232,15 +249,21 @@ export function StepActivity(rawProps: StepActivityProps) {
     case "teach":
       // teaching-segment/v1 demonstration when the shared renderer supports
       // the model kind; otherwise the authored chunks (truthful fallback).
-      if (isRenderableTeachingSegment(step.teaching)) {
+      if (!step.teachingModel && isRenderableTeachingSegment(step.teaching)) {
         const Studio = getTeachingStudioForKind(step.teaching.model.kind);
         if (!Studio) return <TeachCard {...props} />;
         return (
-          <Studio
+          <ServerTeachingStudio
+            Studio={Studio}
+            stepId={step.id}
+            segmentId={step.teaching.segmentId}
+            teaching={props.teaching ?? null}
+            onTeachingEvent={props.onTeachingEvent}
             segment={step.teaching}
             tutorName={props.tutor.name}
             tutorColor={props.tutor.color}
             interestSlug={props.teachingInterest ?? null}
+            allowPictureChange={!Boolean(props.lesson.teaching?.realization)}
             large={Boolean(props.renderProfile?.largeText)}
             awaitingNext={props.awaitingNext}
             cursorKey={props.sessionId ? `${props.sessionId}:${step.id}` : null}
@@ -483,9 +506,59 @@ function WelcomeCard({ lesson, renderProfile, awaitingNext, onAnswer, onNext, on
   );
 }
 
+/**
+ * teaching-runtime/v1 (native): feeds the server's picture (its pick or the
+ * learner's saved choice) and demonstration cursor into a teaching studio,
+ * and reports the learner's moves back as unscored teaching events, so
+ * another device continues where they were. Studios that ignore the cursor
+ * props simply are not synced.
+ */
+function ServerTeachingStudio({
+  Studio,
+  stepId,
+  segmentId,
+  teaching,
+  onTeachingEvent,
+  interestSlug,
+  ...rest
+}: TeachingStudioNativeProps & {
+  Studio: React.ComponentType<TeachingStudioNativeProps>;
+  stepId: string;
+  segmentId: string;
+  teaching: TeachingWire | null;
+  onTeachingEvent?: StepActivityProps["onTeachingEvent"];
+}) {
+  const serverPicture = teaching?.teachingVariant ?? null;
+  const serverCursor = teaching?.teachingCursor?.stepId === stepId ? teaching.teachingCursor : null;
+  const lastVariant = React.useRef<string | undefined>(serverCursor?.variant ?? serverPicture?.variantId);
+  const onCursorChange = React.useCallback(
+    (c: { stage: string; beat: number; variant?: string }) => {
+      if (!onTeachingEvent) return;
+      onTeachingEvent("teaching_cursor", stepId, { segmentId, stage: c.stage, beat: c.beat, ...(c.variant ? { variant: c.variant } : {}) });
+      if (c.variant && lastVariant.current && c.variant !== lastVariant.current) {
+        onTeachingEvent("teaching_variant_chosen", stepId, { segmentId, variantId: c.variant });
+      }
+      if (c.variant) lastVariant.current = c.variant;
+    },
+    [onTeachingEvent, segmentId, stepId],
+  );
+  return (
+    <TeachingTelemetryProvider stepId={stepId} onTeachingEvent={onTeachingEvent}>
+      <Studio
+        {...rest}
+        interestSlug={serverPicture ? interestSlugForTeachingVariant(serverPicture.variantId) : interestSlug}
+        teachingVariantSource={serverPicture?.source}
+        initialCursor={serverCursor ? { stage: serverCursor.stage, beat: serverCursor.beat, variant: serverCursor.variant ?? (serverPicture?.source === "learner_choice" ? serverPicture.variantId : null) } : null}
+        onCursorChange={onCursorChange}
+      />
+    </TeachingTelemetryProvider>
+  );
+}
+
 function TeachCard(props: StepActivityProps) {
-  const { step, renderProfile, awaitingNext, onAnswer } = props;
+  const { step, renderProfile, awaitingNext, onAnswer, tutor } = props;
   const t = useTranslations("learner.lesson");
+  const tTeachingRuntime = useTranslations("teachingRuntime");
   const chunks = step.chunks ?? [];
   const paged = Boolean(renderProfile?.chunking) && chunks.length > 1;
   const [page, setPage] = React.useState(0);
@@ -500,7 +573,9 @@ function TeachCard(props: StepActivityProps) {
   return (
     <View style={s.card}>
       {step.title ? <Text style={s.cardTitle}>{step.title}</Text> : null}
+      {props.lesson.teaching?.realization ? <Text testID="teaching-picture-chosen" style={s.smallStep}>{tTeachingRuntime("pictureChosenForYou")}</Text> : null}
       {prompt ? <Text style={[s.bodyLine, large && s.largeText]}>{prompt}</Text> : null}
+      {step.teachingModel?.mode === "demonstration" ? <WorkedModelViewNative model={step.teachingModel} tutorColor={tutor.color} largeText={large} /> : null}
       {paged ? (
         <>
           <Text style={s.smallStep}>{t("smallStep", { current: page + 1, total: chunks.length })}</Text>
@@ -515,6 +590,8 @@ function TeachCard(props: StepActivityProps) {
           <View style={s.chipRow}>{step.vocab.map((w) => <View key={w} style={s.vocabChip}><Text style={s.vocabChipText}>{w}</Text></View>)}</View>
         </View>
       ) : null}
+      {/* Cross-domain bridge try-it (unscored): shown once the model is read. */}
+      {step.bridgeTool && isLast ? <BridgeToolNative tool={step.bridgeTool} tutor={tutor} largeText={large} /> : null}
       <ScanTarget onActivate={advance} label={isLast ? t("gotItNext") : t("next")} enabled={!awaitingNext} radius={RADIUS.md}>
         <Pressable
           onPress={advance}
@@ -927,11 +1004,17 @@ function SpeakCard(props: StepActivityProps) {
     if (!typedFlagged.current) { typedFlagged.current = true; onVoiceUnsupported(); }
     void onAnswer({ text: v }, "type");
   };
+  // teaching-runtime/v1: choosing a CHECK step's example (once) is recorded,
+  // so the server credits the answer as modelled practice, never independent.
+  const revealModel = (via: "hear_it" | "show_example") => {
+    if (step.isCheck && !modelShown) props.onTeachingEvent?.("speak_model_revealed", step.id, { via });
+    setModelShown(true);
+  };
   const hearIt = () => {
     if (awaitingNext) return;
     const target = speechTargetOf(step, speechTargetLanguage);
     modelSpeechStartedRef.current = true;
-    setModelShown(true);
+    revealModel("hear_it");
     speak(hearLine, target ? { lang: target.lang } : undefined);
   };
   const attest = () => { if (!awaitingNext) void onAnswer({ saidAloud: true }, "tap"); };
@@ -970,7 +1053,7 @@ function SpeakCard(props: StepActivityProps) {
       </ScanTarget>
       {step.micSeed && !modelHidden ? <Text style={s.ccLine} testID="speak-model-caption">{t("ccLine", { text: step.micSeed })}</Text> : null}
       {step.micSeed && modelHidden ? (
-        <Pressable onPress={() => setModelShown(true)} accessibilityRole="button" testID="speak-show-example">
+        <Pressable onPress={() => revealModel("show_example")} accessibilityRole="button" testID="speak-show-example">
           <Text style={s.ccLine}>{t("speakShowExample")}</Text>
         </Pressable>
       ) : null}

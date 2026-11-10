@@ -1,4 +1,5 @@
 import { isScoredKind, type Lesson, type Step } from "./types.js";
+import { formatMathExpression } from "./teaching-math-format.js";
 import {
   arrayAnswer,
   angleCombinedMeasure,
@@ -416,7 +417,7 @@ function generateMathScene(spec: Exclude<TeachingSpec, { kind: "fraction_area" }
       { label: `${a3} from the left only`, state: s(a3, b3, a3, 0) },
       { label: `${b3} from both sides`, state: s(a3, b3, b3, b3) },
     ];
-    const equation = (left: number, right: number) => `${xCount === 1 ? "x" : `${xCount}x`}${left ? ` + ${left}` : ""} = ${right}`;
+    const equation = (left: number, right: number) => `${formatMathExpression([{ coefficient: xCount, variable: "x" }, { coefficient: left }])} = ${right}`;
     model = {
       kind: spec.kind, construct: "balance_equation",
       beats: [
@@ -999,9 +1000,21 @@ export function deriveTeachingSpec(lesson: Lesson): TeachingSpec | null {
 }
 
 export function attachTeachingSegments(lesson: Lesson, ctx: TeachingAttachContext): Lesson {
+  // teaching-program/v1 owns its complete lesson-level demonstration.
+  if (lesson.teaching) return lesson;
   if (ctx.tutorSlug === "nova") registerNovaTeachingAttach(attachNovaTeachingSegments);
   const domain = TEACHING_DOMAIN_REGISTRY[ctx.tutorSlug];
-  return domain?.attach?.(lesson, ctx) ?? lesson;
+  const modelSteps = new Map(lesson.steps.filter((step) => step.teachingModel).map((step) => [step.id, step]));
+  const attachable = modelSteps.size
+    ? { ...lesson, steps: lesson.steps.filter((step) => !step.teachingModel) }
+    : lesson;
+  const attached = domain?.attach?.(attachable, ctx) ?? attachable;
+  if (!modelSteps.size) return attached;
+  const originalIds = new Set(lesson.steps.map((step) => step.id));
+  const attachedById = new Map(attached.steps.map((step) => [step.id, step]));
+  const steps = lesson.steps.map((step) => modelSteps.get(step.id) ?? attachedById.get(step.id) ?? step);
+  steps.push(...attached.steps.filter((step) => !originalIds.has(step.id)));
+  return { ...attached, steps };
 }
 
 export function attachNovaTeachingSegments(lesson: Lesson, ctx: TeachingAttachContext): Lesson {
@@ -1010,6 +1023,7 @@ export function attachNovaTeachingSegments(lesson: Lesson, ctx: TeachingAttachCo
     s.stage === "learn" &&
     s.kind === "teach" &&
     !s.teaching &&
+    !s.teachingModel &&
     !s.id.includes("~reteach") &&
     !/~a\d+(?:-|$)/.test(s.id),
   );

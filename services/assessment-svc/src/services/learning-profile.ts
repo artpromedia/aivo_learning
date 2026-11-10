@@ -68,7 +68,7 @@ export interface DerivedProfile {
   erasureRate: number;
   abandonmentRate: number;
   fineMotorDragConcern: boolean;
-  selfCorrectionSignal: "low" | "moderate" | "high";
+  selfCorrectionSignal: "low" | "moderate" | "high" | "insufficient_evidence";
   preferredInteractionModes: string[];
   supportNeeds: string[];
 }

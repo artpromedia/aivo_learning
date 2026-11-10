@@ -7,7 +7,7 @@
  * by the caller and stored with `narrativeProvenance: "team"` — there is no
  * server-side pathway to stamp `"ai_summary"` in this wave.
  */
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, gte, isNull, lte } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import {
   spedGoalObservations,
@@ -16,10 +16,12 @@ import {
   spedMeasurementPlans,
   spedProgressReports,
   spedProgressSnapshots,
+  spedServiceDeliveries,
+  spedServicePrescriptions,
   type Database,
 } from "@aivo/db";
 import type { IepGoalMeasurementPlan, IepGoalObservation } from "@aivo/iep-contracts";
-import { computeGoalProgress } from "../domain/progress/compute.js";
+import { computeGoalProgress, type ProgressComputation } from "../domain/progress/compute.js";
 import { authenticate, supportReasonFrom } from "../lib/auth.js";
 import { requireStaffOnLearner } from "../lib/authz.js";
 import { authorizeIepAction } from "../lib/iep-actions.js";
@@ -60,6 +62,66 @@ function toContractObservation(row: typeof spedGoalObservations.$inferSelect): I
   };
 }
 
+function sortedIds(value: unknown): string[] {
+  return Array.isArray(value) ? [...(value as string[])].sort() : [];
+}
+
+/**
+ * IEP-05: Canonical snapshot reuse predicate.
+ * Reuses a prior snapshot ONLY when its measurement plan + version AND every
+ * authoritative computed output and provenance set (included/excluded
+ * observation IDs, currentLevel values, trend, expectedValueNow, status,
+ * observationCount, and freshness watermark) match the fresh computation.
+ * A corrected observation at the same timestamp with the same count/status
+ * changes `includedObservationIds`, `excludedObservationIds`, and
+ * `currentLevel`, so stale snapshots are never reused.
+ */
+export function isSnapshotReusable(
+  priorSnapshot: typeof spedProgressSnapshots.$inferSelect | undefined,
+  measurementPlanId: string,
+  planVersion: number,
+  computation: ProgressComputation,
+  expectedAsOfIso: string,
+): boolean {
+  if (!priorSnapshot) return false;
+  const expectedFreshMs = Date.parse(computation.dataFreshAsOf ?? expectedAsOfIso);
+  const priorFreshMs = priorSnapshot.dataFreshAsOf?.getTime() ?? NaN;
+  if (
+    priorSnapshot.measurementPlanId !== measurementPlanId ||
+    priorSnapshot.measurementPlanVersion !== planVersion ||
+    priorSnapshot.status !== computation.status ||
+    priorSnapshot.observationCount !== computation.observationCount ||
+    !Number.isFinite(expectedFreshMs) ||
+    priorFreshMs !== expectedFreshMs
+  ) {
+    return false;
+  }
+  const priorIncluded = sortedIds(priorSnapshot.includedObservationIds);
+  const nextIncluded = sortedIds(computation.includedObservationIds);
+  if (
+    priorIncluded.length !== nextIncluded.length ||
+    priorIncluded.some((id, i) => id !== nextIncluded[i])
+  ) {
+    return false;
+  }
+  const priorExcluded = sortedIds(priorSnapshot.excludedObservationIds);
+  const nextExcluded = sortedIds(computation.excludedObservationIds);
+  if (
+    priorExcluded.length !== nextExcluded.length ||
+    priorExcluded.some((id, i) => id !== nextExcluded[i])
+  ) {
+    return false;
+  }
+  if (
+    contentHashOf(priorSnapshot.currentLevel ?? {}) !== contentHashOf(computation.currentLevel ?? {}) ||
+    contentHashOf(priorSnapshot.trend ?? {}) !== contentHashOf(computation.trend ?? {}) ||
+    (priorSnapshot.expectedValueNow ?? null) !== (computation.expectedValueNow ?? null)
+  ) {
+    return false;
+  }
+  return true;
+}
+
 export function registerProgressRoutes(app: FastifyInstance, db: Database): void {
   app.get(
     "/api/iep/goals/:goalId/progress",
@@ -85,6 +147,9 @@ export function registerProgressRoutes(app: FastifyInstance, db: Database): void
 
       const observationRows = await db.select().from(spedGoalObservations).where(eq(spedGoalObservations.goalId, goalId));
       const asOfIso = asOf ?? new Date().toISOString();
+      if (Number.isNaN(Date.parse(asOfIso))) {
+        return reply.status(400).send({ error: "Invalid asOf timestamp.", code: "invalid_as_of" });
+      }
 
       const [priorSnapshot] = await db
         .select()
@@ -100,57 +165,48 @@ export function registerProgressRoutes(app: FastifyInstance, db: Database): void
         previouslyMastered: priorSnapshot?.status === "mastered" || priorSnapshot?.status === "maintaining",
       });
 
-      // Cheap idempotency heuristic (no dedicated "inputs hash" column on
-      // sped_progress_snapshots): reuse the latest snapshot when its stored
-      // outputs already match what a fresh computation just produced for
-      // this exact measurement-plan version — a real input change always
-      // changes at least one of these fields.
-      const reusable =
-        priorSnapshot &&
-        priorSnapshot.measurementPlanId === goal.measurementPlanId &&
-        priorSnapshot.measurementPlanVersion === planRow.planVersion &&
-        priorSnapshot.status === computation.status &&
-        priorSnapshot.observationCount === computation.observationCount &&
-        (priorSnapshot.dataFreshAsOf?.toISOString() ?? null) === (computation.dataFreshAsOf ?? null);
-
-      if (reusable) {
+      if (isSnapshotReusable(priorSnapshot, goal.measurementPlanId, planRow.planVersion, computation, asOfIso)) {
         return reply.send(priorSnapshot);
       }
 
-      const [snapshot] = await db
-        .insert(spedProgressSnapshots)
-        .values({
-          tenantId: goal.tenantId,
-          districtId: goal.districtId,
-          schoolId: goal.schoolId,
-          learnerId: goal.learnerId,
-          planId: goal.planId,
-          versionId: goal.versionId,
-          goalId,
-          measurementPlanId: goal.measurementPlanId,
-          measurementPlanVersion: planRow.planVersion,
-          computedAt: new Date(),
-          status: computation.status,
-          currentLevel: computation.currentLevel,
-          trend: computation.trend,
-          expectedValueNow: computation.expectedValueNow,
-          sufficiency: computation.sufficiency,
-          observationCount: computation.observationCount,
-          includedObservationIds: computation.includedObservationIds,
-          excludedObservationIds: computation.excludedObservationIds,
-          dataFreshAsOf: computation.dataFreshAsOf ? new Date(computation.dataFreshAsOf) : new Date(asOfIso),
-          decisionTrace: computation.decisionTrace,
-          createdBy: claims.sub,
-          source: "system",
-        })
-        .returning();
+      // IEP-07: Persist snapshot and enqueue IEP_GOAL_PROGRESS_COMPUTED inside ONE transaction.
+      const snapshot = await db.transaction(async (tx) => {
+        const [inserted] = await tx
+          .insert(spedProgressSnapshots)
+          .values({
+            tenantId: goal.tenantId,
+            districtId: goal.districtId,
+            schoolId: goal.schoolId,
+            learnerId: goal.learnerId,
+            planId: goal.planId,
+            versionId: goal.versionId,
+            goalId,
+            measurementPlanId: goal.measurementPlanId!,
+            measurementPlanVersion: planRow.planVersion,
+            computedAt: new Date(),
+            status: computation.status,
+            currentLevel: computation.currentLevel,
+            trend: computation.trend,
+            expectedValueNow: computation.expectedValueNow,
+            sufficiency: computation.sufficiency,
+            observationCount: computation.observationCount,
+            includedObservationIds: computation.includedObservationIds,
+            excludedObservationIds: computation.excludedObservationIds,
+            dataFreshAsOf: computation.dataFreshAsOf ? new Date(computation.dataFreshAsOf) : new Date(asOfIso),
+            decisionTrace: computation.decisionTrace,
+            createdBy: claims.sub,
+            source: "system",
+          })
+          .returning();
 
-      await enqueueOutboxEvent(db, {
-        eventType: EVENTS.IEP_GOAL_PROGRESS_COMPUTED,
-        tenantId: goal.tenantId,
-        learnerId: goal.learnerId,
-        correlationId: req.id,
-        payload: { goalId, snapshotId: snapshot!.id, status: computation.status },
+        await enqueueOutboxEvent(tx, {
+          eventType: EVENTS.IEP_GOAL_PROGRESS_COMPUTED,
+          tenantId: goal.tenantId,
+          learnerId: goal.learnerId,
+          correlationId: req.id,
+          payload: { goalId, snapshotId: inserted!.id, status: computation.status },
+        });
+        return inserted!;
       });
 
       return reply.send(snapshot);
@@ -178,23 +234,122 @@ export function registerProgressRoutes(app: FastifyInstance, db: Database): void
       const access = await authorizeIepAction(req, reply, db, "progress.draft", { learnerId: plan.learnerId, planId: plan.id });
       if (!access) return;
 
+      const periodEndIso = `${body.reportingPeriod.end}T23:59:59.999Z`;
+      const periodStartDate = new Date(`${body.reportingPeriod.start}T00:00:00.000Z`);
+      const periodEndDate = new Date(periodEndIso);
+
       const goalEntries: Record<string, unknown>[] = [];
       for (const g of body.goals) {
-        // A caller-supplied goalId resolves ONLY within this plan's own
-        // tenant+plan scope — a foreign goal (even one with snapshots) gets
-        // the byte-identical missing_snapshot response as an unknown id.
-        const [snapshot] = await db
+        // IEP-06 + F04: A caller-supplied goalId resolves ONLY within this plan's
+        // own tenant + plan + activeVersionId scope — foreign, unknown, or
+        // superseded-version goals all receive the byte-identical missing_snapshot
+        // response (no cross-tenant or cross-version leakage).
+        const [goalRow] = await db
+          .select()
+          .from(spedGoals)
+          .where(
+            and(
+              eq(spedGoals.id, g.goalId),
+              eq(spedGoals.tenantId, plan.tenantId),
+              eq(spedGoals.planId, plan.id),
+              eq(spedGoals.versionId, plan.activeVersionId),
+            ),
+          )
+          .limit(1);
+        if (!goalRow) {
+          return reply.status(400).send({
+            error: `No progress snapshot for goal ${g.goalId} — GET its progress first.`,
+            code: "missing_snapshot",
+          });
+        }
+
+        let [snapshot] = await db
           .select()
           .from(spedProgressSnapshots)
-          .where(and(eq(spedProgressSnapshots.goalId, g.goalId), eq(spedProgressSnapshots.tenantId, plan.tenantId), eq(spedProgressSnapshots.planId, plan.id)))
+          .where(
+            and(
+              eq(spedProgressSnapshots.goalId, g.goalId),
+              eq(spedProgressSnapshots.tenantId, plan.tenantId),
+              eq(spedProgressSnapshots.planId, plan.id),
+              eq(spedProgressSnapshots.versionId, plan.activeVersionId),
+            ),
+          )
           .orderBy(desc(spedProgressSnapshots.computedAt))
           .limit(1);
+
+        // IEP-06: When the goal has an approved measurement plan AND observations
+        // exist in sped_goal_observations, ensure the report binds a snapshot
+        // computed through `reportingPeriod.end` (never contaminated by post-period
+        // observations or stale after in-period corrections).
+        if (goalRow.measurementPlanId) {
+          const [planRow] = await db
+            .select()
+            .from(spedMeasurementPlans)
+            .where(eq(spedMeasurementPlans.id, goalRow.measurementPlanId));
+          const observationRows = planRow
+            ? await db.select().from(spedGoalObservations).where(eq(spedGoalObservations.goalId, g.goalId))
+            : [];
+          if (planRow && observationRows.length > 0) {
+            const periodComputation = computeGoalProgress({
+              plan: toContractPlan(planRow),
+              observations: observationRows.map(toContractObservation),
+              asOf: periodEndIso,
+              previouslyMastered: snapshot?.status === "mastered" || snapshot?.status === "maintaining",
+            });
+            if (!isSnapshotReusable(snapshot, goalRow.measurementPlanId, planRow.planVersion, periodComputation, periodEndIso)) {
+              snapshot = await db.transaction(async (tx) => {
+                const [inserted] = await tx
+                  .insert(spedProgressSnapshots)
+                  .values({
+                    tenantId: goalRow.tenantId,
+                    districtId: goalRow.districtId,
+                    schoolId: goalRow.schoolId,
+                    learnerId: goalRow.learnerId,
+                    planId: goalRow.planId,
+                    versionId: goalRow.versionId,
+                    goalId: g.goalId,
+                    measurementPlanId: goalRow.measurementPlanId!,
+                    measurementPlanVersion: planRow.planVersion,
+                    computedAt: new Date(),
+                    status: periodComputation.status,
+                    currentLevel: periodComputation.currentLevel,
+                    trend: periodComputation.trend,
+                    expectedValueNow: periodComputation.expectedValueNow,
+                    sufficiency: periodComputation.sufficiency,
+                    observationCount: periodComputation.observationCount,
+                    includedObservationIds: periodComputation.includedObservationIds,
+                    excludedObservationIds: periodComputation.excludedObservationIds,
+                    dataFreshAsOf: periodComputation.dataFreshAsOf
+                      ? new Date(periodComputation.dataFreshAsOf)
+                      : periodEndDate,
+                    decisionTrace: periodComputation.decisionTrace,
+                    createdBy: claims.sub,
+                    source: "system",
+                  })
+                  .returning();
+                await enqueueOutboxEvent(tx, {
+                  eventType: EVENTS.IEP_GOAL_PROGRESS_COMPUTED,
+                  tenantId: goalRow.tenantId,
+                  learnerId: goalRow.learnerId,
+                  correlationId: req.id,
+                  payload: { goalId: g.goalId, snapshotId: inserted!.id, status: periodComputation.status },
+                });
+                return inserted!;
+              });
+            }
+          }
+        }
+
         if (!snapshot) {
           return reply.status(400).send({
             error: `No progress snapshot for goal ${g.goalId} — GET its progress first.`,
             code: "missing_snapshot",
           });
         }
+
+        const includedIds = Array.isArray(snapshot.includedObservationIds)
+          ? (snapshot.includedObservationIds as string[])
+          : [];
         goalEntries.push({
           goalId: g.goalId,
           measurementPlanId: snapshot.measurementPlanId,
@@ -203,14 +358,57 @@ export function registerProgressRoutes(app: FastifyInstance, db: Database): void
           status: snapshot.status,
           narrative: g.narrative,
           narrativeProvenance: "team",
-          evidence: [],
+          evidence: includedIds.map((obsId) => ({ evidenceId: obsId, kind: "goal_observation" })),
         });
       }
 
-      // Service-delivery fidelity context is out of wave-1 route scope
-      // (sped_service_deliveries has no write route yet) — an empty array
-      // is honest ("no fidelity data collected"), never a fabricated figure.
-      const serviceFidelityContext: unknown[] = [];
+      // IEP-06: Derive real period-scoped service-delivery fidelity context
+      // from sped_service_prescriptions (active version) + sped_service_deliveries.
+      const prescriptions = await db
+        .select()
+        .from(spedServicePrescriptions)
+        .where(
+          and(
+            eq(spedServicePrescriptions.tenantId, plan.tenantId),
+            eq(spedServicePrescriptions.planId, plan.id),
+            eq(spedServicePrescriptions.versionId, plan.activeVersionId),
+          ),
+        );
+      const deliveries =
+        prescriptions.length > 0 && !Number.isNaN(periodStartDate.getTime()) && !Number.isNaN(periodEndDate.getTime())
+          ? await db
+              .select()
+              .from(spedServiceDeliveries)
+              .where(
+                and(
+                  eq(spedServiceDeliveries.tenantId, plan.tenantId),
+                  eq(spedServiceDeliveries.planId, plan.id),
+                  eq(spedServiceDeliveries.versionId, plan.activeVersionId),
+                  gte(spedServiceDeliveries.scheduledFor, periodStartDate),
+                  lte(spedServiceDeliveries.scheduledFor, periodEndDate),
+                ),
+              )
+          : [];
+      const serviceFidelityContext: Record<string, unknown>[] = [];
+      for (const rx of prescriptions) {
+        const rxDeliveries = deliveries.filter((d) => d.servicePrescriptionId === rx.id);
+        if (rxDeliveries.length === 0) continue;
+        serviceFidelityContext.push({
+          servicePrescriptionId: rx.id,
+          serviceType: rx.serviceType,
+          category: rx.category,
+          prescribedFrequencyCount: rx.frequencyCount,
+          prescribedFrequencyPeriod: rx.frequencyPeriod,
+          prescribedSessionMinutes: rx.sessionMinutes,
+          recordedSessions: rxDeliveries.length,
+          deliveredSessions: rxDeliveries.filter((d) => d.outcome === "delivered").length,
+          partialSessions: rxDeliveries.filter((d) => d.outcome === "partial").length,
+          missedSessions: rxDeliveries.filter((d) => String(d.outcome).startsWith("missed_")).length,
+          makeupRequiredCount: rxDeliveries.filter((d) => d.makeupRequired).length,
+          deliveredMinutes: rxDeliveries.reduce((sum, d) => sum + (d.deliveredMinutes ?? 0), 0),
+        });
+      }
+
       const contentHash = contentHashOf({ goals: goalEntries, reportingPeriod: body.reportingPeriod, serviceFidelityContext });
 
       const [report] = await db
@@ -297,6 +495,8 @@ export function registerProgressRoutes(app: FastifyInstance, db: Database): void
       const claims = req.auth!;
       const { id } = req.params as { id: string };
       const body = (req.body as { deliveryMethod?: string }) ?? {};
+      const idempotencyHeader = req.headers["x-idempotency-key"];
+      const idempotencyKey = Array.isArray(idempotencyHeader) ? idempotencyHeader[0] : idempotencyHeader;
 
       const [report] = await db
         .select()
@@ -306,29 +506,63 @@ export function registerProgressRoutes(app: FastifyInstance, db: Database): void
 
       const access = await authorizeIepAction(req, reply, db, "progress.release", { learnerId: report.learnerId, planId: report.planId });
       if (!access) return;
+
+      // IEP-07: Idempotent retry when caller supplies an explicit x-idempotency-key
+      // and the report was already released by the same actor with the same deliveryMethod;
+      // otherwise return 409 already_released, and use atomic CAS + transaction so
+      // concurrent requests never emit duplicate release events or lose the outbox row.
       if (report.releasedAt) {
+        if (
+          idempotencyKey &&
+          report.releasedBy === claims.sub &&
+          (report.deliveryMethod ?? null) === (body.deliveryMethod ?? null)
+        ) {
+          return reply.send(report);
+        }
         return reply.status(409).send({ error: "Progress report already released.", code: "already_released" });
       }
 
-      const [updated] = await db
-        .update(spedProgressReports)
-        .set({
-          releasedBy: claims.sub,
-          releasedAt: new Date(),
-          deliveryMethod: body.deliveryMethod,
-          updatedBy: claims.sub,
-          updatedAt: new Date(),
-        })
-        .where(eq(spedProgressReports.id, id))
-        .returning();
+      const updated = await db.transaction(async (tx) => {
+        const now = new Date();
+        const [casRow] = await tx
+          .update(spedProgressReports)
+          .set({
+            releasedBy: claims.sub,
+            releasedAt: now,
+            deliveryMethod: body.deliveryMethod,
+            updatedBy: claims.sub,
+            updatedAt: now,
+          })
+          .where(and(eq(spedProgressReports.id, id), isNull(spedProgressReports.releasedAt)))
+          .returning();
+        if (!casRow) return null;
 
-      await enqueueOutboxEvent(db, {
-        eventType: EVENTS.IEP_PROGRESS_REPORT_RELEASED,
-        tenantId: report.tenantId,
-        learnerId: report.learnerId,
-        correlationId: req.id,
-        payload: { progressReportId: id, planId: report.planId, releasedBy: claims.sub },
+        await enqueueOutboxEvent(tx, {
+          eventType: EVENTS.IEP_PROGRESS_REPORT_RELEASED,
+          tenantId: report.tenantId,
+          learnerId: report.learnerId,
+          correlationId: req.id,
+          payload: { progressReportId: id, planId: report.planId, releasedBy: claims.sub },
+        });
+        return casRow;
       });
+
+      if (!updated) {
+        const [latest] = await db
+          .select()
+          .from(spedProgressReports)
+          .where(and(eq(spedProgressReports.id, id), eq(spedProgressReports.tenantId, claims.tenantId ?? "")));
+        if (
+          idempotencyKey &&
+          latest?.releasedAt &&
+          latest.releasedBy === claims.sub &&
+          (latest.deliveryMethod ?? null) === (body.deliveryMethod ?? null)
+        ) {
+          return reply.send(latest);
+        }
+        return reply.status(409).send({ error: "Progress report already released.", code: "already_released" });
+      }
+
       await emitIepAudit({
         db,
         request: req,

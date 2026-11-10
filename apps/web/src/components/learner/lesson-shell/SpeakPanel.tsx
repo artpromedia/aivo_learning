@@ -45,6 +45,12 @@ export interface SpeakPanelProps {
   onVoiceUnsupported: () => void;
   /** Play the modelled line (TTS of the target utterance), model first, always. */
   onHearModel?: () => void;
+  /**
+   * teaching-runtime/v1: the learner chose to see/hear a CHECK step's
+   * example (once). The server then records the answer as modelled practice,
+   * never independent evidence.
+   */
+  onModelRevealed?: (via: "hear_it" | "show_example") => void;
 }
 
 /**
@@ -100,11 +106,16 @@ export function SpeakPanel({
   onAnswer,
   onVoiceUnsupported,
   onHearModel,
+  onModelRevealed,
 }: SpeakPanelProps) {
   const locale = useLocale();
   const t = useTranslations("learner.lesson");
   const [modelShown, setModelShown] = React.useState(false);
   const modelHidden = !!step.isCheck && !modelShown;
+  const revealModel = (via: "hear_it" | "show_example") => {
+    if (step.isCheck && !modelShown) onModelRevealed?.(via);
+    setModelShown(true);
+  };
   const [typed, setTyped] = React.useState("");
   const [heard, setHeard] = React.useState<string | null>(null);
   const [dictated, setDictated] = React.useState(false);
@@ -248,7 +259,7 @@ export function SpeakPanel({
             <button
               type="button"
               onClick={() => {
-                setModelShown(true);
+                revealModel("hear_it");
                 onHearModel();
               }}
               className={cn(
@@ -269,7 +280,7 @@ export function SpeakPanel({
           ) : (
             <button
               type="button"
-              onClick={() => setModelShown(true)}
+              onClick={() => revealModel("show_example")}
               data-testid="speak-show-example"
               className={cn("min-h-[44px] rounded-pill px-4 text-xs font-extrabold underline", FOCUS_RING)}
               style={{ color: INK_SOFT, ...ringStyle(tutor.color) }}

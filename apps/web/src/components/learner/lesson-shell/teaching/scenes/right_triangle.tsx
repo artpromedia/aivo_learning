@@ -1,3 +1,6 @@
-import * as React from "react";
+import { SceneGeometryView } from "./SceneGeometryView";
 import type { BatchTwoSceneProps } from "./sceneTypes";
-export function RightTriangleScene({state:raw,mini=false}:BatchTwoSceneProps){const s=raw as Record<string,unknown>,a=Number(s.a??3),b=Number(s.b??4);return <svg viewBox="0 0 320 180" role="img" aria-label={`Right triangle, legs ${a} and ${b}, angle theta`} data-testid="right-triangle-scene" className="h-auto w-full"><polygon points="72,142 238,142 238,52" fill="#dbeafe" stroke="#2563eb" strokeWidth="3"/><path d="M220 142v-18h18" fill="none" stroke="#111827" strokeWidth="2" data-testid="right-angle-mark"/><path d="M214 142 A24 24 0 0 0 220 124" fill="none" stroke="#7c3aed" strokeWidth="2"/><text x="96" y="134" fontSize="14">a={a}</text><text x="244" y="100" fontSize="14">b={b}</text><text x="145" y="88" transform="rotate(-28 145 88)" fontSize="14">c</text>{s.focus==="pythagorean"&&<><rect x="42" y="104" width="48" height="48" fill="#c4b5fd66" stroke="#7c3aed" data-testid="side-square"/><rect x="238" y="36" width="74" height="74" fill="#fef3c7" stroke="#d97706" data-testid="side-square"/><rect x="72" y="38" width="48" height="48" fill="#bbf7d0" stroke="#15803d" data-testid="side-square"/></>}<text x="215" y="132" fontSize={mini?10:12}>θ</text></svg>}
+
+export function RightTriangleScene(props: BatchTwoSceneProps) {
+  return <SceneGeometryView kind="right_triangle" {...props} />;
+}

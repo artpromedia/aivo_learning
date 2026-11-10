@@ -97,13 +97,22 @@ export function flattenAnswers(answers: Record<string, unknown>): {
   return { flat, evidenceContext };
 }
 
-/** The web instrument offers finer-grained options than the parent endpoint enums. */
+/** Preserve full-fidelity device interaction and response method values end-to-end (AA-01). */
 const DEVICE_CANONICAL: Record<string, string> = {
-  with_prompts: "guided",
-  hand_over_hand: "partner_assisted",
+  with_prompts: "with_prompts",
+  hand_over_hand: "hand_over_hand",
 };
 const RESPONSE_CANONICAL: Record<string, string> = {
-  eye_gaze: "touch_select",
+  eye_gaze: "eye_gaze",
+};
+const DEVICE_SUPPORT_LEVEL: Record<string, string> = {
+  independent: "independent",
+  with_prompts: "with_prompts",
+  guided: "guided",
+  switch_access: "switch_access",
+  eye_gaze: "eye_gaze",
+  partner_assisted: "partner_assisted",
+  hand_over_hand: "hand_over_hand",
 };
 
 /**
@@ -200,6 +209,7 @@ export function buildCanonicalSubmission(input: CanonicalDeliveryInput):
   const rawResponse = accessField(input.answers, "responseMethod.method");
   const deviceInteraction = rawDevice ? (DEVICE_CANONICAL[rawDevice] ?? rawDevice) : undefined;
   const responseMethod = rawResponse ? (RESPONSE_CANONICAL[rawResponse] ?? rawResponse) : undefined;
+  const supportLevel = rawDevice ? (DEVICE_SUPPORT_LEVEL[rawDevice] ?? rawDevice) : undefined;
   if (!communicationMode || !deviceInteraction || !responseMethod) {
     return { incomplete: "missing_access_profile_fields" };
   }
@@ -207,9 +217,14 @@ export function buildCanonicalSubmission(input: CanonicalDeliveryInput):
     path: "/api/assessments/parent",
     body: {
       ...common,
+      additionalResponses: {
+        ...common.additionalResponses,
+        ...(supportLevel ? { supportLevel } : {}),
+      },
       communicationMode,
       deviceInteraction,
       responseMethod,
+      supportLevel,
       diagnoses: arr(input.answers, "diagnoses.list") ?? [],
       submitterRelationship: input.respondentRelationship ?? input.respondentRole,
     },

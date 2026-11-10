@@ -1,4 +1,6 @@
-import * as React from "react";
-import { G, Line, Polygon, Text } from "react-native-svg";
+import { SceneGeometryNative } from "./SceneGeometryNative";
 import type { BatchTwoNativeSceneProps } from "./types";
-export function TransformationSceneNative({state:raw,mini=false}:BatchTwoNativeSceneProps){const s=raw as Record<string,unknown>,p=(Array.isArray(s.points)?s.points:[]) as number[][],q=(Array.isArray(s.imagePoints)?s.imagePoints:[]) as number[][],xy=(v:number[])=>`${160+(v[0]??0)*24},${90-(v[1]??0)*22}`,detail=s.op==="dilate"?`center O · scale ${String(s.scale??1)}`:s.op==="reflect"?`reflection line ${String(s.axis??"x")}`:s.op==="rotate"?`center O · turn ${String(s.degree??1)}`:`translation ⟨${String(s.b??0)}, ${String(s.c??0)}⟩`;return <G testID="transformation-scene"><Line x1="20" y1="90" x2="300" y2="90" stroke="#94A3B8"/><Line x1="160" y1="20" x2="160" y2="160" stroke="#94A3B8"/>{p.length>2&&<Polygon points={p.map(xy).join(" ")} fill="#93C5FD" fillOpacity=".35" stroke="#2563EB" strokeWidth="3" testID="preimage-polygon"/>}{q.length>2&&<Polygon points={q.map(xy).join(" ")} fill="#C4B5FD" fillOpacity=".35" stroke="#7C3AED" strokeWidth="3" testID="image-polygon"/>}<Text x="160" y="160" textAnchor="middle" fontSize={mini?10:12}>{String(s.op??"transformation")}</Text><Text x="160" y="177" textAnchor="middle" fontSize="9">{detail}</Text></G>}
+
+export function TransformationSceneNative(props: BatchTwoNativeSceneProps) {
+  return <SceneGeometryNative kind="transformation" {...props} />;
+}

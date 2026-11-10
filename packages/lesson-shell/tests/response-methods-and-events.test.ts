@@ -88,6 +88,18 @@ const ADDED_RUNTIME_OWNED_EVENT_TYPES = [
   "task_support_served",
 ] as const;
 
+// teaching-runtime/v1: client-postable, unscored teaching events appended last.
+const ADDED_TEACHING_EVENT_TYPES = [
+  "teaching_cursor",
+  "teaching_variant_chosen",
+  "teaching_beat_viewed",
+  "teaching_guided_attempt",
+  "teaching_misconception_answered",
+  "teaching_reteach_viewed",
+  "teaching_skipped",
+  "speak_model_revealed",
+] as const;
+
 describe("shell event types (D1 additions)", () => {
   it("keeps every pre-existing event name, in the same order", () => {
     expect(SHELL_EVENT_TYPES.slice(0, LEGACY_SHELL_EVENT_TYPES.length)).toEqual([
@@ -99,9 +111,10 @@ describe("shell event types (D1 additions)", () => {
     expect(SHELL_EVENT_TYPES.slice(LEGACY_SHELL_EVENT_TYPES.length)).toEqual([
       ...ADDED_SHELL_EVENT_TYPES,
       ...ADDED_RUNTIME_OWNED_EVENT_TYPES,
+      ...ADDED_TEACHING_EVENT_TYPES,
     ]);
     expect(SHELL_EVENT_TYPES).toHaveLength(
-      LEGACY_SHELL_EVENT_TYPES.length + ADDED_SHELL_EVENT_TYPES.length + ADDED_RUNTIME_OWNED_EVENT_TYPES.length,
+      LEGACY_SHELL_EVENT_TYPES.length + ADDED_SHELL_EVENT_TYPES.length + ADDED_RUNTIME_OWNED_EVENT_TYPES.length + ADDED_TEACHING_EVENT_TYPES.length,
     );
   });
 

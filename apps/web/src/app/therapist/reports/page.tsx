@@ -39,17 +39,27 @@ export default function TherapistReportsPage() {
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="text-sm font-extrabold text-ink">{r.title}</div>
-                  <div className="text-xs text-muted">{t(`reportDesc.${r.type}`)}</div>
+                  <div className="text-xs text-muted">{r.summary ?? t(`reportDesc.${r.type}`)}</div>
                 </div>
-                <div className="hidden text-xs font-bold text-muted-strong sm:block">{formatDate(r.generatedAt)}</div>
+                <div className="hidden text-xs font-bold text-muted-strong sm:block">{formatDate(r.sourceAsOf ?? r.generatedAt)}</div>
                 <button
                   type="button"
                   onClick={() => {
-                    downloadPdf(`${r.title.replace(/\s+/g, "-").toLowerCase()}.pdf`, r.title, [
+                    const asOf = r.sourceAsOf ?? r.generatedAt;
+                    const lines = [
                       t(`reportType.${r.type}`),
                       t(`reportDesc.${r.type}`),
-                      `Generated ${formatDate(r.generatedAt)}`,
-                    ]);
+                      r.derivedLive ? `Data as of ${formatDate(asOf)}` : `Generated ${formatDate(asOf)}`,
+                      r.datasetVersion ? `Snapshot version: ${r.datasetVersion}` : "",
+                      "",
+                      r.summary ?? "",
+                      r.currentSummary ?? "",
+                      r.supportSummary ?? "",
+                      ...(Array.isArray(r.domainLines) && r.domainLines.length > 0
+                        ? ["", "Recorded evidence:", ...r.domainLines.map((line) => `  - ${line}`)]
+                        : ["", "No detailed session or goal observations recorded in this window."]),
+                    ].filter(Boolean);
+                    downloadPdf(`${r.title.replace(/\s+/g, "-").toLowerCase()}.pdf`, r.title, lines);
                     toast(tc("states.downloadToast"));
                   }}
                   className="shrink-0 rounded-md border border-subtle bg-card px-4 py-2.5 text-sm font-extrabold text-action hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"

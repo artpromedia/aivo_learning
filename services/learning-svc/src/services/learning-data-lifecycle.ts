@@ -16,6 +16,7 @@ export const LEARNING_DATA = [
   ["co_learning_sessions", s.coLearningSessions],
   ["learner_portfolio_shares", s.learnerPortfolioShares],
   ["learner_portfolio_entries", s.learnerPortfolioEntries],
+  ["cross_domain_support_controls", s.crossDomainSupportControls],
   ["learner_project_rubric_reviews", s.learnerProjectRubricReviews],
   ["learner_project_feedback", s.learnerProjectFeedback],
   ["learner_project_suggestions", s.learnerProjectSuggestions],

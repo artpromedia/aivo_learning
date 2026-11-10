@@ -80,7 +80,33 @@ test("approved revision accessProfile drives read-aloud, AAC and response mode",
     requiresAAC: true,
     responseMode: "partner",
   });
-  assert.deepEqual(out, { requiresReadAloud: true, requiresAAC: true, responseMode: "partner" });
+  assert.deepEqual(out, {
+    requiresReadAloud: true,
+    requiresAAC: true,
+    responseMode: "partner",
+    extendedTime: false,
+    breaksPreferred: false,
+    sensory: { reducedMotion: false, reducedAudio: false },
+    interests: [],
+  });
+});
+
+test("AA-07: approved revision wrapper propagates extendedTime, breaksPreferred, sensory and interests", () => {
+  const out = deriveAccessFromProfileRevision({
+    accessProfile: {
+      requiresSensoryBreaks: true,
+      reducedMotion: true,
+    },
+    accommodations: [{ accommodation: "Extended time (1.5x)", required: true }],
+    synthesisProfile: {
+      sensoryAccessNeeds: ["Sensitive to loud sound"],
+      interestsAndMotivators: ["dinosaurs", "music", "dinosaurs"],
+    },
+  });
+  assert.equal(out.extendedTime, true);
+  assert.equal(out.breaksPreferred, true);
+  assert.deepEqual(out.sensory, { reducedMotion: true, reducedAudio: true });
+  assert.deepEqual(out.interests, ["dinosaurs", "music"]);
 });
 
 test("audioSupportRequired alone also means read-aloud", () => {
@@ -91,6 +117,14 @@ test("audioSupportRequired alone also means read-aloud", () => {
 test("an absent or empty access profile asserts nothing", () => {
   for (const p of [null, undefined, {}, { responseMode: "  " }]) {
     const out = deriveAccessFromProfileRevision(p as Record<string, unknown> | null | undefined);
-    assert.deepEqual(out, { requiresReadAloud: false, requiresAAC: false, responseMode: null });
+    assert.deepEqual(out, {
+      requiresReadAloud: false,
+      requiresAAC: false,
+      responseMode: null,
+      extendedTime: false,
+      breaksPreferred: false,
+      sensory: { reducedMotion: false, reducedAudio: false },
+      interests: [],
+    });
   }
 });

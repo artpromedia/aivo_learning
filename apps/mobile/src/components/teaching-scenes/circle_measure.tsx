@@ -1,4 +1,6 @@
-import * as React from "react";
-import { Circle, G, Line, Path, Text } from "react-native-svg";
+import { SceneGeometryNative } from "./SceneGeometryNative";
 import type { BatchTwoNativeSceneProps } from "./types";
-export function CircleMeasureSceneNative({state:raw,mini=false}:BatchTwoNativeSceneProps){const s=raw as Record<string,unknown>,rawAngle=Number(s.b??90),d=rawAngle>=30&&rawAngle<=360?rawAngle:90,r=52,x=160+r*Math.cos(d*Math.PI/180),y=94-r*Math.sin(d*Math.PI/180);return <G testID="circle-measure-scene"><Circle cx="160" cy="94" r={r} fill="#DBEAFE" fillOpacity=".4" stroke="#2563EB" strokeWidth="3"/><Path d={`M160 94L212 94A52 52 0 ${d>180?1:0} 0 ${x} ${y}Z`} fill="#C4B5FD" stroke="#7C3AED"/><Line x1="160" y1="94" x2="212" y2="94" stroke="#DC2626" strokeWidth="3"/><Line x1="160" y1="94" x2={x} y2={y} stroke="#7C3AED" strokeWidth="3"/><Circle cx="160" cy="94" r="4" fill="#111827"/><Text x="182" y="84" fontSize={mini?10:12}>r={String(s.a??3)}</Text><Text x="160" y="166" textAnchor="middle">{d}° · {String(s.focus??"circle")}</Text></G>}
+
+export function CircleMeasureSceneNative(props: BatchTwoNativeSceneProps) {
+  return <SceneGeometryNative kind="circle_measure" {...props} />;
+}

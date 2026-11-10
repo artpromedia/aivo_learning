@@ -202,8 +202,10 @@ export interface ReadinessRequirementEntry {
   waiverAllowed: boolean;
   source: string;
   blockingReason: string | null;
-  /** e.g. "legacy_unattributed" — provenance caveat on the satisfying row. */
+  /** e.g. "legacy_unattributed" or "submitted_with_declared_unknowns" — provenance caveat on the satisfying row. */
   validity?: string;
+  /** Explicit access verification status when all access fields are declared unknown (AA-08). */
+  accessVerificationStatus?: "baseline_access_verified" | "submitted_with_declared_unknowns";
 }
 
 export interface ReadinessBlocker {
@@ -230,6 +232,8 @@ export interface BaselineReadinessProjection {
     | "ready_optional_pending"
     | "waiting_for_required_inputs"
     | "needs_parent_decision";
+  /** Explicit distinction between verified access signals vs all-unknown submission (AA-08). */
+  accessVerificationStatus?: "baseline_access_verified" | "submitted_with_declared_unknowns";
   required: ReadinessRequirementEntry[];
   optional: ReadinessRequirementEntry[];
   blockers: ReadinessBlocker[];
@@ -388,9 +392,82 @@ export interface BaselineReadinessEvaluation {
 // ─────────────────────────────────────────────────────────────────────────────
 
 const nonEmptyString = (v: unknown): boolean => typeof v === "string" && v.trim().length > 0;
-const nonEmptyArray = (v: unknown): boolean => Array.isArray(v) && v.length > 0;
-const nonEmptyObject = (v: unknown): boolean =>
-  !!v && typeof v === "object" && !Array.isArray(v) && Object.keys(v as object).length > 0;
+const nonEmptyArray = (v: unknown): boolean =>
+  Array.isArray(v) && v.some((item) => (typeof item === "string" ? item.trim().length > 0 : item != null));
+
+/** Known instrument version patterns (AA-06: reject arbitrary non-version tokens). */
+const VALID_INSTRUMENT_VERSION_RE =
+  /^(?:role-instrument\/\d+\.\d+(?:\.\d+)?|(?:parent|caregiver|teacher|therapist)[-_]v\d+(?:\.\d+)*|v\d+(?:\.\d+)*|\d+\.\d+(?:\.\d+)?)$/i;
+
+export function isValidInstrumentVersion(v: unknown): boolean {
+  return typeof v === "string" && VALID_INSTRUMENT_VERSION_RE.test(v.trim());
+}
+
+const RESPONSE_METADATA_KEYS = new Set([
+  "respondentRole",
+  "respondentRelationship",
+  "evidenceContext",
+  "schemaVersion",
+  "sourcePlatform",
+  "sections",
+  "clientAssessmentId",
+  "instrumentVersion",
+  "locale",
+  "supportLevel",
+]);
+
+/**
+ * True iff `responses` contains at least one substantive construct/section answer
+ * or explicit declared knowledge state — metadata-only objects (`{ respondentRole: "teacher" }`)
+ * or empty envelopes never count (AA-06).
+ */
+export function hasSubstantiveResponses(responses: unknown): boolean {
+  if (!responses || typeof responses !== "object" || Array.isArray(responses)) return false;
+  const bag = responses as Record<string, unknown>;
+  for (const [key, val] of Object.entries(bag)) {
+    if (RESPONSE_METADATA_KEYS.has(key)) continue;
+    if (val == null) continue;
+    if (typeof val === "string" && val.trim().length > 0) return true;
+    if (typeof val === "number" || typeof val === "boolean") return true;
+    if (Array.isArray(val) && val.some((x) => (typeof x === "string" ? x.trim().length > 0 : x != null))) {
+      return true;
+    }
+    if (typeof val === "object" && !Array.isArray(val)) {
+      const cell = val as { v?: unknown; k?: unknown };
+      if (typeof cell.k === "string" && cell.k.trim().length > 0) return true;
+      if (typeof cell.v === "string" && cell.v.trim().length > 0) return true;
+      if (Array.isArray(cell.v) && cell.v.length > 0) return true;
+      if (!("v" in cell) && !("k" in cell) && Object.keys(cell).length > 0) return true;
+    }
+  }
+  const ctxBag = bag.evidenceContext;
+  if (ctxBag && typeof ctxBag === "object" && !Array.isArray(ctxBag)) {
+    for (const ctx of Object.values(ctxBag as Record<string, unknown>)) {
+      if (ctx && typeof ctx === "object") {
+        const k = (ctx as { knowledge?: unknown }).knowledge;
+        if (typeof k === "string" && k.trim().length > 0) return true;
+      }
+    }
+  }
+  return false;
+}
+
+/**
+ * True when all three access fields on a parent assessment were submitted as
+ * explicit `"unknown"` (honest declared unknown — nobody is forced to guess,
+ * but downstream status distinguishes verified access vs declared unknowns, AA-08).
+ */
+export function parentAssessmentHasAllUnknownAccess(row: {
+  communicationMode: string | null;
+  deviceInteraction: string | null;
+  responseMethod: string | null;
+}): boolean {
+  return (
+    row.communicationMode === "unknown" &&
+    row.deviceInteraction === "unknown" &&
+    row.responseMethod === "unknown"
+  );
+}
 
 /**
  * Parent instrument requirement-grade completeness: canonical row completed
@@ -413,9 +490,10 @@ export function parentAssessmentIsRequirementGrade(row: {
 }
 
 /**
- * Teacher instrument requirement-grade completeness: completed, versioned
- * instrument, and at least one substantive section. Partial submissions stay
- * storable and readable — they simply never satisfy a requirement.
+ * Teacher instrument requirement-grade completeness: completed, valid versioned
+ * instrument, and at least one substantive section or construct answer (AA-06).
+ * Partial or metadata-only submissions stay storable and readable — they simply
+ * never satisfy a requirement.
  */
 export function teacherAssessmentIsRequirementGrade(row: {
   completedAt: Date | null;
@@ -423,28 +501,49 @@ export function teacherAssessmentIsRequirementGrade(row: {
   observations: string | null;
   strengths: unknown;
   challenges: unknown;
+  accommodations?: unknown;
+  recommendedFocusAreas?: unknown;
   responses: unknown;
 }): boolean {
   return (
     row.completedAt != null &&
-    nonEmptyString(row.instrumentVersion) &&
+    isValidInstrumentVersion(row.instrumentVersion) &&
     (nonEmptyString(row.observations) ||
       nonEmptyArray(row.strengths) ||
       nonEmptyArray(row.challenges) ||
-      nonEmptyObject(row.responses))
+      nonEmptyArray(row.accommodations) ||
+      nonEmptyArray(row.recommendedFocusAreas) ||
+      hasSubstantiveResponses(row.responses))
   );
 }
 
-/** Therapist requirement-grade completeness — same contract as teacher. */
+/** Therapist requirement-grade completeness — same contract as teacher plus therapist-specific arrays (AA-06). */
 export function therapistAssessmentIsRequirementGrade(row: {
   completedAt: Date | null;
   instrumentVersion: string | null;
   observations: string | null;
   strengths: unknown;
   challenges: unknown;
+  areasOfFocus?: unknown;
+  regulationStrategies?: unknown;
+  recommendedAccommodations?: unknown;
+  sensoryNotes?: string | null;
+  communicationNotes?: string | null;
   responses: unknown;
 }): boolean {
-  return teacherAssessmentIsRequirementGrade(row);
+  return (
+    row.completedAt != null &&
+    isValidInstrumentVersion(row.instrumentVersion) &&
+    (nonEmptyString(row.observations) ||
+      nonEmptyString(row.sensoryNotes) ||
+      nonEmptyString(row.communicationNotes) ||
+      nonEmptyArray(row.strengths) ||
+      nonEmptyArray(row.challenges) ||
+      nonEmptyArray(row.areasOfFocus) ||
+      nonEmptyArray(row.regulationStrategies) ||
+      nonEmptyArray(row.recommendedAccommodations) ||
+      hasSubstantiveResponses(row.responses))
+  );
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -533,6 +632,7 @@ interface Satisfaction {
   link: Omit<EvidenceLinkDraft, "requirementId">;
   respondentUserId: string | null;
   validity?: string;
+  accessVerificationStatus?: "baseline_access_verified" | "submitted_with_declared_unknowns";
 }
 
 interface EvalCtx {
@@ -590,6 +690,10 @@ function findSatisfaction(
       (req.assessorUserId == null && (anchorRel == null || anchorRel.isPrimary === true));
     for (const row of candidates) {
       const legacy = row.submittedBy == null && row.submitterRelationship == null;
+      const allUnknown = parentAssessmentHasAllUnknownAccess(row);
+      const accessStatus: Satisfaction["accessVerificationStatus"] = allUnknown
+        ? "submitted_with_declared_unknowns"
+        : "baseline_access_verified";
       if (legacy) {
         // Legacy unattributed rows count ONLY for the primary-parent anchor.
         if (!isPrimaryReq) continue;
@@ -605,6 +709,7 @@ function findSatisfaction(
           },
           respondentUserId: null,
           validity: "legacy_unattributed",
+          accessVerificationStatus: accessStatus,
         };
       }
       let matches: boolean;
@@ -639,6 +744,8 @@ function findSatisfaction(
           contentHash: contentHashOf(row.responses),
         },
         respondentUserId: row.submittedBy,
+        ...(allUnknown ? { validity: "submitted_with_declared_unknowns" } : {}),
+        accessVerificationStatus: accessStatus,
       };
     }
     return null;
@@ -662,6 +769,7 @@ function findSatisfaction(
       if (req.requirementScope === "member_specific") {
         if (targetUserId == null || row.submittedBy !== targetUserId) continue;
       }
+      const allUnknown = parentAssessmentHasAllUnknownAccess(row);
       return {
         link: {
           canonicalSourceType: "parent_assessments",
@@ -673,6 +781,10 @@ function findSatisfaction(
           contentHash: contentHashOf(row.responses),
         },
         respondentUserId: row.submittedBy,
+        ...(allUnknown ? { validity: "submitted_with_declared_unknowns" } : {}),
+        accessVerificationStatus: allUnknown
+          ? "submitted_with_declared_unknowns"
+          : "baseline_access_verified",
       };
     }
     return null;
@@ -686,7 +798,10 @@ function findSatisfaction(
     const role: RelationshipInput["role"] = isTherapist ? "therapist" : "teacher";
     const targetUserId = req.assessorUserId ?? anchorRel?.userId ?? null;
     for (const row of rows) {
-      if (!teacherAssessmentIsRequirementGrade(row)) continue;
+      const isGrade = isTherapist
+        ? therapistAssessmentIsRequirementGrade(row)
+        : teacherAssessmentIsRequirementGrade(row);
+      if (!isGrade) continue;
       if (row.submittedBy == null) continue;
       const rel = acceptedRelForUser(ctx, role, row.submittedBy);
       if (!rel) continue; // relationship must be ACCEPTED and not suspended/revoked
@@ -965,6 +1080,9 @@ export function evaluateBaselineReadiness(
       source: req.source,
       blockingReason: null,
       ...(satisfaction?.validity ? { validity: satisfaction.validity } : {}),
+      ...(satisfaction?.accessVerificationStatus
+        ? { accessVerificationStatus: satisfaction.accessVerificationStatus }
+        : {}),
     };
 
     if (satisfaction) {
@@ -1041,6 +1159,9 @@ export function evaluateBaselineReadiness(
       waiverAllowed: false,
       source: "system",
       blockingReason: null,
+      ...(satisfaction?.accessVerificationStatus
+        ? { accessVerificationStatus: satisfaction.accessVerificationStatus }
+        : {}),
     });
   }
 
@@ -1073,6 +1194,16 @@ export function evaluateBaselineReadiness(
       ? "ready_optional_pending"
       : "ready";
 
+  const parentEntries = [...required, ...optional].filter(
+    (e) => e.evidenceType === "parent_assessment" && e.completionStatus === "completed",
+  );
+  const accessVerificationStatus: BaselineReadinessProjection["accessVerificationStatus"] =
+    parentEntries.length > 0
+      ? parentEntries.some((e) => e.accessVerificationStatus === "baseline_access_verified")
+        ? "baseline_access_verified"
+        : "submitted_with_declared_unknowns"
+      : undefined;
+
   const nextActions: ReadinessNextAction[] = blockers.map((b) => ({
     action: NEXT_ACTION_FOR_CODE[b.code] ?? "review_requirement",
     ...(b.requirementId ? { requirementId: b.requirementId } : {}),
@@ -1087,6 +1218,7 @@ export function evaluateBaselineReadiness(
       canStart,
       canFinalize,
       status,
+      ...(accessVerificationStatus ? { accessVerificationStatus } : {}),
       required,
       optional,
       blockers,
@@ -1760,6 +1892,20 @@ export async function enqueueCanonicalCompletionEvents(
     audience: "comms-svc",
     targetPath: COMMS_READINESS_EVENT_PATH,
     idempotencyKey: `canonical:${input.canonicalSourceType}:${input.canonicalSourceId}:comms`,
+  });
+  // Third audience (IEP-01): deliver canonical assessment completions to iep-svc
+  // so the IEP evidence loop receives adult and canonical assessment evidence.
+  await enqueueAdaptiveEvent(db, {
+    tenantId: input.learner.tenantId,
+    learnerId: input.learner.id,
+    eventType: EVENTS.ASSESSMENT_CANONICAL_COMPLETED,
+    aggregateType: "assessment_evidence",
+    aggregateId: input.canonicalSourceId,
+    payload: payload as unknown as Record<string, unknown>,
+    sourceService: SOURCE_SERVICE,
+    audience: "iep-svc",
+    targetPath: "/api/iep/internal/events",
+    idempotencyKey: `canonical:${input.canonicalSourceType}:${input.canonicalSourceId}:iep`,
   });
 }
 

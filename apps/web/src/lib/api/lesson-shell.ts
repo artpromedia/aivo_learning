@@ -14,6 +14,7 @@ import type {
   AnswerResponse,
   LessonExplainerDescriptor,
   PrepareLessonResponse,
+  PrepareAcceptStatus,
   ResponseMethod,
   ClientShellEventType,
   SessionSummary,
@@ -338,7 +339,7 @@ export function prepareLessonShell(input: {
   openTopic?: { subjectText: string };
   clientCapabilities?: ClientCapabilities;
   /** Additive prepare statuses this client handles (`OPT_IN_PREPARE_STATUSES`); others fall back to `ready`. */
-  acceptsStatuses?: PrepareLessonResponse["status"][];
+  acceptsStatuses?: PrepareAcceptStatus[];
 }): Promise<Result<PrepareLessonResponse>> {
   return dual<PrepareLessonResponse>("/api/learning/lesson-shell/prepare", "/api/lesson-shell/prepare", input);
 }
@@ -894,7 +895,7 @@ export function getLessonShellSummary(
 
 export interface ShellLedgerReteachEntry {
   skillCode: string;
-  diagnosis: "hint_dependent" | "concept_gap" | "modality_mismatch";
+  diagnosis: "hint_dependent" | "concept_gap" | "modality_mismatch" | "misconception";
   at: string;
   /** null = the inserted re-check has not been answered yet. */
   passed: boolean | null;

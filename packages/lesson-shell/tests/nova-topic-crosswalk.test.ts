@@ -23,6 +23,9 @@ describe("Nova canonical topic crosswalk", () => {
   it("crosswalks, resolves, and compiles all 500 catalogue math skills", () => {
     const mathIds = catalogue.skills.filter((skill) => skill.subject === "math").map((skill) => skill.id).sort();
     expect(mathIds).toHaveLength(500);
+    expect(NOVA_CANONICAL_SKILLS.filter((skill) => skill.previewJourney === "passed")).toHaveLength(500);
+    expect(NOVA_PROPOSED_TOPICS).toHaveLength(14);
+    expect(NOVA_CANONICAL_SKILLS.filter((skill) => skill.previewJourney === "passed").length + NOVA_PROPOSED_TOPICS.length).toBe(514);
     expect(NOVA_CANONICAL_SKILLS.map((skill) => skill.canonicalSkillId).sort()).toEqual(mathIds);
     for (const skill of NOVA_CANONICAL_SKILLS) {
       const key = normalizeMathSkillId(skill.mapKey);
@@ -37,8 +40,13 @@ describe("Nova canonical topic crosswalk", () => {
       expect(skill).toMatchObject({
         mapped: true, compiled: true, semanticallyValidated: true,
         renderedWeb: true, renderedNative: true,
-        previewJourney: "not_run", learnerJourney: "blocked_backend",
+        previewJourney: "passed",
+        learnerJourney: skill.canonicalSkillId === "ccss.math.3.nf.a.1" ? "server_program_gated_off" : "blocked_backend",
       });
+      if (skill.canonicalSkillId === "ccss.math.3.nf.a.1") {
+        expect(skill.learnerJourneyNote).toContain("nova.unit-fractions.v1");
+        expect(skill.learnerJourneyNote).toContain("AIVO_FEATURE_TEACHING_PROGRAMS");
+      }
     }
   });
 
