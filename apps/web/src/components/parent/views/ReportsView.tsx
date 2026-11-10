@@ -97,20 +97,30 @@ function buildReportLines(
     lessons?: LessonRun[];
   },
 ): string[] {
+  const asOf = r.sourceAsOf ?? r.generatedAt;
   const lines: string[] = [
     `${ctx.typeLabel} — ${ctx.name}`,
     ctx.typeDesc,
-    `${ctx.generatedLabel}: ${formatDate(r.generatedAt)}`,
+    `${ctx.generatedLabel}: ${formatDate(asOf)}`,
+    ...(r.datasetVersion ? [`Snapshot version: ${r.datasetVersion}`] : []),
     "",
   ];
+
+  if (r.summary) {
+    lines.push(r.summary, "");
+  }
 
   const showsMastery = r.type === "progress" || r.type === "subject" || r.type === "assessment";
   if (showsMastery) {
     if (ctx.mastery) {
       const m = ctx.mastery;
-      const delta = `${m.deltaPct >= 0 ? "+" : ""}${m.deltaPct}%`;
+      const deltaLabel =
+        m.deltaComparable === false || m.deltaPct == null
+          ? "no prior comparable period"
+          : `${m.deltaPct >= 0 ? "+" : ""}${m.deltaPct}% vs prior period`;
+      const masteryWatermark = m.sourceAsOf ? ` (as of ${formatDate(m.sourceAsOf)})` : "";
       lines.push(
-        `Overall mastery: ${m.overallPct}% (${delta} vs prior period)`,
+        `Overall mastery${masteryWatermark}: ${m.overallPct}% (${deltaLabel})`,
         `Skills tracked: ${m.skills.length}`,
         "",
         "By subject:",
@@ -118,6 +128,8 @@ function buildReportLines(
           ? m.bySubject.map((s) => `  - ${s.subject}: ${s.pct}% (${s.level})`)
           : ["  (no subject data yet)"]),
       );
+    } else if (Array.isArray(r.domainLines) && r.domainLines.length > 0) {
+      lines.push("Recorded domain evidence:", ...r.domainLines.map((line) => `  - ${line}`));
     } else {
       lines.push(ctx.masteryUnavailableLabel);
     }
@@ -145,6 +157,8 @@ function buildReportLines(
             )
           : ["  (no goals on file)"]),
       );
+    } else if (Array.isArray(r.domainLines) && r.domainLines.length > 0) {
+      lines.push("Recorded summary:", ...r.domainLines.map((line) => `  - ${line}`));
     } else {
       lines.push(ctx.iepUnavailableLabel);
     }
@@ -417,7 +431,7 @@ export function ReportsView() {
                             name,
                             typeLabel: t(`reportType.${r.type}`),
                             typeDesc: t(`reportDesc.${r.type}`),
-                            generatedLabel: t("generated"),
+                            generatedLabel: r.derivedLive ? t("dataAsOf") : t("generated"),
                             masteryUnavailableLabel: t("pdf.masteryUnavailable"),
                             iepUnavailableLabel: t("pdf.iepUnavailable"),
                             mastery: mastery.data,

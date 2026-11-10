@@ -235,22 +235,72 @@ export default function AdaptiveBaselineRunner({
   const [exitFeeling, setExitFeeling] = React.useState<BaselineExitTicket["feeling"]>(undefined);
   const [exitWorked, setExitWorked] = React.useState<string[]>([]);
   const shownAt = React.useRef<number>(0);
+  const firstActionAt = React.useRef<number | null>(null);
+  const selectionRevisionCount = React.useRef<number>(0);
+  const explicitPauseMs = React.useRef<number>(0);
+  const pauseStartedAt = React.useRef<number | null>(null);
+  const backgroundMs = React.useRef<number>(0);
+  const hiddenStartedAt = React.useRef<number | null>(null);
+  const readAloudUsedForItem = React.useRef<boolean>(false);
+  const [supportOpened, setSupportOpened] = React.useState(false);
   // True once the server flips the run into the supported-retest phase — the
   // item on screen was served WITH support and its answer must carry
   // supported:true (the server 409s a mismatched marker).
   const inRetest = React.useRef(false);
 
+  const isDecodingItem = React.useCallback((candidate: RenderItem | null | undefined): boolean => {
+    return Boolean(candidate?.area === "letter_sounds");
+  }, []);
+
+  const resetItemTelemetry = React.useCallback(() => {
+    shownAt.current = Date.now();
+    firstActionAt.current = null;
+    selectionRevisionCount.current = 0;
+    explicitPauseMs.current = 0;
+    pauseStartedAt.current = null;
+    backgroundMs.current = 0;
+    hiddenStartedAt.current = null;
+    readAloudUsedForItem.current = false;
+    setSupportOpened(false);
+  }, []);
+
+  React.useEffect(() => {
+    if (typeof document === "undefined") return;
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "hidden") {
+        if (hiddenStartedAt.current === null) hiddenStartedAt.current = Date.now();
+      } else if (hiddenStartedAt.current !== null) {
+        backgroundMs.current += Math.max(0, Date.now() - hiddenStartedAt.current);
+        hiddenStartedAt.current = null;
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => document.removeEventListener("visibilitychange", onVisibilityChange);
+  }, []);
+
+  React.useEffect(() => {
+    if (showBreak) {
+      if (pauseStartedAt.current === null) pauseStartedAt.current = Date.now();
+    } else if (pauseStartedAt.current !== null) {
+      explicitPauseMs.current += Math.max(0, Date.now() - pauseStartedAt.current);
+      pauseStartedAt.current = null;
+    }
+  }, [showBreak]);
+
   const speak = React.useCallback(
-    (text: string) => {
+    (text: string, candidate?: RenderItem | null) => {
+      const targetItem = candidate !== undefined ? candidate : item;
+      if (isDecodingItem(targetItem)) return;
       if (readAloud === "off" || typeof window === "undefined" || !("speechSynthesis" in window)) return;
       try {
+        readAloudUsedForItem.current = true;
         window.speechSynthesis.cancel();
         window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
       } catch {
         /* read-aloud is best-effort */
       }
     },
-    [readAloud],
+    [readAloud, item, isDecodingItem],
   );
 
   async function start() {
@@ -284,7 +334,7 @@ export default function AdaptiveBaselineRunner({
           inRetest.current = r.data.phase === "supported_retest";
         }
         setItem(r.data.item);
-        shownAt.current = Date.now();
+        resetItemTelemetry();
         setPhase("item");
       }
     } else {
@@ -398,8 +448,10 @@ export default function AdaptiveBaselineRunner({
     }
     if (data.discovery) setDiscovery(data.discovery);
     setItem(data.item);
-    shownAt.current = Date.now();
-    if (readAloud === "always" && data.item.prompt) speak(data.item.prompt);
+    resetItemTelemetry();
+    if (readAloud === "always" && !isDecodingItem(data.item) && data.item.prompt) {
+      speak(data.item.prompt, data.item);
+    }
     // Offer a calm break at a SECTION boundary (four-area Discovery) OR every
     // BREAK_EVERY scored answers (the existing cadence) — whichever comes first.
     const atSectionBoundary = data.offerBreak === true;
@@ -413,27 +465,72 @@ export default function AdaptiveBaselineRunner({
     }
   }
 
-  async function commit(choiceOverride?: string) {
+  function snapshotTelemetry(skipped: boolean) {
+    const committedAtMs = Date.now();
+    const rawElapsed = Math.max(0, committedAtMs - shownAt.current);
+    const pausedTotal = explicitPauseMs.current + backgroundMs.current;
+    const foregroundExposureMs = Math.max(0, rawElapsed - pausedTotal);
+    const supportRendered = Boolean(inRetest.current && item?.support);
+    const supportUsed = Boolean(supportRendered && (supportOpened || Boolean(item?.support?.hint)));
+    // When speech mode was selected in the pre-check, choice cards are still
+    // answered via touch/pointer; record actualResponseMode honestly.
+    const actualResponseMode =
+      responseMode === "speech" ? "touch" : (responseMode ?? "touch");
+    return {
+      foregroundExposureMs,
+      supportRendered,
+      supportUsed,
+      actualResponseMode,
+      consumedModality: (readAloudUsedForItem.current ? "audio" : "text") as "audio" | "text",
+      telemetry: {
+        shownAtMs: shownAt.current,
+        firstMeaningfulActionMs: firstActionAt.current,
+        committedAtMs,
+        foregroundExposureMs,
+        explicitPauseMs: explicitPauseMs.current,
+        backgroundMs: backgroundMs.current,
+        readAloudUsed: readAloudUsedForItem.current,
+        readAloudBlockedForConstruct: isDecodingItem(item),
+        hintOpened: supportOpened,
+        supportRendered,
+        supportUsed,
+        selectionRevisionCount: selectionRevisionCount.current,
+        skipUsed: skipped,
+        breakTaken: breaksTaken.current > 0,
+        selectedResponseMode: responseMode ?? "touch",
+        actualResponseMode,
+        partnerAssisted: responseMode === "partner",
+      },
+    };
+  }
+
+  async function commit(
+    choiceOverride?: string,
+    frozenTiming?: ReturnType<typeof snapshotTelemetry>,
+  ) {
     const choiceId = choiceOverride ?? pendingChoice;
     if (busy || !item || !sessionId || !choiceId) return;
+    const snap = frozenTiming ?? snapshotTelemetry(false);
     setBusy(true);
     const r = await respondAdaptiveBaseline(
       learnerId,
       sessionId,
       item.servedActivityId,
       choiceId,
-      Math.max(0, Date.now() - shownAt.current),
+      snap.foregroundExposureMs,
       inRetest.current,
       item.servedItemId,
+      snap,
     );
     setBusy(false);
     if (r.status !== "success" || !r.data) {
       // The server prepares the NEXT item BEFORE persisting this answer, so an
       // llm_required generation failure commits nothing at all rather than
       // substitute a bank item. The pending choice is still selected on the
-      // card, and replaying the identical request is the honest resume.
+      // card, and replaying the identical request with its FROZEN timing is
+      // the honest resume.
       if (isBaselineItemUnavailable(r.status === "error" ? r.error : undefined)) {
-        resumePaused.current = () => commit(choiceId);
+        resumePaused.current = () => commit(choiceId, snap);
         setPhase("paused");
         return;
       }
@@ -444,21 +541,23 @@ export default function AdaptiveBaselineRunner({
   }
 
   // "Skip this one" — always available, zero measurement effect (ADR 0009 §4).
-  async function skip() {
+  async function skip(frozenTiming?: ReturnType<typeof snapshotTelemetry>) {
     if (busy || !item || !sessionId) return;
+    const snap = frozenTiming ?? snapshotTelemetry(true);
     setBusy(true);
     const r = await skipAdaptiveBaselineItem(
       learnerId,
       sessionId,
       item.servedActivityId,
-      Math.max(0, Date.now() - shownAt.current),
+      snap.foregroundExposureMs,
       inRetest.current,
       item.servedItemId,
+      snap,
     );
     setBusy(false);
     if (r.status !== "success" || !r.data) {
       if (isBaselineItemUnavailable(r.status === "error" ? r.error : undefined)) {
-        resumePaused.current = skip;
+        resumePaused.current = () => skip(snap);
         setPhase("paused");
         return;
       }
@@ -959,6 +1058,7 @@ export default function AdaptiveBaselineRunner({
   // confirm-before-commit, neutral toast, the amber TOGETHER hint during the
   // supported retest. Light theme by product decision — the original dark
   // stage read as gloomy, not calm.
+  const readAloudBlocked = isDecodingItem(item);
   return (
     <div className={STAGE}>
       <header className="flex items-center justify-between px-6 py-5 sm:px-8">
@@ -966,10 +1066,10 @@ export default function AdaptiveBaselineRunner({
           <img src="/assets/cloud-coach.png" alt="" className="w-[30px]" aria-hidden /> Discovery
         </span>
         <div className="flex items-center gap-2.5">
-          {readAloud !== "off" && item?.prompt && (
+          {readAloud !== "off" && !readAloudBlocked && item?.prompt && (
             <button
               type="button"
-              onClick={() => speak(item.prompt)}
+              onClick={() => speak(item.prompt, item)}
               className="rounded-sm bg-white px-4 py-2 text-sm font-bold text-muted  hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
             >
               {t("readToMe")}
@@ -1030,6 +1130,32 @@ export default function AdaptiveBaselineRunner({
             <div className="font-heading text-[clamp(23px,3.4vw,38px)] font-semibold leading-snug text-ink">
               {item?.prompt}
             </div>
+            {readAloud !== "off" && readAloudBlocked && (
+              <p
+                data-testid="baseline-read-aloud-construct"
+                className="mt-2 rounded-sm bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-900"
+              >
+                Read-aloud is paused on letter-sound items so we can see how you read the letters on your own.
+              </p>
+            )}
+            {inRetest.current && item?.support && (
+              <div
+                data-testid="baseline-support-scaffold"
+                onClick={() => setSupportOpened(true)}
+                className="mt-4 rounded-lg border border-amber-200 bg-amber-50/80 p-4 text-left"
+              >
+                <p className="text-xs font-extrabold uppercase tracking-wider text-amber-800">
+                  {item.support.promptType === "worked_example"
+                    ? "Worked Example Support"
+                    : item.support.promptType === "visual_model"
+                      ? "Visual Model Support"
+                      : "Helpful Hint"}
+                </p>
+                {item.support.hint && (
+                  <p className="mt-1 text-base font-medium text-amber-950">{item.support.hint}</p>
+                )}
+              </div>
+            )}
             <div className="mt-6 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
               {item?.choices.map((c) => {
                 const selected = pendingChoice === c.id;
@@ -1039,7 +1165,14 @@ export default function AdaptiveBaselineRunner({
                     type="button"
                     disabled={busy}
                     aria-pressed={selected}
-                    onClick={() => setPendingChoice(selected ? null : c.id)}
+                    onClick={() => {
+                      if (firstActionAt.current === null) {
+                        firstActionAt.current = Math.max(0, Date.now() - shownAt.current);
+                      } else if (pendingChoice !== null && pendingChoice !== c.id) {
+                        selectionRevisionCount.current += 1;
+                      }
+                      setPendingChoice(selected ? null : c.id);
+                    }}
                     className={cn(
                       "flex min-h-[110px] w-full items-center rounded-lg border p-5 text-left text-2xl font-semibold text-ink transition-colors disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2",
                       selected
@@ -1069,7 +1202,7 @@ export default function AdaptiveBaselineRunner({
               <button
                 type="button"
                 disabled={busy}
-                onClick={skip}
+                onClick={() => void skip()}
                 className="min-h-[56px] rounded-sm border-2 border-default px-6 text-lg font-bold text-muted hover:border-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
               >
                 {t("skipThisOne")}

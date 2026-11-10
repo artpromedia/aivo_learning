@@ -1,6 +1,18 @@
 /** Explicit N5 export projection. New columns stay excluded until reviewed. */
 export const LEARNING_EXPORT_FIELDS: Record<string, readonly string[]> = {
   care_support_evidence: ["id", "tenantId", "learnerId", "actorUserId", "actorRole", "setting", "observed", "supportUsed", "outcome", "confidence", "createdAt"],
+  cross_domain_support_controls: [
+    "id",
+    "tenantId",
+    "learnerId",
+    "scope",
+    "target",
+    "decision",
+    "reason",
+    "actorRelationship",
+    "createdAt",
+    "revokedAt",
+  ],
   access_barrier_events: [
     "id",
     "tenantId",

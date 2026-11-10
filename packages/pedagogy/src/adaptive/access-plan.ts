@@ -43,7 +43,7 @@ export interface ResolveAccessLevelInput {
     readingDifficulty?: boolean;
     /** Best→worst modality keys from the baseline profile. */
     modalityOrder?: readonly string[];
-    frustrationTolerance?: "low" | "moderate" | "high";
+    frustrationTolerance?: "low" | "moderate" | "high" | "not_assessed";
     processingSpeedMs?: number;
     attentionRunLength?: number;
   } | null;
@@ -212,7 +212,9 @@ export function resolveAccessLevel(input: ResolveAccessLevelInput): ResolvedAcce
   );
 
   // --- Pace, chunking, breaks ----------------------------------------------
-  const frustration = baseline.frustrationTolerance ?? "high";
+  const rawFrustration = baseline.frustrationTolerance;
+  const frustration =
+    rawFrustration && rawFrustration !== "not_assessed" ? rawFrustration : "high";
   const scaffoldRung = input.scaffoldRung ?? 1;
   const stepSize: AccessPlan["stepSize"] =
     access.instructionChunkSize === "short" || scaffoldRung >= 3 || functioning !== "STANDARD"
@@ -226,7 +228,12 @@ export function resolveAccessLevel(input: ResolveAccessLevelInput): ResolvedAcce
       : frustration === "moderate"
         ? "standard"
         : "minimal";
-  const attention = cognitive.attentionEnduranceMinutes ?? (frustration === "low" ? 10 : 20);
+  const attentionIsDefault =
+    cognitive.isDefault === true ||
+    (Array.isArray(cognitive.defaultedFields) &&
+      cognitive.defaultedFields.includes("attentionEnduranceMinutes"));
+  const measuredAttention = attentionIsDefault ? undefined : cognitive.attentionEnduranceMinutes;
+  const attention = measuredAttention ?? (frustration === "low" ? 10 : 20);
   const estimatedSessionLengthMinutes = Math.max(5, Math.min(30, attention));
   const processingTimeMultiplier = access.processingTimeMultiplier ?? 1;
 

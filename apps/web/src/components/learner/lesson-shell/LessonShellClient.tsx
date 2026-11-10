@@ -66,6 +66,7 @@ import { LessonStateScreen } from "./LessonStateScreen";
 import { PreSymbolicLesson } from "./PreSymbolicLesson";
 import { StepActivity } from "./StepActivity";
 import { StepVisualView } from "./StepVisualView";
+import { WorkedModelView } from "./WorkedModelView";
 import { compatibleRepresentationMethods, ResponseMethodSwitcher } from "./ResponseMethodSwitcher";
 import { ScratchpadOverlay } from "./ScratchpadOverlay";
 import { SupportTray } from "./SupportTray";
@@ -203,6 +204,7 @@ export function LessonShellClient({
   classroomLiveSessions = false,
 }: LessonShellClientProps) {
   const t = useTranslations("learner.lesson");
+  const tTeachingRuntime = useTranslations("teachingRuntime");
   const tStage = useTranslations("learner.stage");
   const td03 = useTranslations("redteamD03");
   const te = useTranslations("redteamD03Engagement");
@@ -358,8 +360,9 @@ export function LessonShellClient({
   // plain. A preference for the picture, never evidence or diagnosis.
   const interestsAllowed = presentationHandle.resolution.state === "known";
   const [teachingInterest, setTeachingInterest] = React.useState<string | null>(null);
+  const serverRealizedTeaching = Boolean(view.lesson?.teaching?.realization);
   React.useEffect(() => {
-    if (!interestsAllowed) {
+    if (!interestsAllowed || view.status !== "inStep" || serverRealizedTeaching) {
       setTeachingInterest(null);
       return;
     }
@@ -370,7 +373,7 @@ export function LessonShellClient({
     return () => {
       live = false;
     };
-  }, [interestsAllowed, learnerId]);
+  }, [interestsAllowed, learnerId, serverRealizedTeaching, view.status]);
   const wideSupport = useMediaFlag("(min-width: 1024px)", true);
   const livePresentation = presentationHandle.shellPresentation({
     sideNavCapable: wideSupport,
@@ -646,6 +649,25 @@ export function LessonShellClient({
     // D05: a 409 entry resolution (assignment_changed / assignment_withdrawn)
     // is an entry error, not a generic prepare failure — the banner restarts
     // on the server's currentVersion, or explains the withdrawn assignment.
+    if (view.resumeUnavailable) {
+      return (
+        <ShellStateRoot uiState={uiState}>
+          <div className="mx-auto max-w-md px-5 py-16 text-center" data-testid="resume-unavailable">
+            <h2 className="font-heading text-xl font-extrabold text-ink">{tTeachingRuntime("resumeUnavailable.title")}</h2>
+            <p className="mt-3 text-sm font-semibold leading-relaxed text-muted">
+              {tTeachingRuntime(`resumeUnavailable.reason.${view.resumeUnavailable.reason}`)}
+            </p>
+            <button
+              type="button"
+              onClick={() => view.start({ startFresh: true })}
+              className="mt-5 min-h-11 rounded-input bg-violet-700 px-5 py-3 font-bold text-white"
+            >
+              {tTeachingRuntime("resumeUnavailable.startFresh")}
+            </button>
+          </div>
+        </ShellStateRoot>
+      );
+    }
     if (view.entryError) {
       return (
         <ShellStateRoot uiState={uiState}>
@@ -956,10 +978,21 @@ export function LessonShellClient({
     ((step.kind === "mcq" || step.kind === "guided" || step.kind === "exit") && !!step.choices?.length) ||
     ((step.kind === "order" || step.kind === "pads") && !!step.items?.length);
 
-  // A renderable teaching segment draws its own model; the step's static
-  // visual would duplicate it above the demonstration.
-  const teachingStudio = step.kind === "teach" && isRenderableTeachingSegment(step.teaching);
-  const visualBlock = !teachingStudio && step.visual && (!view.representations?.applied || view.representations.applied.delivery.media.visual.kind === "image") ? (
+  // teaching-program/v1: a worked model's demonstration renders inside the
+  // teach panel; an item's stimulus pictures replace the legacy bars here.
+  // teaching-segment/v1: a renderable teaching segment draws its own model,
+  // so the step's static visual would duplicate it above the demonstration.
+  // A step that carries a server worked model keeps that player only, so the
+  // demonstration is never shown twice.
+  const teachingModel = step.teachingModel;
+  const teachingStudio = !teachingModel && step.kind === "teach" && isRenderableTeachingSegment(step.teaching);
+  const visualBlock = teachingModel && !view.representations?.applied ? (
+    teachingModel.mode === "stimulus" ? (
+      <div className="mt-4">
+        <WorkedModelView model={teachingModel} tutor={tutor} largeText={largeText} />
+      </div>
+    ) : null
+  ) : !teachingStudio && step.visual && (!view.representations?.applied || view.representations.applied.delivery.media.visual.kind === "image") ? (
     <div className="mt-4">
       <StepVisualView
         visual={step.visual}
@@ -1005,6 +1038,16 @@ export function LessonShellClient({
 
   const canvas = (
     <div className="rounded-lg border border-subtle bg-white px-4 py-5 shadow-md sm:px-7 sm:py-6 lg:min-h-[420px]">
+      {lesson.teaching?.realization ? (
+        <p className="mb-2 text-xs font-semibold text-muted" data-testid="teaching-picture-chosen">
+          {tTeachingRuntime("pictureChosenForYou")}
+        </p>
+      ) : null}
+      {view.resumeOutcome?.status === "not_resumed" ? (
+        <p role="status" className="mb-2 text-xs font-semibold text-muted" data-testid="resume-not-resumed">
+          {tTeachingRuntime("resumeOutcomeNotResumed")}
+        </p>
+      ) : null}
       <div className="flex flex-wrap items-center gap-2">
         <span className="rounded-input px-3 py-1 text-xs font-extrabold" style={{ background: tutor.tint, color: tutorInk(tutor) }}>
           {t(`stages.${step.stage}`)}
@@ -1167,6 +1210,9 @@ export function LessonShellClient({
             hostUnavailable={attemptUnavailable}
             hostPending={attemptPending}
             teachingInterest={teachingInterest}
+            hidePicturePicker={serverRealizedTeaching}
+            teaching={view.teaching}
+            onTeachingEvent={view.teachingEvent}
             reducedMotion={reducedMotion}
           />
         )}

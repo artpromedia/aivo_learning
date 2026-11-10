@@ -522,16 +522,40 @@ export async function composeAndPersistPlanForSession(
   }
 
   const brainContext = (session.brainContext ?? {}) as Record<string, unknown>;
+  const isServiceCaller = (request as { auth?: { role?: string } }).auth?.role === "service";
+  const trustedBodyBand =
+    isServiceCaller && typeof body.gradeBand === "string" && body.gradeBand
+      ? body.gradeBand
+      : undefined;
   const gradeBand =
-    (typeof body.gradeBand === "string" && body.gradeBand) ||
+    trustedBodyBand ||
+    (typeof agentState.deliveryLevel === "string" && agentState.deliveryLevel
+      ? agentState.deliveryLevel
+      : undefined) ||
+    (typeof brainContext.instructional_grade_band === "string"
+      ? (brainContext.instructional_grade_band as string)
+      : undefined) ||
     (typeof brainContext.grade_band === "string" ? (brainContext.grade_band as string) : undefined);
-  const candidates = await resolvePlanContentPacksWithCms(
+  let candidates = await resolvePlanContentPacksWithCms(
     db,
     session.tenantId ?? null,
     tutorKey,
     typeof body.contentPackId === "string" ? body.contentPackId : undefined,
     gradeBand,
   );
+  // If no content pack exists specifically at the per-subject delivery band,
+  // fall back to the enrolled grade band before declaring content_unavailable.
+  const enrolledFallback =
+    typeof brainContext.grade_band === "string" ? (brainContext.grade_band as string) : undefined;
+  if (candidates.length === 0 && enrolledFallback && enrolledFallback !== gradeBand) {
+    candidates = await resolvePlanContentPacksWithCms(
+      db,
+      session.tenantId ?? null,
+      tutorKey,
+      typeof body.contentPackId === "string" ? body.contentPackId : undefined,
+      enrolledFallback,
+    );
+  }
   if (candidates.length === 0) {
     return {
       outcome: "content_unavailable",

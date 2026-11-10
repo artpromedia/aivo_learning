@@ -5,23 +5,52 @@ import { useTranslations } from "@mobile/i18n";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { speak } from "@mobile/speak";
 import { MathSceneViewNative } from "./MathSceneViewNative";
+import { useTeachingTelemetry, type TeachingCursorProps } from "./teaching/TeachingTelemetry";
 
 type Stage = "model" | "guided" | "misconception" | "reteach" | "fresh" | "done";
 interface Cursor { stage: Stage; beat: number }
 const CURSORS = new Map<string, Cursor>();
 
-export function MathSceneStudioNative({ segment, tutorName, tutorColor, large, awaitingNext, cursorKey, onDone }: {
+const STAGES: readonly Stage[] = ["model", "guided", "misconception", "reteach", "fresh", "done"];
+
+export function MathSceneStudioNative({ segment, tutorName, tutorColor, large, awaitingNext, cursorKey, initialCursor, onCursorChange, onDone }: {
   segment: TeachingSegment;
   tutorName: string;
   tutorColor: string;
   large: boolean;
   awaitingNext: boolean;
   cursorKey?: string | null;
+  /** teaching-runtime/v1: the server's cursor when this app has none in memory. */
+  initialCursor?: TeachingCursorProps["initialCursor"];
+  onCursorChange?: TeachingCursorProps["onCursorChange"];
   onDone: () => void;
 }) {
+  const telemetry = useTeachingTelemetry();
   const t = useTranslations("learner.lesson.teaching");
   const model = segment.model as MathSceneModel;
-  const [cursor, setCursor] = React.useState<Cursor>(() => (cursorKey ? CURSORS.get(cursorKey) : undefined) ?? { stage: "model", beat: 0 });
+  const [cursor, setCursor] = React.useState<Cursor>(
+    () =>
+      (cursorKey ? CURSORS.get(cursorKey) : undefined) ??
+      (initialCursor && (STAGES as readonly string[]).includes(initialCursor.stage)
+        ? { stage: initialCursor.stage as Stage, beat: Math.max(0, initialCursor.beat) }
+        : { stage: "model", beat: 0 }),
+  );
+  const report = React.useRef(onCursorChange);
+  report.current = onCursorChange;
+  const first = React.useRef(true);
+  React.useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    report.current?.({ stage: cursor.stage, beat: cursor.beat });
+  }, [cursor.stage, cursor.beat]);
+  const inPlayer = cursor.stage === "model" || cursor.stage === "reteach";
+  const beats = cursor.stage === "reteach" ? model.misconception?.reteach ?? [] : model.beats;
+  const currentBeat = inPlayer ? beats[Math.min(cursor.beat, beats.length - 1)] : undefined;
+  React.useEffect(() => {
+    if (currentBeat) telemetry.beatViewed({ segmentId: segment.segmentId, beat: cursor.beat, beatId: currentBeat.id, stage: cursor.stage });
+  }, [currentBeat, cursor.beat, cursor.stage, segment.segmentId, telemetry]);
+  React.useEffect(() => {
+    if (cursor.stage === "reteach") telemetry.reteachViewed({ segmentId: segment.segmentId });
+  }, [cursor.stage, segment.segmentId, telemetry]);
   const [choice, setChoice] = React.useState<number | null>(null);
   const [fails, setFails] = React.useState(0);
   const [claim, setClaim] = React.useState<"yes" | "no" | null>(null);
@@ -44,9 +73,7 @@ export function MathSceneStudioNative({ segment, tutorName, tutorColor, large, a
     </Pressable>
   );
   const badge = (label: string) => <View style={[s.badge, { backgroundColor: tutorColor }]}><Text style={s.badgeText} testID="teaching-mode">{label}</Text></View>;
-  const inPlayer = cursor.stage === "model" || cursor.stage === "reteach";
-  const beats = cursor.stage === "reteach" ? model.misconception?.reteach ?? [] : model.beats;
-  const current = inPlayer ? beats[Math.min(cursor.beat, beats.length - 1)] : undefined;
+  const current = currentBeat;
   const all = [...model.beats, ...(model.misconception?.reteach ?? [])];
   if (showAll) return <View style={s.wrap} testID="teaching-static">
     {all.map((item, i) => <View key={item.id} style={s.card}>
@@ -78,7 +105,7 @@ export function MathSceneStudioNative({ segment, tutorName, tutorColor, large, a
       <View style={s.row}>
         {last ? <Button primary label={cursor.stage === "model" ? t("yourTurn") : t("tryNewOne")} onPress={leave} testID="teaching-your-turn" /> :
           <Button primary label={t("next")} onPress={() => setBeat(cursor.beat + 1)} testID="teaching-next" />}
-        {cursor.stage === "model" && !last ? <Button label={t("skipToTurn")} onPress={() => setStage("guided")} testID="teaching-skip" /> : null}
+        {cursor.stage === "model" && !last ? <Button label={t("skipToTurn")} onPress={() => { telemetry.skipped({ segmentId: segment.segmentId, stage: "model" }); setStage("guided"); }} testID="teaching-skip" /> : null}
       </View>
     </View>;
   }
@@ -91,7 +118,9 @@ export function MathSceneStudioNative({ segment, tutorName, tutorColor, large, a
       <Text style={[s.body, large && s.largeBody]}>{task.prompt}</Text>
       {task.state ? <MathSceneViewNative kind={model.kind} state={task.state} large={large} /> : null}
       {task.choices.map((item, i) => <Pressable key={`${item.label}-${i}`} testID={`teaching-choice-${i}`} accessibilityRole="button" disabled={choice === task.correct} onPress={() => {
-        if (i === task.correct) setChoice(i);
+        const correct = i === task.correct;
+        telemetry.guidedAttempt({ segmentId: segment.segmentId, taskId: task.id, pickedCount: fails + 1, correct, hintIndex: correct ? fails : Math.min(fails + 1, task.hints.length) });
+        if (correct) setChoice(i);
         else setFails((n) => Math.min(n + 1, task.hints.length));
       }} style={[s.choice, { borderColor: tutorColor }]}>
         {item.state ? <MathSceneViewNative kind={model.kind} state={item.state} mini large={large} /> : null}
@@ -113,8 +142,8 @@ export function MathSceneStudioNative({ segment, tutorName, tutorColor, large, a
       <Text style={[s.body, large && s.largeBody]}>{m.prompt}</Text>
       <MathSceneViewNative kind={model.kind} state={m.state} large={large} />
       <View style={s.row}>
-        <Button label={t("yesItIs")} selected={claim === "yes"} onPress={() => setClaim("yes")} testID="teaching-claim-yes" />
-        <Button label={t("noItIsNot")} selected={claim === "no"} onPress={() => setClaim("no")} testID="teaching-claim-no" />
+        <Button label={t("yesItIs")} selected={claim === "yes"} onPress={() => { telemetry.misconceptionAnswered({ segmentId: segment.segmentId, claimId: m.id, correct: m.claimHolds }); setClaim("yes"); }} testID="teaching-claim-yes" />
+        <Button label={t("noItIsNot")} selected={claim === "no"} onPress={() => { telemetry.misconceptionAnswered({ segmentId: segment.segmentId, claimId: m.id, correct: !m.claimHolds }); setClaim("no"); }} testID="teaching-claim-no" />
       </View>
       {claim ? <Text style={correct ? s.right : s.hint} accessibilityLiveRegion="polite" testID="teaching-misconception-feedback">{claim === "yes" ? m.feedbackYes : m.feedbackNo}</Text> : null}
       {claim ? <Button primary label={t("showWhy")} onPress={() => setStage("reteach")} testID="teaching-reteach" /> : null}

@@ -150,9 +150,26 @@ test("emitMasterySignals threads explicit skillRefs through to the enqueued sign
     ],
   });
 
-  assert.equal(rows.length, 1);
-  const payload = rows[0]!.payload as { signals: Array<{ metadata: { goalLinks?: unknown } }> };
+  assert.equal(rows.length, 2);
+  const recRow = rows.find((r) => r.audience === "recommendation-svc")!;
+  const iepRow = rows.find((r) => r.audience === "iep-svc")!;
+  assert.ok(recRow && iepRow);
+  const payload = recRow.payload as { signals: Array<{ metadata: { goalLinks?: unknown } }> };
   assert.deepEqual(payload.signals[0]!.metadata.goalLinks, {
+    skillRefs: [{ skillGraphId: "math-graph-2026", skillId: "math.fractions.equivalence" }],
+  });
+  assert.equal(iepRow.eventType, "brain.mastery.updated");
+  assert.equal(iepRow.targetPath, "/api/iep/internal/events");
+  const iepEnvelope = iepRow.payload as {
+    eventType: string;
+    idempotencyKey: string;
+    payload: { scale: string; unit: string; newScore: number; goalLinks: unknown };
+  };
+  assert.equal(iepEnvelope.eventType, "brain.mastery.updated");
+  assert.equal(iepEnvelope.payload.scale, "probability_0_1");
+  assert.equal(iepEnvelope.payload.unit, "mastery_probability");
+  assert.equal(iepEnvelope.payload.newScore, 0.7);
+  assert.deepEqual(iepEnvelope.payload.goalLinks, {
     skillRefs: [{ skillGraphId: "math-graph-2026", skillId: "math.fractions.equivalence" }],
   });
 });

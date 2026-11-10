@@ -11,7 +11,7 @@
  * to remember to flip a flag. Shipped code never claims `reviewed` on its own.
  */
 import { and, eq, inArray } from "drizzle-orm";
-import { learningContentReviews } from "@aivo/db";
+import { contentReviewers, learningContentReviews } from "@aivo/db";
 import { findReviewableItem, listReviewableItems, type ContentReviewKind, type ReviewableItem } from "./registry.js";
 
 export type EffectiveReviewStatus = "reviewed" | "draft_pending_review";
@@ -30,7 +30,30 @@ export interface ItemReviewState {
 
 type ReviewRow = typeof learningContentReviews.$inferSelect;
 
-export function deriveItemState(item: ReviewableItem, rows: readonly ReviewRow[]): ItemReviewState {
+/**
+ * Reviewer id → subjects the reviewer is registered for (`content_reviewers`).
+ * Only groups that name a `subjectKey` consult it.
+ */
+export type ReviewerSubjects = ReadonlyMap<string, readonly string[]>;
+
+export async function loadReviewerSubjects(db: any): Promise<ReviewerSubjects> {
+  try {
+    const rows: Array<{ reviewerId: string; subjectKeys: unknown; active: boolean }> = await db
+      .select({ reviewerId: contentReviewers.reviewerId, subjectKeys: contentReviewers.subjectKeys, active: contentReviewers.active })
+      .from(contentReviewers);
+    return new Map(rows.map((r) => [r.reviewerId, Array.isArray(r.subjectKeys) ? (r.subjectKeys as string[]) : []]));
+  } catch {
+    return new Map(); // unreadable registry → subject groups stay unsatisfied (fail closed)
+  }
+}
+
+/**
+ * A group that names a `subjectKey` is satisfied only by an approval from a
+ * reviewer REGISTERED for that subject, and two subject groups need two
+ * different reviewers (a cross-domain relation needs both subjects' eyes).
+ * Groups without a subject keep the original qualification-only rule.
+ */
+export function deriveItemState(item: ReviewableItem, rows: readonly ReviewRow[], reviewerSubjects: ReviewerSubjects = new Map()): ItemReviewState {
   const current = rows.filter((r) => r.contentKind === item.kind && r.contentKey === item.key && r.contentVersion === item.version && r.contentDigest === item.digest);
   const latestByReviewer = new Map<string, ReviewRow>();
   for (const r of current) {
@@ -41,7 +64,20 @@ export function deriveItemState(item: ReviewableItem, rows: readonly ReviewRow[]
   const latest = [...latestByReviewer.values()];
   const approvals = latest.filter((r) => r.decision === "approved");
   const changes = latest.filter((r) => r.decision === "changes_requested");
-  const satisfied = item.requiredGroups.filter((g) => approvals.some((a) => (g.anyOf as readonly string[]).includes(a.reviewerQualification))).map((g) => g.id);
+  const usedForSubject = new Set<string>();
+  const satisfied: string[] = [];
+  for (const g of item.requiredGroups) {
+    const qualified = approvals.filter((a) => (g.anyOf as readonly string[]).includes(a.reviewerQualification));
+    if (!g.subjectKey) {
+      if (qualified.length) satisfied.push(g.id);
+      continue;
+    }
+    const pick = qualified.find((a) => !usedForSubject.has(a.reviewerId) && (reviewerSubjects.get(a.reviewerId) ?? []).includes(g.subjectKey!));
+    if (pick) {
+      usedForSubject.add(pick.reviewerId);
+      satisfied.push(g.id);
+    }
+  }
   const missing = item.requiredGroups.map((g) => g.id).filter((id) => !satisfied.includes(id));
   return {
     kind: item.kind,
@@ -60,7 +96,8 @@ export function deriveItemState(item: ReviewableItem, rows: readonly ReviewRow[]
 export async function listItemReviewStates(db: any): Promise<ItemReviewState[]> {
   const items = listReviewableItems();
   const rows: ReviewRow[] = await db.select().from(learningContentReviews);
-  return items.map((i) => deriveItemState(i, rows));
+  const subjects = await loadReviewerSubjects(db);
+  return items.map((i) => deriveItemState(i, rows, subjects));
 }
 
 /** One item's effective status (unknown items are never reviewed). */
@@ -71,7 +108,7 @@ export async function effectiveReviewStatus(db: any, kind: ContentReviewKind, ke
     .select()
     .from(learningContentReviews)
     .where(and(eq(learningContentReviews.contentKind, kind), eq(learningContentReviews.contentKey, key), eq(learningContentReviews.contentVersion, item.version)));
-  return deriveItemState(item, rows).status;
+  return deriveItemState(item, rows, await loadReviewerSubjects(db)).status;
 }
 
 /** Status lookup for a set of items of one kind (capability matrix, debrief). */
@@ -82,9 +119,10 @@ export async function reviewStatusesFor(db: any, kind: ContentReviewKind, keys: 
     .select()
     .from(learningContentReviews)
     .where(and(eq(learningContentReviews.contentKind, kind), inArray(learningContentReviews.contentKey, [...keys])));
+  const subjects = await loadReviewerSubjects(db);
   for (const key of keys) {
     const item = findReviewableItem(kind, key);
-    if (item) out.set(key, deriveItemState(item, rows).status);
+    if (item) out.set(key, deriveItemState(item, rows, subjects).status);
   }
   return out;
 }

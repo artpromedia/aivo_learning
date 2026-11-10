@@ -360,7 +360,12 @@ export function resolveSubjectInstructionalContext(
       readingDemandBand = rd;
       languageComplexity = lc;
       audioSupport = resolved.plan.audioSupport;
-      responseModes = [resolved.plan.responseMode];
+      const extraModes = Array.isArray(rev.accessProfile.supportedResponseModes)
+        ? rev.accessProfile.supportedResponseModes.filter(
+            (m): m is ResponseMode => typeof m === "string" && m.length > 0 && m !== resolved.plan.responseMode,
+          )
+        : [];
+      responseModes = [resolved.plan.responseMode, ...extraModes];
       supports = deriveSupports(resolved.plan);
       accessPlan = {
         languageComplexity: lc,
@@ -406,8 +411,14 @@ export function resolveSubjectInstructionalContext(
   // --- Speech (communication) + SEL, honestly ---------------------------
   const synth = rev?.synthesisProfile ?? null;
   const comm = synth?.communicationProfile ?? null;
+  const speechSuff = sufficiencyFor(synth, ["speech", "communication", "slp"])?.level ?? null;
+  const speechEvidenced = !legacy && (speechSuff === "sufficient" || speechSuff === "provisional");
   const communication: SubjectInstructionalContext["communication"] = comm
-    ? { state: "reported", accessMode: comm.expressiveForms?.[0] ?? null, supports: [] }
+    ? {
+        state: speechEvidenced ? "evidenced" : "reported",
+        accessMode: comm.expressiveForms?.[0] ?? null,
+        supports: comm.aacAvailable ? ["aac"] : [],
+      }
     : { state: "not_assessed", accessMode: null, supports: [] };
 
   const regulationSupports = synth?.regulationSupports ?? [];

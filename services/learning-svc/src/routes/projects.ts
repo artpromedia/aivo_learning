@@ -53,6 +53,7 @@ import {
   timeRoute,
 } from "../lib/learning-experience.js";
 import { emitLessonAudit } from "../lib/audit.js";
+import { buildGoalReport } from "../services/projects/goal-report.js";
 import { ADULT_RELS, CREATE_PROJECT_RELS, OWNER_RELS, READ_RELS, REVIEW_RELS, WRITE_RELS, iso, loadArtifact, loadMedia, loadProject, loadRevision, loadSuggestion } from "../services/projects/access.js";
 import { PROJECT_SUBJECT_KEYS, PROJECT_TEMPLATES, SHIPPED_RUBRICS, buildCapabilityMatrix, capabilityFor, findRubric, findTemplate, isShippedRubric } from "../services/projects/templates.js";
 import { effectiveReviewStatus, reviewStatusesFor } from "../services/content-review/status.js";
@@ -455,6 +456,15 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
       }),
       media: mediaRows.map(mediaWire),
     };
+  });
+
+  // Coordinated-unit goal report: an honest per-objective distribution from
+  // the project's own qualified rubric reviews (services/projects/goal-report.ts).
+  app.get<{ Params: { projectId: string } }>("/api/learning/projects/:projectId/goal-report", async (request, reply) => {
+    if (!enabled()) return featureDisabled(reply, "projects");
+    const loaded = await loadProject(db, request, reply, request.params.projectId, READ_RELS);
+    if (!loaded) return;
+    return { contract: CONTRACT, report: await buildGoalReport(db, loaded.row) };
   });
 
   app.patch<{ Params: { projectId: string }; Body: any }>("/api/learning/projects/:projectId", async (request, reply) => {

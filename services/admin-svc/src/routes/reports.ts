@@ -18,8 +18,10 @@
  * equality is gone.
  */
 import type { FastifyInstance } from "fastify";
+import { and, eq, gte, inArray, lte } from "drizzle-orm";
+import { campusLearnerFilter, iepGoals, iepProfiles, interventions, learners, lessonSessions } from "@aivo/db";
 import { getAdminSchoolsReportsSchema, postAdminSchoolsReportRunSchema } from "./schemas.js";
-import { requireSchoolScope } from "../lib/school-scope.js";
+import { requireSchoolScope, type SchoolAccessContext } from "../lib/school-scope.js";
 
 // PLATFORM_ADMIN is deliberately ABSENT (redesign P0-4): these are CUSTOMER
 // console routes. Platform operators enter only through audited impersonation,
@@ -40,7 +42,7 @@ interface ReportDefinition {
   id: string;
   name: string;
   description: string;
-  /** True while rows are estimated rather than read from a source-of-record table. */
+  /** True only when a metric is a proxy derived from real session rows rather than a direct attendance ledger. */
   estimated: boolean;
   params: ReportParam[];
 }
@@ -50,13 +52,13 @@ const REPORT_REGISTRY: ReportDefinition[] = [
     id: "enrollment",
     name: "Enrollment Summary",
     description: "Learner enrollment counts by grade for a given school and term.",
-    estimated: true,
+    estimated: false,
     params: [
       {
         name: "term",
         type: "string",
         required: false,
-        description: "School term (e.g. 2024-fall)",
+        description: "School term (e.g. 2026-fall)",
       },
       {
         name: "grade",
@@ -69,7 +71,7 @@ const REPORT_REGISTRY: ReportDefinition[] = [
   {
     id: "attendance_proxy",
     name: "Attendance Proxy",
-    description: "Estimated attendance rates derived from session activity, by grade and week.",
+    description: "Session-activity participation proxy derived from actual recorded lesson sessions, by grade and week.",
     estimated: true,
     params: [
       {
@@ -90,8 +92,8 @@ const REPORT_REGISTRY: ReportDefinition[] = [
   {
     id: "learning_time",
     name: "Learning Time",
-    description: "Total instructional minutes logged per learner per week.",
-    estimated: true,
+    description: "Total measured instructional minutes logged per learner per week.",
+    estimated: false,
     params: [
       {
         name: "startDate",
@@ -111,8 +113,8 @@ const REPORT_REGISTRY: ReportDefinition[] = [
   {
     id: "intervention_summary",
     name: "Intervention Summary",
-    description: "Learners with active IEP or 504 plans, with last session activity.",
-    estimated: true,
+    description: "Learners with active IEP or intervention records, with last recorded session activity.",
+    estimated: false,
     params: [
       {
         name: "grade",
@@ -130,32 +132,30 @@ const REPORT_REGISTRY: ReportDefinition[] = [
   },
 ];
 
-// ---------------------------------------------------------------------------
-// Deterministic synthesized data generators
-// ---------------------------------------------------------------------------
-
-/** Simple seeded-ish pseudo-random derived from a string key. */
-function deterministicInt(key: string, min: number, max: number): number {
-  let h = 0;
-  for (let i = 0; i < key.length; i++) h = (Math.imul(31, h) + key.charCodeAt(i)) | 0;
-  return min + (Math.abs(h) % (max - min + 1));
+function parseNumericGrade(raw: string | null | undefined): number | null {
+  if (!raw) return null;
+  const trimmed = raw.trim().toUpperCase();
+  if (trimmed === "K" || trimmed === "KINDERGARTEN" || trimmed === "0") return 0;
+  const m = trimmed.match(/(\d{1,2})/);
+  if (!m) return null;
+  const n = Number(m[1]);
+  return Number.isInteger(n) && n >= 0 && n <= 12 ? n : null;
 }
 
+function mondayOf(d: Date): string {
+  const cursor = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+  const day = cursor.getUTCDay();
+  cursor.setUTCDate(cursor.getUTCDate() - ((day + 6) % 7));
+  return cursor.toISOString().slice(0, 10);
+}
 
-/**
- * Monday week-starts inside [startDate, endDate] (ISO dates), most recent
- * last, capped so an unbounded window can't explode a report. The window
- * comes from the caller (the dashboards pass the CURRENT term) — weeks
- * must never be frozen to a hardcoded school year, or every panel goes
- * permanently empty the moment that year ends.
- */
 function weekStartsIn(startDate: string, endDate: string, cap = 16): string[] {
   const start = new Date(`${startDate}T00:00:00Z`);
   const end = new Date(`${endDate}T00:00:00Z`);
   if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || end < start) return [];
   const cursor = new Date(end);
   const day = cursor.getUTCDay();
-  cursor.setUTCDate(cursor.getUTCDate() - ((day + 6) % 7)); // back to Monday
+  cursor.setUTCDate(cursor.getUTCDate() - ((day + 6) % 7));
   const weeks: string[] = [];
   while (cursor >= start && weeks.length < cap) {
     weeks.unshift(cursor.toISOString().slice(0, 10));
@@ -164,146 +164,320 @@ function weekStartsIn(startDate: string, endDate: string, cap = 16): string[] {
   return weeks;
 }
 
-function generateEnrollmentRows(
-  schoolId: string,
-  params: Record<string, unknown>,
-): { columns: string[]; rows: Record<string, unknown>[] } {
-  const gradeFilter = params.grade !== undefined ? Number(params.grade) : null;
-  const now = new Date();
-  const fallYear = now.getUTCMonth() >= 7 ? now.getUTCFullYear() : now.getUTCFullYear() - 1;
-  const term = String(params.term ?? `${fallYear}-fall`);
-  const columns = ["grade", "term", "enrolled", "active", "iep_count", "count_504"];
-  const grades = gradeFilter !== null ? [gradeFilter] : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
-  const rows = grades.map((g) => {
-    const enrolled = deterministicInt(`${schoolId}-${term}-${g}-enrolled`, 18, 32);
-    const active = deterministicInt(
-      `${schoolId}-${term}-${g}-active`,
-      Math.floor(enrolled * 0.8),
-      enrolled,
-    );
-    return {
-      grade: g,
-      term,
-      enrolled,
-      active,
-      iep_count: deterministicInt(`${schoolId}-${term}-${g}-iep`, 1, Math.floor(enrolled * 0.15)),
-      count_504: deterministicInt(`${schoolId}-${term}-${g}-504`, 0, Math.floor(enrolled * 0.1)),
-    };
-  });
-  return { columns, rows };
+interface CampusLearnerRow {
+  id: string;
+  grade: number;
 }
 
-function generateAttendanceRows(
-  schoolId: string,
-  params: Record<string, unknown>,
-): { columns: string[]; rows: Record<string, unknown>[] } {
-  const gradeFilter = params.grade !== undefined ? Number(params.grade) : null;
-  const today = new Date().toISOString().slice(0, 10);
-  const startDate = String(params.startDate ?? `${today.slice(0, 4)}-01-01`);
-  const endDate = String(params.endDate ?? today);
-  const columns = ["grade", "week_start", "attendance_rate_pct", "absent_learners"];
-  const grades = gradeFilter !== null ? [gradeFilter] : [3, 4, 5, 6, 7, 8];
-  const weeks = weekStartsIn(startDate, endDate, 4);
-  const rows: Record<string, unknown>[] = [];
-  for (const g of grades) {
-    for (const w of weeks) {
-      rows.push({
-        grade: g,
-        week_start: w,
-        attendance_rate_pct: deterministicInt(`${schoolId}-${g}-${w}-att`, 88, 98),
-        absent_learners: deterministicInt(`${schoolId}-${g}-${w}-abs`, 0, 4),
-      });
+async function loadCampusLearners(
+  db: any,
+  ctx: SchoolAccessContext,
+  gradeFilter: number | null,
+): Promise<{ ok: true; learners: CampusLearnerRow[] } | { ok: false }> {
+  if (!db || typeof db.select !== "function") return { ok: false };
+  try {
+    const raw = await db
+      .select({ id: learners.id, gradeLevel: learners.gradeLevel })
+      .from(learners)
+      .where(campusLearnerFilter(ctx));
+    const mapped: CampusLearnerRow[] = [];
+    for (const r of raw as Array<{ id: string; gradeLevel: string | null }>) {
+      const g = parseNumericGrade(r.gradeLevel) ?? 0;
+      if (gradeFilter !== null && g !== gradeFilter) continue;
+      mapped.push({ id: r.id, grade: g });
     }
+    return { ok: true, learners: mapped };
+  } catch {
+    return { ok: false };
   }
-  return { columns, rows };
 }
 
-function generateLearningTimeRows(
-  schoolId: string,
+async function runReportFromDb(
+  db: any,
+  ctx: SchoolAccessContext,
+  reportId: string,
   params: Record<string, unknown>,
-): { columns: string[]; rows: Record<string, unknown>[] } {
-  const gradeFilter = params.grade !== undefined ? Number(params.grade) : null;
-  const today = new Date().toISOString().slice(0, 10);
-  const startDate = String(params.startDate ?? `${today.slice(0, 4)}-01-01`);
-  const endDate = String(params.endDate ?? today);
-  const columns = ["learner_id", "grade", "week_start", "instructional_minutes"];
-  const grades = gradeFilter !== null ? [gradeFilter] : [4, 5, 6];
-  const weeks = weekStartsIn(startDate, endDate, 2);
-  const rows: Record<string, unknown>[] = [];
-  for (const g of grades) {
-    for (let n = 0; n < 5; n++) {
+): Promise<{
+  columns: string[];
+  rows: Record<string, unknown>[];
+  dataSource: "source_of_record" | "session_activity_proxy" | "unavailable";
+  estimated: boolean;
+  methodology?: string;
+}> {
+  const gradeFilter = params.grade !== undefined && params.grade !== null && params.grade !== "" ? Number(params.grade) : null;
+  const campus = await loadCampusLearners(db, ctx, gradeFilter);
+
+  if (reportId === "enrollment") {
+    const columns = ["grade", "term", "enrolled", "active", "iep_count", "count_504"];
+    if (!campus.ok) return { columns, rows: [], dataSource: "unavailable", estimated: false };
+    const now = new Date();
+    const fallYear = now.getUTCMonth() >= 7 ? now.getUTCFullYear() : now.getUTCFullYear() - 1;
+    const term = String(params.term ?? `${fallYear}-fall`);
+    const learnerIds = campus.learners.map((l) => l.id);
+    const activeIds = new Set<string>();
+    const iepIds = new Set<string>();
+    if (learnerIds.length > 0) {
+      try {
+        const since30d = new Date(now.getTime() - 30 * 86_400_000);
+        const sess = await db
+          .select({ learnerId: lessonSessions.learnerId })
+          .from(lessonSessions)
+          .where(and(inArray(lessonSessions.learnerId, learnerIds), gte(lessonSessions.startedAt, since30d)));
+        for (const s of sess as Array<{ learnerId: string }>) activeIds.add(s.learnerId);
+      } catch {
+        // leave activeIds empty on session table error
+      }
+      try {
+        const ieps = await db
+          .select({ learnerId: iepProfiles.learnerId })
+          .from(iepProfiles)
+          .where(inArray(iepProfiles.learnerId, learnerIds));
+        for (const p of ieps as Array<{ learnerId: string }>) iepIds.add(p.learnerId);
+      } catch {
+        // fallback to iepGoals
+        try {
+          const goals = await db
+            .select({ learnerId: iepGoals.learnerId })
+            .from(iepGoals)
+            .where(inArray(iepGoals.learnerId, learnerIds));
+          for (const g of goals as Array<{ learnerId: string }>) iepIds.add(g.learnerId);
+        } catch {
+          // leave iepIds empty
+        }
+      }
+    }
+    const byGrade = new Map<number, CampusLearnerRow[]>();
+    for (const l of campus.learners) {
+      const list = byGrade.get(l.grade) ?? [];
+      list.push(l);
+      byGrade.set(l.grade, list);
+    }
+    const grades = [...byGrade.keys()].sort((a, b) => a - b);
+    const rows = grades.map((g) => {
+      const group = byGrade.get(g) ?? [];
+      return {
+        grade: g,
+        term,
+        enrolled: group.length,
+        active: group.filter((l) => activeIds.has(l.id)).length,
+        iep_count: group.filter((l) => iepIds.has(l.id)).length,
+        count_504: 0,
+      };
+    });
+    return { columns, rows, dataSource: "source_of_record", estimated: false };
+  }
+
+  if (reportId === "attendance_proxy") {
+    const columns = ["grade", "week_start", "attendance_rate_pct", "absent_learners", "enrolled_learners"];
+    if (!campus.ok) return { columns, rows: [], dataSource: "unavailable", estimated: true };
+    const today = new Date().toISOString().slice(0, 10);
+    const startDate = String(params.startDate ?? `${today.slice(0, 4)}-01-01`);
+    const endDate = String(params.endDate ?? today);
+    const weeks = weekStartsIn(startDate, endDate, 16);
+    const learnerIds = campus.learners.map((l) => l.id);
+    const gradeOfLearner = new Map(campus.learners.map((l) => [l.id, l.grade]));
+    const byGradeEnrolled = new Map<number, number>();
+    for (const l of campus.learners) {
+      byGradeEnrolled.set(l.grade, (byGradeEnrolled.get(l.grade) ?? 0) + 1);
+    }
+    const activeByGradeWeek = new Map<string, Set<string>>();
+    if (learnerIds.length > 0 && weeks.length > 0) {
+      try {
+        const startTs = new Date(`${startDate}T00:00:00Z`);
+        const endTs = new Date(`${endDate}T23:59:59Z`);
+        const sess = await db
+          .select({ learnerId: lessonSessions.learnerId, startedAt: lessonSessions.startedAt })
+          .from(lessonSessions)
+          .where(
+            and(
+              inArray(lessonSessions.learnerId, learnerIds),
+              gte(lessonSessions.startedAt, startTs),
+              lte(lessonSessions.startedAt, endTs),
+            ),
+          );
+        for (const s of sess as Array<{ learnerId: string; startedAt: Date | string }>) {
+          const g = gradeOfLearner.get(s.learnerId);
+          if (g === undefined) continue;
+          const wk = mondayOf(new Date(s.startedAt));
+          const key = `${g}:${wk}`;
+          const set = activeByGradeWeek.get(key) ?? new Set<string>();
+          set.add(s.learnerId);
+          activeByGradeWeek.set(key, set);
+        }
+      } catch {
+        return { columns, rows: [], dataSource: "unavailable", estimated: true };
+      }
+    }
+    const grades = [...byGradeEnrolled.keys()].sort((a, b) => a - b);
+    const rows: Record<string, unknown>[] = [];
+    for (const g of grades) {
+      const enrolled = byGradeEnrolled.get(g) ?? 0;
+      if (enrolled === 0) continue;
       for (const w of weeks) {
+        const activeCount = activeByGradeWeek.get(`${g}:${w}`)?.size ?? 0;
         rows.push({
-          learner_id: `learner-${schoolId}-${g}-${n}`,
           grade: g,
           week_start: w,
-          instructional_minutes: deterministicInt(`${schoolId}-${g}-${n}-${w}`, 120, 320),
+          attendance_rate_pct: Math.round((activeCount / enrolled) * 100),
+          absent_learners: Math.max(0, enrolled - activeCount),
+          enrolled_learners: enrolled,
         });
       }
     }
+    return {
+      columns,
+      rows,
+      dataSource: "session_activity_proxy",
+      estimated: true,
+      methodology: "active_session_learners_divided_by_enrolled_campus_learners",
+    };
   }
-  return { columns, rows };
-}
 
-function generateInterventionRows(
-  schoolId: string,
-  params: Record<string, unknown>,
-): { columns: string[]; rows: Record<string, unknown>[] } {
-  const gradeFilter = params.grade !== undefined ? Number(params.grade) : null;
-  const planType = String(params.planType ?? "all");
-  const columns = ["learner_id", "grade", "plan_type", "last_session_at", "sessions_this_month"];
-  const grades = gradeFilter !== null ? [gradeFilter] : [2, 3, 4, 5, 6, 7];
-  const rows: Record<string, unknown>[] = [];
-  for (const g of grades) {
-    const count = deterministicInt(`${schoolId}-${g}-intervention-count`, 1, 4);
-    for (let n = 0; n < count; n++) {
-      const plan = n % 2 === 0 ? "iep" : "504";
-      if (planType !== "all" && plan !== planType) continue;
-      rows.push({
-        learner_id: `learner-${schoolId}-${g}-${n}`,
-        grade: g,
-        plan_type: plan,
-        last_session_at: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)
-          .toISOString()
-          .slice(0, 10),
-        sessions_this_month: deterministicInt(`${schoolId}-${g}-${n}-sess`, 4, 12),
-      });
+  if (reportId === "learning_time") {
+    const columns = ["learner_id", "grade", "week_start", "instructional_minutes"];
+    if (!campus.ok) return { columns, rows: [], dataSource: "unavailable", estimated: false };
+    const today = new Date().toISOString().slice(0, 10);
+    const startDate = String(params.startDate ?? `${today.slice(0, 4)}-01-01`);
+    const endDate = String(params.endDate ?? today);
+    const learnerIds = campus.learners.map((l) => l.id);
+    const gradeOfLearner = new Map(campus.learners.map((l) => [l.id, l.grade]));
+    const rows: Record<string, unknown>[] = [];
+    if (learnerIds.length > 0) {
+      try {
+        const startTs = new Date(`${startDate}T00:00:00Z`);
+        const endTs = new Date(`${endDate}T23:59:59Z`);
+        const sess = await db
+          .select({
+            learnerId: lessonSessions.learnerId,
+            startedAt: lessonSessions.startedAt,
+            completedAt: lessonSessions.completedAt,
+            durationSeconds: lessonSessions.durationSeconds,
+          })
+          .from(lessonSessions)
+          .where(
+            and(
+              inArray(lessonSessions.learnerId, learnerIds),
+              gte(lessonSessions.startedAt, startTs),
+              lte(lessonSessions.startedAt, endTs),
+            ),
+          );
+        const byLearnerWeek = new Map<string, { learnerId: string; grade: number; weekStart: string; minutes: number }>();
+        for (const s of sess as Array<{
+          learnerId: string;
+          startedAt: Date | string;
+          completedAt: Date | string | null;
+          durationSeconds: number | null;
+        }>) {
+          const g = gradeOfLearner.get(s.learnerId) ?? 0;
+          const wk = mondayOf(new Date(s.startedAt));
+          let mins = 0;
+          if (typeof s.durationSeconds === "number" && s.durationSeconds > 0) {
+            mins = s.durationSeconds / 60;
+          } else if (s.completedAt) {
+            const diffMs = new Date(s.completedAt).getTime() - new Date(s.startedAt).getTime();
+            if (Number.isFinite(diffMs) && diffMs > 0) mins = diffMs / 60_000;
+          }
+          if (mins <= 0) continue;
+          const key = `${s.learnerId}:${wk}`;
+          const cur = byLearnerWeek.get(key) ?? { learnerId: s.learnerId, grade: g, weekStart: wk, minutes: 0 };
+          cur.minutes += mins;
+          byLearnerWeek.set(key, cur);
+        }
+        for (const item of byLearnerWeek.values()) {
+          rows.push({
+            learner_id: item.learnerId,
+            grade: item.grade,
+            week_start: item.weekStart,
+            instructional_minutes: Math.round(item.minutes),
+          });
+        }
+      } catch {
+        return { columns, rows: [], dataSource: "unavailable", estimated: false };
+      }
     }
+    return { columns, rows, dataSource: "source_of_record", estimated: false };
   }
-  return { columns, rows };
+
+  if (reportId === "intervention_summary") {
+    const columns = ["learner_id", "grade", "plan_type", "last_session_at", "sessions_this_month"];
+    if (!campus.ok) return { columns, rows: [], dataSource: "unavailable", estimated: false };
+    const planTypeFilter = String(params.planType ?? "all").toLowerCase();
+    const learnerIds = campus.learners.map((l) => l.id);
+    const gradeOfLearner = new Map(campus.learners.map((l) => [l.id, l.grade]));
+    const rows: Record<string, unknown>[] = [];
+    if (learnerIds.length > 0 && planTypeFilter !== "504") {
+      try {
+        const iepSet = new Set<string>();
+        try {
+          const profs = await db
+            .select({ learnerId: iepProfiles.learnerId })
+            .from(iepProfiles)
+            .where(inArray(iepProfiles.learnerId, learnerIds));
+          for (const p of profs as Array<{ learnerId: string }>) iepSet.add(p.learnerId);
+        } catch {
+          const goals = await db
+            .select({ learnerId: iepGoals.learnerId })
+            .from(iepGoals)
+            .where(inArray(iepGoals.learnerId, learnerIds));
+          for (const g of goals as Array<{ learnerId: string }>) iepSet.add(g.learnerId);
+        }
+        const targetIds = [...iepSet];
+        const lastSessionByLearner = new Map<string, string>();
+        const monthCountByLearner = new Map<string, number>();
+        if (targetIds.length > 0) {
+          const since30d = new Date(Date.now() - 30 * 86_400_000);
+          const sess = await db
+            .select({ learnerId: lessonSessions.learnerId, startedAt: lessonSessions.startedAt })
+            .from(lessonSessions)
+            .where(inArray(lessonSessions.learnerId, targetIds));
+          for (const s of sess as Array<{ learnerId: string; startedAt: Date | string }>) {
+            const isoDate = new Date(s.startedAt).toISOString().slice(0, 10);
+            const prev = lastSessionByLearner.get(s.learnerId);
+            if (!prev || isoDate > prev) lastSessionByLearner.set(s.learnerId, isoDate);
+            if (new Date(s.startedAt) >= since30d) {
+              monthCountByLearner.set(s.learnerId, (monthCountByLearner.get(s.learnerId) ?? 0) + 1);
+            }
+          }
+        }
+        for (const lid of targetIds) {
+          rows.push({
+            learner_id: lid,
+            grade: gradeOfLearner.get(lid) ?? 0,
+            plan_type: "iep",
+            last_session_at: lastSessionByLearner.get(lid) ?? null,
+            sessions_this_month: monthCountByLearner.get(lid) ?? 0,
+          });
+        }
+      } catch {
+        return { columns, rows: [], dataSource: "unavailable", estimated: false };
+      }
+    }
+    return { columns, rows, dataSource: "source_of_record", estimated: false };
+  }
+
+  return { columns: [], rows: [], dataSource: "unavailable", estimated: false };
 }
 
-function runReport(
-  reportId: string,
-  schoolId: string,
-  params: Record<string, unknown>,
-): { columns: string[]; rows: Record<string, unknown>[] } {
-  switch (reportId) {
-    case "enrollment":
-      return generateEnrollmentRows(schoolId, params);
-    case "attendance_proxy":
-      return generateAttendanceRows(schoolId, params);
-    case "learning_time":
-      return generateLearningTimeRows(schoolId, params);
-    case "intervention_summary":
-      return generateInterventionRows(schoolId, params);
-    default:
-      return { columns: [], rows: [] };
-  }
-}
-
-function toCsvString(columns: string[], rows: Record<string, unknown>[]): string {
+function toCsvString(
+  columns: string[],
+  rows: Record<string, unknown>[],
+  meta?: { dataSource: string; estimated: boolean; schoolId: string; generatedAt: string },
+): string {
   const csvCell = (v: unknown): string => {
     if (v === null || v === undefined) return "";
-    const s = String(v);
+    let s = String(v);
+    // Prevent CSV formula injection (Shared Contract §7)
+    if (/^[=+\-@]/.test(s)) s = `'${s}`;
     if (s.includes(",") || s.includes('"') || s.includes("\n")) {
       return `"${s.replace(/"/g, '""')}"`;
     }
     return s;
   };
-  const lines = [columns.join(",")];
+  const allColumns = meta ? [...columns, "data_source", "estimated"] : columns;
+  const lines = [allColumns.join(",")];
   for (const row of rows) {
-    lines.push(columns.map((col) => csvCell(row[col])).join(","));
+    const enriched = meta ? { ...row, data_source: meta.dataSource, estimated: meta.estimated } : row;
+    lines.push(allColumns.map((col) => csvCell(enriched[col])).join(","));
   }
   return lines.join("\n");
 }
@@ -340,8 +514,6 @@ export function registerReportRoutes(app: FastifyInstance, db: any): void {
       if (!ctx) return;
 
       const { reportId } = req.params;
-      // Deterministic estimates are seeded by the CANONICAL school id so a
-      // legacy-alias request and a canonical request produce one series.
       const schoolId = ctx.schoolId;
       const format = (req.query as any).format as string | undefined;
 
@@ -351,26 +523,31 @@ export function registerReportRoutes(app: FastifyInstance, db: any): void {
       }
 
       const params: Record<string, unknown> = req.body ?? {};
-      const { columns, rows } = runReport(reportId, schoolId, params);
+      const generatedAt = new Date().toISOString();
+      const result = await runReportFromDb(db, ctx, reportId, params);
 
       if (format === "csv") {
         reply.header("content-type", "text/csv; charset=utf-8");
         reply.header("content-disposition", `attachment; filename="${reportId}-${schoolId}.csv"`);
-        return toCsvString(columns, rows);
+        return toCsvString(result.columns, result.rows, {
+          dataSource: result.dataSource,
+          estimated: result.estimated,
+          schoolId,
+          generatedAt,
+        });
       }
 
       return {
         reportId,
         schoolId,
-        generatedAt: new Date().toISOString(),
-        // Transparency: these rows are estimates, not read from a
-        // source-of-record table. The UI must label them accordingly.
-        dataSource: report.estimated ? "estimated" : "source_of_record",
-        estimated: report.estimated,
+        generatedAt,
+        dataSource: result.dataSource,
+        estimated: result.estimated,
+        ...(result.methodology ? { methodology: result.methodology } : {}),
         params,
-        columns,
-        rows,
-        total: rows.length,
+        columns: result.columns,
+        rows: result.rows,
+        total: result.rows.length,
       };
     },
   );

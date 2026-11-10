@@ -1218,15 +1218,75 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
     if (!ids) return;
     const out = [];
     for (const learnerId of ids) {
-      const [last] = await db
-        .select({ sessionDate: therapySessions.sessionDate })
+      const sessions = await db
+        .select({
+          sessionDate: therapySessions.sessionDate,
+          goalsAddressed: therapySessions.goalsAddressed,
+          notes: therapySessions.notes,
+          progressUpdates: therapySessions.progressUpdates,
+        })
         .from(therapySessions)
         .where(eq(therapySessions.learnerId, learnerId))
         .orderBy(desc(therapySessions.sessionDate))
-        .limit(1);
+        .limit(5);
+      const last = sessions[0];
       if (!last?.sessionDate) continue;
-      const at = last.sessionDate instanceof Date ? last.sessionDate : new Date(last.sessionDate as unknown as string);
-      out.push({ id: `rpt-therapy-${learnerId}`, learnerId, title: "Therapy Session Summary", type: "therapy", generatedAt: at.toISOString() });
+      const [learnerRow] = await db
+        .select({ name: learners.name })
+        .from(learners)
+        .where(eq(learners.id, learnerId))
+        .limit(1);
+      const goals = await db
+        .select({
+          goalText: therapyGoals.goalText,
+          status: therapyGoals.status,
+          currentProgress: therapyGoals.currentProgress,
+        })
+        .from(therapyGoals)
+        .where(eq(therapyGoals.learnerId, learnerId))
+        .limit(10);
+      const at =
+        last.sessionDate instanceof Date
+          ? last.sessionDate
+          : new Date(last.sessionDate as unknown as string);
+      const asOf = at.toISOString();
+      const domainLines: string[] = sessions.map((s) => {
+        const sAt =
+          s.sessionDate instanceof Date
+            ? s.sessionDate.toISOString().slice(0, 10)
+            : String(s.sessionDate).slice(0, 10);
+        const notePreview =
+          typeof s.notes === "string" && s.notes.trim().length > 0
+            ? s.notes.trim().slice(0, 160)
+            : "Session recorded";
+        return `Session ${sAt}: ${notePreview}`;
+      });
+      for (const g of goals) {
+        const prog =
+          typeof g.currentProgress === "string" && g.currentProgress.trim().length > 0
+            ? g.currentProgress.trim()
+            : typeof g.currentProgress === "number" && Number.isFinite(g.currentProgress)
+              ? `${Math.round(g.currentProgress)}%`
+              : "progress unrecorded";
+        domainLines.push(
+          `Therapy goal: ${g.goalText ?? "Goal"} — ${prog}${g.status ? ` (${g.status})` : ""}`,
+        );
+      }
+      out.push({
+        id: `rpt-therapy-${learnerId}`,
+        learnerId,
+        title: learnerRow?.name
+          ? `Therapy Session Summary — ${learnerRow.name}`
+          : "Therapy Session Summary",
+        type: "therapy",
+        generatedAt: asOf,
+        sourceAsOf: asOf,
+        derivedLive: true,
+        datasetVersion: `therapist-summary.v2:${asOf}`,
+        summary: `${sessions.length} recent therapy session(s) recorded${learnerRow?.name ? ` for ${learnerRow.name}` : ""}.`,
+        currentSummary: `Latest session recorded ${asOf.slice(0, 10)}; ${goals.length} therapy goal(s) tracked.`,
+        domainLines,
+      });
     }
     return out;
   });

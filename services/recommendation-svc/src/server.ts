@@ -16,6 +16,7 @@ import { registerProposeRoute } from "./routes/propose.js";
 import { registerInternalReportsRoutes } from "./routes/internal-reports.js";
 import { registerInternalEvidenceCorrectionRoutes } from "./routes/internal-evidence-corrections.js";
 import { registerInternalRebaselineRoutes } from "./routes/internal-rebaseline-requests.js";
+import { registerInternalTransferTrialRoutes } from "./routes/internal-transfer-trials.js";
 import { registerSupportCaseRoutes, type SupportCaseRouteDeps } from "./routes/support-cases.js";
 import { runSupportCaseSweepOnce } from "./services/support-cases/sweep.js";
 import { DrizzleRecommendationStore } from "./services/drizzle-recommendation-store.js";
@@ -124,6 +125,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   // F1 — owner-side supersede after evidence corrections (docs/product-success/feature-contracts.md#f1).
   registerInternalEvidenceCorrectionRoutes(app, db ?? null);
   registerInternalRebaselineRoutes(app, db ?? null);
+  registerInternalTransferTrialRoutes(app, db ?? null);
   // F5 — human case resolution (docs/product-success/feature-contracts.md#f5):
   // Drizzle store + canonical learner-access resolver over the same db; the
   // in-memory store only without DATABASE_URL (dev/tests).

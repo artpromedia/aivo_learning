@@ -1,3 +1,6 @@
-import * as React from "react";
+import { SceneGeometryView } from "./SceneGeometryView";
 import type { BatchTwoSceneProps } from "./sceneTypes";
-export function VectorPlaneScene({state:raw,mini=false}:BatchTwoSceneProps){const s=raw as Record<string,unknown>,a=Array.isArray(s.a)?s.a as number[]:[3,4],b=Array.isArray(s.b)?s.b as number[]:[1,2],complex=s.view==="complex",x=(v:number)=>160+v*22,y=(v:number)=>90-v*19;return <svg viewBox="0 0 320 180" role="img" aria-label={`${complex?"Complex plane":"Vector plane"} with component arrows`} data-testid="vector-plane-scene" className="h-auto w-full"><line x1="20" y1="90" x2="300" y2="90" stroke="#64748b"/><line x1="160" y1="20" x2="160" y2="160" stroke="#64748b"/>{Array.from({length:9},(_,i)=><g key={i}><line x1={x(i-4)} y1="87" x2={x(i-4)} y2="93" stroke="#cbd5e1"/><line x1="157" y1={y(i-4)} x2="163" y2={y(i-4)} stroke="#cbd5e1"/></g>)}<line x1="160" y1="90" x2={x(a[0]??0)} y2={y(a[1]??0)} stroke="#2563eb" strokeWidth="4" markerEnd="url(#vec)"/><line x1={x(a[0]??0)} y1={y(a[1]??0)} x2={x((a[0]??0)+(b[0]??0))} y2={y((a[1]??0)+(b[1]??0))} stroke="#7c3aed" strokeWidth="3" markerEnd="url(#vec)"/><defs><marker id="vec" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8" fill="#7c3aed"/></marker></defs><text x="288" y="84" fontSize="12">{complex?"Re":"x"}</text><text x="166" y="25" fontSize="12">{complex?"Im":"y"}</text><text x="160" y="170" textAnchor="middle" fontSize={mini?10:12}>{complex?`${a[0]} + ${a[1]}i`:`⟨${a.join(", ")}⟩ + ⟨${b.join(", ")}⟩`}</text></svg>}
+
+export function VectorPlaneScene(props: BatchTwoSceneProps) {
+  return <SceneGeometryView kind="vector_plane" {...props} />;
+}

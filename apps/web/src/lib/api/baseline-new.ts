@@ -72,6 +72,46 @@ export interface RenderItem {
    * legacy serving.
    */
   section?: DiscoveryAreaKey;
+  /**
+   * Dynamic-assessment support scaffold (present ONLY on items served during
+   * the `supported_retest` phase). When rendered, the client sets
+   * `supportRendered: true` on `/respond` so the server can distinguish a
+   * genuinely scaffolded retest from an unsupported re-exposure.
+   */
+  support?: {
+    promptType: "hint" | "visual_model" | "worked_example";
+    hint: string | null;
+  };
+}
+
+export interface ProcessTelemetryPayload {
+  shownAtMs?: number;
+  firstMeaningfulActionMs?: number | null;
+  committedAtMs?: number;
+  foregroundExposureMs?: number;
+  explicitPauseMs?: number;
+  backgroundMs?: number;
+  readAloudDurationMs?: number;
+  retryWaitMs?: number;
+  readAloudUsed?: boolean;
+  readAloudBlockedForConstruct?: boolean;
+  hintOpened?: boolean;
+  supportRendered?: boolean;
+  supportUsed?: boolean;
+  selectionRevisionCount?: number;
+  skipUsed?: boolean;
+  breakTaken?: boolean;
+  selectedResponseMode?: string;
+  actualResponseMode?: string;
+  partnerAssisted?: boolean;
+}
+
+export interface RespondBaselineOptions {
+  telemetry?: ProcessTelemetryPayload;
+  supportRendered?: boolean;
+  supportUsed?: boolean;
+  actualResponseMode?: string;
+  consumedModality?: "text" | "audio" | "visual" | "interactive";
 }
 
 /**
@@ -116,6 +156,8 @@ export interface StartBaselineResult {
   resumed?: boolean;
   itemsAnswered?: number;
   phase?: BaselinePhase;
+  /** Server-resolved adult/official access context (presentation only). */
+  accessContext?: Record<string, unknown>;
   /**
    * Four-area Discovery: the bundle's four-area coverage (contracts
    * `DiscoveryBundleCoverage`) — exactly four areas, no levels. Absent on a
@@ -352,6 +394,7 @@ export const respondAdaptiveBaseline = async (
   supported?: boolean,
   /** Echo of RenderItem.servedItemId — REQUIRED for instance-tracked sessions (ADR 0014). */
   servedItemId?: string,
+  options?: RespondBaselineOptions,
 ) =>
   labelItemUnavailable(
     await viaServiceWrite<RespondBaselineResult, RespondBaselineResult>(
@@ -366,6 +409,11 @@ export const respondAdaptiveBaseline = async (
           responseTimeMs,
           ...(supported ? { supported: true } : {}),
           ...(servedItemId ? { servedItemId } : {}),
+          ...(options?.supportRendered !== undefined ? { supportRendered: options.supportRendered } : {}),
+          ...(options?.supportUsed !== undefined ? { supportUsed: options.supportUsed } : {}),
+          ...(options?.actualResponseMode ? { actualResponseMode: options.actualResponseMode } : {}),
+          ...(options?.consumedModality ? { consumedModality: options.consumedModality } : {}),
+          ...(options?.telemetry ? { telemetry: options.telemetry } : {}),
         },
       },
       (w) => w,
@@ -383,6 +431,7 @@ export const skipAdaptiveBaselineItem = async (
   supported?: boolean,
   /** Echo of RenderItem.servedItemId — REQUIRED for instance-tracked sessions (ADR 0014). */
   servedItemId?: string,
+  options?: RespondBaselineOptions,
 ) =>
   labelItemUnavailable(
     await viaServiceWrite<RespondBaselineResult, RespondBaselineResult>(
@@ -397,6 +446,11 @@ export const skipAdaptiveBaselineItem = async (
           responseTimeMs,
           ...(supported ? { supported: true } : {}),
           ...(servedItemId ? { servedItemId } : {}),
+          ...(options?.supportRendered !== undefined ? { supportRendered: options.supportRendered } : {}),
+          ...(options?.supportUsed !== undefined ? { supportUsed: options.supportUsed } : {}),
+          ...(options?.actualResponseMode ? { actualResponseMode: options.actualResponseMode } : {}),
+          ...(options?.consumedModality ? { consumedModality: options.consumedModality } : {}),
+          ...(options?.telemetry ? { telemetry: options.telemetry } : {}),
         },
       },
       (w) => w,
