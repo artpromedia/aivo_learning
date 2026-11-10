@@ -96,58 +96,97 @@ interface RecentSession {
 }
 
 /**
- * Complete the homework problem session whose `sourceSessionId` is this
- * homework session. Returns what happened (for logs/tests); never throws.
+ * Complete the homework problem session bound to this homework session.
+ * Prefers the persisted `problemSessionId` on the session row, then exact
+ * `by-source` lookup (unbounded by intervening sessions), with `recent` only
+ * as a rolling-deploy fallback. Always calls `/complete` when found so any
+ * previously missed outbox signal emission is reconciled idempotently.
  */
 export async function completeHomeworkProblemSession(input: {
   tenantId: string;
   learnerId: string;
   homeworkSessionId: string;
+  problemSessionId?: string | null;
 }): Promise<"disabled" | "completed" | "not_found" | "failed"> {
   if (!problemSessionLedgerEnabled()) return "disabled";
-  const recent = await callInternalService<{ sessions: RecentSession[] }>({
-    serviceName: SERVICE_NAME,
-    audience: AUDIENCE,
-    url: `${baseUrl()}/api/problem-sessions/learner/${encodeURIComponent(input.learnerId)}/recent?limit=50`,
-    method: "GET",
-    tenantId: input.tenantId,
-    retries: 1,
-    parse: (json) => {
-      const sessions = (json as { sessions?: unknown })?.sessions;
-      if (!Array.isArray(sessions)) throw new Error("missing sessions");
-      return { sessions: sessions as RecentSession[] };
-    },
-  });
-  if (!recent.ok) {
-    logger.warn("homework problem-session lookup failed (non-blocking)", {
-      homeworkSessionId: input.homeworkSessionId,
-      status: recent.status,
-      error: recent.error,
+
+  let targetId: string | null =
+    typeof input.problemSessionId === "string" && input.problemSessionId.trim()
+      ? input.problemSessionId.trim()
+      : null;
+
+  if (!targetId) {
+    const exact = await callInternalService<{ session: RecentSession }>({
+      serviceName: SERVICE_NAME,
+      audience: AUDIENCE,
+      url:
+        `${baseUrl()}/api/problem-sessions/by-source?learnerId=${encodeURIComponent(input.learnerId)}` +
+        `&source=homework&sourceSessionId=${encodeURIComponent(input.homeworkSessionId)}`,
+      method: "GET",
+      tenantId: input.tenantId,
+      retries: 1,
+      parse: (json) => {
+        const session = (json as { session?: unknown })?.session as RecentSession | undefined;
+        if (!session || typeof session.id !== "string") throw new Error("missing session");
+        return { session };
+      },
     });
-    return "failed";
+    if (exact.ok) {
+      targetId = exact.data.session.id;
+    } else if (exact.status === 404) {
+      // Rolling-deploy fallback if receiving instance predates `/by-source`,
+      // or truly not found.
+      const recent = await callInternalService<{ sessions: RecentSession[] }>({
+        serviceName: SERVICE_NAME,
+        audience: AUDIENCE,
+        url: `${baseUrl()}/api/problem-sessions/learner/${encodeURIComponent(input.learnerId)}/recent?limit=100`,
+        method: "GET",
+        tenantId: input.tenantId,
+        retries: 1,
+        parse: (json) => {
+          const sessions = (json as { sessions?: unknown })?.sessions;
+          if (!Array.isArray(sessions)) throw new Error("missing sessions");
+          return { sessions: sessions as RecentSession[] };
+        },
+      });
+      if (!recent.ok) {
+        logger.warn("homework problem-session lookup failed (non-blocking)", {
+          homeworkSessionId: input.homeworkSessionId,
+          status: recent.status,
+          error: recent.error,
+        });
+        return "failed";
+      }
+      const match = recent.data.sessions.find(
+        (s) => s.source === "homework" && s.sourceSessionId === input.homeworkSessionId,
+      );
+      if (!match) return "not_found";
+      targetId = match.id;
+    } else {
+      logger.warn("homework problem-session by-source lookup failed (non-blocking)", {
+        homeworkSessionId: input.homeworkSessionId,
+        status: exact.status,
+        error: exact.error,
+      });
+      return "failed";
+    }
   }
-  // ONLY this homework session's own problem session — never "the most
-  // recent active one", which could belong to a lesson in another tab.
-  const match = recent.data.sessions.find(
-    (s) => s.source === "homework" && s.sourceSessionId === input.homeworkSessionId,
-  );
-  if (!match) return "not_found";
-  if (match.status === "completed") return "completed";
+
   const done = await callInternalService({
     serviceName: SERVICE_NAME,
     audience: AUDIENCE,
-    url: `${baseUrl()}/api/problem-sessions/${encodeURIComponent(match.id)}/complete`,
+    url: `${baseUrl()}/api/problem-sessions/${encodeURIComponent(targetId)}/complete`,
     method: "POST",
     tenantId: input.tenantId,
-    idempotencyKey: `homework-problem-session-complete:${match.id}`,
+    idempotencyKey: `homework-problem-session-complete:${targetId}`,
     retries: 1,
-    // A JSON content-type with an EMPTY body is a Fastify 400 — send `{}`.
     body: {},
   });
   if (!done.ok) {
+    if (done.status === 404) return "not_found";
     logger.warn("homework problem-session completion failed (non-blocking)", {
       homeworkSessionId: input.homeworkSessionId,
-      problemSessionId: match.id,
+      problemSessionId: targetId,
       status: done.status,
       error: done.error,
     });

@@ -62,12 +62,12 @@ const REQUIRED_READS: Record<string, string[]> = {
     "api.listReports",
     "api.getNotificationPreferences",
   ],
-  "LearnerDetail.tsx": ["api.getLearner", "api.getLearnerEngagement", "api.getMasteryMap", "api.getIEPForLearner", "api.listLessonRuns", "api.listTeamMembers"],
+  "LearnerDetail.tsx": ["api.getLearner", "api.getLearnerEngagement", "api.getMasteryMap", "api.getIEPForLearner", "api.listLessonRuns", "api.listHomework", "api.listTeamMembers"],
   // Web /parent/billing/upgrade (LearnerPlanManager) reads the learner's plan,
   // weekly usage, and the Pro subject selections; mobile Billing mirrors all
   // three for its per-learner "Manage learning plan" section.
   "Billing.tsx": ["api.getLearnerPlan", "api.getLearnerUsage", "api.getLearnerSubjects"],
-  "Homework.tsx": ["api.listHomework", "api.listLessonRuns", "api.getLearnerEngagement"],
+  "Homework.tsx": ["api.listHomework", "api.listLessonRuns", "api.getLearnerEngagement", "api.getHomeworkRecognition"],
   "CareTeam.tsx": ["api.getLearner", "api.listTeamMembers"],
   "CaregiverExtras.tsx": ["api.listHomework", "api.getIEPForLearner", "api.getMasteryMap", "api.listSessions", "api.listReports", "api.getNotificationPreferences"],
   "RoleReports.tsx": [

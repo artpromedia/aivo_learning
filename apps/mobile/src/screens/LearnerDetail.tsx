@@ -2,9 +2,10 @@ import * as React from "react";
 import { View, Text, ScrollView, TextInput, Modal, StyleSheet } from "react-native";
 import { C, FONT, TARGET } from "@mobile/theme";
 import { api } from "@mobile/shared";
-import type { Learner, LearnerEngagement, IEP, MasteryMap, BrainProfile, TeamMember, LearnerProgress, StandardAlignmentRow, LessonRun } from "@mobile/shared";
+import type { Learner, LearnerEngagement, IEP, MasteryMap, BrainProfile, TeamMember, LearnerProgress, StandardAlignmentRow, LessonRun, HomeworkAssignment } from "@mobile/shared";
 import type { BrainCloneState, ParentGradebook } from "@/lib/api";
 import type { BrainProfileChangeRecord, ReadinessReport } from "@/lib/brain-clone";
+import { resolveHomeworkStudioDomain } from "@/components/learner/homework/homeworkStudioModel";
 import { useApp, useLearnerApiId, useRouteIntent, useRouteCommand } from "@mobile/AppContext";
 import { navIntent } from "@mobile/routeParity";
 import { useData } from "@mobile/useData";
@@ -121,9 +122,10 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
   const prog = useData<LearnerProgress | null>(() => api.getLearnerProgress(id), [id], null);
   const brain = useData<BrainProfile>(() => api.getBrainProfile(id), [id], undefined as never);
   const team = useData<TeamMember[]>(() => api.listTeamMembers(id), [id], []);
-  // Web parity (/parent/learners/[learnerId]): the learner profile also reads the
-  // recent lesson history to show what the learner has been working on.
+  // Web parity (/parent/learners/[learnerId]/homework): the learner profile reads
+  // both recent lesson runs and uploaded homework worksheets.
   const runs = useData<LessonRun[]>(() => api.listLessonRuns(id), [id], []);
+  const homeworkUploads = useData<HomeworkAssignment[]>(() => api.listHomework(id), [id], []);
   // Web parity (brain-profile tab): Learning Brain review status + revision + the recorded
   // profile-change feed render on the brain tab — same reads as the web page.
   const brainReadiness = useData<ReadinessReport | null>(() => api.getBrainCloneReadiness(id), [id], null);
@@ -298,8 +300,8 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
                   // [id]/homework parity, P-15): learner identity pinned
                   // through the in-place PIN handoff — never the first child.
                   tab === "homework" ? (
-                    runs.status !== "success" ? <OptionalReadPanel status={runs.status} error={runs.error} onRetry={runs.reload} /> :
-                      <HomeworkTab runs={runs.data ?? []} learnerId={id} learnerName={learner!.firstName} requestedRunId={intent?.query.run ?? null} />
+                    runs.status !== "success" && homeworkUploads.status !== "success" ? <OptionalReadPanel status={runs.status} error={runs.error} onRetry={() => { runs.reload(); homeworkUploads.reload(); }} /> :
+                      <HomeworkTab runs={runs.status === "success" ? (runs.data ?? []) : []} uploads={homeworkUploads.status === "success" ? (homeworkUploads.data ?? []) : []} learnerId={id} learnerName={learner!.firstName} requestedRunId={intent?.query.run ?? null} />
                   ) :
                   // REAL gradebook rows (P-16), same read model as web.
                   tab === "gradebook" ? (
@@ -840,11 +842,13 @@ const Row = ({ k, v, last }: { k: string; v: string; last?: boolean }) => (
  */
 function HomeworkTab({
   runs,
+  uploads,
   learnerId,
   learnerName,
   requestedRunId,
 }: {
   runs: LessonRun[];
+  uploads: HomeworkAssignment[];
   learnerId: string;
   learnerName: string;
   requestedRunId: string | null;
@@ -852,22 +856,36 @@ function HomeworkTab({
   const { role, currentUser, signInLearner, navigate } = useApp();
   const t = useTranslations("mobile.pages.learnerDetail");
   const th = useTranslations("parent.learnerProfile.homework");
-  const [pinFor, setPinFor] = React.useState<LessonRun | null>(null);
+  const tHw = useTranslations("learner.lesson.homework");
+  const [pinFor, setPinFor] = React.useState<{ kind: "run"; run: LessonRun } | { kind: "upload"; assignmentId: string } | null>(null);
   const [pinError, setPinError] = React.useState<string | null>(null);
 
+  const visibleUploads = uploads.filter((u) => u.status !== "CANCELLED");
   const cta = (status: string) => (status === "completed" ? th("view") : status === "in_progress" ? th("continue") : th("start"));
 
-  const unlock = async (run: LessonRun, pin: string) => {
+  const unlock = async (target: { kind: "run"; run: LessonRun } | { kind: "upload"; assignmentId: string }, pin: string) => {
     if (!currentUser) return;
     setPinError(null);
     // Exact learner, never substituted: the PIN is verified server-side for
     // THIS learnerId under THIS parent's account.
     const res = await signInLearner(currentUser.userId, learnerId, pin);
     if (res.ok) {
+      if (target.kind === "upload") {
+        navigate("homework-session", {
+          intent: navIntent({
+            canonicalPath: `/learner/homework/${target.assignmentId}`,
+            role: "learner",
+            screen: "homework-session",
+            params: { assignmentId: target.assignmentId },
+            parentDestination: "homework",
+          }),
+        });
+        return;
+      }
       // Signed in as the learner: land on the run's context — the tutor stage
       // for an open run; the learner home for a completed one.
-      if (run.status === "completed") navigate("home", { mode: "reset" });
-      else navigate("stage", { stageTutor: run.tutorId });
+      if (target.run.status === "completed") navigate("home", { mode: "reset" });
+      else navigate("stage", { stageTutor: target.run.tutorId });
     } else {
       setPinError(t("pinWrong"));
     }
@@ -878,7 +896,7 @@ function HomeworkTab({
       <ParentCard>
         <Text style={s.cardHead}>{t("tabHomework")}</Text>
         <Text style={s.cardSub} testID="learner-detail-homework-note">{th("note", { name: learnerName })}</Text>
-        {runs.length === 0 ? (
+        {visibleUploads.length === 0 && runs.length === 0 ? (
           // Honest empty (Prompt 3 defect 5): when there is genuinely no run,
           // say so — never fabricate a Start CTA — and offer a safe route to
           // available work (the learner's work surface).
@@ -893,38 +911,83 @@ function HomeworkTab({
             </Pressable>
           </View>
         ) : (
-          runs.map((run, i) => {
-            const highlighted = requestedRunId === run.id;
-            return (
-              <View
-                key={run.id}
-                style={[
-                  s.teamRow,
-                  i < runs.length - 1 && s.kvDivider,
-                  highlighted && s.runHighlight,
-                ]}
-                accessibilityLabel={`${run.title} — ${run.status.replace("_", " ")}`}
-              >
-                <View style={{ flex: 1, minWidth: 0 }}>
-                  <Text style={s.teamName} numberOfLines={1}>{run.title}</Text>
-                  <Text style={s.teamEmail} numberOfLines={1}>{run.subject.toUpperCase()} · {run.status.replace("_", " ")}</Text>
+          <View>
+            {visibleUploads.map((hw, i) => {
+              const domain = resolveHomeworkStudioDomain({
+                subject: hw.subject,
+                detectedSubject: hw.detectedSubject ?? null,
+              });
+              const titleText = tHw("reviewTitle", { subject: domain.label });
+              const subText = tHw("continueItem", { subject: domain.label, count: hw.problemCount });
+              const tagLabel =
+                hw.status === "COMPLETED" ? t("done") : hw.status === "IN_PROGRESS" ? t("active") : t("ready");
+              const tagTone =
+                hw.status === "COMPLETED" ? "ok" : hw.status === "IN_PROGRESS" ? "info" : "warn";
+              const ctaText =
+                hw.status === "COMPLETED" ? th("view") : hw.status === "IN_PROGRESS" ? th("continue") : th("start");
+              const canOpen = hw.status !== "FAILED" && hw.status !== "PROCESSING";
+              return (
+                <View
+                  key={hw.id}
+                  testID={`learner-detail-uploaded-homework-${hw.id}`}
+                  style={[
+                    s.teamRow,
+                    (i < visibleUploads.length - 1 || runs.length > 0) && s.kvDivider,
+                  ]}
+                  accessibilityLabel={`${titleText} — ${tagLabel}`}
+                >
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <Text style={s.teamName} numberOfLines={1}>{titleText}</Text>
+                    <Text style={s.teamEmail} numberOfLines={1}>{subText}</Text>
+                  </View>
+                  {role === "parent" && canOpen ? (
+                    <Pressable
+                      onPress={() => { setPinError(null); setPinFor({ kind: "upload", assignmentId: hw.id }); }}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${ctaText}: ${titleText}`}
+                      style={s.runCta}
+                    >
+                      <Text style={s.runCtaText}>{ctaText}</Text>
+                    </Pressable>
+                  ) : (
+                    <Tag label={tagLabel} tone={tagTone} />
+                  )}
                 </View>
-                {role === "parent" ? (
-                  <Pressable
-                    onPress={() => { setPinError(null); setPinFor(run); }}
-                    accessibilityRole="button"
-                    accessibilityLabel={`${cta(run.status)}: ${run.title}`}
-                    testID={run.status === "ready" ? "learner-detail-homework-start" : undefined}
-                    style={s.runCta}
-                  >
-                    <Text style={s.runCtaText}>{cta(run.status)}</Text>
-                  </Pressable>
-                ) : (
-                  <Tag label={run.status === "completed" ? t("done") : run.status === "in_progress" ? t("active") : t("ready")} tone={run.status === "completed" ? "ok" : run.status === "in_progress" ? "info" : "warn"} />
-                )}
-              </View>
-            );
-          })
+              );
+            })}
+            {runs.map((run, i) => {
+              const highlighted = requestedRunId === run.id;
+              return (
+                <View
+                  key={run.id}
+                  style={[
+                    s.teamRow,
+                    i < runs.length - 1 && s.kvDivider,
+                    highlighted && s.runHighlight,
+                  ]}
+                  accessibilityLabel={`${run.title} — ${run.status.replace("_", " ")}`}
+                >
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <Text style={s.teamName} numberOfLines={1}>{run.title}</Text>
+                    <Text style={s.teamEmail} numberOfLines={1}>{run.subject.toUpperCase()} · {run.status.replace("_", " ")}</Text>
+                  </View>
+                  {role === "parent" ? (
+                    <Pressable
+                      onPress={() => { setPinError(null); setPinFor({ kind: "run", run }); }}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${cta(run.status)}: ${run.title}`}
+                      testID={run.status === "ready" ? "learner-detail-homework-start" : undefined}
+                      style={s.runCta}
+                    >
+                      <Text style={s.runCtaText}>{cta(run.status)}</Text>
+                    </Pressable>
+                  ) : (
+                    <Tag label={run.status === "completed" ? t("done") : run.status === "in_progress" ? t("active") : t("ready")} tone={run.status === "completed" ? "ok" : run.status === "in_progress" ? "info" : "warn"} />
+                  )}
+                </View>
+              );
+            })}
+          </View>
         )}
       </ParentCard>
       <Modal visible={pinFor != null} animationType="slide" onRequestClose={() => setPinFor(null)}>

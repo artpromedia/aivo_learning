@@ -25,14 +25,14 @@ import {
   registerHomeworkMasteryConsumer,
   _resetHomeworkConsumerForTests,
 } from "../services/homework/homeworkEvents";
-import { registerProgressSync } from "../services/iep/progressSync";
+import { registerProgressSync, _resetProgressSyncForTests } from "../services/iep/progressSync";
 
 const T = "tenant-homework-chain";
 const LEARNER = "learner-homework-1";
 const PROFILE = "iep-homework-1";
 const GOAL = "goal-homework-math";
 
-const PAYLOAD: HomeworkSessionCompletedPayload = {
+const VERIFIED_INDEPENDENT_PAYLOAD: HomeworkSessionCompletedPayload = {
   sessionId: "hw-session-xyz",
   learnerId: LEARNER,
   subject: "math",
@@ -42,6 +42,7 @@ const PAYLOAD: HomeworkSessionCompletedPayload = {
   completionQuality: 0.9,
   xpEarned: 120,
   durationSeconds: 540,
+  evidenceAuthority: "verified_independent",
 };
 
 let db: Db;
@@ -64,13 +65,19 @@ async function seedLearner(priorMastery: Record<string, number>): Promise<void> 
   });
 }
 
-async function publishHomeworkCompleted(): Promise<AivoEvent<HomeworkSessionCompletedPayload>> {
+async function publishHomeworkCompleted(
+  overrides: Partial<HomeworkSessionCompletedPayload> = {},
+): Promise<AivoEvent<HomeworkSessionCompletedPayload>> {
+  const payload: HomeworkSessionCompletedPayload = {
+    ...VERIFIED_INDEPENDENT_PAYLOAD,
+    ...overrides,
+  };
   const event = await publish(db, {
     type: EVENTS.HOMEWORK_SESSION_COMPLETED,
     tenantId: T,
     subjectId: LEARNER,
     source: "homework",
-    payload: PAYLOAD as unknown as Record<string, unknown>,
+    payload: payload as unknown as Record<string, unknown>,
   });
   return event as unknown as AivoEvent<HomeworkSessionCompletedPayload>;
 }
@@ -121,13 +128,43 @@ beforeEach(async () => {
   db = await createTestDb();
   _resetSubscribers();
   _resetHomeworkConsumerForTests();
+  _resetProgressSyncForTests();
 });
 afterEach(() => {
   _resetSubscribers();
   _resetHomeworkConsumerForTests();
+  _resetProgressSyncForTests();
 });
 
 describe("homework.session.completed mastery write-back chain", () => {
+  it("suppresses brain_states and IEP mastery mutation on legacy/participation_only or practice_only homework events (BH05 / HW-04)", async () => {
+    await seedLearner({ "multiplication-facts": 0.5 });
+    registerHomeworkMasteryConsumer();
+    registerProgressSync();
+
+    // Legacy event with omitted evidenceAuthority + caller-supplied masteryUpdates: MUST NOT mutate brain_states or IEP!
+    const event = await publishHomeworkCompleted({
+      sessionId: "hw-session-unverified",
+      evidenceAuthority: undefined,
+      masteryUpdates: { "multiplication-facts": 0.99, math: 0.99 },
+      xpEarned: 15,
+    });
+
+    const state = await brainState();
+    expect(state.masteryLevels).toEqual({ "multiplication-facts": 0.5 });
+    expect(await masteryUpdatedEvents()).toHaveLength(0);
+    expect(await goalProgressRows()).toHaveLength(0);
+    // Participation XP + audit still recorded once, and replay does not duplicate.
+    expect(await xpEvents()).toHaveLength(1);
+    const audits = await writebackAudits();
+    expect(audits).toHaveLength(1);
+    expect((audits[0].details as { masterySuppressed?: boolean }).masterySuppressed).toBe(true);
+
+    await dispatchLocal(db, event as unknown as AivoEvent);
+    expect(await xpEvents()).toHaveLength(1);
+    expect(await writebackAudits()).toHaveLength(1);
+  });
+
   it("publishing persists the event to event_log", async () => {
     await seedLearner({ "multiplication-facts": 0.5 });
     registerHomeworkMasteryConsumer();
@@ -146,21 +183,18 @@ describe("homework.session.completed mastery write-back chain", () => {
     expect(payload.subject).toBe("math");
   });
 
-  it("the durable consumer writes back mastery + publishes MASTERY_UPDATED per skill + awards XP exactly once", async () => {
-    // Prior reading for one skill so before/after comes from the REAL store, not a guess.
+  it("writes back mastery + publishes MASTERY_UPDATED per skill + awards XP exactly once when evidenceAuthority is verified_independent", async () => {
     await seedLearner({ "multiplication-facts": 0.5 });
     registerHomeworkMasteryConsumer();
     registerProgressSync();
 
     await publishHomeworkCompleted();
 
-    // (a) The real mastery store was updated to the new absolute values.
     const state = await brainState();
     const levels = state.masteryLevels as Record<string, number>;
     expect(levels["multiplication-facts"]).toBeCloseTo(0.62, 5);
     expect(levels["place-value"]).toBeCloseTo(0.55, 5);
 
-    // (b) One MASTERY_UPDATED published per skill, carrying the real before/after.
     const masteryEvents = await masteryUpdatedEvents();
     expect(masteryEvents).toHaveLength(2);
     const bySkill = new Map(
@@ -172,17 +206,14 @@ describe("homework.session.completed mastery write-back chain", () => {
     expect(bySkill.get("multiplication-facts")).toMatchObject({ before: 0.5, after: 0.62, subject: "math" });
     expect(bySkill.get("place-value")).toMatchObject({ before: 0, after: 0.55, subject: "math" });
 
-    // (c) progressSync consumed the MASTERY_UPDATED and wrote it back onto the matching IEP goal.
     const progress = await goalProgressRows();
     expect(progress.length).toBe(2);
     expect(progress.every((r) => r.source === "ai")).toBe(true);
 
-    // (d) XP awarded exactly once with the payload's amount.
     const xp = await xpEvents();
     expect(xp).toHaveLength(1);
     expect((xp[0].payload as { amount: number }).amount).toBe(120);
 
-    // (e) FERPA audit written exactly once.
     const audits = await writebackAudits();
     expect(audits).toHaveLength(1);
     expect(audits[0].outcome).toBe("OK");
@@ -191,7 +222,6 @@ describe("homework.session.completed mastery write-back chain", () => {
       "place-value",
     ]);
 
-    // (f) The durable offset was committed for this consumer + event.
     const offsets = await db
       .select()
       .from(s.eventConsumerOffsets)
@@ -208,23 +238,18 @@ describe("homework.session.completed mastery write-back chain", () => {
     await seedLearner({ "multiplication-facts": 0.5 });
     registerHomeworkMasteryConsumer();
 
-    // First delivery happens inside publish (fan-out). Capture the built event to redeliver it.
     const event = await publishHomeworkCompleted();
 
-    // Redeliver the SAME event id twice more.
     await dispatchLocal(db, event as unknown as AivoEvent);
     await dispatchLocal(db, event as unknown as AivoEvent);
 
-    // Still exactly 2 MASTERY_UPDATED (one per skill), 1 XP, 1 audit despite three deliveries.
     expect(await masteryUpdatedEvents()).toHaveLength(2);
     expect(await xpEvents()).toHaveLength(1);
     expect(await writebackAudits()).toHaveLength(1);
 
-    // Mastery is the absolute set value, not compounded by replay.
     const levels = (await brainState()).masteryLevels as Record<string, number>;
     expect(levels["multiplication-facts"]).toBeCloseTo(0.62, 5);
 
-    // A single committed offset.
     const offsets = await db
       .select()
       .from(s.eventConsumerOffsets)
@@ -232,14 +257,11 @@ describe("homework.session.completed mastery write-back chain", () => {
     expect(offsets).toHaveLength(1);
   });
 
-  it("publishes the mastery deltas even when the learner has no brain state yet (loop still runs)", async () => {
-    // No brain state seeded — the homework engine can complete a session before a Brain Clone exists.
+  it("publishes verified_independent mastery deltas even when the learner has no brain state yet", async () => {
     registerHomeworkMasteryConsumer();
 
     await publishHomeworkCompleted();
 
-    // before defaults to 0 (no prior store), after is the session value; both skills published so the
-    // MASTERY_UPDATED → IEP write-back loop still fires for any downstream consumer.
     const masteryEvents = await masteryUpdatedEvents();
     expect(masteryEvents).toHaveLength(2);
     expect(masteryEvents.every((e) => (e.payload as { before: number }).before === 0)).toBe(true);
@@ -247,7 +269,6 @@ describe("homework.session.completed mastery write-back chain", () => {
       masteryEvents.map((e) => (e.payload as { skill: string }).skill).sort(),
     ).toEqual(["multiplication-facts", "place-value"]);
 
-    // XP awarded and the action is auditable even without a brain state.
     expect(await xpEvents()).toHaveLength(1);
     expect(await writebackAudits()).toHaveLength(1);
   });

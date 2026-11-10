@@ -113,7 +113,7 @@ export function composeLesson(input: ComposeInput): ComposedLesson {
   const withTeaching = attachTeachingSegments(lesson, {
     tutorSlug: template.tutorSlug,
     templateId: template.id,
-    skillCode: template.skillCode,
+    skillCode: template.teachingSkillHint ?? template.skillCode,
     graphSkillIds: template.graphSkillIds,
   });
 

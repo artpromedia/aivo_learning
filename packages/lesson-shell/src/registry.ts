@@ -235,54 +235,208 @@ export function listTutorShells(): TutorShellDefinition[] {
   return ALL_TUTOR_KEYS.map((key) => TUTOR_SHELLS[key]);
 }
 
-/** Homework subject chip → subject tutor. Kept tiny + deterministic. */
-export const HOMEWORK_SUBJECT_TO_TUTOR: Record<string, TutorKey> = {
-  math: "nova",
-  reading: "sage",
-  ela: "sage",
-  writing: "sage",
-  science: "spark",
-  history: "chrono",
-  "social studies": "chrono",
-  geography: "atlas",
-  coding: "pixel",
-  music: "cadence",
-  languages: "lingua",
-  spanish: "lingua",
-  art: "muse",
-  other: "compass",
+/**
+ * The 16 canonical homework experiences across AIVO's 14 canonical tutors
+ * (Homework Teaching Studio spec §S01/§S04).
+ */
+export const HOMEWORK_DOMAIN_KEYS = [
+  "MATH",
+  "READING",
+  "WRITING",
+  "SCIENCE",
+  "SOCIAL_STUDIES",
+  "GEOGRAPHY",
+  "CODING",
+  "ENGINEERING",
+  "ART",
+  "MUSIC",
+  "SPEECH",
+  "WORLD_LANGUAGES",
+  "SOCIAL",
+  "PHYSICAL_EDUCATION",
+  "LIFE",
+  "EXECUTIVE_FUNCTION",
+] as const;
+export type HomeworkDomainKey = (typeof HOMEWORK_DOMAIN_KEYS)[number];
+
+export interface HomeworkDomainDescriptor {
+  domainKey: HomeworkDomainKey;
+  tutorSlug: TutorKey;
+  label: string;
+  emoji: string;
+  /** Default topic-map hint for attaching a parallel domain TeachingSegment. */
+  teachingSkillHint: string;
+}
+
+export const HOMEWORK_DOMAIN_DESCRIPTORS: Record<HomeworkDomainKey, HomeworkDomainDescriptor> = {
+  MATH: { domainKey: "MATH", tutorSlug: "nova", label: "Math", emoji: "🔢", teachingSkillHint: "3.NF.A.1" },
+  READING: { domainKey: "READING", tutorSlug: "sage", label: "Reading & Comprehension", emoji: "📚", teachingSkillHint: "RL.3.1" },
+  WRITING: { domainKey: "WRITING", tutorSlug: "sage", label: "Writing", emoji: "✍️", teachingSkillHint: "W.3.1" },
+  SCIENCE: { domainKey: "SCIENCE", tutorSlug: "spark", label: "Science", emoji: "🔬", teachingSkillHint: "3-PS2-1" },
+  SOCIAL_STUDIES: { domainKey: "SOCIAL_STUDIES", tutorSlug: "chrono", label: "Social Studies & History", emoji: "🏛️", teachingSkillHint: "D2.His.1.3-5" },
+  GEOGRAPHY: { domainKey: "GEOGRAPHY", tutorSlug: "atlas", label: "Geography", emoji: "🌍", teachingSkillHint: "D2.Geo.1.3-5" },
+  CODING: { domainKey: "CODING", tutorSlug: "pixel", label: "Coding", emoji: "💻", teachingSkillHint: "1B-AP-10" },
+  ENGINEERING: { domainKey: "ENGINEERING", tutorSlug: "forge", label: "Engineering & Design", emoji: "⚙️", teachingSkillHint: "3-5-ETS1-1" },
+  ART: { domainKey: "ART", tutorSlug: "muse", label: "Art", emoji: "🎨", teachingSkillHint: "VA:Cr1.1" },
+  MUSIC: { domainKey: "MUSIC", tutorSlug: "cadence", label: "Music", emoji: "🎵", teachingSkillHint: "MU:Pr4.2" },
+  SPEECH: { domainKey: "SPEECH", tutorSlug: "echo", label: "Speech & Language", emoji: "🗣️", teachingSkillHint: "SL.3.4" },
+  WORLD_LANGUAGES: { domainKey: "WORLD_LANGUAGES", tutorSlug: "lingua", label: "World Languages", emoji: "🌐", teachingSkillHint: "WL.NH.1" },
+  SOCIAL: { domainKey: "SOCIAL", tutorSlug: "harmony", label: "Feelings & SEL", emoji: "💜", teachingSkillHint: "SEL.SA.1" },
+  PHYSICAL_EDUCATION: { domainKey: "PHYSICAL_EDUCATION", tutorSlug: "vigor", label: "PE & Health", emoji: "🏃", teachingSkillHint: "PE.S1.E1" },
+  LIFE: { domainKey: "LIFE", tutorSlug: "compass", label: "Life Skills", emoji: "🧭", teachingSkillHint: "EF.LIFE.1" },
+  EXECUTIVE_FUNCTION: { domainKey: "EXECUTIVE_FUNCTION", tutorSlug: "compass", label: "Executive Function & Study Skills", emoji: "📋", teachingSkillHint: "EF.PLAN.1" },
 };
 
-const HOMEWORK_KEYWORDS: Array<[RegExp, TutorKey]> = [
-  [/fraction|math|add|subtract|multiply|divid|number|equation|geometr/i, "nova"],
-  [/read|book|word|vocab|spell|writ|essay|paragraph|story/i, "sage"],
-  [/science|plant|animal|energy|experiment|weather|cell/i, "spark"],
-  [/history|war|president|ancient|timeline|civiliza/i, "chrono"],
-  [/map|country|continent|ocean|capital|geograph/i, "atlas"],
-  [/code|program|python|scratch|loop|algorithm/i, "pixel"],
-  [/music|rhythm|note|instrument|beat/i, "cadence"],
-  [/spanish|french|language|translat|hola/i, "lingua"],
+const HOMEWORK_CHIP_TO_DOMAIN: Record<string, HomeworkDomainKey> = {
+  math: "MATH",
+  mathematics: "MATH",
+  algebra: "MATH",
+  geometry: "MATH",
+  reading: "READING",
+  ela: "READING",
+  "english language arts": "READING",
+  comprehension: "READING",
+  literature: "READING",
+  writing: "WRITING",
+  creative_writing: "WRITING",
+  "creative writing": "WRITING",
+  essay: "WRITING",
+  grammar: "WRITING",
+  science: "SCIENCE",
+  biology: "SCIENCE",
+  chemistry: "SCIENCE",
+  physics: "SCIENCE",
+  history: "SOCIAL_STUDIES",
+  "social studies": "SOCIAL_STUDIES",
+  social_studies: "SOCIAL_STUDIES",
+  civics: "SOCIAL_STUDIES",
+  geography: "GEOGRAPHY",
+  maps: "GEOGRAPHY",
+  coding: "CODING",
+  "computer science": "CODING",
+  computer_science: "CODING",
+  programming: "CODING",
+  engineering: "ENGINEERING",
+  stem: "ENGINEERING",
+  stem_design: "ENGINEERING",
+  "stem & design": "ENGINEERING",
+  robotics: "ENGINEERING",
+  art: "ART",
+  arts: "ART",
+  "visual art": "ART",
+  music: "MUSIC",
+  speech: "SPEECH",
+  "speech & language": "SPEECH",
+  articulation: "SPEECH",
+  languages: "WORLD_LANGUAGES",
+  "world languages": "WORLD_LANGUAGES",
+  world_languages: "WORLD_LANGUAGES",
+  spanish: "WORLD_LANGUAGES",
+  french: "WORLD_LANGUAGES",
+  mandarin: "WORLD_LANGUAGES",
+  german: "WORLD_LANGUAGES",
+  sel: "SOCIAL",
+  social: "SOCIAL",
+  "feelings & sel": "SOCIAL",
+  feelings: "SOCIAL",
+  pe: "PHYSICAL_EDUCATION",
+  pe_health: "PHYSICAL_EDUCATION",
+  "pe & health": "PHYSICAL_EDUCATION",
+  "physical education": "PHYSICAL_EDUCATION",
+  physical_education: "PHYSICAL_EDUCATION",
+  health: "PHYSICAL_EDUCATION",
+  movement: "PHYSICAL_EDUCATION",
+  life: "LIFE",
+  "life skills": "LIFE",
+  life_skills: "LIFE",
+  "executive function": "EXECUTIVE_FUNCTION",
+  executive_function: "EXECUTIVE_FUNCTION",
+  "study skills": "EXECUTIVE_FUNCTION",
+  study_skills: "EXECUTIVE_FUNCTION",
+  planning: "EXECUTIVE_FUNCTION",
+  other: "EXECUTIVE_FUNCTION",
+};
+
+/** Homework subject chip → subject tutor across all 16 canonical domains. */
+export const HOMEWORK_SUBJECT_TO_TUTOR: Record<string, TutorKey> = Object.fromEntries(
+  Object.entries(HOMEWORK_CHIP_TO_DOMAIN).map(([chip, domainKey]) => [
+    chip,
+    HOMEWORK_DOMAIN_DESCRIPTORS[domainKey].tutorSlug,
+  ]),
+);
+
+const HOMEWORK_KEYWORDS: Array<[RegExp, HomeworkDomainKey]> = [
+  [/\b(fraction|math|add|subtract|multiply|divid|number|equation|geometr|ratio|percent|decimal|algebra|angle|perimeter|area|volume|slope|graph)\b|[0-9]+\s*[+\-*/=÷×]\s*[0-9]+/i, "MATH"],
+  [/\b(engineering|prototype|constraint|criteria|bridge|truss|gear|lever|pulley|redesign|load test)\b/i, "ENGINEERING"],
+  [/\b(code|program|python|javascript|scratch|loop|algorithm|variable|function|bug|debug)\b/i, "CODING"],
+  [/\b(science|plant|animal|energy|experiment|hypothesis|weather|cell|ecosystem|photosynthesis|gravity|force|atom|molecule|circuit)\b/i, "SCIENCE"],
+  [/\b(map|country|continent|ocean|capital|latitude|longitude|compass rose|hemisphere|geograph|landform)\b/i, "GEOGRAPHY"],
+  [/\b(history|war|president|ancient|timeline|civiliza|constitution|amendment|revolution|colony|civics)\b/i, "SOCIAL_STUDIES"],
+  [/\b(spanish|french|mandarin|german|hola|bonjour|conjugat|translat|world language|target language)\b/i, "WORLD_LANGUAGES"],
+  [/\b(pronounc|articulat|speech sound|tongue|mouth cue|say aloud|fluency drill|syllable clap)\b/i, "SPEECH"],
+  [/\b(music|rhythm|tempo|melody|note|measure|instrument|beat|chord|treble)\b/i, "MUSIC"],
+  [/\b(sketch|paint|color wheel|shade|shading|collage|sculpture|portrait|perspective|canvas|artwork)\b/i, "ART"],
+  [/\b(exercise|stretch|jumping jack|heart rate|warm-up|warmup|nutrition|hydration|muscle|physical education|fitness)\b/i, "PHYSICAL_EDUCATION"],
+  [/\b(feeling|emotion|calm down|friendship|empathy|conflict resolution|kindness|frustrat|worry|self-control)\b/i, "SOCIAL"],
+  [/\b(write an? |essay|paragraph|thesis|draft|revise|edit sentence|persuasive|narrative|punctuation|topic sentence)\b/i, "WRITING"],
+  [/\b(read|book|passage|chapter|vocab|spell|main idea|character|author|story|poem|inference)\b/i, "READING"],
+  [/\b(grocery|cooking|hygiene|money|coins|transit|chore|daily living|safety sign|household)\b/i, "LIFE"],
+  [/\b(checklist|planner|binder|study plan|due date|break into steps|time management|routine|organize)\b/i, "EXECUTIVE_FUNCTION"],
 ];
 
 /**
- * Deterministic homework subject detection (v1). Explicit chip choice wins;
- * free-text falls back to keyword scan; unknown → Compass (planning support).
+ * Deterministic homework subject + domain detection across all 16 canonical
+ * domains and 14 tutors. Explicit chip choice wins; free-text falls back to
+ * keyword scan; unrecognized input sets `confidence: "fallback"` and
+ * `needsSubjectConfirmation: true` so callers prompt for subject selection
+ * instead of silently claiming high-confidence Compass routing.
  */
 export function detectHomeworkTutor(input: { subject?: string | null; text?: string | null }): {
   tutorSlug: TutorKey;
   detectedSubject: string;
+  domainKey: HomeworkDomainKey;
   confidence: "chip" | "keyword" | "fallback";
+  needsSubjectConfirmation: boolean;
 } {
-  const chip = input.subject?.trim().toLowerCase();
-  if (chip && HOMEWORK_SUBJECT_TO_TUTOR[chip]) {
-    const tutorSlug = HOMEWORK_SUBJECT_TO_TUTOR[chip];
-    return { tutorSlug, detectedSubject: TUTOR_SHELLS[tutorSlug].subject, confidence: "chip" };
+  const rawChip = input.subject?.trim().toLowerCase();
+  if (rawChip && rawChip !== "other" && rawChip !== "unknown" && HOMEWORK_CHIP_TO_DOMAIN[rawChip]) {
+    const domainKey = HOMEWORK_CHIP_TO_DOMAIN[rawChip]!;
+    const descriptor = HOMEWORK_DOMAIN_DESCRIPTORS[domainKey];
+    return {
+      tutorSlug: descriptor.tutorSlug,
+      detectedSubject: TUTOR_SHELLS[descriptor.tutorSlug].subject,
+      domainKey,
+      confidence: "chip",
+      needsSubjectConfirmation: false,
+    };
   }
   const text = input.text ?? "";
-  for (const [pattern, tutorSlug] of HOMEWORK_KEYWORDS) {
+  for (const [pattern, domainKey] of HOMEWORK_KEYWORDS) {
     if (pattern.test(text)) {
-      return { tutorSlug, detectedSubject: TUTOR_SHELLS[tutorSlug].subject, confidence: "keyword" };
+      const descriptor = HOMEWORK_DOMAIN_DESCRIPTORS[domainKey];
+      return {
+        tutorSlug: descriptor.tutorSlug,
+        detectedSubject: TUTOR_SHELLS[descriptor.tutorSlug].subject,
+        domainKey,
+        confidence: "keyword",
+        needsSubjectConfirmation: false,
+      };
     }
   }
-  return { tutorSlug: "compass", detectedSubject: TUTOR_SHELLS.compass.subject, confidence: "fallback" };
+  if (rawChip === "other") {
+    return {
+      tutorSlug: "compass",
+      detectedSubject: TUTOR_SHELLS.compass.subject,
+      domainKey: "EXECUTIVE_FUNCTION",
+      confidence: "chip",
+      needsSubjectConfirmation: true,
+    };
+  }
+  return {
+    tutorSlug: "compass",
+    detectedSubject: TUTOR_SHELLS.compass.subject,
+    domainKey: "EXECUTIVE_FUNCTION",
+    confidence: "fallback",
+    needsSubjectConfirmation: true,
+  };
 }

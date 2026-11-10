@@ -1,17 +1,14 @@
 "use client";
 
 /**
- * Homework working surface: the W3 one-problem workspace over ONE uploaded
+ * Homework working surface: the Tutor-Led Homework Studio over ONE uploaded
  * assignment.
  *
- * Opens a REAL tutor-svc homework session (POST /api/tutors/homework/session/start)
+ * Opens or resumes a REAL tutor-svc homework session
+ * (POST /api/tutors/homework/session/start with a per-mount Idempotency-Key)
  * for the assignment created by the upload flow, then hands the session's own
- * adapted problems to the HomeworkWorkspace (components/learner/homework):
- * one problem at a time, the shared help ladder, the real contextual chat
- * (/api/tutors/homework/session/:id/message, where ai-svc receives the adapted
- * problems as homework_context), per-item progress over the real item-event
- * API, and the real complete endpoint. No fabricated problems, no client-side
- * grading, no fake success states.
+ * adapted + raw problems, prior messages, and saved runtimeState to
+ * HomeworkWorkspace.
  */
 
 import * as React from "react";
@@ -33,16 +30,20 @@ import { Button } from "@/components/primitives/Button";
 import { HomeworkWorkspace } from "./homework/HomeworkWorkspace";
 
 function problemText(p: HomeworkProblem): string {
-  // tutor-svc falls back to RAW OCR problems (plain strings) when adaptation
-  // fails: a string row is a real problem, not an empty one.
   if (typeof p === "string") return p;
   return p.adapted || p.problem_text || p.original || p.text || "";
 }
 
-/** Subject tutor from the session's real tutorSku via the canonical registry. */
 function tutorFromSku(tutorSku: string | undefined): TutorShellDefinition | null {
   if (!tutorSku || !isTutorSku(tutorSku)) return null;
   return TUTOR_SHELLS[getTutorKeyForTutorSku(tutorSku)] ?? null;
+}
+
+function makeStartKey(learnerId: string, assignmentId: string): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return `hw-start-${learnerId}-${assignmentId}-${crypto.randomUUID()}`;
+  }
+  return `hw-start-${learnerId}-${assignmentId}-${Date.now()}`;
 }
 
 export function HomeworkSessionClient({
@@ -56,31 +57,31 @@ export function HomeworkSessionClient({
 }) {
   const t = useTranslations("homeworkHelper");
   const tc = useTranslations("common");
-  // i18n keys under homeworkHelper.session.* predate this workspace; keep the
-  // honest English fallback for any key a locale build lags behind on.
   const msg = (key: string, fallback: string) => (t.has(key) ? t(key) : fallback);
 
-  // startHomeworkSession is a METERED WRITE: it creates the session and
-  // spends tutor time. It stays exactly one call, keyed to the identifiers
-  // only, so nothing added here can cause a second session to be spent.
+  const startKeyRef = React.useRef<{ pair: string; key: string } | null>(null);
+  const pair = `${learnerId}:${assignmentId}`;
+  if (!startKeyRef.current || startKeyRef.current.pair !== pair) {
+    startKeyRef.current = { pair, key: makeStartKey(learnerId, assignmentId) };
+  }
+
+  // startHomeworkSession creates or resumes an active session idempotently.
   const session = useResult(
-    () => api.startHomeworkSession(learnerId, assignmentId),
+    () => api.startHomeworkSession(learnerId, assignmentId, { idempotencyKey: startKeyRef.current?.key }),
     [learnerId, assignmentId],
   );
-  // §10 profile deltas come from the SHARED presentation resolution: a read
-  // that has not landed (or has failed) resolves to cached_safe or
-  // safe_unknown, never to the least supported rendering. Inside the learner
-  // shell this inherits the shell's one read rather than firing its own.
+
   const { resolution } = useLearnerPresentation(learnerId);
   const profile = supportProfileForMode(resolution.mode);
-  // Saved reading prefs (dyslexia-friendly face/size/spacing) stamp the
-  // workspace root; the problem text consumes the vars directly.
   const readingVars = useLearnerReadingPrefs(learnerId);
 
-  const problems = React.useMemo(
-    () => (session.status === "success" ? (session.data?.adaptedProblems ?? []) : []).filter((p) => problemText(p)),
-    [session.status, session.data],
-  );
+  const problems = React.useMemo(() => {
+    if (session.status !== "success" || !session.data) return [];
+    const adapted = (session.data.adaptedProblems ?? []).filter((p) => problemText(p));
+    if (adapted.length > 0) return adapted;
+    return (session.data.extractedProblems ?? []).filter((p) => problemText(p));
+  }, [session.status, session.data]);
+
   const tutor = tutorFromSku(session.status === "success" ? session.data?.tutorSku : undefined);
 
   return (
@@ -107,7 +108,14 @@ export function HomeworkSessionClient({
       {session.status === "loading" && <Loading label={tc("states.loading")} />}
       {session.status === "error" && (
         <div className="mx-auto max-w-md py-10">
-          <ErrorState onRetry={session.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
+          <ErrorState
+            onRetry={() => {
+              startKeyRef.current = { pair, key: makeStartKey(learnerId, assignmentId) };
+              session.reload();
+            }}
+            retryLabel={tc("actions.tryAgain")}
+            helpLabel={tc("actions.getHelp")}
+          />
         </div>
       )}
 

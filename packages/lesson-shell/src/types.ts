@@ -1727,10 +1727,16 @@ export interface LessonTemplate {
   graphSkillIds?: string[];
   /**
    * "practice_only" marks a template that teaches no graph skill (homework
-   * frames): its completions still fold session mastery for the tutor but
-   * emit NO graph-skill evidence and no level movement. Absent = "graph".
+   * frames): its completions quarantine subject/skill mastery folds and emit
+   * NO graph-skill evidence and no level movement. Absent = "graph".
    */
   evidenceRole?: "graph" | "practice_only";
+  /**
+   * Optional domain topic hint used ONLY by `attachTeachingSegments` to pick
+   * a parallel visual demonstration on `practice_only` homework studio
+   * templates without claiming a curriculum `skillCode` or `graphSkillIds`.
+   */
+  teachingSkillHint?: string;
   /** Band the template targets; selection matches the learner's band. */
   difficultyBand: DifficultyBand;
   /**

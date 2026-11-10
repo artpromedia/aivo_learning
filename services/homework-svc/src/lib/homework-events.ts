@@ -94,15 +94,22 @@ export const defaultHomeworkEventPublisher = new InMemoryHomeworkEventPublisher(
 export interface SummarizableProblem {
   id: string;
   prompt?: string;
-  /** Skill/standard this problem maps to (drives masteryUpdates). */
+  /** Server-bound skill/standard id. */
   skill?: string;
   /**
    * Whether the learner attempted this problem. When omitted, a problem that
-   * carries a `correct` verdict is treated as attempted; otherwise unattempted.
+   * carries a `correct` or `selfReportedCorrect` verdict is treated as attempted.
    */
   attempted?: boolean;
-  /** Whether the learner's final answer for this problem was correct. */
+  /** Server-verified correctness verdict. */
   correct?: boolean;
+  /** Advisory caller self-report (never counted as verified correctness or mastery). */
+  selfReportedCorrect?: boolean;
+  /** True only when verified by a server-owned scorer/answer key. */
+  serverVerified?: boolean;
+  /** True only for fresh independently qualified checks (not guided homework). */
+  independentEvidenceEligible?: boolean;
+  evidenceRole?: "participation_only" | "practice_only" | "independent_target";
 }
 
 export interface SummarizableSession {
@@ -119,15 +126,34 @@ export interface SummarizableSession {
 /** Whether a problem counts as "attempted" for the completion summary. */
 function wasAttempted(problem: SummarizableProblem): boolean {
   if (typeof problem.attempted === "boolean") return problem.attempted;
-  // A recorded correctness verdict implies the learner attempted it.
-  return typeof problem.correct === "boolean";
+  return (
+    typeof problem.correct === "boolean" ||
+    typeof problem.selfReportedCorrect === "boolean"
+  );
 }
 
 /**
- * XP rule (documented + simple): 10 XP per correct problem, plus a 5 XP
- * completion bonus for finishing the session, plus a 20 XP "perfect run" bonus
- * when every attempted problem was correct (and at least one was attempted).
- * Deterministic and integer-valued so downstream engagement aggregation is stable.
+ * BH05: only server-verified answers count as verified `problemsCorrect`.
+ * Unflagged legacy caller booleans (`serverVerified !== true`) are advisory
+ * participation signals, never authoritative correctness.
+ */
+function isServerVerifiedCorrect(problem: SummarizableProblem): boolean {
+  return problem.serverVerified === true && problem.correct === true;
+}
+
+function isIndependentMasteryEligible(problem: SummarizableProblem): boolean {
+  return (
+    problem.serverVerified === true &&
+    problem.independentEvidenceEligible === true &&
+    problem.evidenceRole !== "participation_only" &&
+    problem.evidenceRole !== "practice_only"
+  );
+}
+
+/**
+ * XP rule (documented + simple): 10 XP per server-verified correct problem,
+ * plus a 5 XP completion bonus for finishing the session, plus a 20 XP
+ * "perfect run" bonus when every attempted problem was server-verified correct.
  */
 function computeXpEarned(problemsAttempted: number, problemsCorrect: number): number {
   const PER_CORRECT = 10;
@@ -160,23 +186,23 @@ function computeDurationSeconds(session: SummarizableSession, now: Date): number
 }
 
 /**
- * Build per-skill mastery updates from per-problem correctness. For each skill
- * the learner attempted, the update is that skill's correctness ratio in [0,1]
- * — the signal brain-svc uses to write back mastery. Problems with no `skill`
- * are folded under the session `subject` so a skill-less producer still emits a
- * subject-level signal. Skills with zero attempts are omitted.
+ * BH05 / HW-04: Build per-skill mastery updates ONLY from problems that are both
+ * `serverVerified === true` AND `independentEvidenceEligible === true` with an
+ * explicit server-bound `skill` (never folding unverified or skill-less homework
+ * into a subject aggregate). Guided homework (`practice_only`) and caller
+ * self-reports (`participation_only`) always produce `{}`.
  */
 function computeMasteryUpdates(
   problems: SummarizableProblem[],
-  subject: string,
 ): Record<string, number> {
   const tally = new Map<string, { attempted: number; correct: number }>();
   for (const problem of problems) {
-    if (!wasAttempted(problem)) continue;
-    const skill = problem.skill && problem.skill.length > 0 ? problem.skill : subject;
+    if (!wasAttempted(problem) || !isIndependentMasteryEligible(problem)) continue;
+    const skill = problem.skill?.trim();
+    if (!skill) continue;
     const entry = tally.get(skill) ?? { attempted: 0, correct: 0 };
     entry.attempted += 1;
-    if (problem.correct === true) entry.correct += 1;
+    if (isServerVerifiedCorrect(problem)) entry.correct += 1;
     tally.set(skill, entry);
   }
   const updates: Record<string, number> = {};
@@ -187,17 +213,9 @@ function computeMasteryUpdates(
 }
 
 /**
- * Compute the REAL `homework.session.completed` payload from a session record.
- *
- * Pure and deterministic given `(session, now)`:
- *   - problemsAttempted / problemsCorrect: counted from per-problem state.
- *   - completionQuality: problemsCorrect / problemsAttempted, with an empty-guard
- *     (0 when nothing was attempted) so we never divide by zero.
- *   - masteryUpdates: per-skill correctness ratios (see computeMasteryUpdates).
- *   - durationSeconds: startedAt (or earliest event) → now.
- *   - xpEarned: see computeXpEarned.
- *
- * @param now injectable clock for deterministic tests; defaults to wall time.
+ * Compute the `homework.session.completed` payload from a session record.
+ * Enforces BH05 / HW-04 so caller self-reports and guided homework never emit
+ * authoritative mastery updates.
  */
 export function summarizeCompletedSession(
   session: SummarizableSession,
@@ -206,9 +224,14 @@ export function summarizeCompletedSession(
   const problems = session.problems ?? [];
   const attemptedProblems = problems.filter(wasAttempted);
   const problemsAttempted = attemptedProblems.length;
-  const problemsCorrect = attemptedProblems.filter((p) => p.correct === true).length;
+  const problemsCorrect = attemptedProblems.filter(isServerVerifiedCorrect).length;
   const completionQuality =
     problemsAttempted > 0 ? problemsCorrect / problemsAttempted : 0;
+  const masteryUpdates = computeMasteryUpdates(problems);
+  const hasVerifiedIndependent =
+    Object.keys(masteryUpdates).length > 0 &&
+    attemptedProblems.some(isIndependentMasteryEligible);
+  const hasServerVerified = attemptedProblems.some((p) => p.serverVerified === true);
 
   return {
     sessionId: session.id,
@@ -216,9 +239,14 @@ export function summarizeCompletedSession(
     subject: session.subject,
     problemsAttempted,
     problemsCorrect,
-    masteryUpdates: computeMasteryUpdates(problems, session.subject),
+    masteryUpdates,
     completionQuality,
     xpEarned: computeXpEarned(problemsAttempted, problemsCorrect),
     durationSeconds: computeDurationSeconds(session, now),
+    evidenceAuthority: hasVerifiedIndependent
+      ? "verified_independent"
+      : hasServerVerified
+        ? "practice_only"
+        : "participation_only",
   };
 }

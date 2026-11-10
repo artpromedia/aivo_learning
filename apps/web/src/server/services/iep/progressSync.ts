@@ -112,3 +112,8 @@ export function registerProgressSync(): void {
   registered = true;
   subscribe(EVENTS.MASTERY_UPDATED, onMasteryUpdated);
 }
+
+/** Test-only: allow re-registration after _resetSubscribers() in isolated test suites. */
+export function _resetProgressSyncForTests(): void {
+  registered = false;
+}

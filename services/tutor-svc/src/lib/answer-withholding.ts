@@ -40,7 +40,7 @@ import {
 } from "@aivo/answer-withholding";
 import { createCounter } from "@aivo/observability";
 
-export { VALIDATOR_VERSION };
+export { VALIDATOR_VERSION, deriveExpectedAnswer };
 
 /** The label this layer reports under (ai-svc reports its own enforcer). */
 export const ANSWER_WITHHOLDING_ENFORCER = "tutor-svc";

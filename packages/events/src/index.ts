@@ -374,6 +374,13 @@ export interface HomeworkSessionCompletedPayload {
   completionQuality: number;
   xpEarned: number;
   durationSeconds: number;
+  /**
+   * BH05 / HW-04 evidence boundary:
+   * - "participation_only": legacy/self-reported homework completion (never mutates mastery)
+   * - "practice_only": server-checked guided/assisted original homework (never mutates mastery)
+   * - "verified_independent": fresh server-verified independent target check
+   */
+  evidenceAuthority?: "participation_only" | "practice_only" | "verified_independent";
 }
 
 /**

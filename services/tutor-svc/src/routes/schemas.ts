@@ -256,9 +256,47 @@ export const tutorsHomeworkCorrectionSchema = {
     type: "object",
     required: ["assignmentId"],
     additionalProperties: true,
-    properties: { assignmentId: { type: "string" } },
+    properties: { assignmentId: { type: "string", maxLength: 128 } },
   },
-  body: passthroughObject,
+  body: {
+    type: "object",
+    additionalProperties: true,
+    properties: {
+      learnerId: { type: "string", maxLength: 128 },
+      expectedVersion: { type: "integer", minimum: 1, maximum: 10000 },
+      subject: { type: "string", maxLength: 64 },
+      questionIndex: { type: "integer", minimum: 0, maximum: 500 },
+      typedCorrection: { type: "string", maxLength: 8000 },
+      choices: {
+        type: "array",
+        maxItems: 12,
+        items: { type: "string", maxLength: 1000 },
+      },
+      questionEdits: {
+        type: "array",
+        maxItems: 100,
+        items: {
+          type: "object",
+          additionalProperties: true,
+          properties: {
+            questionIndex: { type: "integer", minimum: 0, maximum: 500 },
+            text: { type: "string", maxLength: 8000 },
+            choices: {
+              type: "array",
+              maxItems: 12,
+              items: { type: "string", maxLength: 1000 },
+            },
+            visualSupports: {
+              type: "array",
+              maxItems: 20,
+              items: { type: "string", maxLength: 1000 },
+            },
+          },
+        },
+      },
+      supportChoice: { type: "string", maxLength: 200 },
+    },
+  },
   response: {
     200: passthroughObject,
     400: errorResponse,
@@ -279,12 +317,25 @@ export const getTutorsHomeworkRecognitionSchema = {
     type: "object",
     required: ["assignmentId"],
     additionalProperties: true,
-    properties: { assignmentId: { type: "string" } },
+    properties: { assignmentId: { type: "string", maxLength: 128 } },
   },
   querystring: {
     type: "object",
     additionalProperties: true,
     properties: { version: { type: "integer", minimum: 1 } },
+  },
+  response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse, 404: errorResponse },
+} as const;
+
+export const getTutorsHomeworkArtifactSchema = {
+  tags: ["Tutor"],
+  operationId: "getTutorsHomeworkArtifact",
+  summary: "GET /api/tutors/homework/:assignmentId/artifact",
+  params: {
+    type: "object",
+    required: ["assignmentId"],
+    additionalProperties: true,
+    properties: { assignmentId: { type: "string", maxLength: 128 } },
   },
   response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse, 404: errorResponse },
 } as const;
@@ -297,7 +348,7 @@ export const tutorsHomeworkCancelSchema = {
     type: "object",
     required: ["assignmentId"],
     additionalProperties: true,
-    properties: { assignmentId: { type: "string" } },
+    properties: { assignmentId: { type: "string", maxLength: 128 } },
   },
   response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse, 404: errorResponse },
 } as const;
@@ -310,7 +361,7 @@ export const getTutorsHomeworkLearnerByLearnerIdSchema = {
     type: "object",
     required: ["learnerId"],
     additionalProperties: true,
-    properties: { learnerId: { type: "string" } },
+    properties: { learnerId: { type: "string", maxLength: 128 } },
   },
   response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse },
 } as const;
@@ -323,7 +374,7 @@ export const getTutorsHomeworkByAssignmentIdSchema = {
     type: "object",
     required: ["assignmentId"],
     additionalProperties: true,
-    properties: { assignmentId: { type: "string" } },
+    properties: { assignmentId: { type: "string", maxLength: 128 } },
   },
   response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse, 404: errorResponse },
 } as const;
@@ -332,14 +383,26 @@ export const tutorsHomeworkSessionStartSchema = {
   tags: ["Tutor"],
   operationId: "tutorsHomeworkSessionStart",
   summary: "POST /api/tutors/homework/session/start",
-  body: passthroughObject,
+  body: {
+    type: "object",
+    additionalProperties: true,
+    properties: {
+      assignmentId: { type: "string", maxLength: 128 },
+      learnerId: { type: "string", maxLength: 128 },
+      expectedVersion: { type: "integer", minimum: 1, maximum: 10000 },
+      questionIndex: { type: "integer", minimum: 0, maximum: 500 },
+      forceNew: { type: "boolean" },
+    },
+  },
   response: {
     200: passthroughObject,
     400: errorResponse,
     401: errorResponse,
+    402: errorResponse,
     403: errorResponse,
     404: errorResponse,
     409: errorResponse,
+    422: errorResponse,
     503: errorResponse,
   },
 } as const;
@@ -352,9 +415,42 @@ export const getTutorsHomeworkSessionBySessionIdStateSchema = {
     type: "object",
     required: ["sessionId"],
     additionalProperties: true,
-    properties: { sessionId: { type: "string" } },
+    properties: { sessionId: { type: "string", maxLength: 128 } },
   },
   response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse, 404: errorResponse },
+} as const;
+
+export const patchTutorsHomeworkSessionBySessionIdStateSchema = {
+  tags: ["Tutor"],
+  operationId: "patchTutorsHomeworkSessionBySessionIdState",
+  summary: "PATCH /api/tutors/homework/session/:sessionId/state",
+  params: {
+    type: "object",
+    required: ["sessionId"],
+    additionalProperties: true,
+    properties: { sessionId: { type: "string", maxLength: 128 } },
+  },
+  body: {
+    type: "object",
+    additionalProperties: true,
+    properties: {
+      currentProblemNumber: { anyOf: [{ type: "integer", minimum: 1, maximum: 500 }, { type: "string", maxLength: 64 }] },
+      studioPhase: { type: "string", enum: ["model", "guided", "attempt"] },
+      clientRevision: { type: "integer", minimum: 0, maximum: 1000000 },
+      clientEventId: { type: "string", maxLength: 200 },
+      drafts: passthroughObject,
+      studioPhases: passthroughObject,
+    },
+  },
+  response: {
+    200: passthroughObject,
+    400: errorResponse,
+    401: errorResponse,
+    403: errorResponse,
+    404: errorResponse,
+    409: errorResponse,
+    422: errorResponse,
+  },
 } as const;
 
 export const tutorsHomeworkSessionBySessionIdMessageSchema = {
@@ -365,9 +461,19 @@ export const tutorsHomeworkSessionBySessionIdMessageSchema = {
     type: "object",
     required: ["sessionId"],
     additionalProperties: true,
-    properties: { sessionId: { type: "string" } },
+    properties: { sessionId: { type: "string", maxLength: 128 } },
   },
-  body: passthroughObject,
+  body: {
+    type: "object",
+    additionalProperties: true,
+    properties: {
+      message: { type: "string", maxLength: 4000 },
+      locale: { type: "string", maxLength: 32 },
+      currentProblemNumber: { anyOf: [{ type: "integer" }, { type: "string", maxLength: 64 }, { type: "null" }] },
+      studioPhase: { type: "string", maxLength: 32 },
+      clientEventId: { type: "string", maxLength: 200 },
+    },
+  },
   response: {
     200: passthroughObject,
     400: errorResponse,
@@ -375,6 +481,7 @@ export const tutorsHomeworkSessionBySessionIdMessageSchema = {
     403: errorResponse,
     404: errorResponse,
     409: errorResponse,
+    422: errorResponse,
     503: errorResponse,
   },
 } as const;
@@ -387,12 +494,19 @@ export const tutorsHomeworkSessionBySessionIdCompleteSchema = {
     type: "object",
     required: ["sessionId"],
     additionalProperties: true,
-    properties: { sessionId: { type: "string" } },
+    properties: { sessionId: { type: "string", maxLength: 128 } },
   },
-  body: passthroughObject,
+  body: {
+    type: "object",
+    additionalProperties: true,
+    properties: {
+      problemsAttempted: { type: "integer", minimum: 0, maximum: 500 },
+      problemsCompleted: { type: "integer", minimum: 0, maximum: 500 },
+    },
+  },
   // 503: the completion transaction (session + assignment + IX04 LMS outbox
   // row) did not commit; nothing was written and the client may retry.
-  response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse, 404: errorResponse, 503: errorResponse },
+  response: { 200: passthroughObject, 400: errorResponse, 401: errorResponse, 403: errorResponse, 404: errorResponse, 409: errorResponse, 503: errorResponse },
 } as const;
 
 export const getTutorsHomeworkParentByParentIdSchema = {

@@ -54,8 +54,8 @@ afterEach(() => {
   defaultHomeworkEventPublisher.clear();
 });
 
-describe("answer → complete emits real mastery", () => {
-  it("captures per-problem outcomes and publishes them in homework.session.completed", async () => {
+describe("answer → complete enforces server-owned scoring & HW-04 mastery boundary (BH05 / HW13 / HW16)", () => {
+  it("rejects unknown problemIds (422), strips caller correct/skill authority, verifies server keys, and refuses post-completion mutation (409)", async () => {
     const app = await buildApp({ skipAuth: true, db: makeDb() });
     app.addHook("onRequest", async (req) => {
       (req as any).enterpriseContext = {
@@ -75,18 +75,48 @@ describe("answer → complete emits real mastery", () => {
       subject: "math",
       stepState: initialStepState(),
       events: [{ at: "2026-06-28T00:00:00.000Z", eventType: "start" }],
-      problems: [],
+      problems: [
+        { id: "p1", prompt: "Compute 1/2 + 1/4", expectedAnswer: "3/4", skill: "math.fractions.add" },
+        { id: "p2", prompt: "Explain your strategy", skill: "math.fractions.explain" },
+      ],
     });
 
-    // Record two answers on the math.addition skill: one correct, one wrong.
-    for (const [problemId, correct] of [["p1", true], ["p2", false]] as const) {
-      const res = await app.inject({
-        method: "POST",
-        url: `/api/homework-sessions/${sessionId}/answer`,
-        payload: { problemId, skill: "math.addition", correct },
-      });
-      expect(res.statusCode).toBe(200);
-    }
+    // 1. Arbitrary unknown problemId is rejected with 422 unknown_problem (HW13).
+    const forged = await app.inject({
+      method: "POST",
+      url: `/api/homework-sessions/${sessionId}/answer`,
+      payload: { problemId: "forged-problem", skill: "forged.skill", subject: "science", correct: true },
+    });
+    expect(forged.statusCode).toBe(422);
+    expect(forged.json().code).toBe("unknown_problem");
+
+    // 2. Server-keyed problem checks typed learner response ("0.75" == "3/4") while ignoring forged client skill.
+    const verified = await app.inject({
+      method: "POST",
+      url: `/api/homework-sessions/${sessionId}/answer`,
+      payload: { problemId: "p1", response: "0.75", skill: "forged.skill" },
+    });
+    expect(verified.statusCode).toBe(200);
+    expect(verified.json()).toMatchObject({
+      recorded: true,
+      serverVerified: true,
+      correct: true,
+      evidenceRole: "practice_only",
+    });
+
+    // 3. Legacy caller `correct: true` without server key is recorded strictly as participation_only.
+    const selfReported = await app.inject({
+      method: "POST",
+      url: `/api/homework-sessions/${sessionId}/answer`,
+      payload: { problemId: "p2", correct: true, skill: "forged.skill" },
+    });
+    expect(selfReported.statusCode).toBe(200);
+    expect(selfReported.json()).toMatchObject({
+      recorded: true,
+      serverVerified: false,
+      correct: null,
+      evidenceRole: "participation_only",
+    });
 
     const complete = await app.inject({
       method: "POST",
@@ -98,11 +128,21 @@ describe("answer → complete emits real mastery", () => {
     expect(published).toBeDefined();
     expect(published!.sessionId).toBe(sessionId);
     expect(published!.problemsAttempted).toBe(2);
+    // Only p1 was server-verified correct; p2 self-report is not counted as verified correct.
     expect(published!.problemsCorrect).toBe(1);
-    // REAL mastery: 1 of 2 correct on math.addition → 0.5 (not empty, not fabricated).
-    expect(published!.masteryUpdates["math.addition"]).toBeCloseTo(0.5, 5);
-    expect(published!.completionQuality).toBeCloseTo(0.5, 5);
+    // HW-04 / BH05: guided original homework emits practice_only with empty masteryUpdates!
+    expect(published!.masteryUpdates).toEqual({});
+    expect(published!.evidenceAuthority).toBe("practice_only");
     expect(published!.xpEarned).toBeGreaterThan(0);
+
+    // 4. Post-completion mutation is rejected with 409 session_already_completed (HW16).
+    const afterComplete = await app.inject({
+      method: "POST",
+      url: `/api/homework-sessions/${sessionId}/answer`,
+      payload: { problemId: "p1", response: "3/4" },
+    });
+    expect(afterComplete.statusCode).toBe(409);
+    expect(afterComplete.json().code).toBe("session_already_completed");
 
     await app.close();
   });

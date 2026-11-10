@@ -53,6 +53,7 @@ export const answerSchema = {
     maxProperties: 10,
     properties: {
       problemId: id,
+      response: { type: "string", maxLength: 4000 },
       prompt: { type: "string", maxLength: 4000 },
       skill: label,
       subject: { type: "string", maxLength: 64 },

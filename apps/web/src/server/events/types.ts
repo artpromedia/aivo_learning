@@ -185,6 +185,7 @@ export interface HomeworkSessionCompletedPayload {
   completionQuality: number;
   xpEarned: number;
   durationSeconds: number;
+  evidenceAuthority?: "participation_only" | "practice_only" | "verified_independent";
 }
 /** tutor.addon.activated / deactivated — add-on tutor subscription lifecycle (provision/deprovision). */
 export interface TutorAddonLifecyclePayload {

@@ -74,6 +74,7 @@ export async function POST(req: Request) {
       mode: body.mode === "homework" ? "homework" : "lesson",
       resumeSessionId: body.resumeSessionId,
       startFresh: body.startFresh,
+      intakeId: body.intakeId,
       pinnedEntryFields: PINNED_ENTRY_FIELDS.filter((f) => body[f] !== undefined),
     });
     return ok(response);

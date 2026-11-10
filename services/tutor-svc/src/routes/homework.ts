@@ -32,6 +32,7 @@ import {
   clientAnswerWithholding,
   cleanChoices,
   cleanExpectedAnswer,
+  deriveExpectedAnswer,
   deriveRung,
   guardChildReply,
   learnerSubmittedAnswer,
@@ -73,17 +74,19 @@ import {
   heartbeatUsageForLessonSession,
   completeUsageForLessonSession,
 } from "@aivo/entitlement-runtime";
-import { getTutorKeyForTutorSku, isTutorSku } from "@aivo/billing-entitlements";
+import { getTutorKeyForTutorSku, isTutorSku, type SubjectId } from "@aivo/billing-entitlements";
 import {
   tutorsHomeworkUploadSchema,
   getTutorsHomeworkCapabilitiesSchema,
   tutorsHomeworkCorrectionSchema,
   getTutorsHomeworkRecognitionSchema,
+  getTutorsHomeworkArtifactSchema,
   tutorsHomeworkCancelSchema,
   getTutorsHomeworkLearnerByLearnerIdSchema,
   getTutorsHomeworkByAssignmentIdSchema,
   tutorsHomeworkSessionStartSchema,
   getTutorsHomeworkSessionBySessionIdStateSchema,
+  patchTutorsHomeworkSessionBySessionIdStateSchema,
   tutorsHomeworkSessionBySessionIdMessageSchema,
   tutorsHomeworkSessionBySessionIdCompleteSchema,
   getTutorsHomeworkParentByParentIdSchema,
@@ -95,9 +98,29 @@ const logReplyLanguage = (event: Record<string, unknown>) => logger.info("model_
 const HOMEWORK_SUBJECT_TO_FOCUS: Record<string, string> = {
   MATH: "math",
   ELA: "ela",
+  READING: "reading",
+  WRITING: "writing",
   SCIENCE: "science",
   HISTORY: "history",
+  SOCIAL_STUDIES: "social-studies",
+  GEOGRAPHY: "geography",
   CODING: "coding",
+  ENGINEERING: "engineering",
+  STEM_DESIGN: "engineering",
+  ART: "art",
+  ARTS: "art",
+  CREATIVE_WRITING: "art",
+  MUSIC: "music",
+  SPEECH: "speech",
+  WORLD_LANGUAGES: "world-languages",
+  LANGUAGES: "world-languages",
+  SEL: "social",
+  SOCIAL: "social",
+  PHYSICAL_EDUCATION: "physical-education",
+  PE_HEALTH: "physical-education",
+  LIFE_SKILLS: "life",
+  LIFE: "life",
+  EXECUTIVE_FUNCTION: "executive-function",
   OTHER: "other",
 };
 
@@ -359,27 +382,110 @@ export function homeworkHintCount(messages: unknown, itemNumber: string | null):
   return n;
 }
 
-const SUBJECT_TO_SKU: Record<string, string> = {
+export function normalizeSubjectKey(raw: string | null | undefined): string {
+  const cleaned = String(raw ?? "")
+    .trim()
+    .toUpperCase()
+    .replace(/[\s-]+/g, "_");
+  return cleaned;
+}
+
+/**
+ * BH01: all 16 canonical homework domains across all 14 AIVO tutors, plus
+ * standard subject aliases so entitlement gating and tutor persona routing
+ * cover every canonical subject rather than only the initial 5.
+ */
+export const CANONICAL_UPLOAD_SUBJECTS = [
+  "MATH",
+  "ELA",
+  "WRITING",
+  "SCIENCE",
+  "HISTORY",
+  "GEOGRAPHY",
+  "CODING",
+  "ENGINEERING",
+  "ART",
+  "MUSIC",
+  "SPEECH",
+  "WORLD_LANGUAGES",
+  "SEL",
+  "PHYSICAL_EDUCATION",
+  "LIFE_SKILLS",
+  "EXECUTIVE_FUNCTION",
+] as const;
+
+export const SUBJECT_TO_SKU: Record<string, string> = {
   MATH: "ADDON_TUTOR_MATH",
   ELA: "ADDON_TUTOR_ELA",
+  READING: "ADDON_TUTOR_ELA",
+  WRITING: "ADDON_TUTOR_ELA",
   SCIENCE: "ADDON_TUTOR_SCIENCE",
   HISTORY: "ADDON_TUTOR_HISTORY",
+  SOCIAL_STUDIES: "ADDON_TUTOR_HISTORY",
+  GEOGRAPHY: "ADDON_TUTOR_SOCIAL_STUDIES",
   CODING: "ADDON_TUTOR_CODING",
+  ENGINEERING: "ADDON_TUTOR_STEM_DESIGN",
+  STEM_DESIGN: "ADDON_TUTOR_STEM_DESIGN",
+  STEM: "ADDON_TUTOR_STEM_DESIGN",
+  ART: "ADDON_TUTOR_CREATIVE_WRITING",
+  ARTS: "ADDON_TUTOR_CREATIVE_WRITING",
+  CREATIVE_WRITING: "ADDON_TUTOR_CREATIVE_WRITING",
+  MUSIC: "ADDON_TUTOR_ARTS",
+  SPEECH: "ADDON_TUTOR_SPEECH",
+  WORLD_LANGUAGES: "ADDON_TUTOR_LANGUAGES",
+  LANGUAGES: "ADDON_TUTOR_LANGUAGES",
+  SEL: "ADDON_TUTOR_SEL",
+  SOCIAL: "ADDON_TUTOR_SEL",
+  SOCIAL_EMOTIONAL: "ADDON_TUTOR_SEL",
+  PHYSICAL_EDUCATION: "ADDON_TUTOR_PE_HEALTH",
+  PE_HEALTH: "ADDON_TUTOR_PE_HEALTH",
+  PE: "ADDON_TUTOR_PE_HEALTH",
+  HEALTH: "ADDON_TUTOR_PE_HEALTH",
+  LIFE_SKILLS: "ADDON_TUTOR_LIFE_SKILLS",
+  LIFE: "ADDON_TUTOR_LIFE_SKILLS",
+  EXECUTIVE_FUNCTION: "ADDON_TUTOR_LIFE_SKILLS",
+  STUDY_SKILLS: "ADDON_TUTOR_LIFE_SKILLS",
+};
+
+export const SUBJECT_TO_SUBJECT_ID: Record<string, SubjectId> = {
+  MATH: "math",
+  ELA: "reading",
+  READING: "reading",
+  WRITING: "writing",
+  SCIENCE: "science",
+  HISTORY: "social-studies",
+  SOCIAL_STUDIES: "social-studies",
+  GEOGRAPHY: "geography",
+  CODING: "coding",
+  ENGINEERING: "engineering",
+  STEM_DESIGN: "engineering",
+  STEM: "engineering",
+  ART: "art",
+  ARTS: "art",
+  CREATIVE_WRITING: "art",
+  MUSIC: "music",
+  SPEECH: "speech",
+  WORLD_LANGUAGES: "world-languages",
+  LANGUAGES: "world-languages",
+  SEL: "social",
+  SOCIAL: "social",
+  SOCIAL_EMOTIONAL: "social",
+  PHYSICAL_EDUCATION: "physical-education",
+  PE_HEALTH: "physical-education",
+  PE: "physical-education",
+  HEALTH: "physical-education",
+  LIFE_SKILLS: "life",
+  LIFE: "life",
+  EXECUTIVE_FUNCTION: "executive-function",
+  STUDY_SKILLS: "executive-function",
 };
 
 /**
  * HW-1 step 4: the neutral homework persona ai-svc serves when no subject
- * tutor resolves (detected "OTHER", or a subject without a tutor). The
- * pre-HW-1 fallback was the Math tutor for every such item.
+ * tutor resolves (detected "OTHER", or a subject without a tutor).
  */
 export const HOMEWORK_GENERAL_PERSONA_SKU = "HOMEWORK_GENERAL";
 
-/**
- * HW-1 e: a typed OCR failure for the client. ai-svc answers the reading
- * model's failures as `{detail: {error: {code, retryable, message}}}`; any
- * other non-OK reply is reported as the generic retryable failure. Never a
- * READY assignment with zero problems.
- */
 export function homeworkOcrFailure(
   status: number,
   bodyText: string,
@@ -403,27 +509,17 @@ export function homeworkOcrFailure(
   } catch {
     /* non-JSON upstream body: keep the generic typed failure */
   }
-  // Every reading failure keeps tutor-svc's 502 ("OCR processing failed"):
-  // the shipped web and mobile clients map exactly that status to the
-  // "couldn't read this photo" screen (HomeworkIntakeClient / Homework.tsx).
-  // The typed reason rides in the body (`ocr.code`) for HF-1. Tenant (400)
-  // and budget (429) refusals keep their own status.
   return {
     status: status === 429 ? 429 : status === 400 ? 400 : 502,
     body: {
       error: "OCR processing failed",
       code: "homework_ocr_failed",
       ocr,
-      // HF-1: the two actions the client offers.
       actions: ["retry", "type_instead"],
     },
   };
 }
 
-/**
- * HW-3 / HW-4.1: the learner's instruction language from the language store
- * (never the device locale). Best-effort: null when unreadable.
- */
 async function loadInstructionLanguage(db: any, learnerId: string): Promise<string | null> {
   try {
     const [row] = await db
@@ -441,11 +537,6 @@ async function loadInstructionLanguage(db: any, learnerId: string): Promise<stri
   }
 }
 
-/**
- * HW-3: break cadence (minutes) from the access plan's break policy:
- * frequent → 5, standard → 10, minimal → none (breaks on request only). No
- * plan → none: the break button stays available either way.
- */
 export function homeworkBreakCadenceMinutes(ctx: { access_plan: Record<string, unknown> | null }): number | null {
   const policy = ctx.access_plan?.breakPolicy;
   if (policy === "frequent") return 5;
@@ -468,21 +559,28 @@ export function isHomeworkBreakDue(input: {
 }
 
 /**
- * R08: resolve the tutor from REAL subject facts — the detected subject
- * (OCR/alignment enum) when present, else the assignment's own subject.
- * The pre-fix fallback sent every unresolved subject to the Math tutor,
- * misrouting other subjects and their entitlement checks; an unresolvable
- * subject now returns null and runs ungated by a subject tutor rather than
- * gated by the WRONG one.
+ * R08 + BH01: resolve the tutor SKU from REAL subject facts across all 16
+ * canonical domains (14 tutors). Never defaults `OTHER` or free-form topic
+ * text to the Math tutor.
  */
 export function resolveHomeworkTutorSku(
   detectedSubject: string | null | undefined,
   assignmentSubject: string | null | undefined,
 ): string | null {
-  const detectedKey = String(detectedSubject ?? "").trim().toUpperCase();
+  const detectedKey = normalizeSubjectKey(detectedSubject);
   if (SUBJECT_TO_SKU[detectedKey]) return SUBJECT_TO_SKU[detectedKey];
-  const subjectKey = String(assignmentSubject ?? "").trim().toUpperCase();
+  const subjectKey = normalizeSubjectKey(assignmentSubject);
   return SUBJECT_TO_SKU[subjectKey] ?? null;
+}
+
+export function resolveHomeworkSubjectId(
+  detectedSubject: string | null | undefined,
+  assignmentSubject: string | null | undefined,
+): SubjectId | null {
+  const detectedKey = normalizeSubjectKey(detectedSubject);
+  if (SUBJECT_TO_SUBJECT_ID[detectedKey]) return SUBJECT_TO_SUBJECT_ID[detectedKey];
+  const subjectKey = normalizeSubjectKey(assignmentSubject);
+  return SUBJECT_TO_SUBJECT_ID[subjectKey] ?? null;
 }
 
 async function extractAuth(request: FastifyRequest): Promise<JWTPayload | null> {
@@ -651,48 +749,341 @@ export function homeworkIdempotencyKey(request: FastifyRequest): string | null {
   return IDEMPOTENCY_KEY_RE.test(key) ? key : null;
 }
 
-/** Stored replay for (tenant, route, key) against the shared idempotency_keys
- * table. A reused key with a DIFFERENT request body is a 409 conflict. */
-async function homeworkIdempotencyReplay(
+type HomeworkIdempotencyReservation =
+  | { kind: "reserved" }
+  | { kind: "replay"; status: number; body: unknown }
+  | { kind: "conflict" }
+  | { kind: "in_progress" };
+
+/**
+ * BH04: atomically reserve `(tenant, route, key)` BEFORE running OCR, AI
+ * adaptation, or session insertion so simultaneous retries cannot create
+ * duplicate assignments or double-charge weekly quota.
+ */
+async function homeworkIdempotencyReserve(
   db: any,
   args: { tenantId: string | null; route: string; key: string; requestHash: string },
-): Promise<{ replay: { status: number; body: unknown } | null; conflict: boolean }> {
+): Promise<HomeworkIdempotencyReservation> {
+  const tenant = args.tenantId ?? "";
+  try {
+    const insertBuilder = db
+      .insert(idempotencyKeys)
+      .values({
+        tenantId: tenant,
+        route: args.route,
+        idempotencyKey: args.key,
+        responseBody: { requestHash: args.requestHash, pending: true },
+        responseStatus: 102,
+        expiresAt: new Date(Date.now() + 24 * 3600 * 1000),
+      })
+      .onConflictDoNothing();
+    const inserted =
+      typeof insertBuilder?.returning === "function"
+        ? await insertBuilder.returning({ idempotencyKey: idempotencyKeys.idempotencyKey })
+        : await insertBuilder;
+    if (Array.isArray(inserted) && inserted.length > 0) {
+      return { kind: "reserved" };
+    }
+  } catch {
+    /* Fall through to select check on minimal test doubles. */
+  }
+
   const [saved] = await db
     .select()
     .from(idempotencyKeys)
-    .where(and(
-      eq(idempotencyKeys.tenantId, args.tenantId ?? ""),
-      eq(idempotencyKeys.route, args.route),
-      eq(idempotencyKeys.idempotencyKey, args.key),
-    ))
-    .limit(1);
-  if (!saved) return { replay: null, conflict: false };
-  const body = saved.responseBody as { requestHash?: string; result?: unknown } | null;
+    .where(
+      and(
+        eq(idempotencyKeys.tenantId, tenant),
+        eq(idempotencyKeys.route, args.route),
+        eq(idempotencyKeys.idempotencyKey, args.key),
+      ),
+    )
+    .limit(1)
+    .catch(() => [] as any[]);
+  if (!saved) return { kind: "reserved" };
+  const body = saved.responseBody as { requestHash?: string; pending?: boolean; result?: unknown } | null;
   if (body?.requestHash && body.requestHash !== args.requestHash) {
-    return { replay: null, conflict: true };
+    return { kind: "conflict" };
   }
-  return { replay: { status: saved.responseStatus ?? 200, body: body?.result ?? null }, conflict: false };
+  if (saved.responseStatus === 102 || body?.pending === true) {
+    return { kind: "in_progress" };
+  }
+  return { kind: "replay", status: saved.responseStatus ?? 200, body: body?.result ?? null };
 }
 
-async function homeworkIdempotencyStore(
+async function homeworkIdempotencyComplete(
   db: any,
   args: { tenantId: string | null; route: string; key: string; requestHash: string; status: number; result: unknown },
 ): Promise<void> {
+  const tenant = args.tenantId ?? "";
+  const payload = { requestHash: args.requestHash, result: args.result };
+  try {
+    if (typeof db.update === "function") {
+      await db
+        .update(idempotencyKeys)
+        .set({ responseBody: payload, responseStatus: args.status })
+        .where(
+          and(
+            eq(idempotencyKeys.tenantId, tenant),
+            eq(idempotencyKeys.route, args.route),
+            eq(idempotencyKeys.idempotencyKey, args.key),
+          ),
+        );
+      return;
+    }
+  } catch {
+    /* Fallback to insert if update not supported on stub */
+  }
   await db
     .insert(idempotencyKeys)
     .values({
-      tenantId: args.tenantId ?? "",
+      tenantId: tenant,
       route: args.route,
       idempotencyKey: args.key,
-      responseBody: { requestHash: args.requestHash, result: args.result },
+      responseBody: payload,
       responseStatus: args.status,
       expiresAt: new Date(Date.now() + 24 * 3600 * 1000),
     })
-    .onConflictDoNothing();
+    .onConflictDoNothing()
+    .catch(() => undefined);
+}
+
+async function homeworkIdempotencyRelease(
+  db: any,
+  args: { tenantId: string | null; route: string; key: string },
+): Promise<void> {
+  if (typeof db.delete !== "function") return;
+  await db
+    .delete(idempotencyKeys)
+    .where(
+      and(
+        eq(idempotencyKeys.tenantId, args.tenantId ?? ""),
+        eq(idempotencyKeys.route, args.route),
+        eq(idempotencyKeys.idempotencyKey, args.key),
+        eq(idempotencyKeys.responseStatus, 102),
+      ),
+    )
+    .catch(() => undefined);
 }
 
 function homeworkRequestHash(payload: unknown): string {
   return createHash("sha256").update(JSON.stringify(payload ?? null)).digest("hex");
+}
+
+function sanitizeClientRuntimeState(raw: unknown): Record<string, unknown> {
+  if (!raw || typeof raw !== "object") return {};
+  const src = raw as Record<string, unknown>;
+  const { problemSessionId: _internalPsId, ...rest } = src;
+  return rest;
+}
+
+/**
+ * BH04: serialize concurrent chat turns on the same `homeworkSessions` row so
+ * simultaneous messages append in order rather than clobbering each other.
+ */
+async function appendSessionTurnsAtomically(
+  db: any,
+  sessionId: string,
+  newTurns: Array<Record<string, unknown>>,
+  clientEventId: string | null,
+  runtimePatch?: Record<string, unknown>,
+): Promise<any[]> {
+  const apply = (currentMessagesRaw: unknown, currentRuntimeRaw: unknown) => {
+    const current = Array.isArray(currentMessagesRaw) ? [...currentMessagesRaw] : [];
+    if (clientEventId) {
+      const already = current.some(
+        (m) => m && typeof m === "object" && (m as any).role === "user" && (m as any).clientEventId === clientEventId,
+      );
+      if (already) {
+        return { messages: current, skipWrite: true, runtimeState: currentRuntimeRaw };
+      }
+    }
+    const merged = [...current, ...newTurns];
+    const rt =
+      runtimePatch && typeof runtimePatch === "object"
+        ? {
+            ...(currentRuntimeRaw && typeof currentRuntimeRaw === "object"
+              ? (currentRuntimeRaw as Record<string, unknown>)
+              : {}),
+            ...runtimePatch,
+          }
+        : undefined;
+    return { messages: merged, skipWrite: false, runtimeState: rt };
+  };
+
+  if (typeof db.transaction === "function") {
+    return db.transaction(async (tx: any) => {
+      const [locked] = await tx
+        .select()
+        .from(homeworkSessions)
+        .where(eq(homeworkSessions.id, sessionId))
+        .for("update");
+      const out = apply(locked?.messages, (locked as { runtimeState?: unknown } | undefined)?.runtimeState);
+      if (!out.skipWrite) {
+        await tx
+          .update(homeworkSessions)
+          .set({
+            messages: out.messages,
+            ...(out.runtimeState ? { runtimeState: out.runtimeState } : {}),
+          })
+          .where(eq(homeworkSessions.id, sessionId));
+      }
+      return out.messages;
+    });
+  }
+
+  const [latest] = await db
+    .select()
+    .from(homeworkSessions)
+    .where(eq(homeworkSessions.id, sessionId));
+  const out = apply(latest?.messages, (latest as { runtimeState?: unknown } | undefined)?.runtimeState);
+  if (!out.skipWrite) {
+    await db
+      .update(homeworkSessions)
+      .set({
+        messages: out.messages,
+        ...(out.runtimeState ? { runtimeState: out.runtimeState } : {}),
+      })
+      .where(eq(homeworkSessions.id, sessionId));
+  }
+  return out.messages;
+}
+
+/**
+ * BH02: apply per-question text/choice/visual edits to BOTH `extractedProblems`
+ * and `adaptedProblems`, stripping any stale `expected_answer` on edited items
+ * and re-running `withServerAnswerKeys` + `withholdAnswerInGuides` so scoring
+ * and answer-withholding immediately reflect the corrected problem!
+ */
+export function applyQuestionCorrectionsToProblems(input: {
+  extractedProblems: any[];
+  adaptedProblems: any[];
+  extractedText: string;
+  edits: Array<{
+    questionIndex: number;
+    text?: string;
+    choices?: string[];
+    visualSupports?: string[];
+  }>;
+}): {
+  extractedProblems: any[];
+  adaptedProblems: any[];
+  extractedText: string;
+  invalidQuestionIndex: number | null;
+} {
+  const extracted = input.extractedProblems.map((p) =>
+    p && typeof p === "object" ? { ...p } : { problem_text: String(p ?? "") },
+  );
+  const adaptedBase =
+    input.adaptedProblems.length > 0
+      ? input.adaptedProblems.map((p) =>
+          p && typeof p === "object" ? { ...p } : { original: String(p ?? ""), adapted: String(p ?? "") },
+        )
+      : extracted.map((p, idx) => ({
+          problem_number: p.number ?? idx + 1,
+          original: String(p.problem_text ?? p.text ?? ""),
+          adapted: String(p.problem_text ?? p.text ?? ""),
+          choices: Array.isArray(p.extracted_choices ?? p.choices) ? [...(p.extracted_choices ?? p.choices)] : [],
+          visual_supports: Array.isArray(p.visual_supports) ? [...p.visual_supports] : [],
+        }));
+
+  if (input.edits.length === 0) {
+    return {
+      extractedProblems: extracted,
+      adaptedProblems: input.adaptedProblems,
+      extractedText: input.extractedText,
+      invalidQuestionIndex: null,
+    };
+  }
+
+  for (const edit of input.edits) {
+    const idx = edit.questionIndex;
+    if (idx < 0 || (extracted.length > 0 && idx >= extracted.length && idx > 0)) {
+      return {
+        extractedProblems: extracted,
+        adaptedProblems: input.adaptedProblems,
+        extractedText: input.extractedText,
+        invalidQuestionIndex: idx,
+      };
+    }
+    if (extracted.length === 0 && idx === 0) {
+      const seedText = String(edit.text ?? "").trim();
+      extracted.push({
+        number: 1,
+        problem_text: seedText,
+        ...(edit.choices ? { extracted_choices: [...edit.choices], choices: [...edit.choices] } : {}),
+        ...(edit.visualSupports ? { visual_supports: [...edit.visualSupports] } : {}),
+        needs_confirmation: false,
+        corrected: true,
+      });
+      adaptedBase.push({
+        problem_number: 1,
+        original: seedText,
+        adapted: seedText,
+        ...(edit.choices ? { choices: [...edit.choices] } : {}),
+        ...(edit.visualSupports ? { visual_supports: [...edit.visualSupports] } : {}),
+      });
+      continue;
+    }
+
+    const extRow = extracted[idx] ?? { number: idx + 1 };
+    if (edit.text !== undefined) {
+      const cleanText = String(edit.text).trim();
+      extRow.problem_text = cleanText;
+      extRow.text = cleanText;
+      delete extRow.expected_answer;
+      delete extRow.expectedAnswer;
+    }
+    if (edit.choices !== undefined) {
+      const cleanedChoices = edit.choices.map((c) => String(c).trim()).filter(Boolean);
+      extRow.extracted_choices = cleanedChoices;
+      extRow.choices = cleanedChoices;
+      delete extRow.expected_answer;
+      delete extRow.expectedAnswer;
+    }
+    if (edit.visualSupports !== undefined) {
+      extRow.visual_supports = edit.visualSupports.map((v) => String(v).trim()).filter(Boolean);
+    }
+    extRow.needs_confirmation = false;
+    extRow.corrected = true;
+    extracted[idx] = extRow;
+
+    const adpRow = adaptedBase[idx] ?? { problem_number: extRow.number ?? idx + 1 };
+    if (edit.text !== undefined) {
+      const cleanText = String(edit.text).trim();
+      adpRow.original = cleanText;
+      adpRow.adapted = cleanText;
+      // Invalidate any stale answer key or leaking scaffold from the misread text.
+      delete adpRow.expected_answer;
+      delete adpRow.expectedAnswer;
+      adpRow.scaffolding = "";
+    }
+    if (edit.choices !== undefined) {
+      adpRow.choices = edit.choices.map((c) => String(c).trim()).filter(Boolean);
+      delete adpRow.expected_answer;
+      delete adpRow.expectedAnswer;
+    }
+    if (edit.visualSupports !== undefined) {
+      adpRow.visual_supports = edit.visualSupports.map((v) => String(v).trim()).filter(Boolean);
+    }
+    if (adpRow.expected_answer == null) {
+      const derivedKey = deriveExpectedAnswer(String(adpRow.original || adpRow.adapted || ""));
+      if (derivedKey) adpRow.expected_answer = derivedKey;
+    }
+    adaptedBase[idx] = adpRow;
+  }
+
+  const rekeyedAdapted = withholdAnswerInGuides(withServerAnswerKeys(adaptedBase), { record: false });
+  const rebuiltText = extracted
+    .map((p, i) => `${p.number ?? i + 1}. ${String(p.problem_text ?? p.text ?? "").trim()}`)
+    .join("\n");
+
+  return {
+    extractedProblems: extracted,
+    adaptedProblems: rekeyedAdapted,
+    extractedText: rebuiltText || input.extractedText,
+    invalidQuestionIndex: null,
+  };
 }
 
 export type HomeworkPageStatus = "recognized" | "partial" | "failed" | "pending";
@@ -750,7 +1141,7 @@ async function loadAssignmentVersion(db: any, assignment: any, version: number):
   const problems = stripAnswerKeys(assignment.extractedProblems ?? []) as unknown[];
   return {
     version: 1,
-    subject: String(assignment.detectedSubject ?? assignment.subject ?? "").toUpperCase() || null,
+    subject: normalizeSubjectKey(assignment.detectedSubject ?? assignment.subject ?? "") || null,
     tutorSku: resolveHomeworkTutorSku(assignment.detectedSubject, assignment.subject),
     artifactId: assignment.artifactId ?? null,
     pageIndex: 0,
@@ -782,41 +1173,33 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         return reply.code(403).send({ error: "You do not have access to this learner", code: "learner_access_denied" });
       }
 
-      // CC-07 follow-up: the learner's authoritative tenant (learners.tenant_id)
-      // rides with every ai-svc hosted call so OCR + adaptation spend is
-      // budget-checked and charged; ai-svc refuses an image OCR without it.
       const [uploadTenantRow] = await db
         .select({ tenantId: learners.tenantId })
         .from(learners)
         .where(eq(learners.id, learnerId));
       const uploadTenantId: string | null = uploadTenantRow?.tenantId ?? null;
 
-      // Profile Visibility & Recap §1: the same governed-profile outcomes as
-      // the lesson shell, decided BEFORE the child's homework is sent to OCR
-      // or adaptation — withdrawn consent / a guardian change request stops
-      // new processing; an unreadable profile is a recoverable refusal, never
-      // an adaptation silently missing required accommodations.
       const uploadLookup = uploadTenantId ? await lookupGoverningProfile(db, { tenantId: uploadTenantId, learnerId }) : null;
       const uploadRefusal = uploadLookup ? refusalForLookup(uploadLookup) : null;
       if (uploadRefusal) return reply.code(uploadRefusal.status).send(uploadRefusal.body);
 
-      // B03: idempotent submit — a retried upload with the same key replays
-      // the stored result instead of re-running OCR and inserting a second
-      // assignment. A reused key with a different body is a typed conflict.
       const uploadIdemKey = homeworkIdempotencyKey(request);
       const uploadIdemRoute = `homework-upload:${learnerId}`;
       const uploadRequestHash = homeworkRequestHash({ learnerId, imageBase64: imageBase64 ?? null, textInput: textInput ?? null, mimeType: mimeType ?? null });
       if (uploadIdemKey) {
-        const { replay, conflict } = await homeworkIdempotencyReplay(db, {
+        const reserved = await homeworkIdempotencyReserve(db, {
           tenantId: uploadTenantId,
           route: uploadIdemRoute,
           key: uploadIdemKey,
           requestHash: uploadRequestHash,
         });
-        if (conflict) {
+        if (reserved.kind === "conflict") {
           return reply.code(409).send({ error: "Idempotency-Key reused with a different request", code: "idempotency_key_conflict" });
         }
-        if (replay) return reply.code(replay.status as 200).send(replay.body);
+        if (reserved.kind === "in_progress") {
+          return reply.code(409).send({ error: "Homework upload already in progress", code: "idempotency_in_progress", retryable: true });
+        }
+        if (reserved.kind === "replay") return reply.code(reserved.status as 200).send(reserved.body);
       }
 
       try {
@@ -832,20 +1215,18 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         });
 
         if (!ocrRes.ok) {
+          if (uploadIdemKey) {
+            await homeworkIdempotencyRelease(db, { tenantId: uploadTenantId, route: uploadIdemRoute, key: uploadIdemKey });
+          }
           const failure = homeworkOcrFailure(ocrRes.status, await ocrRes.text());
           return reply.code(failure.status).send(failure.body);
         }
 
         const ocrData: any = await ocrRes.json();
-        const detectedSubject = ocrData.detected_subject?.subject || "OTHER";
+        const detectedSubject = normalizeSubjectKey(ocrData.detected_subject?.subject || "OTHER") || "OTHER";
         const requiredSku = SUBJECT_TO_SKU[detectedSubject];
+        const requiredSubjectId = SUBJECT_TO_SUBJECT_ID[detectedSubject] ?? null;
 
-        // Canonical per-learner entitlement gate (same policy as session
-        // start): the learner's EFFECTIVE plan decides — per-learner
-        // assignment → tenant subscription → Free — not the legacy per-SKU
-        // add-on table, which locked out entitled Free/Pro/Premium learners
-        // that never bought a standalone tutor add-on. Service callers
-        // bypass, matching the chat/agent/session paths.
         if (authUser.role !== "service" && requiredSku && isTutorSku(requiredSku)) {
           const [learnerTenantRow] = await db
             .select({ tenantId: learners.tenantId })
@@ -856,16 +1237,16 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
             learnerId,
             tenantId: learnerTenantRow?.tenantId ?? null,
             tutorKey: getTutorKeyForTutorSku(requiredSku),
+            subjectId: requiredSubjectId,
           });
           if (gate && !gate.access.allowed) {
-            // B03: typed split — an exhausted weekly quota is a 402 (the
-            // learner IS entitled; the window is spent), any other denial a
-            // 403 not_entitled. The payload keeps every legacy field.
+            if (uploadIdemKey) {
+              await homeworkIdempotencyRelease(db, { tenantId: uploadTenantId, route: uploadIdemRoute, key: uploadIdemKey });
+            }
             const quota = gate.access.denialReason === "quota_exhausted";
             return reply.code(quota ? 402 : 403).send({
               ...sessionDenialPayload(gate.access),
               code: quota ? "quota_exhausted" : "not_entitled",
-              // Locked-state fields the homework clients key on (web + mobile).
               locked: true,
               requiredSku,
               detectedSubject,
@@ -873,16 +1254,10 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           }
         }
 
-        // HW-1 step 2: the profile STATE is kept — an unreadable profile is
-        // taught at SUPPORTED and reported, never read as "least support".
         const brainFetch = await fetchBrainContextDetailed(learnerId);
         const functioningLevel = homeworkFunctioningLevel(brainFetch);
         const profileState = homeworkProfileStateOf(brainFetch.state);
 
-        // Four-area Discovery P04: resolve the ONE per-subject instructional
-        // context for the canonicalised detected subject and adapt against IT
-        // (the subject band + reading demand), not the aggregate. Persisted on
-        // the assignment so a later homework session can detect staleness.
         let instructionalContext: SubjectInstructionalContext | undefined;
         if (uploadTenantId && uploadLookup) {
           const governed = await resolveGovernedInstructionalContext(db, {
@@ -894,7 +1269,6 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           if (governed.status === "governed") instructionalContext = governed.context;
         }
 
-        // HW-3: the ONLY learner data ai-svc receives for this adaptation.
         const learnerContext = buildHomeworkLearnerContext({
           learnerId,
           tenantId: uploadTenantId,
@@ -933,8 +1307,6 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         const rawProblems = ocrData.problems || [];
         const finalStatus = rawProblems.length > 0 ? "READY" : "FAILED";
 
-        // B03: the uploaded page is a durable artifact every later version
-        // references — a correction never re-uploads or edits it.
         let artifactId: string | null = null;
         if (imageBase64) {
           const [artifact] = await db
@@ -951,40 +1323,32 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           artifactId = artifact?.id ?? null;
         }
 
+        const storedAdapted =
+          adaptedProblems.length > 0
+            ? withholdAnswerInGuides(withServerAnswerKeys(adaptedProblems), { record: true })
+            : rawProblems;
+
         const [assignment] = await db
           .insert(homeworkAssignments)
           .values({
             learnerId,
-            // B03: version contract — the upload IS version 1.
             currentVersion: 1,
             artifactId,
             subject: detectedSubject.toLowerCase(),
             originalFileType: mimeType || "text/plain",
             extractedText: ocrData.raw_text || textInput || "",
             extractedProblems: rawProblems,
-            // BX07: each adapted row keeps its server-held expected_answer
-            // (validated); every client-facing serialization strips it. The
-            // learner-rendered guide fields (parent_guide,
-            // accommodation_notes) are checked against the row's own key
-            // and dropped when they would state the answer.
-            adaptedProblems:
-              adaptedProblems.length > 0
-                ? withholdAnswerInGuides(withServerAnswerKeys(adaptedProblems), { record: true })
-                : rawProblems,
+            adaptedProblems: storedAdapted,
             homeworkMode: functioningLevel,
             status: finalStatus,
             detectedSubject,
             subjectConfidence: String(ocrData.detected_subject?.confidence || 0),
-            // P04 provenance: the governing revision + context the adaptation
-            // was produced under, and its fingerprint (the staleness check).
             profileRevisionId: instructionalContext?.governedProfileRevisionId ?? null,
             instructionalContext: instructionalContext ?? null,
             instructionalContextFingerprint: instructionalContext?.fingerprint ?? null,
           })
           .returning();
 
-        // B03: immutable version 1 — the recognized questions, the artifact
-        // reference and the capture/recognition provenance all live on it.
         const recognitionV1 = homeworkRecognitionOf({
           problems: rawProblems,
           rawText: ocrData.raw_text || textInput || null,
@@ -1008,7 +1372,6 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
             recognition: {
               engine: "ai-svc:/api/ai/homework/ocr",
               engineVersion: ocrData.engine_version ?? null,
-              // HW-1: which Aivo reading-model deployment read the page.
               model: ocrData.model ?? null,
               deploymentId: ocrData.deployment_id ?? null,
               modelVersion: ocrData.model_version ?? null,
@@ -1049,22 +1412,16 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
             problemCount: rawProblems.length,
             adaptedCount: adaptedProblems.length,
             createdAt: assignment.createdAt,
-            // B03: version contract fields.
             version: 1,
             artifactId,
-            // HW-1 d: problems read below the confidence threshold are shown
-            // for the child or adult to confirm, fix, retake or type — never
-            // guessed. Each stored problem row carries needs_confirmation.
             needsConfirmationCount: Number(ocrData.needs_confirmation_count ?? 0),
             confirmThreshold: ocrData.confirm_threshold ?? null,
-            // HW-1 step 2: approved | stale | unavailable.
             profileState,
           },
-          // HW-3: presentation-only projection of the learner context.
           learnerContext: homeworkLearnerContextView(learnerContext),
         };
         if (uploadIdemKey) {
-          await homeworkIdempotencyStore(db, {
+          await homeworkIdempotencyComplete(db, {
             tenantId: uploadTenantId,
             route: uploadIdemRoute,
             key: uploadIdemKey,
@@ -1075,14 +1432,15 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         }
         return uploadResult;
       } catch (err: any) {
+        if (uploadIdemKey) {
+          await homeworkIdempotencyRelease(db, { tenantId: uploadTenantId, route: uploadIdemRoute, key: uploadIdemKey });
+        }
         return reply.code(500).send({ error: "Upload failed", detail: err.message });
       }
     },
   );
 
-  // ---- B03: capabilities — which subjects THIS surface really supports ----
-  // The UI shows only what this returns; worksheet OCR covers the five
-  // SKU-mapped subjects, not every tutor.
+  // ---- B03 + BH01: capabilities — all 16 canonical homework domains --------
   app.get(
     "/api/tutors/homework/capabilities",
     { schema: getTutorsHomeworkCapabilitiesSchema },
@@ -1096,17 +1454,15 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         return reply.code(403).send({ error: "You do not have access to this learner", code: "learner_access_denied" });
       }
       return {
-        uploadSubjects: Object.keys(SUBJECT_TO_SKU),
-        // Typed homework routes through the generic detector, which also
-        // accepts out-of-map subjects as OTHER.
-        typedSubjects: [...Object.keys(SUBJECT_TO_SKU), "OTHER"],
+        uploadSubjects: [...CANONICAL_UPLOAD_SUBJECTS],
+        typedSubjects: [...CANONICAL_UPLOAD_SUBJECTS, "OTHER"],
         multiPage: false,
         maxPages: 1,
       };
     },
   );
 
-  // ---- B03: correction — a new immutable version, same assignment ---------
+  // ---- B03 + BH02: correction — mutates canonical items, re-derives keys, resets stale intakes
   app.post(
     "/api/tutors/homework/:assignmentId/correction",
     { schema: tutorsHomeworkCorrectionSchema },
@@ -1120,6 +1476,13 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         subject?: string;
         questionIndex?: number;
         typedCorrection?: string;
+        choices?: string[];
+        questionEdits?: Array<{
+          questionIndex: number;
+          text?: string;
+          choices?: string[];
+          visualSupports?: string[];
+        }>;
         supportChoice?: string;
       };
       if (!body.learnerId || typeof body.expectedVersion !== "number") {
@@ -1131,8 +1494,6 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         .from(homeworkAssignments)
         .where(eq(homeworkAssignments.id, assignmentId));
       if (!assignment) return reply.code(404).send({ error: "Assignment not found" });
-      // Wrong learner (or a learner id that is not this assignment's) is a
-      // typed 403 BEFORE ownership details leak.
       if (assignment.learnerId !== body.learnerId) {
         return reply.code(403).send({ error: "You do not have access to this learner", code: "learner_access_denied" });
       }
@@ -1146,17 +1507,15 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         .where(eq(learners.id, assignment.learnerId));
       const tenantId: string | null = tenantRow?.tenantId ?? null;
 
-      // Subject correction must stay inside what worksheet upload supports.
-      const correctedSubject = body.subject ? String(body.subject).trim().toUpperCase() : null;
+      const correctedSubject = body.subject ? normalizeSubjectKey(body.subject) : null;
       if (correctedSubject && !SUBJECT_TO_SKU[correctedSubject]) {
         return reply.code(422).send({
           error: `"${correctedSubject}" is not a supported upload subject`,
           code: "subject_not_supported_for_upload",
-          supportedSubjects: Object.keys(SUBJECT_TO_SKU),
+          supportedSubjects: [...CANONICAL_UPLOAD_SUBJECTS],
         });
       }
 
-      // Idempotent correction: the same key replays the SAME new version.
       const idemKey = homeworkIdempotencyKey(request);
       const idemRoute = `homework-correction:${assignmentId}`;
       const requestHash = homeworkRequestHash({
@@ -1165,161 +1524,308 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         subject: correctedSubject,
         questionIndex: body.questionIndex ?? null,
         typedCorrection: body.typedCorrection ?? null,
+        choices: body.choices ?? null,
+        questionEdits: body.questionEdits ?? null,
         supportChoice: body.supportChoice ?? null,
       });
       if (idemKey) {
-        const { replay, conflict } = await homeworkIdempotencyReplay(db, { tenantId, route: idemRoute, key: idemKey, requestHash });
-        if (conflict) {
+        const reserved = await homeworkIdempotencyReserve(db, { tenantId, route: idemRoute, key: idemKey, requestHash });
+        if (reserved.kind === "conflict") {
           return reply.code(409).send({ error: "Idempotency-Key reused with a different request", code: "idempotency_key_conflict" });
         }
-        if (replay) return reply.code(replay.status as 200).send(replay.body);
+        if (reserved.kind === "in_progress") {
+          return reply.code(409).send({ error: "Correction already in progress", code: "idempotency_in_progress", retryable: true });
+        }
+        if (reserved.kind === "replay") return reply.code(reserved.status as 200).send(reserved.body);
       }
 
-      const outcome = await db.transaction(async (tx: any) => {
-        const [locked] = await tx
-          .select()
-          .from(homeworkAssignments)
-          .where(eq(homeworkAssignments.id, assignmentId))
-          .for("update");
-        if (!locked) return { status: 404 as const, body: { error: "Assignment not found" } };
-        const currentVersion: number = locked.currentVersion ?? 1;
-        if (currentVersion !== body.expectedVersion) {
-          return {
-            status: 409 as const,
-            body: { error: "expectedVersion is no longer current", code: "stale_version", currentVersion },
-          };
-        }
-        const prior = await loadAssignmentVersion(tx, locked, currentVersion);
-        const newVersion = currentVersion + 1;
-        const subject = correctedSubject ?? prior?.subject ?? String(locked.detectedSubject ?? locked.subject ?? "").toUpperCase();
-        const tutorSku = SUBJECT_TO_SKU[subject] ?? null;
-        const tutorSlug = tutorSku && isTutorSku(tutorSku) ? getTutorKeyForTutorSku(tutorSku) : null;
-        const hasSelection =
-          body.questionIndex !== undefined || body.typedCorrection !== undefined || body.supportChoice !== undefined;
-        const selectedProblem = hasSelection
-          ? {
-              ...(typeof (prior?.selectedProblem as Record<string, unknown> | null)?.["questionIndex"] === "number" || body.questionIndex !== undefined
-                ? { questionIndex: body.questionIndex ?? (prior?.selectedProblem as { questionIndex?: number } | null)?.questionIndex ?? null }
-                : {}),
-              ...(body.typedCorrection !== undefined ? { typedCorrection: String(body.typedCorrection).slice(0, 4000) } : {}),
-              ...(body.supportChoice !== undefined ? { supportChoice: String(body.supportChoice).slice(0, 200) } : {}),
+      try {
+        const outcome = await db.transaction(async (tx: any) => {
+          const [locked] = await tx
+            .select()
+            .from(homeworkAssignments)
+            .where(eq(homeworkAssignments.id, assignmentId))
+            .for("update");
+          if (!locked) return { status: 404 as const, body: { error: "Assignment not found" } };
+          const currentVersion: number = locked.currentVersion ?? 1;
+          if (currentVersion !== body.expectedVersion) {
+            return {
+              status: 409 as const,
+              body: { error: "expectedVersion is no longer current", code: "stale_version", currentVersion },
+            };
+          }
+          const prior = await loadAssignmentVersion(tx, locked, currentVersion);
+          const newVersion = currentVersion + 1;
+          const subject = normalizeSubjectKey(
+            correctedSubject ?? prior?.subject ?? String(locked.detectedSubject ?? locked.subject ?? ""),
+          );
+          const tutorSku = SUBJECT_TO_SKU[subject] ?? null;
+          const tutorSlug = tutorSku && isTutorSku(tutorSku) ? getTutorKeyForTutorSku(tutorSku) : null;
+
+          // Collect per-question edits from both single-item and batch fields.
+          const edits: Array<{
+            questionIndex: number;
+            text?: string;
+            choices?: string[];
+            visualSupports?: string[];
+          }> = [];
+          const rawEditArrays = [
+            ...(Array.isArray(body.questionEdits) ? body.questionEdits : []),
+            ...(Array.isArray((body as { questionCorrections?: unknown[] }).questionCorrections)
+              ? ((body as { questionCorrections: Array<Record<string, unknown>> }).questionCorrections)
+              : []),
+          ];
+          for (const edit of rawEditArrays) {
+            if (!edit || typeof edit !== "object") continue;
+            const rawIdx =
+              typeof edit.questionIndex === "number"
+                ? edit.questionIndex
+                : typeof (edit as { index?: unknown }).index === "number"
+                  ? ((edit as { index: number }).index)
+                  : -1;
+            if (rawIdx >= 0) {
+              const editText =
+                typeof edit.text === "string"
+                  ? edit.text
+                  : typeof (edit as { promptText?: unknown }).promptText === "string"
+                    ? ((edit as { promptText: string }).promptText)
+                    : undefined;
+              edits.push({
+                questionIndex: rawIdx,
+                ...(editText !== undefined ? { text: editText } : {}),
+                ...(Array.isArray(edit.choices) ? { choices: edit.choices.map((c: unknown) => String(c)) } : {}),
+                ...(Array.isArray(edit.visualSupports)
+                  ? { visualSupports: edit.visualSupports.map((v: unknown) => String(v)) }
+                  : {}),
+              });
             }
-          : prior?.selectedProblem ?? null;
-        const provenance = {
-          ...(prior?.provenance ?? {}),
-          corrections: [
-            ...(((prior?.provenance as { corrections?: unknown[] } | null)?.corrections as unknown[]) ?? []),
-            {
-              changedBy: authUser.sub,
-              changedAt: new Date().toISOString(),
-              fromVersion: currentVersion,
-              ...(correctedSubject ? { subject: correctedSubject } : {}),
-              ...(body.questionIndex !== undefined ? { questionIndex: body.questionIndex } : {}),
-              ...(body.typedCorrection !== undefined ? { typedCorrection: true } : {}),
-              ...(body.supportChoice !== undefined ? { supportChoice: body.supportChoice } : {}),
-            },
-          ],
-        };
-        // The recognized questions, page index and artifact reference CARRY —
-        // a correction never re-runs OCR and never loses the upload.
-        const recognition = prior?.recognition ?? homeworkRecognitionOf({
-          problems: stripAnswerKeys(locked.extractedProblems ?? []) as unknown[],
-          rawText: locked.extractedText ?? null,
-          status: locked.status,
-        });
-        await tx.insert(homeworkAssignmentVersions).values({
-          assignmentId,
-          version: newVersion,
-          subject,
-          tutorSku,
-          artifactId: prior?.artifactId ?? locked.artifactId ?? null,
-          pageIndex: prior?.pageIndex ?? 0,
-          recognition,
-          selectedProblem,
-          provenance,
-          createdBy: authUser.sub,
-        });
-        await tx
-          .update(homeworkAssignments)
-          .set({
-            currentVersion: newVersion,
-            subject: subject.toLowerCase(),
-            detectedSubject: subject,
-            // A correction on a cancelled assignment recovers it.
-            ...(locked.status === "CANCELLED" ? { status: "READY", cancelledAt: null } : {}),
-          })
-          .where(eq(homeworkAssignments.id, assignmentId));
+          }
+          if (body.typedCorrection !== undefined || body.choices !== undefined) {
+            const targetIdx =
+              typeof body.questionIndex === "number"
+                ? body.questionIndex
+                : typeof (prior?.selectedProblem as { questionIndex?: number } | null)?.questionIndex === "number"
+                  ? ((prior?.selectedProblem as { questionIndex?: number }).questionIndex ?? 0)
+                  : 0;
+            edits.push({
+              questionIndex: targetIdx,
+              ...(body.typedCorrection !== undefined ? { text: String(body.typedCorrection).slice(0, 8000) } : {}),
+              ...(Array.isArray(body.choices) ? { choices: body.choices.map((c) => String(c).slice(0, 1000)) } : {}),
+            });
+          }
 
-        // Rebind the learning-svc intake to the SAME assignment (shared DB):
-        // the existing bound intake is updated; only when none exists yet is
-        // ONE created, itself bound to this assignment — never a new generic
-        // intake per correction.
-        const [intake] = await tx
-          .select()
-          .from(homeworkIntakes)
-          .where(eq(homeworkIntakes.assignmentId, assignmentId))
-          .orderBy(desc(homeworkIntakes.createdAt))
-          .limit(1);
-        let intakeId: string;
-        if (intake) {
-          const guess = (intake.objectiveGuess ?? {}) as Record<string, unknown>;
-          const [updated] = await tx
-            .update(homeworkIntakes)
-            .set({
-              detectedSubject: subject,
-              tutorSlug,
-              assignmentVersion: newVersion,
-              objectiveGuess: { ...guess, subject, tutorSlug },
-            })
-            .where(eq(homeworkIntakes.id, intake.id))
-            .returning({ id: homeworkIntakes.id });
-          intakeId = updated.id;
-        } else {
-          const [created] = await tx
-            .insert(homeworkIntakes)
-            .values({
-              tenantId,
-              learnerId: assignment.learnerId,
-              detectedSubject: subject,
-              tutorSlug,
-              objectiveGuess: { subject, tutorSlug },
-              status: "pending",
-              assignmentId,
-              assignmentVersion: newVersion,
-            })
-            .returning({ id: homeworkIntakes.id });
-          intakeId = created.id;
-        }
-        return {
-          status: 200 as const,
-          body: { assignmentId, version: newVersion, subject, tutorSlug, recognition, intakeId, provenance },
-        };
-      });
+          const mutated = applyQuestionCorrectionsToProblems({
+            extractedProblems: Array.isArray(locked.extractedProblems) ? (locked.extractedProblems as any[]) : [],
+            adaptedProblems: Array.isArray(locked.adaptedProblems) ? (locked.adaptedProblems as any[]) : [],
+            extractedText: locked.extractedText ?? "",
+            edits,
+          });
+          if (mutated.invalidQuestionIndex !== null) {
+            return {
+              status: 422 as const,
+              body: {
+                error: `Question index ${mutated.invalidQuestionIndex} is out of bounds`,
+                code: "invalid_question_index",
+              },
+            };
+          }
 
-      if (outcome.status === 200) {
-        await emitTutorAudit({
-          db,
-          request,
-          eventType: "TUTOR_HOMEWORK_CORRECTED",
-          tenantId,
-          learnerId: assignment.learnerId,
-          sessionId: null,
-          details: {
+          const hasSelection =
+            body.questionIndex !== undefined ||
+            body.typedCorrection !== undefined ||
+            body.supportChoice !== undefined ||
+            edits.length > 0;
+          const resolvedQuestionIndex =
+            body.questionIndex ??
+            (edits[0]?.questionIndex !== undefined
+              ? edits[0].questionIndex
+              : (prior?.selectedProblem as { questionIndex?: number } | null)?.questionIndex ?? null);
+          const selectedProblem = hasSelection
+            ? {
+                ...(typeof resolvedQuestionIndex === "number" ? { questionIndex: resolvedQuestionIndex } : {}),
+                ...(body.typedCorrection !== undefined
+                  ? { typedCorrection: String(body.typedCorrection).slice(0, 4000) }
+                  : {}),
+                ...(body.supportChoice !== undefined ? { supportChoice: String(body.supportChoice).slice(0, 200) } : {}),
+              }
+            : prior?.selectedProblem ?? null;
+
+          const provenance = {
+            ...(prior?.provenance ?? {}),
+            corrections: [
+              ...(((prior?.provenance as { corrections?: unknown[] } | null)?.corrections as unknown[]) ?? []),
+              {
+                changedBy: authUser.sub,
+                changedAt: new Date().toISOString(),
+                fromVersion: currentVersion,
+                ...(correctedSubject ? { subject: correctedSubject } : {}),
+                ...(body.questionIndex !== undefined ? { questionIndex: body.questionIndex } : {}),
+                ...(edits.length > 0 ? { editedQuestions: edits.map((e) => e.questionIndex) } : {}),
+                ...(body.supportChoice !== undefined ? { supportChoice: body.supportChoice } : {}),
+              },
+            ],
+          };
+
+          const recognition =
+            edits.length > 0
+              ? homeworkRecognitionOf({
+                  problems: stripAnswerKeys(mutated.extractedProblems) as unknown[],
+                  rawText: mutated.extractedText || null,
+                  status: locked.status === "CANCELLED" || locked.status === "FAILED" ? "READY" : locked.status,
+                })
+              : prior?.recognition ??
+                homeworkRecognitionOf({
+                  problems: stripAnswerKeys(locked.extractedProblems ?? []) as unknown[],
+                  rawText: locked.extractedText ?? null,
+                  status: locked.status,
+                });
+
+          await tx.insert(homeworkAssignmentVersions).values({
             assignmentId,
-            version: (outcome.body as { version: number }).version,
-            subject: (outcome.body as { subject: string }).subject,
-          },
+            version: newVersion,
+            subject,
+            tutorSku,
+            artifactId: prior?.artifactId ?? locked.artifactId ?? null,
+            pageIndex: prior?.pageIndex ?? 0,
+            recognition,
+            selectedProblem,
+            provenance,
+            createdBy: authUser.sub,
+          });
+
+          const recoveredStatus =
+            locked.status === "CANCELLED" || (locked.status === "FAILED" && mutated.extractedProblems.length > 0)
+              ? "READY"
+              : undefined;
+
+          await tx
+            .update(homeworkAssignments)
+            .set({
+              currentVersion: newVersion,
+              subject: subject.toLowerCase(),
+              detectedSubject: subject,
+              ...(edits.length > 0
+                ? {
+                    extractedProblems: mutated.extractedProblems,
+                    adaptedProblems: mutated.adaptedProblems,
+                    extractedText: mutated.extractedText,
+                  }
+                : {}),
+              ...(recoveredStatus ? { status: recoveredStatus, cancelledAt: null } : {}),
+            })
+            .where(eq(homeworkAssignments.id, assignmentId));
+
+          const activeIdx = typeof resolvedQuestionIndex === "number" ? resolvedQuestionIndex : 0;
+          const activeProblemRow = mutated.adaptedProblems[activeIdx] ?? mutated.extractedProblems[activeIdx];
+          const updatedTaskText = activeProblemRow
+            ? normalizeHomeworkProblem(activeProblemRow, activeIdx + 1).text
+            : "";
+          const materialChange = edits.length > 0 || Boolean(correctedSubject);
+
+          const [intake] = await tx
+            .select()
+            .from(homeworkIntakes)
+            .where(eq(homeworkIntakes.assignmentId, assignmentId))
+            .orderBy(desc(homeworkIntakes.createdAt))
+            .limit(1);
+          let intakeId: string;
+          if (intake) {
+            const guess = (intake.objectiveGuess ?? {}) as Record<string, unknown>;
+            const [updated] = await tx
+              .update(homeworkIntakes)
+              .set({
+                detectedSubject: subject,
+                tutorSlug,
+                assignmentVersion: newVersion,
+                ...(updatedTaskText ? { taskText: updatedTaskText } : {}),
+                ...(materialChange ? { confirmedObjective: null, status: "pending" } : {}),
+                objectiveGuess: {
+                  ...guess,
+                  subject,
+                  tutorSlug,
+                  ...(typeof resolvedQuestionIndex === "number" ? { selectedQuestionIndex: resolvedQuestionIndex } : {}),
+                },
+              })
+              .where(eq(homeworkIntakes.id, intake.id))
+              .returning({ id: homeworkIntakes.id });
+            intakeId = updated.id;
+          } else {
+            const [created] = await tx
+              .insert(homeworkIntakes)
+              .values({
+                tenantId,
+                learnerId: assignment.learnerId,
+                detectedSubject: subject,
+                tutorSlug,
+                ...(updatedTaskText ? { taskText: updatedTaskText } : {}),
+                objectiveGuess: {
+                  subject,
+                  tutorSlug,
+                  ...(typeof resolvedQuestionIndex === "number" ? { selectedQuestionIndex: resolvedQuestionIndex } : {}),
+                },
+                status: "pending",
+                assignmentId,
+                assignmentVersion: newVersion,
+              })
+              .returning({ id: homeworkIntakes.id });
+            intakeId = created.id;
+          }
+          return {
+            status: 200 as const,
+            body: {
+              assignmentId,
+              version: newVersion,
+              subject,
+              tutorSlug,
+              recognition,
+              selectedProblem,
+              adaptedProblems: stripAnswerKeys(mutated.adaptedProblems),
+              intakeId,
+              provenance,
+            },
+          };
         });
-        if (idemKey) {
-          await homeworkIdempotencyStore(db, { tenantId, route: idemRoute, key: idemKey, requestHash, status: 200, result: outcome.body });
+
+        if (outcome.status === 200) {
+          await emitTutorAudit({
+            db,
+            request,
+            eventType: "TUTOR_HOMEWORK_CORRECTED",
+            tenantId,
+            learnerId: assignment.learnerId,
+            sessionId: null,
+            details: {
+              assignmentId,
+              version: (outcome.body as { version: number }).version,
+              subject: (outcome.body as { subject: string }).subject,
+            },
+          });
+          if (idemKey) {
+            await homeworkIdempotencyComplete(db, {
+              tenantId,
+              route: idemRoute,
+              key: idemKey,
+              requestHash,
+              status: 200,
+              result: outcome.body,
+            });
+          }
+          return outcome.body;
         }
-        return outcome.body;
+        if (idemKey) {
+          await homeworkIdempotencyRelease(db, { tenantId, route: idemRoute, key: idemKey });
+        }
+        return reply.code(outcome.status).send(outcome.body);
+      } catch (err) {
+        if (idemKey) {
+          await homeworkIdempotencyRelease(db, { tenantId, route: idemRoute, key: idemKey });
+        }
+        throw err;
       }
-      return reply.code(outcome.status).send(outcome.body);
     },
   );
 
-  // ---- B03: read recognition — no side effects, no OCR, no quota ----------
+  // ---- B03 + HWI-03: read recognition — per-question review, zero OCR/quota
   app.get(
     "/api/tutors/homework/:assignmentId/recognition",
     { schema: getTutorsHomeworkRecognitionSchema },
@@ -1333,19 +1839,82 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         .from(homeworkAssignments)
         .where(eq(homeworkAssignments.id, assignmentId));
       if (!assignment) return reply.code(404).send({ error: "Assignment not found" });
-      // READ (decision 3, workstream G): the same decision as the list.
       const access = await authorizeHomeworkLearnerRead(db, assignment.learnerId, authUser, request);
       if (!access.allow) return sendHomeworkReadDenied(reply, access, "You do not have access to this learner");
       const wanted = typeof version === "number" ? version : (assignment.currentVersion ?? 1);
       const row = await loadAssignmentVersion(db, assignment, wanted);
       if (!row) return reply.code(404).send({ error: "Unknown version", code: "unknown_version", currentVersion: assignment.currentVersion ?? 1 });
+      const strippedQuestions = (stripAnswerKeys(row.recognition.questions as never) ?? row.recognition.questions) as unknown[];
+      const tutorSku = row.tutorSku ?? resolveHomeworkTutorSku(row.subject, assignment.subject);
+      const tutorSlug = tutorSku && isTutorSku(tutorSku) ? getTutorKeyForTutorSku(tutorSku) : null;
+      const artifactId = row.artifactId ?? assignment.artifactId ?? null;
+      const normalizedQuestions = Array.isArray(strippedQuestions)
+        ? strippedQuestions.map((q, idx) => {
+            const norm = normalizeHomeworkProblem(q, idx + 1);
+            const qObj = q && typeof q === "object" ? (q as Record<string, unknown>) : {};
+            const choices = cleanChoices(qObj.extracted_choices ?? qObj.choices) ?? [];
+            const visualSupports = Array.isArray(qObj.visual_supports)
+              ? qObj.visual_supports.map((v) => String(v))
+              : qObj.diagram_description
+                ? [`Diagram: ${String(qObj.diagram_description)}`]
+                : [];
+            return {
+              index: idx,
+              number: norm.itemNumber,
+              text: norm.text,
+              choices,
+              visualSupports,
+              confidence: typeof qObj.confidence === "number" ? qObj.confidence : null,
+              needsConfirmation: Boolean(qObj.needs_confirmation ?? qObj.needsConfirmation),
+              corrected: Boolean(qObj.corrected),
+            };
+          })
+        : [];
       return {
         assignmentId,
         version: row.version,
+        currentVersion: assignment.currentVersion ?? 1,
+        status: assignment.status,
         pages: row.recognition.pages,
-        questions: stripAnswerKeys(row.recognition.questions as never) ?? row.recognition.questions,
+        questions: strippedQuestions,
+        normalizedQuestions,
+        selectedProblem: row.selectedProblem ?? null,
         subject: row.subject,
+        tutorSlug,
+        artifactId,
+        hasArtifactPreview: Boolean(artifactId),
         provenance: row.provenance,
+      };
+    },
+  );
+
+  // ---- Read original uploaded homework artifact (authorized preview) -------
+  app.get(
+    "/api/tutors/homework/:assignmentId/artifact",
+    { schema: getTutorsHomeworkArtifactSchema },
+    async (request, reply) => {
+      const authUser = await extractAuth(request);
+      if (!authUser) return reply.code(401).send({ error: "Authentication required" });
+      const { assignmentId } = request.params as { assignmentId: string };
+      const [assignment] = await db
+        .select()
+        .from(homeworkAssignments)
+        .where(eq(homeworkAssignments.id, assignmentId));
+      if (!assignment) return reply.code(404).send({ error: "Assignment not found" });
+      const access = await authorizeHomeworkLearnerRead(db, assignment.learnerId, authUser, request);
+      if (!access.allow) return sendHomeworkReadDenied(reply, access, "You do not have access to this assignment");
+      if (!assignment.artifactId) return reply.code(404).send({ error: "No uploaded artifact for this assignment" });
+      const [artifact] = await db
+        .select()
+        .from(homeworkArtifacts)
+        .where(eq(homeworkArtifacts.id, assignment.artifactId));
+      if (!artifact) return reply.code(404).send({ error: "Artifact not found" });
+      return {
+        assignmentId,
+        artifactId: artifact.id,
+        mimeType: artifact.mimeType ?? "image/jpeg",
+        byteSize: artifact.byteSize ?? null,
+        contentBase64: artifact.contentBase64 ?? null,
       };
     },
   );
@@ -1389,7 +1958,6 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
       return {
         assignmentId,
         status: "CANCELLED",
-        // Recoverable: the upload artifact and every version row remain.
         artifactId: assignment.artifactId ?? null,
         currentVersion: assignment.currentVersion ?? 1,
       };
@@ -1405,9 +1973,6 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
 
       const { learnerId } = request.params as any;
 
-      // Decision 3 (workstream G): a granted caregiver / teacher reads the
-      // list; the code stays `learner_access_denied` (clients key on it) and
-      // the policy reason rides beside it when the policy decided.
       const access = await authorizeHomeworkLearnerRead(db, learnerId, authUser, request);
       if (!access.allow) return sendHomeworkReadDenied(reply, access, "You do not have access to this learner");
 
@@ -1425,6 +1990,8 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           status: a.status,
           homeworkMode: a.homeworkMode,
           detectedSubject: a.detectedSubject,
+          version: a.currentVersion ?? 1,
+          artifactId: a.artifactId ?? null,
           problemCount: (a.extractedProblems as any[])?.length || 0,
           adaptedCount: (a.adaptedProblems as any[])?.length || 0,
           createdAt: a.createdAt,
@@ -1450,12 +2017,9 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         return reply.code(404).send({ error: "Assignment not found" });
       }
 
-      // READ (decision 3, workstream G): the same decision as the list. The
-      // denial gains the typed code (and policy reason); the message is kept.
       const access = await authorizeHomeworkLearnerRead(db, assignment.learnerId, authUser, request);
       if (!access.allow) return sendHomeworkReadDenied(reply, access, "You do not have access to this assignment");
 
-      // BX07: the stored rows carry the server-held answer keys — never serialized.
       return {
         ...assignment,
         extractedProblems: stripAnswerKeys(assignment.extractedProblems),
@@ -1471,7 +2035,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
       const authUser = await extractAuth(request);
       if (!authUser) return reply.code(401).send({ error: "Authentication required" });
 
-      const { assignmentId, learnerId } = request.body as any;
+      const { assignmentId, learnerId, expectedVersion, questionIndex, forceNew } = (request.body ?? {}) as any;
       if (!assignmentId || !learnerId) {
         return reply.code(400).send({ error: "assignmentId and learnerId required" });
       }
@@ -1495,135 +2059,267 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         return reply.code(404).send({ error: "Assignment not found" });
       }
 
-      // R08: never default unrelated work to the Math tutor.
+      if (assignment.status === "CANCELLED") {
+        return reply.code(409).send({
+          error: "Homework assignment was cancelled",
+          code: "assignment_cancelled",
+        });
+      }
+      if (assignment.status === "FAILED") {
+        return reply.code(409).send({
+          error: "Homework recognition failed; correct or type the question before starting",
+          code: "assignment_failed",
+        });
+      }
+      const currentAssignmentVersion: number = assignment.currentVersion ?? 1;
+      if (typeof expectedVersion === "number" && expectedVersion !== currentAssignmentVersion) {
+        return reply.code(409).send({
+          error: "expectedVersion is no longer current",
+          code: "stale_version",
+          currentVersion: currentAssignmentVersion,
+        });
+      }
+
+      // R08 + BH01: resolve canonical tutor SKU + SubjectId across all 16 domains.
       const tutorSku = resolveHomeworkTutorSku(assignment.detectedSubject, assignment.subject);
+      const subjectId = resolveHomeworkSubjectId(assignment.detectedSubject, assignment.subject);
 
       const [learnerTenantRow] = await db
         .select({ tenantId: learners.tenantId })
         .from(learners)
         .where(eq(learners.id, learnerId));
-      if (learnerTenantRow?.tenantId) {
-        const startRefusal = refusalForLookup(await lookupGoverningProfile(db, { tenantId: learnerTenantRow.tenantId, learnerId }));
+      const startTenantId: string | null = learnerTenantRow?.tenantId ?? null;
+      if (startTenantId) {
+        const startRefusal = refusalForLookup(await lookupGoverningProfile(db, { tenantId: startTenantId, learnerId }));
         if (startRefusal) return reply.code(startRefusal.status).send(startRefusal.body);
       }
 
-      // Server-side entitlement gate: homework help is tutor time. The
-      // detected subject maps to its tutor, and the same per-learner policy
-      // applies — a Free learner gets ELA + Math homework help within the
-      // weekly pooled quota; other subjects prompt an upgrade. Service
-      // callers bypass, matching the chat/agent paths.
-      let gate: Awaited<ReturnType<typeof checkLearnerSessionAccess>> = null;
-      if (authUser.role !== "service" && tutorSku !== null && isTutorSku(tutorSku)) {
-        gate = await checkLearnerSessionAccess({
-          db,
-          learnerId,
-          tenantId: learnerTenantRow?.tenantId ?? null,
-          tutorKey: getTutorKeyForTutorSku(tutorSku),
+      const startIdemKey = homeworkIdempotencyKey(request);
+      const startIdemRoute = `homework-session-start:${learnerId}`;
+      const startRequestHash = homeworkRequestHash({
+        assignmentId,
+        learnerId,
+        expectedVersion: expectedVersion ?? null,
+        questionIndex: questionIndex ?? null,
+        forceNew: Boolean(forceNew),
+      });
+      if (startIdemKey) {
+        const reserved = await homeworkIdempotencyReserve(db, {
+          tenantId: startTenantId,
+          route: startIdemRoute,
+          key: startIdemKey,
+          requestHash: startRequestHash,
         });
-        if (gate && !gate.access.allowed) {
-          return reply.code(403).send(sessionDenialPayload(gate.access));
+        if (reserved.kind === "conflict") {
+          return reply.code(409).send({ error: "Idempotency-Key reused with a different request", code: "idempotency_key_conflict" });
+        }
+        if (reserved.kind === "in_progress") {
+          return reply.code(409).send({ error: "Homework session start is already in progress", code: "idempotency_in_progress", retryable: true });
+        }
+        if (reserved.kind === "replay") {
+          return reply.code(reserved.status as 200).send(reserved.body);
         }
       }
 
-      // AIVO-P1-11: record which approved brain/profile revision this homework
-      // session adapts from (all-null when degraded, never fabricated).
-      const startBrainFetch = await fetchBrainContextDetailed(learnerId);
-      const brainIdentity = brainIdentityFrom(startBrainFetch.context);
-      // GEN-ED Phase 7 (migration 0182): resolve the active curriculum once at
-      // session creation and persist its provenance. The assignment's own
-      // content still drives homework_context; curriculum_focus reports the
-      // active curriculum alongside it (the relationship reporting).
-      const startFocusSubject =
-        HOMEWORK_SUBJECT_TO_FOCUS[(assignment.detectedSubject || "OTHER").toUpperCase()] ||
-        (assignment.subject || "other").toLowerCase();
-      const curriculumContext = await fetchCurriculumContext(learnerId, startFocusSubject);
-      const provenanceColumns = curriculumProvenanceColumns(curriculumContext);
-      // WS4 overlay parity: when the resolver context is authoritative, an
-      // APPROVED external classwork item is noted in the session provenance
-      // (it may PRIORITIZE practice; it never replaces the published
-      // objective, so the curriculum columns stay resolver truth). BX08: never
-      // on a break day — the break serves the next term's preview, not this
-      // term's classwork (learning-svc's rule).
-      if (isAuthoritativeCurriculumContext(curriculumContext) && !isBreakDay(curriculumContext)) {
-        const externalFocusEntry = selectExternalFocusEntry(
-          await fetchExternalInstructionalFocus(learnerId, startFocusSubject),
-        );
-        if (externalFocusEntry) {
-          provenanceColumns.curriculumProvenance = {
-            ...provenanceColumns.curriculumProvenance,
-            externalFocus: externalFocusProvenance(externalFocusEntry),
-          };
+      try {
+        // BH04: resume any open session for this (learnerId, assignmentId) on
+        // the current version rather than creating duplicate metered sessions.
+        if (!forceNew) {
+          const existingRows = await db
+            .select()
+            .from(homeworkSessions)
+            .where(
+              and(
+                eq(homeworkSessions.homeworkAssignmentId, assignmentId),
+                eq(homeworkSessions.learnerId, learnerId),
+              ),
+            )
+            .orderBy(desc(homeworkSessions.startedAt))
+            .limit(5)
+            .catch(() => [] as any[]);
+          const openMatch = Array.isArray(existingRows)
+            ? existingRows.find((s: any) => {
+                if (!s || s.endedAt) return false;
+                const rt = (s.runtimeState ?? {}) as Record<string, unknown>;
+                return rt.assignmentVersion == null || rt.assignmentVersion === currentAssignmentVersion;
+              })
+            : null;
+          if (openMatch) {
+            const resumedPayload = {
+              sessionId: openMatch.id,
+              assignmentId,
+              assignmentVersion: currentAssignmentVersion,
+              artifactId: assignment.artifactId ?? null,
+              resumed: true,
+              tutorSku: openMatch.tutorSku ?? tutorSku,
+              subject: assignment.subject,
+              detectedSubject: assignment.detectedSubject ?? null,
+              extractedProblems: stripAnswerKeys(assignment.extractedProblems),
+              adaptedProblems: stripAnswerKeys(assignment.adaptedProblems),
+              messages: openMatch.messages || [],
+              runtimeState: sanitizeClientRuntimeState(openMatch.runtimeState),
+            };
+            if (startIdemKey) {
+              await homeworkIdempotencyComplete(db, {
+                tenantId: startTenantId,
+                route: startIdemRoute,
+                key: startIdemKey,
+                requestHash: startRequestHash,
+                status: 200,
+                result: resumedPayload,
+              });
+            }
+            return resumedPayload;
+          }
         }
-      }
-      const [session] = await db
-        .insert(homeworkSessions)
-        .values({
-          homeworkAssignmentId: assignmentId,
-          learnerId,
-          tutorSku,
-          ...brainIdentity,
-          ...provenanceColumns,
-          // P04: stamp the instructional-context fingerprint the assignment's
-          // adaptation was produced under, so a later message can detect that
-          // the learner's governing revision has moved on (adaptation stale).
-          instructionalContextFingerprint:
-            (assignment as { instructionalContextFingerprint?: string | null }).instructionalContextFingerprint ?? null,
-          messages: [],
-        })
-        .returning();
 
-      // Meter usage-limited (Free) learners against the weekly pool.
-      let usage: Awaited<ReturnType<typeof meterTutorSessionStart>> = null;
-      if (gate?.access.allowed && gate.access.usageLimited && tutorSku !== null && isTutorSku(tutorSku)) {
-        try {
-          usage = await meterTutorSessionStart({
+        let gate: Awaited<ReturnType<typeof checkLearnerSessionAccess>> = null;
+        if (authUser.role !== "service" && tutorSku !== null && isTutorSku(tutorSku)) {
+          gate = await checkLearnerSessionAccess({
             db,
             learnerId,
-            tenantId: learnerTenantRow?.tenantId ?? null,
-            gate,
+            tenantId: startTenantId,
             tutorKey: getTutorKeyForTutorSku(tutorSku),
-            sessionId: session.id,
-            sourcePlatform: "homework_tutor",
+            subjectId,
           });
-        } catch (err) {
-          logger.error("Homework usage reservation failed (non-blocking)", { err: String(err) });
+          if (gate && !gate.access.allowed) {
+            if (startIdemKey) {
+              await homeworkIdempotencyRelease(db, { tenantId: startTenantId, route: startIdemRoute, key: startIdemKey });
+            }
+            const quota = gate.access.denialReason === "quota_exhausted";
+            return reply.code(quota ? 402 : 403).send({
+              ...sessionDenialPayload(gate.access),
+              code: quota ? "quota_exhausted" : "not_entitled",
+            });
+          }
         }
-      }
 
-      await db
-        .update(homeworkAssignments)
-        .set({ status: "IN_PROGRESS" })
-        .where(eq(homeworkAssignments.id, assignmentId));
+        const startBrainFetch = await fetchBrainContextDetailed(learnerId);
+        const brainIdentity = brainIdentityFrom(startBrainFetch.context);
+        const startFocusSubject =
+          HOMEWORK_SUBJECT_TO_FOCUS[normalizeSubjectKey(assignment.detectedSubject || "OTHER")] ||
+          (assignment.subject || "other").toLowerCase();
+        const curriculumContext = await fetchCurriculumContext(learnerId, startFocusSubject);
+        const provenanceColumns = curriculumProvenanceColumns(curriculumContext);
+        if (isAuthoritativeCurriculumContext(curriculumContext) && !isBreakDay(curriculumContext)) {
+          const externalFocusEntry = selectExternalFocusEntry(
+            await fetchExternalInstructionalFocus(learnerId, startFocusSubject),
+          );
+          if (externalFocusEntry) {
+            provenanceColumns.curriculumProvenance = {
+              ...provenanceColumns.curriculumProvenance,
+              externalFocus: externalFocusProvenance(externalFocusEntry),
+            };
+          }
+        }
 
-      // Sprint 02: fire-and-forget problem-session ledger record (flag-gated).
-      if (problemSessionLedgerEnabled() && learnerTenantRow?.tenantId) {
-        void recordHomeworkProblemSession({
-          tenantId: learnerTenantRow.tenantId,
+        const initialRuntimeState: Record<string, unknown> = {
+          assignmentVersion: currentAssignmentVersion,
+          selectedQuestionIndex: typeof questionIndex === "number" ? questionIndex : 0,
+          drafts: {},
+          studioPhases: {},
+          lastSavedRevision: 0,
+        };
+
+        const [session] = await db
+          .insert(homeworkSessions)
+          .values({
+            homeworkAssignmentId: assignmentId,
+            learnerId,
+            tutorSku,
+            ...brainIdentity,
+            ...provenanceColumns,
+            instructionalContextFingerprint:
+              (assignment as { instructionalContextFingerprint?: string | null }).instructionalContextFingerprint ?? null,
+            messages: [],
+            runtimeState: initialRuntimeState,
+          })
+          .returning();
+
+        let usage: Awaited<ReturnType<typeof meterTutorSessionStart>> = null;
+        if (gate?.access.allowed && gate.access.usageLimited && tutorSku !== null && isTutorSku(tutorSku)) {
+          try {
+            usage = await meterTutorSessionStart({
+              db,
+              learnerId,
+              tenantId: startTenantId,
+              gate,
+              tutorKey: getTutorKeyForTutorSku(tutorSku),
+              sessionId: session.id,
+              sourcePlatform: "homework_tutor",
+            });
+          } catch (err) {
+            logger.error("Homework usage reservation failed (non-blocking)", { err: String(err) });
+          }
+        }
+
+        await db
+          .update(homeworkAssignments)
+          .set({ status: "IN_PROGRESS" })
+          .where(eq(homeworkAssignments.id, assignmentId));
+
+        // BH06: persist the created problemSessionId on runtimeState so
+        // completion never depends on scanning recent=50 sessions.
+        if (problemSessionLedgerEnabled() && startTenantId) {
+          const createdPs = await recordHomeworkProblemSession({
+            tenantId: startTenantId,
+            learnerId,
+            sessionId: session.id,
+            subject: assignment.subject,
+            tutorSku: tutorSku ?? undefined,
+          }).catch(() => undefined);
+          if (createdPs?.id) {
+            initialRuntimeState.problemSessionId = createdPs.id;
+            await db
+              .update(homeworkSessions)
+              .set({ runtimeState: initialRuntimeState })
+              .where(eq(homeworkSessions.id, session.id))
+              .catch(() => undefined);
+          }
+        }
+
+        await emitTutorAudit({
+          db,
+          request,
+          eventType: "TUTOR_HOMEWORK_SESSION_STARTED",
+          tenantId: startTenantId,
           learnerId,
           sessionId: session.id,
-          subject: assignment.subject,
-          tutorSku: tutorSku ?? undefined,
+          details: { assignmentId, assignmentVersion: currentAssignmentVersion, tutorSku, subject: assignment.subject },
         });
+
+        const startResult = {
+          sessionId: session.id,
+          assignmentId,
+          assignmentVersion: currentAssignmentVersion,
+          artifactId: assignment.artifactId ?? null,
+          resumed: false,
+          tutorSku,
+          subject: assignment.subject,
+          detectedSubject: assignment.detectedSubject ?? null,
+          extractedProblems: stripAnswerKeys(assignment.extractedProblems),
+          adaptedProblems: stripAnswerKeys(assignment.adaptedProblems),
+          messages: [],
+          runtimeState: sanitizeClientRuntimeState(initialRuntimeState),
+          ...(usage ? { usage } : {}),
+        };
+        if (startIdemKey) {
+          await homeworkIdempotencyComplete(db, {
+            tenantId: startTenantId,
+            route: startIdemRoute,
+            key: startIdemKey,
+            requestHash: startRequestHash,
+            status: 200,
+            result: startResult,
+          });
+        }
+        return startResult;
+      } catch (err: any) {
+        if (startIdemKey) {
+          await homeworkIdempotencyRelease(db, { tenantId: startTenantId, route: startIdemRoute, key: startIdemKey });
+        }
+        throw err;
       }
-
-      await emitTutorAudit({
-        db,
-        request,
-        eventType: "TUTOR_HOMEWORK_SESSION_STARTED",
-        tenantId: learnerTenantRow?.tenantId ?? null,
-        learnerId,
-        sessionId: session.id,
-        details: { assignmentId, tutorSku, subject: assignment.subject },
-      });
-
-      return {
-        sessionId: session.id,
-        assignmentId,
-        tutorSku,
-        subject: assignment.subject,
-        adaptedProblems: stripAnswerKeys(assignment.adaptedProblems),
-        ...(usage ? { usage } : {}),
-      };
     },
   );
 
@@ -1655,13 +2351,184 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
       return {
         sessionId: session.id,
         assignmentId: session.homeworkAssignmentId,
+        assignmentVersion: assignment?.currentVersion ?? 1,
+        artifactId: assignment?.artifactId ?? null,
         learnerId: session.learnerId,
         tutorSku: session.tutorSku,
         subject: assignment?.subject || "",
+        detectedSubject: assignment?.detectedSubject || null,
+        extractedProblems: stripAnswerKeys(assignment?.extractedProblems),
         adaptedProblems: stripAnswerKeys(assignment?.adaptedProblems),
         messages: session.messages || [],
+        runtimeState: sanitizeClientRuntimeState((session as { runtimeState?: unknown }).runtimeState),
         startedAt: session.startedAt,
         endedAt: session.endedAt,
+      };
+    },
+  );
+
+  app.patch(
+    "/api/tutors/homework/session/:sessionId/state",
+    { schema: patchTutorsHomeworkSessionBySessionIdStateSchema },
+    async (request, reply) => {
+      const authUser = await extractAuth(request);
+      if (!authUser) return reply.code(401).send({ error: "Authentication required" });
+
+      const { sessionId } = request.params as { sessionId: string };
+      const body = (request.body ?? {}) as {
+        currentProblemNumber?: number | string;
+        studioPhase?: "model" | "guided" | "attempt";
+        clientRevision?: number;
+        clientEventId?: string;
+        drafts?: Record<string, unknown>;
+        studioPhases?: Record<string, unknown>;
+      };
+
+      const [session] = await db
+        .select()
+        .from(homeworkSessions)
+        .where(eq(homeworkSessions.id, sessionId));
+      if (!session) return reply.code(404).send({ error: "Session not found" });
+
+      const hasAccess = await verifyLearnerOwnership(db, session.learnerId, authUser, request);
+      if (!hasAccess) {
+        return reply.code(403).send({ error: "You do not have access to this session", code: "learner_access_denied" });
+      }
+      if (session.endedAt) {
+        return reply.code(409).send({
+          error: "Homework session is already completed",
+          code: "session_already_completed",
+        });
+      }
+
+      const [assignment] = await db
+        .select()
+        .from(homeworkAssignments)
+        .where(eq(homeworkAssignments.id, session.homeworkAssignmentId));
+      if (assignment?.status === "CANCELLED") {
+        return reply.code(409).send({
+          error: "Homework assignment was cancelled",
+          code: "assignment_cancelled",
+        });
+      }
+
+      const problemPool =
+        Array.isArray(assignment?.adaptedProblems) && (assignment.adaptedProblems as unknown[]).length > 0
+          ? (assignment.adaptedProblems as unknown[])
+          : Array.isArray(assignment?.extractedProblems)
+            ? (assignment.extractedProblems as unknown[])
+            : [];
+
+      if (body.currentProblemNumber !== undefined && body.currentProblemNumber !== null && problemPool.length > 0) {
+        const resolved = resolveCurrentHomeworkProblem(problemPool, body.currentProblemNumber);
+        if (!resolved) {
+          return reply.code(422).send({
+            error: "Selected problem number does not exist on this assignment",
+            code: "invalid_problem_number",
+            validProblemNumbers: problemPool.map((p, i) => normalizeHomeworkProblem(p, i + 1).itemNumber),
+          });
+        }
+      }
+
+      const savedAt = new Date().toISOString();
+      const applyMerge = (prevRaw: unknown) => {
+        const prev = (prevRaw && typeof prevRaw === "object" ? prevRaw : {}) as Record<string, unknown>;
+        const prevRev = typeof prev.lastSavedRevision === "number" ? prev.lastSavedRevision : 0;
+        if (typeof body.clientRevision === "number" && body.clientRevision < prevRev) {
+          return { next: prev, revision: prevRev, staleIgnored: true };
+        }
+        const nextRev =
+          typeof body.clientRevision === "number" ? Math.max(prevRev, body.clientRevision) : prevRev + 1;
+        const prevDrafts =
+          prev.drafts && typeof prev.drafts === "object" ? (prev.drafts as Record<string, unknown>) : {};
+        const incomingDrafts =
+          body.drafts && typeof body.drafts === "object" ? body.drafts : {};
+        const mergedDrafts: Record<string, unknown> = { ...prevDrafts };
+        let maxDraftRev = prevRev;
+        let anyDraftStaleIgnored = false;
+        for (const [qKey, incVal] of Object.entries(incomingDrafts)) {
+          const prevEntry = prevDrafts[qKey];
+          const prevEntryRev =
+            prevEntry && typeof prevEntry === "object" && typeof (prevEntry as any).clientRevision === "number"
+              ? ((prevEntry as any).clientRevision as number)
+              : 0;
+          const incEntryRev =
+            incVal && typeof incVal === "object" && typeof (incVal as any).clientRevision === "number"
+              ? ((incVal as any).clientRevision as number)
+              : null;
+          if (incEntryRev !== null && incEntryRev < prevEntryRev) {
+            anyDraftStaleIgnored = true;
+            continue;
+          }
+          if (incEntryRev !== null && incEntryRev > maxDraftRev) maxDraftRev = incEntryRev;
+          mergedDrafts[qKey] = incVal;
+        }
+        const effectiveNextRev = Math.max(nextRev, maxDraftRev);
+        const prevPhases =
+          prev.studioPhases && typeof prev.studioPhases === "object"
+            ? (prev.studioPhases as Record<string, unknown>)
+            : {};
+        const incomingPhases =
+          body.studioPhases && typeof body.studioPhases === "object" ? body.studioPhases : {};
+        const activeKey =
+          body.currentProblemNumber != null
+            ? String(body.currentProblemNumber)
+            : prev.currentProblemNumber != null
+              ? String(prev.currentProblemNumber)
+              : "1";
+        const next: Record<string, unknown> = {
+          ...prev,
+          ...(body.currentProblemNumber != null ? { currentProblemNumber: String(body.currentProblemNumber) } : {}),
+          drafts: mergedDrafts,
+          studioPhases: {
+            ...prevPhases,
+            ...incomingPhases,
+            ...(body.studioPhase ? { [activeKey]: body.studioPhase } : {}),
+          },
+          lastSavedRevision: effectiveNextRev,
+          lastSavedAt: savedAt,
+          ...(body.clientEventId ? { lastClientEventId: body.clientEventId } : {}),
+        };
+        return { next, revision: effectiveNextRev, staleIgnored: anyDraftStaleIgnored };
+      };
+
+      let mergedResult: { next: Record<string, unknown>; revision: number; staleIgnored: boolean };
+      if (typeof db.transaction === "function") {
+        mergedResult = await db.transaction(async (tx: any) => {
+          const [locked] = await tx
+            .select()
+            .from(homeworkSessions)
+            .where(eq(homeworkSessions.id, sessionId))
+            .for("update");
+          const target = locked ?? session;
+          const m = applyMerge((target as { runtimeState?: unknown }).runtimeState);
+          if (!m.staleIgnored) {
+            await tx
+              .update(homeworkSessions)
+              .set({ runtimeState: m.next })
+              .where(eq(homeworkSessions.id, sessionId));
+          }
+          return m;
+        });
+      } else {
+        mergedResult = applyMerge((session as { runtimeState?: unknown }).runtimeState);
+        if (!mergedResult.staleIgnored) {
+          await db
+            .update(homeworkSessions)
+            .set({ runtimeState: mergedResult.next })
+            .where(eq(homeworkSessions.id, sessionId));
+        }
+      }
+
+      return {
+        ok: true,
+        acknowledged: true,
+        sessionId,
+        assignmentVersion: assignment?.currentVersion ?? 1,
+        revision: mergedResult.revision,
+        savedAt: (mergedResult.next.lastSavedAt as string) ?? savedAt,
+        staleIgnored: mergedResult.staleIgnored,
+        runtimeState: sanitizeClientRuntimeState(mergedResult.next),
       };
     },
   );
@@ -1674,11 +2541,26 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
       if (!authUser) return reply.code(401).send({ error: "Authentication required" });
 
       const { sessionId } = request.params as any;
-      // HW-03: `currentProblemNumber` lets the client say which item the
-      // learner is working on; it is matched against the SERVER's stored
-      // assignment problems — the client cannot inject problem text.
-      const { message, locale, currentProblemNumber } = request.body as any;
-      if (!message) return reply.code(400).send({ error: "message required" });
+      // HW-03 + BH07: `currentProblemNumber` is validated strictly against the
+      // SERVER's stored assignment problems — an out-of-range or unknown item
+      // number is a typed 422, NEVER a silent fallback to scanning the user's
+      // own message as the problem text.
+      const {
+        message,
+        locale,
+        currentProblemNumber: requestedProblemNumber,
+        studioPhase,
+        clientEventId: bodyEventId,
+      } = (request.body ?? {}) as any;
+      const trimmedMessage = typeof message === "string" ? message.trim() : "";
+      if (!trimmedMessage) return reply.code(400).send({ error: "message required" });
+      if (trimmedMessage.length > 4000) {
+        return reply.code(400).send({ error: "message exceeds 4000 characters", code: "message_too_long" });
+      }
+      const clientEventId: string | null =
+        (typeof bodyEventId === "string" && IDEMPOTENCY_KEY_RE.test(bodyEventId.trim())
+          ? bodyEventId.trim()
+          : null) ?? homeworkIdempotencyKey(request);
       // K-T3: the lesson's response language, when the request names one.
       const responseLanguage = namedResponseLanguage(request.body);
 
@@ -1694,29 +2576,96 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         return reply.code(403).send({ error: "You do not have access to this session" });
       }
 
+      if (session.endedAt) {
+        return reply.code(409).send({
+          error: "Homework session is already completed",
+          code: "session_already_completed",
+        });
+      }
+
       const [assignment] = await db
         .select()
         .from(homeworkAssignments)
         .where(eq(homeworkAssignments.id, session.homeworkAssignmentId));
 
-      const existingMessages = (session.messages as any[]) || [];
-      existingMessages.push({
+      if (assignment?.status === "CANCELLED") {
+        return reply.code(409).send({
+          error: "Homework assignment was cancelled",
+          code: "assignment_cancelled",
+        });
+      }
+
+      const initialMessages = Array.isArray(session.messages) ? [...(session.messages as any[])] : [];
+      if (clientEventId) {
+        const priorIdx = initialMessages.findIndex(
+          (m) => m && typeof m === "object" && m.role === "user" && m.clientEventId === clientEventId,
+        );
+        if (priorIdx >= 0 && initialMessages[priorIdx + 1]?.role === "assistant") {
+          const priorAssistant = initialMessages[priorIdx + 1];
+          return {
+            response: priorAssistant.content,
+            replayed: true,
+            messageCount: initialMessages.length,
+            ...(priorAssistant.safetyRoute ? { safetyRoute: true } : {}),
+            ...(priorAssistant.answerWithholding ? { answerWithholding: priorAssistant.answerWithholding } : {}),
+            ...(priorAssistant.rung ? { rung: priorAssistant.rung } : {}),
+            ...(priorAssistant.integrityGated ? { integrityGated: true } : {}),
+            ...(priorAssistant.policyOutcome ? { policyOutcome: priorAssistant.policyOutcome } : {}),
+          };
+        }
+      }
+
+      const assignmentProblems =
+        Array.isArray(assignment?.adaptedProblems) && (assignment.adaptedProblems as any[]).length > 0
+          ? (assignment.adaptedProblems as any[])
+          : Array.isArray(assignment?.extractedProblems)
+            ? (assignment.extractedProblems as any[])
+            : [];
+      const normalizedProblems = assignmentProblems.map((p: any, i: number) =>
+        normalizeHomeworkProblem(p, i + 1),
+      );
+
+      // BH07: strict problem-number validation.
+      let resolvedProblem =
+        requestedProblemNumber !== undefined && requestedProblemNumber !== null
+          ? resolveCurrentHomeworkProblem(assignmentProblems, requestedProblemNumber)
+          : null;
+      if (requestedProblemNumber !== undefined && requestedProblemNumber !== null && !resolvedProblem) {
+        return reply.code(422).send({
+          error: "Selected problem number does not exist on this assignment",
+          code: "invalid_problem_number",
+          validProblemNumbers: normalizedProblems.map((p) => p.itemNumber),
+        });
+      }
+      if (!resolvedProblem && assignmentProblems.length > 0) {
+        const firstNum = normalizedProblems[0]?.itemNumber ?? "1";
+        resolvedProblem = resolveCurrentHomeworkProblem(assignmentProblems, firstNum);
+      }
+
+      const userTurn: Record<string, unknown> = {
         role: "user",
-        content: message,
+        content: trimmedMessage,
         timestamp: new Date().toISOString(),
-      });
+        ...(clientEventId ? { clientEventId } : {}),
+        ...(typeof studioPhase === "string" && studioPhase ? { studioPhase } : {}),
+      };
+      const existingMessages = [...initialMessages, userTurn];
 
       // Learner safety route (@aivo/aivo-intelligence-contracts, shared with
       // the in-lesson and tutor chats): screened BEFORE any recognizer or
       // model call, answered with the deterministic safe line, so it stays
-      // reachable when ai-svc is down or the profile cannot govern. The
-      // caller (web BFF) records the escalation with the safety notifier;
-      // this service never claims an adult was reached.
-      const safety = screenLearnerMessage(message);
+      // reachable when ai-svc is down or the profile cannot govern.
+      const safety = screenLearnerMessage(trimmedMessage);
       if (safety.route === "safety_route") {
-        existingMessages.push({ role: "assistant", content: safety.reply, timestamp: new Date().toISOString(), safetyRoute: true });
+        const safetyAssistantTurn = {
+          role: "assistant",
+          content: safety.reply,
+          timestamp: new Date().toISOString(),
+          safetyRoute: true,
+        };
+        existingMessages.push(safetyAssistantTurn);
         try {
-          await db.update(homeworkSessions).set({ messages: existingMessages }).where(eq(homeworkSessions.id, sessionId));
+          await appendSessionTurnsAtomically(db, sessionId, [userTurn, safetyAssistantTurn], clientEventId);
         } catch (err) {
           logger.error("homework safety-route transcript write failed (reply still served)", { err: String(err), sessionId });
         }
@@ -1738,41 +2687,24 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         };
       }
 
-      // Sprint 04 + red-team HW-03: recognizer enrichment when flag is on.
-      // The recognizers get the learner's ACTUAL current problem text (served
-      // from the stored assignment — previously they received the bare
-      // subject label as the "prompt"). The summary is attached to the most
-      // recent user message AND forwarded to the ai-svc chat call as
-      // homework_context.latest_analysis (it was previously stored and then
-      // dropped before the model call). Errors are swallowed.
-      const assignmentProblems = (assignment?.adaptedProblems as any[]) || [];
-      const normalizedProblems = assignmentProblems.map((p: any, i: number) =>
-        normalizeHomeworkProblem(p, i + 1),
-      );
-      // G02: match by the normalized item number so adapted, raw-OCR and
-      // string fallback rows all resolve the same selected item.
-      const currentProblemText =
-        currentProblemNumber != null
-          ? normalizedProblems.find((p) => p.itemNumber === String(currentProblemNumber))?.text ||
-            undefined
-          : undefined;
-      // BX07: the current item's server-held key and choice texts, resolved
-      // from the STORED rows by the same item-number match (never a client
-      // field). The learner turn is stamped with the resolved item so the
-      // hint count per problem is server-tracked.
-      const currentItem = resolveCurrentHomeworkProblem(assignmentProblems, currentProblemNumber);
-      const currentItemNumber = currentItem?.itemNumber ?? null;
-      existingMessages[existingMessages.length - 1].problemNumber = currentItemNumber;
+      const currentItem = resolvedProblem;
+      const currentProblemText = currentItem?.text || undefined;
+      const currentProblemNumber = currentItem?.itemNumber ?? null;
+      userTurn.problemNumber = currentProblemNumber;
+      const runtimeState = ((session as { runtimeState?: unknown }).runtimeState ?? {}) as Record<string, unknown>;
+      const persistedProblemSessionId =
+        typeof runtimeState.problemSessionId === "string" ? runtimeState.problemSessionId : undefined;
+
       const subjectUpper = (assignment?.detectedSubject || "").toUpperCase();
       if (subjectUpper === "MATH") {
         const summary = await callMathRecognizer({
           learnerId: session.learnerId,
-          problemSessionId: undefined,
-          typedWork: message,
+          problemSessionId: persistedProblemSessionId,
+          typedWork: trimmedMessage,
           prompt: currentProblemText,
         });
         if (summary) {
-          existingMessages[existingMessages.length - 1].analysis = {
+          userTurn.analysis = {
             type: "math",
             misconceptions: summary.misconceptions,
             feedbackHint: summary.feedbackHint,
@@ -1784,12 +2716,13 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         const firstProblemText = normalizedProblems.find((p) => p.text)?.text ?? "";
         const summary = await callScienceSolver({
           learnerId: session.learnerId,
+          problemSessionId: persistedProblemSessionId,
           topic: typeof assignment?.subject === "string" ? assignment.subject : undefined,
           prompt: currentProblemText || firstProblemText || "science problem",
-          response: message,
+          response: trimmedMessage,
         });
         if (summary) {
-          existingMessages[existingMessages.length - 1].analysis = {
+          userTurn.analysis = {
             type: "science",
             reasoningType: summary.reasoningType,
             observedStrengths: summary.observedStrengths,
@@ -1800,38 +2733,26 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         }
       }
 
-      // BX07: the help-ladder rung from server-tracked state — assistant
-      // turns already served on THIS problem (stored transcript) and whether
-      // this message submits an answer to check (see deriveRung for the
-      // mapping). Sent as homework_context.rung / hint_count.
-      const hintCount = homeworkHintCount(existingMessages, currentItemNumber);
-      const submittedAnswer = learnerSubmittedAnswer(message, {
-        analysis: existingMessages[existingMessages.length - 1]?.analysis ?? null,
+      const hintCount = homeworkHintCount(existingMessages, currentProblemNumber);
+      const submittedAnswer = learnerSubmittedAnswer(trimmedMessage, {
+        analysis: (userTurn.analysis as any) ?? null,
         expectedAnswer: currentItem?.expectedAnswer ?? null,
         problemText: currentItem?.text ?? null,
         choices: currentItem?.choices ?? null,
       });
-      // Re-derived below with the learner's ladder policy (HW-3 step 4).
       let rung = deriveRung({ hintCount, learnerSubmittedAnswer: submittedAnswer });
-      // With no resolved item, the learner's own message is the problem the
-      // validator scans (same rule ai-svc applies to tutor chat).
-      const withholdingProblemText = currentItem?.text || currentProblemText || String(message);
+      const withholdingProblemText =
+        currentItem?.text || normalizedProblems[0]?.text || trimmedMessage;
 
-      // HW-1 step 2 / HW-3: keep the profile STATE; the learner context below
-      // is built from it and is the only learner data ai-svc receives.
       const brainFetch = await fetchBrainContextDetailed(session.learnerId);
       const functioningLevel = homeworkFunctioningLevel(brainFetch);
       const profileState = homeworkProfileStateOf(brainFetch.state);
-      // BX07 (d): the learner's scored interests (topics only in the context).
       const interestProfile = await loadInterestProfileWire(db, session.learnerId);
       let curriculumFocus: unknown;
 
       const focusSubject =
         HOMEWORK_SUBJECT_TO_FOCUS[(assignment?.detectedSubject || "OTHER").toUpperCase()] ||
         (assignment?.subject || "other").toLowerCase();
-      // GEN-ED Phase 7: resolver-first; the legacy curriculum_uploads read is
-      // only the fallback when the resolver is unreachable or degraded — and
-      // only while the WS4 legacy-fallback flag is still on.
       const curriculumContext = await fetchCurriculumContext(session.learnerId, focusSubject);
       if (isAuthoritativeCurriculumContext(curriculumContext)) {
         curriculumFocus = toCurriculumFocus(curriculumContext);
@@ -1853,11 +2774,6 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         }
       }
 
-      // Four-area Discovery P04: re-resolve the instructional context fresh and
-      // compare it to the fingerprint/revision the assignment was adapted under.
-      // If it has moved on (a profile change since upload), flag the adaptation
-      // as stale so the ai-svc homework chat uses the ORIGINAL problem texts
-      // instead of the outdated higher-demand adaptation.
       let instructionalContext: SubjectInstructionalContext | undefined;
       let adaptationStale = false;
       const [msgTenantRow] = await db
@@ -1873,8 +2789,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           subject: focusSubject,
         });
         if (governed.status !== "governed") {
-          // Nothing new is processed; the learner's message is kept.
-          await db.update(homeworkSessions).set({ messages: existingMessages }).where(eq(homeworkSessions.id, sessionId)).catch(() => undefined);
+          await appendSessionTurnsAtomically(db, sessionId, [userTurn], clientEventId).catch(() => undefined);
           const r = governedRefusal(governed);
           return reply.code(r.status).send(r.body);
         }
@@ -1892,7 +2807,6 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         }
       }
 
-      // HW-3: the governed, minimised learner context for this turn.
       const learnerContext = buildHomeworkLearnerContext({
         learnerId: session.learnerId,
         tenantId: msgTenantId,
@@ -1903,11 +2817,6 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         interestProfile,
         curriculumFocus,
       });
-      // HW-3 step 5: the profile changed since this assignment was adapted.
-      // Re-adapt it under the CURRENT profile so the chat and the screen use
-      // the same text (the pre-HW-3 path silently fell back to the original
-      // text in the chat while the screen still showed the old adaptation).
-      // A failed re-adaptation keeps that fallback and reports it.
       let readaptedProblems: unknown[] | null = null;
       if (adaptationStale && assignment) {
         const sourceProblems = Array.isArray(assignment.extractedProblems)
@@ -1957,12 +2866,6 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         }
       }
 
-      // HW-3 step 4: the help ladder is keyed to the learner's access plan
-      // (hint policy, examples required) and support level / band — the rung
-      // derived above used the default thresholds.
-      // Only an APPROVED profile keys the ladder: the SUPPORTED fallback for
-      // an unreadable profile is a presentation default, not an assessed
-      // need, so it never brings the worked example sooner.
       rung = deriveRung({
         hintCount,
         learnerSubmittedAnswer: submittedAnswer,
@@ -1974,10 +2877,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         },
       });
 
-      // HW-3 / HF-2: break prompts on the plan's cadence, not only a button.
-      // Elapsed time since the session started or the last break prompt.
       const breakCadence = homeworkBreakCadenceMinutes(learnerContext);
-      const runtimeState = ((session as { runtimeState?: unknown }).runtimeState ?? {}) as Record<string, unknown>;
       const breakDue = isHomeworkBreakDue({
         cadenceMinutes: breakCadence,
         startedAt: session.startedAt ?? null,
@@ -1985,8 +2885,6 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         now: new Date(),
       });
 
-      // HW-4.1: reply in the learner's instruction language; the device
-      // locale is only a fallback when no instruction language is known.
       const deviceLocale = typeof locale === "string" && locale ? locale : undefined;
       const replyLocale = learnerContext.instruction_language ?? deviceLocale;
 
@@ -2004,30 +2902,18 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
             homework_context: assignment
               ? {
                   subject: assignment.subject,
-                  // BX07: the stored rows carry the answer key — stripped here;
-                  // the key travels only as current_expected_answer below.
                   adapted_problems: stripAnswerKeys(assignment.adaptedProblems),
-                  // The adapted problems carry their `original` text; the ai-svc
-                  // homework chat serves the original when the adaptation is stale.
                   adaptation_stale: adaptationStale,
-                  // HW-03: the server-resolved current item and the validated
-                  // recognizer summary of THIS message's work both reach the
-                  // model turn.
                   ...(currentProblemNumber != null
                     ? { current_problem_number: currentProblemNumber }
                     : {}),
-                  // BX07 contract: the server-held key (validator only — ai-svc
-                  // never renders it into a prompt, log or response), the
-                  // visible choice texts, and the server-tracked ladder state.
+                  ...(typeof studioPhase === "string" && studioPhase ? { studio_phase: studioPhase } : {}),
                   current_expected_answer: currentItem?.expectedAnswer ?? null,
                   current_choices: currentItem?.choices ?? null,
                   rung,
                   hint_count: hintCount,
-                  // HW-3: the server decides when a break is offered.
                   break_due: breakDue,
-                  ...(existingMessages[existingMessages.length - 1]?.analysis
-                    ? { latest_analysis: existingMessages[existingMessages.length - 1].analysis }
-                    : {}),
+                  ...(userTurn.analysis ? { latest_analysis: userTurn.analysis } : {}),
                 }
               : {},
             messages: existingMessages.map((m: any) => ({ role: m.role, content: m.content })),
@@ -2041,18 +2927,12 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         const data: any = await res.json();
         checkReplyLanguage(logReplyLanguage, "homework_chat", responseLanguage, data?.response);
 
-        // Sprint 10 + red-team HW-06/G06: responsible-AI evaluation with
-        // explicit outcomes, ENFORCED. A denial replaces the reply with the
-        // deterministic fallback before it is persisted or served — never
-        // log-and-serve-anyway. An UNAVAILABLE required evaluator is not an
-        // implicit pass: the local versioned integrity validator enforces
-        // the known answer-handing patterns instead.
         let responseText: string = data.response;
         let integrityGated = false;
         let policyEnforcedBy: string | undefined;
         const rai = await evaluateResponsibleAiHomework({
           learnerId: session.learnerId,
-          inputSummary: existingMessages[existingMessages.length - 1]?.content ?? "",
+          inputSummary: trimmedMessage,
           output: data.response,
         });
         const policyOutcome = rai.outcome;
@@ -2066,18 +2946,13 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           policyEnforcedBy = "responsible-ai-svc";
         }
 
-        // BX07: defense-in-depth answer-withholding/1 on the FINAL text,
-        // whatever the flags and whatever ai-svc or the evaluator reported
-        // (an unavailable evaluator is no longer the only time a local check
-        // runs). tutor-svc never regenerates — ai-svc owns the one retry — so
-        // a failing reply is replaced with the deterministic ladder step.
         const guard = guardChildReply(responseText, {
           surface: "homework_chat",
           expectedAnswer: currentItem?.expectedAnswer ?? null,
           problemText: withholdingProblemText,
           rung,
           choices: currentItem?.choices ?? null,
-          learnerText: String(message),
+          learnerText: trimmedMessage,
           locale: typeof locale === "string" && locale ? locale : null,
         });
         if (guard.outcome === "block") {
@@ -2091,35 +2966,30 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           integrityGated = true;
           policyEnforcedBy = LOCAL_INTEGRITY_POLICY_VERSION;
         }
-        // Client view: outcome + version only (no codes, no key).
         const answerWithholding: ClientAnswerWithholding = clientAnswerWithholding(
           data.answer_withholding,
           guard,
         );
 
-        existingMessages.push({
+        const assistantTurn: Record<string, unknown> = {
           role: "assistant",
           content: responseText,
           timestamp: new Date().toISOString(),
-          problemNumber: currentItemNumber,
+          problemNumber: currentProblemNumber,
           answerWithholding,
-          // BX07: the help-ladder rung this reply was written for (server-derived).
           rung,
           ...(integrityGated ? { integrityGated: true } : {}),
           policyOutcome,
           ...(policyEnforcedBy ? { policyEnforcedBy } : {}),
-        });
+        };
 
-        await db
-          .update(homeworkSessions)
-          .set({
-            messages: existingMessages,
-            // HW-3: the break cadence restarts from this prompt.
-            ...(breakDue
-              ? { runtimeState: { ...runtimeState, lastBreakPromptAt: new Date().toISOString() } }
-              : {}),
-          })
-          .where(eq(homeworkSessions.id, sessionId));
+        const finalMessages = await appendSessionTurnsAtomically(
+          db,
+          sessionId,
+          [userTurn, assistantTurn],
+          clientEventId,
+          breakDue ? { lastBreakPromptAt: new Date().toISOString() } : undefined,
+        );
 
         const [hwLearnerTenant] = await db
           .select({ tenantId: learners.tenantId })
@@ -2132,10 +3002,9 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           tenantId: hwLearnerTenant?.tenantId ?? null,
           learnerId: session.learnerId,
           sessionId,
-          details: { messageCount: existingMessages.length, model: data.model },
+          details: { messageCount: finalMessages.length, model: data.model },
         });
 
-        // Server-side usage heartbeat for metered (Free) homework sessions.
         let usage:
           | { remainingSeconds: number | null; warningLevel?: string; exhausted?: boolean }
           | undefined;
@@ -2158,29 +3027,17 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         return {
           response: responseText,
           model: integrityGated ? "deterministic" : data.model,
-          messageCount: existingMessages.length,
+          messageCount: finalMessages.length,
           ...(integrityGated ? { integrityGated: true } : {}),
-          // G06: the explicit required-policy outcome and what enforced it.
           policyOutcome,
           ...(policyEnforcedBy ? { policyEnforcedBy } : {}),
-          // BX07 contract item 6 (camelCase, like the rest of this response).
           answerWithholding,
-          // The help-ladder rung (reread | prompt | scaffold | review_chat)
-          // the server derived for this reply; the ladder card labels it.
           rung,
-          // HW-1 step 2 / HW-3: approved | stale | unavailable, and the
-          // presentation-only learner context this turn was given under.
           profileState,
           learnerContext: homeworkLearnerContextView(learnerContext),
-          // HW-3 / HF-2: a gentle break prompt is due on the plan's cadence.
           breakPrompt: { due: breakDue, cadenceMinutes: breakCadence },
-          // HW-3 step 5 / HF-1: the screen refreshes to the SAME text the chat
-          // used. readapted → the new rows; adaptationStale → the original
-          // text is in use (re-adaptation could not be made).
           ...(readaptedProblems ? { readapted: true, adaptedProblems: stripAnswerKeys(readaptedProblems) } : {}),
           adaptationStale,
-          // HW-3: how the reply was presented (step size, choices) and
-          // whether it held to the learner's step contract.
           ...(data.presentation ? { presentation: data.presentation } : {}),
           ...(usage ? { usage } : {}),
         };
@@ -2204,7 +3061,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
       if (!authUser) return reply.code(401).send({ error: "Authentication required" });
 
       const { sessionId } = request.params as any;
-      const { problemsAttempted, problemsCompleted } = request.body as any;
+      const { problemsAttempted, problemsCompleted } = (request.body ?? {}) as any;
 
       const [session] = await db
         .select()
@@ -2218,6 +3075,36 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         return reply.code(403).send({ error: "You do not have access to this session" });
       }
 
+      const [hwCompleteTenant] = await db
+        .select({ tenantId: learners.tenantId })
+        .from(learners)
+        .where(eq(learners.id, session.learnerId));
+      const sessionRuntimeState = ((session as { runtimeState?: unknown }).runtimeState ?? {}) as Record<string, unknown>;
+      const persistedProblemSessionId =
+        typeof sessionRuntimeState.problemSessionId === "string" ? sessionRuntimeState.problemSessionId : null;
+
+      // Replay-safe completion: if already ended, reconcile the problem-session
+      // ledger without re-stamping endedAt or mutating session counters.
+      if (session.endedAt) {
+        if (hwCompleteTenant?.tenantId) {
+          await completeHomeworkProblemSession({
+            tenantId: hwCompleteTenant.tenantId,
+            learnerId: session.learnerId,
+            homeworkSessionId: session.id,
+            problemSessionId: persistedProblemSessionId,
+          });
+        }
+        const existingDuration = Number(session.durationSeconds ?? 0);
+        const existingCompleted = Number(session.problemsCompleted ?? 0);
+        return {
+          status: "completed",
+          sessionId,
+          durationSeconds: existingDuration,
+          xpEarned: Math.min(existingCompleted * 10, 50),
+          replayed: true,
+        };
+      }
+
       const [assignment] = await db
         .select()
         .from(homeworkAssignments)
@@ -2225,32 +3112,20 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
 
       const messages = (session.messages as any[]) || [];
       const completedAt = new Date();
-      const durationSeconds = Math.floor((completedAt.getTime() - session.startedAt.getTime()) / 1000);
-      const attempted = problemsAttempted || (assignment?.extractedProblems as any[])?.length || 0;
-      const completed = problemsCompleted || 0;
+      const durationSeconds = Math.max(
+        0,
+        Math.floor((completedAt.getTime() - new Date(session.startedAt).getTime()) / 1000),
+      );
+      const attempted = problemsAttempted ?? ((assignment?.extractedProblems as any[])?.length || 0);
+      const completed = problemsCompleted ?? 0;
       const quality =
         attempted > 0 ? Math.min(1.0, completed / attempted) : Math.min(1.0, messages.length / 10);
       const completionQuality = String(quality);
 
-      // IX04: the learner's tenant comes from the verified learner row of the
-      // stored session — never from the request body.
-      const [hwCompleteTenant] = await db
-        .select({ tenantId: learners.tenantId })
-        .from(learners)
-        .where(eq(learners.id, session.learnerId));
       const tutorSlug =
         tutorSlugForTutorSku(session.tutorSku) ??
         tutorSlugForTutorSku(resolveHomeworkTutorSku(assignment?.detectedSubject, assignment?.subject));
 
-      // IX04: the completion writes and the completion-only LMS activity
-      // event (`homework.session.completed`, audience integration-svc) commit
-      // in ONE transaction — both or neither. The event carries ids only
-      // (session, tenant, learner, homework assignment, tutor slug) and NO
-      // score, count, subject or problem text; the self-reported counts above
-      // stay on the session row. A replayed completion conflicts on the
-      // event's idempotency key and adds no second row. integration-svc
-      // decides whether the session belongs to an LMS assignment; work done
-      // outside one matches nothing and posts nothing.
       let lmsEvent: Awaited<ReturnType<typeof emitHomeworkCompletedLmsEvent>>;
       try {
         lmsEvent = await db.transaction(async (tx: any) => {
@@ -2301,26 +3176,20 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         logger.error("Homework usage completion failed (non-blocking)", { err: String(err) });
       }
 
-      // E3b: the homework session has ENDED (committed above) — complete its
-      // problem session so problem-session-svc's completion hook can turn
-      // scratchpad / frustration / eraser evidence into recommendation
-      // signals. Service-authenticated, idempotent, flag-gated, bounded and
-      // best-effort: it never fails the homework completion.
       if (hwCompleteTenant?.tenantId) {
         const ledger = await completeHomeworkProblemSession({
           tenantId: hwCompleteTenant.tenantId,
           learnerId: session.learnerId,
           homeworkSessionId: session.id,
+          problemSessionId: persistedProblemSessionId,
         });
         if (ledger === "failed" || ledger === "not_found") {
           logger.warn("homework problem session not completed", { sessionId, outcome: ledger });
         }
       }
 
-      // HW-04: no mastery writeback — see the note where writeMasteryUpdate
-      // used to live. The session row and audit event carry the
-      // participation record.
-
+      // HW-04: no mastery writeback — homework session completion is
+      // participation evidence only, never canonical mastery.
       await emitTutorAudit({
         db,
         request,
@@ -2384,8 +3253,12 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
             id: a.id,
             subject: a.subject,
             status: a.status,
+            homeworkMode: a.homeworkMode,
             detectedSubject: a.detectedSubject,
+            version: a.currentVersion ?? 1,
+            artifactId: a.artifactId ?? null,
             problemCount: (a.extractedProblems as any[])?.length || 0,
+            adaptedCount: (a.adaptedProblems as any[])?.length || 0,
             createdAt: a.createdAt,
           })),
         });

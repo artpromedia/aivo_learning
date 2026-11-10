@@ -110,6 +110,16 @@ export class DrizzleProblemSessionStore implements ProblemSessionStore {
   constructor(private readonly db: Database) {}
 
   async createSession(input: CreateProblemSessionInput): Promise<ProblemSessionRecord> {
+    if (input.sourceSessionId) {
+      const existing = await this.findBySourceSession({
+        learnerId: input.learnerId,
+        source: input.source,
+        sourceSessionId: input.sourceSessionId,
+      });
+      if (existing && existing.tenantId === input.tenantId) {
+        return existing;
+      }
+    }
     const [row] = await this.db
       .insert(problemSessions)
       .values({
@@ -130,6 +140,26 @@ export class DrizzleProblemSessionStore implements ProblemSessionStore {
 
   async getSession(id: string): Promise<ProblemSessionRecord | undefined> {
     const [row] = await this.db.select().from(problemSessions).where(eq(problemSessions.id, id));
+    return row ? toSessionRecord(row) : undefined;
+  }
+
+  async findBySourceSession(input: {
+    learnerId: string;
+    source: ProblemSessionRecord["source"];
+    sourceSessionId: string;
+  }): Promise<ProblemSessionRecord | undefined> {
+    const [row] = await this.db
+      .select()
+      .from(problemSessions)
+      .where(
+        and(
+          eq(problemSessions.learnerId, input.learnerId),
+          eq(problemSessions.source, input.source),
+          eq(problemSessions.sourceSessionId, input.sourceSessionId),
+        ),
+      )
+      .orderBy(desc(problemSessions.startedAt))
+      .limit(1);
     return row ? toSessionRecord(row) : undefined;
   }
 

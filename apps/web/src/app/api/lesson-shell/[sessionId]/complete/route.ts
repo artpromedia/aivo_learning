@@ -116,18 +116,28 @@ export async function POST(_req: Request, { params }: { params: Promise<{ sessio
       //    transaction above.
 
       // 2. Mastery evidence → web-local brain store (existing writer seam).
+      // HW14 / T04: homework mode and practice_only completions are scaffolded
+      // practice on external tasks — never mutate brain_states.masteryLevels or
+      // emit MASTERY_UPDATED into IEP goal sync.
       let fold: Awaited<ReturnType<typeof foldShellMasteryIntoBrain>> = null;
-      try {
-        fold = await foldShellMasteryIntoBrain(db, {
-          tenantId: row.tenantId,
-          learnerId: row.learnerId,
-          subject: row.subject,
-          skillCode: shellData.lesson.skillCode,
-          sessionId,
-          state,
-        });
-      } catch {
-        /* mastery fold is non-fatal — the summary is still the durable evidence */
+      const evidenceAuthority = (shellData.lesson as { evidenceAuthority?: string }).evidenceAuthority;
+      const isPracticeOnlyCompletion =
+        mode === "homework" ||
+        evidenceAuthority === "practice_only" ||
+        evidenceAuthority === "participation_only";
+      if (!isPracticeOnlyCompletion) {
+        try {
+          fold = await foldShellMasteryIntoBrain(db, {
+            tenantId: row.tenantId,
+            learnerId: row.learnerId,
+            subject: row.subject,
+            skillCode: shellData.lesson.skillCode,
+            sessionId,
+            state,
+          });
+        } catch {
+          /* mastery fold is non-fatal — the summary is still the durable evidence */
+        }
       }
 
       // 3. One-payload session summary for every adult dashboard (write once).

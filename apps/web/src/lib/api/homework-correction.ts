@@ -18,10 +18,22 @@ export type HomeworkCorrectionErrorCode =
   | "not_found"
   | "unavailable";
 
+export interface HomeworkQuestionCorrectionInput {
+  questionIndex?: number | undefined;
+  index?: number | undefined;
+  text?: string | undefined;
+  promptText?: string | undefined;
+  choices?: string[] | undefined;
+  visualSupports?: string[] | undefined;
+}
+
 export interface HomeworkCorrectionInput {
   learnerId: string;
   expectedVersion: number;
-  subject: string;
+  subject?: string | undefined;
+  questionIndex?: number | undefined;
+  questionEdits?: HomeworkQuestionCorrectionInput[] | undefined;
+  questionCorrections?: HomeworkQuestionCorrectionInput[] | undefined;
 }
 
 const unavailable = <T>(): Promise<Result<T>> => Promise.resolve({
@@ -115,12 +127,35 @@ export async function correctHomeworkAssignment(
   input: HomeworkCorrectionInput,
   idempotencyKey: string,
 ): Promise<Result<HomeworkCorrection>> {
+  const rawEdits = input.questionEdits ?? input.questionCorrections;
+  const normalizedEdits = Array.isArray(rawEdits)
+    ? rawEdits
+        .map((e) => {
+          const idx = typeof e.questionIndex === "number" ? e.questionIndex : typeof e.index === "number" ? e.index : -1;
+          const text = typeof e.text === "string" ? e.text : typeof e.promptText === "string" ? e.promptText : undefined;
+          if (idx < 0) return null;
+          return {
+            questionIndex: idx,
+            ...(text !== undefined ? { text } : {}),
+            ...(Array.isArray(e.choices) ? { choices: e.choices } : {}),
+            ...(Array.isArray(e.visualSupports) ? { visualSupports: e.visualSupports } : {}),
+          };
+        })
+        .filter((e): e is NonNullable<typeof e> => e !== null)
+    : undefined;
+  const wireBody: Record<string, unknown> = {
+    learnerId: input.learnerId,
+    expectedVersion: input.expectedVersion,
+    ...(input.subject !== undefined ? { subject: input.subject } : {}),
+    ...(input.questionIndex !== undefined ? { questionIndex: input.questionIndex } : {}),
+    ...(normalizedEdits !== undefined ? { questionEdits: normalizedEdits, questionCorrections: rawEdits } : {}),
+  };
   const response = await viaServiceWrite<unknown, unknown>(
     "tutor",
     `/api/tutors/homework/${encodeURIComponent(assignmentId)}/correction`,
     {
       method: "POST",
-      body: input,
+      body: wireBody,
       headers: { "Idempotency-Key": idempotencyKey },
     },
     (wire) => wire,

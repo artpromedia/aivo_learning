@@ -97,6 +97,11 @@ export interface AppendSnapshotInput {
 export interface ProblemSessionStore {
   createSession(input: CreateProblemSessionInput): Promise<ProblemSessionRecord>;
   getSession(id: string): Promise<ProblemSessionRecord | undefined>;
+  findBySourceSession(input: {
+    learnerId: string;
+    source: ProblemSessionRecord["source"];
+    sourceSessionId: string;
+  }): Promise<ProblemSessionRecord | undefined>;
   completeSession(id: string): Promise<ProblemSessionRecord | undefined>;
   appendEvent(input: AppendEventInput): Promise<ProblemSessionEventRecord>;
   appendAttempt(input: AppendAttemptInput): Promise<ProblemSessionAttemptRecord>;
@@ -129,6 +134,16 @@ export class InMemoryProblemSessionStore implements ProblemSessionStore {
   }
 
   async createSession(input: CreateProblemSessionInput): Promise<ProblemSessionRecord> {
+    if (input.sourceSessionId) {
+      const existing = await this.findBySourceSession({
+        learnerId: input.learnerId,
+        source: input.source,
+        sourceSessionId: input.sourceSessionId,
+      });
+      if (existing && existing.tenantId === input.tenantId) {
+        return existing;
+      }
+    }
     const now = new Date().toISOString();
     const record: ProblemSessionRecord = {
       id: randomUUID(),
@@ -155,6 +170,22 @@ export class InMemoryProblemSessionStore implements ProblemSessionStore {
 
   async getSession(id: string): Promise<ProblemSessionRecord | undefined> {
     return this.sessions.get(id);
+  }
+
+  async findBySourceSession(input: {
+    learnerId: string;
+    source: ProblemSessionRecord["source"];
+    sourceSessionId: string;
+  }): Promise<ProblemSessionRecord | undefined> {
+    const matches = Array.from(this.sessions.values())
+      .filter(
+        (session) =>
+          session.learnerId === input.learnerId &&
+          session.source === input.source &&
+          session.sourceSessionId === input.sourceSessionId,
+      )
+      .sort((a, b) => b.startedAt.localeCompare(a.startedAt));
+    return matches[0];
   }
 
   async completeSession(id: string): Promise<ProblemSessionRecord | undefined> {

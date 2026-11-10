@@ -1379,7 +1379,18 @@ export interface EngagementState {
 }
 
 // ---------- learner experience: homework / quests / shop / breaks / xp ----------
-export interface HomeworkAssignment { id: ID; subject: string; status: string; problemCount: number; adaptedCount?: number; detectedSubject?: string; createdAt: ISODate }
+export interface HomeworkAssignment {
+  id: ID;
+  subject: string;
+  status: string;
+  problemCount: number;
+  adaptedCount?: number;
+  detectedSubject?: string | null;
+  version?: number;
+  artifactId?: string | null;
+  homeworkMode?: string;
+  createdAt: ISODate;
+}
 /**
  * One problem stored on a tutor-svc homework assignment. Adapted problems come
  * from ai-svc /api/ai/homework/adapt ({ problem_number, original, adapted,
@@ -1397,17 +1408,95 @@ export interface HomeworkProblem {
   scaffolding?: string;
   accommodation_notes?: string;
   visual_supports?: string[];
+  diagram_description?: string;
   choices?: string[];
   extracted_choices?: string[];
+  confidence?: number | null;
+  needs_confirmation?: boolean;
+  corrected?: boolean;
   parent_guide?: string;
+}
+export type HomeworkStudioPhase = "model" | "guided" | "attempt";
+export interface HomeworkQuestionDraft {
+  answerText?: string;
+  workNotes?: string;
+  selectedChoice?: string | null;
+  selectedChoiceIndex?: number | null;
+  selectedIndex?: number | null;
+  studioPhase?: HomeworkStudioPhase;
+  representationNotes?: string;
+  updatedAt?: string;
+  clientRevision?: number;
+}
+export interface HomeworkSessionRuntimeState {
+  currentProblemNumber?: string | number | null;
+  drafts?: Record<string, HomeworkQuestionDraft>;
+  studioPhases?: Record<string, HomeworkStudioPhase>;
+  lastSavedRevision?: number;
+  lastSavedAt?: string;
+  lastClientEventId?: string;
+}
+export interface HomeworkNormalizedQuestion {
+  index: number;
+  number: number;
+  text: string;
+  choices: string[];
+  visualSupports: string[];
+  confidence: number | null;
+  needsConfirmation: boolean;
+  corrected: boolean;
+}
+export interface HomeworkRecognizedQuestion {
+  index: number;
+  number: number;
+  questionNumber: number;
+  questionId?: string;
+  text: string;
+  promptText: string;
+  choices: string[];
+  visualSupports: string[];
+  confidence: number | null;
+  needsConfirmation: boolean;
+  corrected: boolean;
+  editedByLearner?: boolean;
+}
+export interface HomeworkRecognitionResponse {
+  assignmentId: ID;
+  version: number;
+  currentVersion?: number;
+  status?: string;
+  pages?: unknown[];
+  questions?: HomeworkProblem[];
+  normalizedQuestions?: HomeworkNormalizedQuestion[];
+  recognition?: { pages?: unknown[]; questions?: unknown[] };
+  selectedProblem?: { questionIndex?: number; problemNumber?: number; text?: string } | null;
+  subject: string;
+  tutorSlug?: string | null;
+  artifactId?: string | null;
+  hasArtifactPreview?: boolean;
+  provenance?: Record<string, unknown>;
+}
+export interface HomeworkArtifactPreview {
+  assignmentId: ID;
+  artifactId: string;
+  mimeType: string;
+  byteSize: number | null;
+  contentBase64: string | null;
 }
 /** POST /api/tutors/homework/session/start → the guided homework working session. */
 export interface HomeworkSessionStart {
   sessionId: ID;
   assignmentId: ID;
+  assignmentVersion?: number;
+  artifactId?: string | null;
+  resumed?: boolean;
   tutorSku: string;
   subject: string;
+  detectedSubject?: string | null;
+  extractedProblems?: HomeworkProblem[];
   adaptedProblems: HomeworkProblem[];
+  messages?: HomeworkChatMessage[];
+  runtimeState?: HomeworkSessionRuntimeState;
 }
 export interface HomeworkChatMessage {
   role: "user" | "assistant";
@@ -1418,6 +1507,9 @@ export interface HomeworkChatMessage {
   policyOutcome?: "pass" | "deny" | "unavailable" | "not_applicable";
   /** 1-based question position this assistant reply answers in the workspace. */
   problemNumber?: number;
+  questionNumber?: number;
+  /** Studio phase active when the turn occurred. */
+  studioPhase?: HomeworkStudioPhase;
   /** BX07: the server's answer-withholding check rewrote or blocked an answer request. */
   answerWithheld?: true;
   /** BX07: the help-ladder rung the server wrote this reply for. */

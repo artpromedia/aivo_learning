@@ -7,11 +7,18 @@ import { Icon } from "@mobile/icons";
 import { MobileField, MobileHeader, MobileThemeProvider } from "@mobile/components/mobile-foundation";
 import { api } from "@mobile/shared";
 import type { HomeworkAssignment, LearnerEngagement, LessonRun } from "@mobile/shared";
+import type { HomeworkRecognizedQuestion } from "@/lib/contracts/types";
 import { getTutorShell } from "@aivo/lesson-shell/client";
 import type { TutorKey } from "@aivo/billing-entitlements";
 import { confirmHomeworkIntake, lessonShellHomeworkIntake, rejectHomeworkIntake, type HomeworkIntakeResult } from "@/lib/api/lesson-shell";
 import { correctHomeworkAssignment, type HomeworkCorrection } from "@/lib/api/homework-correction";
 import { homeworkCapturePresentation, isOpenHomework } from "@/components/home/contract";
+import {
+  DETECTED_SUBJECT_TO_TUTOR_ALL,
+  HOMEWORK_DOMAIN_CATALOG,
+  normalizeRecognitionQuestions,
+  resolveHomeworkStudioDomain,
+} from "@/components/learner/homework/homeworkStudioModel";
 import { useLearnerPresentationResolution } from "@mobile/presentationResolution";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { navIntent } from "@mobile/routeParity";
@@ -25,36 +32,12 @@ import { HomeworkPhaseBar, useHomeworkMsg } from "@mobile/components/homeworkJou
 
 const CLOUD = require("@assets/cloud-coach.png");
 
-/**
- * Homework capture + review journey · the W3 intake (Aivo redesign
- * docs/design-implementation/specs/w3-spec.md phases 1–3), mirroring
- * apps/web/src/components/learner/HomeworkIntakeClient.tsx +
- * homework-capture/screens.tsx over the REAL pipelines:
- *
- * · Photo / gallery (expo-image-picker, base64) → tutor-svc OCR/adapt
- *   (api.uploadHomework) → the counts-only reading check (§5.7, over what
- *   the wire really returns) → the assignment workspace (homework-session).
- * · Typed / subject chip → the REAL local intake (lessonShellHomeworkIntake)
- *   → the subject tutor's shell in homework mode (the same stage RouteIntent
- *   a /learner/stage/<tutorId>?mode=homework deep link produces, ADR 0021).
- * · Support-profile deltas (§10: short title, hidden subtitles, Non-Verbal's
- *   capture-lanes-only trim) come from the SHARED contract resolver
- *   (homeworkCapturePresentation), never per-screen hand-coding.
- *
- * Intentional differences from the web intake, mirrored honestly:
- * · No PDF option · no document-picker module ships in this app, and a dead
- *   option card is worse than a missing one. Photo/gallery/typed are the
- *   REAL capture lanes.
- * · No voice option · web renders voice ONLY where SpeechRecognition really
- *   exists; no speech-recognition seam exists on this app, so it composes
- *   out by the same rule (expo-speech is TTS, not recognition).
- * · A refused camera/photo permission surfaces the OS's real answer as an
- *   inline message + the other capture lanes (web can't even ask · its OS
- *   picker owns the whole interaction).
- * · No offline held-file screen: this screen has no durable offline path
- *   today, so a failed upload says so and keeps the page for a real retry -
- *   it never promises an auto-resend that doesn't exist.
- */
+function nextRequestKey(prefix: string): string {
+  return typeof crypto !== "undefined" && "randomUUID" in crypto
+    ? `${prefix}-${crypto.randomUUID()}`
+    : `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+
 type Screen =
   | { kind: "capture" }
   | { kind: "processing" }
@@ -67,18 +50,9 @@ type Screen =
 const SERVICE_ABSENT = new Set(["SERVICE_UNCONFIGURED", "SERVICE_UNREACHABLE", "TUTOR_SERVICE_UNCONFIGURED"]);
 
 /**
- * tutor-svc's own gate map (SUBJECT_TO_SKU in routes/homework.ts) · the
- * subjects the OCR pipeline can detect and the tutor each routes to. Mirrors
- * web's DETECTED_SUBJECT_TO_TUTOR so the review chip and the upgrade request
- * name the same tutor the server will use.
+ * Canonical 16-domain / 14-tutor gate map shared with web (MHW-01).
  */
-const DETECTED_SUBJECT_TO_TUTOR: Record<string, TutorKey> = {
-  MATH: "nova",
-  ELA: "sage",
-  SCIENCE: "spark",
-  HISTORY: "chrono",
-  CODING: "pixel",
-};
+const DETECTED_SUBJECT_TO_TUTOR: Record<string, TutorKey> = DETECTED_SUBJECT_TO_TUTOR_ALL;
 
 const DETECTED_SUBJECT_LABEL_KEY: Record<string, string> = {
   MATH: "subjectLabelMath",
@@ -88,20 +62,26 @@ const DETECTED_SUBJECT_LABEL_KEY: Record<string, string> = {
   CODING: "subjectLabelCoding",
 };
 
-/** The existing REAL local intake's subject chips (chip pick → subject tutor). */
-const SUBJECT_CHIPS = [
-  { key: "math", icon: "stages", labelKey: "subjectMath" },
-  { key: "reading", icon: "resources", labelKey: "subjectReading" },
-  { key: "science", icon: "brain", labelKey: "subjectScience" },
-  { key: "other", icon: "tutor", labelKey: "subjectOther" },
-] as const;
+const LEGACY_CHIP_LABEL_KEY: Record<string, string> = {
+  math: "subjectMath",
+  reading: "subjectReading",
+  science: "subjectScience",
+};
+
+/** Canonical 16 homework intake domain chips across all 14 AIVO tutors (MHW-01). */
+const SUBJECT_CHIPS = HOMEWORK_DOMAIN_CATALOG.map((spec) => ({
+  key: spec.domainKey,
+  icon: spec.mobileIcon,
+  fallbackLabel: spec.label,
+  legacyLabelKey: LEGACY_CHIP_LABEL_KEY[spec.domainKey],
+}));
 
 const homeworkHeadingSize = (size: number): 18 | 22 => size >= 23 ? 22 : 18;
 const homeworkActionSize = (size: number): 16 | 18 => size >= 17 ? 18 : 16;
 
 export function Homework({ tablet }: { tablet?: boolean }) {
   const { navigate, setScreen: setAppScreen } = useApp();
-  const { t } = useHomeworkMsg("learner.lesson.homework");
+  const { t, msg } = useHomeworkMsg("learner.lesson.homework");
   const tm = useTranslations("mobile.pages.homework");
   const tFull = useTranslations();
   const { locale } = useLocale();
@@ -112,18 +92,12 @@ export function Homework({ tablet }: { tablet?: boolean }) {
   // while the profile is loading/failed the capture uses the cached envelope's
   // profile, else the SUPPORTED composition · the safer-not-less-supported
   // default the server DTO also uses. Never the retired standard fallback.
-  // (homeworkCapturePresentation itself has no safe_unknown branch yet.)
   const learner = useData(() => api.getLearner(learnerId), [learnerId], undefined as never);
   const resolution = useLearnerPresentationResolution(learnerId, learner);
   const pres = homeworkCapturePresentation(resolution.profile ?? "supported");
 
   const past = useData<HomeworkAssignment[]>(() => api.listHomework(learnerId), [learnerId], []);
-  // Web parity (/parent/learners/[learnerId]/homework): the homework surface
-  // also reads recent lesson runs so guardians see the lessons tied to
-  // homework (reviewed divergence in the strict parity checker).
   const runs = useData<LessonRun[]>(() => api.listLessonRuns(learnerId), [learnerId], []);
-  // Real star balance from family-svc engagement · only rendered once it
-  // loads, never a made-up number.
   const eng = useData<LearnerEngagement | undefined>(() => api.getLearnerEngagement(learnerId), [learnerId], undefined as never);
 
   const [screen, setScreen] = React.useState<Screen>({ kind: "capture" });
@@ -131,24 +105,66 @@ export function Homework({ tablet }: { tablet?: boolean }) {
   const [text, setText] = React.useState("");
   const [detecting, setDetecting] = React.useState(false);
   const [detected, setDetected] = React.useState<HomeworkIntakeResult | null>(null);
+  const [confirmingDetected, setConfirmingDetected] = React.useState(false);
   const [correcting, setCorrecting] = React.useState(false);
   const [confirmingUpload, setConfirmingUpload] = React.useState(false);
   const [correctionUnavailable, setCorrectionUnavailable] = React.useState(false);
   const [supportedSubjects, setSupportedSubjects] = React.useState<string[] | null>(null);
-  /** The last picked page, retained in memory for an honest retry. */
-  const heldRef = React.useRef<{ base64: string; mimeType: string } | null>(null);
+  const [recognizedQuestions, setRecognizedQuestions] = React.useState<HomeworkRecognizedQuestion[]>([]);
+  /** The last picked page, retained in memory with its stable idempotencyKey for an honest retry. */
+  const heldRef = React.useRef<{ base64: string; mimeType: string; idempotencyKey: string } | null>(null);
   const busyRef = React.useRef(false);
+  const confirmingDetectedRef = React.useRef(false);
   const correctionBusyRef = React.useRef(false);
   const confirmUploadBusyRef = React.useRef(false);
-  const correctionKeyRef = React.useRef<{ assignmentId: string; subject: string; version: number; key: string } | null>(null);
+  const correctionKeyRef = React.useRef<{ assignmentId: string; signature: string; version: number; key: string } | null>(null);
   const textRef = React.useRef<TextInput>(null);
+
+  const chipLabel = React.useCallback(
+    (domainKey: string, fallback: string, legacyKey?: string): string => {
+      if (legacyKey) return t(legacyKey);
+      const k = `domain.${domainKey}`;
+      const translated = t(k);
+      return translated === k ? fallback : translated;
+    },
+    [t],
+  );
+
+  /* ---------------- unmetered OCR recognition preview (HWI-03 / MHW-07) ---------------- */
+  const reviewAssignmentId = screen.kind === "review" ? screen.assignment.id : null;
+  React.useEffect(() => {
+    if (!reviewAssignmentId) {
+      setRecognizedQuestions([]);
+      return;
+    }
+    if (!("getHomeworkRecognition" in api) || typeof api.getHomeworkRecognition !== "function") {
+      return;
+    }
+    let alive = true;
+    void api.getHomeworkRecognition(reviewAssignmentId)
+      .then((res) => {
+        if (!alive || res.status !== "success" || !res.data) return;
+        const normalized = normalizeRecognitionQuestions(res.data);
+        if (normalized.length > 0) {
+          setRecognizedQuestions(normalized);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [reviewAssignmentId]);
 
   /* ---------------- photo / gallery → tutor-svc OCR ---------------- */
 
   /** One real upload attempt → the screen it truthfully lands on. */
   const upload = React.useCallback(
-    async (held: { base64: string; mimeType: string }): Promise<Screen> => {
-      const res = await api.uploadHomework(learnerId, { imageBase64: held.base64, mimeType: held.mimeType });
+    async (held: { base64: string; mimeType: string; idempotencyKey: string }): Promise<Screen> => {
+      const res = await api.uploadHomework(
+        learnerId,
+        { imageBase64: held.base64, mimeType: held.mimeType },
+        { idempotencyKey: held.idempotencyKey },
+      );
       if (res.status === "success") {
         const assignment = res.data;
         if (!assignment?.id || assignment.status === "FAILED" || (assignment.problemCount ?? 0) === 0) {
@@ -163,7 +179,6 @@ export function Homework({ tablet }: { tablet?: boolean }) {
         return { kind: "subLock", detectedSubject: details.detectedSubject ?? null };
       }
       if (SERVICE_ABSENT.has(code)) return { kind: "unavailable" };
-      // tutor-svc's own 502 is "OCR processing failed" · a reading failure.
       if (code === "SVC_502") return { kind: "ocrError" };
       return { kind: "capture" };
     },
@@ -171,9 +186,13 @@ export function Homework({ tablet }: { tablet?: boolean }) {
   );
 
   const sendImage = React.useCallback(
-    async (base64?: string, mimeType?: string) => {
+    async (base64?: string, mimeType?: string, existingKey?: string) => {
       if (!base64 || busyRef.current) return;
-      const held = { base64, mimeType: mimeType ?? "image/jpeg" };
+      const held = {
+        base64,
+        mimeType: mimeType ?? "image/jpeg",
+        idempotencyKey: existingKey ?? nextRequestKey("hw-upload"),
+      };
       heldRef.current = held;
       setInlineError(null);
       busyRef.current = true;
@@ -188,8 +207,6 @@ export function Homework({ tablet }: { tablet?: boolean }) {
 
   const takePhoto = async () => {
     const perm = await ImagePicker.requestCameraPermissionsAsync();
-    // 16a equivalent: the OS's real refusal, surfaced inline with the other
-    // capture lanes still live · never a dead end.
     if (!perm.granted) { setInlineError(tm("cameraAccess")); return; }
     const res = await ImagePicker.launchCameraAsync({ base64: true, quality: 0.6 });
     if (!res.canceled) await sendImage(res.assets[0]?.base64 ?? undefined, res.assets[0]?.mimeType ?? undefined);
@@ -221,10 +238,14 @@ export function Homework({ tablet }: { tablet?: boolean }) {
     }
   };
 
-  const correctSubject = async (subject: string) => {
+  const applyUploadCorrection = async (patch: {
+    subject?: string;
+    questionCorrections?: Array<{ index: number; promptText: string }>;
+  }) => {
     if (screen.kind !== "review" || correctionBusyRef.current) return;
     const assignment = screen.assignment;
     const version = typeof assignment.version === "number" ? assignment.version : 0;
+    const signature = JSON.stringify(patch);
     correctionBusyRef.current = true;
     setCorrecting(true);
     setInlineError(null);
@@ -234,23 +255,26 @@ export function Homework({ tablet }: { tablet?: boolean }) {
     if (
       !request ||
       request.assignmentId !== assignment.id ||
-      request.subject !== subject ||
+      request.signature !== signature ||
       request.version !== version
     ) {
       request = {
         assignmentId: assignment.id,
-        subject,
+        signature,
         version,
-        key: typeof crypto !== "undefined" && "randomUUID" in crypto
-          ? crypto.randomUUID()
-          : `homework-correction-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+        key: nextRequestKey("homework-correction"),
       };
       correctionKeyRef.current = request;
     }
     try {
       const result = await correctHomeworkAssignment(
         assignment.id,
-        { learnerId, expectedVersion: version, subject },
+        {
+          learnerId,
+          expectedVersion: version,
+          ...(patch.subject ? { subject: patch.subject } : {}),
+          ...(patch.questionCorrections ? { questionCorrections: patch.questionCorrections } : {}),
+        },
         request.key,
       );
       if (result.status === "success") {
@@ -260,6 +284,17 @@ export function Homework({ tablet }: { tablet?: boolean }) {
           return;
         }
         correctionKeyRef.current = null;
+        const normalizedUpdated = normalizeRecognitionQuestions(corrected);
+        if (normalizedUpdated.length > 0) {
+          setRecognizedQuestions(normalizedUpdated);
+        } else if (patch.questionCorrections?.length) {
+          setRecognizedQuestions((prev) =>
+            prev.map((q) => {
+              const edit = patch.questionCorrections?.find((c) => c.index === q.index);
+              return edit ? { ...q, text: edit.promptText, promptText: edit.promptText, corrected: true, editedByLearner: true } : q;
+            }),
+          );
+        }
         setScreen((current) => current.kind === "review" && current.assignment.id === assignment.id
           ? {
               kind: "review",
@@ -324,8 +359,18 @@ export function Homework({ tablet }: { tablet?: boolean }) {
     }
   };
 
+  const correctSubject = async (subject: string) => {
+    await applyUploadCorrection({ subject });
+  };
+
+  const correctQuestionWording = async (index: number, promptText: string) => {
+    const trimmed = promptText.trim();
+    if (!trimmed) return;
+    await applyUploadCorrection({ questionCorrections: [{ index, promptText: trimmed }] });
+  };
+
   const confirmUploadReview = async (assignment: HomeworkAssignment & { correction?: HomeworkCorrection }) => {
-    if (confirmUploadBusyRef.current) return;
+    if (confirmUploadBusyRef.current || correctionBusyRef.current) return;
     confirmUploadBusyRef.current = true;
     setConfirmingUpload(true);
     let navigated = false;
@@ -336,6 +381,8 @@ export function Homework({ tablet }: { tablet?: boolean }) {
         return;
       }
       const correction = assignment.correction;
+      // Only route directly to TutorStage when subject changed away from uploaded worksheet workspace;
+      // if question wording was corrected without a missing intakeId, confirm intakeId before staging.
       const confirmed = await confirmHomeworkIntake(correction.intakeId);
       if (confirmed.status !== "success" || confirmed.data?.status !== "confirmed") {
         setInlineError(errorText(confirmed.error, t("uploadError")));
@@ -381,34 +428,44 @@ export function Homework({ tablet }: { tablet?: boolean }) {
   };
 
   const startShell = async () => {
-    if (!detected) return;
-    // D05: the detected objective binds only after the learner confirms —
-    // confirm the persisted intake, then carry intakeId in the RouteIntent so
-    // the stage's prepare resolves entrySource=homework_upload.
-    let intakeId = "";
-    if (detected.intakeId) {
+    if (!detected || confirmingDetectedRef.current) return;
+    // MHW-02 / D05: NEVER navigate to a bare /learner/stage/<tutor>?mode=homework
+    // URL without a confirmed intakeId —TutorStage rejects missing intakeId with 400.
+    if (!detected.intakeId) {
+      setInlineError(errorText(null, t("uploadError")));
+      return;
+    }
+    confirmingDetectedRef.current = true;
+    setConfirmingDetected(true);
+    let navigated = false;
+    try {
       const confirmed = await confirmHomeworkIntake(detected.intakeId);
       if (confirmed.status !== "success" || confirmed.data?.status !== "confirmed") {
         setInlineError(errorText(confirmed.error, t("uploadError")));
         return;
       }
-      intakeId = detected.intakeId;
+      const intakeId = detected.intakeId;
+      navigate("stage", {
+        intent: navIntent({
+          canonicalPath: `/learner/stage/${detected.tutorSlug}?mode=homework&intakeId=${encodeURIComponent(intakeId)}`,
+          role: "learner",
+          screen: "stage",
+          params: { tutorId: detected.tutorSlug, intakeId },
+          query: { mode: "homework", intakeId },
+          mode: "homework",
+          parentDestination: "homework",
+        }),
+        stageTutor: detected.tutorSlug,
+      });
+      navigated = true;
+    } catch {
+      setInlineError(errorText(null, t("uploadError")));
+    } finally {
+      if (!navigated) {
+        confirmingDetectedRef.current = false;
+        setConfirmingDetected(false);
+      }
     }
-    // The SAME RouteIntent a /learner/stage/<tutorId>?mode=homework deep link
-    // produces (ADR 0021) · TutorStage consumes intent.mode and prepares its
-    // own durable shell session (ADR 0004); nothing is opened here.
-    navigate("stage", {
-      intent: navIntent({
-        canonicalPath: `/learner/stage/${detected.tutorSlug}?mode=homework${intakeId ? `&intakeId=${intakeId}` : ""}`,
-        role: "learner",
-        screen: "stage",
-        params: { tutorId: detected.tutorSlug, ...(intakeId ? { intakeId } : {}) },
-        query: intakeId ? { mode: "homework", intakeId } : { mode: "homework" },
-        mode: "homework",
-        parentDestination: "homework",
-      }),
-      stageTutor: detected.tutorSlug,
-    });
   };
 
   const goCapture = () => {
@@ -423,8 +480,6 @@ export function Homework({ tablet }: { tablet?: boolean }) {
   };
 
   const openWorkspace = (assignmentId: string) => {
-    // Open the assignment-SPECIFIC workspace with the same intent a
-    // /learner/homework/<id> deep link produces.
     navigate("homework-session", {
       intent: navIntent({
         canonicalPath: `/learner/homework/${assignmentId}`,
@@ -458,8 +513,12 @@ export function Homework({ tablet }: { tablet?: boolean }) {
   const phase = screen.kind === "review" || screen.kind === "ocrError" ? "review" : "capture";
 
   const subjectLabel = (detectedSubject: string | null | undefined): string => {
-    const key = detectedSubject ? DETECTED_SUBJECT_LABEL_KEY[detectedSubject.toUpperCase()] : undefined;
-    return key ? t(key) : t("subjectLabelOther");
+    if (!detectedSubject) return t("subjectLabelOther");
+    const upper = detectedSubject.trim().toUpperCase();
+    const key = DETECTED_SUBJECT_LABEL_KEY[upper];
+    if (key) return t(key);
+    const resolved = resolveHomeworkStudioDomain({ detectedSubject, subject: detectedSubject });
+    return chipLabel(resolved.domainKey, resolved.label, LEGACY_CHIP_LABEL_KEY[resolved.domainKey]);
   };
 
   return (
@@ -497,6 +556,7 @@ export function Homework({ tablet }: { tablet?: boolean }) {
         {screen.kind === "review" ? (
           <ReviewCheck
             assignment={screen.assignment}
+            recognizedQuestions={recognizedQuestions}
             showTypedPath={pres.showTypedPath}
             detecting={detecting || correcting}
             errorText={inlineError}
@@ -505,10 +565,12 @@ export function Homework({ tablet }: { tablet?: boolean }) {
             supportedSubjects={supportedSubjects}
             vars={pres.vars}
             subjectLabel={subjectLabel}
+            chipLabel={chipLabel}
             onConfirm={() => void confirmUploadReview(screen.assignment)}
             onRetake={() => void takePhoto()}
             onTypeInstead={startTypedNewTask}
             onPickSubject={(subject) => void correctSubject(subject)}
+            onSaveQuestion={(index, promptText) => void correctQuestionWording(index, promptText)}
           />
         ) : null}
 
@@ -536,9 +598,8 @@ export function Homework({ tablet }: { tablet?: boolean }) {
             {heldRef.current ? (
               <Pressable
                 onPress={() => {
-                  // Honest re-probe: the retry IS the real upload again.
                   const held = heldRef.current;
-                  if (held) void sendImage(held.base64, held.mimeType);
+                  if (held) void sendImage(held.base64, held.mimeType, held.idempotencyKey);
                 }}
                 accessibilityRole="button"
                 style={[s.primary, { alignSelf: "stretch" }]}
@@ -566,12 +627,11 @@ export function Homework({ tablet }: { tablet?: boolean }) {
 
         {screen.kind === "capture" ? (
           <>
-            {/* §5.16 resume · REAL in-flight assignments continue first. The
-                list read degrades to [] when tutor-svc is absent, so this
-                section simply isn't there rather than promising work that
-                can't be reopened. */}
+            {/* §5.16 resume · REAL in-flight assignments continue first; failed listHomework surfaces retry (HWI-06). */}
             <ContinueAssignments
               assignments={past.data ?? []}
+              error={past.status === "error" || Boolean(past.error)}
+              onRetry={past.reload}
               ctaHeight={pres.vars.ctaHeight}
               onOpen={openWorkspace}
             />
@@ -619,17 +679,18 @@ export function Homework({ tablet }: { tablet?: boolean }) {
             </View>
 
             <Text style={s.orPick}>{t("orPickSubject")}</Text>
-            <View style={s.chipsGrid} accessibilityLabel={t("intakePrompt")}>
+            <View style={s.chipsGrid} accessibilityLabel={t("intakePrompt")} testID="homework-subject-chips">
               {SUBJECT_CHIPS.map((chip) => (
                 <Pressable
                   key={chip.key}
                   onPress={() => void detect(chip.key)}
                   disabled={detecting}
                   accessibilityRole="button"
+                  testID={`homework-chip-${chip.key}`}
                   style={[s.subjectChip, detecting && s.dim]}
                 >
                   <Icon name={chip.icon} size={20} color={C.teal} />
-                  <Text style={s.subjectChipText}>{t(chip.labelKey)}</Text>
+                  <Text style={s.subjectChipText}>{chipLabel(chip.key, chip.fallbackLabel, chip.legacyLabelKey)}</Text>
                 </Pressable>
               ))}
             </View>
@@ -677,7 +738,7 @@ export function Homework({ tablet }: { tablet?: boolean }) {
                   <Pressable
                     onPress={() => {
                       const held = heldRef.current;
-                      if (held) void sendImage(held.base64, held.mimeType);
+                      if (held) void sendImage(held.base64, held.mimeType, held.idempotencyKey);
                     }}
                     accessibilityRole="button"
                     style={[s.retryBtn, { minHeight: 44 }]}
@@ -688,19 +749,14 @@ export function Homework({ tablet }: { tablet?: boolean }) {
               </View>
             ) : null}
 
-            {/* Typed-path subject check (§5.7 register): the detected banner
-                IS the reading check for typed entry · nothing was OCR'd. */}
             {detected && !detecting ? (
               <View style={[s.card, s.detectedCard]} accessibilityLiveRegion="polite" testID="homework-detected">
                 <Text style={s.eyebrow}>{t("detectedEyebrow")}</Text>
-                {/* D05 ObjectiveConfirmCard: objective guess + confidence on
-                    EVERY intake path (typed + upload) before binding. */}
                 <Text style={s.objectiveNote}>
                   {t("objective", { subject: String((detected.objectiveGuess as { subject?: unknown } | null)?.subject ?? detected.detectedSubject) })}
                   {" · "}
                   {t("confidence", { level: t(`confLabel.${detected.confidence}`) })}
                 </Text>
-                {/* HW-01: the exact question the server persisted. */}
                 {detected.taskText ? (
                   <View style={s.taskQuote} testID="homework-intake-task-text">
                     <Text style={s.eyebrow}>{t("taskEyebrow")}</Text>
@@ -716,7 +772,14 @@ export function Homework({ tablet }: { tablet?: boolean }) {
                     </View>
                   ) : null}
                 </View>
-                <Pressable onPress={startShell} accessibilityRole="button" testID="homework-detected-start" style={s.primary}>
+                <Pressable
+                  onPress={() => void startShell()}
+                  disabled={confirmingDetected}
+                  accessibilityRole="button"
+                  accessibilityState={{ disabled: confirmingDetected }}
+                  testID="homework-detected-start"
+                  style={[s.primary, confirmingDetected && s.dim]}
+                >
                   <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.primaryGrad, { minHeight: pres.vars.ctaHeight }]}>
                     <Text style={[s.primaryText, { fontSize: homeworkActionSize(pres.vars.ctaFont) }]}>{t("looksRight")}</Text>
                   </LinearGradient>
@@ -729,8 +792,6 @@ export function Homework({ tablet }: { tablet?: boolean }) {
                     testID="homework-intake-fix-question"
                     accessibilityRole="button"
                     onPress={() => {
-                      // HW-01 correction: reject the pending intake so nothing
-                      // binds, and return the learner to their own words.
                       if (detected.intakeId) void rejectHomeworkIntake(detected.intakeId).catch(() => {});
                       if (detected.taskText && !text.trim()) setText(detected.taskText);
                       setDetected(null);
@@ -760,14 +821,29 @@ export function Homework({ tablet }: { tablet?: boolean }) {
 }
 
 /* ------------------------------------------------------------------ */
-/* §5.7 reading check · counts only, over what the wire really has     */
+/* §5.7 reading check · unmetered OCR recognition + correction         */
 /* ------------------------------------------------------------------ */
 
 function ReviewCheck({
-  assignment, showTypedPath, detecting, errorText, correctionUnavailable = false, confirming = false, supportedSubjects = null,
-  vars, subjectLabel, onConfirm, onRetake, onTypeInstead, onPickSubject,
+  assignment,
+  recognizedQuestions,
+  showTypedPath,
+  detecting,
+  errorText,
+  correctionUnavailable = false,
+  confirming = false,
+  supportedSubjects = null,
+  vars,
+  subjectLabel,
+  chipLabel,
+  onConfirm,
+  onRetake,
+  onTypeInstead,
+  onPickSubject,
+  onSaveQuestion,
 }: {
   assignment: HomeworkAssignment & { version?: number; tutorSlug?: string; intakeId?: string; correction?: HomeworkCorrection };
+  recognizedQuestions: HomeworkRecognizedQuestion[];
   showTypedPath: boolean;
   detecting: boolean;
   errorText: string | null;
@@ -776,26 +852,41 @@ function ReviewCheck({
   supportedSubjects?: string[] | null;
   vars: { radius: number; h2: number; ctaHeight: number; ctaFont: number };
   subjectLabel: (detectedSubject: string | null | undefined) => string;
+  chipLabel: (domainKey: string, fallback: string, legacyKey?: string) => string;
   onConfirm: () => void;
   onRetake: () => void;
   onTypeInstead: () => void;
   onPickSubject: (subject: string) => void;
+  onSaveQuestion: (index: number, promptText: string) => void;
 }) {
-  const { t } = useHomeworkMsg("learner.lesson.homework");
+  const { t, msg } = useHomeworkMsg("learner.lesson.homework");
   const [notRightOpen, setNotRightOpen] = React.useState(false);
   const [wrongSubjectOpen, setWrongSubjectOpen] = React.useState(false);
+  const [editingIndex, setEditingIndex] = React.useState<number | null>(null);
+  const [draftPrompt, setDraftPrompt] = React.useState("");
+
   const label = subjectLabel(assignment.detectedSubject ?? assignment.subject);
   const subjectOptions = supportedSubjects === null
-    ? SUBJECT_CHIPS.map((chip) => ({ key: chip.key, label: t(chip.labelKey), icon: chip.icon }))
-    : supportedSubjects.map((subject) => ({
-        key: subject,
-        label: subjectLabel(subject),
-        icon: SUBJECT_CHIPS.find((chip) => chip.key.toUpperCase() === subject.toUpperCase())?.icon ?? "resources",
-      }));
-  const tutorKey = assignment.detectedSubject
-    ? DETECTED_SUBJECT_TO_TUTOR[assignment.detectedSubject.toUpperCase()]
-    : undefined;
+    ? SUBJECT_CHIPS.map((chip) => ({
+        key: chip.key,
+        label: chipLabel(chip.key, chip.fallbackLabel, chip.legacyLabelKey),
+        icon: chip.icon,
+      }))
+    : supportedSubjects.map((subject) => {
+        const resolved = resolveHomeworkStudioDomain({ detectedSubject: subject, subject });
+        return {
+          key: subject,
+          label: subjectLabel(subject),
+          icon: resolved.mobileIcon,
+        };
+      });
+  const normalizedDetected = (assignment.detectedSubject ?? assignment.subject ?? "").trim().toUpperCase().replace(/[\s\-/]+/g, "_");
+  const tutorKey = assignment.tutorSlug && getTutorShell(assignment.tutorSlug as TutorKey)
+    ? (assignment.tutorSlug as TutorKey)
+    : DETECTED_SUBJECT_TO_TUTOR[normalizedDetected] ??
+      resolveHomeworkStudioDomain({ detectedSubject: assignment.detectedSubject, subject: assignment.subject }).tutorSlug;
   const tutorName = tutorKey ? (getTutorShell(tutorKey)?.name ?? tutorKey) : null;
+  const startDisabled = confirming || detecting;
 
   return (
     <View style={[s.card, s.reviewCard]} testID="homework-review">
@@ -814,13 +905,81 @@ function ReviewCheck({
       <Text style={s.reviewCount}>{t("reviewProblems", { count: assignment.problemCount })}</Text>
       <Text style={s.cardBody}>{t("reviewNote")}</Text>
 
+      {recognizedQuestions.length > 0 ? (
+        <View style={s.recognitionList} testID="homework-recognition-preview">
+          <Text style={s.eyebrow}>{msg("reviewRecognizedHead", "Questions I read on your page")}</Text>
+          {recognizedQuestions.map((q) => {
+            const isEditing = editingIndex === q.index;
+            return (
+              <View key={q.index} style={s.recognitionItem}>
+                <View style={s.recognitionHead}>
+                  <Text style={s.recognitionNum}>
+                    {msg("reviewQuestionNum", "Q{n}", { n: q.questionNumber })}
+                  </Text>
+                  {!isEditing ? (
+                    <Pressable
+                      onPress={() => {
+                        setEditingIndex(q.index);
+                        setDraftPrompt(q.promptText);
+                      }}
+                      disabled={detecting}
+                      accessibilityRole="button"
+                      testID={`homework-edit-question-${q.index}`}
+                      style={s.linkBtn}
+                    >
+                      <Text style={s.linkBtnText}>{msg("fixQuestion", "Fix wording")}</Text>
+                    </Pressable>
+                  ) : null}
+                </View>
+                {isEditing ? (
+                  <View style={{ gap: 8, marginTop: 6 }}>
+                    <TextInput
+                      value={draftPrompt}
+                      onChangeText={setDraftPrompt}
+                      editable={!detecting}
+                      multiline
+                      accessibilityLabel={msg("editQuestionAria", "Edit question {n}", { n: q.questionNumber })}
+                      testID={`homework-edit-input-${q.index}`}
+                      style={s.recognitionInput}
+                    />
+                    <View style={s.reviewBtnRow}>
+                      <Pressable
+                        onPress={() => {
+                          onSaveQuestion(q.index, draftPrompt);
+                          setEditingIndex(null);
+                        }}
+                        disabled={detecting || !draftPrompt.trim()}
+                        accessibilityRole="button"
+                        testID={`homework-save-question-${q.index}`}
+                        style={[s.softBtn, { minHeight: 44 }, (detecting || !draftPrompt.trim()) && s.dim]}
+                      >
+                        <Text style={s.softBtnText}>{msg("saveQuestionEdit", "Save question")}</Text>
+                      </Pressable>
+                      <Pressable
+                        onPress={() => setEditingIndex(null)}
+                        accessibilityRole="button"
+                        style={[s.linkBtn, { minHeight: 44 }]}
+                      >
+                        <Text style={s.linkBtnText}>{msg("cancelQuestionEdit", "Cancel")}</Text>
+                      </Pressable>
+                    </View>
+                  </View>
+                ) : (
+                  <Text style={s.recognitionPrompt}>{q.promptText}</Text>
+                )}
+              </View>
+            );
+          })}
+        </View>
+      ) : null}
+
       <Pressable
         onPress={onConfirm}
-        disabled={confirming}
+        disabled={startDisabled}
         accessibilityRole="button"
-        accessibilityState={{ disabled: confirming }}
+        accessibilityState={{ disabled: startDisabled }}
         testID="homework-review-start"
-        style={[s.primary, confirming && { opacity: 0.6 }]}
+        style={[s.primary, startDisabled && { opacity: 0.6 }]}
       >
         <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.primaryGrad, { minHeight: vars.ctaHeight }]}>
           <Text style={[s.primaryText, { fontSize: homeworkActionSize(vars.ctaFont) }]}>{correctionUnavailable ? t("reviewKeepDetected") : t("reviewStart")}</Text>
@@ -918,7 +1077,10 @@ function SubLockCard({
 }) {
   const { t } = useHomeworkMsg("learner.lesson.homework");
   const [askState, setAskState] = React.useState<"idle" | "sending" | "sent" | "failed">("idle");
-  const tutorKey = detectedSubject ? DETECTED_SUBJECT_TO_TUTOR[detectedSubject.toUpperCase()] : undefined;
+  const normalizedDetected = detectedSubject ? detectedSubject.trim().toUpperCase().replace(/[\s\-/]+/g, "_") : "";
+  const tutorKey = normalizedDetected
+    ? DETECTED_SUBJECT_TO_TUTOR[normalizedDetected] ?? resolveHomeworkStudioDomain({ detectedSubject }).tutorSlug
+    : undefined;
   const label = subjectLabel(detectedSubject);
 
   async function askGrownup() {
@@ -990,14 +1152,35 @@ function SubLockCard({
 /* ------------------------------------------------------------------ */
 
 function ContinueAssignments({
-  assignments, ctaHeight, onOpen,
+  assignments, error = false, onRetry, ctaHeight, onOpen,
 }: {
   assignments: HomeworkAssignment[];
+  error?: boolean;
+  onRetry?: () => void;
   ctaHeight: number;
   onOpen: (assignmentId: string) => void;
 }) {
   const { msg } = useHomeworkMsg("learner.lesson.homework");
   const open = assignments.filter((a) => isOpenHomework(a.status));
+  if (error) {
+    return (
+      <View style={s.inlineError} accessibilityLiveRegion="polite" testID="homework-continue-error">
+        <Text style={s.inlineErrorText}>
+          {msg("continueLoadError", "We couldn't load your saved homework right now.")}
+        </Text>
+        {onRetry ? (
+          <Pressable
+            onPress={onRetry}
+            accessibilityRole="button"
+            testID="homework-continue-retry"
+            style={[s.retryBtn, { minHeight: 44 }]}
+          >
+            <Text style={s.retryBtnText}>{msg("continueRetry", "Try loading saved homework again")}</Text>
+          </Pressable>
+        ) : null}
+      </View>
+    );
+  }
   if (open.length === 0) return null;
   return (
     <View style={s.continueSection} accessibilityLabel={msg("continueSection", "Continue where you left off")}>
@@ -1103,6 +1286,12 @@ const s = StyleSheet.create({
 
   reviewCard: { padding: 16, marginTop: 16, gap: 8 },
   reviewCount: { fontSize: 16, fontWeight: "700", color: C.warmInkSoft, fontFamily: FONT.body },
+  recognitionList: { marginTop: 6, gap: 8, borderTopWidth: 1, borderTopColor: C.warmDivider, paddingTop: 10 },
+  recognitionItem: { backgroundColor: C.warmSoftBg, borderWidth: 1, borderColor: C.warmCardBorder, borderRadius: 8, padding: 10 },
+  recognitionHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8 },
+  recognitionNum: { fontSize: 14, fontWeight: "800", color: C.primaryDeep, fontFamily: FONT.body },
+  recognitionPrompt: { marginTop: 4, fontSize: 15, fontWeight: "700", color: C.warmInk, fontFamily: FONT.body },
+  recognitionInput: { borderWidth: 1, borderColor: C.warmControlBorder, borderRadius: 8, backgroundColor: C.card, paddingHorizontal: 12, paddingVertical: 8, fontSize: 15, color: C.warmInk, fontFamily: FONT.body },
   reviewBtnRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 },
   linkBtn: { paddingHorizontal: 6, alignItems: "center", justifyContent: "center" },
   linkBtnText: { fontSize: 16, fontWeight: "800", color: C.primaryDeep, textDecorationLine: "underline", fontFamily: FONT.body },

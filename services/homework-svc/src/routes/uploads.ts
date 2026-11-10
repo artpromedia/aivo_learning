@@ -4,11 +4,29 @@ import {
   type OcrExtractInput,
 } from "../services/homework-ocr.js";
 import { defaultOcrOrchestrator } from "../services/ocr/orchestrator.js";
-import { loadHomeworkSessionState } from "../lib/session-store.js";
+import { loadHomeworkSessionState, persistHomeworkSessionState } from "../lib/session-store.js";
 import { requireLearnerAccess, readClaims } from "../lib/learner-access.js";
 import { emitHomeworkAudit } from "../lib/audit.js";
 import { checkOcrInput, OCR_BODY_LIMIT } from "../lib/ocr-input.js";
 import { ocrUploadSchema } from "./schemas.js";
+import { getHomeworkSessionForTest } from "./homework-sessions.js";
+
+async function bindExtractedProblems(
+  db: any | null | undefined,
+  session: Awaited<ReturnType<typeof loadHomeworkSessionState>> & object,
+  detectedProblems: Array<{ id: string; prompt: string }>,
+): Promise<void> {
+  if (!Array.isArray(detectedProblems) || detectedProblems.length === 0) return;
+  const nextProblems = detectedProblems.map((p) => ({
+    id: p.id,
+    prompt: p.prompt,
+    evidenceRole: "practice_only" as const,
+  }));
+  session.problems = nextProblems;
+  const inMemory = getHomeworkSessionForTest(session.id);
+  if (inMemory) inMemory.problems = nextProblems.map((p) => ({ ...p }));
+  await persistHomeworkSessionState(db, session).catch(() => undefined);
+}
 
 export function registerUploadRoutes(
   app: FastifyInstance,
@@ -34,7 +52,9 @@ export function registerUploadRoutes(
       // payloads to someone else's homework session.
       const ownership = await requireLearnerAccess(db, request, reply, body.learnerId);
       if (!ownership) return;
-      const session = await loadHomeworkSessionState(db, request.params.id);
+      const session =
+        getHomeworkSessionForTest(request.params.id) ??
+        (await loadHomeworkSessionState(db, request.params.id));
       if (!session) return reply.code(404).send({ error: "Not found" });
       if (
         session.learnerId !== ownership.learnerId ||
@@ -43,6 +63,7 @@ export function registerUploadRoutes(
         return reply.code(403).send({ error: "Forbidden" });
       }
       const result = await provider.extract(body);
+      await bindExtractedProblems(db, session, result.detectedProblems);
       await emitHomeworkAudit({
         request,
         eventType: "HOMEWORK_UPLOAD_RECEIVED",
@@ -73,7 +94,9 @@ export function registerUploadRoutes(
       // the caller to be the learner, parent, or in-tenant care-team for it.
       const claims = readClaims(request);
       if (!claims.sub) return reply.code(401).send({ error: "Authentication required" });
-      const session = await loadHomeworkSessionState(db, request.params.id);
+      const session =
+        getHomeworkSessionForTest(request.params.id) ??
+        (await loadHomeworkSessionState(db, request.params.id));
       if (!session) return reply.code(404).send({ error: "Not found" });
       // Re-use requireLearnerAccess for the role checks against the session's learner.
       const ownership = await requireLearnerAccess(db, request, reply, session.learnerId);
@@ -82,6 +105,7 @@ export function registerUploadRoutes(
         return reply.code(403).send({ error: "Forbidden" });
       }
       const result = await provider.extract(body);
+      await bindExtractedProblems(db, session, result.detectedProblems);
       return reply.send(result);
     },
   );

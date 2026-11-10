@@ -89,6 +89,19 @@ export const recentSessionsSchema = {
   },
 } as const;
 
+export const bySourceSessionSchema = {
+  querystring: {
+    type: "object",
+    required: ["learnerId", "source", "sourceSessionId"],
+    maxProperties: 5,
+    properties: {
+      learnerId: id,
+      source: { type: "string", enum: ["baseline", "lesson", "homework", "tutor_chat", "practice"] },
+      sourceSessionId: id,
+    },
+  },
+} as const;
+
 export const appendEventSchema = {
   params: sessionParams,
   body: {

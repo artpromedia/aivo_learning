@@ -7,13 +7,21 @@ const mockCorrection = jest.fn();
 const mockConfirm = jest.fn();
 const mockIntake = jest.fn();
 const mockListHomework = jest.fn();
+const mockGetRecognition = jest.fn();
+const mockReloadPast = jest.fn();
+let mockPastOverride: { status?: string; data?: unknown; error?: unknown; reload?: () => void } | null = null;
 
 jest.mock("@mobile/AppContext", () => ({
-  useApp: () => ({ navigate: mockNavigate }),
+  useApp: () => ({ navigate: mockNavigate, setScreen: jest.fn() }),
   useSessionUserId: () => "learner-1",
 }));
 jest.mock("@mobile/useData", () => ({
-  useData: (_fetcher: unknown, _deps: unknown[], empty: unknown) => ({ data: empty }),
+  useData: (_fetcher: unknown, _deps: unknown[], empty: unknown) => {
+    if (Array.isArray(empty) && mockPastOverride) {
+      return mockPastOverride;
+    }
+    return { status: "success", data: empty, reload: mockReloadPast };
+  },
 }));
 jest.mock("@mobile/presentationResolution", () => ({
   useLearnerPresentationResolution: () => ({ profile: "supported" }),
@@ -69,17 +77,24 @@ jest.mock("@mobile/components/homeworkJourney", () => ({
         subjectLabelHistory: "History",
         subjectLabelCoding: "Coding",
         subjectLabelOther: "Homework",
+        looksRight: "Looks right →",
         phaseCapture: "Capture",
         phaseReview: "Review",
       };
       return (copy[key] ?? key).replace(/\{(\w+)\}/g, (_match, name) => String(vars?.[name] ?? ""));
     };
-    return { t, msg: t };
+    const msg = (key: string, fallback: string, vars?: Record<string, unknown>) => {
+      const resolved = t(key, vars);
+      if (resolved !== key) return resolved;
+      return fallback.replace(/\{(\w+)\}/g, (_match, name) => String(vars?.[name] ?? ""));
+    };
+    return { t, msg };
   },
 }));
 jest.mock("@mobile/shared", () => ({
   api: {
     uploadHomework: (...args: unknown[]) => mockUpload(...args),
+    getHomeworkRecognition: (...args: unknown[]) => mockGetRecognition(...args),
     listHomework: (...args: unknown[]) => mockListHomework(...args),
     getLearner: jest.fn(async () => ({ status: "success", data: { id: "learner-1" } })),
     listLessonRuns: jest.fn(async () => ({ status: "success", data: [] })),
@@ -108,6 +123,7 @@ jest.mock("expo-image-picker", () => ({
 }));
 
 import { Homework } from "@mobile/screens/Homework";
+import { HOMEWORK_DOMAIN_CATALOG } from "@/components/learner/homework/homeworkStudioModel";
 
 const uploadedAssignment = {
   id: "hw-205",
@@ -120,11 +136,14 @@ const uploadedAssignment = {
 
 afterEach(() => {
   jest.clearAllMocks();
+  mockPastOverride = null;
 });
 
 beforeEach(() => {
   mockListHomework.mockReset();
   mockListHomework.mockResolvedValue({ status: "success", data: [] });
+  mockGetRecognition.mockReset();
+  mockGetRecognition.mockResolvedValue({ status: "success", data: { questions: [] } });
 });
 
 test("upload review correction uses the correction adapter and preserves the page when unavailable", async () => {
@@ -134,6 +153,11 @@ test("upload review correction uses the correction adapter and preserves the pag
 
   fireEvent.press(screen.getByTestId("homework-opt-photo"));
   await waitFor(() => expect(screen.getByTestId("homework-review")).toBeTruthy());
+  expect(mockUpload).toHaveBeenCalledWith(
+    "learner-1",
+    { imageBase64: "image-b64", mimeType: "image/jpeg" },
+    expect.objectContaining({ idempotencyKey: expect.stringMatching(/^hw-upload-/) }),
+  );
   fireEvent.press(screen.getByText("This isn't the right subject"));
   fireEvent.press(screen.getByText("Science"));
 
@@ -194,7 +218,7 @@ test("successful correction confirms and stages the same assignment with its new
   expect(mockIntake).not.toHaveBeenCalled();
 });
 
-test("a duplicate upload-review subject tap sends one correction request", async () => {
+test("a duplicate upload-review subject tap sends one correction request and disables start while correcting (MHW-07)", async () => {
   mockUpload.mockResolvedValue({ status: "success", data: uploadedAssignment });
   let resolveCorrection: ((value: unknown) => void) | undefined;
   mockCorrection.mockImplementation(() => new Promise((resolve) => {
@@ -210,6 +234,12 @@ test("a duplicate upload-review subject tap sends one correction request", async
   fireEvent.press(science);
 
   expect(mockCorrection).toHaveBeenCalledTimes(1);
+  // MHW-07: homework-review-start must be disabled while correction is in flight
+  expect(screen.getByTestId("homework-review-start").props.accessibilityState).toEqual(
+    expect.objectContaining({ disabled: true }),
+  );
+  fireEvent.press(screen.getByTestId("homework-review-start"));
+  expect(mockNavigate).not.toHaveBeenCalled();
   expect(mockIntake).not.toHaveBeenCalled();
   resolveCorrection?.({ status: "error", error: { code: "unavailable" } });
   await waitFor(() => expect(screen.getByTestId("homework-correction-unavailable")).toBeTruthy());
@@ -270,4 +300,94 @@ test("a double upload-review confirm confirms once and navigates once", async ()
   resolveConfirm?.({ status: "success", data: { status: "confirmed" } });
 
   await waitFor(() => expect(mockNavigate).toHaveBeenCalledTimes(1));
+});
+
+test("MHW-01: renders all 16 canonical homework domain chips across all 14 AIVO tutors", () => {
+  render(<Homework />);
+  expect(HOMEWORK_DOMAIN_CATALOG).toHaveLength(16);
+  for (const spec of HOMEWORK_DOMAIN_CATALOG) {
+    expect(screen.getByTestId(`homework-chip-${spec.domainKey}`)).toBeTruthy();
+  }
+});
+
+test("MHW-02: chip/typed intake never navigates to bare ?mode=homework when intakeId is missing or confirm fails", async () => {
+  mockIntake.mockResolvedValueOnce({
+    status: "success",
+    data: {
+      intakeId: "",
+      detectedSubject: "music",
+      tutorSlug: "cadence",
+      confidence: "chip",
+      banner: "Music with Cadence",
+    },
+  });
+  render(<Homework />);
+
+  fireEvent.press(screen.getByTestId("homework-chip-music"));
+  await waitFor(() => expect(screen.getByTestId("homework-detected")).toBeTruthy());
+  fireEvent.press(screen.getByTestId("homework-detected-start"));
+
+  expect(mockNavigate).not.toHaveBeenCalled();
+  await waitFor(() => expect(screen.getByText("Something didn't work.")).toBeTruthy());
+});
+
+test("HWI-03 / MHW-07: unmetered OCR recognition preview allows inline question wording correction before starting", async () => {
+  mockUpload.mockResolvedValue({ status: "success", data: { ...uploadedAssignment, version: 2 } });
+  mockGetRecognition.mockResolvedValue({
+    status: "success",
+    data: {
+      questions: [
+        { index: 0, questionNumber: 1, promptText: "Solve 3x + 1 = 10", choices: [] },
+      ],
+    },
+  });
+  mockCorrection.mockResolvedValue({
+    status: "success",
+    data: {
+      assignmentId: "hw-205",
+      version: 3,
+      subject: "math",
+      tutorSlug: "nova",
+      intakeId: "corrected-intake-3",
+      recognition: {
+        questions: [{ index: 0, questionNumber: 1, promptText: "Solve 3x + 2 = 11", choices: [] }],
+      },
+      provenance: {},
+    },
+  });
+
+  render(<Homework />);
+  fireEvent.press(screen.getByTestId("homework-opt-photo"));
+  await waitFor(() => expect(screen.getByTestId("homework-recognition-preview")).toBeTruthy());
+  expect(screen.getByText("Solve 3x + 1 = 10")).toBeTruthy();
+
+  fireEvent.press(screen.getByTestId("homework-edit-question-0"));
+  fireEvent.changeText(screen.getByTestId("homework-edit-input-0"), "Solve 3x + 2 = 11");
+  fireEvent.press(screen.getByTestId("homework-save-question-0"));
+
+  await waitFor(() =>
+    expect(mockCorrection).toHaveBeenCalledWith(
+      "hw-205",
+      {
+        learnerId: "learner-1",
+        expectedVersion: 2,
+        questionCorrections: [{ index: 0, promptText: "Solve 3x + 2 = 11" }],
+      },
+      expect.any(String),
+    ),
+  );
+  await waitFor(() => expect(screen.getByText("Solve 3x + 2 = 11")).toBeTruthy());
+});
+
+test("HWI-06: failed listHomework surfaces honest retry card instead of vanishing silently", () => {
+  mockPastOverride = {
+    status: "error",
+    data: [],
+    error: { code: "NETWORK", message: "Offline" },
+    reload: mockReloadPast,
+  };
+  render(<Homework />);
+  expect(screen.getByTestId("homework-continue-error")).toBeTruthy();
+  fireEvent.press(screen.getByTestId("homework-continue-retry"));
+  expect(mockReloadPast).toHaveBeenCalledTimes(1);
 });

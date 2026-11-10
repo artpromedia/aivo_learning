@@ -74,14 +74,26 @@ export interface HomeworkSessionRecord {
   problems: Array<{
     id: string;
     prompt: string;
-    /** Skill/standard id this problem maps to (drives per-skill masteryUpdates). */
+    /** Server-private answer key when deterministically derivable; never echoed in learner DTOs. */
+    expectedAnswer?: string;
+    /** Skill/standard id bound by the server (never overwritten by client input). */
     skill?: string;
-    /** Subject override when the problem differs from the session subject. */
+    /** Subject override bound by the server when the problem differs from the session subject. */
     subject?: string;
+    /** Learner's submitted typed response, when provided. */
+    response?: string;
     /** Set true once the learner has submitted an answer for this problem. */
     attempted?: boolean;
-    /** Whether the learner's final answer was correct. */
+    /** Server-verified correctness (never populated from caller-supplied booleans). */
     correct?: boolean;
+    /** Advisory caller self-report (never treated as verified correctness or mastery). */
+    selfReportedCorrect?: boolean;
+    /** True only when the server evaluated a typed response against a server-owned key/scorer. */
+    serverVerified?: boolean;
+    /** True only for fresh independently qualified checks (never guided original homework). */
+    independentEvidenceEligible?: boolean;
+    /** Explicit evidence classification for BH05 / HW-04 boundary enforcement. */
+    evidenceRole?: "participation_only" | "practice_only" | "independent_target";
   }>;
 }
 
