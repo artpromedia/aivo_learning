@@ -3941,7 +3941,16 @@
             "rayDiagram": "Lichtstrahlendiagramm",
             "circuitDiagram": "Virtueller Schaltplan",
             "currentLabel": "Stromstärke",
-            "virtualCircuit": "Nur eine virtuelle Kleinspannungs-Simulation."
+            "virtualCircuit": "Nur eine virtuelle Kleinspannungs-Simulation.",
+            "pathwayDiagram": "Ablaufdiagramm",
+            "alleleSquare": "Allel-Quadrat",
+            "traitTable": "Merkmalstabelle",
+            "layerDiagram": "Gesteinsschichten-Diagramm",
+            "skyDiagram": "Himmelsmodell-Diagramm",
+            "barChart": "Balkendiagramm",
+            "dataGraph": "Datendiagramm",
+            "motionArrows": "Richtungspfeile",
+            "hiddenUntilChoice": "Verborgen, bis du wählst"
           },
           "harmony": {},
           "pixel": {},

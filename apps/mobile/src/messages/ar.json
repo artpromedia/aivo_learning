@@ -1322,7 +1322,16 @@
           "rayDiagram": "مخطط أشعة الضوء",
           "circuitDiagram": "مخطط الدائرة الافتراضية",
           "currentLabel": "التيار",
-          "virtualCircuit": "محاكاة افتراضية بجهد منخفض فقط."
+          "virtualCircuit": "محاكاة افتراضية بجهد منخفض فقط.",
+          "pathwayDiagram": "مخطط المسار",
+          "alleleSquare": "مربع الأليلات",
+          "traitTable": "جدول الصفات",
+          "layerDiagram": "مخطط طبقات الصخور",
+          "skyDiagram": "مخطط نموذج السماء",
+          "barChart": "مخطط أعمدة",
+          "dataGraph": "رسم بياني للبيانات",
+          "motionArrows": "أسهم الاتجاه",
+          "hiddenUntilChoice": "مخفي حتى تختار"
         },
         "harmony": {},
         "pixel": {},

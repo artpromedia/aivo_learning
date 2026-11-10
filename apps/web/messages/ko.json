@@ -3941,7 +3941,16 @@
           "rayDiagram": "빛의 광선 그림",
           "circuitDiagram": "가상 회로도",
           "currentLabel": "전류",
-          "virtualCircuit": "저전압 가상 시뮬레이션만 사용합니다."
+          "virtualCircuit": "저전압 가상 시뮬레이션만 사용합니다.",
+          "pathwayDiagram": "경로 도식",
+          "alleleSquare": "대립유전자 표",
+          "traitTable": "형질 표",
+          "layerDiagram": "암석층 도식",
+          "skyDiagram": "하늘 모형 도식",
+          "barChart": "막대그래프",
+          "dataGraph": "데이터 그래프",
+          "motionArrows": "방향 화살표",
+          "hiddenUntilChoice": "선택할 때까지 숨겨짐"
         },
         "harmony": {},
         "pixel": {},

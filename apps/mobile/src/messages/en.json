@@ -1322,7 +1322,16 @@
           "rayDiagram": "Light ray diagram",
           "circuitDiagram": "Virtual circuit diagram",
           "currentLabel": "Current",
-          "virtualCircuit": "Virtual low-voltage simulation only."
+          "virtualCircuit": "Virtual low-voltage simulation only.",
+          "pathwayDiagram": "Pathway diagram",
+          "alleleSquare": "Allele square",
+          "traitTable": "Trait table",
+          "layerDiagram": "Rock layer diagram",
+          "skyDiagram": "Sky model diagram",
+          "barChart": "Bar chart",
+          "dataGraph": "Data graph",
+          "motionArrows": "Direction arrows",
+          "hiddenUntilChoice": "Hidden until you choose"
         },
         "harmony": {},
         "pixel": {},
