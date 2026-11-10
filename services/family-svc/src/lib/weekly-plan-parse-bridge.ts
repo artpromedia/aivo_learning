@@ -115,11 +115,17 @@ const squash = (t: unknown) => String(t ?? "").replace(/\s+/g, " ").trim().toLow
  * Decide what the document's stored extraction is worth as SOURCE TEXT.
  *
  * `extractionSource` is the extractor's own report when the caller has it
- * (`extractSyllabusText(...).source`); `"filename"` / `"none"` mean no body
- * text was read. Without that report the stored row decides: a failed or
- * empty extraction is unreadable, and so is stored "text" that is nothing
- * but the file's name — the fallback the extractor writes when it could not
- * read the body. A long, informative filename is still not a syllabus.
+ * (`extractSyllabusText(...).source` or `.origin`); `"filename"` / `"none"`
+ * mean no body text was read. Without that report the stored row decides: a
+ * failed or empty extraction is unreadable, and so is stored "text" that is
+ * nothing but the file's name — the fallback the extractor writes when it
+ * could not read the body. A long, informative filename is still not a
+ * syllabus.
+ *
+ * `extractionFidelity` / `extractionOrigin` / `extractorVersion` are the
+ * ingestion pipeline's own verdict where the row carries them (documents
+ * extracted since migration 0392); they are honoured when present and
+ * simply absent on older rows.
  */
 export function documentSourceText(
   doc: {
@@ -127,6 +133,9 @@ export function documentSourceText(
     extractionStatus?: string | null;
     parseStatus?: string | null;
     originalFileName?: string | null;
+    extractionFidelity?: string | null;
+    extractionOrigin?: string | null;
+    extractorVersion?: string | null;
   },
   opts: { extractionSource?: string | null } = {},
 ): DocumentSourceText {
@@ -134,18 +143,22 @@ export function documentSourceText(
   if (opts.extractionSource === "filename" || opts.extractionSource === "none") return unreadable;
   const text = typeof doc.extractedText === "string" ? doc.extractedText.trim() : "";
   if (doc.extractionStatus === "failed" || doc.extractionStatus === "unreadable") return unreadable;
+  if (doc.extractionFidelity === "unreadable" || doc.extractionOrigin === "none") return unreadable;
   if (!text) {
     if (doc.parseStatus === "failed" || doc.extractionStatus === "extracted") return unreadable;
     return { state: "pending", text: null };
   }
+  // A row that names its extractor revision stores body text only: there is
+  // no filename in it to detect or strip.
+  if (doc.extractorVersion) return { state: "readable", text };
   const fileWords = squash(filenameAsText(doc.originalFileName));
   if (fileWords && squash(text) === fileWords) return unreadable;
   return { state: "readable", text: withoutFilenamePrefix(text, doc.originalFileName) };
 }
 
 /**
- * The extractor stores `<filename words> <body>` on one line, so the file's
- * name used to open the first line of the body and ride into the first
+ * The legacy extractor stored `<filename words> <body>` on one line, so the
+ * file's name opened the first line of the body and rode into the first
  * objective. Drop exactly that prefix (same words, same case, followed by
  * whitespace) — line numbers are unchanged, so anchors still point at the
  * document.

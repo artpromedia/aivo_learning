@@ -517,6 +517,50 @@ test("resolve-conflict keeping the existing plan supersedes the incoming one and
   assert.equal((await planRow(db, incoming.id)).state, "SUPERSEDED");
 });
 
+test("a pick settles one pair only: a kept plan that still overlaps a third live plan stays in conflict with it", { skip: SKIP }, async () => {
+  const { app, db, ids } = await bootstrap();
+  const subject = `cf-three-${RUN}`;
+  const first = await createPlan(app, ids, { subject, weekOf: isoDay(0), objectives: ["First"] });
+  const second = await createPlan(app, ids, { subject, weekOf: isoDay(0), objectives: ["Second"] });
+  const third = await createPlan(app, ids, { subject, weekOf: isoDay(0), objectives: ["Third"] });
+  assert.equal(second.conflictWithId, first.id);
+  assert.equal(third.conflictWithId, first.id);
+
+  // Second replaces first.
+  const one = await call(app, ids.teacherToken, "POST", `/api/teacher/weekly-plans/${second.id}/resolve-conflict`, {
+    keepPlanId: second.id,
+    otherPlanId: first.id,
+    expectedRevisions: { [second.id]: second.revision, [first.id]: first.revision },
+  });
+  assert.equal(one.statusCode, 200, one.body);
+  assert.equal(one.json().keptPlan.state, "READY");
+  const firstRow = await planRow(db, first.id);
+  assert.equal(firstRow.state, "SUPERSEDED");
+
+  // Third also "wins" against the (now superseded) first — but second holds
+  // the week. Third must not become a second READY plan for the same week.
+  const two = await call(app, ids.teacherToken, "POST", `/api/teacher/weekly-plans/${third.id}/resolve-conflict`, {
+    keepPlanId: third.id,
+    otherPlanId: first.id,
+    expectedRevisions: { [third.id]: third.revision, [first.id]: Number(firstRow.revision) },
+  });
+  assert.equal(two.statusCode, 200, two.body);
+  assert.equal(two.json().keptPlan.state, "CONFLICT");
+  assert.equal(two.json().keptPlan.conflictWithId, second.id);
+  assert.equal(two.json().keptPlan.inUse, false);
+  const list = await call(
+    app,
+    ids.teacherToken,
+    "GET",
+    `/api/teacher/weekly-plans?contextType=LEARNER&contextId=${ids.learnerId}&subject=${encodeURIComponent(subject)}`,
+  );
+  assert.deepEqual(
+    list.json().plans.filter((p: any) => p.inUse).map((p: any) => p.id),
+    [second.id],
+    "exactly one plan is served for the week",
+  );
+});
+
 // ── unreadable files / filename-only extraction ────────────────────────────
 test("a document whose only extracted text is its own filename yields no objectives (extraction_failed)", { skip: SKIP }, async () => {
   const { app, db, ids } = await bootstrap();
@@ -631,6 +675,20 @@ test("the filename the extractor prepends to the body never opens the first obje
       ["Estimate sums of decimals", 1],
     ],
   );
+  // The ingestion pipeline's own verdict is honoured where a row carries it.
+  const { documentSourceText } = await import("../src/lib/weekly-plan-parse-bridge.js");
+  const row = { extractedText: "Some body text here", extractionStatus: "extracted", originalFileName: "x.pdf" };
+  assert.equal(documentSourceText({ ...row, extractionFidelity: "unreadable" }).state, "unreadable");
+  assert.equal(documentSourceText({ ...row, extractionOrigin: "none" }).state, "unreadable");
+  assert.equal(documentSourceText({ ...row, extractionFidelity: "partial", extractionOrigin: "ocr" }).state, "readable");
+  // A row that names its extractor revision is body text only — nothing is stripped from it.
+  assert.deepEqual(
+    documentSourceText({ extractedText: "x marks the spot", originalFileName: "x.pdf", extractorVersion: "v2" }),
+    { state: "readable", text: "x marks the spot" },
+  );
+  assert.equal(documentSourceText({ extractedText: null, extractionStatus: "pending" }).state, "pending");
+  assert.equal(documentSourceText({ extractedText: "", extractionStatus: "extracted" }).state, "unreadable");
+  assert.equal(documentSourceText({ extractedText: null, extractionStatus: "pending", parseStatus: "failed" }).state, "unreadable");
   // Only an exact, whitespace-terminated prefix is dropped.
   assert.equal(withoutFilenamePrefix("Grade 5 Week 9 planning notes", fileName), "Grade 5 Week 9 planning notes");
   assert.equal(withoutFilenamePrefix("Something else", fileName), "Something else");

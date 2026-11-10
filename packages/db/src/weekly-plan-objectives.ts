@@ -46,14 +46,16 @@ const OBJECTIVE_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-
  *    the previous id it rewrote, that id is recorded as `supersedesId`.
  *
  * `sinceRevision` is the plan revision in which the id's content first
- * appeared. `orderIndex` is rewritten to the array position.
+ * appeared; null when that is unknown (an objective that predates ids and
+ * was backfilled by migration 0394 — never guessed). `orderIndex` is
+ * rewritten to the array position.
  */
 export function assignWeeklyObjectiveIds<T extends WeeklyObjectiveIdentityInput>(
   next: ReadonlyArray<T>,
   previous: ReadonlyArray<unknown> | null | undefined,
   revision: number,
   newId: () => string = randomUUID,
-): Array<T & { id: string; orderIndex: number; sinceRevision: number }> {
+): Array<T & { id: string; orderIndex: number; sinceRevision: number | null }> {
   const prev = (Array.isArray(previous) ? previous : [])
     .filter((o): o is Record<string, unknown> => Boolean(o) && typeof o === "object")
     .filter((o) => typeof o.id === "string" && OBJECTIVE_ID_RE.test(o.id as string))
@@ -65,13 +67,15 @@ export function assignWeeklyObjectiveIds<T extends WeeklyObjectiveIdentityInput>
     }));
   const prevById = new Map(prev.map((o) => [o.id, o]));
   const claimed = new Set<string>();
-  const resolved: Array<{ id: string; sinceRevision: number; supersedesId?: string } | null> = next.map(() => null);
+  const resolved: Array<{ id: string; sinceRevision: number | null; supersedesId?: string } | null> = next.map(
+    () => null,
+  );
 
   // An unchanged objective keeps its id, the revision its wording first
   // appeared in, and its own lineage.
   const keep = (p: (typeof prev)[number]) => ({
     id: p.id,
-    sinceRevision: p.sinceRevision ?? revision,
+    sinceRevision: p.sinceRevision,
     ...(p.supersedesId ? { supersedesId: p.supersedesId } : {}),
   });
 

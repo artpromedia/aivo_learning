@@ -372,11 +372,17 @@ export async function registerWeeklyPlanRoutes(app: FastifyInstance) {
     try {
       // No filename is passed: the extractor would prepend it to the body,
       // and a filename is never source text.
-      const extracted = await extractSyllabusText(body, String(doc.mimeType ?? ""), "");
-      const text = (extracted?.text ?? "").trim();
+      const extracted = (await extractSyllabusText(body, String(doc.mimeType ?? ""), "")) as {
+        text?: string;
+        source?: string;
+        /** Body-only text and its origin, where the extractor reports them. */
+        bodyText?: string;
+        origin?: string;
+      } | null;
+      const text = (typeof extracted?.bodyText === "string" ? extracted.bodyText : (extracted?.text ?? "")).trim();
       const fresh = documentSourceText(
         { extractedText: text, extractionStatus: text ? "extracted" : "failed" },
-        { extractionSource: extracted?.source ?? "none" },
+        { extractionSource: extracted?.origin ?? extracted?.source ?? "none" },
       );
       return fresh.state === "readable" ? fresh : { state: "unreadable", text: null };
     } catch {
@@ -1373,14 +1379,63 @@ export async function registerWeeklyPlanRoutes(app: FastifyInstance) {
           if (!Array.isArray(keep.objectives) || (keep.objectives as unknown[]).length === 0) {
             missing.push("objectives");
           }
-          await move(
-            keep,
-            missing.length > 0 ? "NEEDS_CORRECTION" : "READY",
-            "conflict_pick_winner",
-            needsCorrectionFor(missing, {
-              extractionFailed: (keep.needsCorrection as any)?.reason === "extraction_failed",
-            }),
+          // This pick settles THIS pair only. If a third live plan also
+          // holds the week, the kept plan stays in conflict — now with that
+          // plan — instead of two plans silently sharing the week and the
+          // resolver choosing between them by recency.
+          const rivals = keep.weekStart
+            ? await tx
+                .select()
+                .from(weeklyPlans)
+                .where(
+                  and(
+                    eq(weeklyPlans.scopeType, keep.scopeType),
+                    eq(weeklyPlans.scopeId, keep.scopeId),
+                    eq(weeklyPlans.subject, keep.subject),
+                    inArray(weeklyPlans.state, ["READY", "PROCESSING", "NEEDS_CORRECTION"]),
+                  ),
+                )
+            : [];
+          const rival = rivals.find(
+            (p: any) =>
+              p.id !== keep.id &&
+              p.id !== other.id &&
+              p.weekStart &&
+              p.weekEnd &&
+              !(p.weekEnd < keep.weekStart || p.weekStart > keep.weekEnd),
           );
+          if (rival) {
+            await tx
+              .update(weeklyPlans)
+              .set({
+                conflictWithId: rival.id,
+                revision: Number(keep.revision) + 1,
+                statusEvents: [
+                  ...(keep.statusEvents as unknown[]),
+                  {
+                    at: now.toISOString(),
+                    from: keep.state,
+                    to: "CONFLICT",
+                    actorId: claims.sub,
+                    reason: "conflict_pick_winner_still_overlaps",
+                    keptPlanId: keep.id,
+                    otherPlanId: other.id,
+                    conflictWithId: rival.id,
+                  },
+                ],
+                updatedAt: now,
+              })
+              .where(and(eq(weeklyPlans.id, keep.id), eq(weeklyPlans.revision, Number(keep.revision))));
+          } else {
+            await move(
+              keep,
+              missing.length > 0 ? "NEEDS_CORRECTION" : "READY",
+              "conflict_pick_winner",
+              needsCorrectionFor(missing, {
+                extractionFailed: (keep.needsCorrection as any)?.reason === "extraction_failed",
+              }),
+            );
+          }
         }
         // The plan that was not kept leaves service; one already terminal
         // stays exactly as it is.
