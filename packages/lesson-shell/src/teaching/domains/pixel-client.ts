@@ -1,3 +1,6 @@
+export { generateAccessControlModel } from "./pixel-access-generator.js";
+export { accessControlModelSchema } from "./pixel-access-model.js";
+export { ACCESS_FOCUSES, ACCESS_SCENARIOS } from "./pixel-access-scenarios.js";
 export { generateNetworkPathModel } from "./pixel-network-generator.js";
 export { networkPathModelSchema } from "./pixel-network-model.js";
 export { NETWORK_FOCUSES, NETWORK_SCENARIOS } from "./pixel-network-scenarios.js";

@@ -1,3 +1,5 @@
+import { accessControlModelSchema } from "../../src/teaching/domains/pixel-access-model.js";
+import { ACCESS_SCENARIOS } from "../../src/teaching/domains/pixel-access-scenarios.js";
 import { networkPathModelSchema } from "../../src/teaching/domains/pixel-network-model.js";
 import { NETWORK_SCENARIOS } from "../../src/teaching/domains/pixel-network-scenarios.js";
 import { dataQueryModelSchema } from "../../src/teaching/domains/pixel-query-model.js";
@@ -32,7 +34,8 @@ const catalogue = JSON.parse(readFileSync(new URL("../../../skill-graphs/data/ca
 const universe = JSON.parse(readFileSync(new URL("../../../skill-graphs/data/k12-universe/coding.json", import.meta.url), "utf8")) as { entries: { id: string }[] };
 const coding = catalogue.skills.filter(skill => skill.subject === "coding");
 const unresolved = [
-  "csta.1a-ic-16", "csta.1a.ic.18", "csta.1b-ic-18", "csta.2-ic-20", "csta.3a-ic-24",
+  "csta.1a-ic-16", "csta.1a-ic-17", "csta.1a.ic.18", "csta.1b-ic-18", "csta.2-ic-20", "csta.3a-ic-24",
+  "csta.3a-ic-28", "csta.3a-ic-30", "csta.3a-ni-07", "csta.3a-ni-08",
   "csta.3b-ic-25", "csta.3b-ic-26", "csta.3b-ic-27", "csta.3b-ic-28",
 ];
 
@@ -61,7 +64,7 @@ describe("pixel catalogue crosswalk", () => {
   });
   it("maps all fourteen families to their designated studio kinds", () => {
     const rows = PIXEL_TOPIC_MAP.filter(row => row.status === "mapped");
-    expect(rows).toHaveLength(124);
+    expect(rows).toHaveLength(119);
     expect(new Set(rows.map(row => row.family)).size).toBe(14);
     for (const row of rows) {
       expect(row.kind).toBe(PIXEL_KINDS[PIXEL_FAMILIES.indexOf(row.family)]);
@@ -86,6 +89,9 @@ describe("pixel catalogue crosswalk", () => {
         } else if (row.kind === "data_structure") {
           expect(STRUCTURE_SCENARIOS.some(s => s.id === row.spec.scenario)).toBe(true);
           expect(dataStructureModelSchema.safeParse(segment?.model).success, row.skillId).toBe(true);
+        } else if (row.kind === "access_control") {
+          expect(ACCESS_SCENARIOS.some(s => s.id === row.spec.scenario)).toBe(true);
+          expect(accessControlModelSchema.safeParse(segment?.model).success, row.skillId).toBe(true);
         } else if (row.kind === "network_path") {
           expect(NETWORK_SCENARIOS.some(s => s.id === row.spec.scenario)).toBe(true);
           expect(networkPathModelSchema.safeParse(segment?.model).success, row.skillId).toBe(true);
@@ -108,7 +114,7 @@ describe("pixel catalogue crosswalk", () => {
         }
       }
     }
-    expect(rows.filter(row => !PENDING_KINDS.includes(row.kind))).toHaveLength(76);
+    expect(rows.filter(row => !PENDING_KINDS.includes(row.kind))).toHaveLength(92);
   });
   it("resolves case-insensitive canonical and universe ids, preferring canonical matches", () => {
     for (const row of PIXEL_TOPIC_MAP) expect(resolvePixelTopic([row.skillId.toUpperCase()])?.skillId).toBe(row.skillId);

@@ -9,6 +9,7 @@ import { algorithmTraceModelSchema } from "./pixel-algorithm-model.js";
 import { moduleContractModelSchema } from "./pixel-module-model.js";
 
 import { uiEventFlowModelSchema } from "./pixel-ui-model.js";
+import { accessControlModelSchema } from "./pixel-access-model.js";
 import { networkPathModelSchema } from "./pixel-network-model.js";
 import { dataQueryModelSchema } from "./pixel-query-model.js";
 
@@ -18,6 +19,6 @@ export function registerPixelAttach(handler: NonNullable<TeachingDomainModule["a
 }
 export const pixelTeachingDomain: TeachingDomainModule = {
   tutor: "pixel",
-  modelSchemas: [commandGridModelSchema, blockEventsModelSchema, textTraceModelSchema, debugTestModelSchema, dataStructureModelSchema, algorithmTraceModelSchema, moduleContractModelSchema, uiEventFlowModelSchema, dataQueryModelSchema, networkPathModelSchema],
+  modelSchemas: [commandGridModelSchema, blockEventsModelSchema, textTraceModelSchema, debugTestModelSchema, dataStructureModelSchema, algorithmTraceModelSchema, moduleContractModelSchema, uiEventFlowModelSchema, dataQueryModelSchema, networkPathModelSchema, accessControlModelSchema],
   attach: (lesson, context) => attach?.(lesson, context) ?? lesson,
 };

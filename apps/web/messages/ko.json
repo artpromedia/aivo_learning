@@ -4031,6 +4031,13 @@
           "networkMissing": "누락된 패킷 번호",
           "networkTicks": "경과한 시뮬레이션 시간 단위",
           "networkTrace": "시뮬레이션 실행 기록",
+          "accessSandbox": "합성 데이터 실습 환경 전용 — 실제 비밀 정보를 입력하거나 실제 시스템을 시험하지 마세요",
+          "accessScenario": "합성 사례 보드",
+          "accessField": "항목 또는 규칙",
+          "accessGiven": "제공된 테스트 값",
+          "accessResult": "방어 시뮬레이션 결과",
+          "accessFacts": "계산된 검사와 권한",
+          "accessTrace": "방어 시뮬레이션 실행 기록",
           "accessChecks": "접근성 검사",
           "currentBlock": "현재 블록: {line}"
         },

@@ -1,15 +1,16 @@
 # PIXEL coding teaching — implemented studios and open scope
 
-**C01–C10 implemented; four kinds remain pending.** All 76 rows in these families
-generate schema-checked teaching on both clients: **76 / 124 mapped rows
+**C01–C10 implemented; C11 has sixteen implemented and five unresolved rows.**
+Three kinds remain pending. The 92 implemented rows
+generate schema-checked teaching on both clients: **92 / 119 mapped rows
 implemented**. Pending topics do not receive a generic demo, and existing
 authored teaching segments are retained.
 
 ## Source and mapping
 
 The crosswalk in `pixel-topic-map.ts` contains every coding skill in
-`packages/skill-graphs/data/catalogue.generated.json`: **133 total, 124 mapped,
-9 unresolved**. Canonical ids, labels, grade bands, subdomains and universe refs
+`packages/skill-graphs/data/catalogue.generated.json`: **133 total, 119 mapped,
+14 unresolved**. Canonical ids, labels, grade bands, subdomains and universe refs
 are retained. Tests compare every row with the catalogue and check each ref
 against `packages/skill-graphs/data/k12-universe/coding.json`.
 
@@ -22,9 +23,9 @@ need additional models beyond these teaching engines.
 
 Each implemented row identifies a real focus and scenario in `pixel-grid-scenarios.ts`,
 `pixel-event-scenarios.ts`, `pixel-trace-scenarios.ts`, `pixel-debug-scenarios.ts`,
-`pixel-structure-scenarios.ts`, `pixel-algorithm-scenarios.ts`, `pixel-module-scenarios.ts`, `pixel-ui-scenarios.ts`, `pixel-query-scenarios.ts` or `pixel-network-scenarios.ts`.
+`pixel-structure-scenarios.ts`, `pixel-algorithm-scenarios.ts`, `pixel-module-scenarios.ts`, `pixel-ui-scenarios.ts`, `pixel-query-scenarios.ts`, `pixel-network-scenarios.ts` or `pixel-access-scenarios.ts`.
 The other families still use prospective planning specs: their `worked-example`
-scenario does not identify implemented scenario data. The ten implemented kinds are
+scenario does not identify implemented scenario data. The eleven implemented kinds are
 removed from `PENDING_KINDS`; other kinds generate `null`.
 
 | Family | Kind | Mapped rows | Studio implemented (web/native) | Tested teaching cycle |
@@ -39,7 +40,7 @@ removed from `PENDING_KINDS`; other kinds generate `null`.
 | C08 | ui_event_flow | 9 | yes / yes | package invariants and web/native guided-flow tests |
 | C09 | data_query | 7 | yes / yes | package invariants and web/native guided-flow telemetry tests |
 | C10 | network_path | 10 | yes / yes | bounded package invariants and web/native guided-flow telemetry tests |
-| C11 | access_control | 21 | no / no | no |
+| C11 | access_control | 16 (5 unresolved) | yes / yes for mapped rows | package invariants and every-focus web/native telemetry cycles |
 | C12 | model_eval | 6 | no / no | no |
 | C13 | change_review | 18 | no / no | no |
 | C14 | device_bench | 3 | no / no | no |
@@ -405,12 +406,74 @@ real transport protocols, physical-device behavior and integrated assessment
 evidence remain explicitly open. A representative simulation does not close
 those broader packet requirements.
 
+## C11 defensive access, privacy and responsible use
+
+Sixteen of the twenty-one original C11 rows now have concrete focus/scenario
+pairs in `pixel-access-scenarios.ts`. Four synthetic sandbox cases provide
+different demonstration, guided and fresh fixtures and answers. This increases
+the implemented dump to 92 topics. Five former prospective mappings are now
+explicitly unresolved, bringing the full catalogue to 119 mapped and 14
+unresolved rows out of 133; canonical metadata and universe references remain
+unchanged.
+
+| Human-judged row | Why no computed answer |
+| --- | --- |
+| `csta.1a-ic-17` — share kindly | Respectful participation requires classroom context and human interpretation. |
+| `csta.3a-ic-28` — ownership and ideas | Impacts of ownership need attributed cases and competing perspectives, not a toy licence result. |
+| `csta.3a-ic-30` — public privacy decision | Consent, public interests and contextual trade-offs require human judgment. |
+| `csta.3a-ni-07` — security and user experience | Accessibility and usability evidence cannot be reduced to a fixed preferred control. |
+| `csta.3a-ni-08` — consequences of a security change | Full stakeholder impacts exceed a bounded policy trace. |
+
+Owner for those five: **coding curriculum and assessment owners**. Each row
+retains its explicit reason and generates no fallback; authored teaching is
+preserved. These rows remain open, not counted as deterministic studio coverage.
+
+The bounded interpreter in `pixel-access-control.ts` evaluates principals,
+roles, resources and requests with default denial, explicit-deny precedence
+and a separate authentication gate. The least-privilege focus grants a stated
+read task without widening it to write or visitor access. Sharing computes
+private/class/public audiences and withholds a proposed picture share without
+recorded permission. Pretend sign-in demonstrates that identity is not authority.
+
+Read-only password examples must start with DEMO- and are checked for the stated
+length/digit/symbol rules; meeting toy rules is not a real strength guarantee.
+Caesar and XOR results are computed from character codes and explicitly are not
+secure cryptography. The byte-sum checksum exposes both changed encrypted data
+and collisions; matching checksums do not prove integrity. The threat board
+assumes a separate confidential channel, not security from the toy ciphers;
+it distinguishes confidentiality, tamper checks, backups and authorization.
+
+Phishing fixtures use only reserved .invalid domains, with mismatch, urgency
+and secret-request signals computed as review clues, not certainty verdicts.
+Input validation checks types, ranges, names and unexpected fields without
+executing strings. Provenance distinguishes entered, device and inferred
+synthetic fields without treating origin as consent. Attribution and licence
+tasks check creator/source and **stipulated toy terms**, not real legal rights,
+ethical judgments or permission inferred from credit.
+
+Limits: 6 principals, 4 resources, 12 rules, 6 requests, 6 audience members,
+4 bounded input fields, 8 cipher letters/bytes, 6 provenance fields and 4
+threats/controls. The default budget is 256 work units. No credentials are
+solicited; there are no editable secret fields, real targets, network calls,
+credential collection, attack execution or host configuration. All fixtures
+are non-sensitive and all client boards carry a translated sandbox warning.
+
+Schema refinement recomputes all snapshots, checks and traces. Task cursor zero
+exposes no future decisions, computed checks or results. Typed named
+counterfactual executions produce distractors; answer avoidance fails closed
+on fixture exhaustion. Web/native tests cover every implemented focus through
+the full unscored cycle and one-call-per-action telemetry, plus empty/rejected
+states and provider-free use. Seven chrome strings are translated in all 20
+catalogs. Manual device/browser and assistive-technology checks remain open,
+along with real authentication, production policy integration, cryptographic
+security, legal review and the five human-judged rows above.
+
 ## Open frontend work outside the implemented kinds
 
 Owner: **PIXEL frontend implementation**; these are unfinished work, not external
 blockers.
 
-1. Author concrete schemas and row-specific generators for C11–C14.
+1. Author concrete schemas and row-specific generators for C12–C14.
 2. Prefer real structured lesson content when an explicit supported contract exists;
    `structuredPixelSpec` currently returns `null`.
 3. Register remaining schemas and remove a pending kind only when both clients

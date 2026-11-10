@@ -1412,6 +1412,13 @@
           "networkMissing": "缺失数据包的序号",
           "networkTicks": "已用模拟时间步",
           "networkTrace": "模拟执行轨迹",
+          "accessSandbox": "仅限合成数据沙盒 — 切勿输入真实秘密或测试真实系统",
+          "accessScenario": "合成案例看板",
+          "accessField": "字段或规则",
+          "accessGiven": "给定的测试值",
+          "accessResult": "防御模拟结果",
+          "accessFacts": "计算得出的检查和权限",
+          "accessTrace": "防御模拟执行轨迹",
           "accessChecks": "无障碍检查",
           "currentBlock": "当前积木：{line}"
         },

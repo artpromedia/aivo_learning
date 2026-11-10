@@ -1412,6 +1412,13 @@
           "networkMissing": "Indizes fehlender Pakete",
           "networkTicks": "Vergangene Simulationstakte",
           "networkTrace": "Simulationsprotokoll",
+          "accessSandbox": "Nur synthetische Testumgebung — niemals echte Geheimnisse eingeben oder reale Systeme testen",
+          "accessScenario": "Übersicht des synthetischen Falls",
+          "accessField": "Feld oder Regel",
+          "accessGiven": "Vorgegebener Testwert",
+          "accessResult": "Ergebnis der defensiven Simulation",
+          "accessFacts": "Berechnete Prüfungen und Berechtigungen",
+          "accessTrace": "Ablauf der defensiven Simulation",
           "accessChecks": "Barrierefreiheitsprüfungen",
           "currentBlock": "Aktueller Baustein: {line}"
         },

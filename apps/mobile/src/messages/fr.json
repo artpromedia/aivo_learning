@@ -1412,6 +1412,13 @@
           "networkMissing": "Indices des paquets manquants",
           "networkTicks": "Pas de simulation écoulés",
           "networkTrace": "Trace de la simulation",
+          "accessSandbox": "Bac à sable synthétique uniquement — ne saisissez jamais de vrais secrets et ne testez aucun système réel",
+          "accessScenario": "Tableau du cas synthétique",
+          "accessField": "Champ ou règle",
+          "accessGiven": "Valeur de test fournie",
+          "accessResult": "Résultat de la simulation défensive",
+          "accessFacts": "Vérifications et autorisations calculées",
+          "accessTrace": "Trace de la simulation défensive",
           "accessChecks": "Vérifications d’accessibilité",
           "currentBlock": "Bloc en cours : {line}"
         },

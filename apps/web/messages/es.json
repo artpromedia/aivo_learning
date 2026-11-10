@@ -4031,6 +4031,13 @@
           "networkMissing": "Índices de paquetes faltantes",
           "networkTicks": "Intervalos de simulación transcurridos",
           "networkTrace": "Traza de la simulación",
+          "accessSandbox": "Solo entorno de prueba sintético — nunca introduzcas secretos reales ni pruebes sistemas reales",
+          "accessScenario": "Panel del caso sintético",
+          "accessField": "Campo o regla",
+          "accessGiven": "Valor de prueba proporcionado",
+          "accessResult": "Resultado de la simulación defensiva",
+          "accessFacts": "Comprobaciones y permisos calculados",
+          "accessTrace": "Traza de la simulación defensiva",
           "accessChecks": "Comprobaciones de accesibilidad",
           "currentBlock": "Bloque actual: {line}"
         },
