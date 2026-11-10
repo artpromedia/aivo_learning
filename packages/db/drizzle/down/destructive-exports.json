@@ -1,5 +1,41 @@
 {
   "$comment": "Rows a down migration DESTROYS (drops/deletes/detaches). src/migrate-down.ts exports every listed selection to JSONL under .rollback-exports/<timestamp>/ BEFORE applying any step, and refuses to roll back if an export fails \u2014 so a rollback is lossless-by-default without an operator remembering to dump tables first. Keys are journal tags; each entry is {table, columns?, where?}. Keep entries in sync with the corresponding .down.sql analysis comments.",
+  "0392_curriculum_ingestion_fidelity": [
+    {
+      "table": "curriculum_documents",
+      "columns": [
+        "id",
+        "extraction_fidelity",
+        "extraction_origin",
+        "extraction_coverage",
+        "extraction_omitted",
+        "extractor_version"
+      ],
+      "where": "extraction_fidelity <> 'unknown' OR extraction_origin IS NOT NULL"
+    },
+    {
+      "table": "curriculum_version_units",
+      "columns": [
+        "id",
+        "version_id",
+        "term_label",
+        "source_start_date",
+        "source_end_date",
+        "teacher_constraints"
+      ],
+      "where": "term_label IS NOT NULL OR source_start_date IS NOT NULL OR source_end_date IS NOT NULL OR teacher_constraints <> '[]'::jsonb"
+    },
+    {
+      "table": "curriculum_unit_objectives",
+      "columns": [
+        "id",
+        "unit_id",
+        "source_anchor",
+        "teacher_constraints"
+      ],
+      "where": "source_anchor IS NOT NULL OR teacher_constraints <> '[]'::jsonb"
+    }
+  ],
   "0390_content_reviewer_contact": [
     {
       "table": "content_reviewers",
