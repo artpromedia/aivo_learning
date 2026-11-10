@@ -111,3 +111,93 @@ test(
     await app.close();
   }),
 );
+
+const T2 = "22222222-2222-4222-8222-222222222222";
+
+test("tenantBillingFacts: seat pool bills per seat, honoring the pool override", async () => {
+  const { tenantBillingFacts } = await import("../src/routes/internal-reports.js");
+  const list = tenantBillingFacts({
+    tenantId: TENANT,
+    pool: { planId: "enterprise", total: 200, metadata: {} },
+    seatLimit: null,
+    subs: [{ plan: "enterprise", status: "ACTIVE", stripeStatus: "active" }],
+  });
+  assert.deepEqual(
+    { mrrCents: list.mrrCents, seats: list.seats, basis: list.basis, currency: list.currency, interval: list.interval },
+    { mrrCents: 200 * 1000, seats: 200, basis: "seat_pool", currency: "USD", interval: "month" },
+  );
+  const negotiated = tenantBillingFacts({
+    tenantId: TENANT,
+    pool: { planId: "enterprise", total: 10, metadata: { perSeatCents: 750 } },
+    seatLimit: null,
+    subs: [],
+  });
+  assert.equal(negotiated.mrrCents, 7500);
+  const canceled = tenantBillingFacts({
+    tenantId: TENANT,
+    pool: { planId: "enterprise", total: 10, metadata: {} },
+    seatLimit: null,
+    subs: [{ plan: "enterprise", status: "CANCELED", stripeStatus: "canceled" }],
+  });
+  assert.equal(canceled.mrrCents, 0);
+  const unpriced = tenantBillingFacts({
+    tenantId: TENANT,
+    pool: { planId: "bespoke", total: 10, metadata: {} },
+    seatLimit: null,
+    subs: [],
+  });
+  assert.equal(unpriced.mrrCents, null);
+});
+
+test("tenantBillingFacts: without a pool, catalog price per recognized sub; custom price is unknown", async () => {
+  const { tenantBillingFacts } = await import("../src/routes/internal-reports.js");
+  const consumer = tenantBillingFacts({
+    tenantId: TENANT,
+    pool: null,
+    seatLimit: null,
+    subs: [
+      { plan: "pro", status: "ACTIVE", stripeStatus: "active" },
+      { plan: "premium", status: null, stripeStatus: "past_due" },
+      { plan: "premium", status: null, stripeStatus: "trialing" },
+    ],
+  });
+  assert.equal(consumer.mrrCents, 3999 + 5999);
+  assert.equal(consumer.seats, null);
+  assert.equal(consumer.basis, "plan_catalog");
+  const custom = tenantBillingFacts({
+    tenantId: TENANT,
+    pool: null,
+    seatLimit: 500,
+    subs: [{ plan: "enterprise", status: "ACTIVE", stripeStatus: null }],
+  });
+  assert.equal(custom.mrrCents, null);
+  assert.equal(custom.seats, 500);
+});
+
+test(
+  "billing-accounts: x-service-token auth, one row per billed tenant",
+  withToken(async () => {
+    const { tenants } = await import("@aivo/db");
+    const app = await appWith(
+      fakeDb(
+        new Map<unknown, unknown[]>([
+          [subscriptions, [{ tenantId: TENANT, plan: "pro", status: "ACTIVE", stripeStatus: "active" }]],
+          [seatPools, [{ tenantId: T2, planId: "enterprise", total: 3, metadata: {} }]],
+          [tenants, [{ id: TENANT, seatLimit: null }, { id: T2, seatLimit: 50 }, { id: "33333333-3333-4333-8333-333333333333", seatLimit: 9 }]],
+        ]),
+      ),
+    );
+    const path = "/api/internal/reports/billing-accounts";
+    assert.equal((await app.inject({ method: "GET", url: path })).statusCode, 401);
+    const res = await app.inject({ method: "GET", url: path, headers: { "x-service-token": "unit-test-token" } });
+    assert.equal(res.statusCode, 200, res.body);
+    const body = res.json();
+    const byId = new Map(body.accounts.map((a: any) => [a.tenantId, a]));
+    assert.equal(byId.size, 2);
+    assert.equal((byId.get(TENANT) as any).mrrCents, 3999);
+    assert.equal((byId.get(T2) as any).mrrCents, 3000);
+    assert.equal((byId.get(T2) as any).seats, 3);
+    assert.equal(typeof body.sourceAsOf, "string");
+    await app.close();
+  }),
+);
