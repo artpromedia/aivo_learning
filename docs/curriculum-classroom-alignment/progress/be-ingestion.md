@@ -2,36 +2,37 @@
 
 Branch: `devin/1794335004-sca-be-ingestion` (base `devin/1794335004-syllabus-classroom-alignment`).
 
-## Done
-- **Migration `0392_curriculum_ingestion_fidelity`** (+ down, journal idx 392, destructive exports) and
-  drizzle schema (`packages/db/src/schema/curriculum-alignment.ts`): document
-  `extractionFidelity/Origin/Coverage/Omitted`, `extractorVersion`; parse-job `leaseOwner`,
-  `leaseExpiresAt`, `heartbeatAt` and UNIQUE `idempotency_key`; unit `termLabel`, `sourceStartDate`,
-  `sourceEndDate`, `teacherConstraints`; objective `sourceAnchor`, `teacherConstraints`.
-  `db:check:down` OK; up → down → up round trip run on local Postgres.
-- **Extraction** (`services/family-svc/src/lib/syllabus-alignment.ts`): `extractSyllabusText` keeps the
-  legacy `text`/`source` corpus (filename + body, subject matcher only) and adds `bodyText` (never the
-  filename), `status`, `origin`, `coverage`, `omitted`, `retryable`. Page-aware PDF text pass, OCR per
-  page with page/time/char bounds (legacy default 3 pages; worker passes more), every unread page
-  listed. Tests: `test/sca-ingestion-extraction.test.ts` (11, incl. real tesseract/pdftoppm).
-- **Term parser** (`services/ai-svc/src/ai_svc/services/term_syllabus_parser.py`, response model in
-  `routes/term_syllabus.py`): stated term headings are term boundaries (no re-balancing; even split
-  only when the document states no terms, labelled `inferred`), unit `source_span`/`heading`/stated
-  dates, per-objective `objective_anchors`, verbatim `teacher_constraints`, `coverage.omitted`
-  ledger, per-unit bounds raised from 12 to 60 objectives with an explicit entry when reached; model
-  path reconciled against the source per chunk. Tests: `tests/test_term_syllabus_source_fidelity.py`.
-- `services/family-svc/src/lib/source-fidelity.ts`: contract §2/§3 shapes for serializers
-  (`documentExtractionInfo`, `sourceInfoForVersion`, `objectiveSourceAnchor`, `sourceExcerptFor`).
+## Done (all pushed)
+- Migration `0392_curriculum_ingestion_fidelity` (+ down, journal idx 392, destructive exports) and
+  drizzle schema. `db:check:down` OK; up → down → up round trip run on local Postgres.
+- Extraction (`services/family-svc/src/lib/syllabus-alignment.ts`): `bodyText` (never the filename),
+  `status`, `origin`, `coverage`, `omitted`, `retryable`; legacy `text`/`source` unchanged.
+  `test/sca-ingestion-extraction.test.ts` 11/11 (incl. real tesseract + pdftoppm on a 5-page scan).
+- Term parser (`services/ai-svc/.../term_syllabus_parser.py`, response model in
+  `routes/term_syllabus.py`): stated terms kept, anchors, constraints, stated dates, coverage ledger.
+  `tests/test_term_syllabus_source_fidelity.py` 31/31; ai-svc full suite 2244 passed / 15 skipped
+  (run before the last mypy-only refactor; the 5 term-parser files re-run after it: 145 passed).
+- Parse runner (`services/family-svc/src/lib/curriculum-parse.ts`): body text only, fidelity stored,
+  unreadable ⇒ no draft, lease/heartbeat/reclaim, bounded attempts, parser deadline, unique enqueue,
+  one transaction for version + units + objectives + standards + job/document success.
+  `test/sca-ingestion-parse-jobs.test.ts` 10/10 on real Postgres (parser stubbed at fetch).
+- `services/family-svc/src/lib/source-fidelity.ts`: contract §2/§3 shapes for serializers.
 
-## In progress
-- Parse runner `services/family-svc/src/lib/curriculum-parse.ts`: read `bodyText` only and store
-  fidelity; unreadable ⇒ no version/units/objectives (terminal unless the OCR failure is retryable);
-  lease + heartbeat + reclaim of expired `running` jobs with bounded attempts; parser call deadline;
-  `INSERT … ON CONFLICT DO NOTHING` enqueue; version + units + objectives + standards + job/document
-  success in ONE transaction guarded by the lease; anchors/constraints/term label/dates stored.
+## Still to do (not done yet when this file was last pushed)
+- Document list `extraction` field: one line in `routes/curriculum-workspace.ts` (be-authoring's file).
+- Rerun existing family-svc suites after the runner change: `bx06-objective-mapping`,
+  `bx06-mapping-grade-validation`, `syllabus-link`, `planning-assistant-*` (already re-run and
+  passing: `curriculum-alignment-lifecycle`, `weekly-plan-parse-bridge`, `teacher-syllabus`,
+  `ocr-child-env`).
+- `docs/curriculum-classroom-alignment/contracts/be-ingestion.md` (notes for other areas; no wire
+  deviation so far).
 
-## Next
-- DB-backed tests for the runner (`test/sca-ingestion-parse-jobs.test.ts`), rerun existing
-  `curriculum-alignment-lifecycle`, `bx06-*`, `weekly-plan-parse-bridge`, `teacher-syllabus` tests.
-- Document list `extraction` field (one line in `routes/curriculum-workspace.ts`, be-authoring's file).
-- Final report: evidence levels, shared-file edits, regeneration needs.
+## Not in this area / left for others
+- Version detail `source`, objective `sourceAnchor` / `teacherConstraints`, unit `termLabel` /
+  `startDate` / `endDate` serialization and copying those columns on PUT units / linked versions:
+  be-authoring (`curriculum-workspace.ts`). Helpers are in `lib/source-fidelity.ts`.
+- Weekly bridge reading `extractionFidelity`: be-weekly. Today an unreadable document has
+  `extractedText = null` and `extractionStatus = 'failed'`, which the existing bridge already treats
+  as `extraction_failed`.
+- Same bytes uploaded twice still create two documents (upload route, be-authoring's file).
+- Real `aivo-educore` model parse: not run (stubbed completion only).
