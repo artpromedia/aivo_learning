@@ -1,3 +1,15 @@
+export { generateEnsembleModel, ENSEMBLE_FOCUSES, ENSEMBLE_SCENARIOS, deriveEnsemble, ensembleAnswer, ensembleClaim, ensembleCreateValid, ensembleStateSchema, ensembleModelSchema } from "./cadence-ensemble.js";
+export type { EnsembleState } from "./cadence-ensemble.js";
+export { generateContextModel, CONTEXT_PROFILES, CONTEXT_FOCUSES, CONTEXT_SCENARIOS, deriveContext, contextAnswer, contextClaim, contextCreateValid, contextStateSchema, contextModelSchema } from "./cadence-context.js";
+export type { ContextState } from "./cadence-context.js";
+export { generateTrackModel, TRACK_SOURCES, TRACK_EFFECTS, TRACK_FOCUSES, TRACK_SCENARIOS, deriveTrack, trackAnswer, trackClaim, trackCreateValid, trackStateSchema, trackModelSchema } from "./cadence-track.js";
+export type { TrackState } from "./cadence-track.js";
+export { generateRehearsalModel, REHEARSAL_CRITERIA, REHEARSAL_FOCUSES, REHEARSAL_SCENARIOS, deriveRehearsal, rehearsalAnswer, rehearsalClaim, rehearsalCreateValid, rehearsalStateSchema, rehearsalModelSchema } from "./cadence-rehearsal.js";
+export type { RehearsalState } from "./cadence-rehearsal.js";
+export { generatePracticeModel, PRACTICE_FOCUSES, PRACTICE_SCENARIOS, derivePractice, practiceAnswer, practiceClaim, practiceCreateValid, practiceStateSchema, practiceModelSchema } from "./cadence-practice.js";
+export type { PracticeState } from "./cadence-practice.js";
+export { generateVocalModel, VOCAL_CARE, VOCAL_FOCUSES, VOCAL_SCENARIOS, deriveVocal, vocalAnswer, vocalClaim, vocalCreateValid, vocalStateSchema, vocalModelSchema } from "./cadence-vocal.js";
+export type { VocalState } from "./cadence-vocal.js";
 export { DYNAMIC_LADDER, EXPRESSION_SOURCES, EXPRESSION_FOCUSES, deriveExpression, expressionAnswer, expressionClaim, expressionCreateValid, expressionStateSchema, expressionModelSchema } from "./cadence-expression.js";
 export type { ExpressionState } from "./cadence-expression.js";
 export { LISTENING_FEATURES, LISTENING_FOCUSES, deriveListening, listeningAnswer, listeningClaim, listeningCreateValid, listeningStateSchema, listeningModelSchema } from "./cadence-listening.js";
@@ -19,4 +31,4 @@ export { FORM_GLYPHS, deriveForm, formAnswer, formClaim, formCreateValid, formSt
 export type { FormState } from "./cadence-form.js";
 export { CADENCE_TONICS, CADENCE_MODES, cadencePitchClass, cadencePitchName, cadenceScalePitch, cadenceInterval } from "./cadence-theory.js";
 export type { CadenceMode } from "./cadence-theory.js";
-export const CADENCE_STUDIO_KINDS = ["pulse_grid", "rhythm_grid", "staff_reader", "pitch_contour", "chord_stack", "form_map", "expression_compare", "listening_map", "motif_workshop"] as const;
+export const CADENCE_STUDIO_KINDS = ["pulse_grid", "rhythm_grid", "staff_reader", "pitch_contour", "chord_stack", "form_map", "expression_compare", "listening_map", "motif_workshop", "ensemble_parts", "context_listening", "track_mixer", "rehearsal_log", "practice_loop", "vocal_phrase"] as const;

@@ -1,6 +1,7 @@
 import * as React from "react";
+import { EnsembleView, ContextView, TrackView, RehearsalView, PracticeView, VocalView } from "./PlanViews";
 import { useTranslations } from "next-intl";
-import type { State, Kind, PulseState, RhythmState, StaffState, PitchState, ChordState, FormState, ExpressionState, ListeningState, MotifState } from "./view-types";
+import type { State, Kind, PulseState, RhythmState, StaffState, PitchState, ChordState, FormState, ExpressionState, ListeningState, MotifState, EnsembleState, ContextState, TrackState, RehearsalState, PracticeState, VocalState } from "./view-types";
 import { GLYPHS, KEY_STEPS, CLEF_PATHS } from "./notation";
 import { observationRows } from "./observations";
 import { NotationGlyph } from "./NotationGlyph";
@@ -56,7 +57,7 @@ export function CadenceStateView({ kind, state, task = false, focus = "" }: { ki
   const t = useTranslations("learner.lesson.teaching.domains.cadence");
   return <figure className="min-w-0 space-y-3 rounded-xl border-2 border-current p-3" data-testid={"cadence-" + kind}>
     <figcaption className="font-bold">{t(kind)}</figcaption>
-    {kind === "pulse_grid" ? <PulseView state={state as PulseState} /> : kind === "rhythm_grid" ? <RhythmView state={state as RhythmState} /> : kind === "staff_reader" ? <StaffView state={state as StaffState} /> : kind === "pitch_contour" ? <PitchView state={state as PitchState} /> : kind === "chord_stack" ? <ChordView state={state as ChordState} hideNames={task && focus === "chord_tones"} /> : kind === "form_map" ? <FormView state={state as FormState} /> : kind === "expression_compare" ? <ExpressionView state={state as ExpressionState} /> : kind === "listening_map" ? <ListeningView state={state as ListeningState} /> : <MotifView state={state as MotifState} />}
+    {kind === "pulse_grid" ? <PulseView state={state as PulseState} /> : kind === "rhythm_grid" ? <RhythmView state={state as RhythmState} /> : kind === "staff_reader" ? <StaffView state={state as StaffState} /> : kind === "pitch_contour" ? <PitchView state={state as PitchState} /> : kind === "chord_stack" ? <ChordView state={state as ChordState} hideNames={task && focus === "chord_tones"} /> : kind === "form_map" ? <FormView state={state as FormState} /> : kind === "expression_compare" ? <ExpressionView state={state as ExpressionState} /> : kind === "listening_map" ? <ListeningView state={state as ListeningState} /> : kind === "motif_workshop" ? <MotifView state={state as MotifState} /> : kind === "ensemble_parts" ? <EnsembleView state={state as EnsembleState} /> : kind === "context_listening" ? <ContextView state={state as ContextState} /> : kind === "track_mixer" ? <TrackView state={state as TrackState} /> : kind === "rehearsal_log" ? <RehearsalView state={state as RehearsalState} /> : kind === "practice_loop" ? <PracticeView state={state as PracticeState} /> : <VocalView state={state as VocalState} />}
     <ul className="space-y-1 break-words text-sm">{observationRows(kind, state, task, focus, t).map((line, i) => <li key={i}>{line}</li>)}</ul>
   </figure>;
 }

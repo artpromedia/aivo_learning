@@ -1,5 +1,5 @@
-import type { Kind, State, PulseState, RhythmState, StaffState, PitchState, ChordState, FormState, ExpressionState, ListeningState, MotifState } from "./view-types";
-import { GLYPHS, SHAPES } from "./notation";
+import type { Kind, State, PulseState, RhythmState, StaffState, PitchState, ChordState, FormState, ExpressionState, ListeningState, MotifState, EnsembleState, ContextState, TrackState, RehearsalState, PracticeState, VocalState } from "./view-types";
+import { GLYPHS, SHAPES, LEVEL_UNIT } from "./notation";
 export type Translate = (key: string, values?: Record<string, string | number>) => string;
 export function observationRows(kind: Kind, state: State, task: boolean, focus: string, t: Translate): string[] {
   const rows: string[] = [], add = (key: string, values?: Record<string, string | number>) => rows.push(t(key, values));
@@ -82,7 +82,7 @@ export function observationRows(kind: Kind, state: State, task: boolean, focus: 
       add("describeListeningSettings", { tempo: e.tempoBpm, dynamic: e.dynamic });
       e.lines.forEach((l, j) => add("describeListeningLine", { name: l.name, notes: s.derived.noteNames[i]![j]!.join(", "), values: l.beats.map(n => duration(n)).join(", ") }));
     });
-  } else {
+  } else if (kind === "motif_workshop") {
     const s = state as MotifState;
     add("describeTonic", { name: s.tonic });
     s.derived.source.forEach((n, i) => focus === "result_duration" ? add("describeNoteUnits", { index: i + 1, units: n.units }) : add("describeMotifNote", { which: t("sourceIdea"), index: i + 1, name: n.name, duration: t("noteLength", { value: "u" + n.units }) }));
@@ -91,6 +91,54 @@ export function observationRows(kind: Kind, state: State, task: boolean, focus: 
     add("describePalette", { names: s.derived.paletteNames.join(", ") });
     s.derived.backingChordNames.forEach((notes, i) => add("describeBacking", { bar: i + 1, notes: notes.join(", "), length: duration(s.plan.backing === "drone" ? s.plan.bars * 4 : 4) }));
     s.plan.sections.forEach(p => add("describePlanSection", { name: p.label, bars: p.bars, instrument: p.source }));
+  }
+
+  if (kind === "ensemble_parts") {
+    const s = state as EnsembleState;
+    s.parts.forEach((p,i) => {
+      add("partEntrance", { name:p.name, beat:p.entranceBeat+1, positions:p.patternBeats.map(b=>b+1).join(", "), count:s.meter });
+      if (s.derived.pitchNames[i]!.length) add("partPitches",{name:p.name,notes:s.derived.pitchNames[i]!.join(", ")});
+      if (task && focus === "role") add("partDynamics",{name:p.name,dynamic:p.dynamic});
+      if (!task || focus !== "role") add("partJob",{name:p.name,job:t("partRole",{role:p.role}),dynamic:p.dynamic});
+    });
+  }
+  if (kind === "context_listening") {
+    const s = state as ContextState;
+    s.heardFeatures.forEach((feature,i)=>add("heardFeature",{index:i+1,feature}));
+    if (!task || focus === "supporting_feature") add("profileReference",{name:s.derived.claimLabel});
+    if (focus === "resemblance_or_influence") s.comparisonFeatures.forEach((feature,i)=>add("comparisonFeature",{index:i+1,feature}));
+    add("contextSource",{note:s.contextNote});
+    add("contextLimit");
+  }
+  if (kind === "track_mixer") {
+    const s = state as TrackState;
+    s.tracks.forEach((p,i)=>{
+      add("trackSource",{name:p.name,description:s.derived.sourceDescriptions[i]!});
+      add("trackGain",{name:p.name,peak:p.sourcePeakDb,gain:p.gainDb,unit:LEVEL_UNIT,state:t("switchState",{value:p.muted?"off":"on"})});
+      add("trackTime",{name:p.name,start:p.startSec,duration:p.durationSec,effects:p.effects.length?p.effects.map(effect=>t("effectLabel",{effect})).join(", "):t("noneEffects")});
+      if (!task) add("describeFinding",{finding:s.derived.signalPaths[i]!});
+    });
+    add("trackMaster",{gain:s.masterDb,unit:LEVEL_UNIT});
+  }
+  if (kind === "rehearsal_log") {
+    const s = state as RehearsalState;
+    add("goalObservation",{criterion:s.derived.criterionLabel,target:s.goal.target,direction:t("directionCriterion",{value:s.derived.lowerBetter?"lower":"higher"})});
+    s.attempts.forEach(a=>add("attemptObservation",{name:a.label,criterion:s.derived.criterionLabel,value:a.value,bar:a.bar,beat:a.beat}));
+    add("privacyPlan",{sharing:s.sharing});
+  }
+  if (kind === "practice_loop") {
+    const s = state as PracticeState;
+    s.bars.forEach(b=>add("barAttacks",{bar:b.bar,count:b.notes,feature:b.feature}));
+    s.runs.forEach((run,i)=>add("practiceRun",{index:i+1,tempo:run.bpm,bars:run.bars.join(", "),observation:t("runObservation",{value:run.clean?"clean":"repair"})}));
+    add("practiceRule",{runs:s.derived.requiredCleanRuns,step:s.derived.incrementBpm,target:s.targetBpm});
+  }
+  if (kind === "vocal_phrase") {
+    const s = state as VocalState;
+    add("describeMeter",{meter:s.beatsPerBar+"/4"});
+    add("vocalBand",{low:s.derived.comfortNames[0]!,high:s.derived.comfortNames[1]!});
+    add("vocalStart",{count:s.leadingBeats});
+    s.syllables.forEach((v,i)=>add("vocalSyllable",{index:i+1,text:v.text,note:s.derived.noteNames[i]!,length:duration(v.beats),stress:t("stressWord",{value:v.stressed?"marked":"unmarked"})}));
+    s.derived.phrases.forEach((words,i)=>add("vocalGroup",{index:i+1,words}));
   }
   return rows;
 }
