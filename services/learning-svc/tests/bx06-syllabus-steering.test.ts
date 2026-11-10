@@ -658,3 +658,94 @@ test("7. weekly progression: a BRIDGE session never completes the class objectiv
     await db.delete(d.weeklyPlans).where(eq(d.weeklyPlans.id, weekly.id));
   }
 });
+
+test("7b. SG07: a correction under the same plan id never lets an old completion skip the objective now at that position", { skip: SKIP }, async () => {
+  const d = (await import("@aivo/db")) as any;
+  const { eq } = await import("drizzle-orm");
+  await setAlignment(null, null);
+  const mapped = { skillRefs: ["ccss-math.4.NBT.B.4"], standardCodes: ["4.NBT.B.4"], mappingStatus: "confirmed" };
+  const rev1 = d.assignWeeklyObjectiveIds(
+    [
+      { text: "Add multi-digit numbers with regrouping", ...mapped },
+      { text: "Second objective of the week", skillRefs: ["ccss-math.2.NBT.B.5"], mappingStatus: "confirmed" },
+    ],
+    null,
+    1,
+  );
+  const [weekly] = await db
+    .insert(d.weeklyPlans)
+    .values({
+      tenantId: ids.tenantId,
+      createdBy: ids.teacherId,
+      scopeType: "LEARNER",
+      scopeId: ids.learnerId,
+      subject: "math",
+      weekStart: isoDay(-2),
+      weekEnd: isoDay(4),
+      objectives: rev1,
+      state: "READY",
+      revision: 1,
+    })
+    .returning();
+  const sessionIds: string[] = [];
+  try {
+    // The real resolver names the objective by its stable id + wording digest…
+    const first = await resolve(ids.nbtObjectiveId);
+    const picked = first.weeklyPlan?.selectedObjective;
+    assert.equal(picked?.index, 0);
+    assert.equal(picked?.planObjectiveId, rev1[0].id);
+    assert.equal(picked?.objectiveContentHash, d.weeklyObjectiveContentHash(rev1[0].text));
+    // …and the session persists exactly that (the lesson shell's block).
+    const [row] = await db
+      .insert(d.lessonSessions)
+      .values({
+        tenantId: ids.tenantId,
+        learnerId: ids.learnerId,
+        tutorSku: "math-tutor",
+        subject: "math",
+        status: "COMPLETED",
+        curriculumProvenance: {
+          weeklyPlan: {
+            id: weekly.id,
+            revision: first.weeklyPlan!.revision,
+            objectiveIndex: picked!.index,
+            planObjectiveId: picked!.planObjectiveId,
+            objectiveContentHash: picked!.objectiveContentHash,
+            objectiveText: picked!.text,
+          },
+          objectiveBinding: { state: "bound" },
+        },
+      })
+      .returning();
+    sessionIds.push(row.id);
+    assert.equal((await resolve(ids.nbtObjectiveId)).weeklyPlan?.selectedObjective.index, 1, "objective 0 is done");
+
+    // The teacher REPLACES objective 0 and keeps the second one (revision 2).
+    const rev2 = d.assignWeeklyObjectiveIds(
+      [{ text: "Subtract multi-digit numbers with regrouping", ...mapped }, { text: "Second objective of the week" }],
+      rev1,
+      2,
+    ).map((o: any, i: number) => ({ ...rev1[i], ...o }));
+    assert.notEqual(rev2[0].id, rev1[0].id);
+    assert.equal(rev2[1].id, rev1[1].id);
+    await db.update(d.weeklyPlans).set({ objectives: rev2, revision: 2 }).where(eq(d.weeklyPlans.id, weekly.id));
+    const afterEdit = await resolve(ids.nbtObjectiveId);
+    assert.equal(afterEdit.weeklyPlan?.revision, 2);
+    assert.equal(afterEdit.weeklyPlan?.selectedObjective.index, 0, "the replacement is served, not skipped");
+    assert.equal(afterEdit.weeklyPlan?.selectedObjective.text, "Subtract multi-digit numbers with regrouping");
+    assert.equal(afterEdit.weeklyPlan?.selectedObjective.planObjectiveId, rev2[0].id);
+    assert.equal(afterEdit.weeklyPlan?.selectedObjective.allCompleted, false);
+
+    // The teacher then only REORDERS (revision 3): the old completion still
+    // belongs to no current objective, and nothing moves onto position 0's occupant.
+    const rev3 = d.assignWeeklyObjectiveIds([{ ...rev2[1] }, { ...rev2[0] }], rev2, 3);
+    assert.deepEqual(rev3.map((o: any) => o.id), [rev2[1].id, rev2[0].id]);
+    await db.update(d.weeklyPlans).set({ objectives: rev3, revision: 3 }).where(eq(d.weeklyPlans.id, weekly.id));
+    const afterMove = await resolve(ids.nbtObjectiveId);
+    assert.equal(afterMove.weeklyPlan?.selectedObjective.index, 0);
+    assert.equal(afterMove.weeklyPlan?.selectedObjective.planObjectiveId, rev1[1].id);
+  } finally {
+    for (const id of sessionIds) await db.delete(d.lessonSessions).where(eq(d.lessonSessions.id, id));
+    await db.delete(d.weeklyPlans).where(eq(d.weeklyPlans.id, weekly.id));
+  }
+});
