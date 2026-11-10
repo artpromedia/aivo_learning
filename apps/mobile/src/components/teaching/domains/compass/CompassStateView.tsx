@@ -9,7 +9,7 @@ export interface RoutineState {
 }
 export interface TimelineState {
   title: string; tasks: { id: string; label: string; minutes: number }[]; breaks?: { id: string; label: string; minutes: number }[];
-  derived: { schedule: { id: string; label: string; startText: string; finishText: string }[]; startText: string; deadlineText: string; finishText: string; bufferMinutes: number; latestStartText: string };
+  derived: { schedule: { id: string; label: string; startText: string; finishText: string }[]; startText: string; deadlineText: string; finishText?: string; bufferMinutes?: number; latestStartText?: string };
 }
 export interface MoneyState {
   title: string; note: string; items: { label: string; priceCents: number; qty: number; sizeUnits?: number }[];
@@ -44,7 +44,7 @@ export function CompassStateView({ state, focus, task = false, large, text = val
   const body = [styles.body, large && styles.large];
   const line = (label: string, value: string | number) => <Text style={body}><Text style={styles.bold}>{label}{": "}</Text>{value}</Text>;
   const list = (items: string[]) => items.map((item, i) => <Text key={i} style={body}>{text(item)}</Text>);
-  const minutes = (n: number) => n === 1 ? t("minute") : t("minutes", { n });
+  const minutes = (n: number) => t("minutes", { n });
   return <View style={styles.frame} testID="compass-workspace">
     <Text style={[body, styles.bold]} accessibilityRole="header">{text(state.title)}</Text>
     {"steps" in state ? <View style={styles.stack} testID="compass-routine">
@@ -56,7 +56,7 @@ export function CompassStateView({ state, focus, task = false, large, text = val
     </View> : "tasks" in state ? <View style={styles.stack} testID="compass-timeline">
       {line(t("start"), state.derived.startText)}{line(t("deadline"), state.derived.deadlineText)}
       {(task ? [...state.tasks, ...(state.breaks ?? [])] : state.derived.schedule).map(part => <View key={part.id} style={styles.card}><Text style={[body, styles.bold]}>{text(part.label)}</Text>{task ? <Text style={body}>{minutes((part as TimelineState["tasks"][number]).minutes)}</Text> : <Text style={body}>{(part as TimelineState["derived"]["schedule"][number]).startText}{" → "}{(part as TimelineState["derived"]["schedule"][number]).finishText}</Text>}</View>)}
-      {!task && <View testID="compass-facts">{line(t("finish"), state.derived.finishText)}{line(t("buffer"), minutes(state.derived.bufferMinutes))}{line(t("latestStart"), state.derived.latestStartText)}</View>}
+      {!task && <View testID="compass-facts">{state.derived.finishText !== undefined && line(t("finish"), state.derived.finishText)}{state.derived.bufferMinutes !== undefined && line(t(state.derived.bufferMinutes < 0 ? "lateBy" : "buffer"), minutes(Math.abs(state.derived.bufferMinutes)))}{state.derived.latestStartText !== undefined && line(t("latestStart"), state.derived.latestStartText)}</View>}
     </View> : "items" in state && "budgetText" in state.derived ? (() => {
       const money = state as MoneyState;
       return <View style={styles.stack} testID="compass-money"><Text style={body}>{text(money.note)}</Text>{focus !== "best_value" && <>{line(t("budget"), money.derived.budgetText)}{line(t("paid"), money.derived.paidText)}</>}

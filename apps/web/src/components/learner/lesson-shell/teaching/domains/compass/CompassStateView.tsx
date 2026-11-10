@@ -7,7 +7,7 @@ export interface RoutineState {
 }
 export interface TimelineState {
   title: string; tasks: { id: string; label: string; minutes: number }[]; breaks?: { id: string; label: string; minutes: number }[];
-  derived: { schedule: { id: string; label: string; startText: string; finishText: string }[]; startText: string; deadlineText: string; finishText: string; bufferMinutes: number; latestStartText: string };
+  derived: { schedule: { id: string; label: string; startText: string; finishText: string }[]; startText: string; deadlineText: string; finishText?: string; bufferMinutes?: number; latestStartText?: string };
 }
 export interface MoneyState {
   title: string; note: string; items: { label: string; priceCents: number; qty: number; sizeUnits?: number }[];
@@ -40,7 +40,7 @@ const card = "min-w-0 space-y-2 rounded-xl border border-slate-300 bg-white p-3"
 export function CompassStateView({ state, focus, task = false, text = s => s }: { state: CompassState; focus: string; task?: boolean; text?: (s: string) => string }) {
   const t = useTranslations("learner.lesson.teaching.domains.compass");
   const list = (items: string[]) => <ul className="space-y-1">{items.map((item, i) => <li key={i}>{text(item)}</li>)}</ul>;
-  const minutes = (n: number) => n === 1 ? t("minute") : t("minutes", { n });
+  const minutes = (n: number) => t("minutes", { n });
   const fact = (label: string, value: React.ReactNode) => <div><span className="font-semibold">{label}: </span>{value}</div>;
   return <figure className="min-w-0 space-y-3 rounded-2xl border-2 border-slate-400 bg-slate-50 p-3 text-slate-950 [overflow-wrap:anywhere]" data-testid="compass-workspace" data-mode={task ? "question" : "worked"}>
     <figcaption className="text-lg font-bold">{text(state.title)}</figcaption>
@@ -53,7 +53,7 @@ export function CompassStateView({ state, focus, task = false, text = s => s }: 
     </ol> : "tasks" in state ? <div className="space-y-2" data-testid="compass-timeline">
       {fact(t("start"), state.derived.startText)}{fact(t("deadline"), state.derived.deadlineText)}
       <ol className="space-y-2">{(task ? [...state.tasks, ...(state.breaks ?? [])] : state.derived.schedule).map(part => <li key={part.id} className={card}><p className="font-semibold">{text(part.label)}</p>{task ? minutes((part as TimelineState["tasks"][number]).minutes) : <p>{(part as TimelineState["derived"]["schedule"][number]).startText} → {(part as TimelineState["derived"]["schedule"][number]).finishText}</p>}</li>)}</ol>
-      {!task && <div data-testid="compass-facts">{fact(t("finish"), state.derived.finishText)}{fact(t("buffer"), minutes(state.derived.bufferMinutes))}{fact(t("latestStart"), state.derived.latestStartText)}</div>}
+      {!task && <div data-testid="compass-facts">{state.derived.finishText !== undefined && fact(t("finish"), state.derived.finishText)}{state.derived.bufferMinutes !== undefined && fact(t(state.derived.bufferMinutes < 0 ? "lateBy" : "buffer"), minutes(Math.abs(state.derived.bufferMinutes)))}{state.derived.latestStartText !== undefined && fact(t("latestStart"), state.derived.latestStartText)}</div>}
     </div> : "items" in state && "budgetText" in state.derived ? (() => {
       const money = state as MoneyState;
       return <div className="space-y-2" data-testid="compass-money"><p>{text(money.note)}</p>{focus !== "best_value" && <>{fact(t("budget"), money.derived.budgetText)}{fact(t("paid"), money.derived.paidText)}</>}

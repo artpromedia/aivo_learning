@@ -6,7 +6,7 @@ import type { TeachingStudioNativeProps } from "../../../../TeachingStudioNative
 import { TeachingTelemetryProvider } from "../../../TeachingTelemetry";
 import { getTeachingStudioForKind } from "../../registry";
 import { CompassStudioNative } from "../CompassStudioNative";
-import type { CompassDisplayModel } from "../CompassStateView";
+import type { CompassDisplayModel, TimelineState } from "../CompassStateView";
 import fixtures from "./fixtures.json";
 
 jest.setTimeout(30000);
@@ -16,7 +16,7 @@ jest.mock("@mobile/i18n", () => ({ useTranslations: (ns: string) => (key: string
   const messages = mergeCatalogOverlay(require("@messages/en.json"), require("@mobile/messages/en.json"));
   const value = [...ns.split("."), ...key.split(".")].reduce((item, part) => item?.[part], messages);
   if (typeof value !== "string") throw new Error(`Missing message: ${ns}.${key}`);
-  return Object.entries(values ?? {}).reduce((text, [name, replacement]) => text.replaceAll(`{${name}}`, String(replacement)), value);
+  return require("@mobile/i18n-format").formatMessage(value, "en", values);
 } }));
 beforeEach(() => {
   jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockResolvedValue(true);
@@ -144,4 +144,23 @@ it("sends no requests without a telemetry provider", async () => {
   const fetch = jest.spyOn(global, "fetch").mockResolvedValue({} as Response);
   const api = await mount(); press(api, "teaching-skip"); press(api, "teaching-choice-0");
   expect(fetch).not.toHaveBeenCalled();
+});
+
+it.each([[0, "Time left: 0 minutes"], [1, "Time left: 1 minute"], [2, "Time left: 2 minutes"], [-1, "Late by: 1 minute"], [-3, "Late by: 3 minutes"]])("formats timeline buffer %s without signed learner copy", async (buffer, expected) => {
+  const segment = JSON.parse(JSON.stringify(fixtures[1])) as TeachingSegment;
+  const state = (segment.model as unknown as CompassDisplayModel).beats[0]!.state as TimelineState;
+  state.derived.bufferMinutes = buffer as number;
+  const api = await mount(segment);
+  expect(api.getByText(expected as string)).toBeTruthy();
+  expect(api.queryByText(/negative means late/)).toBeNull();
+});
+it("does not invent whole-plan summaries omitted from an incomplete beat", async () => {
+  const segment = JSON.parse(JSON.stringify(fixtures[1])) as TeachingSegment;
+  const state = (segment.model as unknown as CompassDisplayModel).beats[0]!.state as TimelineState;
+  delete state.derived.finishText; delete state.derived.latestStartText; delete state.derived.bufferMinutes;
+  const api = await mount(segment);
+  expect(api.queryByText(/Finish:/)).toBeNull(); expect(api.queryByText(/Latest start:/)).toBeNull();
+  expect(JSON.stringify(api.toJSON())).not.toContain("undefined");
+  press(api, "teaching-next");
+  expect(api.getByText(/Finish:/)).toBeTruthy(); expect(api.getByText(/Latest start:/)).toBeTruthy();
 });

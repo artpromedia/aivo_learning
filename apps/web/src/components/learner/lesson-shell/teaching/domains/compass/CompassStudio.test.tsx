@@ -8,19 +8,15 @@ import type { TeachingStudioProps } from "../../TeachingStudio";
 import { TeachingTelemetryProvider } from "../../TeachingTelemetry";
 import { getTeachingStudioForKind } from "../registry";
 import { CompassStudio } from "./CompassStudio";
-import type { CompassDisplayModel } from "./CompassStateView";
+import type { CompassDisplayModel, TimelineState } from "./CompassStateView";
 import fixtures from "./fixtures.json";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 vi.mock("next-intl", async () => {
   const fs = await import("node:fs");
   const messages = JSON.parse(fs.readFileSync("messages/en.json", "utf8"));
-  return { useTranslations: (ns: string) => (key: string, values?: Record<string, unknown>) => {
-    let value = [...ns.split("."), ...key.split(".")].reduce((item, part) => item?.[part], messages);
-    if (typeof value !== "string") throw new Error(`Missing message: ${ns}.${key}`);
-    for (const [name, text] of Object.entries(values ?? {})) value = value.replaceAll(`{${name}}`, String(text));
-    return value;
-  } };
+  const { createTranslator } = await vi.importActual<typeof import("next-intl")>("next-intl");
+  return { useTranslations: (namespace: string) => createTranslator({ locale: "en", messages, namespace }) };
 });
 let root: Root, host: HTMLDivElement;
 const q = (id: string) => host.querySelector(`[data-testid="${id}"]`) as HTMLButtonElement;
@@ -119,4 +115,24 @@ it("sends no events without a provider and tolerates invalid stored cursors", ()
   const fetch = vi.fn(); vi.stubGlobal("fetch", fetch); window.sessionStorage.setItem("bad", "{invalid");
   mount(undefined, undefined, { cursorKey: "bad" }); click("teaching-skip"); click("teaching-choice-0");
   expect(fetch).not.toHaveBeenCalled();
+});
+
+it.each([[0, "Time left: 0 minutes"], [1, "Time left: 1 minute"], [2, "Time left: 2 minutes"], [-1, "Late by: 1 minute"], [-3, "Late by: 3 minutes"]])("formats timeline buffer %s without signed learner copy", (buffer, expected) => {
+  const segment = structuredClone(fixtures[1]) as unknown as TeachingSegment;
+  const state = (segment.model as unknown as CompassDisplayModel).beats[0]!.state as TimelineState;
+  state.derived.bufferMinutes = buffer as number;
+  mount(segment);
+  expect(q("compass-facts").textContent).toContain(expected);
+  expect(host.textContent).not.toContain("negative means late");
+});
+it("does not invent whole-plan summaries omitted from an incomplete beat", () => {
+  const segment = structuredClone(fixtures[1]) as unknown as TeachingSegment;
+  const state = (segment.model as unknown as CompassDisplayModel).beats[0]!.state as TimelineState;
+  delete state.derived.finishText; delete state.derived.latestStartText; delete state.derived.bufferMinutes;
+  mount(segment);
+  expect(q("compass-facts").textContent).toBe("");
+  expect(host.textContent).not.toContain("undefined");
+  click("teaching-next");
+  expect(q("compass-facts").textContent).toContain("Finish:");
+  expect(q("compass-facts").textContent).toContain("Latest start:");
 });
