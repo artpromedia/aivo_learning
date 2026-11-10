@@ -14,6 +14,15 @@ it.each(cases)("renders and guides $kind without scoring", async ({ segment, spe
   await act(async () => {});
   expect(api.getByTestId("lingua-scene")).toBeTruthy();
   expect(api.getByText(spec.demo.lines[0]!.text)).toBeTruthy();
+  if (spec.demo.display.form) {
+    const form = spec.demo.display.form;
+    expect(api.getByTestId("lingua-form")).toBeTruthy();
+    expect(api.getByTestId("lingua-form-context").props.accessibilityLanguage).toBe("es");
+    expect(api.getByTestId("lingua-form-cue").props.children).toBe(form.cue);
+    expect(api.getByTestId("lingua-form-link").props.children).toBe(form.link);
+    expect(api.queryByTestId("lingua-form-sentence")).toBeNull();
+    expect(api.queryByText("transcript")).toBeNull();
+  }
   if (spec.demo.display.entry) {
     const entry = spec.demo.display.entry;
     expect(api.getByTestId("lingua-entry")).toBeTruthy();
@@ -53,6 +62,10 @@ it.each(cases)("renders and guides $kind without scoring", async ({ segment, spe
   fireEvent.press(api.getByTestId("lingua-next"));
   api.unmount(); api = render(<LinguaTeachingStudio {...props} />); await act(async () => {});
   expect(api.getByText(segment.model.beats[1]!.caption)).toBeTruthy();
+  if (spec.demo.display.form) {
+    expect(api.getByTestId("lingua-form-sentence").props.children).toBe(segment.model.beats[1]!.state.display.form!.sentence);
+    expect(api.getByTestId("lingua-form-focus").props.children).toBe(segment.model.beats[1]!.state.display.form!.focus);
+  }
   if (spec.demo.interaction) expect(segment.model.beats[1]!.caption).toContain(spec.demo.interaction.alternative.message);
   fireEvent.press(api.getByTestId("lingua-next"));
   fireEvent.press(api.getByTestId("lingua-choice-0")); expect(onDone).not.toHaveBeenCalled();

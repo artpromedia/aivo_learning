@@ -9,6 +9,9 @@ import type { SpeechSource, SpeechMisconception } from "./lingua-speech-engine.j
 import { LINGUA_ENTRY_SPECS } from "./lingua-entry-specs.js";
 import type { EntrySource, EntryMisconception } from "./lingua-entry-engine.js";
 
+import { LINGUA_FORM_SPECS } from "./lingua-form-specs.js";
+import type { FormSource, FormMisconception } from "./lingua-form-engine.js";
+
 export interface LinguaExample {
   prompt: string;
   lines: LinguaLine[];
@@ -19,11 +22,12 @@ export interface LinguaExample {
   reading?: ReadingSource;
   speech?: SpeechSource;
   entry?: EntrySource;
+  form?: FormSource;
   explanation: string;
-  misconceptions?: Readonly<Record<number, ListeningMisconception | RegisterMisconception | ReadingMisconception | SpeechMisconception | EntryMisconception>>;
+  misconceptions?: Readonly<Record<number, ListeningMisconception | RegisterMisconception | ReadingMisconception | SpeechMisconception | EntryMisconception | FormMisconception>>;
 }
 export interface LinguaSpec {
-  kind: "lingua_entry_map" | "lingua_listening_timeline" | "lingua_register_roleplay" | "lingua_text_reader" | "lingua_speech_rehearsal";
+  kind: "lingua_form_builder" | "lingua_entry_map" | "lingua_listening_timeline" | "lingua_register_roleplay" | "lingua_text_reader" | "lingua_speech_rehearsal";
   construct: string;
   demo: LinguaExample;
   guided: LinguaExample;
@@ -59,4 +63,5 @@ export const LINGUA_SPECS: Readonly<Record<string, LinguaSpec>> = {
   ...LINGUA_READING_SPECS,
   ...LINGUA_SPEECH_SPECS,
   ...LINGUA_ENTRY_SPECS,
+  ...LINGUA_FORM_SPECS,
 };

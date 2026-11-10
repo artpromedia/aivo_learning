@@ -8,16 +8,22 @@ import { SPEECH_MISCONCEPTIONS, type SpeechMisconception } from "./lingua-speech
 import { speechExample } from "./lingua-speech-specs.js";
 import { ENTRY_MISCONCEPTIONS, type EntryMisconception } from "./lingua-entry-engine.js";
 import { entryExample } from "./lingua-entry-specs.js";
-type Misconception = EntryMisconception | typeof LISTENING_MISCONCEPTIONS[number] | typeof REGISTER_MISCONCEPTIONS[number] | ReadingMisconception | SpeechMisconception;
+import { FORM_MISCONCEPTIONS, type FormMisconception } from "./lingua-form-engine.js";
+import { formExample } from "./lingua-form-specs.js";
+type Misconception = FormMisconception | EntryMisconception | typeof LISTENING_MISCONCEPTIONS[number] | typeof REGISTER_MISCONCEPTIONS[number] | ReadingMisconception | SpeechMisconception;
 interface Beat { id: string; caption: string; why?: string; state: LinguaState }
 interface Task { id: string; prompt: string; state: LinguaState; choices: { label: string; state: LinguaState; misconception?: Misconception }[]; correct: number; hints: string[]; right: string }
-interface Scene<K> { kind: K; family: "lingua-01" | "lingua-03" | "lingua-06" | "lingua-07" | "lingua-09"; construct: string; beats: Beat[]; guided: Task; misconception: { id: Misconception; prompt: string; state: LinguaState; claimHolds: boolean; feedbackYes: string; feedbackNo: string; reteach: Beat[]; fresh: Task }; bridges?: { interest: "trains" | "space" | "dinosaurs"; caption: string }[] }
+interface Scene<K> { kind: K; family: "lingua-05" | "lingua-01" | "lingua-03" | "lingua-06" | "lingua-07" | "lingua-09"; construct: string; beats: Beat[]; guided: Task; misconception: { id: Misconception; prompt: string; state: LinguaState; claimHolds: boolean; feedbackYes: string; feedbackNo: string; reteach: Beat[]; fresh: Task }; bridges?: { interest: "trains" | "space" | "dinosaurs"; caption: string }[] }
 
 const text = z.string().min(1).max(600);
 const entryMove = z.object({ target: z.enum(["Spanish", "English"]), instruction: z.enum(["Spanish", "English"]), card: z.number().int().nonnegative(), comparison: z.enum(["this_example", "all_languages_identical"]), goal: z.enum(["specific_practice", "global_level", "home_language_level"]) }).strict();
 const entryCard = z.object({ text, language: z.enum(["es", "en"]), context: text }).strict();
 const entry = z.object({ id: text, target: z.literal("Spanish"), instruction: z.literal("English"), home: z.literal("English (fictional example, not your profile)"), focus: z.enum(["notice", "compare", "goal"]), cards: z.array(entryCard).min(2).max(4), comparison: text, practice: z.object({ action: text, count: z.number().int().positive().max(20), when: text }).strict() }).strict();
 const entryLabels = z.object({ target: text, instruction: text, home: text, cards: z.array(entryCard.extend({ label: text }).strict()).min(2).max(4), comparison: text, practice: text }).strict();
+const formFeatures = z.object({ number: z.enum(["singular", "plural"]), person: z.enum(["first", "second", "third"]), address: z.enum(["none", "familiar_one", "respectful_one", "familiar_group", "group"]), time: z.enum(["present", "preterite", "imperfect", "near_future", "future"]), meaning: text }).strict();
+const formCandidate = z.object({ sentence: text, focus: text, features: formFeatures }).strict();
+const form = z.object({ id: text, context: text, cue: text, intention: text, required: formFeatures, reason: text }).strict();
+const formLabels = z.object({ context: text, cue: text, intention: text, link: z.string().min(1).max(1200), sentence: z.string().max(600), focus: z.string().max(600), features: text }).strict();
 const spans = z.array(z.number().int().nonnegative()).min(1).max(12);
 const speechWord = z.object({ text, syllables: z.array(text).min(1).max(12) }).strict();
 const repair = z.object({ original: text, repaired: text, reason: text }).strict();
@@ -33,7 +39,7 @@ const knowledge = z.array(z.object({ key: text, value: text }).strict()).min(1).
 const interaction = z.object({ simulation: z.literal(true), context: text, relationship: text, addresses: z.array(address).min(1).max(4), functions: z.array(move.shape.function).min(1).max(4), selfKnowledge: knowledge, partnerKnowledge: knowledge, gap: z.object({ key: text, mode: z.enum(["supply", "ask", "respond"]) }).strict(), misunderstanding: z.object({ line: z.number().int().nonnegative(), heard: text }).strict().nullable(), alternative: z.object({ message: text, move }).strict() }).strict();
 export const linguaStateSchema = z.object({
   lines: z.array(z.object({ speaker: text, text, purpose: text, misunderstanding: z.boolean().optional() }).strict()).min(1).max(12),
-  options: z.array(z.object({ message: text, detail: text, value: text, evidence: z.number().int().nonnegative().nullable(), move: move.optional(), speechPlan: speechPlan.optional(), claim: claim.optional(), entryMove: entryMove.optional() }).strict()).min(2).max(4),
+  options: z.array(z.object({ message: text, detail: text, value: text, evidence: z.number().int().nonnegative().nullable(), move: move.optional(), speechPlan: speechPlan.optional(), claim: claim.optional(), entryMove: entryMove.optional(), formCandidate: formCandidate.optional() }).strict()).min(2).max(4),
   selected: z.number().int().nonnegative().nullable(),
   goal: z.object({ detail: text, value: text }).strict(),
   register: z.enum(["tú", "usted", "vosotros", "ustedes", "not_applicable"]),
@@ -41,10 +47,16 @@ export const linguaStateSchema = z.object({
   reading: reading.optional(),
   speech: speech.optional(),
   entry: entry.optional(),
-  display: z.object({ message: text, evidence: text, register: text, reading: readingLabels.optional(), interaction: z.object({ simulation: text, context: text, relationship: text, knowledge: z.array(text).min(1).max(17), repair: text }).strict().optional(), speech: speechLabels.optional(), entry: entryLabels.optional() }).strict(),
+  form: form.optional(),
+  display: z.object({ message: text, evidence: text, register: text, reading: readingLabels.optional(), interaction: z.object({ simulation: text, context: text, relationship: text, knowledge: z.array(text).min(1).max(17), repair: text }).strict().optional(), speech: speechLabels.optional(), entry: entryLabels.optional(), form: formLabels.optional() }).strict(),
 }).strict().superRefine((state, ctx) => {
   if (state.options.some(o => o.evidence !== null && o.evidence >= state.lines.length) || (state.selected !== null && state.selected >= state.options.length)) ctx.addIssue({ code: "custom", message: "Invalid transcript reference" });
   if (JSON.stringify(linguaDisplay(state)) !== JSON.stringify(state.display)) ctx.addIssue({ code: "custom", message: "Display must match engine" });
+  if (state.form) {
+    const example = formExample(state.form.id);
+    if (!example || JSON.stringify(state.form) !== JSON.stringify(example.form) || JSON.stringify(state.lines) !== JSON.stringify(example.lines) || JSON.stringify(state.options) !== JSON.stringify(example.options) || JSON.stringify(state.goal) !== JSON.stringify(example.goal)) ctx.addIssue({ code: "custom", message: "Form cues, sentences, conjugations and features must match the authored source" });
+    if (state.speech || state.reading || state.interaction || state.entry || state.options.some(o => !o.formCandidate || o.move || o.claim || o.speechPlan || o.entryMove || o.message !== o.formCandidate.sentence || !o.formCandidate.sentence.includes(o.formCandidate.focus)) || JSON.stringify(state.form) !== JSON.stringify(state.form).normalize("NFC") || state.options.some(o => o.message !== o.message.normalize("NFC"))) ctx.addIssue({ code: "custom", message: "Form workspace needs intact NFC sentences with pinned form features only" });
+  } else if (state.options.some(o => o.formCandidate)) ctx.addIssue({ code: "custom", message: "Form candidates require a form source" });
   if (state.entry) {
     const example = entryExample(state.entry.id);
     if (!example || JSON.stringify(state.entry) !== JSON.stringify(example.entry) || JSON.stringify(state.lines) !== JSON.stringify(example.lines) || JSON.stringify(state.options) !== JSON.stringify(example.options) || JSON.stringify(state.goal) !== JSON.stringify(example.goal)) ctx.addIssue({ code: "custom", message: "Entry cards, comparisons and practice plans must match the authored source" });
@@ -75,8 +87,8 @@ export const linguaStateSchema = z.object({
     if (/https?:\/\/|www\.|[\w.+-]+@[\w.-]+\.[a-z]{2,}|(?:\d[ ()+.-]*){7,}/i.test(JSON.stringify(state))) ctx.addIssue({ code: "custom", message: "No contact details or payment identifiers in simulations" });
   }
 });
-export function linguaSceneSchemaForKind<K extends "lingua_entry_map" | "lingua_listening_timeline" | "lingua_register_roleplay" | "lingua_text_reader" | "lingua_speech_rehearsal">(kind: K): z.ZodType<Scene<K>> {
-  const misconceptions = kind === "lingua_entry_map" ? ENTRY_MISCONCEPTIONS : kind === "lingua_listening_timeline" ? LISTENING_MISCONCEPTIONS : kind === "lingua_text_reader" ? READING_MISCONCEPTIONS : kind === "lingua_speech_rehearsal" ? SPEECH_MISCONCEPTIONS : REGISTER_MISCONCEPTIONS;
+export function linguaSceneSchemaForKind<K extends "lingua_form_builder" | "lingua_entry_map" | "lingua_listening_timeline" | "lingua_register_roleplay" | "lingua_text_reader" | "lingua_speech_rehearsal">(kind: K): z.ZodType<Scene<K>> {
+  const misconceptions = kind === "lingua_form_builder" ? FORM_MISCONCEPTIONS : kind === "lingua_entry_map" ? ENTRY_MISCONCEPTIONS : kind === "lingua_listening_timeline" ? LISTENING_MISCONCEPTIONS : kind === "lingua_text_reader" ? READING_MISCONCEPTIONS : kind === "lingua_speech_rehearsal" ? SPEECH_MISCONCEPTIONS : REGISTER_MISCONCEPTIONS;
   const beat = z.object({ id: text, caption: text, why: text.optional(), state: linguaStateSchema }).strict();
   const guided = z.object({
     id: text, prompt: text, state: linguaStateSchema,
@@ -91,7 +103,7 @@ export function linguaSceneSchemaForKind<K extends "lingua_entry_map" | "lingua_
     }
   });
   const schema = z.object({
-    kind: z.literal(kind), family: z.literal(kind === "lingua_entry_map" ? "lingua-01" : kind === "lingua_listening_timeline" ? "lingua-03" : kind === "lingua_text_reader" ? "lingua-07" : kind === "lingua_speech_rehearsal" ? "lingua-06" : "lingua-09"), construct: text,
+    kind: z.literal(kind), family: z.literal(kind === "lingua_form_builder" ? "lingua-05" : kind === "lingua_entry_map" ? "lingua-01" : kind === "lingua_listening_timeline" ? "lingua-03" : kind === "lingua_text_reader" ? "lingua-07" : kind === "lingua_speech_rehearsal" ? "lingua-06" : "lingua-09"), construct: text,
     beats: z.array(beat).min(2).max(8), guided,
     misconception: z.object({ id: z.enum(misconceptions), prompt: text, state: linguaStateSchema, claimHolds: z.boolean(), feedbackYes: text, feedbackNo: text, reteach: z.array(beat).min(1).max(4), fresh: guided }).strict(),
     bridges: z.array(z.object({ interest: z.enum(["trains", "space", "dinosaurs"]), caption: text }).strict()).max(3).optional(),
@@ -101,6 +113,7 @@ export function linguaSceneSchemaForKind<K extends "lingua_entry_map" | "lingua_
     if (model.misconception.claimHolds !== linguaClaimHolds(model.misconception.state)) fail("Claim must match engine");
     const states = [...model.beats, ...model.misconception.reteach].map(b => b.state).concat(model.guided.state, model.misconception.state, model.misconception.fresh.state, model.guided.choices.map(c => c.state), model.misconception.fresh.choices.map(c => c.state));
     if (states.some(s => kind !== "lingua_register_roleplay" ? s.register !== "not_applicable" : s.register === "not_applicable")) fail("Register must fit the workspace");
+    if (states.some(s => kind === "lingua_form_builder" ? !s.form : !!s.form)) fail("Form state must fit the workspace");
     if (states.some(s => kind === "lingua_entry_map" ? !s.entry : !!s.entry)) fail("Entry state must fit the workspace");
     if (states.some(s => kind === "lingua_text_reader" ? !s.reading : !!s.reading)) fail("Reading state must fit the workspace");
     if (states.some(s => kind === "lingua_speech_rehearsal" ? !s.speech : !!s.speech)) fail("Speech rehearsal state must fit the workspace");
@@ -116,12 +129,13 @@ export function linguaSceneSchemaForKind<K extends "lingua_entry_map" | "lingua_
   });
   return schema as unknown as z.ZodType<Scene<K>>;
 }
+export const formBuilderModelSchema = linguaSceneSchemaForKind("lingua_form_builder");
 export const entryMapModelSchema = linguaSceneSchemaForKind("lingua_entry_map");
 export const listeningTimelineModelSchema = linguaSceneSchemaForKind("lingua_listening_timeline");
 export const registerRoleplayModelSchema = linguaSceneSchemaForKind("lingua_register_roleplay");
 export const textReaderModelSchema = linguaSceneSchemaForKind("lingua_text_reader");
 export const speechRehearsalModelSchema = linguaSceneSchemaForKind("lingua_speech_rehearsal");
-export const LINGUA_MODEL_SCHEMAS = [entryMapModelSchema, listeningTimelineModelSchema, registerRoleplayModelSchema, textReaderModelSchema, speechRehearsalModelSchema] as const;
+export const LINGUA_MODEL_SCHEMAS = [formBuilderModelSchema, entryMapModelSchema, listeningTimelineModelSchema, registerRoleplayModelSchema, textReaderModelSchema, speechRehearsalModelSchema] as const;
 export const linguaModelSchema = z.union(LINGUA_MODEL_SCHEMAS);
 export const linguaTeachingSegmentSchema = z.object({ version: z.literal("teaching-segment/v1"), segmentId: z.string().min(1).max(80), domain: z.literal("world_languages"), model: linguaModelSchema }).strict();
 export type LinguaModel = z.infer<typeof linguaModelSchema>;

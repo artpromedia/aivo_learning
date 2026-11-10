@@ -2,9 +2,9 @@
 
 ## Delivery status
 
-Families 01, 03, 06, 07 and 09 are fully mapped: 3 entry-map, 23 listening, 27 speech-rehearsal, 23 reading and 47 interaction rows have skill-specific worked, guided and fresh examples (123 mapped total). The remaining 105 rows are pending studios; this is not completion of all ten families. Universe references that were unresolved remain explicitly unresolved; mapping a teaching script does not invent a universe reference.
+Families 01, 03, 05, 06, 07 and 09 are fully mapped: 3 entry-map, 9 form-builder, 23 listening, 27 speech-rehearsal, 23 reading and 47 interaction rows have skill-specific worked, guided and fresh examples (132 mapped total). The remaining 96 rows are pending studios; this is not completion of all ten families. Universe references that were unresolved remain explicitly unresolved; mapping a teaching script does not invent a universe reference.
 
-Five workspaces in the web/native studios implement captioned model beats, guided response selection, a misconception check, reteaching, a different fresh task, static all-steps mode, replay, manual navigation, reduced-motion handling and cursor resume. They acknowledge participation only. No microphone, audio asset, pronunciation scoring, external messaging, score or mastery update exists. Interactions model repairs, information gaps, context-specific address, boundaries, access requests and alternative valid replies. They are bounded authored simulations, not open-ended conversational assessment or live transactions.
+Six workspaces in the web/native studios implement captioned model beats, guided response selection, a misconception check, reteaching, a different fresh task, static all-steps mode, replay, manual navigation, reduced-motion handling and cursor resume. They acknowledge participation only. No microphone, audio asset, pronunciation scoring, external messaging, score or mastery update exists. Interactions model repairs, information gaps, context-specific address, boundaries, access requests and alternative valid replies. They are bounded authored simulations, not open-ended conversational assessment or live transactions.
 
 ### Speech rehearsal: written plans, not observed speech
 
@@ -60,6 +60,16 @@ The listening misconceptions are `detail_from_wrong_line`, `guess_without_eviden
 
 Web and native entry panels render each intact Spanish/English card with its language metadata, context, comparison and concrete practice plan. They reuse the studio keyboard/native accessible-choice controls, static all-steps view, reduced-motion behavior, telemetry and native cursor contract. No mic, speech observation, scoring, mastery or profile update is implemented. Existing translated chrome is reused; target-language content remains exclusively in package specs.
 
+### Form builder: grammatical choices linked to intended meaning
+
+`lingua-form-specs.ts` covers all nine family-05 rows with 27 distinct worked/guided/fresh scenes. Grade 3 compares one/many participants and agreed address; grade 7 links tú/usted/ustedes/vosotros to the corresponding verb forms without ranking varieties or assuming preferences by nationality. Grade 8 distinguishes completed past events, imperfect background/habits, present scenes and future plans; grade 9 tracks intentional shifts across short paragraphs and compares English/Spanish time expression without false one-to-one equivalences. Speaking objectives retain a complete written equivalent: choosing a sentence is not observed speech.
+
+Each option is an independently grammatical Spanish sentence. A distractor changes the intended participant, address, time/aspect or action; it is not presented as an ungrammatical conjugation to imitate. The learner chooses a whole sentence form rather than typing unrestricted text. Context and the Spanish cue remain visible; selection shows the assembled sentence, its focused form and precomputed features. Multi-paragraph contexts retain paragraph breaks. The engine checks number, grammatical person, agreed address, time/aspect and action meaning against the pinned cue. Context disambiguates forms such as tomamos; always/siempre does not imply imperfect without past context, and tomorrow/mañana does not universally exclude present. Tasks explicitly request a construction where more than one grammatical future expression is possible.
+
+Strict source pinning protects every sentence, accent, cue, feature and reason, and `superRefine` checks displayed facts against the deterministic engine. Named misconceptions are `ignores_time_word`, `agreement_mismatch`, `address_form_mismatch`, `inconsistent_time_frame` and `form_without_meaning`. Specific reteaching explains the mismatched feature or meaning before a fresh scene with different content. The conjugation regression test pins all 54 option focus strings, including escribís, recibís, comía, llegué, elegí, comprábamos and future accents.
+
+Web/native form panels use intact language-tagged Spanish text, precomputed English explanations, existing translated studio chrome and the shared unscored telemetry/cursor contract. Static all-steps, reduced motion, keyboard buttons, accessible native taps and large text remain available. This validates authored alternatives only: no open-ended grammar correction, recording, ASR, score or mastery claim exists.
+
 ## Contract and boundary
 
 `lingua-engine.ts` precomputes display messages, evidence text and register descriptions. Strict schemas verify these fields and guided labels against the engine, check exactly one satisfying guided choice, require named distractors and check the misconception claim. The app uses local structural types and displays these values without deriving answers or importing package domain modules in production. Spanish text lives only in package specs, never locale messages. Bridges change English context only. No Spanish speech recognition or accent judgment is claimed.
@@ -87,6 +97,7 @@ Owner for every row below: **Claude backend**.
 | Server cursor | Shared durable cursor/outbox/resume APIs exist; verify actual Lingua session/step/segment binding and cross-device restore. Native now supplies the cursor props; this is not a live backend certification. |
 | Evidence | Persist unscored assistance with idempotency and retain exposure-ledger/scorer distinctions; objective-level server checks must exist before independent evidence is claimed. |
 | Entry profile and practice goals | Persist learner-chosen target/instruction/home-language preferences and task-specific goals with consent, versioning and retrieval. These fictional cards neither read nor update a real profile, infer proficiency from locale, nor certify a global level. Objective-matched server selection for all three entry skills remains unverified. |
+| Form-building evidence and content review | Review/version authored conjugations, aspect intentions and address-setting agreements; bind objective-matched server lessons to form tasks and preserve unscored assistance separately from independent checks. No free-text grammar evaluator, observed speech evidence or live learner-journey certification is provided by these panels. |
 | Artifacts | Versioned lesson/artifact storage, access controls, provenance, invalidation and retrieval for review/resume; no live learner artifact submission is implemented in these studios. |
 
 ### Server lesson / learner-journey finding
@@ -107,7 +118,7 @@ All 228 catalogue skills are represented. Existing universe references are prese
 | lingua-02 | 23 | 0 |
 | lingua-03 | 23 | 23 |
 | lingua-04 | 16 | 0 |
-| lingua-05 | 9 | 0 |
+| lingua-05 | 9 | 9 |
 | lingua-06 | 27 | 27 |
 | lingua-07 | 23 | 23 |
 | lingua-08 | 21 | 0 |

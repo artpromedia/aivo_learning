@@ -23,6 +23,14 @@ it.each(cases)("renders and guides $kind without scoring or sending", ({ segment
   const button = (text: string) => act(() => { const node = [...host.querySelectorAll("button")].find(b => b.textContent === text)!; expect(node, text).toBeTruthy(); node.click(); });
   expect(host.querySelector("[data-testid=lingua-scene]")).toBeTruthy();
   expect(host.textContent).toContain(spec.demo.lines[0]!.text);
+  if (spec.demo.display.form) {
+    const form = spec.demo.display.form;
+    expect(host.querySelector("[data-testid=lingua-form]")).toBeTruthy();
+    expect(host.querySelector("[data-testid=lingua-form-context]")?.getAttribute("lang")).toBe("es");
+    expect(host.querySelector("[data-testid=lingua-form-cue]")?.textContent).toBe(form.cue);
+    expect(host.querySelector("[data-testid=lingua-form-link]")?.textContent).toBe(form.link);
+    expect(host.querySelector("[data-testid=lingua-form-sentence]")).toBeNull();
+  }
   if (spec.demo.display.entry) {
     const entry = spec.demo.display.entry;
     expect(host.querySelector("[data-testid=lingua-entry]")).toBeTruthy();
@@ -64,6 +72,10 @@ it.each(cases)("renders and guides $kind without scoring or sending", ({ segment
   act(() => root.unmount()); root = createRoot(host);
   act(() => root.render(<LinguaTeachingStudio {...props} />));
   expect(host.textContent).toContain(segment.model.beats[1]!.caption);
+  if (spec.demo.display.form) {
+    expect(host.querySelector("[data-testid=lingua-form-sentence]")?.textContent).toBe(segment.model.beats[1]!.state.display.form!.sentence);
+    expect(host.querySelector("[data-testid=lingua-form-focus]")?.textContent).toBe(segment.model.beats[1]!.state.display.form!.focus);
+  }
   if (spec.demo.interaction) expect(host.textContent).toContain(spec.demo.interaction.alternative.message);
   click("[data-testid=lingua-next]");
   click("[data-testid=lingua-choice-0]"); expect(onDone).not.toHaveBeenCalled();

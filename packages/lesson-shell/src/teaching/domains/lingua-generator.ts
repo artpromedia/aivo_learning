@@ -3,7 +3,7 @@ import { linguaTeachingSegmentSchema, type LinguaModel, type LinguaSegment } fro
 import type { LinguaExample, LinguaSpec } from "./lingua-specs.js";
 
 function state(example: LinguaExample): LinguaState {
-  const base = { lines: example.lines, options: example.options, selected: null, goal: example.goal, register: example.register, ...(example.interaction ? { interaction: example.interaction } : {}), ...(example.speech ? { speech: example.speech } : {}), ...(example.reading ? { reading: example.reading } : {}), ...(example.entry ? { entry: example.entry } : {}) };
+  const base = { lines: example.lines, options: example.options, selected: null, goal: example.goal, register: example.register, ...(example.interaction ? { interaction: example.interaction } : {}), ...(example.speech ? { speech: example.speech } : {}), ...(example.reading ? { reading: example.reading } : {}), ...(example.entry ? { entry: example.entry } : {}), ...(example.form ? { form: example.form } : {}) };
   return { ...base, display: linguaDisplay(base) };
 }
 function task(example: LinguaExample, kind: LinguaSpec["kind"], id: string): LinguaModel["guided"] {
@@ -17,7 +17,7 @@ function task(example: LinguaExample, kind: LinguaSpec["kind"], id: string): Lin
 export function generateLinguaTeachingSegment(kind: LinguaSpec["kind"], spec: LinguaSpec, options: { segmentId: string; avoid?: readonly string[] }): LinguaSegment | null {
   if (kind !== spec.kind) return null;
   const demo = state(spec.demo);
-  const demoText = [...(demo.entry ? [JSON.stringify({ ...demo.entry, explanation: spec.demo.explanation })] : []), ...(demo.speech ? [JSON.stringify({ ...demo.speech, explanation: spec.demo.explanation })] : []), ...demo.lines.map(l => l.text), ...demo.options.map(o => o.message)].join(" ").normalize("NFC").toLocaleLowerCase("es");
+  const demoText = [...(demo.form ? [JSON.stringify({ ...demo.form, explanation: spec.demo.explanation })] : []), ...(demo.entry ? [JSON.stringify({ ...demo.entry, explanation: spec.demo.explanation })] : []), ...(demo.speech ? [JSON.stringify({ ...demo.speech, explanation: spec.demo.explanation })] : []), ...demo.lines.map(l => l.text), ...demo.options.map(o => o.message)].join(" ").normalize("NFC").toLocaleLowerCase("es");
   if (options.avoid?.some(token => token.trim() && demoText.includes(token.trim().normalize("NFC").toLocaleLowerCase("es")))) return null;
   const selected = demo.options.findIndex((_, index) => linguaChoiceSatisfies(linguaSelect(demo, index)));
   if (selected < 0) return null;
@@ -27,13 +27,13 @@ export function generateLinguaTeachingSegment(kind: LinguaSpec["kind"], spec: Li
   const result = {
     version: "teaching-segment/v1", segmentId: options.segmentId, domain: "world_languages",
     model: {
-      kind, family: kind === "lingua_entry_map" ? "lingua-01" : kind === "lingua_listening_timeline" ? "lingua-03" : kind === "lingua_text_reader" ? "lingua-07" : kind === "lingua_speech_rehearsal" ? "lingua-06" : "lingua-09", construct: spec.construct,
+      kind, family: kind === "lingua_form_builder" ? "lingua-05" : kind === "lingua_entry_map" ? "lingua-01" : kind === "lingua_listening_timeline" ? "lingua-03" : kind === "lingua_text_reader" ? "lingua-07" : kind === "lingua_speech_rehearsal" ? "lingua-06" : "lingua-09", construct: spec.construct,
       beats: [
         { id: "read", caption: spec.demo.prompt, state: demo },
         { id: "connect", caption: `I choose: “${demo.options[selected]!.message}”${demo.interaction ? ` Another context-appropriate reply: “${demo.interaction.alternative.message}”` : ""}`, why: spec.demo.explanation, state: linguaSelect(demo, selected) },
       ], guided,
       misconception: {
-        id: wrong.misconception, prompt: `Does “${wrong.label}” ${kind === "lingua_entry_map" ? "fit what these language cards and practice plan show" : "give the detail this example needs"}?`, state: wrong.state, claimHolds: false,
+        id: wrong.misconception, prompt: `Does “${wrong.label}” ${kind === "lingua_form_builder" ? "preserve the intended meaning and fit its cues" : kind === "lingua_entry_map" ? "fit what these language cards and practice plan show" : "give the detail this example needs"}?`, state: wrong.state, claimHolds: false,
         feedbackYes: spec.guided.explanation, feedbackNo: spec.guided.explanation,
         reteach: [{ id: "compare", caption: `${spec.guided.prompt}${spec.guided.interaction ? ` Another context-appropriate reply: “${spec.guided.interaction.alternative.message}”` : ""}`, why: spec.guided.explanation, state: guided.choices[guided.correct]!.state }],
         fresh: task(spec.fresh, kind, "new-scene"),
