@@ -329,6 +329,11 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     // Syllabus-sync S3: the will-teach preview renders as a TeacherSyllabus
     // section natively (same reads, same resolver truth).
     "will-teach": { mobileScreen: "syllabus", component: "TeacherSyllabus", subview: "willteach" },
+    // Teaching preview (web /teacher/teaching-preview, flag-gated): a desktop
+    // authoring check of generated teaching segments with no native twin, so
+    // the link hands off to web. ?topic is not declared: WebHandoff opens the
+    // original path and does not read it.
+    "teaching-preview": { mobileScreen: "web-handoff", component: "WebHandoff" },
   },
   therapist: {
     "": { mobileScreen: "home", component: "TherapistHome" },
