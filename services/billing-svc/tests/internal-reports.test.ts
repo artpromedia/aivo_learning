@@ -189,7 +189,15 @@ test(
     );
     const path = "/api/internal/reports/billing-accounts";
     assert.equal((await app.inject({ method: "GET", url: path })).statusCode, 401);
-    const res = await app.inject({ method: "GET", url: path, headers: { "x-service-token": "unit-test-token" } });
+    const svc = (name: string, audience = "billing-svc") => ({
+      "x-service-token": "unit-test-token",
+      "x-internal-service": name,
+      "x-aivo-audience": audience,
+    });
+    assert.equal((await app.inject({ method: "GET", url: path, headers: { "x-service-token": "unit-test-token" } })).statusCode, 401);
+    assert.equal((await app.inject({ method: "GET", url: path, headers: svc("lesson-svc") })).statusCode, 403);
+    assert.equal((await app.inject({ method: "GET", url: path, headers: svc("admin-svc", "comms-svc") })).statusCode, 401);
+    const res = await app.inject({ method: "GET", url: path, headers: svc("admin-svc") });
     assert.equal(res.statusCode, 200, res.body);
     const body = res.json();
     const byId = new Map(body.accounts.map((a: any) => [a.tenantId, a]));

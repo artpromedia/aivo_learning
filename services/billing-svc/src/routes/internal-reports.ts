@@ -27,7 +27,7 @@ import {
   SEAT_LIST_RATE_CURRENCY,
   type PlanId,
 } from "@aivo/billing-entitlements";
-import { hasInternalServiceToken, matchesInternalServiceToken } from "@aivo/security";
+import { hasInternalServiceToken, resolveServiceIdentity } from "@aivo/security";
 import { computeMrrCents, MRR_RECOGNIZED_STATUSES } from "../domain/seats.js";
 
 const PLAN_RANK: Record<PlanId, number> = { free: 0, pro: 1, premium: 2, enterprise: 3 };
@@ -110,12 +110,19 @@ export function tenantBillingFacts(input: {
   };
 }
 
-async function requireXServiceToken(req: any, reply: any) {
+/** billing-accounts exposes every tenant's MRR: only admin-svc, addressed to billing-svc, may read it. */
+const BILLING_ACCOUNTS_CALLERS = new Set(["admin-svc"]);
+
+async function requireBillingAccountsCaller(req: any, reply: any) {
   if (!hasInternalServiceToken()) {
     return reply.status(503).send({ error: "internal_service_token_unconfigured" });
   }
-  if (!matchesInternalServiceToken(req.headers["x-service-token"])) {
+  const caller = resolveServiceIdentity(req.headers as Record<string, unknown>, { audience: "billing-svc" });
+  if (caller.kind !== "service") {
     return reply.status(401).send({ error: "internal_service_token_required" });
+  }
+  if (req.headers["x-aivo-audience"] !== "billing-svc" || !BILLING_ACCOUNTS_CALLERS.has(caller.identity.serviceName)) {
+    return reply.status(403).send({ error: "service_caller_not_allowed" });
   }
 }
 
@@ -127,7 +134,7 @@ export function registerInternalReportsRoutes(app: FastifyInstance, db: any): vo
    */
   app.get(
     "/api/internal/reports/billing-accounts",
-    { preHandler: requireXServiceToken },
+    { preHandler: requireBillingAccountsCaller },
     async (_req, reply) => {
       if (!db) {
         return reply.status(503).send({ error: "billing-svc: database is not provisioned — reporting reads are unavailable" });
