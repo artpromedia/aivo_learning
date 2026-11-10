@@ -6,20 +6,27 @@ import type { TeachingStudioNativeProps } from "../../../TeachingStudioNative";
 import { Scene } from "./Scene";
 import { Action, Copy, s } from "./ui";
 import type { AtlasSegment } from "./types";
+import { useTeachingTelemetry, type TeachingCursorProps } from "../../TeachingTelemetry";
 
 type Stage = "model" | "guided" | "misconception" | "reteach" | "fresh" | "done";
 interface Cursor { segmentId: string; stage: Stage; beat: number; variant: string }
 const CURSORS = new Map<string, Cursor>();
 
-export function AtlasTeachingStudio(props: TeachingStudioNativeProps) {
+export function AtlasTeachingStudio(props: TeachingStudioNativeProps & TeachingCursorProps) {
   return <Studio key={props.segment.segmentId} {...props} />;
 }
-function Studio({ segment: raw, large, awaitingNext, cursorKey, onDone }: TeachingStudioNativeProps) {
+function Studio({ segment: raw, large, awaitingNext, cursorKey, initialCursor, onCursorChange, onDone }: TeachingStudioNativeProps & TeachingCursorProps) {
   const segment = raw as unknown as AtlasSegment, m = segment.model;
+  const telemetry = useTeachingTelemetry();
+  const picks = React.useRef(0);
   const t = useTranslations("learner.lesson.teaching.domains.atlas");
   const [cursor, setCursor] = React.useState<Cursor>(() => {
     const saved = cursorKey ? CURSORS.get(cursorKey) : undefined;
-    return saved?.segmentId === segment.segmentId ? saved : { segmentId: segment.segmentId, stage: "model", beat: 0, variant: "plain" };
+    if (saved?.segmentId === segment.segmentId) return saved;
+    const stages: Stage[] = ["model", "guided", "misconception", "reteach", "fresh", "done"];
+    const stage = initialCursor && stages.includes(initialCursor.stage as Stage) ? initialCursor.stage as Stage : "model";
+    const beats = stage === "reteach" ? m.misconception.reteach : m.beats;
+    return { segmentId: segment.segmentId, stage, beat: initialCursor && Number.isInteger(initialCursor.beat) ? Math.max(0, Math.min(initialCursor.beat, beats.length - 1)) : 0, variant: "plain" };
   });
   const [all, setAll] = React.useState(false), [choice, setChoice] = React.useState<number | null>(null);
   const [hint, setHint] = React.useState(false), [claim, setClaim] = React.useState<"yes" | "no" | null>(null);
@@ -31,11 +38,34 @@ function Studio({ segment: raw, large, awaitingNext, cursorKey, onDone }: Teachi
     return () => { mounted = false; subscription.remove(); };
   }, []);
   React.useEffect(() => { if (cursorKey) CURSORS.set(cursorKey, cursor); }, [cursor, cursorKey]);
+  const report = React.useRef(onCursorChange);
+  report.current = onCursorChange;
+  React.useEffect(() => { report.current?.({ stage: cursor.stage, beat: cursor.beat }); }, [cursor.stage, cursor.beat]);
   const variants = m.variants ?? [], variant = variants.find(v => v.variant === cursor.variant);
   const beats = cursor.stage === "reteach" ? m.misconception.reteach : variant?.beats ?? m.beats;
   const inPlayer = cursor.stage === "model" || cursor.stage === "reteach", beat = beats[Math.min(cursor.beat, beats.length - 1)]!;
+  React.useEffect(() => {
+    const modelBeats = variant?.beats ?? m.beats;
+    if (all) {
+      modelBeats.forEach((b, i) => telemetry.beatViewed({ segmentId: segment.segmentId, beat: i, beatId: b.id, stage: "model" }));
+      m.misconception.reteach.forEach((b, i) => telemetry.beatViewed({ segmentId: segment.segmentId, beat: modelBeats.length + i, beatId: b.id, stage: "reteach" }));
+    } else if (inPlayer) {
+      telemetry.beatViewed({ segmentId: segment.segmentId, beat: cursor.beat + (cursor.stage === "reteach" ? modelBeats.length : 0), beatId: beat.id, stage: cursor.stage });
+    }
+  }, [all, inPlayer, beat, cursor.beat, cursor.stage, m, variant, segment.segmentId, telemetry]);
+  React.useEffect(() => {
+    if (cursor.stage === "reteach") telemetry.reteachViewed({ segmentId: segment.segmentId });
+  }, [cursor.stage, segment.segmentId, telemetry]);
+  const pick = (i: number) => {
+    if (cursor.stage === "guided") telemetry.guidedAttempt({ segmentId: segment.segmentId, taskId: m.guided.id, pickedCount: ++picks.current, correct: i === m.guided.correct, hintIndex: hint ? m.guided.hints.length : 0 });
+    setChoice(i);
+  };
+  const answerClaim = (answer: "yes" | "no") => {
+    telemetry.misconceptionAnswered({ segmentId: segment.segmentId, correct: (answer === "yes") === m.misconception.claimHolds });
+    setClaim(answer);
+  };
   const last = cursor.beat >= beats.length - 1;
-  const stage = (next: Stage) => { setChoice(null); setHint(false); setClaim(null); setCursor(c => ({ ...c, stage: next, beat: 0 })); };
+  const stage = (next: Stage) => { setAll(false); picks.current = 0; setChoice(null); setHint(false); setClaim(null); setCursor(c => ({ ...c, stage: next, beat: 0 })); };
   const btn = (label: string, onPress: () => void, disabled = false, testID?: string) => <Action label={label} onPress={onPress} disabled={disabled} testID={testID} large={large} />;
   const scene = (state: typeof m.guided.state, worked = false, key = cursor.stage as string) => <Scene key={key} kind={m.kind} state={state} large={large} worked={worked} />;
   const currentState = inPlayer ? beat.state : cursor.stage === "misconception" ? m.misconception.state : cursor.stage === "fresh" ? m.misconception.fresh.state : m.guided.state;
@@ -44,6 +74,7 @@ function Studio({ segment: raw, large, awaitingNext, cursorKey, onDone }: Teachi
     <Copy large={large} accessibilityRole="header" style={s.bold}>{m.construct}</Copy>
     {segment.path && <Copy large={large}>{segment.path}</Copy>}
     {variants.length > 0 && <View style={s.wrap}><Copy large={large}>{t("variant")}</Copy><Action label={t("plain")} selected={cursor.variant === "plain"} large={large} onPress={() => setCursor(c => ({ ...c, variant: "plain", beat: 0 }))} />{variants.map(v => <Action key={v.variant} label={v.label} selected={cursor.variant === v.variant} large={large} onPress={() => setCursor(c => ({ ...c, variant: v.variant, beat: 0 }))} />)}</View>}
+    {cursor.stage === "model" && btn(t("skipToTurn"), () => { telemetry.skipped({ segmentId: segment.segmentId, stage: cursor.stage }); stage("guided"); })}
     {all ? <View testID="atlas-all" style={s.wrap}>{[...(variant?.beats ?? m.beats), ...m.misconception.reteach].map(b => <View key={b.id} style={s.panel}>{scene(b.state, true, b.id)}<Copy large={large}>{b.caption}</Copy>{b.why && <Copy large={large} style={s.bold}>{t("why", { text: b.why })}</Copy>}</View>)}{btn(t("backToPlayer"), () => setAll(false))}</View> : inPlayer ? <>
       {scene(beat.state, true, `${cursor.stage}-${beat.id}`)}
       <Copy large={large} testID="atlas-caption" accessibilityLiveRegion="polite">{beat.caption}</Copy>
@@ -53,12 +84,12 @@ function Studio({ segment: raw, large, awaitingNext, cursorKey, onDone }: Teachi
       {btn(last ? cursor.stage === "model" ? t("guided") : t("fresh") : t("next"), () => { if (last) stage(cursor.stage === "model" ? "guided" : "fresh"); else setCursor(c => ({ ...c, beat: c.beat + 1 })); }, false, "atlas-next")}</View>
     </> : cursor.stage === "guided" || cursor.stage === "fresh" ? (() => {
       const q = cursor.stage === "guided" ? m.guided : m.misconception.fresh;
-      return <View style={s.wrap}><Copy large={large}>{q.prompt}</Copy>{scene(q.state)}<View style={s.wrap}>{q.choices.map((c, i) => <Action key={i} testID={`atlas-choice-${i}`} label={c.label} selected={choice === i} large={large} onPress={() => setChoice(i)} />)}</View>
+      return <View style={s.wrap}><Copy large={large}>{q.prompt}</Copy>{scene(q.state)}<View style={s.wrap}>{q.choices.map((c, i) => <Action key={i} testID={`atlas-choice-${i}`} label={c.label} selected={choice === i} large={large} onPress={() => pick(i)} />)}</View>
         {btn(t("hint"), () => setHint(true))}{hint && q.hints.map(h => <Copy large={large} key={h}>{h}</Copy>)}
         {choice !== null && <Copy large={large} testID="atlas-feedback" accessibilityLiveRegion="polite">{choice === q.correct ? t("notice") : t("lookAgain")} {q.right}</Copy>}
         {btn(t("continue"), () => stage(cursor.stage === "guided" ? "misconception" : "done"), choice === null)}
       </View>;
-    })() : cursor.stage === "misconception" ? <View style={s.wrap}><Copy large={large}>{m.misconception.prompt}</Copy>{scene(m.misconception.state)}{btn(t("yes"), () => setClaim("yes"))}{btn(t("no"), () => setClaim("no"))}{claim && <Copy large={large} accessibilityLiveRegion="polite">{claim === "yes" ? m.misconception.feedbackYes : m.misconception.feedbackNo}</Copy>}{btn(t("reteach"), () => stage("reteach"), claim === null)}</View> : <View style={s.wrap}><Copy large={large}>{t("doneNote")}</Copy>{btn(t("done"), () => { if (!awaitingNext && !done.current) { done.current = true; onDone(); } }, awaitingNext)}{btn(t("watchAgain"), () => { done.current = false; stage("model"); })}</View>}
+    })() : cursor.stage === "misconception" ? <View style={s.wrap}><Copy large={large}>{m.misconception.prompt}</Copy>{scene(m.misconception.state)}{btn(t("yes"), () => answerClaim("yes"))}{btn(t("no"), () => answerClaim("no"))}{claim && <Copy large={large} accessibilityLiveRegion="polite">{claim === "yes" ? m.misconception.feedbackYes : m.misconception.feedbackNo}</Copy>}{btn(t("reteach"), () => stage("reteach"), claim === null)}</View> : <View style={s.wrap}><Copy large={large}>{t("doneNote")}</Copy>{btn(t("done"), () => { if (!awaitingNext && !done.current) { done.current = true; onDone(); } }, awaitingNext)}{btn(t("watchAgain"), () => { done.current = false; stage("model"); })}</View>}
     {currentState.inputLabels?.map((label, i) => <Copy key={i} large={large}>{label}</Copy>)}
   </View>;
 }

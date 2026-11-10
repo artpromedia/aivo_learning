@@ -6,6 +6,7 @@ import { useMediaFlag } from "@/hooks/useMediaFlag";
 import type { TeachingStudioProps } from "../../TeachingStudio";
 import { AtlasScene } from "./Scene";
 import type { AtlasSegment } from "./types";
+import { useTeachingTelemetry } from "../../TeachingTelemetry";
 
 type Stage = "model" | "guided" | "misconception" | "reteach" | "fresh" | "done";
 interface Cursor { segmentId: string; stage: Stage; beat: number; variant: string }
@@ -28,6 +29,8 @@ export function AtlasTeachingStudio(props: TeachingStudioProps) {
 
 function Studio({ segment: raw, largeText, reducedMotion: preference, awaitingNext, cursorKey, onSpeak, onDone }: TeachingStudioProps) {
   const segment = raw as unknown as AtlasSegment, m = segment.model;
+  const telemetry = useTeachingTelemetry();
+  const picks = React.useRef(0);
   const t = useTranslations("learner.lesson.teaching.domains.atlas");
   const reduced = useMediaFlag("(prefers-reduced-motion: reduce)", false) || preference;
   const [cursor, setCursor] = React.useState(() => restore(cursorKey, segment));
@@ -38,6 +41,26 @@ function Studio({ segment: raw, largeText, reducedMotion: preference, awaitingNe
   const selectedVariant = m.variants?.find(v => v.variant === cursor.variant);
   const beats = cursor.stage === "reteach" ? m.misconception.reteach : selectedVariant?.beats ?? m.beats;
   const inPlayer = cursor.stage === "model" || cursor.stage === "reteach", beat = beats[cursor.beat];
+  React.useEffect(() => {
+    const modelBeats = selectedVariant?.beats ?? m.beats;
+    if (all) {
+      modelBeats.forEach((b, i) => telemetry.beatViewed({ segmentId: segment.segmentId, beat: i, beatId: b.id, stage: "model" }));
+      m.misconception.reteach.forEach((b, i) => telemetry.beatViewed({ segmentId: segment.segmentId, beat: modelBeats.length + i, beatId: b.id, stage: "reteach" }));
+    } else if (inPlayer) {
+      telemetry.beatViewed({ segmentId: segment.segmentId, beat: cursor.beat + (cursor.stage === "reteach" ? modelBeats.length : 0), beatId: beat.id, stage: cursor.stage });
+    }
+  }, [all, inPlayer, beat, cursor.beat, cursor.stage, m, selectedVariant, segment.segmentId, telemetry]);
+  React.useEffect(() => {
+    if (cursor.stage === "reteach") telemetry.reteachViewed({ segmentId: segment.segmentId });
+  }, [cursor.stage, segment.segmentId, telemetry]);
+  const pick = (i: number) => {
+    if (cursor.stage === "guided") telemetry.guidedAttempt({ segmentId: segment.segmentId, taskId: m.guided.id, pickedCount: ++picks.current, correct: i === m.guided.correct, hintIndex: hint ? m.guided.hints.length : 0 });
+    setChoice(i);
+  };
+  const answerClaim = (answer: "yes" | "no") => {
+    telemetry.misconceptionAnswered({ segmentId: segment.segmentId, correct: (answer === "yes") === m.misconception.claimHolds });
+    setClaim(answer);
+  };
   const last = cursor.beat >= beats.length - 1;
   React.useEffect(() => { if (cursorKey) { try { sessionStorage.setItem(cursorKey, JSON.stringify(cursor)); } catch { /* In-memory cursor remains usable. */ } } }, [cursor, cursorKey]);
   React.useEffect(() => {
@@ -46,7 +69,7 @@ function Studio({ segment: raw, largeText, reducedMotion: preference, awaitingNe
     const timer = window.setTimeout(() => setCursor(c => ({ ...c, beat: c.beat + 1 })), 5000);
     return () => window.clearTimeout(timer);
   }, [playing, inPlayer, last, reduced, all, cursor.beat]);
-  const stage = (next: Stage) => { setPlaying(false); setChoice(null); setClaim(null); setHint(false); setCursor(c => ({ ...c, stage: next, beat: 0 })); };
+  const stage = (next: Stage) => { setAll(false); picks.current = 0; setPlaying(false); setChoice(null); setClaim(null); setHint(false); setCursor(c => ({ ...c, stage: next, beat: 0 })); };
   const next = () => { setPlaying(false); if (!last) setCursor(c => ({ ...c, beat: c.beat + 1 })); else stage(cursor.stage === "model" ? "guided" : "fresh"); };
   const back = () => { setPlaying(false); setCursor(c => ({ ...c, beat: Math.max(0, c.beat - 1) })); };
   const button = "min-h-11 rounded-lg border-2 border-slate-500 bg-white px-4 py-2 font-bold disabled:opacity-50 focus-visible:outline focus-visible:outline-4 focus-visible:outline-blue-600";
@@ -61,6 +84,7 @@ function Studio({ segment: raw, largeText, reducedMotion: preference, awaitingNe
     <h2 className="font-bold">{m.construct}</h2>
     {segment.path && <p>{segment.path}</p>}
     {m.variants && m.variants.length > 0 && <label className="block">{t("variant")}<select className={button} value={cursor.variant} onChange={e => setCursor(c => ({ ...c, variant: e.target.value, beat: 0 }))}><option value="plain">{t("plain")}</option>{m.variants.filter(v => v.variant !== "plain").map(v => <option key={v.variant} value={v.variant}>{v.label}</option>)}</select></label>}
+    {cursor.stage === "model" && <button type="button" className={button} onClick={() => { telemetry.skipped({ segmentId: segment.segmentId, stage: cursor.stage }); stage("guided"); }}>{t("skipToTurn")}</button>}
     {all ? <div data-testid="atlas-all"><ol className="space-y-5">{allBeats.map(b => <li key={b.id}>{scene(b.state, true, b.id)}<p>{b.caption}</p>{b.why && <p className="font-bold">{t("why", { text: b.why })}</p>}</li>)}</ol><button type="button" className={button} onClick={() => setAll(false)}>{t("backToPlayer")}</button></div> : inPlayer ? <>
       {scene(beat.state, true, `${cursor.stage}-${beat.id}`)}
       <p aria-live="polite" data-testid="atlas-caption">{beat.caption}</p>
@@ -75,11 +99,11 @@ function Studio({ segment: raw, largeText, reducedMotion: preference, awaitingNe
       </div>
     </> : cursor.stage === "guided" || cursor.stage === "fresh" ? (() => {
       const q = cursor.stage === "guided" ? m.guided : m.misconception.fresh;
-      return <><p>{q.prompt}</p>{scene(q.state)}<div role="group" aria-label={t("choices")} className="grid gap-2 sm:grid-cols-3">{q.choices.map((c, i) => <button type="button" key={i} className={button} aria-pressed={choice === i} onClick={() => setChoice(i)}>{c.label}</button>)}</div>
+      return <><p>{q.prompt}</p>{scene(q.state)}<div role="group" aria-label={t("choices")} className="grid gap-2 sm:grid-cols-3">{q.choices.map((c, i) => <button type="button" key={i} className={button} aria-pressed={choice === i} onClick={() => pick(i)}>{c.label}</button>)}</div>
         <button type="button" className={button} onClick={() => setHint(true)}>{t("hint")}</button>{hint && <ul>{q.hints.map(h => <li key={h}>{h}</li>)}</ul>}
         {choice !== null && <p role="status">{t(choice === q.correct ? "notice" : "lookAgain")} {q.right}</p>}
         <button type="button" className={button} disabled={choice === null} onClick={() => stage(cursor.stage === "guided" ? "misconception" : "done")}>{t("continue")}</button></>;
-    })() : cursor.stage === "misconception" ? <><p>{m.misconception.prompt}</p>{scene(m.misconception.state)}<div className="flex flex-wrap gap-2"><button type="button" className={button} onClick={() => setClaim("yes")}>{t("yes")}</button><button type="button" className={button} onClick={() => setClaim("no")}>{t("no")}</button></div>{claim && <p role="status">{claim === "yes" ? m.misconception.feedbackYes : m.misconception.feedbackNo}</p>}<button type="button" className={button} disabled={!claim} onClick={() => stage("reteach")}>{t("reteach")}</button></> : <><p>{t("doneNote")}</p><button type="button" className={button} disabled={awaitingNext} onClick={() => { if (!awaitingNext && !done.current) { done.current = true; onDone(); } }}>{t("done")}</button><button type="button" className={button} onClick={() => { done.current = false; stage("model"); }}>{t("watchAgain")}</button></>}
+    })() : cursor.stage === "misconception" ? <><p>{m.misconception.prompt}</p>{scene(m.misconception.state)}<div className="flex flex-wrap gap-2"><button type="button" className={button} onClick={() => answerClaim("yes")}>{t("yes")}</button><button type="button" className={button} onClick={() => answerClaim("no")}>{t("no")}</button></div>{claim && <p role="status">{claim === "yes" ? m.misconception.feedbackYes : m.misconception.feedbackNo}</p>}<button type="button" className={button} disabled={!claim} onClick={() => stage("reteach")}>{t("reteach")}</button></> : <><p>{t("doneNote")}</p><button type="button" className={button} disabled={awaitingNext} onClick={() => { if (!awaitingNext && !done.current) { done.current = true; onDone(); } }}>{t("done")}</button><button type="button" className={button} onClick={() => { done.current = false; stage("model"); }}>{t("watchAgain")}</button></>}
     <ul className={largeText ? "space-y-1" : "space-y-1 text-sm"}>{(inPlayer ? beat.state : cursor.stage === "misconception" ? m.misconception.state : cursor.stage === "fresh" ? m.misconception.fresh.state : m.guided.state).inputLabels?.map((label, i) => <li key={i}>{label}</li>)}</ul>
   </section>;
 }

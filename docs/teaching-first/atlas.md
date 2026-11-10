@@ -83,6 +83,56 @@ Route lists omit grid references because the route scene has no lettered grid.
   domain registries each register all eleven kinds; no shared entry point was
   edited to make the studios work.
 
+## Telemetry and resume
+
+Both Atlas studios use the shared teaching telemetry hook for all eleven kinds:
+model/reteach beat views (including Show all steps), each guided choice check,
+misconception answers, entering reteach, and Skip to my turn. Guided attempts
+include attempt count, correctness and the number of hints displayed. Fresh
+choices are teaching participation, not guided-attempt events or scored evidence.
+Calls without a provider are no-ops. Beat indices use model beats followed by
+reteach beats so the provider's segment/beat deduplication does not hide reteach.
+
+Web retains its sessionStorage stage/beat cursor and the enclosing server cursor
+bridge. Native now accepts TeachingCursorProps: a matching in-process cursor
+takes precedence, otherwise initialCursor restores a validated stage and a
+clamped beat; onCursorChange reports the initial and subsequent stage/beat.
+Atlas has no generated picture variants, and native server resume uses plain.
+This does not add persistence for scene edits or turn teaching into scored credit.
+
+## Server lessons and learner journeys
+
+Server content exists, but studio coverage is not delivery of every objective.
+The registered tutor-svc pack (`src/content-packs/index.ts` → `atlasStarterPack`
+in `atlas.pack.ts`, pack `atlas-geography-k2-starter`) contains authored
+activities for `ncge.k2.S1.1`, `S2.1`, `S3.1`, `S4.1`, and `S10.1`:
+map reading, familiar-place maps/routes, globe/continents, natural versus
+human-made features, and homes/meals across cultures. These authored starter
+journeys have server content; this is not a claim that all eleven new studio
+kinds have a delivered server lesson or that a production learner run was verified.
+
+The broader Atlas objective journeys (latitude/longitude, climate, elevation,
+data layers, population, flow chains, region comparisons and decision matrices)
+remain **pending** server lessons for their specific objectives. Generated topic
+fixtures and catalogue mappings alone do not mark them delivered. The documented
+server-realized teaching-program example is Nova 3.NF.A.1
+(`docs/learning-experience/teaching-runtime-v1.md` and learning-svc's
+`teaching-program-prepare.integration.test.ts`), not an Atlas teaching program.
+The server template registry also registers `ATLAS_TEMPLATES`
+(`packages/lesson-shell/src/templates/atlas.ts`): delivered server-lesson
+objectives are naming continents/oceans (`atlas.continents-and-oceans.v1`)
+and matching East African places to clues (`atlas.match-place-to-clue.v1`),
+both bound to `ncge.std1.elem`. These are existing lessons, not proof of
+an Atlas server-realized teaching program or a verified production run.
+No end-to-end Atlas teaching-program journey is marked delivered here.
+
+## Open on backend (owner: Claude backend)
+
+- Picture variants beyond Nova's four (`plain | train_cargo | orange | apple`).
+- Web in-process prepare parity with learning-svc.
+- Reviewer queues for teaching content, with qualified review decisions.
+- Invalidating stale evidence when content, rubrics or scenarios change.
+
 ## Personalization and safety
 
 - Plain is the default. Both studios can display explicit segment-provided interest

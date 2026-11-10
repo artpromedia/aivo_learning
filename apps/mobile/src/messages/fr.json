@@ -1089,6 +1089,7 @@
           "afterLabel": "Version travaillée"
         },
         "atlas": {
+          "skipToTurn": "Passer à mon tour",
           "studio": "Exemple guidé de géographie",
           "table": "Version équivalente en texte et tableau",
           "hideTable": "Masquer la version en texte et tableau",

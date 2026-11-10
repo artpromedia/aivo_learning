@@ -1089,6 +1089,7 @@
           "afterLabel": "作業後の例"
         },
         "atlas": {
+          "skipToTurn": "じぶんのばんへ",
           "studio": "地理の解き方の例",
           "table": "同じ内容の文章・表による表示",
           "hideTable": "文章と表による表示を隠す",

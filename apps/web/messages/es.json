@@ -3705,6 +3705,7 @@
           "afterLabel": "Versión trabajada"
         },
         "atlas": {
+          "skipToTurn": "Ir a mi turno",
           "studio": "Ejemplo resuelto de geografía",
           "table": "Versión equivalente en texto y tabla",
           "schematic": "Retícula mundial esquemática: no es un mapa detallado de las costas",

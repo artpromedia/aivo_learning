@@ -3705,6 +3705,7 @@
             "afterLabel": "Bearbeitete Fassung"
           },
           "atlas": {
+            "skipToTurn": "Gleich selbst probieren",
             "studio": "Geografisches Lösungsbeispiel",
             "table": "Gleichwertige Text- und Tabellenansicht",
             "schematic": "Schematisches Gradnetz der Erde — keine detaillierte Küstenkarte",

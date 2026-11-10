@@ -6,6 +6,7 @@ import type { TeachingStudioNativeProps } from "../../../../TeachingStudioNative
 import { AtlasTeachingStudio, atlasTeachingDomain } from "../index";
 import { Scene } from "../Scene";
 import fixtures from "../fixtures.json";
+import { TeachingTelemetryProvider } from "../../../TeachingTelemetry";
 import type { AtlasSegment } from "../types";
 
 jest.mock("@mobile/speak", () => ({ speak: jest.fn() }));
@@ -22,9 +23,9 @@ beforeEach(() => {
   jest.spyOn(AccessibilityInfo, "addEventListener").mockReturnValue({ remove: jest.fn() } as never);
 });
 afterEach(() => jest.restoreAllMocks());
-async function mount(segment = segments[0]!, extras: Partial<TeachingStudioNativeProps> = {}) {
+async function mount(segment = segments[0]!, extras: Partial<TeachingStudioNativeProps> = {}, onTeachingEvent?: jest.Mock) {
   const props: TeachingStudioNativeProps = { segment: segment as unknown as TeachingStudioNativeProps["segment"], tutorName: "Atlas", tutorColor: "#7c3aed", interestSlug: null, large: false, awaitingNext: false, onDone: jest.fn(), ...extras };
-  const api = render(<AtlasTeachingStudio {...props} />);
+  const api = render(onTeachingEvent ? <TeachingTelemetryProvider stepId="teach" onTeachingEvent={onTeachingEvent}><AtlasTeachingStudio {...props} /></TeachingTelemetryProvider> : <AtlasTeachingStudio {...props} />);
   await act(async () => {});
   return { ...api, props };
 }
@@ -110,4 +111,40 @@ it("toggles map layers and always provides a text equivalent", async () => {
   expect(layer.props.accessibilityState.checked).toBe(true); fireEvent.press(layer);
   expect(api.getByRole("checkbox", { name: state.presentation.layers[0]! }).props.accessibilityState.checked).toBe(false);
   fireEvent.press(api.getByRole("button", { name: "Text and table equivalent" })); expect(api.getByTestId("atlas-table")).toBeTruthy();
+});
+
+it.each(segments)("$model.kind emits one event per teaching action", async segment => {
+  const send = jest.fn();
+  const api = await mount(segment, {}, send);
+  const events = (type: string) => send.mock.calls.filter(([name]) => name === type);
+  expect(events("teaching_beat_viewed")).toHaveLength(1);
+  fireEvent.press(api.getByTestId("atlas-next"));
+  expect(events("teaching_beat_viewed")).toHaveLength(2);
+  press(api, "Skip to my turn");
+  expect(events("teaching_skipped")).toHaveLength(1);
+  press(api, "Show a hint");
+  fireEvent.press(api.getByTestId(`atlas-choice-${segment.model.guided.correct}`));
+  expect(events("teaching_guided_attempt")).toEqual([["teaching_guided_attempt", "teach", { segmentId: segment.segmentId, taskId: segment.model.guided.id, pickedCount: 1, correct: true, hintIndex: segment.model.guided.hints.length }]]);
+  press(api, "Continue"); press(api, "No");
+  expect(events("teaching_misconception_answered")).toHaveLength(1);
+  press(api, "Show why another way");
+  expect(events("teaching_reteach_viewed")).toHaveLength(1);
+  expect(events("teaching_beat_viewed")).toHaveLength(3);
+  advance(api, "reteach");
+  fireEvent.press(api.getByTestId("atlas-choice-0"));
+  expect(events("teaching_guided_attempt")).toHaveLength(1);
+});
+
+it("restores a server reteach cursor and reports cursor changes", async () => {
+  const onCursorChange = jest.fn();
+  const api = await mount(segments[0]!, { initialCursor: { stage: "reteach", beat: 1 }, onCursorChange });
+  expect(api.getByTestId("atlas-caption")).toHaveTextContent(segments[0]!.model.misconception.reteach[1]!.caption);
+  expect(onCursorChange.mock.calls).toEqual([[{ stage: "reteach", beat: 1 }]]);
+  press(api, "Back");
+  expect(onCursorChange.mock.calls[1]).toEqual([{ stage: "reteach", beat: 0 }]);
+});
+
+it("falls back safely for an invalid server cursor", async () => {
+  const api = await mount(segments[0]!, { initialCursor: { stage: "invalid", beat: -20 } });
+  expect(api.getByTestId("atlas-caption")).toHaveTextContent(segments[0]!.model.beats[0]!.caption);
 });

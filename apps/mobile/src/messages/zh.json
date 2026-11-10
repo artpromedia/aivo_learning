@@ -1089,6 +1089,7 @@
           "afterLabel": "处理后的示例"
         },
         "atlas": {
+          "skipToTurn": "直接轮到我",
           "studio": "地理讲解示例",
           "table": "内容相同的文字和表格",
           "hideTable": "隐藏文字和表格",

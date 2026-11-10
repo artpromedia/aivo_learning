@@ -8,6 +8,7 @@ import { getTutorShell, isRenderableTeachingSegment } from "@aivo/lesson-shell";
 import type { TeachingStudioProps } from "../../TeachingStudio";
 import { AtlasTeachingStudio, atlasTeachingDomain } from "./index";
 import fixtures from "./fixtures.json";
+import { TeachingTelemetryProvider } from "../../TeachingTelemetry";
 import type { AtlasSegment } from "./types";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -24,10 +25,10 @@ vi.mock("next-intl", async () => {
 const segments = fixtures as unknown as AtlasSegment[];
 let root: Root | null = null;
 let host: HTMLDivElement;
-function mount(segment: AtlasSegment, overrides: Partial<TeachingStudioProps> = {}) {
+function mount(segment: AtlasSegment, overrides: Partial<TeachingStudioProps> = {}, onTeachingEvent?: ReturnType<typeof vi.fn>) {
   host = document.createElement("div"); document.body.appendChild(host); root = createRoot(host);
   const props: TeachingStudioProps = { segment: segment as unknown as TeachingStudioProps["segment"], tutor: getTutorShell("atlas")!, interestSlug: null, largeText: false, reducedMotion: true, awaitingNext: false, onDone: vi.fn(), onSpeak: vi.fn(), ...overrides };
-  act(() => root!.render(<AtlasTeachingStudio {...props} />));
+  act(() => root!.render(onTeachingEvent ? <TeachingTelemetryProvider stepId="teach" onTeachingEvent={onTeachingEvent}><AtlasTeachingStudio {...props} /></TeachingTelemetryProvider> : <AtlasTeachingStudio {...props} />));
   return props;
 }
 function button(text: string) { const found = Array.from(host.querySelectorAll<HTMLButtonElement>("button")).find(b => b.textContent === text); expect(found, text).toBeDefined(); return found!; }
@@ -116,4 +117,26 @@ it("keeps plain as the default for a validated optional interest variant", () =>
   const select = host.querySelector("select")!; expect(select.value).toBe("plain");
   act(() => { select.value = "interest"; select.dispatchEvent(new Event("change", { bubbles: true })); });
   expect(host.textContent).toContain(`Interest example: ${s.model.beats[0]!.caption}`);
+});
+
+for (const segment of segments) it(`${segment.model.kind} emits one event per teaching action`, () => {
+  const send = vi.fn();
+  mount(segment, {}, send);
+  const events = (type: string) => send.mock.calls.filter(([name]) => name === type);
+  expect(events("teaching_beat_viewed")).toHaveLength(1);
+  key("ArrowRight");
+  expect(events("teaching_beat_viewed")).toHaveLength(2);
+  click("Skip to my turn");
+  expect(events("teaching_skipped")).toHaveLength(1);
+  click("Show a hint");
+  act(() => choices()[segment.model.guided.correct]!.click());
+  expect(events("teaching_guided_attempt")).toEqual([["teaching_guided_attempt", "teach", { segmentId: segment.segmentId, taskId: segment.model.guided.id, pickedCount: 1, correct: true, hintIndex: segment.model.guided.hints.length }]]);
+  click("Continue"); click("No");
+  expect(events("teaching_misconception_answered")).toHaveLength(1);
+  click("Show why another way");
+  expect(events("teaching_reteach_viewed")).toHaveLength(1);
+  expect(events("teaching_beat_viewed")).toHaveLength(3);
+  advance("reteach");
+  act(() => choices()[0]!.click());
+  expect(events("teaching_guided_attempt")).toHaveLength(1);
 });
