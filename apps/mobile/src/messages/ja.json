@@ -1307,7 +1307,12 @@
         },
         "harmony": {},
         "pixel": {},
-        "forge": {},
+        "forge": {
+          "measurements": "測定値",
+          "resultsHidden": "選ぶまで結果は表示されません。",
+          "plainVersion": "シンプル版",
+          "themedVersion": "テーマ版"
+        },
         "muse": {
           "plainVersion": "基本の図形を使う",
           "themedVersion": "自分のテーマを使う",

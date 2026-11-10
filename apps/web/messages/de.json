@@ -3913,7 +3913,12 @@
           },
           "harmony": {},
           "pixel": {},
-          "forge": {},
+          "forge": {
+            "measurements": "Messwerte",
+            "resultsHidden": "Die Ergebnisse bleiben verborgen, bis du wählst.",
+            "plainVersion": "Schlichte Version",
+            "themedVersion": "Themenversion"
+          },
           "muse": {
             "plainVersion": "Neutrale Formen verwenden",
             "themedVersion": "Mein Thema verwenden",

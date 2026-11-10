@@ -1307,7 +1307,12 @@
         },
         "harmony": {},
         "pixel": {},
-        "forge": {},
+        "forge": {
+          "measurements": "Mediciones",
+          "resultsHidden": "Los resultados se ocultan hasta que elijas.",
+          "plainVersion": "Versión sencilla",
+          "themedVersion": "Versión temática"
+        },
         "muse": {
           "plainVersion": "Usar formas neutras",
           "themedVersion": "Usar mi tema",

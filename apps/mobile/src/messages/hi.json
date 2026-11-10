@@ -1307,7 +1307,12 @@
         },
         "harmony": {},
         "pixel": {},
-        "forge": {},
+        "forge": {
+          "measurements": "माप",
+          "resultsHidden": "जब तक तुम चुनो नहीं, परिणाम छिपे रहते हैं।",
+          "plainVersion": "सरल संस्करण",
+          "themedVersion": "थीम वाला संस्करण"
+        },
         "muse": {
           "plainVersion": "सादे आकार इस्तेमाल करें",
           "themedVersion": "मेरी थीम इस्तेमाल करें",
