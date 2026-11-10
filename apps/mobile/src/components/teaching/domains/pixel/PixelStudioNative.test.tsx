@@ -11,7 +11,8 @@ jest.mock("@mobile/speak", () => ({ speak: jest.fn() }));
 jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockResolvedValue(true);
 jest.mock("@mobile/i18n", () => ({
   useTranslations: (ns: string) => (key: string, values?: Record<string, unknown>) => {
-    const messages = require("../../../../messages/en.json"), web = require("@messages/en.json");
+    const messages = jest.requireActual<Record<string, unknown>>("../../../../messages/en.json");
+    const web = jest.requireActual<Record<string, unknown>>("@messages/en.json");
     const lookup = (catalog: unknown) => (ns + "." + key).split(".").reduce<unknown>((o, k) => (o as Record<string, unknown> | undefined)?.[k], catalog);
     const value = lookup(messages) ?? lookup(web);
     if (typeof value !== "string") throw new Error("Missing translation: " + key);

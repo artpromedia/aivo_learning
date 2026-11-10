@@ -3,7 +3,9 @@ import type { BatchTwoNativeSceneProps, BatchTwoSceneKind } from "./types";
 import { SceneGeometryNative } from "./SceneGeometryNative";
 
 const scene = (kind: BatchTwoSceneKind): React.ComponentType<BatchTwoNativeSceneProps> =>
-  (props) => <SceneGeometryNative kind={kind} {...props} />;
+  function BatchTwoNativeScene(props) {
+    return <SceneGeometryNative kind={kind} {...props} />;
+  };
 
 export const BATCH_TWO_NATIVE_SCENES: Record<BatchTwoSceneKind, React.ComponentType<BatchTwoNativeSceneProps>> = {
   ratio_table: scene("ratio_table"),
