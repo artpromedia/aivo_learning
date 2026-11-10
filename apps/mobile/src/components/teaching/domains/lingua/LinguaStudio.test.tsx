@@ -14,6 +14,15 @@ it.each(cases)("renders and guides $kind without scoring", async ({ segment, spe
   await act(async () => {});
   expect(api.getByTestId("lingua-scene")).toBeTruthy();
   expect(api.getByText(spec.demo.lines[0]!.text)).toBeTruthy();
+  if (spec.demo.display.reading) {
+    const reading = spec.demo.display.reading;
+    expect(api.getByTestId("lingua-reading")).toBeTruthy();
+    fireEvent.press(api.getByTestId("lingua-span-1"));
+    expect(api.getByTestId("lingua-selected-evidence").props.children.join("")).toContain(reading.spans[0]!.label);
+    fireEvent.press(api.getByTestId("lingua-span-1"));
+    expect(api.getByTestId("lingua-span-1").props.accessibilityState.selected).toBe(false);
+    if (reading.glosses.length) { fireEvent.press(api.getByText("showGlosses")); expect(api.getByTestId("lingua-glosses")).toBeTruthy(); expect(api.getByText(spec.demo.lines[0]!.text)).toBeTruthy(); fireEvent.press(api.getByText("hideGlosses")); expect(api.queryByTestId("lingua-glosses")).toBeNull(); } else { expect(api.queryByText("showGlosses")).toBeNull(); }
+  }
   if (spec.demo.interaction) {
     expect(api.getByTestId("lingua-interaction")).toBeTruthy();
     expect(api.getByText("Simulation only — nothing is sent or purchased.")).toBeTruthy();
