@@ -8,7 +8,7 @@ jest.mock("@mobile/i18n", () => ({ useTranslations: () => (key: string) => key }
 it.each(Object.values(LINGUA_SPECS))("renders and guides $kind without scoring", async spec => {
   const segment = generateLinguaTeachingSegment(spec.kind, spec, { segmentId: "native" })!;
   const onDone = jest.fn();
-  const props = { segment, interestSlug: "trains", large: true, awaitingNext: false, cursorKey: `lingua-${spec.kind}`, onDone } as unknown as TeachingStudioNativeProps;
+  const props = { segment, interestSlug: "trains", large: true, awaitingNext: false, cursorKey: `lingua-${spec.kind}-${spec.construct}`, onDone } as unknown as TeachingStudioNativeProps;
   let api = render(<LinguaTeachingStudio {...props} />);
   await act(async () => {});
   expect(api.getByTestId("lingua-scene")).toBeTruthy();

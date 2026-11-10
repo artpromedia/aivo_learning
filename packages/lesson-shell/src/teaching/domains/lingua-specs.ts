@@ -1,4 +1,5 @@
-import type { LinguaLine, LinguaOption } from "./lingua-engine.js";
+import type { LinguaLine, LinguaOption, ListeningMisconception } from "./lingua-engine.js";
+import { LINGUA_LISTENING_SPECS } from "./lingua-listening-specs.js";
 
 export interface LinguaExample {
   prompt: string;
@@ -7,6 +8,7 @@ export interface LinguaExample {
   goal: { detail: string; value: string };
   register: "tú" | "usted" | "not_applicable";
   explanation: string;
+  misconceptions?: Readonly<Record<number, ListeningMisconception>>;
 }
 export interface LinguaSpec {
   kind: "lingua_listening_timeline" | "lingua_register_roleplay";
@@ -64,4 +66,5 @@ export const LINGUA_SPECS: Readonly<Record<string, LinguaSpec>> = {
       explanation: "Soy Omar gives your role's name. Soy Eva would repeat the partner's name. You can also decline to share a real name; this scene uses fictional names only.",
     },
   },
+  ...LINGUA_LISTENING_SPECS,
 };

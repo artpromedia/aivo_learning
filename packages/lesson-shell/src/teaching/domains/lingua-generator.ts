@@ -10,7 +10,7 @@ function task(example: LinguaExample, kind: LinguaSpec["kind"], id: string): Lin
   const initial = state(example);
   const choices = initial.options.map((_, selected) => {
     const next = linguaSelect(initial, selected);
-    return { label: next.display.message, state: next, ...(linguaChoiceSatisfies(next) ? {} : { misconception: kind === "lingua_listening_timeline" ? "detail_from_wrong_line" as const : "partner_detail_mismatch" as const }) };
+    return { label: next.display.message, state: next, ...(linguaChoiceSatisfies(next) ? {} : { misconception: kind === "lingua_listening_timeline" ? example.misconceptions?.[selected] ?? "detail_from_wrong_line" as const : "partner_detail_mismatch" as const }) };
   });
   return { id, prompt: example.prompt, state: initial, choices, correct: choices.findIndex(c => linguaChoiceSatisfies(c.state)), hints: [example.explanation], right: example.explanation };
 }
@@ -35,7 +35,7 @@ export function generateLinguaTeachingSegment(kind: LinguaSpec["kind"], spec: Li
       misconception: {
         id: wrong.misconception, prompt: `Does “${wrong.label}” give the detail this example needs?`, state: wrong.state, claimHolds: false,
         feedbackYes: spec.guided.explanation, feedbackNo: spec.guided.explanation,
-        reteach: [{ id: "compare", caption: spec.guided.explanation, why: "Connect the reply to the detail requested, not just to a word that appears in the transcript.", state: guided.choices[guided.correct]!.state }],
+        reteach: [{ id: "compare", caption: spec.guided.prompt, why: spec.guided.explanation, state: guided.choices[guided.correct]!.state }],
         fresh: task(spec.fresh, kind, "new-scene"),
       },
       bridges: [

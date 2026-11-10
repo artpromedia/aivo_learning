@@ -2,9 +2,19 @@
 
 ## Delivery status
 
-This is a partial foundation, not completion of batch 1. Only two catalogue rows have authored Spanish examples: `aivo.world-languages.1.ask-answer-names` and `aivo.world-languages.4.spoken-announcement-details`. The other 68 rows assigned to listening or interaction are explicitly unresolved because skill-specific examples have not been authored. No generic family template is substituted. The remaining 158 rows are pending studios.
+Family 03 is fully mapped: all 23 listening rows have skill-specific worked, guided and fresh examples. Together with `aivo.world-languages.1.ask-answer-names`, there are 24 mapped rows. The other 46 interaction rows remain explicitly unresolved because skill-specific examples have not been authored. No generic family template is substituted. The remaining 158 rows are pending studios; this is not completion of all of batch 1.
 
-Two studios implement captioned model beats, guided response selection, a misconception check, reteaching, a different fresh task, static all-steps mode, replay, manual navigation, reduced-motion handling and cursor resume. They acknowledge participation only. No microphone, audio asset, pronunciation scoring, external messaging, score or mastery update exists. The interaction example is a name exchange; branching repair, information gaps, multiple valid register choices and boundary scenarios still need authoring and engine support. Listening inference-versus-guess examples remain unauthored.
+Two studios implement captioned model beats, guided response selection, a misconception check, reteaching, a different fresh task, static all-steps mode, replay, manual navigation, reduced-motion handling and cursor resume. They acknowledge participation only. No microphone, audio asset, pronunciation scoring, external messaging, score or mastery update exists. The interaction example is a name exchange; branching repair, information gaps, multiple valid register choices and boundary scenarios still need authoring and engine support.
+
+### Listening content and evidence
+
+`lingua-listening-specs.ts` adds 22 distinct scripts to the existing announcement skill. K–2 transcripts use short commands, action sequences, paired number/color clues and whole-sentence meaning. Later scripts cover event order, repeated main-idea clues, scene reconstruction, transactional purpose, summaries, news leads, replay/note-check strategies, speaker stance, register comparisons, debate arguments, contextual implications and extended academic/cultural arguments. Grades 9–12 use multi-speaker excerpts and explicit context or delivery equivalents where relevant.
+
+These are authored fictional teaching scripts, not recordings or quotations from authentic sources. All Spanish dialogue and any action/delivery cues are available in text; audio is never required. Register comparisons concern the documented setting, not a claim that a region, accent or community has one fixed behavior. Stance and implied-meaning explanations preserve uncertainty and alternate interpretations where the cues allow them.
+
+An option can cite a transcript line or have no supporting line. `linguaEvidenceSupported` derives support from that reference; unsupported guesses cannot satisfy the engine even if their value is forged to match the goal. The studio displays the precomputed evidence explanation only after a selection and never exposes a correctness badge in a neutral choice state. This validates authored evidence references, not automated semantic truth about arbitrary Spanish.
+
+The listening misconceptions are `detail_from_wrong_line`, `guess_without_evidence`, `confuses_speakers`, `detail_as_main_idea`, `reverses_sequence` and `ignores_sentence_meaning`. Each authored distractor has a named tag; the example's explanation identifies the conflicting or missing transcript detail. Coverage requires 23/23 mapped and checks that each skill changes transcripts, speakers and target answers across demo, guided and fresh.
 
 ## Contract and boundary
 
@@ -20,7 +30,7 @@ All 228 catalogue skills are represented. Existing universe references are prese
 | --- | ---: | ---: |
 | lingua-01 | 3 | 0 |
 | lingua-02 | 23 | 0 |
-| lingua-03 | 23 | 1 |
+| lingua-03 | 23 | 23 |
 | lingua-04 | 16 | 0 |
 | lingua-05 | 9 | 0 |
 | lingua-06 | 27 | 0 |

@@ -4,13 +4,13 @@ import { linguaClaimHolds, linguaChoiceSatisfies, linguaDisplay, LISTENING_MISCO
 const text = z.string().min(1).max(600);
 export const linguaStateSchema = z.object({
   lines: z.array(z.object({ speaker: text, text, purpose: text }).strict()).min(1).max(12),
-  options: z.array(z.object({ message: text, detail: text, value: text, evidence: z.number().int().nonnegative() }).strict()).min(2).max(4),
+  options: z.array(z.object({ message: text, detail: text, value: text, evidence: z.number().int().nonnegative().nullable() }).strict()).min(2).max(4),
   selected: z.number().int().nonnegative().nullable(),
   goal: z.object({ detail: text, value: text }).strict(),
   register: z.enum(["tú", "usted", "not_applicable"]),
   display: z.object({ message: text, evidence: text, register: text }).strict(),
 }).strict().superRefine((state, ctx) => {
-  if (state.options.some(o => o.evidence >= state.lines.length) || (state.selected !== null && state.selected >= state.options.length)) ctx.addIssue({ code: "custom", message: "Invalid transcript reference" });
+  if (state.options.some(o => o.evidence !== null && o.evidence >= state.lines.length) || (state.selected !== null && state.selected >= state.options.length)) ctx.addIssue({ code: "custom", message: "Invalid transcript reference" });
   if (JSON.stringify(linguaDisplay(state)) !== JSON.stringify(state.display)) ctx.addIssue({ code: "custom", message: "Display must match engine" });
 });
 export function linguaSceneSchemaForKind<K extends "lingua_listening_timeline" | "lingua_register_roleplay">(kind: K) {

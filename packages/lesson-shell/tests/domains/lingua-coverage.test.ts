@@ -23,3 +23,17 @@ it("accounts for every catalogue skill, including explicit content gaps", () => 
     } else expect(row.unresolvedReason).toBeTruthy();
   }
 });
+
+it("maps all 23 listening skills with different transcripts, speakers and answers across phases", () => {
+  const rows = LINGUA_TOPIC_MAP.filter(row => row.family === "lingua-03");
+  expect(rows).toHaveLength(23);
+  for (const row of rows) {
+    expect(row.binding, row.skillId).toBe("mapped");
+    const phases = [row.spec!.demo, row.spec!.guided, row.spec!.fresh];
+    expect(new Set(phases.map(e => e.lines.map(l => l.text).join(" "))).size, row.skillId).toBe(3);
+    expect(new Set(phases.map(e => e.lines.map(l => l.speaker).join(" "))).size, row.skillId).toBe(3);
+    expect(new Set(phases.map(e => e.goal.value)).size, row.skillId).toBe(3);
+    if (Number(row.grade) >= 9) for (const phase of phases) expect(new Set(phase.lines.map(l => l.speaker)).size, row.skillId).toBeGreaterThan(1);
+  }
+  console.info("Lingua listening coverage: 23/23 mapped");
+});
