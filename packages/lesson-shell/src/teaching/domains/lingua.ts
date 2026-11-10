@@ -11,6 +11,11 @@ export * from "./lingua-generator.js";
 export * from "./lingua-topic-map.js";
 export * from "./lingua-reading-engine.js";
 export * from "./lingua-speech-engine.js";
+export * from "./lingua-entry-engine.js";
+export * from "./lingua-form-engine.js";
+export * from "./lingua-lexical-engine.js";
+export * from "./lingua-script-engine.js";
+export * from "./lingua-composer-engine.js";
 
 export const linguaTeachingDomain: TeachingDomainModule = {
   tutor: "lingua",
@@ -43,3 +48,5 @@ export const linguaTeachingDomain: TeachingDomainModule = {
     } catch { return lesson; }
   },
 };
+
+export * from "./lingua-mediation-engine.js";

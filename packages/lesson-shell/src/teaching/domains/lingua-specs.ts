@@ -6,6 +6,21 @@ import type { ReadingSource, ReadingMisconception } from "./lingua-reading-engin
 import { LINGUA_SPEECH_SPECS } from "./lingua-speech-specs.js";
 import type { SpeechSource, SpeechMisconception } from "./lingua-speech-engine.js";
 
+import { LINGUA_ENTRY_SPECS } from "./lingua-entry-specs.js";
+import type { EntrySource, EntryMisconception } from "./lingua-entry-engine.js";
+
+import { LINGUA_FORM_SPECS } from "./lingua-form-specs.js";
+import type { FormSource, FormMisconception } from "./lingua-form-engine.js";
+import { LINGUA_LEXICAL_SPECS } from "./lingua-lexical-specs.js";
+import type { LexicalSource, LexicalMisconception } from "./lingua-lexical-engine.js";
+import { LINGUA_SCRIPT_SPECS } from "./lingua-script-specs.js";
+import type { ScriptSource, ScriptMisconception } from "./lingua-script-engine.js";
+import { LINGUA_COMPOSER_SPECS } from "./lingua-composer-specs.js";
+import type { ComposerSource, ComposerMisconception } from "./lingua-composer-engine.js";
+
+import { LINGUA_MEDIATION_SPECS } from "./lingua-mediation-specs.js";
+import type { MediationSource, MediationMisconception } from "./lingua-mediation-engine.js";
+
 export interface LinguaExample {
   prompt: string;
   lines: LinguaLine[];
@@ -15,11 +30,17 @@ export interface LinguaExample {
   interaction?: LinguaInteraction;
   reading?: ReadingSource;
   speech?: SpeechSource;
+  entry?: EntrySource;
+  form?: FormSource;
+  lexical?: LexicalSource;
+  script?: ScriptSource;
+  mediation?: MediationSource;
+  composer?: ComposerSource;
   explanation: string;
-  misconceptions?: Readonly<Record<number, ListeningMisconception | RegisterMisconception | ReadingMisconception | SpeechMisconception>>;
+  misconceptions?: Readonly<Record<number, ListeningMisconception | RegisterMisconception | ReadingMisconception | SpeechMisconception | EntryMisconception | FormMisconception | LexicalMisconception | ScriptMisconception | ComposerMisconception | MediationMisconception>>;
 }
 export interface LinguaSpec {
-  kind: "lingua_listening_timeline" | "lingua_register_roleplay" | "lingua_text_reader" | "lingua_speech_rehearsal";
+  kind: "lingua_mediation_bridge" | "lingua_composer" | "lingua_script_board" | "lingua_lexical_map" | "lingua_form_builder" | "lingua_entry_map" | "lingua_listening_timeline" | "lingua_register_roleplay" | "lingua_text_reader" | "lingua_speech_rehearsal";
   construct: string;
   demo: LinguaExample;
   guided: LinguaExample;
@@ -54,4 +75,10 @@ export const LINGUA_SPECS: Readonly<Record<string, LinguaSpec>> = {
   ...LINGUA_INTERACTION_SPECS,
   ...LINGUA_READING_SPECS,
   ...LINGUA_SPEECH_SPECS,
+  ...LINGUA_ENTRY_SPECS,
+  ...LINGUA_FORM_SPECS,
+  ...LINGUA_LEXICAL_SPECS,
+  ...LINGUA_SCRIPT_SPECS,
+  ...LINGUA_COMPOSER_SPECS,
+  ...LINGUA_MEDIATION_SPECS,
 };
