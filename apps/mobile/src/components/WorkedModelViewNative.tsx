@@ -6,10 +6,10 @@ import { useTranslations } from "@mobile/i18n";
 import { C, FONT, RADIUS } from "@mobile/theme";
 
 const SKIN = {
-  plain: { fill: "#F8FAFC", stroke: "#334155" },
-  cargo_panel: { fill: "#E2E8F0", stroke: "#1E293B" },
-  orange: { fill: "#FED7AA", stroke: "#9A3412" },
-  apple: { fill: "#FEF3C7", stroke: "#92400E" },
+  plain: { fill: C.slateSurface, stroke: C.slateInk2 },
+  cargo_panel: { fill: C.slateBorder, stroke: C.slateInkDeep },
+  orange: { fill: C.warnBorderPeach, stroke: C.warnInkDeep },
+  apple: { fill: C.warnWashAmber, stroke: C.warnInkDeep },
 } as const;
 
 function sectorPath(cx: number, cy: number, radius: number, from: number, to: number): string {

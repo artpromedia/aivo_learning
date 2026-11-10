@@ -35,10 +35,10 @@ export interface WorkedModelViewProps {
 }
 
 const SKIN = {
-  plain: { fill: "#F8FAFC", stroke: "#334155" },
-  cargo_panel: { fill: "#E2E8F0", stroke: "#1E293B" },
-  orange: { fill: "#FED7AA", stroke: "#9A3412" },
-  apple: { fill: "#FEF3C7", stroke: "#92400E" },
+  plain: { fill: "var(--slate-50)", stroke: "var(--slate-700)" },
+  cargo_panel: { fill: "var(--slate-200)", stroke: "var(--slate-800)" },
+  orange: { fill: "var(--journey-status-expired-border)", stroke: "var(--state-degraded-fg)" },
+  apple: { fill: "var(--admin-perm-breakglass-bg)", stroke: "var(--state-degraded-fg)" },
 } as const;
 
 function sectorPath(cx: number, cy: number, r: number, from: number, to: number): string {
@@ -79,7 +79,7 @@ export function ModelPicture({
       <defs>
         <pattern id={patternId} width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
           <rect width="8" height="8" fill={highlight} />
-          <line x1="0" y1="0" x2="0" y2="8" stroke="#FFFFFF" strokeWidth="2" strokeOpacity="0.55" />
+          <line x1="0" y1="0" x2="0" y2="8" stroke="white" strokeWidth="2" strokeOpacity="0.55" />
         </pattern>
       </defs>
       {state.shape === "bar" ? (
@@ -117,7 +117,7 @@ export function ModelPicture({
         </g>
       ) : (
         <g>
-          {art === "apple" && <circle cx="160" cy="92" r="84" fill="#B45309" />}
+          {art === "apple" && <circle cx="160" cy="92" r="84" fill="var(--status-warn-fg)" />}
           {state.parts === null ? (
             <circle data-part={0} data-shaded="false" cx="160" cy="92" r="76" fill={skin.fill} stroke={skin.stroke} strokeWidth={2.5} />
           ) : (
@@ -147,7 +147,7 @@ export function ModelPicture({
           textAnchor="middle"
           fontSize="26"
           fontWeight="800"
-          fill="#0F172A"
+          fill="var(--slate-900)"
         >
           {state.label}
         </text>
@@ -195,7 +195,7 @@ export function WorkedModelView({ model, tutor, largeText, onSpeak, onReachedEnd
   }
 
   const btn = cn(
-    "min-h-11 rounded-lg border-2 bg-white px-4 font-heading text-sm font-bold disabled:opacity-50",
+    "min-h-11 rounded-lg border-2 bg-card px-4 font-heading text-sm font-bold disabled:opacity-50",
     FOCUS_RING,
   );
   const btnStyle = { borderColor: tutor.border, color: tutor.color, ...ringStyle(tutor.color) };

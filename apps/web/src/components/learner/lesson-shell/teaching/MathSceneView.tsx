@@ -46,9 +46,9 @@ export interface MathSceneViewProps {
   largeText: boolean;
 }
 
-const ink = "var(--color-ink, #1f2937)";
-const accent = "var(--color-primary, #7c3aed)";
-const muted = "var(--color-muted, #64748b)";
+const ink = "var(--color-ink, var(--ink))";
+const accent = "var(--color-primary, var(--brand-600))";
+const muted = "var(--color-muted, var(--slate-500))";
 
 export function MathSceneView({ kind, state: raw, mini = false, reducedMotion, largeText }: MathSceneViewProps) {
   const t = useTranslations("learner.lesson.teaching.mathScene");
@@ -112,9 +112,9 @@ export function MathSceneView({ kind, state: raw, mini = false, reducedMotion, l
       : tilt === 0 ? t("balanceLevel") : t("balanceTilted");
     content = <>
       <line x1="62" y1={yLeft} x2="258" y2={yRight} stroke={accent} strokeWidth="8" strokeLinecap="round" data-testid="balance-beam" data-tilt={tilt} />
-      <path d="M 160 80 L 132 142 L 188 142 Z" fill="#cbd5e1" stroke={ink} strokeWidth="2" />
+      <path d="M 160 80 L 132 142 L 188 142 Z" fill="var(--slate-300)" stroke={ink} strokeWidth="2" />
       <line x1="84" y1={yLeft} x2="74" y2="117" stroke={ink} strokeWidth="2" /><line x1="236" y1={yRight} x2="246" y2="117" stroke={ink} strokeWidth="2" />
-      <path d={`M 50 ${yLeft + 8} Q 84 ${yLeft + 28} 118 ${yLeft + 8} Z`} fill="#ede9fe" stroke={ink} /><path d={`M 202 ${yRight + 8} Q 236 ${yRight + 28} 270 ${yRight + 8} Z`} fill="#ede9fe" stroke={ink} />
+      <path d={`M 50 ${yLeft + 8} Q 84 ${yLeft + 28} 118 ${yLeft + 8} Z`} fill="var(--brand-100)" stroke={ink} /><path d={`M 202 ${yRight + 8} Q 236 ${yRight + 28} 270 ${yRight + 8} Z`} fill="var(--brand-100)" stroke={ink} />
       <text x="84" y="113" textAnchor="middle" fill={ink} fontSize={miniFontSize(16)}>{state.xCount === 1 ? "x" : `${state.xCount}x`} + {state.leftUnits - state.removedLeft}</text>
       <text x="236" y="113" textAnchor="middle" fill={ink} fontSize={miniFontSize(16)}>{state.rightUnits - state.removedRight}</text>
       {state.showSolution && <text x="160" y="28" textAnchor="middle" fill={accent} fontSize={miniFontSize(18)} fontWeight="700" data-testid="balance-solution">x = {balanceX(state)}</text>}
@@ -129,7 +129,7 @@ export function MathSceneView({ kind, state: raw, mini = false, reducedMotion, l
     const visiblePoints = state.points.filter((point: { show?: boolean }) => point.show !== false);
     aria = t("coordinate");
     content = <>
-      {Array.from({ length: span + 1 }, (_, i) => <g key={i}><line x1={32 + (256 * i) / span} y1="20" x2={32 + (256 * i) / span} y2="148" stroke="#cbd5e1" strokeWidth="1" /><line x1="32" y1={148 - (128 * i) / span} x2="288" y2={148 - (128 * i) / span} stroke="#cbd5e1" strokeWidth="1" /></g>)}
+      {Array.from({ length: span + 1 }, (_, i) => <g key={i}><line x1={32 + (256 * i) / span} y1="20" x2={32 + (256 * i) / span} y2="148" stroke="var(--slate-300)" strokeWidth="1" /><line x1="32" y1={148 - (128 * i) / span} x2="288" y2={148 - (128 * i) / span} stroke="var(--slate-300)" strokeWidth="1" /></g>)}
       <line x1="32" y1={origin.y} x2="294" y2={origin.y} stroke={ink} strokeWidth="2" /><line x1={origin.x} y1="154" x2={origin.x} y2="18" stroke={ink} strokeWidth="2" />
       {state.trace && <path d={`M ${origin.x} ${origin.y} L ${pos(state.trace.x, 0).x} ${origin.y} L ${pos(state.trace.x, state.trace.y).x} ${pos(state.trace.x, state.trace.y).y}`} fill="none" stroke={muted} strokeWidth="3" strokeDasharray="5 4" data-testid="coordinate-trace" />}
       {state.polygon && visiblePoints.length >= 3 && <polygon points={visiblePoints.map((p: { x: number; y: number }) => `${pos(p.x, p.y).x},${pos(p.x, p.y).y}`).join(" ")} fill="rgba(124, 58, 237, 0.12)" stroke={accent} strokeWidth="2" data-testid="coordinate-polygon" />}
@@ -150,7 +150,7 @@ export function MathSceneView({ kind, state: raw, mini = false, reducedMotion, l
         ? t("riseRun", { rise: points[1][1] - points[0][1], run: points[1][0] - points[0][0] })
         : t("linearFunction");
     content = <>
-      {[-6, -4, -2, 0, 2, 4, 6].map((n) => <g key={n}><line x1={xAt(n)} y1="18" x2={xAt(n)} y2="162" stroke="#e2e8f0" /><line x1="24" y1={yAt(n)} x2="296" y2={yAt(n)} stroke="#e2e8f0" /></g>)}
+      {[-6, -4, -2, 0, 2, 4, 6].map((n) => <g key={n}><line x1={xAt(n)} y1="18" x2={xAt(n)} y2="162" stroke="var(--slate-200)" /><line x1="24" y1={yAt(n)} x2="296" y2={yAt(n)} stroke="var(--slate-200)" /></g>)}
       <line x1="24" y1="90" x2="296" y2="90" stroke={ink} /><line x1="160" y1="18" x2="160" y2="162" stroke={ink} />
       {state.showLine && <line x1={xAt(points[0][0])} y1={yAt(points[0][1])} x2={xAt(points[1][0])} y2={yAt(points[1][1])} stroke={accent} strokeWidth="4" data-testid="function-line" />}
       {points.map(([x, y], i) => <circle key={i} cx={xAt(x)} cy={yAt(y)} r="6" fill={accent} data-point={`(${x}, ${y})`} />)}
@@ -165,8 +165,8 @@ export function MathSceneView({ kind, state: raw, mini = false, reducedMotion, l
     aria = state.showEquation && equation ? t("numberBondEquation", { equation }) : t("numberBond");
     const frameSize = state.total <= 5 ? 5 : 10;
     content = <>
-      {Array.from({ length: frameSize }, (_, i) => <circle key={i} cx={25 + (i % 5) * 32} cy={42 + Math.floor(i / 5) * 38} r="13" fill={i < state.left ? accent : i < state.left + state.right ? "#c4b5fd" : "white"} stroke={i >= state.left && i < state.left + state.right ? accent : ink} strokeWidth="2" data-counter={i} data-group={i < state.left ? "first" : i < state.left + state.right ? "counted-on" : "empty"} />)}
-      <circle cx="248" cy="118" r="24" fill="#ede9fe" stroke={accent} strokeWidth="3" data-testid="bond-total-node" /><circle cx="208" cy="58" r="17" fill="white" stroke={ink} strokeWidth="2" data-testid="bond-left-node" /><circle cx="288" cy="58" r="17" fill="white" stroke={ink} strokeWidth="2" data-testid="bond-right-node" />
+      {Array.from({ length: frameSize }, (_, i) => <circle key={i} cx={25 + (i % 5) * 32} cy={42 + Math.floor(i / 5) * 38} r="13" fill={i < state.left ? accent : i < state.left + state.right ? "var(--brand-300)" : "white"} stroke={i >= state.left && i < state.left + state.right ? accent : ink} strokeWidth="2" data-counter={i} data-group={i < state.left ? "first" : i < state.left + state.right ? "counted-on" : "empty"} />)}
+      <circle cx="248" cy="118" r="24" fill="var(--brand-100)" stroke={accent} strokeWidth="3" data-testid="bond-total-node" /><circle cx="208" cy="58" r="17" fill="white" stroke={ink} strokeWidth="2" data-testid="bond-left-node" /><circle cx="288" cy="58" r="17" fill="white" stroke={ink} strokeWidth="2" data-testid="bond-right-node" />
       <path d="M 232 99 L 216 74 M 264 99 L 280 74" stroke={ink} strokeWidth="2" />
       <text x="248" y="124" textAnchor="middle" fill={ink} fontSize={miniFontSize(16)} data-testid="bond-total-label">{state.total}</text><text x="208" y="64" textAnchor="middle" fill={ink} fontSize={miniFontSize(14)} data-testid="bond-left-label">{state.left}</text><text x="288" y="64" textAnchor="middle" fill={ink} fontSize={miniFontSize(14)} data-testid="bond-right-label">{state.right}</text>
       {state.showEquation && bondLabel(state) && <text x="248" y="162" textAnchor="middle" fill={accent} fontSize={miniFontSize(15)} fontWeight="700" data-testid="bond-equation">{bondLabel(state)}</text>}
@@ -190,8 +190,8 @@ export function MathSceneView({ kind, state: raw, mini = false, reducedMotion, l
       ? Array.from({ length: facts.sides }, (_, i) => `${svgCoordinate(160 + 58 * Math.cos((i * 2 * Math.PI) / facts.sides - Math.PI / 2))},${svgCoordinate(90 + 58 * Math.sin((i * 2 * Math.PI) / facts.sides - Math.PI / 2))}`).join(" ")
       : "105,50 205,50 205,130 105,130";
     content = state.shape === "circle"
-      ? <circle cx="160" cy="90" r="58" fill="#ede9fe" stroke={accent} strokeWidth="4" />
-      : <polygon points={points} fill="#ede9fe" stroke={accent} strokeWidth="4" data-shape={state.shape} />;
+      ? <circle cx="160" cy="90" r="58" fill="var(--brand-100)" stroke={accent} strokeWidth="4" />
+      : <polygon points={points} fill="var(--brand-100)" stroke={accent} strokeWidth="4" data-shape={state.shape} />;
   } else if (kind === "measurement") {
     const state = raw as StateFor<"measurement">;
     const value = measurementValue(state);
@@ -206,7 +206,7 @@ export function MathSceneView({ kind, state: raw, mini = false, reducedMotion, l
         <line x1="160" y1="90" x2={svgCoordinate(160 + 30 * Math.sin(hourRadians))} y2={svgCoordinate(90 - 30 * Math.cos(hourRadians))} stroke={ink} strokeWidth="5" />
       </>;
     } else if (state.tool === "coins") {
-      content = <>{state.coins?.map((coin, i) => <g key={i}><circle cx={70 + i * 58} cy="90" r={18 + Math.min(coin.denomination / 5, 8)} fill="#fde68a" stroke={ink} strokeWidth="2" /><text x={70 + i * 58} y="95" textAnchor="middle" fontSize={miniFontSize(12)}>{coin.denomination}¢</text></g>)}</>;
+      content = <>{state.coins?.map((coin, i) => <g key={i}><circle cx={70 + i * 58} cy="90" r={18 + Math.min(coin.denomination / 5, 8)} fill="var(--session-saving-border)" stroke={ink} strokeWidth="2" /><text x={70 + i * 58} y="95" textAnchor="middle" fontSize={miniFontSize(12)}>{coin.denomination}¢</text></g>)}</>;
     } else {
       content = <><line x1="40" y1="120" x2="280" y2="120" stroke={ink} strokeWidth="3" /><rect x="70" y="82" width={Math.min(170, Math.max(15, value * 8))} height="28" rx="4" fill={accent} /><text x="160" y="57" textAnchor="middle" fill={ink} fontSize={miniFontSize(17)}>{state.tool === "ruler" ? `${state.start} → ${state.value}` : `${value} ${state.unit}`}</text></>;
     }
@@ -231,12 +231,12 @@ export function MathSceneView({ kind, state: raw, mini = false, reducedMotion, l
     const state = raw as StateFor<"place_value">;
     const value = placeValueNumber(state.places);
     aria = t("topicModel", { kind: `place value ${value}` });
-    content = <>{state.places.map((place, i) => <g key={i}><rect x={34 + i * 48} y="48" width="38" height="68" rx="3" fill="#ede9fe" stroke={accent} /><text x={53 + i * 48} y="84" textAnchor="middle" fill={ink} fontSize={miniFontSize(16)}>{place.count}</text><text x={53 + i * 48} y="135" textAnchor="middle" fill={muted} fontSize={miniFontSize(10)}>10^{place.power}</text></g>)}</>;
+    content = <>{state.places.map((place, i) => <g key={i}><rect x={34 + i * 48} y="48" width="38" height="68" rx="3" fill="var(--brand-100)" stroke={accent} /><text x={53 + i * 48} y="84" textAnchor="middle" fill={ink} fontSize={miniFontSize(16)}>{place.count}</text><text x={53 + i * 48} y="135" textAnchor="middle" fill={muted} fontSize={miniFontSize(10)}>10^{place.power}</text></g>)}</>;
   } else if (kind === "tape_diagram") {
     const state = raw as StateFor<"tape_diagram">;
     const value = tapeDiagramResult(state);
     aria = t("topicModel", { kind: `tape diagram total ${value}` });
-    content = <><rect x="42" y="52" width="105" height="44" fill="#ede9fe" stroke={accent} strokeWidth="2" /><rect x="147" y="52" width="125" height="44" fill="#ddd6fe" stroke={accent} strokeWidth="2" /><text x="94" y="80" textAnchor="middle">{state.a}</text><text x="208" y="80" textAnchor="middle">{state.b}</text><text x="160" y="139" textAnchor="middle" fill={ink}>{state.showResult ? value : "?"}</text></>;
+    content = <><rect x="42" y="52" width="105" height="44" fill="var(--brand-100)" stroke={accent} strokeWidth="2" /><rect x="147" y="52" width="125" height="44" fill="var(--brand-200)" stroke={accent} strokeWidth="2" /><text x="94" y="80" textAnchor="middle">{state.a}</text><text x="208" y="80" textAnchor="middle">{state.b}</text><text x="160" y="139" textAnchor="middle" fill={ink}>{state.showResult ? value : "?"}</text></>;
   } else if (kind === "fraction_ops") {
     const state = raw as StateFor<"fraction_ops">;
     const result = fractionOperationResult(state);

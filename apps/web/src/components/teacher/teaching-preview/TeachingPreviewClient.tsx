@@ -37,7 +37,7 @@ function EvidenceLine({ topic, t }: { topic: PreviewTopic; t: ReturnType<typeof 
     ["renderedWeb", evidence.renderedWeb],
     ["renderedNative", evidence.renderedNative],
   ];
-  return <span className="flex flex-wrap gap-x-2 gap-y-1 text-[11px] text-muted">
+  return <span className="flex flex-wrap gap-x-2 gap-y-1 text-xs text-muted">
     {flags.map(([key, ready]) => <span key={key}>{t(key)}: {ready ? "✓" : "—"}</span>)}
   </span>;
 }
@@ -89,8 +89,8 @@ export function TeachingPreviewClient({
               {children.map((topic) => <li key={topic.id} className={topic.id === selected?.id ? "bg-surface" : ""}>
                 <Link href={href(topic.id)} scroll={false} className="block min-w-0 space-y-1 px-3 py-2 hover:bg-surface-hover">
                   <span className="flex flex-wrap items-center gap-2 text-sm font-semibold">
-                    <span>{topic.label}</span><code className="break-all text-[11px] font-normal text-muted">{topic.id}</code>
-                    {topic.proposed && <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px]">{t("proposed")}</span>}
+                    <span>{topic.label}</span><code className="break-all text-xs font-normal text-muted">{topic.id}</code>
+                    {topic.proposed && <span className="rounded bg-amber-100 px-1.5 py-0.5 text-xs">{t("proposed")}</span>}
                   </span>
                   <EvidenceLine topic={topic} t={t} />
                 </Link>

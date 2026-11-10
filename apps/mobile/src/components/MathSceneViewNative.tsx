@@ -26,14 +26,15 @@ import {
   type MathSceneModel,
 } from "@aivo/lesson-shell/client";
 import { useTranslations } from "@mobile/i18n";
+import { C } from "@mobile/theme";
 import { BATCH_TWO_NATIVE_SCENES } from "./teaching-scenes";
 import type { BatchTwoSceneKind } from "./teaching-scenes/types";
 
 type MathKind = MathSceneModel["kind"];
 type StateFor<K extends MathKind> = Extract<MathSceneModel, { kind: K }>["beats"][number]["state"];
-const INK = "#1F2937";
-const ACCENT = "#7C3AED";
-const MUTED = "#64748B";
+const INK = C.slateInkDeep;
+const ACCENT = C.primary;
+const MUTED = C.slateMuted;
 
 export function MathSceneViewNative({ kind, state: raw, mini = false, large = false }: { kind: MathKind; state: unknown; mini?: boolean; large?: boolean }) {
   const t = useTranslations("learner.lesson.teaching.mathScene");
@@ -88,11 +89,11 @@ export function MathSceneViewNative({ kind, state: raw, mini = false, large = fa
       ? t("balanceSolution", { solution: balanceX(state) })
       : tilt === 0 ? t("balanceLevel") : t("balanceTilted");
     contents.push(<Line key="beam" x1="62" y1={leftY} x2="258" y2={rightY} stroke={ACCENT} strokeWidth="8" strokeLinecap="round" testID="balance-beam" />);
-    contents.push(<Path key="base" d="M 160 80 L 132 142 L 188 142 Z" fill="#CBD5E1" stroke={INK} strokeWidth="2" />);
+    contents.push(<Path key="base" d="M 160 80 L 132 142 L 188 142 Z" fill={C.slateBorderStrong} stroke={INK} strokeWidth="2" />);
     contents.push(<Line key="left-chain" x1="84" y1={leftY} x2="74" y2="117" stroke={INK} strokeWidth="2" />);
     contents.push(<Line key="right-chain" x1="236" y1={rightY} x2="246" y2="117" stroke={INK} strokeWidth="2" />);
-    contents.push(<Path key="left-pan" d={`M 50 ${leftY + 8} Q 84 ${leftY + 28} 118 ${leftY + 8} Z`} fill="#EDE9FE" stroke={INK} />);
-    contents.push(<Path key="right-pan" d={`M 202 ${rightY + 8} Q 236 ${rightY + 28} 270 ${rightY + 8} Z`} fill="#EDE9FE" stroke={INK} />);
+    contents.push(<Path key="left-pan" d={`M 50 ${leftY + 8} Q 84 ${leftY + 28} 118 ${leftY + 8} Z`} fill={C.primaryWashDeep} stroke={INK} />);
+    contents.push(<Path key="right-pan" d={`M 202 ${rightY + 8} Q 236 ${rightY + 28} 270 ${rightY + 8} Z`} fill={C.primaryWashDeep} stroke={INK} />);
     contents.push(<SvgText key="left-label" x="84" y="113" fill={INK} fontSize={miniFontSize(16)} textAnchor="middle">{state.xCount === 1 ? "x" : `${state.xCount}x`} + {state.leftUnits - state.removedLeft}</SvgText>);
     contents.push(<SvgText key="right-label" x="236" y="113" fill={INK} fontSize={miniFontSize(16)} textAnchor="middle">{state.rightUnits - state.removedRight}</SvgText>);
     if (state.showSolution) contents.push(<SvgText key="solution" x="160" y="28" fill={ACCENT} fontSize={miniFontSize(18)} fontWeight="700" textAnchor="middle" testID="balance-solution">x = {balanceX(state)}</SvgText>);
@@ -106,8 +107,8 @@ export function MathSceneViewNative({ kind, state: raw, mini = false, large = fa
     const visiblePoints = state.points.filter((point: { show?: boolean }) => point.show !== false);
     label = t("coordinate");
     for (let i = 0; i <= span; i++) {
-      contents.push(<Line key={`gx-${i}`} x1={32 + 256 * i / span} y1="20" x2={32 + 256 * i / span} y2="148" stroke="#CBD5E1" />);
-      contents.push(<Line key={`gy-${i}`} x1="32" y1={148 - 128 * i / span} x2="288" y2={148 - 128 * i / span} stroke="#CBD5E1" />);
+      contents.push(<Line key={`gx-${i}`} x1={32 + 256 * i / span} y1="20" x2={32 + 256 * i / span} y2="148" stroke={C.slateBorderStrong} />);
+      contents.push(<Line key={`gy-${i}`} x1="32" y1={148 - 128 * i / span} x2="288" y2={148 - 128 * i / span} stroke={C.slateBorderStrong} />);
     }
     contents.push(<Line key="x-axis" x1="32" y1={origin.y} x2="294" y2={origin.y} stroke={INK} strokeWidth="2" />);
     contents.push(<Line key="y-axis" x1={origin.x} y1="154" x2={origin.x} y2="18" stroke={INK} strokeWidth="2" />);
@@ -149,9 +150,9 @@ export function MathSceneViewNative({ kind, state: raw, mini = false, large = fa
     for (let i = 0; i < frameSize; i++) {
       const firstGroup = i < state.left;
       const countedOn = i >= state.left && i < state.left + state.right;
-      contents.push(<Circle key={`counter-${i}`} cx={25 + i % 5 * 32} cy={42 + Math.floor(i / 5) * 38} r="13" fill={firstGroup ? ACCENT : countedOn ? "#C4B5FD" : "#fff"} stroke={countedOn ? ACCENT : INK} strokeWidth="2" testID={`counter-${i}`} />);
+      contents.push(<Circle key={`counter-${i}`} cx={25 + i % 5 * 32} cy={42 + Math.floor(i / 5) * 38} r="13" fill={firstGroup ? ACCENT : countedOn ? C.primaryTintSoft : "#fff"} stroke={countedOn ? ACCENT : INK} strokeWidth="2" testID={`counter-${i}`} />);
     }
-    contents.push(<Circle key="total" cx="248" cy="118" r="24" fill="#EDE9FE" stroke={ACCENT} strokeWidth="3" testID="bond-total-node" />);
+    contents.push(<Circle key="total" cx="248" cy="118" r="24" fill={C.primaryWashDeep} stroke={ACCENT} strokeWidth="3" testID="bond-total-node" />);
     contents.push(<Circle key="left" cx="208" cy="58" r="17" fill="#fff" stroke={INK} strokeWidth="2" testID="bond-left-node" />);
     contents.push(<Circle key="right" cx="288" cy="58" r="17" fill="#fff" stroke={INK} strokeWidth="2" testID="bond-right-node" />);
     contents.push(<Path key="left-branch" d="M 232 99 L 216 74" stroke={INK} strokeWidth="2" />);
@@ -170,8 +171,8 @@ export function MathSceneViewNative({ kind, state: raw, mini = false, large = fa
     const state = raw as StateFor<"shape_attributes">;
     const facts = shapeFacts(state.shape);
     label = t("topicModel", { kind: state.shape });
-    if (state.shape === "circle") contents.push(<Circle key="shape" cx="160" cy="90" r="58" fill="#EDE9FE" stroke={ACCENT} strokeWidth="4" />);
-    else contents.push(<Rect key="shape" x="95" y="42" width="130" height="96" rx="4" fill="#EDE9FE" stroke={ACCENT} strokeWidth="4" testID={`shape-${facts.sides}`} />);
+    if (state.shape === "circle") contents.push(<Circle key="shape" cx="160" cy="90" r="58" fill={C.primaryWashDeep} stroke={ACCENT} strokeWidth="4" />);
+    else contents.push(<Rect key="shape" x="95" y="42" width="130" height="96" rx="4" fill={C.primaryWashDeep} stroke={ACCENT} strokeWidth="4" testID={`shape-${facts.sides}`} />);
   } else if (kind === "measurement") {
     const state = raw as StateFor<"measurement">;
     const value = measurementValue(state);
@@ -182,7 +183,7 @@ export function MathSceneViewNative({ kind, state: raw, mini = false, large = fa
       contents.push(<Line key="minute" x1="160" y1="90" x2={160 + 44 * Math.sin(hands.minuteDegrees * Math.PI / 180)} y2={90 - 44 * Math.cos(hands.minuteDegrees * Math.PI / 180)} stroke={ACCENT} strokeWidth="3" />);
       contents.push(<Line key="hour" x1="160" y1="90" x2={160 + 30 * Math.sin(hands.hourDegrees * Math.PI / 180)} y2={90 - 30 * Math.cos(hands.hourDegrees * Math.PI / 180)} stroke={INK} strokeWidth="5" />);
     } else {
-      contents.push(<Rect key="measure" x="55" y="60" width={Math.min(210, Math.max(20, value * 8))} height="45" fill="#C4B5FD" stroke={ACCENT} strokeWidth="2" />);
+      contents.push(<Rect key="measure" x="55" y="60" width={Math.min(210, Math.max(20, value * 8))} height="45" fill={C.primaryTintSoft} stroke={ACCENT} strokeWidth="2" />);
       contents.push(<SvgText key="measure-label" x="160" y="142" fill={INK} fontSize={miniFontSize(16)} textAnchor="middle">{state.tool === "ruler" ? `${state.start} → ${state.value}` : `${value} ${state.unit}`}</SvgText>);
     }
   } else if (kind === "data_display") {
@@ -211,8 +212,8 @@ export function MathSceneViewNative({ kind, state: raw, mini = false, large = fa
   } else if (kind === "tape_diagram") {
     const state = raw as StateFor<"tape_diagram">;
     label = t("topicModel", { kind: `tape diagram: ${state.a}, ${state.b}` });
-    contents.push(<Rect key="part-a" x="42" y="52" width="105" height="44" fill="#EDE9FE" stroke={ACCENT} strokeWidth="2" />);
-    contents.push(<Rect key="part-b" x="147" y="52" width="125" height="44" fill="#DDD6FE" stroke={ACCENT} strokeWidth="2" />);
+    contents.push(<Rect key="part-a" x="42" y="52" width="105" height="44" fill={C.primaryWashDeep} stroke={ACCENT} strokeWidth="2" />);
+    contents.push(<Rect key="part-b" x="147" y="52" width="125" height="44" fill={C.primaryBorderLight} stroke={ACCENT} strokeWidth="2" />);
     contents.push(<SvgText key="tape-values" x="160" y="80" fill={INK} fontSize={miniFontSize(16)} textAnchor="middle">{state.a}  |  {state.b}</SvgText>);
     if (state.showResult) contents.push(<SvgText key="tape-total" x="160" y="142" fill={INK} fontSize={miniFontSize(16)} textAnchor="middle">{tapeDiagramResult(state)}</SvgText>);
   } else if (kind === "fraction_ops") {
@@ -228,7 +229,7 @@ export function MathSceneViewNative({ kind, state: raw, mini = false, large = fa
     const rows = Math.min(12, state.rows);
     const columns = Math.min(12, state.columns);
     label = t("topicModel", { kind: `${state.view}: ${state.rows} by ${state.columns}` });
-    for (let i = 0; i < rows * columns; i++) contents.push(<Rect key={i} x={40 + i % columns * 20} y={28 + Math.floor(i / columns) * 12} width="18" height="10" fill="#C4B5FD" stroke="white" />);
+    for (let i = 0; i < rows * columns; i++) contents.push(<Rect key={i} x={40 + i % columns * 20} y={28 + Math.floor(i / columns) * 12} width="18" height="10" fill={C.primaryTintSoft} stroke="white" />);
     if (state.showResult) contents.push(<SvgText key="area-result" x="160" y="165" fill={INK} fontSize={miniFontSize(15)} textAnchor="middle">{result}</SvgText>);
   } else if (kind in BATCH_TWO_NATIVE_SCENES) {
     const BatchTwoRenderer = BATCH_TWO_NATIVE_SCENES[kind as BatchTwoSceneKind];
