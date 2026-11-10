@@ -395,3 +395,72 @@ test("contract: the three live bodies' key sets equal the frozen fixtures (paylo
     for (const cell of row.cells) assert.ok((OBJECTIVE_COVERAGE_STATES as readonly string[]).includes(cell.state));
   }
 });
+
+test("SG07: after the plan is revised, a session answers to the objective it was FOR — not to whatever now sits at its old position", { skip: SKIP }, async () => {
+  const d = (await import("@aivo/db")) as any;
+  const { eq } = await import("drizzle-orm");
+  const [original] = await db.select().from(d.weeklyPlans).where(eq(d.weeklyPlans.id, w.plan.id)).limit(1);
+  // A fifth child taught objective 0 under revision 1, with the full block
+  // the lesson shell now persists (stable id + wording digest).
+  const rev1 = d.assignWeeklyObjectiveIds(original.objectives, null, 1);
+  await db.update(d.weeklyPlans).set({ objectives: rev1 }).where(eq(d.weeklyPlans.id, w.plan.id));
+  const [evidence] = await db
+    .insert(d.lessonSessions)
+    .values({
+      tenantId: original.tenantId,
+      learnerId: w.notStarted.id,
+      tutorSku: "math-tutor",
+      subject: "math",
+      status: "COMPLETED",
+      startedAt: new Date("2026-10-23T14:00:00Z"),
+      completedAt: new Date("2026-10-23T14:20:00Z"),
+      curriculumProvenance: {
+        weeklyPlan: {
+          id: w.plan.id,
+          revision: 1,
+          objectiveIndex: 0,
+          planObjectiveId: rev1[0].id,
+          objectiveContentHash: d.weeklyObjectiveContentHash(rev1[0].text),
+          objectiveText: rev1[0].text,
+        },
+        objectiveBinding: { state: "bound", classClaimAllowed: true },
+      },
+    })
+    .returning();
+  try {
+    const before = cellsByName((await get(w.leadToken, w.classA.id, { week: WEEK, include: "students" })).json());
+    // (A completed lesson this week that was not for an objective reads as practice on it.)
+    assert.deepEqual(before.get("Dee NotStarted")!.map((c) => c.state), ["taught", "practice_only"]);
+
+    // Revision 2: a new objective takes position 0; the taught one moves to position 2.
+    const rev2 = d.assignWeeklyObjectiveIds(
+      [{ text: "Round whole numbers to any place", mappingStatus: "unmapped", skillRefs: [] }, rev1[1], rev1[0]],
+      rev1,
+      2,
+    );
+    await db.update(d.weeklyPlans).set({ objectives: rev2, revision: 2 }).where(eq(d.weeklyPlans.id, w.plan.id));
+    const body = (await get(w.leadToken, w.classA.id, { week: WEEK, include: "students" })).json();
+    assert.deepEqual(
+      body.objectives.map((o: any) => o.text),
+      ["Round whole numbers to any place", rev1[1].text, rev1[0].text],
+    );
+    const after = cellsByName(body);
+    assert.deepEqual(
+      after.get("Dee NotStarted")!.map((c) => c.state),
+      ["practice_only", "practice_only", "taught"],
+      "the credit followed the objective; the new objective at position 0 is not shown as taught",
+    );
+    // Sessions that recorded only a position under revision 1 are history
+    // now: no child is shown as taught, or building toward, the NEW objective.
+    assert.equal(body.objectives[0].counts.taught, 0);
+    assert.equal(body.objectives[0].counts.building_toward, 0);
+    assert.ok([...after.values()].every((cells) => !["taught", "building_toward"].includes(cells[0].state)));
+    assert.equal(body.objectives[2].counts.taught, 1);
+  } finally {
+    await db.delete(d.lessonSessions).where(eq(d.lessonSessions.id, evidence.id));
+    await db
+      .update(d.weeklyPlans)
+      .set({ objectives: original.objectives, revision: original.revision })
+      .where(eq(d.weeklyPlans.id, w.plan.id));
+  }
+});
