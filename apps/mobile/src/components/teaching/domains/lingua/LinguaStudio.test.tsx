@@ -13,7 +13,22 @@ it.each(cases)("renders and guides $kind without scoring", async ({ segment, spe
   let api = render(<LinguaTeachingStudio {...props} />);
   await act(async () => {});
   expect(api.getByTestId("lingua-scene")).toBeTruthy();
-  expect(api.getByText(spec.demo.lines[0]!.text)).toBeTruthy();
+  if (spec.demo.display.script) {
+    const script = spec.demo.display.script;
+    expect(api.getByTestId("lingua-script-text").props.accessibilityLanguage).toBe("es");
+    expect(api.getByTestId("lingua-script-text").props.children).toBe(script.text);
+    expect(api.getByTestId("lingua-script-convention").props.children).toBe(script.convention);
+    expect(api.getByText(script.notice)).toBeTruthy();
+    for (const [i, sample] of script.samples.entries()) {
+      expect(api.getByTestId(`lingua-script-word-${i}`).props.accessibilityLanguage).toBe("es");
+      expect(api.getByTestId(`lingua-script-word-${i}`).props.accessibilityLabel).toBe(sample.word);
+      expect(api.getAllByTestId("lingua-script-unit")[i]!.props.children).toBe(sample.unit);
+      expect(api.queryByTestId(`lingua-script-syllables-${i}`)?.props.children ?? "").toBe(sample.syllables.join(" · "));
+    }
+    expect(api.queryByTestId("lingua-script-transcript")?.props.children ?? "").toBe(script.transcript);
+    expect(!!api.queryByTestId("lingua-script-dictionary")).toBe(script.dictionary.length > 0);
+    expect(api.queryByTestId("lingua-script-selected")).toBeNull();
+  } else expect(api.getByText(spec.demo.lines[0]!.text)).toBeTruthy();
   if (spec.demo.display.lexical) {
     const lexical = spec.demo.display.lexical;
     expect(api.getByTestId("lingua-lexical")).toBeTruthy();
@@ -73,11 +88,14 @@ it.each(cases)("renders and guides $kind without scoring", async ({ segment, spe
     expect(api.getByTestId("lingua-repair").props.children).toBe(segment.model.beats[0]!.state.display.interaction!.repair);
   }
   expect(api.getByText("simulation")).toBeTruthy(); expect(api.getByText("unavailable")).toBeTruthy();
-  fireEvent.press(api.getByText("plain")); expect(api.getByText(spec.demo.lines[0]!.text)).toBeTruthy();
+  fireEvent.press(api.getByText("plain"));
+  if (spec.demo.display.script) expect(api.getByTestId(spec.demo.display.script.transcript ? "lingua-script-transcript" : "lingua-script-text").props.children).toBe(spec.demo.lines[0]!.text);
+  else expect(api.getByText(spec.demo.lines[0]!.text)).toBeTruthy();
   fireEvent.press(api.getByText("allSteps")); expect(api.getByText(segment.model.beats[1]!.caption)).toBeTruthy(); fireEvent.press(api.getByText("backToPlayer"));
   fireEvent.press(api.getByTestId("lingua-next"));
   api.unmount(); api = render(<LinguaTeachingStudio {...props} />); await act(async () => {});
   expect(api.getByText(segment.model.beats[1]!.caption)).toBeTruthy();
+  if (spec.demo.display.script) expect(api.getByTestId("lingua-script-selected").props.children).toBe(segment.model.beats[1]!.state.display.script!.selected);
   if (spec.demo.display.lexical) {
     expect(api.getByTestId("lingua-lexical-selected")).toBeTruthy();
     expect(api.getAllByText(segment.model.beats[1]!.state.display.lexical!.selected!.meaning).length).toBeGreaterThan(0);
@@ -89,6 +107,11 @@ it.each(cases)("renders and guides $kind without scoring", async ({ segment, spe
   if (spec.demo.interaction) expect(segment.model.beats[1]!.caption).toContain(spec.demo.interaction.alternative.message);
   fireEvent.press(api.getByTestId("lingua-next"));
   fireEvent.press(api.getByTestId("lingua-choice-0")); expect(onDone).not.toHaveBeenCalled();
+  if (spec.demo.display.script) {
+    expect(api.getByTestId("lingua-choice-0").props.accessibilityRole).toBe("button");
+    expect(api.getByTestId("lingua-choice-0").props.accessibilityLabel).toBe(segment.model.guided.choices[0]!.label);
+    expect(api.getByTestId("lingua-choice-0").props.accessibilityLanguage).toBe("es");
+  }
   expect(api.getByTestId("lingua-response")).toBeTruthy();
   fireEvent.press(api.getByTestId("lingua-choice-1")); fireEvent.press(api.getByTestId("lingua-guided-next"));
   fireEvent.press(api.getByText("noItIsNot")); fireEvent.press(api.getByText("showWhy")); fireEvent.press(api.getByTestId("lingua-next"));

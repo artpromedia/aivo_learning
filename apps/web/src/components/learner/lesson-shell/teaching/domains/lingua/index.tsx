@@ -7,7 +7,7 @@ import type { TeachingStudioProps } from "../../TeachingStudio";
 import type { LinguaSceneModel } from "./types";
 import { LinguaSceneView } from "./LinguaSceneView";
 
-const LINGUA_MODEL_KINDS = ["lingua_lexical_map", "lingua_form_builder", "lingua_entry_map", "lingua_listening_timeline", "lingua_register_roleplay", "lingua_text_reader", "lingua_speech_rehearsal"] as const;
+const LINGUA_MODEL_KINDS = ["lingua_script_board", "lingua_lexical_map", "lingua_form_builder", "lingua_entry_map", "lingua_listening_timeline", "lingua_register_roleplay", "lingua_text_reader", "lingua_speech_rehearsal"] as const;
 
 const STAGES = ["model", "guided", "misconception", "reteach", "fresh", "done"] as const;
 type Stage = typeof STAGES[number];
@@ -88,7 +88,7 @@ function LinguaPlayer({ segment, interestSlug, largeText, reducedMotion, awaitin
       </>}
       {(cursor.stage === "guided" || cursor.stage === "fresh") && <section>
         <h3>{t("yourTurn")}</h3><p>{guided.prompt}</p><LinguaSceneView state={guided.state} caption={guided.prompt} />
-        <div className="flex flex-col gap-2">{guided.choices.map((c, i) => <button type="button" className="min-h-12 rounded-lg border p-3 text-left" key={i} data-testid={`lingua-choice-${i}`} lang={model.kind === "lingua_form_builder" ? "es" : undefined} onClick={() => pick(i)}>{c.label}</button>)}</div>
+        <div className="flex flex-col gap-2">{guided.choices.map((c, i) => <button type="button" className="min-h-12 rounded-lg border p-3 text-left" key={i} data-testid={`lingua-choice-${i}`} lang={(model.kind === "lingua_script_board" || model.kind === "lingua_form_builder") ? "es" : undefined} dir={model.kind === "lingua_script_board" ? "ltr" : undefined} onClick={() => pick(i)}>{c.label}</button>)}</div>
         {choice !== null && <p role="status">{choice === guided.correct ? guided.right : guided.hints[0]}</p>}
         {choice !== null && <div data-testid="lingua-response"><LinguaSceneView state={guided.choices[choice]!.state} caption={guided.prompt} /></div>}
         {choice === guided.correct && <button type="button" data-testid="lingua-guided-next" onClick={() => move(cursor.stage === "fresh" ? "done" : "misconception")}>{t("next")}</button>}

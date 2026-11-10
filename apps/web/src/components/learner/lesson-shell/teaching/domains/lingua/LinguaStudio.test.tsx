@@ -23,6 +23,24 @@ it.each(cases)("renders and guides $kind without scoring or sending", ({ segment
   const button = (text: string) => act(() => { const node = [...host.querySelectorAll("button")].find(b => b.textContent === text)!; expect(node, text).toBeTruthy(); node.click(); });
   expect(host.querySelector("[data-testid=lingua-scene]")).toBeTruthy();
   expect(host.textContent).toContain(spec.demo.lines[0]!.text);
+  if (spec.demo.display.script) {
+    const script = spec.demo.display.script;
+    expect(host.querySelector("[data-testid=lingua-script]")?.getAttribute("dir")).toBe("ltr");
+    expect(host.querySelector("[data-testid=lingua-script-text]")?.getAttribute("lang")).toBe("es");
+    expect(host.querySelector("[data-testid=lingua-script-text]")?.textContent).toBe(script.text);
+    expect(host.textContent).toContain("Handwriting is not assessed");
+    expect(host.querySelector("[data-testid=lingua-script-convention]")?.textContent).toBe(script.convention);
+    for (const [i, sample] of script.samples.entries()) {
+      expect(host.querySelector(`[data-testid=lingua-script-word-${i}]`)?.textContent).toBe(sample.word);
+      expect(host.querySelector(`[data-testid=lingua-script-word-${i}]`)?.getAttribute("lang")).toBe("es");
+      expect(host.querySelector(`[data-testid=lingua-script-word-${i}] [data-testid=lingua-script-unit]`)?.textContent).toBe(sample.unit);
+      expect(host.querySelector(`[data-testid=lingua-script-syllables-${i}]`)?.textContent ?? "").toBe(sample.syllables.join(" · "));
+    }
+    expect(host.querySelector("[data-testid=lingua-script-transcript]")?.textContent ?? "").toBe(script.transcript);
+    expect([...host.querySelectorAll("[data-testid=lingua-script-dictionary] li")].map(n => n.textContent)).toEqual(script.dictionary);
+    expect(host.querySelector("[data-testid=lingua-script-selected]")).toBeNull();
+    expect(host.querySelector("audio, video, canvas")).toBeNull();
+  }
   if (spec.demo.display.lexical) {
     const lexical = spec.demo.display.lexical;
     expect(host.querySelector("[data-testid=lingua-lexical]")).toBeTruthy();
@@ -90,6 +108,7 @@ it.each(cases)("renders and guides $kind without scoring or sending", ({ segment
   act(() => root.unmount()); root = createRoot(host);
   act(() => root.render(<LinguaTeachingStudio {...props} />));
   expect(host.textContent).toContain(segment.model.beats[1]!.caption);
+  if (spec.demo.display.script) expect(host.querySelector("[data-testid=lingua-script-selected]")?.textContent).toBe(segment.model.beats[1]!.state.display.script!.selected);
   if (spec.demo.display.lexical) expect(host.querySelector("[data-testid=lingua-lexical-selected]")?.textContent).toContain(segment.model.beats[1]!.state.display.lexical!.selected!.meaning);
   if (spec.demo.display.form) {
     expect(host.querySelector("[data-testid=lingua-form-sentence]")?.textContent).toBe(segment.model.beats[1]!.state.display.form!.sentence);
@@ -98,6 +117,7 @@ it.each(cases)("renders and guides $kind without scoring or sending", ({ segment
   if (spec.demo.interaction) expect(host.textContent).toContain(spec.demo.interaction.alternative.message);
   click("[data-testid=lingua-next]");
   click("[data-testid=lingua-choice-0]"); expect(onDone).not.toHaveBeenCalled();
+  if (spec.demo.display.script) expect(host.querySelector("[data-testid=lingua-choice-0]")?.getAttribute("lang")).toBe("es");
   expect(host.querySelector("[data-testid=lingua-response]")?.textContent).toContain(segment.model.guided.choices[0]!.label);
   click("[data-testid=lingua-choice-1]"); click("[data-testid=lingua-guided-next]");
   button("noItIsNot"); button("showWhy"); click("[data-testid=lingua-next]");

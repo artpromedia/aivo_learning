@@ -3,6 +3,7 @@ import { speechDisplay, speechPlanSatisfies, type SpeechSource, type SpeechPlan 
 import { entryDisplay, entrySatisfies, type EntrySource, type EntryMove } from "./lingua-entry-engine.js";
 import { formDisplay, formSatisfies, type FormSource, type FormCandidate } from "./lingua-form-engine.js";
 import { lexicalDisplay, lexicalSatisfies, type LexicalSource, type LexicalChoice } from "./lingua-lexical-engine.js";
+import { scriptDisplay, scriptSatisfies, type ScriptSource, type ScriptChoice } from "./lingua-script-engine.js";
 export const LINGUA_KINDS = ["lingua_entry_map", "lingua_script_board", "lingua_listening_timeline", "lingua_lexical_map", "lingua_form_builder", "lingua_speech_rehearsal", "lingua_text_reader", "lingua_composer", "lingua_register_roleplay", "lingua_mediation_bridge"] as const;
 export type LinguaKind = typeof LINGUA_KINDS[number];
 export type LinguaFamily = `lingua-${"01" | "02" | "03" | "04" | "05" | "06" | "07" | "08" | "09" | "10"}`;
@@ -27,7 +28,7 @@ export interface LinguaInteraction {
   alternative: LinguaReply;
 }
 export interface LinguaLine { speaker: string; text: string; purpose: string; misunderstanding?: boolean }
-export interface LinguaOption { message: string; detail: string; value: string; evidence: number | null; move?: LinguaMove; speechPlan?: SpeechPlan; claim?: ReadingClaim; entryMove?: EntryMove; formCandidate?: FormCandidate; lexicalChoice?: LexicalChoice }
+export interface LinguaOption { message: string; detail: string; value: string; evidence: number | null; move?: LinguaMove; speechPlan?: SpeechPlan; claim?: ReadingClaim; entryMove?: EntryMove; formCandidate?: FormCandidate; lexicalChoice?: LexicalChoice; scriptChoice?: ScriptChoice }
 export interface LinguaState {
   lines: LinguaLine[];
   options: LinguaOption[];
@@ -40,14 +41,15 @@ export interface LinguaState {
   entry?: EntrySource;
   form?: FormSource;
   lexical?: LexicalSource;
-  display: { lexical?: ReturnType<typeof lexicalDisplay>; form?: ReturnType<typeof formDisplay>; entry?: ReturnType<typeof entryDisplay>; speech?: ReturnType<typeof speechDisplay>; message: string; evidence: string; register: string; reading?: ReturnType<typeof readingDisplay>; interaction?: { simulation: string; context: string; relationship: string; knowledge: string[]; repair: string } };
+  script?: ScriptSource;
+  display: { script?: ReturnType<typeof scriptDisplay>; lexical?: ReturnType<typeof lexicalDisplay>; form?: ReturnType<typeof formDisplay>; entry?: ReturnType<typeof entryDisplay>; speech?: ReturnType<typeof speechDisplay>; message: string; evidence: string; register: string; reading?: ReturnType<typeof readingDisplay>; interaction?: { simulation: string; context: string; relationship: string; knowledge: string[]; repair: string } };
 }
 export function linguaDisplay(state: Omit<LinguaState, "display">): LinguaState["display"] {
   const option = state.selected === null ? undefined : state.options[state.selected];
   return {
     message: option ? state.reading ? readingLabel(option) : option.message : "No message selected yet.",
-    evidence: state.lexical ? state.lexical.evidence.map(e => e.span).join("; ") : state.form ? state.form.cue : state.entry ? option ? state.entry.cards[option.entryMove?.card ?? -1]?.text ?? "No environment card cited." : "Inspect the fictional cards before choosing." : state.reading ? option?.claim ? option.claim.spans.map(s => state.reading!.spans[s]?.text ?? "").join(" ") || "No source spans cited." : "Read the original text before choosing a claim." : option ? option.evidence === null ? "No transcript line supports this detail. Treat it as a guess, not an established fact." : state.lines[option.evidence]?.text ?? "" : "Read the full transcript before choosing.",
-    register: state.lexical ? "Written Spanish word-and-meaning practice; no speech is observed or assessed." : state.form ? "Written form-and-meaning practice; speaking is optional and no speech is observed." : state.entry ? "English instructions support learning Spanish. No language level is assigned." : state.speech ? "Written rehearsal with text, AAC or typing; speaking is optional and no speech is observed." : state.reading ? "Read the original text; glosses are optional support." : state.register === "not_applicable" ? "Read the transcript; audio is not required." : `Address in this scene: ${state.interaction?.addresses.join(" / ") ?? state.register}.`,
+    evidence: state.script ? state.script.convention : state.lexical ? state.lexical.evidence.map(e => e.span).join("; ") : state.form ? state.form.cue : state.entry ? option ? state.entry.cards[option.entryMove?.card ?? -1]?.text ?? "No environment card cited." : "Inspect the fictional cards before choosing." : state.reading ? option?.claim ? option.claim.spans.map(s => state.reading!.spans[s]?.text ?? "").join(" ") || "No source spans cited." : "Read the original text before choosing a claim." : option ? option.evidence === null ? "No transcript line supports this detail. Treat it as a guess, not an established fact." : state.lines[option.evidence]?.text ?? "" : "Read the full transcript before choosing.",
+    register: state.script ? "Written Spanish Latin-script practice; handwriting and speech are not assessed." : state.lexical ? "Written Spanish word-and-meaning practice; no speech is observed or assessed." : state.form ? "Written form-and-meaning practice; speaking is optional and no speech is observed." : state.entry ? "English instructions support learning Spanish. No language level is assigned." : state.speech ? "Written rehearsal with text, AAC or typing; speaking is optional and no speech is observed." : state.reading ? "Read the original text; glosses are optional support." : state.register === "not_applicable" ? "Read the transcript; audio is not required." : `Address in this scene: ${state.interaction?.addresses.join(" / ") ?? state.register}.`,
     ...(state.interaction ? { interaction: {
       simulation: "Simulation only — nothing is sent or purchased.",
       context: state.interaction.context,
@@ -58,6 +60,7 @@ export function linguaDisplay(state: Omit<LinguaState, "display">): LinguaState[
     ...(state.reading ? { reading: readingDisplay(state.reading, option) } : {}),
     ...(state.form ? { form: formDisplay(state.form, option?.formCandidate) } : {}),
     ...(state.lexical ? { lexical: lexicalDisplay(state.lexical, option?.lexicalChoice) } : {}),
+    ...(state.script ? { script: scriptDisplay(state.script, option?.scriptChoice) } : {}),
     ...(state.entry ? { entry: entryDisplay(state.entry) } : {}),
     ...(state.speech ? { speech: speechDisplay(state.speech) } : {}),
   };
@@ -68,6 +71,7 @@ export function linguaSelect(state: LinguaState, selected: number | null): Lingu
 }
 export function linguaChoiceSatisfies(state: LinguaState): boolean {
   const option = state.selected === null ? undefined : state.options[state.selected];
+  if (state.script) return !!option?.scriptChoice && scriptSatisfies(state.script, option.scriptChoice);
   if (state.lexical) return !!option?.lexicalChoice && lexicalSatisfies(state.lexical, option.lexicalChoice);
   if (state.form) return !!option?.formCandidate && formSatisfies(state.form, option.formCandidate);
   if (state.entry) return !!option?.entryMove && entrySatisfies(state.entry, option.entryMove);
@@ -85,6 +89,7 @@ export function linguaMoveSatisfies(scene: LinguaInteraction, move: LinguaMove):
 }
 export function linguaEvidenceSupported(state: LinguaState): boolean {
   const option = state.selected === null ? undefined : state.options[state.selected];
+  if (state.script) return !!option?.scriptChoice && scriptSatisfies(state.script, option.scriptChoice);
   if (state.lexical) return !!option?.lexicalChoice && lexicalSatisfies(state.lexical, option.lexicalChoice);
   if (state.reading) return !!option && readingSupported(state.reading, option);
   return !!option && option.evidence !== null && !!state.lines[option.evidence];

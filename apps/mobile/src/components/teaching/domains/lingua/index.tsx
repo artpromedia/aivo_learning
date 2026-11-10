@@ -8,7 +8,7 @@ import type { TeachingStudioNativeProps } from "../../../TeachingStudioNative";
 import type { LinguaSceneModel } from "./types";
 import { LinguaSceneView } from "./LinguaSceneView";
 
-const LINGUA_MODEL_KINDS = ["lingua_lexical_map", "lingua_form_builder", "lingua_entry_map", "lingua_listening_timeline", "lingua_register_roleplay", "lingua_text_reader", "lingua_speech_rehearsal"] as const;
+const LINGUA_MODEL_KINDS = ["lingua_script_board", "lingua_lexical_map", "lingua_form_builder", "lingua_entry_map", "lingua_listening_timeline", "lingua_register_roleplay", "lingua_text_reader", "lingua_speech_rehearsal"] as const;
 
 const STAGES = ["model", "guided", "misconception", "reteach", "fresh", "done"] as const;
 type Stage = typeof STAGES[number];
@@ -83,7 +83,7 @@ function LinguaPlayer({ segment, interestSlug, large, awaitingNext, cursorKey, i
     return () => clearTimeout(timer);
   });
   const body = [s.text, large && s.large];
-  const button = (label: string, action: () => void, id?: string, disabled = false) => <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} disabled={disabled} testID={id} accessibilityLanguage={model.kind === "lingua_form_builder" && id?.startsWith("lingua-choice-") ? "es" : undefined} onPress={action} style={s.button}><Text style={body}>{label}</Text></Pressable>;
+  const button = (label: string, action: () => void, id?: string, disabled = false) => <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} disabled={disabled} testID={id} accessibilityLanguage={(model.kind === "lingua_script_board" || model.kind === "lingua_form_builder") && id?.startsWith("lingua-choice-") ? "es" : undefined} onPress={action} style={s.button}><Text style={[body, model.kind === "lingua_script_board" && id?.startsWith("lingua-choice-") && s.scriptText]} accessibilityLanguage={(model.kind === "lingua_script_board" || model.kind === "lingua_form_builder") && id?.startsWith("lingua-choice-") ? "es" : undefined}>{label}</Text></Pressable>;
   return <View style={s.root} testID="lingua-studio">
     <Text style={body}>{e("practiceOnly")}</Text><Text style={body}>{e("simulation")}</Text><Text style={body}>{e("unavailable")}</Text>
     {bridge && <View><Text style={body}>{bridge.caption}</Text>{button(e("plain"), () => setPlain(true))}</View>}
@@ -108,7 +108,7 @@ function LinguaPlayer({ segment, interestSlug, large, awaitingNext, cursorKey, i
   </View>;
 }
 
-const s = StyleSheet.create({ root: { gap: 12, minWidth: 0 }, text: { fontFamily: FONT.body, fontSize: 16, lineHeight: 24, color: C.ink }, large: { fontSize: 22, lineHeight: 32 }, buttons: { flexDirection: "row", flexWrap: "wrap", gap: 8 }, button: { minHeight: 48, padding: 12, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, backgroundColor: C.bg } });
+const s = StyleSheet.create({ scriptText: { writingDirection: "ltr", textAlign: "left" }, root: { gap: 12, minWidth: 0 }, text: { fontFamily: FONT.body, fontSize: 16, lineHeight: 24, color: C.ink }, large: { fontSize: 22, lineHeight: 32 }, buttons: { flexDirection: "row", flexWrap: "wrap", gap: 8 }, button: { minHeight: 48, padding: 12, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, backgroundColor: C.bg } });
 
 export const linguaTeachingDomain = {
   kinds: LINGUA_MODEL_KINDS as readonly string[],
