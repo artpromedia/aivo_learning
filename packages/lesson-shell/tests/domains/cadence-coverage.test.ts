@@ -1,3 +1,9 @@
+import { ensembleModelSchema } from "../../src/teaching/domains/cadence-ensemble.js";
+import { contextModelSchema } from "../../src/teaching/domains/cadence-context.js";
+import { trackModelSchema } from "../../src/teaching/domains/cadence-track.js";
+import { rehearsalModelSchema } from "../../src/teaching/domains/cadence-rehearsal.js";
+import { practiceModelSchema } from "../../src/teaching/domains/cadence-practice.js";
+import { vocalModelSchema } from "../../src/teaching/domains/cadence-vocal.js";
 import { expressionModelSchema } from "../../src/teaching/domains/cadence-expression.js";
 import { listeningModelSchema } from "../../src/teaching/domains/cadence-listening.js";
 import { motifModelSchema } from "../../src/teaching/domains/cadence-motif.js";
@@ -17,7 +23,7 @@ import { getTeachingDomainModelSchemas } from "../../src/teaching/domains/index.
 import { cadenceScoredAnswerTokens, normalizeCadenceAnswerToken } from "../../src/teaching/domains/cadence-copy.js";
 import type { Lesson } from "../../src/types.js";
 
-const PENDING_KINDS = ["vocal_phrase", "practice_loop", "ensemble_parts", "track_mixer", "context_listening", "rehearsal_log"] as const;
+const PENDING_KINDS: string[] = [];
 const UNRESOLVED: string[] = [];
 describe("CADENCE crosswalk", () => {
   it("accounts for all 249 skills, including explicit unresolved bindings", () => {
@@ -43,14 +49,14 @@ describe("CADENCE crosswalk", () => {
     expect(new Set(CADENCE_TOPIC_MAP.map(r => r.family)).size).toBe(15);
     expect(resolveCadenceTopic([])).toBeNull(); expect(resolveCadenceTopic(["unknown"])).toBeNull();
   });
-  it("validates every implemented mapping through both kind and shared segment schemas; six kinds are pending", () => {
-    expect(PENDING_KINDS).toHaveLength(6);
+  it("validates every implemented mapping through both kind and shared segment schemas; all fifteen kinds are implemented", () => {
+    expect(PENDING_KINDS).toHaveLength(0);
     const registered = buildTeachingModelSchema(getTeachingDomainModelSchemas());
     for (const row of CADENCE_TOPIC_MAP) {
       const segment = generateCadenceSegment(row, { segmentId: "coverage" });
       if (row.status === "unresolved" || (PENDING_KINDS as readonly string[]).includes(row.kind)) { expect(segment, row.skillId).toBeNull(); continue; }
       expect(segment, row.skillId).not.toBeNull();
-      const schema = row.kind === "pulse_grid" ? pulseModelSchema : row.kind === "rhythm_grid" ? rhythmModelSchema : row.kind === "staff_reader" ? staffModelSchema : row.kind === "pitch_contour" ? pitchModelSchema : row.kind === "chord_stack" ? chordModelSchema : row.kind === "expression_compare" ? expressionModelSchema : row.kind === "listening_map" ? listeningModelSchema : row.kind === "motif_workshop" ? motifModelSchema : formModelSchema;
+      const schema = row.kind === "pulse_grid" ? pulseModelSchema : row.kind === "rhythm_grid" ? rhythmModelSchema : row.kind === "staff_reader" ? staffModelSchema : row.kind === "pitch_contour" ? pitchModelSchema : row.kind === "chord_stack" ? chordModelSchema : row.kind === "expression_compare" ? expressionModelSchema : row.kind === "listening_map" ? listeningModelSchema : row.kind === "motif_workshop" ? motifModelSchema : row.kind === "ensemble_parts" ? ensembleModelSchema : row.kind === "context_listening" ? contextModelSchema : row.kind === "track_mixer" ? trackModelSchema : row.kind === "rehearsal_log" ? rehearsalModelSchema : row.kind === "practice_loop" ? practiceModelSchema : row.kind === "vocal_phrase" ? vocalModelSchema : formModelSchema;
       expect(schema.safeParse(segment!.model).success, row.skillId).toBe(true);
       expect(registered.safeParse(segment!.model).success, row.skillId).toBe(true);
       expect(teachingSegmentSchema.safeParse(segment).success, row.skillId).toBe(true);
