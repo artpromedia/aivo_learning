@@ -9,6 +9,7 @@
  * whether or not that migration is applied: an absent column or value is
  * `null` / `"unknown"`, never a guessed success.
  */
+import { createHash } from "node:crypto";
 import { sql } from "drizzle-orm";
 import type { RawCurriculumUnit } from "@aivo/db";
 import { readSkillRefs } from "./objective-mapping.js";
@@ -572,12 +573,27 @@ function expandToLines(text: string, start: number, end: number): [number, numbe
  * where it appears verbatim in the text. Null when none of those resolves —
  * the caller reports the excerpt as unavailable instead of inventing one.
  */
-export function resolveSourceExcerpt(rawAnchor: unknown, objectiveText: string, extractedText: unknown): string | null {
+export function resolveSourceExcerpt(
+  rawAnchor: unknown,
+  objectiveText: string,
+  extractedText: unknown,
+  expectedTextHash?: unknown,
+): string | null {
   const a = asObject(rawAnchor);
   if (!a) return null;
   if (typeof a.excerpt === "string" && a.excerpt.trim()) return plainExcerpt(a.excerpt) || null;
   if (typeof extractedText !== "string" || !extractedText.trim()) return null;
   const text = extractedText;
+  // The draft records the sha256 of the text it was built from
+  // (`provenance.inputHash`). A document re-extracted since then is not the
+  // text the anchor points into: quote nothing rather than a stale offset.
+  if (
+    typeof expectedTextHash === "string" &&
+    /^[0-9a-f]{64}$/.test(expectedTextHash) &&
+    createHash("sha256").update(text, "utf8").digest("hex") !== expectedTextHash
+  ) {
+    return null;
+  }
   let start = intOrNull(a.charStart);
   let end = intOrNull(a.charEnd);
   if ((start === null || end === null) && typeof a.locator === "string") {

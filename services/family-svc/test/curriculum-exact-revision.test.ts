@@ -21,6 +21,7 @@
  */
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { dbSuiteSkip } from "./helpers/db-gate.js";
 import { withDedicatedDatabase } from "./helpers/dedicated-database.js";
 import {
@@ -87,6 +88,10 @@ test("source anchor / excerpt: only a stored anchor resolves; the excerpt is ine
   const excerpt = resolveSourceExcerpt({ label: "p. 1", charStart: start, charEnd: start + 20 }, "x", text);
   // The anchored LINE, verbatim characters (markup stays text), controls and bidi overrides removed.
   assert.equal(excerpt, "Students <b>multiply</b> a four-digit number by one digit.");
+  // Offsets made against a different extraction of the document are never quoted.
+  const anchored = { label: "p. 1", charStart: start, charEnd: start + 20 };
+  assert.equal(resolveSourceExcerpt(anchored, "x", text, createHash("sha256").update(text, "utf8").digest("hex")), excerpt);
+  assert.equal(resolveSourceExcerpt(anchored, "x", text, "f".repeat(64)), null);
   assert.equal(resolveSourceExcerpt(null, "Students <b>multiply</b> a four-digit number", text), null, "no anchor → no excerpt, never located by guessing");
   assert.equal(resolveSourceExcerpt({ label: "p. 1", charStart: 5, charEnd: 99999 }, "not in the text at all", text), null);
   assert.equal(resolveSourceExcerpt({ label: "p. 1" }, "Students <b>multiply</b>", null), null, "no body text → nothing");
@@ -515,6 +520,19 @@ test("content changed by a writer that knows nothing about revisions advances th
   const loaded = (await app.inject({ method: "GET", url: base(w.version.id), headers })).json();
   assert.equal(loaded.revision.number, 1);
 
+  // A teacher's mapping decision through the route is not a content save.
+  const decided = await app.inject({
+    method: "PATCH",
+    url: `${base(w.version.id)}/mappings`,
+    headers,
+    payload: { decisions: [{ objectiveId: w.ids.objectives[1], action: "no_match" }] },
+  });
+  assert.equal(decided.statusCode, 200, decided.body);
+  const afterDecision = (await app.inject({ method: "GET", url: base(w.version.id), headers })).json();
+  assert.deepEqual(afterDecision.revision, loaded.revision);
+  assert.equal(afterDecision.units[0].objectives[1].skillMatchStatus, "unmatched", "decided by the teacher");
+  assert.equal(afterDecision.units[0].objectives[1].catalogueStatus, "unknown");
+
   // A mapping decision / parser confidence / pacing date is NOT content.
   await db.update(s.curriculumUnitObjectives).set({ mappingStatus: "proposed", confidence: 0.4 } as any).where(eq(s.curriculumUnitObjectives.id, w.ids.objectives[0]!));
   await db.update(s.curriculumVersionUnits).set({ pacingStart: "2026-09-01", pacingEnd: "2026-09-21" } as any).where(eq(s.curriculumVersionUnits.id, w.ids.units[0]!));
@@ -569,14 +587,22 @@ test("validate-standards is bound to a revision; a later save clears the receipt
   // content that is no longer the draft, so the check is refused, not bound.
   stubServices({
     duringValidate: async () => {
-      const r = await app.inject({ method: "PATCH", url: base(w.version.id), headers, payload: { title: "Edited mid-check", expectedRevision: 3 } });
+      // The subject changes too: every verdict the catalogue is about to give was asked for math.
+      const r = await app.inject({ method: "PATCH", url: base(w.version.id), headers, payload: { title: "Edited mid-check", subject: "science", expectedRevision: 3 } });
       assert.equal(r.statusCode, 200, r.body);
     },
   });
   const raced = await app.inject({ method: "POST", url, headers, payload: { expectedRevision: 3 } });
   assert.equal(raced.statusCode, 409, raced.body);
   assert.equal(raced.json().currentRevision.number, 4);
+  assert.equal(raced.json().version.subject, "science");
   assert.equal((await versionRow(db, w.version.id)).validatedRevision, null);
+  // The overtaken check leaves no verdict behind: nothing is 'valid' for content it never saw.
+  const overtaken = raced.json().units.flatMap((u: any) => u.objectives.flatMap((o: any) => o.standards));
+  assert.ok(overtaken.length > 0);
+  assert.ok(overtaken.every((x: any) => x.validationStatus === "pending"), JSON.stringify(overtaken));
+  const stored = (await app.inject({ method: "GET", url: base(w.version.id), headers })).json();
+  assert.ok(stored.units.every((u: any) => u.objectives.every((o: any) => o.catalogueStatus !== "valid")));
 });
 
 test("publish: compare-and-set inside the publication transaction; nothing is published on a stale revision", { skip: SKIP }, async () => {

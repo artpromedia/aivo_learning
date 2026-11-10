@@ -1056,7 +1056,12 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
       }
       const document = await ownSourceDocument(version);
       const source = sourceInfoFromDocument(document);
-      const excerpt = resolveSourceExcerpt(objective.source_anchor, String(objective.objective_text ?? ""), document?.extracted_text);
+      const excerpt = resolveSourceExcerpt(
+        objective.source_anchor,
+        String(objective.objective_text ?? ""),
+        document?.extracted_text,
+        (version.provenance as Record<string, unknown> | null)?.inputHash,
+      );
       if (!excerpt) {
         return reply.code(404).send({
           error: "The source text for this objective could not be read.",
@@ -1333,7 +1338,27 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
           validationStatus: s.validationStatus ?? null,
           validationEvidence: s.validationEvidence ?? null,
         })),
-      }, { baseUrl: CURRICULUM_SVC_URL, token: INTERNAL_SERVICE_TOKEN });
+      }, {
+        baseUrl: CURRICULUM_SVC_URL,
+        token: INTERNAL_SERVICE_TOKEN,
+        // Verdicts are written under the version row lock, and only while the
+        // draft is still the revision they were asked for: a metadata save
+        // keeps the code rows, so a late write would otherwise leave a
+        // 'valid' that was checked for another subject or grade.
+        persist: async (write) => {
+          await db.transaction(async (tx: any) => {
+            const res = await tx.execute(
+              sql`SELECT revision, status FROM curriculum_versions WHERE id = ${versionId} FOR UPDATE`,
+            );
+            const row = (Array.isArray(res) ? res : (res?.rows ?? []))[0] as { revision?: unknown; status?: unknown } | undefined;
+            // A version that is no longer editable keeps the behaviour it had
+            // (its content cannot have changed).
+            const frozen = !isEditable(version.status);
+            if (!row || (!frozen && (Number(row.revision) !== checkedRevision || !isEditable(String(row.status))))) return;
+            await write(tx);
+          });
+        },
+      });
 
       const body = {
         validated: outcome.validated,
@@ -1351,7 +1376,8 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
       const validatedRevision = await bindValidation();
       if (validatedRevision === null && isEditable(version.status)) {
         // The draft was saved while the catalogue was answering: these
-        // verdicts describe content that is no longer the draft.
+        // verdicts describe content that is no longer the draft (and, when
+        // the save landed before they could be written, none were written).
         const { version: current, settled: now } = await readRevision(db, version);
         if (expected.value !== null) {
           return reply
