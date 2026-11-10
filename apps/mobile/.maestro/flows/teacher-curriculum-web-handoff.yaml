@@ -3,6 +3,7 @@ name: teacher-curriculum-web-handoff
 tags:
   - teacher
   - curriculum
+  - android
 ---
 - runFlow:
     file: ../helpers/adult-sign-in.yaml
@@ -94,19 +95,17 @@ tags:
 - tapOn:
     id: "web-handoff-open"
 - tapOn:
-    id: "com.android.chrome:id/signin_fre_dismiss_button"
+    text: "No thanks"
     optional: true
 - tapOn:
-    id: "com.android.chrome:id/negative_button"
+    text: "No thanks"
     optional: true
 - extendedWaitUntil:
     visible:
-      id: "com.android.chrome:id/url_bar"
       text: '.*web.aivo-handoff.test/teacher/syllabus\?versionId=${MAESTRO_CURRICULUM_VERSION_ID}.*'
     timeout: 20000
 - extendedWaitUntil:
     visible:
-      id: "com.android.chrome:id/url_bar"
       text: ".*handoff=.*"
     timeout: 10000
 - takeScreenshot: teacher-curriculum-web-handoff-chrome

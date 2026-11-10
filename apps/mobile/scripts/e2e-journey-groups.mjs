@@ -219,6 +219,15 @@ export const JOURNEY_GROUPS = {
     ],
     readOnlyFlows: ["classroom-sync"],
   },
+  "teacher-curriculum": {
+    mutates: ["teacher.curriculum.version"],
+    reads: [],
+    flows: [
+      "teacher-curriculum-dirty-publish-blocked",
+      "teacher-curriculum-revision-publish",
+      "teacher-curriculum-web-handoff",
+    ],
+  },
   onboarding: {
     // Adds a learner to the canonical parent's roster (per-run TRANSIENT
     // learner — required-state canonical.namespace.transientLearners) and
@@ -412,7 +421,10 @@ export function preflightAliasesForFlows(flowNames) {
   const names = flowNames.map(stem);
   if (names.includes("care-team-invitation-access")) aliases.push("care-team.beta.teacher-seat");
   if (names.includes("iep-lifecycle")) aliases.push("teacher.primary", "quiz.assigned_unsubmitted");
-  if (["classroom-sync", "teacher-journey", "language-family-nonparent", "login-teacher"].some((name) => names.includes(name))) {
+  if (
+    ["classroom-sync", "teacher-journey", "language-family-nonparent", "login-teacher"].some((name) => names.includes(name)) ||
+    names.some((name) => name.startsWith("teacher-curriculum-"))
+  ) {
     aliases.push("teacher.primary");
   }
   if (names.includes("classroom-sync") || names.includes("teacher-journey")) aliases.push("classroom.teacher_primary");

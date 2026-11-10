@@ -300,6 +300,7 @@ mutableLeases:
     - learner.alpha.iep
     - learner.baseline_handoff.baseline
     - parent.notifications.read-state
+    - teacher.curriculum.version
   # Must outlast a full device shard window: a lease that expires mid-shard
   # would invite a stale takeover UNDER a live flow. Leases are not renewed,
   # so the shard planner (apps/mobile/scripts/e2e-plan.mjs LEASE_TTL_SECONDS,
