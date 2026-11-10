@@ -1242,7 +1242,12 @@ export function batchTwoResult(kind: string, s: BatchTwoState): string {
     case "ratio_table":
       if (s.focus === "percent") return `${fmt(a * b / 100)} ${s.unit ?? ""}`.trim();
       if (s.focus === "convert") return `${fmt(a * b)} ${s.unit?.split("→")[1] ?? ""}`.trim();
-      if (s.focus === "proportional_graph") return `y = ${formatRatioCoefficientTerm(a, b || 1, "x")}`;
+      // A slope stays a reduced fraction (2/5x, never 0.4x): the rule is read
+      // off two points on the line, so the ratio is what the learner sees.
+      if (s.focus === "proportional_graph") {
+        const slope = fraction(b < 0 ? -a : a, Math.abs(b || 1));
+        return `y = ${formatMathTextExpression([{ coefficient: slope, variable: "x" }])}`;
+      }
       if (s.focus === "density" || s.focus === "unit_rate") return formatExactRatio(a, b || 1);
       if (s.focus === "table") {
         const factor = s.second ?? 2;

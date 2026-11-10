@@ -5579,7 +5579,7 @@
         "loudest": [
           "Shaker"
         ],
-        "peakDb": -5.464419818230064,
+        "peakDb": -5.46442,
         "clipping": false,
         "midiTracks": [
           "Flute"
@@ -5652,7 +5652,7 @@
         "loudest": [
           "Shaker"
         ],
-        "peakDb": -5.464419818230064,
+        "peakDb": -5.46442,
         "clipping": false,
         "midiTracks": [
           "Flute"
@@ -5725,7 +5725,7 @@
         "loudest": [
           "Piano"
         ],
-        "peakDb": -5.464419818230064,
+        "peakDb": -5.46442,
         "clipping": false,
         "midiTracks": [
           "Piano"
@@ -5797,7 +5797,7 @@
         "loudest": [
           "Guitar"
         ],
-        "peakDb": -5.464419818230064,
+        "peakDb": -5.46442,
         "clipping": false,
         "midiTracks": [
           "Bell"

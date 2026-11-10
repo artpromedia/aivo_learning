@@ -17,7 +17,10 @@ export type TrackState = z.infer<typeof trackStateSchema>;
 export function deriveTrack(s: z.infer<typeof input>): z.infer<typeof facts> {
   const audible = s.tracks.filter(t => !t.muted), gains = audible.map(t => t.gainDb + t.sourcePeakDb + s.masterDb), max = Math.max(...gains);
   const rawPeak = audible.length ? 20 * Math.log10(audible.reduce((sum,t) => sum + 10 ** ((t.sourcePeakDb + t.gainDb) / 20), 0)) + s.masterDb : null;
-  const peakDb = rawPeak !== null && Math.abs(rawPeak) < 1e-9 ? 0 : rawPeak;
+  // Rounded to a millionth of a decibel: the sum goes through `**` and log10,
+  // whose last digit differs between JS engines, and these facts are compared
+  // for equality against stored state. `+ 0` keeps a rounded -0 from appearing.
+  const peakDb = rawPeak === null ? null : Math.round(rawPeak * 1e6) / 1e6 + 0;
   return { signalPaths: s.tracks.map(t => [TRACK_SOURCES[t.source], t.name + " track", ...t.effects.map(e => TRACK_EFFECTS[e]), "Master", "Output"].join(" → ")), audible: audible.map(t => t.name), loudest: audible.filter((_,i) => gains[i] === max).map(t => t.name), peakDb, clipping: peakDb !== null && peakDb > 0, midiTracks: s.tracks.filter(t => t.source === "midi_instrument").map(t => t.name), sourceDescriptions: s.tracks.map(t => t.source === "midi_instrument" ? "Editable note instructions need an instrument to make sound; they are not a recorded waveform." : t.source === "mic_audio" ? "A microphone captured a waveform; note editing requires a separate transcription." : "A stored waveform repeats as a loop; repeating it does not turn it into note instructions."), events: [] };
 }
 export function trackAnswer(s: TrackState, ask: string): string {
