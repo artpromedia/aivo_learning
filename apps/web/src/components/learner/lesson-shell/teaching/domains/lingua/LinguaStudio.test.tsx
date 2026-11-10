@@ -23,6 +23,15 @@ it.each(cases)("renders and guides $kind without scoring or sending", ({ segment
   const button = (text: string) => act(() => { const node = [...host.querySelectorAll("button")].find(b => b.textContent === text)!; expect(node, text).toBeTruthy(); node.click(); });
   expect(host.querySelector("[data-testid=lingua-scene]")).toBeTruthy();
   expect(host.textContent).toContain(spec.demo.lines[0]!.text);
+  if (spec.demo.display.reading) {
+    const reading = spec.demo.display.reading;
+    expect(host.querySelector("[data-testid=lingua-reading]")).toBeTruthy();
+    click("[data-testid=lingua-span-1]");
+    expect(host.querySelector("[data-testid=lingua-selected-evidence]")?.textContent).toContain(reading.spans[0]!.label);
+    click("[data-testid=lingua-span-1]");
+    expect(host.querySelector("[data-testid=lingua-span-1]")?.getAttribute("aria-pressed")).toBe("false");
+    if (reading.glosses.length) { button("showGlosses"); expect(host.querySelector("[data-testid=lingua-glosses]")).toBeTruthy(); expect(host.textContent).toContain(spec.demo.lines[0]!.text); button("hideGlosses"); expect(host.querySelector("[data-testid=lingua-glosses]")).toBeNull(); } else { expect([...host.querySelectorAll("button")].some(b => b.textContent === "showGlosses")).toBe(false); }
+  }
   if (spec.demo.interaction) {
     expect(host.querySelector("[data-testid=lingua-interaction]")?.textContent).toContain("Simulation only — nothing is sent or purchased.");
     expect(host.textContent).toContain(spec.demo.interaction.relationship);
