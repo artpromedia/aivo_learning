@@ -13,8 +13,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_individual_dual_activities",
     "kind": "object_trajectory",
     "spec": {
-      "focus": "target",
-      "scenario": "everyday-choice",
+      "focus": "technique_cue",
+      "scenario": "feedback-cards",
       "gradeBand": "prek2"
     },
     "status": "mapped"
@@ -85,8 +85,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_object_control",
     "kind": "object_trajectory",
     "spec": {
-      "focus": "target",
-      "scenario": "everyday-choice",
+      "focus": "landing",
+      "scenario": "kick-zone",
       "gradeBand": "prek2"
     },
     "status": "mapped"
@@ -103,8 +103,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_body_exercise",
     "kind": "effort_planner",
     "spec": {
-      "focus": "adjust",
-      "scenario": "everyday-choice",
+      "focus": "signal_action",
+      "scenario": "body-signals",
       "gradeBand": "prek2"
     },
     "status": "mapped"
@@ -175,8 +175,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_body_exercise",
     "kind": "effort_planner",
     "spec": {
-      "focus": "adjust",
-      "scenario": "everyday-choice",
+      "focus": "activity_component",
+      "scenario": "muscle-work",
       "gradeBand": "prek2"
     },
     "status": "mapped"
@@ -247,8 +247,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_object_control",
     "kind": "object_trajectory",
     "spec": {
-      "focus": "target",
-      "scenario": "everyday-choice",
+      "focus": "target_change",
+      "scenario": "force-cards",
       "gradeBand": "prek2"
     },
     "status": "mapped"
@@ -265,8 +265,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_object_control",
     "kind": "object_trajectory",
     "spec": {
-      "focus": "target",
-      "scenario": "everyday-choice",
+      "focus": "technique_cue",
+      "scenario": "opposition-throw",
       "gradeBand": "prek2"
     },
     "status": "mapped"
@@ -301,8 +301,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_individual_dual_activities",
     "kind": "object_trajectory",
     "spec": {
-      "focus": "target",
-      "scenario": "everyday-choice",
+      "focus": "target_change",
+      "scenario": "conditions",
       "gradeBand": "912"
     },
     "status": "mapped"
@@ -337,8 +337,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_fitness_practice",
     "kind": "effort_planner",
     "spec": {
-      "focus": "adjust",
-      "scenario": "everyday-choice",
+      "focus": "balanced_change",
+      "scenario": "goal-sessions",
       "gradeBand": "912"
     },
     "status": "mapped"
@@ -373,8 +373,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_fitness_practice",
     "kind": "effort_planner",
     "spec": {
-      "focus": "adjust",
-      "scenario": "everyday-choice",
+      "focus": "reference_total",
+      "scenario": "reference-results",
       "gradeBand": "912"
     },
     "status": "mapped"
@@ -409,8 +409,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_team_games",
     "kind": "tactics_board",
     "spec": {
-      "focus": "open-space",
-      "scenario": "everyday-choice",
+      "focus": "open_pass",
+      "scenario": "opponent-read",
       "gradeBand": "912"
     },
     "status": "mapped"
@@ -445,8 +445,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_individual_dual_activities",
     "kind": "object_trajectory",
     "spec": {
-      "focus": "target",
-      "scenario": "everyday-choice",
+      "focus": "technique_cue",
+      "scenario": "correction-record",
       "gradeBand": "912"
     },
     "status": "mapped"
@@ -535,8 +535,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_individual_dual_activities",
     "kind": "object_trajectory",
     "spec": {
-      "focus": "target",
-      "scenario": "everyday-choice",
+      "focus": "target_change",
+      "scenario": "transfer-games",
       "gradeBand": "912"
     },
     "status": "mapped"
@@ -553,8 +553,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_team_games",
     "kind": "tactics_board",
     "spec": {
-      "focus": "open-space",
-      "scenario": "everyday-choice",
+      "focus": "support_space",
+      "scenario": "adapt-rules",
       "gradeBand": "912"
     },
     "status": "mapped"
@@ -571,8 +571,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_individual_dual_activities",
     "kind": "object_trajectory",
     "spec": {
-      "focus": "target",
-      "scenario": "everyday-choice",
+      "focus": "technique_cue",
+      "scenario": "transfer-games",
       "gradeBand": "912"
     },
     "status": "mapped"
@@ -607,8 +607,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_body_exercise",
     "kind": "effort_planner",
     "spec": {
-      "focus": "adjust",
-      "scenario": "everyday-choice",
+      "focus": "signal_action",
+      "scenario": "overuse-pause",
       "gradeBand": "912"
     },
     "status": "mapped"
@@ -679,8 +679,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_fitness_practice",
     "kind": "effort_planner",
     "spec": {
-      "focus": "adjust",
-      "scenario": "everyday-choice",
+      "focus": "balanced_change",
+      "scenario": "training-block",
       "gradeBand": "912"
     },
     "status": "mapped"
@@ -715,8 +715,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_individual_dual_activities",
     "kind": "object_trajectory",
     "spec": {
-      "focus": "target",
-      "scenario": "everyday-choice",
+      "focus": "technique_cue",
+      "scenario": "correction-record",
       "gradeBand": "912"
     },
     "status": "mapped"
@@ -733,8 +733,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_body_exercise",
     "kind": "effort_planner",
     "spec": {
-      "focus": "adjust",
-      "scenario": "everyday-choice",
+      "focus": "balanced_change",
+      "scenario": "recovery-calendar",
       "gradeBand": "912"
     },
     "status": "mapped"
@@ -787,8 +787,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_individual_dual_activities",
     "kind": "object_trajectory",
     "spec": {
-      "focus": "target",
-      "scenario": "everyday-choice",
+      "focus": "technique_cue",
+      "scenario": "new-activity",
       "gradeBand": "912"
     },
     "status": "mapped"
@@ -841,8 +841,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_team_games",
     "kind": "tactics_board",
     "spec": {
-      "focus": "open-space",
-      "scenario": "everyday-choice",
+      "focus": "next_turn",
+      "scenario": "inclusive-rotation",
       "gradeBand": "912"
     },
     "status": "mapped"
@@ -895,8 +895,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_individual_dual_activities",
     "kind": "object_trajectory",
     "spec": {
-      "focus": "target",
-      "scenario": "everyday-choice",
+      "focus": "target_change",
+      "scenario": "new-activity",
       "gradeBand": "912"
     },
     "status": "mapped"
@@ -931,8 +931,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_fitness_practice",
     "kind": "effort_planner",
     "spec": {
-      "focus": "adjust",
-      "scenario": "everyday-choice",
+      "focus": "balanced_change",
+      "scenario": "year-planner",
       "gradeBand": "912"
     },
     "status": "mapped"
@@ -985,8 +985,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_individual_dual_activities",
     "kind": "object_trajectory",
     "spec": {
-      "focus": "target",
-      "scenario": "everyday-choice",
+      "focus": "technique_cue",
+      "scenario": "skill-link",
       "gradeBand": "912"
     },
     "status": "mapped"
@@ -1021,8 +1021,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_individual_dual_activities",
     "kind": "object_trajectory",
     "spec": {
-      "focus": "target",
-      "scenario": "everyday-choice",
+      "focus": "technique_cue",
+      "scenario": "peer-cue",
       "gradeBand": "912"
     },
     "status": "mapped"
@@ -1075,8 +1075,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_object_control",
     "kind": "object_trajectory",
     "spec": {
-      "focus": "target",
-      "scenario": "everyday-choice",
+      "focus": "landing",
+      "scenario": "receive-zone",
       "gradeBand": "prek2"
     },
     "status": "mapped"
@@ -1129,8 +1129,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_object_control",
     "kind": "object_trajectory",
     "spec": {
-      "focus": "target",
-      "scenario": "everyday-choice",
+      "focus": "target_change",
+      "scenario": "bounce-control",
       "gradeBand": "prek2"
     },
     "status": "mapped"
@@ -1291,8 +1291,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_body_exercise",
     "kind": "effort_planner",
     "spec": {
-      "focus": "adjust",
-      "scenario": "everyday-choice",
+      "focus": "activity_component",
+      "scenario": "fitness-helpers",
       "gradeBand": "prek2"
     },
     "status": "mapped"
@@ -1309,8 +1309,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_fitness_practice",
     "kind": "effort_planner",
     "spec": {
-      "focus": "adjust",
-      "scenario": "everyday-choice",
+      "focus": "component_total",
+      "scenario": "week-marks",
       "gradeBand": "prek2"
     },
     "status": "mapped"
@@ -1327,8 +1327,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_body_exercise",
     "kind": "effort_planner",
     "spec": {
-      "focus": "adjust",
-      "scenario": "everyday-choice",
+      "focus": "body_effect",
+      "scenario": "heart-cards",
       "gradeBand": "35"
     },
     "status": "mapped"
@@ -1345,8 +1345,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_object_control",
     "kind": "object_trajectory",
     "spec": {
-      "focus": "target",
-      "scenario": "everyday-choice",
+      "focus": "target_change",
+      "scenario": "travel-bounce",
       "gradeBand": "35"
     },
     "status": "mapped"
@@ -1417,8 +1417,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_team_games",
     "kind": "tactics_board",
     "spec": {
-      "focus": "open-space",
-      "scenario": "everyday-choice",
+      "focus": "support_space",
+      "scenario": "cut-to-space",
       "gradeBand": "35"
     },
     "status": "mapped"
@@ -1435,8 +1435,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_object_control",
     "kind": "object_trajectory",
     "spec": {
-      "focus": "target",
-      "scenario": "everyday-choice",
+      "focus": "technique_cue",
+      "scenario": "overhand-target",
       "gradeBand": "35"
     },
     "status": "mapped"
@@ -1453,8 +1453,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_individual_dual_activities",
     "kind": "object_trajectory",
     "spec": {
-      "focus": "target",
-      "scenario": "everyday-choice",
+      "focus": "landing",
+      "scenario": "paddle-taps",
       "gradeBand": "35"
     },
     "status": "mapped"
@@ -1471,8 +1471,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_body_exercise",
     "kind": "effort_planner",
     "spec": {
-      "focus": "adjust",
-      "scenario": "everyday-choice",
+      "focus": "water_access",
+      "scenario": "water-plan",
       "gradeBand": "35"
     },
     "status": "mapped"
@@ -1561,8 +1561,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_body_exercise",
     "kind": "effort_planner",
     "spec": {
-      "focus": "adjust",
-      "scenario": "everyday-choice",
+      "focus": "water_access",
+      "scenario": "heat-plan",
       "gradeBand": "35"
     },
     "status": "mapped"
@@ -1615,8 +1615,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_fitness_practice",
     "kind": "effort_planner",
     "spec": {
-      "focus": "adjust",
-      "scenario": "everyday-choice",
+      "focus": "body_effect",
+      "scenario": "warmup-body",
       "gradeBand": "35"
     },
     "status": "mapped"
@@ -1633,8 +1633,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_team_games",
     "kind": "tactics_board",
     "spec": {
-      "focus": "open-space",
-      "scenario": "everyday-choice",
+      "focus": "support_space",
+      "scenario": "cut-to-space",
       "gradeBand": "35"
     },
     "status": "mapped"
@@ -1651,8 +1651,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_team_games",
     "kind": "tactics_board",
     "spec": {
-      "focus": "open-space",
-      "scenario": "everyday-choice",
+      "focus": "defensive_spot",
+      "scenario": "goal-side",
       "gradeBand": "35"
     },
     "status": "mapped"
@@ -1669,8 +1669,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_object_control",
     "kind": "object_trajectory",
     "spec": {
-      "focus": "target",
-      "scenario": "everyday-choice",
+      "focus": "target_change",
+      "scenario": "obstacle-control",
       "gradeBand": "35"
     },
     "status": "mapped"
@@ -1687,8 +1687,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_fitness_practice",
     "kind": "effort_planner",
     "spec": {
-      "focus": "adjust",
-      "scenario": "everyday-choice",
+      "focus": "warmup_next",
+      "scenario": "stretch-comfort",
       "gradeBand": "35"
     },
     "status": "mapped"
@@ -1723,8 +1723,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_fitness_practice",
     "kind": "effort_planner",
     "spec": {
-      "focus": "adjust",
-      "scenario": "everyday-choice",
+      "focus": "activity_component",
+      "scenario": "circuit-components",
       "gradeBand": "35"
     },
     "status": "mapped"
@@ -1741,8 +1741,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_object_control",
     "kind": "object_trajectory",
     "spec": {
-      "focus": "target",
-      "scenario": "everyday-choice",
+      "focus": "landing",
+      "scenario": "moving-receiver",
       "gradeBand": "35"
     },
     "status": "mapped"
@@ -1849,8 +1849,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_team_games",
     "kind": "tactics_board",
     "spec": {
-      "focus": "open-space",
-      "scenario": "everyday-choice",
+      "focus": "support_space",
+      "scenario": "passing-lanes",
       "gradeBand": "35"
     },
     "status": "mapped"
@@ -1867,8 +1867,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_object_control",
     "kind": "object_trajectory",
     "spec": {
-      "focus": "target",
-      "scenario": "everyday-choice",
+      "focus": "target_change",
+      "scenario": "long-strike",
       "gradeBand": "35"
     },
     "status": "mapped"
@@ -1939,8 +1939,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_object_control",
     "kind": "object_trajectory",
     "spec": {
-      "focus": "target",
-      "scenario": "everyday-choice",
+      "focus": "landing",
+      "scenario": "catch-height",
       "gradeBand": "35"
     },
     "status": "mapped"
@@ -1957,8 +1957,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_object_control",
     "kind": "object_trajectory",
     "spec": {
-      "focus": "target",
-      "scenario": "everyday-choice",
+      "focus": "technique_cue",
+      "scenario": "skill-link",
       "gradeBand": "35"
     },
     "status": "mapped"
@@ -2029,8 +2029,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_fitness_practice",
     "kind": "effort_planner",
     "spec": {
-      "focus": "adjust",
-      "scenario": "everyday-choice",
+      "focus": "talk_test",
+      "scenario": "talk-scale",
       "gradeBand": "35"
     },
     "status": "mapped"
@@ -2047,8 +2047,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_team_games",
     "kind": "tactics_board",
     "spec": {
-      "focus": "open-space",
-      "scenario": "everyday-choice",
+      "focus": "defensive_spot",
+      "scenario": "opponent-read",
       "gradeBand": "35"
     },
     "status": "mapped"
@@ -2083,8 +2083,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_object_control",
     "kind": "object_trajectory",
     "spec": {
-      "focus": "target",
-      "scenario": "everyday-choice",
+      "focus": "target_change",
+      "scenario": "force-cards",
       "gradeBand": "35"
     },
     "status": "mapped"
@@ -2101,8 +2101,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_fitness_practice",
     "kind": "effort_planner",
     "spec": {
-      "focus": "adjust",
-      "scenario": "everyday-choice",
+      "focus": "goal_gap",
+      "scenario": "baseline-goal",
       "gradeBand": "35"
     },
     "status": "mapped"
@@ -2155,8 +2155,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_team_games",
     "kind": "tactics_board",
     "spec": {
-      "focus": "open-space",
-      "scenario": "everyday-choice",
+      "focus": "role",
+      "scenario": "possession-change",
       "gradeBand": "35"
     },
     "status": "mapped"
@@ -2173,8 +2173,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_individual_dual_activities",
     "kind": "object_trajectory",
     "spec": {
-      "focus": "target",
-      "scenario": "everyday-choice",
+      "focus": "landing",
+      "scenario": "serve-line",
       "gradeBand": "35"
     },
     "status": "mapped"
@@ -2191,8 +2191,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_fitness_practice",
     "kind": "effort_planner",
     "spec": {
-      "focus": "adjust",
-      "scenario": "everyday-choice",
+      "focus": "warmup_next",
+      "scenario": "gradual-warmup",
       "gradeBand": "35"
     },
     "status": "mapped"
@@ -2245,8 +2245,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_individual_dual_activities",
     "kind": "object_trajectory",
     "spec": {
-      "focus": "target",
-      "scenario": "everyday-choice",
+      "focus": "target_change",
+      "scenario": "short-deep",
       "gradeBand": "68"
     },
     "status": "mapped"
@@ -2263,8 +2263,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_fitness_practice",
     "kind": "effort_planner",
     "spec": {
-      "focus": "adjust",
-      "scenario": "everyday-choice",
+      "focus": "fitt_change",
+      "scenario": "fitt-week",
       "gradeBand": "68"
     },
     "status": "mapped"
@@ -2317,8 +2317,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_fitness_practice",
     "kind": "effort_planner",
     "spec": {
-      "focus": "adjust",
-      "scenario": "everyday-choice",
+      "focus": "reference_total",
+      "scenario": "week-reference",
       "gradeBand": "68"
     },
     "status": "mapped"
@@ -2335,8 +2335,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_team_games",
     "kind": "tactics_board",
     "spec": {
-      "focus": "open-space",
-      "scenario": "everyday-choice",
+      "focus": "support_space",
+      "scenario": "passing-lanes",
       "gradeBand": "68"
     },
     "status": "mapped"
@@ -2353,8 +2353,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_object_control",
     "kind": "object_trajectory",
     "spec": {
-      "focus": "target",
-      "scenario": "everyday-choice",
+      "focus": "landing",
+      "scenario": "moving-receiver",
       "gradeBand": "68"
     },
     "status": "mapped"
@@ -2389,8 +2389,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_fitness_practice",
     "kind": "effort_planner",
     "spec": {
-      "focus": "adjust",
-      "scenario": "everyday-choice",
+      "focus": "warmup_next",
+      "scenario": "station-plan",
       "gradeBand": "68"
     },
     "status": "mapped"
@@ -2407,8 +2407,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_team_games",
     "kind": "tactics_board",
     "spec": {
-      "focus": "open-space",
-      "scenario": "everyday-choice",
+      "focus": "open_pass",
+      "scenario": "opponent-read",
       "gradeBand": "68"
     },
     "status": "mapped"
@@ -2443,8 +2443,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_individual_dual_activities",
     "kind": "object_trajectory",
     "spec": {
-      "focus": "target",
-      "scenario": "everyday-choice",
+      "focus": "technique_cue",
+      "scenario": "peer-cue",
       "gradeBand": "68"
     },
     "status": "mapped"
@@ -2479,8 +2479,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_individual_dual_activities",
     "kind": "object_trajectory",
     "spec": {
-      "focus": "target",
-      "scenario": "everyday-choice",
+      "focus": "target_change",
+      "scenario": "rally-zone",
       "gradeBand": "68"
     },
     "status": "mapped"
@@ -2497,8 +2497,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_fitness_practice",
     "kind": "effort_planner",
     "spec": {
-      "focus": "adjust",
-      "scenario": "everyday-choice",
+      "focus": "fitt_change",
+      "scenario": "fitt-edit",
       "gradeBand": "68"
     },
     "status": "mapped"
@@ -2515,8 +2515,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_team_games",
     "kind": "tactics_board",
     "spec": {
-      "focus": "open-space",
-      "scenario": "everyday-choice",
+      "focus": "open_pass",
+      "scenario": "opponent-read",
       "gradeBand": "68"
     },
     "status": "mapped"
@@ -2533,8 +2533,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_fitness_practice",
     "kind": "effort_planner",
     "spec": {
-      "focus": "adjust",
-      "scenario": "everyday-choice",
+      "focus": "warmup_next",
+      "scenario": "lead-warmup",
       "gradeBand": "68"
     },
     "status": "mapped"
@@ -2551,8 +2551,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_team_games",
     "kind": "tactics_board",
     "spec": {
-      "focus": "open-space",
-      "scenario": "everyday-choice",
+      "focus": "support_space",
+      "scenario": "cut-to-space",
       "gradeBand": "68"
     },
     "status": "mapped"
@@ -2569,8 +2569,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_team_games",
     "kind": "tactics_board",
     "spec": {
-      "focus": "open-space",
-      "scenario": "everyday-choice",
+      "focus": "role",
+      "scenario": "possession-change",
       "gradeBand": "68"
     },
     "status": "mapped"
@@ -2659,8 +2659,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_individual_dual_activities",
     "kind": "object_trajectory",
     "spec": {
-      "focus": "target",
-      "scenario": "everyday-choice",
+      "focus": "landing",
+      "scenario": "open-zone",
       "gradeBand": "68"
     },
     "status": "mapped"
@@ -2695,8 +2695,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_team_games",
     "kind": "tactics_board",
     "spec": {
-      "focus": "open-space",
-      "scenario": "everyday-choice",
+      "focus": "support_space",
+      "scenario": "fielding-backup",
       "gradeBand": "68"
     },
     "status": "mapped"
@@ -2713,8 +2713,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_team_games",
     "kind": "tactics_board",
     "spec": {
-      "focus": "open-space",
-      "scenario": "everyday-choice",
+      "focus": "open_pass",
+      "scenario": "pressure-pass",
       "gradeBand": "68"
     },
     "status": "mapped"
@@ -2821,8 +2821,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_fitness_practice",
     "kind": "effort_planner",
     "spec": {
-      "focus": "adjust",
-      "scenario": "everyday-choice",
+      "focus": "balanced_change",
+      "scenario": "accessible-plan",
       "gradeBand": "68"
     },
     "status": "mapped"
@@ -2857,8 +2857,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_team_games",
     "kind": "tactics_board",
     "spec": {
-      "focus": "open-space",
-      "scenario": "everyday-choice",
+      "focus": "open_pass",
+      "scenario": "pressure-pass",
       "gradeBand": "68"
     },
     "status": "mapped"
@@ -2875,8 +2875,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_individual_dual_activities",
     "kind": "object_trajectory",
     "spec": {
-      "focus": "target",
-      "scenario": "everyday-choice",
+      "focus": "technique_cue",
+      "scenario": "transfer-games",
       "gradeBand": "68"
     },
     "status": "mapped"
@@ -2929,8 +2929,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_fitness_practice",
     "kind": "effort_planner",
     "spec": {
-      "focus": "adjust",
-      "scenario": "everyday-choice",
+      "focus": "talk_test",
+      "scenario": "effort-range",
       "gradeBand": "68"
     },
     "status": "mapped"
@@ -2965,8 +2965,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_object_control",
     "kind": "object_trajectory",
     "spec": {
-      "focus": "target",
-      "scenario": "everyday-choice",
+      "focus": "landing",
+      "scenario": "intercept",
       "gradeBand": "68"
     },
     "status": "mapped"
@@ -2983,8 +2983,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_individual_dual_activities",
     "kind": "object_trajectory",
     "spec": {
-      "focus": "target",
-      "scenario": "everyday-choice",
+      "focus": "target_change",
+      "scenario": "serve-line",
       "gradeBand": "68"
     },
     "status": "mapped"
@@ -3019,8 +3019,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_team_games",
     "kind": "tactics_board",
     "spec": {
-      "focus": "open-space",
-      "scenario": "everyday-choice",
+      "focus": "support_space",
+      "scenario": "transfer-board",
       "gradeBand": "68"
     },
     "status": "mapped"
@@ -3091,8 +3091,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_fitness_practice",
     "kind": "effort_planner",
     "spec": {
-      "focus": "adjust",
-      "scenario": "everyday-choice",
+      "focus": "fitt_change",
+      "scenario": "training-input",
       "gradeBand": "912"
     },
     "status": "mapped"
@@ -3127,8 +3127,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_body_exercise",
     "kind": "effort_planner",
     "spec": {
-      "focus": "adjust",
-      "scenario": "everyday-choice",
+      "focus": "water_access",
+      "scenario": "heat-plan",
       "gradeBand": "912"
     },
     "status": "mapped"
@@ -3145,8 +3145,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_fitness_practice",
     "kind": "effort_planner",
     "spec": {
-      "focus": "adjust",
-      "scenario": "everyday-choice",
+      "focus": "reference_total",
+      "scenario": "term-review",
       "gradeBand": "912"
     },
     "status": "mapped"
@@ -3199,8 +3199,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_individual_dual_activities",
     "kind": "object_trajectory",
     "spec": {
-      "focus": "target",
-      "scenario": "everyday-choice",
+      "focus": "target_change",
+      "scenario": "transfer-games",
       "gradeBand": "912"
     },
     "status": "mapped"
@@ -3253,8 +3253,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_individual_dual_activities",
     "kind": "object_trajectory",
     "spec": {
-      "focus": "target",
-      "scenario": "everyday-choice",
+      "focus": "technique_cue",
+      "scenario": "feedback-cards",
       "gradeBand": "912"
     },
     "status": "mapped"
@@ -3289,8 +3289,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_fitness_practice",
     "kind": "effort_planner",
     "spec": {
-      "focus": "adjust",
-      "scenario": "everyday-choice",
+      "focus": "warmup_next",
+      "scenario": "session-structure",
       "gradeBand": "912"
     },
     "status": "mapped"
@@ -3343,8 +3343,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_body_exercise",
     "kind": "effort_planner",
     "spec": {
-      "focus": "adjust",
-      "scenario": "everyday-choice",
+      "focus": "water_access",
+      "scenario": "water-plan",
       "gradeBand": "prek2"
     },
     "status": "mapped"
@@ -3361,8 +3361,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_body_exercise",
     "kind": "effort_planner",
     "spec": {
-      "focus": "adjust",
-      "scenario": "everyday-choice",
+      "focus": "body_effect",
+      "scenario": "heart-cards",
       "gradeBand": "prek2"
     },
     "status": "mapped"
@@ -3379,8 +3379,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_team_games",
     "kind": "tactics_board",
     "spec": {
-      "focus": "open-space",
-      "scenario": "everyday-choice",
+      "focus": "next_turn",
+      "scenario": "inclusive-rotation",
       "gradeBand": "prek2"
     },
     "status": "mapped"
@@ -3523,8 +3523,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_object_control",
     "kind": "object_trajectory",
     "spec": {
-      "focus": "target",
-      "scenario": "everyday-choice",
+      "focus": "landing",
+      "scenario": "beanbag-target",
       "gradeBand": "prek2"
     },
     "status": "mapped"
@@ -3541,8 +3541,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_object_control",
     "kind": "object_trajectory",
     "spec": {
-      "focus": "target",
-      "scenario": "everyday-choice",
+      "focus": "landing",
+      "scenario": "body-trap",
       "gradeBand": "prek2"
     },
     "status": "mapped"
@@ -3593,8 +3593,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_body_exercise",
     "kind": "effort_planner",
     "spec": {
-      "focus": "adjust",
-      "scenario": "everyday-choice",
+      "focus": "body_effect",
+      "scenario": "wellbeing-links",
       "gradeBand": "35"
     },
     "status": "mapped"
@@ -3657,8 +3657,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_fitness_practice",
     "kind": "effort_planner",
     "spec": {
-      "focus": "adjust",
-      "scenario": "everyday-choice",
+      "focus": "goal_gap",
+      "scenario": "baseline-goal",
       "gradeBand": "912"
     },
     "status": "mapped"
@@ -3737,8 +3737,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_body_exercise",
     "kind": "effort_planner",
     "spec": {
-      "focus": "adjust",
-      "scenario": "everyday-choice",
+      "focus": "body_effect",
+      "scenario": "heart-cards",
       "gradeBand": "prek2"
     },
     "status": "mapped"
@@ -3801,8 +3801,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_fitness_practice",
     "kind": "effort_planner",
     "spec": {
-      "focus": "adjust",
-      "scenario": "everyday-choice",
+      "focus": "activity_component",
+      "scenario": "fitness-helpers",
       "gradeBand": "35"
     },
     "status": "mapped"
@@ -3881,8 +3881,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_object_control",
     "kind": "object_trajectory",
     "spec": {
-      "focus": "target",
-      "scenario": "everyday-choice",
+      "focus": "landing",
+      "scenario": "receive-zone",
       "gradeBand": "prek2"
     },
     "status": "mapped"
@@ -3897,8 +3897,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_fitness_practice",
     "kind": "effort_planner",
     "spec": {
-      "focus": "adjust",
-      "scenario": "everyday-choice",
+      "focus": "warmup_next",
+      "scenario": "warmup-body",
       "gradeBand": "prek2"
     },
     "status": "mapped"
@@ -3913,8 +3913,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_object_control",
     "kind": "object_trajectory",
     "spec": {
-      "focus": "target",
-      "scenario": "everyday-choice",
+      "focus": "technique_cue",
+      "scenario": "skill-link",
       "gradeBand": "35"
     },
     "status": "mapped"
@@ -3929,8 +3929,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_team_games",
     "kind": "tactics_board",
     "spec": {
-      "focus": "open-space",
-      "scenario": "everyday-choice",
+      "focus": "open_pass",
+      "scenario": "transfer-board",
       "gradeBand": "912"
     },
     "status": "mapped"
@@ -3945,8 +3945,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_team_games",
     "kind": "tactics_board",
     "spec": {
-      "focus": "open-space",
-      "scenario": "everyday-choice",
+      "focus": "open_pass",
+      "scenario": "passing-lanes",
       "gradeBand": "68"
     },
     "status": "mapped"
@@ -3961,8 +3961,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_fitness_practice",
     "kind": "effort_planner",
     "spec": {
-      "focus": "adjust",
-      "scenario": "everyday-choice",
+      "focus": "fitt_change",
+      "scenario": "training-input",
       "gradeBand": "912"
     },
     "status": "mapped"
@@ -3977,8 +3977,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_fitness_practice",
     "kind": "effort_planner",
     "spec": {
-      "focus": "adjust",
-      "scenario": "everyday-choice",
+      "focus": "balanced_change",
+      "scenario": "goal-sessions",
       "gradeBand": "35"
     },
     "status": "mapped"
@@ -3993,8 +3993,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_fitness_practice",
     "kind": "effort_planner",
     "spec": {
-      "focus": "adjust",
-      "scenario": "everyday-choice",
+      "focus": "balanced_change",
+      "scenario": "accessible-plan",
       "gradeBand": "912"
     },
     "status": "mapped"

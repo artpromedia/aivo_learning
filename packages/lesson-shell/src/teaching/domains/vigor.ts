@@ -1,3 +1,6 @@
+import { objectModelSchema, generateObjectModel, OBJECT_FOCUSES, OBJECT_SCENARIOS } from "./vigor-object.js";
+import { tacticsModelSchema, generateTacticsModel, TACTICS_FOCUSES, TACTICS_SCENARIOS } from "./vigor-tactics.js";
+import { effortModelSchema, generateEffortModel, EFFORT_FOCUSES, EFFORT_SCENARIOS } from "./vigor-effort.js";
 import { balanceModelSchema, generateBalanceModel, BALANCE_FOCUSES, BALANCE_SCENARIOS } from "./vigor-balance.js";
 import { rhythmModelSchema, generateRhythmModel, RHYTHM_FOCUSES, RHYTHM_SCENARIOS } from "./vigor-rhythm.js";
 import type { TeachingDomainModule } from "./types.js";
@@ -22,18 +25,21 @@ export function generateVigorSegment(row: VigorTopicRow | VigorBoundSpec, option
   if ("status" in row && row.status !== "mapped") return null;
   const spec = "status" in row ? row.spec : row;
   const engines = {
+    object_trajectory: { focuses: OBJECT_FOCUSES, scenarios: OBJECT_SCENARIOS, generate: generateObjectModel, schema: objectModelSchema },
+    tactics_board: { focuses: TACTICS_FOCUSES, scenarios: TACTICS_SCENARIOS, generate: generateTacticsModel, schema: tacticsModelSchema },
+    effort_planner: { focuses: EFFORT_FOCUSES, scenarios: EFFORT_SCENARIOS, generate: generateEffortModel, schema: effortModelSchema },
     movement_pathway: { focuses: MOVEMENT_FOCUSES, scenarios: MOVEMENT_SCENARIOS, generate: generateMovementModel, schema: movementModelSchema },
     label_compare: { focuses: LABEL_FOCUSES, scenarios: LABEL_SCENARIOS, generate: generateLabelModel, schema: labelModelSchema },
     decision_scene: { focuses: DECISION_FOCUSES, scenarios: DECISION_SCENARIOS, generate: generateDecisionModel, schema: decisionModelSchema },
     rhythm_sequence: { focuses: RHYTHM_FOCUSES, scenarios: RHYTHM_SCENARIOS, generate: generateRhythmModel, schema: rhythmModelSchema },
     balance_base: { focuses: BALANCE_FOCUSES, scenarios: BALANCE_SCENARIOS, generate: generateBalanceModel, schema: balanceModelSchema },
   };
-  if (!(row.kind in engines)) return null;
+  if (!Object.hasOwn(engines, row.kind)) return null;
   const engine = engines[row.kind as keyof typeof engines];
   const focuses: readonly string[] = engine.focuses, scenarios: readonly string[] = engine.scenarios;
   if (!focuses.includes(spec.focus) || !scenarios.includes(spec.scenario)) return null;
   const avoid = new Set([...(options.avoid ?? [])].map(normalizeVigorAnswerToken));
-  for (const scenario of ["decision_scene", "rhythm_sequence", "balance_base"].includes(row.kind) ? [spec.scenario] : [spec.scenario, ...scenarios.filter(s => s !== spec.scenario)]) for (const variant of [0, 1, 2]) {
+  for (const scenario of ["movement_pathway", "label_compare"].includes(row.kind) ? [spec.scenario, ...scenarios.filter(s => s !== spec.scenario)] : [spec.scenario]) for (const variant of [0, 1, 2]) {
     try {
       const model = engine.generate({ ...spec, scenario }, options.segmentId, variant);
       if ("family" in row) model.family = row.family;
@@ -64,4 +70,4 @@ const attachVigorTeachingSegments: NonNullable<TeachingDomainModule["attach"]> =
   const steps = lesson.steps.slice(); steps[index] = { ...step, teaching };
   return { ...lesson, steps };
 };
-export const vigorTeachingDomain: TeachingDomainModule = { tutor: "vigor", modelSchemas: [movementModelSchema, labelModelSchema, decisionModelSchema, rhythmModelSchema, balanceModelSchema], attach: attachVigorTeachingSegments };
+export const vigorTeachingDomain: TeachingDomainModule = { tutor: "vigor", modelSchemas: [movementModelSchema, labelModelSchema, decisionModelSchema, rhythmModelSchema, balanceModelSchema, objectModelSchema, tacticsModelSchema, effortModelSchema], attach: attachVigorTeachingSegments };
