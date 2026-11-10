@@ -15,6 +15,8 @@ describe("chrono serialized display contract", () => {
       for (const task of [model.guided, model.fresh]) {
         expect(chronoDisplaySchema.safeParse(task.state.display).success).toBe(true);
         expect(chronoTaskPresentationSchema.safeParse(task.presentation).success).toBe(true);
+        expect(task.presentation!.responses.some((response) => response.accepted)).toBe(true);
+        expect(task.presentation!.responses.some((response) => !response.accepted)).toBe(true);
         expect(task.presentation!.choices.map((entry) => entry.id)).toEqual(task.presentation!.responses.map((entry) => entry.id));
         expect(JSON.stringify(task.state.display)).not.toMatch(/"(?:accepted|earliest|winnerIds|supportedIds|answer|correct)":/);
         expect(task.state).not.toHaveProperty("presentation");

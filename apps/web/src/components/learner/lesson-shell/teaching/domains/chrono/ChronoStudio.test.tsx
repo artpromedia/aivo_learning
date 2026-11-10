@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { TeachingTelemetryProvider } from "../../TeachingTelemetry";
 import * as React from "react";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -55,10 +56,10 @@ it("keeps guided and fresh captions and headings free of choice text for every m
 const modelOf = (segment: TeachingSegment) => segment.model as unknown as ChronoModel;
 let root: Root | null = null;
 let host: HTMLDivElement;
-function render(segment = fixtures["chrono-timeline"], overrides: Partial<TeachingStudioProps> = {}) {
+function render(segment = fixtures["chrono-timeline"], overrides: Partial<TeachingStudioProps> = {}, onTeachingEvent?: ReturnType<typeof vi.fn>) {
   host = document.createElement("div"); document.body.appendChild(host); root = createRoot(host);
   const props: TeachingStudioProps = { segment, tutor: getTutorShell("chrono")!, interestSlug: null, largeText: false, reducedMotion: true, awaitingNext: false, onDone: vi.fn(), ...overrides };
-  act(() => root!.render(<ChronoTeachingStudio {...props} />));
+  act(() => root!.render(onTeachingEvent ? <TeachingTelemetryProvider stepId="teach" onTeachingEvent={onTeachingEvent}><ChronoTeachingStudio {...props} /></TeachingTelemetryProvider> : <ChronoTeachingStudio {...props} />));
   return props;
 }
 const button = (text: string) => { const found = [...host.querySelectorAll("button")].find((item) => item.textContent === text); expect(found, text).toBeTruthy(); return found!; };
@@ -141,4 +142,38 @@ describe("Chrono web studios with built-package teaching segments", () => {
   });
   it("plays and pauses the serialized beats without changing the practice state", () => { vi.useFakeTimers(); render(fixtures["chrono-timeline"], { reducedMotion: false }); click(button("Play steps")); act(() => vi.advanceTimersByTime(5000)); expect(host.querySelector("[data-testid=chrono-caption]")?.textContent).toBe(modelOf(fixtures["chrono-timeline"]).beats[1]!.caption); click(button("Pause playback")); act(() => vi.advanceTimersByTime(10000)); expect(host.querySelector("[data-testid=chrono-caption]")?.textContent).toBe(modelOf(fixtures["chrono-timeline"]).beats[1]!.caption); });
   it("does not complete while awaiting the parent transition", () => { window.sessionStorage.setItem("done", JSON.stringify({ stage: "done", beat: 0 })); const props = render(fixtures["chrono-timeline"], { cursorKey: "done", awaitingNext: true }); expect(button("Finish practice").disabled).toBe(true); click(button("Finish practice")); expect(props.onDone).not.toHaveBeenCalled(); });
+});
+it("records one telemetry event per teaching action with task-local counts", () => {
+  const event = vi.fn(); render(undefined, {}, event);
+  const press = (name: string) => click(button(name));
+  const model = fixtures["chrono-timeline"].model as unknown as ChronoModel;
+  expect(event.mock.calls.map((call) => call[0])).toEqual(["teaching_beat_viewed"]);
+  press("Next step");
+  expect(event.mock.calls.filter((call) => call[0] === "teaching_beat_viewed")).toHaveLength(2);
+  press("Your turn");
+  expect(event.mock.calls.filter((call) => call[0] === "teaching_skipped")).toHaveLength(1);
+  press("Show a hint");
+  for (const correct of [false, true]) {
+    const index = model.guided.presentation.responses.findIndex((response) => response.accepted === correct);
+    click(host.querySelectorAll<HTMLElement>("[data-testid=chrono-choice]")[index]!);
+  }
+  expect(event.mock.calls.filter((call) => call[0] === "teaching_guided_attempt").map((call) => call[2])).toEqual([
+    expect.objectContaining({ taskId: model.guided.id, pickedCount: 1, correct: false, hintIndex: 1 }),
+    expect.objectContaining({ taskId: model.guided.id, pickedCount: 2, correct: true, hintIndex: 1 }),
+  ]);
+  press("Continue"); press("I think so"); press("I don't think so");
+  expect(event.mock.calls.filter((call) => call[0] === "teaching_misconception_answered").map((call) => call[2].correct)).toEqual([false, true]);
+  press("Look at the example again");
+  expect(event.mock.calls.filter((call) => call[0] === "teaching_reteach_viewed")).toHaveLength(1);
+  press("Try a new task");
+  const index = 0; click(host.querySelectorAll<HTMLElement>("[data-testid=chrono-choice]")[index]!);
+  expect(event.mock.calls.filter((call) => call[0] === "teaching_guided_attempt").at(-1)?.[2]).toEqual(expect.objectContaining({ taskId: model.fresh.id, pickedCount: 1, correct: model.fresh.presentation.responses[0]!.accepted, hintIndex: 0 }));
+});
+it("does not count the final model handover as a skip or the static list as beat views", () => {
+  const event = vi.fn(); render(undefined, {}, event); const press = (name: string) => click(button(name));
+  press("All steps"); press("Back to player");
+  expect(event).toHaveBeenCalledTimes(1);
+  press("Next step"); press("Next step"); press("Your turn");
+  expect(event.mock.calls.filter((call) => call[0] === "teaching_skipped")).toHaveLength(0);
+  expect(event.mock.calls.filter((call) => call[0] === "teaching_beat_viewed")).toHaveLength(3);
 });

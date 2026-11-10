@@ -72,7 +72,7 @@ function interactionFor(kind: Model["kind"], task: Task) {
   if ("caseRecord" in task.state) {
     const record = task.state.caseRecord;
     const choices = chronoCaseChoices(record);
-    return chronoTaskPresentationSchema.parse({ choices, responses: choices.map((choice) => ({ id: choice.id, explanation: chronoCaseFeedback(record, choice.id).explanation })) });
+    return chronoTaskPresentationSchema.parse({ choices, responses: choices.map((choice) => ({ id: choice.id, ...chronoCaseFeedback(record, choice.id) })) });
   }
   const choices = kind === "chrono-timeline" ? chronoTimelineFacts(task.state as ChronoTimelineState).events.map(({ id, label }) => ({ id, label }))
     : kind === "chrono-source-inquiry" ? chronoSourceTaskChoices(task as ChronoSourceTask)
@@ -81,13 +81,13 @@ function interactionFor(kind: Model["kind"], task: Task) {
     : kind === "chrono-civic-process" ? chronoCivicChoices(task.state as ChronoCivicState)
     : kind === "chrono-economic-choice" ? chronoEconomicChoices(task.state as ChronoEconomicState)
     : chronoClaimChoices(task.state as ChronoClaimState);
-  const responses = choices.map((choice) => ({ id: choice.id, explanation: (kind === "chrono-timeline" ? chronoSequenceFeedback(task.state as ChronoTimelineState, choice.id)
+  const responses = choices.map((choice) => ({ id: choice.id, ...(kind === "chrono-timeline" ? chronoSequenceFeedback(task.state as ChronoTimelineState, choice.id)
     : kind === "chrono-source-inquiry" ? chronoSourceTaskFeedback(task as ChronoSourceTask, choice.id)
     : kind === "chrono-place-map" ? chronoMapFeedback(task.state as ChronoMapState, choice.id)
     : kind === "chrono-cause-consequence" ? chronoCauseTaskFeedback(task as ChronoCauseTask, choice.id)
     : kind === "chrono-civic-process" ? chronoCivicFeedback(task.state as ChronoCivicState, choice.id)
     : kind === "chrono-economic-choice" ? chronoEconomicFeedback(task.state as ChronoEconomicState, choice.id)
-    : chronoClaimFeedback(task.state as ChronoClaimState, choice.id)).explanation }));
+    : chronoClaimFeedback(task.state as ChronoClaimState, choice.id)) }));
   return chronoTaskPresentationSchema.parse({ choices, responses });
 }
 
