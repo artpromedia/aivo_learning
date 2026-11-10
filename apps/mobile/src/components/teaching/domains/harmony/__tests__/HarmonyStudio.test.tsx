@@ -1,19 +1,20 @@
 import * as React from "react";
 import { AccessibilityInfo, StyleSheet } from "react-native";
 import { act, fireEvent, render } from "@testing-library/react-native";
+import { TeachingTelemetryProvider } from "../../../TeachingTelemetry";
 import { HarmonyTeachingStudio, harmonyTeachingDomain } from "../index";
 import type { TeachingStudioNativeProps } from "../../../../TeachingStudioNative";
-import { HARMONY_MODEL_KINDS, HARMONY_TOPIC_MAP, generateHarmonyTeachingSegment } from "../../../../../../../../packages/lesson-shell/src/teaching/domains/harmony";
+import { HARMONY_MODEL_KINDS, HARMONY_TOPIC_MAP, generateHarmonyTeachingSegment } from "@aivo/lesson-shell/client";
 
 jest.mock("@mobile/i18n", () => ({ useTranslations: () => (key: string) => key }));
 afterEach(() => { jest.restoreAllMocks(); });
 
-async function mount(kind: typeof HARMONY_MODEL_KINDS[number] = "feeling_explorer", extra: Partial<TeachingStudioNativeProps> = {}) {
+async function mount(kind: typeof HARMONY_MODEL_KINDS[number] = "feeling_explorer", extra: Partial<TeachingStudioNativeProps> = {}, onTeachingEvent?: ReturnType<typeof jest.fn>) {
   const row = HARMONY_TOPIC_MAP.find(r => r.kind === kind)!;
   const segment = generateHarmonyTeachingSegment(kind, row.spec!, { segmentId: `native-${kind}` })!;
   const onDone = jest.fn();
   const props = { segment, interestSlug: "trains", large: true, awaitingNext: false, onDone, ...extra } as unknown as TeachingStudioNativeProps;
-  const api = render(<HarmonyTeachingStudio {...props} />);
+  const api = render(onTeachingEvent ? <TeachingTelemetryProvider stepId="teach" onTeachingEvent={onTeachingEvent}><HarmonyTeachingStudio {...props} /></TeachingTelemetryProvider> : <HarmonyTeachingStudio {...props} />);
   await act(async () => {});
   return { api, model: segment.model, onDone, props };
 }
@@ -124,4 +125,79 @@ it("keeps all ten native chrome catalogs translated with matching placeholders",
       if (en[key]!.length > 3) expect(value).not.toBe(en[key]);
     }
   }
+});
+
+it.each(HARMONY_MODEL_KINDS)("emits exactly one unscored event per action for %s", async kind => {
+  const send = jest.fn();
+  const { api, model } = await mount(kind, {}, send);
+  const press = (text: string) => fireEvent.press(api.getByText(text));
+  const next = () => fireEvent.press(api.getByTestId("harmony-next"));
+  const pick = (i: number) => fireEvent.press(api.getByTestId(`harmony-choice-${i}`));
+  const events = (type: string) => send.mock.calls.filter(call => call[0] === type);
+  expect(events("teaching_beat_viewed")).toHaveLength(1);
+  press("replay");
+  expect(events("teaching_beat_viewed")).toHaveLength(1);
+  press("allSteps");
+  expect(events("teaching_beat_viewed")).toHaveLength(model.beats.length);
+  press("backToPlayer");
+  for (let i = 0; i < model.beats.length; i++) next();
+  press("hint");
+  pick(model.guided.correct === 0 ? 1 : 0);
+  pick(model.guided.correct);
+  expect(events("teaching_guided_attempt").map(call => call[2])).toEqual([
+    { segmentId: `native-${kind}`, taskId: model.guided.id, pickedCount: 1, correct: false, hintIndex: 1 },
+    { segmentId: `native-${kind}`, taskId: model.guided.id, pickedCount: 2, correct: true, hintIndex: 1 },
+  ]);
+  press("skipTurn");
+  expect(events("teaching_skipped")).toHaveLength(1);
+  press("yes"); press("no");
+  expect(events("teaching_misconception_answered").map(call => call[2].correct)).toEqual([model.misconception.claimHolds, !model.misconception.claimHolds]);
+  press("showWhy");
+  expect(events("teaching_reteach_viewed")).toHaveLength(1);
+  for (let i = 0; i < model.misconception.reteach.length; i++) next();
+  expect(events("teaching_beat_viewed")).toHaveLength(model.beats.length + model.misconception.reteach.length);
+  pick(model.misconception.fresh.correct);
+  expect(events("teaching_guided_attempt").at(-1)?.[2]).toEqual({
+    segmentId: `native-${kind}`, taskId: model.misconception.fresh.id, pickedCount: 1, correct: true, hintIndex: 0,
+  });
+  press("skipTurn");
+  expect(events("teaching_skipped")).toHaveLength(2);
+});
+
+it.each(HARMONY_MODEL_KINDS)("restores server stage and beat and reports moves for %s", async kind => {
+  const onCursorChange = jest.fn();
+  const { api, model } = await mount(kind, { initialCursor: { stage: "reteach", beat: 0 }, onCursorChange });
+  expect(api.getAllByText(model.misconception.reteach[0]!.caption).length).toBeGreaterThan(0);
+  expect(onCursorChange).not.toHaveBeenCalled();
+  fireEvent.press(api.getByTestId("harmony-next"));
+  expect(onCursorChange).toHaveBeenCalledTimes(1);
+  expect(onCursorChange).toHaveBeenLastCalledWith(model.misconception.reteach.length > 1 ? { stage: "reteach", beat: 1 } : { stage: "fresh", beat: 0 });
+});
+
+it.each(HARMONY_MODEL_KINDS)("restores a nonzero server model beat for %s", async kind => {
+  const send = jest.fn();
+  const { api, model } = await mount(kind, { initialCursor: { stage: "model", beat: 1 } }, send);
+  expect(api.getAllByText(model.beats[1]!.caption).length).toBeGreaterThan(0);
+  expect(send).toHaveBeenCalledTimes(1);
+  expect(send).toHaveBeenCalledWith("teaching_beat_viewed", "teach", {
+    segmentId: `native-${kind}`, stage: "model", beat: 1, beatId: model.beats[1]!.id,
+  });
+});
+
+it.each([
+  { stage: "unknown", beat: 1 },
+  { stage: "model", beat: -1 },
+  { stage: "model", beat: NaN },
+  { stage: "model", beat: 0.5 },
+])("rejects malformed server cursor %j", async initialCursor => {
+  const { api, model } = await mount("feeling_explorer", { initialCursor });
+  expect(api.getAllByText(model.beats[0]!.caption).length).toBeGreaterThan(0);
+});
+
+it("clamps server beats and prefers this device's saved position", async () => {
+  const first = await mount("feeling_explorer", { cursorKey: "local-priority", initialCursor: { stage: "model", beat: 10000 } });
+  expect(first.api.getAllByText(first.model.beats.at(-1)!.caption).length).toBeGreaterThan(0);
+  fireEvent.press(first.api.getByText("replay")); first.api.unmount();
+  const second = await mount("feeling_explorer", { cursorKey: "local-priority", initialCursor: { stage: "reteach", beat: 0 } });
+  expect(second.api.getAllByText(second.model.beats[0]!.caption).length).toBeGreaterThan(0);
 });
