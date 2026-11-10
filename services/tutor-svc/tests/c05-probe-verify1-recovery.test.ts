@@ -56,6 +56,13 @@ function deferred(): { promise: Promise<void>; release: () => void } {
 }
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+/** Wait until `n` model calls have started (bounded), not for a fixed time:
+ *  a slow runner can take longer than any fixed sleep to reach the model. */
+async function reachedModel(hz: { aiCalls: unknown[] }, n: number, deadlineMs = 10_000): Promise<void> {
+  const until = Date.now() + deadlineMs;
+  while (hz.aiCalls.length < n && Date.now() < until) await sleep(10);
+}
+
 async function bootstrap(): Promise<Harness> {
   const tables = await import("@aivo/db");
   const { provisionTestDatabase } = tables;
@@ -326,6 +333,7 @@ describe("C05 verify-1 probes — recovered-claim effect accounting, simultaneou
     hz.gate = deferred();
     const obs = observation(a.lessonRunId, "v3");
     const both = Promise.all([postTurn(hz, a.sessionId, obs), postTurn(hz, b.sessionId, obs)]);
+    await reachedModel(hz, 1);
     await sleep(200);
     assert.equal(hz.aiCalls.length, 1, "only ONE session reached the model for the receipt");
     hz.gate.release();
@@ -362,7 +370,7 @@ describe("C05 verify-1 probes — recovered-claim effect accounting, simultaneou
     hz.gate = deferred();
     const obs = observation(lessonRunId, "v4");
     const pending = postTurn(hz, sessionId, obs);
-    await sleep(150);
+    await reachedModel(hz, 1);
     assert.equal(hz.aiCalls.length, 1);
     await hz.db.update(tutorSessions).set({ completedAt: new Date() }).where(eq(tutorSessions.id, sessionId));
     hz.gate.release();
