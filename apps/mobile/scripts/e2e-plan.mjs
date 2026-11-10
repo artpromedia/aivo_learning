@@ -408,8 +408,8 @@ export function zeroFlowPlatforms(p) {
  * only stops scheduling them into shards that cannot run them.
  */
 export const TARGET_SHARD_BUDGET_SECONDS = { android: 3300, ios: 3300 };
-/** Android emulators are cheap; iOS shards run on macOS runners (plan limit 5 concurrent). */
-export const MAX_SHARDS = { android: 4, ios: 5 };
+/** Android emulators are cheap; iOS shards run on macOS runners (plan limit 6 concurrent). */
+export const MAX_SHARDS = { android: 5, ios: 6 };
 /** Runner defaults this plan must agree with (run-maestro-flows.mjs / mobile-e2e.yml). */
 export const DEFAULT_PER_FLOW_TIMEOUT_SECONDS = 480;
 /**
@@ -587,9 +587,11 @@ export function shardMatrix(p, platform, { baseline = loadBaseline(), maxShards 
     s.leaseWindowSeconds > MAX_LEASE_WINDOW_SECONDS;
   const shardLimit = maxShards ?? MAX_SHARDS[platform];
   if (!Number.isInteger(shardLimit) || shardLimit < 1) throw new Error(`maxShards must be a positive integer, got ${shardLimit}`);
+  const dedicatedCount = main.filter((u) => u.dedicatedShard).length;
+  const minimumCount = Math.max(1, dedicatedCount + (main.length > dedicatedCount ? 1 : 0));
   const maxCount = Math.max(1, Math.min(shardLimit, main.length || 1));
   let chosen = null;
-  for (let count = 1; count <= maxCount && !chosen; count++) {
+  for (let count = minimumCount; count <= maxCount && !chosen; count++) {
     const candidate = evaluate(count);
     if (!candidate.some(misfit)) chosen = candidate;
   }

@@ -222,6 +222,7 @@ export const JOURNEY_GROUPS = {
   "teacher-curriculum": {
     mutates: ["teacher.curriculum.version"],
     reads: [],
+    dedicatedShard: true,
     flows: [
       "teacher-curriculum-dirty-publish-blocked",
       "teacher-curriculum-revision-publish",
@@ -456,7 +457,7 @@ export function splitDeviceSegment(flowNames) {
  * Merge the selected flows' groups into scheduling UNITS: groups whose
  * mutation domains overlap share one unit (union-find over domains).
  * Deterministic: groups are visited in name order.
- * Returns [{ name, groups, flows, mutates:Set, reads:Set }].
+ * Returns [{ name, groups, flows, mutates:Set, reads:Set, dedicatedShard }].
  */
 export function buildUnits(selectedFlowNames) {
   requireMapped(selectedFlowNames);
@@ -469,7 +470,14 @@ export function buildUnits(selectedFlowNames) {
   let units = [];
   for (const [group, flows] of [...byGroup.entries()].sort(([a], [b]) => a.localeCompare(b))) {
     const def = JOURNEY_GROUPS[group];
-    const unit = { name: group, groups: [group], flows: [...flows], mutates: new Set(def.mutates), reads: new Set(def.reads ?? []) };
+    const unit = {
+      name: group,
+      groups: [group],
+      flows: [...flows],
+      mutates: new Set(def.mutates),
+      reads: new Set(def.reads ?? []),
+      dedicatedShard: Boolean(def.dedicatedShard),
+    };
     // Merge transitively: a new group can bridge two existing units.
     const overlapping = units.filter((u) => [...unit.mutates].some((d) => u.mutates.has(d)));
     for (const u of overlapping) {
@@ -477,6 +485,7 @@ export function buildUnits(selectedFlowNames) {
       unit.flows.push(...u.flows);
       for (const d of u.mutates) unit.mutates.add(d);
       for (const d of u.reads) unit.reads.add(d);
+      unit.dedicatedShard ||= Boolean(u.dedicatedShard);
     }
     units = units.filter((u) => !overlapping.includes(u));
     unit.groups.sort();
@@ -518,8 +527,9 @@ export function splitPhases(units) {
 /**
  * Deterministic greedy packing of MAIN units into exactly `shardCount` bins
  * by `secondsOf(flow)` (sorted descending, least-loaded bin, index
- * tie-break — the same inputs always produce the same shards). Never splits
- * a unit. Returns [{ flows, groups, seconds, units }] (possibly with empty
+ * tie-break — the same inputs always produce the same shards). Dedicated
+ * units reserve a shard of their own; no other unit is packed beside them.
+ * Never splits a unit. Returns [{ flows, groups, seconds, units }] (possibly with empty
  * bins when there are fewer units than bins — callers drop them).
  */
 export function packUnits(units, shardCount, secondsOf) {
@@ -529,13 +539,23 @@ export function packUnits(units, shardCount, secondsOf) {
   const bins = Array.from({ length: shardCount }, () => ({ flows: [], groups: [], seconds: 0, units: [] }));
   const sized = units.map((u) => ({ u, seconds: u.flows.reduce((s, f) => s + secondsOf(f), 0) }));
   sized.sort((a, b) => b.seconds - a.seconds || a.u.name.localeCompare(b.u.name));
-  for (const { u, seconds } of sized) {
-    let best = 0;
-    for (let i = 1; i < bins.length; i++) if (bins[i].seconds < bins[best].seconds) best = i;
-    bins[best].flows.push(...u.flows);
-    bins[best].groups.push(...u.groups);
-    bins[best].units.push(u);
-    bins[best].seconds += seconds;
+  const dedicated = sized.filter(({ u }) => u.dedicatedShard);
+  const ordinary = sized.filter(({ u }) => !u.dedicatedShard);
+  const availableStart = dedicated.length;
+  if (dedicated.length > shardCount || (ordinary.length > 0 && availableStart === shardCount)) {
+    throw new Error(`dedicated scheduling units require their own shard; got ${shardCount} shard(s)`);
+  }
+  const add = (bin, u, seconds) => {
+    bin.flows.push(...u.flows);
+    bin.groups.push(...u.groups);
+    bin.units.push(u);
+    bin.seconds += seconds;
+  };
+  dedicated.forEach(({ u, seconds }, index) => add(bins[index], u, seconds));
+  for (const { u, seconds } of ordinary) {
+    let best = availableStart;
+    for (let i = availableStart + 1; i < bins.length; i++) if (bins[i].seconds < bins[best].seconds) best = i;
+    add(bins[best], u, seconds);
   }
   for (const b of bins) {
     b.flows.sort();
