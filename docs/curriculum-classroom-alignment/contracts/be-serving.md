@@ -98,3 +98,16 @@ surfaced as a pacing status (it maps to `unknown` on a live scope). brain-svc's
 `POST /api/brain/pacing/internal/curriculum-event` response gains an additive
 `pacingReceipt` object; a new service-only
 `POST /api/brain/pacing/internal/pacing-receipts/reconcile` runs one reconciliation pass.
+
+## 5. Cross-lane assumption — objective columns
+
+The contract names the wire fields `teacherConstraints` / `sourceAnchor` but not their
+storage. Serving reads them from `curriculum_unit_objectives.teacher_constraints`
+(jsonb string array) and `curriculum_unit_objectives.source_anchor`
+(jsonb `{ label, page, locator }`), through `to_jsonb(row) -> '<column>'` so the query
+is valid before the owning lane's migration exists (absent column = no constraints, no
+anchor — never invented). **If the owning lane stores them under other names, two reads
+must be renamed:** `services/learning-svc/src/services/instructional-target.ts`
+(`fetchObjectiveDetail` select) and
+`services/brain-svc/src/brain_svc/services/curriculum_resolver.py` (objective select).
+Until those columns hold data, the end-to-end path is proven only with fixture rows.
