@@ -2,9 +2,19 @@
 
 ## Delivery status
 
-Families 03 and 09 are fully mapped: 23 listening rows and 47 interaction rows have skill-specific worked, guided and fresh examples (70 mapped total). The remaining 158 rows are pending studios; this is not completion of all ten families. Universe references that were unresolved remain explicitly unresolved; mapping a teaching script does not invent a universe reference.
+Families 03, 07 and 09 are fully mapped: 23 listening, 23 reading and 47 interaction rows have skill-specific worked, guided and fresh examples (93 mapped total). The remaining 135 rows are pending studios; this is not completion of all ten families. Universe references that were unresolved remain explicitly unresolved; mapping a teaching script does not invent a universe reference.
 
-Two studios implement captioned model beats, guided response selection, a misconception check, reteaching, a different fresh task, static all-steps mode, replay, manual navigation, reduced-motion handling and cursor resume. They acknowledge participation only. No microphone, audio asset, pronunciation scoring, external messaging, score or mastery update exists. Interactions now model repairs, information gaps, context-specific address, boundaries, access requests and alternative valid replies. They are bounded authored simulations, not open-ended conversational assessment or live transactions.
+Three workspaces in the web/native studios implement captioned model beats, guided response selection, a misconception check, reteaching, a different fresh task, static all-steps mode, replay, manual navigation, reduced-motion handling and cursor resume. They acknowledge participation only. No microphone, audio asset, pronunciation scoring, external messaging, score or mastery update exists. Interactions model repairs, information gaps, context-specific address, boundaries, access requests and alternative valid replies. They are bounded authored simulations, not open-ended conversational assessment or live transactions.
+
+### Reading content and evidence
+
+`lingua-reading-specs.ts` owns all 23 reading rows and 69 distinct worked/guided/fresh texts. Early rows use one-line captions and pretend signs; later rows use menus, schedules, notices, stories, posts, articles, labeled charts and two-source comparisons. The texts are fictional authored teaching texts, not authentic quotations. Catalogue objectives mentioning authentic texts are rehearsed with these authored analogues; this does not establish authentic-source proficiency or server lesson delivery.
+
+The original Spanish is pinned alongside numbered source spans. Glosses are separate word-to-English support, never substitutions. Strict schemas compare text, span boundaries, glosses, anchors, option semantics and goals to the authored source, and verify every display field against the engine. Reading claims distinguish text statements, bounded reader inferences, reader opinions and gloss suggestions. `readingSupported` checks the claim's meaning/type and entire cited span set against a reviewed anchor; a matching word, missing unit, incomplete evidence set, extra unrelated span or invented inference cannot satisfy it. This is validation of authored semantic records, not automatic natural-language entailment. Structure maps cite the relevant sequence, main idea, details, comparison sources or chart labels/values.
+
+Both apps render engine-provided span numbers, source labels, structure and claim/citation labels. Span buttons support unscored local annotation; guided choices pair a claim with its authored cited span set, which is what the engine evaluates. Toggling annotations does not change claim validity, produce a score or create mastery. Gloss toggles leave the original visible. Web uses wrapping layouts and native uses flexible text with 48-point minimum controls, enlarged text support and explicit accessibility labels. New chrome is translated in all twenty locale files; Spanish source content stays in package constants. Reading reuses the existing telemetry, resume and teaching evidence boundary unchanged.
+
+Named reading misconceptions: `keyword_without_answer`, `gloss_as_claim`, `inference_beyond_text`, `detail_as_main_idea`, `author_reader_confusion`, `false_cognate`, `reverses_text_order`, `chart_unit_confusion`, `source_conflation`. Feedback ties each distractor to the example's source spans. The complete dump includes every phase, gloss, map, claim and feedback; all 23 reading scripts were reviewed. Original text remains unchanged when interest bridges or glosses are shown.
 
 ### Interaction content and semantics
 
@@ -78,7 +88,7 @@ All 228 catalogue skills are represented. Existing universe references are prese
 | lingua-04 | 16 | 0 |
 | lingua-05 | 9 | 0 |
 | lingua-06 | 27 | 0 |
-| lingua-07 | 23 | 0 |
+| lingua-07 | 23 | 23 |
 | lingua-08 | 21 | 0 |
 | lingua-09 | 47 | 47 |
 | lingua-10 | 36 | 0 |
