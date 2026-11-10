@@ -1,5 +1,6 @@
 "use client";
 
+import { PixelEvalStateView, type PixelEvalState } from "./PixelEvalStateView";
 import * as React from "react";
 import { useTeachingTelemetry } from "../../TeachingTelemetry";
 import { useTranslations } from "next-intl";
@@ -15,6 +16,9 @@ import { PixelAlgorithmStateView, type PixelAlgorithmState } from "./PixelAlgori
 import { PixelModuleStateView, type PixelModuleState } from "./PixelModuleStateView";
 
 import { PixelUiStateView, type PixelUiState } from "./PixelUiStateView";
+import { PixelDeviceStateView, type PixelDeviceState } from "./PixelDeviceStateView";
+import { PixelChangeStateView, type PixelChangeState } from "./PixelChangeStateView";
+import { PixelAccessStateView, type PixelAccessState } from "./PixelAccessStateView";
 import { PixelNetworkStateView, type PixelNetworkState } from "./PixelNetworkStateView";
 import { PixelQueryStateView, type PixelQueryState } from "./PixelQueryStateView";
 
@@ -27,7 +31,7 @@ function CommandGridStudio({ segment, tutor, interestSlug, largeText, reducedMot
   const telemetry = useTeachingTelemetry();
   const attempts = React.useRef({ picks: 0, hints: 0 });
   const t = useTranslations("learner.lesson.teaching"), s = useTranslations("learner.lesson.teaching.domains.pixel");
-  const model = segment.model as unknown as PixelDisplayModel<PixelState | PixelEventState | PixelTraceState | PixelDebugState | PixelStructureState | PixelAlgorithmState | PixelModuleState | PixelUiState | PixelQueryState | PixelNetworkState>;
+  const model = segment.model as unknown as PixelDisplayModel<PixelState | PixelEventState | PixelTraceState | PixelDebugState | PixelStructureState | PixelAlgorithmState | PixelModuleState | PixelUiState | PixelQueryState | PixelNetworkState | PixelAccessState | PixelChangeState | PixelDeviceState | PixelEvalState>;
   const [cursor, setCursor] = React.useState<{ stage: Stage; beat: number; plain: boolean }>(() => {
     try {
       const saved = JSON.parse(cursorKey ? window.sessionStorage.getItem(cursorKey) ?? "null" : "null");
@@ -43,7 +47,7 @@ function CommandGridStudio({ segment, tutor, interestSlug, largeText, reducedMot
   const variant = serverRealized ? undefined : model.themes?.find(v => v.variant === interestSlug && v.variant !== "plain");
   const theme = cursor.plain ? undefined : variant;
   const realize = (text: string) => Object.entries(theme?.nouns ?? {}).reduce((out, [from, to]) => out.split(from).join(to), text);
-  const stateView = (state: PixelState | PixelEventState | PixelTraceState | PixelDebugState | PixelStructureState | PixelAlgorithmState | PixelModuleState | PixelUiState | PixelQueryState | PixelNetworkState) => "network" in state ? <PixelNetworkStateView state={state} /> : "query" in state ? <PixelQueryStateView state={state} /> : "ui" in state ? <PixelUiStateView state={state} /> : "module" in state ? <PixelModuleStateView state={state} /> : "algorithm" in state ? <PixelAlgorithmStateView state={state} /> : "structure" in state ? <PixelStructureStateView state={state} /> : "bench" in state ? <PixelDebugStateView state={state} /> : "language" in state ? <PixelTraceStateView state={state} /> : "world" in state ? <PixelEventStateView state={state} /> : <PixelStateView state={state} />;
+  const stateView = (state: PixelState | PixelEventState | PixelTraceState | PixelDebugState | PixelStructureState | PixelAlgorithmState | PixelModuleState | PixelUiState | PixelQueryState | PixelNetworkState | PixelAccessState | PixelChangeState | PixelDeviceState | PixelEvalState) => "device" in state ? <PixelDeviceStateView state={state} /> : "change" in state ? <PixelChangeStateView state={state} /> : "evaluation" in state ? <PixelEvalStateView state={state} /> : "access" in state ? <PixelAccessStateView state={state} /> : "network" in state ? <PixelNetworkStateView state={state} /> : "query" in state ? <PixelQueryStateView state={state} /> : "ui" in state ? <PixelUiStateView state={state} /> : "module" in state ? <PixelModuleStateView state={state} /> : "algorithm" in state ? <PixelAlgorithmStateView state={state} /> : "structure" in state ? <PixelStructureStateView state={state} /> : "bench" in state ? <PixelDebugStateView state={state} /> : "language" in state ? <PixelTraceStateView state={state} /> : "world" in state ? <PixelEventStateView state={state} /> : <PixelStateView state={state} />;
   const move = (stage: Stage, beat = 0) => { attempts.current = { picks: 0, hints: 0 }; setCursor(c => ({ ...c, stage, beat })); setPick(null); setClaim(null); setPlaying(false); };
   const beats = cursor.stage === "reteach" ? model.misconception.reteach : model.beats;
   const inPlayer = cursor.stage === "model" || cursor.stage === "reteach", beat = beats[cursor.beat]!;

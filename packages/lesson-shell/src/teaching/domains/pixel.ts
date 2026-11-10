@@ -1,3 +1,6 @@
+import { generateDeviceBenchModel } from "./pixel-device-generator.js";
+import { generateChangeReviewModel } from "./pixel-change-generator.js";
+import { generateModelEvalModel } from "./pixel-eval-generator.js";
 export * from "./pixel-registration.js";
 import type { Lesson } from "../../types.js";
 import type { TeachingSegment } from "../../teaching-segment.js";
@@ -11,12 +14,13 @@ import { generateTextTraceModel } from "./pixel-trace-generator.js";
 import { generateDebugTestModel } from "./pixel-debug-generator.js";
 import { generateDataStructureModel } from "./pixel-structure-generator.js";
 import { generateUiEventFlowModel } from "./pixel-ui-generator.js";
+import { generateAccessControlModel } from "./pixel-access-generator.js";
 import { generateNetworkPathModel } from "./pixel-network-generator.js";
 import { generateDataQueryModel } from "./pixel-query-generator.js";
 import { generateModuleContractModel } from "./pixel-module-generator.js";
 import { generateAlgorithmTraceModel } from "./pixel-algorithm-generator.js";
 
-export const PENDING_KINDS: readonly PixelKind[] = PIXEL_KINDS.filter(kind => kind !== "command_grid" && kind !== "block_events" && kind !== "text_trace" && kind !== "debug_test" && kind !== "data_structure" && kind !== "algorithm_trace" && kind !== "module_contract" && kind !== "ui_event_flow" && kind !== "data_query" && kind !== "network_path");
+export const PENDING_KINDS: readonly PixelKind[] = PIXEL_KINDS.filter(kind => kind !== "command_grid" && kind !== "block_events" && kind !== "text_trace" && kind !== "debug_test" && kind !== "data_structure" && kind !== "algorithm_trace" && kind !== "module_contract" && kind !== "ui_event_flow" && kind !== "data_query" && kind !== "network_path" && kind !== "access_control" && kind !== "model_eval" && kind !== "change_review" && kind !== "device_bench");
 
 export function generatePixelSegment(
   rowOrSpec: PixelTopicRow | PixelSpec,
@@ -25,7 +29,7 @@ export function generatePixelSegment(
   if ("status" in rowOrSpec && rowOrSpec.status !== "mapped") return null;
   const spec = "status" in rowOrSpec ? rowOrSpec.spec : rowOrSpec;
   if (PENDING_KINDS.includes(spec.kind)) return null;
-  const model = spec.kind === "network_path" ? generateNetworkPathModel(spec, options.segmentId, options.avoid) : spec.kind === "data_query" ? generateDataQueryModel(spec, options.segmentId, options.avoid) : spec.kind === "ui_event_flow" ? generateUiEventFlowModel(spec, options.segmentId, options.avoid) : spec.kind === "module_contract" ? generateModuleContractModel(spec, options.segmentId, options.avoid) : spec.kind === "algorithm_trace" ? generateAlgorithmTraceModel(spec, options.segmentId, options.avoid) : spec.kind === "data_structure" ? generateDataStructureModel(spec, options.segmentId, options.avoid) : spec.kind === "debug_test" ? generateDebugTestModel(spec, options.segmentId, options.avoid) : spec.kind === "text_trace" ? generateTextTraceModel(spec, options.segmentId, options.avoid) : spec.kind === "block_events" ? generateBlockEventsModel(spec, options.segmentId, options.avoid) : generateCommandGridModel(spec, options.segmentId, options.avoid);
+  const model = spec.kind === "device_bench" ? generateDeviceBenchModel(spec, options.segmentId, options.avoid) : spec.kind === "change_review" ? generateChangeReviewModel(spec, options.segmentId, options.avoid) : spec.kind === "model_eval" ? generateModelEvalModel(spec, options.segmentId, options.avoid) : spec.kind === "access_control" ? generateAccessControlModel(spec, options.segmentId, options.avoid) : spec.kind === "network_path" ? generateNetworkPathModel(spec, options.segmentId, options.avoid) : spec.kind === "data_query" ? generateDataQueryModel(spec, options.segmentId, options.avoid) : spec.kind === "ui_event_flow" ? generateUiEventFlowModel(spec, options.segmentId, options.avoid) : spec.kind === "module_contract" ? generateModuleContractModel(spec, options.segmentId, options.avoid) : spec.kind === "algorithm_trace" ? generateAlgorithmTraceModel(spec, options.segmentId, options.avoid) : spec.kind === "data_structure" ? generateDataStructureModel(spec, options.segmentId, options.avoid) : spec.kind === "debug_test" ? generateDebugTestModel(spec, options.segmentId, options.avoid) : spec.kind === "text_trace" ? generateTextTraceModel(spec, options.segmentId, options.avoid) : spec.kind === "block_events" ? generateBlockEventsModel(spec, options.segmentId, options.avoid) : generateCommandGridModel(spec, options.segmentId, options.avoid);
   return model ? { version: "teaching-segment/v1", segmentId: options.segmentId, domain: "coding", model } as unknown as TeachingSegment : null;
 }
 

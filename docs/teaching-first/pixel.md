@@ -1,15 +1,16 @@
 # PIXEL coding teaching — implemented studios and open scope
 
-**C01–C10 implemented; four kinds remain pending.** All 76 rows in these families
-generate schema-checked teaching on both clients: **76 / 124 mapped rows
-implemented**. Pending topics do not receive a generic demo, and existing
-authored teaching segments are retained.
+**All 14 PIXEL families have web/native studios.** All **116 mapped rows are
+implemented** with typed deterministic fixtures, schema checks and client cycles.
+The catalogue contains **133 rows: 116 mapped and 17 unresolved**. This is studio
+readiness, not blanket delivery of server lessons, physical experiments or
+independent evidence. See the learner-journey audit below.
 
 ## Source and mapping
 
 The crosswalk in `pixel-topic-map.ts` contains every coding skill in
-`packages/skill-graphs/data/catalogue.generated.json`: **133 total, 124 mapped,
-9 unresolved**. Canonical ids, labels, grade bands, subdomains and universe refs
+`packages/skill-graphs/data/catalogue.generated.json`: **133 total, 116 mapped,
+17 unresolved**. Canonical ids, labels, grade bands, subdomains and universe refs
 are retained. Tests compare every row with the catalogue and check each ref
 against `packages/skill-graphs/data/k12-universe/coding.json`.
 
@@ -22,10 +23,10 @@ need additional models beyond these teaching engines.
 
 Each implemented row identifies a real focus and scenario in `pixel-grid-scenarios.ts`,
 `pixel-event-scenarios.ts`, `pixel-trace-scenarios.ts`, `pixel-debug-scenarios.ts`,
-`pixel-structure-scenarios.ts`, `pixel-algorithm-scenarios.ts`, `pixel-module-scenarios.ts`, `pixel-ui-scenarios.ts`, `pixel-query-scenarios.ts` or `pixel-network-scenarios.ts`.
-The other families still use prospective planning specs: their `worked-example`
-scenario does not identify implemented scenario data. The ten implemented kinds are
-removed from `PENDING_KINDS`; other kinds generate `null`.
+`pixel-structure-scenarios.ts`, `pixel-algorithm-scenarios.ts`, `pixel-module-scenarios.ts`, `pixel-ui-scenarios.ts`, `pixel-query-scenarios.ts`, `pixel-network-scenarios.ts`, `pixel-access-scenarios.ts`, `pixel-eval-scenarios.ts`, `pixel-change-scenarios.ts` or `pixel-device-scenarios.ts`.
+All fourteen kinds are removed from `PENDING_KINDS` (now empty).
+Unknown or unresolved objectives still fail closed instead of receiving an
+unrelated demonstration. Both client domain registries contain exactly 14 kinds.
 
 | Family | Kind | Mapped rows | Studio implemented (web/native) | Tested teaching cycle |
 | --- | --- | ---: | --- | --- |
@@ -39,28 +40,35 @@ removed from `PENDING_KINDS`; other kinds generate `null`.
 | C08 | ui_event_flow | 9 | yes / yes | package invariants and web/native guided-flow tests |
 | C09 | data_query | 7 | yes / yes | package invariants and web/native guided-flow telemetry tests |
 | C10 | network_path | 10 | yes / yes | bounded package invariants and web/native guided-flow telemetry tests |
-| C11 | access_control | 21 | no / no | no |
-| C12 | model_eval | 6 | no / no | no |
-| C13 | change_review | 18 | no / no | no |
-| C14 | device_bench | 3 | no / no | no |
+| C11 | access_control | 16 (5 unresolved) | yes / yes for mapped rows | package invariants and every-focus web/native telemetry cycles |
+| C12 | model_eval | 6 | yes / yes | split/version/metric invariants and every-focus web/native telemetry cycles |
+| C13 | change_review | 15 (3 unresolved) | yes / yes for mapped rows | artifact/diff/review invariants and every-focus web/native telemetry cycles |
+| C14 | device_bench | 3 | yes / yes | sensor/frame/clamp invariants and every-focus web/native telemetry cycles |
 
 ### Unresolved rows
 
-Owner for all nine: **coding curriculum and assessment owners**. These remain
-in the denominator. Source-grounded discussion or competing defensible positions
-cannot honestly be scored as one computed studio answer.
+All seventeen remain in the denominator. Human review, attributed sources or
+competing defensible positions cannot honestly become one computed studio answer.
 
-| Skill | Reason / needed decision |
-| --- | --- |
-| csta.1a-ic-16 | Social-impact before/after scenes need attribution and human interpretation. |
-| csta.1a.ic.18 | Open technology-benefits discussion lacks a deterministic correctness contract and evidence statements. |
-| csta.1b-ic-18 | Cultural practices need an attributed case and review of differing experiences. |
-| csta.2-ic-20 | Societal impacts need source-grounded reasoning and a reviewed rubric. |
-| csta.3a-ic-24 | Stakeholder positions need source-grounded argument review. |
-| csta.3b-ic-25 | Ethical policy evaluation needs a reviewed rubric for multiple defensible positions. |
-| csta.3b-ic-26 | Global access comparisons need dated sources and contextual evaluation. |
-| csta.3b-ic-27 | Future scenarios need historical evidence and review of assumptions. |
-| csta.3b-ic-28 | Legal policy arguments need jurisdiction-labeled sources and argument review. |
+| Skill | Reason / needed decision | Owner |
+| --- | --- | --- |
+| `csta.1a-ic-16` | Before-and-after social impacts need attributed scenes and human interpretation, not a program-output answer. | coding curriculum and assessment owners |
+| `csta.1a-ic-17` | Kind and respectful participation requires a contextual classroom discussion and human review, not a computed kindness verdict. | coding curriculum and assessment owners |
+| `csta.1a.ic.18` | Open discussion of technology benefits has no deterministic correctness contract or evidence statements. | coding curriculum and assessment owners |
+| `csta.1b-ap-16` | Trying different team roles requires actual participation, reflection and contextual human review; a task assignment alone cannot demonstrate this learning. | coding curriculum and assessment owners |
+| `csta.1b-ic-18` | Community practices require an attributed cultural case and review of competing experiences. | coding curriculum and assessment owners |
+| `csta.1b-ic-20` | Inviting an unheard perspective requires authentic inclusion and human interpretation of whose views are missing, not a computed participation verdict. | coding curriculum and assessment owners |
+| `csta.2-ic-20` | Societal-impact discussion needs source-grounded reasoning and a reviewed rubric. | coding curriculum and assessment owners |
+| `csta.3a-ic-24` | Weighing stakeholder positions requires source-grounded argument review, not a single computed answer. | coding curriculum and assessment owners |
+| `csta.3a-ic-27` | Making collaboration workable across contexts requires stakeholder perspectives, accessibility and cultural review; a task-board trace cannot judge that process. | coding curriculum and assessment owners |
+| `csta.3a-ic-28` | How ownership rules affect ideas requires attributed cases, competing perspectives and human interpretation, not a toy licence verdict. | coding curriculum and assessment owners |
+| `csta.3a-ic-30` | Public privacy decisions require contextual consent, competing interests and human judgment; a policy evaluator cannot settle that trade-off. | coding curriculum and assessment owners |
+| `csta.3a-ni-07` | Security and user experience trade-offs need contextual accessibility and usability evidence with human evaluation, not a fixed preference. | coding curriculum and assessment owners |
+| `csta.3a-ni-08` | Consequences of a security change require a contextual impact and stakeholder review; a bounded access trace cannot judge the full plan. | coding curriculum and assessment owners |
+| `csta.3b-ic-25` | Ethical policy evaluation requires a reviewed rubric and multiple defensible positions. | coding curriculum and assessment owners |
+| `csta.3b-ic-26` | Global access comparison requires dated sources and contextual evaluation beyond a deterministic studio. | coding curriculum and assessment owners |
+| `csta.3b-ic-27` | Future scenarios require historical sources and review of assumptions, not a uniquely computed prediction. | coding curriculum and assessment owners |
+| `csta.3b-ic-28` | Competing legal policy arguments require jurisdiction-labeled sources and argument review. | coding curriculum and assessment owners |
 
 ## Engine boundaries
 
@@ -405,80 +413,384 @@ real transport protocols, physical-device behavior and integrated assessment
 evidence remain explicitly open. A representative simulation does not close
 those broader packet requirements.
 
-## Open frontend work outside the implemented kinds
+## C11 defensive access, privacy and responsible use
 
-Owner: **PIXEL frontend implementation**; these are unfinished work, not external
-blockers.
+Sixteen of the twenty-one original C11 rows now have concrete focus/scenario
+pairs in `pixel-access-scenarios.ts`. Four synthetic sandbox cases provide
+different demonstration, guided and fresh fixtures and answers. This increases
+the implemented dump to 92 topics at the C11 milestone. Five former prospective
+mappings became explicitly unresolved, bringing that milestone to 119 mapped and 14
+unresolved rows out of 133; canonical metadata and universe references remain
+unchanged.
 
-1. Author concrete schemas and row-specific generators for C11–C14.
-2. Prefer real structured lesson content when an explicit supported contract exists;
-   `structuredPixelSpec` currently returns `null`.
-3. Register remaining schemas and remove a pending kind only when both clients
-   render it. Add per-kind package and client flow tests alongside its content.
-4. Extend copy lint, dump review and locale chrome with each new kind. Coverage
-   checks all 133 rows, and requires every implemented row to generate a valid,
-   renderable segment; it does not certify pending kinds as completed.
+| Human-judged row | Why no computed answer |
+| --- | --- |
+| `csta.1a-ic-17` — share kindly | Respectful participation requires classroom context and human interpretation. |
+| `csta.3a-ic-28` — ownership and ideas | Impacts of ownership need attributed cases and competing perspectives, not a toy licence result. |
+| `csta.3a-ic-30` — public privacy decision | Consent, public interests and contextual trade-offs require human judgment. |
+| `csta.3a-ni-07` — security and user experience | Accessibility and usability evidence cannot be reduced to a fixed preferred control. |
+| `csta.3a-ni-08` — consequences of a security change | Full stakeholder impacts exceed a bounded policy trace. |
 
-## Backend dependencies (not implemented by these engines)
+Owner for those five: **coding curriculum and assessment owners**. Each row
+retains its explicit reason and generates no fallback; authored teaching is
+preserved. These rows remain open, not counted as deterministic studio coverage.
 
-Owner: **teaching backend / integration**.
+The bounded interpreter in `pixel-access-control.ts` evaluates principals,
+roles, resources and requests with default denial, explicit-deny precedence
+and a separate authentication gate. The least-privilege focus grants a stated
+read task without widening it to write or visitor access. Sharing computes
+private/class/public audiences and withholds a proposed picture share without
+recorded permission. Pretend sign-in demonstrates that identity is not authority.
 
-- Durable server cursor keyed by learner, assignment and program version; exact
-  resume across restarts and devices rather than local attestation.
-- Canonical evidence and artifact APIs, exposure/hint provenance, revision
-  histories and independent-task scoring; teaching participation stays unscored.
-- Authorized reviewer queues with rubric versions, review receipts, source
-  attribution and pending-review continuation for open-ended objectives.
-- A real isolated, resource-limited, sandboxed execution service for
-  learner-authored code. This AST interpreter is only for approved fixture data
-  and is not that service.
-- Qualified content publication, topic-specific prerequisites and safe
-  exhaustion/unsupported-topic continuation.
+Read-only password examples must start with DEMO- and are checked for the stated
+length/digit/symbol rules; meeting toy rules is not a real strength guarantee.
+Caesar and XOR results are computed from character codes and explicitly are not
+secure cryptography. The byte-sum checksum exposes both changed encrypted data
+and collisions; matching checksums do not prove integrity. The threat board
+assumes a separate confidential channel, not security from the toy ciphers;
+it distinguishes confidentiality, tamper checks, backups and authorization.
 
-## Verification commands
+Phishing fixtures use only reserved .invalid domains, with mismatch, urgency
+and secret-request signals computed as review clues, not certainty verdicts.
+Input validation checks types, ranges, names and unexpected fields without
+executing strings. Provenance distinguishes entered, device and inferred
+synthetic fields without treating origin as consent. Attribution and licence
+tasks check creator/source and **stipulated toy terms**, not real legal rights,
+ethical judgments or permission inferred from credit.
 
-### Server-owned work still open
+Limits: 6 principals, 4 resources, 12 rules, 6 requests, 6 audience members,
+4 bounded input fields, 8 cipher letters/bytes, 6 provenance fields and 4
+threats/controls. The default budget is 256 work units. No credentials are
+solicited; there are no editable secret fields, real targets, network calls,
+credential collection, attack execution or host configuration. All fixtures
+are non-sensitive and all client boards carry a translated sandbox warning.
 
-Owner **Claude backend** for each open item:
+Schema refinement recomputes all snapshots, checks and traces. Task cursor zero
+exposes no future decisions, computed checks or results. Typed named
+counterfactual executions produce distractors; answer avoidance fails closed
+on fixture exhaustion. Web/native tests cover every implemented focus through
+the full unscored cycle and one-call-per-action telemetry, plus empty/rejected
+states and provider-free use. Seven chrome strings are translated in all 20
+catalogs. Manual device/browser and assistive-technology checks remain open,
+along with real authentication, production policy integration, cryptographic
+security, legal review and the five human-judged rows above.
 
-- Server-saved demonstration position.
+## C12 bounded model experiments and independent checks
+
+All six C12 rows use concrete `lab-workbench` scenarios, with four different
+fixture datasets available for demonstration, guided and fresh tasks.
+
+| Row | Focus |
+| --- | --- |
+| `csta.1a-da-07` | `chart-guess` — observed mean and numeric prediction error |
+| `csta.1b-da-07` | `next-trial` — fitted line and a next-trial prediction |
+| `csta.2-da-09` | `validation-adjust` — compare candidates, adjust using validation, then test |
+| `csta.3a-da-12` | `observed-line` — coefficients from an observed relationship, not a causal conclusion |
+| `csta.3b-ap-08` | `learned-decision` — declared learned stage versus sensor and fixed action |
+| `csta.3b-da-07` | `heldout-evidence` — challenge a model using complete class counts |
+
+No additional rows were marked unresolved at the C12 milestone: each has a
+computable bounded scope, not a verdict about real AI reliability or human
+intentions. That milestone retained fourteen human-judged unresolved rows and
+**98 / 119** implemented mapped topics, out of 133 total rows.
+
+`pixel-model-eval.ts` fits observed means, ordinary least-squares lines,
+error-minimizing binary thresholds, one-nearest-neighbour and majority-class
+models. Constant predictors are explicit counterfactual baselines. Threshold
+ties prefer the earliest ordered boundary and direction; nearest-neighbour
+ties use stable row identities. Zero-variance line fits fall back to the mean.
+Metrics/predictions are displayed to three decimal places; validation ties
+at that precision keep candidate order.
+
+Training, validation and test identities must be disjoint. Only training rows
+fit parameters; validation comparisons select candidates; test observations
+never choose a candidate. All three metric partitions are recorded, including
+accuracy and TP/TN/FP/FN for classification or mean absolute error for numeric
+prediction. Data/model versions, fitted rules and prediction/observation
+comparisons travel in state. The imbalanced case exposes rare-class misses
+despite high aggregate accuracy; the nearest-neighbour case exposes perfect
+training matches with held-out failures.
+
+The test-reuse counterfactual actually adds test rows to training, recomputes
+the model and records how many test identities leaked. Its improved matches
+cannot support the independent-evidence claim. Other counterfactuals report
+training instead of test, omit the minority class, skip validation, fit a
+different predictor or misidentify a fixed stage as learned. Original fixture
+partitions never overlap even in a contaminated experiment.
+
+The sole supported verification claim is that predictions match stipulated
+held-out fixture labels. It is recomputed and qualified **on those rows only**;
+training/filtered reports and contaminated checks cannot establish it.
+Arbitrary generated statements, anthropomorphic claims, causal conclusions and
+outside-world facts have no verification contract and are not graded as true.
+Models calculate; they do not understand, think or want outcomes. Dataset
+identity checks are not a claim to detect semantic or real-world provenance
+leaks: the engine has only declared synthetic row identities.
+
+Bounds: 8 rows per partition, 3 candidate models, 6 pipeline stages, one
+numeric feature, binary class labels, bounded finite numeric fixtures and
+4096 default work units. No learner/private data, uploads, stochastic training,
+external model services, network requests or dynamic code execution.
+General bias, generative-model verification, responsible-application decisions,
+uncertainty calibration and production certification remain human-reviewed
+scope beyond these representative experiments.
+
+Schema refinement recomputes fitted facts, metrics, predictions, selections,
+claims and traces. Initial task states hide every derived result. Fresh tasks
+change observations and answers; exclusions fail closed. Web/native boards
+separate the three splits and display versions and revealed evidence. Tests
+cover all six complete unscored telemetry cycles, empty states and missing
+providers. Eleven chrome keys have real translations in all 20 catalogs.
+Manual browser/device and assistive-technology checks remain open.
+
+## C13 isolated change, review and delivery
+
+Fifteen rows use concrete `lab-project` scenarios in
+`pixel-change-scenarios.ts`. Four synthetic projects change the numerical
+artifact, acceptance criteria, identifiers and fresh answers. At the C13 milestone,
+the dump contained 113 implemented topics out of 116 mapped rows, out of 133
+catalogue rows with 17 explicit unresolved entries. C14 below completes the
+remaining three mapped rows, bringing the implemented count to 116.
+
+| Implemented row | Focus |
+| --- | --- |
+| `csta.1b-ap-13` | `user-plan` |
+| `csta.1b-ap-17` | `linked-history` |
+| `csta.2-ap-15` | `checked-feedback` |
+| `csta.2-ap-18` | `task-board` |
+| `csta.2-ap-19` | `change-trail` |
+| `csta.2-ic-22` | `merge-contributions` |
+| `csta.3a-ap-13` | `prototype-check` |
+| `csta.3a-ap-22` | `dependency-build` |
+| `csta.3a-ap-23` | `decision-record` |
+| `csta.3b-ap-17` | `release-recovery` |
+| `csta.3b-ap-20` | `meaningful-history` |
+| `csta.3b-ap-21` | `criteria-coverage` |
+| `csta.3b-ap-22` | `regression-review` |
+| `csta.3b-ap-23` | `review-evidence` |
+| `csta.depth.2.ap.15` | `build-story` |
+
+Three collaboration rows remain unresolved, owned by **coding curriculum and
+assessment owners**:
+
+| Row | Why no computed verdict |
+| --- | --- |
+| `csta.1b-ap-16` — try a different team job | Actual role participation and reflection require human review; assigning a task is insufficient. |
+| `csta.1b-ic-20` — invite an unheard view | Authentic inclusion and missing perspectives require contextual human interpretation. |
+| `csta.3a-ic-27` — collaboration across contexts | Accessibility, culture and stakeholder perspectives cannot be judged from task transitions. |
+
+The implemented collaboration-adjacent rows are narrower: merging checks
+synthetic contributions, ownership records show task state, and history links
+typed reasons to requirements. They do not certify inclusive collaboration,
+quality of rationale, communication skill or individual learning from team
+activity. Explaining a build is supported by a computed visible trail, not a
+machine judgment of a child's prose.
+
+`pixel-change-review.ts` interprets a bounded numerical artifact, typed field
+patches and linear commit ancestry. Actual before/after differences determine
+substantive edits and last-change provenance. Empty commits do not move blame.
+Typed reason/requirement links explain recorded intent without judging whether
+a design argument is good. Three-way merging preserves independent changes,
+reports divergent same-field edits, and accepts explicit side resolutions.
+Unresolved fields retain their base values; merged field origins are recorded.
+
+Requirements carry independent input/expected-output criteria. The engine
+compiles the artifact's behavior to typed C06 instructions and reuses
+`runDebugTests`; it does not compare prewritten artifact answers. Strict review
+requires all criteria to match, complete declared criterion/test links, valid
+dependency versions, no conflict and no synthetic secret findings. The
+regression fixture adds a feature while breaking an old, previously satisfied
+criterion. A prototype's acceptance covers only its advertised toy contract,
+not product completion or certification.
+
+A deliberately unsafe selected-tests-only counterfactual illustrates superficial
+review; missing tests remain visible, and accepting that preview is not an
+authorized release path. Dependency mismatches are computed without installing
+anything. DEMO- tokens are the only permitted token inputs; scanning includes
+base/commit history and branch contributions. Removing a token in a later
+commit does not erase the finding. Derived diff records redact token values.
+
+Plan revision changes a criterion, reopens affected completed work and its
+completed dependants, records reassignment, and blocks premature completion.
+The release simulator uses the same strict gates. Rollback restores the exact
+previous version **and artifact**, not just a display label; candidate artifacts
+under review remain distinct from deployed simulation state.
+
+Bounds: 4 requirements with up to 2 criteria each, 4 commits with up to 3 typed
+patches each, 4 dependencies, 4 acyclic tasks, 6 plan changes, 4 fields per
+merge branch and 4 release/rollback operations. Default budget: 1024 work
+units, including a bounded reserve for C06 checks (40 interpreter steps per
+fixture maximum). No real repository, filesystem writes, package installs,
+external accounts, publishing, deployments, credentials or network calls occur.
+All code-like inputs are typed data, never dynamically executed.
+
+Schema refinement recomputes artifacts, history, origins, checks, findings,
+conflicts, task states, delivery and traces. Initial tasks expose no future
+derived results. Named typed counterfactuals produce choices, fresh tasks change
+project data/answers, and exclusions fail closed. Both clients render visible
+criteria, diffs and review evidence with full unscored telemetry cycles tested
+for every focus. Fourteen chrome keys are translated across all 20 catalogs.
+Manual device/browser and assistive-technology verification, authentic
+collaboration review, real version-control/build tools and operational
+monitoring remain open beyond these isolated representative simulations.
+
+## C14 simulated device bench
+
+All three rows use concrete `lab-device` fixtures:
+`csta.2-cs-02` → `sensor-control`,
+`csta.3a-cs-01` → `everyday-controller`,
+`csta.3b-cs-02` → `bit-actuator`.
+Four scenario versions change targets, actuator limits and starting coordinates,
+so fresh tasks change real inputs and computed answers.
+
+`pixel-device-bench.ts` decodes analog or four-bit samples, adds calibration
+offset, computes sample age, and applies a proportional controller with a
+deadband and safe-stop state for old readings. Requested output is clamped to
+the actuator limit, converted through an explicit axis/sign frame, and added to
+a virtual marker's coordinates once per control tick. Exact-age limits remain
+fresh; future timestamps and inconsistent reused samples are rejected.
+The sensor timeline is supplied fixture data, not a physical plant or a
+velocity/inertia simulation. The bit model is an unsigned register, not an
+electrical circuit or general CPU emulator.
+
+Web renders the virtual media scene and trajectory; native renders corresponding
+marker coordinates. Both show raw/calibrated values, timestamps, age, requested
+and actual outputs, state and saturation. Every run, trace and snapshot is
+explicitly simulated; a virtual run never becomes physical experiment evidence.
+No device adapter, connection, camera, actuator command, physical action or
+measurement is invoked. Creative-media support here is a controlled virtual
+marker, not a general scene/game editor.
+
+Bounds: 6 control ticks, 4 input bits, raw readings 0–15, calibration ±5,
+gain 1–3, actuator limit 1–8, maximum sample age 0–5 and bounded integer
+timestamps/coordinates/settings. Default 256 work units; maximum 96 units for
+six ticks. No dynamic code, network calls or real hardware actions occur.
+Schema refinement recomputes every tick and final result. Initial task states
+contain no future trace or output. Named stale-data, calibration, frame,
+bit-order and saturation counterfactuals execute typed alternatives. Generation
+respects answer avoidance and fails closed on exhaustion.
+
+## Telemetry and native cursor resume
+
+Both `PixelStudio.tsx` and `PixelStudioNative.tsx` use
+`useTeachingTelemetry` for model/reteach beat views, skip, guided/fresh choices,
+misconception responses and reteach entry. Events are unscored teaching
+participation; they do not establish independent mastery. Provider-free usage
+is safe and covered by client tests.
+
+Native honours `TeachingCursorProps`: an explicit `initialCursor` takes
+precedence over the in-memory map, validates stage and clamps beat, and maps a
+plain variant to the plain view. `onCursorChange` reports stage/beat/variant
+changes. This is client resume support, not a claim of durable cross-device
+server storage. Existing cursor restoration tests remain part of the final gates.
+
+**Shared-file request — not fixed here:** both shared TeachingTelemetry providers
+deduplicate `beatViewed` using only `segmentId + beat`, without stage
+(`apps/web/src/components/learner/lesson-shell/teaching/TeachingTelemetry.tsx:56`
+and `apps/mobile/src/components/teaching/TeachingTelemetry.tsx:60`).
+PIXEL calls the hook for reteach beats, but a previously viewed model beat with
+the same index can suppress dispatch. Shared telemetry maintainers should add
+stage to that key and update provider tests. No shared provider/runtime file was
+edited in this work.
+
+## Learner journeys — server-content audit
+
+“Delivered” below means **an objective-specific server lesson template exists in
+the checked-out repository**, not that a production learner journey was executed.
+The registered catalogue was queried through `getTemplatesForTutor("pixel")`
+and returned exactly four templates. `src/templates/index.ts` registers
+`PIXEL_TEMPLATES`, `handoffFor("pixel")` and `allTutorsFor("pixel")`;
+the learning-service lesson-shell route imports that catalogue. Generated lesson
+availability, feature flags and production publication were not verified.
+
+| Journey objective | Server lesson | Status |
+| --- | --- | --- |
+| Arrange code blocks so the cat does a trick | `pixel.putting-steps-in-order.v1`; `templates/pixel.ts`; graph refs `csta.1A.AP.8`, `prek.coding.sequence` | Delivered — server lesson exists |
+| Read program output, find the square bug and fix the repeat count | `pixel.fix-the-bug-square.v1`; `templates/pixel.ts`; `csta.depth.3.AP.15` | Delivered — server lesson exists |
+| Build and debug a step-by-step robot plan | `pixel.stage-handoff.v1`; `templates/handoff.ts`; `csta.1A.AP.8`, `prek.coding.sequence` | Delivered — server lesson exists |
+| Build a step-by-step plan that moves Robo to the star | `pixel.all-tutors.v1`; `templates/all-tutors.ts`; `csta.1A.AP.10`, `prek.coding.sequence` | Delivered — server lesson exists |
+| Every other implemented PIXEL objective, including all three C14 device objectives | No matching objective-specific lesson-shell template found | **Studio ready, no server lesson — not delivered** |
+| The seventeen unresolved human-judged objectives | No computed studio; some have discussion material | Unresolved — not delivered as a deterministic studio |
+
+Content packs were also checked, rather than equating scene availability with a
+server lesson. `services/tutor-svc/src/content-packs/pixel.pack.ts` supplies
+K–2 instruction/practice for `csta.1A.AP.8`, `csta.1A.AP.10`,
+`csta.1A.AP.14`, `csta.1A.CS.1`, and `csta.1A.IC.18`.
+`services/tutor-svc/src/modes/codingTutor.ts` references six coding fall-2026
+packs registered in `packages/content-pack/src/seeds/index.ts`:
+K–2/grade-1/grade-2 contain sequencing, loops/debugging, computing-device and
+technology-impact activities; 3–5 adds route revision, events/conditions and
+decomposition; 6–8 adds algorithms, variables, flowcharts, procedures, nested
+control, repair, handoff and data cleaning; 9–12 adds composite-data algorithms,
+module contracts, structures and efficiency. Some seals explicitly say candidate
+or self-asserted pending curriculum-owner approval. These are real server-side
+activity resources, **not additional registered lesson-shell journey templates**.
+The draft Pixel supplement is likewise not a delivered lesson. The P7 program
+and algorithm scenes in `packages/content-pack/src/scenes/p7.ts` are fixtures,
+not evidence that an objective-specific lesson was served.
+No C14 sensor/control/bit-actuator server lesson was found in those sources.
+
+## Open frontend/integration work
+
+Owner: **PIXEL frontend implementation**.
+
+- Prefer real structured lesson content when an explicit supported contract
+  exists; `structuredPixelSpec` still returns `null`.
+- Qualify browser/device layouts, screen readers and production learner journeys;
+  package and component cycles do not establish those.
+- Physical adapters, capability/safety limits and evidence separation require
+  their own reviewed integration; these studios remain virtual alternatives.
+- Keep all seventeen human-judged rows explicit until curriculum owners provide
+  honest source/rubric and review contracts.
+
+## Still open on the backend (owner: Claude backend)
+
+- Picture variants beyond Nova's four.
+- Web in-process prepare parity.
+- Reviewer queues for teaching content, with authorized rubrics, source
+  attribution, review receipts and pending-review continuation.
+- Invalidating stale evidence when content changes.
+- Durable server cursor keyed by learner, assignment and program version;
+  server-saved demonstration position across restarts and devices.
 - Help/assistance history events.
 - Distinct refusal for invalid resume links.
 - Saving the learner's picture choice.
 - Recording a speaking-example reveal.
-- Reviewer queues for teaching content.
-- Invalidating stale evidence when content changes.
+- Canonical evidence and artifact APIs, exposure/hint provenance, revision
+  histories and independent-task scoring; teaching participation stays unscored.
+- A real isolated, resource-limited execution service for learner-authored code;
+  these fixture interpreters are not that service.
+- Qualified content publication, topic-specific prerequisites and safe
+  exhaustion/unsupported-topic continuation.
 
-Attachment preserves any existing `teachingModel`. If a supplied teaching
-segment carries non-null `realization`, both studios suppress the client picture
-override and leave server-authored copy alone. Legacy segments keep the client
-plain/theme choice. The current shared strict segment schema does not yet accept
-that metadata; end-to-end server realization and evidence-helper integration
-await the announced backend merge. Guided interactions are unscored teaching
-participation, never independent evidence. No scored-answer reveal path is added.
+Attachment preserves any existing `teachingModel`. For a supplied non-null
+`realization`, both studios suppress client picture overrides and retain
+server-authored copy. Legacy segments keep client plain/theme choices. The shared
+strict schema still needs server-realization/evidence integration; this document
+does not claim that backend delivery is closed.
 
-### Commands
+## Verification commands
 
 Use Node 24 via `source ~/.nvm/nvm.sh && nvm use 24` in every shell.
 
 ```sh
 pnpm --filter @aivo/lesson-shell build
-pnpm --filter @aivo/lesson-shell exec vitest run tests/domains/pixel
+pnpm --filter @aivo/lesson-shell test
 # apps/web
 pnpm exec vitest run src/components/learner/lesson-shell/teaching
 pnpm exec tsc --noEmit
-# apps/mobile (the default Jest glob omits domain tests)
+# apps/mobile (outside the pnpm workspace)
 npx jest --runInBand --testMatch '**/components/teaching/domains/pixel/**/*.test.tsx'
+npx jest --runInBand src/__tests__/components/TeachingTelemetry.test.tsx src/__tests__/components/TeachingStudioNative.test.tsx
 npx tsc --noEmit
 npm run audit:copy
-npm run audit:design
 # repo root
-node scripts/ci/check-design-system.mjs
 pnpm i18n:audit
 git diff --check
 ```
 
-Package checks cover catalogue integrity, pending fallback, interpreter behavior,
-schema invariants and C01–C09 generation/avoidance/copy. Component tests cover
-all nine kinds and their full unscored cycles for fifty-nine focuses. No app-root, browser,
-iOS/Android visual, service journey or live-content qualification is claimed.
+Package checks cover all 133 catalogue rows, every mapped row's generation,
+fourteen bounded interpreters, schemas, avoidance and copy. Both domain registries
+contain fourteen kinds and each kind has client teaching-cycle tests. No manual
+browser/native visual, assistive-technology, live service journey or physical
+hardware qualification is claimed.

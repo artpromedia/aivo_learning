@@ -1,3 +1,7 @@
+import { deviceBenchModelSchema } from "../../src/teaching/domains/pixel-device-model.js";
+import { changeReviewModelSchema } from "../../src/teaching/domains/pixel-change-model.js";
+import { evalModelSchema } from "../../src/teaching/domains/pixel-eval-model.js";
+import { accessControlModelSchema } from "../../src/teaching/domains/pixel-access-model.js";
 import { networkPathModelSchema } from "../../src/teaching/domains/pixel-network-model.js";
 import { dataQueryModelSchema } from "../../src/teaching/domains/pixel-query-model.js";
 import { uiEventFlowModelSchema } from "../../src/teaching/domains/pixel-ui-model.js";
@@ -21,9 +25,9 @@ import { dumpPixelScript } from "../../src/teaching/domains/pixel-dump.js";
 it("dumps every generated pixel topic with complete engine states and teaching cycle", () => {
   const scripts = PIXEL_TOPIC_MAP.flatMap(row => {
     const segment = generatePixelSegment(row, { segmentId: row.skillId });
-    return segment ? [`TOPIC: ${row.skillId}\n${dumpPixelScript(row.kind === "command_grid" ? commandGridModelSchema.parse(segment.model) : row.kind === "text_trace" ? textTraceModelSchema.parse(segment.model) : row.kind === "debug_test" ? debugTestModelSchema.parse(segment.model) : row.kind === "data_structure" ? dataStructureModelSchema.parse(segment.model) : row.kind === "network_path" ? networkPathModelSchema.parse(segment.model) : row.kind === "data_query" ? dataQueryModelSchema.parse(segment.model) : row.kind === "ui_event_flow" ? uiEventFlowModelSchema.parse(segment.model) : row.kind === "module_contract" ? moduleContractModelSchema.parse(segment.model) : row.kind === "algorithm_trace" ? algorithmTraceModelSchema.parse(segment.model) : blockEventsModelSchema.parse(segment.model))}`] : [];
+    return segment ? [`TOPIC: ${row.skillId}\n${dumpPixelScript(row.kind === "command_grid" ? commandGridModelSchema.parse(segment.model) : row.kind === "text_trace" ? textTraceModelSchema.parse(segment.model) : row.kind === "debug_test" ? debugTestModelSchema.parse(segment.model) : row.kind === "data_structure" ? dataStructureModelSchema.parse(segment.model) : row.kind === "device_bench" ? deviceBenchModelSchema.parse(segment.model) : row.kind === "change_review" ? changeReviewModelSchema.parse(segment.model) : row.kind === "model_eval" ? evalModelSchema.parse(segment.model) : row.kind === "access_control" ? accessControlModelSchema.parse(segment.model) : row.kind === "network_path" ? networkPathModelSchema.parse(segment.model) : row.kind === "data_query" ? dataQueryModelSchema.parse(segment.model) : row.kind === "ui_event_flow" ? uiEventFlowModelSchema.parse(segment.model) : row.kind === "module_contract" ? moduleContractModelSchema.parse(segment.model) : row.kind === "algorithm_trace" ? algorithmTraceModelSchema.parse(segment.model) : blockEventsModelSchema.parse(segment.model))}`] : [];
   });
-  expect(scripts).toHaveLength(76);
+  expect(scripts).toHaveLength(116);
   const path = join(homedir(), "pixel-scripts.txt");
   writeFileSync(path, scripts.join("\n\n"));
   expect(readFileSync(path, "utf8")).toContain("FRESH:");
