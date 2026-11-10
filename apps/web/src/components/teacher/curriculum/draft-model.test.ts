@@ -97,6 +97,10 @@ describe("mine/theirs comparison", () => {
     title: "Title",
     unit: (n: number) => `Unit ${n}`,
     unitTitle: (n: number) => `Unit ${n} title`,
+    unitWeeks: (n: number) => `Unit ${n} weeks`,
+    unitTerm: (n: number) => `Unit ${n} term`,
+    unitTopics: (n: number) => `Unit ${n} topics`,
+    unitVocabulary: (n: number) => `Unit ${n} vocabulary`,
     objective: (u: number, n: number) => `Unit ${u}, goal ${n}`,
     standards: (u: number, n: number) => `Unit ${u}, goal ${n} standards`,
   };

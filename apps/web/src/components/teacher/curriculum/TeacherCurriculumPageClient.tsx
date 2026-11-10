@@ -9,7 +9,10 @@
  * versions with the source-documents panel. Intake (upload / paste / author)
  * lives in a modal reachable from the header and from a request's "Start the
  * plan" action, which pre-links the upload to that curriculumRequestId.
- * Opening a draft renders the review editor in-page over the tab area.
+ * Opening a version renders it in-page over the tab area: a draft in the
+ * review editor, a published version as read-only detail. `?versionId=`
+ * opens exactly that version and is kept in the address while it is open, so
+ * a reload or a handoff link lands on the same one.
  */
 import * as React from "react";
 import Link from "next/link";
@@ -19,15 +22,29 @@ import type { CurriculumRequest } from "@/lib/api";
 import { Button, Tabs } from "@/components/primitives";
 import { RequestsInbox } from "@/components/teacher/curriculum/RequestsInbox";
 import { IntakeModal } from "@/components/teacher/curriculum/IntakeModal";
-import { ReviewEditor } from "@/components/teacher/curriculum/ReviewEditor";
+import type { LeaveRequest } from "@/components/teacher/curriculum/ReviewEditor";
+import { VersionView } from "@/components/teacher/curriculum/VersionView";
 import { MineTab, NeedsReviewTab } from "@/components/teacher/curriculum/VersionLists";
 import { PublishedTab } from "@/components/teacher/curriculum/PublishedTab";
 
 type TabId = "requests" | "mine" | "needsReview" | "published";
 
+/** Keeps `?versionId=` in step with the open version without a navigation. */
+function syncVersionParam(versionId: string | null) {
+  if (typeof window === "undefined") return;
+  const url = new URL(window.location.href);
+  if ((url.searchParams.get("versionId") ?? null) === versionId) return;
+  if (versionId) url.searchParams.set("versionId", versionId);
+  else url.searchParams.delete("versionId");
+  window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
+}
+
 export function TeacherCurriculumPageClient({
   assistantEnabled = false,
+  initialVersionId = null,
 }: {
+  /** `?versionId=` from the address: the exact version to open first. */
+  initialVersionId?: string | null;
   /** Server-resolved planningAssistant && syllabusAssistant — off, the
    *  entry point is absent (the assistant route itself stays honest). */
   assistantEnabled?: boolean;
@@ -37,7 +54,18 @@ export function TeacherCurriculumPageClient({
   const ta = useTranslations("teacher.assistant");
 
   const [tab, setTab] = React.useState<TabId>("requests");
-  const [editorVersionId, setEditorVersionId] = React.useState<string | null>(null);
+  const [editorVersionId, setEditorVersionId] = React.useState<string | null>(initialVersionId);
+  // The open editor's leave decision (save and leave / stay / discard). Every
+  // exit this page owns goes through it; with no unsaved edits it runs at once.
+  const leaveRequestRef = React.useRef<LeaveRequest | null>(null);
+  const leaveThen = (action: () => void) => {
+    if (leaveRequestRef.current) leaveRequestRef.current(action);
+    else action();
+  };
+
+  React.useEffect(() => {
+    syncVersionParam(editorVersionId);
+  }, [editorVersionId]);
   const [intakeOpen, setIntakeOpen] = React.useState(false);
   const [intakeRequest, setIntakeRequest] = React.useState<CurriculumRequest | null>(null);
   // Remounts the active tab content after cross-cutting writes (publish,
@@ -64,10 +92,11 @@ export function TeacherCurriculumPageClient({
     setEditorVersionId(versionId);
   };
 
-  const onPublished = () => {
-    setEditorVersionId(null);
+  // The receipt names the version that was published: open that one, read-only.
+  const onPublished = (versionId: string) => {
     setRefreshTick((n) => n + 1);
     setTab("published");
+    setEditorVersionId(versionId);
   };
 
   return (
@@ -99,7 +128,7 @@ export function TeacherCurriculumPageClient({
             size="sm"
             shape="rounded"
             leftIcon={<Plus className="size-4" aria-hidden />}
-            onClick={() => openIntake(null)}
+            onClick={() => leaveThen(() => openIntake(null))}
           >
             {t("intake.title")}
           </Button>
@@ -110,23 +139,28 @@ export function TeacherCurriculumPageClient({
         <Tabs
           items={tabs}
           value={tab}
-          onValueChange={(id) => {
-            setTab(id as TabId);
-            setEditorVersionId(null);
-          }}
+          onValueChange={(id) =>
+            leaveThen(() => {
+              setTab(id as TabId);
+              setEditorVersionId(null);
+            })
+          }
           aria-label={t("title")}
         />
       </div>
 
       <div className="mt-4" role="tabpanel" aria-label={tabs.find((x) => x.id === tab)?.label as string}>
         {editorVersionId ? (
-          <ReviewEditor
+          <VersionView
+            key={`${editorVersionId}:${refreshTick}`}
             versionId={editorVersionId}
             onBack={() => {
               setEditorVersionId(null);
               setRefreshTick((n) => n + 1);
             }}
             onPublished={onPublished}
+            onOpenVersion={setEditorVersionId}
+            leaveRequestRef={leaveRequestRef}
           />
         ) : (
           <React.Fragment key={refreshTick}>
@@ -137,7 +171,7 @@ export function TeacherCurriculumPageClient({
               <MineTab onOpen={setEditorVersionId} onAdd={() => openIntake(null)} />
             )}
             {tab === "needsReview" && <NeedsReviewTab onOpen={setEditorVersionId} />}
-            {tab === "published" && <PublishedTab />}
+            {tab === "published" && <PublishedTab onOpen={setEditorVersionId} />}
           </React.Fragment>
         )}
       </div>

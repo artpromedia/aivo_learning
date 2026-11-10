@@ -39,10 +39,14 @@ function requestStatusChip(
       return { tone: "error", label: t("inbox.status.declined") };
     case "EXPIRED":
       return { tone: "neutral", label: t("inbox.status.expired") };
+    case "CANCELLED":
+      return { tone: "neutral", label: t("inbox.status.cancelled") };
     case "SENT":
     case "DELIVERED":
-    default:
       return { tone: "primary", label: t("inbox.status.new") };
+    default:
+      // A status this client does not know is not "New".
+      return { tone: "neutral", label: t("inbox.status.unknown") };
   }
 }
 

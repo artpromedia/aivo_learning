@@ -90,8 +90,111 @@ export function documentStatusChip(
     case "failed":
       return { tone: "error", label: t("documents.parseFailed") };
     case "queued":
-    default:
       return { tone: "neutral", label: t("documents.queued") };
+    default:
+      // An unrecognised or absent parse status is not "waiting to parse".
+      return { tone: "neutral", label: t("documents.statusUnknown") };
+  }
+}
+
+// ---------- contract statuses (CONTRACT.md §2, §3, §6) ----------
+// Every map ends in a neutral "unknown" label: a value this client does not
+// know is never shown as success, pending or new.
+
+export interface StatusChip {
+  tone: BadgeTone;
+  label: string;
+}
+
+/** Does the goal's standard code exist in the catalogue. */
+export function catalogueStatusChip(status: string, t: (key: string) => string): StatusChip {
+  switch (status) {
+    case "valid":
+      return { tone: "success", label: t("status.catalogue.valid") };
+    case "invalid":
+      return { tone: "error", label: t("status.catalogue.invalid") };
+    case "pending":
+      return { tone: "neutral", label: t("status.catalogue.pending") };
+    default:
+      return { tone: "neutral", label: t("status.catalogue.unknown") };
+  }
+}
+
+/** Is the goal mapped to a teachable skill — a separate fact from the catalogue check. */
+export function skillMatchStatusChip(status: string, t: (key: string) => string): StatusChip {
+  switch (status) {
+    case "matched":
+      return { tone: "success", label: t("status.skill.matched") };
+    case "needs_review":
+      return { tone: "warning", label: t("status.skill.needs_review") };
+    case "unmatched":
+      return { tone: "error", label: t("status.skill.unmatched") };
+    default:
+      return { tone: "neutral", label: t("status.skill.unknown") };
+  }
+}
+
+export function extractionStatusChip(status: string, t: (key: string) => string): StatusChip {
+  switch (status) {
+    case "full":
+      return { tone: "success", label: t("source.status.full") };
+    case "partial":
+      return { tone: "warning", label: t("source.status.partial") };
+    case "unreadable":
+      return { tone: "error", label: t("source.status.unreadable") };
+    default:
+      return { tone: "neutral", label: t("source.status.unknown") };
+  }
+}
+
+/** How the file's text was obtained; null when the server named none we know. */
+export function extractionOriginLabel(origin: string, t: (key: string) => string): string | null {
+  if (origin === "text") return t("source.origin.text");
+  if (origin === "ocr") return t("source.origin.ocr");
+  if (origin === "none") return t("source.origin.none");
+  return null;
+}
+
+export function pacingStatusChip(status: string, t: (key: string) => string): StatusChip {
+  switch (status) {
+    case "applied":
+      return { tone: "success", label: t("published.pacing.applied") };
+    case "pending":
+      return { tone: "warning", label: t("published.pacing.pending") };
+    case "failed":
+      return { tone: "error", label: t("published.pacing.failed") };
+    default:
+      return { tone: "neutral", label: t("published.pacing.unknown") };
+  }
+}
+
+export function assignmentStatusChip(status: string, t: (key: string) => string): StatusChip {
+  switch (status.toLowerCase()) {
+    case "active":
+      return { tone: "success", label: t("published.assignment.active") };
+    case "scheduled":
+      return { tone: "info", label: t("published.assignment.scheduled") };
+    case "ended":
+      return { tone: "neutral", label: t("published.assignment.ended") };
+    case "revoked":
+      return { tone: "neutral", label: t("published.assignment.revoked") };
+    default:
+      return { tone: "neutral", label: t("published.assignment.unknown") };
+  }
+}
+
+export function assignmentScopeLabel(scopeType: string, t: (key: string) => string): string {
+  switch (scopeType.toUpperCase()) {
+    case "CLASSROOM":
+      return t("published.scope.classroom");
+    case "LEARNER":
+      return t("published.scope.learner");
+    case "SCHOOL":
+      return t("published.scope.school");
+    case "DISTRICT":
+      return t("published.scope.district");
+    default:
+      return t("published.scope.unknown");
   }
 }
 

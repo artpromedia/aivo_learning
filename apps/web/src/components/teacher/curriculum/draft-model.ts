@@ -54,8 +54,11 @@ export interface EditableDraft {
   units: EditableUnit[];
 }
 
+// Keys of lines added in the editor. The per-load prefix keeps a key restored
+// from a local draft from colliding with one minted in this session.
+const keyPrefix = Math.random().toString(36).slice(2, 8);
 let keySeq = 0;
-export const nextKey = () => `k${++keySeq}`;
+export const nextKey = () => `k${keyPrefix}-${++keySeq}`;
 
 function suggestionsOf(evidence: Record<string, unknown>): string[] {
   const raw = (evidence as { suggestions?: unknown }).suggestions;
@@ -76,8 +79,13 @@ export function toEditable(units: TeacherCurriculumUnit[], reuse?: EditableUnit[
   for (const u of reuse ?? []) if (u.id) reuseById.set(u.id, u);
   const usedKeys = new Set<string>();
   const sorted = [...units].sort((a, b) => a.termNumber - b.termNumber || a.orderIndex - b.orderIndex);
+  // The server orders by term, then position: line the editor's units up the same way.
+  const reuseByPosition = reuse
+    ?.map((unit, index) => ({ unit, index }))
+    .sort((a, b) => a.unit.termNumber - b.unit.termNumber || a.index - b.index)
+    .map((x) => x.unit);
   return sorted.map((u, ui) => {
-    const prior = (u.id && reuseById.get(u.id)) || reuse?.[ui];
+    const prior = (u.id && reuseById.get(u.id)) || reuseByPosition?.[ui];
     const unitKey = prior && !usedKeys.has(prior.key) ? prior.key : u.id || nextKey();
     usedKeys.add(unitKey);
     const priorObjectives = prior?.objectives.filter((o) => o.text.trim()) ?? [];
@@ -121,6 +129,59 @@ export function toEditable(units: TeacherCurriculumUnit[], reuse?: EditableUnit[
             teacherConstraints: o.teacherConstraints,
           };
         }),
+    };
+  });
+}
+
+const unstoredObjective = (o: EditableObjective): EditableObjective => ({
+  ...o,
+  id: null,
+  sourceAnchor: undefined,
+  catalogueStatus: undefined,
+  skillMatchStatus: undefined,
+  standards: o.standards.map((s) => ({ ...s, validationStatus: "pending" as const, suggestions: [] })),
+});
+
+/**
+ * Typing continued while a save was in flight: keep what is on screen, but
+ * take the stored ids and server-computed statuses from the saved copy
+ * (matched by key) so the next save still points at the stored rows. A line
+ * with no stored counterpart is a new line: it carries no id and no status.
+ */
+export function adoptSavedIdentity(current: EditableUnit[], saved: EditableUnit[]): EditableUnit[] {
+  const savedUnits = new Map(saved.map((u) => [u.key, u]));
+  return current.map((u) => {
+    const stored = savedUnits.get(u.key);
+    if (!stored) {
+      return { ...u, id: null, objectives: u.objectives.map(unstoredObjective) };
+    }
+    const storedGoals = new Map(stored.objectives.map((o) => [o.key, o]));
+    return {
+      ...u,
+      id: stored.id,
+      confidence: stored.confidence,
+      termLabel: stored.termLabel,
+      startDate: stored.startDate,
+      endDate: stored.endDate,
+      objectives: u.objectives.map((o) => {
+        const storedGoal = storedGoals.get(o.key);
+        if (!storedGoal) return unstoredObjective(o);
+        const storedCodes = new Map(storedGoal.standards.map((s) => [s.code, s]));
+        return {
+          ...o,
+          id: storedGoal.id,
+          sourceAnchor: storedGoal.sourceAnchor,
+          catalogueStatus: storedGoal.catalogueStatus,
+          skillMatchStatus: storedGoal.skillMatchStatus,
+          teacherConstraints: storedGoal.teacherConstraints,
+          standards: o.standards.map((s) => {
+            const storedCode = storedCodes.get(s.code);
+            return storedCode
+              ? { ...s, validationStatus: storedCode.validationStatus, suggestions: storedCode.suggestions }
+              : s;
+          }),
+        };
+      }),
     };
   });
 }
@@ -222,6 +283,10 @@ export interface DiffLabels {
   title: string;
   unit: (n: number) => string;
   unitTitle: (n: number) => string;
+  unitWeeks: (n: number) => string;
+  unitTerm: (n: number) => string;
+  unitTopics: (n: number) => string;
+  unitVocabulary: (n: number) => string;
   objective: (unit: number, n: number) => string;
   standards: (unit: number, n: number) => string;
 }
@@ -246,6 +311,15 @@ export function compareDrafts(mine: EditableDraft, theirs: EditableDraft, labels
       continue;
     }
     push(`units[${i}].title`, labels.unitTitle(i + 1), a.title, b.title);
+    push(`units[${i}].durationWeeks`, labels.unitWeeks(i + 1), String(a.durationWeeks), String(b.durationWeeks));
+    push(`units[${i}].termNumber`, labels.unitTerm(i + 1), String(a.termNumber), String(b.termNumber));
+    push(`units[${i}].topics`, labels.unitTopics(i + 1), a.topics.join(", ") || null, b.topics.join(", ") || null);
+    push(
+      `units[${i}].vocabulary`,
+      labels.unitVocabulary(i + 1),
+      a.vocabulary.join(", ") || null,
+      b.vocabulary.join(", ") || null,
+    );
     const ag = a.objectives.filter((o) => o.text.trim());
     const bg = b.objectives.filter((o) => o.text.trim());
     const goalCount = Math.max(ag.length, bg.length);
@@ -289,6 +363,32 @@ function store(): Storage | null {
   }
 }
 
+const isStringArray = (v: unknown): v is string[] => Array.isArray(v) && v.every((x) => typeof x === "string");
+
+/** Stored JSON is untrusted: only a copy the editor can render is accepted. */
+function isEditableUnit(v: unknown): v is EditableUnit {
+  const u = v as Partial<EditableUnit> | null;
+  return (
+    !!u &&
+    typeof u.key === "string" &&
+    typeof u.title === "string" &&
+    typeof u.termNumber === "number" &&
+    typeof u.durationWeeks === "number" &&
+    isStringArray(u.topics) &&
+    isStringArray(u.vocabulary) &&
+    Array.isArray(u.objectives) &&
+    u.objectives.every(
+      (o) =>
+        !!o &&
+        typeof o.key === "string" &&
+        typeof o.text === "string" &&
+        typeof o.requirement === "string" &&
+        Array.isArray(o.standards) &&
+        o.standards.every((s) => !!s && typeof s.key === "string" && typeof s.code === "string"),
+    )
+  );
+}
+
 function isLocalDraft(v: unknown, versionId: string): v is LocalDraft {
   const d = v as Partial<LocalDraft> | null;
   return (
@@ -296,7 +396,9 @@ function isLocalDraft(v: unknown, versionId: string): v is LocalDraft {
     d.v === 1 &&
     d.versionId === versionId &&
     typeof d.title === "string" &&
+    typeof d.storedAt === "string" &&
     Array.isArray(d.units) &&
+    d.units.every(isEditableUnit) &&
     !!d.baseRevision &&
     typeof d.baseRevision.id === "string" &&
     typeof d.baseRevision.number === "number"

@@ -10,10 +10,18 @@ Branch: `devin/1794335004-sca-web-teacher` (base `devin/1794335004-syllabus-clas
   count, mine/theirs comparison, local draft storage under `curriculum-draft:${versionId}:${revision.id}`.
 - BFF allowlist entries for the three new routes.
 
+- ReviewEditor rewritten around saved snapshot + on-screen draft: edit count, Save, Save & check, publish gating,
+  409 conflict panel (Keep mine / Take rev N), leave dialog (save and leave / stay / discard), local draft offer.
+- PublishSheet names the revision and sends `expectedRevision`; a 409 goes back to the editor.
+- SourceReview (source summary, extraction coverage/omitted/unreadable, per-goal catalogue + skill statuses,
+  teacher constraints, inert source excerpt), PublishedDetail (read-only, lineage, pacing application status),
+  VersionView + `?versionId=` deep link.
+
 ## In progress
-- ReviewEditor: unsaved state, Save / Save & check, publish gating, conflict panel, leave guard, local draft.
+- Copy for all of the above in `teacher.curriculum.*` (en + 9 locales). Until it lands the new components
+  reference keys that do not exist yet.
 
 ## Next
-- Source anchor / catalogue / skill-match statuses, teacher constraints, source excerpt panel, extraction coverage.
-- `?versionId=` deep link, read-only published detail with lineage, pacing application status.
-- Copy in 10 locales, component tests, lint/typecheck/gates.
+- Component tests for the editor, conflict, leave, source and published flows.
+- Document rows: extraction per document in DocumentsPanel.
+- Lint, typecheck, BFF and i18n gates.
