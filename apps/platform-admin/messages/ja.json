@@ -4497,7 +4497,13 @@
       "emptyTitle": "エクスポートジョブがありません",
       "emptyBody": "利用可能なエクスポートジョブはありません。",
       "scopeSummary": "プラットフォーム全体のデータ",
-      "submitSensitive": "機密エクスポートを送信"
+      "submitSensitive": "機密エクスポートを送信",
+      "actionFailed": {
+        "download": "エクスポート {id} のダウンロードリンクを発行できませんでした: {reason}",
+        "cancel": "エクスポート {id} のキャンセルは適用されませんでした: {reason}",
+        "retry": "エクスポート {id} の再試行は受理されませんでした: {reason}"
+      },
+      "dismissError": "閉じる"
     },
     "exportWizard": {
       "title": "エクスポートジョブを作成",

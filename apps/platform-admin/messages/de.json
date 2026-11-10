@@ -4497,7 +4497,13 @@
       "emptyTitle": "Keine Exportaufträge",
       "emptyBody": "Keine Exportaufträge verfügbar.",
       "scopeSummary": "Plattformweite Daten",
-      "submitSensitive": "Sensiblen Export absenden"
+      "submitSensitive": "Sensiblen Export absenden",
+      "actionFailed": {
+        "download": "Download-Link für Export {id} konnte nicht ausgestellt werden: {reason}",
+        "cancel": "Abbruch von Export {id} wurde nicht angewendet: {reason}",
+        "retry": "Wiederholung von Export {id} wurde nicht angenommen: {reason}"
+      },
+      "dismissError": "Schließen"
     },
     "exportWizard": {
       "title": "Exportauftrag erstellen",

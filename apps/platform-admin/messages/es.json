@@ -4497,7 +4497,13 @@
       "emptyTitle": "No hay trabajos de exportación",
       "emptyBody": "No hay trabajos de exportación disponibles.",
       "scopeSummary": "Datos de toda la plataforma",
-      "submitSensitive": "Enviar exportación sensible"
+      "submitSensitive": "Enviar exportación sensible",
+      "actionFailed": {
+        "download": "No se pudo emitir el enlace de descarga de la exportación {id}: {reason}",
+        "cancel": "La cancelación de la exportación {id} no se aplicó: {reason}",
+        "retry": "El reintento de la exportación {id} no fue aceptado: {reason}"
+      },
+      "dismissError": "Descartar"
     },
     "exportWizard": {
       "title": "Crear trabajo de exportación",

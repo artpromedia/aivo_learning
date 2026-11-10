@@ -5591,7 +5591,13 @@
       "emptyTitle": "No export jobs",
       "emptyBody": "No export jobs are available.",
       "scopeSummary": "Platform-wide data",
-      "submitSensitive": "Submit sensitive export"
+      "submitSensitive": "Submit sensitive export",
+      "actionFailed": {
+        "download": "Download link for export {id} could not be issued: {reason}",
+        "cancel": "Cancel of export {id} was not applied: {reason}",
+        "retry": "Retry of export {id} was not accepted: {reason}"
+      },
+      "dismissError": "Dismiss"
     },
     "configWork": {
       "validationFailed": "Configuration validation failed.",

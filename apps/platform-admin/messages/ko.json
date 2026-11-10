@@ -4497,7 +4497,13 @@
       "emptyTitle": "내보내기 작업 없음",
       "emptyBody": "사용 가능한 내보내기 작업이 없습니다.",
       "scopeSummary": "플랫폼 전체 데이터",
-      "submitSensitive": "민감한 내보내기 제출"
+      "submitSensitive": "민감한 내보내기 제출",
+      "actionFailed": {
+        "download": "내보내기 {id}의 다운로드 링크를 발급하지 못했습니다: {reason}",
+        "cancel": "내보내기 {id} 취소가 적용되지 않았습니다: {reason}",
+        "retry": "내보내기 {id} 재시도가 수락되지 않았습니다: {reason}"
+      },
+      "dismissError": "닫기"
     },
     "exportWizard": {
       "title": "내보내기 작업 만들기",

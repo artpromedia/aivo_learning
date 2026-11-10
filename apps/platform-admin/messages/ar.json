@@ -4497,7 +4497,13 @@
       "emptyTitle": "لا توجد مهام تصدير",
       "emptyBody": "لا تتوفر مهام تصدير.",
       "scopeSummary": "بيانات على مستوى المنصة",
-      "submitSensitive": "إرسال تصدير حساس"
+      "submitSensitive": "إرسال تصدير حساس",
+      "actionFailed": {
+        "download": "تعذّر إصدار رابط تنزيل التصدير {id}: {reason}",
+        "cancel": "لم يُطبَّق إلغاء التصدير {id}: {reason}",
+        "retry": "لم تُقبل إعادة محاولة التصدير {id}: {reason}"
+      },
+      "dismissError": "إغلاق"
     },
     "exportWizard": {
       "title": "إنشاء مهمة تصدير",

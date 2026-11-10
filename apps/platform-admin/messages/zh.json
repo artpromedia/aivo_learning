@@ -4497,7 +4497,13 @@
       "emptyTitle": "没有导出任务",
       "emptyBody": "没有可用的导出任务。",
       "scopeSummary": "整个 平台的数据",
-      "submitSensitive": "提交敏感数据导出"
+      "submitSensitive": "提交敏感数据导出",
+      "actionFailed": {
+        "download": "无法为导出 {id} 签发下载链接：{reason}",
+        "cancel": "导出 {id} 的取消未生效：{reason}",
+        "retry": "导出 {id} 的重试未被接受：{reason}"
+      },
+      "dismissError": "关闭"
     },
     "exportWizard": {
       "title": "创建导出任务",

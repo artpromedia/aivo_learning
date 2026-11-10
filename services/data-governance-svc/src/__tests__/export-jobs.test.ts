@@ -102,7 +102,7 @@ const AUDIT_ROWS = [
 
 /** Table-keyed drizzle stub (internal-reports.test.ts convention). A `{ n }`
  *  projection resolves the row count so estimates go through the same path. */
-function fakeDb(opts: { countOverride?: number } = {}) {
+function fakeDb(opts: { countOverride?: number; countFails?: boolean } = {}) {
   const byTable = new Map<unknown, any[]>([
     [users, STAFF_ROWS],
     [learners, LEARNER_ROWS],
@@ -127,6 +127,9 @@ function fakeDb(opts: { countOverride?: number } = {}) {
           return q;
         },
         then(resolve: any, reject: any) {
+          if (opts.countFails && projection && "n" in projection) {
+            return Promise.reject(new Error("count source down")).then(resolve, reject);
+          }
           const rows =
             projection && "n" in projection
               ? [{ n: opts.countOverride ?? q._rows.length }]
@@ -434,6 +437,24 @@ describe("customer surface /api/governance/org/exports", () => {
     expect(job?.storageRef).toBeNull();
     const list = await app.inject({ method: "GET", url: "/api/governance/org/exports", headers: DA });
     expect((list.json() as { jobs: any[] }).jobs[0].status).toBe("awaiting-review");
+    await app.close();
+  });
+
+  it("fails closed into awaiting_review when the row estimate cannot be computed (PD-04)", async () => {
+    const app = await makeApp(fakeDb({ countFails: true }));
+    const created = await app.inject({
+      method: "POST",
+      url: "/api/governance/org/exports",
+      headers: { ...DA, "x-step-up-token": stepUp },
+      payload: { dataset: "org.learners", fields: [], filters: "", reason: "annual archive" },
+    });
+    expect(created.statusCode).toBe(201);
+    const { id } = created.json() as { id: string };
+    await new Promise((r) => setTimeout(r, 50));
+    const job = await exportJobStore.getById(id);
+    expect(job?.status).toBe("awaiting_review");
+    expect(job?.policyFlagged).toBe(true);
+    expect(job?.storageRef).toBeNull();
     await app.close();
   });
 

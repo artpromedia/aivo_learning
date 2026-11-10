@@ -1255,7 +1255,6 @@ export const readTrendsSource = (days = 30): Promise<OverviewSourceResult<UsageT
     svc: "admin",
     path: `/api/admin-svc/platform/usage-trends?days=${d}`,
     source: "admin-svc · usage-trends",
-    sourceAsOf: (w) => (typeof w?.sourceAsOf === "string" ? w.sourceAsOf : undefined),
     adapt: (w) => {
       if (w == null) return { days: d, points: [], ok: false };
       const points = A(w, "points").map((p: any) => ({
@@ -1267,7 +1266,8 @@ export const readTrendsSource = (days = 30): Promise<OverviewSourceResult<UsageT
     },
     fixture: () => getUsageTrends(d),
     isEmpty: (t) => t.points.length === 0,
-    sourceAsOf: (w) => (typeof w?.generatedAt === "string" ? w.generatedAt : undefined),
+    sourceAsOf: (w) =>
+      typeof w?.sourceAsOf === "string" ? w.sourceAsOf : typeof w?.generatedAt === "string" ? w.generatedAt : undefined,
   });
 };
 

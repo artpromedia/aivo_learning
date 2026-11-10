@@ -4497,7 +4497,13 @@
       "emptyTitle": "Aucune tâche d’export",
       "emptyBody": "Aucune tâche d’export n’est disponible.",
       "scopeSummary": "Données de toute la plateforme",
-      "submitSensitive": "Envoyer l’export sensible"
+      "submitSensitive": "Envoyer l’export sensible",
+      "actionFailed": {
+        "download": "Le lien de téléchargement de l’export {id} n’a pas pu être émis : {reason}",
+        "cancel": "L’annulation de l’export {id} n’a pas été appliquée : {reason}",
+        "retry": "La relance de l’export {id} n’a pas été acceptée : {reason}"
+      },
+      "dismissError": "Fermer"
     },
     "exportWizard": {
       "title": "Créer une tâche d’export",

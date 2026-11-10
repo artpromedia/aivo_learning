@@ -704,15 +704,16 @@ function registerSurface(
     const filters = typeof body.filters === "string" ? body.filters : "";
 
     // Over the review threshold the job is held, not generated. An estimate
-    // that cannot be computed neither blocks nor flags — generation itself
-    // decides honestly.
+    // whose source is down is NOT evidence of being under the threshold
+    // (PD-04): the job fails closed into review instead of generating. A
+    // dataset with no honest row source fails in generation as before.
     let flagged = false;
     if (policy.reviewThreshold !== null) {
       try {
         flagged =
           (await countDatasetRows(db, policy.dataset, ctx.tenantId)) > policy.reviewThreshold;
-      } catch {
-        flagged = false;
+      } catch (error) {
+        flagged = !(error instanceof GeneratorUnavailableError);
       }
     }
 

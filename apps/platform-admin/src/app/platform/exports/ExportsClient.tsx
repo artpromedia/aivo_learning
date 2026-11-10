@@ -32,6 +32,8 @@ import { useSectionSource } from "@/components/ui/SectionState";
  */
 const EXPORTS_PATH = "governance/api/governance/exports";
 
+const EXPORT_POLL_MS = 5_000;
+
 export function ExportsClient({
   role,
   canManage,
@@ -71,6 +73,9 @@ export function ExportsClient({
   const [jobs, setJobs] = useState<ExportJob[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [wizardOpen, setWizardOpen] = useState(false);
+  // A failed per-row action stays visible until dismissed (PD-05) — the list
+  // reload never silently swallows a refused or unknown outcome.
+  const [actionError, setActionError] = useState<{ action: "download" | "cancel" | "retry"; id: string; reason: string } | null>(null);
   // Resolves the wizard's onStepUp promise with the EXACT identity-issued
   // grant (round 10), or null on cancel — the wizard threads it into submit.
   const [stepUpResolve, setStepUpResolve] = useState<((token: string | null) => void) | null>(null);
@@ -98,6 +103,21 @@ export function ExportsClient({
     else setJobs(res.status === "success" ? res.data : []);
   }, []);
   useEffect(() => { void load(); }, [load]);
+  // Generating jobs advance server-side; keep their status current while the
+  // page is open, and stop once nothing is in flight.
+  const inFlight = !!jobs?.some((j) => j.status === "queued" || j.status === "generating");
+  useEffect(() => {
+    if (!inFlight) return;
+    const timer = window.setInterval(() => void load(), EXPORT_POLL_MS);
+    return () => window.clearInterval(timer);
+  }, [inFlight, load]);
+  const runAction = useCallback(async (action: "download" | "cancel" | "retry", id: string, path: string) => {
+    setActionError(null);
+    const res = await bffMutate<{ url?: string }>("POST", `${EXPORTS_PATH}/${encodeURIComponent(id)}/${path}`);
+    if (res.status === "error") setActionError({ action, id, reason: res.error });
+    void load();
+    return res;
+  }, [load]);
   useSectionSource("data-governance-svc · exports", { kind: "list", status: failed ? "failed" : jobs === null ? "loading" : "ready", freshness: failed ? "unavailable" : "live" }, load);
 
 
@@ -112,6 +132,15 @@ export function ExportsClient({
           <FileDown className="h-4 w-4" aria-hidden />
           {t("newExport")}
         </button>
+      ) : null}
+
+      {actionError ? (
+        <div role="alert" className="flex items-start gap-3 rounded-md border border-danger-confirm/30 bg-danger-wash px-3.5 py-2.5 text-xs text-danger-confirm">
+          <span className="flex-1 font-semibold">{t(`actionFailed.${actionError.action}`, { id: actionError.id, reason: actionError.reason })}</span>
+          <button type="button" onClick={() => setActionError(null)} className="font-bold underline-offset-2 hover:underline">
+            {t("dismissError")}
+          </button>
+        </div>
       ) : null}
 
       {failed ? (
@@ -149,18 +178,12 @@ export function ExportsClient({
             onDownload={async (j) => {
               // The signed link is minted per click and the click itself is
               // audited server-side and appended to the job's download list.
-              const res = await bffMutate<{ url?: string }>("POST", `${EXPORTS_PATH}/${encodeURIComponent(j.id)}/download-sign`);
+              const res = await runAction("download", j.id, "download-sign");
               if (res.status === "success" && res.data?.url) window.open(res.data.url, "_blank", "noopener");
-              void load();
+              else if (res.status === "success") setActionError({ action: "download", id: j.id, reason: "signed_url_missing" });
             }}
-            onCancel={async (j) => {
-              await bffMutate("POST", `${EXPORTS_PATH}/${encodeURIComponent(j.id)}/cancel`);
-              void load();
-            }}
-            onRetry={async (j) => {
-              await bffMutate("POST", `${EXPORTS_PATH}/${encodeURIComponent(j.id)}/retry`);
-              void load();
-            }}
+            onCancel={async (j) => { await runAction("cancel", j.id, "cancel"); }}
+            onRetry={async (j) => { await runAction("retry", j.id, "retry"); }}
             onReRequest={() => setWizardOpen(true)}
           />
         ))
