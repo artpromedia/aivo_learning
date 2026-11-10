@@ -2,9 +2,9 @@
 
 ## Delivery status
 
-Families 03, 06, 07 and 09 are fully mapped: 23 listening, 27 speech-rehearsal, 23 reading and 47 interaction rows have skill-specific worked, guided and fresh examples (120 mapped total). The remaining 108 rows are pending studios; this is not completion of all ten families. Universe references that were unresolved remain explicitly unresolved; mapping a teaching script does not invent a universe reference.
+Families 01, 03, 06, 07 and 09 are fully mapped: 3 entry-map, 23 listening, 27 speech-rehearsal, 23 reading and 47 interaction rows have skill-specific worked, guided and fresh examples (123 mapped total). The remaining 105 rows are pending studios; this is not completion of all ten families. Universe references that were unresolved remain explicitly unresolved; mapping a teaching script does not invent a universe reference.
 
-Four workspaces in the web/native studios implement captioned model beats, guided response selection, a misconception check, reteaching, a different fresh task, static all-steps mode, replay, manual navigation, reduced-motion handling and cursor resume. They acknowledge participation only. No microphone, audio asset, pronunciation scoring, external messaging, score or mastery update exists. Interactions model repairs, information gaps, context-specific address, boundaries, access requests and alternative valid replies. They are bounded authored simulations, not open-ended conversational assessment or live transactions.
+Five workspaces in the web/native studios implement captioned model beats, guided response selection, a misconception check, reteaching, a different fresh task, static all-steps mode, replay, manual navigation, reduced-motion handling and cursor resume. They acknowledge participation only. No microphone, audio asset, pronunciation scoring, external messaging, score or mastery update exists. Interactions model repairs, information gaps, context-specific address, boundaries, access requests and alternative valid replies. They are bounded authored simulations, not open-ended conversational assessment or live transactions.
 
 ### Speech rehearsal: written plans, not observed speech
 
@@ -52,6 +52,14 @@ An option can cite a transcript line or have no supporting line. `linguaEvidence
 
 The listening misconceptions are `detail_from_wrong_line`, `guess_without_evidence`, `confuses_speakers`, `detail_as_main_idea`, `reverses_sequence` and `ignores_sentence_meaning`. Each authored distractor has a named tag; the example's explanation identifies the conflicting or missing transcript detail. Coverage requires 23/23 mapped and checks that each skill changes transcripts, speakers and target answers across demo, guided and fresh.
 
+### Entry map: language roles, comparisons and practice goals
+
+`lingua-entry-specs.ts` authors nine distinct phases across all three entry objectives (grade K, 6 and 8). The learned language is Spanish; instructions are English. A fictional English home-language example is explicitly not a learner profile or proficiency inference. Early-grade cards notice Spanish on pretend welcome, paper and toy-building labels; the toy sign is not real safety guidance. Grade 6 compares adjective position and paired question/exclamation marks within the shown examples, never equating all home languages or imposing a universal adjective rule. Grade 8 plans a task, amount and practice window rather than assigning a global level.
+
+`lingua-entry-engine.ts` checks target/instruction language, the referenced Spanish environment card, example-scoped comparison and specific-practice intent. Strict source pinning validates every card, comparison, goal and semantic choice against its authored example; display facts are recomputed and checked. Named misconceptions are `home_language_is_proficiency`, `global_level_claim`, `false_equivalence` and `english_mistaken_for_spanish`. A mistaken interpretation gets the particular example explained in reteach, followed by different content.
+
+Web and native entry panels render each intact Spanish/English card with its language metadata, context, comparison and concrete practice plan. They reuse the studio keyboard/native accessible-choice controls, static all-steps view, reduced-motion behavior, telemetry and native cursor contract. No mic, speech observation, scoring, mastery or profile update is implemented. Existing translated chrome is reused; target-language content remains exclusively in package specs.
+
 ## Contract and boundary
 
 `lingua-engine.ts` precomputes display messages, evidence text and register descriptions. Strict schemas verify these fields and guided labels against the engine, check exactly one satisfying guided choice, require named distractors and check the misconception claim. The app uses local structural types and displays these values without deriving answers or importing package domain modules in production. Spanish text lives only in package specs, never locale messages. Bridges change English context only. No Spanish speech recognition or accent judgment is claimed.
@@ -78,6 +86,7 @@ Owner for every row below: **Claude backend**.
 | Stale evidence invalidation | Version content/segments and invalidate or explicitly migrate stale exposure/support/evidence when content changes; matching an old cursor key is insufficient. |
 | Server cursor | Shared durable cursor/outbox/resume APIs exist; verify actual Lingua session/step/segment binding and cross-device restore. Native now supplies the cursor props; this is not a live backend certification. |
 | Evidence | Persist unscored assistance with idempotency and retain exposure-ledger/scorer distinctions; objective-level server checks must exist before independent evidence is claimed. |
+| Entry profile and practice goals | Persist learner-chosen target/instruction/home-language preferences and task-specific goals with consent, versioning and retrieval. These fictional cards neither read nor update a real profile, infer proficiency from locale, nor certify a global level. Objective-matched server selection for all three entry skills remains unverified. |
 | Artifacts | Versioned lesson/artifact storage, access controls, provenance, invalidation and retrieval for review/resume; no live learner artifact submission is implemented in these studios. |
 
 ### Server lesson / learner-journey finding
@@ -94,7 +103,7 @@ All 228 catalogue skills are represented. Existing universe references are prese
 
 | Family | Rows | Mapped |
 | --- | ---: | ---: |
-| lingua-01 | 3 | 0 |
+| lingua-01 | 3 | 3 |
 | lingua-02 | 23 | 0 |
 | lingua-03 | 23 | 23 |
 | lingua-04 | 16 | 0 |

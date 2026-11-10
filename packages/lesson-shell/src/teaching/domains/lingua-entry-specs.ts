@@ -1,0 +1,40 @@
+import type { LinguaExample, LinguaSpec } from "./lingua-specs.js";
+import type { EntryMisconception, EntrySource, EntryMove } from "./lingua-entry-engine.js";
+
+function example(id: string, focus: EntrySource["focus"], spanish: string, english: string, context: string, comparison: string, action: string, count: number, when: string, prompt: string, answer: string, wrong: string, misconception: EntryMisconception): LinguaExample {
+  const entry: EntrySource = { id, target: "Spanish", instruction: "English", home: "English (fictional example, not your profile)", focus, cards: [{ text: spanish, language: "es", context }, { text: english, language: "en", context }], comparison, practice: { action, count, when } };
+  const good: EntryMove = { target: "Spanish", instruction: "English", card: 0, comparison: "this_example", goal: "specific_practice" };
+  const bad: EntryMove = { ...good, ...(misconception === "english_mistaken_for_spanish" ? { target: "English", card: 1 } : misconception === "false_equivalence" ? { comparison: "all_languages_identical" } : { goal: misconception === "global_level_claim" ? "global_level" : "home_language_level" }) };
+  return {
+    prompt, entry, register: "not_applicable",
+    lines: [{ speaker: "Fictional environment", text: spanish, purpose: context }],
+    options: [{ message: wrong, detail: "entry", value: "plan", evidence: 0, entryMove: bad }, { message: answer, detail: "entry", value: "plan", evidence: 0, entryMove: good }],
+    goal: { detail: "entry", value: "plan" }, misconceptions: { 0: misconception },
+    explanation: `${comparison} We learn Spanish using English instructions. ${action}: ${count} examples, ${when}. This specific practice does not establish a global level, and a home language does not measure Spanish proficiency.`,
+  };
+}
+
+export const LINGUA_ENTRY_SPECS: Readonly<Record<string, LinguaSpec>> = {
+  "actfl.nl.compare.languages": {
+    kind: "lingua_entry_map", construct: "Compare a Spanish example with a fictional English home-language example without generalizing",
+    demo: example("compare-adjective", "compare", "una casa roja", "a red house", "Labels on a fictional model house.", "In this pair, roja follows casa, while red precedes house. This is not a rule that all adjectives always follow nouns in Spanish, nor a claim about every home language.", "Compare the position of the color word on new Spanish labels", 2, "during today's practice", "Which comparison stays within the evidence of these labels?", "Here the Spanish color word follows the noun; I can compare another pair without assuming all languages work alike.", "All languages put every adjective in the same place.", "false_equivalence"),
+    guided: example("compare-question", "compare", "¿Dónde está el libro?", "Where is the book?", "Question cards in a fictional classroom.", "This Spanish question has opening ¿ and closing ?. The English example has only closing ?. Compare these examples, not an assumed rule for every home language.", "Mark both question signs in new Spanish question cards", 3, "in the next ten minutes", "How can you compare these question cards without claiming a language level?", "I can notice both Spanish question signs here and look for them in three new questions.", "Because this role uses English at home, it must already be advanced in Spanish.", "home_language_is_proficiency"),
+    fresh: example("compare-exclamation", "compare", "¡Qué bonito!", "How lovely!", "Reaction cards at a fictional art display.", "This Spanish reaction uses opening ¡ and closing !; this English example uses closing ! only. A punctuation comparison does not make the languages interchangeable.", "Find the opening and closing signs in new Spanish reactions", 2, "before the end of this practice", "What does this new pair show?", "This Spanish reaction has two exclamation signs; I can check two more reactions for that pattern.", "Spanish and my home language must have identical punctuation in every sentence.", "false_equivalence"),
+  },
+  "aivo.world-languages.8.set-proficiency-goal": {
+    kind: "lingua_entry_map", construct: "Choose an observable Spanish practice goal rather than a global proficiency label",
+    demo: example("goal-menu", "goal", "Sopa de verduras", "Vegetable soup", "A fictional café menu, not a real restaurant.", "These menu labels refer to the same fictional dish, but recognizing one label does not establish general proficiency.", "Identify the dish and one ingredient on new Spanish menu labels", 3, "over the next two practice sessions", "Which goal names a task, amount and practice window?", "Over two practice sessions I will identify the dish and one ingredient on three new Spanish menu labels.", "After one menu label I will be fluent in all Spanish situations.", "global_level_claim"),
+    guided: example("goal-directions", "goal", "La biblioteca está a la derecha.", "The library is on the right.", "A fictional school route card.", "These route cards give the same location in this example. English instructions help us practise Spanish; neither the instructions nor a home language assigns a Spanish level.", "Use new Spanish route cards to locate a destination and its direction", 4, "by the next practice session", "Choose a checkable next practice step, not a label for the learner.", "By the next practice session I will use four Spanish route cards to locate a destination and its direction.", "My interface is English, so my Spanish level is beginner without checking any task.", "home_language_is_proficiency"),
+    fresh: example("goal-schedule", "goal", "El taller empieza a las cuatro.", "The workshop starts at four.", "A fictional club timetable.", "Both examples name the start of this workshop. Finding one time does not establish a global level across reading, interaction and other tasks.", "Find the activity and start time on new Spanish timetable entries", 5, "during two short practices this week", "Which plan could you actually practise with new timetable entries?", "During two short practices this week I will find the activity and start time in five new Spanish timetable entries.", "Reading this time proves I am advanced in every Spanish skill.", "global_level_claim"),
+  },
+  "aivo.world-languages.k.spot-language-around": {
+    kind: "lingua_entry_map", construct: "Notice Spanish on fictional signs while keeping English instructions distinct",
+    demo: example("notice-door", "notice", "Hola", "Hello", "Two pretend welcome cards by a classroom door.", "Hola is Spanish on this card. Hello is English on the other card. The instructions are English; we are learning Spanish.", "Point to the Spanish welcome card", 1, "now", "Look at the two pretend cards. Which one has Spanish?", "Hola is the Spanish card. I can point to it.", "Hello is Spanish because these instructions are in English.", "english_mistaken_for_spanish"),
+    guided: example("notice-bin", "notice", "Papel", "Paper", "Two pretend labels on a paper box.", "Papel is Spanish on this label. Paper is English on the other label. Knowing a home language does not tell us how much Spanish someone knows.", "Find the Spanish paper label", 1, "on this turn", "Find Spanish on the pretend paper box.", "Papel is the Spanish label. I can find it on the box.", "Paper is the Spanish label because I know that English word.", "english_mistaken_for_spanish"),
+    fresh: example("notice-exit", "notice", "Salida", "Exit", "Two pretend signs in a toy building; not real safety directions.", "Salida is Spanish on this pretend sign. Exit is English. Finding a Spanish sign is a small practice step, not a level for a whole language.", "Spot the Spanish sign in the toy building", 1, "on the next turn", "Which pretend sign has Spanish this time?", "Salida is the Spanish sign. I can spot it.", "Exit is Spanish because the English instructions use that word.", "english_mistaken_for_spanish"),
+  },
+};
+
+export function entryExample(id: string): LinguaExample | undefined {
+  return Object.values(LINGUA_ENTRY_SPECS).flatMap(s => [s.demo, s.guided, s.fresh]).find(e => e.entry?.id === id);
+}

@@ -6,7 +6,9 @@ import { LINGUA_TOPIC_MAP, generateLinguaTeachingSegment } from "../../src/teach
 
 it("dumps every mapped script when requested", () => {
   const scripts = LINGUA_TOPIC_MAP.filter(r => r.binding === "mapped").map(row => `${row.family} ${row.skillId}\n${JSON.stringify(generateLinguaTeachingSegment(row.spec!.kind, row.spec!, { segmentId: "dump" }), null, 2)}`);
-  expect(scripts.length).toBeGreaterThan(0);
+  expect(scripts).toHaveLength(123);
+  expect(scripts.filter(s => s.startsWith("lingua-01 "))).toHaveLength(3);
+  for (const script of scripts.filter(s => s.startsWith("lingua-01 "))) expect(script).toContain('"entry"');
   if (process.env.LINGUA_DUMP === "1") {
     const directory = join(homedir(), "lingua-work");
     mkdirSync(directory, { recursive: true });

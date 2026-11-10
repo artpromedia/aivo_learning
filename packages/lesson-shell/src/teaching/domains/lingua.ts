@@ -11,6 +11,7 @@ export * from "./lingua-generator.js";
 export * from "./lingua-topic-map.js";
 export * from "./lingua-reading-engine.js";
 export * from "./lingua-speech-engine.js";
+export * from "./lingua-entry-engine.js";
 
 export const linguaTeachingDomain: TeachingDomainModule = {
   tutor: "lingua",

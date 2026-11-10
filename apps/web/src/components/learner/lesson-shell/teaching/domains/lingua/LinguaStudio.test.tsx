@@ -23,6 +23,15 @@ it.each(cases)("renders and guides $kind without scoring or sending", ({ segment
   const button = (text: string) => act(() => { const node = [...host.querySelectorAll("button")].find(b => b.textContent === text)!; expect(node, text).toBeTruthy(); node.click(); });
   expect(host.querySelector("[data-testid=lingua-scene]")).toBeTruthy();
   expect(host.textContent).toContain(spec.demo.lines[0]!.text);
+  if (spec.demo.display.entry) {
+    const entry = spec.demo.display.entry;
+    expect(host.querySelector("[data-testid=lingua-entry]")).toBeTruthy();
+    expect(host.textContent).toContain(entry.target); expect(host.textContent).toContain(entry.instruction);
+    expect(host.querySelector("[data-testid=lingua-comparison]")?.textContent).toBe(entry.comparison);
+    expect(host.querySelector("[data-testid=lingua-practice]")?.textContent).toBe(entry.practice);
+    for (const card of entry.cards) expect([...host.querySelectorAll(`[lang=${card.language}]`)].some(node => node.textContent === card.text)).toBe(true);
+    expect([...host.querySelectorAll("h4")].some(node => node.textContent === "transcript")).toBe(false);
+  }
   if (spec.demo.display.speech) {
     expect(host.querySelector("[data-testid=lingua-speech]")).toBeTruthy();
     expect(host.querySelector("[data-testid=lingua-stress]")?.textContent).toBe(spec.demo.display.speech.focus);

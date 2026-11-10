@@ -14,6 +14,15 @@ it.each(cases)("renders and guides $kind without scoring", async ({ segment, spe
   await act(async () => {});
   expect(api.getByTestId("lingua-scene")).toBeTruthy();
   expect(api.getByText(spec.demo.lines[0]!.text)).toBeTruthy();
+  if (spec.demo.display.entry) {
+    const entry = spec.demo.display.entry;
+    expect(api.getByTestId("lingua-entry")).toBeTruthy();
+    expect(api.getByText(entry.target)).toBeTruthy(); expect(api.getByText(entry.instruction)).toBeTruthy();
+    expect(api.getByTestId("lingua-comparison").props.children).toBe(entry.comparison);
+    expect(api.getByTestId("lingua-practice").props.children).toBe(entry.practice);
+    for (const card of entry.cards) expect(api.getByText(card.text).props.accessibilityLanguage).toBe(card.language);
+    expect(api.queryByText("transcript")).toBeNull();
+  }
   if (spec.demo.display.speech) {
     expect(api.getByTestId("lingua-speech")).toBeTruthy();
     expect(api.getByTestId("lingua-stress").props.children).toBe(spec.demo.display.speech.focus);
