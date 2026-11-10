@@ -2755,6 +2755,130 @@
     "pages": {
       "gradebook": {
         "statusUnknown": "ステータス不明"
+      },
+      "parentCurriculum": {
+        "effective": {
+          "thisWeek": "今週 · {range}",
+          "degradedTitle": "今週のソースを現在確認できません。",
+          "degradedBody": "下の教科カードには、わかっている内容が引き続き表示されます。変更はありません。",
+          "degradedPartial": "一部の教科を確認できなかったため、ここに表示されていない可能性があります。",
+          "retry": "もう一度確認",
+          "badge": {
+            "class": "クラスの計画 · {classroom}",
+            "classNoName": "クラスの計画",
+            "parent": "あなたの週間計画",
+            "none": "今週の計画なし",
+            "unknown": "認識できないソース"
+          },
+          "reason": {
+            "class_assignment_active": "今週はクラスの計画が使われています。",
+            "parent_plan_this_week": "今週はあなたの週間計画が使われています。",
+            "class_overrides_parent_plan": "今週はクラスの計画が優先されるため、あなたの週間計画はレッスンに使われません。計画は保存されたままです。",
+            "no_published_source": "今週、この教科には公開済みのクラスの計画も週間計画もありません。",
+            "plan_needs_correction": "あなたの週間計画は、使う前に1つ回答が必要です。",
+            "plan_in_conflict": "2つの週間計画が今週に重なっています。どちらかを選ぶまで何も変わりません。",
+            "outside_effective_window": "計画は保存されていますが、今週は対象外です。",
+            "unknown": "このソースについてはまだ説明できません。"
+          },
+          "moreObjectives": "ほか{count}件",
+          "reviewPlans": "週間計画を確認",
+          "addPlanA11y": "{subject}の今週の計画を追加",
+          "comingNext": "次の予定",
+          "comingNextLine": "{subject}：{title}は{date}に始まります。今週ではありません。",
+          "comingNextLineUntitled": "{subject}は{date}に始まります。今週ではありません。"
+        },
+        "weekly": {
+          "title": "週間計画",
+          "show": "表示",
+          "hide": "非表示",
+          "rowMeta": "{count, plural, =0 {現在の計画はありません} other {現在の計画 #件}}",
+          "rowAttention": "{count, plural, other {#件の計画に対応が必要です}}",
+          "loading": "週間計画を読み込んでいます…",
+          "empty": "今週以降を対象とする週間計画はありません。",
+          "readOnlyNote": "これらの計画は表示できますが、変更はできません。",
+          "status": {
+            "inUse": "使用中",
+            "waiting": "待機中",
+            "processing": "読み取り中",
+            "needs_correction": "回答が1つ必要",
+            "conflict": "選択が必要",
+            "ready": "準備完了",
+            "active": "今週が対象",
+            "scheduled": "予定済み",
+            "unknown": "認識できない状態"
+          },
+          "weekUnknown": "週が未設定",
+          "firstGoal": "最初の目標：{text}",
+          "noGoals": "まだ目標を読み取れていません",
+          "facts": {
+            "unreadable": "ファイルは保存されていますが、まだ読み取れません。",
+            "week": "週がまだ設定されていません。",
+            "needsAnswer": "この計画は回答を1つ待っています。",
+            "conflict": "別の計画が同じ週に重なっています。誰かが選ぶまで、すでに使用中の計画がそのまま使われます。",
+            "processing": "この計画はまだ読み取り中です。"
+          },
+          "unreadable": {
+            "bodyNamed": "「{file}」は保存されていますが、テキストに変換できませんでした。ファイル名を内容として使うことはしていません。",
+            "bodyUnnamed": "ファイルは保存されていますが、テキストに変換できませんでした。ファイル名を内容として使うことはしていません。",
+            "typeGoals": "代わりに目標を入力",
+            "takePhoto": "もっと鮮明な写真を撮る",
+            "retry": "もう一度読み取る",
+            "remove": "ファイルを削除"
+          },
+          "photo": {
+            "denied": "カメラへのアクセスがオフになっています。設定でカメラを許可するか、目標を入力してください。",
+            "failed": "写真を追加できませんでした。変更はありません。もう一度お試しください。",
+            "sent": "写真を追加しました。読み取っています。"
+          },
+          "retrySent": "ファイルをもう一度読み取っています。",
+          "composer": {
+            "title": "{subject}の目標を入力",
+            "goalsLabel": "今週の目標（1行に1つ）",
+            "weekLabel": "この計画の対象週",
+            "weekHint": "その週のいずれかの日を YYYY-MM-DD の形式で入力",
+            "weekPlaceholder": "YYYY-MM-DD",
+            "save": "目標を保存",
+            "photo": "代わりに計画の写真を撮る",
+            "needGoals": "目標を1つ以上追加してください。",
+            "badDate": "実在する日付を YYYY-MM-DD の形式で入力してください。"
+          },
+          "missingWeek": {
+            "title": "この計画はどの週のものですか？",
+            "body": "目標は読み取れました。週だけが不足しています。",
+            "use": "この計画を使う",
+            "remove": "計画を削除"
+          },
+          "needsGoals": {
+            "title": "この計画にはまだ目標がありません",
+            "body": "計画を使えるように、今週の目標を入力してください。"
+          },
+          "needsOther": {
+            "title": "この計画には、ここでは表示できない修正が必要です",
+            "body": "ウェブ版の Aivo で仕上げるか、計画を削除してください。"
+          },
+          "processing": {
+            "stageReading": "ファイルを読み取っています…",
+            "stagePreparing": "計画を準備しています…",
+            "safe": "この画面を離れても大丈夫です。計画は自動的に完了します。",
+            "check": "今すぐ確認"
+          },
+          "conflict": {
+            "title": "{subject}の計画が2つ、{range}に重なっています",
+            "titleNoRange": "{subject}の計画が2つ、同じ週に重なっています",
+            "keeps": "あなたが選ぶまで、{name}はすでに使用中の計画を続けます。",
+            "useNew": "新しい計画を使う",
+            "keepCurrent": "現在の計画を続ける",
+            "added": "{date}に追加",
+            "changed": "最終変更：{date}",
+            "otherMissing": "もう一方の計画を現在読み込めないため、まだ選択できません。"
+          },
+          "removeConfirm": "もう一度タップして削除",
+          "saved": "保存しました。",
+          "removed": "削除しました。",
+          "resolved": "選択を保存しました。",
+          "failed": "保存できませんでした。変更はありません。もう一度お試しください。",
+          "stale": "この計画は開いた後に変更されました。最新の内容を表示しています。確認してもう一度お試しください。"
+        }
       }
     }
   },

@@ -2755,6 +2755,130 @@
     "pages": {
       "gradebook": {
         "statusUnknown": "Status unavailable"
+      },
+      "parentCurriculum": {
+        "effective": {
+          "thisWeek": "This week · {range}",
+          "degradedTitle": "We can't check this week's sources right now.",
+          "degradedBody": "The subject cards below still show what we know. Nothing has changed.",
+          "degradedPartial": "Some subjects couldn't be checked, so they may be missing here.",
+          "retry": "Check again",
+          "badge": {
+            "class": "Class plan · {classroom}",
+            "classNoName": "Class plan",
+            "parent": "Your weekly plan",
+            "none": "No plan this week",
+            "unknown": "Source not recognised"
+          },
+          "reason": {
+            "class_assignment_active": "The class plan is in use this week.",
+            "parent_plan_this_week": "Your weekly plan is in use this week.",
+            "class_overrides_parent_plan": "The class plan leads this week, so your weekly plan is not used for lessons. It is still saved.",
+            "no_published_source": "No class plan or weekly plan is published for this subject this week.",
+            "plan_needs_correction": "Your weekly plan needs one answer before it can be used.",
+            "plan_in_conflict": "Two weekly plans cover this week. Nothing changes until you choose one.",
+            "outside_effective_window": "A plan is saved, but it doesn't cover this week.",
+            "unknown": "We can't explain this source yet."
+          },
+          "moreObjectives": "+{count} more",
+          "reviewPlans": "Review weekly plans",
+          "addPlanA11y": "Add this week's plan for {subject}",
+          "comingNext": "Coming next",
+          "comingNextLine": "{subject}: {title} starts {date}. Not this week.",
+          "comingNextLineUntitled": "{subject} starts {date}. Not this week."
+        },
+        "weekly": {
+          "title": "Weekly plans",
+          "show": "Show",
+          "hide": "Hide",
+          "rowMeta": "{count, plural, =0 {No current plans} one {# current plan} other {# current plans}}",
+          "rowAttention": "{count, plural, one {# plan needs you} other {# plans need you}}",
+          "loading": "Loading weekly plans…",
+          "empty": "No weekly plan covers this week or a later one.",
+          "readOnlyNote": "You can see these plans, but you can't change them.",
+          "status": {
+            "inUse": "In use",
+            "waiting": "Waiting",
+            "processing": "Reading",
+            "needs_correction": "Needs one answer",
+            "conflict": "Needs your choice",
+            "ready": "Ready",
+            "active": "Covers this week",
+            "scheduled": "Scheduled",
+            "unknown": "Status not recognised"
+          },
+          "weekUnknown": "Week not set",
+          "firstGoal": "First goal: {text}",
+          "noGoals": "No goals read yet",
+          "facts": {
+            "unreadable": "The file is saved but can't be read yet.",
+            "week": "The week is not set yet.",
+            "needsAnswer": "This plan is waiting for one answer.",
+            "conflict": "Another plan covers the same week. The plan already in use stays until someone chooses.",
+            "processing": "This plan is still being read."
+          },
+          "unreadable": {
+            "bodyNamed": "“{file}” is saved, but we couldn't turn it into text. We did not use the file name as content.",
+            "bodyUnnamed": "The file is saved, but we couldn't turn it into text. We did not use the file name as content.",
+            "typeGoals": "Type the goals instead",
+            "takePhoto": "Take a clearer photo",
+            "retry": "Try reading again",
+            "remove": "Remove file"
+          },
+          "photo": {
+            "denied": "Camera access is off. Allow the camera in Settings, or type the goals instead.",
+            "failed": "The photo couldn't be added. Nothing changed. Try again.",
+            "sent": "Photo added. We're reading it now."
+          },
+          "retrySent": "We're reading the file again.",
+          "composer": {
+            "title": "Type the goals for {subject}",
+            "goalsLabel": "This week's goals (one per line)",
+            "weekLabel": "Week this plan covers",
+            "weekHint": "Any day in that week, written as YYYY-MM-DD",
+            "weekPlaceholder": "YYYY-MM-DD",
+            "save": "Save goals",
+            "photo": "Take a photo of the plan instead",
+            "needGoals": "Add at least one goal.",
+            "badDate": "Enter a real date as YYYY-MM-DD."
+          },
+          "missingWeek": {
+            "title": "Which week is this plan for?",
+            "body": "The goals were read. Only the week is missing.",
+            "use": "Use this plan",
+            "remove": "Remove plan"
+          },
+          "needsGoals": {
+            "title": "This plan has no goals yet",
+            "body": "Type this week's goals so the plan can be used."
+          },
+          "needsOther": {
+            "title": "This plan needs a fix we can't show here",
+            "body": "Open Aivo on the web to finish it, or remove the plan."
+          },
+          "processing": {
+            "stageReading": "Reading the file…",
+            "stagePreparing": "Preparing the plan…",
+            "safe": "You can leave this screen. The plan finishes on its own.",
+            "check": "Check now"
+          },
+          "conflict": {
+            "title": "Two {subject} plans cover {range}",
+            "titleNoRange": "Two {subject} plans cover the same week",
+            "keeps": "{name} keeps the plan already in use until you choose.",
+            "useNew": "Use the new plan",
+            "keepCurrent": "Keep the current plan",
+            "added": "Added {date}",
+            "changed": "Last changed {date}",
+            "otherMissing": "We can't load the other plan right now, so there is nothing to choose between yet."
+          },
+          "removeConfirm": "Tap again to remove",
+          "saved": "Saved.",
+          "removed": "Removed.",
+          "resolved": "Your choice is saved.",
+          "failed": "That didn't save. Nothing changed. Try again.",
+          "stale": "This plan changed since you opened it. Here is the latest. Check it and try again."
+        }
       }
     }
   },

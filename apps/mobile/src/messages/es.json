@@ -2755,6 +2755,130 @@
     "pages": {
       "gradebook": {
         "statusUnknown": "Estado no disponible"
+      },
+      "parentCurriculum": {
+        "effective": {
+          "thisWeek": "Esta semana · {range}",
+          "degradedTitle": "Ahora mismo no podemos comprobar las fuentes de esta semana.",
+          "degradedBody": "Las tarjetas de materias de abajo siguen mostrando lo que sabemos. No ha cambiado nada.",
+          "degradedPartial": "No se pudieron comprobar algunas materias, así que pueden faltar aquí.",
+          "retry": "Comprobar de nuevo",
+          "badge": {
+            "class": "Plan de clase · {classroom}",
+            "classNoName": "Plan de clase",
+            "parent": "Tu plan semanal",
+            "none": "Sin plan esta semana",
+            "unknown": "Fuente no reconocida"
+          },
+          "reason": {
+            "class_assignment_active": "El plan de clase está en uso esta semana.",
+            "parent_plan_this_week": "Tu plan semanal está en uso esta semana.",
+            "class_overrides_parent_plan": "El plan de clase va primero esta semana, así que tu plan semanal no se usa en las lecciones. Sigue guardado.",
+            "no_published_source": "No hay ningún plan de clase ni plan semanal publicado para esta materia esta semana.",
+            "plan_needs_correction": "Tu plan semanal necesita una respuesta antes de poder usarse.",
+            "plan_in_conflict": "Dos planes semanales cubren esta semana. Nada cambia hasta que elijas uno.",
+            "outside_effective_window": "Hay un plan guardado, pero no cubre esta semana.",
+            "unknown": "Todavía no podemos explicar esta fuente."
+          },
+          "moreObjectives": "+{count} más",
+          "reviewPlans": "Revisar planes semanales",
+          "addPlanA11y": "Añadir el plan de esta semana para {subject}",
+          "comingNext": "Próximamente",
+          "comingNextLine": "{subject}: {title} empieza el {date}. No es esta semana.",
+          "comingNextLineUntitled": "{subject} empieza el {date}. No es esta semana."
+        },
+        "weekly": {
+          "title": "Planes semanales",
+          "show": "Mostrar",
+          "hide": "Ocultar",
+          "rowMeta": "{count, plural, =0 {Ningún plan vigente} one {# plan vigente} other {# planes vigentes}}",
+          "rowAttention": "{count, plural, one {# plan te necesita} other {# planes te necesitan}}",
+          "loading": "Cargando planes semanales…",
+          "empty": "Ningún plan semanal cubre esta semana ni una posterior.",
+          "readOnlyNote": "Puedes ver estos planes, pero no cambiarlos.",
+          "status": {
+            "inUse": "En uso",
+            "waiting": "En espera",
+            "processing": "Leyendo",
+            "needs_correction": "Necesita una respuesta",
+            "conflict": "Necesita tu elección",
+            "ready": "Listo",
+            "active": "Cubre esta semana",
+            "scheduled": "Programado",
+            "unknown": "Estado no reconocido"
+          },
+          "weekUnknown": "Semana sin definir",
+          "firstGoal": "Primer objetivo: {text}",
+          "noGoals": "Aún no se ha leído ningún objetivo",
+          "facts": {
+            "unreadable": "El archivo está guardado, pero aún no se puede leer.",
+            "week": "La semana aún no está definida.",
+            "needsAnswer": "Este plan espera una respuesta.",
+            "conflict": "Otro plan cubre la misma semana. El plan que ya está en uso se mantiene hasta que alguien elija.",
+            "processing": "Este plan aún se está leyendo."
+          },
+          "unreadable": {
+            "bodyNamed": "«{file}» está guardado, pero no pudimos convertirlo en texto. No usamos el nombre del archivo como contenido.",
+            "bodyUnnamed": "El archivo está guardado, pero no pudimos convertirlo en texto. No usamos el nombre del archivo como contenido.",
+            "typeGoals": "Escribir los objetivos",
+            "takePhoto": "Hacer una foto más nítida",
+            "retry": "Intentar leer de nuevo",
+            "remove": "Quitar archivo"
+          },
+          "photo": {
+            "denied": "El acceso a la cámara está desactivado. Permite la cámara en Ajustes o escribe los objetivos.",
+            "failed": "No se pudo añadir la foto. No ha cambiado nada. Inténtalo de nuevo.",
+            "sent": "Foto añadida. La estamos leyendo."
+          },
+          "retrySent": "Estamos leyendo el archivo de nuevo.",
+          "composer": {
+            "title": "Escribe los objetivos de {subject}",
+            "goalsLabel": "Objetivos de esta semana (uno por línea)",
+            "weekLabel": "Semana que cubre este plan",
+            "weekHint": "Cualquier día de esa semana, con el formato AAAA-MM-DD",
+            "weekPlaceholder": "AAAA-MM-DD",
+            "save": "Guardar objetivos",
+            "photo": "Hacer una foto del plan",
+            "needGoals": "Añade al menos un objetivo.",
+            "badDate": "Escribe una fecha real con el formato AAAA-MM-DD."
+          },
+          "missingWeek": {
+            "title": "¿Para qué semana es este plan?",
+            "body": "Los objetivos se leyeron. Solo falta la semana.",
+            "use": "Usar este plan",
+            "remove": "Quitar plan"
+          },
+          "needsGoals": {
+            "title": "Este plan aún no tiene objetivos",
+            "body": "Escribe los objetivos de esta semana para que el plan pueda usarse."
+          },
+          "needsOther": {
+            "title": "Este plan necesita un arreglo que no podemos mostrar aquí",
+            "body": "Abre Aivo en la web para terminarlo o quita el plan."
+          },
+          "processing": {
+            "stageReading": "Leyendo el archivo…",
+            "stagePreparing": "Preparando el plan…",
+            "safe": "Puedes salir de esta pantalla. El plan termina solo.",
+            "check": "Comprobar ahora"
+          },
+          "conflict": {
+            "title": "Dos planes de {subject} cubren {range}",
+            "titleNoRange": "Dos planes de {subject} cubren la misma semana",
+            "keeps": "{name} sigue con el plan que ya está en uso hasta que elijas.",
+            "useNew": "Usar el plan nuevo",
+            "keepCurrent": "Mantener el plan actual",
+            "added": "Añadido el {date}",
+            "changed": "Último cambio: {date}",
+            "otherMissing": "Ahora no podemos cargar el otro plan, así que todavía no hay nada entre lo que elegir."
+          },
+          "removeConfirm": "Toca otra vez para quitar",
+          "saved": "Guardado.",
+          "removed": "Quitado.",
+          "resolved": "Tu elección está guardada.",
+          "failed": "No se guardó. No ha cambiado nada. Inténtalo de nuevo.",
+          "stale": "Este plan cambió desde que lo abriste. Esta es la versión más reciente. Revísala e inténtalo de nuevo."
+        }
       }
     }
   },

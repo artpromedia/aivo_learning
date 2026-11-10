@@ -8,6 +8,8 @@ import { useData } from "@mobile/useData";
 import { HolidayPlanCard } from "@mobile/components/HolidayPlanCard";
 import { HolidayAssistantSection } from "@mobile/components/HolidayAssistantSection";
 import { useTranslations } from "@mobile/i18n";
+import { CurriculumEffectiveSources } from "@mobile/components/CurriculumEffectiveSources";
+import { CurriculumWeeklyPlans } from "@mobile/components/CurriculumWeeklyPlans";
 // The SAME display boundary the web Curriculum hub uses — one set of typed
 // code→message mappings, so the two surfaces cannot drift into disagreeing
 // about what a backend status means.
@@ -116,6 +118,12 @@ export function CurriculumTab({ learnerId, name }: { learnerId: string; name: st
   /** Two-tap cancel confirmation (mobile pattern — mirrors web's ConfirmDialog). */
   const [cancelTarget, setCancelTarget] = React.useState<string | null>(null);
   const [composerSubject, setComposerSubject] = React.useState<string | null>(null);
+  // 5d/5e: the weekly-plan section opens itself only when a plan is waiting
+  // on the adult (null = no explicit choice yet); a write there re-reads
+  // the "this week" cards so they show the server's resolved view again.
+  const [weeklyOpen, setWeeklyOpen] = React.useState<boolean | null>(null);
+  const [weeklyAddSubject, setWeeklyAddSubject] = React.useState<string | null>(null);
+  const reloadEffectiveSources = React.useRef<(() => void) | null>(null);
 
   const subjectLabel = (subject: string) => {
     const key = SUBJECT_LABEL_KEY[subject];
@@ -179,6 +187,35 @@ export function CurriculumTab({ learnerId, name }: { learnerId: string; name: st
             ? ((aff.externalSchool as Record<string, unknown>).name as string)
             : null);
 
+        const effectiveSources = (
+          <CurriculumEffectiveSources
+            learnerId={learnerId}
+            name={name}
+            hubReadOnly={readOnly}
+            subjectLabel={subjectLabel}
+            reloadRef={reloadEffectiveSources}
+            onAddPlan={(subject) => {
+              setWeeklyAddSubject(subject);
+              setWeeklyOpen(true);
+            }}
+            onReviewPlans={() => setWeeklyOpen(true)}
+          />
+        );
+        const weeklyPlans = (
+          <CurriculumWeeklyPlans
+            learnerId={learnerId}
+            name={name}
+            hubReadOnly={readOnly}
+            subjects={data!.subjects.map((row) => row.subject)}
+            subjectLabel={subjectLabel}
+            open={weeklyOpen}
+            onOpenChange={setWeeklyOpen}
+            addSubject={weeklyAddSubject}
+            onAddSubjectChange={setWeeklyAddSubject}
+            onChanged={() => reloadEffectiveSources.current?.()}
+          />
+        );
+
         if (showEmpty) {
           return (
             <View style={{ gap: 14 }}>
@@ -187,6 +224,11 @@ export function CurriculumTab({ learnerId, name }: { learnerId: string; name: st
                   honestly instead of a dead CTA. */}
               <Text style={s.hint}>{tm("curriculumConnectHint")}</Text>
               {readOnly ? <Text style={s.hint}>{t("readOnly", { name })}</Text> : null}
+              {/* 5d/5e: a family with no school connection is exactly who
+                  teaches from a weekly plan — the server-resolved view and
+                  the plans still render here. */}
+              {effectiveSources}
+              {weeklyPlans}
             </View>
           );
         }
@@ -252,6 +294,9 @@ export function CurriculumTab({ learnerId, name }: { learnerId: string; name: st
             </Card>
 
             {/* ---- per-subject truth rows ---- */}
+            {/* ---- 5d: this week per subject (server-resolved effective sources) ---- */}
+            {effectiveSources}
+
             {data!.subjects.map((row) => (
               <SubjectCard
                 key={row.subject}
@@ -269,6 +314,9 @@ export function CurriculumTab({ learnerId, name }: { learnerId: string; name: st
                 onCompose={() => setComposerSubject(row.subject)}
               />
             ))}
+
+            {/* ---- 5e: weekly plans (recovery, conflict, read-only facts) ---- */}
+            {weeklyPlans}
 
             {/* Open requests that no longer map to a hub subject row — still
                 surfaced so nothing silently disappears (web parity). */}
