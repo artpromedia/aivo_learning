@@ -3,7 +3,7 @@ import { useTranslations } from "next-intl";
 import type { ForgeModel, ForgeShape, ForgeState } from "@aivo/lesson-shell/client";
 
 export type ForgeDisplayModel = ForgeModel;
-const STROKE: Record<NonNullable<ForgeShape["tone"]>, string> = { ink: "currentColor", muted: "#94a3b8", accent: "#2563eb", good: "#15803d", bad: "#b91c1c" };
+const STROKE: Record<NonNullable<ForgeShape["tone"]>, string> = { ink: "currentColor", muted: "var(--teaching-scene-slate-400)", accent: "var(--teaching-scene-blue-600)", good: "var(--teaching-scene-green-700)", bad: "var(--teaching-scene-red-700)" };
 function Shape({ s }: { s: ForgeShape }) {
   const c = STROKE[s.tone ?? "ink"];
   switch (s.t) {

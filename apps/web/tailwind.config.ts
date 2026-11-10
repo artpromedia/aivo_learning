@@ -225,6 +225,15 @@ const config: Config = {
           "status-expired-bg": "var(--journey-status-expired-bg)",
           "status-expired-border": "var(--journey-status-expired-border)",
         },
+        // Teaching Studio response banners and text marks (tokens.json root.teaching-feedback)
+        teaching: {
+          "right-bg": "var(--teaching-feedback-right-bg)",
+          "right-fg": "var(--teaching-feedback-right-fg)",
+          "hint-bg": "var(--teaching-feedback-hint-bg)",
+          "hint-fg": "var(--teaching-feedback-hint-fg)",
+          "info-bg": "var(--teaching-feedback-info-bg)",
+          "mark-bg": "var(--teaching-feedback-mark-bg)",
+        },
         // tutor palette (14)
         tutor: {
           nova: "var(--tutor-nova)",

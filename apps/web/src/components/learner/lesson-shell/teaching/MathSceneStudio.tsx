@@ -73,10 +73,10 @@ export function MathSceneStudio({ segment, tutor, largeText, reducedMotion: redu
     return () => window.clearTimeout(id);
   }, [playing, inPlayer, last, reducedMotion, cursor.beat]);
 
-  const button = cn("inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border-2 bg-white px-4 font-heading text-sm font-bold", FOCUS_RING);
+  const button = cn("inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border-2 bg-card px-4 font-heading text-sm font-bold", FOCUS_RING);
   const buttonStyle = { borderColor: tutor.border, color: tutor.color };
   const body = cn("font-rounded font-semibold leading-relaxed text-ink", largeText ? "text-lg" : "text-base");
-  const header = <span className="rounded-pill px-3 py-1 text-xs font-extrabold text-white" style={{ background: tutor.color }} data-testid="teaching-mode">{t(cursor.stage === "model" ? "tutorShowing" : "together", { tutor: tutor.name })}</span>;
+  const header = <span className="rounded-pill px-3 py-1 text-xs font-extrabold text-action-fg" style={{ background: tutor.color }} data-testid="teaching-mode">{t(cursor.stage === "model" ? "tutorShowing" : "together", { tutor: tutor.name })}</span>;
   const allBeats = [...model.beats, ...(model.misconception?.reteach ?? [])];
 
   if (showAll) return (
@@ -95,7 +95,7 @@ export function MathSceneStudio({ segment, tutor, largeText, reducedMotion: redu
     <section className="space-y-4" data-testid="teaching-studio" data-stage={cursor.stage} data-beat={beat.id}>
       {header}
       <MathSceneView kind={model.kind} state={beat.state} reducedMotion={reducedMotion} largeText={largeText} />
-      <div className="rounded-lg border-l-4 bg-white px-4 py-3" style={{ borderColor: tutor.color }}>
+      <div className="rounded-lg border-l-4 bg-card px-4 py-3" style={{ borderColor: tutor.color }}>
         <p className={body} aria-live="polite" data-testid="teaching-caption">{beat.caption}</p>
         {beat.why && <p className="mt-1.5 text-sm font-bold text-muted">{t("why", { text: beat.why })}</p>}
       </div>
@@ -108,8 +108,8 @@ export function MathSceneStudio({ segment, tutor, largeText, reducedMotion: redu
         <button type="button" className={button} style={buttonStyle} data-testid="teaching-show-all" onClick={() => setShowAll(true)}>{t("allSteps")}</button>
       </div>
       <div className="flex flex-wrap gap-2">
-        {last ? <button type="button" className={cn("min-h-[52px] rounded-lg px-7 font-heading text-base font-bold text-white", FOCUS_RING)} style={PRIMARY_CTA_STYLE} onClick={() => setStage(cursor.stage === "model" ? "guided" : "fresh")} data-testid="teaching-your-turn">{cursor.stage === "model" ? t("yourTurn") : t("tryNewOne")}</button> :
-          <button type="button" className={cn("min-h-[52px] rounded-lg px-7 font-heading text-base font-bold text-white", FOCUS_RING)} style={PRIMARY_CTA_STYLE} onClick={() => setCursor((c) => ({ ...c, beat: c.beat + 1 }))} data-testid="teaching-next">{t("next")}</button>}
+        {last ? <button type="button" className={cn("min-h-[52px] rounded-lg px-7 font-heading text-base font-bold text-action-fg", FOCUS_RING)} style={PRIMARY_CTA_STYLE} onClick={() => setStage(cursor.stage === "model" ? "guided" : "fresh")} data-testid="teaching-your-turn">{cursor.stage === "model" ? t("yourTurn") : t("tryNewOne")}</button> :
+          <button type="button" className={cn("min-h-[52px] rounded-lg px-7 font-heading text-base font-bold text-action-fg", FOCUS_RING)} style={PRIMARY_CTA_STYLE} onClick={() => setCursor((c) => ({ ...c, beat: c.beat + 1 }))} data-testid="teaching-next">{t("next")}</button>}
         {cursor.stage === "model" && !last && <button type="button" className={button} style={buttonStyle} onClick={() => { telemetry.skipped({ segmentId: segment.segmentId, stage: "model" }); setStage("guided"); }}>{t("skipToTurn")}</button>}
       </div>
     </section>
@@ -131,10 +131,10 @@ export function MathSceneStudio({ segment, tutor, largeText, reducedMotion: redu
           <span>{item.label}</span>
         </button>)}
       </div>
-      {choice !== null && <p role="status" className="rounded-lg bg-emerald-50 px-4 py-3 font-bold text-emerald-900" data-testid="teaching-guided-right">{task.right} {t("practiceNote")}</p>}
-      {choice === null && fails > 0 && task.hints[fails - 1] && <p role="status" className="rounded-lg bg-amber-50 px-4 py-3 font-bold text-amber-900" data-testid="teaching-hint">{task.hints[fails - 1]}</p>}
+      {choice !== null && <p role="status" className="rounded-lg bg-teaching-right-bg px-4 py-3 font-bold text-teaching-right-fg" data-testid="teaching-guided-right">{task.right} {t("practiceNote")}</p>}
+      {choice === null && fails > 0 && task.hints[fails - 1] && <p role="status" className="rounded-lg bg-teaching-hint-bg px-4 py-3 font-bold text-teaching-hint-fg" data-testid="teaching-hint">{task.hints[fails - 1]}</p>}
       <div className="flex flex-wrap gap-2">
-        <button type="button" className={cn("min-h-[52px] rounded-lg px-7 font-heading text-base font-bold text-white", FOCUS_RING)} style={PRIMARY_CTA_STYLE} disabled={choice === null} data-testid="teaching-guided-next" onClick={() => setStage(cursor.stage === "guided" && model.misconception ? "misconception" : "done")}>{t("next")}</button>
+        <button type="button" className={cn("min-h-[52px] rounded-lg px-7 font-heading text-base font-bold text-action-fg", FOCUS_RING)} style={PRIMARY_CTA_STYLE} disabled={choice === null} data-testid="teaching-guided-next" onClick={() => setStage(cursor.stage === "guided" && model.misconception ? "misconception" : "done")}>{t("next")}</button>
         <button type="button" className={button} style={buttonStyle} onClick={() => setStage("done")}>{t("skipTogether")}</button>
       </div>
     </section>;
@@ -150,8 +150,8 @@ export function MathSceneStudio({ segment, tutor, largeText, reducedMotion: redu
         <button type="button" className={button} style={buttonStyle} onClick={() => { telemetry.misconceptionAnswered({ segmentId: segment.segmentId, claimId: m.id, correct: m.claimHolds }); setClaim("yes"); }} data-testid="teaching-claim-yes">{t("yesItIs")}</button>
         <button type="button" className={button} style={buttonStyle} onClick={() => { telemetry.misconceptionAnswered({ segmentId: segment.segmentId, claimId: m.id, correct: !m.claimHolds }); setClaim("no"); }} data-testid="teaching-claim-no">{t("noItIsNot")}</button>
       </div>
-      {claim && <p role="status" className={cn("rounded-lg px-4 py-3 font-bold", correct ? "bg-emerald-50 text-emerald-900" : "bg-amber-50 text-amber-900")} data-testid="teaching-misconception-feedback">{claim === "yes" ? m.feedbackYes : m.feedbackNo}</p>}
-      <button type="button" className={cn("min-h-[52px] rounded-lg px-7 font-heading text-base font-bold text-white", FOCUS_RING)} style={PRIMARY_CTA_STYLE} disabled={!claim} onClick={() => setStage("reteach")} data-testid="teaching-reteach">{t("showWhy")}</button>
+      {claim && <p role="status" className={cn("rounded-lg px-4 py-3 font-bold", correct ? "bg-teaching-right-bg text-teaching-right-fg" : "bg-teaching-hint-bg text-teaching-hint-fg")} data-testid="teaching-misconception-feedback">{claim === "yes" ? m.feedbackYes : m.feedbackNo}</p>}
+      <button type="button" className={cn("min-h-[52px] rounded-lg px-7 font-heading text-base font-bold text-action-fg", FOCUS_RING)} style={PRIMARY_CTA_STYLE} disabled={!claim} onClick={() => setStage("reteach")} data-testid="teaching-reteach">{t("showWhy")}</button>
     </section>;
   }
 
@@ -163,7 +163,7 @@ export function MathSceneStudio({ segment, tutor, largeText, reducedMotion: redu
   return <section className="space-y-4" data-testid="teaching-studio" data-stage="done">
     {header}<p className={body}>{t("doneNote")}</p>
     <div className="flex flex-wrap gap-2">
-      <button type="button" disabled={awaitingNext} onClick={finish} className={cn("min-h-[52px] rounded-lg px-7 font-heading text-base font-bold text-white shadow-purple disabled:opacity-60", FOCUS_RING)} style={PRIMARY_CTA_STYLE} data-testid="teaching-done">{t("readyToPractice")}</button>
+      <button type="button" disabled={awaitingNext} onClick={finish} className={cn("min-h-[52px] rounded-lg px-7 font-heading text-base font-bold text-action-fg shadow-purple disabled:opacity-60", FOCUS_RING)} style={PRIMARY_CTA_STYLE} data-testid="teaching-done">{t("readyToPractice")}</button>
       <button type="button" className={button} style={buttonStyle} onClick={() => { doneCalled.current = false; setStage("model"); }}><RotateCcw className="size-4" aria-hidden />{t("watchAgain")}</button>
     </div>
   </section>;

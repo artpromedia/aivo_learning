@@ -36,13 +36,13 @@ export interface CompassDisplayModel {
   apply: { prompt: string; options: { id: string; label: string; state: CompassState }[]; reflectionStems: string[] };
   themes?: { variant: string; label: string; nouns: Record<string, string> }[];
 }
-const card = "min-w-0 space-y-2 rounded-xl border border-slate-300 bg-white p-3";
+const card = "min-w-0 space-y-2 rounded-xl border border-default bg-card p-3";
 export function CompassStateView({ state, focus, task = false, text = s => s }: { state: CompassState; focus: string; task?: boolean; text?: (s: string) => string }) {
   const t = useTranslations("learner.lesson.teaching.domains.compass");
   const list = (items: string[]) => <ul className="space-y-1">{items.map((item, i) => <li key={i}>{text(item)}</li>)}</ul>;
   const minutes = (n: number) => t("minutes", { n });
   const fact = (label: string, value: React.ReactNode) => <div><span className="font-semibold">{label}: </span>{value}</div>;
-  return <figure className="min-w-0 space-y-3 rounded-2xl border-2 border-slate-400 bg-slate-50 p-3 text-slate-950 [overflow-wrap:anywhere]" data-testid="compass-workspace" data-mode={task ? "question" : "worked"}>
+  return <figure className="min-w-0 space-y-3 rounded-2xl border-2 border-default bg-surface p-3 text-ink [overflow-wrap:anywhere]" data-testid="compass-workspace" data-mode={task ? "question" : "worked"}>
     <figcaption className="text-lg font-bold">{text(state.title)}</figcaption>
     {"steps" in state ? <ol className="space-y-2" data-testid="compass-routine">
       {(task ? state.steps.map(step => step.label) : state.derived.validOrder).map(label => {

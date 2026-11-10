@@ -86,5 +86,5 @@ export function HarmonySceneView({ kind, state, reveal = false }: { kind: Kind; 
       break;
     }
   }
-  return <section data-testid="harmony-scene" data-kind={kind} aria-label={t("workspace")} className="min-w-0 space-y-3 rounded-xl border border-slate-300 bg-slate-50 p-3 [overflow-wrap:anywhere]"><p>{state.scene}</p>{content}</section>;
+  return <section data-testid="harmony-scene" data-kind={kind} aria-label={t("workspace")} className="min-w-0 space-y-3 rounded-xl border border-default bg-surface p-3 [overflow-wrap:anywhere]"><p>{state.scene}</p>{content}</section>;
 }

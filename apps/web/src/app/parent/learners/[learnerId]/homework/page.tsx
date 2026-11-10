@@ -127,7 +127,7 @@ export default function HomeworkTab() {
                 <h2 className="text-xs font-extrabold uppercase tracking-wide text-muted-strong">
                   Uploaded Homework & Guided Worksheets
                 </h2>
-                <span className="rounded-chip border border-subtle bg-surface px-2.5 py-0.5 text-[11px] font-semibold text-muted-strong">
+                <span className="rounded-chip border border-subtle bg-surface px-2.5 py-0.5 text-xs font-semibold text-muted-strong">
                   Assisted practice · never inflated as independent mastery
                 </span>
               </div>

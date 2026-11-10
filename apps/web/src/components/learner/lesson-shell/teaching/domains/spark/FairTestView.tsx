@@ -24,13 +24,13 @@ export function FairTestView({ state, task = false }: { state: SparkState; task?
   const t = useTranslations("learner.lesson.teaching.domains.spark");
   const small = state.gradeBand === "prek2";
   const verdictKey = state.derived.verdictKey === "verdictHigher" ? small ? "verdictMost" : state.gradeBand === "35" ? "verdictAverage" : "verdictHigher" : small && state.derived.verdictKey === "unfair" ? "unfairSimple" : state.derived.verdictKey;
-  const cell = "border border-slate-300 p-2 align-top break-words";
-  return <figure className="min-w-0 space-y-3 rounded-lg border border-slate-300 p-3" data-testid="spark-fair-test">
+  const cell = "border border-default p-2 align-top break-words";
+  return <figure className="min-w-0 space-y-3 rounded-lg border border-default p-3" data-testid="spark-fair-test">
     <figcaption className="font-bold">{state.title} · {t(`${state.source}Data`)}</figcaption>
     {state.view === "notebook" ? <ul className="space-y-2">{state.statements.map((s, i) => <li key={i}><strong>{t(small ? s.type === "observation" ? "whatWeSaw" : "guessWhy" : s.type)}: </strong>{s.text}</li>)}</ul> : <>
       <table className="w-full table-fixed text-sm"><caption className="py-2 text-start">{state.outcome} ({state.unit})</caption>
         <thead><tr><th className={cell} scope="col">{t(small ? "conditions" : "factor")}</th>{state.setups.map(s => <th className={cell} scope="col" key={s.name}>{s.name}</th>)}</tr></thead>
-        <tbody>{state.derived.factors.map(f => <tr key={f.name} className={f.changed ? "bg-amber-50" : ""}>
+        <tbody>{state.derived.factors.map(f => <tr key={f.name} className={f.changed ? "bg-teaching-hint-bg" : ""}>
           <th scope="row" className={cell}>{f.name}<span className="block text-xs">{t(f.changed ? "changed" : "keptSame")}</span></th>
           {state.setups.map(s => <td className={cell} key={s.name}>{s.factors[f.name]}</td>)}
         </tr>)}

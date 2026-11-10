@@ -944,10 +944,10 @@ export function HomeworkWorkspace({
               {activePhase === "model" && (
                 <div className="mt-3 rounded-md bg-[#FBF9F6] p-3.5" data-testid="homework-studio-model-panel">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="rounded-pill bg-teal-100/80 px-2.5 py-0.5 text-[11px] font-extrabold text-teal-900">
+                    <span className="rounded-pill bg-teal-100/80 px-2.5 py-0.5 text-xs font-extrabold text-teal-900">
                       {domainSpec.parallelModel.badge}
                     </span>
-                    <span className="text-[11px] font-bold text-muted">
+                    <span className="text-xs font-bold text-muted">
                       {domainSpec.representationTitle}
                     </span>
                   </div>
@@ -963,7 +963,7 @@ export function HomeworkWorkspace({
                     ))}
                   </ol>
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-[11px] font-semibold text-teal-800">
+                    <span className="text-xs font-semibold text-teal-800">
                       {domainSpec.parallelModel.integrityNote}
                     </span>
                     <button

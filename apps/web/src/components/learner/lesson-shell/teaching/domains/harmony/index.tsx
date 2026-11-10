@@ -12,7 +12,7 @@ const KINDS = ["feeling_explorer", "support_menu", "strength_evidence", "goal_pl
 const STAGES = ["model", "guided", "misconception", "reteach", "fresh", "practice", "done"] as const;
 type Stage = typeof STAGES[number];
 type Cursor = { stage: Stage; beat: number };
-const button = "min-h-11 rounded-lg border-2 border-violet-700 bg-white px-3 py-2 text-start font-semibold text-slate-900 disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700";
+const button = "min-h-11 rounded-lg border-2 border-primary bg-card px-3 py-2 text-start font-semibold text-ink disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
 
 function restore(key: TeachingStudioProps["cursorKey"], model: HarmonySceneModel): Cursor {
   try {
@@ -85,10 +85,10 @@ function HarmonyPlayer({ segment, largeText, reducedMotion, awaitingNext, cursor
   const scene = (state: HarmonySceneModel["guided"]["state"], reveal: boolean) => <HarmonySceneView kind={model.kind} state={state} reveal={reveal} />;
   const worked = (b: HarmonySceneModel["beats"][number]) => <section key={b.id} className="space-y-3"><p>{b.caption}</p>{b.why && <p><strong>{t("why")}: </strong>{b.why}</p>}{scene(b.state, true)}</section>;
 
-  return <div data-testid="harmony-studio" data-reduced-motion={reducedMotion || osReducedMotion} className={`min-w-0 max-w-full space-y-4 text-slate-900 [overflow-wrap:anywhere] ${largeText ? "text-xl" : "text-base"}`}>
+  return <div data-testid="harmony-studio" data-reduced-motion={reducedMotion || osReducedMotion} className={`min-w-0 max-w-full space-y-4 text-ink [overflow-wrap:anywhere] ${largeText ? "text-xl" : "text-base"}`}>
     <h2>{model.construct}</h2><p>{t("practiceOnly")}</p>
     <button type="button" className={button} aria-pressed={all} onClick={() => { touched.current = true; setAll(!all); }}>{t(all ? "backToPlayer" : "allSteps")}</button>
-    <h3 ref={heading} tabIndex={-1} className="font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-700">{t(all ? "workedSteps" : cursor.stage)}</h3>
+    <h3 ref={heading} tabIndex={-1} className="font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">{t(all ? "workedSteps" : cursor.stage)}</h3>
     {all ? <div className="space-y-6">{model.beats.map(worked)}</div> : <>
       {player && <><div aria-live="polite">{worked(beat)}</div><nav aria-label={t("playerControls")} className="flex flex-wrap gap-2">
         <button type="button" className={button} onClick={() => move(cursor.stage, 0)}>{t("replay")}</button>

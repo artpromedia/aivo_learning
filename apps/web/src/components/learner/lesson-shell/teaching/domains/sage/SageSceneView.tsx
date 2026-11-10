@@ -35,7 +35,7 @@ export function SageSceneView({ kind, state, largeText, mini = false }: { kind: 
           <span className="min-w-0 break-words leading-relaxed">{sentence.split(/(\s+)/).map((part, index) => {
             if (!part.trim()) return part;
             wordIndex++;
-            return span && (!span.words || span.words.includes(wordIndex)) ? <mark key={index} className="rounded bg-amber-100 text-ink">{part}</mark> : <React.Fragment key={index}>{part}</React.Fragment>;
+            return span && (!span.words || span.words.includes(wordIndex)) ? <mark key={index} className="rounded bg-teaching-mark-bg text-ink">{part}</mark> : <React.Fragment key={index}>{part}</React.Fragment>;
           })}</span>
         </li>;
       })}</ol>

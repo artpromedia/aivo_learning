@@ -14,10 +14,10 @@ import { cn } from "@/lib/cn";
 
 /** Per-realization paint. The geometry never changes with the picture. */
 const PAINT: Record<FractionVariant, { fill: string; empty: string; stroke: string }> = {
-  plain: { fill: "#7C3AED", empty: "#FFFFFF", stroke: "#3B0764" },
-  train_cargo: { fill: "#0F766E", empty: "#F0FDFA", stroke: "#134E4A" },
-  orange: { fill: "#EA580C", empty: "#FFEDD5", stroke: "#7C2D12" },
-  apple: { fill: "#DC2626", empty: "#FEF2F2", stroke: "#7F1D1D" },
+  plain: { fill: "var(--teaching-scene-violet-600)", empty: "var(--teaching-scene-white)", stroke: "var(--teaching-scene-violet-950)" },
+  train_cargo: { fill: "var(--teaching-scene-teal-700)", empty: "var(--teaching-scene-teal-50)", stroke: "var(--teaching-scene-teal-900)" },
+  orange: { fill: "var(--teaching-scene-orange-600)", empty: "var(--teaching-scene-orange-100)", stroke: "var(--teaching-scene-orange-900)" },
+  apple: { fill: "var(--teaching-scene-red-600)", empty: "var(--teaching-scene-red-50)", stroke: "var(--teaching-scene-red-900)" },
 };
 
 export interface FractionModelViewProps {
@@ -100,7 +100,7 @@ function Whole({
     <figure className="flex flex-col items-center gap-1.5" data-testid={`fraction-whole-${index}`} data-parts={whole.parts} data-shape={shape}>
       {shape === "disc" ? (
         <svg viewBox="0 0 140 140" className="h-36 w-36" role={interactive ? "group" : "img"} aria-label={aria}>
-          {variant === "apple" && <path d="M70 8 q6 -6 14 -4" stroke="#166534" strokeWidth="4" fill="none" aria-hidden />}
+          {variant === "apple" && <path d="M70 8 q6 -6 14 -4" stroke="var(--teaching-scene-green-800)" strokeWidth="4" fill="none" aria-hidden />}
           {geo.map((g) => (
             <path
               key={g.index}
@@ -119,9 +119,9 @@ function Whole({
         <svg viewBox="0 0 320 96" className="h-auto w-full max-w-[420px]" role={interactive ? "group" : "img"} aria-label={aria}>
           {shape === "panel" && (
             <g aria-hidden>
-              <rect x="4" y="66" width="312" height="8" rx="3" fill="#475569" />
+              <rect x="4" y="66" width="312" height="8" rx="3" fill="var(--teaching-scene-slate-600)" />
               {[40, 120, 200, 280].map((cx) => (
-                <circle key={cx} cx={cx} cy="82" r="10" fill="#1E293B" />
+                <circle key={cx} cx={cx} cy="82" r="10" fill="var(--teaching-scene-slate-800)" />
               ))}
             </g>
           )}
@@ -162,7 +162,7 @@ export function FractionModelView({ wholes, variant, aligned, interactive, reduc
       className={cn(
         "flex w-full gap-4 rounded-lg border border-subtle bg-surface px-3 py-4",
         disc ? "flex-row flex-wrap items-start justify-center" : "flex-col items-stretch",
-        aligned && "ring-2 ring-amber-300",
+        aligned && "ring-2 ring-warning",
       )}
       data-testid="fraction-model"
       data-aligned={aligned ? "true" : "false"}

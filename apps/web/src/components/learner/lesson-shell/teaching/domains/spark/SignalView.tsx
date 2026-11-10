@@ -16,7 +16,7 @@ export interface CircuitState extends SignalState { battery: number }
 export function SignalView({ state, task = false }: { state: WaveState | CircuitState; task?: boolean }) {
   const t = useTranslations("learner.lesson.teaching.domains.spark"), d = state.derived.display, circuit = "battery" in state;
   const record = task && circuit ? { ...state, derived: { display: { ...d, ledger: [] } } } : state;
-  return <figure className="min-w-0 space-y-3 rounded-lg border border-slate-300 p-3" data-testid={circuit ? "spark-circuits" : "spark-waves"}>
+  return <figure className="min-w-0 space-y-3 rounded-lg border border-default p-3" data-testid={circuit ? "spark-circuits" : "spark-waves"}>
     <figcaption className="font-bold">{state.title} · {t(`${state.source}Data`)}</figcaption>
     {d.waveforms.length > 0 && <><svg viewBox="0 0 320 180" role="img" aria-label={t("waveform")} className="mx-auto w-full max-w-lg" data-testid="waveform">
       <line x1="20" y1="90" x2="300" y2="90" stroke="currentColor" />

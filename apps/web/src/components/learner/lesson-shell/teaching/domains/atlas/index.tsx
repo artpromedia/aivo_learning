@@ -72,7 +72,7 @@ function Studio({ segment: raw, largeText, reducedMotion: preference, awaitingNe
   const stage = (next: Stage) => { setAll(false); picks.current = 0; setPlaying(false); setChoice(null); setClaim(null); setHint(false); setCursor(c => ({ ...c, stage: next, beat: 0 })); };
   const next = () => { setPlaying(false); if (!last) setCursor(c => ({ ...c, beat: c.beat + 1 })); else stage(cursor.stage === "model" ? "guided" : "fresh"); };
   const back = () => { setPlaying(false); setCursor(c => ({ ...c, beat: Math.max(0, c.beat - 1) })); };
-  const button = "min-h-11 rounded-lg border-2 border-slate-500 bg-white px-4 py-2 font-bold disabled:opacity-50 focus-visible:outline focus-visible:outline-4 focus-visible:outline-blue-600";
+  const button = "min-h-11 rounded-lg border-2 border-muted bg-card px-4 py-2 font-bold disabled:opacity-50 focus-visible:outline focus-visible:outline-4 focus-visible:outline-info";
   const scene = (state: typeof m.guided.state, worked = false, key: string = cursor.stage) => <AtlasScene key={key} state={state} kind={m.kind} worked={worked} largeText={largeText} />;
   const allBeats = [...(selectedVariant?.beats ?? m.beats), ...m.misconception.reteach];
   return <section tabIndex={0} aria-label={t("studio")} data-testid="atlas-studio" data-stage={cursor.stage} data-reduced-motion={reduced} className="min-w-0 max-w-full space-y-4 [overflow-wrap:anywhere]" style={{ fontSize: largeText ? "1.25rem" : "1rem" }} onKeyDown={e => {

@@ -15,7 +15,7 @@ export function MeasurementView({ state, task = false }: { state: MeasurementSta
   const t = useTranslations("learner.lesson.teaching.domains.spark"), i = state.instrument, d = state.derived;
   const horizontal = i.type === "ruler", y = 140 - d.pointer * 110;
   const info = t("scaleInfo", { tool: d.toolName, min: i.min, max: i.max, unit: i.unit, spaces: i.minorPerMajor });
-  return <figure className="min-w-0 space-y-3 rounded-lg border border-slate-300 p-3" data-testid="spark-measurement">
+  return <figure className="min-w-0 space-y-3 rounded-lg border border-default p-3" data-testid="spark-measurement">
     <figcaption className="font-bold">{state.title} · {t(`${state.source}Data`)}</figcaption>
     {state.view === "instrument" ? <>
       <svg viewBox="0 0 360 180" className="w-full" role="img" aria-label={info} data-testid="measurement-instrument">

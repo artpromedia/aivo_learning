@@ -186,7 +186,7 @@ function FractionTeachingStudio({
   }, [playing, inPlayer, lastBeat, reducedMotion, cursor.beat]);
 
   const btn = cn(
-    "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border-2 bg-white px-4 font-heading text-sm font-bold transition disabled:opacity-50",
+    "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border-2 bg-card px-4 font-heading text-sm font-bold transition disabled:opacity-50",
     FOCUS_RING,
   );
   const btnStyle = { borderColor: tutor.border, color: tutor.color, ...ringStyle(tutor.color) };
@@ -234,7 +234,7 @@ function FractionTeachingStudio({
 
   const header = (badge: string) => (
     <div className="flex flex-wrap items-center gap-2">
-      <span className="rounded-pill px-3 py-1 text-xs font-extrabold text-white" style={{ background: tutor.color }} data-testid="teaching-mode">
+      <span className="rounded-pill px-3 py-1 text-xs font-extrabold text-action-fg" style={{ background: tutor.color }} data-testid="teaching-mode">
         {badge}
       </span>
       {segment.path && <span className="text-xs font-bold text-muted">{segment.path}</span>}
@@ -271,7 +271,7 @@ function FractionTeachingStudio({
         {themeBar}
         {cursor.stage === "model" && cursor.beat === 0 && copy.intro && <p className={body}>{copy.intro}</p>}
         <FractionModelView wholes={beat.wholes} variant={cursor.variant} aligned={beat.aligned} reducedMotion={reducedMotion} largeText={largeText} />
-        <div className="rounded-lg border-l-4 bg-white px-4 py-3" style={{ borderColor: tutor.color }}>
+        <div className="rounded-lg border-l-4 bg-card px-4 py-3" style={{ borderColor: tutor.color }}>
           <p className={body} aria-live="polite" data-testid="teaching-caption">
             {caption}
           </p>
@@ -304,13 +304,13 @@ function FractionTeachingStudio({
         </div>
         <div className="flex flex-wrap gap-2">
           {lastBeat ? (
-            <button type="button" className={cn("min-h-[52px] rounded-lg px-7 font-heading text-base font-bold text-white", FOCUS_RING)} style={PRIMARY_CTA_STYLE} onClick={afterPlayer} data-testid="teaching-your-turn">
+            <button type="button" className={cn("min-h-[52px] rounded-lg px-7 font-heading text-base font-bold text-action-fg", FOCUS_RING)} style={PRIMARY_CTA_STYLE} onClick={afterPlayer} data-testid="teaching-your-turn">
               {cursor.stage === "model" ? t("yourTurn") : t("tryNewOne")}
             </button>
           ) : (
             <button
               type="button"
-              className={cn("min-h-[52px] rounded-lg px-7 font-heading text-base font-bold text-white", FOCUS_RING)}
+              className={cn("min-h-[52px] rounded-lg px-7 font-heading text-base font-bold text-action-fg", FOCUS_RING)}
               style={PRIMARY_CTA_STYLE}
               onClick={() => goBeat(cursor.beat + 1)}
               data-testid="teaching-next"
@@ -382,7 +382,7 @@ function FractionTeachingStudio({
           type="button"
           disabled={awaitingNext}
           onClick={onDone}
-          className={cn("min-h-[52px] rounded-lg px-7 font-heading text-base font-bold text-white shadow-purple disabled:opacity-60", FOCUS_RING)}
+          className={cn("min-h-[52px] rounded-lg px-7 font-heading text-base font-bold text-action-fg shadow-purple disabled:opacity-60", FOCUS_RING)}
           style={PRIMARY_CTA_STYLE}
           data-testid="teaching-done"
         >
@@ -459,8 +459,8 @@ function GuidedPick({
             type="button"
             aria-pressed={picked.includes(i)}
             disabled={result === "right"}
-            className={cn(p.btn, picked.includes(i) && "text-white")}
-            style={picked.includes(i) ? { ...p.btnStyle, background: p.btnStyle.borderColor as string, color: "#fff" } : p.btnStyle}
+            className={cn(p.btn, picked.includes(i) && "text-action-fg")}
+            style={picked.includes(i) ? { ...p.btnStyle, background: p.btnStyle.borderColor as string, color: "var(--action-fg)" } : p.btnStyle}
             data-testid={`teaching-choice-part-${i}`}
             onClick={() => toggle(i)}
           >
@@ -469,25 +469,25 @@ function GuidedPick({
         ))}
       </div>
       {result === "right" && (
-        <p role="status" className="rounded-lg bg-emerald-50 px-4 py-3 font-bold text-emerald-900" data-testid="teaching-guided-right">
+        <p role="status" className="rounded-lg bg-teaching-right-bg px-4 py-3 font-bold text-teaching-right-fg" data-testid="teaching-guided-right">
           {p.say(task.right)} {t("practiceNote")}
         </p>
       )}
       {result === "hint" && hint && (
-        <p role="status" className="rounded-lg bg-amber-50 px-4 py-3 font-bold text-amber-900" data-testid="teaching-hint">
+        <p role="status" className="rounded-lg bg-teaching-hint-bg px-4 py-3 font-bold text-teaching-hint-fg" data-testid="teaching-hint">
           {p.say(hint)}
         </p>
       )}
       <div className="flex flex-wrap gap-2">
         {result === "right" ? (
-          <button type="button" className={cn("min-h-[52px] rounded-lg px-7 font-heading text-base font-bold text-white", FOCUS_RING)} style={PRIMARY_CTA_STYLE} onClick={onContinue} data-testid="teaching-guided-next">
+          <button type="button" className={cn("min-h-[52px] rounded-lg px-7 font-heading text-base font-bold text-action-fg", FOCUS_RING)} style={PRIMARY_CTA_STYLE} onClick={onContinue} data-testid="teaching-guided-next">
             {t("next")}
           </button>
         ) : (
           <button
             type="button"
             disabled={picked.length === 0}
-            className={cn("min-h-[52px] rounded-lg px-7 font-heading text-base font-bold text-white disabled:opacity-50", FOCUS_RING)}
+            className={cn("min-h-[52px] rounded-lg px-7 font-heading text-base font-bold text-action-fg disabled:opacity-50", FOCUS_RING)}
             style={PRIMARY_CTA_STYLE}
             onClick={check}
             data-testid="teaching-check"
@@ -529,7 +529,7 @@ function MisconceptionCheck({
             type="button"
             aria-pressed={answer === a}
             className={p.btn}
-            style={answer === a ? { ...p.btnStyle, background: p.btnStyle.borderColor as string, color: "#fff" } : p.btnStyle}
+            style={answer === a ? { ...p.btnStyle, background: p.btnStyle.borderColor as string, color: "var(--action-fg)" } : p.btnStyle}
             data-testid={`teaching-claim-${a}`}
             onClick={() => { telemetry.misconceptionAnswered({ segmentId, claimId: m.id, correct: (a === "yes") === m.claimHolds }); setAnswer(a); }}
           >
@@ -538,7 +538,7 @@ function MisconceptionCheck({
         ))}
       </div>
       {answer && (
-        <p role="status" className={cn("rounded-lg px-4 py-3 font-bold", correct ? "bg-emerald-50 text-emerald-900" : "bg-amber-50 text-amber-900")} data-testid="teaching-misconception-feedback">
+        <p role="status" className={cn("rounded-lg px-4 py-3 font-bold", correct ? "bg-teaching-right-bg text-teaching-right-fg" : "bg-teaching-hint-bg text-teaching-hint-fg")} data-testid="teaching-misconception-feedback">
           {p.say(answer === "yes" ? m.feedbackYes : m.feedbackNo)}
         </p>
       )}
@@ -546,7 +546,7 @@ function MisconceptionCheck({
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
-            className={cn("min-h-[52px] rounded-lg px-7 font-heading text-base font-bold text-white", FOCUS_RING)}
+            className={cn("min-h-[52px] rounded-lg px-7 font-heading text-base font-bold text-action-fg", FOCUS_RING)}
             style={PRIMARY_CTA_STYLE}
             onClick={onReteach}
             data-testid="teaching-reteach"

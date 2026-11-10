@@ -14,7 +14,7 @@ export function MuseWorkshopView({ state }: { state: WorkshopState }) {
     <p>{s("screenPlan")}</p>
     <div className="flex flex-wrap gap-3">{state.visual.map((p, i) => <section key={i} className="w-full min-w-0 max-w-80" data-testid="muse-source-panel">
       <h3 className="font-semibold">{p.label}</h3>
-      {p.marks.length > 0 && <svg data-testid="muse-workshop-panel" viewBox="0 0 240 210" className="w-full bg-white" role="img" aria-label={[p.label, ...p.notes].join(". ")}>
+      {p.marks.length > 0 && <svg data-testid="muse-workshop-panel" viewBox="0 0 240 210" className="w-full bg-card" role="img" aria-label={[p.label, ...p.notes].join(". ")}>
         {p.marks.map((m, j) => {
           const attrs = { fill: m.fill, stroke: m.stroke, strokeWidth: m.width };
           const node = m.type === "text" ? <text key={j} x={m.x} y={m.y} fontSize={m.fontSize} fill={m.fill}>{m.text}</text> : m.type === "rect" ? <rect key={j} x={m.x} y={m.y} width={m.w} height={m.h} {...attrs} /> :

@@ -15,7 +15,7 @@ export interface EnergyState extends PhysicsState { storesBefore: Record<string,
 export function PhysicsView({ state, task = false }: { state: ForceState | EnergyState; task?: boolean }) {
   const t = useTranslations("learner.lesson.teaching.domains.spark"), d = state.derived.display, energy = "storesBefore" in state;
   const phases = { before: "beforeEnergy", after: "afterEnergy", surroundings: "surroundingsEnergy" } as const;
-  return <figure className="min-w-0 space-y-3 rounded-lg border border-slate-300 p-3" data-testid={energy ? "spark-energy" : "spark-forces"}>
+  return <figure className="min-w-0 space-y-3 rounded-lg border border-default p-3" data-testid={energy ? "spark-energy" : "spark-forces"}>
     <figcaption className="font-bold">{state.title} · {t(`${state.source}Data`)}</figcaption>
     {state.view === "free_body" && <svg viewBox="0 0 320 190" className="mx-auto w-full max-w-lg" role="img" aria-label={t("forceDiagram")}>
       <rect x="125" y="75" width="30" height="30" fill="none" stroke="currentColor" />
