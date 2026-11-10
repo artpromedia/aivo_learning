@@ -54,7 +54,8 @@ describe("compass safe models", () => {
         expect(state.note).toMatch(/pretend|fictional/i);
       }
       for (const [i, beat] of model.beats.entries()) {
-        expect(beat.state.options.some(p => beat.caption.includes(p.label))).toBe(true);
+        expect(beat.state.options.some(p => beat.caption.toLowerCase().includes(p.label.toLowerCase()))).toBe(true);
+        expect(beat.caption).not.toContain("proposed");
         if (i) expect(beat.state.examined.length).toBeGreaterThan(model.beats[i-1]!.state.examined.length);
       }
       expect(JSON.stringify(model)).not.toMatch(/diagnos|ADHD|autism|disorder|IEP|deficit|handle it yourself/i);

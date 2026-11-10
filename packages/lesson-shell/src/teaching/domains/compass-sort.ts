@@ -64,7 +64,8 @@ export function generateSortModel(spec: CompassSpec, segmentId: string, variant 
   const guided = changed(a, row), fresh = changed(b, other);
   const beats = a.items.map((item, i) => {
     const raw = { ...a, items: a.items.slice(0, i + 1) }, state = { ...raw, derived: deriveSort(raw) };
-    return { id: `place-${i}`, state, caption: `${row.person} reads ${a.rule} on “${item.label}”: “${item.attrs[a.rule]}”. Place this card in that group. Its border is not the rule.`, ...(i === 1 ? { why: `“${item.label}” belongs with its ${a.rule} label. A matching border cannot replace the named rule.` } : {}) };
+    const caption = i % 3 === 0 ? `${row.person} reads ${a.rule} on “${item.label}”: “${item.attrs[a.rule]}”. Place this card in that group.` : i % 3 === 1 ? `Next, check “${item.label}”. Its ${a.rule} mark says “${item.attrs[a.rule]}”. Add it to the matching group.` : `For “${item.label}”, ${row.person} finds “${item.attrs[a.rule]}” under ${a.rule}. Put this card with that label.`;
+    return { id: `place-${i}`, state, caption, ...(i === 1 ? { why: `“${item.label}” belongs with its ${a.rule} label. A matching border cannot replace the named rule.` } : {}) };
   });
   const switched = { ...a, rule: a.switchedRule, switchedRule: a.rule }; switched.derived = deriveSort(switched);
   beats.push({ id: "switch", state: switched, caption: `Now ${row.person} switches to ${a.switchedRule}. Read “${a.items[0]!.label}” again: “${a.items[0]!.attrs[a.switchedRule]}”. The card stays the same; the sorting question changes.` });

@@ -1,0 +1,51 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { COMPASS_TOPIC_MAP, resolveCompassTopic } from "../../src/teaching/domains/compass-topic-map.js";
+import { COMPASS_FAMILIES, compassFamiliesForKind } from "../../src/teaching/domains/compass-schema.js";
+import { compassTeachingDomain, generateCompassSegment } from "../../src/teaching/domains/compass.js";
+
+interface Skill { id: string; skillCode?: string; subject: string; gradeBand: string; subDomain: string; label: string; universeRefs?: string[] }
+function source(path: string): unknown { return JSON.parse(readFileSync(new URL(`../../../skill-graphs/data/${path}`, import.meta.url), "utf8")); }
+describe("compass catalogue coverage", () => {
+  it("preserves every identity, exact universe references and separate adult scope", () => {
+    const skills = (source("catalogue.generated.json") as { skills: Skill[] }).skills.filter(s => ["life", "executive-function"].includes(s.subject));
+    expect(skills).toHaveLength(504);
+    expect(COMPASS_TOPIC_MAP).toHaveLength(504);
+    expect(COMPASS_TOPIC_MAP.filter(r => r.scope === "prek12")).toHaveLength(502);
+    expect(COMPASS_TOPIC_MAP.filter(r => r.scope === "adult_transition")).toHaveLength(2);
+    expect(new Set(COMPASS_TOPIC_MAP.map(r => r.skillId)).size).toBe(skills.length);
+    const universe = new Set(["life", "executive-function"].flatMap(subject => (source(`k12-universe/${subject}.json`) as { entries: { id: string }[] }).entries.map(e => e.id)));
+    for (const skill of skills) {
+      const row = COMPASS_TOPIC_MAP.find(r => r.skillId === skill.id)!;
+      expect(row, skill.id).toBeDefined();
+      expect(row.gradeBand).toBe(skill.gradeBand);
+      expect(row.skillCode).toBe(skill.skillCode ?? null);
+      expect(row.subject).toBe(skill.subject);
+      expect(row.label).toBe(skill.label);
+      expect(row.subDomain).toBe(skill.subDomain);
+      expect(row.universeRefs).toEqual(skill.universeRefs ?? []);
+      expect(row.universeIds).toEqual(skill.universeRefs ?? []);
+      expect(row.adultTransition).toBe(skill.gradeBand === "ADULT");
+      for (const id of row.universeRefs) expect(universe.has(id), id).toBe(true);
+      expect(row.status, row.status === "unresolved" ? row.reason : skill.id).toBe("mapped");
+      expect(resolveCompassTopic([skill.id.toUpperCase()])).toBe(row);
+      for (const id of row.universeRefs) expect(resolveCompassTopic([id.toUpperCase()])).toBe(row);
+    }
+    expect(resolveCompassTopic(["not-a-skill"])).toBeNull();
+  });
+  for (const row of COMPASS_TOPIC_MAP) it(`generates ${row.skillId}`, () => {
+    if (row.status !== "mapped") throw new Error(row.reason);
+    expect(COMPASS_FAMILIES).toContain(row.family);
+    expect(compassFamiliesForKind(row.kind)).toContain(row.family);
+    const segment = generateCompassSegment(row, { segmentId: `coverage/${row.skillId}`.slice(0, 80) });
+    expect(segment).not.toBeNull();
+    expect(segment!.domain).toBe(row.subject === "life" ? "life_skills" : "executive_function");
+    expect(segment!.model.kind).toBe(row.kind);
+    expect(segment!.model.family).toBe(row.family);
+    expect(compassTeachingDomain.modelSchemas.some(schema => schema.safeParse(segment!.model).success)).toBe(true);
+    expect(segment!.model.beats.length).toBeGreaterThanOrEqual(3);
+    expect(segment!.model.guided).toBeDefined();
+    expect(segment!.model.misconception.reteach.length).toBeGreaterThan(0);
+    expect(segment!.model.misconception.fresh).toBeDefined();
+  });
+});

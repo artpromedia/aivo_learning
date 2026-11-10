@@ -111,8 +111,8 @@ export function generateRoutineModel(spec: CompassSpec, segmentId: string, varia
     beats,
     guided: task(guided, "guided"), misconception: { id: "check", prompt: `${row.person} says the step “${target.label}” ${focus === "blocked_step" ? "is still waiting" : focus === "first_step" ? "can be the very first step" : "can come next"}. Is that true for this plan?`, state: a, claim, claimHolds: routineClaim(a, claim), feedbackYes: `Look again at ${row.person}'s plan. ${explanation}`, feedbackNo: explanation, reteach: [
       { id: "check-done", state: a, caption: `Use a checklist for ${row.person}. Is “${chain[0]!.label}” marked done? Yes. Keep that mark.` },
-      { id: "check-arrows", state: a, caption: `Check every arrow from “${chain[1]!.label}”. Each points to a done step. This step is ready.`, why: `“${chain[1]!.label}” passes the all-needs-done check. A place near the top of the list is not enough.` },
-      { id: "check-wait", state: a, caption: `Check “${chain[2]!.label}”. Its arrow points to “${chain[1]!.label}”, which is not done. Leave it waiting.` },
+      { id: "check-arrows", state: a, caption: `Check every arrow from “${chain[1]!.label}”. Each goes to a done step. This step is ready.`, why: `“${chain[1]!.label}” passes the all-needs-done check. A place near the top of the list is not enough.` },
+      { id: "check-wait", state: a, caption: `Check “${chain[2]!.label}”. Its arrow goes to “${chain[1]!.label}”, which is not done. Leave it waiting.` },
     ], fresh: task(fresh, "fresh") },
     apply: { prompt: young ? "Make a plan for tomorrow. Pick an idea to change. You can ask someone to help." : "Make your own plan for getting ready tomorrow. Pick a starting routine to change; either can work. Add the support or pause you want.", options: [{ id: "one", label: row.plan, state: a }, { id: "two", label: alternative.plan, state: b }], reflectionStems: ["One step that must come first is…", "If I stop here, I will mark…"] }, themes: [{ variant: "plain", label: "Everyday plans", nouns: {} }],
   });
