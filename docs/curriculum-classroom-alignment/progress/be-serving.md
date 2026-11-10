@@ -68,6 +68,10 @@ Scope: contract section 6 — SG08, SG11, SG12, SG13.
 
 ## Evidence not run
 
+- This branch merged with be-ingestion (migration 0392 columns holding real parsed
+  constraints/anchors) — column names and stored shape were compared by reading that
+  branch, not by running the two together.
+
 - Real model generation (every generator used is the deterministic fake).
 - Real parser, real outbox drain worker / broker, a running brain-svc ↔ family-svc
   pair, browser, native, deployed.

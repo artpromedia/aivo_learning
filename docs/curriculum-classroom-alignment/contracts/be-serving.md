@@ -99,15 +99,23 @@ surfaced as a pacing status (it maps to `unknown` on a live scope). brain-svc's
 `pacingReceipt` object; a new service-only
 `POST /api/brain/pacing/internal/pacing-receipts/reconcile` runs one reconciliation pass.
 
-## 5. Cross-lane assumption — objective columns
+## 5. Cross-lane dependency — objective columns
 
 The contract names the wire fields `teacherConstraints` / `sourceAnchor` but not their
 storage. Serving reads them from `curriculum_unit_objectives.teacher_constraints`
-(jsonb string array) and `curriculum_unit_objectives.source_anchor`
-(jsonb `{ label, page, locator }`), through `to_jsonb(row) -> '<column>'` so the query
-is valid before the owning lane's migration exists (absent column = no constraints, no
-anchor — never invented). **If the owning lane stores them under other names, two reads
-must be renamed:** `services/learning-svc/src/services/instructional-target.ts`
-(`fetchObjectiveDetail` select) and
-`services/brain-svc/src/brain_svc/services/curriculum_resolver.py` (objective select).
-Until those columns hold data, the end-to-end path is proven only with fixture rows.
+(jsonb string array) and `curriculum_unit_objectives.source_anchor` (jsonb; `label`,
+`page`, `locator` are read, any other key such as `charStart` / `charEnd` is ignored),
+through `to_jsonb(row) -> '<column>'` so the query is valid on a database without the
+columns (absent column = no constraints, no anchor — never invented).
+
+Checked against the pushed `devin/1794335004-sca-be-ingestion` branch: its migration
+0392 adds exactly these two columns, stores the anchor as
+`{ label, page, locator, charStart, charEnd }`, and copies a unit's constraint lines onto
+each of its objectives — so serving does not read `curriculum_version_units.teacher_constraints`
+separately. The two branches have **not** been run together: the serving path is proven
+with fixture rows only. The two reads are `fetchObjectiveDetail` in
+`services/learning-svc/src/services/instructional-target.ts` and `_unit_objectives` in
+`services/brain-svc/src/brain_svc/services/curriculum_resolver.py`.
+
+One tolerance difference: family-svc treats a stored anchor without valid character
+offsets as "no anchor"; serving accepts any anchor with a non-empty `label`.
