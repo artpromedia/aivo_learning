@@ -4,22 +4,23 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vitest";
 import type { TeachingStudioProps } from "../../TeachingStudio";
+import { TeachingTelemetryProvider } from "../../TeachingTelemetry";
 import { HarmonyTeachingStudio, harmonyTeachingDomain } from "./index";
-import { HARMONY_TOPIC_MAP, generateHarmonyTeachingSegment, HARMONY_MODEL_KINDS } from "../../../../../../../../../packages/lesson-shell/src/teaching/domains/harmony";
+import { HARMONY_TOPIC_MAP, generateHarmonyTeachingSegment, HARMONY_MODEL_KINDS } from "@aivo/lesson-shell/client";
 
 vi.mock("next-intl", () => ({ useTranslations: () => (key: string, values?: Record<string, unknown>) => values ? `${key} ${Object.values(values).join(" ")}` : key }));
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let root: Root | undefined;
 let host: HTMLDivElement;
 afterEach(() => { if (root) act(() => root!.unmount()); root = undefined; host?.remove(); sessionStorage.clear(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
-function mount(kind: typeof HARMONY_MODEL_KINDS[number] = HARMONY_MODEL_KINDS[0], extra: Partial<TeachingStudioProps> = {}) {
+function mount(kind: typeof HARMONY_MODEL_KINDS[number] = HARMONY_MODEL_KINDS[0], extra: Partial<TeachingStudioProps> = {}, onTeachingEvent?: ReturnType<typeof vi.fn>) {
   const row = HARMONY_TOPIC_MAP.find(r => r.kind === kind)!;
   const segment = generateHarmonyTeachingSegment(kind, row.spec!, { segmentId: "web-harmony" })!;
   expect(segment).not.toBeNull();
   const onDone = vi.fn(), onSpeak = vi.fn();
   host = document.createElement("div"); document.body.appendChild(host); root = createRoot(host);
   const props = { segment, interestSlug: "trains", largeText: true, reducedMotion: false, awaitingNext: false, onDone, onSpeak, ...extra } as unknown as TeachingStudioProps;
-  act(() => root!.render(<HarmonyTeachingStudio {...props} />));
+  act(() => root!.render(onTeachingEvent ? <TeachingTelemetryProvider stepId="teach" onTeachingEvent={onTeachingEvent}><HarmonyTeachingStudio {...props} /></TeachingTelemetryProvider> : <HarmonyTeachingStudio {...props} />));
   return { model: segment.model, onDone, onSpeak, props };
 }
 function click(selector: string) {
@@ -113,4 +114,41 @@ it("rejects unrelated kinds and malformed saved cursors safely", () => {
   expect(host.textContent).toContain(model.beats[0]!.caption);
   act(() => root!.render(<HarmonyTeachingStudio {...props} segment={{ ...props.segment, model: { kind: "unrelated" } } as unknown as TeachingStudioProps["segment"]} />));
   expect(host.textContent).toBe("");
+});
+
+it.each(HARMONY_MODEL_KINDS)("emits exactly one unscored event per action for %s", kind => {
+  const send = vi.fn();
+  const { model } = mount(kind, {}, send);
+  const press = button;
+  const next = () => click('[data-testid="harmony-next"]');
+  const pick = (i: number) => click(`[data-testid="harmony-choice-${i}"]`);
+  const events = (type: string) => send.mock.calls.filter(call => call[0] === type);
+  expect(events("teaching_beat_viewed")).toHaveLength(1);
+  press("replay");
+  expect(events("teaching_beat_viewed")).toHaveLength(1);
+  press("allSteps");
+  expect(events("teaching_beat_viewed")).toHaveLength(model.beats.length);
+  press("backToPlayer");
+  for (let i = 0; i < model.beats.length; i++) next();
+  press("hint");
+  pick(model.guided.correct === 0 ? 1 : 0);
+  pick(model.guided.correct);
+  expect(events("teaching_guided_attempt").map(call => call[2])).toEqual([
+    { segmentId: "web-harmony", taskId: model.guided.id, pickedCount: 1, correct: false, hintIndex: 1 },
+    { segmentId: "web-harmony", taskId: model.guided.id, pickedCount: 2, correct: true, hintIndex: 1 },
+  ]);
+  press("skipTurn");
+  expect(events("teaching_skipped")).toHaveLength(1);
+  press("yes"); press("no");
+  expect(events("teaching_misconception_answered").map(call => call[2].correct)).toEqual([model.misconception.claimHolds, !model.misconception.claimHolds]);
+  press("showWhy");
+  expect(events("teaching_reteach_viewed")).toHaveLength(1);
+  for (let i = 0; i < model.misconception.reteach.length; i++) next();
+  expect(events("teaching_beat_viewed")).toHaveLength(model.beats.length + model.misconception.reteach.length);
+  pick(model.misconception.fresh.correct);
+  expect(events("teaching_guided_attempt").at(-1)?.[2]).toEqual({
+    segmentId: "web-harmony", taskId: model.misconception.fresh.id, pickedCount: 1, correct: true, hintIndex: 0,
+  });
+  press("skipTurn");
+  expect(events("teaching_skipped")).toHaveLength(2);
 });
