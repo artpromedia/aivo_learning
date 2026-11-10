@@ -29,7 +29,7 @@ export default [
   },
   {
     // Jest factories are hoisted and load mocks lazily; Expo tooling uses CommonJS.
-    files: ['**/__tests__/**', 'jest.setup.ts', '*.config.{js,cjs}', 'plugins/*.js'],
+    files: ['**/__tests__/**', '**/*.test.{ts,tsx}', 'jest.setup.ts', '*.config.{js,cjs}', 'plugins/*.js'],
     rules: { '@typescript-eslint/no-require-imports': 'off' },
   },
   {
