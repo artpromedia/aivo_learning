@@ -222,6 +222,10 @@
           "minCases": 1
         },
         {
+          "file": "test/curriculum-exact-revision.test.ts",
+          "minCases": 10
+        },
+        {
           "file": "test/curriculum-publication-atomic.test.ts",
           "minCases": 8
         },

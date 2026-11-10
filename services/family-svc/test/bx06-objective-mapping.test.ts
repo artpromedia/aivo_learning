@@ -611,7 +611,7 @@ test("teacher decisions survive a draft re-save (PATCH → PUT /units → publis
   assert.equal(put.json().mappingDecisions.carried, 2);
   assert.deepEqual(put.json().mappingDecisions.droppedObjectiveIds, [objectiveIds[2]]);
   const saved = put.json().units[0].objectives;
-  assert.notEqual(saved[0].id, objectiveIds[0], "PUT /units re-creates rows");
+  assert.equal(saved[0].id, objectiveIds[0], "PUT /units keeps the id of a row the request names");
   assert.equal(saved[0].mappingSource, "teacher");
   assert.equal(saved[0].mappingStatus, "confirmed");
   assert.equal(saved[1].mappingSource, "teacher");

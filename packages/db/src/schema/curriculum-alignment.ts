@@ -212,6 +212,19 @@ export const curriculumVersions = pgTable(
      * authored or pre-BX06 versions. Mirrors migration 0346.
      */
     parseMode: varchar("parse_mode", { length: 16 }),
+    /**
+     * SG05 (migration 0391): compare-and-set identity of the draft content.
+     * Bumped by every content save (title / metadata / units / objectives /
+     * standard codes); a save, a standards validation and a publish name the
+     * revision they act on and a stale one is refused. Mapping decisions and
+     * catalogue verdicts are not content and never bump it.
+     */
+    revision: integer("revision").notNull().default(1),
+    /** sha256 of the canonical stored content at the last revision-aware save; NULL = computed on read. */
+    contentHash: varchar("content_hash", { length: 64 }),
+    revisionSavedAt: timestamp("revision_saved_at", { withTimezone: true }),
+    /** Revision the last completed standards validation ran against; NULL = current revision not validated. */
+    validatedRevision: integer("validated_revision"),
     createdBy: uuid("created_by")
       .notNull()
       .references(() => users.id),
@@ -220,6 +233,10 @@ export const curriculumVersions = pgTable(
   },
   (t) => [
     check("curriculum_versions_parse_mode_ck", sql`${t.parseMode} IS NULL OR ${t.parseMode} IN ('model', 'heuristic')`),
+    check(
+      "curriculum_versions_revision_ck",
+      sql`${t.revision} >= 1 AND (${t.validatedRevision} IS NULL OR (${t.validatedRevision} >= 1 AND ${t.validatedRevision} <= ${t.revision}))`,
+    ),
     index("curriculum_versions_source_idx").on(t.sourceId),
     index("curriculum_versions_tenant_subject_idx").on(t.tenantId, t.subject, t.gradeLevel),
     index("curriculum_versions_status_idx").on(t.status),
