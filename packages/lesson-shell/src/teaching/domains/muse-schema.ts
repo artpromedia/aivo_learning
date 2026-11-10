@@ -6,7 +6,7 @@ export type MuseKind = typeof MUSE_KINDS[number];
 export type MuseFamily = typeof MUSE_FAMILIES[number];
 export type MuseGradeBand = "prek2" | "35" | "68" | "912";
 export interface MuseSpec { focus: string; scenario: string; gradeBand: MuseGradeBand }
-export interface MuseTask<S> { id: string; prompt: string; state: S; ask: string; choices: { label: string; feedback?: string; misconception?: string }[]; correct: number; hints: string[]; right: string }
+export interface MuseTask<S> { stage?: "guided"; purpose?: "practice"; id: string; prompt: string; state: S; ask: string; choices: { label: string; feedback?: string; misconception?: string }[]; correct: number; hints: string[]; right: string }
 export interface MuseBeat<S> { id: string; state: S; caption: string; why?: string }
 export interface MuseModel<S> {
   kind: MuseKind; family: MuseFamily; focus: string; construct: string;
@@ -33,10 +33,12 @@ export function museModelSchemaForKind<S extends z.ZodTypeAny>(kind: MuseKind, c
     catch { ctx.addIssue({ code: "custom", message: "Invalid engine state" }); }
   });
   const beat = z.object({ id: copy(80), state, caption: copy(280), why: copy(200).optional() }).strict();
-  const task = z.object({ id: copy(80), prompt: copy(280), state, ask: z.enum(config.asks), choices: z.array(z.object({ label: copy(80), feedback: copy(280).optional(), misconception: copy(80).optional() }).strict()).length(3), correct: z.number().int().min(0).max(2), hints: z.array(copy(200)).max(3), right: copy(280) }).strict().superRefine((t, ctx) => {
+  const task = z.object({ stage: z.literal("guided").default("guided"), purpose: z.literal("practice").default("practice"), id: copy(80), prompt: copy(280), state, ask: z.enum(config.asks), choices: z.array(z.object({ label: copy(80), feedback: copy(280).optional(), misconception: copy(80).optional() }).strict()).length(3), correct: z.number().int().min(0).max(2), hints: z.array(copy(200)).max(3), right: copy(280) }).strict().superRefine((t, ctx) => {
     const issue = (message: string) => ctx.addIssue({ code: "custom", message });
     try { if (t.choices[t.correct]?.label !== config.answer(t.state, t.ask)) issue("Correct choice must match engine"); } catch { issue("Invalid question"); }
     if (new Set(t.choices.map(c => c.label)).size !== 3) issue("Choices must differ");
+    const distractors = t.choices.filter((_, i) => i !== t.correct);
+    if (new Set(distractors.map(c => c.feedback)).size !== 2 || new Set(distractors.map(c => c.misconception)).size !== 2) issue("Distractors need distinct explanations and misconceptions");
     t.choices.forEach((c, i) => { if (i === t.correct ? c.feedback !== undefined || c.misconception !== undefined : !c.feedback || !c.misconception) issue("Only distractors need named misconceptions and feedback"); });
   });
   return z.object({ kind: z.literal(kind), family: z.literal(MUSE_FAMILIES[MUSE_KINDS.indexOf(kind)]!), focus: z.enum(config.focuses), construct: copy(160), beats: z.array(beat).min(2).max(8), guided: task,
@@ -50,8 +52,8 @@ export function museModelSchemaForKind<S extends z.ZodTypeAny>(kind: MuseKind, c
     const ids = [...m.beats, ...m.misconception.reteach].map(b => b.id);
     if (new Set(ids).size !== ids.length) issue("Beat ids must differ");
     try { if (config.claim(m.misconception.state, m.misconception.claim) !== m.misconception.claimHolds) issue("Claim must match engine"); } catch { issue("Invalid claim"); }
-    if (museEqual(m.guided.state, m.misconception.fresh.state) || config.answer(m.guided.state, m.guided.ask) === config.answer(m.misconception.fresh.state, m.misconception.fresh.ask)) issue("Fresh content and answer must differ");
+    try { if (museEqual(m.guided.state, m.misconception.fresh.state) || config.answer(m.guided.state, m.guided.ask) === config.answer(m.misconception.fresh.state, m.misconception.fresh.ask)) issue("Fresh content and answer must differ"); } catch { issue("Invalid task or create state"); }
     if (m.themes && (!m.themes.some(t => t.variant === "plain") || new Set(m.themes.map(t => t.variant)).size !== m.themes.length)) issue("Themes require unique plain variant");
-    if (new Set(m.create.options.map(o => o.id)).size !== m.create.options.length || m.create.options.some(o => !config.createValid(o.state, m.focus))) issue("Create options must satisfy technique");
+    try { if (new Set(m.create.options.map(o => o.id)).size !== m.create.options.length || m.create.options.some(o => !config.createValid(o.state, m.focus))) issue("Create options must satisfy technique"); } catch { issue("Invalid task or create state"); }
   }) as unknown as z.ZodType<MuseModel<z.infer<S>>>;
 }
