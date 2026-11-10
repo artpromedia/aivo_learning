@@ -259,13 +259,14 @@ export function registerJobsRoutes(app: FastifyInstance, db: any, deps: JobsRout
       });
     }
 
-    // Grid tabs/search filter server-side; this endpoint reports finished
-    // runs only, so Running/requested are honestly empty here.
+    // Grid tabs/search filter server-side with the same precedence the grid
+    // badge uses (failed > running > ok); run requests live on their own list.
     const q = (req.query ?? {}) as { tab?: string; q?: string };
     const isFailed = (j: (typeof out)[number]) => j.freshness.failed || String(j.lastStatus ?? "").toLowerCase().includes("fail");
+    const isRunning = (j: (typeof out)[number]) => !isFailed(j) && String(j.lastStatus ?? "").toLowerCase().includes("run");
     const byTab: Record<string, (j: (typeof out)[number]) => boolean> = {
-      OK: (j) => !isFailed(j),
-      Running: () => false,
+      OK: (j) => !isFailed(j) && !isRunning(j),
+      Running: isRunning,
       requested: () => false,
       Failed: isFailed,
     };
