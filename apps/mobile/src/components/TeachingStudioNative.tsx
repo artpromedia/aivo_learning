@@ -9,6 +9,7 @@
  * Geometry and labels come from the shared math engine in @aivo/lesson-shell.
  */
 import * as React from "react";
+import { teachingVariantSourceLabelKey, type TeachingVariantSource } from "@aivo/lesson-shell/client";
 import type { TeachingCursorProps } from "@mobile/components/teaching/TeachingTelemetry";
 import { useTeachingTelemetry } from "@mobile/components/teaching/TeachingTelemetry";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -125,6 +126,7 @@ export interface TeachingStudioNativeProps extends TeachingCursorProps {
   tutorName: string;
   tutorColor: string;
   interestSlug: string | null;
+  teachingVariantSource?: TeachingVariantSource;
   allowPictureChange?: boolean;
   large: boolean;
   awaitingNext: boolean;
@@ -145,7 +147,7 @@ export function TeachingStudioNative(props: TeachingStudioNativeProps) {
   return <FractionTeachingStudioNative {...props} segment={props.segment as FractionNativeSegment} />;
 }
 
-function FractionTeachingStudioNative({ segment, tutorName, tutorColor, interestSlug, allowPictureChange = true, large, awaitingNext, cursorKey, initialCursor, onCursorChange, onDone }: Omit<TeachingStudioNativeProps, "segment"> & { segment: FractionNativeSegment }) {
+function FractionTeachingStudioNative({ segment, tutorName, tutorColor, interestSlug, teachingVariantSource, allowPictureChange = true, large, awaitingNext, cursorKey, initialCursor, onCursorChange, onDone }: Omit<TeachingStudioNativeProps, "segment"> & { segment: FractionNativeSegment }) {
   const telemetry = useTeachingTelemetry();
   const t = useTranslations("learner.lesson.teaching");
   const model = segment.model;
@@ -214,7 +216,7 @@ function FractionTeachingStudioNative({ segment, tutorName, tutorColor, interest
     <View style={s.row} testID="teaching-theme">
       <Text style={s.meta}>
         {t("picture", { label: t(`variant.${cursor.variant}`) })}
-        {interestVariant && cursor.variant === interestVariant ? ` · ${t("fromInterests")}` : ""}
+        {teachingVariantSourceLabelKey(teachingVariantSource) ? ` · ${t(teachingVariantSourceLabelKey(teachingVariantSource)!)}` : ""}
       </Text>
       {allowPictureChange && model.variants.length > 1 ? <Btn label={t("changePicture")} onPress={() => setThemeOpen((o) => !o)} /> : null}
       {allowPictureChange && cursor.variant !== "plain" ? <Btn label={t("usePlain")} onPress={() => setCursor({ variant: "plain" })} testID="teaching-use-plain" /> : null}

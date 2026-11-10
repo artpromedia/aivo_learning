@@ -1074,6 +1074,8 @@
   "learner": {
     "lesson": {
       "teaching": {
+        "fromInterests": "좋아하는 것에서 골랐어요",
+        "youPickedThis": "네가 골랐어요",
         "sceneWorkspace": "{kind} 수학 작업 공간: {focus}",
         "domains": {
         "sage": {

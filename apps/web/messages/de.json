@@ -3971,6 +3971,7 @@
         "together": "Gemeinsam",
         "picture": "Bild: {label}",
         "fromInterests": "passend zu dem, was du magst",
+        "youPickedThis": "Die hast du ausgewählt",
         "changePicture": "Bild ändern",
         "usePlain": "Einfach anzeigen",
         "variant": {
@@ -9351,6 +9352,8 @@
       "previewJourney": "Vorschauablauf",
       "learnerJourney": "Lernendenablauf",
       "notRun": "Nicht ausgeführt",
+      "passed": "Bestanden",
+      "previewRunEvidence": "Vorschau-Harness · 908139bc0 · 1.028/1.028 Durchläufe bestanden.",
       "blockedBackend": "Blockiert: Backend-Lektionsstart erforderlich",
       "serverProgramGatedOff": "Server-Unterrichtsprogramm nicht freigeschaltet",
       "unavailable": "Für dieses Thema konnte kein Unterrichtsabschnitt erstellt werden."

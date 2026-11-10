@@ -89,3 +89,4 @@ export * from "./bidi.js";
 export * from "./science/index.js";
 export * from "./teaching/domains/echo-client.js";
 export * from "./teaching/client.js";
+export * from "./teaching-source-label.js";

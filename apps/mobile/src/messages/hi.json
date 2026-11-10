@@ -1074,6 +1074,8 @@
   "learner": {
     "lesson": {
       "teaching": {
+        "fromInterests": "तुम्हारी पसंद से चुना गया",
+        "youPickedThis": "तुमने इसे चुना",
         "sceneWorkspace": "{kind} गणित कार्यक्षेत्र: {focus}",
         "domains": {
         "sage": {

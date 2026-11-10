@@ -15,7 +15,7 @@ import { AccessibilityInfo, AppState, findNodeHandle, Modal, Platform, Pressable
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { AGENT_ACTION_STATUS_KEYS, type AgentStatusActionKind } from "@aivo/lesson-shell/client";
-import { interestSlugForTeachingVariant, isolateMathRuns, isRenderableTeachingSegment, type TeachingShellEventType, type TeachingWire } from "@aivo/lesson-shell/client";
+import { interestSlugForTeachingVariant, isolateMathRuns, isRenderableTeachingSegment, type TeachingShellEventType, type TeachingWire, type TeachingVariantSource } from "@aivo/lesson-shell/client";
 import type { TeachingStudioNativeProps } from "@mobile/components/TeachingStudioNative";
 import { TeachingTelemetryProvider } from "@mobile/components/teaching/TeachingTelemetry";
 import { WorkedModelViewNative } from "@mobile/components/WorkedModelViewNative";
@@ -547,6 +547,7 @@ function ServerTeachingStudio({
       <Studio
         {...rest}
         interestSlug={serverPicture ? interestSlugForTeachingVariant(serverPicture.variantId) : interestSlug}
+        teachingVariantSource={serverPicture?.source}
         initialCursor={serverCursor ? { stage: serverCursor.stage, beat: serverCursor.beat, variant: serverCursor.variant ?? (serverPicture?.source === "learner_choice" ? serverPicture.variantId : null) } : null}
         onCursorChange={onCursorChange}
       />

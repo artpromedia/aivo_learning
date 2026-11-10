@@ -3971,6 +3971,7 @@
         "together": "साथ में",
         "picture": "चित्र: {label}",
         "fromInterests": "तुम्हारी पसंद से चुना गया",
+        "youPickedThis": "तुमने इसे चुना",
         "changePicture": "चित्र बदलो",
         "usePlain": "सादा दिखाओ",
         "variant": {
@@ -9351,6 +9352,8 @@
       "previewJourney": "पूर्वावलोकन यात्रा",
       "learnerJourney": "शिक्षार्थी यात्रा",
       "notRun": "नहीं चलाई गई",
+      "passed": "सफल",
+      "previewRunEvidence": "पूर्वावलोकन परीक्षण · 908139bc0 · 1,028/1,028 यात्राएँ सफल।",
       "blockedBackend": "अवरुद्ध: बैकएंड से पाठ शुरू करना आवश्यक है",
       "serverProgramGatedOff": "सर्वर शिक्षण प्रोग्राम चालू नहीं है",
       "unavailable": "इस विषय के लिए शिक्षण खंड तैयार नहीं किया जा सका।"

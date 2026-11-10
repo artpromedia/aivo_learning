@@ -1074,6 +1074,8 @@
   "learner": {
     "lesson": {
       "teaching": {
+        "fromInterests": "اختيرت مما تحبه",
+        "youPickedThis": "أنت اخترت هذه",
         "sceneWorkspace": "مساحة عمل {kind} الرياضية: {focus}",
         "domains": {
         "sage": {

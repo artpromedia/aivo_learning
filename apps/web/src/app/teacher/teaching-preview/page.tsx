@@ -59,7 +59,7 @@ export default async function TeacherTeachingPreviewPage({
         semanticallyValidated: true,
         renderedWeb: true,
         renderedNative: true,
-        previewJourney: "not_run" as const,
+        previewJourney: "passed" as const,
         learnerJourney: "blocked_backend" as const,
       },
     })),

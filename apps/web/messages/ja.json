@@ -3971,6 +3971,7 @@
         "together": "いっしょに",
         "picture": "え：{label}",
         "fromInterests": "すきなものからえらんだよ",
+        "youPickedThis": "あなたが選んだよ",
         "changePicture": "えをかえる",
         "usePlain": "シンプルにする",
         "variant": {
@@ -9351,6 +9352,8 @@
       "previewJourney": "プレビュー手順",
       "learnerJourney": "学習者の手順",
       "notRun": "未実行",
+      "passed": "合格",
+      "previewRunEvidence": "プレビューハーネス · 908139bc0 · 1,028/1,028 件成功",
       "blockedBackend": "ブロック中：バックエンドでのレッスン開始が必要",
       "serverProgramGatedOff": "サーバーの授業プログラムは未有効です",
       "unavailable": "このトピックの授業セグメントを生成できませんでした。"

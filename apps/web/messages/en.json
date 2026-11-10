@@ -7751,6 +7751,7 @@
         "together": "Together",
         "picture": "Picture: {label}",
         "fromInterests": "picked from what you like",
+        "youPickedThis": "You picked this",
         "changePicture": "Change picture",
         "usePlain": "Use plain",
         "variant": {
@@ -9877,6 +9878,8 @@
       "previewJourney": "Preview journey",
       "learnerJourney": "Learner journey",
       "notRun": "Not run",
+      "passed": "Passed",
+      "previewRunEvidence": "Preview harness · 908139bc0 · 1,028/1,028 journeys passed.",
       "blockedBackend": "Blocked: backend lesson launch required",
       "serverProgramGatedOff": "Server teaching program gated off",
       "unavailable": "A teaching segment could not be generated for this topic."

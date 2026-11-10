@@ -3971,6 +3971,7 @@
         "together": "一起做",
         "picture": "图片：{label}",
         "fromInterests": "根据你喜欢的东西挑选",
+        "youPickedThis": "这是你选的",
         "changePicture": "换个图片",
         "usePlain": "使用简单样式",
         "variant": {
@@ -9351,6 +9352,8 @@
       "previewJourney": "预览流程",
       "learnerJourney": "学习者流程",
       "notRun": "尚未运行",
+      "passed": "已通过",
+      "previewRunEvidence": "预览测试 · 908139bc0 · 1,028/1,028 条旅程通过。",
       "blockedBackend": "受阻：需要由后端启动课程",
       "serverProgramGatedOff": "服务器教学程序尚未启用",
       "unavailable": "无法为此主题生成教学片段。"

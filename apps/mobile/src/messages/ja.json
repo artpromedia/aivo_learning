@@ -1074,6 +1074,8 @@
   "learner": {
     "lesson": {
       "teaching": {
+        "fromInterests": "すきなものからえらんだよ",
+        "youPickedThis": "あなたが選んだよ",
         "sceneWorkspace": "{kind}の数学ワークスペース：{focus}",
         "domains": {
         "sage": {

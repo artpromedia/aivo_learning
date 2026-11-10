@@ -21,6 +21,7 @@
  */
 import { z } from "zod";
 import { getTeachingDomainModelSchemas } from "./teaching/domains/index.js";
+import { formatCoefficientTerm, formatMathExpression, formatMathTextExpression } from "./teaching-math-format.js";
 
 export const TEACHING_SEGMENT_VERSION = "teaching-segment/v1" as const;
 
@@ -720,11 +721,9 @@ export function lineIntercept(s: LinearFunctionState): number {
 }
 
 export function lineEquationLabel(s: LinearFunctionState): string {
-  const m = lineSlope(s);
+  const m = slopeLabel(s);
   const b = lineIntercept(s);
-  const slope = m === 1 ? "" : m === -1 ? "−" : slopeLabel(s);
-  const intercept = b === 0 ? "" : ` ${b < 0 ? "−" : "+"} ${Math.abs(b)}`;
-  return `y = ${slope}x${intercept}`;
+  return `y = ${formatMathTextExpression([{ coefficient: m, variable: "x" }, { coefficient: formatCoefficientTerm(b) }])}`;
 }
 
 export function bondLabel(s: CountBondState): string | null {
@@ -1247,7 +1246,7 @@ export function batchTwoResult(kind: string, s: BatchTwoState): string {
     case "ratio_table":
       if (s.focus === "percent") return `${fmt(a * b / 100)} ${s.unit ?? ""}`.trim();
       if (s.focus === "convert") return `${fmt(a * b)} ${s.unit?.split("→")[1] ?? ""}`.trim();
-      if (s.focus === "proportional_graph") return `y = ${fmt(a / (b || 1))}x`;
+      if (s.focus === "proportional_graph") return `y = ${formatCoefficientTerm(a / (b || 1), "x")}`;
       if (s.focus === "density" || s.focus === "unit_rate") return fmt(a / (b || 1));
       if (s.focus === "table") {
         const factor = s.second ?? 2;
@@ -1264,13 +1263,13 @@ export function batchTwoResult(kind: string, s: BatchTwoState): string {
         return `(x + ${fmt(first)}) (x + ${fmt(second)})`;
       }
       if (s.focus === "complete_square") return `(x + ${fmt(b / 2)})² − ${fmt(b * b / 4 - c)}`;
-      if (s.focus === "polynomial_multiply") return `x² + ${fmt(a + b)}x + ${fmt(a * b)}`;
-      if (s.focus === "binomial") return `x² + ${fmt(a + c)}x + ${fmt(a * c)}`;
+      if (s.focus === "polynomial_multiply") return formatMathExpression([{ coefficient: 1, variable: "x", exponent: 2 }, { coefficient: a + b, variable: "x" }, { coefficient: a * b }]);
+      if (s.focus === "binomial") return formatMathExpression([{ coefficient: 1, variable: "x", exponent: 2 }, { coefficient: a + c, variable: "x" }, { coefficient: a * c }]);
       if (s.focus === "rational_divide") return fraction(a, b * (c || 1) || 1);
       if (s.focus === "remainder") return `remainder ${fmt(a * a + b * a + c)}`;
-      if (s.focus === "combine_like") return `${fmt(a + b)}x + ${fmt(c)}`;
-      if (s.focus === "structure") return `${fmt(a)}x + ${fmt(b + c)}`;
-      if (s.focus === "write") return `${fmt(a)}x + ${fmt(b)}`;
+      if (s.focus === "combine_like") return formatMathExpression([{ coefficient: a + b, variable: "x" }, { coefficient: c }]);
+      if (s.focus === "structure") return formatMathExpression([{ coefficient: a, variable: "x" }, { coefficient: b + c }]);
+      if (s.focus === "write") return formatMathExpression([{ coefficient: a, variable: "x" }, { coefficient: b }]);
       const value = s.focus === "order_ops" ? a + b * c
         : s.focus === "distribute" && s.variable ? `${fmt(a)}${s.variable} + ${fmt(a * b)}`
           : s.focus === "distribute" ? a * (b + c)
@@ -1554,18 +1553,14 @@ export function batchTwoResult(kind: string, s: BatchTwoState): string {
           const offset = s.inner?.[1] ?? 0;
           const coefficient = (s.outer ?? 2) * multiplier * multiplier;
           const constant = (s.outer ?? 2) * multiplier * offset;
-          return `f′(x) = ${fmt(coefficient)}x${constant < 0 ? " − " : " + "}${fmt(Math.abs(constant))}`;
+          return `f′(x) = ${formatMathExpression([{ coefficient, variable: "x" }, { coefficient: constant }])}`;
         }
         if (values.length >= 3) return fmt(2 * (values[0] ?? 0) * a + (values[1] ?? 0));
-        const terms = [[3 * x3, "x²"], [2 * x2, "x"], [x1, ""]] as const;
-        const rendered: string[] = [];
-        for (const [coefficient, variable] of terms) {
-          if (!coefficient) continue;
-          const magnitude = Math.abs(coefficient);
-          const term = `${variable && magnitude === 1 ? "" : fmt(magnitude)}${variable}`;
-          rendered.push(rendered.length === 0 ? `${coefficient < 0 ? "−" : ""}${term}` : `${coefficient < 0 ? " −" : " + "}${term}`);
-        }
-        return `f′(x) = ${rendered.length ? rendered.join("") : "0"}`;
+        return `f′(x) = ${formatMathExpression([
+          { coefficient: 3 * x3, variable: "x", exponent: 2 },
+          { coefficient: 2 * x2, variable: "x" },
+          { coefficient: x1 },
+        ])}`;
       }
       if (s.view === "definite") {
         const [quadratic = 0, linear = 0, constant = 0] = values;
@@ -1574,17 +1569,11 @@ export function batchTwoResult(kind: string, s: BatchTwoState): string {
       }
       if (s.view === "antiderivative") {
         const [quadratic = 0, linear = 0, constant = 0] = values;
-        const terms: string[] = [];
-        if (quadratic) {
-          const coefficient = fraction(quadratic, 3);
-          terms.push(`${coefficient === "1" ? "" : coefficient}x³`);
-        }
-        if (linear) {
-          const coefficient = fraction(linear, 2);
-          terms.push(`${coefficient === "1" ? "" : coefficient}x²`);
-        }
-        if (constant) terms.push(`${fmt(constant)}x`);
-        return `${terms.length ? terms.join(" + ") : "0"} + C`;
+        return `${formatMathTextExpression([
+          ...(quadratic ? [{ coefficient: fraction(quadratic, 3), variable: "x", exponent: 3 }] : []),
+          ...(linear ? [{ coefficient: fraction(linear, 2), variable: "x", exponent: 2 }] : []),
+          ...(constant ? [{ coefficient: fmt(constant), variable: "x" }] : []),
+        ])} + C`;
       }
       if (s.view === "continuity") return `f is continuous at x = ${fmt(a)}`;
       if (s.view === "tangent") {
