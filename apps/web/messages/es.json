@@ -9756,6 +9756,9 @@
         "published": "Publicados"
       },
       "inbox": {
+        "continue": "Continuar el plan",
+        "reviewDraft": "Revisar el borrador",
+        "viewPublished": "Ver el plan publicado",
         "empty": "No hay solicitudes de plan de estudios por ahora.",
         "from": "Solicitado por {parent} para {learner}",
         "accept": "Aceptar",
@@ -9765,6 +9768,8 @@
         "acceptedToast": "Solicitud aceptada",
         "declinedToast": "Solicitud rechazada",
         "status": {
+          "cancelled": "Cancelada",
+          "unknown": "Estado no informado",
           "new": "Nueva",
           "accepted": "Aceptada",
           "inProgress": "En curso",
@@ -9777,6 +9782,7 @@
         "expires": "Vence el {date}"
       },
       "intake": {
+        "statusUnavailable": "Ahora no podemos comprobar el estado de este archivo. Puede que aún se esté procesando.",
         "title": "Agregar plan de estudios",
         "upload": "Cargar un archivo",
         "paste": "Pegar texto",
@@ -9802,6 +9808,23 @@
         }
       },
       "review": {
+        "needsUnit": "Añade al menos una unidad antes de guardar.",
+        "saveAndCheck": "Guardar y comprobar",
+        "unsavedBanner": "{count, plural, one {# cambio sin guardar} other {# cambios sin guardar}}. La copia guardada es la revisión {revision}. Al publicar se usa la copia guardada, así que guarda primero.",
+        "unsavedBannerNoRevision": "{count, plural, one {# cambio sin guardar} other {# cambios sin guardar}}. Guarda para conservarlos.",
+        "keptLocally": "También se conservan en este dispositivo hasta que guardes.",
+        "notKeptLocally": "No se pueden conservar en este dispositivo, así que guarda antes de salir.",
+        "savedRevision": "Copia guardada: revisión {revision}, guardada el {date}",
+        "savedRevisionNoDate": "Copia guardada: revisión {revision}",
+        "savedRevisionToast": "Guardado como revisión {revision}",
+        "checkedOnRevision": "Estándares comprobados en la revisión {revision}",
+        "notCheckedOnRevision": "Estándares aún sin comprobar en la revisión {revision}",
+        "publishHintDirty": "Guarda primero tus cambios",
+        "noRevision": "El servidor no indicó qué copia guardada es esta, así que comprobar y publicar están desactivados. Guardar sigue funcionando.",
+        "notSavedTitle": "No se guardó.",
+        "saveFailed": "Tus cambios siguen aquí. Intenta guardar de nuevo.",
+        "saveUnacknowledged": "El servidor no confirmó el guardado, así que tus cambios siguen marcados como no guardados. Inténtalo de nuevo.",
+        "statusesStale": "La comprobación se hizo, pero no se pudieron cargar los estados más recientes. Recarga la página para verlos.",
         "title": "Revisa el plan analizado",
         "banner": "Borrador guardado — todavía no se usa para enseñar. Publícalo cuando lo veas bien.",
         "confidence": "Confianza del análisis",
@@ -9829,6 +9852,9 @@
         "empty": "No hay nada pendiente de revisión."
       },
       "publish": {
+        "revisionLine": "Vas a publicar la revisión {revision}, guardada el {date}.",
+        "revisionLineNoDate": "Vas a publicar la revisión {revision}.",
+        "receiptToast": "Publicado. Abre la versión para ver a quién se aplica y cuándo.",
         "cta": "Publicar",
         "title": "Publicar este plan",
         "scopeLearners": "Estudiantes",
@@ -9859,6 +9885,7 @@
         "emptyBody": "Los planes publicados aparecerán aquí."
       },
       "documents": {
+        "statusUnknown": "Estado no informado",
         "title": "Documentos de origen",
         "parseFailed": "No se pudo leer este archivo",
         "retryParse": "Reintentar el análisis",
@@ -9868,6 +9895,147 @@
         "infected": "No pasó el análisis de malware",
         "download": "Descargar",
         "empty": "Aún no hay documentos de origen."
+      },
+      "conflict": {
+        "title": "¿Qué versión quieres?",
+        "changedElsewhere": "Este borrador se guardó en otro lugar. La copia guardada es ahora la revisión {revision}, y tus cambios no se guardaron.",
+        "mine": "Aquí",
+        "theirs": "Revisión {revision}",
+        "absent": "No está",
+        "keepMine": "Conservar lo mío sobre la revisión {revision}",
+        "takeTheirs": "Usar la revisión {revision} y descartar lo mío",
+        "blocked": "Guardar, comprobar y publicar siguen desactivados hasta que elijas.",
+        "noDiff": "No se encontraron diferencias en el título, las unidades ni los objetivos.",
+        "loadingStored": "Cargando la revisión {revision} para comparar…",
+        "storedUnavailable": "No se pudo cargar la revisión {revision} para comparar.",
+        "fieldUnit": "Unidad {n}",
+        "fieldTerm": "Periodo",
+        "fieldObjective": "Unidad {unit}, objetivo {n}"
+      },
+      "leave": {
+        "title": "¿Guardar primero {count, plural, one {tu cambio} other {tus # cambios}}?",
+        "bodyKept": "Guárdalos o descártalos. Si en vez de eso cierras esta página, se quedan en este dispositivo como copia sin guardar de la revisión {revision}.",
+        "bodyNotKept": "Guárdalos o descártalos. No se conservan en ningún otro lugar.",
+        "saveAndLeave": "Guardar y salir",
+        "stay": "Quedarme",
+        "discard": "Descartar cambios"
+      },
+      "localDraft": {
+        "title": "Tienes cambios sin guardar del {date}",
+        "bodySame": "Se hicieron sobre la revisión {revision}, que sigue siendo la copia guardada.",
+        "bodyMoved": "Se hicieron sobre la revisión {base}. La copia guardada es ahora la revisión {current}.",
+        "restore": "Restaurar mis cambios",
+        "discard": "Descartarlos",
+        "blocked": "Editar, guardar y publicar siguen desactivados hasta que elijas."
+      },
+      "source": {
+        "textUnavailable": "No se pudo leer el texto de este lugar de tu archivo.",
+        "reason": {
+          "no_text_found": "No se encontró texto",
+          "ocr_failed": "Falló la lectura de la imagen",
+          "ocr_unavailable": "La lectura de imágenes no estaba disponible",
+          "images_not_read": "No se leyeron las imágenes del archivo",
+          "char_limit": "Supera el límite de longitud",
+          "page_limit": "Supera el límite de páginas",
+          "time_limit": "No se alcanzó en el tiempo permitido",
+          "unsupported_format": "Este tipo de archivo no se puede leer",
+          "unreadable_file": "No se pudo abrir el archivo",
+          "omitted_list_truncated": "Se omitió más de lo que aparece aquí",
+          "term_without_units": "No se encontraron unidades para este periodo",
+          "source_unit_not_in_model_output": "No se trasladó al borrador",
+          "model_returned_no_units": "No se obtuvieron unidades de esta parte",
+          "model_output_cap_reached": "Supera el límite de tamaño del borrador",
+          "constraint_unattributed": "No se pudo vincular a un objetivo",
+          "objective_limit": "Supera el límite de objetivos por unidad",
+          "standards_limit": "Supera el límite de estándares",
+          "topics_limit": "Supera el límite de temas",
+          "vocabulary_limit": "Supera el límite de vocabulario",
+          "constraints_limit": "Supera el límite de notas de método y materiales",
+          "other": "Motivo no informado"
+        },
+        "title": "De tu archivo",
+        "noFile": "No se informó el nombre del archivo",
+        "documentId": "ID del documento {id}",
+        "status": {
+          "full": "Archivo leído completo",
+          "partial": "Solo se leyó una parte del archivo",
+          "unreadable": "No se pudo leer el archivo",
+          "unknown": "Estado de lectura no informado"
+        },
+        "origin": {
+          "text": "Leído como texto",
+          "ocr": "Leído de un escaneo o una foto",
+          "none": "No se leyó ningún texto"
+        },
+        "coverage": "Se leyeron {read} de {total} {unit, select, page {páginas} sheet {hojas} char {caracteres} other {partes}}",
+        "coverageUnknown": "No se informó cuánto se leyó",
+        "omittedTitle": "{count, plural, one {# sección omitida} other {# secciones omitidas}}",
+        "unreadableBody": "No se pudo leer nada de este archivo, así que no se tomaron unidades ni objetivos de él. El nombre del archivo no se trata como su contenido.",
+        "anchor": "De tu archivo · <mono>{anchor}</mono>",
+        "noAnchor": "No hay ningún lugar de tu archivo registrado para este objetivo.",
+        "see": "Ver de dónde salió",
+        "hide": "Ocultar el texto de origen",
+        "excerptNote": "Se muestra tal como se leyó de tu archivo. Es solo texto citado.",
+        "unavailable": "No se pudo cargar el texto de origen.",
+        "constraints": "Tu archivo pide",
+        "statedInFile": "En tu archivo:"
+      },
+      "status": {
+        "catalogueLabel": "Catálogo de estándares",
+        "skillLabel": "Habilidad enseñable",
+        "edited": "Editado — guarda para volver a comprobarlo",
+        "catalogue": {
+          "valid": "En el catálogo",
+          "invalid": "No está en el catálogo",
+          "pending": "Aún sin comprobar",
+          "unknown": "Estado no informado"
+        },
+        "skill": {
+          "matched": "Habilidad confirmada",
+          "needs_review": "Habilidad sugerida — falta tu revisión",
+          "unmatched": "Sin habilidad asociada",
+          "unknown": "Estado no informado"
+        }
+      },
+      "published": {
+        "view": "Ver",
+        "readOnly": "Solo lectura",
+        "revision": "Revisión {revision}",
+        "lineageTitle": "Situación de esta versión",
+        "lineageUnavailable": "No se informaron los datos de publicación y asignación de esta versión.",
+        "publishedAt": "Publicada el {date}",
+        "openSuperseded": "Abrir la versión a la que reemplazó",
+        "openSuperseding": "Abrir la versión que la reemplazó",
+        "assignmentsTitle": "A quién se aplica",
+        "noAssignments": "No hay asignaciones registradas para esta versión.",
+        "assignment": {
+          "active": "En vigor",
+          "scheduled": "Programada",
+          "ended": "Finalizada",
+          "revoked": "Retirada",
+          "unknown": "Estado no informado"
+        },
+        "scope": {
+          "classroom": "Clase",
+          "learner": "Estudiante",
+          "school": "Escuela",
+          "district": "Distrito",
+          "unknown": "Otro ámbito"
+        },
+        "pacingTitle": "Ritmo de enseñanza",
+        "pacing": {
+          "applied": "Ritmo actualizado",
+          "pending": "Actualización del ritmo pendiente",
+          "failed": "Falló la actualización del ritmo",
+          "unknown": "Estado del ritmo no informado",
+          "unavailable": "No se pudo cargar el estado del ritmo"
+        },
+        "pacingAppliedAt": "Actualizado el {date}",
+        "receipt": "Comprobante {id}",
+        "pacingNote": "Publicar un plan no actualiza el ritmo por sí solo. Aquí se muestra lo que realmente se aplicó.",
+        "unavailableTitle": "No se puede abrir esta versión",
+        "unavailableBody": "Puede que se haya eliminado o que tu cuenta no tenga acceso a ella. No se abrió nada en su lugar.",
+        "backToList": "Volver al plan de estudios"
       },
       "subjects": {
         "math": "Matemáticas",

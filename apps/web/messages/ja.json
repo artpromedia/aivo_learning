@@ -9756,6 +9756,9 @@
         "published": "公開済み"
       },
       "inbox": {
+        "continue": "プランの作成を続ける",
+        "reviewDraft": "下書きを確認",
+        "viewPublished": "公開済みのプランを表示",
         "empty": "現在、カリキュラムのリクエストはありません。",
         "from": "{parent} さんから {learner} さんのためのリクエスト",
         "accept": "承諾",
@@ -9765,6 +9768,8 @@
         "acceptedToast": "リクエストを承諾しました",
         "declinedToast": "リクエストを辞退しました",
         "status": {
+          "cancelled": "キャンセル済み",
+          "unknown": "ステータス未報告",
           "new": "新着",
           "accepted": "承諾済み",
           "inProgress": "進行中",
@@ -9777,6 +9782,7 @@
         "expires": "{date} に期限切れ"
       },
       "intake": {
+        "statusUnavailable": "現在このファイルの状況を確認できません。まだ処理中の可能性があります。",
         "title": "カリキュラムを追加",
         "upload": "ファイルをアップロード",
         "paste": "テキストを貼り付け",
@@ -9802,6 +9808,23 @@
         }
       },
       "review": {
+        "needsUnit": "保存する前に単元を1つ以上追加してください。",
+        "saveAndCheck": "保存して確認",
+        "unsavedBanner": "{count, plural, other {未保存の変更が#件あります}}。保存済みのコピーはリビジョン{revision}です。公開されるのは保存済みのコピーなので、先に保存してください。",
+        "unsavedBannerNoRevision": "{count, plural, other {未保存の変更が#件あります}}。残すには保存してください。",
+        "keptLocally": "保存するまで、このデバイスにも保持されます。",
+        "notKeptLocally": "このデバイスには保持できないため、離れる前に保存してください。",
+        "savedRevision": "保存済みのコピー：リビジョン{revision}（{date}に保存）",
+        "savedRevisionNoDate": "保存済みのコピー：リビジョン{revision}",
+        "savedRevisionToast": "リビジョン{revision}として保存しました",
+        "checkedOnRevision": "リビジョン{revision}で基準を確認済み",
+        "notCheckedOnRevision": "リビジョン{revision}の基準はまだ確認されていません",
+        "publishHintDirty": "先に変更を保存してください",
+        "noRevision": "サーバーからどの保存済みコピーかが示されなかったため、確認と公開は無効です。保存は引き続き使えます。",
+        "notSavedTitle": "保存されていません。",
+        "saveFailed": "変更内容はこの画面に残っています。もう一度保存してください。",
+        "saveUnacknowledged": "サーバーが保存を確認しなかったため、変更は未保存のままです。もう一度お試しください。",
+        "statusesStale": "確認は実行されましたが、最新のステータスを読み込めませんでした。ページを再読み込みしてご確認ください。",
         "title": "解析されたプランを確認",
         "banner": "下書きを保存しました——まだ指導には使われていません。内容が整ったら公開してください。",
         "confidence": "解析の信頼度",
@@ -9829,6 +9852,9 @@
         "empty": "確認待ちのものはありません。"
       },
       "publish": {
+        "revisionLine": "{date}に保存されたリビジョン{revision}を公開します。",
+        "revisionLineNoDate": "リビジョン{revision}を公開します。",
+        "receiptToast": "公開しました。対象と適用時期はバージョンを開いて確認してください。",
         "cta": "公開",
         "title": "このプランを公開",
         "scopeLearners": "生徒",
@@ -9859,6 +9885,7 @@
         "emptyBody": "公開したプランはここに表示されます。"
       },
       "documents": {
+        "statusUnknown": "ステータス未報告",
         "title": "元の文書",
         "parseFailed": "このファイルを読み取れませんでした",
         "retryParse": "解析を再試行",
@@ -9868,6 +9895,147 @@
         "infected": "マルウェア検査に不合格",
         "download": "ダウンロード",
         "empty": "まだ元の文書はありません。"
+      },
+      "conflict": {
+        "title": "どちらのバージョンを使いますか？",
+        "changedElsewhere": "この下書きは別の場所で保存されました。保存済みのコピーは現在リビジョン{revision}で、あなたの変更は保存されていません。",
+        "mine": "この画面",
+        "theirs": "リビジョン{revision}",
+        "absent": "なし",
+        "keepMine": "リビジョン{revision}の上に自分の変更を残す",
+        "takeTheirs": "リビジョン{revision}を採用し、自分の変更を破棄",
+        "blocked": "選択するまで、保存・確認・公開は使えません。",
+        "noDiff": "タイトル、単元、学習目標に違いは見つかりませんでした。",
+        "loadingStored": "比較のためリビジョン{revision}を読み込んでいます…",
+        "storedUnavailable": "比較のためのリビジョン{revision}を読み込めませんでした。",
+        "fieldUnit": "単元{n}",
+        "fieldTerm": "学期",
+        "fieldObjective": "単元{unit}・学習目標{n}"
+      },
+      "leave": {
+        "title": "{count, plural, other {#件の変更}}を先に保存しますか？",
+        "bodyKept": "保存するか破棄してください。代わりにこのページを閉じた場合は、リビジョン{revision}の未保存コピーとしてこのデバイスに残ります。",
+        "bodyNotKept": "保存するか破棄してください。ほかの場所には保持されていません。",
+        "saveAndLeave": "保存して移動",
+        "stay": "このまま続ける",
+        "discard": "変更を破棄"
+      },
+      "localDraft": {
+        "title": "{date}の未保存の変更があります",
+        "bodySame": "リビジョン{revision}に対して行われた変更で、このリビジョンが現在も保存済みのコピーです。",
+        "bodyMoved": "リビジョン{base}に対して行われた変更です。保存済みのコピーは現在リビジョン{current}です。",
+        "restore": "変更を復元",
+        "discard": "破棄する",
+        "blocked": "選択するまで、編集・保存・公開は使えません。"
+      },
+      "source": {
+        "textUnavailable": "ファイル内のこの位置のテキストは読み取れませんでした。",
+        "reason": {
+          "no_text_found": "テキストが見つかりませんでした",
+          "ocr_failed": "画像の読み取りに失敗しました",
+          "ocr_unavailable": "画像の読み取りを利用できませんでした",
+          "images_not_read": "ファイル内の画像は読み取られていません",
+          "char_limit": "文字数の上限を超えています",
+          "page_limit": "ページ数の上限を超えています",
+          "time_limit": "制限時間内に処理できませんでした",
+          "unsupported_format": "この形式のファイルは読み取れません",
+          "unreadable_file": "ファイルを開けませんでした",
+          "omitted_list_truncated": "ここに表示されている以外にも含まれていない部分があります",
+          "term_without_units": "この学期の単元が見つかりませんでした",
+          "source_unit_not_in_model_output": "下書きに取り込まれていません",
+          "model_returned_no_units": "この部分からは単元が作成されませんでした",
+          "model_output_cap_reached": "下書きのサイズ上限を超えています",
+          "constraint_unattributed": "学習目標に関連付けられませんでした",
+          "objective_limit": "単元あたりの学習目標数の上限を超えています",
+          "standards_limit": "基準数の上限を超えています",
+          "topics_limit": "トピック数の上限を超えています",
+          "vocabulary_limit": "語彙数の上限を超えています",
+          "constraints_limit": "指導方法・教材メモの上限を超えています",
+          "other": "理由は報告されていません"
+        },
+        "title": "ファイルの内容",
+        "noFile": "ファイル名は報告されていません",
+        "documentId": "文書ID {id}",
+        "status": {
+          "full": "ファイル全体を読み取り済み",
+          "partial": "ファイルの一部のみ読み取り",
+          "unreadable": "ファイルを読み取れませんでした",
+          "unknown": "読み取り状況は未報告"
+        },
+        "origin": {
+          "text": "テキストとして読み取り",
+          "ocr": "スキャンまたは写真から読み取り",
+          "none": "テキストは読み取られていません"
+        },
+        "coverage": "{total}{unit, select, page {ページ} sheet {シート} char {文字} other {件}}中{read}{unit, select, page {ページ} sheet {シート} char {文字} other {件}}を読み取り",
+        "coverageUnknown": "読み取り範囲は報告されていません",
+        "omittedTitle": "{count, plural, other {#件のセクションが含まれていません}}",
+        "unreadableBody": "このファイルからは何も読み取れなかったため、単元や学習目標は取り込まれていません。ファイル名は内容として扱われません。",
+        "anchor": "ファイル内の位置 · <mono>{anchor}</mono>",
+        "noAnchor": "この学習目標に対応するファイル内の位置は記録されていません。",
+        "see": "出典を見る",
+        "hide": "出典のテキストを隠す",
+        "excerptNote": "ファイルから読み取ったままを表示しています。引用テキストとしてのみ扱われます。",
+        "unavailable": "出典のテキストを読み込めませんでした。",
+        "constraints": "ファイルで指定されている内容",
+        "statedInFile": "ファイルの記載："
+      },
+      "status": {
+        "catalogueLabel": "基準カタログ",
+        "skillLabel": "指導可能なスキル",
+        "edited": "編集済み——再確認するには保存してください",
+        "catalogue": {
+          "valid": "カタログにあります",
+          "invalid": "カタログにありません",
+          "pending": "未確認",
+          "unknown": "ステータス未報告"
+        },
+        "skill": {
+          "matched": "スキル確認済み",
+          "needs_review": "スキル候補あり——確認が必要です",
+          "unmatched": "スキルに対応付けられていません",
+          "unknown": "ステータス未報告"
+        }
+      },
+      "published": {
+        "view": "表示",
+        "readOnly": "閲覧のみ",
+        "revision": "リビジョン{revision}",
+        "lineageTitle": "このバージョンの状況",
+        "lineageUnavailable": "このバージョンの公開と割り当ての詳細は報告されていません。",
+        "publishedAt": "{date}に公開",
+        "openSuperseded": "置き換えられた旧バージョンを開く",
+        "openSuperseding": "これを置き換えた新バージョンを開く",
+        "assignmentsTitle": "適用対象",
+        "noAssignments": "このバージョンには割り当てが記録されていません。",
+        "assignment": {
+          "active": "適用中",
+          "scheduled": "予定",
+          "ended": "終了",
+          "revoked": "取り消し済み",
+          "unknown": "ステータス未報告"
+        },
+        "scope": {
+          "classroom": "クラス",
+          "learner": "生徒",
+          "school": "学校",
+          "district": "学区",
+          "unknown": "その他の範囲"
+        },
+        "pacingTitle": "進度",
+        "pacing": {
+          "applied": "進度を更新済み",
+          "pending": "進度の更新待ち",
+          "failed": "進度の更新に失敗",
+          "unknown": "進度のステータスは未報告",
+          "unavailable": "進度のステータスを読み込めませんでした"
+        },
+        "pacingAppliedAt": "{date}に更新",
+        "receipt": "受領番号 {id}",
+        "pacingNote": "プランを公開しただけでは進度は更新されません。ここには実際に適用された内容が表示されます。",
+        "unavailableTitle": "このバージョンを開けません",
+        "unavailableBody": "削除されたか、お使いのアカウントにアクセス権がない可能性があります。代わりに別のものは開いていません。",
+        "backToList": "カリキュラムに戻る"
       },
       "subjects": {
         "math": "算数・数学",

@@ -9756,6 +9756,9 @@
         "published": "Veröffentlicht"
       },
       "inbox": {
+        "continue": "Plan fortsetzen",
+        "reviewDraft": "Entwurf prüfen",
+        "viewPublished": "Veröffentlichten Plan ansehen",
         "empty": "Zurzeit keine Lehrplan-Anfragen.",
         "from": "Angefragt von {parent} für {learner}",
         "accept": "Annehmen",
@@ -9765,6 +9768,8 @@
         "acceptedToast": "Anfrage angenommen",
         "declinedToast": "Anfrage abgelehnt",
         "status": {
+          "cancelled": "Storniert",
+          "unknown": "Status nicht gemeldet",
           "new": "Neu",
           "accepted": "Angenommen",
           "inProgress": "In Arbeit",
@@ -9777,6 +9782,7 @@
         "expires": "Läuft am {date} ab"
       },
       "intake": {
+        "statusUnavailable": "Der Stand dieser Datei lässt sich gerade nicht abrufen. Möglicherweise wird sie noch verarbeitet.",
         "title": "Lehrplan hinzufügen",
         "upload": "Datei hochladen",
         "paste": "Text einfügen",
@@ -9802,6 +9808,23 @@
         }
       },
       "review": {
+        "needsUnit": "Fügen Sie vor dem Speichern mindestens eine Einheit hinzu.",
+        "saveAndCheck": "Speichern & prüfen",
+        "unsavedBanner": "{count, plural, one {# ungespeicherte Änderung} other {# ungespeicherte Änderungen}}. Die gespeicherte Kopie ist Fassung {revision}. Veröffentlicht wird die gespeicherte Kopie – speichern Sie also zuerst.",
+        "unsavedBannerNoRevision": "{count, plural, one {# ungespeicherte Änderung} other {# ungespeicherte Änderungen}}. Speichern Sie, um sie zu behalten.",
+        "keptLocally": "Bis zum Speichern bleiben sie zusätzlich auf diesem Gerät erhalten.",
+        "notKeptLocally": "Sie können auf diesem Gerät nicht aufbewahrt werden – speichern Sie, bevor Sie die Seite verlassen.",
+        "savedRevision": "Gespeicherte Kopie: Fassung {revision}, gespeichert am {date}",
+        "savedRevisionNoDate": "Gespeicherte Kopie: Fassung {revision}",
+        "savedRevisionToast": "Als Fassung {revision} gespeichert",
+        "checkedOnRevision": "Standards für Fassung {revision} geprüft",
+        "notCheckedOnRevision": "Standards für Fassung {revision} noch nicht geprüft",
+        "publishHintDirty": "Speichern Sie zuerst Ihre Änderungen",
+        "noRevision": "Der Server hat nicht mitgeteilt, um welche gespeicherte Kopie es sich handelt. Prüfen und Veröffentlichen sind daher deaktiviert. Speichern funktioniert weiterhin.",
+        "notSavedTitle": "Nicht gespeichert.",
+        "saveFailed": "Ihre Änderungen sind noch hier. Versuchen Sie erneut zu speichern.",
+        "saveUnacknowledged": "Der Server hat das Speichern nicht bestätigt. Ihre Änderungen gelten daher weiter als ungespeichert. Versuchen Sie es erneut.",
+        "statusesStale": "Die Prüfung wurde ausgeführt, aber die aktuellen Status konnten nicht geladen werden. Laden Sie die Seite neu, um sie zu sehen.",
         "title": "Ausgewerteten Plan prüfen",
         "banner": "Entwurf gespeichert — damit wird noch nicht unterrichtet. Veröffentlichen Sie ihn, wenn alles passt.",
         "confidence": "Zuverlässigkeit der Auswertung",
@@ -9829,6 +9852,9 @@
         "empty": "Nichts wartet auf Prüfung."
       },
       "publish": {
+        "revisionLine": "Sie veröffentlichen Fassung {revision}, gespeichert am {date}.",
+        "revisionLineNoDate": "Sie veröffentlichen Fassung {revision}.",
+        "receiptToast": "Veröffentlicht. Öffnen Sie die Version, um zu sehen, für wen sie ab wann gilt.",
         "cta": "Veröffentlichen",
         "title": "Diesen Plan veröffentlichen",
         "scopeLearners": "Lernende",
@@ -9859,6 +9885,7 @@
         "emptyBody": "Veröffentlichte Pläne erscheinen hier."
       },
       "documents": {
+        "statusUnknown": "Status nicht gemeldet",
         "title": "Quelldokumente",
         "parseFailed": "Diese Datei konnte nicht gelesen werden",
         "retryParse": "Auswertung erneut versuchen",
@@ -9868,6 +9895,147 @@
         "infected": "Malware-Scan nicht bestanden",
         "download": "Herunterladen",
         "empty": "Noch keine Quelldokumente."
+      },
+      "conflict": {
+        "title": "Welche Fassung möchten Sie?",
+        "changedElsewhere": "Dieser Entwurf wurde an anderer Stelle gespeichert. Die gespeicherte Kopie ist jetzt Fassung {revision}, und Ihre Änderungen wurden nicht gespeichert.",
+        "mine": "Hier",
+        "theirs": "Fassung {revision}",
+        "absent": "Nicht vorhanden",
+        "keepMine": "Meine Änderungen auf Fassung {revision} anwenden",
+        "takeTheirs": "Fassung {revision} übernehmen, meine Änderungen verwerfen",
+        "blocked": "Speichern, Prüfen und Veröffentlichen bleiben deaktiviert, bis Sie sich entschieden haben.",
+        "noDiff": "Bei Titel, Einheiten und Lernzielen wurden keine Unterschiede gefunden.",
+        "loadingStored": "Fassung {revision} wird zum Vergleich geladen…",
+        "storedUnavailable": "Fassung {revision} konnte nicht zum Vergleich geladen werden.",
+        "fieldUnit": "Einheit {n}",
+        "fieldTerm": "Abschnitt",
+        "fieldObjective": "Einheit {unit}, Lernziel {n}"
+      },
+      "leave": {
+        "title": "Zuerst {count, plural, one {# Änderung} other {# Änderungen}} speichern?",
+        "bodyKept": "Speichern oder verwerfen Sie sie. Wenn Sie stattdessen diese Seite schließen, bleiben sie auf diesem Gerät als ungespeicherte Kopie von Fassung {revision} erhalten.",
+        "bodyNotKept": "Speichern oder verwerfen Sie sie. Sie sind nirgendwo sonst aufbewahrt.",
+        "saveAndLeave": "Speichern und verlassen",
+        "stay": "Bleiben",
+        "discard": "Änderungen verwerfen"
+      },
+      "localDraft": {
+        "title": "Sie haben ungespeicherte Änderungen vom {date}",
+        "bodySame": "Sie wurden auf Fassung {revision} vorgenommen, die weiterhin die gespeicherte Kopie ist.",
+        "bodyMoved": "Sie wurden auf Fassung {base} vorgenommen. Die gespeicherte Kopie ist jetzt Fassung {current}.",
+        "restore": "Meine Änderungen wiederherstellen",
+        "discard": "Verwerfen",
+        "blocked": "Bearbeiten, Speichern und Veröffentlichen bleiben deaktiviert, bis Sie sich entschieden haben."
+      },
+      "source": {
+        "textUnavailable": "Der Text an dieser Stelle Ihrer Datei konnte nicht gelesen werden.",
+        "reason": {
+          "no_text_found": "Kein Text gefunden",
+          "ocr_failed": "Bild konnte nicht gelesen werden",
+          "ocr_unavailable": "Bilderkennung war nicht verfügbar",
+          "images_not_read": "Bilder in der Datei wurden nicht gelesen",
+          "char_limit": "Über der Längengrenze",
+          "page_limit": "Über der Seitengrenze",
+          "time_limit": "In der verfügbaren Zeit nicht erreicht",
+          "unsupported_format": "Dateityp kann nicht gelesen werden",
+          "unreadable_file": "Die Datei konnte nicht geöffnet werden",
+          "omitted_list_truncated": "Es wurde mehr ausgelassen, als hier aufgeführt ist",
+          "term_without_units": "Für diesen Abschnitt wurden keine Einheiten gefunden",
+          "source_unit_not_in_model_output": "Nicht in den Entwurf übernommen",
+          "model_returned_no_units": "Aus diesem Teil wurden keine Einheiten erstellt",
+          "model_output_cap_reached": "Über der Größengrenze des Entwurfs",
+          "constraint_unattributed": "Konnte keinem Lernziel zugeordnet werden",
+          "objective_limit": "Über der Grenze für Lernziele pro Einheit",
+          "standards_limit": "Über der Grenze für Standards",
+          "topics_limit": "Über der Grenze für Themen",
+          "vocabulary_limit": "Über der Grenze für Wortschatz",
+          "constraints_limit": "Über der Grenze für Hinweise zu Methode und Material",
+          "other": "Grund nicht gemeldet"
+        },
+        "title": "Aus Ihrer Datei",
+        "noFile": "Kein Dateiname gemeldet",
+        "documentId": "Dokument-ID {id}",
+        "status": {
+          "full": "Ganze Datei gelesen",
+          "partial": "Nur ein Teil der Datei wurde gelesen",
+          "unreadable": "Datei konnte nicht gelesen werden",
+          "unknown": "Lesestatus nicht gemeldet"
+        },
+        "origin": {
+          "text": "Als Text gelesen",
+          "ocr": "Aus einem Scan oder Foto gelesen",
+          "none": "Kein Text gelesen"
+        },
+        "coverage": "{read} von {total} {unit, select, page {Seiten} sheet {Tabellenblättern} char {Zeichen} other {Teilen}} gelesen",
+        "coverageUnknown": "Gelesener Umfang nicht gemeldet",
+        "omittedTitle": "{count, plural, one {# Abschnitt ausgelassen} other {# Abschnitte ausgelassen}}",
+        "unreadableBody": "Aus dieser Datei konnte nichts gelesen werden. Es wurden daher keine Einheiten oder Lernziele daraus übernommen. Der Dateiname gilt nicht als Inhalt.",
+        "anchor": "Aus Ihrer Datei · <mono>{anchor}</mono>",
+        "noAnchor": "Für dieses Lernziel ist keine Stelle in Ihrer Datei vermerkt.",
+        "see": "Herkunft anzeigen",
+        "hide": "Quelltext ausblenden",
+        "excerptNote": "So angezeigt, wie es aus Ihrer Datei gelesen wurde. Es handelt sich nur um zitierten Text.",
+        "unavailable": "Der Quelltext konnte nicht geladen werden.",
+        "constraints": "Ihre Datei verlangt",
+        "statedInFile": "In Ihrer Datei:"
+      },
+      "status": {
+        "catalogueLabel": "Standardkatalog",
+        "skillLabel": "Unterrichtbare Fähigkeit",
+        "edited": "Bearbeitet — zum erneuten Prüfen speichern",
+        "catalogue": {
+          "valid": "Im Katalog",
+          "invalid": "Nicht im Katalog",
+          "pending": "Noch nicht geprüft",
+          "unknown": "Status nicht gemeldet"
+        },
+        "skill": {
+          "matched": "Fähigkeit bestätigt",
+          "needs_review": "Fähigkeit vorgeschlagen — bitte prüfen",
+          "unmatched": "Keiner Fähigkeit zugeordnet",
+          "unknown": "Status nicht gemeldet"
+        }
+      },
+      "published": {
+        "view": "Ansehen",
+        "readOnly": "Schreibgeschützt",
+        "revision": "Fassung {revision}",
+        "lineageTitle": "Stand dieser Version",
+        "lineageUnavailable": "Für diese Version wurden keine Angaben zu Veröffentlichung und Zuweisung gemeldet.",
+        "publishedAt": "Veröffentlicht am {date}",
+        "openSuperseded": "Die ersetzte Version öffnen",
+        "openSuperseding": "Die Version öffnen, die diese ersetzt hat",
+        "assignmentsTitle": "Für wen sie gilt",
+        "noAssignments": "Für diese Version sind keine Zuweisungen vermerkt.",
+        "assignment": {
+          "active": "In Kraft",
+          "scheduled": "Geplant",
+          "ended": "Beendet",
+          "revoked": "Zurückgezogen",
+          "unknown": "Status nicht gemeldet"
+        },
+        "scope": {
+          "classroom": "Klasse",
+          "learner": "Lernende/r",
+          "school": "Schule",
+          "district": "Schulbezirk",
+          "unknown": "Anderer Bereich"
+        },
+        "pacingTitle": "Zeitplanung",
+        "pacing": {
+          "applied": "Zeitplanung aktualisiert",
+          "pending": "Aktualisierung der Zeitplanung steht aus",
+          "failed": "Aktualisierung der Zeitplanung fehlgeschlagen",
+          "unknown": "Status der Zeitplanung nicht gemeldet",
+          "unavailable": "Status der Zeitplanung konnte nicht geladen werden"
+        },
+        "pacingAppliedAt": "Aktualisiert am {date}",
+        "receipt": "Beleg {id}",
+        "pacingNote": "Das Veröffentlichen eines Plans aktualisiert die Zeitplanung nicht von selbst. Hier sehen Sie, was tatsächlich angewendet wurde.",
+        "unavailableTitle": "Diese Version kann nicht geöffnet werden",
+        "unavailableBody": "Möglicherweise wurde sie entfernt, oder Ihr Konto hat keinen Zugriff darauf. Es wurde nichts anderes an ihrer Stelle geöffnet.",
+        "backToList": "Zurück zum Lehrplan"
       },
       "subjects": {
         "math": "Mathematik",

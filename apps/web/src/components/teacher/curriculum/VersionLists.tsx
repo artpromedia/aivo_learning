@@ -2,7 +2,8 @@
 
 /**
  * Version list tabs: "My curricula" (all statuses) and "Needs review"
- * (status=NEEDS_REVIEW). Cards in an editable status open the review editor.
+ * (status=NEEDS_REVIEW). A card opens its version: a draft in the review
+ * editor, a published or archived one as read-only detail.
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
@@ -13,7 +14,7 @@ import { useResult } from "@/lib/api/useResult";
 import { Badge, Button, Card } from "@/components/primitives";
 import { EmptyState, ErrorState, Loading } from "@/components/states";
 import { formatDate } from "@/lib/time";
-import { isEditableVersionStatus, subjectLabel, versionStatusChip } from "./shared";
+import { subjectLabel, versionStatusChip } from "./shared";
 
 function VersionCard({
   version,
@@ -25,7 +26,7 @@ function VersionCard({
   const t = useTranslations("teacher.curriculum");
   const tsn = useTranslations("subjectNames");
   const chip = versionStatusChip(version.status, t);
-  const clickable = onOpen && isEditableVersionStatus(version.status);
+  const clickable = Boolean(onOpen);
 
   const body = (
     <>
@@ -51,7 +52,7 @@ function VersionCard({
       <Card padding="none" className="transition-colors hover:border-primary/40">
         <button
           type="button"
-          onClick={() => onOpen(version.id)}
+          onClick={() => onOpen?.(version.id)}
           className="flex w-full items-center gap-3 rounded-card p-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           {body}

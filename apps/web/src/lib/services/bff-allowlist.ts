@@ -386,13 +386,19 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "GET", pattern: "/api/teacher/curriculum/versions" },
     { method: "GET", pattern: "/api/teacher/curriculum/versions/:param" },
     { method: "PATCH", pattern: "/api/teacher/curriculum/versions/:param" },
+    // Syllabus→classroom alignment §6: pacing application receipts for a published version.
+    { method: "GET", pattern: "/api/teacher/curriculum/versions/:param/application-status" },
     { method: "POST", pattern: "/api/teacher/curriculum/versions/:param/archive" },
+    // Syllabus→classroom alignment §1: title + units in one compare-and-set write.
+    { method: "PUT", pattern: "/api/teacher/curriculum/versions/:param/content" },
     // IX03: the teacher's objective-mapping review screen (BX06).
     { method: "GET", pattern: "/api/teacher/curriculum/versions/:param/mappings" },
     { method: "PATCH", pattern: "/api/teacher/curriculum/versions/:param/mappings" },
     // FX-backend §14 (FX06 items 1 + 4): suggestions now, the skill picker, read-again.
     { method: "POST", pattern: "/api/teacher/curriculum/versions/:param/mappings/run" },
     // FX-backend §15 (FX06 item 2): the pacing calendar.
+    // Syllabus→classroom alignment §3: the inert source excerpt behind one objective.
+    { method: "GET", pattern: "/api/teacher/curriculum/versions/:param/objectives/:param/source" },
     { method: "GET", pattern: "/api/teacher/curriculum/versions/:param/pacing" },
     { method: "POST", pattern: "/api/teacher/curriculum/versions/:param/pacing/acknowledge" },
     { method: "POST", pattern: "/api/teacher/curriculum/versions/:param/publish" },
