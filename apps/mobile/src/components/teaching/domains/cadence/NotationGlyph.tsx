@@ -1,9 +1,10 @@
 import * as React from "react";
 import Svg, { Circle, Ellipse, Line, Path, Rect } from "react-native-svg";
+import { ART } from "@mobile/theme";
 import { FLAG_PATHS, REST_PATHS } from "./notation";
 
 export function NotationGlyph({ value, rest }: { value: number; rest?: boolean }) {
-  const dotted = [3, 6, 12].includes(value), base = dotted ? value / 1.5 : value, ink = "#172033";
+  const dotted = [3, 6, 12].includes(value), base = dotted ? value / 1.5 : value, ink = ART.notationInk;
   return <Svg viewBox="0 0 50 60" width={36} height={44} accessible={false}>
     {rest ? <>
       {base >= 8 ? <><Rect x={12} y={20} width={20} height={7} fill={ink} /><Line x1={5} x2={40} y1={base === 16 ? 20 : 27} y2={base === 16 ? 20 : 27} stroke={ink} /></> : <>

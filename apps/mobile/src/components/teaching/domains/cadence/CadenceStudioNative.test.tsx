@@ -1,6 +1,7 @@
 import * as React from "react";
 import { act, fireEvent, render, cleanup } from "@testing-library/react-native";
 import { useTranslations } from "@mobile/i18n";
+import { C } from "@mobile/theme";
 import { AccessibilityInfo, Text } from "react-native";
 import type { TeachingSegment } from "@aivo/lesson-shell/client";
 import { CadenceStateView } from "./CadenceStateView";
@@ -13,7 +14,7 @@ jest.mock("@mobile/speak", () => ({ speak: jest.fn() }));
 afterEach(() => { cleanup(); jest.restoreAllMocks(); jest.useRealTimers(); });
 async function mount(index = 0, provider = true, initialCursor?: { stage: string; beat: number }) {
   const send = jest.fn(), done = jest.fn(), cursor = jest.fn(), segment = fixtures[index] as unknown as TeachingSegment;
-  const studio = <CadenceStudioNative segment={segment} tutorName="Cadence" tutorColor="#334155" interestSlug={null} large={false} awaitingNext={false} initialCursor={initialCursor} onCursorChange={cursor} onDone={done} />;
+  const studio = <CadenceStudioNative segment={segment} tutorName="Cadence" tutorColor={C.slateInk2} interestSlug={null} large={false} awaitingNext={false} initialCursor={initialCursor} onCursorChange={cursor} onDone={done} />;
   const api = render(provider ? <TeachingTelemetryProvider stepId="step" onTeachingEvent={send}>{studio}</TeachingTelemetryProvider> : studio);
   await act(async () => {});
   return { ...api, send, done, cursor, model: segment.model as unknown as Model };

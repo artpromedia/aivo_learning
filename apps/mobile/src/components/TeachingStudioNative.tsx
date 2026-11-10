@@ -29,7 +29,7 @@ import {
   type TeachingSegment,
 } from "@aivo/lesson-shell/client";
 import { useTranslations } from "@mobile/i18n";
-import { C, FONT, RADIUS } from "@mobile/theme";
+import { ART, C, FONT, RADIUS } from "@mobile/theme";
 import { speak } from "@mobile/speak";
 import { MathSceneStudioNative } from "./MathSceneStudioNative";
 
@@ -52,10 +52,10 @@ function fromServer(
 }
 
 const PAINT: Record<FractionVariant, { fill: string; empty: string; stroke: string }> = {
-  plain: { fill: "#7C3AED", empty: "#FFFFFF", stroke: "#3B0764" },
-  train_cargo: { fill: "#0F766E", empty: "#F0FDFA", stroke: "#134E4A" },
-  orange: { fill: "#EA580C", empty: "#FFEDD5", stroke: "#7C2D12" },
-  apple: { fill: "#DC2626", empty: "#FEF2F2", stroke: "#7F1D1D" },
+  plain: { fill: ART.violet600, empty: "#FFFFFF", stroke: ART.violet950 },
+  train_cargo: { fill: ART.teal700, empty: ART.teal50, stroke: ART.teal900 },
+  orange: { fill: ART.orange600, empty: ART.orange100, stroke: ART.orange900 },
+  apple: { fill: ART.red600, empty: ART.red50, stroke: ART.red900 },
 };
 
 function wedge(cx: number, cy: number, r: number, start: number, size: number): string {
@@ -88,8 +88,8 @@ function WholeNative({ whole, variant, picked, index, large }: { whole: Fraction
         <Svg width="100%" height={96} viewBox="0 0 320 96">
           {shape === "panel" ? (
             <>
-              <Rect x={4} y={66} width={312} height={8} rx={3} fill="#475569" />
-              {[40, 120, 200, 280].map((cx) => <Circle key={cx} cx={cx} cy={82} r={10} fill="#1E293B" />)}
+              <Rect x={4} y={66} width={312} height={8} rx={3} fill={ART.slate600} />
+              {[40, 120, 200, 280].map((cx) => <Circle key={cx} cx={cx} cy={82} r={10} fill={ART.slate800} />)}
             </>
           ) : null}
           {geo.map((g) => (
@@ -371,11 +371,11 @@ const s = StyleSheet.create({
   meta: { fontFamily: FONT.body, fontSize: 13, color: C.muted, fontWeight: "700" },
   badge: { alignSelf: "flex-start", borderRadius: RADIUS.pill, paddingHorizontal: 12, paddingVertical: 4 },
   badgeText: { color: "#fff", fontWeight: "800", fontSize: 12 },
-  primary: { minHeight: 52, borderRadius: RADIUS.md, paddingHorizontal: 24, justifyContent: "center", backgroundColor: "#7C3AED" },
+  primary: { minHeight: 52, borderRadius: RADIUS.md, paddingHorizontal: 24, justifyContent: "center", backgroundColor: C.actionBg },
   primaryText: { color: "#fff", fontFamily: FONT.heading, fontSize: 16, fontWeight: "700" },
   ghost: { minHeight: 44, borderRadius: RADIUS.md, paddingHorizontal: 14, justifyContent: "center", borderWidth: 2, backgroundColor: "#fff" },
   ghostText: { fontFamily: FONT.heading, fontSize: 14, fontWeight: "700" },
   disabled: { opacity: 0.5 },
-  right: { padding: 12, borderRadius: RADIUS.md, backgroundColor: "#ECFDF5", color: "#065F46", fontWeight: "700" },
-  hint: { padding: 12, borderRadius: RADIUS.md, backgroundColor: "#FFFBEB", color: "#78350F", fontWeight: "700" },
+  right: { padding: 12, borderRadius: RADIUS.md, backgroundColor: C.successWash, color: C.successInkDeepest, fontWeight: "700" },
+  hint: { padding: 12, borderRadius: RADIUS.md, backgroundColor: C.warnWashCream, color: C.warnInkDeepest, fontWeight: "700" },
 });

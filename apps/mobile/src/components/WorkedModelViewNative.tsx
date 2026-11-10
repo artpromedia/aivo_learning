@@ -3,13 +3,13 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import Svg, { Circle, Path, Rect, Text as SvgText } from "react-native-svg";
 import type { WireModelState, WorkedModel } from "@aivo/lesson-shell/client";
 import { useTranslations } from "@mobile/i18n";
-import { C, FONT, RADIUS } from "@mobile/theme";
+import { ART, C, FONT, RADIUS } from "@mobile/theme";
 
 const SKIN = {
-  plain: { fill: "#F8FAFC", stroke: "#334155" },
-  cargo_panel: { fill: "#E2E8F0", stroke: "#1E293B" },
-  orange: { fill: "#FED7AA", stroke: "#9A3412" },
-  apple: { fill: "#FEF3C7", stroke: "#92400E" },
+  plain: { fill: ART.slate50, stroke: ART.slate700 },
+  cargo_panel: { fill: ART.slate200, stroke: ART.slate800 },
+  orange: { fill: ART.orange200, stroke: ART.orange800 },
+  apple: { fill: ART.amber100, stroke: ART.amber800 },
 } as const;
 
 function sectorPath(cx: number, cy: number, radius: number, from: number, to: number): string {

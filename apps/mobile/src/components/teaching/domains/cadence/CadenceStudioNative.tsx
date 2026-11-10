@@ -1,6 +1,7 @@
 import * as React from "react";
 import { AccessibilityInfo, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useTranslations } from "@mobile/i18n";
+import { C } from "@mobile/theme";
 import { speak } from "@mobile/speak";
 import type { TeachingStudioNativeProps } from "../../../TeachingStudioNative";
 import type { TeachingCursorProps } from "../../TeachingTelemetry";
@@ -63,4 +64,4 @@ function Studio({ segment, tutorName, large, awaitingNext, cursorKey, initialCur
     </>}
   </View>;
 }
-const styles = StyleSheet.create({ wrap: { gap: 16, width: "100%", minWidth: 0 }, row: { flexDirection: "row", flexWrap: "wrap", gap: 8 }, body: { color: "#172033", fontSize: 18, lineHeight: 27, flexShrink: 1 }, large: { fontSize: 22, lineHeight: 32 }, button: { borderWidth: 2, borderColor: "#334155", borderRadius: 10, minHeight: 48, padding: 12, justifyContent: "center" }, disabled: { opacity: 0.5 }, input: { borderWidth: 2, padding: 12, minHeight: 96 } });
+const styles = StyleSheet.create({ wrap: { gap: 16, width: "100%", minWidth: 0 }, row: { flexDirection: "row", flexWrap: "wrap", gap: 8 }, body: { color: C.ink, fontSize: 18, lineHeight: 27, flexShrink: 1 }, large: { fontSize: 22, lineHeight: 32 }, button: { borderWidth: 2, borderColor: C.slateInk2, borderRadius: 10, minHeight: 48, padding: 12, justifyContent: "center" }, disabled: { opacity: 0.5 }, input: { borderWidth: 2, padding: 12, minHeight: 96 } });

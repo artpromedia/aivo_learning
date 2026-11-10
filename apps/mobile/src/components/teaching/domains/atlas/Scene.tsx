@@ -2,10 +2,11 @@ import * as React from "react";
 import { ScrollView, View } from "react-native";
 import Svg, { Circle, Defs, Line, Marker, Path, Polygon, Polyline, Rect, Text as SvgText } from "react-native-svg";
 import { useTranslations } from "@mobile/i18n";
+import { ART } from "@mobile/theme";
 import { Copy, Action, s } from "./ui";
 import type { SceneState } from "./types";
 
-const colours: Record<string, string> = { red: "#fee2e2", blue: "#dbeafe", green: "#dcfce7", plain: "#fff" };
+const colours: Record<string, string> = { red: ART.red100, blue: ART.blue100, green: ART.green100, plain: "#fff" };
 
 export function Scene({ kind, state, large, worked = false }: { kind: string; state: SceneState; large: boolean; worked?: boolean }) {
   const t = useTranslations("learner.lesson.teaching.domains.atlas");
@@ -32,10 +33,10 @@ export function Scene({ kind, state, large, worked = false }: { kind: string; st
     {p.layers.length > 0 && <View style={s.wrap}><Copy large={large}>{t("layers")}</Copy>{p.layers.map(layer => <Action key={layer} label={layer} role="checkbox" checked={layers.includes(layer)} large={large} onPress={() => setLayers(values => values.includes(layer) ? values.filter(v => v !== layer) : [...values, layer])} />)}</View>}
     {p.marks.length > 0 && !large && <View accessible accessibilityRole="image" accessibilityLabel={titles[kind]} style={{ width: "100%", aspectRatio: 4 / 3 }} testID="atlas-svg">
       <Svg width="100%" height="100%" viewBox="0 0 640 480">
-        <Defs><Marker id={`${id}-arrow`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><Path d="M 0 0 L 10 5 L 0 10 z" fill="#475569" /></Marker></Defs>
+        <Defs><Marker id={`${id}-arrow`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><Path d="M 0 0 L 10 5 L 0 10 z" fill={ART.slate600} /></Marker></Defs>
         {p.marks.filter(m => !m.layer || layers.includes(m.layer)).map((m, i) => {
           if (m.type === "text") return <SvgText key={i} x={m.x} y={m.y} fontSize={m.fontSize ?? 22} fill={m.colour}>{m.text}</SvgText>;
-          if (m.type === "rect") return <Rect key={i} x={m.x} y={m.y} width={m.width} height={m.height} fill={m.colour} stroke="#475569" />;
+          if (m.type === "rect") return <Rect key={i} x={m.x} y={m.y} width={m.width} height={m.height} fill={m.colour} stroke={ART.slate600} />;
           if (m.type === "circle") return <Circle key={i} cx={m.x} cy={m.y} r={m.r} fill="none" stroke={m.colour} strokeWidth={3} />;
           if (m.type === "polyline") return <Polyline key={i} points={m.points} fill="none" stroke={m.colour} strokeWidth={3} />;
           if (m.type === "polygon") return <Polygon key={i} points={m.points} fill={m.colour} stroke={m.colour} />;

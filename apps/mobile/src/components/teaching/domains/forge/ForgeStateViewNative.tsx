@@ -2,10 +2,10 @@ import * as React from "react";
 import { StyleSheet, Text, View } from "react-native";
 import Svg, { Circle, Line, Polyline, Rect, Text as SvgText } from "react-native-svg";
 import { useTranslations } from "@mobile/i18n";
-import { C, FONT, RADIUS } from "@mobile/theme";
+import { ART, C, FONT, RADIUS } from "@mobile/theme";
 import type { ForgeShape, ForgeState } from "@aivo/lesson-shell/client";
 
-const STROKE: Record<ForgeShape["tone"], string> = { ink: C.ink, muted: "#94a3b8", accent: "#2563eb", good: "#15803d", bad: "#b91c1c" };
+const STROKE: Record<ForgeShape["tone"], string> = { ink: C.ink, muted: ART.slate400, accent: C.blue, good: C.successInkGreen, bad: C.dangerInkDeep };
 function Shape({ s }: { s: ForgeShape }) {
   const c = STROKE[s.tone];
   switch (s.t) {
