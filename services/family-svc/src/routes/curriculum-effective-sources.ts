@@ -77,13 +77,22 @@ export const getLearnerEffectiveSourcesSchema = {
 const LIVE_PLAN_STATES = ["READY", "CONFLICT", "NEEDS_CORRECTION", "PROCESSING"];
 const key = (subject: unknown) => String(subject ?? "").trim().toLowerCase();
 
+/**
+ * The resolver's source kinds that are an assignment made to this learner's
+ * class / school / district — the same set the Curriculum Hub calls
+ * "connected". A public jurisdiction version or a standards framework is not
+ * a class source and is reported as "none" here.
+ */
+const ASSIGNMENT_BACKED_SOURCES = new Set(["teacher_uploaded_plan", "school_curriculum", "district_curriculum"]);
+
 /** The resolver's published pick for the date, in contract terms. */
-function resolvedClassSource(
+export function resolvedClassSource(
   context: any,
   assignmentsById: Map<string, any>,
   versionTitles: Map<string, string>,
   classroomNames: Map<string, string>,
 ): ResolvedClassSource | null {
+  if (!ASSIGNMENT_BACKED_SOURCES.has(String(context?.curriculumSource ?? ""))) return null;
   const assignment = context?.provenance?.assignmentId
     ? (assignmentsById.get(String(context.provenance.assignmentId)) ?? null)
     : null;
@@ -110,7 +119,7 @@ function resolvedClassSource(
   // Break day: the live assignment still governs (the resolver names it in
   // provenance) while a preview pins no version — still the class source,
   // with no unit/objectives claimed for the break itself.
-  if (context?.breakTarget && assignment) {
+  if (context?.breakTarget && assignment?.curriculumVersionId) {
     const versionId = String(assignment.curriculumVersionId);
     return { versionId, title: versionTitles.get(versionId) ?? null, classroomName, unit: null, objectives: [] };
   }

@@ -15,6 +15,11 @@
  * The inputs are that resolver's own answer plus canonical rows; when the
  * resolver could not answer, the subject is reported `unknown`, never
  * "no source".
+ *
+ * Scope: this names the week's CURRICULUM SOURCE. Per-lesson overlays that
+ * learning-svc applies on top of it (an LMS classwork item, a holiday/break
+ * target, a learner's teacherAlignment "off" switch, supplemental practice)
+ * choose the lesson's objective, not the source, and are not modelled here.
  */
 
 export type EffectiveSourceKind = "class_source" | "parent_weekly_plan" | "none" | "unknown";
@@ -218,8 +223,9 @@ export function composeEffectiveSource(input: {
   };
 
   if (!input.resolverAnswered) {
-    // Delivery serves nothing it can name while the resolver is down; saying
-    // "no source" (or naming a plan) here would be a guess.
+    // Without the resolver's answer the class side of the picture is
+    // missing: "no source" would be fabricated and naming only the plan
+    // would be half an answer. The subject is reported as not checked.
     return { ...base, kind: "unknown", reason: "resolver_unavailable" };
   }
 
