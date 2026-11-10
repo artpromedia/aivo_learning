@@ -230,7 +230,8 @@ export const getAdminSvcJobsSchema = {
   tags: ["Admin"],
   operationId: "getAdminSvcJobs",
   summary: "GET /api/admin-svc/jobs",
-  response: { 200: passthroughObject },
+  querystring: { type: "object", additionalProperties: true, properties: { tab: { type: "string" }, q: { type: "string" } } },
+  response: { 200: passthroughObject, 422: passthroughObject },
 } as const;
 
 export const getAdminSvcJobsByJobNameRunsSchema = {

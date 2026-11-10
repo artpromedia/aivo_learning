@@ -117,6 +117,19 @@ test(
     const legacy = body.jobs.find((j: any) => j.jobName === "legacy.unknown-job");
     assert.ok(legacy);
     assert.equal(legacy.unregistered, true);
+
+    await db.execute(sql`
+    INSERT INTO daily_job_runs (job_name, last_run_at, last_finished_at, last_status)
+    VALUES ('legacy.failed-job', NOW(), NOW(), 'failed')
+  `);
+    const tab = async (qs: string) =>
+      app.inject({ method: "GET", url: `/api/admin-svc/jobs${qs}`, headers: { authorization: auth } });
+    const failed = (await tab("?tab=Failed")).json().jobs.map((j: any) => j.jobName);
+    assert.deepEqual(failed, ["legacy.failed-job"]);
+    const ok = (await tab("?tab=OK")).json().jobs.map((j: any) => j.jobName);
+    assert.ok(ok.includes("billing.daily-expiry-reminders") && !ok.includes("legacy.failed-job"));
+    assert.deepEqual((await tab("?q=expiry-rem")).json().jobs.map((j: any) => j.jobName), ["billing.daily-expiry-reminders"]);
+    assert.equal((await tab("?tab=Bogus")).statusCode, 422);
     await app.close();
     await closeDb(db);
   },
