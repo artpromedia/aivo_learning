@@ -2756,6 +2756,133 @@
       "gradebook": {
         "statusUnknown": "Status unavailable"
       },
+      "parentCurriculum": {
+        "effective": {
+          "degradedTitle": "We can't check this week's sources right now.",
+          "degradedBody": "We couldn't confirm this week's plans. Your saved plans and curriculum details are unchanged.",
+          "degradedPartial": "Some subjects couldn't be checked, so they aren't shown. The subjects below are confirmed.",
+          "retry": "Check again",
+          "thisWeek": "This week · {range}",
+          "comingNext": "Coming next",
+          "comingNextLine": "{title} starts {date}. Not this week.",
+          "comingNextLineUntitled": "New plan starts {date}. Not this week.",
+          "moreObjectives": "+{count} more",
+          "reviewPlans": "Review plans",
+          "addPlanA11y": "Add this week's plan for {subject}",
+          "badge": {
+            "class": "Class plan · {classroom}",
+            "classNoName": "Class plan",
+            "parent": "Your weekly plan",
+            "none": "No plan this week",
+            "unknown": "Source not recognised"
+          },
+          "reason": {
+            "class_assignment_active": "The class has a published plan for this subject, so lessons follow it.",
+            "parent_plan_this_week": "Your weekly plan is in use this week.",
+            "class_overrides_parent_plan": "The class plan leads this week, so your weekly plan is not used for lessons. It is still saved.",
+            "no_published_source": "No class plan or weekly plan covers this subject this week. Lessons continue with the selected curriculum.",
+            "plan_needs_correction": "A weekly plan for this subject needs a detail before lessons can follow it.",
+            "plan_in_conflict": "Two weekly plans cover this week and one has to be chosen.",
+            "outside_effective_window": "The plan saved for this subject doesn't cover this week.",
+            "unknown": "We can't explain this source yet."
+          }
+        },
+        "weekly": {
+          "title": "Weekly plans",
+          "rowAttention": "{count, plural, one {# plan needs you} other {# plans need you}}",
+          "rowMeta": "{count, plural, one {# current plan} other {# current plans}}",
+          "hide": "Hide plans",
+          "show": "Show plans",
+          "loading": "Checking weekly plans…",
+          "readOnlyNote": "You have view-only access. Ask the parent to make changes.",
+          "empty": "No weekly plans are saved for {name}.",
+          "saved": "Plan saved.",
+          "retrySent": "The file is being read again.",
+          "resolved": "Your choice is saved.",
+          "removed": "Plan withdrawn.",
+          "stale": "This plan changed since you opened it. Nothing was changed — check the latest version and try again.",
+          "failed": "That didn't go through. Nothing was changed — try again.",
+          "weekUnknown": "Week not set.",
+          "removeConfirm": "Tap again to remove",
+          "noGoals": "No goals listed",
+          "firstGoal": "First goal: {text}",
+          "facts": {
+            "unreadable": "The file is saved but can't be read yet.",
+            "week": "Week needed.",
+            "needsAnswer": "More information needed.",
+            "conflict": "Another plan covers the same week.",
+            "processing": "Reading this plan."
+          },
+          "missingWeek": {
+            "title": "Which week is this plan for?",
+            "body": "We couldn't find the week in this plan. Pick any day in that week.",
+            "use": "Use this week",
+            "remove": "Remove plan"
+          },
+          "needsGoals": {
+            "title": "Goals needed",
+            "body": "We couldn't find goals in this plan. Type them below, one per line."
+          },
+          "needsOther": {
+            "title": "This plan needs a detail",
+            "body": "This plan can't be used yet, and the missing detail can't be added here."
+          },
+          "unreadable": {
+            "bodyNamed": "“{file}” is saved, but we couldn't turn it into text. We did not use the file name as content.",
+            "bodyUnnamed": "We couldn't read this file. You can take a clearer photo or type the goals.",
+            "remove": "Remove file",
+            "retry": "Try reading again",
+            "takePhoto": "Take a clearer photo",
+            "typeGoals": "Type the goals instead"
+          },
+          "composer": {
+            "title": "Add goals for {subject}",
+            "badDate": "Enter a real date as YYYY-MM-DD.",
+            "goalsLabel": "Goals for the week, one per line.",
+            "needGoals": "Add at least one goal.",
+            "photo": "Take a photo",
+            "save": "Save plan",
+            "weekHint": "Enter any date in the week this plan covers.",
+            "weekLabel": "Any day in the week.",
+            "weekPlaceholder": "YYYY-MM-DD"
+          },
+          "conflict": {
+            "added": "Added {date}",
+            "changed": "Changed {date}",
+            "title": "Two {subject} plans cover {range}.",
+            "titleNoRange": "Two {subject} plans cover the same week.",
+            "keeps": "{name} keeps the plan already in use until you choose.",
+            "useNew": "Use the new plan",
+            "keepCurrent": "Keep the current plan",
+            "otherMissing": "We can't load the other plan right now."
+          },
+          "status": {
+            "inUse": "In use",
+            "waiting": "Waiting",
+            "unknown": "Status not recognised",
+            "processing": "Reading",
+            "needs_correction": "Needs a detail",
+            "ready": "Saved",
+            "active": "Covers this week",
+            "scheduled": "Starts later",
+            "expired": "Past week",
+            "conflict": "Choice needed",
+            "superseded": "Replaced",
+            "withdrawn": "Withdrawn"
+          },
+          "processing": {
+            "check": "Check now",
+            "stageReading": "Reading the file…",
+            "stagePreparing": "Preparing the plan",
+            "safe": "You can leave this screen. The plan finishes on its own."
+          },
+          "photo": {
+            "sent": "Photo sent for reading.",
+            "denied": "Camera access is off.",
+            "failed": "Couldn't take a photo. Try again."
+          }
+        }
+      },
       "teacherSyllabus": {
         "unsavedBanner": "{count, plural, one {# unsaved edit} other {# unsaved edits}}. The saved copy is rev {revision}. Publish uses the saved copy, so save first.",
         "saveAndCheck": "Save & check",
