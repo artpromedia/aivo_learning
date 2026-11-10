@@ -22,8 +22,12 @@ Branch: `devin/1794335004-sca-native-teacher` (base `devin/1794335004-syllabus-c
 - Shared edit: `apps/web/src/lib/handoff-destination.ts` allows `/teacher/syllabus?versionId=<id>` only (+ test rows).
 - Node tests: `curriculum-editor-writes.test.ts` (updated + 4 new), `teacher-syllabus-review-model.test.ts`.
 
+- Jest component suite `src/__tests__/screens/mobile-staff-caregiver/TeacherSyllabusReview.test.tsx` (24 tests, mocked
+  contract responses): 5a gating, Save & check order, publish revision, neutral unknown statuses, legacy path, 5b
+  conflict / keep mine / take rev n / leave card / phone copy, 5c excerpt, counters, handoff order, return, tablet.
+
 ## In progress
-- Jest component suite `src/__tests__/screens/mobile-staff-caregiver/TeacherSyllabusReview.test.tsx`.
+- Full gates: `tsc`, `npm run test:components`, `npm test`, `npm run audit:design`, repo i18n / parity checks.
 
 ## Next
-- Full `npm run test:components`, `npm test`, repo i18n / parity gates; final report.
+- Final report (evidence levels, deviations, regeneration list).
