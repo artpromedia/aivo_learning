@@ -226,10 +226,12 @@ export function CurriculumWeeklyPlans({
   };
 
   const chipFor = (plan: WeeklyPlan): { tone: ChipTone; label: string } => {
+    // "In use" / "Waiting" are the server's `inUse`, never read off `status`.
     if (plan.inUse === true) return { tone: "success", label: t("status.inUse") };
-    if (plan.inUse === false && (plan.status === "ready" || plan.status === "scheduled" || plan.status === "active")) {
-      return { tone: "neutral", label: t("status.waiting") };
-    }
+    const settled = plan.status === "ready" || plan.status === "scheduled" || plan.status === "active";
+    // A read-only viewer gets the two-word fact for every plan; an adult who
+    // can act keeps the status that tells them what the plan is waiting on.
+    if (plan.inUse === false && (readOnly || settled)) return { tone: "neutral", label: t("status.waiting") };
     const tone = STATUS_TONE[plan.status];
     return tone ? { tone, label: t(`status.${plan.status}`) } : { tone: "neutral", label: t("status.unknown") };
   };

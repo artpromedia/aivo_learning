@@ -25,11 +25,32 @@ instead of a second copy — no edits of our own to web-parent's files).
   mocked so the real shared clients build the requests).
 
 ## In progress
+
 - Nothing.
 
-## Next (not done here)
-- Real-device / Maestro evidence: not run.
-- Against a live backend: not run (be-parent-sources / be-weekly routes were not merged here).
+## Evidence (run inside `apps/mobile`, Node 24)
+
+- `node_modules/.bin/tsc --noEmit -p .` — exit 0.
+- `npx jest --config jest.config.cjs src/__tests__/components/curriculum-tab` — 2 suites, 28 tests
+  pass (25 new in `curriculum-tab-alignment.test.tsx`, 3 existing). Component level, mocked
+  transport.
+- `npm run test:components` — 265 suites / 1927 tests pass; 17 suites fail to load with
+  `@aivo/content-pack seed registry refused to load` (teaching / lesson-shell suites). Same failure
+  on the base branch commit `bbe10ea6a`; none of them import this area.
+- `npm test` — 1379 pass. `npm run audit:design` — clean.
+  `node apps/mobile/scripts/audit-hardcoded-copy.mjs` — clean.
+- Repo root: `check-i18n-call-sites` 0 defects, `i18n-audit` PASS, `check-mobile-i18n-consumption`,
+  `check-mobile-web-parity`, `check-mobile-parity-strict`, `check-mobile-audit` PASS.
+
+## Not run
+
+- Real device / simulator / Maestro: not run.
+- Against a live backend (be-parent-sources, be-weekly): not run — responses are mocked.
+
+## After merge
+
+- Regenerate `docs/i18n/platform-i18n-matrix.json` (`node scripts/i18n-audit.mjs` rewrites it; the
+  new `mobile.pages.parentCurriculum.*` keys change it). Not committed here.
 
 ## Conservative choices
 - `readOnly` absent on the weekly-plan list → fall back to the hub's `readOnly`; either one true hides

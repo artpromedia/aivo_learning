@@ -21,6 +21,7 @@
  *     • read-only renders the facts ("In use" / "Waiting") and no actions.
  */
 import * as React from "react";
+import { StyleSheet } from "react-native";
 import { act, render, screen, fireEvent, waitFor, within } from "@testing-library/react-native";
 
 jest.mock("@mobile/AppContext", () => ({
@@ -321,7 +322,9 @@ describe("5d — this week per subject (server-resolved effective sources)", () 
     expect(screen.getAllByText(/Poetry week/)).toHaveLength(1);
 
     // A mutable viewer gets the 48dp link on the no-plan card.
-    expect(within(card).getByTestId("effective-add-reading")).toBeTruthy();
+    const add = within(card).getByTestId("effective-add-reading");
+    expect(StyleSheet.flatten(add.props.style).minHeight).toBeGreaterThanOrEqual(48);
+    expect(add.props.accessibilityLabel).toBe("Add this week's plan for Reading");
   });
 
   it("shows the degraded banner when the read fails, keeps the subject cards, and never falls back to an active plan", async () => {
@@ -460,6 +463,10 @@ describe("5e — weekly-plan recovery and conflict", () => {
     expect(within(card).getByText("Take a clearer photo")).toBeTruthy();
     expect(within(card).getByText("Try reading again")).toBeTruthy();
     expect(within(card).getByText("Remove file")).toBeTruthy();
+    // Every control is a 48dp target.
+    for (const id of ["weekly-plan-type-plan-u", "weekly-plan-photo-plan-u", "weekly-plan-retry-plan-u", "weekly-plan-remove-plan-u", "weekly-plans-toggle"]) {
+      expect(StyleSheet.flatten(screen.getByTestId(id).props.style).minHeight).toBeGreaterThanOrEqual(48);
+    }
     expect(mockWrite).not.toHaveBeenCalled();
   });
 
@@ -625,6 +632,8 @@ describe("5e — weekly-plan recovery and conflict", () => {
     // Each option carries that plan's first objective, in text and in its label.
     const useNew = within(card).getByTestId("weekly-plan-use-new-plan-new");
     const keep = within(card).getByTestId("weekly-plan-keep-current-plan-new");
+    expect(StyleSheet.flatten(useNew.props.style).minHeight).toBeGreaterThanOrEqual(48);
+    expect(useNew.props.accessibilityRole).toBe("button");
     expect(within(useNew).getByText("Intro to arrays")).toBeTruthy();
     expect(within(keep).getByText("Skip counting by fives")).toBeTruthy();
     expect(useNew.props.accessibilityLabel).toContain("Use the new plan. Intro to arrays");
@@ -712,6 +721,9 @@ describe("5e — weekly-plan recovery and conflict", () => {
     expect(await screen.findByTestId("weekly-plans-readonly")).toBeTruthy();
     expect(within(screen.getByTestId("weekly-plan-plan-cur")).getByText("In use")).toBeTruthy();
     expect(within(screen.getByTestId("weekly-plan-plan-next")).getByText("Waiting")).toBeTruthy();
+    expect(within(screen.getByTestId("weekly-plan-plan-u")).getByText("Waiting")).toBeTruthy();
+    expect(within(screen.getByTestId("weekly-plan-plan-new")).getByText("Waiting")).toBeTruthy();
+    expect(screen.getAllByText("In use")).toHaveLength(1);
     // The waiting states are stated as facts…
     expect(within(screen.getByTestId("weekly-plan-plan-u")).getByText("The file is saved but can't be read yet.")).toBeTruthy();
     expect(within(screen.getByTestId("weekly-plan-plan-new")).getByText(/Another plan covers the same week\./)).toBeTruthy();
