@@ -4,17 +4,19 @@ import { useTranslations } from "@mobile/i18n";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import type { LinguaState } from "./types";
 import { ReadingPanel } from "./ReadingPanel";
+import { SpeechPanel } from "./SpeechPanel";
 
 export function LinguaSceneView({ state, large, caption }: { state: LinguaState; large?: boolean; caption?: string }) {
   const t = useTranslations("learner.lesson.teaching.domains.lingua");
   const body = [s.text, large && s.large];
-  return <View style={s.root} testID="lingua-scene" accessibilityLabel={t(state.display.reading ? "originalText" : "transcript")}>
-    {!state.display.reading && <Text style={body}>{t("transcript")}</Text>}
-    {!state.display.reading && state.lines.map((line, index) => <View key={index} style={s.line}>
+  return <View style={s.root} testID="lingua-scene" accessibilityLabel={t(state.display.speech ? "writtenMessage" : state.display.reading ? "originalText" : "transcript")}>
+    {!state.display.speech && !state.display.reading && <Text style={body}>{t("transcript")}</Text>}
+    {!state.display.speech && !state.display.reading && state.lines.map((line, index) => <View key={index} style={s.line}>
       <Text style={body}>{t("speaker")}: {line.speaker}</Text>
       <Text style={body}>{t("target")}</Text><Text style={body} accessibilityLanguage="es">{line.text}</Text>
       <Text style={body}>{t("support")}: {line.purpose}</Text>
     </View>)}
+    {state.display.speech && <SpeechPanel key={state.display.speech.message + state.display.message} speech={state.display.speech} large={large} />}
     {state.display.reading && <ReadingPanel key={state.display.reading.title + state.display.message} reading={state.display.reading} large={large} />}
     {state.display.interaction && <View style={s.line} testID="lingua-interaction">
       <Text style={body}>{state.display.interaction.simulation}</Text>

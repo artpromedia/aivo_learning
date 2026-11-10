@@ -14,6 +14,15 @@ it.each(cases)("renders and guides $kind without scoring", async ({ segment, spe
   await act(async () => {});
   expect(api.getByTestId("lingua-scene")).toBeTruthy();
   expect(api.getByText(spec.demo.lines[0]!.text)).toBeTruthy();
+  if (spec.demo.display.speech) {
+    expect(api.getByTestId("lingua-speech")).toBeTruthy();
+    expect(api.getByTestId("lingua-stress").props.children).toBe(spec.demo.display.speech.focus);
+    fireEvent.press(api.getByText("syllables")); expect(api.getByTestId("lingua-syllables")).toBeTruthy();
+    fireEvent.press(api.getByText("syllables")); expect(api.queryByTestId("lingua-syllables")).toBeNull();
+    fireEvent.changeText(api.getByLabelText("typedEquivalent"), "Hola."); expect(api.getByLabelText("typedEquivalent").props.value).toBe("Hola.");
+    fireEvent.press(api.getByText("practised")); expect(api.getByTestId("lingua-participation").props.children).toBe("participationNote");
+    expect(api.getByText("accentNote")).toBeTruthy(); expect(api.getByText("practiceOptions")).toBeTruthy();
+  }
   if (spec.demo.display.reading) {
     const reading = spec.demo.display.reading;
     expect(api.getByTestId("lingua-reading")).toBeTruthy();
@@ -47,6 +56,21 @@ it.each(cases)("renders and guides $kind without scoring", async ({ segment, spe
   fireEvent.press(api.getByText("readyToPractice")); fireEvent.press(api.getByText("readyToPractice"));
   expect(onDone).toHaveBeenCalledTimes(1); expect(onDone).toHaveBeenCalledWith();
   expect(request).not.toHaveBeenCalled(); request.mockRestore(); api.unmount();
+});
+
+it("keeps typing and self-attested practice separate from guided or observed-speech telemetry", async () => {
+  const { segment } = cases.find(c => c.spec.kind === "lingua_speech_rehearsal")!;
+  const send = jest.fn(); const onDone = jest.fn();
+  const props = { segment, onDone } as unknown as TeachingStudioNativeProps;
+  const api = render(<TeachingTelemetryProvider stepId="learn" onTeachingEvent={send}><LinguaTeachingStudio {...props} /></TeachingTelemetryProvider>);
+  await act(async () => {});
+  const initial = send.mock.calls.length;
+  fireEvent.changeText(api.getByLabelText("typedEquivalent"), "Texto de práctica.");
+  fireEvent.press(api.getByText("practised")); fireEvent.press(api.getByText("practised"));
+  expect(api.getAllByTestId("lingua-participation")).toHaveLength(1);
+  expect(send).toHaveBeenCalledTimes(initial); expect(onDone).not.toHaveBeenCalled();
+  expect(JSON.stringify(send.mock.calls)).not.toMatch(/observedSpeech|pronunciationScore/);
+  api.unmount();
 });
 
 it("emits one telemetry event per action without scoring", async () => {
