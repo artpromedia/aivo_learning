@@ -56,6 +56,8 @@ describe("lingua teaching domain", () => {
     expect(linguaTeachingDomain.attach!(attached, ctx)).toBe(attached);
     const structured = { ...lesson, steps: [{ ...lesson.steps[0]!, scene: {} }] } as Lesson;
     expect(linguaTeachingDomain.attach!(structured, ctx)).toBe(structured);
+    const programmed = { ...lesson, steps: [{ ...lesson.steps[0]!, teachingModel: { version: "worked-model/v1" } }] } as unknown as Lesson;
+    expect(linguaTeachingDomain.attach!(programmed, ctx)).toBe(programmed);
     const empty = { ...lesson, steps: [] };
     expect(linguaTeachingDomain.attach!(empty, ctx)).toBe(empty);
     const collision = { ...lesson, steps: [...lesson.steps, { id: "quiz", stage: "practice", kind: "choice", choices: [{ correct: true, t: "Me llamo Luis." }] }] } as unknown as Lesson;

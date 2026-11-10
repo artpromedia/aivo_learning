@@ -18,7 +18,7 @@ export const linguaTeachingDomain: TeachingDomainModule = {
     const index = lesson.steps.findIndex(step => step.stage === "learn" && step.kind === "teach" && !step.id.includes("~reteach") && !/~a\d+(?:-|$)/.test(step.id));
     if (index < 0) return lesson;
     const step = lesson.steps[index]!;
-    if (step.teaching || step.scene) return lesson;
+    if (step.teaching || step.teachingModel || step.scene) return lesson;
     try {
       const row = resolveLinguaTopic([...(ctx.graphSkillIds ?? []), ...(ctx.skillCode ? [ctx.skillCode] : [])]);
       if (row?.binding !== "mapped" || !row.spec) return lesson;
