@@ -447,9 +447,14 @@ async def advance_receipt(
     refresh: RefreshBatch,
     limit: int | None = None,
     takeover: bool = False,
+    hold_lease: bool = False,
     today: str | None = None,
 ) -> dict | None:
     """Run (or resume) one receipt's fan-out for up to ``limit`` learners.
+
+    ``hold_lease`` keeps the lease after this slice (the request path hands
+    the remainder to a background task on the same pod; if that task never
+    runs, the lease simply expires and reconciliation resumes).
 
     Returns ``{"receipt": <view>, "refresh": <aggregate counts>}``, or
     ``None`` when the receipt is closed or leased by another live worker.
@@ -491,11 +496,11 @@ async def advance_receipt(
         view = await asyncio.to_thread(
             _with_session,
             session_factory,
-            lambda db: record_progress(db, receipt_id, {}, release=True),
+            lambda db: record_progress(db, receipt_id, {}, release=not hold_lease),
         )
     for start in range(0, len(todo), size):
         chunk = todo[start : start + size]
-        last = start + size >= len(todo)
+        last = start + size >= len(todo) and not hold_lease
         outcomes: dict[str, str] = {}
         hook_failed = False
         try:

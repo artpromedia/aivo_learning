@@ -1135,6 +1135,7 @@ async def _advance_pacing_receipt(db: Session, receipt_id: str, *, takeover: boo
             refresh=_refresh_batch,
             limit=_inline_refresh_limit(),
             takeover=takeover,
+            hold_lease=True,
         )
         if out is None or out.get("receipt") is None:
             return None
