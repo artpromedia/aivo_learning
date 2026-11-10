@@ -2756,6 +2756,130 @@
       "gradebook": {
         "statusUnknown": "状态不可用"
       },
+      "parentCurriculum": {
+        "effective": {
+          "thisWeek": "本周 · {range}",
+          "degradedTitle": "我们现在无法核对本周的来源。",
+          "degradedBody": "下方的科目卡片仍显示我们已知的内容。没有任何更改。",
+          "degradedPartial": "部分科目无法核对，可能未在此处显示。",
+          "retry": "重新核对",
+          "badge": {
+            "class": "班级计划 · {classroom}",
+            "classNoName": "班级计划",
+            "parent": "您的每周计划",
+            "none": "本周没有计划",
+            "unknown": "无法识别的来源"
+          },
+          "reason": {
+            "class_assignment_active": "本周使用的是班级计划。",
+            "parent_plan_this_week": "本周使用的是您的每周计划。",
+            "class_overrides_parent_plan": "本周以班级计划为准，因此课程不使用您的每周计划。该计划仍然保存着。",
+            "no_published_source": "本周这门科目没有已发布的班级计划或每周计划。",
+            "plan_needs_correction": "您的每周计划还需要一项回答才能使用。",
+            "plan_in_conflict": "有两份每周计划覆盖本周。在您选择之前不会有任何更改。",
+            "outside_effective_window": "已保存一份计划，但它不覆盖本周。",
+            "unknown": "我们暂时无法说明这个来源。"
+          },
+          "moreObjectives": "另有 {count} 项",
+          "reviewPlans": "查看每周计划",
+          "addPlanA11y": "为{subject}添加本周计划",
+          "comingNext": "即将开始",
+          "comingNextLine": "{subject}：{title}将于 {date} 开始。不在本周。",
+          "comingNextLineUntitled": "{subject}将于 {date} 开始。不在本周。"
+        },
+        "weekly": {
+          "title": "每周计划",
+          "show": "显示",
+          "hide": "隐藏",
+          "rowMeta": "{count, plural, =0 {没有当前计划} other {# 份当前计划}}",
+          "rowAttention": "{count, plural, other {# 份计划需要您处理}}",
+          "loading": "正在加载每周计划…",
+          "empty": "没有覆盖本周或之后几周的每周计划。",
+          "readOnlyNote": "您可以查看这些计划，但不能更改。",
+          "status": {
+            "inUse": "使用中",
+            "waiting": "等待中",
+            "processing": "读取中",
+            "needs_correction": "需要一项回答",
+            "conflict": "需要您选择",
+            "ready": "已就绪",
+            "active": "覆盖本周",
+            "scheduled": "已排定",
+            "unknown": "无法识别的状态"
+          },
+          "weekUnknown": "尚未设定周次",
+          "firstGoal": "第一个目标：{text}",
+          "noGoals": "尚未读取到目标",
+          "facts": {
+            "unreadable": "文件已保存，但暂时无法读取。",
+            "week": "尚未设定周次。",
+            "needsAnswer": "这份计划正在等待一项回答。",
+            "conflict": "另一份计划覆盖同一周。在有人选择之前，继续使用当前的计划。",
+            "processing": "这份计划仍在读取中。"
+          },
+          "unreadable": {
+            "bodyNamed": "“{file}”已保存，但我们无法将其转换为文字。我们没有把文件名当作内容使用。",
+            "bodyUnnamed": "文件已保存，但我们无法将其转换为文字。我们没有把文件名当作内容使用。",
+            "typeGoals": "改为输入目标",
+            "takePhoto": "拍一张更清晰的照片",
+            "retry": "再次尝试读取",
+            "remove": "移除文件"
+          },
+          "photo": {
+            "denied": "相机权限已关闭。请在“设置”中允许使用相机，或改为输入目标。",
+            "failed": "无法添加照片。没有任何更改。请重试。",
+            "sent": "照片已添加。我们正在读取。"
+          },
+          "retrySent": "我们正在重新读取文件。",
+          "composer": {
+            "title": "输入{subject}的目标",
+            "goalsLabel": "本周目标（每行一个）",
+            "weekLabel": "这份计划覆盖的周次",
+            "weekHint": "该周内的任意一天，格式为 YYYY-MM-DD",
+            "weekPlaceholder": "YYYY-MM-DD",
+            "save": "保存目标",
+            "photo": "改为给计划拍照",
+            "needGoals": "请至少添加一个目标。",
+            "badDate": "请按 YYYY-MM-DD 格式输入真实日期。"
+          },
+          "missingWeek": {
+            "title": "这份计划是哪一周的？",
+            "body": "目标已读取。只缺周次。",
+            "use": "使用这份计划",
+            "remove": "移除计划"
+          },
+          "needsGoals": {
+            "title": "这份计划还没有目标",
+            "body": "请输入本周目标，计划才能使用。"
+          },
+          "needsOther": {
+            "title": "这份计划需要的修正无法在此显示",
+            "body": "请在网页版 Aivo 中完成，或移除这份计划。"
+          },
+          "processing": {
+            "stageReading": "正在读取文件…",
+            "stagePreparing": "正在准备计划…",
+            "safe": "您可以离开此页面。计划会自行完成。",
+            "check": "立即检查"
+          },
+          "conflict": {
+            "title": "两份{subject}计划都覆盖 {range}",
+            "titleNoRange": "两份{subject}计划覆盖同一周",
+            "keeps": "在您选择之前，{name}继续使用当前的计划。",
+            "useNew": "使用新计划",
+            "keepCurrent": "保留当前计划",
+            "added": "添加于 {date}",
+            "changed": "最后更改于 {date}",
+            "otherMissing": "我们现在无法加载另一份计划，因此暂时无法选择。"
+          },
+          "removeConfirm": "再点一次即可移除",
+          "saved": "已保存。",
+          "removed": "已移除。",
+          "resolved": "您的选择已保存。",
+          "failed": "未能保存。没有任何更改。请重试。",
+          "stale": "这份计划在您打开后已有变动。这是最新内容。请核对后重试。"
+        }
+      },
       "teacherSyllabus": {
         "unsavedBanner": "有 {count} 处修改未保存。已保存的副本是修订版 {revision}。发布使用的是已保存的副本，请先保存。",
         "saveAndCheck": "保存并检查",

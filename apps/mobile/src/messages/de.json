@@ -2756,6 +2756,130 @@
       "gradebook": {
         "statusUnknown": "Status nicht verfügbar"
       },
+      "parentCurriculum": {
+        "effective": {
+          "thisWeek": "Diese Woche · {range}",
+          "degradedTitle": "Wir können die Quellen dieser Woche gerade nicht prüfen.",
+          "degradedBody": "Die Fachkarten unten zeigen weiterhin, was wir wissen. Es hat sich nichts geändert.",
+          "degradedPartial": "Einige Fächer konnten nicht geprüft werden und fehlen hier möglicherweise.",
+          "retry": "Erneut prüfen",
+          "badge": {
+            "class": "Klassenplan · {classroom}",
+            "classNoName": "Klassenplan",
+            "parent": "Ihr Wochenplan",
+            "none": "Kein Plan diese Woche",
+            "unknown": "Quelle nicht erkannt"
+          },
+          "reason": {
+            "class_assignment_active": "Der Klassenplan wird diese Woche verwendet.",
+            "parent_plan_this_week": "Ihr Wochenplan wird diese Woche verwendet.",
+            "class_overrides_parent_plan": "Der Klassenplan hat diese Woche Vorrang, daher wird Ihr Wochenplan nicht für Lektionen verwendet. Er bleibt gespeichert.",
+            "no_published_source": "Für dieses Fach ist diese Woche weder ein Klassenplan noch ein Wochenplan veröffentlicht.",
+            "plan_needs_correction": "Ihr Wochenplan braucht noch eine Antwort, bevor er verwendet werden kann.",
+            "plan_in_conflict": "Zwei Wochenpläne decken diese Woche ab. Es ändert sich nichts, bis Sie einen auswählen.",
+            "outside_effective_window": "Ein Plan ist gespeichert, deckt diese Woche aber nicht ab.",
+            "unknown": "Wir können diese Quelle noch nicht erklären."
+          },
+          "moreObjectives": "+{count} weitere",
+          "reviewPlans": "Wochenpläne ansehen",
+          "addPlanA11y": "Plan dieser Woche für {subject} hinzufügen",
+          "comingNext": "Demnächst",
+          "comingNextLine": "{subject}: {title} beginnt am {date}. Nicht diese Woche.",
+          "comingNextLineUntitled": "{subject} beginnt am {date}. Nicht diese Woche."
+        },
+        "weekly": {
+          "title": "Wochenpläne",
+          "show": "Anzeigen",
+          "hide": "Ausblenden",
+          "rowMeta": "{count, plural, =0 {Keine aktuellen Pläne} one {# aktueller Plan} other {# aktuelle Pläne}}",
+          "rowAttention": "{count, plural, one {# Plan braucht Sie} other {# Pläne brauchen Sie}}",
+          "loading": "Wochenpläne werden geladen…",
+          "empty": "Kein Wochenplan deckt diese oder eine spätere Woche ab.",
+          "readOnlyNote": "Sie können diese Pläne sehen, aber nicht ändern.",
+          "status": {
+            "inUse": "In Verwendung",
+            "waiting": "Wartet",
+            "processing": "Wird gelesen",
+            "needs_correction": "Braucht eine Antwort",
+            "conflict": "Braucht Ihre Auswahl",
+            "ready": "Bereit",
+            "active": "Deckt diese Woche ab",
+            "scheduled": "Geplant",
+            "unknown": "Status nicht erkannt"
+          },
+          "weekUnknown": "Woche nicht festgelegt",
+          "firstGoal": "Erstes Ziel: {text}",
+          "noGoals": "Noch keine Ziele gelesen",
+          "facts": {
+            "unreadable": "Die Datei ist gespeichert, kann aber noch nicht gelesen werden.",
+            "week": "Die Woche ist noch nicht festgelegt.",
+            "needsAnswer": "Dieser Plan wartet auf eine Antwort.",
+            "conflict": "Ein anderer Plan deckt dieselbe Woche ab. Der bereits verwendete Plan bleibt, bis jemand auswählt.",
+            "processing": "Dieser Plan wird noch gelesen."
+          },
+          "unreadable": {
+            "bodyNamed": "„{file}“ ist gespeichert, aber wir konnten daraus keinen Text gewinnen. Den Dateinamen haben wir nicht als Inhalt verwendet.",
+            "bodyUnnamed": "Die Datei ist gespeichert, aber wir konnten daraus keinen Text gewinnen. Den Dateinamen haben wir nicht als Inhalt verwendet.",
+            "typeGoals": "Ziele stattdessen eintippen",
+            "takePhoto": "Schärferes Foto aufnehmen",
+            "retry": "Erneut lesen",
+            "remove": "Datei entfernen"
+          },
+          "photo": {
+            "denied": "Der Kamerazugriff ist aus. Erlauben Sie die Kamera in den Einstellungen oder tippen Sie die Ziele ein.",
+            "failed": "Das Foto konnte nicht hinzugefügt werden. Es hat sich nichts geändert. Versuchen Sie es erneut.",
+            "sent": "Foto hinzugefügt. Wir lesen es jetzt."
+          },
+          "retrySent": "Wir lesen die Datei erneut.",
+          "composer": {
+            "title": "Ziele für {subject} eintippen",
+            "goalsLabel": "Ziele dieser Woche (eines pro Zeile)",
+            "weekLabel": "Woche, die dieser Plan abdeckt",
+            "weekHint": "Ein beliebiger Tag dieser Woche im Format JJJJ-MM-TT",
+            "weekPlaceholder": "JJJJ-MM-TT",
+            "save": "Ziele speichern",
+            "photo": "Stattdessen den Plan fotografieren",
+            "needGoals": "Fügen Sie mindestens ein Ziel hinzu.",
+            "badDate": "Geben Sie ein echtes Datum im Format JJJJ-MM-TT ein."
+          },
+          "missingWeek": {
+            "title": "Für welche Woche gilt dieser Plan?",
+            "body": "Die Ziele wurden gelesen. Es fehlt nur die Woche.",
+            "use": "Diesen Plan verwenden",
+            "remove": "Plan entfernen"
+          },
+          "needsGoals": {
+            "title": "Dieser Plan hat noch keine Ziele",
+            "body": "Tippen Sie die Ziele dieser Woche ein, damit der Plan verwendet werden kann."
+          },
+          "needsOther": {
+            "title": "Dieser Plan braucht eine Korrektur, die wir hier nicht anzeigen können",
+            "body": "Öffnen Sie Aivo im Web, um ihn fertigzustellen, oder entfernen Sie den Plan."
+          },
+          "processing": {
+            "stageReading": "Datei wird gelesen…",
+            "stagePreparing": "Plan wird vorbereitet…",
+            "safe": "Sie können diesen Bildschirm verlassen. Der Plan wird von selbst fertig.",
+            "check": "Jetzt prüfen"
+          },
+          "conflict": {
+            "title": "Zwei Pläne für {subject} decken {range} ab",
+            "titleNoRange": "Zwei Pläne für {subject} decken dieselbe Woche ab",
+            "keeps": "{name} behält den bereits verwendeten Plan, bis Sie auswählen.",
+            "useNew": "Neuen Plan verwenden",
+            "keepCurrent": "Aktuellen Plan behalten",
+            "added": "Hinzugefügt am {date}",
+            "changed": "Zuletzt geändert am {date}",
+            "otherMissing": "Wir können den anderen Plan gerade nicht laden, daher gibt es noch nichts auszuwählen."
+          },
+          "removeConfirm": "Zum Entfernen erneut tippen",
+          "saved": "Gespeichert.",
+          "removed": "Entfernt.",
+          "resolved": "Ihre Auswahl ist gespeichert.",
+          "failed": "Das wurde nicht gespeichert. Es hat sich nichts geändert. Versuchen Sie es erneut.",
+          "stale": "Dieser Plan hat sich geändert, seit Sie ihn geöffnet haben. Hier ist der neueste Stand. Prüfen Sie ihn und versuchen Sie es erneut."
+        }
+      },
       "teacherSyllabus": {
         "unsavedBanner": "{count, plural, one {# ungespeicherte Änderung} other {# ungespeicherte Änderungen}}. Die gespeicherte Fassung ist Rev. {revision}. Veröffentlicht wird die gespeicherte Fassung – bitte zuerst speichern.",
         "saveAndCheck": "Speichern und prüfen",
