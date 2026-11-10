@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 371 | 286 | 731 |
-| apps/platform-admin | 81 | 15 | 655 |
+| apps/web | 372 | 288 | 735 |
+| apps/platform-admin | 81 | 17 | 655 |
 | apps/help-center | 15 | 10 | 70 |
-| apps/mobile | 107 (107 registered) | — | 291 |
-| **Repo** | **467 + 107 screens** | **311** | **1747** |
+| apps/mobile | 107 (107 registered) | — | 293 |
+| **Repo** | **468 + 107 screens** | **315** | **1753** |
 
 ## apps/web
 
@@ -175,8 +175,8 @@ this contract — drift means an unreviewed surface shipped.
 | `/learner/downloads` | learner | — |
 | `/learner/entry-check/[sessionId]` | learner | — |
 | `/learner/exit` | learner | — |
-| `/learner/homework` | learner | getLearner (service → services/family-svc)<br>listHomework (service → services/tutor-svc)<br>requestParentUpgrade (service → services/billing-svc)<br>uploadHomework (service → services/tutor-svc) |
-| `/learner/homework/[assignmentId]` | learner | completeHomeworkSession (service → services/tutor-svc)<br>getLearner (service → services/family-svc)<br>listHomeworkItemProgress (next-local → web-bff)<br>sendHomeworkItemEvent (next-local → web-bff)<br>sendHomeworkMessage (service → services/tutor-svc)<br>startHomeworkSession (service → services/tutor-svc) |
+| `/learner/homework` | learner | getHomeworkRecognition (service → services/tutor-svc)<br>getLearner (service → services/family-svc)<br>listHomework (service → services/tutor-svc)<br>requestParentUpgrade (service → services/billing-svc)<br>uploadHomework (service → services/tutor-svc) |
+| `/learner/homework/[assignmentId]` | learner | completeHomeworkSession (service → services/tutor-svc)<br>getHomeworkArtifact (service → services/tutor-svc)<br>getLearner (service → services/family-svc)<br>listHomeworkItemProgress (next-local → web-bff)<br>patchHomeworkSessionState (service → services/tutor-svc)<br>sendHomeworkItemEvent (next-local → web-bff)<br>sendHomeworkMessage (service → services/tutor-svc)<br>startHomeworkSession (service → services/tutor-svc) |
 | `/learner/lessons/[sessionId]` | learner | — |
 | `/learner/path/[tutorId]` | learner | getLearnerLevels (service → services/engagement-svc) |
 | `/learner/pin` | learner | — |
@@ -253,7 +253,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/parent/learners/[learnerId]/gradebook` | parent | getParentGradebook (service → services/family-svc) |
 | `/parent/learners/[learnerId]/holiday` | parent | — |
 | `/parent/learners/[learnerId]/holiday/assistant` | parent | — |
-| `/parent/learners/[learnerId]/homework` | parent | getLearner (service → services/family-svc)<br>listLessonRuns (service → services/family-svc) |
+| `/parent/learners/[learnerId]/homework` | parent | getLearner (service → services/family-svc)<br>listHomework (service → services/tutor-svc)<br>listLessonRuns (service → services/family-svc) |
 | `/parent/learners/[learnerId]/iep` | parent | addIepComment (next-local → web-bff)<br>captureIepSignature (next-local → web-bff)<br>decideIepRecommendation (next-local → web-bff)<br>exportIep (next-local → web-bff)<br>getIepRecommendation (next-local → web-bff)<br>getIepTeam (next-local → web-bff)<br>getLivingIep (next-local → web-bff)<br>iepArtifactUrl (next-local → web-bff)<br>listIepComments (next-local → web-bff)<br>listIepNotifications (next-local → web-bff)<br>listIepRecommendations (next-local → web-bff)<br>listIepVersions (next-local → web-bff)<br>markIepNotificationRead (next-local → web-bff)<br>recordIepDecision (next-local → web-bff) |
 | `/parent/learners/[learnerId]/learning-profile` | parent | getLearner (service → services/family-svc) |
 | `/parent/learners/[learnerId]/memories` | parent | — |
@@ -362,6 +362,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/teacher/teach` | teacher | — |
 | `/teacher/teach/[sessionId]` | teacher | — |
 | `/teacher/teach/[sessionId]/review` | teacher | — |
+| `/teacher/teaching-preview` | teacher | — |
 | `/teacher/weekly` | teacher | — |
 | `/teacher/will-teach` | teacher | — |
 | `/terms` | public | — |
@@ -491,6 +492,8 @@ this contract — drift means an unreviewed surface shipped.
 - `/api/bff/[svc]/[...path]` (handler)
 - `/api/health` (GET)
 - `/api/platform/learners/[id]/profile` (GET)
+- `/api/platform/learners/[id]/profile-revisions` (GET)
+- `/api/platform/learners/[id]/profile-revisions/[revisionId]/review` (POST)
 - `/api/ready` (GET)
 - `/api/support-view/[svc]/[...path]` (GET)
 - `/health` (GET)
@@ -559,14 +562,14 @@ this contract — drift means an unreviewed surface shipped.
 | FocusDeviceSetup | yes | — |
 | Gradebook | yes | getMasteryMap (service → services/family-svc)<br>listLessonRuns (service → services/family-svc) |
 | GuardianProgress | yes | getMasteryMap (service → services/family-svc) |
-| Homework | yes | getLearner (service → services/family-svc)<br>getLearnerEngagement (service → services/family-svc)<br>listHomework (service → services/tutor-svc)<br>listLessonRuns (service → services/family-svc)<br>requestParentUpgrade (service → services/billing-svc)<br>uploadHomework (service → services/tutor-svc) |
+| Homework | yes | getHomeworkRecognition (service → services/tutor-svc)<br>getLearner (service → services/family-svc)<br>getLearnerEngagement (service → services/family-svc)<br>listHomework (service → services/tutor-svc)<br>listLessonRuns (service → services/family-svc)<br>requestParentUpgrade (service → services/billing-svc)<br>uploadHomework (service → services/tutor-svc) |
 | HomeworkSession | yes | completeHomeworkSession (service → services/tutor-svc)<br>getLearner (service → services/family-svc)<br>listHomework (service → services/tutor-svc)<br>sendHomeworkMessage (service → services/tutor-svc)<br>startHomeworkSession (service → services/tutor-svc) |
 | IepCreate | yes | createIepDraft (next-local → web-bff)<br>listAuthorableLearners (next-local → web-bff)<br>listIepPeople (next-local → web-bff) |
 | IepImport | yes | createIepIngestion (next-local → web-bff)<br>decideIngestionItem (next-local → web-bff)<br>finalizeIepIngestion (next-local → web-bff) |
 | IepLivingCanonical | yes | — |
 | InviteGate | yes | — |
 | LearnerBaseline | yes | — |
-| LearnerDetail | yes | getBrainCloneReadiness (next-local → web-bff)<br>getBrainCloneState (next-local → web-bff)<br>getBrainProfile (service → services/family-svc)<br>getIEPForLearner (service → services/family-svc)<br>getLearner (service → services/family-svc)<br>getLearnerEngagement (service → services/family-svc)<br>getLearnerProgress (service → services/learning-svc)<br>getMasteryMap (service → services/family-svc)<br>getParentGradebook (service → services/family-svc)<br>inviteParent (service → services/family-svc)<br>listBrainProfileChanges (next-local → web-bff)<br>listLessonRuns (service → services/family-svc)<br>listTeamMembers (service → services/family-svc) |
+| LearnerDetail | yes | getBrainCloneReadiness (next-local → web-bff)<br>getBrainCloneState (next-local → web-bff)<br>getBrainProfile (service → services/family-svc)<br>getIEPForLearner (service → services/family-svc)<br>getLearner (service → services/family-svc)<br>getLearnerEngagement (service → services/family-svc)<br>getLearnerProgress (service → services/learning-svc)<br>getMasteryMap (service → services/family-svc)<br>getParentGradebook (service → services/family-svc)<br>inviteParent (service → services/family-svc)<br>listBrainProfileChanges (next-local → web-bff)<br>listHomework (service → services/tutor-svc)<br>listLessonRuns (service → services/family-svc)<br>listTeamMembers (service → services/family-svc) |
 | LearnerDownloads | yes | — |
 | LearnerHome | yes | getLearner (service → services/family-svc)<br>getLearnerRewards (service → services/family-svc)<br>listHomework (service → services/tutor-svc)<br>listLessonRuns (service → services/family-svc) |
 | LearnerMyWork | yes | — |

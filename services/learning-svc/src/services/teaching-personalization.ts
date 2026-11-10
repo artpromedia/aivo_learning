@@ -207,3 +207,32 @@ export async function initialTeachingVariantFor(input: {
   if (!decision || decision.optedOut) return initialTeachingVariant("plain");
   return initialTeachingVariant(teachingVariantForInterest(decision.slug));
 }
+
+/**
+ * Resolve a permitted learner interest theme for the Homework Teaching Studio's
+ * parallel worked example ONLY (never mutates the homework question itself).
+ * Honors stored opt-out, avoid signals, and sensory/quiet constraints via the
+ * same governed constraint-engine egress.
+ */
+export async function resolveHomeworkInterestTheme(input: {
+  tenantId: string;
+  learnerId: string;
+  tutorSlug: string;
+  enrolledGrade: string | null;
+}): Promise<string | null> {
+  try {
+    const decision = await resolver({
+      tenantId: input.tenantId,
+      learnerId: input.learnerId,
+      tutorSlug: input.tutorSlug,
+      gradeBand: input.enrolledGrade,
+      candidateSlugs: [...TEACHING_VARIANT_INTEREST_SLUGS],
+    });
+    if (!decision || decision.optedOut || decision.needsQuiet || !decision.slug) {
+      return null;
+    }
+    return decision.slug.replace(/_/g, " ");
+  } catch {
+    return null;
+  }
+}

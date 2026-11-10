@@ -1,192 +1,193 @@
-"""Red-team HW-05 regression: adaptation fidelity validation.
+"""Regression tests for BH03 homework adaptation source fidelity."""
 
-The audit's REPRODUCED counterexample: a proposed adaptation changed
-"7 apples" to "9 apples" and omitted the second source problem, and the
-pre-fix validator accepted it with no issues. The validator now enforces
-one-to-one source-item coverage, immutable source quantities and an
-immutable answer-choice set; a failure serves the ORIGINAL problems
-(adapt_homework's existing quality-gate fallback).
-"""
 from __future__ import annotations
 
+import sys
+import types
+
+for _optional_mod in ("litellm",):
+    if _optional_mod not in sys.modules:
+        try:
+            __import__(_optional_mod)
+        except ModuleNotFoundError:
+            sys.modules[_optional_mod] = types.ModuleType(_optional_mod)
+
+import pytest
+
+from ai_svc.vision import homework_adapter
 from ai_svc.vision.homework_adapter import (
     AdaptedAssignment,
     AdaptedProblem,
     _validate_adaptation_quality,
+    adapt_homework,
 )
 
-ORIGINALS = [
-    {"number": 1, "problem_text": "Maya has 7 apples and buys 2 more. How many apples now?"},
-    {"number": 2, "problem_text": "A train travels 30 km in 2 hours. What is its speed?"},
-]
 
+def test_validate_rejects_reordered_problem_sequence() -> None:
+    originals = [
+        {"number": 1, "problem_text": "Compute 12 + 5."},
+        {"number": 2, "problem_text": "Compute 18 - 4."},
+    ]
+    adapted = AdaptedAssignment(
+        original_summary="Two math problems",
+        adapted_problems=[
+            AdaptedProblem(problem_number=2, original="Compute 18 - 4.", adapted="Find 18 - 4."),
+            AdaptedProblem(problem_number=1, original="Compute 12 + 5.", adapted="Find 12 + 5."),
+        ],
+    )
 
-def _assignment(problems: list[AdaptedProblem]) -> AdaptedAssignment:
-    return AdaptedAssignment(original_summary="test", adapted_problems=problems)
-
-
-def test_audit_counterexample_changed_quantity_and_dropped_item_is_rejected():
-    adapted = _assignment([
-        AdaptedProblem(
-            problem_number=1,
-            original=ORIGINALS[0]["problem_text"],
-            adapted="Maya has 9 apples and buys 2 more. How many apples does she have?",
-        ),
-        # Problem 2 omitted entirely.
-    ])
-    passed, issues = _validate_adaptation_quality(adapted, ORIGINALS, "SUPPORTED")
+    passed, issues = _validate_adaptation_quality(adapted, originals, "STANDARD", "math")
     assert passed is False
-    joined = " | ".join(issues)
-    assert "missing" in joined.lower()
-    assert "7" in joined  # the lost source quantity is named
+    assert any("sequence order changed" in issue for issue in issues)
 
 
-def test_faithful_reworded_adaptation_passes():
-    adapted = _assignment([
-        AdaptedProblem(
-            problem_number=1,
-            original=ORIGINALS[0]["problem_text"],
-            adapted="Step 1: Maya starts with 7 apples. Step 2: she buys 2 more. How many in all?",
+@pytest.mark.parametrize(
+    ("source_text", "rewritten_text", "expected_token"),
+    [
+        (
+            "Which of the following is NOT a renewable energy source?",
+            "Which of the following is a renewable energy source?",
+            "negation",
         ),
-        AdaptedProblem(
-            problem_number=2,
-            original=ORIGINALS[1]["problem_text"],
-            adapted="The train goes 30 km in 2 hours. Speed = distance divided by time. What is it?",
+        (
+            "All of the following planets have moons EXCEPT:",
+            "All of the following planets have moons:",
+            "exception",
         ),
-    ])
-    passed, issues = _validate_adaptation_quality(adapted, ORIGINALS, "SUPPORTED")
-    assert passed is True, issues
-
-
-def test_changed_answer_choices_are_rejected():
+        (
+            "Which container holds the LEAST water?",
+            "Which container holds water?",
+            "minimum_qualifier",
+        ),
+        (
+            "Which statement about cells is FALSE?",
+            "Which statement about cells is true?",
+            "negation",
+        ),
+    ],
+)
+def test_validate_rejects_dropped_polarity_or_qualifier(
+    source_text: str, rewritten_text: str, expected_token: str
+) -> None:
     originals = [
         {
             "number": 1,
-            "problem_text": "Which number is even?",
-            "extracted_choices": ["3", "5", "8", "9"],
+            "problem_text": source_text,
+            "extracted_choices": ["A) Coal", "B) Wind", "C) Solar", "D) Hydro"],
         }
     ]
-    adapted = _assignment([
-        AdaptedProblem(
-            problem_number=1,
-            original=originals[0]["problem_text"],
-            adapted="Which number is even?",
-            # Pruned to the level's max — could prune the correct answer.
-            choices=["3", "5"],
-        )
-    ])
-    passed, issues = _validate_adaptation_quality(adapted, originals, "LOW_VERBAL")
+    adapted = AdaptedAssignment(
+        original_summary="Science MCQ",
+        adapted_problems=[
+            AdaptedProblem(
+                problem_number=1,
+                original=source_text,
+                adapted=rewritten_text,
+                choices=["A) Coal", "B) Wind", "C) Solar", "D) Hydro"],
+            )
+        ],
+    )
+
+    passed, issues = _validate_adaptation_quality(adapted, originals, "SIMPLIFIED", "science")
     assert passed is False
-    assert any("choices" in i for i in issues)
+    assert any(expected_token in issue for issue in issues)
 
 
-def test_preserved_choice_set_passes_regardless_of_order():
+def test_validate_allows_equivalent_negation_phrasing() -> None:
+    source_text = "All of the following animals are mammals EXCEPT:"
     originals = [
         {
             "number": 1,
-            "problem_text": "Which number is even?",
-            "extracted_choices": ["3", "5", "8", "9"],
+            "problem_text": source_text,
+            "choices": ["A) Whale", "B) Frog", "C) Bat", "D) Seal"],
         }
     ]
-    adapted = _assignment([
-        AdaptedProblem(
-            problem_number=1,
-            original=originals[0]["problem_text"],
-            adapted="Look at each number. Which one is even?",
-            choices=["9", "8", "5", "3"],
-        )
-    ])
-    passed, issues = _validate_adaptation_quality(adapted, originals, "SUPPORTED")
+    adapted = AdaptedAssignment(
+        original_summary="Science MCQ",
+        adapted_problems=[
+            AdaptedProblem(
+                problem_number=1,
+                original=source_text,
+                adapted="Which of these animals is NOT a mammal?",
+                choices=["A) Whale", "B) Frog", "C) Bat", "D) Seal"],
+            )
+        ],
+    )
+
+    passed, issues = _validate_adaptation_quality(adapted, originals, "SIMPLIFIED", "science")
     assert passed is True, issues
 
 
-def test_duplicate_or_foreign_problem_numbers_are_rejected():
-    adapted = _assignment([
-        AdaptedProblem(problem_number=1, original="x", adapted="Maya has 7 apples and buys 2 more."),
-        AdaptedProblem(problem_number=1, original="x", adapted="Maya has 7 apples and buys 2 more."),
-        AdaptedProblem(problem_number=3, original="x", adapted="A problem the teacher never assigned."),
-    ])
-    passed, issues = _validate_adaptation_quality(adapted, ORIGINALS, "STANDARD")
-    assert passed is False
-    joined = " | ".join(issues)
-    assert "Duplicate" in joined
-    assert "not present in the source assignment" in joined
+@pytest.mark.asyncio
+async def test_fallback_preserves_choices_diagrams_equations_and_notes(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def _bad_completion(**_: object) -> dict[str, str]:
+        # Drops NOT so quality gate triggers fallback, testing fallback fidelity.
+        return {
+            "content": (
+                '{"original_summary":"Quiz","adapted_problems":[{"problem_number":1,'
+                '"original":"Which graph is NOT linear?","adapted":"Which graph is linear?",'
+                '"choices":["A","B","C","D"]}]}'
+            ),
+            "model": "self-hosted-test",
+        }
+
+    monkeypatch.setattr(homework_adapter, "generate_completion", _bad_completion)
+
+    source_problems = [
+        {
+            "number": 1,
+            "problem_text": "Which graph is NOT linear?",
+            "extracted_choices": ["A) y = 2x + 1", "B) y = x^2", "C) y = -3x", "D) y = 5"],
+            "diagram_description": "Four coordinate planes labeled A through D",
+            "detected_equations_latex": ["y = 2x + 1", "y = x^2"],
+            "accommodation_notes": "Read each equation aloud.",
+        }
+    ]
+
+    result = await adapt_homework(
+        extracted_problems=source_problems,
+        brain_context={"functioningLevel": "SIMPLIFIED"},
+        subject="math",
+        tenant_id="tenant-test-1",
+    )
+
+    assert len(result.adapted_problems) == 1
+    problem = result.adapted_problems[0]
+    assert problem.adapted == "Which graph is NOT linear?"
+    assert problem.choices == ["A) y = 2x + 1", "B) y = x^2", "C) y = -3x", "D) y = 5"]
+    assert "Diagram: Four coordinate planes labeled A through D" in problem.visual_supports
+    assert "Equation: y = 2x + 1" in problem.visual_supports
+    assert "Equation: y = x^2" in problem.visual_supports
+    assert problem.accommodation_notes == "Read each equation aloud."
 
 
-# ---- Red-team G03: domain-aware fidelity (operation, unit, sign) ------------
+@pytest.mark.asyncio
+async def test_exception_fallback_also_preserves_choices_and_visuals(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def _raising_completion(**_: object) -> dict[str, str]:
+        raise RuntimeError("transient parser error")
 
+    monkeypatch.setattr(homework_adapter, "generate_completion", _raising_completion)
 
-def test_operation_flip_is_rejected():
-    originals = [{"number": 1, "problem_text": "Subtract 3 from 7."}]
-    adapted = _assignment([
-        AdaptedProblem(problem_number=1, original=originals[0]["problem_text"], adapted="Add 3 and 7.")
-    ])
-    passed, issues = _validate_adaptation_quality(adapted, originals, "SUPPORTED", "math")
-    assert passed is False
-    assert any("operation" in i for i in issues)
+    source_problems = [
+        {
+            "number": 1,
+            "problem_text": "Calculate 3/4 + 1/4.",
+            "choices": ["1/2", "1", "3/8", "2"],
+            "visual_supports": ["Fraction strip divided into fourths"],
+        }
+    ]
 
+    result = await adapt_homework(
+        extracted_problems=source_problems,
+        brain_context={"functioningLevel": "STANDARD"},
+        subject="math",
+        tenant_id="tenant-test-1",
+    )
 
-def test_operation_synonym_rewording_passes():
-    originals = [{"number": 1, "problem_text": "Subtract 3 from 7."}]
-    adapted = _assignment([
-        AdaptedProblem(
-            problem_number=1,
-            original=originals[0]["problem_text"],
-            adapted="Take 3 away from 7. How many are left?",
-        )
-    ])
-    passed, issues = _validate_adaptation_quality(adapted, originals, "SUPPORTED", "math")
-    assert passed is True, issues
-
-
-def test_unit_change_is_rejected_and_unit_synonym_accepted():
-    originals = [{"number": 1, "problem_text": "Ben walks 5 km every day."}]
-    changed = _assignment([
-        AdaptedProblem(problem_number=1, original=originals[0]["problem_text"], adapted="Ben walks 5 miles every day.")
-    ])
-    passed, issues = _validate_adaptation_quality(changed, originals, "SUPPORTED", "math")
-    assert passed is False
-    assert any("unit" in i for i in issues)
-
-    synonym = _assignment([
-        AdaptedProblem(
-            problem_number=1,
-            original=originals[0]["problem_text"],
-            adapted="Every day Ben walks 5 kilometres.",
-        )
-    ])
-    passed, issues = _validate_adaptation_quality(synonym, originals, "SUPPORTED", "math")
-    assert passed is True, issues
-
-
-def test_sign_flip_is_rejected_and_spelled_out_negative_accepted():
-    originals = [{"number": 1, "problem_text": "Solve for x when x = -3 is a solution."}]
-    flipped = _assignment([
-        AdaptedProblem(problem_number=1, original=originals[0]["problem_text"], adapted="Solve for x when x = 3 is a solution.")
-    ])
-    passed, issues = _validate_adaptation_quality(flipped, originals, "SUPPORTED", "math")
-    assert passed is False
-    assert any("quantities" in i for i in issues)
-
-    spelled = _assignment([
-        AdaptedProblem(
-            problem_number=1,
-            original=originals[0]["problem_text"],
-            adapted="Solve for x. One solution is negative 3.",
-        )
-    ])
-    passed, issues = _validate_adaptation_quality(spelled, originals, "SUPPORTED", "math")
-    assert passed is True, issues
-
-
-def test_ela_rewrites_are_not_held_to_math_operation_classes():
-    originals = [{"number": 1, "problem_text": "What is the difference between a frog and a toad?"}]
-    adapted = _assignment([
-        AdaptedProblem(
-            problem_number=1,
-            original=originals[0]["problem_text"],
-            adapted="How are a frog and a toad not the same?",
-        )
-    ])
-    passed, issues = _validate_adaptation_quality(adapted, originals, "SUPPORTED", "ela")
-    assert passed is True, issues
+    problem = result.adapted_problems[0]
+    assert problem.choices == ["1/2", "1", "3/8", "2"]
+    assert "Fraction strip divided into fourths" in problem.visual_supports

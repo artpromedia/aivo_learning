@@ -65,6 +65,31 @@ async function purgeEngagementStores(storage: StorageLike, accountId?: string): 
   await Promise.all(owners.map((owner) => purgeEngagementOutbox(store, owner)));
 }
 
+function removeHomeworkStoreKeys(storage: StorageLike, accountId?: string): void {
+  const keys: string[] = [];
+  for (let index = 0; index < storage.length; index += 1) {
+    const key = storage.key(index);
+    if (!key) continue;
+    const isHomeworkKey =
+      key.startsWith("aivo.homework-progress.") ||
+      key.startsWith("aivo.homework-scratchpad.");
+    if (!isHomeworkKey) continue;
+    const encodedAccount = accountId ? encodeURIComponent(accountId) : null;
+    if (
+      !accountId ||
+      key.startsWith("aivo.homework-scratchpad.v1.") ||
+      key.includes(`.${accountId}.`) ||
+      key.includes(`:${accountId}:`) ||
+      (encodedAccount
+        ? key.includes(`.${encodedAccount}.`) || key.includes(`:${encodedAccount}:`)
+        : false)
+    ) {
+      keys.push(key);
+    }
+  }
+  for (const key of keys) storage.removeItem(key);
+}
+
 export async function purgeLessonShellClientStores(
   accountId?: string,
   storage: StorageLike | null = browserStorage(),
@@ -73,6 +98,7 @@ export async function purgeLessonShellClientStores(
   try {
     removeStoreKeys(storage, SHELL_OUTBOX_KEY, accountId);
     removeStoreKeys(storage, PENDING_ATTEMPT_STORAGE_KEY, accountId);
+    removeHomeworkStoreKeys(storage, accountId);
     const engagementPurge = purgeEngagementStores(storage, accountId);
     if (!accountId || storage.getItem(ACTIVE_ACCOUNT_KEY) === accountId) {
       storage.removeItem(ACTIVE_ACCOUNT_KEY);
@@ -96,6 +122,7 @@ export function activateLessonShellAccount(
     } else if (!previousAccount) {
       removeStoreKeys(storage, SHELL_OUTBOX_KEY);
       removeStoreKeys(storage, PENDING_ATTEMPT_STORAGE_KEY);
+      removeHomeworkStoreKeys(storage);
       void purgeEngagementStores(storage).catch(() => undefined);
     }
     storage.setItem(ACTIVE_ACCOUNT_KEY, accountId);

@@ -62,12 +62,17 @@ type HomeworkListResult =
 const listHomework = vi.fn((_learnerId?: string): Promise<HomeworkListResult> =>
   Promise.resolve({ status: "success", data: [] }),
 );
+const getHomeworkRecognition = vi.fn(async (_assignmentId?: string) => ({
+  status: "error" as const,
+  error: { code: "not_mocked" },
+}));
 vi.mock("@/lib/api", () => ({
   getLearner: (...args: unknown[]) => getLearner(...args),
   uploadHomework: (...args: unknown[]) => uploadHomework(...args),
   requestParentUpgrade: (...args: unknown[]) => requestParentUpgrade(...args),
   // §5.16 continue section: default = no in-flight assignments (renders nothing).
   listHomework: (learnerId?: string) => listHomework(learnerId),
+  getHomeworkRecognition: (assignmentId?: string) => getHomeworkRecognition(assignmentId),
 }));
 
 const intake = vi.fn();
@@ -679,5 +684,210 @@ describe("HomeworkIntakeClient — W3 capture/review over real wires", () => {
     });
     expect(host.querySelector('[data-testid="homework-intake-task-text"]')).toBeNull();
     expect(host.querySelector('[data-testid="homework-intake-fix-question"]')).toBeNull();
+  });
+
+  it("HWI-04: renders all 16 canonical domain chips and maps non-core domains to their canonical tutors", async () => {
+    intake.mockResolvedValue({
+      status: "success",
+      data: {
+        intakeId: "in-cs",
+        tutorSlug: "pixel",
+        detectedSubject: "Computer Science",
+        confidence: "chip",
+        objectiveGuess: { subject: "Computer Science" },
+        banner: "Coding · Pixel",
+      },
+    });
+    confirmIntake.mockResolvedValue({ status: "success", data: { intakeId: "in-cs", status: "confirmed" } });
+    await render();
+
+    // Verify all 16 canonical domain chips are reachable from the capture screen
+    for (const label of [
+      "Math",
+      "Reading",
+      "Writing & Grammar",
+      "Science",
+      "History & Civics",
+      "Geography & Cultures",
+      "Coding & CS",
+      "Engineering & STEM",
+      "Art & Design",
+      "Music",
+      "Speech & Communication",
+      "World Languages",
+      "Feelings & SEL",
+      "PE & Health",
+      "Life Skills",
+      "Study & Planning (EF)",
+    ]) {
+      expect(buttonByText(label)).toBeTruthy();
+    }
+
+    await act(async () => {
+      buttonByText("Coding & CS")!.click();
+      await flush();
+    });
+    expect(intake).toHaveBeenCalledWith({ learnerId: "learner-1", subject: "coding" });
+
+    await act(async () => {
+      buttonByText("Looks right")!.click();
+      await flush();
+    });
+    expect(confirmIntake).toHaveBeenCalledWith("in-cs");
+    expect(push).toHaveBeenCalledWith("/learner/stage/pixel?mode=homework&intakeId=in-cs");
+  });
+
+  it("HWI-02: blocks bare ?mode=homework launch and shows honest error when intake confirmation fails", async () => {
+    intake.mockResolvedValue({
+      status: "success",
+      data: {
+        intakeId: "in-fail",
+        tutorSlug: "nova",
+        detectedSubject: "Math",
+        confidence: "keyword",
+        taskText: "Solve 3x + 5 = 20",
+        banner: "Math",
+      },
+    });
+    confirmIntake.mockResolvedValue({
+      status: "error",
+      error: { code: "SERVICE_UNREACHABLE", message: "confirm failed" },
+    });
+
+    await render();
+    const input = host.querySelector("#hw-text") as HTMLTextAreaElement;
+    await act(async () => {
+      const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!;
+      setter.call(input, "Solve 3x + 5 = 20");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      await flush();
+      (input.parentElement!.querySelector("button") as HTMLButtonElement).click();
+      await flush();
+    });
+
+    await act(async () => {
+      buttonByText("Looks right")!.click();
+      await flush();
+    });
+
+    // Must NEVER navigate to bare /learner/stage/nova?mode=homework without a confirmed intakeId!
+    expect(push).not.toHaveBeenCalled();
+    expect(text()).toContain("confirm failed");
+  });
+
+  it("HWI-03 & HWI-05: renders unmetered OCR recognition preview, saves inline question wording corrections, and disables Start while correcting", async () => {
+    getHomeworkRecognition.mockResolvedValueOnce({
+      status: "success",
+      data: {
+        assignmentId: "hw-205",
+        version: 2,
+        subject: "math",
+        recognition: {
+          questions: [
+            {
+              index: 0,
+              number: 1,
+              questionId: "q-1",
+              promptText: "Solve 3x + S = 20",
+              choices: ["x = 5", "x = 3"],
+            },
+          ],
+        },
+      },
+    } as never);
+
+    uploadHomework.mockResolvedValue({
+      status: "success",
+      data: { id: "hw-205", subject: "math", status: "READY", detectedSubject: "MATH", problemCount: 1, createdAt: "2026-08-25T00:00:00Z" },
+    });
+
+    let resolveCorrection!: (val: unknown) => void;
+    correctAssignment.mockImplementationOnce(() => new Promise((resolve) => { resolveCorrection = resolve; }));
+
+    await render();
+    await pickFile("hw-gallery-input", new File(["clear-photo"], "algebra.jpg", { type: "image/jpeg" }));
+
+    expect(getHomeworkRecognition).toHaveBeenCalledWith("hw-205");
+    expect(host.querySelector('[data-testid="homework-recognition-preview"]')?.textContent).toContain("Solve 3x + S = 20");
+
+    // Edit OCR typo "S" -> "5" using explicit form textarea
+    await act(async () => {
+      (host.querySelector('[data-testid="homework-edit-question-0"]') as HTMLButtonElement).click();
+      await flush();
+    });
+    const editArea = host.querySelector("#hw-ocr-edit-0") as HTMLTextAreaElement;
+    expect(editArea).toBeTruthy();
+    await act(async () => {
+      const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!;
+      setter.call(editArea, "Solve 3x + 5 = 20");
+      editArea.dispatchEvent(new Event("input", { bubbles: true }));
+      await flush();
+      (host.querySelector('[data-testid="homework-save-question-0"]') as HTMLButtonElement).click();
+      await flush();
+    });
+
+    // HWI-05: Start button is disabled while correction is in-flight
+    const startBtn = buttonByText("Looks right, let's start")!;
+    expect(startBtn.disabled).toBe(true);
+
+    await act(async () => {
+      resolveCorrection({
+        status: "success",
+        data: {
+          assignmentId: "hw-205",
+          version: 3,
+          subject: "math",
+          tutorSlug: "nova",
+          intakeId: "intake-ocr-fixed",
+          recognition: {
+            questions: [
+              {
+                index: 0,
+                number: 1,
+                questionId: "q-1",
+                promptText: "Solve 3x + 5 = 20",
+                choices: ["x = 5", "x = 3"],
+                editedByLearner: true,
+              },
+            ],
+          },
+          provenance: {},
+        },
+      });
+      await flush();
+    });
+
+    expect(correctAssignment).toHaveBeenCalledWith(
+      "hw-205",
+      {
+        learnerId: "learner-1",
+        expectedVersion: 2,
+        questionCorrections: [{ questionIndex: 0, promptText: "Solve 3x + 5 = 20", choices: ["x = 5", "x = 3"] }],
+      },
+      expect.any(String),
+    );
+    expect(startBtn.disabled).toBe(false);
+    expect(host.querySelector('[data-testid="homework-recognition-preview"]')?.textContent).toContain("Solve 3x + 5 = 20");
+  });
+
+  it("HWI-06: ContinueAssignments surfaces an honest error state and retries listHomework on demand", async () => {
+    listHomework.mockResolvedValueOnce({ status: "error", error: { code: "offline" } });
+    await render();
+
+    const errCard = host.querySelector('[data-testid="homework-continue-error"]');
+    expect(errCard).toBeTruthy();
+    expect(errCard?.textContent).toContain("Couldn't load your saved homework right now.");
+
+    listHomework.mockResolvedValueOnce({
+      status: "success",
+      data: [{ id: "hw-saved-1", subject: "science", status: "IN_PROGRESS", problemCount: 3, createdAt: "2026-08-25T00:00:00Z" }],
+    });
+    await act(async () => {
+      buttonByText("Try again")!.click();
+      await flush();
+    });
+    expect(host.querySelector('[data-testid="homework-continue-error"]')).toBeNull();
+    expect(text()).toContain("Continue where you left off");
+    expect(text()).toContain("science · 3 problems");
   });
 });

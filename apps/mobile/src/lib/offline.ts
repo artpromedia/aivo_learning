@@ -41,6 +41,7 @@ import { LearningProfileAckOutbox } from "./learningProfileAckOutbox";
 import { boundFetch } from "./boundFetch";
 import { purgeLearningExperienceDurableStores } from "@mobile/lib/learning-experience/persistence";
 import { flushLearningExperienceOfflineOperations } from "@mobile/lib/learning-experience/operationAdapter";
+import { purgeMobileHomeworkScratchpads } from "@mobile/components/homeworkJourney";
 
 /**
  * P04: the signed-in account the durable learner stores belong to. The
@@ -58,6 +59,7 @@ export function setDurableAccount(accountId: string | null): void {
   const previousAccountId = durableAccount;
   if (previousAccountId && accountId && previousAccountId !== accountId) {
     void purgeLearningExperienceDurableStores(previousAccountId).catch(() => undefined);
+    void purgeMobileHomeworkScratchpads(previousAccountId).catch(() => undefined);
   }
   durableAccount = accountId;
 }
@@ -207,6 +209,7 @@ export async function purgeLearnerDurableStores(accountId: string | null): Promi
         ? purgeEngagementOutbox(chunkedSecureKeyValueStore, accountId)
         : Promise.resolve(),
       purgeLearningExperienceDurableStores(accountId),
+      purgeMobileHomeworkScratchpads(accountId),
     ].map((p) => (p as Promise<unknown>).catch(() => undefined)),
   );
 }

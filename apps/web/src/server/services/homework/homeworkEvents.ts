@@ -42,74 +42,90 @@ function clamp01(n: number): number {
  * source event id stamped into the published payload, so a redelivery that somehow bypassed the durable
  * offset still cannot double-publish/double-award. Tenant-scoped.
  */
-async function masteryAlreadyWrittenBack(db: Db, tenantId: string, eventId: string): Promise<boolean> {
-  const rows = await db
+async function homeworkEventAlreadyProcessed(db: Db, tenantId: string, eventId: string): Promise<boolean> {
+  const masteryRows = await db
     .select({ payload: s.eventLog.payload })
     .from(s.eventLog)
     .where(and(eq(s.eventLog.tenantId, tenantId), eq(s.eventLog.type, EVENTS.MASTERY_UPDATED)));
-  return rows.some((r) => (r.payload as { sourceEventId?: string })?.sourceEventId === eventId);
+  if (masteryRows.some((r) => (r.payload as { sourceEventId?: string })?.sourceEventId === eventId)) {
+    return true;
+  }
+  const xpRows = await db
+    .select({ payload: s.eventLog.payload })
+    .from(s.eventLog)
+    .where(and(eq(s.eventLog.tenantId, tenantId), eq(s.eventLog.type, EVENTS.XP_EARNED)));
+  if (xpRows.some((r) => (r.payload as { sourceEventId?: string })?.sourceEventId === eventId)) {
+    return true;
+  }
+  const auditRows = await db
+    .select({ details: s.auditEvents.details })
+    .from(s.auditEvents)
+    .where(and(eq(s.auditEvents.tenantId, tenantId), eq(s.auditEvents.action, "homework_mastery_writeback")));
+  return auditRows.some((r) => (r.details as { sourceEventId?: string })?.sourceEventId === eventId);
 }
 
 /**
- * The real side-effect: write the session's mastery onto the learner's brain state, publish a
- * MASTERY_UPDATED per skill (so progressSync updates the IEP goal), award XP, and audit (FERPA).
- * Idempotent: guarded by the durable offset and by the source-event-id publish guard; the brain_states
- * write is an absolute set so a replay converges instead of compounding.
+ * BH05 / HW-04 / HW14 / HW19:
+ * Guided/assisted original homework (`practice_only`) and legacy unverified /
+ * self-reported homework (`participation_only` or omitted `evidenceAuthority`)
+ * MUST NOT mutate canonical `brain_states` or publish `MASTERY_UPDATED` onto
+ * IEP goals. Only events carrying `evidenceAuthority === "verified_independent"`
+ * from a fresh, server-verified independent target check may write mastery.
  */
 export async function applyHomeworkMastery(db: Db, event: AivoEvent): Promise<void> {
   const p = event.payload as unknown as HomeworkSessionCompletedPayload;
   const learnerId = p.learnerId || event.subjectId;
   const tenantId = event.tenantId;
 
-  // Belt-and-suspenders: if this homework event already produced its write-back, no-op.
-  if (await masteryAlreadyWrittenBack(db, tenantId, event.id)) return;
+  // Belt-and-suspenders: if this homework event already produced its side-effects, no-op.
+  if (await homeworkEventAlreadyProcessed(db, tenantId, event.id)) return;
 
-  // The canonical per-learner mastery store (same one dyslexia/SLP mutate). May be absent for a
-  // learner without a built Brain Clone yet — we still publish the deltas so the IEP loop runs.
-  const [state] = await db
-    .select()
-    .from(s.brainStates)
-    .where(and(eq(s.brainStates.tenantId, tenantId), eq(s.brainStates.learnerId, learnerId)));
-
-  const current = state ? { ...((state.masteryLevels as Record<string, number>) ?? {}) } : {};
-  const updates = p.masteryUpdates ?? {};
+  const evidenceAuthority = p.evidenceAuthority ?? "participation_only";
+  const allowCanonicalMastery = evidenceAuthority === "verified_independent";
   const applied: Array<{ skill: string; before: number; after: number }> = [];
 
-  for (const [skill, rawValue] of Object.entries(updates)) {
-    const before = clamp01(typeof current[skill] === "number" ? current[skill] : 0);
-    const after = clamp01(rawValue);
-    current[skill] = after; // absolute set → replay-safe
-    applied.push({ skill, before, after });
+  if (allowCanonicalMastery) {
+    const [state] = await db
+      .select()
+      .from(s.brainStates)
+      .where(and(eq(s.brainStates.tenantId, tenantId), eq(s.brainStates.learnerId, learnerId)));
+
+    const current = state ? { ...((state.masteryLevels as Record<string, number>) ?? {}) } : {};
+    const updates = p.masteryUpdates ?? {};
+
+    for (const [skill, rawValue] of Object.entries(updates)) {
+      const before = clamp01(typeof current[skill] === "number" ? current[skill] : 0);
+      const after = clamp01(rawValue);
+      current[skill] = after; // absolute set → replay-safe
+      applied.push({ skill, before, after });
+    }
+
+    if (state && applied.length > 0) {
+      await db
+        .update(s.brainStates)
+        .set({ masteryLevels: current, updatedAt: new Date() })
+        .where(eq(s.brainStates.id, state.id));
+    }
+
+    for (const u of applied) {
+      await publish(db, {
+        type: EVENTS.MASTERY_UPDATED,
+        tenantId,
+        subjectId: learnerId,
+        source: SOURCE,
+        payload: {
+          learnerId,
+          subject: p.subject,
+          skill: u.skill,
+          before: u.before,
+          after: u.after,
+          sourceEventId: event.id,
+        },
+      });
+    }
   }
 
-  // Persist the new mastery onto the real store (when a brain state exists).
-  if (state && applied.length > 0) {
-    await db
-      .update(s.brainStates)
-      .set({ masteryLevels: current, updatedAt: new Date() })
-      .where(eq(s.brainStates.id, state.id));
-  }
-
-  // Publish one MASTERY_UPDATED per skill so the existing progressSync consumer blends each onto the
-  // matching IEP goal. Stamp the source event id for the off-durable-path idempotency guard.
-  for (const u of applied) {
-    await publish(db, {
-      type: EVENTS.MASTERY_UPDATED,
-      tenantId,
-      subjectId: learnerId,
-      source: SOURCE,
-      payload: {
-        learnerId,
-        subject: p.subject,
-        skill: u.skill,
-        before: u.before,
-        after: u.after,
-        sourceEventId: event.id,
-      },
-    });
-  }
-
-  // Award the session's XP on the spine (engagement/gamification consumes XP_EARNED).
+  // Award participation/session XP on the spine (engagement/gamification consumes XP_EARNED).
   if (p.xpEarned && p.xpEarned > 0) {
     await publish(db, {
       type: EVENTS.XP_EARNED,
@@ -126,7 +142,7 @@ export async function applyHomeworkMastery(db: Db, event: AivoEvent): Promise<vo
     });
   }
 
-  // FERPA: every child-record mutation is audited.
+  // FERPA: every child-record processing event is audited with explicit evidence authority.
   await appendAudit(db, {
     tenantId,
     actorId: CONSUMER_ID,
@@ -136,8 +152,11 @@ export async function applyHomeworkMastery(db: Db, event: AivoEvent): Promise<vo
     subjectId: learnerId,
     outcome: "OK",
     details: {
+      sourceEventId: event.id,
       sessionId: p.sessionId,
       subject: p.subject,
+      evidenceAuthority,
+      masterySuppressed: !allowCanonicalMastery,
       skills: applied.map((a) => a.skill),
       problemsAttempted: p.problemsAttempted,
       problemsCorrect: p.problemsCorrect,

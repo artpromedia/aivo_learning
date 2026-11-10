@@ -518,12 +518,7 @@ async def adapt_homework(
                 AdaptedAssignment(
                     original_summary="Quality gate failed — using original problems",
                     adapted_problems=[
-                        AdaptedProblem(
-                            problem_number=p.get("number", i + 1),
-                            original=_source_text_of(p),
-                            adapted=_source_text_of(p),
-                            expected_answer=resolve_expected_answer(_source_text_of(p)),
-                        )
+                        _fallback_problem_from_source(p, i)
                         for i, p in enumerate(extracted_problems)
                     ],
                     functioning_level=functioning_level,
@@ -535,6 +530,8 @@ async def adapt_homework(
                 "Adaptation quality warnings",
                 extra={"issues_sha256": content_digest(issues), "issue_count": len(issues)},
             )
+
+        _backfill_source_fidelity_fields(adapted, extracted_problems)
 
         # BX07: server-held keys, then answer-withholding on what the child
         # will read (scaffolding / worked example, adapted text).
@@ -561,12 +558,7 @@ async def adapt_homework(
             AdaptedAssignment(
                 original_summary="Adaptation failed",
                 adapted_problems=[
-                    AdaptedProblem(
-                        problem_number=p.get("number", i + 1),
-                        original=_source_text_of(p),
-                        adapted=_source_text_of(p),
-                        expected_answer=resolve_expected_answer(_source_text_of(p)),
-                    )
+                    _fallback_problem_from_source(p, i)
                     for i, p in enumerate(extracted_problems)
                 ],
                 functioning_level=functioning_level,
@@ -676,19 +668,120 @@ def _source_text_of(problem: dict[str, Any]) -> str:
     return str(problem.get("problem_text", problem.get("text", "")) or "")
 
 
+def _source_choices_of(problem: dict[str, Any]) -> list[str]:
+    raw = problem.get("extracted_choices") or problem.get("choices") or []
+    return [str(c) for c in raw if str(c).strip()]
+
+
+def _source_visual_supports_of(problem: dict[str, Any]) -> list[str]:
+    supports: list[str] = []
+    seen: set[str] = set()
+
+    def _add(item: str) -> None:
+        cleaned = item.strip()
+        key = cleaned.lower()
+        if cleaned and key not in seen:
+            seen.add(key)
+            supports.append(cleaned)
+
+    raw_supports = problem.get("visual_supports") or []
+    if isinstance(raw_supports, list):
+        for entry in raw_supports:
+            _add(str(entry))
+
+    diagram = str(problem.get("diagram_description") or "").strip()
+    if diagram:
+        _add(diagram if diagram.lower().startswith("diagram:") else f"Diagram: {diagram}")
+
+    equations = problem.get("detected_equations_latex") or problem.get("equations_latex") or []
+    if isinstance(equations, list):
+        for eq in equations:
+            eq_str = str(eq).strip()
+            if eq_str:
+                _add(eq_str if eq_str.lower().startswith("equation:") else f"Equation: {eq_str}")
+
+    return supports
+
+
+def _source_accommodation_notes_of(problem: dict[str, Any]) -> str:
+    return str(problem.get("accommodation_notes") or "").strip()
+
+
+def _fallback_problem_from_source(problem: dict[str, Any], index: int) -> AdaptedProblem:
+    source_text = _source_text_of(problem)
+    return AdaptedProblem(
+        problem_number=problem.get("number", index + 1),
+        original=source_text,
+        adapted=source_text,
+        choices=_source_choices_of(problem),
+        visual_supports=_source_visual_supports_of(problem),
+        accommodation_notes=_source_accommodation_notes_of(problem),
+        expected_answer=resolve_expected_answer(source_text, problem.get("expected_answer")),
+    )
+
+
+def _backfill_source_fidelity_fields(
+    adapted: AdaptedAssignment, original_problems: list[dict[str, Any]]
+) -> None:
+    source_by_number = {
+        str(src.get("number", i + 1)): src for i, src in enumerate(original_problems)
+    }
+    for problem in adapted.adapted_problems:
+        source = source_by_number.get(str(problem.problem_number))
+        if source is None:
+            continue
+        if not str(problem.original or "").strip():
+            problem.original = _source_text_of(source)
+        existing_lower = {str(v).strip().lower() for v in (problem.visual_supports or [])}
+        for support in _source_visual_supports_of(source):
+            if support.lower() not in existing_lower:
+                problem.visual_supports.append(support)
+                existing_lower.add(support.lower())
+        if not str(problem.accommodation_notes or "").strip():
+            source_notes = _source_accommodation_notes_of(source)
+            if source_notes:
+                problem.accommodation_notes = source_notes
+
+
+_NEGATION_PATTERNS: tuple[re.Pattern[str], ...] = (
+    re.compile(r"(?<![a-z])(?:not|cannot|never|false|incorrect|untrue|wrong)(?![a-z])", re.IGNORECASE),
+    re.compile(r"(?<![a-z])none\s+of(?![a-z])", re.IGNORECASE),
+    re.compile(r"\b[a-z]+n['’]t\b", re.IGNORECASE),
+)
+_EXCEPTION_PATTERN = re.compile(
+    r"(?<![a-z])(?:except|excluding|other\s+than)(?![a-z])", re.IGNORECASE
+)
+_SUPERLATIVE_MIN_PATTERN = re.compile(
+    r"(?<![a-z])(?:least|smallest|minimum|fewest|lowest)(?![a-z])", re.IGNORECASE
+)
+
+
+def _polarity_classes(text: str) -> set[str]:
+    sample = str(text or "")
+    classes: set[str] = set()
+    if any(p.search(sample) for p in _NEGATION_PATTERNS):
+        classes.add("negation")
+    if _EXCEPTION_PATTERN.search(sample):
+        classes.add("exception")
+    if _SUPERLATIVE_MIN_PATTERN.search(sample):
+        classes.add("minimum_qualifier")
+    return classes
+
+
 def _validate_adaptation_quality(
     adapted: AdaptedAssignment,
     original_problems: list[dict[str, Any]],
     functioning_level: str,
     subject: str = "math",
 ) -> tuple[bool, list[str]]:
-    """Fidelity gate for a proposed adaptation (red-team HW-05 + G03).
+    """Fidelity gate for a proposed adaptation (red-team HW-05 + G03 + BH03).
 
     HARD failures (the originals are served instead — the safe
     source-preserving fallback):
-      - missing/extra/duplicate items — one-to-one source coverage is required
+      - missing/extra/duplicate/reordered items — exact 1-to-1 source sequence is required
       - a source quantity (SIGNED number token) missing from the served text
         ("x = -3" → "x = 3" fails; "negative 3" spelled out is accepted)
+      - a dropped negation/exception/minimum qualifier ("NOT", "EXCEPT", "FALSE", "LEAST")
       - a changed number+unit pair for math/science ("5 km" → "5 miles" fails;
         "5 kilometres" is the same family and passes)
       - a dropped operation class for math/science ("Subtract 3 from 7" →
@@ -710,16 +803,21 @@ def _validate_adaptation_quality(
     if len(adapted.adapted_problems) == 0 and len(original_problems) > 0:
         return False, ["No adapted problems generated"]
 
-    # One-to-one source-item coverage, keyed by problem number.
-    source_by_number: dict[str, dict[str, Any]] = {}
-    for i, src in enumerate(original_problems):
-        source_by_number[str(src.get("number", i + 1))] = src
+    # Exact 1-to-1 source-item coverage and sequence order, keyed by problem number.
+    expected_order = [str(src.get("number", i + 1)) for i, src in enumerate(original_problems)]
+    source_by_number: dict[str, dict[str, Any]] = {
+        str(src.get("number", i + 1)): src for i, src in enumerate(original_problems)
+    }
     adapted_numbers = [str(p.problem_number) for p in adapted.adapted_problems]
-    missing_items = [n for n in source_by_number if n not in adapted_numbers]
+    missing_items = [n for n in expected_order if n not in adapted_numbers]
     if missing_items:
         hard.append(f"Source problems missing from adaptation: {', '.join(missing_items)}")
     if len(adapted_numbers) != len(set(adapted_numbers)):
         hard.append("Duplicate problem numbers in adaptation")
+    if not missing_items and adapted_numbers != expected_order:
+        hard.append(
+            f"Problem sequence order changed: expected {expected_order}, got {adapted_numbers}"
+        )
 
     for p in adapted.adapted_problems:
         source = source_by_number.get(str(p.problem_number))
@@ -752,6 +850,22 @@ def _validate_adaptation_quality(
                     f"{', '.join(truly_lost)}"
                 )
 
+        # BH03: Negation / exception / minimum-qualifier preservation across ALL domains.
+        source_polarity = _polarity_classes(source_text)
+        served_polarity = _polarity_classes(served)
+        lost_polarity = set()
+        for cls in source_polarity:
+            if cls == "exception":
+                if "exception" not in served_polarity and "negation" not in served_polarity:
+                    lost_polarity.add(cls)
+            elif cls not in served_polarity:
+                lost_polarity.add(cls)
+        if lost_polarity:
+            hard.append(
+                f"Problem {p.problem_number}: source polarity/qualifier dropped: "
+                + ", ".join(sorted(lost_polarity))
+            )
+
         # G03 (math/science): a number's UNIT and the task's OPERATION are part
         # of the quantity/relationship, not presentation.
         if subject_key in _MATHLIKE_SUBJECTS:
@@ -772,7 +886,7 @@ def _validate_adaptation_quality(
         # silently truncated choices to the functioning level's maximum, which
         # could drop the correct answer; a choice-count accommodation needs an
         # answer key and explicit modified-practice labelling, not truncation.
-        source_choices = source.get("extracted_choices") or source.get("choices") or []
+        source_choices = _source_choices_of(source)
         if source_choices:
             src_set = {_normalized_choice(c) for c in source_choices}
             adp_set = {_normalized_choice(c) for c in p.choices}

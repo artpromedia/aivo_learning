@@ -208,9 +208,11 @@ export function HomeworkChatPanel({
             value={composer}
             onChange={(e) => onComposerChange(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === "Enter") {
+              if (e.key === "Enter" && !e.nativeEvent.isComposing) {
                 e.preventDefault();
-                onSend();
+                if (!thinking && composer.trim()) {
+                  onSend();
+                }
               }
             }}
             aria-label={t("placeholder", { n: questionNumber })}

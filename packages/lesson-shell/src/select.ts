@@ -20,6 +20,7 @@ import {
   normalizeGradeBand,
   parseGradeSpan,
 } from "@aivo/scoring";
+import { compileHomeworkProgramTemplate, type HomeworkProgramInput } from "./homework-program.js";
 import { getTemplatesForTutor, HOMEWORK_TEMPLATE } from "./templates/index.js";
 import type {
   LessonTemplate,
@@ -70,6 +71,13 @@ export interface SelectInput {
    * eligible at all and selection is exactly the authored rotation.
    */
   teachingPrograms?: boolean;
+  /**
+   * Homework Teaching Studio (`homework-program/v1`): confirmed source-bound
+   * homework task metadata. When present in `homework` mode, compiles a
+   * domain-specific studio program for `tutorSlug` instead of falling back to
+   * the static generic fractions homework script.
+   */
+  homeworkTask?: Omit<HomeworkProgramInput, "tutorSlug" | "difficultyBand"> | null;
 }
 
 export interface SelectResult {
@@ -108,6 +116,30 @@ function preferTeachingPrograms(pool: LessonTemplate[], skill: ContractSkillRef)
 
 export function selectLesson(input: SelectInput): SelectResult | null {
   if (input.mode === "homework") {
+    if (input.homeworkTask && input.homeworkTask.taskText.trim().length > 0) {
+      const compiled = compileHomeworkProgramTemplate({
+        ...input.homeworkTask,
+        tutorSlug: input.tutorSlug,
+        difficultyBand: input.adaptation.difficultyBand,
+      });
+      const hasBridge = Boolean(input.homeworkTask.prerequisiteBridge?.length);
+      return {
+        template: compiled,
+        context: {
+          tutorSlug: input.tutorSlug,
+          subject: input.adaptation.subject,
+          skillCode: compiled.skillCode,
+          templateId: compiled.id,
+          lessonVersion: compiled.version,
+          difficultyBand: input.adaptation.difficultyBand,
+          objectiveBinding: hasBridge ? "bridge" : "no_contract",
+          rationale: `homework studio (${input.tutorSlug}/${compiled.skillCode})${hasBridge ? " + prerequisite warm-up" : ""}`,
+          learnerRationale: hasBridge
+            ? "We'll do a quick warm-up, model a similar example, and then tackle your homework question together."
+            : "We'll model a separate example first, then help you solve your homework question step by step.",
+        },
+      };
+    }
     return {
       template: HOMEWORK_TEMPLATE,
       context: {

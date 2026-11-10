@@ -440,11 +440,13 @@ export interface PrepareInput {
   mode: "lesson" | "homework";
   resumeSessionId?: string;
   startFresh?: boolean;
+  /** Durable local homework intake id when running in the web-local topology (HWI-02). */
+  intakeId?: string;
   /**
    * Objective-pinning entry fields the caller sent (assignment, confirmed
-   * intake, holiday item, concept). This mirror cannot validate or bind any
-   * of them, so a pinned entry is refused as a recoverable state instead of
-   * being served as an ordinary lesson (platform follow-up Q13 / R5).
+   * intake, holiday item, concept). Non-local pinned entries are refused as a
+   * recoverable state instead of being served as an ordinary lesson (platform
+   * follow-up Q13 / R5).
    */
   pinnedEntryFields?: readonly string[];
 }
@@ -492,17 +494,47 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
     .where(and(eq(s.learners.tenantId, tenantId), eq(s.learners.id, learnerId)));
   if (!learnerRow) return state("learner_inactive");
 
+  let localHomeworkTaskText: string | null = null;
+  let confirmedLocalIntakeId: string | null = null;
   if (input.pinnedEntryFields && input.pinnedEntryFields.length > 0) {
-    // A fallback never switches the learner to an unrelated goal: the
-    // assigned / homework / holiday / concept objective is only bound by
-    // learning-svc. No session row is created; the retry reaches it again.
-    return state("tutor_unavailable", {
-      stateContext: {
-        reason: "entry_requires_learning_service",
-        detail: [...input.pinnedEntryFields].sort().join(","),
-        retryable: 1,
-      },
+    const nonLocalPinned = input.pinnedEntryFields.filter((f) => f !== "intakeId");
+    if (nonLocalPinned.length > 0 || mode !== "homework" || !input.intakeId) {
+      // A fallback never switches the learner to an unrelated goal: the
+      // assigned / uploaded-homework / holiday / concept objective is only
+      // bound by learning-svc. No session row is created; the retry reaches it again.
+      return state("tutor_unavailable", {
+        stateContext: {
+          reason: "entry_requires_learning_service",
+          detail: [...input.pinnedEntryFields].sort().join(","),
+          retryable: 1,
+        },
+      });
+    }
+    const localIntake = await resolveConfirmedLocalHomeworkIntake(db, {
+      tenantId,
+      learnerId,
+      intakeId: input.intakeId,
     });
+    if (localIntake.kind === "not_local") {
+      return state("tutor_unavailable", {
+        stateContext: {
+          reason: "entry_requires_learning_service",
+          detail: "intakeId",
+          retryable: 1,
+        },
+      });
+    }
+    if (localIntake.kind === "unconfirmed") {
+      return state("tutor_unavailable", {
+        stateContext: {
+          reason: "objective_unconfirmed",
+          detail: "intakeId",
+          retryable: 0,
+        },
+      });
+    }
+    confirmedLocalIntakeId = input.intakeId;
+    localHomeworkTaskText = localIntake.taskText;
   }
 
   if (!servePolicy.allowed) {
@@ -596,8 +628,10 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
     .orderBy(desc(s.webLessonShellSessions.startedAt))
     .limit(5);
   const resumable = candidates.find((row) => {
-    const data = shellOf(row);
-    return data && isResumable(data.state, data.lesson, now);
+    const data = shellOf(row) as (ShellSessionData & { intakeId?: string | null }) | null;
+    if (!data || !isResumable(data.state, data.lesson, now)) return false;
+    if (confirmedLocalIntakeId && data.intakeId !== confirmedLocalIntakeId) return false;
+    return true;
   });
 
   if (input.resumeSessionId) {
@@ -708,6 +742,7 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
       // B23/C2 grade guard (web in-process parity): band selection may only
       // serve content from the learner's band group.
       gradeContext: { targetGrade: adaptation.targetGradeLevel ?? adaptation.gradeLevel, deliveryLevel: null },
+      ...(localHomeworkTaskText ? { homeworkTaskText: localHomeworkTaskText } : {}),
     });
     if (!selection) {
       // Templates exist but none for this learner's band group → the honest
@@ -725,6 +760,12 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
       adaptation,
       mode,
       learnerRationale: selection.context.learnerRationale,
+      ...(localHomeworkTaskText
+        ? {
+            homeworkTaskText: localHomeworkTaskText,
+            homeworkItem: { taskText: localHomeworkTaskText, questionNumber: 1 },
+          }
+        : {}),
     });
   } catch {
     return state("tutor_unavailable", { stateContext: { reason: "composition_failed" } });
@@ -736,7 +777,7 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
   const masteryStart = adaptation.masteryBySkill[Object.keys(adaptation.masteryBySkill)[0] ?? ""] ?? 50;
   const shellState = initShellState({ now, mode, masteryStart });
 
-  const sessionData: ShellSessionData = {
+  const sessionData: ShellSessionData & { intakeId?: string | null } = {
     lesson: composed.lesson,
     state: shellState,
     renderProfile: adaptation.renderProfile,
@@ -745,6 +786,7 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
     lessonVersion: composed.lessonVersion,
     composer: composed.composer,
     selectionRationale: selection.context.rationale,
+    ...(confirmedLocalIntakeId ? { intakeId: confirmedLocalIntakeId } : {}),
   };
 
   // Pre-lesson explainer (ADR 0017): compose deterministically from the
@@ -961,4 +1003,160 @@ export async function openShellSessions(db: Db, tenantId: string, learnerId: str
       ),
     )
     .orderBy(desc(s.webLessonShellSessions.startedAt));
+}
+
+// ---------------------------------------------------------------------------
+// Local durable homework intake (HWI-02)
+// ---------------------------------------------------------------------------
+
+const ZERO_SESSION_ID = "00000000-0000-0000-0000-000000000000";
+
+export async function createLocalHomeworkIntake(
+  db: Db,
+  args: {
+    tenantId: string;
+    learnerId: string;
+    tutorSlug: string;
+    detectedSubject: string;
+    confidence: "chip" | "keyword" | "fallback";
+    taskText: string | null;
+  },
+): Promise<{ intakeId: string }> {
+  const [row] = await db
+    .insert(s.webLessonShellEvents)
+    .values({
+      tenantId: args.tenantId,
+      sessionId: ZERO_SESSION_ID,
+      learnerId: args.learnerId,
+      tutorSlug: args.tutorSlug,
+      eventType: "homework_intake",
+      payload: {
+        kind: "homework_intake",
+        status: "pending",
+        detectedSubject: args.detectedSubject,
+        confidence: args.confidence,
+        taskText: args.taskText,
+        tutorSlug: args.tutorSlug,
+      },
+    })
+    .returning({ id: s.webLessonShellEvents.id });
+  return { intakeId: row.id };
+}
+
+export async function getLocalHomeworkIntake(
+  db: Db,
+  args: { tenantId: string; intakeId: string },
+): Promise<s.WebLessonShellEvent | null> {
+  const [row] = await db
+    .select()
+    .from(s.webLessonShellEvents)
+    .where(
+      and(
+        eq(s.webLessonShellEvents.tenantId, args.tenantId),
+        eq(s.webLessonShellEvents.id, args.intakeId),
+        eq(s.webLessonShellEvents.eventType, "homework_intake"),
+      ),
+    );
+  return row ?? null;
+}
+
+export async function confirmLocalHomeworkIntake(
+  db: Db,
+  args: {
+    tenantId: string;
+    intakeId: string;
+    objective: Record<string, unknown> | null;
+  },
+): Promise<{
+  intakeId: string;
+  learnerId: string;
+  status: "confirmed";
+  objective: Record<string, unknown> | null;
+  tutorSlug: string | null;
+} | null> {
+  const row = await getLocalHomeworkIntake(db, { tenantId: args.tenantId, intakeId: args.intakeId });
+  if (!row) return null;
+  const prev = (row.payload && typeof row.payload === "object" ? row.payload : {}) as Record<string, unknown>;
+  const taskText = typeof prev.taskText === "string" ? prev.taskText : null;
+  const mergedObjective =
+    args.objective ??
+    (prev.confirmedObjective && typeof prev.confirmedObjective === "object"
+      ? (prev.confirmedObjective as Record<string, unknown>)
+      : taskText
+        ? { objectiveText: taskText }
+        : null);
+  const tutorSlug =
+    typeof args.objective?.tutorSlug === "string"
+      ? args.objective.tutorSlug
+      : typeof prev.tutorSlug === "string"
+        ? prev.tutorSlug
+        : row.tutorSlug || null;
+  await db
+    .update(s.webLessonShellEvents)
+    .set({
+      payload: {
+        ...prev,
+        status: "confirmed",
+        confirmedObjective: mergedObjective,
+        tutorSlug,
+        confirmedAt: new Date().toISOString(),
+      },
+    })
+    .where(eq(s.webLessonShellEvents.id, row.id));
+  return {
+    intakeId: row.id,
+    learnerId: row.learnerId,
+    status: "confirmed",
+    objective: mergedObjective,
+    tutorSlug,
+  };
+}
+
+export async function rejectLocalHomeworkIntake(
+  db: Db,
+  args: { tenantId: string; intakeId: string },
+): Promise<{ intakeId: string; learnerId: string; status: "rejected" } | null> {
+  const row = await getLocalHomeworkIntake(db, { tenantId: args.tenantId, intakeId: args.intakeId });
+  if (!row) return null;
+  const prev = (row.payload && typeof row.payload === "object" ? row.payload : {}) as Record<string, unknown>;
+  await db
+    .update(s.webLessonShellEvents)
+    .set({
+      payload: {
+        ...prev,
+        status: "rejected",
+        rejectedAt: new Date().toISOString(),
+      },
+    })
+    .where(eq(s.webLessonShellEvents.id, row.id));
+  return { intakeId: row.id, learnerId: row.learnerId, status: "rejected" };
+}
+
+export async function resolveConfirmedLocalHomeworkIntake(
+  db: Db,
+  args: { tenantId: string; learnerId: string; intakeId: string },
+): Promise<
+  | { kind: "not_local" }
+  | { kind: "unconfirmed" }
+  | { kind: "confirmed"; taskText: string | null; tutorSlug: string | null }
+> {
+  const row = await getLocalHomeworkIntake(db, { tenantId: args.tenantId, intakeId: args.intakeId });
+  if (!row || row.learnerId !== args.learnerId) return { kind: "not_local" };
+  const payload = (row.payload && typeof row.payload === "object" ? row.payload : {}) as Record<string, unknown>;
+  if (payload.status !== "confirmed") return { kind: "unconfirmed" };
+  const confirmedObj =
+    payload.confirmedObjective && typeof payload.confirmedObjective === "object"
+      ? (payload.confirmedObjective as Record<string, unknown>)
+      : null;
+  const objectiveText =
+    typeof confirmedObj?.objectiveText === "string" && confirmedObj.objectiveText.trim().length > 0
+      ? confirmedObj.objectiveText.trim()
+      : typeof payload.taskText === "string" && payload.taskText.trim().length > 0
+        ? payload.taskText.trim()
+        : null;
+  return {
+    kind: "confirmed",
+    taskText: objectiveText,
+    tutorSlug: typeof payload.tutorSlug === "string" ? payload.tutorSlug : row.tutorSlug || null,
+  };
 }

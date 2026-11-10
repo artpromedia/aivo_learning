@@ -102,6 +102,27 @@ test("intake confirm: pending only; the client may name the title, never the sub
   assert.equal(confirmRejected.status, 409, "a rejected intake is never silently re-bound");
 });
 
+test("intake confirm: only a server-flagged ambiguous intake takes a subject, and only through the closed detector", { skip: SKIP }, async () => {
+  const fam = await seed();
+  const intake = await call("POST", "/api/learning/lesson-shell/homework/intake", { learnerId: fam.learnerId, text: "my worksheet for tomorrow" }, fam.parentToken);
+  assert.ok(intake.status < 300, JSON.stringify(intake.body));
+  assert.equal(intake.body.needsSubjectConfirmation, true);
+  const confirmed = await call("POST", `/api/learning/lesson-shell/homework/intake/${intake.body.intakeId}/confirm`, {
+    subject: "science",
+    objective: { tutorSlug: "nova" },
+  }, fam.parentToken);
+  assert.equal(confirmed.status, 200, JSON.stringify(confirmed.body));
+  assert.equal(confirmed.body.tutorSlug, "spark");
+  assert.equal(confirmed.body.objective.tutorSlug, "spark");
+  assert.equal(confirmed.body.objective.subject, "Science");
+  assert.equal(confirmed.body.objective.needsSubjectConfirmation, false);
+
+  const vague = await call("POST", "/api/learning/lesson-shell/homework/intake", { learnerId: fam.learnerId, text: "my worksheet for tomorrow" }, fam.parentToken);
+  const unresolved = await call("POST", `/api/learning/lesson-shell/homework/intake/${vague.body.intakeId}/confirm`, { subject: "other" }, fam.parentToken);
+  assert.equal(unresolved.status, 200, JSON.stringify(unresolved.body));
+  assert.equal(unresolved.body.tutorSlug, vague.body.tutorSlug, "an unresolvable subject keeps the server's routing");
+});
+
 test("assignment replay finds the matching open session even behind another open lesson", { skip: SKIP }, async () => {
   const fam = await seed();
   // An earlier, unrelated open lesson for the same learner.

@@ -467,8 +467,26 @@ export function HomeworkBreakOverlayNative({
 
 type Stroke = { d: string };
 
-/** Per-assignment stroke file on THIS device (web keys localStorage the same way). */
-function scratchFile(assignmentId: string): string | null {
+export function mobileScratchpadFilename(args: {
+  learnerId?: string;
+  assignmentId: string;
+  assignmentVersion?: number;
+  questionNumber?: number;
+}): string {
+  const learnerPart = encodeURIComponent(args.learnerId || "anon");
+  const assignmentPart = encodeURIComponent(args.assignmentId);
+  const versionPart = `v${args.assignmentVersion ?? 1}`;
+  const questionPart = `q${args.questionNumber ?? 1}`;
+  return `homework-scratchpad-v2-${learnerPart}--${assignmentPart}--${versionPart}--${questionPart}.json`;
+}
+
+/** Per-learner, per-assignment, per-version, per-item stroke file on THIS device (MHW-06). */
+function scratchFile(args: {
+  learnerId?: string;
+  assignmentId: string;
+  assignmentVersion?: number;
+  questionNumber?: number;
+}): string | null {
   try {
     // Same guarded legacy-API pattern as crashReport.ts — jest mocks it, and a
     // runtime without the module simply skips persistence (the pad still works).
@@ -478,18 +496,56 @@ function scratchFile(assignmentId: string): string | null {
       writeAsStringAsync: (p: string, c: string) => Promise<void>;
     };
     if (!FileSystem.documentDirectory) return null;
-    return `${FileSystem.documentDirectory}homework-scratchpad-${encodeURIComponent(assignmentId)}.json`;
+    return `${FileSystem.documentDirectory}${mobileScratchpadFilename(args)}`;
   } catch {
     return null;
   }
 }
 
+/**
+ * Purge on-device homework scratchpad files on sign-out or account switch (MHW-06).
+ * Removes all legacy unscoped `homework-scratchpad-<id>.json` files as well as
+ * any v2 files owned by `learnerId` (or all v2 files when `learnerId` is omitted).
+ */
+export async function purgeMobileHomeworkScratchpads(learnerId?: string | null): Promise<void> {
+  try {
+    const FileSystem = require("expo-file-system/legacy") as {
+      documentDirectory: string | null;
+      readDirectoryAsync?: (p: string) => Promise<string[]>;
+      deleteAsync?: (p: string, opts?: { idempotent?: boolean }) => Promise<void>;
+    };
+    const dir = FileSystem.documentDirectory;
+    if (!dir || typeof FileSystem.readDirectoryAsync !== "function" || typeof FileSystem.deleteAsync !== "function") {
+      return;
+    }
+    const entries = await FileSystem.readDirectoryAsync(dir);
+    const scopedPrefix = learnerId ? `homework-scratchpad-v2-${encodeURIComponent(learnerId)}--` : "homework-scratchpad-v2-";
+    await Promise.all(
+      entries
+        .filter((name) => {
+          if (!name.startsWith("homework-scratchpad-")) return false;
+          if (!name.startsWith("homework-scratchpad-v2-")) return true; // legacy unscoped file
+          return name.startsWith(scopedPrefix);
+        })
+        .map((name) => FileSystem.deleteAsync!(`${dir}${name}`, { idempotent: true }).catch(() => undefined)),
+    );
+  } catch {
+    /* file-system unavailable in test/web runtime — safe no-op */
+  }
+}
+
 export function HomeworkScratchpadSheet({
+  learnerId,
   assignmentId,
+  assignmentVersion = 1,
+  questionNumber = 1,
   onClose,
   hitTarget,
 }: {
+  learnerId?: string;
   assignmentId: string;
+  assignmentVersion?: number;
+  questionNumber?: number;
   onClose: () => void;
   hitTarget: number;
 }) {
@@ -498,12 +554,19 @@ export function HomeworkScratchpadSheet({
   const [live, setLive] = React.useState<string | null>(null);
   const [size, setSize] = React.useState({ w: 1, h: 1 });
   const minH = Math.max(44, hitTarget);
+  const fileKey = mobileScratchpadFilename({
+    learnerId,
+    assignmentId,
+    assignmentVersion,
+    questionNumber,
+  });
 
-  // Rehydrate this assignment's marks from the device file (best-effort).
+  // Rehydrate this learner + assignment + version + question's marks from the device file (best-effort).
   React.useEffect(() => {
     let alive = true;
+    setStrokes([]);
     void (async () => {
-      const file = scratchFile(assignmentId);
+      const file = scratchFile({ learnerId, assignmentId, assignmentVersion, questionNumber });
       if (!file) return;
       try {
         const FileSystem = require("expo-file-system/legacy") as {
@@ -519,11 +582,11 @@ export function HomeworkScratchpadSheet({
     return () => {
       alive = false;
     };
-  }, [assignmentId]);
+  }, [learnerId, assignmentId, assignmentVersion, questionNumber]);
 
   const persist = React.useCallback(
     (next: Stroke[]) => {
-      const file = scratchFile(assignmentId);
+      const file = scratchFile({ learnerId, assignmentId, assignmentVersion, questionNumber });
       if (!file) return;
       try {
         const FileSystem = require("expo-file-system/legacy") as {
@@ -534,7 +597,7 @@ export function HomeworkScratchpadSheet({
         /* persistence unavailable — the pad still works for this visit */
       }
     },
-    [assignmentId],
+    [learnerId, assignmentId, assignmentVersion, questionNumber],
   );
 
   const point = (e: GestureResponderEvent) => {
@@ -545,7 +608,7 @@ export function HomeworkScratchpadSheet({
   return (
     <Modal transparent animationType="none" visible onRequestClose={onClose}>
       <View style={s.sheetScrim}>
-        <View style={s.scratchSheet} testID="homework-scratchpad">
+        <View style={s.scratchSheet} testID="homework-scratchpad" accessibilityValue={{ text: fileKey }}>
           <View style={s.scratchHead}>
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={s.scratchTitle}>{t("title")}</Text>

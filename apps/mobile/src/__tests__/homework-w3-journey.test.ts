@@ -96,7 +96,7 @@ test("HomeworkSession renders the SHARED contract — ladder, item store, profil
   // The SAME per-item progress store web's workspace uses (shared reducer
   // mirror + real events to the progress API, server echo adopted).
   assert.match(src, /from "@\/components\/learner\/homework\/useHomeworkItemProgress"/);
-  assert.match(src, /useHomeworkItemProgress\(learnerId, assignment\.id, total\)/);
+  assert.match(src, /useHomeworkItemProgress\(learnerId, assignment\.id, total,/);
   // §10 composition off the REAL learner read via the D0 SAFE resolution
   // (redesign: the old SUPPORT_PROFILE_BY_LEVEL[level-with-`: 1`-fallback]
   // derivation is retired — an unknown profile degrades to the cached
@@ -141,8 +141,7 @@ test("Homework intake composes through the SHARED homeworkCapturePresentation co
   assert.match(src, /pres\.showOptionSubtitles/);
   // §5.16 resume rows come from the SHARED openness filter.
   assert.match(src, /isOpenHomework\(a\.status\)/);
-  // The upload is the real pipeline; the review check confirms COUNTS only —
-  // no fabricated per-problem rows exist before the metered session start.
+  // The upload is the real pipeline; the review check confirms COUNTS + real OCR preview.
   assert.match(src, /api\.uploadHomework\(/);
   assert.match(src, /reviewProblems/);
   // The sub-lock ask rides the REAL billing upgrade-request machine and only
@@ -176,4 +175,38 @@ test("HW-01/03/06 wiring: typed task echo, current item on chat turns, gated-rep
   const journey = read("apps/mobile/src/components/homeworkJourney.tsx");
   assert.match(journey, /m\.integrityGated/);
   assert.match(journey, /testID="homework-chat-integrity-note"/);
+});
+
+test("MHW-01..MHW-08 mobile studio parity: 16 domains, confirmed intakeId, truthful save, full choices, scoped scratchpad, and 3-phase studio", () => {
+  const intake = read("apps/mobile/src/screens/Homework.tsx");
+  const session = read("apps/mobile/src/screens/HomeworkSession.tsx");
+  const journey = read("apps/mobile/src/components/homeworkJourney.tsx");
+  const offline = read("apps/mobile/src/lib/offline.ts");
+
+  // MHW-01: 16-domain catalog + upload idempotency
+  assert.match(intake, /HOMEWORK_DOMAIN_CATALOG/);
+  assert.match(intake, /DETECTED_SUBJECT_TO_TUTOR_ALL/);
+  assert.match(intake, /idempotencyKey:\s*held\.idempotencyKey/);
+
+  // MHW-02: never navigate to bare ?mode=homework without intakeId
+  assert.doesNotMatch(intake, /canonicalPath:\s*`\/learner\/stage\/\$\{detected\.tutorSlug\}\?mode=homework\$\{/);
+  assert.doesNotMatch(session, /canonicalPath:\s*`\/learner\/stage\/\$\{tutorId\}\?mode=homework`/);
+  assert.match(session, /confirmHomeworkIntake\(intakeId\)/);
+
+  // MHW-03 & MHW-04: truthful Save & Exit + flush + composer in-flight guard
+  assert.match(session, /const saved = store\.persisted === true;/);
+  assert.match(session, /flushAndOpenExit/);
+  assert.match(session, /if \(thinking\) return;/);
+
+  // MHW-05: full choices preserved (no slice(0, 2)) + ScanTarget wrapping
+  assert.doesNotMatch(session, /rawChoices\.slice\(0,\s*2\)/);
+  assert.match(session, /<ScanTarget/);
+
+  // MHW-06: scoped scratchpad file key + sign-out/switch purge
+  assert.match(journey, /homework-scratchpad-v2-/);
+  assert.match(offline, /purgeMobileHomeworkScratchpads/);
+
+  // MHW-08: 3-phase Homework Teaching Studio + verbatim/adapted toggle
+  assert.match(session, /testID="homework-teaching-studio"/);
+  assert.match(session, /testID="homework-toggle-original"/);
 });

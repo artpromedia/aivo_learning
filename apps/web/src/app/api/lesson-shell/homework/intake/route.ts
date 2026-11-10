@@ -9,7 +9,7 @@ import { authorize, ok, fail, guard } from "@/server/core/http";
 import { parseJson } from "@/server/core/validate";
 import { getDb } from "@/server/db/client";
 import { assertCanReadLearner } from "@/server/core/scope";
-import { logShellEvent } from "@/server/services/lesson-shell/store";
+import { createLocalHomeworkIntake } from "@/server/services/lesson-shell/store";
 import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
@@ -34,19 +34,19 @@ export async function POST(req: Request) {
     }
     const detection = detectHomeworkTutor({ subject: subject ?? null, text: text ?? null });
     const shell = getTutorShell(detection.tutorSlug)!;
-    await logShellEvent(db, {
-      // No session yet — the intake event anchors on the zero session id, like learning-svc.
-      sessionId: "00000000-0000-0000-0000-000000000000",
-      tenantId: auth.actor.tenantId,
-      learnerId,
-      tutorSlug: detection.tutorSlug,
-      eventType: "chat_message",
-      payload: { kind: "homework_intake", detectedSubject: detection.detectedSubject, confidence: detection.confidence },
-    });
     const taskText = typeof text === "string"
       ? text.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, " ").trim().slice(0, 4000) || null
       : null;
+    const created = await createLocalHomeworkIntake(db, {
+      tenantId: auth.actor.tenantId,
+      learnerId,
+      tutorSlug: detection.tutorSlug,
+      detectedSubject: detection.detectedSubject,
+      confidence: detection.confidence,
+      taskText,
+    });
     return ok({
+      intakeId: created.intakeId,
       tutorSlug: detection.tutorSlug,
       detectedSubject: detection.detectedSubject,
       confidence: detection.confidence,

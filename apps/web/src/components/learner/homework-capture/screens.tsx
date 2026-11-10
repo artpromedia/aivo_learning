@@ -3,8 +3,8 @@
 /**
  * Homework capture + review screens (Aivo redesign W3 phases 1–3), composed
  * by HomeworkIntakeClient. Every screen here is a real state of the real
- * pipeline — the tutor-svc OCR upload, the local subject intake, the billing
- * upgrade-request machine — never a simulated one.
+ * pipeline — the tutor-svc OCR upload + unmetered recognition preview, the
+ * local/learning-svc 16-domain intake, and the billing upgrade-request machine.
  *
  * Support-profile composition (short title, hidden subtitles, trimmed option
  * count) comes from the SHARED presentation contract
@@ -15,27 +15,25 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { getTutorShell } from "@aivo/lesson-shell/client";
 import * as api from "@/lib/api";
-import type { HomeworkAssignment } from "@/lib/contracts/types";
+import type { HomeworkAssignment, HomeworkRecognizedQuestion } from "@/lib/contracts/types";
 import type { HomeworkCapturePresentation } from "@/components/home/contract";
 import { FOCUS_RING, PRIMARY_CTA_STYLE } from "../lesson-shell/identity";
 import { LearnerUiIcon, type LearnerUiIconName } from "@/components/learner/LearnerUiIcon";
+import {
+  DETECTED_SUBJECT_TO_TUTOR_ALL,
+  HOMEWORK_DOMAIN_CATALOG,
+  resolveHomeworkStudioDomain,
+} from "@/components/learner/homework/homeworkStudioModel";
 
 /* ------------------------------------------------------------------ */
 /* Shared copy + registries                                            */
 /* ------------------------------------------------------------------ */
 
-/**
- * Translator-owned keys may lag in the other locales — render the English
- * source honestly instead of a raw key path (same pattern the previous
- * intake used).
- */
 export function useHomeworkCopy() {
   const t = useTranslations("learner.lesson.homework");
   const msg = React.useCallback(
     (key: string, fallback: string, values?: Record<string, string | number>) => {
       if (t.has(key)) return t(key, values);
-      // The fallback is honest English source — interpolate its ICU
-      // placeholders too, so "{count} problems" never renders literally.
       return values
         ? Object.entries(values).reduce((s, [k, v]) => s.replaceAll(`{${k}}`, String(v)), fallback)
         : fallback;
@@ -45,42 +43,59 @@ export function useHomeworkCopy() {
   return { t, msg };
 }
 
-/** The existing REAL local intake's subject chips (chip pick → subject tutor). */
-export const SUBJECT_CHIPS = [
-  { key: "math", icon: "numbers", labelKey: "subjectMath", fallback: "Math" },
-  { key: "reading", icon: "book", labelKey: "subjectReading", fallback: "Reading" },
-  { key: "science", icon: "microscope", labelKey: "subjectScience", fallback: "Science" },
-  { key: "other", icon: "sparkles", labelKey: "subjectOther", fallback: "Other" },
-] as const;
+/**
+ * All 16 canonical homework experiences across AIVO's 14 tutors (HWI-04).
+ */
+export const SUBJECT_CHIPS = HOMEWORK_DOMAIN_CATALOG.map((domain) => ({
+  key: domain.domainKey,
+  icon: domain.webIcon as LearnerUiIconName,
+  labelKey: `subject_${domain.domainKey}`,
+  fallback: domain.label,
+  tutorSlug: domain.tutorSlug,
+}));
 
 /**
- * tutor-svc's own gate map (SUBJECT_TO_SKU in routes/homework.ts → the tutor
- * catalog's SKU↔key mapping): the subjects the OCR pipeline can detect, and
- * the tutor each one routes to at session start. Mirrored here so the review
- * chip and the upgrade request name the same tutor the server will use.
+ * Canonical subject → tutor map across all 16 domains / 14 tutors (HWI-04).
  */
 export const DETECTED_SUBJECT_TO_TUTOR: Record<string, string> = {
-  MATH: "nova",
-  ELA: "sage",
-  SCIENCE: "spark",
-  HISTORY: "chrono",
-  CODING: "pixel",
+  ...DETECTED_SUBJECT_TO_TUTOR_ALL,
 };
 
 const DETECTED_SUBJECT_LABELS: Record<string, { key: string; fallback: string }> = {
   MATH: { key: "subjectLabelMath", fallback: "Math" },
   ELA: { key: "subjectLabelEla", fallback: "Reading & writing" },
+  READING: { key: "subjectLabelReading", fallback: "Reading" },
+  WRITING: { key: "subjectLabelWriting", fallback: "Writing & Grammar" },
   SCIENCE: { key: "subjectLabelScience", fallback: "Science" },
   HISTORY: { key: "subjectLabelHistory", fallback: "History" },
+  SOCIAL_STUDIES: { key: "subjectLabelHistory", fallback: "History & Civics" },
+  GEOGRAPHY: { key: "subjectLabelGeography", fallback: "Geography & Cultures" },
   CODING: { key: "subjectLabelCoding", fallback: "Coding" },
+  COMPUTER_SCIENCE: { key: "subjectLabelCoding", fallback: "Coding & CS" },
+  ENGINEERING: { key: "subjectLabelEngineering", fallback: "Engineering & STEM" },
+  ART: { key: "subjectLabelArt", fallback: "Art & Design" },
+  MUSIC: { key: "subjectLabelMusic", fallback: "Music" },
+  SPEECH: { key: "subjectLabelSpeech", fallback: "Speech & Communication" },
+  WORLD_LANGUAGES: { key: "subjectLabelWorldLanguages", fallback: "World Languages" },
+  SEL: { key: "subjectLabelSel", fallback: "Feelings & SEL" },
+  SOCIAL: { key: "subjectLabelSel", fallback: "Feelings & SEL" },
+  PE_HEALTH: { key: "subjectLabelPeHealth", fallback: "PE & Health" },
+  PHYSICAL_EDUCATION: { key: "subjectLabelPeHealth", fallback: "PE & Health" },
+  LIFE_SKILLS: { key: "subjectLabelLifeSkills", fallback: "Life Skills" },
+  LIFE: { key: "subjectLabelLifeSkills", fallback: "Life Skills" },
+  EXECUTIVE_FUNCTION: { key: "subjectLabelEf", fallback: "Study & Planning (EF)" },
 };
 
 export function detectedSubjectLabel(
   msg: (key: string, fallback: string) => string,
   detectedSubject: string | null | undefined,
 ): string {
-  const entry = detectedSubject ? DETECTED_SUBJECT_LABELS[detectedSubject.toUpperCase()] : undefined;
-  return entry ? msg(entry.key, entry.fallback) : msg("subjectLabelOther", "Homework");
+  if (!detectedSubject) return msg("subjectLabelOther", "Homework");
+  const normalized = detectedSubject.trim().toUpperCase().replace(/[\s\-/]+/g, "_");
+  const entry = DETECTED_SUBJECT_LABELS[normalized];
+  if (entry) return msg(entry.key, entry.fallback);
+  const resolved = resolveHomeworkStudioDomain({ detectedSubject });
+  return resolved ? resolved.label : msg("subjectLabelOther", "Homework");
 }
 
 /* ------------------------------------------------------------------ */
@@ -97,11 +112,6 @@ const PHASES = [
   { id: "reflect", labelKey: "phaseReflect", fallback: "Reflect" },
 ] as const;
 
-/**
- * The five-phase journey strip. Only Capture/Review live on this route —
- * Plan/Work/Reflect happen on the assignment workspace — so nothing past the
- * current phase ever renders as done.
- */
 export function HomeworkPhaseBar({ phase }: { phase: HomeworkPhase }) {
   const { msg } = useHomeworkCopy();
   const currentIndex = PHASES.findIndex((p) => p.id === phase);
@@ -132,11 +142,6 @@ export function HomeworkPhaseBar({ phase }: { phase: HomeworkPhase }) {
 /* Processing (W3 §5.5, single real page)                              */
 /* ------------------------------------------------------------------ */
 
-/**
- * The upload's real in-flight state. One page — tutor-svc's upload is
- * single-file — with an indeterminate shimmer: no fake per-page percentages,
- * no invented page rows.
- */
 export function ProcessingCard({ fileName, vars }: { fileName: string | null; vars: HomeworkCapturePresentation["vars"] }) {
   const { msg } = useHomeworkCopy();
   return (
@@ -168,7 +173,7 @@ export function ProcessingCard({ fileName, vars }: { fileName: string | null; va
             style={{ background: "#7C3AED" }}
           />
         </div>
-        <p className="mt-2  font-semibold text-muted">
+        <p className="mt-2 font-semibold text-muted">
           {msg("processingBody", "I'm looking for the problems. This can take a few seconds.")}
         </p>
       </div>
@@ -180,12 +185,6 @@ export function ProcessingCard({ fileName, vars }: { fileName: string | null; va
 /* Offline capture (W3 15b — retained-file retry, honestly)            */
 /* ------------------------------------------------------------------ */
 
-/**
- * The learner picked a page while offline. The File is genuinely held in
- * memory and auto-resent on the browser's `online` event — which is why the
- * copy can promise it, and why it must warn that leaving the screen lets go
- * of the page (nothing is persisted).
- */
 export function OfflineHeldCard({ onCancel, vars }: { onCancel: () => void; vars: HomeworkCapturePresentation["vars"] }) {
   const { msg } = useHomeworkCopy();
   return (
@@ -217,12 +216,6 @@ export function OfflineHeldCard({ onCancel, vars }: { onCancel: () => void; vars
 /* Recognition error (W3 §5.8)                                         */
 /* ------------------------------------------------------------------ */
 
-/**
- * The OCR pipeline genuinely failed (assignment FAILED / zero problems /
- * the service's own 502). Both exits are real: retake reopens the OS camera
- * input; the alternate returns to the typed intake (or the subject chips
- * where the profile composes no typed path).
- */
 export function RecognitionErrorCard({
   showTypedPath,
   onRetake,
@@ -276,12 +269,6 @@ export function RecognitionErrorCard({
 /* Locked by subscription (W3 §5.4 / 16b)                              */
 /* ------------------------------------------------------------------ */
 
-/**
- * The upload's real SUBSCRIPTION_REQUIRED gate, restyled per §5.4 with the
- * W1 ask-a-grown-up machine: the request goes through the REAL billing-svc
- * upgrade-request API and "sent" renders ONLY on server confirmation —
- * never a toast, never optimistically.
- */
 export function SubLockCard({
   learnerId,
   detectedSubject,
@@ -295,14 +282,14 @@ export function SubLockCard({
 }) {
   const { msg } = useHomeworkCopy();
   const [askState, setAskState] = React.useState<"idle" | "sending" | "sent" | "failed">("idle");
-  const tutorKey = detectedSubject ? DETECTED_SUBJECT_TO_TUTOR[detectedSubject.toUpperCase()] : undefined;
+  const normalizedSubject = detectedSubject ? detectedSubject.trim().toUpperCase().replace(/[\s\-/]+/g, "_") : "";
+  const tutorKey = normalizedSubject ? DETECTED_SUBJECT_TO_TUTOR[normalizedSubject] : undefined;
   const subjectLabel = detectedSubjectLabel(msg, detectedSubject);
 
   async function askGrownup() {
     if (!tutorKey || askState === "sending") return;
     setAskState("sending");
     const res = await api.requestParentUpgrade(learnerId, { tutorKey });
-    // Server-confirmed only: "sent" never renders for a request that failed.
     setAskState(res.status === "success" ? "sent" : "failed");
   }
 
@@ -358,7 +345,7 @@ export function SubLockCard({
           <h2 role="status" className="font-heading font-semibold" style={{ fontSize: vars.h2, color: "#047857" }}>
             {msg("lockSentTitle", "Note sent to your grown-up")} <span aria-hidden>✓</span>
           </h2>
-          <p className="max-w-[400px]  font-semibold leading-relaxed text-muted">
+          <p className="max-w-[400px] font-semibold leading-relaxed text-muted">
             {msg("lockSentBody", "They'll see your request. You can keep going with another subject while you wait.")}
           </p>
           <button
@@ -376,18 +363,9 @@ export function SubLockCard({
 }
 
 /* ------------------------------------------------------------------ */
-/* Reading check & subject (W3 §5.7, over what the wire really has)    */
+/* Reading check & OCR preview / correction (W3 §5.7 + HWI-03/05)      */
 /* ------------------------------------------------------------------ */
 
-/**
- * After a successful upload, before the workspace: the assignment as tutor-svc
- * really described it — detected subject (with the tutor it routes to) and
- * the problem count. The upload response carries counts, not problem texts,
- * and the only client read that returns the texts (session start) is a
- * metered write — so this screen shows the real counts and the workspace
- * shows every problem. No OCR-edit affordance exists because no endpoint
- * does; "doesn't look right" exits are retake / type-instead, both real.
- */
 export function ReviewCheck({
   assignment,
   showTypedPath,
@@ -396,45 +374,77 @@ export function ReviewCheck({
   correctionUnavailable = false,
   confirming = false,
   supportedSubjects = null,
+  recognizedQuestions = [],
   onConfirm,
   onRetake,
   onTypeInstead,
   onPickSubject,
+  onSaveQuestionCorrection,
   vars,
 }: {
   assignment: HomeworkAssignment;
   showTypedPath: boolean;
   detecting: boolean;
-  /** A failed subject re-run's real error, shown right here. */
   errorText?: string | null;
   correctionUnavailable?: boolean;
   confirming?: boolean;
   supportedSubjects?: string[] | null;
+  recognizedQuestions?: HomeworkRecognizedQuestion[];
   onConfirm: () => void;
   onRetake: () => void;
   onTypeInstead: () => void;
   onPickSubject: (subject: string) => void;
+  onSaveQuestionCorrection?: (questionIndex: number, patch: { promptText: string; choices?: string[] }) => void;
   vars: HomeworkCapturePresentation["vars"];
 }) {
   const { msg } = useHomeworkCopy();
   const [notRightOpen, setNotRightOpen] = React.useState(false);
   const [wrongSubjectOpen, setWrongSubjectOpen] = React.useState(false);
-  const subjectLabel = detectedSubjectLabel(msg, assignment.detectedSubject ?? assignment.subject);
+  const [editingIndex, setEditingIndex] = React.useState<number | null>(null);
+  const [draftPrompt, setDraftPrompt] = React.useState("");
+  const [draftChoices, setDraftChoices] = React.useState<string[]>([]);
+
+  const rawDetected = assignment.detectedSubject ?? assignment.subject;
+  const subjectLabel = detectedSubjectLabel(msg, rawDetected);
   const subjectOptions = supportedSubjects === null
     ? SUBJECT_CHIPS.map((chip) => ({
         key: chip.key,
         label: msg(chip.labelKey, chip.fallback),
         icon: chip.icon,
       }))
-    : supportedSubjects.map((subject) => ({
-        key: subject,
-        label: detectedSubjectLabel(msg, subject),
-        icon: SUBJECT_CHIPS.find((chip) => chip.key.toUpperCase() === subject.toUpperCase())?.icon ?? "book",
-      }));
-  const tutorKey = assignment.detectedSubject
-    ? DETECTED_SUBJECT_TO_TUTOR[assignment.detectedSubject.toUpperCase()]
-    : undefined;
+    : supportedSubjects.map((subject) => {
+        const matched = SUBJECT_CHIPS.find(
+          (chip) =>
+            chip.key.toUpperCase() === subject.trim().toUpperCase().replace(/[\s\-/]+/g, "_"),
+        );
+        return {
+          key: subject,
+          label: detectedSubjectLabel(msg, subject),
+          icon: matched?.icon ?? ("book" as LearnerUiIconName),
+        };
+      });
+
+  const normalizedDetected = rawDetected ? rawDetected.trim().toUpperCase().replace(/[\s\-/]+/g, "_") : "";
+  const tutorKey = normalizedDetected ? DETECTED_SUBJECT_TO_TUTOR[normalizedDetected] : undefined;
   const tutorName = tutorKey ? (getTutorShell(tutorKey)?.name ?? tutorKey) : null;
+  const startBlocked = confirming || detecting;
+
+  const beginEditQuestion = (q: HomeworkRecognizedQuestion) => {
+    setEditingIndex(q.index);
+    setDraftPrompt(q.promptText);
+    setDraftChoices(Array.isArray(q.choices) ? [...q.choices] : []);
+  };
+
+  const commitQuestionEdit = (q: HomeworkRecognizedQuestion) => {
+    const trimmedPrompt = draftPrompt.trim();
+    if (!trimmedPrompt || !onSaveQuestionCorrection) return;
+    const cleanedChoices = draftChoices.map((c) => c.trim()).filter(Boolean);
+    onSaveQuestionCorrection(q.index, {
+      promptText: trimmedPrompt,
+      ...(q.choices && q.choices.length > 0 ? { choices: cleanedChoices } : {}),
+    });
+    setEditingIndex(null);
+  };
 
   return (
     <div
@@ -465,13 +475,120 @@ export function ReviewCheck({
         {msg("reviewNote", "You'll see every problem, made easy to read, on the next screen.")}
       </p>
 
+      {/* Unmetered OCR preview + inline form-field correction before spending a session (HWI-03). */}
+      {recognizedQuestions.length > 0 && (
+        <div
+          className="mt-4 rounded-lg border border-subtle bg-[#FBF9F6] p-3.5"
+          data-testid="homework-recognition-preview"
+        >
+          <p className="text-xs font-extrabold uppercase tracking-[0.05em]" style={{ color: "var(--learner-warm-ink-soft)" }}>
+            {msg("reviewPreviewHeading", "Questions read from your page (check or fix wording before starting)")}
+          </p>
+          <ul className="mt-2 flex flex-col gap-2.5">
+            {recognizedQuestions.map((q) => {
+              const isEditing = editingIndex === q.index;
+              return (
+                <li
+                  key={q.questionId || q.index}
+                  className="rounded-md border border-subtle bg-white p-3"
+                  data-testid={`homework-recognized-question-${q.index}`}
+                >
+                  {!isEditing ? (
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs font-extrabold text-teal-800">
+                          Question {q.number}
+                          {q.editedByLearner ? " · Edited" : ""}
+                        </p>
+                        <p className="mt-0.5 whitespace-pre-wrap break-words text-sm font-semibold text-ink">
+                          {q.promptText}
+                        </p>
+                        {q.choices && q.choices.length > 0 && (
+                          <ul className="mt-1.5 flex flex-wrap gap-1.5">
+                            {q.choices.map((c, ci) => (
+                              <li key={ci} className="rounded-pill border border-subtle bg-surface px-2.5 py-0.5 text-xs font-bold text-ink">
+                                {c}
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+                      {onSaveQuestionCorrection && showTypedPath && (
+                        <button
+                          type="button"
+                          disabled={detecting}
+                          onClick={() => beginEditQuestion(q)}
+                          data-testid={`homework-edit-question-${q.index}`}
+                          className={`shrink-0 rounded-pill border border-teal-300 bg-teal-50/60 px-3 py-1.5 text-xs font-extrabold text-teal-900 disabled:opacity-50 ${FOCUS_RING}`}
+                        >
+                          {msg("reviewEditWording", "Edit wording")}
+                        </button>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="flex flex-col gap-2">
+                      <label htmlFor={`hw-ocr-edit-${q.index}`} className="text-xs font-extrabold text-teal-900">
+                        {msg("reviewEditLabel", "Fix Question {n} wording", { n: q.number })}
+                      </label>
+                      <textarea
+                        id={`hw-ocr-edit-${q.index}`}
+                        rows={2}
+                        value={draftPrompt}
+                        onChange={(e) => setDraftPrompt(e.target.value)}
+                        className="w-full rounded-md border border-subtle bg-white px-3 py-2 text-sm font-semibold text-ink outline-none focus-visible:border-teal-600"
+                      />
+                      {draftChoices.length > 0 && (
+                        <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                          {draftChoices.map((choiceVal, ci) => (
+                            <input
+                              key={ci}
+                              type="text"
+                              aria-label={`Choice ${ci + 1}`}
+                              value={choiceVal}
+                              onChange={(e) =>
+                                setDraftChoices((prev) =>
+                                  prev.map((existing, idx) => (idx === ci ? e.target.value : existing)),
+                                )
+                              }
+                              className="rounded-md border border-subtle bg-white px-2.5 py-1.5 text-xs font-semibold text-ink outline-none focus-visible:border-teal-600"
+                            />
+                          ))}
+                        </div>
+                      )}
+                      <div className="flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          disabled={detecting || !draftPrompt.trim()}
+                          onClick={() => commitQuestionEdit(q)}
+                          data-testid={`homework-save-question-${q.index}`}
+                          className={`rounded-pill bg-teal-700 px-3.5 py-1.5 text-xs font-extrabold text-white disabled:opacity-50 ${FOCUS_RING}`}
+                        >
+                          {msg("reviewSaveWording", "Save wording")}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setEditingIndex(null)}
+                          className={`rounded-pill border border-subtle bg-white px-3.5 py-1.5 text-xs font-extrabold text-ink ${FOCUS_RING}`}
+                        >
+                          {msg("reviewCancelEdit", "Cancel")}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+
       <div className="mt-4 flex flex-wrap items-center gap-2.5">
         <button
           type="button"
           onClick={onConfirm}
-          disabled={confirming}
-          aria-busy={confirming || undefined}
-          className={`inline-flex items-center rounded-pill px-6 font-heading font-semibold text-white ${FOCUS_RING} focus-visible:ring-[var(--brand-600)]`}
+          disabled={startBlocked}
+          aria-busy={startBlocked || undefined}
+          className={`inline-flex items-center rounded-pill px-6 font-heading font-semibold text-white disabled:opacity-60 ${FOCUS_RING} focus-visible:ring-[var(--brand-600)]`}
           style={{ ...PRIMARY_CTA_STYLE, minHeight: vars.ctaHeight, fontSize: vars.ctaFont }}
         >
           {correctionUnavailable

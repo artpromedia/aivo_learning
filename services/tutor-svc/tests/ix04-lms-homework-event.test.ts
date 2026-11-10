@@ -452,6 +452,13 @@ describe("IX04 tutor-svc homework complete → homework.session.completed (compl
       const { db, committed } = makeDb({ session: sessionRow({ tutorSku: null }), assignment: assignmentRow({ detectedSubject: "OTHER", subject: "art" }) });
       const app = await appFor(db);
       assert.equal((await complete(app)).statusCode, 200);
+      assert.deepEqual(outboxRows(committed)[0]!.values.payload.activity, { homeworkAssignmentId: ASSIGNMENT, tutorSlug: "muse" });
+      await app.close();
+    }
+    {
+      const { db, committed } = makeDb({ session: sessionRow({ tutorSku: null }), assignment: assignmentRow({ detectedSubject: "OTHER", subject: "other" }) });
+      const app = await appFor(db);
+      assert.equal((await complete(app)).statusCode, 200);
       const payload = outboxRows(committed)[0]!.values.payload;
       assert.deepEqual(payload.activity, { homeworkAssignmentId: ASSIGNMENT });
       assertCompletionOnly(payload);

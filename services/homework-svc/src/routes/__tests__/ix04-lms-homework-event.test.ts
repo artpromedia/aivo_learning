@@ -22,7 +22,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { adaptiveEventOutbox, homeworkSessions, learners } from "@aivo/db";
 import { buildApp } from "../../server.js";
-import { clearHomeworkSessionsForTest } from "../homework-sessions.js";
+import { clearHomeworkSessionsForTest, setProblemsForTest } from "../homework-sessions.js";
 import { defaultHomeworkEventPublisher } from "../../lib/homework-events.js";
 import {
   LMS_ACTIVITY_KEYS,
@@ -170,11 +170,16 @@ async function startAndAnswer(app: any) {
   });
   expect(start.statusCode).toBe(201);
   const sessionId = start.json().id as string;
-  for (const [problemId, correct] of [["p1", true], ["p2", true], ["p3", false]] as const) {
+  setProblemsForTest(sessionId, [
+    { id: "p1", prompt: "What is 1/2 + 1/4?", expectedAnswer: "3/4", skill: "math.frac" },
+    { id: "p2", prompt: "What is 1/3 + 1/3?", expectedAnswer: "2/3", skill: "math.frac" },
+    { id: "p3", prompt: "What is 1/4 + 1/4?", expectedAnswer: "1/2", skill: "math.frac" },
+  ]);
+  for (const [problemId, response] of [["p1", "3/4"], ["p2", "2/3"], ["p3", "1/8"]] as const) {
     const r = await app.inject({
       method: "POST",
       url: `/api/homework-sessions/${sessionId}/answer`,
-      payload: { problemId, skill: "math.frac", correct, prompt: "What is 1/2 + 1/4?" },
+      payload: { problemId, response },
     });
     expect(r.statusCode).toBe(200);
   }

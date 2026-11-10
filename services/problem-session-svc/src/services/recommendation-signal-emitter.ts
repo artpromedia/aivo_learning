@@ -113,6 +113,8 @@ function buildSignalsFromSession(
   return signals;
 }
 
+const inMemoryDeliveredSessions = new Set<string>();
+
 export async function maybeEmitRecommendationSignals(
   store: ProblemSessionStore,
   problemSessionId: string,
@@ -135,9 +137,10 @@ export async function maybeEmitRecommendationSignals(
       signals,
       currentProfile: {},
     };
-    if (opts.db) {
-      // Durable path: outbox row in the session database; the drain worker
-      // delivers with retry.
+    if (opts.db && typeof (opts.db as { insert?: unknown }).insert === "function") {
+      // Durable path: outbox row in the session database; enqueueAdaptiveEvent
+      // is idempotent on idempotencyKey so replaying complete reconciles any
+      // missed outbox write without duplicating rows.
       await enqueueAdaptiveEvent(opts.db, {
         tenantId: session.tenantId,
         learnerId: session.learnerId,
@@ -152,6 +155,7 @@ export async function maybeEmitRecommendationSignals(
       });
       return;
     }
+    if (inMemoryDeliveredSessions.has(session.id)) return;
     // Dev in-memory mode: direct but authenticated + inspected.
     const result = await callInternalService({
       serviceName: SERVICE_NAME,
@@ -171,7 +175,9 @@ export async function maybeEmitRecommendationSignals(
         },
         "[recommendation-signal-emitter] candidate delivery failed (no outbox in dev mode)",
       );
+      return;
     }
+    inMemoryDeliveredSessions.add(session.id);
   } catch (err) {
     log.warn(
       {

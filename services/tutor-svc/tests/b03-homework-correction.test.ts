@@ -203,10 +203,14 @@ test("stale version → 409; wrong learner → 403; unsupported upload subject �
   });
   assert.equal(wrong.statusCode, 403);
 
-  const unsupported = await correct(s, assignmentId, { expectedVersion: 2, subject: "MUSIC" });
+  const musicSupported = await correct(s, assignmentId, { expectedVersion: 2, subject: "MUSIC" });
+  assert.equal(musicSupported.status, 200, "BH01: MUSIC now routes to Cadence (ADDON_TUTOR_ARTS)");
+
+  const unsupported = await correct(s, assignmentId, { expectedVersion: 3, subject: "ASTROLOGY" });
   assert.equal(unsupported.status, 422);
   assert.equal(unsupported.body.code, "subject_not_supported_for_upload");
-  assert.deepEqual(unsupported.body.supportedSubjects, ["MATH", "ELA", "SCIENCE", "HISTORY", "CODING"]);
+  const { CANONICAL_UPLOAD_SUBJECTS } = await import("../src/routes/homework.js");
+  assert.deepEqual(unsupported.body.supportedSubjects, [...CANONICAL_UPLOAD_SUBJECTS]);
 });
 
 test("cancel is recoverable: artifact and versions stay; a correction revives the assignment", { skip: SKIP }, async () => {
@@ -241,7 +245,9 @@ test("capabilities lists only what worksheet upload really supports", { skip: SK
   });
   assert.equal(res.statusCode, 200);
   const body = res.json();
-  assert.deepEqual(body.uploadSubjects, ["MATH", "ELA", "SCIENCE", "HISTORY", "CODING"]);
+  const { CANONICAL_UPLOAD_SUBJECTS } = await import("../src/routes/homework.js");
+  assert.deepEqual(body.uploadSubjects, [...CANONICAL_UPLOAD_SUBJECTS]);
+  assert.equal(body.uploadSubjects.length, 16);
   assert.ok(body.typedSubjects.includes("OTHER"));
   assert.equal(body.multiPage, false);
   assert.equal(body.maxPages, 1);

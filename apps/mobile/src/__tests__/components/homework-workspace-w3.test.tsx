@@ -26,6 +26,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react-nativ
 let mockIntent: unknown = null;
 let mockAssignments: Array<Record<string, unknown>> = [];
 let mockProblems: Array<Record<string, unknown>> = [];
+let mockSessionExtras: Record<string, unknown> = {};
 let mockFunctioningLevel = 1;
 
 jest.mock("@mobile/AppContext", () => {
@@ -63,9 +64,6 @@ jest.mock("@mobile/focus/useProtectedSession", () => ({
 
 jest.mock("@/lib/api", () => {
   const ok = <T,>(data: T) => Promise.resolve({ status: "success" as const, data });
-  // Server echo for item events: same outcomes as the shared reducer for the
-  // simple sequences these tests drive (the REAL server applies the shared
-  // nextItemState; the workspace adopts whatever the server returns).
   const ECHO: Record<string, string> = {
     opened: "seen",
     checked: "tried",
@@ -81,9 +79,19 @@ jest.mock("@/lib/api", () => {
       ok({
         sessionId: "hs-9",
         assignmentId: "as-9",
+        assignmentVersion: 3,
         tutorSku: "unknown-sku",
         subject: "math",
         adaptedProblems: mockProblems,
+        ...mockSessionExtras,
+      }),
+    ),
+    patchHomeworkSessionState: jest.fn((sessionId: string, patch: { clientRevision?: number }) =>
+      ok({
+        sessionId,
+        acknowledged: true,
+        revision: patch.clientRevision ?? 1,
+        runtimeState: {},
       }),
     ),
     listHomeworkItemProgress: jest.fn(() => ok([])),
@@ -102,6 +110,7 @@ jest.mock("@/lib/api", () => {
 });
 
 import { HomeworkSession } from "@mobile/screens/HomeworkSession";
+import { mobileScratchpadFilename } from "@mobile/components/homeworkJourney";
 
 const api = jest.requireMock("@/lib/api") as Record<string, jest.Mock>;
 const { _testLedger } = jest.requireMock("@mobile/AppContext") as { _testLedger: { reset(): void } };
@@ -143,6 +152,7 @@ beforeEach(() => {
   mockIntent = intentFor("as-9");
   mockAssignments = [READY];
   mockProblems = PROBLEMS;
+  mockSessionExtras = {};
   mockFunctioningLevel = 1;
   for (const fn of Object.values(api)) if (jest.isMockFunction(fn)) fn.mockClear();
 });
@@ -150,6 +160,7 @@ beforeEach(() => {
 afterEach(() => {
   mockIntent = null;
   mockAssignments = [];
+  mockSessionExtras = {};
   _testLedger.reset();
 });
 
@@ -160,47 +171,37 @@ async function renderWorkspace() {
 
 test("one problem at a time, with glyph+text state chips from the shared journey", async () => {
   await renderWorkspace();
-  // Q1 renders; Q2's text does not (one-problem workspace, not a checklist).
   expect(screen.getByTestId("homework-problem-text").props.children).toBe("2 + 2 = ?");
   expect(screen.queryByText("Draw one half of a circle.")).toBeNull();
-  // The item nav chips exist for both problems; the current one says "Now",
-  // the other carries the glyph+text not_seen label — never color-only.
   expect(screen.getByTestId("homework-item-chip-0")).toBeTruthy();
   expect(screen.getByTestId("homework-item-chip-1")).toBeTruthy();
   expect(screen.getByText("Now")).toBeTruthy();
   expect(screen.getByText("● Not seen")).toBeTruthy();
-  // Landing on Q1 fired a REAL "opened" event (never inferred client-side).
   await waitFor(() =>
     expect(api.sendHomeworkItemEvent).toHaveBeenCalledWith(
-      "l-alpha", "as-9", 0, { type: "opened" }, undefined,
+      "l-alpha", "as-9", 0, { type: "opened" }, undefined, expect.any(String),
     ), WAIT);
 });
 
 test("check my thinking NEVER client-grades: nudge without a draft; real chat send with one", async () => {
   await renderWorkspace();
 
-  // No draft picked → a nudge, and NOTHING is sent or graded.
   fireEvent.press(screen.getByTestId("homework-check"));
   expect(screen.getByTestId("homework-check-nudge")).toBeTruthy();
   expect(api.sendHomeworkMessage).not.toHaveBeenCalled();
 
-  // Draft an answer, check again → the draft goes into the REAL chat…
   fireEvent.press(screen.getByText("4"));
   fireEvent.press(screen.getByTestId("homework-check"));
   await waitFor(() => expect(api.sendHomeworkMessage).toHaveBeenCalledTimes(1), WAIT);
   const [sessionId, message, , opts] = api.sendHomeworkMessage.mock.calls[0] as [string, string, unknown, unknown];
   expect(sessionId).toBe("hs-9");
-  // HW-03: the turn names the item the learner is on.
   expect(opts).toEqual({ currentProblemNumber: 1 });
   expect(message).toMatch(/question 1/);
   expect(message).toMatch(/4/);
-  // …a REAL "checked" item event is recorded…
   expect(api.sendHomeworkItemEvent).toHaveBeenCalledWith(
-    "l-alpha", "as-9", 0, { type: "checked" }, undefined,
+    "l-alpha", "as-9", 0, { type: "checked" }, undefined, expect.any(String),
   );
-  // …the chat opens with the tutor's REAL reply…
   await waitFor(() => expect(screen.getByText("Tell me how you got that.")).toBeTruthy(), WAIT);
-  // …and only the NEUTRAL confirmation renders — no verdict banner exists.
   await waitFor(() => expect(screen.getByTestId("homework-check-sent")).toBeTruthy(), WAIT);
   expect(screen.queryByText(/You found it/)).toBeNull();
   expect(screen.queryByText(/Good try/)).toBeNull();
@@ -244,19 +245,16 @@ test("policy unavailable shows the neutral note on mobile", async () => {
 test("help ladder is the SHARED composition: scaffold rung only where scaffolding exists", async () => {
   await renderWorkspace();
 
-  // Q1 carries scaffolding → the full 7-step ladder.
   fireEvent.press(screen.getByTestId("homework-help"));
   expect(screen.getByTestId("homework-hint-ladder")).toBeTruthy();
   expect(screen.getByText("HELP STEP 1 OF 7")).toBeTruthy();
-  // Opening help fired a REAL help_opened event carrying the shown step.
   await waitFor(() =>
     expect(api.sendHomeworkItemEvent).toHaveBeenCalledWith(
-      "l-alpha", "as-9", 0, { type: "help_opened" }, 1,
+      "l-alpha", "as-9", 0, { type: "help_opened" }, 1, expect.any(String),
     ), WAIT);
   fireEvent.press(screen.getByTestId("homework-hint-next"));
   expect(screen.getByText("HELP STEP 2 OF 7")).toBeTruthy();
 
-  // Q2 has NO scaffolding → the shared contract drops the rung (6 steps).
   fireEvent.press(screen.getByTestId("homework-item-chip-1"));
   fireEvent.press(screen.getByTestId("homework-help"));
   expect(screen.getByText("HELP STEP 1 OF 6")).toBeTruthy();
@@ -265,61 +263,135 @@ test("help ladder is the SHARED composition: scaffold rung only where scaffoldin
 test("learner decisions are real events; completion posts summarizeItems' honest counts", async () => {
   await renderWorkspace();
 
-  // Mark Q1 done (a real marked_done event; the workspace advances to Q2).
   fireEvent.press(screen.getByTestId("homework-mark-done"));
   await waitFor(() =>
     expect(api.sendHomeworkItemEvent).toHaveBeenCalledWith(
-      "l-alpha", "as-9", 0, { type: "marked_done" }, undefined,
+      "l-alpha", "as-9", 0, { type: "marked_done" }, undefined, expect.any(String),
     ), WAIT);
-  // Park Q2 for later (a real saved_for_later event).
   await waitFor(() => expect(screen.getByText("Draw one half of a circle.")).toBeTruthy(), WAIT);
   fireEvent.press(screen.getByTestId("homework-save-later"));
   await waitFor(() =>
     expect(api.sendHomeworkItemEvent).toHaveBeenCalledWith(
-      "l-alpha", "as-9", 1, { type: "saved_for_later" }, undefined,
+      "l-alpha", "as-9", 1, { type: "saved_for_later" }, undefined, expect.any(String),
     ), WAIT);
 
-  // Finish → the REAL complete endpoint gets the shared summary's counts.
   fireEvent.press(screen.getByTestId("homework-all-done"));
   await waitFor(() => expect(api.completeHomeworkSession).toHaveBeenCalledTimes(1), WAIT);
   const [, stats] = api.completeHomeworkSession.mock.calls[0] as [string, { problemsAttempted: number; problemsCompleted: number }];
-  expect(stats.problemsCompleted).toBe(1); // only the item really marked done
-  expect(stats.problemsAttempted).toBe(1); // done counts as tried; parked doesn't
-  // §5.17 summary renders the ledger's honest tags + counts.
+  expect(stats.problemsCompleted).toBe(1);
+  expect(stats.problemsAttempted).toBe(1);
   await waitFor(() => expect(screen.getByTestId("homework-summary")).toBeTruthy(), WAIT);
   expect(screen.getByText("Completed")).toBeTruthy();
   expect(screen.getByText("Saved for later")).toBeTruthy();
   expect(screen.getByTestId("homework-summary-counts")).toBeTruthy();
-  // XP renders ONLY from the server's real response.
   expect(screen.getByText("+10 XP")).toBeTruthy();
 });
 
-test("§10 Non-Verbal trims to the first two choices — from the shared profile, not per-screen rules", async () => {
+test("MHW-05: Non-Verbal preserves ALL answer choices instead of truncating options C and D", async () => {
   mockFunctioningLevel = 4;
-  mockProblems = [{ problem_number: 1, adapted: "Pick one.", choices: ["A", "B", "C"] }];
+  mockProblems = [{ problem_number: 1, adapted: "Pick one.", choices: ["A", "B", "C", "D"] }];
   await renderWorkspace();
   expect(screen.getByText("A")).toBeTruthy();
   expect(screen.getByText("B")).toBeTruthy();
-  expect(screen.queryByText("C")).toBeNull();
+  expect(screen.getByText("C")).toBeTruthy();
+  expect(screen.getByText("D")).toBeTruthy();
 });
 
-test("§10 Pre-Symbolic: giant picture choices, caregiver note, hear-it-again — no check/help/ask", async () => {
+test("§10 / MHW-05 Pre-Symbolic: giant picture choices preserve all 4 options, caregiver note, hear-it-again — no check/help/ask", async () => {
   mockFunctioningLevel = 5;
-  mockProblems = [{ problem_number: 1, adapted: "Who ate more pizza?", choices: ["🍕🍕 Maya", "🍕 Leo"] }];
+  mockProblems = [
+    {
+      problem_number: 1,
+      adapted: "Who ate more pizza?",
+      choices: ["🍕🍕 Maya", "🍕 Leo", "🍎 Sam", "🍌 Kai"],
+    },
+  ];
   await renderWorkspace();
   expect(screen.getByTestId("homework-presym-note")).toBeTruthy();
   expect(screen.getByTestId("homework-presym-choice-0")).toBeTruthy();
   expect(screen.getByTestId("homework-presym-choice-1")).toBeTruthy();
+  expect(screen.getByTestId("homework-presym-choice-2")).toBeTruthy();
+  expect(screen.getByTestId("homework-presym-choice-3")).toBeTruthy();
   expect(screen.getByTestId("homework-presym-hear")).toBeTruthy();
-  // The standard controls do NOT compose for this profile (W3 §10).
   expect(screen.queryByTestId("homework-check")).toBeNull();
   expect(screen.queryByTestId("homework-help")).toBeNull();
   expect(screen.queryByTestId("homework-ask")).toBeNull();
-  // A picture pick is a REAL try (checked event) — nothing is graded.
-  fireEvent.press(screen.getByTestId("homework-presym-choice-1"));
+  fireEvent.press(screen.getByTestId("homework-presym-choice-3"));
   await waitFor(() =>
     expect(api.sendHomeworkItemEvent).toHaveBeenCalledWith(
-      "l-alpha", "as-9", 0, { type: "checked" }, undefined,
+      "l-alpha", "as-9", 0, { type: "checked" }, undefined, expect.any(String),
     ), WAIT);
   expect(api.sendHomeworkMessage).not.toHaveBeenCalled();
+});
+
+test("MHW-03: Save & Exit reports unsaved honestly when server draft sync fails", async () => {
+  api.patchHomeworkSessionState.mockImplementationOnce(() =>
+    Promise.resolve({ status: "error", error: { code: "NETWORK", message: "Offline" } }),
+  );
+  await renderWorkspace();
+  fireEvent.press(screen.getByText("4"));
+  await waitFor(() => expect(api.patchHomeworkSessionState).toHaveBeenCalledTimes(1), WAIT);
+
+  fireEvent.press(screen.getByTestId("homework-session-save-exit"));
+  await waitFor(() => expect(screen.getByTestId("homework-exit")).toBeTruthy(), WAIT);
+  expect(screen.getByText("Heads up, progress may not be saved")).toBeTruthy();
+  expect(screen.queryByText(/Saved as you went/)).toBeNull();
+});
+
+test("MHW-04 & MHW-08: rehydrates resumed runtimeState + chat messages, renders 3-phase studio and verbatim wording toggle", async () => {
+  mockProblems = [
+    {
+      problem_number: 1,
+      original: "Evaluate 3/4 + 1/8 and simplify.",
+      adapted: "Add 3/4 and 1/8.",
+      visual_supports: ["Fraction strip: 3/4 = 6/8"],
+    },
+  ];
+  mockSessionExtras = {
+    messages: [{ role: "assistant", content: "Welcome back! Let's finish step 2.", problemNumber: 1 }],
+    runtimeState: {
+      currentProblemNumber: 1,
+      studioPhase: "attempt",
+      lastSavedRevision: 4,
+      drafts: {
+        "1": {
+          answerText: "7/8",
+          workNotes: "6/8 + 1/8 = 7/8",
+          studioPhase: "attempt",
+        },
+      },
+      studioPhases: { "1": "attempt" },
+    },
+  };
+
+  await renderWorkspace();
+  expect(screen.getByTestId("homework-teaching-studio")).toBeTruthy();
+  expect(screen.getByTestId("homework-visual-supports")).toBeTruthy();
+  expect(screen.getByText("Fraction strip: 3/4 = 6/8")).toBeTruthy();
+  expect(screen.getByTestId("homework-work-notes").props.value).toBe("6/8 + 1/8 = 7/8");
+  expect(screen.getByTestId("homework-typed-answer").props.value).toBe("7/8");
+
+  // Toggle between adapted and verbatim worksheet wording
+  expect(screen.getByTestId("homework-problem-text").props.children).toBe("Add 3/4 and 1/8.");
+  fireEvent.press(screen.getByTestId("homework-toggle-original"));
+  expect(screen.getByTestId("homework-problem-text").props.children).toBe("Evaluate 3/4 + 1/8 and simplify.");
+
+  // Rehydrated chat message appears when opening chat
+  fireEvent.press(screen.getByTestId("homework-ask"));
+  expect(screen.getByText("Welcome back! Let's finish step 2.")).toBeTruthy();
+});
+
+test("MHW-06: scratchpad file key is scoped by learnerId, assignmentId, assignmentVersion, and questionNumber", async () => {
+  await renderWorkspace();
+  fireEvent.press(screen.getByTestId("homework-scratchpad-open"));
+  const expectedFile = mobileScratchpadFilename({
+    learnerId: "l-alpha",
+    assignmentId: "as-9",
+    assignmentVersion: 3,
+    questionNumber: 1,
+  });
+  expect(expectedFile).toBe("homework-scratchpad-v2-l-alpha--as-9--v3--q1.json");
+  expect(screen.getByTestId("homework-scratchpad").props.accessibilityValue).toEqual({
+    text: expectedFile,
+  });
 });

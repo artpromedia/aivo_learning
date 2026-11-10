@@ -262,4 +262,47 @@ describe("E3(b) homework end completes the homework problem session", () => {
     assert.equal(sent.length, 0);
     await app.close();
   });
+
+  test("BH06 / HW19: resolves and completes exact logical homework session even after >50 intervening sessions and deduplicates repeated create", async () => {
+    await bridgeToProblemSessionSvc();
+    const { recordHomeworkProblemSession } = await import("../src/lib/problem-session-ledger.js");
+    const first = await recordHomeworkProblemSession({
+      tenantId: TENANT,
+      learnerId: LEARNER,
+      sessionId: HW_SESSION,
+      subject: "math",
+      tutorSku: "ADDON_TUTOR_MATH",
+    });
+    const duplicate = await recordHomeworkProblemSession({
+      tenantId: TENANT,
+      learnerId: LEARNER,
+      sessionId: HW_SESSION,
+      subject: "math",
+      tutorSku: "ADDON_TUTOR_MATH",
+    });
+    assert.ok(first?.id);
+    assert.equal(duplicate?.id, first!.id, "duplicate ledger create returns the existing session id");
+
+    // Insert 65 newer active sessions so a naive recent-50 scan would drop `first`.
+    const interveningIds: string[] = [];
+    for (let i = 0; i < 65; i++) {
+      const s = await psStore.createSession({
+        tenantId: TENANT,
+        learnerId: LEARNER,
+        subject: "math",
+        source: "lesson",
+        sourceSessionId: `intervening-${i}`,
+      });
+      interveningIds.push(s.id);
+    }
+
+    const app = await tutorApp();
+    const res = await completeHomework(app);
+    assert.equal(res.statusCode, 200);
+    assert.equal((await psStore.getSession(first!.id))?.status, "completed");
+    for (const id of interveningIds) {
+      assert.equal((await psStore.getSession(id))?.status, "active");
+    }
+    await app.close();
+  });
 });

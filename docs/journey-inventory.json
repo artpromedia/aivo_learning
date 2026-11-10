@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "generator": "scripts/generate-journey-inventory.mjs",
   "summary": {
-    "routes": 371,
+    "routes": 372,
     "personas": {
       "any_authenticated": 3,
       "caregiver": 17,
@@ -14,23 +14,23 @@
       "public": 92,
       "school_admin": 17,
       "staff": 33,
-      "teacher": 30,
+      "teacher": 31,
       "therapist": 13
     },
-    "controls": 731,
-    "serviceWired": 522,
+    "controls": 735,
+    "serviceWired": 526,
     "nextLocal": 209,
     "unwired": 0,
     "auditedNextLocalHandlers": 28,
     "perApp": {
       "web": {
-        "routes": 371,
-        "apis": 286,
-        "controls": 731
+        "routes": 372,
+        "apis": 288,
+        "controls": 735
       },
       "platform-admin": {
         "routes": 81,
-        "apis": 15,
+        "apis": 17,
         "controls": 655
       },
       "help-center": {
@@ -41,14 +41,14 @@
       "mobile": {
         "screens": 107,
         "registered": 107,
-        "controls": 291
+        "controls": 293
       }
     },
     "repo": {
-      "routes": 467,
-      "apis": 311,
+      "routes": 468,
+      "apis": 315,
       "screens": 107,
-      "controls": 1747
+      "controls": 1753
     }
   },
   "routes": [
@@ -2722,6 +2722,13 @@
       "persona": "learner",
       "controls": [
         {
+          "name": "getHomeworkRecognition",
+          "wire": "service",
+          "store": "services/tutor-svc",
+          "path": "/api/tutors/homework/${encodeURIComponent(assignmentId)}/recognition",
+          "auditWired": null
+        },
+        {
           "name": "getLearner",
           "wire": "service",
           "store": "services/family-svc",
@@ -2764,6 +2771,13 @@
           "auditWired": null
         },
         {
+          "name": "getHomeworkArtifact",
+          "wire": "service",
+          "store": "services/tutor-svc",
+          "path": "/api/tutors/homework/${encodeURIComponent(assignmentId)}/artifact",
+          "auditWired": null
+        },
+        {
           "name": "getLearner",
           "wire": "service",
           "store": "services/family-svc",
@@ -2775,6 +2789,13 @@
           "wire": "next-local",
           "store": "web-bff",
           "path": "/api/homework/assignments/${encodeURIComponent(assignmentId)}/items?learnerId=${encodeURIComponent(learnerId)}",
+          "auditWired": null
+        },
+        {
+          "name": "patchHomeworkSessionState",
+          "wire": "service",
+          "store": "services/tutor-svc",
+          "path": "/api/tutors/homework/session/${encodeURIComponent(sessionId)}/state",
           "auditWired": null
         },
         {
@@ -4987,6 +5008,13 @@
           "auditWired": null
         },
         {
+          "name": "listHomework",
+          "wire": "service",
+          "store": "services/tutor-svc",
+          "path": "/api/tutors/homework/learner/${encodeURIComponent(learnerId)}",
+          "auditWired": null
+        },
+        {
           "name": "listLessonRuns",
           "wire": "service",
           "store": "services/family-svc",
@@ -7144,6 +7172,12 @@
     {
       "route": "/teacher/teach/[sessionId]/review",
       "file": "apps/web/src/app/teacher/teach/[sessionId]/review/page.tsx",
+      "persona": "teacher",
+      "controls": []
+    },
+    {
+      "route": "/teacher/teaching-preview",
+      "file": "apps/web/src/app/teacher/teaching-preview/page.tsx",
       "persona": "teacher",
       "controls": []
     },
@@ -13429,6 +13463,20 @@
         ]
       },
       {
+        "route": "/api/platform/learners/[id]/profile-revisions",
+        "file": "apps/platform-admin/src/app/api/platform/learners/[id]/profile-revisions/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "route": "/api/platform/learners/[id]/profile-revisions/[revisionId]/review",
+        "file": "apps/platform-admin/src/app/api/platform/learners/[id]/profile-revisions/[revisionId]/review/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
         "route": "/api/ready",
         "file": "apps/platform-admin/src/app/api/ready/route.ts",
         "methods": [
@@ -14717,6 +14765,12 @@
         "registered": true,
         "controls": [
           {
+            "name": "getHomeworkRecognition",
+            "wire": "service",
+            "store": "services/tutor-svc",
+            "path": "/api/tutors/homework/${encodeURIComponent(assignmentId)}/recognition"
+          },
+          {
             "name": "getLearner",
             "wire": "service",
             "store": "services/family-svc",
@@ -14929,6 +14983,12 @@
             "wire": "next-local",
             "store": "web-bff",
             "path": "/api/brain/${encodeURIComponent(id)}/changes"
+          },
+          {
+            "name": "listHomework",
+            "wire": "service",
+            "store": "services/tutor-svc",
+            "path": "/api/tutors/homework/learner/${encodeURIComponent(learnerId)}"
           },
           {
             "name": "listLessonRuns",

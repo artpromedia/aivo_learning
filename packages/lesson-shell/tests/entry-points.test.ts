@@ -115,6 +115,7 @@ describe("@aivo/lesson-shell/client", () => {
     // the authored programs (item keys) are server-only like the templates.
     expect(serverOnly).toEqual([
       "EXPLANATION_EXTENSIONS",
+      "HOMEWORK_PROGRAM_VERSION",
       "HOMEWORK_TEMPLATE",
       "MATH_TOPIC_KINDS",
       "MATH_TOPIC_MAP",
@@ -133,6 +134,7 @@ describe("@aivo/lesson-shell/client", () => {
       "applyCrossDomainPlan",
       "chooseRealization",
       "clearTeachingCompileCache",
+      "compileHomeworkProgramTemplate",
       "compileTeachingLesson",
       "compileTeachingLessonCached",
       "contentDigest",

@@ -27,15 +27,13 @@ function baseSession(
   };
 }
 
-describe("summarizeCompletedSession", () => {
-  it("computes real counts, quality, mastery, duration and XP from session state", () => {
+describe("summarizeCompletedSession (BH05 / HW-04 evidence boundary)", () => {
+  it("suppresses masteryUpdates and verified correctness for unverified caller booleans (participation_only)", () => {
     const session = baseSession({
       problems: [
-        { id: "p1", skill: "addition", attempted: true, correct: true },
-        { id: "p2", skill: "addition", attempted: true, correct: false },
-        { id: "p3", skill: "subtraction", attempted: true, correct: true },
-        // not attempted -> excluded from attempted/correct counts and mastery
-        { id: "p4", skill: "subtraction", attempted: false },
+        { id: "p1", skill: "addition", attempted: true, selfReportedCorrect: true },
+        { id: "p2", skill: "addition", attempted: true, correct: true, serverVerified: false },
+        { id: "p3", skill: "subtraction", attempted: false },
       ],
     });
 
@@ -44,24 +42,76 @@ describe("summarizeCompletedSession", () => {
     expect(payload.sessionId).toBe("sess-1");
     expect(payload.learnerId).toBe("learner-1");
     expect(payload.subject).toBe("math");
+    expect(payload.problemsAttempted).toBe(2);
+    expect(payload.problemsCorrect).toBe(0);
+    expect(payload.completionQuality).toBe(0);
+    expect(payload.masteryUpdates).toEqual({});
+    expect(payload.evidenceAuthority).toBe("participation_only");
+    expect(payload.durationSeconds).toBe(300);
+    expect(payload.xpEarned).toBe(5);
+  });
 
-    // 3 attempted, 2 correct
+  it("records server-verified homework accuracy as practice_only with empty masteryUpdates (HW-04)", () => {
+    const session = baseSession({
+      problems: [
+        { id: "p1", skill: "addition", attempted: true, correct: true, serverVerified: true, evidenceRole: "practice_only" },
+        { id: "p2", skill: "addition", attempted: true, correct: false, serverVerified: true, evidenceRole: "practice_only" },
+      ],
+    });
+
+    const payload = summarizeCompletedSession(session, NOW);
+    expect(payload.problemsAttempted).toBe(2);
+    expect(payload.problemsCorrect).toBe(1);
+    expect(payload.completionQuality).toBeCloseTo(0.5, 10);
+    expect(payload.masteryUpdates).toEqual({});
+    expect(payload.evidenceAuthority).toBe("practice_only");
+    expect(payload.xpEarned).toBe(15);
+  });
+
+  it("emits masteryUpdates ONLY for server-verified independent target checks with explicit skill", () => {
+    const session = baseSession({
+      problems: [
+        {
+          id: "p1",
+          skill: "addition",
+          attempted: true,
+          correct: true,
+          serverVerified: true,
+          independentEvidenceEligible: true,
+          evidenceRole: "independent_target",
+        },
+        {
+          id: "p2",
+          skill: "addition",
+          attempted: true,
+          correct: false,
+          serverVerified: true,
+          independentEvidenceEligible: true,
+          evidenceRole: "independent_target",
+        },
+        {
+          id: "p3",
+          skill: "subtraction",
+          attempted: true,
+          correct: true,
+          serverVerified: true,
+          independentEvidenceEligible: true,
+          evidenceRole: "independent_target",
+        },
+        { id: "p4", skill: "subtraction", attempted: false },
+      ],
+    });
+
+    const payload = summarizeCompletedSession(session, NOW);
     expect(payload.problemsAttempted).toBe(3);
     expect(payload.problemsCorrect).toBe(2);
-
-    // completionQuality = 2/3
     expect(payload.completionQuality).toBeCloseTo(2 / 3, 10);
-
-    // per-skill correctness ratios; unattempted p4 does not pull subtraction to 1/2
     expect(payload.masteryUpdates).toEqual({
       addition: 1 / 2,
       subtraction: 1,
     });
-
-    // duration: STARTED_AT -> NOW = 300 seconds
+    expect(payload.evidenceAuthority).toBe("verified_independent");
     expect(payload.durationSeconds).toBe(300);
-
-    // XP: 2 correct * 10 + 5 completion bonus = 25 (not perfect, no perfect bonus)
     expect(payload.xpEarned).toBe(25);
   });
 
@@ -72,39 +122,37 @@ describe("summarizeCompletedSession", () => {
     expect(payload.completionQuality).toBe(0);
     expect(Number.isNaN(payload.completionQuality)).toBe(false);
     expect(payload.masteryUpdates).toEqual({});
-    // only the completion bonus when nothing was attempted
+    expect(payload.evidenceAuthority).toBe("participation_only");
     expect(payload.xpEarned).toBe(5);
   });
 
-  it("awards the perfect-run bonus when every attempted problem is correct", () => {
+  it("awards the perfect-run bonus when every attempted problem is server-verified correct", () => {
     const session = baseSession({
       problems: [
-        { id: "p1", skill: "addition", attempted: true, correct: true },
-        { id: "p2", skill: "addition", attempted: true, correct: true },
+        { id: "p1", skill: "addition", attempted: true, correct: true, serverVerified: true },
+        { id: "p2", skill: "addition", attempted: true, correct: true, serverVerified: true },
       ],
     });
     const payload = summarizeCompletedSession(session, NOW);
     expect(payload.problemsAttempted).toBe(2);
     expect(payload.problemsCorrect).toBe(2);
     expect(payload.completionQuality).toBe(1);
-    // 2*10 + 5 completion + 20 perfect = 45
     expect(payload.xpEarned).toBe(45);
   });
 
-  it("treats a recorded correctness verdict as an attempt and folds skill-less problems under subject", () => {
+  it("never folds skill-less problems into a subject-aggregate mastery key (BH05 / T03)", () => {
     const session = baseSession({
       subject: "reading",
       problems: [
-        // no explicit `attempted`, but has a `correct` verdict -> counts as attempted
-        { id: "p1", correct: true },
-        { id: "p2", correct: false },
+        { id: "p1", correct: true, serverVerified: true, independentEvidenceEligible: true },
+        { id: "p2", correct: false, serverVerified: true, independentEvidenceEligible: true },
       ],
     });
     const payload = summarizeCompletedSession(session, NOW);
     expect(payload.problemsAttempted).toBe(2);
     expect(payload.problemsCorrect).toBe(1);
-    // skill-less problems fold under the session subject
-    expect(payload.masteryUpdates).toEqual({ reading: 1 / 2 });
+    expect(payload.masteryUpdates).toEqual({});
+    expect(payload.evidenceAuthority).toBe("practice_only");
   });
 
   it("derives duration from the earliest event when startedAt is absent", () => {
@@ -112,12 +160,11 @@ describe("summarizeCompletedSession", () => {
       startedAt: undefined,
       events: [
         { at: "2026-06-28T10:03:00.000Z", eventType: "step_advance" },
-        { at: "2026-06-28T10:01:00.000Z", eventType: "step_advance" }, // earliest
+        { at: "2026-06-28T10:01:00.000Z", eventType: "step_advance" },
         { at: "2026-06-28T10:05:00.000Z", eventType: "session_complete" },
       ],
     });
     const payload = summarizeCompletedSession(session, NOW);
-    // earliest event 10:01 -> NOW 10:05 = 240s
     expect(payload.durationSeconds).toBe(240);
   });
 
@@ -132,7 +179,7 @@ describe("InMemoryHomeworkEventPublisher", () => {
     const publisher = new InMemoryHomeworkEventPublisher();
     const payload = summarizeCompletedSession(
       baseSession({
-        problems: [{ id: "p1", skill: "addition", attempted: true, correct: true }],
+        problems: [{ id: "p1", skill: "addition", attempted: true, correct: true, serverVerified: true }],
       }),
       NOW,
     );

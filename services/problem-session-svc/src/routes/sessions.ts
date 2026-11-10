@@ -8,6 +8,7 @@ import { requireLearnerAccess, requireSessionAccess } from "../lib/learner-acces
 import {
   appendAttemptSchema,
   appendSnapshotSchema,
+  bySourceSessionSchema,
   completeSessionSchema,
   createSessionSchema,
   getSessionSchema,
@@ -98,6 +99,28 @@ export function registerSessionRoutes(
     });
     return reply.code(201).send(session);
   });
+
+  app.get<{
+    Querystring: {
+      learnerId: string;
+      source: CreateSessionBody["source"];
+      sourceSessionId: string;
+    };
+  }>(
+    "/api/problem-sessions/by-source",
+    { schema: bySourceSessionSchema },
+    async (request, reply) => {
+      const ownership = await requireLearnerAccess(db, request, reply, request.query.learnerId);
+      if (!ownership) return;
+      const session = await store.findBySourceSession({
+        learnerId: ownership.learnerId,
+        source: request.query.source,
+        sourceSessionId: request.query.sourceSessionId,
+      });
+      if (!session) return reply.code(404).send({ error: "Not found" });
+      return { session };
+    },
+  );
 
   app.get<{ Params: { id: string } }>("/api/problem-sessions/:id", { schema: getSessionSchema }, async (request, reply) => {
     const session = await store.getSession(request.params.id);
@@ -195,11 +218,16 @@ export function registerSessionRoutes(
       const existing = await store.getSession(request.params.id);
       const ownership = await requireSessionAccess(db, request, reply, existing);
       if (!ownership) return;
-      // Idempotent (E3b): the session owner (tutor-svc homework end) may
-      // replay its completion. An already-completed session answers as-is —
-      // completedAt is not re-stamped and the signal emitter does not run
-      // again (its outbox key is per session anyway).
-      if (existing!.status === "completed") return existing;
+      // Idempotent + outbox-reconciling (E3b + BH06): completedAt is NOT
+      // re-stamped on replay, while maybeEmitRecommendationSignals reconciles
+      // any missed outbox row idempotently on `problem-session-signals:<id>`.
+      if (existing!.status === "completed") {
+        await maybeEmitRecommendationSignals(store, existing!.id, {
+          db,
+          log: request.log,
+        });
+        return existing;
+      }
       const session = await store.completeSession(request.params.id);
       if (!session) return reply.code(404).send({ error: "Not found" });
       // ADR 0011: durable (outbox-backed) recommendation-signal emission —

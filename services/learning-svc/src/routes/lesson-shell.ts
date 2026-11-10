@@ -18,7 +18,7 @@
  * The lesson script + shell state live in lesson_sessions.session_data under
  * the `lessonShell` key, so all existing session reads/rollups keep working.
  */
-import { initialTeachingVariantFor, realizeTeachingForLearner, type TeachingRealizationReceipt } from "../services/teaching-personalization.js";
+import { initialTeachingVariantFor, realizeTeachingForLearner, resolveHomeworkInterestTheme, type TeachingRealizationReceipt } from "../services/teaching-personalization.js";
 import { emitTransferTrials, planCrossDomainForPrepare, type CrossDomainReceipt } from "../services/cross-domain-support.js";
 import { createHash } from "node:crypto";
 import { coLearningPracticeForStep } from "../services/co-learning/practice.js";
@@ -50,7 +50,7 @@ import {
   preparationFor,
   type ReadinessV2,
 } from "../services/lesson-readiness.js";
-import { resolveAssignmentEntry } from "../services/assignment-entry.js";
+import { resolveAssignmentEntry, type HomeworkSourceItemSnapshot } from "../services/assignment-entry.js";
 import { EVENTS, type ContentSourceServedPayload } from "@aivo/events";
 import {
   ANSWER_KEY_COLLISION,
@@ -1127,7 +1127,13 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         detectedSubject: detection.detectedSubject,
         tutorSlug: detection.tutorSlug,
         taskText,
-        objectiveGuess: { subject: detection.detectedSubject, tutorSlug: detection.tutorSlug },
+        objectiveGuess: {
+          subject: detection.detectedSubject,
+          tutorSlug: detection.tutorSlug,
+          domainKey: detection.domainKey,
+          confidence: detection.confidence,
+          needsSubjectConfirmation: detection.needsSubjectConfirmation,
+        },
         // Confidence is a label in the detector ("low"|"medium"|"high"|…);
         // the column is numeric — non-numeric labels persist as NULL and
         // travel verbatim in objectiveGuess.confidence for the client.
@@ -1141,13 +1147,21 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       learnerId,
       tutorSlug: detection.tutorSlug,
       eventType: "chat_message",
-      payload: { kind: "homework_intake", intakeId: intake.id, detectedSubject: detection.detectedSubject, confidence: detection.confidence },
+      payload: {
+        kind: "homework_intake",
+        intakeId: intake.id,
+        detectedSubject: detection.detectedSubject,
+        domainKey: detection.domainKey,
+        confidence: detection.confidence,
+      },
     }).catch(() => {});
     return {
       intakeId: intake.id,
       tutorSlug: detection.tutorSlug,
       detectedSubject: detection.detectedSubject,
+      domainKey: detection.domainKey,
       confidence: detection.confidence,
+      needsSubjectConfirmation: detection.needsSubjectConfirmation,
       objectiveGuess: intake.objectiveGuess,
       // HW-01: echo the persisted question so the confirm surface can show
       // the learner the actual interpreted task, not just the subject.
@@ -1279,7 +1293,13 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     },
   }, async (request, reply) => {
     const { intakeId } = request.params as { intakeId: string };
-    const body = (request.body ?? {}) as { objective?: unknown; assignmentId?: string; version?: number };
+    const body = (request.body ?? {}) as {
+      objective?: unknown;
+      assignmentId?: string;
+      version?: number;
+      subject?: string;
+      questionNumber?: number;
+    };
     const [intake] = await db.select().from(homeworkIntakes).where(eq(homeworkIntakes.id, intakeId));
     if (!intake) return reply.code(404).send({ error: "not found" });
     const access = await requireLearnerAccess(request, reply, db, intake.learnerId, "write");
@@ -1295,52 +1315,81 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       }
       const { homeworkAssignments } = await import("@aivo/db");
       const [assignment] = await db
-        .select({ id: homeworkAssignments.id, learnerId: homeworkAssignments.learnerId, currentVersion: homeworkAssignments.currentVersion })
+        .select({
+          id: homeworkAssignments.id,
+          learnerId: homeworkAssignments.learnerId,
+          status: homeworkAssignments.status,
+          currentVersion: homeworkAssignments.currentVersion,
+        })
         .from(homeworkAssignments)
         .where(eq(homeworkAssignments.id, body.assignmentId));
       if (!assignment || assignment.learnerId !== intake.learnerId) {
         return reply.code(404).send({ error: "assignment not found for this learner", code: "assignment_not_found" });
+      }
+      if (assignment.status === "CANCELLED" || assignment.status === "FAILED") {
+        return reply.code(409).send({ code: "assignment_withdrawn", status: assignment.status });
       }
       if ((assignment.currentVersion ?? 1) !== body.version) {
         return reply.code(409).send({ code: "stale_version", currentVersion: assignment.currentVersion ?? 1 });
       }
       assignmentBinding = { assignmentId: assignment.id, assignmentVersion: body.version };
     }
-    // R2: only a PENDING intake can be confirmed (a rejected or already-
-    // confirmed intake is not silently re-bound), and the confirming adult
-    // may only STATE the goal in words (title, objectiveText) — the server
-    // keeps the detected subject and tutor, and a client-supplied standard
-    // code / skill ids / curriculum version / grade (an unverified official
-    // claim) never binds. Uploaded/typed homework is untrusted task content:
-    // it can never carry policy, routing or profile fields into the lesson
-    // objective.
     if (intake.status !== "pending") {
       return reply.code(409).send({ error: "intake is not pending", code: "intake_not_pending", status: intake.status });
     }
     const guess = (intake.objectiveGuess ?? {}) as Record<string, unknown>;
-    // Red-team G02: the TASK is the authority and must not shrink as it moves.
-    // The title stays a short presentation name (200); objectiveText keeps the
-    // same bound the intake persisted (4000) — a 732-character question no
-    // longer collapses to 400 characters at confirmation.
     const stated = (key: "title" | "objectiveText"): string => {
       const o = body.objective as Record<string, unknown> | null | undefined;
       const v = o && typeof o === "object" ? o[key] : undefined;
-      // Plain words only: control characters stripped, bounded length.
       const bound = key === "title" ? 200 : HOMEWORK_TASK_TEXT_MAX;
       return typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, bound) : "";
     };
     const clientTitle = stated("title");
-    // Red-team HW-01: the confirmed objective carries the learner's ACTUAL
-    // question — the adult/learner may restate it in words, and when they
-    // don't, the question persisted at intake is the default. Confirming a
-    // bare subject no longer discards the typed task.
     const clientObjectiveText = stated("objectiveText");
     const storedTaskText = typeof intake.taskText === "string"
       ? intake.taskText.trim().slice(0, HOMEWORK_TASK_TEXT_MAX)
       : "";
     const objectiveText = clientObjectiveText || storedTaskText;
+    // Allow explicit subject confirmation through the server's closed 16-domain
+    // detector (never raw standard codes, skill ids, or grades), and ONLY when
+    // the server itself flagged the intake as needing it. A confidently
+    // detected intake keeps its server-derived subject/tutor (R2 entry integrity).
+    const requestedSubject =
+      guess.needsSubjectConfirmation !== true
+        ? null
+        : typeof body.subject === "string" && body.subject.trim()
+          ? body.subject.trim()
+          : typeof (body.objective as Record<string, unknown> | null)?.subject === "string"
+            ? String((body.objective as Record<string, unknown>).subject).trim()
+            : null;
+    const redetected = requestedSubject
+      ? detectHomeworkTutor({ subject: requestedSubject, text: objectiveText || null })
+      : null;
+    const subjectConfirmed = redetected?.confidence === "chip" && !redetected.needsSubjectConfirmation;
+    const resolvedTutorSlug =
+      subjectConfirmed
+        ? redetected.tutorSlug
+        : (intake.tutorSlug as TutorKey);
+    const resolvedDetectedSubject =
+      subjectConfirmed
+        ? redetected.detectedSubject
+        : intake.detectedSubject;
+    const resolvedDomainKey =
+      subjectConfirmed
+        ? redetected.domainKey
+        : typeof guess.domainKey === "string"
+          ? guess.domainKey
+          : detectHomeworkTutor({ subject: resolvedDetectedSubject, text: objectiveText || null }).domainKey;
+
     const confirmedObjective = {
       ...guess,
+      subject: resolvedDetectedSubject,
+      tutorSlug: resolvedTutorSlug,
+      domainKey: resolvedDomainKey,
+      needsSubjectConfirmation: false,
+      ...(typeof body.questionNumber === "number" && Number.isInteger(body.questionNumber) && body.questionNumber >= 1
+        ? { questionNumber: body.questionNumber }
+        : {}),
       ...(clientTitle ? { title: clientTitle } : {}),
       ...(objectiveText ? { objectiveText } : {}),
     };
@@ -1348,6 +1397,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       .update(homeworkIntakes)
       .set({
         status: "confirmed",
+        tutorSlug: resolvedTutorSlug,
+        detectedSubject: resolvedDetectedSubject,
+        ...(clientObjectiveText ? { taskText: clientObjectiveText } : {}),
         confirmedObjective,
         confirmedBy: (request as any).auth?.sub ?? null,
         confirmedAt: new Date(),
@@ -1363,6 +1415,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       status: confirmed.status,
       objective: confirmed.confirmedObjective,
       tutorSlug: confirmed.tutorSlug,
+      domainKey: resolvedDomainKey,
       assignmentId: confirmed.assignmentId ?? null,
       assignmentVersion: confirmed.assignmentVersion ?? null,
     };
@@ -1525,6 +1578,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       assignmentVersion: number | null;
       intakeId: string | null;
       objective: Record<string, unknown> | null;
+      homeworkItem?: HomeworkSourceItemSnapshot | null;
     } | null = null;
     if (body.entrySource === "teacher_assigned" || body.entrySource === "homework_upload") {
       const resolution = await resolveAssignmentEntry(db, {
@@ -1566,8 +1620,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         entrySource: body.entrySource,
         assignmentId: resolution.assignmentId ?? null,
         assignmentVersion: resolution.assignmentVersion ?? null,
-        intakeId: body.intakeId ?? null,
+        intakeId: resolution.intakeId ?? body.intakeId ?? null,
         objective: (resolution.objective as Record<string, unknown> | null) ?? null,
+        homeworkItem: resolution.homeworkItem ?? null,
       };
     }
 
@@ -2460,6 +2515,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // no-bypass CI gate pins this call). The planner is deterministic
       // policy; generation below only writes words inside the plan.
       const brainNorm = normalizeRow(brainRow) as any;
+      let homeworkInterestTheme: string | null = null;
       if (mode === "lesson") {
         // abc-design §C: the district's foundation-planning policy from
         // the existing per-tenant settings store (platform default when
@@ -2611,9 +2667,43 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           }
         }
       } else {
-        // A04: homework traverses the same governed profile → access plan →
-        // contract → conformance → plan-row path; only the objective (the
-        // learner's own confirmed homework) and the absent skill walk differ.
+        // A04 + T06: homework traverses the same governed profile → access plan →
+        // contract → conformance → plan-row path, and resolves a bounded
+        // prerequisite warm-up bridge when the homework question maps to a
+        // graph skill with unmastered prior-grade foundations (still claiming
+        // NO curriculum target or standard credit).
+        const hwObjectiveText =
+          assignmentEntry?.homeworkItem?.taskText ??
+          homeworkObjectiveTextOf(assignmentEntry?.objective ?? null);
+        const resolvedHwTopic = hwObjectiveText
+          ? resolveTopicToSkill(identity.subject, hwObjectiveText, learnerRow.gradeLevel ?? null)
+          : null;
+        const hwPrereqEvidence = new Map<string, PrerequisiteEvidenceStatus>();
+        for (const [id, st] of skillEvidence) {
+          hwPrereqEvidence.set(id, prerequisiteEvidenceFromSkillState(st.status));
+        }
+        try {
+          const fromBaseline = await loadBaselinePrerequisiteEvidence(db, {
+            learnerId,
+            subject: canonicalSubjectKey(identity.subject) ?? identity.subject,
+          });
+          for (const [id, st] of fromBaseline) {
+            if (!hwPrereqEvidence.has(id) || hwPrereqEvidence.get(id) === "unknown") {
+              hwPrereqEvidence.set(id, st);
+            }
+          }
+        } catch {
+          // Non-fatal: baseline evidence stays unknown.
+        }
+        const hwGapSkillIds = new Set(
+          [...hwPrereqEvidence].filter(([, st]) => st === "gap").map(([id]) => id),
+        );
+        homeworkInterestTheme = await resolveHomeworkInterestTheme({
+          tenantId,
+          learnerId,
+          tutorSlug,
+          enrolledGrade: learnerRow.gradeLevel ?? null,
+        });
         adaptivePlan = planHomeworkSupport({
           learnerId,
           tenantId,
@@ -2638,7 +2728,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
                   (profileRow.frustrationTolerance as "low" | "moderate" | "high" | null) ?? undefined,
               }
             : null,
-          homeworkObjectiveText: homeworkObjectiveTextOf(assignmentEntry?.objective ?? null),
+          homeworkObjectiveText: hwObjectiveText,
+          homeworkTopicSkillId: resolvedHwTopic?.graphSkillId ?? null,
+          masteredSkillIds,
+          prerequisiteEvidence: hwPrereqEvidence,
+          gapSkillIds: hwGapSkillIds,
         });
       }
 
@@ -2994,6 +3088,30 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         adaptation,
         mode,
         recentTemplateIds,
+        homeworkTask:
+          mode === "homework"
+            ? (() => {
+                const hwItem = assignmentEntry?.homeworkItem ?? null;
+                const taskText =
+                  hwItem?.taskText ?? homeworkObjectiveTextOf(assignmentEntry?.objective ?? null);
+                if (!taskText) return null;
+                return {
+                  taskText,
+                  title: hwItem?.title ?? null,
+                  domainKey:
+                    hwItem?.domainKey ??
+                    ((assignmentEntry?.objective?.domainKey as import("@aivo/lesson-shell").HomeworkDomainKey | undefined) ?? null),
+                  choices: hwItem?.choices ?? null,
+                  verifiedCorrectChoiceIndex: hwItem?.verifiedCorrectChoiceIndex ?? null,
+                  visualSupports: hwItem?.visualSupports ?? null,
+                  accommodationNotes: hwItem?.accommodationNotes ?? null,
+                  prerequisiteBridge: adaptivePlan?.prerequisiteBridge ?? [],
+                  interestTheme: homeworkInterestTheme,
+                  hasPriorTutorEvidence: recent.length > 0,
+                  gradeBand: adaptivePlan?.targets.gradeTarget ?? adaptation.gradeLevel ?? "K-12",
+                };
+              })()
+            : null,
         objective: instructionContract
           ? {
               targetSkill: instructionContract.skills.targetSkill,
@@ -6362,9 +6480,13 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
          * brain fold; the session's masteryStart is a different baseline
          * (the served skill's prior / the neutral 50). */
         let subjectBefore: number | null = null;
-        // Independent evidence only: a session whose graded work was all
-        // guided practice makes no mastery claim (no fold proposed).
-        if (independent.length > 0 && !completionQuarantine) {
+        // Independent evidence only, and NEVER for practice_only (homework)
+        // sessions (T03 / HW-04): homework help is scaffolded practice on an
+        // external assignment and must not mutate brain subject mastery, web
+        // mastery stores, or mastery-gain policy rewards.
+        const eligibleForSubjectMastery =
+          independent.length > 0 && !completionQuarantine && !evidenceKeying.practiceOnly;
+        if (eligibleForSubjectMastery) {
           at("brain_fold");
           const fold = await proposeSessionMasteryToBrainState(tx, request.log, {
             tenantId: row.tenantId,
@@ -6379,10 +6501,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           subjectBefore = fold?.subjectBefore ?? null;
           request.log.info({ event: "brain_fold_proposed", learnerId: row.learnerId, subject: row.subject, sessionId, commandKey: fold?.command.idempotencyKey ?? null }, "brain mastery fold proposed to brain-svc from lesson session");
         }
-        const masteryUpdates: Record<string, number> = {
-          // Percent in, percent out — the same scale as the owner's subjectAfter.
-          [familyKey]: subjectAfter ?? foldSubjectMastery(state.masteryStart, independent.length ? correct / independent.length : 0.5),
-        };
+        const masteryUpdates: Record<string, number> = evidenceKeying.practiceOnly
+          ? {}
+          : {
+              // Percent in, percent out — the same scale as the owner's subjectAfter.
+              [familyKey]: subjectAfter ?? foldSubjectMastery(state.masteryStart, independent.length ? correct / independent.length : 0.5),
+            };
 
         // Workstream A7 closed loop (GL-A7-3): join THIS session's applied
         // decision to its measured consequence. Reward signals derive from
@@ -6402,7 +6526,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           lessonSessionId: sessionId,
           decisionId: decision?.id ?? null,
           outcomeKind: "completed",
-          rewardSignals: independent.length > 0 ? [{ kind: "mastery-gain", value: Math.max(-1, Math.min(1, after - before)) }] : [],
+          rewardSignals: eligibleForSubjectMastery ? [{ kind: "mastery-gain", value: Math.max(-1, Math.min(1, after - before)) }] : [],
           evidence: {
             graded: graded.length,
             independent: independent.length,
@@ -6411,6 +6535,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             skillCode: shellData.lesson.skillCode,
             masteryBefore: before,
             masteryAfter: after,
+            practiceOnly: evidenceKeying.practiceOnly,
           },
           policyVersion: decision?.sequencerVersion ?? "deterministic-scorer/unpinned",
         });
@@ -6423,8 +6548,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           after: (skillAfter as number) / 100,
         }));
         at("web_mastery");
-        if (!completionQuarantine) await writeMasteryToWebStore(tx, request.log, { tenantId: row.tenantId, learnerId: row.learnerId, updates: masteryUpdates });
-        request.log.info({ event: "progress_updated", learnerId: row.learnerId, sessionId, skills: Object.keys(masteryUpdates) }, "mastery/progress persisted from lesson session");
+        if (!completionQuarantine && !evidenceKeying.practiceOnly && Object.keys(masteryUpdates).length > 0) {
+          await writeMasteryToWebStore(tx, request.log, { tenantId: row.tenantId, learnerId: row.learnerId, updates: masteryUpdates });
+          request.log.info({ event: "progress_updated", learnerId: row.learnerId, sessionId, skills: Object.keys(masteryUpdates) }, "mastery/progress persisted from lesson session");
+        }
 
         // Durable evidence hops (ADR 0011): both emitters enqueue
         // transactional-outbox rows in THIS tx — the drain worker delivers

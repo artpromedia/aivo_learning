@@ -131,6 +131,21 @@ vi.mock("@/lib/api", async () => {
     ),
     sendHomeworkMessage: vi.fn(async () => ({ status: "success", data: { response: "Let us look at your thinking together." } })),
     completeHomeworkSession: vi.fn(async () => ({ status: "success", data: { status: "COMPLETED", xpEarned: 12 } })),
+    patchHomeworkSessionState: vi.fn(async () => ({
+      status: "success",
+      data: { sessionId: "sess_1", acknowledged: true, revision: 1, runtimeState: {} },
+    })),
+    getHomeworkArtifact: vi.fn(async () => ({
+      status: "success",
+      data: {
+        artifactId: "art_1",
+        assignmentId: "hw_205",
+        mimeType: "image/png",
+        byteLength: 16,
+        sha256: "abc123",
+        contentBase64: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+      },
+    })),
   };
 });
 
@@ -143,6 +158,8 @@ const eventMock = vi.mocked(api.sendHomeworkItemEvent);
 const chatMock = vi.mocked(api.sendHomeworkMessage);
 const completeMock = vi.mocked(api.completeHomeworkSession);
 const listMock = vi.mocked(api.listHomeworkItemProgress);
+const patchStateMock = vi.mocked(api.patchHomeworkSessionState);
+const artifactMock = vi.mocked(api.getHomeworkArtifact);
 
 const problems: HomeworkProblem[] = [
   {
@@ -465,19 +482,22 @@ describe("HomeworkWorkspace", () => {
     expect(openedEvents()).toEqual([0]);
   });
 
-  it("§10 non_verbal renders only the first two choices", async () => {
+  it("HWF-02: non_verbal preserves all worksheet choices (never drops choices C/D)", async () => {
     await render({ profile: "non_verbal" });
     const group = host.querySelector('[data-testid="homework-choices"]');
-    expect(group?.querySelectorAll("button")).toHaveLength(2);
-    expect(group?.textContent).not.toContain("They ate the same amount");
+    expect(group?.querySelectorAll("button")).toHaveLength(3);
+    expect(group?.textContent).toContain("They ate the same amount");
   });
 
-  it("§10 pre_symbolic: caregiver note + giant picture choices, no check/help/ask bar", async () => {
-    const twoChoice: typeof problems = [
-      { problem_number: 1, adapted: "Who ate more pizza?", choices: ["Maya", "Leo"] },
+  it("§10 pre_symbolic: caregiver note + giant picture choices (including 4-choice worksheets), no check/help/ask bar", async () => {
+    const fourChoice: typeof problems = [
+      { problem_number: 1, adapted: "Who ate more pizza?", choices: ["Maya", "Leo", "Sam", "Nia"] },
     ];
-    await render({ profile: "pre_symbolic", problems: twoChoice });
+    await render({ profile: "pre_symbolic", problems: fourChoice });
     expect(host.textContent).toContain("Caregiver-guided");
+    // HWF-02: All 4 choices remain selectable on pre_symbolic too.
+    expect(button("Sam")).toBeTruthy();
+    expect(button("Nia")).toBeTruthy();
     // A pick is a real try, recorded as a checked event, spoken, never graded.
     await click(button("Maya"));
     expect(eventMock.mock.calls.some((c) => (c[3] as HomeworkItemEvent).type === "checked")).toBe(true);
@@ -593,5 +613,192 @@ describe("HomeworkWorkspace", () => {
     // Landed on the in-flight item (index 1), its opened event fired.
     expect(openedEvents()).toEqual([1]);
     expect(host.querySelector('[data-testid="homework-item-chip-0"]')?.textContent).toContain("Done");
+  });
+
+  it("HWF-01: renders the 3-phase Tutor-Led Homework Studio across domains and records attempt work notes without leaking answers", async () => {
+    const pixel = getTutorShell("pixel") as TutorShellDefinition;
+    await render({
+      tutor: pixel,
+      session: {
+        ...session,
+        subject: "computer_science",
+        adaptedProblems: [{ problem_number: 1, adapted: "Trace the loop that sums values in an array." }],
+      },
+      problems: [{ problem_number: 1, adapted: "Trace the loop that sums values in an array." }],
+    });
+
+    const studio = host.querySelector('[data-testid="homework-teaching-studio"]');
+    expect(studio?.getAttribute("data-domain")).toBe("coding");
+    expect(studio?.textContent).toContain("Algorithm & Dry-Run Trace Studio");
+    expect(host.querySelector('[data-testid="homework-studio-model-panel"]')).toBeTruthy();
+
+    // Advance from Teach This Idea -> Try Together -> My Attempt & Check
+    await click(host.querySelector('[data-testid="homework-phase-guided"]') as HTMLElement);
+    expect(host.querySelector('[data-testid="homework-studio-guided-panel"]')).toBeTruthy();
+
+    await click(host.querySelector('[data-testid="homework-phase-attempt"]') as HTMLElement);
+    const notesArea = host.querySelector('[data-testid="homework-work-notes"]') as HTMLTextAreaElement;
+    expect(notesArea).toBeTruthy();
+    await act(async () => {
+      const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!;
+      setter.call(notesArea, "Iteration 1: i=0, sum=3; Iteration 2: i=1, sum=8");
+      notesArea.dispatchEvent(new Event("input", { bubbles: true }));
+      await flush();
+    });
+
+    // Save & Exit flushes debounced work-note drafts immediately
+    await click(host.querySelector('[data-testid="homework-exit-btn"]') as HTMLElement);
+    expect(patchStateMock).toHaveBeenCalledWith(
+      "sess_1",
+      expect.objectContaining({
+        drafts: expect.objectContaining({
+          "1": expect.objectContaining({
+            workNotes: "Iteration 1: i=0, sum=3; Iteration 2: i=1, sum=8",
+          }),
+        }),
+      }),
+    );
+  });
+
+  it("HWF-03: rehydrates server messages + drafts on resume and shows truthful unsaved banner when persistence fails", async () => {
+    patchStateMock.mockResolvedValueOnce({
+      status: "error",
+      error: { code: "SERVICE_UNREACHABLE", message: "offline" },
+    } as Awaited<ReturnType<typeof api.patchHomeworkSessionState>>);
+
+    await render({
+      session: {
+        ...session,
+        messages: [
+          {
+            role: "user",
+            content: "How do I compare eighths and fourths?",
+            questionNumber: 1,
+          },
+          {
+            role: "assistant",
+            content: "Let us draw two equal fraction bars first.",
+            questionNumber: 1,
+          },
+        ],
+        runtimeState: {
+          currentProblemNumber: 1,
+          studioPhases: { "1": "attempt" },
+          drafts: {
+            "1": {
+              selectedChoiceIndex: 2,
+              answerText: "They ate the same amount",
+              workNotes: "2/8 simplifies to 1/4",
+              clientRevision: 3,
+            },
+          },
+        },
+      },
+    });
+
+    // Rehydrated work notes + selected choice + prior chat transcript
+    const notesArea = host.querySelector('[data-testid="homework-work-notes"]') as HTMLTextAreaElement;
+    expect(notesArea?.value).toBe("2/8 simplifies to 1/4");
+    const choiceButtons = host.querySelectorAll('[data-testid="homework-choices"] button');
+    expect(choiceButtons[2]?.getAttribute("aria-pressed")).toBe("true");
+
+    await click(host.querySelector('[data-testid="homework-ask"]') as HTMLElement);
+    expect(host.querySelector('[data-testid="homework-chat-panel"]')?.textContent).toContain(
+      "Let us draw two equal fraction bars first.",
+    );
+
+    // Trigger a failing state sync and Save & Exit -> must NOT falsely claim server saved!
+    await click(choiceButtons[1] as HTMLElement);
+    await click(host.querySelector('[data-testid="homework-exit-btn"]') as HTMLElement);
+    const exitCard = host.querySelector('[data-testid="homework-exit"]');
+    expect(exitCard).toBeTruthy();
+    expect(exitCard?.textContent).not.toContain("Saved for later");
+  });
+
+  it("HWF-04: toggles recoverable original vs adapted worksheet wording, renders visual_supports, and previews uploaded page", async () => {
+    const richProblems: HomeworkProblem[] = [
+      {
+        problem_number: 1,
+        original: "Compare 2/8 and 1/4 using <, >, or = and justify.",
+        adapted: "Maya ate 2/8 of a pizza. Leo ate 1/4. Who ate more?",
+        visual_supports: ["Number line from 0 to 1 split into eighths", "Fraction strip comparison"],
+        accommodation_notes: "Chunked into two short sentences with fraction bar cues.",
+      },
+    ];
+    await render({
+      problems: richProblems,
+      session: {
+        ...session,
+        artifactId: "art_1",
+        adaptedProblems: richProblems,
+      },
+    });
+
+    expect(host.querySelector('[data-testid="homework-problem-text"]')?.textContent).toBe(
+      "Maya ate 2/8 of a pizza. Leo ate 1/4. Who ate more?",
+    );
+    expect(host.querySelector('[data-testid="homework-visual-supports"]')?.textContent).toContain(
+      "Number line from 0 to 1 split into eighths",
+    );
+
+    // Toggle to exact worksheet wording and back
+    await click(host.querySelector('[data-testid="homework-toggle-original"]') as HTMLElement);
+    expect(host.querySelector('[data-testid="homework-problem-text"]')?.textContent).toBe(
+      "Compare 2/8 and 1/4 using <, >, or = and justify.",
+    );
+
+    // Open uploaded page preview
+    await click(host.querySelector('[data-testid="homework-toggle-artifact"]') as HTMLElement);
+    expect(artifactMock).toHaveBeenCalledWith("hw_205");
+    expect(host.querySelector('[data-testid="homework-artifact-preview"] img')).toBeTruthy();
+  });
+
+  it("HWF-05 & HWF-06: guards chat composer while thinking and scopes accessible scratchpad by learner + version + item", async () => {
+    window.localStorage.clear();
+    let resolveChat!: (v: Awaited<ReturnType<typeof api.sendHomeworkMessage>>) => void;
+    chatMock.mockImplementationOnce(() => new Promise((resolve) => { resolveChat = resolve; }));
+
+    await render({ session: { ...session, assignmentVersion: 4 } });
+    await click(host.querySelector('[data-testid="homework-ask"]') as HTMLElement);
+    const input = host.querySelector('[data-testid="homework-chat-panel"] input') as HTMLInputElement;
+
+    // First message starts thinking
+    await act(async () => {
+      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+      setter.call(input, "First question");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      await flush();
+    });
+    await click(host.querySelector('[data-testid="homework-chat-panel"] button[aria-label="Send"]') as HTMLButtonElement);
+    expect(chatMock).toHaveBeenCalledTimes(1);
+
+    // Type a second draft while thinking; clicking Send or pressing Enter must NOT clear input or double-send
+    await act(async () => {
+      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+      setter.call(input, "Draft typed while tutor is thinking");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+      await flush();
+    });
+    expect(input.value).toBe("Draft typed while tutor is thinking");
+    expect(chatMock).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      resolveChat({ status: "success", data: { response: "Here is a first step.", integrityGated: false } });
+      await flush();
+    });
+
+    // Open scratchpad: verify aria-modal="true", scoped storage key, and Escape closes it
+    await click(host.querySelector('[data-testid="homework-scratchpad"]') as HTMLElement);
+    const dialog = host.querySelector('[data-testid="homework-scratchpad-dialog"]');
+    expect(dialog?.getAttribute("aria-modal")).toBe("true");
+    expect(dialog?.getAttribute("data-storage-key")).toBe(
+      "aivo.homework-scratchpad.v2.L1.hw_205.v4.q1",
+    );
+    await act(async () => {
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+      await flush();
+    });
+    expect(host.querySelector('[data-testid="homework-scratchpad-dialog"]')).toBeNull();
   });
 });

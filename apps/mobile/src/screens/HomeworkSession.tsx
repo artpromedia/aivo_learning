@@ -6,7 +6,15 @@ import { Icon } from "@mobile/icons";
 import { MobileThemeProvider } from "@mobile/components/mobile-foundation";
 import { api } from "@mobile/shared";
 import type { HomeworkAssignment } from "@mobile/shared";
-import { homeworkProblemNumber, type HomeworkChatMessage, type HomeworkProblem, type HomeworkSessionStart } from "@/lib/contracts/types";
+import {
+  homeworkProblemNumber,
+  type HomeworkChatMessage,
+  type HomeworkProblem,
+  type HomeworkQuestionDraft,
+  type HomeworkSessionStart,
+  type HomeworkStudioPhase,
+} from "@/lib/contracts/types";
+import { confirmHomeworkIntake, lessonShellHomeworkIntake } from "@/lib/api/lesson-shell";
 import { getTutorKeyForTutorSku, isTutorSku } from "@aivo/billing-entitlements";
 import { ladderForProblem, TUTOR_SHELLS, type TutorShellDefinition } from "@aivo/lesson-shell/client";
 import { useApp, useRouteIntent, useRouteCommand, useSessionUserId } from "@mobile/AppContext";
@@ -20,8 +28,14 @@ import { RecoveryCard, type RecoveryKind } from "@mobile/components/RecoveryCard
 import { recoveryFor, statusFromResultEnvelope } from "@mobile/recoveryFor";
 import { useUnsavedChanges } from "@mobile/components/NavChromeBits";
 import { useProtectedSession } from "@mobile/focus/useProtectedSession";
+import { ScanTarget } from "@mobile/components/SwitchScan";
 import { type LearnerSupportProfile } from "@/components/home/contract";
 import { useLearnerPresentationResolution } from "@mobile/presentationResolution";
+import {
+  extractOriginalVsAdaptedProblem,
+  HOMEWORK_STUDIO_PHASES,
+  resolveHomeworkStudioDomain,
+} from "@/components/learner/homework/homeworkStudioModel";
 import { useHomeworkItemProgress } from "@/components/learner/homework/useHomeworkItemProgress";
 import {
   HOMEWORK_STATE_CHIP,
@@ -30,34 +44,9 @@ import {
   HomeworkBreakOverlayNative,
   HomeworkChatSheet,
   HomeworkScratchpadSheet,
+  useHomeworkMsg,
 } from "@mobile/components/homeworkJourney";
 
-/**
- * Assignment-specific homework session · the W3 ONE-PROBLEM workspace
- * (docs/design-implementation/specs/w3-spec.md §5.10–§5.17) over the real
- * tutor-svc session, mirroring apps/web/src/components/learner/homework/
- * HomeworkWorkspace.tsx + HomeworkSessionClient.tsx.
- *
- * The assignmentId is CONSUMED from the RouteIntent · a specific assignment
- * link never lands on generic intake. Same contracts as the web:
- *   • api.startHomeworkSession(learnerId, assignmentId) → session + the
- *     assignment's REAL adapted problems (server-authorized: 403/404 are
- *     honest recovery states, never another child's work);
- *   • the SHARED per-item journey (@aivo/lesson-shell homework-journey) via
- *     the SAME useHomeworkItemProgress store web uses · real opened/checked/
- *     help_opened/marked_done/saved_for_later events to the progress API,
- *     the server's reducer echo adopted;
- *   • "Check my thinking" NEVER client-grades: real assignments carry no
- *     answer key, so the draft answer goes into the REAL contextual chat
- *     (api.sendHomeworkMessage) and the tutor's real reply is the feedback -
- *     no ok/retry verdict banner can render from a client-side guess;
- *   • the help ladder renders the SHARED `ladderForProblem` contract only -
- *     scaffold rung iff the problem really carries scaffolding;
- *   • api.completeHomeworkSession sends REAL counts from the shared
- *     summarizeItems · COMPLETED is claimed only on the server's 200.
- * Details (subject, problem count, upload date, status) come from the same
- * listHomework read the web homework surfaces use.
- */
 export function HomeworkSession({ tablet }: { tablet?: boolean }) {
   return (
     <MobileThemeProvider tone="learner">
@@ -75,11 +64,6 @@ function HomeworkSessionBody({ tablet }: { tablet?: boolean }) {
   const { locale } = useLocale();
   const learnerId = useSessionUserId();
 
-  // Address vs command (handoff §01.2): the ADDRESS seeds the initial record
-  // so a remount via Back re-renders the entry's assignment; the
-  // consumed-once COMMAND re-addresses a mounted session when a NEW delivery
-  // arrives. Re-renders and duplicate deliveries never re-issue it · the
-  // record survives in this screen's OWN state.
   const command = useRouteCommand("homework-session");
   const [assignmentId, setAssignmentId] = React.useState(intent?.params.assignmentId ?? "");
   React.useEffect(() => {
@@ -87,10 +71,6 @@ function HomeworkSessionBody({ tablet }: { tablet?: boolean }) {
   }, [command]);
   const assignments = useData<HomeworkAssignment[]>(() => api.listHomework(learnerId), [learnerId], []);
 
-  // §10 profile deltas come from the learner's REAL profile via the D0 safe
-  // resolution: a failed or slow read uses the cached envelope's profile,
-  // else the SUPPORTED composition (the safer-not-less-supported default the
-  // server DTO also uses). The retired `: 1` standard fallback is gone.
   const learner = useData(() => api.getLearner(learnerId), [learnerId], undefined as never);
   const resolution = useLearnerPresentationResolution(learnerId, learner);
   const profile: LearnerSupportProfile = resolution.profile ?? "supported";
@@ -101,10 +81,6 @@ function HomeworkSessionBody({ tablet }: { tablet?: boolean }) {
   };
   const safeLearnerHome = () => navigate("home");
 
-  // Every honest outcome of this destination renders under ONE root carrying
-  // the assignment id as its record (handoff §04.2): ready / processing /
-  // ingest-failed / not-found each expose a distinct id, so a device run can
-  // classify a failure (fixture vs application) from the hierarchy alone.
   const wrap = (child: React.ReactNode) => (
     <View testID="homework-session-root" accessibilityValue={{ text: assignmentId }}>
       {child}
@@ -112,7 +88,6 @@ function HomeworkSessionBody({ tablet }: { tablet?: boolean }) {
   );
 
   if (!assignmentId) {
-    // The intent carried no assignment id · never substitute a record.
     return wrap(
       <View testID="homework-session-notfound">
         <RecoveryCard
@@ -133,8 +108,6 @@ function HomeworkSessionBody({ tablet }: { tablet?: boolean }) {
       {(list) => {
         const assignment = list.find((a) => a.id === assignmentId);
         if (!assignment) {
-          // Not this learner's assignment (or deleted): honest not-found -
-          // NEVER substituted with the first assignment.
           return (
             <View testID="homework-session-notfound">
               <RecoveryCard
@@ -150,8 +123,6 @@ function HomeworkSessionBody({ tablet }: { tablet?: boolean }) {
           );
         }
         if (assignment.status === "PROCESSING") {
-          // Ingestion still running · a polite status, not an alert, and a
-          // seed-shaped signature the flows classify as FIXTURE (§03/§04.2).
           return (
             <View testID="homework-session-processing">
               <RecoveryCard
@@ -167,8 +138,6 @@ function HomeworkSessionBody({ tablet }: { tablet?: boolean }) {
           );
         }
         if (assignment.status === "FAILED") {
-          // The upload never processed · an APPLICATION/pipeline state, named
-          // distinctly from not-found and processing (§04.2).
           return (
             <View testID="homework-session-ingest-failed">
               <RecoveryCard
@@ -192,44 +161,51 @@ function HomeworkSessionBody({ tablet }: { tablet?: boolean }) {
             profile={profile}
             hitTarget={a11y.hitTarget}
             onExit={backToHomework}
-            onTutorHandoff={(tutorId) => {
-              // W3 §5.17 "Keep practicing with {tutor}": enter the tutor stage
-              // with a homework-mode RouteIntent · TutorStage runs the
-              // canonical Adaptive Lesson Shell (ADR 0004) and prepares its
-              // OWN durable session from intent.mode, so nothing is opened
-              // here (the retired pre-open would only leak a session).
+            onTutorHandoff={async (tutorId) => {
+              // MHW-02: create & confirm a real homework intake before entering TutorStage
+              // so stage prepare receives a valid intakeId instead of failing with 400.
+              const intake = await lessonShellHomeworkIntake({
+                learnerId,
+                subject: assignment.detectedSubject || assignment.subject,
+              });
+              const intakeId = intake.status === "success" ? intake.data?.intakeId : undefined;
+              if (!intakeId) return false;
+              const confirmed = await confirmHomeworkIntake(intakeId);
+              if (confirmed.status !== "success" || confirmed.data?.status !== "confirmed") {
+                return false;
+              }
+              const params = new URLSearchParams({
+                mode: "homework",
+                assignmentId: assignment.id,
+                intakeId,
+              });
               navigate("stage", {
                 intent: navIntent({
-                  canonicalPath: `/learner/stage/${tutorId}?mode=homework`,
+                  canonicalPath: `/learner/stage/${encodeURIComponent(tutorId)}?${params.toString()}`,
                   role: "learner",
                   screen: "stage",
-                  params: { tutorId },
-                  query: { mode: "homework" },
+                  params: { tutorId, assignmentId: assignment.id, intakeId },
+                  query: { mode: "homework", assignmentId: assignment.id, intakeId },
                   mode: "homework",
                   parentDestination: "homework",
                 }),
                 stageTutor: tutorId,
               });
+              return true;
             }}
           />
         );
       }}
-    </DataState>
+    </DataState>,
   );
 }
 
-/** Subject tutor from the session's real tutorSku via the canonical registry
- *  (same resolution as web's HomeworkSessionClient tutorFromSku). */
 function tutorFromSku(tutorSku: string | undefined): TutorShellDefinition | null {
   if (!tutorSku || !isTutorSku(tutorSku)) return null;
   return TUTOR_SHELLS[getTutorKeyForTutorSku(tutorSku)] ?? null;
 }
 
-// The adapted-problem payload is loosely shaped (OCR output); these mirror the
-// web workspace's field preferences exactly (HomeworkWorkspace.tsx).
 function problemText(p: HomeworkProblem): string {
-  // tutor-svc falls back to RAW OCR problems (plain strings) when adaptation
-  // fails · a string row is a real problem, not an empty one.
   if (typeof p === "string") return p;
   return String(p.adapted ?? p.problem_text ?? p.original ?? p.text ?? "");
 }
@@ -249,11 +225,12 @@ function WorkspaceBody({
   profile: LearnerSupportProfile;
   hitTarget: number;
   onExit: () => void;
-  onTutorHandoff: (tutorId: string) => void;
+  onTutorHandoff: (tutorId: string) => Promise<boolean>;
 }) {
   const t = useTranslations("mobile.pages.homeworkSession");
   const tr = useTranslations("mobile.recovery");
   const tw = useTranslations("homeworkHelper.workspace");
+  const { msg } = useHomeworkMsg("homeworkHelper.workspace");
   const tl = useTranslations("homeworkHelper.chatPanel");
   const tx = useTranslations("homeworkHelper.exitScreen");
   const tsum = useTranslations("homeworkHelper.summaryScreen");
@@ -267,26 +244,35 @@ function WorkspaceBody({
   const presym = profile === "pre_symbolic";
   const nonverbal = profile === "non_verbal";
 
-  const problems = React.useMemo(
-    () => (session?.adaptedProblems ?? []).filter((p) => problemText(p).trim().length > 0),
-    [session],
-  );
+  const problems = React.useMemo(() => {
+    const rawList = session?.adaptedProblems?.length
+      ? session.adaptedProblems
+      : session?.extractedProblems ?? [];
+    return rawList.filter((p) => problemText(p).trim().length > 0);
+  }, [session]);
   const total = problems.length;
   const tutor = tutorFromSku(session?.tutorSku);
   const tutorName = tutor?.name ?? null;
 
-  // The SAME per-item store web's workspace uses (shared reducer mirror +
-  // real item events to the progress API, server echo adopted).
-  const store = useHomeworkItemProgress(learnerId, assignment.id, total);
+  // Shared per-item + runtimeState store (shared reducer mirror + server state sync).
+  const store = useHomeworkItemProgress(learnerId, assignment.id, total, {
+    sessionId: session?.sessionId,
+    assignmentVersion: session?.assignmentVersion ?? 1,
+    initialRuntimeState: session?.runtimeState,
+  });
 
   const [index, setIndex] = React.useState(0);
   const [ready, setReady] = React.useState(false);
   const [subview, setSubview] = React.useState<null | "break" | "exit">(null);
   const [scratchOpen, setScratchOpen] = React.useState(false);
+  const [savingExit, setSavingExit] = React.useState(false);
 
-  // Answer DRAFTS · a selection/typed text is never graded, only reviewed.
+  // Answer DRAFTS & 3-Phase Teaching Studio state — never client-graded.
   const [picks, setPicks] = React.useState<Record<number, number>>({});
   const [typed, setTyped] = React.useState<Record<number, string>>({});
+  const [workNotes, setWorkNotes] = React.useState<Record<number, string>>({});
+  const [studioPhases, setStudioPhases] = React.useState<Record<number, HomeworkStudioPhase>>({});
+  const [showOriginalByIndex, setShowOriginalByIndex] = React.useState<Record<number, boolean>>({});
   const [needAnswerNudge, setNeedAnswerNudge] = React.useState(false);
 
   // Help ladder (shared machine; per-item max step persists via the store).
@@ -300,6 +286,8 @@ function WorkspaceBody({
   const [thinking, setThinking] = React.useState(false);
   const [chatError, setChatError] = React.useState(false);
   const [checkSentFor, setCheckSentFor] = React.useState<number | null>(null);
+  const [handoffError, setHandoffError] = React.useState(false);
+  const [handingOff, setHandingOff] = React.useState(false);
 
   // Completion · real counts only, claimed only on the server's 200.
   const [finishing, setFinishing] = React.useState(false);
@@ -310,12 +298,16 @@ function WorkspaceBody({
     counts: { done: number; tried: number; gotHelp: number; savedForLater: number };
   } | null>(null);
 
-  // A live chat exchange is work in progress: arm the shared unsaved guard so
-  // hardware Back asks before leaving (server keeps the transcript, but the
-  // on-screen thread is not restored · same as the web client).
+  const pendingDraftPatchRef = React.useRef<{
+    currentProblemNumber: number | string;
+    studioPhase: HomeworkStudioPhase;
+    drafts: Record<string, HomeworkQuestionDraft>;
+    studioPhases: Record<string, HomeworkStudioPhase>;
+  } | null>(null);
+  const draftTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+
   useUnsavedChanges("homework-session", messages.length > 0 && !finished, t("leaveGuard"));
 
-  // AIVO Focus (Phase 14): protect the homework session per policy.
   const focus = useProtectedSession({
     sessionType: "homework",
     learnerId,
@@ -326,11 +318,47 @@ function WorkspaceBody({
     if (finished) void focus.complete();
   }, [finished, focus]);
   const exitSession = React.useCallback(() => {
-    // Release focus BEFORE navigating so the guard lets the exit through.
     void focus.exit().finally(onExit);
   }, [focus, onExit]);
 
-  React.useEffect(() => () => stopSpeaking(), []);
+  React.useEffect(() => () => {
+    if (draftTimerRef.current) clearTimeout(draftTimerRef.current);
+    stopSpeaking();
+  }, []);
+
+  const hydrateFromSession = React.useCallback((data: HomeworkSessionStart) => {
+    if (Array.isArray(data.messages) && data.messages.length > 0) {
+      setMessages(data.messages);
+    }
+    const rawList = data.adaptedProblems?.length ? data.adaptedProblems : data.extractedProblems ?? [];
+    const validList = rawList.filter((p) => problemText(p).trim().length > 0);
+    const runtime = data.runtimeState;
+    if (!runtime) return;
+
+    const nextPicks: Record<number, number> = {};
+    const nextTyped: Record<number, string> = {};
+    const nextNotes: Record<number, string> = {};
+    const nextPhases: Record<number, HomeworkStudioPhase> = {};
+
+    validList.forEach((p, idx) => {
+      const qKey = String(homeworkProblemNumber(p, idx + 1));
+      const draft = runtime.drafts?.[qKey] ?? runtime.drafts?.[String(idx + 1)];
+      if (draft) {
+        const choiceIdx = draft.selectedChoiceIndex ?? draft.selectedIndex;
+        if (typeof choiceIdx === "number" && choiceIdx >= 0) nextPicks[idx] = choiceIdx;
+        if (typeof draft.answerText === "string" && draft.answerText.length > 0) nextTyped[idx] = draft.answerText;
+        if (typeof draft.workNotes === "string" && draft.workNotes.length > 0) nextNotes[idx] = draft.workNotes;
+        if (draft.studioPhase) nextPhases[idx] = draft.studioPhase;
+      }
+      const savedPhase = runtime.studioPhases?.[qKey] ?? runtime.studioPhases?.[String(idx + 1)];
+      if (savedPhase) nextPhases[idx] = savedPhase;
+    });
+
+    if (Object.keys(nextPicks).length > 0) setPicks(nextPicks);
+    if (Object.keys(nextTyped).length > 0) setTyped(nextTyped);
+    if (Object.keys(nextNotes).length > 0) setWorkNotes(nextNotes);
+    if (Object.keys(nextPhases).length > 0) setStudioPhases(nextPhases);
+  }, []);
 
   const start = React.useCallback(async () => {
     setStarting(true);
@@ -339,12 +367,9 @@ function WorkspaceBody({
     setStarting(false);
     if (r.status === "success" && r.data) {
       setSession(r.data);
+      hydrateFromSession(r.data);
       return;
     }
-    // Preserve the typed failure: a 403 renders forbidden recovery, a 404
-    // not-found, a 5xx server-error with the correlation ref · never one
-    // generic dead end that erases the API envelope. RBAC holds: no other
-    // assignment is ever substituted.
     const status = statusFromResultEnvelope(r);
     const kind = recoveryFor({
       status: status ?? undefined,
@@ -352,12 +377,10 @@ function WorkspaceBody({
       conflictKind: "conflict",
     });
     setStartError({ kind, message: r.error?.message ?? null, ref: r.error?.ref ?? null });
-  }, [learnerId, assignment.id]);
+  }, [learnerId, assignment.id, hydrateFromSession]);
 
   React.useEffect(() => { void start(); }, [start]);
 
-  // §5.16 resume: land on the item the progress rows say was in flight, then
-  // fire a real "opened" for every item the learner actually lands on.
   React.useEffect(() => {
     if (store.hydrated && total > 0 && !ready) {
       setIndex(store.resumeIndex());
@@ -373,17 +396,126 @@ function WorkspaceBody({
   }, [ready, index, total, store]);
 
   const problem = problems[index];
-  const text = problem ? problemText(problem) : "";
+  const fidelity = React.useMemo(
+    () => extractOriginalVsAdaptedProblem(problem, session?.extractedProblems?.[index]),
+    [problem, session?.extractedProblems, index],
+  );
+  const showingOriginal = Boolean(showOriginalByIndex[index] && fidelity.hasDistinctOriginal && fidelity.originalText);
+  const text = showingOriginal && fidelity.originalText ? fidelity.originalText : fidelity.displayAdapted || (problem ? problemText(problem) : "");
   const rawChoices = problem ? problemChoices(problem) : [];
-  // §10: Non-Verbal renders only the first two choices.
-  const choices = nonverbal ? rawChoices.slice(0, 2) : rawChoices;
-  // Presym: giant picture-choice buttons for ≤2-choice problems (W3 §10).
-  const presymPictureMode = presym && rawChoices.length > 0 && rawChoices.length <= 2;
+  // MHW-05: preserve ALL answer choices across non_verbal & pre_symbolic profiles.
+  const choices = rawChoices;
+  const presymPictureMode = presym && rawChoices.length > 0;
   const ladder = React.useMemo(
     () => ladderForProblem(!!problem?.scaffolding?.trim()),
     [problem],
   );
   const questionNumber = index + 1;
+  const problemNumberKey = problem ? String(homeworkProblemNumber(problem, questionNumber)) : String(questionNumber);
+  const studioDomain = React.useMemo(
+    () =>
+      resolveHomeworkStudioDomain({
+        subject: session?.subject || assignment.subject,
+        detectedSubject: assignment.detectedSubject,
+        tutorSlug: tutor?.slug ?? null,
+        problemText: text,
+      }),
+    [session?.subject, assignment.subject, assignment.detectedSubject, tutor?.slug, text],
+  );
+  const activePhase: HomeworkStudioPhase = studioPhases[index] ?? "model";
+
+  const buildPatchSnapshot = React.useCallback(
+    (overrides?: {
+      targetIndex?: number;
+      nextPicks?: Record<number, number>;
+      nextTyped?: Record<number, string>;
+      nextNotes?: Record<number, string>;
+      nextPhases?: Record<number, HomeworkStudioPhase>;
+    }) => {
+      const idx = overrides?.targetIndex ?? index;
+      const pMap = overrides?.nextPicks ?? picks;
+      const tMap = overrides?.nextTyped ?? typed;
+      const nMap = overrides?.nextNotes ?? workNotes;
+      const phMap = overrides?.nextPhases ?? studioPhases;
+      const item = problems[idx];
+      const qNum = item ? homeworkProblemNumber(item, idx + 1) : idx + 1;
+      const qKey = String(qNum);
+      const itemChoices = item ? problemChoices(item) : [];
+      const selectedIdx = pMap[idx];
+      const phaseForIdx: HomeworkStudioPhase = phMap[idx] ?? "model";
+      const answerStr =
+        typeof selectedIdx === "number" && itemChoices[selectedIdx] != null
+          ? itemChoices[selectedIdx]
+          : (tMap[idx] ?? "");
+      return {
+        currentProblemNumber: qNum,
+        studioPhase: phaseForIdx,
+        drafts: {
+          [qKey]: {
+            answerText: answerStr,
+            ...(typeof selectedIdx === "number"
+              ? { selectedChoiceIndex: selectedIdx, selectedIndex: selectedIdx }
+              : {}),
+            ...(nMap[idx] ? { workNotes: nMap[idx] } : {}),
+            studioPhase: phaseForIdx,
+            updatedAt: new Date().toISOString(),
+          },
+        },
+        studioPhases: {
+          [qKey]: phaseForIdx,
+        },
+      };
+    },
+    [index, picks, typed, workNotes, studioPhases, problems],
+  );
+
+  const scheduleDraftSave = React.useCallback(
+    (patch: ReturnType<typeof buildPatchSnapshot>, immediate = false) => {
+      pendingDraftPatchRef.current = patch;
+      if (draftTimerRef.current) {
+        clearTimeout(draftTimerRef.current);
+        draftTimerRef.current = null;
+      }
+      if (immediate) {
+        pendingDraftPatchRef.current = null;
+        void store.syncSessionState(patch);
+        return;
+      }
+      draftTimerRef.current = setTimeout(() => {
+        draftTimerRef.current = null;
+        const latest = pendingDraftPatchRef.current;
+        pendingDraftPatchRef.current = null;
+        if (latest) void store.syncSessionState(latest);
+      }, 300);
+    },
+    [store],
+  );
+
+  const flushAndOpenExit = React.useCallback(async () => {
+    if (savingExit) return;
+    setSavingExit(true);
+    try {
+      if (draftTimerRef.current) {
+        clearTimeout(draftTimerRef.current);
+        draftTimerRef.current = null;
+      }
+      const pendingPatch = pendingDraftPatchRef.current;
+      pendingDraftPatchRef.current = null;
+      if (pendingPatch) {
+        await store.syncSessionState(pendingPatch);
+      }
+      await store.flush();
+    } finally {
+      setSavingExit(false);
+      setSubview("exit");
+    }
+  }, [savingExit, store]);
+
+  const setPhaseForCurrent = (nextPhase: HomeworkStudioPhase) => {
+    const nextPhases = { ...studioPhases, [index]: nextPhase };
+    setStudioPhases(nextPhases);
+    scheduleDraftSave(buildPatchSnapshot({ nextPhases }), true);
+  };
 
   const goTo = (next: number) => {
     if (next < 0 || next >= total || next === index) return;
@@ -396,7 +528,9 @@ function WorkspaceBody({
     const pick = picks[index];
     if (typeof pick === "number" && choices[pick] != null) return choices[pick];
     const typedText = (typed[index] ?? "").trim();
-    return typedText || null;
+    if (typedText) return typedText;
+    const notesText = (workNotes[index] ?? "").trim();
+    return notesText || null;
   };
 
   const sendChatTurn = async (visibleText: string, opts: { isCheck: boolean }) => {
@@ -425,8 +559,6 @@ function WorkspaceBody({
       if (opts.isCheck) setCheckSentFor(requestIndex);
       else store.send(requestIndex, "help_opened", store.hintStepOf(requestIndex) || undefined);
     } else {
-      // Honest failure: put the message back in the composer, nothing is lost
-      // and nothing pretends to have been answered.
       setMessages((m) => m.slice(0, -1));
       setComposer(visibleText);
       setChatError(true);
@@ -434,11 +566,6 @@ function WorkspaceBody({
     }
   };
 
-  /**
-   * "Check my thinking" · NEVER a client-side verdict. The draft answer goes
-   * into the real chat as a structured message; the tutor's real reply is
-   * the feedback.
-   */
   const checkMyThinking = () => {
     const answer = draftAnswer();
     if (!answer) {
@@ -467,13 +594,22 @@ function WorkspaceBody({
     if (finishing || !session || finished) return;
     setFinishError(false);
     setFinishing(true);
+    if (draftTimerRef.current) {
+      clearTimeout(draftTimerRef.current);
+      draftTimerRef.current = null;
+    }
+    const pendingPatch = pendingDraftPatchRef.current;
+    pendingDraftPatchRef.current = null;
+    if (pendingPatch) {
+      await store.syncSessionState(pendingPatch);
+    }
+    await store.flush();
     const summary = store.summary();
     const r = await api.completeHomeworkSession(session.sessionId, {
       problemsAttempted: summary.tried,
       problemsCompleted: summary.done,
     });
     setFinishing(false);
-    // COMPLETED is claimed only on the server's 200 · never locally.
     if (r.status === "success") {
       setFinished({
         xpEarned: r.data?.xpEarned,
@@ -491,6 +627,7 @@ function WorkspaceBody({
   };
 
   const minH = Math.max(48, hitTarget);
+  const choiceMinH = nonverbal ? Math.max(68, hitTarget) : Math.max(54, hitTarget);
   const wide = !!tablet;
 
   /* ----------------------------- start states ----------------------------- */
@@ -527,8 +664,6 @@ function WorkspaceBody({
   if (!session) return null;
 
   if (total === 0) {
-    // The session started but carries no readable problems · honest empty
-    // state (same truth rule as web's HomeworkSessionClient EmptyState).
     return (
       <View testID="homework-session-empty">
         <RecoveryCard
@@ -587,12 +722,28 @@ function WorkspaceBody({
             <Text style={s.primaryText}>{tsum("more")}</Text>
           </LinearGradient>
         </Pressable>
+        {handoffError ? (
+          <Text style={s.error} accessibilityLiveRegion="polite" testID="homework-handoff-error">
+            {msg("handoffFailed", "Guided practice is unavailable right now. Please try again in a moment.")}
+          </Text>
+        ) : null}
         {tutor ? (
           <Pressable
-            onPress={() => onTutorHandoff(tutor.slug)}
+            onPress={() => {
+              if (handingOff) return;
+              setHandoffError(false);
+              setHandingOff(true);
+              void onTutorHandoff(tutor.slug)
+                .then((ok) => {
+                  if (!ok) setHandoffError(true);
+                })
+                .catch(() => setHandoffError(true))
+                .finally(() => setHandingOff(false));
+            }}
+            disabled={handingOff}
             accessibilityRole="button"
             testID="homework-keep-practicing"
-            style={[s.softBtn, { minHeight: minH, marginTop: 10, borderColor: C.primaryBorderLight, backgroundColor: C.sessionResumedBg }]}
+            style={[s.softBtn, { minHeight: minH, marginTop: 10, borderColor: C.primaryBorderLight, backgroundColor: C.sessionResumedBg }, handingOff && s.dim]}
           >
             <Text style={[s.softBtnText, { color: C.sessionCompleteFg }]}>{tw("ask", { name: tutor.name })}</Text>
           </Pressable>
@@ -604,7 +755,8 @@ function WorkspaceBody({
   /* ---------------------------- §5.15 save & exit -------------------------- */
   if (subview === "exit") {
     const summary = store.summary();
-    const saved = store.persisted !== false;
+    // MHW-03: claim saved ONLY when server persistence really succeeded.
+    const saved = store.persisted === true;
     return (
       <View style={[s.exitCard, s.card]} testID="homework-exit">
         <Icon name="notes" size={28} color={C.teal} />
@@ -638,12 +790,19 @@ function WorkspaceBody({
       {subview === "break" ? (
         <HomeworkBreakOverlayNative
           onResume={() => setSubview(null)}
-          onStop={() => setSubview("exit")}
+          onStop={() => void flushAndOpenExit()}
           hitTarget={hitTarget}
         />
       ) : null}
       {scratchOpen ? (
-        <HomeworkScratchpadSheet assignmentId={assignment.id} onClose={() => setScratchOpen(false)} hitTarget={hitTarget} />
+        <HomeworkScratchpadSheet
+          learnerId={learnerId}
+          assignmentId={assignment.id}
+          assignmentVersion={session.assignmentVersion ?? 1}
+          questionNumber={Number(problemNumberKey) || questionNumber}
+          onClose={() => setScratchOpen(false)}
+          hitTarget={hitTarget}
+        />
       ) : null}
       {chatOpen && !presym ? (
         <HomeworkChatSheet
@@ -656,6 +815,7 @@ function WorkspaceBody({
           composer={composer}
           onComposerChange={setComposer}
           onSend={() => {
+            if (thinking) return;
             const value = composer.trim();
             if (!value) return;
             setComposer("");
@@ -666,9 +826,17 @@ function WorkspaceBody({
         />
       ) : null}
 
-      <Pressable onPress={() => setSubview("exit")} accessibilityRole="button" testID="homework-session-save-exit" style={[s.back, s.card, { minHeight: 44 }]}>
-        <Text style={s.backText}>←  {t("saveExit")}</Text>
-      </Pressable>
+      <ScanTarget asChild label={t("saveExit")} onActivate={() => void flushAndOpenExit()}>
+        <Pressable
+          onPress={() => void flushAndOpenExit()}
+          disabled={savingExit}
+          accessibilityRole="button"
+          testID="homework-session-save-exit"
+          style={[s.back, s.card, { minHeight: 44 }, savingExit && s.dim]}
+        >
+          <Text style={s.backText}>←  {t("saveExit")}</Text>
+        </Pressable>
+      </ScanTarget>
 
       <Text style={s.title} accessibilityRole="header">
         {t("title", { subject: assignment.detectedSubject || assignment.subject })}
@@ -693,30 +861,31 @@ function WorkspaceBody({
             const chip = HOMEWORK_STATE_CHIP[state];
             const current = i === index;
             return (
-              <Pressable
-                key={i}
-                onPress={() => goTo(i)}
-                accessibilityRole="button"
-                accessibilityLabel={tw("goToItem", { n: i + 1 })}
-                accessibilityState={{ selected: current }}
-                testID={`homework-item-chip-${i}`}
-                style={[
-                  s.itemChip,
-                  { minHeight: 44 },
-                  current
-                    ? { borderWidth: 1.5, borderColor: C.primary, backgroundColor: C.primaryWashDeep }
-                    : { borderWidth: 1, borderColor: C.warmCardBorder, backgroundColor: "#FFFFFF" },
-                ]}
-              >
-                <Text style={[s.itemChipLabel, { color: current ? C.sessionCompleteFg : C.warmInk }]}>
-                  {tw("itemLabel", { n: i + 1 })}
-                </Text>
-                <View style={[s.itemStatePill, !current && { backgroundColor: chip.bg }]}>
-                  <Text style={[s.itemStateText, { color: current ? C.sessionCompleteFg : chip.fg }]}>
-                    {current ? tw("state.now") : tw(`state.${state}`)}
+              <ScanTarget key={i} asChild label={tw("goToItem", { n: i + 1 })} onActivate={() => goTo(i)}>
+                <Pressable
+                  onPress={() => goTo(i)}
+                  accessibilityRole="button"
+                  accessibilityLabel={tw("goToItem", { n: i + 1 })}
+                  accessibilityState={{ selected: current }}
+                  testID={`homework-item-chip-${i}`}
+                  style={[
+                    s.itemChip,
+                    { minHeight: 44 },
+                    current
+                      ? { borderWidth: 1.5, borderColor: C.primary, backgroundColor: C.primaryWashDeep }
+                      : { borderWidth: 1, borderColor: C.warmCardBorder, backgroundColor: "#FFFFFF" },
+                  ]}
+                >
+                  <Text style={[s.itemChipLabel, { color: current ? C.sessionCompleteFg : C.warmInk }]}>
+                    {tw("itemLabel", { n: i + 1 })}
                   </Text>
-                </View>
-              </Pressable>
+                  <View style={[s.itemStatePill, !current && { backgroundColor: chip.bg }]}>
+                    <Text style={[s.itemStateText, { color: current ? C.sessionCompleteFg : chip.fg }]}>
+                      {current ? tw("state.now") : tw(`state.${state}`)}
+                    </Text>
+                  </View>
+                </Pressable>
+              </ScanTarget>
             );
           })}
         </View>
@@ -756,31 +925,185 @@ function WorkspaceBody({
         <Text style={[s.problemText, presym && { fontSize: 22, lineHeight: 28 }]} testID="homework-problem-text">
           {text}
         </Text>
+        {fidelity.hasDistinctOriginal ? (
+          <Pressable
+            onPress={() =>
+              setShowOriginalByIndex((prev) => ({
+                ...prev,
+                [index]: !prev[index],
+              }))
+            }
+            accessibilityRole="button"
+            testID="homework-toggle-original"
+            style={[s.wordingToggleBtn, { minHeight: 40 }]}
+          >
+            <Text style={s.wordingToggleText}>
+              {showingOriginal
+                ? msg("showAdaptedWording", "Show easy-reading version")
+                : msg("showOriginalWording", "Show exact worksheet wording")}
+            </Text>
+          </Pressable>
+        ) : null}
+        {fidelity.visualSupports.length > 0 ? (
+          <View style={s.visualSupportsBox} testID="homework-visual-supports">
+            {fidelity.visualSupports.map((support, vi) => (
+              <Text key={vi} style={s.visualSupportText}>{support}</Text>
+            ))}
+          </View>
+        ) : null}
         {presym && problem?.parent_guide ? <Text style={s.parentGuide}>{problem.parent_guide}</Text> : null}
-        <Text style={s.adaptedNote}>{tw("adaptedNote")}</Text>
+        <Text style={s.adaptedNote}>
+          {showingOriginal
+            ? msg("verbatimWorksheetNote", "Exact words from your worksheet")
+            : tw("adaptedNote")}
+        </Text>
       </View>
+
+      {/* MHW-08: 3-Phase Tutor-Led Homework Studio (Teach · Guided · Attempt). */}
+      {!presym ? (
+        <View style={[s.studioCard, s.card]} testID="homework-teaching-studio">
+          <Text style={s.studioHeader}>{studioDomain.studioTitle}</Text>
+          <View style={s.studioPhaseRow} accessibilityRole="tablist">
+            {HOMEWORK_STUDIO_PHASES.map((phaseSpec) => {
+              const selected = activePhase === phaseSpec.id;
+              return (
+                <ScanTarget
+                  key={phaseSpec.id}
+                  asChild
+                  label={phaseSpec.label}
+                  onActivate={() => setPhaseForCurrent(phaseSpec.id)}
+                >
+                  <Pressable
+                    onPress={() => setPhaseForCurrent(phaseSpec.id)}
+                    accessibilityRole="tab"
+                    accessibilityState={{ selected }}
+                    testID={`homework-studio-phase-${phaseSpec.id}`}
+                    style={[
+                      s.studioPhaseTab,
+                      { minHeight: 44 },
+                      selected ? s.studioPhaseTabActive : s.studioPhaseTabIdle,
+                    ]}
+                  >
+                    <Text style={[s.studioPhaseText, selected && s.studioPhaseTextActive]}>
+                      {phaseSpec.label}
+                    </Text>
+                  </Pressable>
+                </ScanTarget>
+              );
+            })}
+          </View>
+
+          {activePhase === "model" ? (
+            <View style={s.studioSection} testID="homework-parallel-model">
+              <Text style={s.studioBadge}>{studioDomain.parallelModel.badge}</Text>
+              <Text style={s.studioModelPrompt}>{studioDomain.parallelModel.parallelPrompt}</Text>
+              {studioDomain.parallelModel.steps.map((stepText, si) => (
+                <Text key={si} style={s.studioStepItem}>{`• ${stepText}`}</Text>
+              ))}
+              <Text style={s.studioIntegrity}>{studioDomain.parallelModel.integrityNote}</Text>
+              <View style={s.studioOrganizer}>
+                <Text style={s.studioOrganizerTitle}>{studioDomain.representationTitle}</Text>
+                <Text style={s.studioStepItem}>{studioDomain.representationPrompt}</Text>
+                {studioDomain.representationSteps.map((repStep, ri) => (
+                  <Text key={ri} style={s.studioStepItem}>{`${ri + 1}. ${repStep}`}</Text>
+                ))}
+              </View>
+              <Pressable
+                onPress={() => setPhaseForCurrent("guided")}
+                accessibilityRole="button"
+                testID="homework-studio-next-guided"
+                style={[s.softBtn, { minHeight: 44, marginTop: 8 }]}
+              >
+                <Text style={[s.softBtnText, { color: C.primaryDeep }]}>
+                  {msg("studioGoGuided", "Next: Try together →")}
+                </Text>
+              </Pressable>
+            </View>
+          ) : null}
+
+          {activePhase === "guided" ? (
+            <View style={s.studioSection} testID="homework-studio-guided">
+              {studioDomain.guidedPrompts.map((gp, gi) => (
+                <Text key={gi} style={s.studioStepItem}>{`• ${gp}`}</Text>
+              ))}
+              <View style={s.coachRow}>
+                {studioDomain.coachPrompts.map((cp, ci) => (
+                  <Pressable
+                    key={ci}
+                    onPress={() => {
+                      if (thinking) return;
+                      setChatOpen(true);
+                      void sendChatTurn(cp.message, { isCheck: false });
+                    }}
+                    disabled={thinking}
+                    accessibilityRole="button"
+                    testID={`homework-coach-prompt-${ci}`}
+                    style={[s.coachBtn, { minHeight: 44 }, thinking && s.dim]}
+                  >
+                    <Text style={s.coachBtnText}>{cp.label}</Text>
+                  </Pressable>
+                ))}
+              </View>
+              <Pressable
+                onPress={() => setPhaseForCurrent("attempt")}
+                accessibilityRole="button"
+                testID="homework-studio-next-attempt"
+                style={[s.softBtn, { minHeight: 44, marginTop: 8 }]}
+              >
+                <Text style={[s.softBtnText, { color: C.primaryDeep }]}>
+                  {msg("studioGoAttempt", "Next: My attempt →")}
+                </Text>
+              </Pressable>
+            </View>
+          ) : null}
+
+          {activePhase === "attempt" ? (
+            <View style={s.studioSection} testID="homework-studio-attempt">
+              <Text style={s.typedLabel}>{studioDomain.workNotesLabel}</Text>
+              <TextInput
+                value={workNotes[index] ?? ""}
+                onChangeText={(val) => {
+                  const nextNotes = { ...workNotes, [index]: val };
+                  setWorkNotes(nextNotes);
+                  setNeedAnswerNudge(false);
+                  scheduleDraftSave(buildPatchSnapshot({ nextNotes }), false);
+                }}
+                placeholder={studioDomain.workNotesPlaceholder}
+                placeholderTextColor={C.warmInkFaint}
+                accessibilityLabel={studioDomain.workNotesLabel}
+                multiline
+                style={[s.typedInput, { minHeight: 72 }]}
+                testID="homework-work-notes"
+              />
+            </View>
+          ) : null}
+        </View>
+      ) : null}
 
       {/* Answers · a selection is a DRAFT, never graded here. */}
       {presymPictureMode ? (
         <View accessibilityLabel={tp("answerLabel")} style={s.presymGrid}>
           {rawChoices.map((choice, ci) => {
             const selected = picks[index] === ci;
+            const selectPresym = () => {
+              const nextPicks = { ...picks, [index]: ci };
+              setPicks(nextPicks);
+              speak(choice);
+              store.send(index, "checked");
+              scheduleDraftSave(buildPatchSnapshot({ nextPicks }), true);
+            };
             return (
-              <Pressable
-                key={ci}
-                onPress={() => {
-                  setPicks((p) => ({ ...p, [index]: ci }));
-                  // Presym picks speak the choice and count as a real try.
-                  speak(choice);
-                  store.send(index, "checked");
-                }}
-                accessibilityRole="button"
-                accessibilityState={{ selected }}
-                testID={`homework-presym-choice-${ci}`}
-                style={[s.presymChoice, { borderColor: selected ? C.primary : C.warmControlBorder }]}
-              >
-                <Text style={s.presymChoiceText}>{choice}</Text>
-              </Pressable>
+              <ScanTarget key={ci} asChild label={choice} onActivate={selectPresym}>
+                <Pressable
+                  onPress={selectPresym}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected }}
+                  testID={`homework-presym-choice-${ci}`}
+                  style={[s.presymChoice, { borderColor: selected ? C.primary : C.warmControlBorder }]}
+                >
+                  <Text style={s.presymChoiceText}>{choice}</Text>
+                </Pressable>
+              </ScanTarget>
             );
           })}
         </View>
@@ -788,25 +1111,31 @@ function WorkspaceBody({
         <View accessibilityLabel={tw("answerLabel")} style={{ gap: 10, marginTop: 14 }} testID="homework-choices">
           {choices.map((choice, ci) => {
             const selected = picks[index] === ci;
+            const selectChoice = () => {
+              const nextPicks = { ...picks, [index]: ci };
+              setPicks(nextPicks);
+              setNeedAnswerNudge(false);
+              if (nonverbal) speak(choice);
+              scheduleDraftSave(buildPatchSnapshot({ nextPicks }), true);
+            };
             return (
-              <Pressable
-                key={ci}
-                onPress={() => {
-                  setPicks((p) => ({ ...p, [index]: ci }));
-                  setNeedAnswerNudge(false);
-                }}
-                accessibilityRole="button"
-                accessibilityState={{ selected }}
-                style={[
-                  s.choiceBtn,
-                  { minHeight: Math.max(54, hitTarget) },
-                  selected
-                    ? { borderWidth: 2, borderColor: C.primary, backgroundColor: C.primaryWashDeep }
-                    : { borderWidth: 1.5, borderColor: C.warmControlBorder, backgroundColor: "#FFFFFF" },
-                ]}
-              >
-                <Text style={[s.choiceText, { color: selected ? C.sessionCompleteFg : C.warmInk }]}>{choice}</Text>
-              </Pressable>
+              <ScanTarget key={ci} asChild label={choice} onActivate={selectChoice}>
+                <Pressable
+                  onPress={selectChoice}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected }}
+                  testID={`homework-choice-${ci}`}
+                  style={[
+                    s.choiceBtn,
+                    { minHeight: choiceMinH },
+                    selected
+                      ? { borderWidth: 2, borderColor: C.primary, backgroundColor: C.primaryWashDeep }
+                      : { borderWidth: 1.5, borderColor: C.warmControlBorder, backgroundColor: "#FFFFFF" },
+                  ]}
+                >
+                  <Text style={[s.choiceText, { color: selected ? C.sessionCompleteFg : C.warmInk }]}>{choice}</Text>
+                </Pressable>
+              </ScanTarget>
             );
           })}
         </View>
@@ -816,8 +1145,10 @@ function WorkspaceBody({
           <TextInput
             value={typed[index] ?? ""}
             onChangeText={(v) => {
-              setTyped((m) => ({ ...m, [index]: v }));
+              const nextTyped = { ...typed, [index]: v };
+              setTyped(nextTyped);
               setNeedAnswerNudge(false);
+              scheduleDraftSave(buildPatchSnapshot({ nextTyped }), false);
             }}
             placeholder={tw("typedAnswerPlaceholder")}
             placeholderTextColor={C.warmInkFaint}
@@ -830,14 +1161,16 @@ function WorkspaceBody({
 
       {/* Presym: hear it again via the real mobile speech seam. */}
       {presym ? (
-        <Pressable
-          onPress={() => speak(text)}
-          accessibilityRole="button"
-          testID="homework-presym-hear"
-          style={[s.hearAgain, { minHeight: Math.max(64, hitTarget) }]}
-        >
-          <Text style={s.hearAgainText}>{tp("hearAgain")}</Text>
-        </Pressable>
+        <ScanTarget asChild label={tp("hearAgain")} onActivate={() => speak(text)}>
+          <Pressable
+            onPress={() => speak(text)}
+            accessibilityRole="button"
+            testID="homework-presym-hear"
+            style={[s.hearAgain, { minHeight: Math.max(64, hitTarget) }]}
+          >
+            <Text style={s.hearAgainText}>{tp("hearAgain")}</Text>
+          </Pressable>
+        </ScanTarget>
       ) : null}
 
       {/* Honest check status · a nudge or a neutral confirmation, NEVER a verdict. */}
@@ -876,47 +1209,69 @@ function WorkspaceBody({
 
       {/* Per-item navigation + learner decisions (real events only). */}
       <View style={s.navRow}>
-        <Pressable
-          onPress={() => goTo(index - 1)}
-          disabled={index === 0}
-          accessibilityRole="button"
-          style={[s.softBtn, { minHeight: 44 }, index === 0 && s.dim]}
-        >
-          <Text style={s.softBtnText}>←  {tw("prev")}</Text>
-        </Pressable>
-        <Pressable
-          onPress={() => goTo(index + 1)}
-          disabled={index >= total - 1}
-          accessibilityRole="button"
-          style={[s.softBtn, { minHeight: 44 }, index >= total - 1 && s.dim]}
-        >
-          <Text style={s.softBtnText}>{tw("next")}  →</Text>
-        </Pressable>
+        <ScanTarget asChild label={tw("prev")} enabled={index > 0} onActivate={() => goTo(index - 1)}>
+          <Pressable
+            onPress={() => goTo(index - 1)}
+            disabled={index === 0}
+            accessibilityRole="button"
+            style={[s.softBtn, { minHeight: 44 }, index === 0 && s.dim]}
+          >
+            <Text style={s.softBtnText}>←  {tw("prev")}</Text>
+          </Pressable>
+        </ScanTarget>
+        <ScanTarget asChild label={tw("next")} enabled={index < total - 1} onActivate={() => goTo(index + 1)}>
+          <Pressable
+            onPress={() => goTo(index + 1)}
+            disabled={index >= total - 1}
+            accessibilityRole="button"
+            style={[s.softBtn, { minHeight: 44 }, index >= total - 1 && s.dim]}
+          >
+            <Text style={s.softBtnText}>{tw("next")}  →</Text>
+          </Pressable>
+        </ScanTarget>
       </View>
       {!presym ? (
         <View style={s.navRow}>
-          <Pressable
-            onPress={() => {
+          <ScanTarget
+            asChild
+            label={tw("saveForLater")}
+            onActivate={() => {
               store.send(index, "saved_for_later");
               if (index < total - 1) goTo(index + 1);
             }}
-            accessibilityRole="button"
-            testID="homework-save-later"
-            style={[s.laterBtn, { minHeight: 44 }]}
           >
-            <Text style={s.laterBtnText}>{tw("saveForLater")}</Text>
-          </Pressable>
-          <Pressable
-            onPress={() => {
+            <Pressable
+              onPress={() => {
+                store.send(index, "saved_for_later");
+                if (index < total - 1) goTo(index + 1);
+              }}
+              accessibilityRole="button"
+              testID="homework-save-later"
+              style={[s.laterBtn, { minHeight: 44 }]}
+            >
+              <Text style={s.laterBtnText}>{tw("saveForLater")}</Text>
+            </Pressable>
+          </ScanTarget>
+          <ScanTarget
+            asChild
+            label={tw("markDone")}
+            onActivate={() => {
               store.send(index, "marked_done");
               if (index < total - 1) goTo(index + 1);
             }}
-            accessibilityRole="button"
-            testID="homework-mark-done"
-            style={[s.doneBtn, { minHeight: 44 }]}
           >
-            <Text style={s.doneBtnText}>{tw("markDone")}</Text>
-          </Pressable>
+            <Pressable
+              onPress={() => {
+                store.send(index, "marked_done");
+                if (index < total - 1) goTo(index + 1);
+              }}
+              accessibilityRole="button"
+              testID="homework-mark-done"
+              style={[s.doneBtn, { minHeight: 44 }]}
+            >
+              <Text style={s.doneBtnText}>{tw("markDone")}</Text>
+            </Pressable>
+          </ScanTarget>
         </View>
       ) : null}
 
@@ -928,36 +1283,54 @@ function WorkspaceBody({
       <View style={s.actionBar}>
         {!presym ? (
           <>
-            <Pressable onPress={checkMyThinking} disabled={thinking} accessibilityRole="button" testID="homework-check" style={[s.primary, thinking && s.dim]}>
-              <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.primaryGrad, { minHeight: minH }]}>
-                <Text style={s.primaryText}>{tw("check")}</Text>
-              </LinearGradient>
-            </Pressable>
+            <ScanTarget asChild label={tw("check")} enabled={!thinking} onActivate={checkMyThinking}>
+              <Pressable onPress={checkMyThinking} disabled={thinking} accessibilityRole="button" testID="homework-check" style={[s.primary, thinking && s.dim]}>
+                <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.primaryGrad, { minHeight: minH }]}>
+                  <Text style={s.primaryText}>{tw("check")}</Text>
+                </LinearGradient>
+              </Pressable>
+            </ScanTarget>
             <View style={s.actionRow}>
-              <Pressable onPress={openLadder} accessibilityRole="button" testID="homework-help" style={[s.helpBtn, { minHeight: minH }]}>
-                <Text style={s.helpBtnText}>{tw("help")}</Text>
-              </Pressable>
-              <Pressable onPress={() => setChatOpen(true)} accessibilityRole="button" testID="homework-ask" style={[s.askBtn, { minHeight: minH }]}>
-                <Text style={s.askBtnText}>{tutorName ? tw("ask", { name: tutorName }) : tw("askGeneric")}</Text>
-              </Pressable>
+              <ScanTarget asChild label={tw("help")} onActivate={openLadder}>
+                <Pressable onPress={openLadder} accessibilityRole="button" testID="homework-help" style={[s.helpBtn, { minHeight: minH }]}>
+                  <Text style={s.helpBtnText}>{tw("help")}</Text>
+                </Pressable>
+              </ScanTarget>
+              <ScanTarget
+                asChild
+                label={tutorName ? tw("ask", { name: tutorName }) : tw("askGeneric")}
+                onActivate={() => setChatOpen(true)}
+              >
+                <Pressable onPress={() => setChatOpen(true)} accessibilityRole="button" testID="homework-ask" style={[s.askBtn, { minHeight: minH }]}>
+                  <Text style={s.askBtnText}>{tutorName ? tw("ask", { name: tutorName }) : tw("askGeneric")}</Text>
+                </Pressable>
+              </ScanTarget>
             </View>
             <View style={s.actionRow}>
-              <Pressable onPress={() => setScratchOpen(true)} accessibilityRole="button" testID="homework-scratchpad-open" style={[s.softBtn, { minHeight: minH, flex: 1 }]}>
-                <Text style={[s.softBtnText, { color: C.primaryDark }]}>{tw("scratchpad")}</Text>
-              </Pressable>
-              <Pressable onPress={() => setSubview("break")} accessibilityRole="button" testID="homework-break-open" style={[s.breakBtn, { minHeight: minH }]}>
-                <Text style={s.breakBtnText}>{tw("breakBtn")}</Text>
-              </Pressable>
+              <ScanTarget asChild label={tw("scratchpad")} onActivate={() => setScratchOpen(true)}>
+                <Pressable onPress={() => setScratchOpen(true)} accessibilityRole="button" testID="homework-scratchpad-open" style={[s.softBtn, { minHeight: minH, flex: 1 }]}>
+                  <Text style={[s.softBtnText, { color: C.primaryDark }]}>{tw("scratchpad")}</Text>
+                </Pressable>
+              </ScanTarget>
+              <ScanTarget asChild label={tw("breakBtn")} onActivate={() => setSubview("break")}>
+                <Pressable onPress={() => setSubview("break")} accessibilityRole="button" testID="homework-break-open" style={[s.breakBtn, { minHeight: minH }]}>
+                  <Text style={s.breakBtnText}>{tw("breakBtn")}</Text>
+                </Pressable>
+              </ScanTarget>
             </View>
           </>
         ) : (
           <View style={s.actionRow}>
-            <Pressable onPress={() => setSubview("break")} accessibilityRole="button" testID="homework-break-open" style={[s.breakBtn, { minHeight: minH, flex: 1 }]}>
-              <Text style={s.breakBtnText}>{tw("breakBtn")}</Text>
-            </Pressable>
-            <Pressable onPress={() => setSubview("exit")} accessibilityRole="button" style={[s.softBtn, { minHeight: minH, flex: 1 }]}>
-              <Text style={s.softBtnText}>{tablet ? tw("exit") : tw("exitShort")}</Text>
-            </Pressable>
+            <ScanTarget asChild label={tw("breakBtn")} onActivate={() => setSubview("break")}>
+              <Pressable onPress={() => setSubview("break")} accessibilityRole="button" testID="homework-break-open" style={[s.breakBtn, { minHeight: minH, flex: 1 }]}>
+                <Text style={s.breakBtnText}>{tw("breakBtn")}</Text>
+              </Pressable>
+            </ScanTarget>
+            <ScanTarget asChild label={tablet ? tw("exit") : tw("exitShort")} onActivate={() => void flushAndOpenExit()}>
+              <Pressable onPress={() => void flushAndOpenExit()} accessibilityRole="button" style={[s.softBtn, { minHeight: minH, flex: 1 }]}>
+                <Text style={s.softBtnText}>{tablet ? tw("exit") : tw("exitShort")}</Text>
+              </Pressable>
+            </ScanTarget>
           </View>
         )}
         {!presym ? (
@@ -967,9 +1340,11 @@ function WorkspaceBody({
               <Text style={s.primaryText}>  {ths("finishing")}</Text>
             </View>
           ) : (
-            <Pressable onPress={() => void finish()} accessibilityRole="button" testID="homework-all-done" style={[s.allDoneBtn, { minHeight: minH }]}>
-              <Text style={s.allDoneText}>{tw("allDone")}</Text>
-            </Pressable>
+            <ScanTarget asChild label={tw("allDone")} onActivate={() => void finish()}>
+              <Pressable onPress={() => void finish()} accessibilityRole="button" testID="homework-all-done" style={[s.allDoneBtn, { minHeight: minH }]}>
+                <Text style={s.allDoneText}>{tw("allDone")}</Text>
+              </Pressable>
+            </ScanTarget>
           )
         ) : null}
       </View>
@@ -1007,8 +1382,31 @@ const s = StyleSheet.create({
   fromWorksheetText: { fontSize: 12, fontWeight: "800", color: C.sessionOfflineFg, fontFamily: FONT.body },
   readAloudBtn: { marginLeft: "auto", width: 44, height: 44, borderRadius: 8, borderWidth: 1.5, borderColor: C.warmControlBorder, alignItems: "center", justifyContent: "center", backgroundColor: "#FFFFFF" },
   problemText: { marginTop: 10, fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 22, lineHeight: 28, color: C.warmInk },
+  wordingToggleBtn: { alignSelf: "flex-start", marginTop: 8, borderWidth: 1, borderColor: C.warmControlBorder, borderRadius: 6, paddingHorizontal: 10, justifyContent: "center", backgroundColor: C.warmSoftBg },
+  wordingToggleText: { fontSize: 13, fontWeight: "800", color: C.primaryDeep, fontFamily: FONT.body },
+  visualSupportsBox: { marginTop: 8, borderRadius: 8, borderWidth: 1, borderColor: C.primaryBorderLight, backgroundColor: C.sessionResumedBg, padding: 10, gap: 4 },
+  visualSupportText: { fontSize: 14, fontWeight: "700", color: C.sessionCompleteFg, fontFamily: FONT.body },
   parentGuide: { marginTop: 8, fontSize: 16, fontWeight: "600", lineHeight: 24, color: C.warmInkSoft, fontFamily: FONT.body },
   adaptedNote: { marginTop: 8, fontSize: 16, fontWeight: "600", color: C.warmInkSoft, fontFamily: FONT.body },
+
+  studioCard: { marginTop: 12, padding: 14, gap: 10 },
+  studioHeader: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 17, color: C.warmInk },
+  studioPhaseRow: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
+  studioPhaseTab: { flexGrow: 1, borderRadius: 8, borderWidth: 1.5, paddingHorizontal: 10, alignItems: "center", justifyContent: "center" },
+  studioPhaseTabActive: { borderColor: C.primary, backgroundColor: C.primaryWashDeep },
+  studioPhaseTabIdle: { borderColor: C.warmControlBorder, backgroundColor: "#FFFFFF" },
+  studioPhaseText: { fontSize: 13, fontWeight: "800", color: C.warmInkSoft, fontFamily: FONT.body },
+  studioPhaseTextActive: { color: C.sessionCompleteFg },
+  studioSection: { gap: 6 },
+  studioBadge: { fontSize: 12, fontWeight: "800", color: C.primaryDeep, fontFamily: FONT.body },
+  studioModelPrompt: { fontSize: 15, fontWeight: "700", lineHeight: 22, color: C.warmInk, fontFamily: FONT.body },
+  studioStepItem: { fontSize: 14, fontWeight: "600", lineHeight: 20, color: C.warmInkSoft, fontFamily: FONT.body },
+  studioIntegrity: { fontSize: 13, fontWeight: "700", color: C.teal, fontFamily: FONT.body, marginTop: 2 },
+  studioOrganizer: { marginTop: 6, borderRadius: 8, borderWidth: 1, borderColor: C.warmCardBorder, backgroundColor: C.warmSoftBg, padding: 10, gap: 4 },
+  studioOrganizerTitle: { fontSize: 14, fontWeight: "800", color: C.warmInk, fontFamily: FONT.body },
+  coachRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 4 },
+  coachBtn: { borderWidth: 1.5, borderColor: C.primaryBorderLight, backgroundColor: C.sessionResumedBg, borderRadius: 8, paddingHorizontal: 12, alignItems: "center", justifyContent: "center" },
+  coachBtnText: { fontSize: 14, fontWeight: "800", color: C.sessionCompleteFg, fontFamily: FONT.body },
 
   presymGrid: { flexDirection: "row", flexWrap: "wrap", gap: 14, marginTop: 14 },
   presymChoice: { flexGrow: 1, flexBasis: "40%", minHeight: 160, borderWidth: 4, borderRadius: 12, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center", padding: 14 },

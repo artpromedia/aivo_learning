@@ -1,33 +1,26 @@
 "use client";
 
 /**
- * W3 §5.10 to §5.17, restyled for design handoff D10 board 4a: the homework
- * ONE-PROBLEM workspace over the real tutor-svc session.
+ * Tutor-Led Homework Teaching Studio Workspace (W3 §5.10–§5.17 + Remediation
+ * HWI-01, HWF-01..HWF-06).
  *
- * Truth rules implemented here:
- *  - Real assignments come from OCR'd worksheets and carry NO answer key,
- *    so "Check my thinking" NEVER client-grades: the learner's draft answer
- *    goes into the REAL contextual chat (sendHomeworkMessage) as a
- *    structured message and the tutor's REAL reply is the feedback. No
- *    ok/retry verdict banner ever renders from a client-side guess, only
- *    a neutral "sent, let's look together" confirmation.
- *  - The help ladder renders the SHARED contract (`ladderForProblem`):
- *    rung kinds only, no invented hint text, scaffold rung only when the
- *    problem really carries scaffolding.
- *  - Item chips mirror the shared reducer and persist through the real
- *    progress API; a failed read starts chips fresh, a failed write is
- *    remembered so Save & exit can word its claim honestly.
- *  - Completion sends REAL counts from `summarizeItems` and the summary
- *    screen renders only real numbers (+ XP only from the real response).
- *
- * D10 adds the board's response bar and support floor. Both render only
- * what this surface can really do: dictation appears where the browser
- * really has recognition and the backend capture policy allows it, read-aloud
- * where it really has speech, and "get help now" is the one control that is
- * never gated in any state. The
- * two floor ids this surface has no capability behind (show_differently and
- * the AAC board) are absent rather than present-and-dead; the lesson shell
- * tray, which does own them, still offers every id.
+ * Truth & Pedagogical Safeguards:
+ *  - 3-Phase Tutor-Led Studio ("1. Teach This Idea" → "2. Try Together" →
+ *    "3. My Attempt & Check") across all 16 canonical homework experiences and
+ *    14 tutors (`resolveHomeworkStudioDomain`). Parallel worked examples NEVER
+ *    solve or reveal the learner's own homework answer.
+ *  - "Check my thinking" NEVER client-grades: the learner's draft answer goes
+ *    into the REAL contextual chat (`sendHomeworkMessage`) and the tutor's
+ *    server-grounded reply is the feedback.
+ *  - Recoverable original vs adapted worksheet text (`extractOriginalVsAdaptedProblem`),
+ *    `visual_supports`, `accommodation_notes`, and authorized uploaded page
+ *    preview (`api.getHomeworkArtifact`) preserve math/science/code fidelity.
+ *  - `non_verbal` and `pre_symbolic` profiles preserve ALL answer choices (`A`–`D`),
+ *    never dropping choices C/D (`HWF-02`).
+ *  - Per-question drafts, work notes, studio phases, and chat messages hydrate
+ *    from `session.messages` + `session.runtimeState` and sync via
+ *    `PATCH /api/tutors/homework/session/:id/state`; `Save & Exit` awaits
+ *    `store.flush()` before claiming saved (`HWF-03`).
  */
 import * as React from "react";
 import Link from "next/link";
@@ -39,7 +32,13 @@ import {
   type TutorShellDefinition,
 } from "@aivo/lesson-shell/client";
 import { StateBanner, useReducedMotion } from "@aivo/learner-ui";
-import { homeworkProblemNumber, type HomeworkChatMessage, type HomeworkProblem, type HomeworkSessionStart } from "@/lib/contracts/types";
+import {
+  homeworkProblemNumber,
+  type HomeworkChatMessage,
+  type HomeworkProblem,
+  type HomeworkSessionStart,
+  type HomeworkStudioPhase,
+} from "@/lib/contracts/types";
 import type { LearnerSupportProfile } from "@/components/home/contract";
 import * as api from "@/lib/api";
 import { cn } from "@/lib/cn";
@@ -53,10 +52,13 @@ import { HomeworkChatPanel } from "./HomeworkChatPanel";
 import { HomeworkBreakOverlay } from "./HomeworkBreakOverlay";
 import { HomeworkScratchpadOverlay } from "./HomeworkScratchpadOverlay";
 import { LearnerUiIcon } from "@/components/learner/LearnerUiIcon";
+import {
+  HOMEWORK_STUDIO_PHASES,
+  extractOriginalVsAdaptedProblem,
+  resolveHomeworkStudioDomain,
+} from "./homeworkStudioModel";
 
 function problemText(p: HomeworkProblem): string {
-  // tutor-svc falls back to RAW OCR problems (plain strings) when adaptation
-  // fails: a string row is a real problem, not an empty one.
   if (typeof p === "string") return p;
   return p.adapted || p.problem_text || p.original || p.text || "";
 }
@@ -66,7 +68,6 @@ function problemChoices(p: HomeworkProblem): string[] {
   return Array.isArray(choices) ? choices.filter((c) => typeof c === "string" && c.trim()) : [];
 }
 
-/** Chip ink pairs, design §5.10 tags, darkened where the spec pair missed AA. */
 const STATE_CHIP: Record<HomeworkItemState, { fg: string; bg: string; border: string }> = {
   not_seen: { fg: "var(--learner-warm-ink-soft)", bg: "#FFFFFF", border: "var(--learner-warm-control-border)" },
   seen: { fg: "#0E7490", bg: "#ECFEFF", border: "#A5F3FC" },
@@ -90,7 +91,7 @@ export interface HomeworkWorkspaceProps {
   assignmentId: string;
   session: HomeworkSessionStart;
   captureEnabled: boolean;
-  /** The session's REAL adapted problems (non-empty text only). */
+  /** The session's REAL adapted/extracted problems (non-empty text only). */
   problems: HomeworkProblem[];
   profile: LearnerSupportProfile;
   /** Subject tutor resolved from the session's tutorSku, null when unknown. */
@@ -112,8 +113,6 @@ export function HomeworkWorkspace({
   const tsum = useTranslations("homeworkHelper.summaryScreen");
   const tp = useTranslations("homeworkHelper.presym");
   const ts = useTranslations("homeworkHelper.session");
-  // Board 4a chrome (response bar, support floor, trust note) shares the D10
-  // work vocabulary, so the same words are used on the feed and in here.
   const tw = useTranslations("learner.work");
   const locale = useLocale();
   const { speak, supported: speechSupported } = useSpeech();
@@ -123,26 +122,81 @@ export function HomeworkWorkspace({
   const nonverbal = profile === "non_verbal";
   const total = problems.length;
   const tutorName = tutor?.name ?? null;
+  const assignmentVersion = session.assignmentVersion ?? 1;
 
-  const store = useHomeworkItemProgress(learnerId, assignmentId, total);
+  const store = useHomeworkItemProgress(learnerId, assignmentId, total, {
+    sessionId: session.sessionId,
+    assignmentVersion,
+    initialRuntimeState: session.runtimeState,
+  });
 
   const [index, setIndex] = React.useState(0);
   const [ready, setReady] = React.useState(false);
   const [subview, setSubview] = React.useState<null | "break" | "exit">(null);
+  const [savingExit, setSavingExit] = React.useState(false);
   const [scratchOpen, setScratchOpen] = React.useState(false);
+  const [showOriginalText, setShowOriginalText] = React.useState<Record<number, boolean>>({});
+  const [artifactOpen, setArtifactOpen] = React.useState(false);
+  const [artifactState, setArtifactState] = React.useState<
+    | { status: "idle" }
+    | { status: "loading" }
+    | { status: "ready"; dataUri: string | null; mimeType: string }
+    | { status: "unavailable" }
+  >({ status: "idle" });
 
-  // Answer DRAFTS: a selection or typed text is never graded, only reviewed.
-  const [picks, setPicks] = React.useState<Record<number, number>>({});
-  const [typed, setTyped] = React.useState<Record<number, string>>({});
+  // Hydrate drafts & studio phases from server runtimeState on mount (HWF-03).
+  const initialHydration = React.useMemo(() => {
+    const initialPicks: Record<number, number> = {};
+    const initialTyped: Record<number, string> = {};
+    const initialNotes: Record<number, string> = {};
+    const initialPhases: Record<number, HomeworkStudioPhase> = {};
+    const savedDrafts = session.runtimeState?.drafts ?? {};
+    const savedPhases = session.runtimeState?.studioPhases ?? {};
+
+    problems.forEach((p, idx) => {
+      const qKey = String(homeworkProblemNumber(p, idx + 1));
+      const fallbackKey = String(idx + 1);
+      const draft = savedDrafts[qKey] ?? savedDrafts[fallbackKey];
+      if (draft) {
+        const choiceIdx = draft.selectedChoiceIndex ?? draft.selectedIndex;
+        if (typeof choiceIdx === "number" && choiceIdx >= 0) {
+          initialPicks[idx] = choiceIdx;
+        }
+        if (typeof draft.answerText === "string" && draft.answerText) {
+          initialTyped[idx] = draft.answerText;
+        }
+        if (typeof draft.workNotes === "string" && draft.workNotes) {
+          initialNotes[idx] = draft.workNotes;
+        }
+      }
+      const savedPhase = savedPhases[qKey] ?? savedPhases[fallbackKey] ?? draft?.studioPhase;
+      if (savedPhase === "model" || savedPhase === "guided" || savedPhase === "attempt") {
+        initialPhases[idx] = savedPhase;
+      }
+    });
+
+    return { initialPicks, initialTyped, initialNotes, initialPhases };
+  }, [problems, session.runtimeState]);
+
+  const [picks, setPicks] = React.useState<Record<number, number>>(() => initialHydration.initialPicks);
+  const [typed, setTyped] = React.useState<Record<number, string>>(() => initialHydration.initialTyped);
+  const [workNotes, setWorkNotes] = React.useState<Record<number, string>>(() => initialHydration.initialNotes);
+  const [studioPhases, setStudioPhases] = React.useState<Record<number, HomeworkStudioPhase>>(
+    () => initialHydration.initialPhases,
+  );
   const [needAnswerNudge, setNeedAnswerNudge] = React.useState(false);
 
   // Help ladder (shared machine; per-item max step persists via the store).
   const [hintOpen, setHintOpen] = React.useState(false);
   const [hintStep, setHintStep] = React.useState(1);
 
-  // Real contextual chat.
-  const [chatOpen, setChatOpen] = React.useState(false);
-  const [messages, setMessages] = React.useState<HomeworkChatMessage[]>([]);
+  // Real contextual chat — hydrated from server session.messages on resume!
+  const [chatOpen, setChatOpen] = React.useState(
+    () => Array.isArray(session.messages) && session.messages.length > 0,
+  );
+  const [messages, setMessages] = React.useState<HomeworkChatMessage[]>(() =>
+    Array.isArray(session.messages) ? session.messages : [],
+  );
   const [composer, setComposer] = React.useState("");
   const [thinking, setThinking] = React.useState(false);
   const [chatError, setChatError] = React.useState(false);
@@ -157,14 +211,14 @@ export function HomeworkWorkspace({
     counts: { done: number; tried: number; gotHelp: number; savedForLater: number };
   } | null>(null);
 
-  // §5.16 resume: land on the item the progress rows say was in flight, then
-  // fire a real "opened" for every item the learner actually lands on.
+  // §5.16 resume: land on the item the progress rows / runtimeState say was in flight.
   React.useEffect(() => {
     if (store.hydrated && !ready) {
       setIndex(store.resumeIndex());
       setReady(true);
     }
   }, [store, ready]);
+
   const lastOpenedRef = React.useRef<number | null>(null);
   React.useEffect(() => {
     if (!ready || total === 0) return;
@@ -174,59 +228,237 @@ export function HomeworkWorkspace({
   }, [ready, index, total, store]);
 
   const problem = problems[index];
-  const text = problem ? problemText(problem) : "";
+  const rawFallbackProblem = session.extractedProblems?.[index];
+  const fidelity = React.useMemo(
+    () => extractOriginalVsAdaptedProblem(problem, rawFallbackProblem),
+    [problem, rawFallbackProblem],
+  );
+  const text =
+    showOriginalText[index] && fidelity.originalText
+      ? fidelity.originalText
+      : fidelity.displayAdapted || (problem ? problemText(problem) : "");
+
   const rawChoices = problem ? problemChoices(problem) : [];
-  // §10: Non-Verbal renders only the first two choices.
-  const choices = nonverbal ? rawChoices.slice(0, 2) : rawChoices;
-  const presymPictureMode = presym && rawChoices.length > 0 && rawChoices.length <= 2;
+  // HWF-02: Preserve ALL answer choices (A–D) for non_verbal and pre_symbolic
+  // learners — never drop choices C/D on 3- or 4-choice worksheets.
+  const choices = rawChoices;
+  const presymPictureMode = presym && rawChoices.length > 0;
   const ladder = React.useMemo(
     () => ladderForProblem(!!problem?.scaffolding?.trim()),
     [problem],
   );
   const questionNumber = index + 1;
+  const canonicalProblemNumber = homeworkProblemNumber(problem, questionNumber);
+
+  const domainSpec = React.useMemo(
+    () =>
+      resolveHomeworkStudioDomain({
+        subject: session.subject,
+        tutorSlug: tutor?.slug ?? null,
+        problemText: fidelity.displayAdapted || text,
+      }),
+    [session.subject, tutor?.slug, fidelity.displayAdapted, text],
+  );
+
+  // Default studio phase is "model" (Teach First -> Guide -> Attempt).
+  const explicitPhase = studioPhases[index];
+  const activePhase: HomeworkStudioPhase = explicitPhase ?? "model";
+
+  const debounceTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const dirtyDraftRef = React.useRef<{
+    itemIndex: number;
+    qNum: number | string;
+    pick?: number | null;
+    answerText?: string;
+    notes?: string;
+    phase?: HomeworkStudioPhase;
+  } | null>(null);
+
+  const commitDraftSync = React.useCallback(
+    async (snapshot: {
+      qNum: number | string;
+      pick?: number | null;
+      answerText?: string;
+      notes?: string;
+      phase?: HomeworkStudioPhase;
+    }) => {
+      const rev = store.nextRevision();
+      const qKey = String(snapshot.qNum);
+      await store.syncSessionState({
+        currentProblemNumber: snapshot.qNum,
+        ...(snapshot.phase ? { studioPhase: snapshot.phase } : {}),
+        clientRevision: rev,
+        drafts: {
+          [qKey]: {
+            ...(snapshot.answerText !== undefined ? { answerText: snapshot.answerText } : {}),
+            ...(snapshot.pick !== undefined
+              ? { selectedChoiceIndex: snapshot.pick, selectedIndex: snapshot.pick }
+              : {}),
+            ...(snapshot.notes !== undefined ? { workNotes: snapshot.notes } : {}),
+            ...(snapshot.phase ? { studioPhase: snapshot.phase } : {}),
+            clientRevision: rev,
+            updatedAt: new Date().toISOString(),
+          },
+        },
+        ...(snapshot.phase ? { studioPhases: { [qKey]: snapshot.phase } } : {}),
+      });
+    },
+    [store],
+  );
+
+  const scheduleDraftSync = React.useCallback(
+    (
+      nextState: {
+        itemIndex: number;
+        qNum: number | string;
+        pick?: number | null;
+        answerText?: string;
+        notes?: string;
+        phase?: HomeworkStudioPhase;
+      },
+      immediate = false,
+    ) => {
+      dirtyDraftRef.current = nextState;
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
+        debounceTimerRef.current = null;
+      }
+      if (immediate) {
+        dirtyDraftRef.current = null;
+        void commitDraftSync(nextState);
+        return;
+      }
+      debounceTimerRef.current = setTimeout(() => {
+        const pending = dirtyDraftRef.current;
+        dirtyDraftRef.current = null;
+        debounceTimerRef.current = null;
+        if (pending) void commitDraftSync(pending);
+      }, 450);
+    },
+    [commitDraftSync],
+  );
+
+  React.useEffect(() => {
+    return () => {
+      if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
+    };
+  }, []);
+
+  const flushPendingDraftsAndEvents = React.useCallback(async (): Promise<boolean> => {
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current);
+      debounceTimerRef.current = null;
+    }
+    const pending = dirtyDraftRef.current;
+    dirtyDraftRef.current = null;
+    if (pending) {
+      await commitDraftSync(pending);
+    }
+    return store.flush();
+  }, [commitDraftSync, store]);
+
+  const handleSaveAndExit = async () => {
+    if (savingExit) return;
+    setSavingExit(true);
+    try {
+      await flushPendingDraftsAndEvents();
+    } finally {
+      setSavingExit(false);
+      setSubview("exit");
+    }
+  };
+
+  const selectStudioPhase = (phase: HomeworkStudioPhase) => {
+    setStudioPhases((prev) => ({ ...prev, [index]: phase }));
+    scheduleDraftSync(
+      {
+        itemIndex: index,
+        qNum: canonicalProblemNumber,
+        pick: picks[index] ?? null,
+        answerText: typed[index] ?? "",
+        notes: workNotes[index] ?? "",
+        phase,
+      },
+      true,
+    );
+  };
 
   const goTo = (next: number) => {
     if (next < 0 || next >= total || next === index) return;
+    const nextQNum = homeworkProblemNumber(problems[next], next + 1);
     setIndex(next);
     setHintOpen(false);
     setNeedAnswerNudge(false);
+    if ("patchHomeworkSessionState" in api && typeof api.patchHomeworkSessionState === "function") {
+      void store.syncSessionState({ currentProblemNumber: nextQNum });
+    }
+  };
+
+  const toggleUploadedArtifact = async () => {
+    const nextOpen = !artifactOpen;
+    setArtifactOpen(nextOpen);
+    if (!nextOpen || artifactState.status !== "idle") return;
+    if (!("getHomeworkArtifact" in api) || typeof api.getHomeworkArtifact !== "function") {
+      setArtifactState({ status: "unavailable" });
+      return;
+    }
+    setArtifactState({ status: "loading" });
+    try {
+      const res = await api.getHomeworkArtifact(assignmentId);
+      if (res.status === "success" && res.data?.contentBase64) {
+        const mime = res.data.mimeType || "image/jpeg";
+        const dataUri = mime.startsWith("image/")
+          ? `data:${mime};base64,${res.data.contentBase64}`
+          : null;
+        setArtifactState({ status: "ready", dataUri, mimeType: mime });
+      } else {
+        setArtifactState({ status: "unavailable" });
+      }
+    } catch {
+      setArtifactState({ status: "unavailable" });
+    }
   };
 
   const draftAnswer = (): string | null => {
     const pick = picks[index];
     if (typeof pick === "number" && choices[pick] != null) return choices[pick];
     const typedText = (typed[index] ?? "").trim();
-    return typedText || null;
+    if (typedText) return typedText;
+    const notesText = (workNotes[index] ?? "").trim();
+    return notesText || null;
   };
 
-  const sendChatTurn = async (visibleText: string, opts: { isCheck: boolean }) => {
+  const sendChatTurn = async (visibleText: string, opts: { isCheck: boolean; phaseOverride?: HomeworkStudioPhase }) => {
     if (thinking) return;
     const requestIndex = index;
     const requestQuestionNumber = questionNumber;
+    const requestPhase = opts.phaseOverride ?? explicitPhase;
     setChatError(false);
     setThinking(true);
     setMessages((m) => [...m, { role: "user", content: visibleText }]);
     const res = await api.sendHomeworkMessage(session.sessionId, visibleText, locale, {
       currentProblemNumber: homeworkProblemNumber(problem, questionNumber),
+      ...(requestPhase ? { studioPhase: requestPhase } : {}),
     });
     setThinking(false);
     if (res.status === "success" && res.data?.response) {
       const gated = res.data.integrityGated === true;
       const policyOutcome = res.data.policyOutcome;
-      setMessages((m) => [...m, {
-        role: "assistant",
-        content: res.data!.response,
-        problemNumber: requestQuestionNumber,
-        ...(gated ? { integrityGated: true } : {}),
-        ...(policyOutcome ? { policyOutcome } : {}),
-        ...(res.data!.answerWithheld ? { answerWithheld: true as const } : {}),
-        ...(res.data!.rung ? { rung: res.data!.rung } : {}),
-      }]);
+      setMessages((m) => [
+        ...m,
+        {
+          role: "assistant",
+          content: res.data!.response,
+          problemNumber: requestQuestionNumber,
+          ...(gated ? { integrityGated: true } : {}),
+          ...(policyOutcome ? { policyOutcome } : {}),
+          ...(res.data!.answerWithheld ? { answerWithheld: true as const } : {}),
+          ...(res.data!.rung ? { rung: res.data!.rung } : {}),
+        },
+      ]);
       if (opts.isCheck) setCheckSentFor(requestIndex);
       else store.send(requestIndex, "help_opened", store.hintStepOf(requestIndex) || undefined);
     } else {
-      // Honest failure: put the message back in the composer, nothing is lost
-      // and nothing pretends to have been answered.
       setMessages((m) => m.slice(0, -1));
       setComposer(visibleText);
       setChatError(true);
@@ -234,11 +466,6 @@ export function HomeworkWorkspace({
     }
   };
 
-  /**
-   * "Check my thinking" is NEVER a client-side verdict. The draft answer goes
-   * into the real chat as a structured message; the tutor's real reply is
-   * the feedback.
-   */
   const checkMyThinking = () => {
     const answer = draftAnswer();
     if (!answer) {
@@ -248,14 +475,13 @@ export function HomeworkWorkspace({
     setNeedAnswerNudge(false);
     store.send(index, "checked");
     setChatOpen(true);
-    void sendChatTurn(tl("checkMessage", { n: questionNumber, answer }), { isCheck: true });
+    const notes = (workNotes[index] ?? "").trim();
+    const baseMsg = tl("checkMessage", { n: questionNumber, answer });
+    const fullMsg =
+      notes && notes !== answer ? `${baseMsg}\nMy steps/notes: ${notes}` : baseMsg;
+    void sendChatTurn(fullMsg, { isCheck: true });
   };
 
-  /**
-   * A rung the learner really saw. The kind comes from the SHARED ladder
-   * contract, so the event names the same closed four the card renders and
-   * can never carry hint prose.
-   */
   const reportRung = (step: number) => {
     const spec = ladder[Math.max(0, Math.min(step, ladder.length) - 1)];
     if (!spec) return;
@@ -280,6 +506,7 @@ export function HomeworkWorkspace({
     if (finishing) return;
     setFinishError(false);
     setFinishing(true);
+    await flushPendingDraftsAndEvents().catch(() => false);
     const summary = store.summary();
     const res = await api.completeHomeworkSession(session.sessionId, {
       problemsAttempted: summary.tried,
@@ -287,8 +514,6 @@ export function HomeworkWorkspace({
     });
     setFinishing(false);
     if (res.status === "success") {
-      // Counts the learner can see on their own summary screen. Never a
-      // score: this session was never graded.
       trackLearnerEvent("homework_practice_completed", {
         count: summary.done,
         total: summary.total,
@@ -310,23 +535,32 @@ export function HomeworkWorkspace({
 
   const readAloud = speechSupported ? () => speak(text) : null;
 
-  // Board 4a response bar: dictation into the SAME typed draft. It renders
-  // only where recognition exists and this problem's capture policy allows
-  // it under the organization flag and speech-capture consent.
-  const dictate = useSpeechRecognition((transcript) => {
-    setTyped((v) => {
-      const current = (v[index] ?? "").trim();
-      return { ...v, [index]: current ? `${current} ${transcript}` : transcript };
-    });
-    setNeedAnswerNudge(false);
-  }, {
-    captureEnabled,
-    captureContext: {
-      kind: "homework",
-      homeworkSessionId: session.sessionId,
-      problemIndex: index,
+  const dictate = useSpeechRecognition(
+    (transcript) => {
+      setTyped((v) => {
+        const current = (v[index] ?? "").trim();
+        const updated = current ? `${current} ${transcript}` : transcript;
+        scheduleDraftSync({
+          itemIndex: index,
+          qNum: canonicalProblemNumber,
+          pick: picks[index] ?? null,
+          answerText: updated,
+          notes: workNotes[index] ?? "",
+          phase: explicitPhase,
+        });
+        return { ...v, [index]: updated };
+      });
+      setNeedAnswerNudge(false);
     },
-  });
+    {
+      captureEnabled,
+      captureContext: {
+        kind: "homework",
+        homeworkSessionId: session.sessionId,
+        problemIndex: index,
+      },
+    },
+  );
 
   /* ----------------------------- §5.17 summary ---------------------------- */
   if (finished) {
@@ -408,9 +642,14 @@ export function HomeworkWorkspace({
   /* ---------------------------- §5.15 save & exit -------------------------- */
   if (subview === "exit") {
     const summary = store.summary();
-    const saved = store.persisted !== false;
+    // HWF-03: Only claim server-saved when persistence explicitly succeeded.
+    const saved = store.persisted === true;
     return (
-      <div className="mx-auto max-w-[430px] rounded-lg bg-white px-6 py-7 text-center shadow-card" style={{ border: "1px solid var(--learner-warm-card-border)" }} data-testid="homework-exit">
+      <div
+        className="mx-auto max-w-[430px] rounded-lg bg-white px-6 py-7 text-center shadow-card"
+        style={{ border: "1px solid var(--learner-warm-card-border)" }}
+        data-testid="homework-exit"
+      >
         <LearnerUiIcon name="save" className="mx-auto size-9" />
         <h2 className="mt-1 font-heading text-xl font-semibold" style={{ color: saved ? "#047857" : "#8A5A00" }}>
           {saved ? tx("savedTitle") : tx("unsavedTitle")}
@@ -448,11 +687,14 @@ export function HomeworkWorkspace({
   return (
     <div data-testid="homework-workspace">
       {subview === "break" && (
-        <HomeworkBreakOverlay onResume={() => setSubview(null)} onStop={() => setSubview("exit")} />
+        <HomeworkBreakOverlay onResume={() => setSubview(null)} onStop={() => void handleSaveAndExit()} />
       )}
       {scratchOpen && (
         <HomeworkScratchpadOverlay
+          learnerId={learnerId}
           assignmentId={assignmentId}
+          assignmentVersion={assignmentVersion}
+          questionNumber={typeof canonicalProblemNumber === "number" ? canonicalProblemNumber : questionNumber}
           reducedMotion={reducedMotion}
           onClose={() => setScratchOpen(false)}
         />
@@ -466,10 +708,7 @@ export function HomeworkWorkspace({
 
       <div className="lg:flex lg:items-start lg:gap-6">
         {/* §5.10-A worksheet panel: real per-item states, text labels always. */}
-        <nav
-          aria-label={t("worksheetLabel")}
-          className="mb-4 lg:mb-0 lg:w-[210px] lg:shrink-0"
-        >
+        <nav aria-label={t("worksheetLabel")} className="mb-4 lg:mb-0 lg:w-[210px] lg:shrink-0">
           <div className="mb-1.5 hidden text-xs font-extrabold uppercase tracking-[0.07em] lg:block" style={{ color: "var(--learner-warm-ink-soft)" }}>
             {t("worksheetTitle")}
           </div>
@@ -486,10 +725,7 @@ export function HomeworkWorkspace({
                     aria-label={t("goToItem", { n: i + 1 })}
                     aria-current={current ? "true" : undefined}
                     data-testid={`homework-item-chip-${i}`}
-                    className={cn(
-                      "flex min-h-11 w-full items-center gap-2 rounded-md px-3 py-2 text-xs font-extrabold",
-                      FOCUS_RING,
-                    )}
+                    className={cn("flex min-h-11 w-full items-center gap-2 rounded-md px-3 py-2 text-xs font-extrabold", FOCUS_RING)}
                     style={
                       current
                         ? { border: "1.5px solid var(--brand-600)", background: "var(--brand-100)", color: "var(--brand-800)" }
@@ -519,7 +755,7 @@ export function HomeworkWorkspace({
             </p>
           )}
 
-          {/* Question card */}
+          {/* Question card + original/adapted worksheet fidelity controls (HWF-04) */}
           <div className="relative overflow-hidden rounded-lg bg-white px-5 py-[18px] shadow-[0_8px_22px_rgba(60,40,110,0.06)]" style={{ border: "1px solid var(--learner-warm-card-border)" }}>
             <span aria-hidden className="absolute inset-x-0 top-0 h-[5px] opacity-85" style={{ background: "var(--brand-600)" }} />
             <div className="flex items-start gap-3">
@@ -537,9 +773,8 @@ export function HomeworkWorkspace({
                     </span>
                   )}
                 </div>
-                {/* The learner's REAL problem text; reading prefs honored. */}
                 <p
-                  className="mt-2 font-heading font-semibold text-ink"
+                  className="mt-2 whitespace-pre-wrap font-heading font-semibold text-ink"
                   data-testid="homework-problem-text"
                   style={{
                     fontFamily: "var(--learner-font-family, inherit)",
@@ -555,9 +790,88 @@ export function HomeworkWorkspace({
                     {problem.parent_guide}
                   </p>
                 )}
-                <p className="mt-2 text-xs font-semibold" style={{ color: "var(--learner-warm-ink-soft)" }}>
-                  {t("adaptedNote")}
-                </p>
+
+                {fidelity.visualSupports.length > 0 && (
+                  <ul
+                    className="mt-2.5 flex flex-wrap gap-1.5"
+                    data-testid="homework-visual-supports"
+                  >
+                    {fidelity.visualSupports.map((supportText, si) => (
+                      <li
+                        key={si}
+                        className="rounded-md border border-teal-200 bg-teal-50/60 px-2.5 py-1 text-xs font-bold text-teal-900"
+                      >
+                        {supportText}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+
+                {fidelity.accommodationNotes && (
+                  <p className="mt-2 text-xs font-semibold text-teal-800">
+                    {fidelity.accommodationNotes}
+                  </p>
+                )}
+
+                <div className="mt-2 flex flex-wrap items-center gap-3">
+                  <p className="text-xs font-semibold" style={{ color: "var(--learner-warm-ink-soft)" }}>
+                    {showOriginalText[index] ? "Showing exact worksheet wording" : t("adaptedNote")}
+                  </p>
+                  {fidelity.hasDistinctOriginal && (
+                    <button
+                      type="button"
+                      data-testid="homework-toggle-original"
+                      onClick={() =>
+                        setShowOriginalText((prev) => ({ ...prev, [index]: !prev[index] }))
+                      }
+                      className={cn("text-xs font-extrabold underline", FOCUS_RING)}
+                      style={{ color: "var(--brand-700)" }}
+                    >
+                      {showOriginalText[index]
+                        ? "Show adapted reading view"
+                        : "Show original worksheet wording"}
+                    </button>
+                  )}
+                  {session.artifactId && typeof api.getHomeworkArtifact === "function" && (
+                    <button
+                      type="button"
+                      data-testid="homework-toggle-artifact"
+                      onClick={() => void toggleUploadedArtifact()}
+                      className={cn("text-xs font-extrabold underline", FOCUS_RING)}
+                      style={{ color: "#0F766E" }}
+                    >
+                      {artifactOpen ? "Hide uploaded page" : "View uploaded page"}
+                    </button>
+                  )}
+                </div>
+
+                {artifactOpen && (
+                  <div
+                    className="mt-3 rounded-lg border border-subtle bg-[#FBF9F6] p-3"
+                    data-testid="homework-artifact-preview"
+                  >
+                    {artifactState.status === "loading" && (
+                      <p className="text-xs font-bold text-muted">Loading uploaded worksheet page…</p>
+                    )}
+                    {artifactState.status === "ready" && artifactState.dataUri && (
+                      <img
+                        src={artifactState.dataUri}
+                        alt="Uploaded homework worksheet page"
+                        className="max-h-[340px] w-auto rounded-md border border-subtle object-contain"
+                      />
+                    )}
+                    {artifactState.status === "ready" && !artifactState.dataUri && (
+                      <p className="text-xs font-bold text-muted">
+                        Uploaded document ({artifactState.mimeType}) is stored on your assignment; use Original Worksheet Wording above to inspect exact text.
+                      </p>
+                    )}
+                    {artifactState.status === "unavailable" && (
+                      <p className="text-xs font-bold text-amber-800">
+                        Uploaded worksheet image preview isn&apos;t available right now.
+                      </p>
+                    )}
+                  </div>
+                )}
               </div>
               {readAloud && !presym && (
                 <button
@@ -573,7 +887,170 @@ export function HomeworkWorkspace({
             </div>
           </div>
 
-          {/* Answers: a selection is a DRAFT, never graded here. */}
+          {/* 3-Phase Tutor-Led Homework Teaching Studio (HWI-01, HWF-01) */}
+          {!presym && (
+            <section
+              aria-label={domainSpec.studioTitle}
+              data-testid="homework-teaching-studio"
+              data-domain={domainSpec.domainKey}
+              className="mt-4 rounded-lg border bg-white p-4"
+              style={{ borderColor: "var(--learner-warm-card-border)" }}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <LearnerUiIcon name={domainSpec.webIcon} className="size-4" />
+                  <span className="text-xs font-extrabold uppercase tracking-[0.05em]" style={{ color: "#0F766E" }}>
+                    {domainSpec.studioTitle}
+                  </span>
+                </div>
+                {tutorName && (
+                  <span className="rounded-pill px-2.5 py-0.5 text-xs font-extrabold" style={{ background: tutor?.tint ?? "#F0FDFA", color: "#0F766E" }}>
+                    Guided by {tutorName}
+                  </span>
+                )}
+              </div>
+
+              <div
+                role="tablist"
+                aria-label="Tutor-led homework steps"
+                className="mt-3 grid grid-cols-1 gap-1.5 sm:grid-cols-3"
+              >
+                {HOMEWORK_STUDIO_PHASES.map((phaseMeta) => {
+                  const selected = activePhase === phaseMeta.id;
+                  return (
+                    <button
+                      key={phaseMeta.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={selected}
+                      data-testid={`homework-phase-${phaseMeta.id}`}
+                      onClick={() => selectStudioPhase(phaseMeta.id)}
+                      className={cn(
+                        "min-h-10 rounded-md px-3 py-2 text-left text-xs font-extrabold transition",
+                        FOCUS_RING,
+                      )}
+                      style={
+                        selected
+                          ? { background: "#F0FDFA", border: "1.5px solid #14B8A6", color: "#0F766E" }
+                          : { background: "#FBF9F6", border: "1px solid var(--learner-warm-control-border)", color: "#5E5750" }
+                      }
+                    >
+                      {phaseMeta.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {activePhase === "model" && (
+                <div className="mt-3 rounded-md bg-[#FBF9F6] p-3.5" data-testid="homework-studio-model-panel">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="rounded-pill bg-teal-100/80 px-2.5 py-0.5 text-[11px] font-extrabold text-teal-900">
+                      {domainSpec.parallelModel.badge}
+                    </span>
+                    <span className="text-[11px] font-bold text-muted">
+                      {domainSpec.representationTitle}
+                    </span>
+                  </div>
+                  <p className="mt-2 text-sm font-bold text-ink">
+                    {domainSpec.parallelModel.parallelPrompt}
+                  </p>
+                  <p className="mt-1.5 text-xs font-semibold text-muted">
+                    {domainSpec.representationPrompt}
+                  </p>
+                  <ol className="mt-2 list-decimal space-y-1 pl-4 text-xs font-semibold text-ink">
+                    {domainSpec.representationSteps.map((stepText, si) => (
+                      <li key={si}>{stepText}</li>
+                    ))}
+                  </ol>
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-[11px] font-semibold text-teal-800">
+                      {domainSpec.parallelModel.integrityNote}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => selectStudioPhase("guided")}
+                      className={cn("rounded-pill border border-teal-300 bg-white px-3 py-1.5 text-xs font-extrabold text-teal-900", FOCUS_RING)}
+                    >
+                      Try Together →
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {activePhase === "guided" && (
+                <div className="mt-3 rounded-md bg-[#FBF9F6] p-3.5" data-testid="homework-studio-guided-panel">
+                  <p className="text-xs font-extrabold uppercase tracking-[0.04em] text-teal-900">
+                    Guided strategy checkpoints
+                  </p>
+                  <ul className="mt-1.5 list-disc space-y-1 pl-4 text-xs font-semibold text-ink">
+                    {domainSpec.guidedPrompts.map((gp, gi) => (
+                      <li key={gi}>{gp}</li>
+                    ))}
+                  </ul>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {domainSpec.coachPrompts.map((cp, ci) => (
+                      <button
+                        key={ci}
+                        type="button"
+                        disabled={thinking}
+                        onClick={() => {
+                          setChatOpen(true);
+                          void sendChatTurn(cp.message, { isCheck: false, phaseOverride: "guided" });
+                        }}
+                        className={cn(
+                          "rounded-pill border border-teal-300 bg-white px-3 py-1.5 text-xs font-extrabold text-teal-900 disabled:opacity-50",
+                          FOCUS_RING,
+                        )}
+                      >
+                        {cp.label}
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      onClick={() => selectStudioPhase("attempt")}
+                      className={cn("rounded-pill bg-teal-700 px-3.5 py-1.5 text-xs font-extrabold text-white", FOCUS_RING)}
+                    >
+                      My Attempt & Check →
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {activePhase === "attempt" && (
+                <div className="mt-3 rounded-md bg-[#FBF9F6] p-3.5" data-testid="homework-studio-attempt-panel">
+                  <label
+                    htmlFor="homework-work-notes"
+                    className="block text-xs font-extrabold text-teal-900"
+                  >
+                    {domainSpec.workNotesLabel}
+                  </label>
+                  <textarea
+                    id="homework-work-notes"
+                    data-testid="homework-work-notes"
+                    rows={2}
+                    value={workNotes[index] ?? ""}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setWorkNotes((prev) => ({ ...prev, [index]: val }));
+                      setNeedAnswerNudge(false);
+                      scheduleDraftSync({
+                        itemIndex: index,
+                        qNum: canonicalProblemNumber,
+                        pick: picks[index] ?? null,
+                        answerText: typed[index] ?? "",
+                        notes: val,
+                        phase: "attempt",
+                      });
+                    }}
+                    placeholder={domainSpec.workNotesPlaceholder}
+                    className="mt-1.5 w-full rounded-md border border-subtle bg-white px-3 py-2 text-xs font-semibold text-ink outline-none focus-visible:border-teal-600"
+                  />
+                </div>
+              )}
+            </section>
+          )}
+
+          {/* Answers: a selection is a DRAFT, never graded here. All choices preserved (HWF-02). */}
           {presymPictureMode ? (
             <div role="group" aria-label={tp("answerLabel")} className="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
               {rawChoices.map((choice, ci) => {
@@ -587,6 +1064,17 @@ export function HomeworkWorkspace({
                       setPicks((p) => ({ ...p, [index]: ci }));
                       speak(choice);
                       store.send(index, "checked");
+                      scheduleDraftSync(
+                        {
+                          itemIndex: index,
+                          qNum: canonicalProblemNumber,
+                          pick: ci,
+                          answerText: choice,
+                          notes: workNotes[index] ?? "",
+                          phase: explicitPhase,
+                        },
+                        true,
+                      );
                     }}
                     className={cn("min-h-[160px] rounded-lg bg-white px-4 font-heading text-2xl font-semibold text-ink", FOCUS_RING)}
                     style={{ border: `4px solid ${selected ? "var(--brand-600)" : "var(--learner-warm-control-border)"}` }}
@@ -610,6 +1098,18 @@ export function HomeworkWorkspace({
                       onClick={() => {
                         setPicks((p) => ({ ...p, [index]: ci }));
                         setNeedAnswerNudge(false);
+                        if (nonverbal && speechSupported) speak(choice);
+                        scheduleDraftSync(
+                          {
+                            itemIndex: index,
+                            qNum: canonicalProblemNumber,
+                            pick: ci,
+                            answerText: choice,
+                            notes: workNotes[index] ?? "",
+                            phase: explicitPhase,
+                          },
+                          true,
+                        );
                       }}
                       className={cn("min-h-[54px] rounded-lg px-4 py-3 text-left text-sm font-extrabold", FOCUS_RING)}
                       style={
@@ -636,8 +1136,17 @@ export function HomeworkWorkspace({
                 id="homework-typed-answer"
                 value={typed[index] ?? ""}
                 onChange={(e) => {
-                  setTyped((v) => ({ ...v, [index]: e.target.value }));
+                  const val = e.target.value;
+                  setTyped((v) => ({ ...v, [index]: val }));
                   setNeedAnswerNudge(false);
+                  scheduleDraftSync({
+                    itemIndex: index,
+                    qNum: canonicalProblemNumber,
+                    pick: null,
+                    answerText: val,
+                    notes: workNotes[index] ?? "",
+                    phase: explicitPhase,
+                  });
                 }}
                 placeholder={t("typedAnswerPlaceholder")}
                 className="mt-1 w-full rounded-lg border bg-white px-4 py-3 text-sm font-semibold text-ink outline-none placeholder:text-muted-faint focus-visible:border-primary"
@@ -646,8 +1155,7 @@ export function HomeworkWorkspace({
             </div>
           )}
 
-          {/* §4a response bar: the ways this learner can answer and re-hear
-              the question, each rendered only where it really works. */}
+          {/* §4a response bar */}
           {!presym && (
             <div
               role="group"
@@ -735,7 +1243,7 @@ export function HomeworkWorkspace({
             )}
           </div>
 
-          {/* §5.11 help ladder: shared contract, kinds rendered truthfully. */}
+          {/* §5.11 help ladder */}
           {hintOpen && !presym && problem && (
             <div className="mt-3.5">
               <HintLadderCard
@@ -848,8 +1356,6 @@ export function HomeworkWorkspace({
               </>
             )}
             <div className="ml-auto flex flex-wrap items-center gap-2">
-              {/* The support floor's emergency rung: never gated, in every
-                  profile, including the ones with no action bar at all. */}
               <EmergencyAssist learnerId={learnerId} placement="inline" />
               <button
                 type="button"
@@ -861,8 +1367,9 @@ export function HomeworkWorkspace({
               </button>
               <button
                 type="button"
-                onClick={() => setSubview("exit")}
-                className={cn("inline-flex min-h-12 items-center rounded-pill bg-white px-4 text-sm font-extrabold", FOCUS_RING)}
+                disabled={savingExit}
+                onClick={() => void handleSaveAndExit()}
+                className={cn("inline-flex min-h-12 items-center rounded-pill bg-white px-4 text-sm font-extrabold disabled:opacity-60", FOCUS_RING)}
                 style={{ border: "1.5px solid var(--learner-warm-control-border)", color: "#5E5750" }}
                 data-testid="homework-exit-btn"
               >
@@ -882,8 +1389,6 @@ export function HomeworkWorkspace({
             </div>
           </div>
 
-          {/* Board 4a trust note. Real text, never aria-hidden: it is the one
-              line that says AIVO is the practice, not the turn-in. */}
           <p
             className="mt-4 rounded-lg px-4 py-3 text-center text-xs font-bold"
             style={{
@@ -897,7 +1402,7 @@ export function HomeworkWorkspace({
           </p>
         </div>
 
-        {/* §5.12 contextual chat: side panel wide, slide-over narrow. */}
+        {/* §5.12 contextual chat */}
         {chatOpen && !presym && (
           <div className="fixed inset-y-0 right-0 z-40 w-[min(380px,94vw)] shadow-[-12px_0_40px_rgba(26,26,46,0.18)] lg:static lg:z-auto lg:h-auto lg:min-h-[420px] lg:w-[280px] lg:shrink-0 lg:self-stretch lg:rounded-lg lg:border lg:border-subtle lg:shadow-none">
             <HomeworkChatPanel
@@ -912,6 +1417,8 @@ export function HomeworkWorkspace({
               composer={composer}
               onComposerChange={setComposer}
               onSend={() => {
+                // HWF-05: Never clear the learner's composer while a turn is in flight.
+                if (thinking) return;
                 const value = composer.trim();
                 if (!value) return;
                 setComposer("");

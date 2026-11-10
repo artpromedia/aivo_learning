@@ -892,6 +892,17 @@ export function planHomeworkSupport(input: {
   baseline?: PlanAdaptiveLessonInput["baseline"];
   /** The confirmed homework objective, when the intake carried one. */
   homeworkObjectiveText: string | null;
+  /**
+   * T06: Optional graph skill resolved from the homework question text so the
+   * planner can attach a short prerequisite warm-up bridge (e.g., Grade 5
+   * foundations before a Grade 6 homework question) WITHOUT claiming or
+   * crediting a curriculum target standard.
+   */
+  homeworkTopicSkillId?: string | null;
+  masteredSkillIds?: ReadonlySet<string>;
+  prerequisiteEvidence?: ReadonlyMap<string, PrerequisiteEvidenceStatus> | ReadonlyArray<readonly [string, PrerequisiteEvidenceStatus]>;
+  gapSkillIds?: ReadonlySet<string>;
+  priorWalk?: PriorWalkState | null;
 }): PlannedAdaptiveLesson | null {
   const targets = resolveGradeTargets({
     alignment: input.alignment,
@@ -911,14 +922,58 @@ export function planHomeworkSupport(input: {
     baseline: input.baseline,
     scaffoldRung,
   });
+
+  // T06: Bounded prerequisite warm-up bridge for homework when the learner has
+  // an unmastered foundation skill beneath the homework question's topic.
+  const prerequisiteBridge: PrerequisiteBridgeEntry[] = [];
+  let prerequisiteWalk: PrerequisiteWalkResult | null = null;
+  if (input.homeworkTopicSkillId) {
+    const graph = walkGraphFor(input.subject);
+    const topicNode = graph.get(input.homeworkTopicSkillId);
+    const mastered = input.masteredSkillIds ?? new Set<string>();
+    if (topicNode && !mastered.has(topicNode.id)) {
+      const evidence = new Map<string, PrerequisiteEvidenceStatus>(input.prerequisiteEvidence ?? []);
+      for (const id of mastered) if (!evidence.has(id)) evidence.set(id, "met");
+      for (const id of input.gapSkillIds ?? []) {
+        if (!evidence.has(id) || evidence.get(id) === "unknown") evidence.set(id, "gap");
+      }
+      prerequisiteWalk = walkPrerequisites({
+        targetSkillId: topicNode.id,
+        graph,
+        evidence,
+        reportedFloorIndex: bandIndexForWalk(targets.deliveryLevel),
+        bandIndexOf: bandIndexForWalk,
+        targetNeedsDiagnosis: true,
+        prior: input.priorWalk ?? null,
+      });
+      for (const item of prerequisiteWalk.inLessonBridge.slice(0, 2)) {
+        if (prerequisiteBridge.some((b) => b.skillId === item.skillId)) continue;
+        prerequisiteBridge.push({
+          skillId: item.skillId,
+          title: item.title,
+          reason: `homework foundation warm-up for “${topicNode.title}” (practice support only; no standard credited)`,
+          gradeBand: item.gradeBand || null,
+          standardCode: item.standardCode,
+        });
+      }
+    }
+  }
+
+  const bridgeSummaryClause =
+    prerequisiteBridge.length > 0
+      ? ` Includes a quick foundation warm-up on ${prerequisiteBridge.map((b) => b.title).join(", ")}.`
+      : "";
   explanations.unshift({
     decision: "homework support: learner's own assignment",
-    reason: `homework help for ${input.homeworkObjectiveText ? `“${input.homeworkObjectiveText}”` : "the learner's confirmed homework"}; no curriculum objective is claimed and no skill walk runs — the governed access plan still applies`,
+    reason: `homework help for ${input.homeworkObjectiveText ? `“${input.homeworkObjectiveText}”` : "the learner's confirmed homework"}${prerequisiteBridge.length > 0 ? ` with prerequisite warm-up (${prerequisiteBridge.map((b) => b.skillId).join(", ")})` : ""}; no curriculum objective is claimed — the governed access plan still applies`,
     evidenceSources: [{ source: "lesson", detail: "homework mode", at: new Date().toISOString() }],
     confidence: 0.9,
-    learnerFacingSummary: "We'll work through your homework, step by step.",
-    parentFacingSummary: "AIVO is helping with your child's own homework using the same supports from their approved profile (reading level, response options, accommodations). Homework help does not count as mastering a new standard.",
-    teacherFacingSummary: `Homework support; access plan applied (reading demand ${accessPlan.readingDemand}); no target standard credited.`,
+    learnerFacingSummary:
+      prerequisiteBridge.length > 0
+        ? "We'll do a quick warm-up first, then work through your homework step by step."
+        : "We'll work through your homework, step by step.",
+    parentFacingSummary: `AIVO is helping with your child's own homework using the same supports from their approved profile (reading level, response options, accommodations).${bridgeSummaryClause} Homework help does not count as mastering a new standard.`,
+    teacherFacingSummary: `Homework support; access plan applied (reading demand ${accessPlan.readingDemand})${prerequisiteBridge.length > 0 ? `; prerequisite warm-up: ${prerequisiteBridge.map((b) => b.skillId).join(", ")}` : ""}; no target standard credited.`,
   });
   return {
     targets,
@@ -932,15 +987,18 @@ export function planHomeworkSupport(input: {
       candidateDetailTruncated: false,
       usedNearestBandFallback: false,
       selected: null,
-      selectionReasonCodes: ["homework-mode-no-walk"],
+      selectionReasonCodes:
+        prerequisiteBridge.length > 0
+          ? ["homework-mode-prerequisite-bridge"]
+          : ["homework-mode-no-walk"],
     },
     curriculumTarget: null,
     accessPlan,
-    prerequisiteBridge: [],
+    prerequisiteBridge,
     scaffoldRung,
     explanations,
     foundationPlan: null,
-    prerequisiteWalk: null,
+    prerequisiteWalk,
     conceptTarget: null,
     profileRevision: input.profileRevision ?? null,
     plannerVersion: PLANNER_VERSION,

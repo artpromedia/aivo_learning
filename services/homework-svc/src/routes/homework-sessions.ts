@@ -183,6 +183,36 @@ async function requireSession(
   return session;
 }
 
+function parseRationalValue(raw: string): number | null {
+  const cleaned = raw.trim().replace(/,/g, "");
+  if (/^[+-]?\d+(?:\.\d+)?$/.test(cleaned)) {
+    const n = Number(cleaned);
+    return Number.isFinite(n) ? n : null;
+  }
+  const frac = cleaned.match(/^([+-]?\d+)\s*\/\s*([+-]?\d+)$/);
+  if (frac) {
+    const num = Number(frac[1]);
+    const den = Number(frac[2]);
+    if (Number.isFinite(num) && Number.isFinite(den) && den !== 0) {
+      return num / den;
+    }
+  }
+  return null;
+}
+
+function answersEquivalent(learnerAnswer: string, expectedAnswer: string): boolean {
+  const normA = learnerAnswer.trim().replace(/\s+/g, " ").toLowerCase();
+  const normB = expectedAnswer.trim().replace(/\s+/g, " ").toLowerCase();
+  if (!normA || !normB) return false;
+  if (normA === normB) return true;
+  const numA = parseRationalValue(normA);
+  const numB = parseRationalValue(normB);
+  if (numA !== null && numB !== null) {
+    return Math.abs(numA - numB) < 1e-9;
+  }
+  return false;
+}
+
 export function registerHomeworkSessionRoutes(
   app: FastifyInstance,
   db: any | null | undefined = null,
@@ -406,17 +436,26 @@ export function registerHomeworkSessionRoutes(
     },
   );
 
-  // Record a learner's answer outcome for one problem. This is the REAL grading
-  // seam: per-problem {skill, correct} captured here is what summarizeCompletedSession
-  // turns into mastery signals at /complete. Without it the completion event would
-  // carry no mastery (honest empty), so this closes the homework → mastery path.
+  // BH05 / B5 / HW13: Record learner work against a SERVED problem in this session.
+  // Arbitrary client problemIds are rejected (422 unknown_problem), completed
+  // sessions reject mutation (409 session_already_completed), and caller-supplied
+  // `correct` / `skill` / `subject` fields never receive authoritative trust.
   app.post<{
     Params: { id: string };
-    Body: { problemId: string; prompt?: string; skill?: string; subject?: string; correct: boolean };
+    Body: {
+      problemId: string;
+      response?: string;
+      prompt?: string;
+      skill?: string;
+      subject?: string;
+      correct?: boolean;
+    };
   }>("/api/homework-sessions/:id/answer", { schema: answerSchema }, async (request, reply) => {
     const body = request.body;
-    if (!body || typeof body.problemId !== "string" || typeof body.correct !== "boolean") {
-      return reply.code(400).send({ error: "problemId and correct are required" });
+    const hasResponse = typeof body?.response === "string" && body.response.trim().length > 0;
+    const hasAdvisoryCorrect = typeof body?.correct === "boolean";
+    if (!body || typeof body.problemId !== "string" || (!hasResponse && !hasAdvisoryCorrect)) {
+      return reply.code(400).send({ error: "problemId and either response or correct are required" });
     }
     let session: HomeworkSessionRecord;
     try {
@@ -425,27 +464,48 @@ export function registerHomeworkSessionRoutes(
       if ((error as { status?: number }).status === 404) return reply.code(404).send({ error: "Not found" });
       throw error;
     }
-    // The learner (or their authorized adult) must own the session's learner.
     const ownership = await requireLearnerAccess(db, request, reply, session.learnerId);
     if (!ownership) return;
 
-    const existing = session.problems.find((p) => p.id === body.problemId);
-    if (existing) {
-      existing.attempted = true;
-      existing.correct = body.correct;
-      if (body.skill) existing.skill = body.skill;
-      if (body.subject) existing.subject = body.subject;
-      if (body.prompt) existing.prompt = body.prompt;
-    } else {
-      session.problems.push({
-        id: body.problemId,
-        prompt: body.prompt ?? "",
-        skill: body.skill,
-        subject: body.subject,
-        attempted: true,
-        correct: body.correct,
+    if (session.stepState.currentStep === "complete") {
+      return reply.code(409).send({
+        error: "session_already_completed",
+        code: "session_already_completed",
+        message: "Completed homework sessions cannot accept new answers.",
       });
     }
+
+    const existing = session.problems.find((p) => p.id === body.problemId);
+    if (!existing) {
+      return reply.code(422).send({
+        error: "unknown_problem",
+        code: "unknown_problem",
+        message: "Problem ID does not belong to this homework session.",
+      });
+    }
+
+    existing.attempted = true;
+    if (hasResponse) {
+      const cleanResponse = body.response!.trim();
+      existing.response = cleanResponse;
+      if (typeof existing.expectedAnswer === "string" && existing.expectedAnswer.trim().length > 0) {
+        const isMatch = answersEquivalent(cleanResponse, existing.expectedAnswer);
+        existing.correct = isMatch;
+        existing.serverVerified = true;
+        existing.evidenceRole = existing.independentEvidenceEligible ? "independent_target" : "practice_only";
+      } else {
+        existing.correct = undefined;
+        existing.serverVerified = false;
+        existing.evidenceRole = "participation_only";
+      }
+    } else {
+      // Legacy caller boolean: recorded strictly as advisory self-report, never verified correctness.
+      existing.selfReportedCorrect = body.correct;
+      existing.correct = undefined;
+      existing.serverVerified = false;
+      existing.evidenceRole = "participation_only";
+    }
+
     session.events.push({ at: new Date().toISOString(), eventType: "answer_recorded" });
     await persistHomeworkSessionState(db, session);
     await emitHomeworkAudit({
@@ -454,11 +514,23 @@ export function registerHomeworkSessionRoutes(
       tenantId: ownership.tenantId,
       learnerId: ownership.learnerId,
       resourceId: session.id,
-      details: { problemId: body.problemId, correct: body.correct, skill: body.skill ?? null },
+      details: {
+        problemId: existing.id,
+        serverVerified: Boolean(existing.serverVerified),
+        evidenceRole: existing.evidenceRole ?? "participation_only",
+        skill: existing.skill ?? null,
+      },
     });
     const problemsAttempted = session.problems.filter((p) => p.attempted).length;
-    const problemsCorrect = session.problems.filter((p) => p.correct === true).length;
-    return reply.send({ recorded: true, problemsAttempted, problemsCorrect });
+    const problemsCorrect = session.problems.filter((p) => p.serverVerified === true && p.correct === true).length;
+    return reply.send({
+      recorded: true,
+      serverVerified: Boolean(existing.serverVerified),
+      correct: existing.serverVerified ? Boolean(existing.correct) : null,
+      evidenceRole: existing.evidenceRole ?? "participation_only",
+      problemsAttempted,
+      problemsCorrect,
+    });
   });
 
   app.post<{
