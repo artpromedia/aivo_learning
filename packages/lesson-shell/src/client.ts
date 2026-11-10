@@ -88,6 +88,7 @@ export * from "./teaching-runtime.js";
 export * from "./bidi.js";
 export * from "./science/index.js";
 export * from "./teaching/domains/echo-client.js";
+export * from "./teaching/domains/harmony-client.js";
 export * from "./teaching/client.js";
 export * from "./teaching-source-label.js";
 export * from "./teaching/domains/forge-client.js";
