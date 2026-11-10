@@ -111,9 +111,8 @@ export function ExportsClient({
     const timer = window.setInterval(() => void load(), EXPORT_POLL_MS);
     return () => window.clearInterval(timer);
   }, [inFlight, load]);
-  const runAction = useCallback(async (action: "download" | "cancel" | "retry", id: string, path: string) => {
-    setActionError(null);
-    const res = await bffMutate<{ url?: string }>("POST", `${EXPORTS_PATH}/${encodeURIComponent(id)}/${path}`);
+  // Call sites pass the literal BFF path so the allowlist extractor sees it.
+  const settleAction = useCallback(<T,>(action: "download" | "cancel" | "retry", id: string, res: Awaited<ReturnType<typeof bffMutate<T>>>) => {
     if (res.status === "error") setActionError({ action, id, reason: res.error });
     void load();
     return res;
@@ -178,12 +177,19 @@ export function ExportsClient({
             onDownload={async (j) => {
               // The signed link is minted per click and the click itself is
               // audited server-side and appended to the job's download list.
-              const res = await runAction("download", j.id, "download-sign");
+              setActionError(null);
+              const res = settleAction("download", j.id, await bffMutate<{ url?: string }>("POST", `${EXPORTS_PATH}/${encodeURIComponent(j.id)}/download-sign`));
               if (res.status === "success" && res.data?.url) window.open(res.data.url, "_blank", "noopener");
               else if (res.status === "success") setActionError({ action: "download", id: j.id, reason: "signed_url_missing" });
             }}
-            onCancel={async (j) => { await runAction("cancel", j.id, "cancel"); }}
-            onRetry={async (j) => { await runAction("retry", j.id, "retry"); }}
+            onCancel={async (j) => {
+              setActionError(null);
+              settleAction("cancel", j.id, await bffMutate("POST", `${EXPORTS_PATH}/${encodeURIComponent(j.id)}/cancel`));
+            }}
+            onRetry={async (j) => {
+              setActionError(null);
+              settleAction("retry", j.id, await bffMutate("POST", `${EXPORTS_PATH}/${encodeURIComponent(j.id)}/retry`));
+            }}
             onReRequest={() => setWizardOpen(true)}
           />
         ))
