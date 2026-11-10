@@ -196,5 +196,7 @@ describe("package.json", () => {
       }
     }
     expect(offenders).toEqual([]);
-  });
+    // Parses every source file in the package. That is well under a second
+    // alone, but it ran 5.2 s on a loaded CI runner and tripped the 5 s default.
+  }, 30_000);
 });
