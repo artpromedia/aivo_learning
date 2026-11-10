@@ -31,6 +31,12 @@ export interface ReportRow {
   title: string;
   type: string;
   generatedAt: string;
+  sourceAsOf?: string | null;
+  summary?: string | null;
+  baselineSummary?: string | null;
+  currentSummary?: string | null;
+  supportSummary?: string | null;
+  domainLines?: string[];
 }
 
 export interface RoleReportSource<K extends string = string> {
@@ -94,6 +100,14 @@ export function validateReports(payload: unknown): ReportRow[] {
       title: o.title as string,
       type: o.type as string,
       generatedAt: o.generatedAt as string,
+      sourceAsOf: typeof o.sourceAsOf === "string" ? o.sourceAsOf : null,
+      summary: typeof o.summary === "string" ? o.summary : null,
+      baselineSummary: typeof o.baselineSummary === "string" ? o.baselineSummary : null,
+      currentSummary: typeof o.currentSummary === "string" ? o.currentSummary : null,
+      supportSummary: typeof o.supportSummary === "string" ? o.supportSummary : null,
+      domainLines: Array.isArray(o.domainLines)
+        ? o.domainLines.filter((d): d is string => typeof d === "string" && d.length > 0)
+        : undefined,
     };
   });
 }
@@ -128,7 +142,17 @@ function kpiBlock(kpis: Kpi[]): PdfLine[] {
 function reportBlock(reports: ReportRow[]): PdfLine[] {
   const lines: PdfLine[] = [{ text: "Reports", style: "heading", spaceBefore: 10 }];
   if (reports.length === 0) lines.push({ text: "No reports were returned.", style: "muted" });
-  for (const r of reports) lines.push({ text: `${r.title} - ${r.type} - ${r.generatedAt}`, style: "body" });
+  for (const r of reports) {
+    lines.push({ text: `${r.title} - ${r.type} - ${r.generatedAt}`, style: "body" });
+    if (r.sourceAsOf) lines.push({ text: `Data as of: ${r.sourceAsOf}`, style: "muted" });
+    if (r.summary) lines.push({ text: r.summary, style: "body" });
+    if (r.baselineSummary) lines.push({ text: `Baseline: ${r.baselineSummary}`, style: "body" });
+    if (r.currentSummary) lines.push({ text: `Current: ${r.currentSummary}`, style: "body" });
+    if (r.supportSummary) lines.push({ text: `Supports & conditions: ${r.supportSummary}`, style: "muted" });
+    if (r.domainLines && r.domainLines.length > 0) {
+      for (const dl of r.domainLines) lines.push({ text: `  • ${dl}`, style: "body" });
+    }
+  }
   return lines;
 }
 

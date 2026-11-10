@@ -1,3 +1,6 @@
-import * as React from "react";
-import { BatchTwoScene, type BatchTwoSceneProps } from "./BatchTwoScene";
-export function ProofStepsScene(props: Omit<BatchTwoSceneProps, "kind">) { return <BatchTwoScene {...props} kind="proof_steps" />; }
+import { SceneGeometryView } from "./SceneGeometryView";
+import type { BatchTwoSceneProps } from "./sceneTypes";
+
+export function ProofStepsScene(props: BatchTwoSceneProps) {
+  return <SceneGeometryView kind="proof_steps" {...props} />;
+}

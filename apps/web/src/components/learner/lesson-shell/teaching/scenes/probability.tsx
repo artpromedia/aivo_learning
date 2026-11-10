@@ -1,3 +1,6 @@
-import * as React from "react";
-import { BatchTwoScene, type BatchTwoSceneProps } from "./BatchTwoScene";
-export function ProbabilityScene(props: Omit<BatchTwoSceneProps, "kind">) { return <BatchTwoScene {...props} kind="probability" />; }
+import { SceneGeometryView } from "./SceneGeometryView";
+import type { BatchTwoSceneProps } from "./sceneTypes";
+
+export function ProbabilityScene(props: BatchTwoSceneProps) {
+  return <SceneGeometryView kind="probability" {...props} />;
+}

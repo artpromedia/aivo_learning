@@ -11,7 +11,7 @@ import * as React from "react";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { getTutorShell, type Step } from "@aivo/lesson-shell";
-import { getTemplateById, MATH_TOPIC_MAP, topicTeachingSpec } from "@aivo/lesson-shell";
+import { getTemplateById, MATH_TOPIC_MAP, NOVA_PROPOSED_TOPICS, topicTeachingSpec } from "@aivo/lesson-shell";
 import { generateTeachingSegment, slopeLabel } from "@aivo/lesson-shell/client";
 import { TeachingStudio, type TeachingStudioProps } from "./TeachingStudio";
 
@@ -40,7 +40,19 @@ vi.mock("next-intl", async () => {
 const tutor = getTutorShell("nova")!;
 const n4 = getTemplateById("nova.comparing-fractions.v1")!.lesson.steps.find((s: Step) => s.id === "n4")!;
 const segment = n4.teaching!;
-const TOPIC_KINDS = ["count_compare", "shape_attributes", "measurement", "data_display", "pattern", "open_line", "place_value", "tape_diagram", "fraction_ops", "area_model", "ratio_table", "expression", "function_family", "probability", "transformation", "solid_figure", "circle_measure", "right_triangle", "proof_steps", "unit_circle", "vector_plane", "matrix_grid", "rate_of_change"] as const;
+const TOPIC_KINDS = ["count_compare", "shape_attributes", "measurement", "data_display", "pattern", "open_line", "place_value", "tape_diagram", "fraction_ops", "area_model", "ratio_table", "expression", "function_family", "probability", "transformation", "solid_figure", "circle_measure", "right_triangle", "proof_steps", "unit_circle", "vector_plane", "matrix_grid", "rate_of_change", "logic_graph", "finance_ledger"] as const;
+
+function teachingForKind(kind: (typeof TOPIC_KINDS)[number], segmentId: string) {
+  const row = MATH_TOPIC_MAP.find((candidate) => candidate.kind === kind);
+  const proposal = row ? null : NOVA_PROPOSED_TOPICS.find((candidate) => candidate.kind === kind);
+  const spec = row ? topicTeachingSpec(row) : proposal
+    ? { kind: proposal.kind, focus: proposal.focus, ...proposal.spec } as Parameters<typeof generateTeachingSegment>[0]
+    : null;
+  if (!spec) throw new Error(`Missing teaching spec for ${kind}`);
+  const teaching = generateTeachingSegment(spec, { segmentId });
+  if (!teaching || teaching.model.kind === "fraction_area") throw new Error(`Could not generate ${kind} teaching segment`);
+  return teaching;
+}
 
 let root: Root | null = null;
 let host: HTMLElement;
@@ -104,14 +116,15 @@ afterEach(() => {
 });
 
 describe("TeachingStudio", () => {
+  it("hides picture controls when the server teaching program owns the realization", () => {
+    render({ allowPictureChange: false });
+    expect(button("Change picture")).toBeUndefined();
+    expect(button("Use plain")).toBeUndefined();
+  });
+
   it("renders all ten batch-one topic model kinds in the shared studio", () => {
     for (const kind of TOPIC_KINDS) {
-      const row = MATH_TOPIC_MAP.find((candidate) => candidate.kind === kind);
-      if (!row) throw new Error(`Missing topic-map row for ${kind}`);
-      const spec = topicTeachingSpec(row);
-      if (!spec) throw new Error(`Missing teaching spec for ${kind}`);
-      const teaching = generateTeachingSegment(spec, { segmentId: `web-studio-${kind}` });
-      if (!teaching || teaching.model.kind === "fraction_area") throw new Error(`Could not generate ${kind} teaching segment`);
+      const teaching = teachingForKind(kind, `web-studio-${kind}`);
       renderSegment(teaching);
       expect(q(`[data-testid="math-scene-view"][data-kind="${kind}"]`)).not.toBeNull();
       expect(host.querySelectorAll("[data-testid^=teaching-choice-]").length).toBe(0);
@@ -119,10 +132,7 @@ describe("TeachingStudio", () => {
   });
 
   it.each(TOPIC_KINDS)("%s advances through an unscored guided turn and acknowledgement", (kind) => {
-    const row = MATH_TOPIC_MAP.find((candidate) => candidate.kind === kind)!;
-    const spec = topicTeachingSpec(row)!;
-    const teaching = generateTeachingSegment(spec, { segmentId: `web-guided-${kind}` });
-    if (!teaching || teaching.model.kind === "fraction_area") throw new Error(`Could not generate ${kind}`);
+    const teaching = teachingForKind(kind, `web-guided-${kind}`);
     const model = teaching.model;
     const props = renderSegment(teaching);
     click(q("[data-testid=teaching-next]"));

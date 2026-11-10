@@ -1,4 +1,6 @@
-import * as React from "react";
-import { BatchTwoSceneNative } from "./BatchTwoSceneNative";
+import { SceneGeometryNative } from "./SceneGeometryNative";
 import type { BatchTwoNativeSceneProps } from "./types";
-export function ExpressionSceneNative(props: BatchTwoNativeSceneProps) { return <BatchTwoSceneNative {...props} kind="expression" />; }
+
+export function ExpressionSceneNative(props: BatchTwoNativeSceneProps) {
+  return <SceneGeometryNative kind="expression" {...props} />;
+}

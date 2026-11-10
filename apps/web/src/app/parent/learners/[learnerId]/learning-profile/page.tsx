@@ -13,6 +13,7 @@ import * as api from "@/lib/api";
 import { ParentSectionHeader } from "@/components/parent/inner/ParentSectionHeader";
 import { useResult } from "@/lib/api/useResult";
 import { FamilyLearningProfileView } from "@/components/parent/learning-profile/FamilyLearningProfileView";
+import { CrossDomainControlsPanel } from "@/components/parent/cross-domain/CrossDomainControlsPanel";
 
 export default function LearningProfilePage() {
   const { learnerId } = useParams<{ learnerId: string }>();
@@ -27,6 +28,9 @@ export default function LearningProfilePage() {
     <div>
       <ParentSectionHeader title={tt("learningProfile")} description={t("subtitle", { learner: name })} />
       <FamilyLearningProfileView learnerId={learnerId} learnerName={name} />
+      <div className="mt-6">
+        <CrossDomainControlsPanel learnerId={learnerId} learnerName={name} />
+      </div>
     </div>
   );
 }

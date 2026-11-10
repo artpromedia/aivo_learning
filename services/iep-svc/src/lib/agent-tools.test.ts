@@ -229,3 +229,48 @@ describe("buildAgentToolExecutor.allowedTools — audience-filtered plans (no de
     expect(exec.allowedTools("pwn_drafting", "parent_guardian")).toContain("read_active_iep_version");
   });
 });
+
+import { mapAdaptiveProfileRow } from "./agent-tools.js";
+
+describe("IEP-03 — canonical assessment findings and approved adaptive profile grounding", () => {
+  it("enriches mapAssessmentEvidenceRow content with bounded finding + support level without exposing a raw value key", () => {
+    const item = mapAssessmentEvidenceRow({
+      id: ID,
+      constructId: "COM-01",
+      domain: "communication",
+      evidenceKind: "informant_report",
+      contributorRole: "parent",
+      scale: null,
+      unit: null,
+      createdAt: new Date("2026-03-10T00:00:00Z"),
+      value: ["AAC device", "Gestures"],
+      independenceLevel: "reminders",
+      setting: "home",
+    });
+    expect(item).not.toHaveProperty("value");
+    expect(item.content).toContain("AAC device");
+    expect(item.content).toContain("[reminders]");
+    expect(item.content).toContain("in home");
+    expect(item.content.length).toBeLessThanOrEqual(EXCERPT_MAX_LENGTH);
+  });
+
+  it("mapAdaptiveProfileRow surfaces only approved adaptive profile revisions", () => {
+    const baseProfile = {
+      id: ID,
+      profileVersion: 4,
+      enrolledGrade: "4",
+      schoolingMode: "in_school",
+      academicPlacements: { math: { instructionalLevel: "3" }, reading: { instructionalLevel: "2" } },
+      accommodations: [{ key: "read_aloud", required: true }, { key: "optional_hint", required: false }],
+      reviewedAt: new Date("2026-03-12T00:00:00Z"),
+      createdAt: new Date("2026-03-11T00:00:00Z"),
+    };
+    expect(mapAdaptiveProfileRow({ ...baseProfile, reviewStatus: "pending_review" })).toBeNull();
+    const approved = mapAdaptiveProfileRow({ ...baseProfile, reviewStatus: "approved" });
+    expect(approved).not.toBeNull();
+    expect(approved!.kind).toBe("brain_profile_revision");
+    expect(approved!.content).toContain("math=3");
+    expect(approved!.content).toContain("read_aloud");
+    expect(approved!.content).not.toContain("optional_hint");
+  });
+});

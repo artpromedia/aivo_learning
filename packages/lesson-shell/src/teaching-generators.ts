@@ -1,4 +1,5 @@
 import { isScoredKind, type Lesson, type Step } from "./types.js";
+import { formatMathExpression } from "./teaching-math-format.js";
 import {
   arrayAnswer,
   angleCombinedMeasure,
@@ -55,7 +56,7 @@ export type TeachingSpec =
   | { kind: "tape_diagram"; focus: "part_whole" | "compare" | "equal_groups" | "two_step" | "multiplicative_compare" | "ratio"; a: number; b: number }
   | { kind: "fraction_ops"; op: "equivalent" | "whole_as_fraction" | "compare_benchmark" | "add" | "mixed" | "multiply_whole" | "tenths_hundredths" | "decimal" | "divide_whole" | "scaling" | "whole_by_unit" | "unit_by_whole" | "multiply" | "divide"; a: [number, number]; b?: [number, number]; whole?: number }
   | { kind: "area_model"; view: "tile" | "perimeter" | "distributive" | "composite" | "volume" | "volume_composite" | "triangle" | "fraction_sides" | "square_root"; rows: number; columns: number; depth?: number; split?: number; unitDen?: [number, number] }
-  | ({ kind: "ratio_table" | "expression" | "function_family" | "probability" | "transformation" | "solid_figure" | "circle_measure" | "right_triangle" | "proof_steps" | "unit_circle" | "vector_plane" | "matrix_grid" | "rate_of_change" } & Record<string, unknown>);
+  | ({ kind: "ratio_table" | "expression" | "function_family" | "probability" | "transformation" | "solid_figure" | "circle_measure" | "right_triangle" | "proof_steps" | "unit_circle" | "vector_plane" | "matrix_grid" | "rate_of_change" | "logic_graph" | "finance_ledger" } & Record<string, unknown>);
 
 type SegmentBase = Pick<TeachingSegment, "version" | "domain" | "segmentId">;
 const base = (segmentId: string): SegmentBase => ({ version: "teaching-segment/v1", domain: "math", segmentId });
@@ -93,6 +94,8 @@ const TASK_HINTS: Record<MathKind, [string, string]> = {
   vector_plane: ["Combine matching coordinates.", "Magnitude uses the square root of the sum of squares."],
   matrix_grid: ["Check row and column positions.", "Matrix products use row-by-column multiplication."],
   rate_of_change: ["Compare the change in output to the change in input.", "Check whether the slope is increasing or decreasing."],
+  logic_graph: ["Test a claim with the stated cases or graph.", "A counterexample can disprove a claim; examples alone do not prove every case."],
+  finance_ledger: ["Track each amount in cents.", "Use the rate with the amount and time stated."],
 };
 
 function stableHash(value: string): number {
@@ -414,7 +417,7 @@ function generateMathScene(spec: Exclude<TeachingSpec, { kind: "fraction_area" }
       { label: `${a3} from the left only`, state: s(a3, b3, a3, 0) },
       { label: `${b3} from both sides`, state: s(a3, b3, b3, b3) },
     ];
-    const equation = (left: number, right: number) => `${xCount === 1 ? "x" : `${xCount}x`}${left ? ` + ${left}` : ""} = ${right}`;
+    const equation = (left: number, right: number) => `${formatMathExpression([{ coefficient: xCount, variable: "x" }, { coefficient: left }])} = ${right}`;
     model = {
       kind: spec.kind, construct: "balance_equation",
       beats: [
@@ -883,6 +886,9 @@ function perturbSpec(spec: TeachingSpec, attempt: number): TeachingSpec {
       }
       return changed as TeachingSpec;
     }
+    case "logic_graph":
+    case "finance_ledger":
+      return spec;
   }
 }
 
@@ -994,8 +1000,21 @@ export function deriveTeachingSpec(lesson: Lesson): TeachingSpec | null {
 }
 
 export function attachTeachingSegments(lesson: Lesson, ctx: TeachingAttachContext): Lesson {
+  // teaching-program/v1 owns its complete lesson-level demonstration.
+  if (lesson.teaching) return lesson;
+  if (ctx.tutorSlug === "nova") registerNovaTeachingAttach(attachNovaTeachingSegments);
   const domain = TEACHING_DOMAIN_REGISTRY[ctx.tutorSlug];
-  return domain?.attach?.(lesson, ctx) ?? lesson;
+  const modelSteps = new Map(lesson.steps.filter((step) => step.teachingModel).map((step) => [step.id, step]));
+  const attachable = modelSteps.size
+    ? { ...lesson, steps: lesson.steps.filter((step) => !step.teachingModel) }
+    : lesson;
+  const attached = domain?.attach?.(attachable, ctx) ?? attachable;
+  if (!modelSteps.size) return attached;
+  const originalIds = new Set(lesson.steps.map((step) => step.id));
+  const attachedById = new Map(attached.steps.map((step) => [step.id, step]));
+  const steps = lesson.steps.map((step) => modelSteps.get(step.id) ?? attachedById.get(step.id) ?? step);
+  steps.push(...attached.steps.filter((step) => !originalIds.has(step.id)));
+  return { ...attached, steps };
 }
 
 export function attachNovaTeachingSegments(lesson: Lesson, ctx: TeachingAttachContext): Lesson {
@@ -1004,6 +1023,7 @@ export function attachNovaTeachingSegments(lesson: Lesson, ctx: TeachingAttachCo
     s.stage === "learn" &&
     s.kind === "teach" &&
     !s.teaching &&
+    !s.teachingModel &&
     !s.id.includes("~reteach") &&
     !/~a\d+(?:-|$)/.test(s.id),
   );
@@ -1027,5 +1047,3 @@ export function attachNovaTeachingSegments(lesson: Lesson, ctx: TeachingAttachCo
     return lesson;
   }
 }
-
-registerNovaTeachingAttach(attachNovaTeachingSegments);

@@ -1,3 +1,6 @@
-import * as React from "react";
-import { BatchTwoScene, type BatchTwoSceneProps } from "./BatchTwoScene";
-export function MatrixGridScene(props: Omit<BatchTwoSceneProps, "kind">) { return <BatchTwoScene {...props} kind="matrix_grid" />; }
+import { SceneGeometryView } from "./SceneGeometryView";
+import type { BatchTwoSceneProps } from "./sceneTypes";
+
+export function MatrixGridScene(props: BatchTwoSceneProps) {
+  return <SceneGeometryView kind="matrix_grid" {...props} />;
+}

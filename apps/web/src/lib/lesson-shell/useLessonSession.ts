@@ -31,7 +31,14 @@ import {
   applySwitchModality,
   canonicalAnswerInput,
   isClientShellEventType,
+  applyTeachingEvent,
+  teachingLedgerOf,
+  validateTeachingEvent,
+  type TeachingShellEventType,
+  type TeachingWire,
   OPT_IN_PREPARE_STATUSES,
+  RESUME_UNAVAILABLE_CODE,
+  RESUME_UNAVAILABLE_REASONS,
   type AgentStatusActionKind,
   type AnswerRequest,
   type AnswerResponse,
@@ -42,6 +49,8 @@ import {
   type ClientLesson as Lesson,
   type LessonExplainerDescriptor,
   type PrepareLessonResponse,
+  type ResumeUnavailable,
+  type ResumeUnavailableReason,
   type TaskBinding,
   type TaskDraftRequest,
   type TaskSupportResumeState,
@@ -170,7 +179,7 @@ export type PrepareResolverErrorCode =
   | "lesson_generation_unavailable"
   | "content_quarantined";
 
-export type LessonSessionErrorCode = "prepare" | "save" | "answer" | PrepareResolverErrorCode;
+export type LessonSessionErrorCode = "prepare" | "save" | "answer" | typeof RESUME_UNAVAILABLE_CODE | PrepareResolverErrorCode;
 
 const PREPARE_RESOLVER_ERROR_CODES: readonly PrepareResolverErrorCode[] = [
   "assignment_not_found",
@@ -187,6 +196,21 @@ export function prepareResolverErrorAction(
 ): "back" | "retry" | null {
   if (code === "lesson_generation_unavailable") return "retry";
   return PREPARE_RESOLVER_ERROR_CODES.includes(code as PrepareResolverErrorCode) ? "back" : null;
+}
+
+function readResumeUnavailable(value: unknown): ResumeUnavailable | null {
+  if (!value || typeof value !== "object") return null;
+  const raw = value as { requestedSessionId?: unknown; reason?: unknown };
+  if (
+    typeof raw.requestedSessionId !== "string" ||
+    typeof raw.reason !== "string" ||
+    !RESUME_UNAVAILABLE_REASONS.includes(raw.reason as ResumeUnavailableReason)
+  ) return null;
+  return {
+    requestedSessionId: raw.requestedSessionId,
+    reason: raw.reason as ResumeUnavailableReason,
+    recovery: { action: "start_fresh" },
+  };
 }
 
 /**
@@ -250,11 +274,29 @@ export interface LessonSessionView {
    * level and claims no measured level. Null for every other serve.
    */
   placementDeferral: PrepareLessonResponse["placementDeferral"] | null;
+  /** teaching-runtime/v1 refusal after opting into resume_unavailable. */
+  resumeUnavailable: ResumeUnavailable | null;
+  /** Fresh-prepare fallback when the server does not return the refusal. */
+  resumeOutcome: PrepareLessonResponse["resumeOutcome"] | null;
   stateContext: Record<string, string | number | null> | null;
   /** The server-decided support plan for this session; null when none was sent. */
   supports: LessonSupportsWire | null;
   /** Report a support delivery fact (presented/used/unavailable/restored). Never authority. */
   reportSupport: (supportKey: SupportKey, state: "presented" | "used" | "unavailable" | "restored", cause?: SupportUnavailableCause) => void;
+  /**
+   * teaching-runtime/v1: the server's teaching picture, demonstration cursor
+   * and help history for this session (prepare / resume), kept current by
+   * `teachingEvent`. Null when the server sent none (older server, or a lesson
+   * with no picture choice and nothing recorded yet).
+   */
+  teaching: TeachingWire | null;
+  /**
+   * teaching-runtime/v1: record one teaching event (cursor, picture choice,
+   * help history, speak reveal). Validated against the shared contract,
+   * applied locally at once, and sent through the durable event outbox.
+   * Unscored. An invalid payload is dropped (and warned in development).
+   */
+  teachingEvent: (eventType: TeachingShellEventType, stepId: string | null, payload?: Record<string, unknown>) => void;
   /** Safe-boundary reconcile after a profile change; adopts the server's new plan, keeps work. */
   reconcileSupports: () => Promise<void>;
   /** Why the last reconcile could not adopt a new plan; the plan in force and saved work stay. */
@@ -1271,6 +1313,8 @@ export function useLessonSession(options: {
   const [status, setStatus] = React.useState<LessonShellStatus>("loading");
   const [systemState, setSystemState] = React.useState<PrepareLessonResponse["status"] | null>(null);
   const [placementDeferral, setPlacementDeferral] = React.useState<PrepareLessonResponse["placementDeferral"] | null>(null);
+  const [resumeUnavailable, setResumeUnavailable] = React.useState<ResumeUnavailable | null>(null);
+  const [resumeOutcome, setResumeOutcome] = React.useState<PrepareLessonResponse["resumeOutcome"] | null>(null);
   const [stateContext, setStateContext] = React.useState<Record<string, string | number | null> | null>(null);
   /** D05 entry provenance progress + entry-resolution error (§16). */
   const [entryProgress, setEntryProgress] = React.useState<{
@@ -1311,6 +1355,7 @@ export function useLessonSession(options: {
   const [contentStatus, setContentStatus] = React.useState<PrepareLessonResponse["contentStatus"] | null>(null);
   const [planVersion, setPlanVersion] = React.useState<number | null>(null);
   const [taskSupport, setTaskSupport] = React.useState<TaskSupportResumeState | null>(null);
+  const [teaching, setTeaching] = React.useState<TeachingWire | null>(null);
   // task-support@v1 §16: after a stale binding / draft conflict, re-read the
   // session and re-bind; the stale body is never resent.
   const refreshTaskSupportState = React.useCallback(async (id: string) => {
@@ -1801,6 +1846,8 @@ export function useLessonSession(options: {
     let cancelled = false;
     setStatus("loading");
     setErrorCode(null);
+    setResumeUnavailable(null);
+    setResumeOutcome(null);
     setSummary(null);
     setResume(null);
     setPhase("idle");
@@ -1862,8 +1909,22 @@ export function useLessonSession(options: {
       if (cancelled) return;
       startOptsRef.current = {};
       if (result.status !== "success" || !result.data) {
-        const d = result.error?.details as { code?: string; error?: { code?: string; currentVersion?: number }; currentVersion?: number } | undefined;
+        const d = result.error?.details as {
+          code?: string;
+          error?: { code?: string; currentVersion?: number; resumeUnavailable?: unknown };
+          currentVersion?: number;
+          resumeUnavailable?: unknown;
+        } | undefined;
         const code = d?.code ?? d?.error?.code;
+        if (code === RESUME_UNAVAILABLE_CODE) {
+          const refusal = readResumeUnavailable(d?.resumeUnavailable ?? d?.error?.resumeUnavailable);
+          if (refusal) {
+            setResumeUnavailable(refusal);
+            setErrorCode(RESUME_UNAVAILABLE_CODE);
+            setStatus("error");
+            return;
+          }
+        }
         setStatus("error");
         setErrorCode(
           PREPARE_RESOLVER_ERROR_CODES.includes(code as PrepareResolverErrorCode)
@@ -1899,6 +1960,8 @@ export function useLessonSession(options: {
       // The block is the truth on either served status (a server answering a
       // client that did not opt in sends `ready` with the same block).
       setPlacementDeferral(data.placementDeferral ?? null);
+      setResumeOutcome(data.resumeOutcome ?? null);
+      setResumeUnavailable(null);
       setSessionId(data.sessionId ?? null);
       // How the learner left this session answering (D1). Absent = they never
       // chose, and every step keeps offering exactly what it already offered.
@@ -1929,6 +1992,12 @@ export function useLessonSession(options: {
         }).catch(() => {});
       }
       setTaskSupport(data.taskSupport ?? null);
+      // teaching-runtime/v1: present only when the server sent it.
+      setTeaching(
+        "teachingVariant" in data || "teachingCursor" in data || "teachingAssistance" in data
+          ? { teachingVariant: data.teachingVariant ?? null, teachingCursor: data.teachingCursor ?? null, teachingAssistance: data.teachingAssistance ?? {} }
+          : null,
+      );
       setLesson(data.lesson ?? null);
       setEntryError(null);
       setEntryProgress(data.progress ?? null);
@@ -3101,6 +3170,36 @@ export function useLessonSession(options: {
     [engagement.meaningfulInteraction, sessionId, refreshTaskSupportState],
   );
 
+  const teachingEvent = React.useCallback<LessonSessionView["teachingEvent"]>(
+    (eventType, stepId, payload = {}) => {
+      if (!sessionId) return;
+      const checked = validateTeachingEvent(eventType, stepId, payload);
+      if (!checked.ok) {
+        if (process.env.NODE_ENV !== "production") {
+          console.warn(`[lesson-shell] teaching event "${eventType}" not sent: ${checked.issues.join("; ")}`);
+        }
+        return;
+      }
+      setTeaching((prev) => {
+        const ledger = applyTeachingEvent(
+          teachingLedgerOf({ teaching: prev ? { variant: prev.teachingVariant, cursor: prev.teachingCursor, assistance: prev.teachingAssistance } : undefined }),
+          eventType,
+          stepId,
+          checked.payload,
+          new Date().toISOString(),
+        );
+        return { teachingVariant: ledger.variant, teachingCursor: ledger.cursor, teachingAssistance: ledger.assistance };
+      });
+      void sendLessonShellEventDurable(sessionId, {
+        eventType,
+        ...(stepId ? { stepId } : {}),
+        payload: checked.payload,
+        clientEventId: eid(),
+      }, learnerId);
+    },
+    [learnerId, sessionId],
+  );
+
   const saveTaskDraft = React.useCallback<LessonSessionActions["saveTaskDraft"]>(
     async (input) => {
       if (!sessionId) return { kind: "local_only" };
@@ -3121,9 +3220,13 @@ export function useLessonSession(options: {
     status,
     systemState,
     placementDeferral,
+    resumeUnavailable,
+    resumeOutcome,
     stateContext,
     supports,
     reportSupport,
+    teaching,
+    teachingEvent,
     reconcileSupports,
     supportsNotice,
     entryProgress,

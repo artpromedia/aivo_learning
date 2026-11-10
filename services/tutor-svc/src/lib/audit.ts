@@ -14,6 +14,7 @@ import { auditEvents, appendAudit } from "@aivo/db";
 
 export type TutorAuditEventType =
   | "TUTOR_REPRESENTATION_GENERATED"
+  | "TUTOR_LESSON_PERSONALIZATION_DECIDED"
   | "TUTOR_SESSION_STARTED"
   | "TUTOR_SESSION_COMPLETED"
   | "TUTOR_SESSION_CO_LEARN_ACTIVATED"

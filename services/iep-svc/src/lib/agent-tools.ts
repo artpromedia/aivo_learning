@@ -36,6 +36,7 @@ import {
   curriculumAssignments,
   curriculumUnitObjectives,
   curriculumVersionUnits,
+  learnerAdaptiveProfiles,
   spedAccommodations,
   spedComplianceResults,
   spedGoalObservations,
@@ -137,7 +138,30 @@ export interface CrossDomainEvidenceItem {
   content: string;
 }
 
-/** `read_assessments` row -> minimum-necessary evidence (id, construct/domain label, short excerpt). */
+function summarizeAssessmentFinding(val: unknown, knowledgeState?: string | null): string | null {
+  if (knowledgeState) return `state=${knowledgeState}`;
+  if (val === null || val === undefined) return null;
+  if (typeof val === "string" || typeof val === "number" || typeof val === "boolean") {
+    const s = String(val).trim();
+    return s ? `finding=${s}` : null;
+  }
+  if (Array.isArray(val)) {
+    const items = val.slice(0, 5).map((v) => String(v).trim()).filter(Boolean);
+    return items.length > 0 ? `finding=${items.join(", ")}` : null;
+  }
+  if (typeof val === "object") {
+    const rec = val as Record<string, unknown>;
+    if ("value" in rec) return summarizeAssessmentFinding(rec.value);
+    const pairs = Object.entries(rec)
+      .filter(([, v]) => v !== null && v !== undefined && typeof v !== "object")
+      .slice(0, 4)
+      .map(([k, v]) => `${k}=${String(v)}`);
+    return pairs.length > 0 ? `finding=${pairs.join("; ")}` : null;
+  }
+  return null;
+}
+
+/** `read_assessments` row -> minimum-necessary evidence (id, construct/domain label, bounded finding excerpt; never a raw `value` property). */
 export function mapAssessmentEvidenceRow(row: {
   id: string;
   constructId: string;
@@ -147,13 +171,22 @@ export function mapAssessmentEvidenceRow(row: {
   scale: string | null;
   unit: string | null;
   createdAt: Date;
+  value?: unknown;
+  knowledgeState?: string | null;
+  independenceLevel?: string | null;
+  setting?: string | null;
 }): CrossDomainEvidenceItem {
   const unitPart = row.scale ?? row.unit;
+  const findingPart = summarizeAssessmentFinding(row.value, row.knowledgeState);
+  const supportPart = row.independenceLevel ? ` [${row.independenceLevel}]` : "";
+  const settingPart = row.setting ? ` in ${row.setting}` : "";
   return {
     id: row.id,
     kind: "assessment_evidence",
     label: `${row.constructId} (${row.domain})`,
-    content: truncateExcerpt(`${row.evidenceKind ?? "evidence"} by ${row.contributorRole}${unitPart ? `, scale=${unitPart}` : ""} on ${row.createdAt.toISOString().slice(0, 10)}`),
+    content: truncateExcerpt(
+      `${row.evidenceKind ?? "evidence"} by ${row.contributorRole}${settingPart}${findingPart ? `: ${findingPart}` : ""}${supportPart}${unitPart ? `, scale=${unitPart}` : ""} on ${row.createdAt.toISOString().slice(0, 10)}`,
+    ),
   };
 }
 
@@ -177,6 +210,50 @@ export function mapBrainStateRow(row: {
     kind: "brain_profile_revision",
     label: `Approved Brain profile revision v${row.version ?? 1}`,
     content: truncateExcerpt(`profileRevisionId=${row.learningProfileRevisionId ?? "n/a"} profileVersion=${row.learningProfileVersion ?? "n/a"} updatedAt=${row.updatedAt.toISOString()}`),
+  };
+}
+
+/**
+ * `read_brain_profile` governed adaptive profile row -> bounded approved
+ * placements and required accommodations summary (IEP-03). Unapproved
+ * revisions (`reviewStatus !== "approved"`) are never surfaced.
+ */
+export function mapAdaptiveProfileRow(row: {
+  id: string;
+  reviewStatus: string;
+  profileVersion: number;
+  enrolledGrade: string;
+  schoolingMode: string;
+  academicPlacements: unknown;
+  accommodations: unknown;
+  reviewedAt: Date | null;
+  createdAt: Date;
+}): CrossDomainEvidenceItem | null {
+  if (row.reviewStatus !== "approved") return null;
+  const placements =
+    row.academicPlacements && typeof row.academicPlacements === "object"
+      ? Object.entries(row.academicPlacements as Record<string, Record<string, unknown>>)
+          .slice(0, 6)
+          .map(([subj, p]) => `${subj}=${String(p?.instructionalLevel ?? p?.independentLevel ?? "unmeasured")}`)
+      : [];
+  const requiredAccommodations = Array.isArray(row.accommodations)
+    ? (row.accommodations as Array<Record<string, unknown>>)
+        .filter((a) => a?.required)
+        .slice(0, 8)
+        .map((a) => String(a.key ?? a.type ?? "support"))
+    : [];
+  const parts = [
+    `grade=${row.enrolledGrade}`,
+    `mode=${row.schoolingMode}`,
+    placements.length > 0 ? `placements(${placements.join(", ")})` : "",
+    requiredAccommodations.length > 0 ? `requiredSupports(${requiredAccommodations.join(", ")})` : "",
+    `reviewedAt=${(row.reviewedAt ?? row.createdAt).toISOString().slice(0, 10)}`,
+  ].filter(Boolean);
+  return {
+    id: row.id,
+    kind: "brain_profile_revision",
+    label: `Approved adaptive profile v${row.profileVersion}`,
+    content: truncateExcerpt(parts.join(" ")),
   };
 }
 
@@ -513,28 +590,62 @@ async function runTool(db: Database, tool: AgentToolName, scope: AgentToolScope,
       };
     }
     case "read_brain_profile": {
-      const rows = await db
-        .select()
-        .from(brainStates)
-        .where(and(eq(brainStates.tenantId, scope.tenantId), eq(brainStates.learnerId, scope.learnerId)))
-        .orderBy(desc(brainStates.updatedAt))
-        .limit(1);
-      const item = rows[0] ? mapBrainStateRow(rows[0]) : null;
-      if (!item) return empty;
+      const [bsRows, profileRows] = await Promise.all([
+        db
+          .select()
+          .from(brainStates)
+          .where(and(eq(brainStates.tenantId, scope.tenantId), eq(brainStates.learnerId, scope.learnerId)))
+          .orderBy(desc(brainStates.updatedAt))
+          .limit(1),
+        db
+          .select()
+          .from(learnerAdaptiveProfiles)
+          .where(
+            and(
+              eq(learnerAdaptiveProfiles.tenantId, scope.tenantId),
+              eq(learnerAdaptiveProfiles.learnerId, scope.learnerId),
+              eq(learnerAdaptiveProfiles.reviewStatus, "approved"),
+            ),
+          )
+          .orderBy(desc(learnerAdaptiveProfiles.profileVersion))
+          .limit(1),
+      ]);
+      const items = [
+        bsRows[0] ? mapBrainStateRow(bsRows[0]) : null,
+        profileRows[0] ? mapAdaptiveProfileRow(profileRows[0]) : null,
+      ].filter((i): i is CrossDomainEvidenceItem => i !== null);
+      if (items.length === 0) return empty;
       return {
-        ids: [item.id],
-        evidence: [item],
+        ids: items.map((i) => i.id),
+        evidence: items,
         facts: [{ id: "brain_profile:status", label: "Brain profile approval status", value: "approved" }],
       };
     }
     case "read_parent_input": {
-      const rows = await db
-        .select()
-        .from(caregiverObservations)
-        .where(and(eq(caregiverObservations.tenantId, scope.tenantId), eq(caregiverObservations.learnerId, scope.learnerId)))
-        .orderBy(desc(caregiverObservations.date))
-        .limit(20);
-      const items = rows.map(mapCaregiverObservationRow);
+      const [cgRows, canonicalParentRows] = await Promise.all([
+        db
+          .select()
+          .from(caregiverObservations)
+          .where(and(eq(caregiverObservations.tenantId, scope.tenantId), eq(caregiverObservations.learnerId, scope.learnerId)))
+          .orderBy(desc(caregiverObservations.date))
+          .limit(15),
+        db
+          .select()
+          .from(assessmentEvidence)
+          .where(
+            and(
+              eq(assessmentEvidence.tenantId, scope.tenantId),
+              eq(assessmentEvidence.learnerId, scope.learnerId),
+              inArray(assessmentEvidence.contributorRole, ["parent", "caregiver"]),
+            ),
+          )
+          .orderBy(desc(assessmentEvidence.createdAt))
+          .limit(15),
+      ]);
+      const items: CrossDomainEvidenceItem[] = [
+        ...cgRows.map(mapCaregiverObservationRow),
+        ...canonicalParentRows.map((r) => ({ ...mapAssessmentEvidenceRow(r), kind: "parent_input" })),
+      ].slice(0, 25);
       return {
         ids: items.map((i) => i.id),
         evidence: items,
@@ -542,13 +653,30 @@ async function runTool(db: Database, tool: AgentToolName, scope: AgentToolScope,
       };
     }
     case "read_team_observations": {
-      const rows = await db
-        .select()
-        .from(therapySessions)
-        .where(and(eq(therapySessions.tenantId, scope.tenantId), eq(therapySessions.learnerId, scope.learnerId)))
-        .orderBy(desc(therapySessions.sessionDate))
-        .limit(20);
-      const items = rows.map(mapTherapySessionRow);
+      const [tsRows, canonicalTeamRows] = await Promise.all([
+        db
+          .select()
+          .from(therapySessions)
+          .where(and(eq(therapySessions.tenantId, scope.tenantId), eq(therapySessions.learnerId, scope.learnerId)))
+          .orderBy(desc(therapySessions.sessionDate))
+          .limit(15),
+        db
+          .select()
+          .from(assessmentEvidence)
+          .where(
+            and(
+              eq(assessmentEvidence.tenantId, scope.tenantId),
+              eq(assessmentEvidence.learnerId, scope.learnerId),
+              inArray(assessmentEvidence.contributorRole, ["teacher", "therapist"]),
+            ),
+          )
+          .orderBy(desc(assessmentEvidence.createdAt))
+          .limit(15),
+      ]);
+      const items: CrossDomainEvidenceItem[] = [
+        ...tsRows.map(mapTherapySessionRow),
+        ...canonicalTeamRows.map((r) => ({ ...mapAssessmentEvidenceRow(r), kind: "team_observation" })),
+      ].slice(0, 25);
       return {
         ids: items.map((i) => i.id),
         evidence: items,

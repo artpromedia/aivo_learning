@@ -1,4 +1,6 @@
-import * as React from "react";
-import { BatchTwoSceneNative } from "./BatchTwoSceneNative";
+import { SceneGeometryNative } from "./SceneGeometryNative";
 import type { BatchTwoNativeSceneProps } from "./types";
-export function VectorPlaneSceneNative(props: BatchTwoNativeSceneProps) { return <BatchTwoSceneNative {...props} kind="vector_plane" />; }
+
+export function VectorPlaneSceneNative(props: BatchTwoNativeSceneProps) {
+  return <SceneGeometryNative kind="vector_plane" {...props} />;
+}

@@ -1,5 +1,11 @@
 import { writeFileSync } from "node:fs";
-import { MATH_TOPIC_MAP, generateTeachingSegment, topicTeachingSpec } from "../dist/index.js";
+import {
+  MATH_TOPIC_MAP,
+  NOVA_PROPOSED_TOPICS,
+  generateTeachingSegment,
+  proposedTopicTeachingSpec,
+  topicTeachingSpec,
+} from "../dist/index.js";
 
 const OUTPUT = "/home/ubuntu/math_map/scripts-dump.txt";
 function taskLines(name, task) {
@@ -16,11 +22,9 @@ function taskLines(name, task) {
   return lines;
 }
 
-const blocks = MATH_TOPIC_MAP.map((row) => {
-  const header = `## ${row.key} | grade ${row.grade} | ${row.subDomain} | ${row.kind} | ${JSON.stringify(row.spec)}`;
-  const spec = topicTeachingSpec(row);
-  const teaching = spec && generateTeachingSegment(spec, { segmentId: `topic-copy:${row.key}` });
-  if (!teaching) throw new Error(`No generated teaching segment for ${row.key}`);
+function blockFor(header, spec, segmentId) {
+  const teaching = spec && generateTeachingSegment(spec, { segmentId });
+  if (!teaching) throw new Error(`No generated teaching segment for ${header}`);
   const { model } = teaching;
   const lines = [header, "BEATS:"];
   for (const beat of model.beats ?? []) {
@@ -41,7 +45,18 @@ const blocks = MATH_TOPIC_MAP.map((row) => {
     lines.push(...taskLines("FRESH", model.fresh));
   }
   return lines.join("\n");
-});
+}
+
+const blocks = [
+  ...MATH_TOPIC_MAP.map((row) => {
+    const header = `## ${row.key} | grade ${row.grade} | ${row.subDomain} | ${row.kind} | ${JSON.stringify(row.spec)}`;
+    return blockFor(header, topicTeachingSpec(row), `topic-copy:${row.key}`);
+  }),
+  ...NOVA_PROPOSED_TOPICS.map((topic) => {
+    const header = `## ${topic.id} | proposed_unbound | ${topic.family} | ${topic.kind} | ${JSON.stringify(topic.spec)}`;
+    return blockFor(header, proposedTopicTeachingSpec(topic), `topic-copy:${topic.id}`);
+  }),
+];
 
 writeFileSync(OUTPUT, `${blocks.join("\n\n")}\n`, "utf8");
-console.log(`Wrote ${MATH_TOPIC_MAP.length} topic scripts to ${OUTPUT}`);
+console.log(`Wrote ${blocks.length} topic scripts to ${OUTPUT}`);

@@ -35,7 +35,7 @@ function shellOf(row: { sessionData: unknown }): ShellSessionData | null {
 /** One reteach branch, as an adult reads it. Mirrors `ReteachEntry`. */
 export interface AdultLedgerReteachEntry {
   skillCode: string;
-  diagnosis: "hint_dependent" | "concept_gap" | "modality_mismatch";
+  diagnosis: "hint_dependent" | "concept_gap" | "modality_mismatch" | "misconception";
   at: string;
   /** null = the inserted re-check has not been answered yet. */
   passed: boolean | null;

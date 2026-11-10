@@ -464,6 +464,31 @@ export function decideProjectSuggestion(
   });
 }
 
+export type GoalStatus = "met_independently" | "met_with_support" | "partially_met" | "not_yet" | "not_assessed";
+
+export interface GoalReport {
+  projectId: string;
+  projectStatus: string;
+  goals: Array<{
+    ref: string;
+    subjectKey: string | null;
+    label: string;
+    role: "assigned" | "project";
+    status: GoalStatus;
+    evidence: Array<{ artifactId: string; rating: string; independence: string; criteria: Array<{ criterionKey: string; level: string }> }>;
+    notEligible: Array<{ criterionKey: string; reasons: string[] }>;
+  }>;
+  note: string;
+  masteryWritten: false;
+}
+
+/** Coordinated-unit goal report: one honest status per objective. */
+export async function getProjectGoalReport(projectId: string): Promise<Result<GoalReport>> {
+  const result = await learningRead<{ report: GoalReport }>(`/api/learning/projects/${encodeURIComponent(projectId)}/goal-report`);
+  if (!hasResultData(result)) return failedResult(result);
+  return { status: "success", data: result.data.report };
+}
+
 export function completeProjectMilestone(projectId: string, milestoneId: string, baseVersion: number): Promise<Result<unknown>> {
   return learningWrite(`/api/learning/milestones/${encodeURIComponent(milestoneId)}`, "PATCH", { expectedVersion: baseVersion, status: "done" });
 }

@@ -127,7 +127,11 @@ export type LessonRunAuditEventType =
   // BH-09: an answer reached a P8 task the trusted policy withholds now
   // (release flag OFF, or the district's approval revoked mid-task) —
   // recorded neutrally, never scored, never re-served.
-  | "WHOLE_LEARNER_TASK_WITHHELD";
+  | "WHOLE_LEARNER_TASK_WITHHELD"
+  // Cross-domain learning support controls (migration 0389): a learner or
+  // authorized adult declined, or withdrew a decline of, cross-domain support.
+  | "CROSS_DOMAIN_SUPPORT_DECLINED"
+  | "CROSS_DOMAIN_SUPPORT_DECLINE_REVOKED";
 
 export interface EmitLessonAuditInput {
   db: any;

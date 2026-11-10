@@ -75,16 +75,23 @@ export default function TeacherReportsPage() {
                           : "";
                       return `${base}${suffix}${stale}`;
                     };
+                    const goalsList = Array.isArray(d.goals) ? d.goals : [];
+                    const goalsWithheld = Array.isArray((d as { withheld?: string[] }).withheld) &&
+                      (d as { withheld?: string[] }).withheld!.includes("iepGoals");
                     const lines = [
                       `Student: ${d.learnerName}`,
                       d.gradeLevel ? `Grade: ${d.gradeLevel}` : "",
                       masteryLine(),
-                      `Generated: ${formatDate(d.generatedAt)}`,
+                      `Data as of: ${formatDate(d.generatedAt)}`,
                       "",
-                      d.goals.length > 0 ? "IEP goals:" : "No IEP goals on file.",
+                      goalsWithheld
+                        ? "IEP goals: withheld under current role authorization."
+                        : goalsList.length > 0
+                          ? "IEP goals:"
+                          : "No IEP goals on file.",
                       // An unrecorded goal progress is unknown, not 0% toward
                       // a legally binding objective.
-                      ...d.goals.map((g) =>
+                      ...goalsList.map((g) =>
                         g.progress === null
                           ? `- [${g.domain}] ${g.goal} - ${tr("goalProgressUnrecorded")} (${g.status})`
                           : `- [${g.domain}] ${g.goal} - ${g.progress}% (${g.status})`,

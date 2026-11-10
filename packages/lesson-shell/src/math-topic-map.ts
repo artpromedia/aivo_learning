@@ -14,7 +14,9 @@ export const MATH_TOPIC_KINDS = [
   "fraction_area",
   "fraction_ops",
   "function_family",
+  "finance_ledger",
   "linear_function",
+  "logic_graph",
   "matrix_grid",
   "measurement",
   "number_line",
@@ -37,7 +39,7 @@ export type MathTopicKind = (typeof MATH_TOPIC_KINDS)[number];
 
 export interface MathTopicRow {
   key: string;
-  universeId: string;
+  universeId: string | null;
   grade: string;
   subDomain: string;
   kind: MathTopicKind;
@@ -8234,6 +8236,18 @@ export const MATH_TOPIC_MAP =   [
           0
         ]
       }
+    },
+    {
+      "key": "prek.math.notice-quantity",
+      "universeId": null,
+      "grade": "PreK",
+      "subDomain": "counting-cardinality",
+      "kind": "count_compare",
+      "spec": {
+        "focus": "subitize",
+        "left": 3,
+        "right": 2
+      }
     }
   ] as const satisfies readonly MathTopicRow[];
 
@@ -8252,7 +8266,7 @@ function canonicalStandard(value: string): string | null {
 function topicById(id: string): MathTopicRow | null {
   const normalized = id.toLowerCase();
   return MATH_TOPIC_MAP.find((row) =>
-    row.key.toLowerCase() === normalized || row.universeId.toLowerCase() === normalized,
+    row.key.toLowerCase() === normalized || row.universeId?.toLowerCase() === normalized,
   ) ?? null;
 }
 
@@ -8512,6 +8526,8 @@ export function topicTeachingSpec(row: MathTopicRow): TeachingSpec | null {
     case "vector_plane":
     case "matrix_grid":
     case "rate_of_change":
+    case "logic_graph":
+    case "finance_ledger":
       return { kind: row.kind, ...spec } as TeachingSpec;
     default:
       return null;

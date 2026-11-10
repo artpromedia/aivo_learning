@@ -17,6 +17,7 @@
  */
 
 export interface MasterySessionRow {
+  learnerId?: string | null;
   subject: string | null;
   /** jsonb `Record<string, number>` (skill → 0–1 score), or null/empty. */
   masteryAfter: unknown;
@@ -26,16 +27,39 @@ export interface MasterySessionRow {
 }
 
 export interface MasteryBucket {
-  mastery: number; // 0–100
+  mastery: number; // 0–100 (session-weighted)
   sessions: number;
+  learnerWeightedMastery?: number | null;
+  learners?: number;
 }
 
 export interface MasteryRollup {
-  bySubject: Array<{ subject: string; mastery: number; sessions: number }>;
-  byGrade: Array<{ grade: string; mastery: number; sessions: number }>;
-  bySchool: Array<{ schoolId: string; schoolName: string; mastery: number; sessions: number }>;
+  bySubject: Array<{
+    subject: string;
+    mastery: number;
+    sessions: number;
+    learnerWeightedMastery: number | null;
+    learners: number;
+  }>;
+  byGrade: Array<{
+    grade: string;
+    mastery: number;
+    sessions: number;
+    learnerWeightedMastery: number | null;
+    learners: number;
+  }>;
+  bySchool: Array<{
+    schoolId: string;
+    schoolName: string;
+    mastery: number;
+    sessions: number;
+    learnerWeightedMastery: number | null;
+    learners: number;
+  }>;
   /** Total sessions that contributed (had a usable mastery reading). */
   totalSessions: number;
+  /** Total distinct learners that contributed (when learnerId is supplied). */
+  totalLearners: number;
 }
 
 /** Mean of a session's `masteryAfter` skill scores, or null if none are usable. */
@@ -56,16 +80,45 @@ function toPct(sum: number, n: number): number {
   return Math.max(0, Math.min(100, Math.round((sum / n) * 100)));
 }
 
+function learnerMeanPct(perLearner: Map<string, { sum: number; n: number }>): {
+  learnerWeightedMastery: number | null;
+  learners: number;
+} {
+  if (perLearner.size === 0) {
+    return { learnerWeightedMastery: null, learners: 0 };
+  }
+  let learnerSum = 0;
+  for (const v of perLearner.values()) {
+    learnerSum += v.sum / v.n;
+  }
+  return {
+    learnerWeightedMastery: toPct(learnerSum, perLearner.size),
+    learners: perLearner.size,
+  };
+}
+
 export function aggregateMastery(rows: MasterySessionRow[]): MasteryRollup {
-  const subj = new Map<string, { sum: number; n: number }>();
-  const grade = new Map<string, { sum: number; n: number }>();
-  const school = new Map<string, { name: string; sum: number; n: number }>();
+  const subj = new Map<string, { sum: number; n: number; byLearner: Map<string, { sum: number; n: number }> }>();
+  const grade = new Map<string, { sum: number; n: number; byLearner: Map<string, { sum: number; n: number }> }>();
+  const school = new Map<string, { name: string; sum: number; n: number; byLearner: Map<string, { sum: number; n: number }> }>();
+  const distinctLearners = new Set<string>();
   let totalSessions = 0;
 
-  const bump = (m: Map<string, { sum: number; n: number }>, key: string, v: number) => {
-    const cur = m.get(key) ?? { sum: 0, n: 0 };
+  const bump = (
+    m: Map<string, { sum: number; n: number; byLearner: Map<string, { sum: number; n: number }> }>,
+    key: string,
+    v: number,
+    learnerId?: string | null,
+  ) => {
+    const cur = m.get(key) ?? { sum: 0, n: 0, byLearner: new Map() };
     cur.sum += v;
     cur.n += 1;
+    if (learnerId) {
+      const lv = cur.byLearner.get(learnerId) ?? { sum: 0, n: 0 };
+      lv.sum += v;
+      lv.n += 1;
+      cur.byLearner.set(learnerId, lv);
+    }
     m.set(key, cur);
   };
 
@@ -73,29 +126,58 @@ export function aggregateMastery(rows: MasterySessionRow[]): MasteryRollup {
     const mean = sessionMean(r.masteryAfter);
     if (mean === null) continue;
     totalSessions += 1;
+    if (r.learnerId) distinctLearners.add(r.learnerId);
 
-    bump(subj, r.subject ?? "unknown", mean);
-    if (r.gradeLevel) bump(grade, r.gradeLevel, mean);
+    bump(subj, r.subject ?? "unknown", mean, r.learnerId);
+    if (r.gradeLevel) bump(grade, r.gradeLevel, mean, r.learnerId);
     if (r.schoolId) {
-      const cur = school.get(r.schoolId) ?? { name: r.schoolName ?? "—", sum: 0, n: 0 };
+      const cur = school.get(r.schoolId) ?? {
+        name: r.schoolName ?? "—",
+        sum: 0,
+        n: 0,
+        byLearner: new Map(),
+      };
       cur.sum += mean;
       cur.n += 1;
       if (r.schoolName) cur.name = r.schoolName;
+      if (r.learnerId) {
+        const lv = cur.byLearner.get(r.learnerId) ?? { sum: 0, n: 0 };
+        lv.sum += mean;
+        lv.n += 1;
+        cur.byLearner.set(r.learnerId, lv);
+      }
       school.set(r.schoolId, cur);
     }
   }
 
   return {
     bySubject: [...subj.entries()]
-      .map(([subject, v]) => ({ subject, mastery: toPct(v.sum, v.n), sessions: v.n }))
+      .map(([subject, v]) => ({
+        subject,
+        mastery: toPct(v.sum, v.n),
+        sessions: v.n,
+        ...learnerMeanPct(v.byLearner),
+      }))
       .sort((a, b) => a.subject.localeCompare(b.subject)),
     byGrade: [...grade.entries()]
-      .map(([g, v]) => ({ grade: g, mastery: toPct(v.sum, v.n), sessions: v.n }))
+      .map(([g, v]) => ({
+        grade: g,
+        mastery: toPct(v.sum, v.n),
+        sessions: v.n,
+        ...learnerMeanPct(v.byLearner),
+      }))
       .sort((a, b) => a.grade.localeCompare(b.grade, undefined, { numeric: true })),
     bySchool: [...school.entries()]
-      .map(([schoolId, v]) => ({ schoolId, schoolName: v.name, mastery: toPct(v.sum, v.n), sessions: v.n }))
+      .map(([schoolId, v]) => ({
+        schoolId,
+        schoolName: v.name,
+        mastery: toPct(v.sum, v.n),
+        sessions: v.n,
+        ...learnerMeanPct(v.byLearner),
+      }))
       .sort((a, b) => b.mastery - a.mastery),
     totalSessions,
+    totalLearners: distinctLearners.size,
   };
 }
 

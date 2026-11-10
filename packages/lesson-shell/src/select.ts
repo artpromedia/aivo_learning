@@ -64,6 +64,12 @@ export interface SelectInput {
    * its grade span.
    */
   gradeContext?: { targetGrade: string | null; deliveryLevel: string | null } | null;
+  /**
+   * teaching-program/v1 rollout gate (`AIVO_FEATURE_TEACHING_PROGRAMS`,
+   * per tenant). When not true, compiled teaching-program templates are not
+   * eligible at all and selection is exactly the authored rotation.
+   */
+  teachingPrograms?: boolean;
 }
 
 export interface SelectResult {
@@ -86,6 +92,20 @@ export function templateBindsSkill(template: LessonTemplate, skill: ContractSkil
   );
 }
 
+/**
+ * teaching-program/v1: among templates that bind the target, a compiled
+ * teaching program whose canonical target IS this skill comes first (stable
+ * otherwise). A template merely annotated with the skill id — e.g. the
+ * "Comparing fractions" deep script, annotated 3.NF.A.1 because 3.NF.A.3 has
+ * no graph node — still binds, but it no longer stands in for teaching the
+ * target itself to a learner who has not had it (it stays reachable via the
+ * no-immediate-repeat rule on the next session).
+ */
+function preferTeachingPrograms(pool: LessonTemplate[], skill: ContractSkillRef): LessonTemplate[] {
+  const exact = (t: LessonTemplate) => Boolean(t.teaching) && (t.graphSkillIds ?? []).includes(skill.id);
+  return [...pool.filter(exact), ...pool.filter((t) => !exact(t))];
+}
+
 export function selectLesson(input: SelectInput): SelectResult | null {
   if (input.mode === "homework") {
     return {
@@ -104,7 +124,7 @@ export function selectLesson(input: SelectInput): SelectResult | null {
     };
   }
 
-  const templates = getTemplatesForTutor(input.tutorSlug);
+  const templates = getTemplatesForTutor(input.tutorSlug).filter((t) => input.teachingPrograms === true || !t.teaching);
   if (templates.length === 0) return null;
 
   const band = input.adaptation.difficultyBand;
@@ -116,7 +136,7 @@ export function selectLesson(input: SelectInput): SelectResult | null {
   const objective = input.objective ?? null;
   if (objective) {
     const matchTarget = objective.targetStatus === "validated" && objective.targetSkill
-      ? templates.filter((t) => templateBindsSkill(t, objective.targetSkill!))
+      ? preferTeachingPrograms(templates.filter((t) => templateBindsSkill(t, objective.targetSkill!)), objective.targetSkill)
       : [];
     const matchBridge = templates.filter((t) => objective.bridgeSkills.some((b) => templateBindsSkill(t, b)));
     const pick = (pool: LessonTemplate[]): LessonTemplate | null =>

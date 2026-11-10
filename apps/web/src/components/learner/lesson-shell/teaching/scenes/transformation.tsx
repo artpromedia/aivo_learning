@@ -1,3 +1,6 @@
-import * as React from "react";
-import { BatchTwoScene, type BatchTwoSceneProps } from "./BatchTwoScene";
-export function TransformationScene(props: Omit<BatchTwoSceneProps, "kind">) { return <BatchTwoScene {...props} kind="transformation" />; }
+import { SceneGeometryView } from "./SceneGeometryView";
+import type { BatchTwoSceneProps } from "./sceneTypes";
+
+export function TransformationScene(props: BatchTwoSceneProps) {
+  return <SceneGeometryView kind="transformation" {...props} />;
+}

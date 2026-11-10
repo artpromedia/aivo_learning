@@ -1149,14 +1149,16 @@ jobs:
       # Maestro is installed here ONLY to syntax-check every flow before the
       # ~16-minute native build (a malformed flow must fail in seconds). The
       # version is PINNED — the shard jobs install the same pin to run flows.
-      - name: Install Maestro CLI (pinned)
+      # install-maestro-cli.sh retries the download and verifies the binary:
+      # the upstream installer exits 0 on a failed download (#1145).
+      - name: Install Maestro CLI (pinned, bounded download retries)
         working-directory: ${{ github.workspace }}
         env:
           MAESTRO_VERSION: "2.8.0"
         # Static $HOME-derived path appended to GITHUB_PATH — no external
         # data (see the `on:` note).
         run: | # zizmor: ignore[github-env]
-          curl -Ls "https://get.maestro.mobile.dev" | bash
+          bash scripts/ci/install-maestro-cli.sh
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
 
       - name: Maestro syntax check (all flows + helpers)
@@ -1469,14 +1471,14 @@ jobs:
         working-directory: ${{ github.workspace }}
         run: bash scripts/ci/install-android-system-image.sh 36
 
-      - name: Install Maestro CLI (pinned)
+      - name: Install Maestro CLI (pinned, bounded download retries)
         working-directory: ${{ github.workspace }}
         env:
           MAESTRO_VERSION: "2.8.0"
         # Static $HOME-derived path appended to GITHUB_PATH — no external
         # data (see the `on:` note).
         run: | # zizmor: ignore[github-env]
-          curl -Ls "https://get.maestro.mobile.dev" | bash
+          bash scripts/ci/install-maestro-cli.sh
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
 
       - name: Download the built APK (exact binary, hashed into the certification)
@@ -2367,12 +2369,12 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Install Maestro CLI (pinned)
+      - name: Install Maestro CLI (pinned, bounded download retries)
         working-directory: ${{ github.workspace }}
         env:
           MAESTRO_VERSION: "2.8.0"
         run: | # zizmor: ignore[github-env]
-          curl -Ls "https://get.maestro.mobile.dev" | bash
+          bash scripts/ci/install-maestro-cli.sh
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
 
       - name: Download the built APK (identical binary to the primary lane)
@@ -2992,14 +2994,14 @@ jobs:
             --expect-release-sha "$RELEASE_SHA" \
             --expect-owner "${GITHUB_REPOSITORY}/${GITHUB_RUN_ID}/${FIXTURE_ATTEMPT}"
 
-      - name: Install Maestro CLI (pinned)
+      - name: Install Maestro CLI (pinned, bounded download retries)
         working-directory: ${{ github.workspace }}
         env:
           MAESTRO_VERSION: "2.8.0"
         # Static $HOME-derived path appended to GITHUB_PATH — no external
         # data (see the `on:` note).
         run: | # zizmor: ignore[github-env]
-          curl -Ls "https://get.maestro.mobile.dev" | bash
+          bash scripts/ci/install-maestro-cli.sh
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
 
       - name: Download the built simulator app (exact binary, hashed into the certification)
@@ -3906,12 +3908,12 @@ jobs:
             --expect-release-sha "$RELEASE_SHA" \
             --expect-owner "${GITHUB_REPOSITORY}/${GITHUB_RUN_ID}/${FIXTURE_ATTEMPT}"
 
-      - name: Install Maestro CLI (pinned)
+      - name: Install Maestro CLI (pinned, bounded download retries)
         working-directory: ${{ github.workspace }}
         env:
           MAESTRO_VERSION: "2.8.0"
         run: | # zizmor: ignore[github-env]
-          curl -Ls "https://get.maestro.mobile.dev" | bash
+          bash scripts/ci/install-maestro-cli.sh
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
 
       - name: Download the built simulator app

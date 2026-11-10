@@ -1,3 +1,6 @@
-import * as React from "react";
-import { BatchTwoScene, type BatchTwoSceneProps } from "./BatchTwoScene";
-export function RightTriangleScene(props: Omit<BatchTwoSceneProps, "kind">) { return <BatchTwoScene {...props} kind="right_triangle" />; }
+import { SceneGeometryView } from "./SceneGeometryView";
+import type { BatchTwoSceneProps } from "./sceneTypes";
+
+export function RightTriangleScene(props: BatchTwoSceneProps) {
+  return <SceneGeometryView kind="right_triangle" {...props} />;
+}

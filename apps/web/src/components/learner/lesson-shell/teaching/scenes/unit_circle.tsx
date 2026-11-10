@@ -1,3 +1,6 @@
-import * as React from "react";
-import { BatchTwoScene, type BatchTwoSceneProps } from "./BatchTwoScene";
-export function UnitCircleScene(props: Omit<BatchTwoSceneProps, "kind">) { return <BatchTwoScene {...props} kind="unit_circle" />; }
+import { SceneGeometryView } from "./SceneGeometryView";
+import type { BatchTwoSceneProps } from "./sceneTypes";
+
+export function UnitCircleScene(props: BatchTwoSceneProps) {
+  return <SceneGeometryView kind="unit_circle" {...props} />;
+}

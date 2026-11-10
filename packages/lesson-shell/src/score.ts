@@ -86,6 +86,13 @@ export type ResponseInterpretation =
       raw: string | null;
       status: "unscored";
       reason: "qualified_scorer_required" | "participation_only";
+      /**
+       * teaching-runtime/v1: how the response was captured. A "I said it"
+       * tap is `tap_attestation`: the learner's word, never observed speech.
+       */
+      capture?: "tap_attestation" | "transcript" | "typed" | "none";
+      /** The step's example was revealed before this answer (help, not independent). */
+      modelRevealed?: boolean;
     }
   /**
    * task-support@v1: the response could not be evaluated yet and is NOT a
@@ -276,6 +283,8 @@ function scoreInterpretedAnswer(input: ScoreInput): ScoreOutcome {
         reason: answer.saidAloud
           ? "participation_only"
           : "qualified_scorer_required",
+        capture: answer.transcript ? "transcript" : answer.text ? "typed" : answer.saidAloud ? "tap_attestation" : "none",
+        ...(input.answerExposed ? { modelRevealed: true } : {}),
       },
     };
   }

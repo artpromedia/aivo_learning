@@ -233,9 +233,17 @@ export function MathSceneViewNative({ kind, state: raw, mini = false, large = fa
   } else if (kind in BATCH_TWO_NATIVE_SCENES) {
     const BatchTwoRenderer = BATCH_TWO_NATIVE_SCENES[kind as BatchTwoSceneKind];
     const state = raw as Record<string, unknown>;
-    label = state.showAnswer === true ? `Math model, answer ${String(state.answer ?? "")}` : "Math model with values to explore";
+    const detail = (state.logic ?? state.finance ?? state) as Record<string, unknown>;
+    const focus = String(state.focus ?? detail.focus ?? "model");
+    const facts = [detail.a, detail.b, detail.c, detail.values]
+      .filter((value) => value !== undefined)
+      .map((value) => Array.isArray(value) ? value.flat().join(", ") : String(value))
+      .join("; ");
+    label = state.showAnswer === true
+      ? `${kind} ${focus} workspace; revealed result ${String(state.answer ?? "")}`
+      : `${kind} workspace for ${focus}${facts ? `; values ${facts}` : ""}`;
     contents.push(<BatchTwoRenderer key="batch-two-scene" state={raw} mini={mini} />);
-  } else {
+  } else if (kind === "array") {
     const state = raw as StateFor<"array">;
     const equation = arrayLabel(state);
     label = state.showEquation && equation
@@ -244,6 +252,8 @@ export function MathSceneViewNative({ kind, state: raw, mini = false, large = fa
     const cols = state.columns as number;
     for (let i = 0; i < state.rows * cols; i++) contents.push(<Circle key={`cell-${i}`} cx={44 + i % cols * Math.min(30, 230 / Math.max(1, cols - 1))} cy={34 + Math.floor(i / cols) * Math.min(25, 120 / Math.max(1, state.rows - 1))} r="7" fill={Math.floor(i / cols) < state.filledRows ? ACCENT : "#fff"} stroke={INK} strokeWidth="2" testID={`array-cell-${i}`} />);
     if (state.showEquation && arrayLabel(state)) contents.push(<SvgText key="equation" x="160" y="166" fill={ACCENT} fontSize={miniFontSize(17)} fontWeight="700" textAnchor="middle" testID="array-equation">{arrayLabel(state)}</SvgText>);
+  } else {
+    label = "Unsupported math scene";
   }
   return <View accessible accessibilityRole="image" accessibilityLabel={label} testID="math-scene-view" accessibilityHint={mini ? t("choicePicture") : undefined} style={{ width: "100%", height: mini ? 84 : large ? 220 : 180 }}><Svg width="100%" height="100%" viewBox="0 0 320 180">{contents}</Svg></View>;
 }

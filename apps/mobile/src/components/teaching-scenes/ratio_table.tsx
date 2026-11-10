@@ -1,4 +1,6 @@
-import * as React from "react";
-import { BatchTwoSceneNative } from "./BatchTwoSceneNative";
+import { SceneGeometryNative } from "./SceneGeometryNative";
 import type { BatchTwoNativeSceneProps } from "./types";
-export function RatioTableSceneNative(props: BatchTwoNativeSceneProps) { return <BatchTwoSceneNative {...props} kind="ratio_table" />; }
+
+export function RatioTableSceneNative(props: BatchTwoNativeSceneProps) {
+  return <SceneGeometryNative kind="ratio_table" {...props} />;
+}

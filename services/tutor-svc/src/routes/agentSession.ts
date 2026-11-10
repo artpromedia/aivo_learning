@@ -770,7 +770,8 @@ export function registerAgentSessionRoutes(
     // guardian change request opens no new adaptive session; an unreadable
     // profile is a recoverable refusal, never a session planned without the
     // learner's required accommodations.
-    const governRefusal = refusalForLookup(await lookupGoverningProfile(db, { tenantId, learnerId }));
+    const governLookup = await lookupGoverningProfile(db, { tenantId, learnerId });
+    const governRefusal = refusalForLookup(governLookup);
     if (governRefusal) return reply.code(governRefusal.status).send(governRefusal.body);
 
     // Server-side entitlement enforcement. A frontend lock badge is not a
@@ -801,6 +802,42 @@ export function registerAgentSessionRoutes(
     const brainFetch = await fetchBrainContextDetailed(learnerId);
     const profileState = brainFetch.state;
     const brainContext = brainFetch.context;
+
+    // PI-02: merge the governing approved revision's per-subject placements,
+    // accessProfile, and requiredAccommodations onto brainContext so agent
+    // planning never lags behind a newly approved profile revision.
+    if (governLookup.status === "approved") {
+      const govRev = governLookup.revision;
+      const bc = brainContext as Record<string, unknown>;
+      bc.learning_profile_revision_id = govRev.id;
+      if (govRev.accessProfile && typeof govRev.accessProfile === "object") {
+        bc.access_profile = { ...(bc.access_profile && typeof bc.access_profile === "object" ? (bc.access_profile as Record<string, unknown>) : {}), ...(govRev.accessProfile as Record<string, unknown>) };
+      }
+      const existingAcc = Array.isArray(bc.active_accommodations) ? (bc.active_accommodations as unknown[]) : [];
+      if (governLookup.requiredAccommodations.length > 0) {
+        bc.active_accommodations = [...new Set([...existingAcc, ...governLookup.requiredAccommodations])];
+      }
+      if (govRev.academicPlacements && typeof govRev.academicPlacements === "object") {
+        const alignObj =
+          bc.curriculum_alignment && typeof bc.curriculum_alignment === "object"
+            ? ({ ...(bc.curriculum_alignment as Record<string, unknown>) } as Record<string, unknown>)
+            : {};
+        const levelsObj =
+          alignObj.delivery_levels && typeof alignObj.delivery_levels === "object"
+            ? ({ ...(alignObj.delivery_levels as Record<string, unknown>) } as Record<string, unknown>)
+            : {};
+        for (const [k, p] of Object.entries(govRev.academicPlacements as Record<string, { currentInstructionalLevel?: unknown }>)) {
+          if (typeof p?.currentInstructionalLevel === "string" && !p.currentInstructionalLevel.includes(".")) {
+            levelsObj[k] = p.currentInstructionalLevel;
+          }
+        }
+        if (typeof govRev.enrolledGrade === "string" && !alignObj.grade_band) {
+          alignObj.grade_band = govRev.enrolledGrade;
+        }
+        alignObj.delivery_levels = levelsObj;
+        bc.curriculum_alignment = alignObj;
+      }
+    }
 
     // Four-area Discovery P04 (NEW-agent-session-resolver-and-client-grade):
     // client-supplied grade signals are honoured ONLY for a trusted SERVICE
@@ -918,7 +955,7 @@ export function registerAgentSessionRoutes(
     // a plan, and operators can see exactly why.
     let planBinding: { outcome: string; reason?: string } = { outcome: "not_attempted" };
     try {
-      const composed = await composeAndPersistPlanForSession(db, request, session, body);
+      const composed = await composeAndPersistPlanForSession(db, request, session, gatedBody);
       planBinding = {
         outcome: composed.outcome,
         ...(composed.outcome === "objective_unmapped" ? { reason: composed.reason } : {}),

@@ -1,4 +1,6 @@
-import * as React from "react";
-import { BatchTwoSceneNative } from "./BatchTwoSceneNative";
+import { SceneGeometryNative } from "./SceneGeometryNative";
 import type { BatchTwoNativeSceneProps } from "./types";
-export function ProbabilitySceneNative(props: BatchTwoNativeSceneProps) { return <BatchTwoSceneNative {...props} kind="probability" />; }
+
+export function ProbabilitySceneNative(props: BatchTwoNativeSceneProps) {
+  return <SceneGeometryNative kind="probability" {...props} />;
+}

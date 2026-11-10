@@ -4,7 +4,19 @@ import type { TutorShellIdentity } from "@aivo/lesson-shell/client";
 import { ScanTarget } from "@mobile/components/SwitchScan";
 import { useTranslations } from "@mobile/i18n";
 import { C, FONT, RADIUS, TARGET } from "@mobile/theme";
-import type { BandFeedbackTone, BandHelpRung, SupportLadder } from "@/components/learner/stage/band/useSupportLadderCore";
+import type { BandFeedbackTone, BandHelpRung, BandIconName, SupportLadder } from "@/components/learner/stage/band/useSupportLadderCore";
+
+// The shared ladder names its icons; the native rail draws them as glyphs
+// (a web lucide `<svg>` inside a native <Text> is a render crash).
+const BAND_GLYPH: Record<BandIconName, string> = {
+  lightbulb: "💡",
+  refresh: "🔄",
+  heart: "💜",
+  leaf: "🌱",
+  handshake: "🤝",
+  star: "⭐",
+  wifiOff: "📡",
+};
 
 const CARD_STYLE: Record<BandHelpRung, { backgroundColor: string; borderColor: string }> = {
   hint: { backgroundColor: C.warnWash, borderColor: C.warnBorder },
@@ -67,7 +79,7 @@ export function BandSupportRailNative({
       >
         {ladder.cards.map((card, index) => (
           <View key={`${card.rung}-${index}`} style={[styles.card, CARD_STYLE[card.rung]]}>
-            <Text accessibilityElementsHidden style={styles.icon}>{card.icon}</Text>
+            <Text accessibilityElementsHidden style={styles.icon}>{BAND_GLYPH[card.icon]}</Text>
             <Text style={styles.cardText}>
               {t(CARD_LABEL[card.rung])}: {card.text}
             </Text>
@@ -75,7 +87,7 @@ export function BandSupportRailNative({
         ))}
         {feedback ? (
           <View style={[styles.feedback, FEEDBACK_STYLE[feedback.tone]]} testID="band-feedback">
-            <Text accessibilityElementsHidden style={styles.feedbackIcon}>{feedback.icon}</Text>
+            <Text accessibilityElementsHidden style={styles.feedbackIcon}>{BAND_GLYPH[feedback.icon]}</Text>
             <View style={styles.feedbackCopy}>
               <Text style={[styles.feedbackLabel, { color: FEEDBACK_STYLE[feedback.tone].color }]}>
                 {t(FEEDBACK_LABEL[feedback.tone])}

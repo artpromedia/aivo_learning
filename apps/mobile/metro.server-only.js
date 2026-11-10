@@ -30,7 +30,21 @@ function isServerOnlyModule(filePath) {
   return SERVER_ONLY_MODULES.some((pattern) => pattern.test(normalized));
 }
 
-/** Return `resolution` unchanged, or throw if it resolves a server-only module. */
+// Web-DOM-only packages: they build HTML/SVG host elements (`<svg>`, `<path>`)
+// or need Next.js, and React Native cannot mount either. The shared web
+// modules mobile aliases (`@/…`) must hand native renderers data (an icon
+// NAME), never these packages' elements — a lucide icon inside a native
+// <Text> is the "View config getter callback for component `path`" crash
+// that took down the iOS lesson walk on every band miss.
+const WEB_DOM_ONLY_PACKAGE = /\/node_modules\/(lucide-react|next|next-intl)\//;
+
+/** The web-DOM-only package a resolved file belongs to, or null. */
+function webDomOnlyPackage(filePath) {
+  const match = String(filePath).replace(/\\/g, "/").match(WEB_DOM_ONLY_PACKAGE);
+  return match ? match[1] : null;
+}
+
+/** Return `resolution` unchanged, or throw if it resolves a server-only or web-DOM-only module. */
 function assertClientModule(resolution, moduleName, originModulePath) {
   if (resolution && resolution.type === "sourceFile" && isServerOnlyModule(resolution.filePath)) {
     const pkg = String(resolution.filePath).replace(/\\/g, "/").match(/\/packages\/([^/]+)\//)[1];
@@ -40,7 +54,15 @@ function assertClientModule(resolution, moduleName, originModulePath) {
         `Import @aivo/${pkg}/client or a client-safe subpath instead (docs/perf/bk-f1-client-bundles-design.md).`,
     );
   }
+  const webPkg = resolution && resolution.type === "sourceFile" ? webDomOnlyPackage(resolution.filePath) : null;
+  if (webPkg) {
+    throw new Error(
+      `"${moduleName}" (imported from ${originModulePath}) is the web-only package ${webPkg}, ` +
+        `which renders DOM elements React Native cannot mount. Keep it in the web renderer and pass ` +
+        `the shared module data instead (e.g. an icon name the native renderer maps to a glyph).`,
+    );
+  }
   return resolution;
 }
 
-module.exports = { SERVER_ONLY_MODULES, isServerOnlyModule, assertClientModule };
+module.exports = { SERVER_ONLY_MODULES, WEB_DOM_ONLY_PACKAGE, isServerOnlyModule, webDomOnlyPackage, assertClientModule };
