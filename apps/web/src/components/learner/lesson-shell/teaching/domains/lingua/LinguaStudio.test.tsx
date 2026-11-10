@@ -23,6 +23,19 @@ it.each(cases)("renders and guides $kind without scoring or sending", ({ segment
   const button = (text: string) => act(() => { const node = [...host.querySelectorAll("button")].find(b => b.textContent === text)!; expect(node, text).toBeTruthy(); node.click(); });
   expect(host.querySelector("[data-testid=lingua-scene]")).toBeTruthy();
   expect(host.textContent).toContain(spec.demo.lines[0]!.text);
+  if (spec.demo.display.composer) {
+    const composer = spec.demo.display.composer;
+    expect(host.querySelector("[data-testid=lingua-composer-original]")?.textContent).toBe(composer.original);
+    expect(host.querySelector("[data-testid=lingua-composer-original]")?.getAttribute("lang")).toBe("es");
+    expect(host.querySelector("[data-testid=lingua-composer]")?.getAttribute("dir")).toBe("ltr");
+    expect(host.textContent).toContain("Fictional authored model draft");
+    expect(host.textContent).toContain("Form errors are intentional");
+    for (const line of composer.plan) expect(host.textContent).toContain(line);
+    for (const source of composer.sources) { expect(host.textContent).toContain(source.label); expect(host.textContent).toContain(source.excerpt); }
+    expect(host.querySelector("[data-testid=lingua-composer-meaning]")).toBeNull();
+    expect(host.querySelector("[data-testid=lingua-composer-form]")).toBeNull();
+    expect(host.querySelector("textarea, input, audio, video")).toBeNull();
+  }
   if (spec.demo.display.script) {
     const script = spec.demo.display.script;
     expect(host.querySelector("[data-testid=lingua-script]")?.getAttribute("dir")).toBe("ltr");
@@ -115,7 +128,25 @@ it.each(cases)("renders and guides $kind without scoring or sending", ({ segment
     expect(host.querySelector("[data-testid=lingua-form-focus]")?.textContent).toBe(segment.model.beats[1]!.state.display.form!.focus);
   }
   if (spec.demo.interaction) expect(host.textContent).toContain(spec.demo.interaction.alternative.message);
+  if (spec.demo.display.composer) {
+    const meaning = segment.model.beats[1]!.state.display.composer!;
+    expect(host.querySelector("[data-testid=lingua-composer-revised]")?.textContent).toBe(meaning.meaningDraft);
+    expect(host.querySelector("[data-testid=lingua-composer-form]")).toBeNull();
+    click("[data-testid=lingua-next]");
+    const form = segment.model.beats[2]!.state.display.composer!;
+    expect(host.textContent).toContain(segment.model.beats[2]!.caption);
+    expect(host.querySelector("[data-testid=lingua-composer-final]")?.textContent).toBe(form.finalDraft);
+    expect(host.querySelector("[data-testid=lingua-composer-final]")?.getAttribute("lang")).toBe("es");
+    expect(host.querySelector("[data-testid=lingua-composer-correction]")?.textContent).toBe(`${form.formBefore} → ${form.formAfter}`);
+    expect(host.textContent).toContain(form.formReason);
+  }
   click("[data-testid=lingua-next]");
+  if (spec.demo.display.composer) {
+    click("[data-testid=lingua-choice-2]");
+    expect(host.querySelector("[data-testid=lingua-choice-2]")?.getAttribute("lang")).toBe("es");
+    expect(host.querySelector("[data-testid=lingua-response]")?.textContent).toContain(segment.model.guided.choices[2]!.state.display.composer!.effect);
+    expect(onDone).not.toHaveBeenCalled();
+  }
   click("[data-testid=lingua-choice-0]"); expect(onDone).not.toHaveBeenCalled();
   if (spec.demo.display.script) expect(host.querySelector("[data-testid=lingua-choice-0]")?.getAttribute("lang")).toBe("es");
   expect(host.querySelector("[data-testid=lingua-response]")?.textContent).toContain(segment.model.guided.choices[0]!.label);
@@ -127,6 +158,24 @@ it.each(cases)("renders and guides $kind without scoring or sending", ({ segment
   expect(onDone).toHaveBeenCalledTimes(1); expect(onDone).toHaveBeenCalledWith();
   expect(request).not.toHaveBeenCalled(); request.mockRestore();
   act(() => root.unmount()); host.remove(); sessionStorage.removeItem(cursorKey);
+});
+
+it("tracks the separate composer form beat and meaning choices without draft text in telemetry", () => {
+  const { segment } = cases.find(c => c.spec.kind === "lingua_composer")!;
+  const send = vi.fn(), host = document.createElement("div"); document.body.appendChild(host);
+  const root = createRoot(host);
+  const props = { segment, reducedMotion: true, onDone: vi.fn() } as unknown as TeachingStudioProps;
+  act(() => root.render(<TeachingTelemetryProvider stepId="learn" onTeachingEvent={send}><LinguaTeachingStudio {...props} /></TeachingTelemetryProvider>));
+  const click = (id: string) => act(() => { (host.querySelector(`[data-testid=${id}]`) as HTMLButtonElement).click(); });
+  click("lingua-next"); click("lingua-next");
+  expect(host.querySelector("[data-testid=lingua-composer-final]")).not.toBeNull();
+  expect(send.mock.calls.filter(([event]) => event === "teaching_beat_viewed").map(([, , payload]) => payload.beat)).toEqual([0, 1, 2]);
+  click("lingua-next"); click("lingua-choice-2"); click("lingua-choice-1");
+  expect(send.mock.calls.filter(([event]) => event === "teaching_guided_attempt").map(([, , payload]) => payload.correct)).toEqual([false, true]);
+  expect(JSON.stringify(send.mock.calls)).not.toContain(segment.model.beats[0]!.state.display.composer!.original);
+  expect(JSON.stringify(send.mock.calls)).not.toMatch(/answerText|learnerDraft|myDraft|mastery|score/);
+  expect(host.querySelector("textarea, input")).toBeNull();
+  act(() => root.unmount()); host.remove();
 });
 
 it("keeps a self-attested practice tap out of guided and observed-speech telemetry", () => {

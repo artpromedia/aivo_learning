@@ -15,6 +15,7 @@ export * from "./lingua-entry-engine.js";
 export * from "./lingua-form-engine.js";
 export * from "./lingua-lexical-engine.js";
 export * from "./lingua-script-engine.js";
+export * from "./lingua-composer-engine.js";
 
 export const linguaTeachingDomain: TeachingDomainModule = {
   tutor: "lingua",

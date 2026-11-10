@@ -15,6 +15,8 @@ import { LINGUA_LEXICAL_SPECS } from "./lingua-lexical-specs.js";
 import type { LexicalSource, LexicalMisconception } from "./lingua-lexical-engine.js";
 import { LINGUA_SCRIPT_SPECS } from "./lingua-script-specs.js";
 import type { ScriptSource, ScriptMisconception } from "./lingua-script-engine.js";
+import { LINGUA_COMPOSER_SPECS } from "./lingua-composer-specs.js";
+import type { ComposerSource, ComposerMisconception } from "./lingua-composer-engine.js";
 
 export interface LinguaExample {
   prompt: string;
@@ -29,11 +31,12 @@ export interface LinguaExample {
   form?: FormSource;
   lexical?: LexicalSource;
   script?: ScriptSource;
+  composer?: ComposerSource;
   explanation: string;
-  misconceptions?: Readonly<Record<number, ListeningMisconception | RegisterMisconception | ReadingMisconception | SpeechMisconception | EntryMisconception | FormMisconception | LexicalMisconception | ScriptMisconception>>;
+  misconceptions?: Readonly<Record<number, ListeningMisconception | RegisterMisconception | ReadingMisconception | SpeechMisconception | EntryMisconception | FormMisconception | LexicalMisconception | ScriptMisconception | ComposerMisconception>>;
 }
 export interface LinguaSpec {
-  kind: "lingua_script_board" | "lingua_lexical_map" | "lingua_form_builder" | "lingua_entry_map" | "lingua_listening_timeline" | "lingua_register_roleplay" | "lingua_text_reader" | "lingua_speech_rehearsal";
+  kind: "lingua_composer" | "lingua_script_board" | "lingua_lexical_map" | "lingua_form_builder" | "lingua_entry_map" | "lingua_listening_timeline" | "lingua_register_roleplay" | "lingua_text_reader" | "lingua_speech_rehearsal";
   construct: string;
   demo: LinguaExample;
   guided: LinguaExample;
@@ -72,4 +75,5 @@ export const LINGUA_SPECS: Readonly<Record<string, LinguaSpec>> = {
   ...LINGUA_FORM_SPECS,
   ...LINGUA_LEXICAL_SPECS,
   ...LINGUA_SCRIPT_SPECS,
+  ...LINGUA_COMPOSER_SPECS,
 };

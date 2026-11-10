@@ -13,6 +13,16 @@ it.each(cases)("renders and guides $kind without scoring", async ({ segment, spe
   let api = render(<LinguaTeachingStudio {...props} />);
   await act(async () => {});
   expect(api.getByTestId("lingua-scene")).toBeTruthy();
+  if (spec.demo.display.composer) {
+    const composer = spec.demo.display.composer;
+    expect(api.getByTestId("lingua-composer-original").props.children).toBe(composer.original);
+    expect(api.getByTestId("lingua-composer-original").props.accessibilityLanguage).toBe("es");
+    expect(api.getByText(composer.notice)).toBeTruthy();
+    for (const line of composer.plan) expect(api.getByText(line)).toBeTruthy();
+    for (const source of composer.sources) { expect(api.getByText(source.label)).toBeTruthy(); expect(api.getByText(source.excerpt)).toBeTruthy(); }
+    expect(api.queryByTestId("lingua-composer-meaning")).toBeNull();
+    expect(api.queryByTestId("lingua-composer-form")).toBeNull();
+  }
   if (spec.demo.display.script) {
     const script = spec.demo.display.script;
     expect(api.getByTestId("lingua-script-text").props.accessibilityLanguage).toBe("es");
@@ -105,7 +115,26 @@ it.each(cases)("renders and guides $kind without scoring", async ({ segment, spe
     expect(api.getByTestId("lingua-form-focus").props.children).toBe(segment.model.beats[1]!.state.display.form!.focus);
   }
   if (spec.demo.interaction) expect(segment.model.beats[1]!.caption).toContain(spec.demo.interaction.alternative.message);
+  if (spec.demo.display.composer) {
+    const meaning = segment.model.beats[1]!.state.display.composer!;
+    expect(api.getByTestId("lingua-composer-revised").props.children).toBe(meaning.meaningDraft);
+    expect(api.queryByTestId("lingua-composer-form")).toBeNull();
+    fireEvent.press(api.getByTestId("lingua-next"));
+    const form = segment.model.beats[2]!.state.display.composer!;
+    expect(api.getByText(segment.model.beats[2]!.caption)).toBeTruthy();
+    expect(api.getByTestId("lingua-composer-final").props.children).toBe(form.finalDraft);
+    expect(api.getByTestId("lingua-composer-final").props.accessibilityLanguage).toBe("es");
+    expect(api.getByTestId("lingua-composer-correction").props.children.join("")).toBe(`${form.formBefore} → ${form.formAfter}`);
+    expect(api.getByText(form.formReason)).toBeTruthy();
+  }
   fireEvent.press(api.getByTestId("lingua-next"));
+  if (spec.demo.display.composer) {
+    fireEvent.press(api.getByTestId("lingua-choice-2"));
+    expect(api.getByTestId("lingua-choice-2").props.accessibilityRole).toBe("button");
+    expect(api.getByTestId("lingua-choice-2").props.accessibilityLanguage).toBe("es");
+    expect(api.getByTestId("lingua-choice-2").props.accessibilityLabel).toBe(segment.model.guided.choices[2]!.label);
+    expect(onDone).not.toHaveBeenCalled();
+  }
   fireEvent.press(api.getByTestId("lingua-choice-0")); expect(onDone).not.toHaveBeenCalled();
   if (spec.demo.display.script) {
     expect(api.getByTestId("lingua-choice-0").props.accessibilityRole).toBe("button");
@@ -121,6 +150,22 @@ it.each(cases)("renders and guides $kind without scoring", async ({ segment, spe
   fireEvent.press(api.getByText("readyToPractice")); fireEvent.press(api.getByText("readyToPractice"));
   expect(onDone).toHaveBeenCalledTimes(1); expect(onDone).toHaveBeenCalledWith();
   expect(request).not.toHaveBeenCalled(); request.mockRestore(); api.unmount();
+});
+
+it("resumes the composer form beat and emits text-free meaning-choice telemetry", async () => {
+  const { segment } = cases.find(c => c.spec.kind === "lingua_composer")!;
+  const send = jest.fn(), onCursorChange = jest.fn();
+  const props = { segment, initialCursor: { stage: "model", beat: 2 }, onCursorChange, onDone: jest.fn() } as unknown as TeachingStudioNativeProps;
+  const api = render(<TeachingTelemetryProvider stepId="learn" onTeachingEvent={send}><LinguaTeachingStudio {...props} /></TeachingTelemetryProvider>);
+  await act(async () => {});
+  expect(api.getByTestId("lingua-composer-final").props.children).toBe(segment.model.beats[2]!.state.display.composer!.finalDraft);
+  expect(onCursorChange).toHaveBeenCalledWith({ stage: "model", beat: 2 });
+  fireEvent.press(api.getByTestId("lingua-next"));
+  fireEvent.press(api.getByTestId("lingua-choice-2")); fireEvent.press(api.getByTestId("lingua-choice-1"));
+  expect(send.mock.calls.filter(([event]) => event === "teaching_guided_attempt").map(([, , payload]) => payload.correct)).toEqual([false, true]);
+  expect(JSON.stringify(send.mock.calls)).not.toContain(segment.model.beats[0]!.state.display.composer!.original);
+  expect(JSON.stringify(send.mock.calls)).not.toMatch(/answerText|learnerDraft|myDraft|mastery|score/);
+  api.unmount();
 });
 
 it("keeps typing and self-attested practice separate from guided or observed-speech telemetry", async () => {

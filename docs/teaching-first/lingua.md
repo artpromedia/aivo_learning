@@ -2,9 +2,21 @@
 
 ## Delivery status
 
-Families 01, 02, 03, 04, 05, 06, 07 and 09 are fully mapped: 3 entry-map, 23 script-board, 16 lexical-map, 9 form-builder, 23 listening, 27 speech-rehearsal, 23 reading and 47 interaction rows have skill-specific worked, guided and fresh examples (171 mapped total). The remaining 57 rows are pending studios; this is not completion of all ten families. Universe references that were unresolved remain explicitly unresolved; mapping a teaching script does not invent a universe reference.
+Families 01, 02, 03, 04, 05, 06, 07, 08 and 09 are fully mapped: 3 entry-map, 23 script-board, 16 lexical-map, 9 form-builder, 23 listening, 27 speech-rehearsal, 23 reading, 21 composer and 47 interaction rows have skill-specific worked, guided and fresh examples (192 mapped total). The remaining 36 rows are pending studios; this is not completion of all ten families. Universe references that were unresolved remain explicitly unresolved; mapping a teaching script does not invent a universe reference.
 
-Eight workspaces in the web/native studios implement captioned model beats, guided response selection, a misconception check, reteaching, a different fresh task, static all-steps mode, replay, manual navigation, reduced-motion handling and cursor resume. They acknowledge participation only. No microphone, audio asset, pronunciation scoring, external messaging, score or mastery update exists. Interactions model repairs, information gaps, context-specific address, boundaries, access requests and alternative valid replies. They are bounded authored simulations, not open-ended conversational assessment or live transactions.
+Nine workspaces in the web/native studios implement captioned model beats, guided response selection, a misconception check, reteaching, a different fresh task, static all-steps mode, replay, manual navigation, reduced-motion handling and cursor resume. They acknowledge participation only. No microphone, audio asset, pronunciation scoring, external messaging, score or mastery update exists. Interactions model repairs, information gaps, context-specific address, boundaries, access requests and alternative valid replies. They are bounded authored simulations, not open-ended conversational assessment or live transactions.
+
+### Composer: authored plans, meaning revision and separate form correction
+
+`lingua-composer-specs.ts` owns 21 family-08 objectives and 63 distinct worked/guided/fresh models. Each is explicitly a **fictional authored model draft**, never AI-written learner text or a claim about the learner's life. Early rows develop cards, descriptions, drawing captions, pretend menus and family sentences; later rows model invitations, comics, postcards, comparisons, connected paragraphs, place/photo descriptions, opinions, formal emails, organized essays, reviews, creative passages, attributed reports, rebuttals and extended-piece polishing. Upper-grade pieces are bounded paragraph models, not claims that choosing a revision demonstrates full essay production.
+
+Every model has a purpose, audience, register, writer's voice and one precise meaning goal. The three model beats verbalize that plan, revise **one meaning-related span**, then demonstrate a **separate targeted form correction** while retaining the revised meaning. The intentional spelling errors are explicitly labeled and corrected in the final model. The schema pins exact span offsets/text, replacements, effect labels, goal links, reasons, source excerpts and all draft versions to authored sources. It checks that the form repair is unambiguous, outside the meaning span and applied after the meaning revision. Every string remains NFC. The engine replaces only the selected contiguous span; it does not generate prose or judge open-ended writing.
+
+Every guided/fresh task offers a planned meaning revision, a form-only correction and another bounded alternative. Effects distinguish improved meaning from form-only work, overwritten voice, broken register, missing transitions, dropped attribution, off-purpose changes and unsupported claims. Named misconceptions include `form_fix_as_meaning`, `overwrites_voice`, `register_mismatch`, `missing_transition`, `unattributed_source`, `off_purpose` and `unsupported_claim`; feedback and reteach tie repairs to the specific model goal. Correct revisions preserve the author's stance and untouched text, rather than imposing a generic preferred voice. Reports use provided **invented sources labeled fictional**, not invented real quotations or research. Their citations remain attached to the bounded claims and retain the stated limits of the fictional evidence.
+
+Web/native panels display the plan, original draft, changed span, selected revision and optional fictional evidence. The separately navigable form beat shows the before/after correction and final model; static all-steps mode also retains that distinction. Target text is Spanish-tagged and left-to-right, with preserved paragraph breaks. Existing reduced-motion, keyboard/tap controls, native cursor resume and unscored telemetry remain in use. Telemetry carries no model or learner prose. Demo avoidance also checks complete meaning-revised and form-corrected drafts, including multiline collisions with scored answers. Interest bridges change English context only.
+
+The optional “my draft” input is deliberately omitted: this workspace collects, sends and scores no learner draft. Draft lineage, local-input privacy lifecycle and persistence remain an explicit backend/product gap, not simulated production-writing evidence.
 
 ### Script boards: exact Spanish Latin script, not motor or speech assessment
 
@@ -120,6 +132,7 @@ Owner for every row below: **Claude backend**.
 | Form-building evidence and content review | Review/version authored conjugations, aspect intentions and address-setting agreements; bind objective-matched server lessons to form tasks and preserve unscored assistance separately from independent checks. No free-text grammar evaluator, observed speech evidence or live learner-journey certification is provided by these panels. |
 | Lexical evidence, media equivalents and safe template selection | Review/version word-referent mappings, cognate/loanword conventions, family links and transcript/picture descriptions; select objective-matched server examples whose demos do not collide with scored answers. The cat template currently fails closed for such a collision. No general dictionary, live media inference, observed naming evidence or server learner-journey certification is supplied by these panels. |
 | Script review, input and production evidence | Review/version orthographic conventions, protected grapheme/digraph spans, syllable boundaries, history notes, text-described variants and keyboard-layout guidance; bind objective-matched server lessons to safe examples. No handwriting recognition, motor measurement, audio transcription evaluator, timed note-taking, independent spelling assessment or publication approval is provided. Server production evidence and learner-journey certification remain open. |
+| Composer draft lineage, persistence and independent writing | Review/version plans, revision effects, voice/register judgments, span edits and fictional attribution. Bind safe objective-specific server lessons. Learner drafting is not implemented: privacy lifecycle, exact-text lineage, persistence, consent and independent production evidence require separate design and backend work. Choice participation neither certifies writing proficiency nor establishes authorship or publication readiness. |
 | Artifacts | Versioned lesson/artifact storage, access controls, provenance, invalidation and retrieval for review/resume; no live learner artifact submission is implemented in these studios. |
 
 ### Server lesson / learner-journey finding
@@ -143,7 +156,7 @@ All 228 catalogue skills are represented. Existing universe references are prese
 | lingua-05 | 9 | 9 |
 | lingua-06 | 27 | 27 |
 | lingua-07 | 23 | 23 |
-| lingua-08 | 21 | 0 |
+| lingua-08 | 21 | 21 |
 | lingua-09 | 47 | 47 |
 | lingua-10 | 36 | 0 |
 

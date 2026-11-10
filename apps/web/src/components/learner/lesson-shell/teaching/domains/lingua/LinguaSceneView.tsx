@@ -7,16 +7,18 @@ import { EntryPanel } from "./EntryPanel";
 import { FormPanel } from "./FormPanel";
 import { LexicalPanel } from "./LexicalPanel";
 import { ScriptPanel } from "./ScriptPanel";
+import { ComposerPanel } from "./ComposerPanel";
 
 export function LinguaSceneView({ state, caption }: { state: LinguaState; caption?: string }) {
   const t = useTranslations("learner.lesson.teaching.domains.lingua");
-  return <section className="min-w-0 space-y-3 break-words rounded-lg border p-3" data-testid="lingua-scene" aria-label={t(state.display.script ? "target" : state.display.lexical ? "target" : state.display.form ? "purpose" : state.display.entry ? "target" : state.display.speech ? "writtenMessage" : state.display.reading ? "originalText" : "transcript")}>
-    {!state.display.script && !state.display.lexical && !state.display.form && !state.display.entry && !state.display.speech && !state.display.reading && <h4>{t("transcript")}</h4>}
-    {!state.display.script && !state.display.lexical && !state.display.form && !state.display.entry && !state.display.speech && !state.display.reading && <ol className="min-w-0 space-y-3">{state.lines.map((line, index) => <li key={index}>
+  return <section className="min-w-0 space-y-3 break-words rounded-lg border p-3" data-testid="lingua-scene" aria-label={t(state.display.composer ? "target" : state.display.script ? "target" : state.display.lexical ? "target" : state.display.form ? "purpose" : state.display.entry ? "target" : state.display.speech ? "writtenMessage" : state.display.reading ? "originalText" : "transcript")}>
+    {!state.display.composer && !state.display.script && !state.display.lexical && !state.display.form && !state.display.entry && !state.display.speech && !state.display.reading && <h4>{t("transcript")}</h4>}
+    {!state.display.composer && !state.display.script && !state.display.lexical && !state.display.form && !state.display.entry && !state.display.speech && !state.display.reading && <ol className="min-w-0 space-y-3">{state.lines.map((line, index) => <li key={index}>
       <p>{t("speaker")}: {line.speaker}</p>
       <p>{t("target")}</p><p lang="es">{line.text}</p>
       <p>{t("support")}: {line.purpose}</p>
     </li>)}</ol>}
+    {state.display.composer && <ComposerPanel composer={state.display.composer} />}
     {state.display.script && <ScriptPanel script={state.display.script} />}
     {state.display.lexical && <LexicalPanel lexical={state.display.lexical} />}
     {state.display.form && <FormPanel form={state.display.form} caption={caption} />}
@@ -31,7 +33,7 @@ export function LinguaSceneView({ state, caption }: { state: LinguaState; captio
       <p data-testid="lingua-repair">{state.display.interaction.repair}</p>
     </div>}
     <p lang="en">{state.display.register}</p>
-    {!state.display.script && !state.display.lexical && !state.display.form && <p>{state.display.message}</p>}
-    {!state.display.script && !state.display.lexical && !state.display.form && !state.display.entry && <p>{t("evidence")}: <span lang="es">{state.display.evidence}</span></p>}
+    {!state.display.composer && !state.display.script && !state.display.lexical && !state.display.form && <p>{state.display.message}</p>}
+    {!state.display.composer && !state.display.script && !state.display.lexical && !state.display.form && !state.display.entry && <p>{t("evidence")}: <span lang="es">{state.display.evidence}</span></p>}
   </section>;
 }
