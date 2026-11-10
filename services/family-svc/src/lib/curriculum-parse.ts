@@ -495,7 +495,10 @@ export async function runOneParseJob(
     due.leaseOwner ? eq(curriculumParseJobs.leaseOwner, due.leaseOwner) : isNull(curriculumParseJobs.leaseOwner),
   );
 
-  const failDocument = async (message: string, dead: boolean, stage: "extract" | "parse", extra: Record<string, unknown> = {}) => {
+  // An error text can quote the offending value (a NUL byte Postgres refuses,
+  // source text): store it as one inert line so recording a failure cannot fail.
+  const failDocument = async (rawMessage: string, dead: boolean, stage: "extract" | "parse", extra: Record<string, unknown> = {}) => {
+    const message = inertLine(rawMessage, 500) || "parse_error";
     await db
       .update(curriculumDocuments)
       .set({
@@ -582,6 +585,7 @@ export async function runOneParseJob(
     o: { terminal?: boolean; stage?: "extract" | "parse"; document?: (dead: boolean) => Record<string, unknown> } = {},
   ): Promise<ParseRunResult> => {
     const dead = o.terminal === true || attempts >= (due.maxAttempts ?? 3);
+    message = inertLine(message, 2000) || "parse_error";
     const released = await db
       .update(curriculumParseJobs)
       .set({
