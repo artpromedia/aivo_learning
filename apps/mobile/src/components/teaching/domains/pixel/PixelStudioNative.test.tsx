@@ -87,7 +87,7 @@ describe("native pixel command grid", () => {
     expect(payloads("teaching_guided_attempt")[2]).toEqual({ segmentId: "native-sequence", taskId: model.misconception.fresh.id, pickedCount: 1, correct: true, hintIndex: 0 });
   });
   it.each(GRID_FOCUSES)("%s renders and completes a guided, claim, reteach and fresh cycle without scoring", async focus => {
-    expect(pixelTeachingDomain.kinds).toEqual(["command_grid", "block_events", "text_trace", "debug_test", "data_structure", "algorithm_trace", "module_contract", "ui_event_flow", "data_query"]);
+    expect(pixelTeachingDomain.kinds).toEqual(["command_grid", "block_events", "text_trace", "debug_test", "data_structure", "algorithm_trace", "module_contract", "ui_event_flow", "data_query", "network_path"]);
     const { view, model, onDone } = await setup(focus);
     const press = (id: string) => fireEvent.press(view.getByTestId(id));
     expect(view.getByTestId("pixel-state")).toBeTruthy();
