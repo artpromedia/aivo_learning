@@ -55,6 +55,7 @@ import {
   validateCurriculumFile,
 } from "../lib/curriculum-storage.js";
 import { enqueueParseJob, kickParseQueue } from "../lib/curriculum-parse.js";
+import { documentExtractionInfo } from "../lib/source-fidelity.js";
 import {
   findGraphSkill,
   graphGradeBand,
@@ -849,6 +850,7 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
         byteSize: doc.byteSize,
         malwareScanStatus: doc.malwareScanStatus,
         extractionStatus: doc.extractionStatus,
+        extraction: documentExtractionInfo(doc),
         parseStatus: doc.parseStatus,
         errorMeta: doc.errorMeta,
         uploadedAt: doc.createdAt,

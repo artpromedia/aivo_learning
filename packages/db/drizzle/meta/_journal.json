@@ -2745,6 +2745,13 @@
       "when": 1792526504501,
       "tag": "0391_curriculum_version_revision",
       "breakpoints": true
+    },
+    {
+      "idx": 392,
+      "version": "7",
+      "when": 1792526604501,
+      "tag": "0392_curriculum_ingestion_fidelity",
+      "breakpoints": true
     }
   ]
 }

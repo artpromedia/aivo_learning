@@ -38,6 +38,7 @@ import {
   timestamp,
   date,
   index,
+  uniqueIndex,
   check,
 } from "drizzle-orm/pg-core";
 import { relations, sql } from "drizzle-orm";
@@ -107,8 +108,26 @@ export const curriculumDocuments = pgTable(
     malwareScanStatus: varchar("malware_scan_status", { length: 24 }).notNull().default("pending"),
     /** pending | extracting | extracted | failed */
     extractionStatus: varchar("extraction_status", { length: 24 }).notNull().default("pending"),
-    /** Safe extracted text (input to the parser); never served to learners. */
+    /**
+     * Safe extracted BODY text (input to the parser); never served to
+     * learners. The filename is never part of it (migration 0392 onward).
+     */
     extractedText: text("extracted_text"),
+    /**
+     * What the extractor actually read (migration 0392), apart from the
+     * pipeline lifecycle above: full | partial | unreadable | unknown.
+     * 'unknown' = never measured (every pre-0392 row). An unreadable
+     * document has no extracted text and produces no units or objectives.
+     */
+    extractionFidelity: varchar("extraction_fidelity", { length: 16 }).notNull().default("unknown"),
+    /** text | ocr | none — a filename is never an origin. NULL = not extracted yet. */
+    extractionOrigin: varchar("extraction_origin", { length: 16 }),
+    /** { unitsRead, unitsTotal, unit: 'page' | 'sheet' | 'char' }; NULL = not measured. */
+    extractionCoverage: jsonb("extraction_coverage"),
+    /** [{ label, reason }] regions of the source that were not read. */
+    extractionOmitted: jsonb("extraction_omitted").notNull().default([]),
+    /** Revision of the extractor that produced `extractedText`. */
+    extractorVersion: varchar("extractor_version", { length: 48 }),
     /** none | queued | parsing | parsed | failed */
     parseStatus: varchar("parse_status", { length: 24 }).notNull().default("none"),
     /** { code, message, stage } for the visible failure state; {} when healthy. */
@@ -120,6 +139,14 @@ export const curriculumDocuments = pgTable(
     index("curriculum_documents_source_idx").on(t.sourceId),
     index("curriculum_documents_tenant_idx").on(t.tenantId),
     index("curriculum_documents_parse_status_idx").on(t.parseStatus),
+    check(
+      "curriculum_documents_extraction_fidelity_ck",
+      sql`${t.extractionFidelity} IN ('full', 'partial', 'unreadable', 'unknown')`,
+    ),
+    check(
+      "curriculum_documents_extraction_origin_ck",
+      sql`${t.extractionOrigin} IS NULL OR ${t.extractionOrigin} IN ('text', 'ocr', 'none')`,
+    ),
   ],
 );
 
@@ -137,7 +164,11 @@ export const curriculumParseJobs = pgTable(
       .notNull()
       .references(() => curriculumDocuments.id, { onDelete: "cascade" }),
     tenantId: uuid("tenant_id").references(() => tenants.id),
-    /** Stable idempotency key (documentId + content sha) — duplicate enqueues are no-ops. */
+    /**
+     * Stable idempotency key (documentId + content sha) — duplicate enqueues
+     * are no-ops. UNIQUE since migration 0392, so concurrent enqueues
+     * collapse to one row.
+     */
     idempotencyKey: varchar("idempotency_key", { length: 128 }).notNull(),
     /** pending | running | succeeded | failed | dead_letter */
     status: varchar("status", { length: 24 }).notNull().default("pending"),
@@ -150,13 +181,22 @@ export const curriculumParseJobs = pgTable(
     /** Parser telemetry: unit count, mean confidence, warnings. */
     resultMeta: jsonb("result_meta").notNull().default({}),
     requestedBy: uuid("requested_by").references(() => users.id),
+    /**
+     * Crash-safe claim (migration 0392): the worker holding a `running` job,
+     * until when, and its last heartbeat. A `running` job whose lease expired
+     * is reclaimed (retried, or dead-lettered once attempts are spent).
+     */
+    leaseOwner: varchar("lease_owner", { length: 128 }),
+    leaseExpiresAt: timestamp("lease_expires_at", { withTimezone: true }),
+    heartbeatAt: timestamp("heartbeat_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
     index("curriculum_parse_jobs_document_idx").on(t.documentId),
     index("curriculum_parse_jobs_status_idx").on(t.status, t.nextAttemptAt),
-    index("curriculum_parse_jobs_idem_idx").on(t.idempotencyKey),
+    index("curriculum_parse_jobs_lease_idx").on(t.status, t.leaseExpiresAt),
+    uniqueIndex("curriculum_parse_jobs_idem_uq").on(t.idempotencyKey),
   ],
 );
 
@@ -263,8 +303,26 @@ export const curriculumVersionUnits = pgTable(
     pacingEnd: date("pacing_end"),
     /** Parser confidence 0..1; NULL for human-authored units. */
     confidence: real("confidence"),
-    /** Character offsets into the source document for side-by-side review. */
+    /**
+     * Where the unit sits in the source document, for side-by-side review:
+     * { label, page, locator, charStart, charEnd } (offsets index the
+     * document's extracted text). {} when unknown.
+     */
     sourceAnchor: jsonb("source_anchor").notNull().default({}),
+    /**
+     * The source's OWN term heading for this unit ("Term 2", "Spring
+     * Semester"), verbatim; NULL when the source states no term (migration
+     * 0392). `termNumber` then only reflects an inferred split.
+     */
+    termLabel: varchar("term_label", { length: 160 }),
+    /**
+     * Dates the source states for the unit. Distinct from pacingStart/
+     * pacingEnd, which brain-svc computes from a calendar.
+     */
+    sourceStartDate: date("source_start_date"),
+    sourceEndDate: date("source_end_date"),
+    /** Method / material lines the teacher's source requires for this unit. */
+    teacherConstraints: jsonb("teacher_constraints").notNull().default([]),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("curriculum_version_units_version_idx").on(t.versionId, t.termNumber, t.orderIndex)],
@@ -304,6 +362,15 @@ export const curriculumUnitObjectives = pgTable(
     /** required | optional */
     requirement: varchar("requirement", { length: 16 }).notNull().default("required"),
     confidence: real("confidence"),
+    /**
+     * Where the objective sits in the source document (migration 0392):
+     * { label, page, locator, charStart, charEnd } — offsets index the
+     * document's extracted text. NULL when the parser could not place it
+     * (never guessed) and for hand-authored objectives.
+     */
+    sourceAnchor: jsonb("source_anchor"),
+    /** Method / material lines the teacher's source requires (string[]). */
+    teacherConstraints: jsonb("teacher_constraints").notNull().default([]),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
