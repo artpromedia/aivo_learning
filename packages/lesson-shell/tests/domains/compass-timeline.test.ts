@@ -30,6 +30,7 @@ describe("compass timeline models", () => {
       expect(timelineAnswer(model.guided.state, focus)).not.toBe(timelineAnswer(model.misconception.fresh.state, focus));
       expect(JSON.stringify(model)).not.toMatch(/"(?:score|mastery|points|xp)"/i);
       expect(JSON.stringify(model.apply)).not.toContain('"correct"');
+      expect(JSON.stringify(model)).not.toMatch(/\ba (8|11|18|8\d)\b/);
       const mutate = (fn: (m: any) => void) => {
         const changed = structuredClone(model); fn(changed);
         expect(timelineModelSchema.safeParse(changed).success).toBe(false);

@@ -120,7 +120,7 @@ export function generateTimelineModel(spec: CompassSpec, segmentId: string, vari
     const withoutPart = focus === "buffer" ? bufferText(d.bufferMinutes + omitted.minutes) : formatCompassClock((focus === "finish_time" ? d.finishTime - omitted.minutes : d.latestStart + omitted.minutes));
     const other = focus === "buffer" ? bufferText(d.bufferMinutes + 120) : focus === "finish_time" ? formatCompassClock(d.totalMinutes) : d.deadlineText;
     return [
-      { label: withoutPart, misconception: "Leave out a planned part", feedback: `For “${state.title}”: this leaves out “${omitted.label}”, a ${omitted.minutes}-minute part. Put that time back and check the clock again.` },
+      { label: withoutPart, misconception: "Leave out a planned part", feedback: `For “${state.title}”: this leaves out “${omitted.label}”, ${/^(8|11|18|8\d)$/.test(String(omitted.minutes)) ? "an" : "a"} ${omitted.minutes}-minute part. Put that time back and check the clock again.` },
       { label: other, misconception: focus === "buffer" ? "Use an old start time" : focus === "finish_time" ? "Read elapsed minutes as a clock" : "Start at the deadline",
         feedback: `For “${state.title}”: ${focus === "buffer" ? "this uses a start two hours earlier than the plan shows. Use the current start and keep every part." : focus === "finish_time" ? "this reads the total minutes as time since midnight. Add the minutes to the plan’s starting clock instead." : "this begins when the work is due. Allow time for all the parts before that deadline."}` },
     ];

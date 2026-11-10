@@ -75,9 +75,20 @@ export function generateMoneyModel(spec: CompassSpec, segmentId: string, variant
   if (!row || !MONEY_FOCUSES.includes(spec.focus as typeof MONEY_FOCUSES[number]) || !Number.isInteger(variant) || variant < 0) throw new Error("Unsupported money spec");
   const focus = spec.focus as typeof MONEY_FOCUSES[number], young = spec.gradeBand === "prek2";
   const alternative = scenes.find(s => s.family === row.family && s.id !== row.id)!;
-  const a = scene(row.id, spec.gradeBand, variant), b = scene(alternative.id, spec.gradeBand, variant + 1);
+  const comparison = (state: MoneyState): MoneyState => {
+    if (focus !== "best_value") return state;
+    const base = young ? 200 + (variant % 2) * 200 : state.items[0]!.priceCents;
+    const items = [
+      { ...state.items[0]!, priceCents: base, qty: 1, sizeUnits: 1 },
+      { ...state.items[1]!, priceCents: base * 4, qty: 1, sizeUnits: 4 },
+      { label: `Medium ${state.items[0]!.label.slice(6)}`, priceCents: base * 6, qty: 1, sizeUnits: 2 },
+    ];
+    const raw = { ...state, items };
+    return { ...raw, derived: deriveMoney(raw) };
+  };
+  const a = comparison(scene(row.id, spec.gradeBand, variant)), b = comparison(scene(alternative.id, spec.gradeBand, variant + 1));
   const changed = (state: MoneyState, goods: string, extra: number): MoneyState => {
-    const raw = { ...state, items: [...state.items, { label: `Shared ${goods} bundle`, priceCents: extra, qty: 1, sizeUnits: young ? extra / 100 : 10 }] };
+    const raw = { ...state, items: [...state.items, { label: `Shared ${goods} bundle`, priceCents: focus === "best_value" ? state.items[0]!.priceCents * 2 : extra, qty: 1, sizeUnits: focus === "best_value" ? 4 : young ? extra / 100 : 10 }] };
     return { ...raw, derived: deriveMoney(raw) };
   };
   const beats = a.items.map((item, i) => {
@@ -88,7 +99,7 @@ export function generateMoneyModel(spec: CompassSpec, segmentId: string, variant
     return { id: `line-${i}`, state, caption, ...(i === 1 ? { why: focus === "best_value" ? `The small and large ${row.goods} packs hold different numbers of units. Dividing each price by its units makes the comparison fair.` : `Each of the ${a.items[0]!.qty} small packs costs ${formatCompassMoney(a.items[0]!.priceCents)}. Count both before adding the large pack; one price tag does not pay for two packs.` } : {}) };
   });
   const payment = { ...a, paidCents: a.paidCents + 100 }; payment.derived = deriveMoney(payment);
-  beats.push({ id: "compare", state: payment, caption: focus === "best_value" ? `Set aside one more dollar for payment. Compare matching units: “${payment.derived.bestValue}” has the lowest rounded price per unit. Pack price alone does not show value.` : `${row.person} chooses to pay ${payment.derived.paidText} for ${payment.derived.totalText}. Change: ${payment.derived.changeText}. From the ${payment.derived.budgetText} budget, ${payment.derived.remainingText} remains.` });
+  if (focus !== "best_value") beats.push({ id: "compare", state: payment, caption: `${row.person} chooses to pay ${payment.derived.paidText} for ${payment.derived.totalText}. Change: ${payment.derived.changeText}. From the ${payment.derived.budgetText} budget, ${payment.derived.remainingText} remains.` });
   const step = young ? 100 : 25;
   let extra = a.items[0]!.priceCents + 100, guided = changed(a, row.goods, extra);
   while (beats.some(beat => beat.caption.includes(moneyAnswer(guided, focus)))) { extra += step; guided = changed(a, row.goods, extra); }
@@ -99,7 +110,7 @@ export function generateMoneyModel(spec: CompassSpec, segmentId: string, variant
     const d = s.derived, first = s.items[0]!, last = s.items.at(-1)!;
     if (focus === "best_value") return [
       { label: s.items.filter(i => i.sizeUnits !== undefined).sort((x, y) => x.priceCents - y.priceCents)[0]!.label, misconception: "Cheapest pack must be best value", feedback: `For “${s.title}”: “${first.label}” has fewer units. Compare cost for one unit, not just the pack price.` },
-      { label: s.items.filter(i => i.sizeUnits !== undefined).sort((x, y) => y.priceCents - x.priceCents)[0]!.label, misconception: "Highest pack price means best value", feedback: `For “${s.title}”: paying more for a pack does not prove each unit costs less. Divide price by units.` },
+      { label: s.items.filter(i => i.sizeUnits !== undefined).sort((x, y) => x.sizeUnits! * y.priceCents - y.sizeUnits! * x.priceCents)[0]!.label, misconception: "Minimize units per cent instead of cents per unit", feedback: `For “${s.title}”: units divided by price measures how much you get per cent. A smaller result gives less for the money. Compare cents for one unit instead.` },
     ];
     const singleCount = d.totalCents - first.priceCents * (first.qty - 1);
     const wrongQuantity = focus === "total" ? singleCount : (focus === "change" ? s.paidCents : s.budgetCents) - singleCount;
@@ -115,7 +126,7 @@ export function generateMoneyModel(spec: CompassSpec, segmentId: string, variant
     return { id, state, ask: focus, prompt: ({ total: "A shared bundle was added. What does the whole list cost now?", change: "A shared bundle was added. How much change comes back from the amount paid?", remaining: "A shared bundle was added. How much of the budget is left?", best_value: "A shared bundle was added. Which pack has the lowest rounded cost for one matching unit?" })[focus], choices, correct, hints: young ? ["Count every pack.", "Look at what each amount is for."] : ["Multiply price by quantity on every line, including fees.", focus === "best_value" ? "Compare prices for the same size unit." : "Keep the budget and amount paid separate."], right: `${state.title}: ${answer}. Use every line and the amount named in the question.` };
   };
   const claim = { type: focus, params: { answer: mistakes(guided)[0]!.label } };
-  const comparisonUnits = guided.items.reduce((n, i) => n * (i.sizeUnits ?? 1), 1);
+  const comparisonUnits = 4;
   const explanation = focus === "best_value" ? `${row.person} compared pack prices, but the ${row.goods} packs contain different numbers of units. Compare one unit at a time.` : `${row.person} counted “${guided.items[0]!.label}” once. The list asks for ${guided.items[0]!.qty}. Multiply that line before checking the money.`;
   return moneyModelSchema.parse({ kind: "compass_money_ledger", family: row.family, focus, construct: young ? "Count pretend money for every pack." : "Use quantities, fees and matching units to explain a pretend spending plan.", beats, guided: task(guided, "guided"),
     misconception: { id: "claim", prompt: `${row.person} ${focus === "best_value" ? "compares only the price tags and chooses" : "counts the first price tag once and gets"} “${claim.params.answer}”. Does that match the list?`, state: guided, claim, claimHolds: moneyClaim(guided, claim), feedbackYes: `Check that shortcut. ${explanation}`, feedbackNo: explanation, reteach: [

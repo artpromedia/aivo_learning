@@ -45,6 +45,15 @@ describe("compass money models", () => {
       expect(JSON.stringify(model)).not.toMatch(/"(?:score|mastery|points|xp)"/i);
       expect(JSON.stringify(model.apply)).not.toContain('"correct"');
       expect(model.apply.options.length).toBeGreaterThanOrEqual(2);
+      expect(JSON.stringify(model)).not.toMatch(/\ba (8|11|18|8\d)\b/);
+      if (focus === "best_value") {
+        for (const beat of model.beats) {
+          expect(beat.state.items.every(i => i.sizeUnits !== undefined)).toBe(true);
+          expect(beat.caption).not.toMatch(/running total|fee|payment|change:/i);
+        }
+        expect(model.misconception.reteach[0]!.caption).toContain("4 ");
+        expect(model.guided.choices.some(c => c.misconception?.includes("units per cent"))).toBe(true);
+      }
       if (gradeBand === "prek2") for (const state of states) { for (const item of state.items) expect(item.priceCents % 100).toBe(0); for (const line of state.derived.lines) if (line.unitPriceCents !== null) expect(line.unitPriceCents % 100).toBe(0); }
       const mutate = (fn: (m: any) => void) => { const changed = structuredClone(model); fn(changed); expect(moneyModelSchema.safeParse(changed).success).toBe(false); };
       mutate(m => { m.beats[0].state.derived.totalCents = 999999; });

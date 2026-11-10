@@ -17,6 +17,8 @@ describe("compass check models", () => {
         const answer = checkAnswer(task.state, task.ask), wrong = task.choices.filter((_, i) => i !== task.correct);
         expect(task.choices[task.correct]!.label).toBe(answer);
         expect(new Set(task.choices.map(c => c.label)).size).toBe(3);
+        if (focus === "first_unmet") expect(task.choices.every(c => task.state.criteria.some(r => r.label === c.label))).toBe(true);
+        if (focus === "meets_all") expect(task.choices.every(c => task.state.candidates.some(r => r.label === c.label))).toBe(true);
         expect(new Set(wrong.map(c => c.misconception)).size).toBe(2);
         expect(task.prompt.toLowerCase()).not.toContain(answer.toLowerCase());
         for (const hint of task.hints) expect(hint.toLowerCase()).not.toContain(answer.toLowerCase());
@@ -45,6 +47,7 @@ describe("compass check models", () => {
       expect(JSON.stringify(model)).not.toMatch(/"(?:score|mastery|points|xp)"/i);
       expect(JSON.stringify(model.apply)).not.toContain('"correct"');
       expect(model.apply.options.length).toBeGreaterThanOrEqual(2);
+      expect(JSON.stringify(model)).not.toMatch(/\ba (8|11|18|8\d)\b/);
       const mutate = (fn: (m: any) => void) => { const changed = structuredClone(model); fn(changed); expect(checkModelSchema.safeParse(changed).success).toBe(false); };
       mutate(m => { m.beats[0].state.derived.predictionGap = 999999; });
       mutate(m => { m.guided.correct = (m.guided.correct + 1) % 3; });

@@ -78,7 +78,7 @@ export function generateCheckModel(spec: CompassSpec, segmentId: string, variant
   const mistakes = (s: CheckState): CompassTask<CheckState>["choices"] => {
     if (focus === "first_unmet") return [
       { label: s.criteria[0]!.label, misconception: "First listed means first missing", feedback: `For “${s.title}”: the first check already has evidence in the selected plan. Read the met marks, not just the list order.` },
-      { label: "All checks met", misconception: "Finished count means every need is met", feedback: `For “${s.title}”: the new note adds a required check. Several finished parts cannot stand in for that missing evidence.` },
+      { label: s.criteria[1]!.label, misconception: "Recheck a finished part instead of the added need", feedback: `For “${s.title}”: the selected plan already has evidence for this earlier check. Read the added note instead of redoing a finished part.` },
     ];
     if (focus === "meets_all") return [
       { label: s.candidates.find(c => c.neat)!.label, misconception: "Looks neat so it is ready", feedback: `For “${s.title}”: colors do not meet access or task needs. This option still misses “${s.criteria[0]!.label}”.` },
