@@ -1850,7 +1850,11 @@ jobs:
     # 75 → 95: with the IX04 tenant-svc and BX06-IX03 learning/tutor suites
     # the DB-backed step measured 63.1 min (run 40285848695) and 62.4 min
     # (40295080754 attempt 3; job 68 min), and this branch adds more suites.
-    timeout-minutes: 95
+    # 95 → 130: the DB-backed step now measures 85.4 and 86.3 min and the job
+    # 91.6 and 93.0 min (runs 42876811590 and 42843010715). Run 42879954215
+    # attempt 1 was cancelled at the 95-minute limit on a commit that changed
+    # only an E2E spec, which held the staging candidate gate.
+    timeout-minutes: 130
     services:
       redis:
         image: redis:7-alpine
