@@ -52,18 +52,18 @@ function LinguaPlayer({ segment, interestSlug, large, awaitingNext, cursorKey, o
     <Text style={body}>{e("practiceOnly")}</Text><Text style={body}>{e("simulation")}</Text><Text style={body}>{e("unavailable")}</Text>
     {bridge && <View><Text style={body}>{bridge.caption}</Text>{button(e("plain"), () => setPlain(true))}</View>}
     {button(t(all ? "backToPlayer" : "allSteps"), () => setAll(!all))}
-    {all ? model.beats.map(b => <View key={b.id}><Text style={body}>{b.caption}</Text>{b.why && <Text style={body}>{t("why")}: {b.why}</Text>}<LinguaSceneView state={b.state} large={large} /></View>) : <>
-      {player && <><Text style={body} accessibilityLiveRegion="polite">{beat.caption}</Text>{beat.why && <Text style={body}>{t("why")}: {beat.why}</Text>}<LinguaSceneView state={beat.state} large={large} />
+    {all ? model.beats.map(b => <View key={b.id}><Text style={body}>{b.caption}</Text>{b.why && <Text style={body}>{t("why")}: {b.why}</Text>}<LinguaSceneView state={b.state} caption={b.caption} large={large} /></View>) : <>
+      {player && <><Text style={body} accessibilityLiveRegion="polite">{beat.caption}</Text>{beat.why && <Text style={body}>{t("why")}: {beat.why}</Text>}<LinguaSceneView state={beat.state} caption={beat.caption} large={large} />
         <View style={s.buttons}>{button(t("replay"), () => move(cursor.stage, 0))}{button(t("back"), () => move(cursor.stage, index - 1), undefined, index === 0)}{button(t("next"), next, "lingua-next")}{!reduced && button(t(playing ? "pause" : "play"), () => setPlaying(!playing))}</View>
       </>}
-      {(cursor.stage === "guided" || cursor.stage === "fresh") && <View style={s.root}><Text style={body}>{t("yourTurn")}</Text><Text style={body}>{guided.prompt}</Text><LinguaSceneView state={guided.state} large={large} />
+      {(cursor.stage === "guided" || cursor.stage === "fresh") && <View style={s.root}><Text style={body}>{t("yourTurn")}</Text><Text style={body}>{guided.prompt}</Text><LinguaSceneView state={guided.state} caption={guided.prompt} large={large} />
         {guided.choices.map((c, i) => <React.Fragment key={i}>{button(c.label, () => setChoice(i), `lingua-choice-${i}`)}</React.Fragment>)}
         {choice !== null && <Text style={body} accessibilityLiveRegion="polite">{choice === guided.correct ? guided.right : guided.hints[0]}</Text>}
-        {choice !== null && <View testID="lingua-response"><LinguaSceneView state={guided.choices[choice]!.state} large={large} /></View>}
+        {choice !== null && <View testID="lingua-response"><LinguaSceneView state={guided.choices[choice]!.state} caption={guided.prompt} large={large} /></View>}
         {choice === guided.correct && button(t("next"), () => move(cursor.stage === "fresh" ? "done" : "misconception"), "lingua-guided-next")}
         {button(t("skipTogether"), () => move(cursor.stage === "fresh" ? "done" : "misconception"))}
       </View>}
-      {cursor.stage === "misconception" && <View style={s.root}><Text style={body}>{model.misconception.prompt}</Text><LinguaSceneView state={model.misconception.state} large={large} />{button(t("yesItIs"), () => setClaim(true))}{button(t("noItIsNot"), () => setClaim(false))}
+      {cursor.stage === "misconception" && <View style={s.root}><Text style={body}>{model.misconception.prompt}</Text><LinguaSceneView state={model.misconception.state} caption={model.misconception.prompt} large={large} />{button(t("yesItIs"), () => setClaim(true))}{button(t("noItIsNot"), () => setClaim(false))}
         {claim !== null && <><Text style={body} accessibilityLiveRegion="polite">{claim ? model.misconception.feedbackYes : model.misconception.feedbackNo}</Text>{button(t("showWhy"), () => move("reteach"))}</>}
       </View>}
       {cursor.stage === "done" && <><Text style={body}>{t("doneNote")}</Text>{button(t("readyToPractice"), () => { if (!acknowledged.current) { acknowledged.current = true; onDone(); } }, undefined, awaitingNext)}</>}

@@ -4,7 +4,7 @@ import { useTranslations } from "@mobile/i18n";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import type { LinguaState } from "./types";
 
-export function LinguaSceneView({ state, large }: { state: LinguaState; large?: boolean }) {
+export function LinguaSceneView({ state, large, caption }: { state: LinguaState; large?: boolean; caption?: string }) {
   const t = useTranslations("learner.lesson.teaching.domains.lingua");
   const body = [s.text, large && s.large];
   return <View style={s.root} testID="lingua-scene" accessibilityLabel={t("transcript")}>
@@ -14,6 +14,13 @@ export function LinguaSceneView({ state, large }: { state: LinguaState; large?: 
       <Text style={body}>{t("target")}</Text><Text style={body} accessibilityLanguage="es">{line.text}</Text>
       <Text style={body}>{t("support")}: {line.purpose}</Text>
     </View>)}
+    {state.display.interaction && <View style={s.line} testID="lingua-interaction">
+      <Text style={body}>{state.display.interaction.simulation}</Text>
+      {!caption?.includes(state.display.interaction.context) && <Text style={body}>{state.display.interaction.context}</Text>}
+      <Text style={body}>{state.display.interaction.relationship}</Text>
+      {state.display.interaction.knowledge.map((fact, index) => <Text style={body} key={index}>{fact}</Text>)}
+      <Text style={body} testID="lingua-repair">{state.display.interaction.repair}</Text>
+    </View>}
     <Text style={body}>{state.display.register}</Text><Text style={body}>{state.display.message}</Text>
     <Text style={body}>{t("evidence")}: {state.display.evidence}</Text>
   </View>;
