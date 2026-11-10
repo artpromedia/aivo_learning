@@ -88,6 +88,39 @@ Each theme has its own engine-derived plan, seed and checklist and a separate
 saved draft. The switch never rewrites the demonstration, guided task, or quoted
 reading source. Other interests fall back to plain.
 
+## Telemetry and server cursor
+
+Both studios use the shared teaching telemetry provider. They emit
+`teaching_beat_viewed` for model/reteach beats (debounced per segment and beat),
+`teaching_reteach_viewed` when repair begins, `teaching_skipped` on “Skip to my
+turn”, `teaching_guided_attempt` for each guided or fresh choice pick (pick count,
+correctness and hint index), and `teaching_misconception_answered` for each yes/no
+claim press. Draft tasks have no check and emit no guided attempt. Without a
+provider these calls are no-ops. Teaching events are unscored: they are not
+assessment evidence, credit or mastery.
+
+Native honours `initialCursor` when no matching in-memory cursor exists,
+validates the stage and clamps the beat to that stage's beat list. In-memory
+progress wins over server restoration. It reports subsequent stage/beat changes
+through `onCursorChange`, without reporting the initial restored state or a
+variant (Sage has none). Web resumes via `ServerCursorBridge`-seeded
+`sessionStorage`. Neither server cursor contract makes practice drafts durable.
+
+### Learner-journey delivery boundary
+
+A journey counts as delivered only if a server lesson exists for that objective.
+Repository inspection of `services/learning-svc` and `packages` found existing
+Sage lesson templates (`sage.words-and-their-meanings.v1` and
+`sage.reading-for-meaning.v1` in `packages/lesson-shell/src/templates/sage.ts`,
+registered in `templates/index.ts`), plus handoff/catalogue templates. These are
+not objective-wide READ-/WRITE- teaching programs. The teaching-program registry
+currently registers Nova's unit-fractions program only
+(`templates/nova-teaching.ts`, `teaching/programs/nova-unit-fractions.ts`).
+No SAGE READ-/WRITE- server lesson program was found; all 795 crosswalk rows
+still say `lessonProgram: unresolved`. The studio work therefore does not
+establish delivered journeys for all SAGE objectives. Live database lesson
+availability was not queried.
+
 ## Crosswalk
 
 `sage-topic-map-data.ts` preserves all 795 canonical reading/writing IDs, grades,
@@ -200,7 +233,7 @@ Total: 459 reading + 336 writing = 795 mapped and generated; zero pending kinds.
 
 | Open item / blocker | Owner | Current boundary / required work |
 |---|---|---|
-| Server cursor and reconciliation | Lesson runtime/backend | Define durable versioned cursor keys, account/lesson isolation, migration and reconciliation; only local session resume exists here. |
+| Server cursor and reconciliation | Lesson runtime/backend | Delivered: shared server cursor restoration/reporting for native and ServerCursorBridge-seeded web sessionStorage. Still open: durable draft persistence, content-version migration and stale-content reconciliation; studio wiring alone does not close those. |
 | Evidence recording | Assessment/evidence backend | Define consent, evidence contracts and provenance. Practice choices/drafts/Done create no evidence, scores, diagnosis or mastery. |
 | Artifacts and draft persistence | Writing artifacts backend | Provide authorized save/load, versioning, conflicts, retention, deletion and offline reconciliation; no server submission exists. |
 | Review queues | Educator workflow/backend | Provide assignment, permissions, review state, feedback and handback; no draft is submitted or reviewed here. |
@@ -209,8 +242,12 @@ Total: 459 reading + 336 writing = 795 mapped and generated; zero pending kinds.
 | Extended source/media and writing genres | SAGE content/qualification owners | External provenance research, real audio/film comparison, longer texts, disciplinary reports and real collaboration need additional content/workflows. Current media are planned shots/slides and functional writing is a request. |
 | Broader personalization | Interests/content owners | Only the fresh writing topic changes; current space theme is optional, plain always available. Other interests require reviewed plans. |
 | Visual/device accessibility review | Frontend QA/accessibility owners | Real browser/device layout, screen reader and input review still required; automated render tests do not close it. |
-| Shared package audit failures | Lesson-shell registry owner | Reconcile the export allowlist and Nova registration side effect below; no shared files changed. |
-| Shared mobile audit/test discovery | Mobile teaching/design-system owners | Discover domain tests and remove existing shared/Nova raw colours below. |
+| Picture variants beyond Nova's four | Claude backend | Extend qualified picture realizations beyond Nova's current four; no Sage variant contract is introduced here. |
+| Web in-process prepare parity | Claude backend | Bring in-process web prepare onto the server teaching-program path. |
+| Reviewer queues for teaching content | Claude backend | Provide governed teaching-content review queues, separate from learner draft review. |
+| Invalidate stale evidence on content changes | Claude backend | Define version/provenance invalidation when teaching content changes. |
+| Shared package entry-point/math audit failures | Lesson-shell registry owner | Entry-point export parity and Nova decimal-copy failures remain on base; no shared files changed. |
+| Shared mobile audit/test discovery | Mobile teaching/design-system owners | Discover domain tests and remove existing raw colours in shared/Nova/Atlas native components. |
 
 Owned renderer tests exercise each kind and assigned family through guided
 choice, misconception, repair, fresh work and Done. Native's shared Jest
@@ -223,12 +260,11 @@ npx jest --config jest.config.cjs --runInBand --testMatch '<rootDir>/src/compone
 ## Shared-file requests (not changed here)
 
 1. Include domain-owned native tests in shared Jest testMatch.
-2. Reconcile the package entry-point test's server-only export allowlist with the
-   bootstrap domain-registry exports, and declare/refactor the bootstrap
-   `registerNovaTeachingAttach` top-level side effect. Both existing shared source
-   constructs fail the package entry-point test before SAGE's new modules.
+2. Reconcile client/root export parity for `teachingVariantSourceLabelKey`.
+   The earlier export-allowlist/Nova registration-side-effect failures are no
+   longer the failures observed; the entry-point gate still does not pass.
 3. Replace pre-existing raw colours in shared/Nova native teaching components
-   with tokens. Native's design audit reports 49 literals across four unchanged
+   with tokens (including Atlas). Native's design audit reports 54 literals across six unchanged
    files; SAGE introduces none.
 
 No shared registry, package export, CI, build, or shared schema files were edited.
