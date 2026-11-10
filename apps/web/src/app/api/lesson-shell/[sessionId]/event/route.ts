@@ -4,9 +4,20 @@
  * break_ended mutate the pause-aware session clock; hint_requested walks the
  * I'm-stuck ladder (nextStuckSupport + recordHint). Duplicate clientEventIds
  * are absorbed by the event log's unique index. Mirrors learning-svc.
+ *
+ * teaching-runtime/v1: teaching events (cursor, picture choice, help history,
+ * speak model reveal) are validated, written in the same transaction, and
+ * move the session's teaching ledger only when their row is new, so an
+ * outbox replay never double-counts. A revealed speak example puts the step
+ * on the exposure ledger (modelled practice, never independent).
  */
 import {
   adaptiveLedgerOf,
+  applyTeachingEvent,
+  isTeachingShellEventType,
+  teachingLedgerOf,
+  teachingWireOf,
+  validateTeachingEvent,
   endBreak,
   effectiveScaffolds,
   nextStuckSupport,
@@ -17,6 +28,7 @@ import {
 } from "@aivo/lesson-shell/server";
 import { authorize, ok, fail, guard } from "@/server/core/http";
 import { getDb } from "@/server/db/client";
+import * as schema from "@/server/db/schema";
 import { assertCanReadLearner } from "@/server/core/scope";
 import {
   getShellSession,
@@ -48,6 +60,12 @@ export async function POST(req: Request, { params }: { params: Promise<{ session
       return fail("invalid_event", msg, 400);
     }
     const body = parsed.data;
+    let teachingPayload: Record<string, unknown> | null = null;
+    if (isTeachingShellEventType(body.eventType)) {
+      const checked = validateTeachingEvent(body.eventType, body.stepId ?? null, body.payload);
+      if (!checked.ok) return fail("invalid_teaching_payload", checked.issues.join("; "), 400);
+      teachingPayload = checked.payload;
+    }
 
     const db = await getDb();
     const { sessionId } = await params;
@@ -70,6 +88,30 @@ export async function POST(req: Request, { params }: { params: Promise<{ session
       let state = shellData.state;
       let supportText: string | null = null;
       let supportKind: string | null = null;
+
+      if (teachingPayload && isTeachingShellEventType(body.eventType)) {
+        const stepId = body.stepId ?? null;
+        const step = stepId ? shellData.lesson.steps.find((st) => st.id === stepId) : null;
+        if (stepId && !step) return { refused: "unknown_step" as const };
+        if (body.eventType === "speak_model_revealed" && step?.kind !== "speak") return { refused: "not_a_speak_step" as const };
+        const inserted = await tx
+          .insert(schema.webLessonShellEvents)
+          .values({
+            tenantId: row.tenantId, sessionId, learnerId: row.learnerId, tutorSlug: row.tutorSlug,
+            eventType: body.eventType, stepId, payload: teachingPayload, clientEventId: body.clientEventId,
+          })
+          .onConflictDoNothing()
+          .returning({ id: schema.webLessonShellEvents.id });
+        if (inserted.length === 0) return { state, supportText, supportKind, replayed: true as const };
+        state = { ...state, teaching: applyTeachingEvent(teachingLedgerOf(state), body.eventType, stepId, teachingPayload, now.toISOString()) };
+        if (body.eventType === "speak_model_revealed" && step) {
+          const ledger = adaptiveLedgerOf(state);
+          state = { ...state, adaptive: { ...ledger, exposedItemIds: [...new Set([...ledger.exposedItemIds, step.id])] } };
+        }
+        state = tickClock(state, now);
+        await saveShell(tx, sessionId, { ...shellData, state });
+        return { state, supportText, supportKind, teachingLogged: true as const };
+      }
 
       switch (body.eventType) {
         case "break_started":
@@ -127,7 +169,15 @@ export async function POST(req: Request, { params }: { params: Promise<{ session
       return { state, supportText, supportKind };
     });
     if (!applied) return fail("not_a_lesson_shell_session", "Not a lesson-shell session", 409);
+    if ("refused" in applied) {
+      return applied.refused === "unknown_step"
+        ? fail("unknown_step", "stepId is not a step of this lesson", 409)
+        : fail("not_a_speak_step", "speak_model_revealed is only valid on a speak step", 409);
+    }
     const { state, supportText, supportKind } = applied;
+    if ("replayed" in applied || "teachingLogged" in applied) {
+      return ok({ accepted: true, ...("replayed" in applied ? { replayed: true } : {}), support: null, shellState: pickShellState(state), ...teachingWireOf(state) });
+    }
     await logShellEvent(db, {
       sessionId,
       tenantId: row.tenantId,

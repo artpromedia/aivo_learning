@@ -14,6 +14,7 @@ import type { TutorKey } from "@aivo/billing-entitlements";
 import type { LessonTemplate } from "../types.js";
 import { NOVA_TEMPLATES } from "./nova.js";
 import { NOVA_BAND_TEMPLATES } from "./nova-band.js";
+import { NOVA_TEACHING_TEMPLATES } from "./nova-teaching.js";
 import { SAGE_TEMPLATES } from "./sage.js";
 import { SPARK_TEMPLATES } from "./spark.js";
 import { CHRONO_TEMPLATES } from "./chrono.js";
@@ -70,7 +71,12 @@ const RAW_BY_TUTOR: Record<TutorKey, LessonTemplate[]> = {
   // are the lessons that make the flagship band interfaces (FractionLine,
   // AngleTool, BalanceAlgebra, CoordinatePlane, FunctionGrapher) reachable
   // at all. Order matters — the selector breaks ties on registration order.
-  nova: [...NOVA_TEMPLATES, ...NOVA_BAND_TEMPLATES, ...handoffFor("nova"), ...allTutorsFor("nova")],
+  // NOVA_TEACHING_TEMPLATES (teaching-program/v1) are registered LAST so
+  // every existing template keeps its registration order (the band
+  // heuristic's tie order); they are eligible only behind the
+  // AIVO_FEATURE_TEACHING_PROGRAMS gate, where objective-first selection
+  // prefers them for their exact target (see `select.ts`).
+  nova: [...NOVA_TEMPLATES, ...NOVA_BAND_TEMPLATES, ...handoffFor("nova"), ...allTutorsFor("nova"), ...NOVA_TEACHING_TEMPLATES],
   sage: [...SAGE_TEMPLATES, ...handoffFor("sage"), ...allTutorsFor("sage")],
   spark: [...SPARK_TEMPLATES, ...handoffFor("spark"), ...allTutorsFor("spark")],
   chrono: [...CHRONO_TEMPLATES, ...handoffFor("chrono"), ...allTutorsFor("chrono")],

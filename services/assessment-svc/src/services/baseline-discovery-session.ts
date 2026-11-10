@@ -288,6 +288,10 @@ export interface SubmitDiscoveryInput {
   responseTimeMs?: number;
   affect?: ItemResponse["affect"];
   consumedModality?: ItemResponse["consumedModality"];
+  telemetry?: ItemResponse["telemetry"];
+  supportRendered?: boolean;
+  supportUsed?: boolean;
+  actualResponseMode?: string;
   now?: Date;
 }
 
@@ -352,6 +356,11 @@ export function submitDiscoveryResponse(input: SubmitDiscoveryInput): SubmitDisc
       correctWithSupport: correct,
       promptType: supportForItem(item).promptType,
       skipped: skipped || barrier !== null,
+      responseTimeMs: input.responseTimeMs,
+      supportRendered: input.supportRendered,
+      supportUsed: input.supportUsed,
+      actualResponseMode: input.actualResponseMode,
+      telemetry: input.telemetry,
     });
     if (!outcome.ok) return { ok: false, reason: outcome.reason };
     nextRun = outcome.session;
@@ -365,6 +374,7 @@ export function submitDiscoveryResponse(input: SubmitDiscoveryInput): SubmitDisc
       responseTimeMs: input.responseTimeMs,
       affect: input.affect,
       consumedModality: input.consumedModality,
+      telemetry: input.telemetry,
       skipped,
       accessBarrier: barrier ?? undefined,
       enableSupportedRetest: sectionEnablesRetest(section),

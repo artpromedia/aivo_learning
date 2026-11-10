@@ -116,6 +116,12 @@ afterEach(() => {
 });
 
 describe("TeachingStudio", () => {
+  it("hides picture controls when the server teaching program owns the realization", () => {
+    render({ allowPictureChange: false });
+    expect(button("Change picture")).toBeUndefined();
+    expect(button("Use plain")).toBeUndefined();
+  });
+
   it("renders all ten batch-one topic model kinds in the shared studio", () => {
     for (const kind of TOPIC_KINDS) {
       const teaching = teachingForKind(kind, `web-studio-${kind}`);

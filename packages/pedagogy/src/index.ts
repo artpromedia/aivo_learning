@@ -236,3 +236,8 @@ export {
   type SubjectAccessPolicyRow,
   type SubjectScoringMode,
 } from "./adaptive/subject-access-policy.js";
+
+// Cross-domain learning transfer: typed reviewed relations, learner-scoped
+// shared-capability projection, support planner, transfer hypotheses and
+// multi-facet artifact receipts. Nothing in it credits target mastery.
+export * from "./cross-domain/index.js";

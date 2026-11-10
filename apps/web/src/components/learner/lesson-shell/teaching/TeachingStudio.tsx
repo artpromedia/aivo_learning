@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { teachingVariantSourceLabelKey, type TeachingVariantSource } from "@aivo/lesson-shell/client";
 import { useTranslations } from "next-intl";
 import { Pause, Play, RotateCcw, Volume2 } from "lucide-react";
 import {
@@ -20,6 +21,7 @@ import { useMediaFlag } from "@/hooks/useMediaFlag";
 import { FOCUS_RING, PRIMARY_CTA_STYLE, ringStyle } from "../identity";
 import { FractionModelView } from "./FractionModelView";
 import { MathSceneStudio } from "./MathSceneStudio";
+import { useTeachingTelemetry } from "./TeachingTelemetry";
 
 export type TeachingStage = "model" | "guided" | "misconception" | "reteach" | "fresh" | "done";
 
@@ -37,6 +39,9 @@ export interface TeachingStudioProps {
   tutor: TutorShellIdentity;
   /** The learner's usable profile interest slug (fail-closed: null when unknown). */
   interestSlug: string | null;
+  teachingVariantSource?: TeachingVariantSource;
+  /** False when a server-realized teaching program owns the picture choice. */
+  allowPictureChange?: boolean;
   largeText: boolean;
   reducedMotion: boolean;
   awaitingNext: boolean;
@@ -81,6 +86,8 @@ function FractionTeachingStudio({
   segment,
   tutor,
   interestSlug,
+  teachingVariantSource,
+  allowPictureChange = true,
   largeText,
   reducedMotion: reducedMotionPref,
   awaitingNext,
@@ -88,6 +95,7 @@ function FractionTeachingStudio({
   onSpeak,
   onDone,
 }: Omit<TeachingStudioProps, "segment"> & { segment: FractionTeachingSegment }) {
+  const telemetry = useTeachingTelemetry();
   const t = useTranslations("learner.lesson.teaching");
   const osReducedMotion = useMediaFlag("(prefers-reduced-motion: reduce)", false);
   const reducedMotion = reducedMotionPref || osReducedMotion;
@@ -142,6 +150,12 @@ function FractionTeachingStudio({
   const inPlayer = cursor.stage === "model" || cursor.stage === "reteach";
   const beat = inPlayer ? beats[cursor.beat] : undefined;
   const lastBeat = cursor.beat >= beats.length - 1;
+  React.useEffect(() => {
+    if (beat) telemetry.beatViewed({ segmentId: segment.segmentId, beat: cursor.beat, beatId: beat.id, stage: cursor.stage });
+  }, [beat, cursor.beat, cursor.stage, segment.segmentId, telemetry]);
+  React.useEffect(() => {
+    if (cursor.stage === "reteach") telemetry.reteachViewed({ segmentId: segment.segmentId });
+  }, [cursor.stage, segment.segmentId, telemetry]);
 
   const goBeat = (to: number) =>
     update((c) => ({ beat: to, assistance: { ...c.assistance, beatsSeen: Math.max(c.assistance.beatsSeen, to + 1) } }));
@@ -172,19 +186,19 @@ function FractionTeachingStudio({
     <div className="flex flex-wrap items-center gap-2" data-testid="teaching-theme">
       <span className="text-xs font-extrabold text-muted">
         {t("picture", { label: t(`variant.${cursor.variant}`) })}
-        {interestVariant && cursor.variant === interestVariant ? ` · ${t("fromInterests")}` : ""}
+        {teachingVariantSourceLabelKey(teachingVariantSource) ? ` · ${t(teachingVariantSourceLabelKey(teachingVariantSource)!)}` : ""}
       </span>
-      {model.variants.length > 1 && (
+      {allowPictureChange && model.variants.length > 1 && (
         <button type="button" className={cn(btn, "min-h-9 px-3 text-xs")} style={btnStyle} aria-expanded={themeOpen} onClick={() => setThemeOpen((o) => !o)}>
           {t("changePicture")}
         </button>
       )}
-      {cursor.variant !== "plain" && (
+      {allowPictureChange && cursor.variant !== "plain" && (
         <button type="button" className={cn(btn, "min-h-9 px-3 text-xs")} style={btnStyle} onClick={() => update({ variant: "plain" })}>
           {t("usePlain")}
         </button>
       )}
-      {themeOpen && (
+      {allowPictureChange && themeOpen && (
         <div role="radiogroup" aria-label={t("changePicture")} className="flex w-full flex-wrap gap-2">
           {model.variants.map((v) => (
             <button
@@ -294,7 +308,7 @@ function FractionTeachingStudio({
             </button>
           )}
           {cursor.stage === "model" && !lastBeat && (
-            <button type="button" className={btn} style={btnStyle} onClick={afterPlayer}>
+            <button type="button" className={btn} style={btnStyle} onClick={() => { telemetry.skipped({ segmentId: segment.segmentId, stage: "model" }); afterPlayer(); }}>
               {t("skipToTurn")}
             </button>
           )}
@@ -309,6 +323,7 @@ function FractionTeachingStudio({
       <GuidedPick
         key={`${cursor.stage}-${task.id}`}
         task={task}
+        segmentId={segment.segmentId}
         badge={t("together")}
         header={header}
         themeBar={themeBar}
@@ -330,6 +345,7 @@ function FractionTeachingStudio({
     return (
       <MisconceptionCheck
         m={model.misconception}
+        segmentId={segment.segmentId}
         header={header}
         badge={t("together")}
         themeBar={themeBar}
@@ -385,12 +401,14 @@ interface PanelBits {
 /** Guided handover: choose one of N equal parts. Tap, click, keyboard or the part buttons; no dragging, no timer. */
 function GuidedPick({
   task,
+  segmentId,
   onHint,
   onContinue,
   onSkip,
   ...p
-}: PanelBits & { task: TeachingGuidedTask; onHint: () => void; onContinue: () => void; onSkip: () => void }) {
+}: PanelBits & { task: TeachingGuidedTask; segmentId: string; onHint: () => void; onContinue: () => void; onSkip: () => void }) {
   const t = useTranslations("learner.lesson.teaching");
+  const telemetry = useTeachingTelemetry();
   const [picked, setPicked] = React.useState<number[]>([]);
   const [result, setResult] = React.useState<"idle" | "right" | "hint">("idle");
   const [fails, setFails] = React.useState(0);
@@ -400,7 +418,9 @@ function GuidedPick({
     setPicked((cur) => (cur.includes(i) ? cur.filter((x) => x !== i) : [...cur, i]));
   };
   const check = () => {
-    if (isUnitFractionPick(task.parts, picked)) {
+    const correct = isUnitFractionPick(task.parts, picked);
+    telemetry.guidedAttempt({ segmentId, taskId: task.id, pickedCount: picked.length, correct, hintIndex: correct ? fails : fails + 1 });
+    if (correct) {
       setResult("right");
       return;
     }
@@ -476,11 +496,13 @@ function GuidedPick({
 
 function MisconceptionCheck({
   m,
+  segmentId,
   onReteach,
   onFresh,
   ...p
-}: PanelBits & { m: NonNullable<FractionAreaModel["misconception"]>; onReteach: () => void; onFresh: () => void }) {
+}: PanelBits & { m: NonNullable<FractionAreaModel["misconception"]>; segmentId: string; onReteach: () => void; onFresh: () => void }) {
   const t = useTranslations("learner.lesson.teaching");
+  const telemetry = useTeachingTelemetry();
   const [answer, setAnswer] = React.useState<"yes" | "no" | null>(null);
   const correct = answer !== null && (answer === "yes") === m.claimHolds;
   return (
@@ -498,7 +520,7 @@ function MisconceptionCheck({
             className={p.btn}
             style={answer === a ? { ...p.btnStyle, background: p.btnStyle.borderColor as string, color: "#fff" } : p.btnStyle}
             data-testid={`teaching-claim-${a}`}
-            onClick={() => setAnswer(a)}
+            onClick={() => { telemetry.misconceptionAnswered({ segmentId, claimId: m.id, correct: (a === "yes") === m.claimHolds }); setAnswer(a); }}
           >
             {a === "yes" ? t("yesItIs") : t("noItIsNot")}
           </button>

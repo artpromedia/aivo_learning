@@ -69,7 +69,7 @@ describe("native batch-two SVG workspaces", () => {
   it("draws the unit-circle circle, ray, and point", () => {
     const fixture = fixtures.get("unit_circle/coordinates")!;
     const api = render(<Svg viewBox="0 0 320 180"><BATCH_TWO_NATIVE_SCENES.unit_circle state={fixture.state} /></Svg>);
-    expect(api.getByTestId("unit-circle-ray")).toBeTruthy();
-    expect(api.getByTestId("unit-circle-point")).toBeTruthy();
+    expect(api.getByTestId("ray")).toBeTruthy();
+    expect(api.getByTestId("unit-point")).toBeTruthy();
   });
 });

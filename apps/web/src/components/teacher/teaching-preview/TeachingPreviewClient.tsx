@@ -13,8 +13,8 @@ type Evidence = {
   semanticallyValidated: boolean;
   renderedWeb: boolean;
   renderedNative: boolean;
-  previewJourney: "not_run";
-  learnerJourney: "blocked_backend";
+  previewJourney: "not_run" | "passed";
+  learnerJourney: "blocked_backend" | "server_program_gated_off";
 };
 export type PreviewTopic = {
   id: string;
@@ -107,7 +107,8 @@ export function TeachingPreviewClient({
         <div className="rounded border border-default bg-card p-3">
           <h3 className="mb-1 text-sm font-bold">{t("evidenceTitle")}</h3>
           <EvidenceLine topic={selected} t={t} />
-          <p className="mt-1 text-xs text-muted">{t("previewJourney")}: {t("notRun")} · {t("learnerJourney")}: {t("blockedBackend")}</p>
+          <p className="mt-1 text-xs text-muted">{t("previewJourney")}: {t(selected.evidence.previewJourney === "passed" ? "passed" : "notRun")} · {t("learnerJourney")}: {t(selected.evidence.learnerJourney === "server_program_gated_off" ? "serverProgramGatedOff" : "blockedBackend")}</p>
+          {selected.evidence.previewJourney === "passed" && <p className="mt-1 text-xs text-muted">{t("previewRunEvidence")}</p>}
         </div>
         {segment ? <TeachingStudio segment={segment} tutor={tutor} interestSlug={null} largeText={false} reducedMotion={false} awaitingNext={false} onDone={() => undefined} /> : <p role="alert" className="rounded border border-red-500 p-3 text-sm">{t("unavailable")}</p>}
       </> : <p className="rounded border border-default bg-card p-4 text-sm">{t("noSelection")}</p>}

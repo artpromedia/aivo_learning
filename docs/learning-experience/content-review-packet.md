@@ -4,7 +4,7 @@
 
 **For:** qualified educators reviewing new AIVO learning content before it can be presented as reviewed.
 
-**Items:** 16 · **Content fingerprints:** each item below carries a fingerprint (sha256 digest) of its exact wording. Your approval applies to that wording only; if the content is edited later, it returns to draft and needs a new review.
+**Items:** 19 · **Content fingerprints:** each item below carries a fingerprint (sha256 digest) of its exact wording. Your approval applies to that wording only; if the content is edited later, it returns to draft and needs a new review.
 
 ## How this works
 
@@ -42,6 +42,9 @@ Until every listed group has approved an item, the product keeps showing it as *
 14. Expanded-explanation material (narrated to learners): **Expanded explanation material for spark.what-plants-need.v1** (`spark.what-plants-need.v1#explain/1` v1)
 15. Expanded-explanation material (narrated to learners): **Expanded explanation material for chrono.life-long-ago-vs-today.v1** (`chrono.life-long-ago-vs-today.v1#explain/1` v1)
 16. Expanded-explanation material (narrated to learners): **Expanded explanation material for atlas.continents-and-oceans.v1** (`atlas.continents-and-oceans.v1#explain/1` v1)
+17. Cross-domain relation (between two subjects): **reading → mathematics: reasoning strategy (ccss.ela.3.ri.1 → ccss.math.3.oa.a.3)** (`XD-ELA-MATH-001` v2)
+18. Cross-domain relation (between two subjects): **reading → science: vocabulary relation (ccss.ela.3.l.4a → aivo.science.3.frame-testable-question)** (`XD-ELA-SCI-001` v2)
+19. Cross-domain relation (between two subjects): **reading → science: reasoning strategy (ccss.ela.3.ri.1 → aivo.science.3.claim-because-evidence)** (`XD-ELA-SCI-002` v2)
 
 ---
 
@@ -1417,6 +1420,385 @@ Answer said aloud: "Europe is the continent" — then: "Check the size: a contin
   "contentKey": "atlas.continents-and-oceans.v1#explain/1",
   "contentVersion": 1,
   "contentDigest": "ae99712ed3f4ccb8327022a50f8889ed15ff59b6db1a3bca46cc4b7aea785bfd",
+  "reviewer": {
+    "id": "<reviewer email or SSO id>",
+    "name": "<name>",
+    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>",
+    "qualificationDetail": "<subject, grade band, licence>"
+  },
+  "decision": "<approved | changes_requested>",
+  "notes": "<required for changes_requested>",
+  "reviewedAt": "<YYYY-MM-DD from the signature>"
+}
+```
+
+</details>
+
+---
+
+## 17. Cross-domain relation (between two subjects): reading → mathematics: reasoning strategy (ccss.ela.3.ri.1 → ccss.math.3.oa.a.3)
+
+`cross_domain_relation` · key `XD-ELA-MATH-001` · version 2 · fingerprint `491e2d16974361301204af532e854bd1d9c5e125df2902836e3a427daa3d812d`
+
+**Where it is used:** When cross-domain support is enabled for a tenant, a REVIEWED relation may add a short bridge (or a construct-safe support) to the target lesson for a learner whose own source-subject evidence qualifies. It never credits, blocks or demotes; the target's fresh evidence decides whether it helped.
+
+### Content
+
+**Kind:** reasoning strategy · **From:** `ccss.ela.3.ri.1` (reading) **to:** `ccss.math.3.oa.a.3` (math)
+
+**Why these skills connect:** Reuse the learner's successful way of locating what a question asks: in a fresh equal-groups story, separate what quantity is requested from how it will be modeled, without suggesting the operation.
+
+**When it applies:** Runtime gate (checked): permitted, fresh non-conflicting source evidence, supports pass the target-construct check. Intended, not machine-checked: observed trouble interpreting task wording while a language-reduced check suggests relevant equal-group knowledge. (source evidence needed: at least 2 independent correct answers within 90 days)
+
+**Never applies when:**
+
+- the target assessment measures reading the problem text itself
+
+**What may change in the target lesson:** Read aloud or AAC; highlight the question separately from the givens; restate what/how in learner-approved wording; keep every quantity and the unknown.
+
+**Supports it may use:** read_aloud, aac, graphic_organizer
+
+**Fresh target check:** A new equal-groups/array story within 100: a learner-directed model or equation with an unknown, operation choice scored separately, no answer-revealing hints.
+
+**How that check is scored:** The math skill's own evidence statements; supported vs independent and language support recorded separately.
+
+**Must never be inferred:** No math mastery, grade change or prerequisite completion from reading success; reading difficulty never blocks accessible math.
+
+**Credit across subjects:** none (fixed). **Can block the target lesson:** no
+
+**Bridge shown to the learner — "Find what the question asks":** "In reading, you find the exact words that answer a question. In a math story, first find the exact words that say what we need to find."
+
+1. In reading, you point to the sentence that answers the question.
+2. In a math story, point to the sentence that asks the question. It tells what we need to find.
+3. Then find what the story tells us. Some sentences are not needed.
+4. Knowing what is asked comes first. You choose how to solve it after that.
+
+**Try-it tool (given unknown sorter, unscored):** "Sort each sentence: something we know, what we are asked, or not needed."
+
+| Statement | Model answer |
+|---|---|
+| Maya has 4 flower pots. | what we know |
+| The pots are painted blue. | not needed |
+| She plants 6 seeds in each pot. | what we know |
+| How many seeds does Maya plant? | what is asked |
+
+Shown after "Check my thinking": "The question sentence tells what we need to find: how many seeds Maya plants. The number of pots and the seeds in each pot are what we know. The color of the pots does not change the answer. Deciding how to solve it is your next step."
+
+**Origin:** evidence package proposal (PROPOSED-ELA-MATH-001)
+
+### Checklist
+
+- [ ] The relation is real for these two skills at this grade band (not a surface similarity).
+- [ ] The relation kind is right: a strategy or access relation is never presented as a prerequisite.
+- [ ] The permitted change and supports leave the TARGET construct intact (no quantity, relation, unit or mechanism removed or supplied).
+- [ ] The target check is a fresh target-domain task scored by the target skill's own evidence statements.
+- [ ] The forbidden inference is correct: no mastery, grade or prerequisite completion moves from the source subject.
+- [ ] Bridge copy (if present) is short, accurate in both subjects, age-appropriate, and never names a difficulty or diagnosis. A relation with no bridge copy can be approved for its semantics but will not be served until copy is authored and reviewed.
+- [ ] The try-it tool (if present) is in the target subject's own terms, its model answer is correct, and it neither reveals the target lesson's own items nor supplies what the target check asks the learner to do (e.g. the operation, the finished question, the supporting row).
+
+### Sign-off
+
+**Certified reading teacher or curriculum specialist for the stated grade band** (qualification: `certified_teacher` or `curriculum_specialist`) — Checks the reading side of the relation is accurate and that nothing in it substitutes for reading evidence.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+**Certified mathematics teacher or curriculum specialist for the stated grade band** (qualification: `certified_teacher` or `curriculum_specialist`) — Checks the mathematics side of the relation is accurate and that nothing in it substitutes for mathematics evidence.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+**Special-education teacher or speech-language pathologist** (qualification: `sped_specialist` or `speech_language_pathologist`) — Checks the supports keep the target construct intact and work for AAC, read-aloud and non-speaking learners.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+
+```json
+{
+  "clientRequestId": "review-XD-ELA-MATH-001-v2-<reviewer>",
+  "contentKind": "cross_domain_relation",
+  "contentKey": "XD-ELA-MATH-001",
+  "contentVersion": 2,
+  "contentDigest": "491e2d16974361301204af532e854bd1d9c5e125df2902836e3a427daa3d812d",
+  "reviewer": {
+    "id": "<reviewer email or SSO id>",
+    "name": "<name>",
+    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>",
+    "qualificationDetail": "<subject, grade band, licence>"
+  },
+  "decision": "<approved | changes_requested>",
+  "notes": "<required for changes_requested>",
+  "reviewedAt": "<YYYY-MM-DD from the signature>"
+}
+```
+
+</details>
+
+---
+
+## 18. Cross-domain relation (between two subjects): reading → science: vocabulary relation (ccss.ela.3.l.4a → aivo.science.3.frame-testable-question)
+
+`cross_domain_relation` · key `XD-ELA-SCI-001` · version 2 · fingerprint `574844dcc8d9680c86a10f24e44798be65675943f5f3f19985f17cf580d7db95`
+
+**Where it is used:** When cross-domain support is enabled for a tenant, a REVIEWED relation may add a short bridge (or a construct-safe support) to the target lesson for a learner whose own source-subject evidence qualifies. It never credits, blocks or demotes; the target's fresh evidence decides whether it helped.
+
+### Content
+
+**Kind:** vocabulary relation · **From:** `ccss.ela.3.l.4a` (reading) **to:** `aivo.science.3.frame-testable-question` (science)
+
+**Why these skills connect:** In a science test, "change" names the one thing deliberately made different and "observe"/"check" names the result that is seen or measured. Reuse the learner's demonstrated context-clue routine to find those science meanings from the sentence, kept distinct from scientific testability, which the target lesson still teaches and checks.
+
+**When it applies:** Runtime gate (checked): permitted, fresh non-conflicting source evidence, supports pass the target-construct check. Intended, not machine-checked: the learner misreads change/observe/question terms or task wording; no conclusion about scientific inquiry mastery. (source evidence needed: at least 2 independent correct answers within 90 days)
+
+**Never applies when:**
+
+- the finished testable question would be supplied by the support
+
+**What may change in the target lesson:** Context sentence, object/picture support, read aloud, learner-selected AAC wording, one-change/one-observation organizer; never supply the finished question.
+
+**Supports it may use:** read_aloud, visual_supports, aac, graphic_organizer
+
+**Fresh target check:** A new wondering: name one changeable factor and one observable result, then judge another question's testability.
+
+**How that check is scored:** The science skill's evidence statements; cue level and scientific vs linguistic error types kept distinct.
+
+**Must never be inferred:** No inquiry mastery from vocabulary success; no lowered scientific demand because a learner uses nonverbal access.
+
+**Credit across subjects:** none (fixed). **Can block the target lesson:** no
+
+**Bridge shown to the learner — "What "change" means in a science test":** "In reading, the sentences around a word help you find what it means. In science, they show what "change" and "observe" mean in a test."
+
+1. In reading, a clue in the sentence tells you which meaning a word has.
+2. In a science test, "change" means the one thing we make different on purpose.
+3. "Observe" or "check" means the result we see, count or measure.
+4. Look for the sentence that tells what was made different. That is the clue.
+
+**Try-it tool (evidence highlighter, unscored):** "Tap the sentence that shows what the class changes."
+
+Claim: "In this test, the class changes how much air is in the ball."
+
+1. Kai's class drops two balls from the same height.
+2. One ball is pumped full of air, and the other is only half full. — **supports the claim (model answer)**
+3. They measure how high each ball bounces.
+4. Kai's favorite ball is red.
+
+Shown after "Check my thinking": "The second sentence is the clue: it tells what the class made different on purpose, the air in the ball. The third sentence tells what they observe: how high each ball bounces. The height they drop from stays the same. Using the sentence around a word to find its meaning is the clue routine you use in reading."
+
+**Origin:** evidence package proposal (PROPOSED-ELA-SCIENCE-001)
+
+### Checklist
+
+- [ ] The relation is real for these two skills at this grade band (not a surface similarity).
+- [ ] The relation kind is right: a strategy or access relation is never presented as a prerequisite.
+- [ ] The permitted change and supports leave the TARGET construct intact (no quantity, relation, unit or mechanism removed or supplied).
+- [ ] The target check is a fresh target-domain task scored by the target skill's own evidence statements.
+- [ ] The forbidden inference is correct: no mastery, grade or prerequisite completion moves from the source subject.
+- [ ] Bridge copy (if present) is short, accurate in both subjects, age-appropriate, and never names a difficulty or diagnosis. A relation with no bridge copy can be approved for its semantics but will not be served until copy is authored and reviewed.
+- [ ] The try-it tool (if present) is in the target subject's own terms, its model answer is correct, and it neither reveals the target lesson's own items nor supplies what the target check asks the learner to do (e.g. the operation, the finished question, the supporting row).
+
+### Sign-off
+
+**Certified reading teacher or curriculum specialist for the stated grade band** (qualification: `certified_teacher` or `curriculum_specialist`) — Checks the reading side of the relation is accurate and that nothing in it substitutes for reading evidence.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+**Certified science teacher or curriculum specialist for the stated grade band** (qualification: `certified_teacher` or `curriculum_specialist`) — Checks the science side of the relation is accurate and that nothing in it substitutes for science evidence.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+**Special-education teacher or speech-language pathologist** (qualification: `sped_specialist` or `speech_language_pathologist`) — Checks the supports keep the target construct intact and work for AAC, read-aloud and non-speaking learners.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+
+```json
+{
+  "clientRequestId": "review-XD-ELA-SCI-001-v2-<reviewer>",
+  "contentKind": "cross_domain_relation",
+  "contentKey": "XD-ELA-SCI-001",
+  "contentVersion": 2,
+  "contentDigest": "574844dcc8d9680c86a10f24e44798be65675943f5f3f19985f17cf580d7db95",
+  "reviewer": {
+    "id": "<reviewer email or SSO id>",
+    "name": "<name>",
+    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>",
+    "qualificationDetail": "<subject, grade band, licence>"
+  },
+  "decision": "<approved | changes_requested>",
+  "notes": "<required for changes_requested>",
+  "reviewedAt": "<YYYY-MM-DD from the signature>"
+}
+```
+
+</details>
+
+---
+
+## 19. Cross-domain relation (between two subjects): reading → science: reasoning strategy (ccss.ela.3.ri.1 → aivo.science.3.claim-because-evidence)
+
+`cross_domain_relation` · key `XD-ELA-SCI-002` · version 2 · fingerprint `aa5bc94df1a95b3ed890c8cdaa33671f8f8a3c7597b61a5ce6b1269e02704589`
+
+**Where it is used:** When cross-domain support is enabled for a tenant, a REVIEWED relation may add a short bridge (or a construct-safe support) to the target lesson for a learner whose own source-subject evidence qualifies. It never credits, blocks or demotes; the target's fresh evidence decides whether it helped.
+
+### Content
+
+**Kind:** reasoning strategy · **From:** `ccss.ela.3.ri.1` (reading) **to:** `aivo.science.3.claim-because-evidence` (science)
+
+**Why these skills connect:** Offer the familiar point-to-the-proof strategy in a science investigation record, making explicit that text support becomes observational/data support and a claim must fit the recorded observation.
+
+**When it applies:** Runtime gate (checked): permitted, fresh non-conflicting source evidence, supports pass the target-construct check. Intended, not machine-checked: an observed mismatch between a science claim and investigation data. (source evidence needed: at least 2 independent correct answers within 90 days)
+
+**Never applies when:**
+
+- the support would signal the correct observation row
+
+**What may change in the target lesson:** Accessible data table, tactile/pictorial record, highlight or AAC selection, optional because-frame; observations stay fixed.
+
+**Supports it may use:** visual_supports, aac, graphic_organizer
+
+**Fresh target check:** A different investigation: produce or direct a claim and identify the recorded observation that supports it, with a plausible mismatching observation present.
+
+**How that check is scored:** The science skill's claim-and-data evidence; language scaffolding marked separately; uncued target evidence required for mastery.
+
+**Must never be inferred:** No transfer of reading mastery; a score correlation is not proof the strategy generalized.
+
+**Credit across subjects:** none (fixed). **Can block the target lesson:** no
+
+**Bridge shown to the learner — "Point to the proof in the data":** "In reading, you point to the sentence that proves an answer. In science, you point to the recorded observation that proves a claim."
+
+1. In reading, the proof is a sentence in the text.
+2. In science, the proof is what we observed and wrote down.
+3. A claim is supported only when a recorded observation matches it.
+4. Some rows in a table do not back the claim. Check each row.
+
+**Try-it tool (observation table, unscored):** "Choose the recorded row that backs the claim."
+
+Claim: "The ice cube on the metal plate melted the fastest."
+
+| Plate the ice cube sat on | Minutes until fully melted | Model answer |
+|---|---|---|
+| Plastic | 15 |  |
+| Metal | 8 | **backs the claim** |
+| Wood | 17 |  |
+
+Shown after "Check my thinking": "The metal row is the proof: 8 minutes is the shortest melting time in the table, so it is the observation that backs the claim. The plastic and wood rows show slower melting; they are what the metal row is compared with, not the proof itself. In reading the proof is a sentence; here it is a recorded observation."
+
+**Origin:** evidence package proposal (PROPOSED-ELA-SCIENCE-002)
+
+### Checklist
+
+- [ ] The relation is real for these two skills at this grade band (not a surface similarity).
+- [ ] The relation kind is right: a strategy or access relation is never presented as a prerequisite.
+- [ ] The permitted change and supports leave the TARGET construct intact (no quantity, relation, unit or mechanism removed or supplied).
+- [ ] The target check is a fresh target-domain task scored by the target skill's own evidence statements.
+- [ ] The forbidden inference is correct: no mastery, grade or prerequisite completion moves from the source subject.
+- [ ] Bridge copy (if present) is short, accurate in both subjects, age-appropriate, and never names a difficulty or diagnosis. A relation with no bridge copy can be approved for its semantics but will not be served until copy is authored and reviewed.
+- [ ] The try-it tool (if present) is in the target subject's own terms, its model answer is correct, and it neither reveals the target lesson's own items nor supplies what the target check asks the learner to do (e.g. the operation, the finished question, the supporting row).
+
+### Sign-off
+
+**Certified reading teacher or curriculum specialist for the stated grade band** (qualification: `certified_teacher` or `curriculum_specialist`) — Checks the reading side of the relation is accurate and that nothing in it substitutes for reading evidence.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+**Certified science teacher or curriculum specialist for the stated grade band** (qualification: `certified_teacher` or `curriculum_specialist`) — Checks the science side of the relation is accurate and that nothing in it substitutes for science evidence.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+**Special-education teacher or speech-language pathologist** (qualification: `sped_specialist` or `speech_language_pathologist`) — Checks the supports keep the target construct intact and work for AAC, read-aloud and non-speaking learners.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+
+```json
+{
+  "clientRequestId": "review-XD-ELA-SCI-002-v2-<reviewer>",
+  "contentKind": "cross_domain_relation",
+  "contentKey": "XD-ELA-SCI-002",
+  "contentVersion": 2,
+  "contentDigest": "aa5bc94df1a95b3ed890c8cdaa33671f8f8a3c7597b61a5ce6b1269e02704589",
   "reviewer": {
     "id": "<reviewer email or SSO id>",
     "name": "<name>",

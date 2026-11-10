@@ -1,4 +1,6 @@
-import * as React from "react";
-import { Circle, G, Line, Text } from "react-native-svg";
+import { SceneGeometryNative } from "./SceneGeometryNative";
 import type { BatchTwoNativeSceneProps } from "./types";
-export function UnitCircleSceneNative({state:raw,mini=false}:BatchTwoNativeSceneProps){const s=raw as Record<string,unknown>,d=Number(s.degree??45),r=55,x=160+r*Math.cos(d*Math.PI/180),y=91-r*Math.sin(d*Math.PI/180);return <G testID="unit-circle-scene"><Line x1="72" y1="91" x2="248" y2="91" stroke="#64748B"/><Line x1="160" y1="18" x2="160" y2="164" stroke="#64748B"/><Circle cx="160" cy="91" r={r} fill="#EFF6FF" stroke="#2563EB" strokeWidth="3"/><Line x1="160" y1="91" x2={x} y2={y} stroke="#7C3AED" strokeWidth="3" testID="unit-circle-ray"/><Line x1={x} y1="91" x2={x} y2={y} stroke="#94A3B8" strokeDasharray="4 3"/><Line x1="160" y1="91" x2={x} y2="91" stroke="#94A3B8" strokeDasharray="4 3"/><Circle cx={x} cy={y} r="6" fill="#DC2626" testID="unit-circle-point"/>{s.showAnswer===true&&<Text x={x+8} y={y-8} fontSize={mini?9:11}>({Math.cos(d*Math.PI/180).toFixed(2)}, {Math.sin(d*Math.PI/180).toFixed(2)})</Text>}<Text x="160" y="166" textAnchor="middle">θ={d}°</Text></G>}
+
+export function UnitCircleSceneNative(props: BatchTwoNativeSceneProps) {
+  return <SceneGeometryNative kind="unit_circle" {...props} />;
+}

@@ -483,7 +483,15 @@ export function buildAdaptiveStateV2(input: AdaptiveStateInput): TutorAdaptiveSt
   const preferredModality =
     str(brain.preferred_modality) ??
     (Array.isArray(levelProfile.preferred_modalities) ? str(levelProfile.preferred_modalities[0]) : undefined);
-  const individual = resolveIndividualResponseMethods(levelProfile.response_modes);
+  const rawAccessProfile = record(brain.access_profile);
+  const rawResponseModes = Array.isArray(levelProfile.response_modes)
+    ? levelProfile.response_modes
+    : Array.isArray(rawAccessProfile.supportedResponseModes)
+      ? rawAccessProfile.supportedResponseModes
+      : typeof rawAccessProfile.responseMode === "string"
+        ? [rawAccessProfile.responseMode]
+        : undefined;
+  const individual = resolveIndividualResponseMethods(rawResponseModes);
   const levelDefault = deriveResponseMethods(input.functioningLevel, input.def, preferredModality);
   const requiredResponseMethods = requiredMethodsFor(resolvedAccommodations.entries);
   let responseMethods: TutorResponseMethod[];

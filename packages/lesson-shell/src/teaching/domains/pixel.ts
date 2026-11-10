@@ -1,7 +1,8 @@
 export * from "./pixel-registration.js";
 import type { Lesson } from "../../types.js";
 import type { TeachingSegment } from "../../teaching-segment.js";
-import { registerPixelAttach } from "./pixel-registration.js";
+import { pixelTeachingDomain as pixelRegistrationDomain } from "./pixel-registration.js";
+import type { TeachingDomainModule } from "./types.js";
 import { PIXEL_KINDS, type PixelKind } from "./pixel-schema.js";
 import { resolvePixelTopic, type PixelSpec, type PixelTopicRow } from "./pixel-topic-map.js";
 import { generateCommandGridModel, normalizePixelAnswer } from "./pixel-grid-generator.js";
@@ -52,7 +53,7 @@ export function pixelScoredAnswers(lesson: Lesson): ReadonlySet<string> {
   return answers;
 }
 
-registerPixelAttach((lesson, context) => {
+const attachPixelTeachingSegments: NonNullable<TeachingDomainModule["attach"]> = (lesson, context) => {
   if (context.tutorSlug !== "pixel") return lesson;
   const topic = structuredPixelSpec(lesson) ?? resolvePixelTopic([
     ...(context.graphSkillIds ?? []), ...(context.skillCode ? [context.skillCode] : []),
@@ -66,4 +67,10 @@ registerPixelAttach((lesson, context) => {
   const steps = lesson.steps.slice();
   steps[index] = { ...step, teaching: segment };
   return { ...lesson, steps };
-});
+};
+/**
+ * Side-effect-free (entry-points audit): the domain carries its generator
+ * directly instead of registering it at import time, so tree-shaking can
+ * never drop the registration and importing this module runs nothing.
+ */
+export const pixelTeachingDomain: TeachingDomainModule = { ...pixelRegistrationDomain, attach: attachPixelTeachingSegments };

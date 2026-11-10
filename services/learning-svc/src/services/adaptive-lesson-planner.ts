@@ -99,6 +99,8 @@ export interface PlanAdaptiveLessonInput {
    */
   accessProfile?: Partial<AccessProfile> | null;
   cognitiveProfile?: Partial<CognitiveLearningProfile> | null;
+  /** Governed per-subject placements from the approved revision (PI-01). */
+  academicPlacements?: Record<string, { currentInstructionalLevel?: string | null } | undefined> | null;
   /** The exact approved revision the profiles above came from (pinned as
    * INPUT, not re-read after the fact). Null = truthfully none. */
   profileRevision?: { id: string; profileVersion: number } | null;
@@ -106,7 +108,7 @@ export interface PlanAdaptiveLessonInput {
   baseline?: {
     readingDifficulty?: boolean;
     modalityOrder?: readonly string[];
-    frustrationTolerance?: "low" | "moderate" | "high";
+    frustrationTolerance?: "low" | "moderate" | "high" | "not_assessed";
   } | null;
   masteredSkillIds: ReadonlySet<string>;
   recentSkillIds: ReadonlySet<string>;
@@ -378,8 +380,39 @@ export function breakPreviewGoal(text: string): string {
  * reinforces the authored skill under the same plan).
  */
 export function planAdaptiveLesson(input: PlanAdaptiveLessonInput): PlannedAdaptiveLesson | null {
+  let effectiveAlignment: unknown = input.alignment;
+  if (input.academicPlacements && typeof input.academicPlacements === "object") {
+    const baseAlignment =
+      input.alignment && typeof input.alignment === "object"
+        ? ({ ...(input.alignment as Record<string, unknown>) } as Record<string, unknown>)
+        : {};
+    const baseLevels =
+      baseAlignment.delivery_levels && typeof baseAlignment.delivery_levels === "object"
+        ? ({ ...(baseAlignment.delivery_levels as Record<string, unknown>) } as Record<string, unknown>)
+        : {};
+    const baseStatuses =
+      baseAlignment.delivery_levels_status && typeof baseAlignment.delivery_levels_status === "object"
+        ? ({ ...(baseAlignment.delivery_levels_status as Record<string, unknown>) } as Record<string, unknown>)
+        : {};
+    let overlaid = false;
+    for (const [rawKey, placement] of Object.entries(input.academicPlacements)) {
+      const key = canonicalSubjectKey(rawKey) ?? rawKey;
+      const rawLevel = placement?.currentInstructionalLevel;
+      if (typeof rawLevel !== "string" || rawLevel.includes(".")) continue;
+      const band = normalizeGradeBand(rawLevel);
+      if (!band) continue;
+      baseLevels[key] = band;
+      baseStatuses[key] = "placed";
+      overlaid = true;
+    }
+    if (overlaid) {
+      baseAlignment.delivery_levels = baseLevels;
+      baseAlignment.delivery_levels_status = baseStatuses;
+      effectiveAlignment = baseAlignment;
+    }
+  }
   const resolvedTargets = resolveGradeTargets({
-    alignment: input.alignment,
+    alignment: effectiveAlignment,
     learnerGradeLevel: input.learnerGradeLevel,
     subject: input.subject,
   });
@@ -620,9 +653,16 @@ export function planAdaptiveLesson(input: PlanAdaptiveLessonInput): PlannedAdapt
     const readingLabel = accessPlan.readingDemand.includes("-")
       ? `Grades ${accessPlan.readingDemand}`
       : `Grade ${accessPlan.readingDemand}`;
+    const measuredReadingAccess = input.accessProfile?.readingAccessLevel ?? null;
+    const parentReadingClause =
+      measuredReadingAccess === accessPlan.readingDemand
+        ? `Independent reading access: ${readingLabel}.`
+        : measuredReadingAccess
+          ? `This lesson's text demand is ${readingLabel} (measured reading access: Grade ${measuredReadingAccess}).`
+          : `This lesson's text demand is ${readingLabel} (presentation policy for this subject's instructional band, not a reading ability score).`;
     explanations.push({
       decision: "reading_demand_variant",
-      reason: `content for the grade-${targets.gradeTarget} objective is served at a ${readingLabel} reading demand (delivery band ${targets.deliveryLevel}${input.accessProfile?.readingAccessLevel ? `, reading access ${input.accessProfile.readingAccessLevel}` : ""})`,
+      reason: `content for the grade-${targets.gradeTarget} objective is served at a ${readingLabel} reading demand (delivery band ${targets.deliveryLevel}${measuredReadingAccess ? `, reading access ${measuredReadingAccess}` : ""})`,
       evidenceSources: [
         {
           source: "baseline",
@@ -632,7 +672,7 @@ export function planAdaptiveLesson(input: PlanAdaptiveLessonInput): PlannedAdapt
       ],
       confidence: 0.85,
       learnerFacingSummary: "The words are comfortable on purpose — the thinking is the real challenge.",
-      parentFacingSummary: `Target: Grade ${targets.gradeTarget} standards. Independent reading access: ${readingLabel}. AIVO kept the Grade ${targets.gradeTarget} learning goal and adjusted language, chunking, examples, and supports.`,
+      parentFacingSummary: `Target: Grade ${targets.gradeTarget} standards. ${parentReadingClause} AIVO kept the Grade ${targets.gradeTarget} learning goal and adjusted language, chunking, examples, and supports.`,
       teacherFacingSummary: `Reading demand ${accessPlan.readingDemand} against target grade ${targets.gradeTarget}; objective unchanged, presentation adapted.`,
     });
   }

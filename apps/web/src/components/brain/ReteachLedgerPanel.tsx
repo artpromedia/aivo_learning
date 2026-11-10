@@ -29,6 +29,7 @@ const DIAGNOSIS_KEY: Record<ShellLedgerReteachEntry["diagnosis"], string> = {
   concept_gap: "diagnosisConceptGap",
   hint_dependent: "diagnosisHintDependent",
   modality_mismatch: "diagnosisModalityMismatch",
+  misconception: "diagnosisMisconception",
 };
 
 interface LedgerRow extends ShellLedgerReteachEntry {

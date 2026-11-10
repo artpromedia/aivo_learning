@@ -57,6 +57,14 @@ export const MAIN_BRAIN_FINDING_TYPES = [
   "sustained_regression",
   "stale_evidence",
   "rebaseline_due",
+  /**
+   * Cross-domain learning transfer (migration 0388): a learner-scoped,
+   * target-verified hypothesis that a source-domain strategy helps a target
+   * skill (`@aivo/pedagogy` transfer-hypothesis/v1 in current_state). Never
+   * a mastery claim; source evidence ids in evidence_ids, counterevidence
+   * trials in conflicts.
+   */
+  "transfer_hypothesis",
 ] as const;
 export type MainBrainFindingType = (typeof MAIN_BRAIN_FINDING_TYPES)[number];
 

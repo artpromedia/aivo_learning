@@ -156,6 +156,36 @@ export async function lessonExplainersEnabledForTenant(
   }
 }
 
+/**
+ * teaching-program/v1 rollout gate with the tenant layer applied (the same
+ * district_settings override resolver the explainer flags use). Resolver
+ * failure degrades to the env default — never a silently-widened rollout.
+ */
+export async function teachingProgramsEnabledForTenant(
+  db: any,
+  tenantId: string | null | undefined,
+  env: EnvSource = process.env,
+): Promise<boolean> {
+  try {
+    return (await resolverFor(db).resolveForTenant(tenantId)).teachingPrograms;
+  } catch {
+    return resolveEnterpriseFlags(env as Record<string, string | undefined>).teachingPrograms;
+  }
+}
+
+/** Cross-domain learning support rollout gate, tenant layer applied (same resolver). */
+export async function crossDomainSupportEnabledForTenant(
+  db: any,
+  tenantId: string | null | undefined,
+  env: EnvSource = process.env,
+): Promise<boolean> {
+  try {
+    return (await resolverFor(db).resolveForTenant(tenantId)).crossDomainSupport;
+  } catch {
+    return resolveEnterpriseFlags(env as Record<string, string | undefined>).crossDomainSupport;
+  }
+}
+
 function sha256Hex(input: string): string {
   return createHash("sha256").update(input).digest("hex");
 }

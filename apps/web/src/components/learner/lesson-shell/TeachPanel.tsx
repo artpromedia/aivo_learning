@@ -7,6 +7,8 @@ import { CONTRAST_AA_NORMAL, TUTOR_THEMES, contrastRatio } from "@aivo/brand";
 import type { ClientStep, TutorShellIdentity } from "@aivo/lesson-shell/client";
 import { cn } from "@/lib/cn";
 import { FOCUS_RING, PRIMARY_CTA_STYLE, ringStyle } from "./identity";
+import { WorkedModelView } from "./WorkedModelView";
+import { BridgeToolView } from "./BridgeToolView";
 
 export interface TeachPanelProps {
   step: ClientStep;
@@ -41,8 +43,14 @@ export function TeachPanel({ step, tutor, chunking, largeText, awaitingNext, onS
   const t = useTranslations("learner.lesson");
   const chunks = step.chunks ?? [];
   const [page, setPage] = React.useState(0);
-  const paged = chunking && chunks.length > 1;
-  const isLast = !paged || page >= chunks.length - 1;
+  // teaching-program/v1: a worked model steps through its own reasoning
+  // beats (which ARE the chunks, as text); the CTA appears once the learner
+  // has reached the conclusion. Clients without this renderer page the
+  // chunks instead — the same instruction.
+  const demo = step.teachingModel?.mode === "demonstration" ? step.teachingModel : null;
+  const [modelDone, setModelDone] = React.useState(false);
+  const paged = !demo && chunking && chunks.length > 1;
+  const isLast = demo ? modelDone : !paged || page >= chunks.length - 1;
   const chipInk = vocabInk(tutor);
 
   const bodyCls = cn("font-rounded font-semibold leading-relaxed text-ink", largeText ? "text-lg" : "text-base");
@@ -90,7 +98,15 @@ export function TeachPanel({ step, tutor, chunking, largeText, awaitingNext, onS
         </div>
       )}
 
-      {paged ? (
+      {demo ? (
+        <WorkedModelView
+          model={demo}
+          tutor={tutor}
+          largeText={largeText}
+          onSpeak={onSpeak}
+          onReachedEnd={() => setModelDone(true)}
+        />
+      ) : paged ? (
         <div className="rounded-lg border border-subtle bg-surface px-4 py-4">
           <div className="flex items-center gap-2">
             <span className="text-xs font-extrabold text-muted">{t("smallStep", { current: page + 1, total: chunks.length })}</span>
@@ -117,6 +133,8 @@ export function TeachPanel({ step, tutor, chunking, largeText, awaitingNext, onS
           </div>
         )
       )}
+
+      {step.bridgeTool ? <BridgeToolView tool={step.bridgeTool} tutor={tutor} largeText={largeText} /> : null}
 
       {isLast ? (
         <button
