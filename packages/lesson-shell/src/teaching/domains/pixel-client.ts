@@ -1,3 +1,6 @@
+export { generateDeviceBenchModel } from "./pixel-device-generator.js";
+export { deviceBenchModelSchema } from "./pixel-device-model.js";
+export { DEVICE_FOCUSES, DEVICE_SCENARIOS } from "./pixel-device-scenarios.js";
 export { generateChangeReviewModel } from "./pixel-change-generator.js";
 export { changeReviewModelSchema } from "./pixel-change-model.js";
 export { CHANGE_FOCUSES, CHANGE_SCENARIOS } from "./pixel-change-scenarios.js";

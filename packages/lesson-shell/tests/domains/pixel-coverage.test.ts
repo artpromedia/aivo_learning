@@ -1,3 +1,5 @@
+import { DEVICE_SCENARIOS } from "../../src/teaching/domains/pixel-device-scenarios.js";
+import { deviceBenchModelSchema } from "../../src/teaching/domains/pixel-device-model.js";
 import { CHANGE_SCENARIOS } from "../../src/teaching/domains/pixel-change-scenarios.js";
 import { changeReviewModelSchema } from "../../src/teaching/domains/pixel-change-model.js";
 import { EVAL_SCENARIOS } from "../../src/teaching/domains/pixel-eval-scenarios.js";
@@ -93,6 +95,9 @@ describe("pixel catalogue crosswalk", () => {
         } else if (row.kind === "data_structure") {
           expect(STRUCTURE_SCENARIOS.some(s => s.id === row.spec.scenario)).toBe(true);
           expect(dataStructureModelSchema.safeParse(segment?.model).success, row.skillId).toBe(true);
+        } else if (row.kind === "device_bench") {
+          expect(DEVICE_SCENARIOS.some(s => s.id === row.spec.scenario)).toBe(true);
+          expect(deviceBenchModelSchema.safeParse(segment?.model).success, row.skillId).toBe(true);
         } else if (row.kind === "change_review") {
           expect(CHANGE_SCENARIOS.some(s => s.id === row.spec.scenario)).toBe(true);
           expect(changeReviewModelSchema.safeParse(segment?.model).success, row.skillId).toBe(true);
@@ -124,7 +129,7 @@ describe("pixel catalogue crosswalk", () => {
         }
       }
     }
-    expect(rows.filter(row => !PENDING_KINDS.includes(row.kind))).toHaveLength(113);
+    expect(rows.filter(row => !PENDING_KINDS.includes(row.kind))).toHaveLength(116);
   });
   it("resolves case-insensitive canonical and universe ids, preferring canonical matches", () => {
     for (const row of PIXEL_TOPIC_MAP) expect(resolvePixelTopic([row.skillId.toUpperCase()])?.skillId).toBe(row.skillId);
