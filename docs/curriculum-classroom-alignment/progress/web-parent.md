@@ -7,13 +7,19 @@ Branch: `devin/1794335004-sca-web-parent`
   (`getEffectiveSources`), `apps/web/src/lib/api/weekly-plans.ts`
   (`listWeeklyPlansWithAccess`, `retryWeeklyPlanRead`, `expectedRevision` on
   correct / withdraw, both plan ids + revisions on resolve-conflict,
-  `weeklyPlanRevisionConflict`).
+  `weeklyPlanRevisionConflict`). Wire tests:
+  `apps/web/src/lib/api/__tests__/parent-week-sources-clients.test.ts`.
 - BFF allowlist entries for the two new routes.
+- Parent hub panel `apps/web/src/components/parent/curriculum/ParentWeekSources.tsx`
+  (replaces `components/curriculum-sources/CurriculumSourcesPanel.tsx`):
+  per-subject effective-source cards, Coming next, degraded banner, weekly-plan
+  list with correction / retry / replace file / withdraw / conflict choice,
+  view-only facts without controls.
+- `parent.curriculum.effectiveSources.*` and `parent.curriculum.weeklyPlans.*`
+  copy in all 10 locales (added lines only).
 
 ## In progress
-- Parent hub: per-subject effective-source cards, Coming next, degraded banner.
-- Weekly-plan recovery (unreadable, missing week, processing, conflict, withdraw).
+- Component tests for the panel against mocked responses.
 
 ## Next
-- `parent.curriculum.*` copy in all 10 locales.
-- Component tests against mocked responses.
+- Lint, BFF allowlist check, final report.
