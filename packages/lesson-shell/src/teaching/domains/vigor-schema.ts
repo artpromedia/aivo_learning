@@ -41,6 +41,8 @@ export function vigorModelSchemaForKind<S extends z.ZodTypeAny>(kind: VigorKind,
     const issue = (message: string) => ctx.addIssue({ code: "custom", message });
     try { if (t.choices[t.correct]?.label !== config.answer(t.state, t.ask)) issue("Correct choice must match engine"); } catch { issue("Invalid question"); }
     if (new Set(t.choices.map(c => c.label)).size !== 3) issue("Choices must differ");
+    const feedback = t.choices.filter((_, i) => i !== t.correct).map(c => c.feedback);
+    if (new Set(feedback).size !== feedback.length) issue("Distractor feedback must differ");
     t.choices.forEach((c, i) => { if (i === t.correct ? c.feedback !== undefined || c.misconception !== undefined : !c.feedback || !c.misconception) issue("Only distractors need named misconceptions and feedback"); });
   });
   return z.object({ kind: z.literal(kind), family: z.enum(VIGOR_FAMILIES), focus: z.enum(config.focuses), construct: copy(160), beats: z.array(beat).min(2).max(8), guided: task,
@@ -55,6 +57,7 @@ export function vigorModelSchemaForKind<S extends z.ZodTypeAny>(kind: VigorKind,
     if (!/optional/i.test(m.evidence.performance) || !/not recorded as a skill check/i.test(m.evidence.performance)) issue("Performance must be optional and separate");
     const forbidden = (v: unknown): boolean => !!v && typeof v === "object" && Object.entries(v).some(([k, x]) => /^(score|mastery|points|xp)$/i.test(k) || forbidden(x));
     if (forbidden(m)) issue("Unscored models only");
+    if (m.misconception.feedbackYes === m.misconception.feedbackNo) issue("Yes and no feedback must differ");
     if (!m.beats.some(b => b.why)) issue("Key beat needs a why");
     if (m.beats.every(b => vigorEqual(b.state, m.beats[0]!.state))) issue("Canvas must change between beats");
     if (m.misconception.reteach.every(b => vigorEqual(b.state, m.misconception.reteach[0]!.state))) issue("Reteach must change state");

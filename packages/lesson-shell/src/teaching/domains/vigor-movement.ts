@@ -51,7 +51,7 @@ export function movementWrong(s: MovementState, focus: string, label: string): s
     return `${s.title}: that route reaches the goal but crosses ${d.collisions.join(", ")}. A clear endpoint is not enough; every cell must leave space for others.`;
   }
   const d = deriveMovement(s);
-  return focus === "steps" ? `${s.title}: count each arrow once, not the start cell. There are ${d.steps} moves, not ${label}.` : `${s.title}: there are ${d.turns} direction changes. Zero means straight, one means angled, and two or more means zigzag.`;
+  return focus === "steps" ? `${s.title}: ${label === `${d.steps + 1} steps` ? "Counting the start as a move adds an extra step." : "Adding the start and goal again counts two extra steps."} Each arrow is one move, so there are ${d.steps} moves, not ${label}.` : `${s.title}: ${label} means ${label === "Straight" ? "no turns" : label === "Angled" ? "one turn" : "two or more turns"}. This route has ${d.turns} direction changes, so that name does not fit.`;
 }
 export function movementExplain(s: MovementState): string {
   const d = deriveMovement(s);

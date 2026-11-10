@@ -67,8 +67,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_stability_balance",
     "kind": "balance_base",
     "spec": {
-      "focus": "support",
-      "scenario": "everyday-choice",
+      "focus": "most_stable",
+      "scenario": "steady-stop",
       "gradeBand": "prek2"
     },
     "status": "mapped"
@@ -157,8 +157,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_dance_rhythm",
     "kind": "rhythm_sequence",
     "spec": {
-      "focus": "pattern",
-      "scenario": "everyday-choice",
+      "focus": "count_move",
+      "scenario": "song-cards",
       "gradeBand": "prek2"
     },
     "status": "mapped"
@@ -1165,8 +1165,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_dance_rhythm",
     "kind": "rhythm_sequence",
     "spec": {
-      "focus": "pattern",
-      "scenario": "everyday-choice",
+      "focus": "count_move",
+      "scenario": "mirror-cards",
       "gradeBand": "prek2"
     },
     "status": "mapped"
@@ -1183,8 +1183,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_dance_rhythm",
     "kind": "rhythm_sequence",
     "spec": {
-      "focus": "pattern",
-      "scenario": "everyday-choice",
+      "focus": "pattern_form",
+      "scenario": "travel-cards",
       "gradeBand": "prek2"
     },
     "status": "mapped"
@@ -1597,8 +1597,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_stability_balance",
     "kind": "balance_base",
     "spec": {
-      "focus": "support",
-      "scenario": "everyday-choice",
+      "focus": "steadier_change",
+      "scenario": "weight-shift",
       "gradeBand": "35"
     },
     "status": "mapped"
@@ -1795,8 +1795,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_stability_balance",
     "kind": "balance_base",
     "spec": {
-      "focus": "support",
-      "scenario": "everyday-choice",
+      "focus": "most_stable",
+      "scenario": "landing-diagram",
       "gradeBand": "35"
     },
     "status": "mapped"
@@ -3073,8 +3073,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_stability_balance",
     "kind": "balance_base",
     "spec": {
-      "focus": "support",
-      "scenario": "everyday-choice",
+      "focus": "steadier_change",
+      "scenario": "base-diagram",
       "gradeBand": "912"
     },
     "status": "mapped"
@@ -3487,8 +3487,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_dance_rhythm",
     "kind": "rhythm_sequence",
     "spec": {
-      "focus": "pattern",
-      "scenario": "everyday-choice",
+      "focus": "total_counts",
+      "scenario": "song-cards",
       "gradeBand": "prek2"
     },
     "status": "mapped"
@@ -3505,8 +3505,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_stability_balance",
     "kind": "balance_base",
     "spec": {
-      "focus": "support",
-      "scenario": "everyday-choice",
+      "focus": "tip_reason",
+      "scenario": "steady-stop",
       "gradeBand": "prek2"
     },
     "status": "mapped"
@@ -3753,8 +3753,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_dance_rhythm",
     "kind": "rhythm_sequence",
     "spec": {
-      "focus": "pattern",
-      "scenario": "everyday-choice",
+      "focus": "pattern_form",
+      "scenario": "rope-cards",
       "gradeBand": "prek2"
     },
     "status": "mapped"
@@ -3849,8 +3849,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_stability_balance",
     "kind": "balance_base",
     "spec": {
-      "focus": "support",
-      "scenario": "everyday-choice",
+      "focus": "tip_reason",
+      "scenario": "base-diagram",
       "gradeBand": "prek2"
     },
     "status": "mapped"

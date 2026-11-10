@@ -17,6 +17,11 @@ for (const kind of ["movement_pathway", "label_compare"] as const) describe(kind
       for (const h of t.hints) expect(h.toLowerCase()).not.toContain(expected.toLowerCase());
       t.choices.forEach((c, i) => { if (i === t.correct) expect(c.feedback).toBeUndefined(); else { expect(c.feedback).toContain(t.state.title); expect(c.misconception).toBeTruthy(); } });
     }
+    expect(model.misconception.feedbackYes).not.toBe(model.misconception.feedbackNo);
+    for (const t of [model.guided, model.misconception.fresh]) {
+      const wrong = t.choices.filter((_, i) => i !== t.correct);
+      expect(new Set(wrong.map(c => c.feedback)).size).toBe(wrong.length);
+    }
     const states = [...model.beats, ...model.misconception.reteach, model.guided, model.misconception.fresh, ...model.apply.options].map(b => b.state);
     for (const state of states) expect(state.derived).toEqual("route" in state ? deriveMovement(state) : deriveLabel(state));
     expect(model.guided.state).not.toEqual(model.misconception.fresh.state);

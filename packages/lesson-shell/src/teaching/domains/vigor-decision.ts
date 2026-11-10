@@ -1,3 +1,4 @@
+import { decisionOptionFeedback, decisionHints } from "./vigor-decision-copy.js";
 import { z } from "zod";
 import { vigorModelSchemaForKind, type VigorSpec, type VigorModel, type VigorTask } from "./vigor-schema.js";
 import { vigorChoicePosition } from "./vigor-copy.js";
@@ -44,12 +45,7 @@ export function decisionClaim(s: DecisionState, c: { type: string; params: Recor
   throw new Error("Claim does not fit scene");
 }
 export const decisionModelSchema = vigorModelSchemaForKind("decision_scene", { state: decisionStateSchema, asks: [...DECISION_FOCUSES], focuses: [...DECISION_FOCUSES], claims: ["option_is_best", "no_adult_needed", "popularity_is_reliable", "feeling_is_wrong"], derive: deriveDecision, answer: decisionAnswer, claim: decisionClaim, applyValid: () => true });
-export function decisionFeedback(s: DecisionState, id: string): string {
-  const o = s.options.find(o => o.id === id)!;
-  const d = deriveDecision(s), missed = d.options.find(x => x.id === id)!.unmetCritical;
-  const cueText = s.cues.find(c => missed.includes(c.id))?.text ?? d.flaggedCueTexts[0]!;
-  return `${s.title}: “${cueText}” ${missed.length ? `We still need to ${decisionAnswer(s, "best_option").toLowerCase()}.` : o.addsRisk ? "This choice adds a risk instead of protecting that need." : "This needs a trusted adult, not a child handling it alone."}`;
-}
+export const decisionFeedback = decisionOptionFeedback;
 export function generateDecisionModel(spec: VigorSpec, segment: string, variant = 0): VigorModel<DecisionState> {
   const record = decisionScenario(spec.scenario);
   if (!record || !DECISION_FOCUSES.includes(spec.focus as typeof DECISION_FOCUSES[number])) throw new Error("Unsupported decision spec");
@@ -62,22 +58,22 @@ export function generateDecisionModel(spec: VigorSpec, segment: string, variant 
     const labels = spec.focus === "best_option" ? s.options.map(o => o.label) : s.cues.map(c => c.text);
     const choices = labels.filter(label => label !== answer).map((label, i) => ({
       label, misconception: spec.focus === "best_option" ? s.options.find(o => o.label === label)!.id : i ? "ignore_key_cue" : "notice_only_comfort",
-      feedback: spec.focus === "best_option" ? decisionFeedback(s, s.options.find(o => o.label === label)!.id) : `${s.title}: the plan needs to respond to “${key(s).text}” instead of relying on a reassuring detail.`,
+      feedback: spec.focus === "best_option" ? decisionFeedback(s, s.options.find(o => o.label === label)!.id) : `${s.title}: “${label}” ${i ? "does not describe the problem the plan must handle." : "offers support, but does not explain why this plan needs to change."} Notice “${key(s).text}”`,
     }));
     choices.splice(correct, 0, { label: answer } as typeof choices[number]);
     const type = key(s).type;
     const prompt = spec.focus === "best_option" ? "Which plan responds to the important clue without adding a new risk?" : spec.focus === "missing_cue" ? `Consider “${s.options[1]!.label}”. What important clue does this plan leave out?` : type === "needs_adult" ? "Which clue tells us that a trusted adult needs to help?" : type === "source_selling" ? "Which clue gives us a reason to doubt the source?" : type === "feeling" ? "Which clue tells us how the character feels?" : type === "body_signal" ? "Which body clue needs attention before the plan continues?" : "Which clue matters most when deciding whether this plan can go ahead?";
-    return { id, prompt, state: s, ask: spec.focus, choices, correct, hints: ["Read the scene and compare what each plan notices or leaves out."], right: explain(s) };
+    return { id, prompt, state: s, ask: spec.focus, choices, correct, hints: decisionHints(s, spec.focus), right: explain(s) };
   };
   const type = key(a).type;
   const claim: { type: string; params: Record<string, string | number> } = type === "source_selling" ? { type: "popularity_is_reliable", params: {} } : type === "feeling" ? { type: "feeling_is_wrong", params: {} } : type === "needs_adult" ? { type: "no_adult_needed", params: {} } : { type: "option_is_best", params: { option: a.options[1]!.id } };
   const claimPrompt = type === "source_selling" ? "Mia says many likes make a health claim reliable, even without evidence. Is she right?" : type === "feeling" ? "Mia says a strong feeling means the character did something wrong. Is she right?" : type === "needs_adult" ? "Mia says the group can handle this without a trusted adult. Is she right?" : `Mia says, “${a.options[1]!.label}.” Would that plan take care of what matters here?`;
-  const claimFeedback = type === "source_selling" ? `${a.title}: “${key(a).text}” Likes and selling stories do not check a claim; look for independent evidence.` : type === "feeling" ? `${a.title}: “${key(a).text}” A feeling is a cue for care or communication, not proof of wrongdoing. Offer support without blame.` : decisionFeedback(a, a.options[1]!.id);
+  const claimFeedback = type === "source_selling" ? `${a.title}: “${key(a).text}” Likes and selling stories do not check a claim; look for independent evidence.` : type === "feeling" ? `${a.title}: “${key(a).text}” A feeling is a cue for care or communication, not proof of wrongdoing. Offer support without blame.` : type === "needs_adult" ? `${a.title}: “${key(a).text}” This needs adult help: ${decisionAnswer(a, "best_option").toLowerCase()}.` : decisionFeedback(a, a.options[1]!.id);
   const model: VigorModel<DecisionState> = {
     kind: "decision_scene", family: record.family, focus: spec.focus, construct: record.construct,
     beats: [{ id: "notice", state: start, caption: explain(start) }, { id: "reason", state: a, caption: explain(a), why: why(a) }],
     guided: task(a, "guided"),
-    misconception: { id: "claim", state: a, prompt: claimPrompt, claim, claimHolds: decisionClaim(a, claim), feedbackYes: claimFeedback, feedbackNo: claimFeedback, reteach: [{ id: "look", state: start, caption: explain(start) }, { id: "connect", state: a, caption: explain(a), why: why(a) }], fresh: task(b, "fresh") },
+    misconception: { id: "claim", state: a, prompt: claimPrompt, claim, claimHolds: decisionClaim(a, claim), feedbackYes: `Not quite. ${claimFeedback}`, feedbackNo: `That’s right. ${claimFeedback}`, reteach: [{ id: "look", state: start, caption: explain(start) }, { id: "connect", state: a, caption: explain(a), why: why(a) }], fresh: task(b, "fresh") },
     apply: { prompt: "Choose how to plan for a fictional character. You can describe a next step or watch a worked plan; you never need to share a private experience.", options: [{ id: "describe", label: "Describe the character’s next step", mode: "describe", state: a }, { id: "watch", label: "Watch how a plan uses the clues", mode: "watch", state: b }], reflectionStems: ["The character’s plan should notice…", "A person who could help this character is…"] },
     access: { alternatives: ["Point, describe, use AAC, or watch a worked fictional scene."], stopNote: "You may pause or skip a sensitive scene and ask a trusted adult for support." },
     safety: ["These fictional choices teach awareness, not practical safety certification.", "Water, road, and height activities need responsible adult supervision. First aid practice needs qualified instruction; get an adult or emergency help in a real emergency."],

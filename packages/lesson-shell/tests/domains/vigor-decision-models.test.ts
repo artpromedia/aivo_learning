@@ -4,6 +4,22 @@ import { decisionScene } from "../../src/teaching/domains/vigor-decision-scenes.
 import { generateVigorSegment } from "../../src/teaching/domains/vigor.js";
 import type { VigorGradeBand } from "../../src/teaching/domains/vigor-schema.js";
 
+it("explains the crossing misconceptions separately and gives graded van-specific hints", () => {
+  const m = generateDecisionModel({ scenario: "crossing", focus: "best_option", gradeBand: "prek2" }, "crossing", 0);
+  const wrong = m.guided.choices.filter((_, i) => i !== m.guided.correct);
+  expect(wrong.find(c => c.misconception === "follow_peers")!.feedback).toContain("Your friend can't see past the van either");
+  expect(wrong.find(c => c.misconception === "quick_look_is_clear_view")!.feedback).toContain("A quick look can't see through the van");
+  expect(m.guided.hints[0]).toBe("Look at what the van does to your view.");
+  expect(m.guided.hints[1]).toContain("A van blocks");
+  expect(m.guided.hints[2]).toContain("Compare plans");
+  expect(m.misconception.feedbackYes).toMatch(/^Not quite\./);
+  expect(m.misconception.feedbackNo).toMatch(/^That’s right\./);
+  expect(m.misconception.feedbackNo).toContain("wait with an adult for a clear view");
+  const copy = structuredClone(m);
+  copy.misconception.feedbackNo = copy.misconception.feedbackYes;
+  expect(decisionModelSchema.safeParse(copy).success).toBe(false);
+});
+
 for (const gradeBand of ["prek2", "35", "68", "912"] as VigorGradeBand[]) describe(gradeBand, () => {
   for (const scenario of DECISION_SCENARIOS) for (const focus of DECISION_FOCUSES) it(`${scenario} ${focus}: three deterministic, engine-checked scenes`, () => {
     for (const variant of [0, 1, 2]) {
@@ -13,6 +29,10 @@ for (const gradeBand of ["prek2", "35", "68", "912"] as VigorGradeBand[]) descri
       for (const state of [...m.beats, ...m.misconception.reteach, m.guided, m.misconception.fresh, ...m.apply.options].map(x => x.state)) expect(state.derived).toEqual(deriveDecision(state));
       for (const t of [m.guided, m.misconception.fresh]) {
         const answer = decisionAnswer(t.state, t.ask);
+        expect(t.hints.length).toBeGreaterThanOrEqual(2);
+        expect(t.hints.length).toBeLessThanOrEqual(3);
+        const wrong = t.choices.filter((_, i) => i !== t.correct);
+        expect(new Set(wrong.map(c => c.feedback)).size).toBe(wrong.length);
         expect(t.choices[t.correct]!.label).toBe(answer);
         for (const copy of [t.prompt, ...t.hints]) expect(copy.toLowerCase()).not.toContain(answer.toLowerCase());
         for (const [i,c] of t.choices.entries()) {
@@ -20,6 +40,7 @@ for (const gradeBand of ["prek2", "35", "68", "912"] as VigorGradeBand[]) descri
           else { expect(c.feedback).toContain(t.state.title); expect(c.misconception).toBeTruthy(); }
         }
       }
+      expect(m.misconception.feedbackYes).not.toBe(m.misconception.feedbackNo);
       expect(m.guided.state.setting).not.toBe(m.misconception.fresh.state.setting);
       expect(decisionAnswer(m.guided.state, focus)).not.toBe(decisionAnswer(m.misconception.fresh.state, focus));
       expect(decisionClaim(m.misconception.state, m.misconception.claim)).toBe(m.misconception.claimHolds);

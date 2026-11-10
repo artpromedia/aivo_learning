@@ -4,9 +4,9 @@ type CueType = DecisionState["cues"][number]["type"];
 export interface DecisionScenario {
   id: string; family: VigorFamily; type: CueType; title: string; setting: string;
   clues: readonly [string, string, string]; plans: readonly [string, string, string];
-  tempting: string; other: string; misconception: string; construct: string;
+  tempting: string; other: string; misconception: string; otherMisconception: string; construct: string;
 }
-const records: readonly (readonly [string, VigorFamily, CueType, string, string, readonly [string,string,string], readonly [string,string,string], string, string, string])[] = [
+const records: readonly (readonly [string, VigorFamily, CueType, string, string, readonly [string,string,string], readonly [string,string,string], string, string, string, string])[] = [
   [
     "crossing",
     "health_safety_help",
@@ -25,7 +25,8 @@ const records: readonly (readonly [string, VigorFamily, CueType, string, string,
     ],
     "Cross when a friend starts walking",
     "Cross alone after a quick look at the road",
-    "follow_peers"
+    "follow_peers",
+    "quick_look_is_clear_view"
   ],
   [
     "injury",
@@ -45,7 +46,8 @@ const records: readonly (readonly [string, VigorFamily, CueType, string, string,
     ],
     "Wait to see whether the player can continue",
     "Let the player decide without telling an adult",
-    "wait_and_see"
+    "wait_and_see",
+    "child_clears_injury"
   ],
   [
     "emergency",
@@ -65,6 +67,7 @@ const records: readonly (readonly [string, VigorFamily, CueType, string, string,
     ],
     "Ask a friend to watch while the game continues",
     "Try to handle the emergency without alerting anyone",
+    "peers_replace_emergency_help",
     "handle_alone"
   ],
   [
@@ -85,7 +88,8 @@ const records: readonly (readonly [string, VigorFamily, CueType, string, string,
     ],
     "Assume a bystander already gave all the details",
     "Leave everyone to work out their own jobs",
-    "assume_someone_else"
+    "assume_someone_else",
+    "no_agreed_jobs"
   ],
   [
     "first-aid",
@@ -105,7 +109,8 @@ const records: readonly (readonly [string, VigorFamily, CueType, string, string,
     ],
     "Try a treatment remembered from a short video",
     "Wait for the player to ask for help first",
-    "handle_alone"
+    "handle_alone",
+    "wait_for_request"
   ],
   [
     "heat",
@@ -125,7 +130,8 @@ const records: readonly (readonly [string, VigorFamily, CueType, string, string,
     ],
     "Encourage the player to finish before taking a break",
     "Offer water but keep the concern between players",
-    "push_through"
+    "push_through",
+    "keep_secret"
   ],
   [
     "gear",
@@ -145,7 +151,8 @@ const records: readonly (readonly [string, VigorFamily, CueType, string, string,
     ],
     "Try a short ride before checking again",
     "Borrow gear without checking whether it fits",
-    "short_activity_is_safe"
+    "short_activity_is_safe",
+    "borrowed_fit_unchecked"
   ],
   [
     "hazard",
@@ -165,6 +172,7 @@ const records: readonly (readonly [string, VigorFamily, CueType, string, string,
     ],
     "Play carefully around the problem without reporting it",
     "Move the problem alone so play can start",
+    "play_around_hazard",
     "handle_alone"
   ],
   [
@@ -185,7 +193,8 @@ const records: readonly (readonly [string, VigorFamily, CueType, string, string,
     ],
     "Let an older child supervise the climbing",
     "Try a lower part of the frame without checking",
-    "peers_replace_supervision"
+    "peers_replace_supervision",
+    "low_height_replaces_supervision"
   ],
   [
     "storage",
@@ -205,7 +214,8 @@ const records: readonly (readonly [string, VigorFamily, CueType, string, string,
     ],
     "Leave the item until everyone else has gone",
     "Move the item to another unmarked walking space",
-    "leave_it_for_later"
+    "leave_it_for_later",
+    "move_hazard_elsewhere"
   ],
   [
     "help-route",
@@ -225,7 +235,8 @@ const records: readonly (readonly [string, VigorFamily, CueType, string, string,
     ],
     "Keep waiting without checking another support route",
     "Ask an online stranger to keep the problem private",
-    "only_one_helper"
+    "only_one_helper",
+    "stranger_is_private_support"
   ],
   [
     "crisis",
@@ -245,7 +256,8 @@ const records: readonly (readonly [string, VigorFamily, CueType, string, string,
     ],
     "Promise to keep the concern between friends",
     "Wait until tomorrow to see whether the worry changes",
-    "keep_secret"
+    "keep_secret",
+    "wait_and_see"
   ],
   [
     "private-support",
@@ -265,7 +277,8 @@ const records: readonly (readonly [string, VigorFamily, CueType, string, string,
     ],
     "Give the character advice from a video instead of seeking help",
     "Promise that no adult will ever hear the concern",
-    "diagnose_from_clues"
+    "video_replaces_qualified_help",
+    "keep_secret"
   ],
   [
     "sun-plan",
@@ -285,7 +298,8 @@ const records: readonly (readonly [string, VigorFamily, CueType, string, string,
     ],
     "Keep the plan because the play will be brief",
     "Leave the missing item for someone else to arrange",
-    "short_activity_is_safe"
+    "short_activity_is_safe",
+    "assume_someone_else"
   ],
   [
     "outdoor-plan",
@@ -305,7 +319,8 @@ const records: readonly (readonly [string, VigorFamily, CueType, string, string,
     ],
     "Go ahead because everyone knows the general plan",
     "Let the most confident participant decide for everyone",
-    "confidence_replaces_plan"
+    "confidence_replaces_plan",
+    "confidence_replaces_consensus"
   ],
   [
     "water",
@@ -325,7 +340,8 @@ const records: readonly (readonly [string, VigorFamily, CueType, string, string,
     ],
     "Ask a confident swimmer in the group to watch instead",
     "Enter briefly while someone goes to find an adult",
-    "peers_replace_supervision"
+    "peers_replace_supervision",
+    "brief_activity_replaces_supervision"
   ],
   [
     "lane-check",
@@ -345,7 +361,8 @@ const records: readonly (readonly [string, VigorFamily, CueType, string, string,
     ],
     "Change lanes because the destination looks clear",
     "Follow the marker ahead without checking the side",
-    "destination_only"
+    "destination_only",
+    "follow_peers"
   ],
   [
     "access-plan",
@@ -365,7 +382,8 @@ const records: readonly (readonly [string, VigorFamily, CueType, string, string,
     ],
     "Book first and solve the access issue on arrival",
     "Assume a friend will fix the problem on the day",
-    "plan_details_later"
+    "plan_details_later",
+    "assume_someone_else"
   ],
   [
     "community-group",
@@ -385,7 +403,8 @@ const records: readonly (readonly [string, VigorFamily, CueType, string, string,
     ],
     "Choose only from the most exciting picture",
     "Send private details to an unverified message account",
-    "appearance_is_enough"
+    "appearance_is_enough",
+    "stranger_is_private_support"
   ],
   [
     "return-plan",
@@ -405,7 +424,8 @@ const records: readonly (readonly [string, VigorFamily, CueType, string, string,
     ],
     "Advance because the character wants to return",
     "Let a teammate approve the next stage",
-    "feeling_ready_is_clearance"
+    "feeling_ready_is_clearance",
+    "teammates_clear_return"
   ],
   [
     "kitchen",
@@ -425,7 +445,8 @@ const records: readonly (readonly [string, VigorFamily, CueType, string, string,
     ],
     "Continue because the food still looks clean",
     "Use a quick wipe instead of checking the hygiene routine",
-    "looks_clean_means_clean"
+    "looks_clean_means_clean",
+    "wipe_replaces_hygiene"
   ],
   [
     "sleep",
@@ -445,7 +466,8 @@ const records: readonly (readonly [string, VigorFamily, CueType, string, string,
     ],
     "Change every habit at once and assume the cause is clear",
     "Treat one tired morning as proof of a sleep disorder",
-    "one_entry_proves_cause"
+    "one_entry_proves_cause",
+    "one_pattern_is_diagnosis"
   ],
   [
     "feelings-chart",
@@ -465,6 +487,7 @@ const records: readonly (readonly [string, VigorFamily, CueType, string, string,
     ],
     "Mark the feeling the group expected instead",
     "Tell the character that worried feelings mean they played badly",
+    "expected_feeling_is_required",
     "blame_self"
   ],
   [
@@ -485,7 +508,8 @@ const records: readonly (readonly [string, VigorFamily, CueType, string, string,
     ],
     "Insist on the tool that worked for another person",
     "Insist on joining again before the character feels ready",
-    "one_tool_fits_all"
+    "one_tool_fits_all",
+    "ignore_readiness"
   ],
   [
     "body-feeling",
@@ -505,7 +529,8 @@ const records: readonly (readonly [string, VigorFamily, CueType, string, string,
     ],
     "Tell the character to hide the feeling and keep playing",
     "Choose a feeling for the character without checking",
-    "blame_self"
+    "hide_feelings",
+    "others_choose_feeling"
   ],
   [
     "role-order",
@@ -525,7 +550,8 @@ const records: readonly (readonly [string, VigorFamily, CueType, string, string,
     ],
     "Keep the favorite role until someone complains",
     "Copy another group instead of checking the card",
-    "favorite_role_first"
+    "favorite_role_first",
+    "copy_other_groups"
   ],
   [
     "access-consent",
@@ -545,6 +571,7 @@ const records: readonly (readonly [string, VigorFamily, CueType, string, string,
     ],
     "Make the change without asking the affected player",
     "Keep the original rule because it treats everyone identically",
+    "access_without_consent",
     "same_means_fair"
   ],
   [
@@ -565,6 +592,7 @@ const records: readonly (readonly [string, VigorFamily, CueType, string, string,
     ],
     "Say the player is always unfair instead of choosing a next step",
     "Set a goal from the final game result alone",
+    "fixed_character_label",
     "result_equals_conduct"
   ],
   [
@@ -585,7 +613,8 @@ const records: readonly (readonly [string, VigorFamily, CueType, string, string,
     ],
     "Leave the old role plan unchanged",
     "Assign every missing job to the most confident player",
-    "assume_someone_else"
+    "old_plan_still_covers_roles",
+    "confidence_covers_all_roles"
   ],
   [
     "transition-support",
@@ -605,6 +634,7 @@ const records: readonly (readonly [string, VigorFamily, CueType, string, string,
     ],
     "Keep the routine unchanged and hope it works",
     "Drop every commitment rather than checking alternatives",
+    "unchanged_routine_always_works",
     "all_or_nothing"
   ],
   [
@@ -625,7 +655,8 @@ const records: readonly (readonly [string, VigorFamily, CueType, string, string,
     ],
     "Insist that everyone uses the same physical greeting",
     "Skip courtesy because the game did not go as hoped",
-    "one_courtesy_fits_all"
+    "one_courtesy_fits_all",
+    "result_equals_conduct"
   ],
   [
     "encouragement",
@@ -645,7 +676,8 @@ const records: readonly (readonly [string, VigorFamily, CueType, string, string,
     ],
     "Compare the teammate with the strongest player",
     "Give several corrections without checking what is wanted",
-    "comparison_is_feedback"
+    "comparison_is_feedback",
+    "correction_without_consent"
   ],
   [
     "dispute",
@@ -665,6 +697,7 @@ const records: readonly (readonly [string, VigorFamily, CueType, string, string,
     ],
     "Argue until the other player accepts the same view",
     "Tell the player that feeling angry makes them a bad teammate",
+    "agreement_requires_same_view",
     "blame_self"
   ],
   [
@@ -685,7 +718,8 @@ const records: readonly (readonly [string, VigorFamily, CueType, string, string,
     ],
     "Wait to see whether someone else calls it",
     "Keep playing because the mistake was not intentional",
-    "unseen_does_not_count"
+    "unseen_does_not_count",
+    "intent_excuses_error"
   ],
   [
     "inclusion",
@@ -705,7 +739,8 @@ const records: readonly (readonly [string, VigorFamily, CueType, string, string,
     ],
     "Keep choosing only the most practiced players",
     "Ask the teammate to watch instead of checking access",
-    "winning_first"
+    "winning_first",
+    "watching_is_access"
   ],
   [
     "support-friend",
@@ -725,6 +760,7 @@ const records: readonly (readonly [string, VigorFamily, CueType, string, string,
     ],
     "Promise to solve the problem without involving anyone",
     "Promise secrecy before understanding the safety concern",
+    "handle_alone",
     "keep_secret"
   ],
   [
@@ -745,7 +781,8 @@ const records: readonly (readonly [string, VigorFamily, CueType, string, string,
     ],
     "Assume one tool must work for everyone",
     "Tell the character to manage alone because the first tool failed",
-    "one_tool_fits_all"
+    "one_tool_fits_all",
+    "failed_tool_means_alone"
   ],
   [
     "stress-week",
@@ -765,7 +802,8 @@ const records: readonly (readonly [string, VigorFamily, CueType, string, string,
     ],
     "Fill every remaining space with more work",
     "Remove all recovery to keep every commitment",
-    "recovery_is_optional"
+    "recovery_is_optional",
+    "remove_all_recovery"
   ],
   [
     "food-choice",
@@ -785,7 +823,8 @@ const records: readonly (readonly [string, VigorFamily, CueType, string, string,
     ],
     "Ask for a taste before allowing a pass mark",
     "Mark the food as bad because the character passed",
-    "tasting_is_required"
+    "tasting_is_required",
+    "food_log_is_judgment"
   ],
   [
     "food-jobs",
@@ -805,7 +844,8 @@ const records: readonly (readonly [string, VigorFamily, CueType, string, string,
     ],
     "Give every food exactly one possible body job",
     "Choose the body job from package size alone",
-    "one_food_one_job"
+    "one_food_one_job",
+    "package_sets_function"
   ],
   [
     "food-groups",
@@ -825,7 +865,8 @@ const records: readonly (readonly [string, VigorFamily, CueType, string, string,
     ],
     "Choose foods only by the color of the packaging",
     "Remove a food simply because it is unfamiliar to a classmate",
-    "appearance_is_group"
+    "appearance_is_group",
+    "unfamiliar_is_bad"
   ],
   [
     "budget-meal",
@@ -845,7 +886,8 @@ const records: readonly (readonly [string, VigorFamily, CueType, string, string,
     ],
     "Keep the menu and ignore the stated limit",
     "Copy an advertised menu without checking what is available",
-    "ideal_plan_only"
+    "ideal_plan_only",
+    "advertising_is_guidance"
   ],
   [
     "hunger",
@@ -865,7 +907,8 @@ const records: readonly (readonly [string, VigorFamily, CueType, string, string,
     ],
     "Choose the cue from what other people ate",
     "Insist the character finishes the same amount as everyone else",
-    "others_set_body_cue"
+    "others_set_body_cue",
+    "same_portion_for_everyone"
   ],
   [
     "snack-pair",
@@ -885,7 +928,8 @@ const records: readonly (readonly [string, VigorFamily, CueType, string, string,
     ],
     "Choose a snack only from its sports-themed packaging",
     "Assume one food has to provide every part of the plan",
-    "package_sets_function"
+    "package_sets_function",
+    "one_food_covers_every_need"
   ],
   [
     "food-schedule",
@@ -905,6 +949,7 @@ const records: readonly (readonly [string, VigorFamily, CueType, string, string,
     ],
     "Ignore the schedule and copy another team’s plan",
     "Wait until the activity starts to plan food and water",
+    "copy_plan_without_context",
     "plan_details_later"
   ],
   [
@@ -925,7 +970,8 @@ const records: readonly (readonly [string, VigorFamily, CueType, string, string,
     ],
     "Choose a drink only because an athlete advertises it",
     "Use the same drink plan for every setting",
-    "advertising_is_guidance"
+    "advertising_is_guidance",
+    "one_plan_fits_every_setting"
   ],
   [
     "food-log",
@@ -945,6 +991,7 @@ const records: readonly (readonly [string, VigorFamily, CueType, string, string,
     ],
     "Label the character’s food choices as good or bad",
     "Treat the log as proof of a medical diagnosis",
+    "food_log_is_judgment",
     "one_pattern_is_diagnosis"
   ],
   [
@@ -965,7 +1012,8 @@ const records: readonly (readonly [string, VigorFamily, CueType, string, string,
     ],
     "Trust the claim because many people liked it",
     "Treat a confident personal story as proof for everyone",
-    "trust_popularity"
+    "trust_popularity",
+    "personal_story_is_proof"
   ],
   [
     "media-habit",
@@ -985,6 +1033,7 @@ const records: readonly (readonly [string, VigorFamily, CueType, string, string,
     ],
     "Keep scrolling to see whether one more post changes the feeling",
     "Treat the feeling as proof the character is failing",
+    "more_scrolling_solves_discomfort",
     "blame_self"
   ],
   [
@@ -1005,6 +1054,7 @@ const records: readonly (readonly [string, VigorFamily, CueType, string, string,
     ],
     "Share the poster because its message sounds confident",
     "Use the number of shares as the evidence for the message",
+    "confidence_is_evidence",
     "trust_popularity"
   ],
   [
@@ -1025,7 +1075,8 @@ const records: readonly (readonly [string, VigorFamily, CueType, string, string,
     ],
     "Use the best-feeling day to describe the whole week",
     "Say movement must cause the same mood change every time",
-    "one_entry_proves_cause"
+    "one_entry_proves_cause",
+    "pattern_proves_cause"
   ],
   [
     "growth-foods",
@@ -1045,7 +1096,8 @@ const records: readonly (readonly [string, VigorFamily, CueType, string, string,
     ],
     "Choose the nutrient group from the package color",
     "Assume one food can belong to only one nutrient group",
-    "appearance_is_group"
+    "appearance_is_group",
+    "one_food_one_job"
   ],
   [
     "aed-awareness",
@@ -1065,7 +1117,8 @@ const records: readonly (readonly [string, VigorFamily, CueType, string, string,
     ],
     "Assume someone else has found the AED and called for help",
     "Leave the emergency response to a child acting alone",
-    "assume_someone_else"
+    "assume_someone_else",
+    "handle_alone"
   ],
   [
     "breathing-choice",
@@ -1084,8 +1137,9 @@ const records: readonly (readonly [string, VigorFamily, CueType, string, string,
       "Respect the pause and offer another comfortable option"
     ],
     "Keep practicing until the character matches everyone else",
-    "Remove the choice because the first attempt was not comfortable",
-    "one_tool_fits_all"
+    "Insist there is no other way to use the card",
+    "matching_others_over_comfort",
+    "discomfort_removes_choice"
   ],
   [
     "safety-reminders",
@@ -1105,7 +1159,8 @@ const records: readonly (readonly [string, VigorFamily, CueType, string, string,
     ],
     "Reuse the calendar without checking the new activity",
     "Rely on remembering the check only when a problem appears",
-    "plan_details_later"
+    "plan_details_later",
+    "memory_replaces_reminders"
   ],
   [
     "food-activity",
@@ -1125,13 +1180,14 @@ const records: readonly (readonly [string, VigorFamily, CueType, string, string,
     ],
     "Skip a meal opportunity because the activity was gentle",
     "Treat food as something the character must earn by exercising",
+    "gentle_activity_needs_no_meal",
     "food_must_be_earned"
   ]
 ];
 export const DECISION_SCENARIOS = ["crossing","injury","emergency","emergency-location","first-aid","heat","gear","hazard","playground","storage","help-route","crisis","private-support","sun-plan","outdoor-plan","water","lane-check","access-plan","community-group","return-plan","kitchen","sleep","feelings-chart","calm-choice","body-feeling","role-order","access-consent","conduct","team-role","transition-support","friendly-ending","encouragement","dispute","self-call","inclusion","support-friend","coping-menu","stress-week","food-choice","food-jobs","food-groups","budget-meal","hunger","snack-pair","food-schedule","hydration","food-log","media-source","media-habit","advocacy","mood-pattern","growth-foods","aed-awareness","breathing-choice","safety-reminders","food-activity"] as const;
 export function decisionScenario(id: string): DecisionScenario | null {
   const r = records.find(row => row[0] === id);
-  return r ? { id: r[0], family: r[1], type: r[2], title: r[3], setting: r[4], clues: r[5], plans: r[6], tempting: r[7], other: r[8], misconception: r[9], construct: "Notice what matters in a fictional scene and choose a plan that responds to it." } : null;
+  return r ? { id: r[0], family: r[1], type: r[2], title: r[3], setting: r[4], clues: r[5], plans: r[6], tempting: r[7], other: r[8], misconception: r[9], otherMisconception: r[10], construct: "Notice what matters in a fictional scene and choose a plan that responds to it." } : null;
 }
 export function decisionScene(scenario: string, band: VigorGradeBand, variant: number): DecisionState {
   const r = decisionScenario(scenario);
@@ -1144,7 +1200,7 @@ export function decisionScene(scenario: string, band: VigorGradeBand, variant: n
     title: `${r.title} at ${places[i]}`,
     setting: `In a fictional ${places[i]}, ${names[i]} ${r.setting}.`,
     cues: [{ id: "important", text: r.clues[i]!, type: r.type, critical: true }, { id: "support", text: support, type: r.type === "source_selling" ? "source_evidence" as const : "ok" as const, critical: false }, { id: "detail", text: ["The group has a picture plan to read.", "The character can point to a choice.", "The group can pause to think together."][i]!, type: "ok" as const, critical: false }],
-    options: [{ id: "respond_to_cue", label: r.plans[i]!, handles: ["important", "support"], involvesTrustedAdult: r.type === "needs_adult" || /adult|clinician|organizer/.test(r.plans[i]!), addsRisk: false }, { id: r.misconception, label: r.tempting, handles: ["support"], involvesTrustedAdult: false, addsRisk: r.type === "needs_adult" }, { id: "ignore_condition", label: r.other, handles: ["detail"], involvesTrustedAdult: false, addsRisk: r.type === "needs_adult" }],
+    options: [{ id: "respond_to_cue", label: r.plans[i]!, handles: ["important", "support"], involvesTrustedAdult: r.type === "needs_adult" || /adult|clinician|organizer/.test(r.plans[i]!), addsRisk: false }, { id: r.misconception, label: r.tempting, handles: ["support"], involvesTrustedAdult: false, addsRisk: r.type === "needs_adult" }, { id: r.otherMisconception, label: r.other, handles: ["detail"], involvesTrustedAdult: false, addsRisk: r.type === "needs_adult" }],
   };
   return { ...raw, derived: deriveDecision(raw) };
 }
