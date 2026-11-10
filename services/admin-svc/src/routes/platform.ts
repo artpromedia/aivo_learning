@@ -17,7 +17,7 @@ import { adminAuditLog, aiUsageLog, appendAudit, enterpriseSisConnections, iepGo
 import { createLogger } from "@aivo/observability";
 import { Permission, verifyJWT, isPlatformRole } from "@aivo/security";
 import { verifyStepUpViaIdentity } from "../lib/step-up-internal.js";
-import { and, asc, count, desc, eq, gt, gte, ilike, lt, or, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, gt, gte, ilike, inArray, lt, or, sql } from "drizzle-orm";
 import { requirePermission } from "../lib/permissions.js";
 import { computeTrialConversion } from "../lib/trial-conversion.js";
 import { readBillingFacts } from "../lib/billing-facts.js";
@@ -2468,6 +2468,33 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
         });
       }
 
+      // Seat-pool tenants billed without a subscription row are still accounts.
+      const poolOnly = facts ? [...facts.values()].filter((f) => !seen.has(f.tenantId)) : [];
+      if (poolOnly.length) {
+        const named = await db
+          .select({ id: tenants.id, name: tenants.name, type: tenants.type })
+          .from(tenants)
+          .where(inArray(tenants.id, poolOnly.map((f) => f.tenantId)));
+        const byId = new Map<string, any>(named.map((n: any) => [String(n.id), n]));
+        for (const f of poolOnly) {
+          accounts.push({
+            id: `seat-pool:${f.tenantId}`,
+            tenantId: f.tenantId,
+            mrr: f.mrrCents == null ? null : f.mrrCents / 100,
+            mrrCents: f.mrrCents,
+            currency: f.currency,
+            interval: f.interval,
+            mrrBasis: f.basis,
+            seats: f.seats,
+            tenantName: byId.get(f.tenantId)?.name ?? null,
+            tenantType: byId.get(f.tenantId)?.type ?? null,
+            plan: null,
+            status: null,
+            paymentStatus: null,
+            paymentMethod: null,
+          });
+        }
+      }
       return {
         accounts,
         missingSources: facts ? [] : ["billing-svc"],

@@ -245,3 +245,36 @@ test("seats list pages every tenant by keyset cursor; tab and q filter server-si
     await closeDb(db);
   }
 });
+
+test("billing accounts include seat-pool tenants billed without a subscription row", async (t) => {
+  if (SKIP) return t.skip("DATABASE_URL not set");
+  const { createDb, closeDb } = await import("@aivo/db");
+  const db = createDb(process.env.DATABASE_URL!);
+  const { app, admin } = await bootstrap(db);
+  const poolOnly = await seedTenant(db, null);
+  const realFetch = globalThis.fetch;
+  const prevToken = process.env.INTERNAL_SERVICE_TOKEN;
+  process.env.INTERNAL_SERVICE_TOKEN ??= "unit-test-token";
+  globalThis.fetch = (async (input: any, init?: any) => {
+    if (String(input).includes("/api/internal/reports/billing-accounts")) {
+      const accounts = [{ tenantId: poolOnly, mrrCents: 3000, currency: "USD", interval: "month", seats: 3, basis: "seat_pool" }];
+      return new Response(JSON.stringify({ accounts }), { status: 200, headers: { "content-type": "application/json" } });
+    }
+    return realFetch(input, init);
+  }) as typeof fetch;
+  try {
+    const res = await app.inject({ method: "GET", url: "/api/admin-svc/billing/accounts", headers: { authorization: admin } });
+    assert.equal(res.statusCode, 200, res.body);
+    const row = res.json().accounts.find((a: any) => a.tenantId === poolOnly);
+    assert.ok(row, "pool-only tenant is listed");
+    assert.equal(row.mrr, 30);
+    assert.equal(row.seats, 3);
+    assert.equal(row.mrrBasis, "seat_pool");
+    assert.equal(typeof row.tenantName, "string");
+  } finally {
+    globalThis.fetch = realFetch;
+    if (prevToken === undefined) delete process.env.INTERNAL_SERVICE_TOKEN;
+    await app.close();
+    await closeDb(db);
+  }
+});
