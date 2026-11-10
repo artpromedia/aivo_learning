@@ -544,7 +544,8 @@ test.describe("family adaptive-learning golden journey — real services", () =>
       body: { learnerId: fam.learnerId, tutorSlug: "sage", mode: "lesson" },
     });
     expect(prepare.status, JSON.stringify(prepare.json).slice(0, 800)).toBe(200);
-    expect(["ready", "resume"]).toContain(prepare.json.status);
+    // The payload is in the message so a refusal names its typed reason.
+    expect(["ready", "resume"], JSON.stringify(prepare.json).slice(0, 800)).toContain(prepare.json.status);
     const planRows = await stack.sql<any>(
       `SELECT profile_revision_id, profile_version, target_standard, reading_demand,
               actual_readability, content_source
