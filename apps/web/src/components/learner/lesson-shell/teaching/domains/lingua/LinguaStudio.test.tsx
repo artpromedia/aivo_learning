@@ -23,6 +23,15 @@ it.each(cases)("renders and guides $kind without scoring or sending", ({ segment
   const button = (text: string) => act(() => { const node = [...host.querySelectorAll("button")].find(b => b.textContent === text)!; expect(node, text).toBeTruthy(); node.click(); });
   expect(host.querySelector("[data-testid=lingua-scene]")).toBeTruthy();
   expect(host.textContent).toContain(spec.demo.lines[0]!.text);
+  if (spec.demo.display.speech) {
+    expect(host.querySelector("[data-testid=lingua-speech]")).toBeTruthy();
+    expect(host.querySelector("[data-testid=lingua-stress]")?.textContent).toBe(spec.demo.display.speech.focus);
+    button("syllables"); expect(host.querySelector("[data-testid=lingua-syllables]")).toBeTruthy();
+    button("syllables"); expect(host.querySelector("[data-testid=lingua-syllables]")).toBeNull();
+    expect(host.querySelector("textarea")?.getAttribute("aria-label")).toBe("typedEquivalent");
+    button("practised"); expect(host.querySelector("[data-testid=lingua-participation]")?.textContent).toBe("participationNote");
+    expect(host.textContent).toContain("accentNote"); expect(host.textContent).toContain("practiceOptions");
+  }
   if (spec.demo.display.reading) {
     const reading = spec.demo.display.reading;
     expect(host.querySelector("[data-testid=lingua-reading]")).toBeTruthy();
@@ -58,6 +67,21 @@ it.each(cases)("renders and guides $kind without scoring or sending", ({ segment
   expect(onDone).toHaveBeenCalledTimes(1); expect(onDone).toHaveBeenCalledWith();
   expect(request).not.toHaveBeenCalled(); request.mockRestore();
   act(() => root.unmount()); host.remove(); sessionStorage.removeItem(cursorKey);
+});
+
+it("keeps a self-attested practice tap out of guided and observed-speech telemetry", () => {
+  const { segment } = cases.find(c => c.spec.kind === "lingua_speech_rehearsal")!;
+  const send = vi.fn(); const onDone = vi.fn();
+  const host = document.createElement("div"); document.body.appendChild(host); const root = createRoot(host);
+  const props = { segment, reducedMotion: true, onDone } as unknown as TeachingStudioProps;
+  act(() => root.render(<TeachingTelemetryProvider stepId="learn" onTeachingEvent={send}><LinguaTeachingStudio {...props} /></TeachingTelemetryProvider>));
+  const initial = send.mock.calls.length;
+  const button = [...host.querySelectorAll("button")].find(b => b.textContent === "practised")!;
+  act(() => button.click()); act(() => button.click());
+  expect(button.disabled).toBe(true); expect(host.querySelectorAll("[data-testid=lingua-participation]")).toHaveLength(1);
+  expect(send).toHaveBeenCalledTimes(initial); expect(onDone).not.toHaveBeenCalled();
+  expect(JSON.stringify(send.mock.calls)).not.toMatch(/observedSpeech|pronunciationScore/);
+  act(() => root.unmount()); host.remove();
 });
 
 it("emits one unscored telemetry event per action and counts model and reteach beats separately", () => {
