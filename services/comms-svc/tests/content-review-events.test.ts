@@ -33,7 +33,9 @@ before(async () => {
   mod = await import("../src/routes/content-review-events.ts");
   const Fastify = (await import("fastify")).default;
   app = Fastify({ logger: false });
-  mod.registerContentReviewEventRoutes(app);
+  // No database: every route test here stops before the send, so the audit
+  // write that follows a delivered email is never reached.
+  mod.registerContentReviewEventRoutes(app, null);
   await app.ready();
 });
 

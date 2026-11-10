@@ -27,7 +27,7 @@
  */
 import type { FastifyInstance } from "fastify";
 import { and, eq, inArray } from "drizzle-orm";
-import { evidenceAdjudications, mainBrainFindings } from "@aivo/db";
+import { appendAudit, auditEvents, evidenceAdjudications, mainBrainFindings } from "@aivo/db";
 import {
   TRANSFER_HYPOTHESIS_SCHEMA,
   proposeHypothesis,
@@ -216,6 +216,34 @@ export function registerInternalTransferTrialRoutes(app: FastifyInstance, db: an
       if (typeof parsed === "string") return reply.status(400).send({ error: parsed });
       const result = await applyTransferTrial(db, parsed);
       req.log?.info?.({ event: "recommendation.transfer_trial", applied: result.applied, findingId: result.findingId }, "transfer trial folded");
+      // A folded trial changes a learner's Main Brain finding; record who
+      // changed it and from which trial. A failed audit write is logged and
+      // does not undo the fold, which has already committed.
+      if (result.applied) {
+        try {
+          await appendAudit(db, "audit_events", auditEvents, {
+            tenantId: parsed.tenantId,
+            userId: null,
+            onBehalfOfId: null,
+            eventType: "TRANSFER_TRIAL_RECORDED",
+            resourceType: "main_brain_finding",
+            resourceId: result.findingId,
+            details: {
+              learnerId: parsed.learnerId,
+              callerService: "learning-svc",
+              trialId: parsed.trialId,
+              relationId: parsed.relationId,
+              targetSkillId: parsed.targetSkillId,
+              outcome: parsed.outcome,
+              hypothesisStatus: result.status,
+            },
+            ipAddress: null,
+            userAgent: null,
+          });
+        } catch (err) {
+          req.log?.warn?.({ findingId: result.findingId, err: (err as Error).message }, "recommendation-svc transfer-trial audit append failed");
+        }
+      }
       return reply.send(result);
     },
   );

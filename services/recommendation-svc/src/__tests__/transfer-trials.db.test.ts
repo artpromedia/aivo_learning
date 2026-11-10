@@ -147,4 +147,27 @@ describeDb("transfer-trial intake (real Postgres)", () => {
     expect(res.statusCode).toBe(401);
     await app.close();
   });
+
+  it("a folded trial posted by learning-svc appends one audit event; a replay appends none", async () => {
+    const auditLearner = randomUUID();
+    const app = Fastify();
+    app.addHook("onRequest", async (req) => {
+      (req as any).enterpriseContext = { actorRole: "service", serviceName: "learning-svc" };
+    });
+    registerInternalTransferTrialRoutes(app, db);
+    const payload = trial(40, "independent_success", { learnerId: auditLearner });
+    const post = () => app.inject({ method: "POST", url: "/api/recommendations/internal/transfer-trials", payload });
+    const first = await post();
+    expect(first.statusCode).toBe(200);
+    const { findingId } = first.json();
+    expect((await post()).json()).toMatchObject({ applied: false, reason: "replay" });
+    await app.close();
+    const events = await db
+      .select()
+      .from(schema.auditEvents)
+      .where(and(eq(schema.auditEvents.eventType, "TRANSFER_TRIAL_RECORDED"), eq(schema.auditEvents.resourceId, findingId)));
+    expect(events).toHaveLength(1);
+    expect(events[0]).toMatchObject({ tenantId, resourceType: "main_brain_finding" });
+    expect(events[0].details).toMatchObject({ learnerId: auditLearner, trialId: payload.trialId, outcome: "independent_success", callerService: "learning-svc" });
+  });
 });

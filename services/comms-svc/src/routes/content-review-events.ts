@@ -23,6 +23,7 @@ import { matchesInternalServiceToken } from "@aivo/security";
 import { sendEmail } from "../lib/postmark.js";
 import { isEmailConfigured as isConfigured } from "../lib/email-dispatch.js";
 import { simpleArchetype, esc } from "../lib/email-layout.js";
+import { emitCommsAudit } from "../lib/audit.js";
 
 const EVENT_TYPES = ["content_review.assigned", "content_review.lease_expiring", "content_review.escalated"] as const;
 type EventType = (typeof EVENT_TYPES)[number];
@@ -75,7 +76,7 @@ export function contentReviewEmail(eventType: EventType, p: Record<string, unkno
   };
 }
 
-export function registerContentReviewEventRoutes(app: FastifyInstance): void {
+export function registerContentReviewEventRoutes(app: FastifyInstance, db: any): void {
   app.post("/api/comms/internal/content-review-event", async (request, reply) => {
     if (!matchesInternalServiceToken(request.headers["x-internal-key"])) return reply.status(401).send({ error: "Unauthorized" });
     const body = (request.body as Record<string, unknown>) ?? {};
@@ -86,6 +87,23 @@ export function registerContentReviewEventRoutes(app: FastifyInstance): void {
     if ("skip" in email) return { handled: false, skipped: true, reason: email.skip };
     if (!isConfigured()) return reply.status(503).send({ error: "email_not_configured", retryable: true });
     const result = await sendEmail({ to: email.to, subject: email.subject, htmlBody: email.html, textBody: email.text, tag: eventType.replace(".", "_") });
+    // The email is the only trace that a reviewer was told; record it. The
+    // payload is curriculum content, so no learner or tenant is attached. The
+    // recipient address stays out of the audit details.
+    const payload = (body.payload ?? {}) as Record<string, unknown>;
+    await emitCommsAudit({
+      db,
+      request,
+      eventType: "CONTENT_REVIEW_NOTIFICATION_DELIVERED",
+      tenantId: null,
+      resourceId: result.messageId ?? null,
+      details: {
+        reviewEventType: eventType,
+        status: result.status,
+        contentKind: typeof payload.contentKind === "string" ? payload.contentKind : null,
+        contentKey: typeof payload.contentKey === "string" ? payload.contentKey : null,
+      },
+    });
     return { handled: true, status: result.status, messageId: result.messageId ?? null };
   });
 }

@@ -135,7 +135,7 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
   registerBillingNotificationRoutes(app, db);
   registerBaselineReadinessNotificationRoutes(app, db);
   registerLessonReadinessSubscriptionRoutes(app, db);
-  registerContentReviewEventRoutes(app);
+  registerContentReviewEventRoutes(app, db);
   registerMessageRoutes(app, db);
   registerInboxStreamRoutes(app, db);
   registerUnsubscribeRoutes(app, db);
