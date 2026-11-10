@@ -94,8 +94,11 @@ def test_matrix_counts_are_derived_and_honest(tmp_path):
     # existing source ids, so the Wave 1 snapshot grows from 2,823 to 5,326.
     # The owner included 12 calculus and 12 AP Statistics Aivo-native IDs.
     # They are distinct from the imported source IDs (5,326 + 24 = 5,350).
-    # One draft integration skill covers the shared HS-ETS1-2 expectation.
-    assert summary["uniqueSkills"] == 5351
+    # One draft integration skill covers the shared HS-ETS1-2 expectation
+    # (5,350 + 1 = 5,351). The teaching-studio merge grew the PRE_K
+    # aivo-platform seed in skill_graphs.json across 16 subjects; its 206
+    # new ids merge with nothing (5,351 + 206 = 5,557).
+    assert summary["uniqueSkills"] == 5557
 
     # Nothing may claim production_qualified: no task-quality evidence exists.
     assert summary["cellsByStatus"]["production_qualified"] == 0
