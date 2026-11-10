@@ -26,8 +26,17 @@ Branch: `devin/1794335004-sca-native-teacher` (base `devin/1794335004-syllabus-c
   contract responses): 5a gating, Save & check order, publish revision, neutral unknown statuses, legacy path, 5b
   conflict / keep mine / take rev n / leave card / phone copy, 5c excerpt, counters, handoff order, return, tablet.
 
-## In progress
-- Full gates: `tsc`, `npm run test:components`, `npm test`, `npm run audit:design`, repo i18n / parity checks.
+- Differences from the contract: `docs/curriculum-classroom-alignment/contracts/native-teacher.md`.
+- Gates run in `apps/mobile`: `tsc --noEmit` clean; `npm test` 1389/1389; `npm run audit:design` clean;
+  `npm run test:components` 265 suites pass, 17 fail to load with the `@aivo/content-pack seed registry refused to
+  load` error (same error on the base branch, none import these files; both TeacherSyllabus suites pass).
+- Repo gates: `check:mobile-web-parity`, `mobile:parity:strict`, `check-route-intent-contract`,
+  `check-i18n-call-sites`, `i18n:audit` pass. The i18n matrix it rewrites is not committed.
 
-## Next
-- Final report (evidence levels, deviations, regeneration list).
+## In progress
+- Nothing.
+
+## Next (not done here)
+- Maestro device flows (edit → save → publish, dirty publish blocked, web handoff round trip): not written, not run.
+- Run against the real family-svc routes once be-authoring / be-ingestion land.
+- After merge: regenerate `docs/i18n/platform-i18n-matrix.json`.
