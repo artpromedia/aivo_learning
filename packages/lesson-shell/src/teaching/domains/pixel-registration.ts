@@ -1,4 +1,15 @@
 import type { TeachingDomainModule } from "./types.js";
+import { commandGridModelSchema } from "./pixel-grid-model.js";
+import { blockEventsModelSchema } from "./pixel-event-model.js";
+import { textTraceModelSchema } from "./pixel-trace-model.js";
+import { debugTestModelSchema } from "./pixel-debug-model.js";
+import { dataStructureModelSchema } from "./pixel-structure-model.js";
+import { algorithmTraceModelSchema } from "./pixel-algorithm-model.js";
+
+import { moduleContractModelSchema } from "./pixel-module-model.js";
+
+import { uiEventFlowModelSchema } from "./pixel-ui-model.js";
+import { dataQueryModelSchema } from "./pixel-query-model.js";
 
 let attach: TeachingDomainModule["attach"];
 export function registerPixelAttach(handler: NonNullable<TeachingDomainModule["attach"]>): void {
@@ -6,6 +17,6 @@ export function registerPixelAttach(handler: NonNullable<TeachingDomainModule["a
 }
 export const pixelTeachingDomain: TeachingDomainModule = {
   tutor: "pixel",
-  modelSchemas: [],
+  modelSchemas: [commandGridModelSchema, blockEventsModelSchema, textTraceModelSchema, debugTestModelSchema, dataStructureModelSchema, algorithmTraceModelSchema, moduleContractModelSchema, uiEventFlowModelSchema, dataQueryModelSchema],
   attach: (lesson, context) => attach?.(lesson, context) ?? lesson,
 };

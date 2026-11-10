@@ -5,6 +5,7 @@ export * from "./teaching-scene-geometry.js";
 export * from "./teaching/domains/index.js";
 export * from "./teaching/domains/echo-client.js";
 export * from "./teaching/domains/harmony-client.js";
+export * from "./teaching/domains/pixel-client.js";
 export * from "./teaching-generators.js";
 export * from "./math-topic-map.js";
 export * from "./nova-topic-crosswalk.js";

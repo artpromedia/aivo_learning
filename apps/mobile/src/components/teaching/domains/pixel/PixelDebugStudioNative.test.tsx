@@ -1,0 +1,46 @@
+import * as React from "react";
+import { AccessibilityInfo } from "react-native";
+import { act, fireEvent, render } from "@testing-library/react-native";
+import { generatePixelSegment } from "../../../../../../../packages/lesson-shell/src/teaching/domains/pixel.js";
+import { debugTestModelSchema } from "../../../../../../../packages/lesson-shell/src/teaching/domains/pixel-debug-model.js";
+import { DEBUG_FOCUSES } from "../../../../../../../packages/lesson-shell/src/teaching/domains/pixel-debug-scenarios.js";
+import { PixelStudioNative } from "./PixelStudioNative";
+
+jest.mock("@mobile/speak", () => ({ speak: jest.fn() }));
+jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockResolvedValue(true);
+jest.mock("@mobile/i18n", () => ({
+  useTranslations: (ns: string) => (key: string, values?: Record<string, unknown>) => {
+    const mobile = require("../../../../messages/en.json"), web = require("@messages/en.json");
+    const lookup = (catalog: unknown) => (ns + "." + key).split(".").reduce<unknown>((o, k) => (o as Record<string, unknown> | undefined)?.[k], catalog);
+    const value = lookup(mobile) ?? lookup(web);
+    if (typeof value !== "string") throw new Error("Missing translation: " + key);
+    return Object.entries(values ?? {}).reduce((s, [k, v]) => s.replaceAll("{" + k + "}", String(v)), value);
+  },
+}));
+describe("native pixel debug studio", () => {
+  it.each(DEBUG_FOCUSES)("%s shows fixture comparisons and a complete regression-safe guided cycle", async focus => {
+    const segment = generatePixelSegment({ kind: "debug_test", focus, scenario: "shell-check", gradeBand: "prek2" }, { segmentId: "native-debug-" + focus })!;
+    const model = debugTestModelSchema.parse(segment.model), onDone = jest.fn();
+    const view = render(<PixelStudioNative segment={segment} tutorName="Pixel" tutorColor="" interestSlug={null} large awaitingNext={false} onDone={onDone} />);
+    await act(async () => {});
+    const press = (id: string) => fireEvent.press(view.getByTestId(id));
+    expect(view.getByTestId("pixel-debug-state")).toBeTruthy();
+    expect(view.queryByTestId("pixel-debug-summary")).toBeNull();
+    press("teaching-next"); press("teaching-next");
+    expect(view.getByText("Matching tests: 2 of 3.")).toBeTruthy();
+    press("teaching-next");
+    expect(view.getByText("Matching tests: 3 of 3.")).toBeTruthy();
+    expect(view.getByText("Earlier matching tests kept: 2.")).toBeTruthy();
+    press("teaching-skip");
+    expect(view.queryByTestId("pixel-debug-summary")).toBeNull();
+    expect(view.getByTestId("teaching-guided-next")).toBeDisabled();
+    press("teaching-choice-" + (model.guided.correct + 1) % 3);
+    expect(view.getByTestId("teaching-hint")).toBeTruthy();
+    press("teaching-choice-" + model.guided.correct); press("teaching-guided-next");
+    press("teaching-claim-no"); expect(view.getByText(model.misconception.feedbackNo)).toBeTruthy();
+    press("teaching-reteach"); press("teaching-next"); press("teaching-your-turn");
+    press("teaching-choice-" + model.misconception.fresh.correct); press("teaching-guided-next");
+    expect(onDone).not.toHaveBeenCalled();
+    press("teaching-done"); press("teaching-done"); expect(onDone).toHaveBeenCalledTimes(1);
+  });
+});
