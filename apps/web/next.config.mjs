@@ -13,12 +13,17 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 const HELP_CENTER_URL = (process.env.NEXT_PUBLIC_HELP_CENTER_URL ?? "https://help.aivolearning.com").replace(/\/$/, "");
 const HELP_REDIRECTS_PERMANENT = process.env.HELP_REDIRECTS_PERMANENT === "true";
 const serverBuild = process.env.NEXT_BUILD_TARGET === "server";
+// Container image builds (apps/web/Dockerfile) set NEXT_SKIP_BUILD_CHECKS=1: CI's
+// `pnpm turbo typecheck` / `pnpm turbo lint` already gate every candidate commit, and
+// re-running both inside `next build` exhausts the 4 GB builder heap.
+const skipBuildChecks = process.env.NEXT_SKIP_BUILD_CHECKS === "1";
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
   distDir: process.env.NEXT_DIST_DIR || ".next",
-  typescript: { tsconfigPath: process.env.NEXT_TSCONFIG_PATH || "tsconfig.json" },
+  typescript: { tsconfigPath: process.env.NEXT_TSCONFIG_PATH || "tsconfig.json", ignoreBuildErrors: skipBuildChecks },
+  eslint: { ignoreDuringBuilds: skipBuildChecks },
   // Emit a self-contained server bundle (.next/standalone) so the container/server deploy ships
   // just that + static assets instead of the whole monorepo + node_modules. The k6 workflow uses
   // `next start` directly and opts out of the unused tracing copy with NEXT_BUILD_TARGET=server.
