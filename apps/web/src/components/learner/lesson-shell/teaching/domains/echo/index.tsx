@@ -2,8 +2,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import type { TeachingStudioProps } from "../../TeachingStudio";
-import { ECHO_MODEL_KINDS, type AacState } from "../../../../../../../../../packages/lesson-shell/src/teaching/domains/echo-engine";
-import type { EchoSceneModel } from "../../../../../../../../../packages/lesson-shell/src/teaching/domains/echo-model";
+import { ECHO_MODEL_KINDS, type AacState, type EchoSceneModel } from "@aivo/lesson-shell/client";
 import { EchoSceneView } from "./EchoSceneView";
 
 const STAGES = ["model", "guided", "misconception", "reteach", "fresh", "done"] as const;

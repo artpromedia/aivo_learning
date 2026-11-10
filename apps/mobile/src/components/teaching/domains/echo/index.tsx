@@ -3,8 +3,7 @@ import { AccessibilityInfo, Pressable, StyleSheet, Text, TextInput, View } from 
 import { useTranslations } from "@mobile/i18n";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import type { TeachingStudioNativeProps } from "../../../TeachingStudioNative";
-import { ECHO_MODEL_KINDS, type AacState } from "../../../../../../../packages/lesson-shell/src/teaching/domains/echo-engine";
-import type { EchoSceneModel } from "../../../../../../../packages/lesson-shell/src/teaching/domains/echo-model";
+import { ECHO_MODEL_KINDS, type AacState, type EchoSceneModel } from "@aivo/lesson-shell/client";
 import { EchoSceneView } from "./EchoSceneView";
 
 type Stage = "model" | "guided" | "misconception" | "reteach" | "fresh" | "done";

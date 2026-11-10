@@ -2,10 +2,31 @@ import * as React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslations } from "@mobile/i18n";
 import { C, FONT, RADIUS } from "@mobile/theme";
-import { aacMessage, type AacState } from "../../../../../../../packages/lesson-shell/src/teaching/domains/echo-engine";
-import { directionAction, directionMessage, directionResult, sentenceMessage, listeningEvidence, listeningMessage, type EchoLanguageState } from "../../../../../../../packages/lesson-shell/src/teaching/domains/echo-language-engine";
-import { conversationTurn, conversationMessage, storyPlan, storyMessage } from "../../../../../../../packages/lesson-shell/src/teaching/domains/echo-discourse-engine";
-import { ECHO_REVIEWED_WORDS, soundPositions, soundDifference, soundMessage, contourPlan, contourGroups, contourMessage, composerPreview, composerMissing, composerPrivate } from "../../../../../../../packages/lesson-shell/src/teaching/domains/echo-awareness-engine";
+import {
+  aacMessage,
+  directionAction,
+  directionMessage,
+  directionResult,
+  sentenceMessage,
+  listeningEvidence,
+  listeningMessage,
+  conversationTurn,
+  conversationMessage,
+  storyPlan,
+  storyMessage,
+  ECHO_REVIEWED_WORDS,
+  soundPositions,
+  soundDifference,
+  soundMessage,
+  contourPlan,
+  contourGroups,
+  contourMessage,
+  composerPreview,
+  composerMissing,
+  composerPrivate,
+  type AacState,
+  type EchoLanguageState,
+} from "@aivo/lesson-shell/client";
 
 export function EchoSceneView({ state, onPick, large }: { state: AacState | EchoLanguageState; onPick?: (id: string) => void; large?: boolean }) {
   const t = useTranslations("learner.lesson.teaching.domains.echo");

@@ -7,7 +7,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { dirname, join, relative, resolve } from "node:path";
+import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import * as root from "../src/index.js";
@@ -17,6 +17,7 @@ import * as server from "../src/server.js";
 const pkgRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const srcDir = join(pkgRoot, "src");
 const packagesDir = resolve(pkgRoot, "..");
+const repoRoot = resolve(packagesDir, "..");
 const pkg = JSON.parse(readFileSync(join(pkgRoot, "package.json"), "utf8"));
 
 /** Value (non type-only) import and re-export specifiers of one module. */
@@ -232,6 +233,54 @@ describe("package.json", () => {
         if (!declarative) offenders.push(`${relative(pkgRoot, file)}: ${st.getText().slice(0, 60)}`);
       }
     }
+    expect(offenders).toEqual([]);
+  });
+});
+
+describe("application package imports", () => {
+  it("does not import lesson-shell package source from production app files", () => {
+    const walk = (dir: string): string[] =>
+      readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
+        entry.isDirectory() ? walk(join(dir, entry.name)) : /\.(?:ts|tsx)$/.test(entry.name) ? [join(dir, entry.name)] : [],
+      );
+    const specifiers = (file: string): string[] => {
+      const sf = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true);
+      const out: string[] = [];
+      const visit = (node: ts.Node) => {
+        if (
+          (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) &&
+          node.moduleSpecifier &&
+          ts.isStringLiteral(node.moduleSpecifier)
+        ) {
+          out.push(node.moduleSpecifier.text);
+        } else if (
+          ts.isCallExpression(node) &&
+          node.arguments.length > 0 &&
+          ts.isStringLiteral(node.arguments[0]) &&
+          ((ts.isIdentifier(node.expression) && node.expression.text === "require") ||
+            node.expression.kind === ts.SyntaxKind.ImportKeyword)
+        ) {
+          out.push(node.arguments[0].text);
+        } else if (
+          ts.isImportEqualsDeclaration(node) &&
+          ts.isExternalModuleReference(node.moduleReference) &&
+          node.moduleReference.expression &&
+          ts.isStringLiteral(node.moduleReference.expression)
+        ) {
+          out.push(node.moduleReference.expression.text);
+        }
+        ts.forEachChild(node, visit);
+      };
+      visit(sf);
+      return out;
+    };
+    const appRoots = [join(repoRoot, "apps/web/src"), join(repoRoot, "apps/mobile/src")];
+    const offenders = appRoots.flatMap((root) =>
+      walk(root)
+        .filter((file) => !relative(root, file).split(sep).includes("__tests__") && !/\.(?:test|spec)\.tsx?$/.test(file))
+        .filter((file) => specifiers(file).some((specifier) => /packages[\/\\]+lesson-shell[\/\\]+src(?:[\/\\]|$)/.test(specifier)))
+        .map((file) => relative(repoRoot, file)),
+    );
     expect(offenders).toEqual([]);
   });
 });
