@@ -686,14 +686,14 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
       const userRows = await db
         .select({ day: userDay, count: count() })
         .from(users)
-        .where(gte(users.createdAt, since))
+        .where(and(gte(users.createdAt, since), lt(users.createdAt, now)))
         .groupBy(userDay);
 
       const learnerDay = sql<string>`to_char(date_trunc('day', ${learners.createdAt}), 'YYYY-MM-DD')`;
       const learnerRows = await db
         .select({ day: learnerDay, count: count() })
         .from(learners)
-        .where(gte(learners.createdAt, since))
+        .where(and(gte(learners.createdAt, since), lt(learners.createdAt, now)))
         .groupBy(learnerDay);
 
       // Counts are read from the owning tables, so a day with no created rows
