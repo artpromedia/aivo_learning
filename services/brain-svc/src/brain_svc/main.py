@@ -53,6 +53,7 @@ async def lifespan(app: FastAPI):
     drain_task = None
     clone_worker_task = None
     pacing_repair_task = None
+    pacing_receipt_task = None
     if engine is not None and os.environ.get("NODE_ENV") != "test":
         import asyncio
 
@@ -78,6 +79,22 @@ async def lifespan(app: FastAPI):
 
         if repair_enabled():
             pacing_repair_task = asyncio.create_task(run_pacing_repair_loop(SessionLocal))
+
+        # SG11: durable resumption of unfinished pacing fan-outs. A publish
+        # event's fan-out is recorded on a receipt; this loop finishes the
+        # ones a restart, a failed refresh or a future effective date left
+        # open (per-receipt lease — fleet-safe). Kill switch:
+        # BRAIN_PACING_RECEIPT_RECONCILE_ENABLED=false.
+        from brain_svc.services.pacing_receipts import (
+            reconcile_enabled,
+            run_receipt_reconcile_loop,
+        )
+        from brain_svc.services.pacing_refresh import refresh_learners_pacing
+
+        if reconcile_enabled():
+            pacing_receipt_task = asyncio.create_task(
+                run_receipt_reconcile_loop(SessionLocal, refresh=refresh_learners_pacing)
+            )
     try:
         yield
     finally:
@@ -87,6 +104,8 @@ async def lifespan(app: FastAPI):
             clone_worker_task.cancel()
         if pacing_repair_task is not None:
             pacing_repair_task.cancel()
+        if pacing_receipt_task is not None:
+            pacing_receipt_task.cancel()
 
 
 app = FastAPI(
