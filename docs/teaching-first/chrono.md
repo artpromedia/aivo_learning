@@ -111,6 +111,47 @@ and `C`, `FONT`, `RADIUS` theme tokens. Chrome keys live in the matching Chrono
 block of all ten web and mobile catalogues. Quoted source text is not silently
 rewritten as a UI translation.
 
+## Telemetry and resume
+
+Both studios now use the shared teaching telemetry hook for model/reteach beat
+views, guided and fresh picks (correctness, task-local pick count and hints),
+misconception answers, reteach entry and early model handover skips. Calls without
+a provider are no-ops. All-steps lists emit no additional beat views. The shared
+provider deduplicates beat views by segment and beat index for its lifetime,
+including when a reteach index overlaps a model index.
+
+Correctness is serialized with post-selection explanations for these unscored
+tasks; it is not displayed before selection. These events are assistance history,
+not answer evidence. Web retains its `{stage, beat}` sessionStorage shape and
+ServerCursorBridge. Native prefers its in-memory cursor, then a validated,
+clamped server cursor, then model beat zero. Cursor callbacks report moves,
+not mount state.
+
+## Learner-journey status
+
+Studio coverage is **7/7 kinds**, **12/12 CHR families** and **502/502 mapped
+examples**. That is not 502 delivered server lessons.
+
+A repository-backed composition check of all four registered Chrono templates
+(`getTemplatesForTutor("chrono")` and `composeLesson`) found **one** lesson
+actually serving a Chrono studio segment:
+
+| Journey / objective | Status | Server composition |
+| --- | --- | --- |
+| Moving west: use a timeline and two primary sources to explain westward movement in the 1840s | Delivered (server-composable; not a production usage claim) | `chrono.moving-west.v1`, step `cw4`, `chrono-timeline` |
+| Life long ago vs. today | Not delivered as a studio journey | Registered lesson exists, but composition attaches no Chrono segment |
+| Writing through time (handoff and content-pack all-tutors lessons) | Not delivered as a studio journey | Two registered templates; ambiguous topic binding attaches no Chrono segment |
+| Other mapped objectives / six other studio kinds | Studios render; no delivered journey established | No additional concrete server-composed lesson demonstrated |
+
+The learning-svc prepare route calls this shared composer. The two history
+templates resolve a topic, but resolution alone is insufficient: attachment can
+also reject scored-content overlap. Content-pack Chrono scenes and pattern
+fixtures are not themselves Chrono teaching segments. The content-pack
+`chrono-writing-through-time` lesson feeds the all-tutors template counted above.
+No production sessions, generated-content cache or remote curriculum database
+were queried; runtime-generated lessons are not counted as delivered without an
+actual lesson artifact.
+
 ## Reproduce the content audit
 
 From `packages/lesson-shell`:
@@ -125,7 +166,7 @@ pnpm exec tsx -e 'import("./src/teaching/domains/chrono-dump-scripts.ts").then(m
 Web teaching Vitest and native Chrono component tests use real generated
 segments, including caption/heading no-leak checks across all 502 bindings.
 The coverage, copy, schema and case tests run in the package's normal suite.
-The package's existing entry-point export and Nova side-effect audit failures
+The package's existing entry-point export and Nova decimal-copy audit failures
 are shared baseline issues, not acceptance waivers for new Chrono failures.
 
 ## Backend dependency report
@@ -136,12 +177,19 @@ corresponding workflows are enabled:
 
 | Dependency | Current boundary | Required backend work |
 | --- | --- | --- |
-| Cursor state | Studio resume/cursor callbacks; no new authoritative endpoint | Persist by learner, lesson, segment and content version, validate stages, reconcile stale versions, preserve reduced-motion preference, and keep completion unscored. |
+| Cursor state | `teaching-runtime/v1` persists the latest unscored cursor on the session and returns it on resume; web seeds sessionStorage and native honours `initialCursor` / `onCursorChange` | Content-version invalidation remains open; stage names and beat bounds are validated by the runtime and each studio validates its own stages and clamps restored beats. |
 | Source/evidence retrieval | Bundled dated excerpts and citation metadata | Own approved-source retrieval, rights/provenance review, stable snapshots, correction/version policy, jurisdiction and age suitability. Do not replace originals with generated summaries. |
 | Artifacts | Worked examples and choices, not an artifact submission service | Store optional maps, annotated briefs, AAC or audio contributions with consent, accessibility alternatives, retention controls and attachment to the exact source version. |
 | Review queues | No new teacher-review queue | Route optional artifacts or source concerns to an authorised reviewer, support correction and feedback, and separate review status from mastery/credit. |
 | Source verification | Authored static records and explicit evidence limits | Assign a content/source owner for publication checks, broken links, historical interpretation, statistical revisions and local-law changes; record approvals rather than presenting model output as verification. |
 | Learner interests | Supplied serialized bridge supported | Define an approved interest-to-example selection contract without changing original evidence or inferring private interests; keep a neutral fallback. |
+
+Still-open backend items (owner: **Claude backend**):
+
+- Picture variants beyond Nova's four (`plain`, `train_cargo`, `orange`, `apple`).
+- Web in-process prepare parity with learning-svc.
+- Reviewer queues for teaching content, including source concerns and artifacts.
+- Invalidating stale evidence when teaching content changes.
 
 None of these future services should turn a teaching choice, cursor completion
 or artifact review into a scored item or an implicit mastery update.
