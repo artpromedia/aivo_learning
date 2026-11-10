@@ -85,3 +85,4 @@ export * from "./teaching/index.js";
 // composed lesson (presentation flags + reviewed bridge steps).
 export * from "./cross-domain.js";
 export * from "./teaching-runtime.js";
+export * from "./teaching-source-label.js";

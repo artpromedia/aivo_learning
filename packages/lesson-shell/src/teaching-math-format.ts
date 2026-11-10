@@ -13,6 +13,87 @@ export interface MathCopyTerm {
   exponent?: number;
 }
 
+interface RationalValue {
+  numerator: bigint;
+  denominator: bigint;
+}
+
+function reduceRational(numerator: bigint, denominator: bigint): RationalValue {
+  const sign = denominator < 0n ? -1n : 1n;
+  let n = numerator * sign;
+  let d = denominator * sign;
+  let a = n < 0n ? -n : n;
+  let b = d;
+  while (b !== 0n) [a, b] = [b, a % b];
+  const divisor = a || 1n;
+  n /= divisor;
+  d /= divisor;
+  return { numerator: n, denominator: d };
+}
+
+function rationalValue(value: number): RationalValue {
+  const [mantissa, exponentText] = value.toString().toLowerCase().split("e");
+  const exponent = Number(exponentText ?? 0);
+  const [integerPart, decimalPart = ""] = mantissa!.split(".");
+  const numerator = BigInt(`${integerPart}${decimalPart}`);
+  const decimalPlaces = decimalPart.length;
+  const power = exponent - decimalPlaces;
+  return reduceRational(
+    power > 0 ? numerator * 10n ** BigInt(power) : numerator,
+    power < 0 ? 10n ** BigInt(-power) : 1n,
+  );
+}
+
+function ratioValue(numerator: number, denominator: number): RationalValue | null {
+  if (!Number.isFinite(numerator) || !Number.isFinite(denominator) || denominator === 0) return null;
+  const left = rationalValue(numerator);
+  const right = rationalValue(denominator);
+  return reduceRational(left.numerator * right.denominator, left.denominator * right.numerator);
+}
+
+export function fraction(numerator: number, denominator: number): string {
+  const ratio = ratioValue(numerator, denominator);
+  if (!ratio) return displayNumber(numerator / denominator);
+  const sign = ratio.numerator < 0n ? "−" : "";
+  const absoluteNumerator = ratio.numerator < 0n ? -ratio.numerator : ratio.numerator;
+  return ratio.denominator === 1n
+    ? `${sign}${absoluteNumerator}`
+    : `${sign}${absoluteNumerator}/${ratio.denominator}`;
+}
+
+export function formatExactRatio(numerator: number, denominator: number): string {
+  const ratio = ratioValue(numerator, denominator);
+  if (!ratio) return displayNumber(numerator / denominator);
+
+  let remaining = ratio.denominator;
+  let twos = 0n;
+  let fives = 0n;
+  while (remaining % 2n === 0n) {
+    remaining /= 2n;
+    twos += 1n;
+  }
+  while (remaining % 5n === 0n) {
+    remaining /= 5n;
+    fives += 1n;
+  }
+  if (remaining !== 1n) return fraction(numerator, denominator);
+
+  const places = twos > fives ? twos : fives;
+  const scale = 10n ** places;
+  const scaled = ratio.numerator * (scale / ratio.denominator);
+  const sign = scaled < 0n ? "−" : "";
+  const absolute = scaled < 0n ? -scaled : scaled;
+  const whole = absolute / scale;
+  const decimal = places > 0n
+    ? (absolute % scale).toString().padStart(Number(places), "0").replace(/0+$/, "")
+    : "";
+  return `${sign}${whole}${decimal ? `.${decimal}` : ""}`;
+}
+
+export function formatRatioCoefficientTerm(numerator: number, denominator: number, variable = ""): string {
+  return formatMathTextExpression([{ coefficient: formatExactRatio(numerator, denominator), variable }]);
+}
+
 export function formatCoefficientTerm(coefficient: number, variable = "", exponent = 1): string {
   if (coefficient === 0) return "0";
   const magnitude = Math.abs(coefficient);
