@@ -7829,7 +7829,6 @@
           "outside_effective_window": "이 과목에 저장된 계획은 이번 주를 다루지 않아요.",
           "unknown": "이 과목의 출처는 아직 설명할 수 없어요."
         },
-        "classVersion": "버전 {number}",
         "planRevision": "계획 수정본 {revision}",
         "seePlans": "주간 계획으로 이동",
         "addPlan": "주간 계획 추가",

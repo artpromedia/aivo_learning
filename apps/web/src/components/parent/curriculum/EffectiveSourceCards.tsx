@@ -79,6 +79,7 @@ function SourceCard({
   plansAnchorId: string;
 }) {
   const t = useTranslations("parent.curriculum.effectiveSources");
+  const tHub = useTranslations("parent.curriculum");
   const subjectLabel = useSubjectLabel();
   const [expanded, setExpanded] = React.useState(false);
   const kind = sourceKindDisplay(source.kind);
@@ -141,7 +142,7 @@ function SourceCard({
         {(planRevision !== undefined || versionNumber !== undefined) && (
           <p className="mt-1 text-xs font-semibold text-muted-faint">
             {source.kind === "class_source" && versionNumber !== undefined
-              ? t("classVersion", { number: versionNumber })
+              ? tHub("versionLabel", { number: versionNumber })
               : planRevision !== undefined
                 ? t("planRevision", { revision: planRevision })
                 : null}

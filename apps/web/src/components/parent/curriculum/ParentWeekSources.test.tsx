@@ -211,7 +211,7 @@ describe("this week: one server-resolved card per subject", () => {
     expect(card.textContent).toContain("Fractions");
     expect(card.textContent).toContain("Compare fractions with like denominators");
     expect(card.textContent).toContain("The class plan leads this week.");
-    expect(card.textContent).toContain("Version 3");
+    expect(card.textContent).toContain("v3");
     expect(card.textContent).not.toContain("Home goal that must not lead");
 
     // The parent's own plan covers the week but is not what lessons follow.

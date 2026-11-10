@@ -7829,7 +7829,6 @@
           "outside_effective_window": "この教科に保存されたプランは今週を対象としていません。",
           "unknown": "この教科のソースはまだ説明できません。"
         },
-        "classVersion": "第{number}版",
         "planRevision": "プランの改訂 {revision}",
         "seePlans": "週間プランへ移動",
         "addPlan": "週間プランを追加",

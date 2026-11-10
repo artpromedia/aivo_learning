@@ -4448,7 +4448,6 @@
           "outside_effective_window": "The plan saved for this subject doesn't cover this week.",
           "unknown": "We can't explain this subject's source yet."
         },
-        "classVersion": "Version {number}",
         "planRevision": "Plan revision {revision}",
         "seePlans": "Go to weekly plans",
         "addPlan": "Add a weekly plan",

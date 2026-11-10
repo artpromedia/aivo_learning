@@ -7829,7 +7829,6 @@
           "outside_effective_window": "Le plan enregistré pour cette matière ne couvre pas cette semaine.",
           "unknown": "Nous ne pouvons pas encore expliquer la source de cette matière."
         },
-        "classVersion": "Version {number}",
         "planRevision": "Révision du plan {revision}",
         "seePlans": "Aller aux plans hebdomadaires",
         "addPlan": "Ajouter un plan hebdomadaire",

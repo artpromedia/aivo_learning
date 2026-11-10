@@ -7829,7 +7829,6 @@
           "outside_effective_window": "الخطة المحفوظة لهذه المادة لا تغطي هذا الأسبوع.",
           "unknown": "لا يمكننا بعد توضيح مصدر هذه المادة."
         },
-        "classVersion": "الإصدار {number}",
         "planRevision": "مراجعة الخطة {revision}",
         "seePlans": "الانتقال إلى الخطط الأسبوعية",
         "addPlan": "إضافة خطة أسبوعية",

@@ -7829,7 +7829,6 @@
           "outside_effective_window": "Der für dieses Fach gespeicherte Plan deckt diese Woche nicht ab.",
           "unknown": "Wir können die Quelle für dieses Fach noch nicht erklären."
         },
-        "classVersion": "Version {number}",
         "planRevision": "Planstand {revision}",
         "seePlans": "Zu den Wochenplänen",
         "addPlan": "Wochenplan hinzufügen",

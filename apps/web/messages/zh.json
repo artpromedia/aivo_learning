@@ -7829,7 +7829,6 @@
           "outside_effective_window": "为该科目保存的计划不覆盖本周。",
           "unknown": "我们暂时无法说明该科目的来源。"
         },
-        "classVersion": "第 {number} 版",
         "planRevision": "计划修订 {revision}",
         "seePlans": "前往每周计划",
         "addPlan": "添加每周计划",

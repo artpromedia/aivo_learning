@@ -7829,7 +7829,6 @@
           "outside_effective_window": "El plan guardado para esta materia no cubre esta semana.",
           "unknown": "Todavía no podemos explicar la fuente de esta materia."
         },
-        "classVersion": "Versión {number}",
         "planRevision": "Revisión del plan {revision}",
         "seePlans": "Ir a los planes semanales",
         "addPlan": "Añadir un plan semanal",
