@@ -116,6 +116,7 @@ export function CommandPalette({
                 id={optionId(i)}
                 role="option"
                 aria-selected={i === idx}
+                tabIndex={-1}
                 onMouseEnter={() => setIdx(i)}
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => go(it)}
