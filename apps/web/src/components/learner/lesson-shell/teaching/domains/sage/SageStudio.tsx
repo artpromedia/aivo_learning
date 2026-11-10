@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTeachingTelemetry } from "../../TeachingTelemetry";
 import { useTranslations } from "next-intl";
 import { Pause, Play, RotateCcw, Volume2 } from "lucide-react";
 import type { TeachingSegment, TutorShellIdentity } from "@aivo/lesson-shell/client";
@@ -31,6 +32,7 @@ function restore(key?: string | null): Partial<Cursor> | null {
 
 export function SageStudio({ segment, tutor, largeText, reducedMotion: reducedPref, awaitingNext, cursorKey, interestSlug, onSpeak, onDone }: Props) {
   const t = useTranslations("learner.lesson.teaching");
+  const telemetry = useTeachingTelemetry();
   const sage = useTranslations("learner.lesson.teaching.domains.sage");
   const osReduced = useMediaFlag("(prefers-reduced-motion: reduce)", false);
   const reducedMotion = reducedPref || osReduced;
@@ -66,6 +68,12 @@ export function SageStudio({ segment, tutor, largeText, reducedMotion: reducedPr
   const inPlayer = cursor.stage === "model" || cursor.stage === "reteach";
   const beats = cursor.stage === "reteach" ? (model.misconception?.reteach ?? []) : model.beats;
   const beat = inPlayer ? beats[cursor.beat] : undefined;
+  React.useEffect(() => {
+    if (beat) telemetry.beatViewed({ segmentId: segment.segmentId, beat: cursor.beat, beatId: beat.id, stage: cursor.stage });
+  }, [beat, cursor.beat, cursor.stage, segment.segmentId, telemetry]);
+  React.useEffect(() => {
+    if (cursor.stage === "reteach") telemetry.reteachViewed({ segmentId: segment.segmentId });
+  }, [cursor.stage, segment.segmentId, telemetry]);
   const last = cursor.beat >= beats.length - 1;
   React.useEffect(() => {
     if (!playing || !inPlayer || last || reducedMotion) { if (playing) setPlaying(false); return; }
@@ -110,7 +118,7 @@ export function SageStudio({ segment, tutor, largeText, reducedMotion: reducedPr
       <div className="flex flex-wrap gap-2">
         {last ? <button type="button" className={cn("min-h-[52px] rounded-lg px-7 font-heading text-base font-bold text-white", FOCUS_RING)} style={PRIMARY_CTA_STYLE} onClick={() => setStage(cursor.stage === "model" ? "guided" : "fresh")} data-testid="teaching-your-turn">{cursor.stage === "model" ? t("yourTurn") : t("tryNewOne")}</button> :
           <button type="button" className={cn("min-h-[52px] rounded-lg px-7 font-heading text-base font-bold text-white", FOCUS_RING)} style={PRIMARY_CTA_STYLE} onClick={() => setCursor((c) => ({ ...c, beat: c.beat + 1 }))} data-testid="teaching-next">{t("next")}</button>}
-        {cursor.stage === "model" && !last && <button type="button" className={button} style={buttonStyle} onClick={() => setStage("guided")} data-testid="teaching-skip">{t("skipToTurn")}</button>}
+        {cursor.stage === "model" && !last && <button type="button" className={button} style={buttonStyle} onClick={() => { telemetry.skipped({ segmentId: segment.segmentId, stage: "model" }); setStage("guided"); }} data-testid="teaching-skip">{t("skipToTurn")}</button>}
       </div>
     </section>
   );
@@ -132,7 +140,9 @@ export function SageStudio({ segment, tutor, largeText, reducedMotion: reducedPr
         <ul className="list-disc space-y-2 pl-5" data-testid="teaching-draft-checklist">{checklist.map((item, i) => <li key={i}>{item}</li>)}</ul>
       </div> : <div className="grid gap-2 sm:grid-cols-2">
         {task.choices.map((item, i) => <button key={`${item.label}-${i}`} type="button" className={cn(button, "min-h-20 flex-col")} style={buttonStyle} data-testid={`teaching-choice-${i}`} disabled={choice === task.correct} onClick={() => {
-          if (i === task.correct) setChoice(i);
+          const correct = i === task.correct;
+          telemetry.guidedAttempt({ segmentId: segment.segmentId, taskId: task.id, pickedCount: fails + 1, correct, hintIndex: correct ? fails : Math.min(fails + 1, task.hints.length) });
+          if (correct) setChoice(i);
           else setFails((n) => Math.min(n + 1, task.hints.length));
         }}>
           {item.state && <SageSceneView kind={model.kind} state={item.state} mini reducedMotion={reducedMotion} largeText={largeText} />}
@@ -155,8 +165,8 @@ export function SageStudio({ segment, tutor, largeText, reducedMotion: reducedPr
       {header}<p className={body}>{m.prompt}</p>
       <SageSceneView kind={model.kind} state={m.state} reducedMotion={reducedMotion} largeText={largeText} />
       <div className="flex flex-wrap gap-2">
-        <button type="button" className={button} style={buttonStyle} onClick={() => setClaim("yes")} data-testid="teaching-claim-yes">{t("yesItIs")}</button>
-        <button type="button" className={button} style={buttonStyle} onClick={() => setClaim("no")} data-testid="teaching-claim-no">{t("noItIsNot")}</button>
+        <button type="button" className={button} style={buttonStyle} onClick={() => { telemetry.misconceptionAnswered({ segmentId: segment.segmentId, claimId: m.id, correct: m.claimHolds }); setClaim("yes"); }} data-testid="teaching-claim-yes">{t("yesItIs")}</button>
+        <button type="button" className={button} style={buttonStyle} onClick={() => { telemetry.misconceptionAnswered({ segmentId: segment.segmentId, claimId: m.id, correct: !m.claimHolds }); setClaim("no"); }} data-testid="teaching-claim-no">{t("noItIsNot")}</button>
       </div>
       {claim && <p role="status" className={cn("rounded-lg px-4 py-3 font-bold", correct ? "bg-emerald-50 text-emerald-900" : "bg-amber-50 text-amber-900")} data-testid="teaching-misconception-feedback">{claim === "yes" ? m.feedbackYes : m.feedbackNo}</p>}
       <button type="button" className={cn("min-h-[52px] rounded-lg px-7 font-heading text-base font-bold text-white", FOCUS_RING)} style={PRIMARY_CTA_STYLE} disabled={!claim} onClick={() => setStage("reteach")} data-testid="teaching-reteach">{t("showWhy")}</button>
