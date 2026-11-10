@@ -216,7 +216,7 @@ describe("5a — review with unsaved edits", () => {
     expect(screen.getByTestId("review-check")).toHaveTextContent(`${T}.review.validate`); // clean: "check" only
   });
 
-  test("SC04: Publish sends the acknowledged revision, and a stale one opens the comparison instead of publishing", async () => {
+  test("SC02: Publish sends the acknowledged revision, and a stale one opens the comparison instead of publishing", async () => {
     await renderReview(detailAt(7, { validatedRevision: 7 }));
     expect(disabled("review-publish")).toBe(false);
     fireEvent.press(screen.getByTestId("review-publish"));
@@ -236,7 +236,7 @@ describe("5a — review with unsaved edits", () => {
     expect(screen.queryByText(`${T}.publish.title`)).toBeNull();
   });
 
-  test("SC11: catalogue and skill are separate facts; unknown values render neutral, never success", async () => {
+  test("SG10: catalogue and skill are separate facts; unknown values render neutral, never success", async () => {
     await renderReview({
       ...detailAt(7),
       units: [
@@ -299,7 +299,7 @@ describe("5b — changed elsewhere; leaving with edits", () => {
     await screen.findByTestId("revision-conflict");
   }
 
-  test("SC05: a save 409 shows the comparison, replaces nothing and turns all three actions off", async () => {
+  test("SC02: a save 409 shows the comparison, replaces nothing and turns all three actions off", async () => {
     await intoConflict();
     expect(screen.getByText("This draft changed on another device.")).toBeTruthy(); // the server's own words
     const rows = screen.getAllByTestId("revision-conflict-row");
@@ -319,7 +319,7 @@ describe("5b — changed elsewhere; leaving with edits", () => {
     expect(screen.getByText(`${M}.conflictLocked`)).toBeTruthy();
   });
 
-  test("SC05: Keep mine keeps the local text, stays dirty and saves against the newer revision", async () => {
+  test("SC02: Keep mine keeps the local text, stays dirty and saves against the newer revision", async () => {
     await intoConflict();
     fireEvent.press(screen.getByText(`${M}.conflictKeepMine {"revision":9}`));
     expect(screen.queryByTestId("revision-conflict")).toBeNull();
@@ -333,7 +333,7 @@ describe("5b — changed elsewhere; leaving with edits", () => {
     expect(mockRevisionApi.saveCurriculumVersionContent).toHaveBeenLastCalledWith("v1", expect.objectContaining({ expectedRevision: 9 }));
   });
 
-  test("SC05: Take rev n replaces the local text only after that explicit choice", async () => {
+  test("SC02: Take rev n replaces the local text only after that explicit choice", async () => {
     await intoConflict();
     fireEvent.press(screen.getByText(`${M}.conflictTakeTheirs {"revision":9}`));
     await waitFor(() => expect(screen.queryByTestId("revision-conflict")).toBeNull());
@@ -342,7 +342,7 @@ describe("5b — changed elsewhere; leaving with edits", () => {
     expect(disabled("review-publish")).toBe(true); // revision 9 has not been checked on this phone
   });
 
-  test("SC05: a 409 without stored content reads it into memory for the comparison and still applies nothing", async () => {
+  test("SC02: a 409 without stored content reads it into memory for the comparison and still applies nothing", async () => {
     mockRevisionApi.getCurriculumVersionDetail.mockResolvedValue(ok(detailAt(9, { goal: "Their goal", idSuffix: "-r9" })));
     await intoConflict({});
     expect(mockRevisionApi.getCurriculumVersionDetail).toHaveBeenCalledTimes(1);
@@ -466,7 +466,7 @@ describe("5c — where a goal came from; web handoff", () => {
     await screen.findByTestId("source-excerpt-quote");
   }
 
-  test("the excerpt is shown as inert text with the coverage the server stated", async () => {
+  test("SC24: the excerpt is shown as inert text with the coverage the server stated", async () => {
     await openSource();
     expect(mockRevisionApi.getCurriculumObjectiveSource).toHaveBeenCalledWith("v1", "o1");
     // Markup and links in the teacher's file are characters, not elements.
@@ -503,7 +503,7 @@ describe("5c — where a goal came from; web handoff", () => {
     expect(screen.queryByTestId("web-handoff-card")).toBeNull();
   });
 
-  test("SC04: the handoff saves first, then opens exactly this version through the handoff receipt", async () => {
+  test("SC03: the handoff saves first, then opens exactly this version through the handoff receipt", async () => {
     await openSource();
     fireEvent.press(screen.getByTestId("source-back"));
     editGoal();
