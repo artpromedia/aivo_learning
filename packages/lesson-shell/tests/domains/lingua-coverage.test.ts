@@ -37,3 +37,20 @@ it("maps all 23 listening skills with different transcripts, speakers and answer
   }
   console.info("Lingua listening coverage: 23/23 mapped");
 });
+
+it("maps all 47 interaction skills with distinct phases and valid alternative replies", () => {
+  const rows = LINGUA_TOPIC_MAP.filter(row => row.family === "lingua-09");
+  expect(rows).toHaveLength(47);
+  for (const row of rows) {
+    expect(row.binding, row.skillId).toBe("mapped");
+    const phases = [row.spec!.demo, row.spec!.guided, row.spec!.fresh];
+    expect(new Set(phases.map(e => e.lines.map(l => l.text).join(" "))).size, row.skillId).toBe(3);
+    expect(new Set(phases.map(e => e.lines.map(l => l.speaker).join(" "))).size, row.skillId).toBe(3);
+    expect(new Set(phases.map(e => e.options[1]!.message)).size, row.skillId).toBe(3);
+    for (const phase of phases) {
+      expect(phase.interaction?.simulation).toBe(true);
+      expect(phase.interaction?.alternative.message).not.toBe(phase.options[1]!.message);
+    }
+  }
+  console.info("Lingua interaction coverage: 47/47 mapped");
+});

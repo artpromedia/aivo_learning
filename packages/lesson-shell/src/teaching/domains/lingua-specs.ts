@@ -1,14 +1,16 @@
-import type { LinguaLine, LinguaOption, ListeningMisconception } from "./lingua-engine.js";
+import type { LinguaLine, LinguaOption, ListeningMisconception, RegisterMisconception, LinguaInteraction, LinguaAddress } from "./lingua-engine.js";
 import { LINGUA_LISTENING_SPECS } from "./lingua-listening-specs.js";
+import { LINGUA_INTERACTION_SPECS } from "./lingua-interaction-specs.js";
 
 export interface LinguaExample {
   prompt: string;
   lines: LinguaLine[];
   options: LinguaOption[];
   goal: { detail: string; value: string };
-  register: "tú" | "usted" | "not_applicable";
+  register: LinguaAddress | "not_applicable";
+  interaction?: LinguaInteraction;
   explanation: string;
-  misconceptions?: Readonly<Record<number, ListeningMisconception>>;
+  misconceptions?: Readonly<Record<number, ListeningMisconception | RegisterMisconception>>;
 }
 export interface LinguaSpec {
   kind: "lingua_listening_timeline" | "lingua_register_roleplay";
@@ -42,29 +44,6 @@ export const LINGUA_SPECS: Readonly<Record<string, LinguaSpec>> = {
       explanation: "The reading group meets in the library. The gym is mentioned only to say it is closed.",
     },
   },
-  "aivo.world-languages.1.ask-answer-names": {
-    kind: "lingua_register_roleplay", construct: "Trade names using a question card",
-    demo: {
-      prompt: "In this pretend exchange, Ana gives her name and asks yours. Use the role card: your name is Luis.",
-      lines: [{ speaker: "Ana", text: "Me llamo Ana. ¿Cómo te llamas?", purpose: "Give a name and ask the partner's name." }],
-      options: [{ message: "Me llamo Ana.", detail: "Role card name", value: "Ana", evidence: 0 }, { message: "Me llamo Luis.", detail: "Role card name", value: "Luis", evidence: 0 }],
-      goal: { detail: "Role card name", value: "Luis" }, register: "tú",
-      explanation: "Ana has already given her name. The role card says Luis, so the reply gives Luis's name rather than copying Ana's.",
-    },
-    guided: {
-      prompt: "Now the pretend partner is Leo. Your new role card says Sara. Choose a reply that gives your role's name.",
-      lines: [{ speaker: "Leo", text: "Hola, soy Leo. ¿Cómo te llamas?", purpose: "Introduce himself and ask for a name." }],
-      options: [{ message: "Me llamo Leo.", detail: "Role card name", value: "Leo", evidence: 0 }, { message: "Me llamo Sara.", detail: "Role card name", value: "Sara", evidence: 0 }],
-      goal: { detail: "Role card name", value: "Sara" }, register: "tú",
-      explanation: "Sara is the name on your role card. Leo is the partner's name. Saying the partner's name does not answer for your role.",
-    },
-    fresh: {
-      prompt: "A new pretend partner, Eva, asks your name. Your role card now says Omar. What can you say?",
-      lines: [{ speaker: "Eva", text: "Soy Eva. ¿Cómo te llamas?", purpose: "Ask the partner's name after giving her own." }],
-      options: [{ message: "Soy Eva.", detail: "Role card name", value: "Eva", evidence: 0 }, { message: "Soy Omar.", detail: "Role card name", value: "Omar", evidence: 0 }],
-      goal: { detail: "Role card name", value: "Omar" }, register: "tú",
-      explanation: "Soy Omar gives your role's name. Soy Eva would repeat the partner's name. You can also decline to share a real name; this scene uses fictional names only.",
-    },
-  },
   ...LINGUA_LISTENING_SPECS,
+  ...LINGUA_INTERACTION_SPECS,
 };

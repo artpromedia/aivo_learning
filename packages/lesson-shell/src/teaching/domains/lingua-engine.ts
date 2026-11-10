@@ -3,23 +3,48 @@ export type LinguaKind = typeof LINGUA_KINDS[number];
 export type LinguaFamily = `lingua-${"01" | "02" | "03" | "04" | "05" | "06" | "07" | "08" | "09" | "10"}`;
 export const LISTENING_MISCONCEPTIONS = ["detail_from_wrong_line", "guess_without_evidence", "confuses_speakers", "detail_as_main_idea", "reverses_sequence", "ignores_sentence_meaning"] as const;
 export type ListeningMisconception = typeof LISTENING_MISCONCEPTIONS[number];
-export const REGISTER_MISCONCEPTIONS = ["partner_detail_mismatch", "repair_without_clarification"] as const;
-export interface LinguaLine { speaker: string; text: string; purpose: string }
-export interface LinguaOption { message: string; detail: string; value: string; evidence: number | null }
+export const REGISTER_MISCONCEPTIONS = ["partner_detail_mismatch", "repair_without_clarification", "copies_partner_info", "wrong_register", "ignores_misunderstanding", "answers_different_question", "overgeneralizes_practice", "invalidates_boundary"] as const;
+export type RegisterMisconception = typeof REGISTER_MISCONCEPTIONS[number];
+export type LinguaAddress = "tú" | "usted" | "vosotros" | "ustedes";
+export type LinguaFunction = "greet" | "share" | "ask" | "repair" | "decline" | "access" | "negotiate" | "explain" | "close";
+export interface LinguaMove { address: LinguaAddress; function: LinguaFunction; key: string; value: string; repairOf: number | null; scope: "contextual" | "universal" }
+export interface LinguaReply { message: string; move: LinguaMove }
+export interface LinguaInteraction {
+  simulation: true;
+  context: string;
+  relationship: string;
+  addresses: LinguaAddress[];
+  functions: LinguaFunction[];
+  selfKnowledge: { key: string; value: string }[];
+  partnerKnowledge: { key: string; value: string }[];
+  gap: { key: string; mode: "supply" | "ask" | "respond" };
+  misunderstanding: { line: number; heard: string } | null;
+  alternative: LinguaReply;
+}
+export interface LinguaLine { speaker: string; text: string; purpose: string; misunderstanding?: boolean }
+export interface LinguaOption { message: string; detail: string; value: string; evidence: number | null; move?: LinguaMove }
 export interface LinguaState {
   lines: LinguaLine[];
   options: LinguaOption[];
   selected: number | null;
   goal: { detail: string; value: string };
-  register: "tú" | "usted" | "not_applicable";
-  display: { message: string; evidence: string; register: string };
+  register: LinguaAddress | "not_applicable";
+  interaction?: LinguaInteraction;
+  display: { message: string; evidence: string; register: string; interaction?: { simulation: string; context: string; relationship: string; knowledge: string[]; repair: string } };
 }
 export function linguaDisplay(state: Omit<LinguaState, "display">): LinguaState["display"] {
   const option = state.selected === null ? undefined : state.options[state.selected];
   return {
     message: option?.message ?? "No message selected yet.",
     evidence: option ? option.evidence === null ? "No transcript line supports this detail. Treat it as a guess, not an established fact." : state.lines[option.evidence]?.text ?? "" : "Read the full transcript before choosing.",
-    register: state.register === "not_applicable" ? "Read the transcript; audio is not required." : state.register === "tú" ? "This fictional partner uses familiar address." : "This fictional partner uses formal address.",
+    register: state.register === "not_applicable" ? "Read the transcript; audio is not required." : `Address in this scene: ${state.interaction?.addresses.join(" / ") ?? state.register}.`,
+    ...(state.interaction ? { interaction: {
+      simulation: "Simulation only — nothing is sent or purchased.",
+      context: state.interaction.context,
+      relationship: state.interaction.relationship,
+      knowledge: [...state.interaction.selfKnowledge.map(k => `Your fictional role knows — ${k.key}: ${k.value}`), ...state.interaction.partnerKnowledge.map(k => `Partner knows — ${k.key}: ${k.value}`), state.interaction.gap.mode === "ask" ? `Your role needs to ask about: ${state.interaction.gap.key}.` : state.interaction.gap.mode === "respond" ? `Respond using the shared source about: ${state.interaction.gap.key}.` : `Partner needs your role's information about: ${state.interaction.gap.key}.`],
+      repair: state.interaction.misunderstanding ? `Partner's line ${state.interaction.misunderstanding.line + 1} contains a misunderstanding: ${state.interaction.misunderstanding.heard}.` : "No misunderstanding is marked in this exchange.",
+    } } : {}),
   };
 }
 export function linguaSelect(state: LinguaState, selected: number | null): LinguaState {
@@ -28,7 +53,16 @@ export function linguaSelect(state: LinguaState, selected: number | null): Lingu
 }
 export function linguaChoiceSatisfies(state: LinguaState): boolean {
   const option = state.selected === null ? undefined : state.options[state.selected];
+  if (state.interaction) return !!option && linguaEvidenceSupported(state) && !!option.move && linguaMoveSatisfies(state.interaction, option.move);
   return !!option && linguaEvidenceSupported(state) && option.detail === state.goal.detail && option.value === state.goal.value;
+}
+export function linguaMoveSatisfies(scene: LinguaInteraction, move: LinguaMove): boolean {
+  if (!scene.simulation || !scene.addresses.includes(move.address) || !scene.functions.includes(move.function) || move.scope !== "contextual" || move.key !== scene.gap.key) return false;
+  if (scene.misunderstanding && (move.function !== "repair" || move.repairOf !== scene.misunderstanding.line)) return false;
+  if (!scene.misunderstanding && move.repairOf !== null) return false;
+  const self = scene.selfKnowledge.find(k => k.key === scene.gap.key);
+  const partner = scene.partnerKnowledge.find(k => k.key === scene.gap.key);
+  return scene.gap.mode === "ask" ? !self && !!partner && move.function === "ask" && move.value === "?" : !!self && (scene.gap.mode === "respond" || !partner) && move.value === self.value;
 }
 export function linguaEvidenceSupported(state: LinguaState): boolean {
   const option = state.selected === null ? undefined : state.options[state.selected];

@@ -3,14 +3,14 @@ import { linguaTeachingSegmentSchema, type LinguaModel, type LinguaSegment } fro
 import type { LinguaExample, LinguaSpec } from "./lingua-specs.js";
 
 function state(example: LinguaExample): LinguaState {
-  const base = { lines: example.lines, options: example.options, selected: null, goal: example.goal, register: example.register };
+  const base = { lines: example.lines, options: example.options, selected: null, goal: example.goal, register: example.register, ...(example.interaction ? { interaction: example.interaction } : {}) };
   return { ...base, display: linguaDisplay(base) };
 }
 function task(example: LinguaExample, kind: LinguaSpec["kind"], id: string): LinguaModel["guided"] {
   const initial = state(example);
   const choices = initial.options.map((_, selected) => {
     const next = linguaSelect(initial, selected);
-    return { label: next.display.message, state: next, ...(linguaChoiceSatisfies(next) ? {} : { misconception: kind === "lingua_listening_timeline" ? example.misconceptions?.[selected] ?? "detail_from_wrong_line" as const : "partner_detail_mismatch" as const }) };
+    return { label: next.display.message, state: next, ...(linguaChoiceSatisfies(next) ? {} : { misconception: example.misconceptions?.[selected] ?? (kind === "lingua_listening_timeline" ? "detail_from_wrong_line" as const : "partner_detail_mismatch" as const) }) };
   });
   return { id, prompt: example.prompt, state: initial, choices, correct: choices.findIndex(c => linguaChoiceSatisfies(c.state)), hints: [example.explanation], right: example.explanation };
 }
@@ -30,12 +30,12 @@ export function generateLinguaTeachingSegment(kind: LinguaSpec["kind"], spec: Li
       kind, family: kind === "lingua_listening_timeline" ? "lingua-03" : "lingua-09", construct: spec.construct,
       beats: [
         { id: "read", caption: spec.demo.prompt, state: demo },
-        { id: "connect", caption: `I choose: “${demo.options[selected]!.message}”`, why: spec.demo.explanation, state: linguaSelect(demo, selected) },
+        { id: "connect", caption: `I choose: “${demo.options[selected]!.message}”${demo.interaction ? ` Another context-appropriate reply: “${demo.interaction.alternative.message}”` : ""}`, why: spec.demo.explanation, state: linguaSelect(demo, selected) },
       ], guided,
       misconception: {
         id: wrong.misconception, prompt: `Does “${wrong.label}” give the detail this example needs?`, state: wrong.state, claimHolds: false,
         feedbackYes: spec.guided.explanation, feedbackNo: spec.guided.explanation,
-        reteach: [{ id: "compare", caption: spec.guided.prompt, why: spec.guided.explanation, state: guided.choices[guided.correct]!.state }],
+        reteach: [{ id: "compare", caption: `${spec.guided.prompt}${spec.guided.interaction ? ` Another context-appropriate reply: “${spec.guided.interaction.alternative.message}”` : ""}`, why: spec.guided.explanation, state: guided.choices[guided.correct]!.state }],
         fresh: task(spec.fresh, kind, "new-scene"),
       },
       bridges: [

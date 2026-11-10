@@ -2,9 +2,23 @@
 
 ## Delivery status
 
-Family 03 is fully mapped: all 23 listening rows have skill-specific worked, guided and fresh examples. Together with `aivo.world-languages.1.ask-answer-names`, there are 24 mapped rows. The other 46 interaction rows remain explicitly unresolved because skill-specific examples have not been authored. No generic family template is substituted. The remaining 158 rows are pending studios; this is not completion of all of batch 1.
+Families 03 and 09 are fully mapped: 23 listening rows and 47 interaction rows have skill-specific worked, guided and fresh examples (70 mapped total). The remaining 158 rows are pending studios; this is not completion of all ten families. Universe references that were unresolved remain explicitly unresolved; mapping a teaching script does not invent a universe reference.
 
-Two studios implement captioned model beats, guided response selection, a misconception check, reteaching, a different fresh task, static all-steps mode, replay, manual navigation, reduced-motion handling and cursor resume. They acknowledge participation only. No microphone, audio asset, pronunciation scoring, external messaging, score or mastery update exists. The interaction example is a name exchange; branching repair, information gaps, multiple valid register choices and boundary scenarios still need authoring and engine support.
+Two studios implement captioned model beats, guided response selection, a misconception check, reteaching, a different fresh task, static all-steps mode, replay, manual navigation, reduced-motion handling and cursor resume. They acknowledge participation only. No microphone, audio asset, pronunciation scoring, external messaging, score or mastery update exists. Interactions now model repairs, information gaps, context-specific address, boundaries, access requests and alternative valid replies. They are bounded authored simulations, not open-ended conversational assessment or live transactions.
+
+### Interaction content and semantics
+
+`lingua-interaction-specs.ts` owns all 47 interaction skills, including the upgraded name exchange. Each of its 141 phases has an authored role card, Spanish exchange, two shown choices, an alternative appropriate reply, and feedback tied to that exchange. Early grades use greetings, objects, fictional identities and short preferences. Later grades add invitations, transactions, map gaps, interview strategies, negotiation, source-based discussion, register shifts and consent-based cultural scenarios.
+
+The strict interaction state requires `simulation: true`, the relationship and context, agreed address forms, communicative functions, each role's knowledge and the turn's information need. The engine checks a supplied fact against the speaker's own knowledge and verifies that the partner lacks it; an information-seeking question must address a fact held by the partner and missing from the learner's role. A shared-source response is separately modeled and does not pretend the participant lacks facts they just stated. A marked misunderstanding identifies an actual partner turn; a successful repair must refer to that same turn, clarify the intended fact and use a repair function. Contextual scope is required, so overgeneralized claims cannot satisfy the engine.
+
+The model and reteach captions each demonstrate another engine-valid reply. Guided and fresh options still contain exactly one satisfying choice, not every possible good response. Tú, usted, vosotros and ustedes are tied to setting profiles and relationships, never ranked as inherently better or assigned to everyone in a country. Declining and asking for access are valid functions; scripts include no-touch greetings, quiet-space requests, written support and step-free access.
+
+Culture source cards and bulletins are explicitly authored fictional participant/classroom accounts, not quotations from ethnographic sources, real recordings or evidence about whole communities. They name the particular group and setting, show variation and distinguish a participant's stated reason from an outside guess. Classroom craft and song adaptations are safe text/card equivalents; they do not assert a national custom. There is no physical action or speech requirement.
+
+The interaction misconceptions are `partner_detail_mismatch`, `repair_without_clarification`, `copies_partner_info`, `wrong_register`, `ignores_misunderstanding`, `answers_different_question`, `overgeneralizes_practice` and `invalidates_boundary`. Every displayed distractor has a named tag and example-specific feedback. The older repair tag remains supported alongside the explicit misunderstanding tag.
+
+Web and native render only precomputed context, knowledge, register and repair descriptions plus “Simulation only — nothing is sent or purchased.” Strict schemas reject unknown sending/action fields, non-simulation flags, contact links, email/phone details and payment identifiers. There are no network or payment actions in either player. Semantic moves are authored and validated structurally; this is not automatic interpretation of arbitrary free-form Spanish.
 
 ### Listening content and evidence
 
@@ -36,7 +50,7 @@ All 228 catalogue skills are represented. Existing universe references are prese
 | lingua-06 | 27 | 0 |
 | lingua-07 | 23 | 0 |
 | lingua-08 | 21 | 0 |
-| lingua-09 | 47 | 1 |
+| lingua-09 | 47 | 47 |
 | lingua-10 | 36 | 0 |
 
 ### Assignment overrides

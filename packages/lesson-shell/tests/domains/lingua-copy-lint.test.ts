@@ -6,7 +6,7 @@ export function linguaCopy(): string[] {
   return LINGUA_TOPIC_MAP.filter(r => r.binding === "mapped").flatMap(row => {
     const m = generateLinguaTeachingSegment(row.spec!.kind, row.spec!, { segmentId: "copy" })!.model;
     const states = [...m.beats, ...m.misconception.reteach].map(b => b.state).concat(m.guided.state, m.misconception.fresh.state, m.misconception.state);
-    return [m.construct, ...m.beats.flatMap(b => [b.caption, b.why ?? ""]), ...m.misconception.reteach.flatMap(b => [b.caption, b.why ?? ""]), ...[m.guided, m.misconception.fresh].flatMap(g => [g.prompt, g.right, ...g.hints, ...g.choices.map(c => c.label)]), m.misconception.prompt, m.misconception.feedbackYes, m.misconception.feedbackNo, ...(m.bridges?.map(b => b.caption) ?? []), ...states.flatMap(s => [...s.lines.flatMap(l => [l.speaker, l.text, l.purpose]), ...Object.values(s.display)])];
+    return [m.construct, ...m.beats.flatMap(b => [b.caption, b.why ?? ""]), ...m.misconception.reteach.flatMap(b => [b.caption, b.why ?? ""]), ...[m.guided, m.misconception.fresh].flatMap(g => [g.prompt, g.right, ...g.hints, ...g.choices.map(c => c.label)]), m.misconception.prompt, m.misconception.feedbackYes, m.misconception.feedbackNo, ...(m.bridges?.map(b => b.caption) ?? []), ...states.flatMap(s => [...s.lines.flatMap(l => [l.speaker, l.text, l.purpose]), s.display.message, s.display.evidence, s.display.register, ...(s.display.interaction ? [s.display.interaction.simulation, s.display.interaction.context, s.display.interaction.relationship, ...s.display.interaction.knowledge, s.display.interaction.repair] : [])])];
   });
 }
 it("contains no internal identifiers or marked answers in learner copy", () => {
