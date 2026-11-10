@@ -30,10 +30,10 @@ ENV NODE_ENV=production
 # their build steps; buildkit gives this process no more than they do. Builder
 # stage only: the runner stage starts from a fresh base image and inherits
 # nothing set here.
-# NEXT_SKIP_BUILD_CHECKS: even at 4 GB the in-build lint + type-check pass OOMs
+# NEXT_SKIP_BUILD_CHECKS: even with the raised heap the in-build lint + type-check pass OOMs
 # the build worker; CI's turbo typecheck/lint gates already cover this commit
 # (see next.config.mjs), so the image build only compiles.
-ENV NODE_OPTIONS=--max-old-space-size=4096
+ENV NODE_OPTIONS=--max-old-space-size=8192
 ENV NEXT_SKIP_BUILD_CHECKS=1
 RUN pnpm --filter @aivo/web build
 

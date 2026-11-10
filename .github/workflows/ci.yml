@@ -560,11 +560,14 @@ jobs:
       # ~2 GB old-space ceiling and OOMs nondeterministically (observed: the
       # identical tree built green one push and died with "Reached heap
       # limit" the next, with only a workflow-timeout change between them).
-      # 4 GB per process × 2 slots fits the 16 GB runner with headroom.
+      # The web compile has since outgrown 4 GB as well (exit 134 on main once
+      # the teaching surfaces merged), so the ceiling is 8 GB, the same as the
+      # typecheck step. It is a ceiling, not a reservation: only the web build
+      # approaches it, and it runs after the packages it depends on.
       - name: Build (compiles all /api route handlers)
         run: pnpm turbo build --concurrency=2
         env:
-          NODE_OPTIONS: --max-old-space-size=4096
+          NODE_OPTIONS: --max-old-space-size=8192
           # verify-static separately blocks on lint and typecheck. Repeating
           # both in Next's build worker exhausts its heap and stalls this leg.
           NEXT_SKIP_BUILD_CHECKS: "1"

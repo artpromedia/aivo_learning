@@ -122,13 +122,13 @@ jobs:
         run: pnpm --filter @aivo/reports-svc exec vitest run tests/artifact-store.realinfra.test.ts
 
       # ── k6 load-smoke ────────────────────────────────────────────────────────
-      # Match the image build's 4 GB heap and skip duplicate in-build checks;
+      # Match the image build's 8 GB heap and skip duplicate in-build checks;
       # ci.yml independently gates this commit with turbo typecheck and lint.
       - name: Build the web app for k6
         env:
           NEXT_BUILD_TARGET: server
           NEXT_SKIP_BUILD_CHECKS: "1"
-          NODE_OPTIONS: --max-old-space-size=4096
+          NODE_OPTIONS: --max-old-space-size=8192
         run: pnpm --filter @aivo/web build
 
       - name: Boot the production web app for k6
