@@ -9,6 +9,7 @@ export * from "./lingua-model.js";
 export * from "./lingua-specs.js";
 export * from "./lingua-generator.js";
 export * from "./lingua-topic-map.js";
+export * from "./lingua-reading-engine.js";
 
 export const linguaTeachingDomain: TeachingDomainModule = {
   tutor: "lingua",

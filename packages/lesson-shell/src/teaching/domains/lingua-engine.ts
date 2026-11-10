@@ -1,3 +1,4 @@
+import { readingDisplay, readingLabel, readingSupported, type ReadingSource, type ReadingClaim } from "./lingua-reading-engine.js";
 export const LINGUA_KINDS = ["lingua_entry_map", "lingua_script_board", "lingua_listening_timeline", "lingua_lexical_map", "lingua_form_builder", "lingua_speech_rehearsal", "lingua_text_reader", "lingua_composer", "lingua_register_roleplay", "lingua_mediation_bridge"] as const;
 export type LinguaKind = typeof LINGUA_KINDS[number];
 export type LinguaFamily = `lingua-${"01" | "02" | "03" | "04" | "05" | "06" | "07" | "08" | "09" | "10"}`;
@@ -22,7 +23,7 @@ export interface LinguaInteraction {
   alternative: LinguaReply;
 }
 export interface LinguaLine { speaker: string; text: string; purpose: string; misunderstanding?: boolean }
-export interface LinguaOption { message: string; detail: string; value: string; evidence: number | null; move?: LinguaMove }
+export interface LinguaOption { message: string; detail: string; value: string; evidence: number | null; move?: LinguaMove; claim?: ReadingClaim }
 export interface LinguaState {
   lines: LinguaLine[];
   options: LinguaOption[];
@@ -30,14 +31,15 @@ export interface LinguaState {
   goal: { detail: string; value: string };
   register: LinguaAddress | "not_applicable";
   interaction?: LinguaInteraction;
-  display: { message: string; evidence: string; register: string; interaction?: { simulation: string; context: string; relationship: string; knowledge: string[]; repair: string } };
+  reading?: ReadingSource;
+  display: { message: string; evidence: string; register: string; reading?: ReturnType<typeof readingDisplay>; interaction?: { simulation: string; context: string; relationship: string; knowledge: string[]; repair: string } };
 }
 export function linguaDisplay(state: Omit<LinguaState, "display">): LinguaState["display"] {
   const option = state.selected === null ? undefined : state.options[state.selected];
   return {
-    message: option?.message ?? "No message selected yet.",
-    evidence: option ? option.evidence === null ? "No transcript line supports this detail. Treat it as a guess, not an established fact." : state.lines[option.evidence]?.text ?? "" : "Read the full transcript before choosing.",
-    register: state.register === "not_applicable" ? "Read the transcript; audio is not required." : `Address in this scene: ${state.interaction?.addresses.join(" / ") ?? state.register}.`,
+    message: option ? state.reading ? readingLabel(option) : option.message : "No message selected yet.",
+    evidence: state.reading ? option?.claim ? option.claim.spans.map(s => state.reading!.spans[s]?.text ?? "").join(" ") || "No source spans cited." : "Read the original text before choosing a claim." : option ? option.evidence === null ? "No transcript line supports this detail. Treat it as a guess, not an established fact." : state.lines[option.evidence]?.text ?? "" : "Read the full transcript before choosing.",
+    register: state.reading ? "Read the original text; glosses are optional support." : state.register === "not_applicable" ? "Read the transcript; audio is not required." : `Address in this scene: ${state.interaction?.addresses.join(" / ") ?? state.register}.`,
     ...(state.interaction ? { interaction: {
       simulation: "Simulation only — nothing is sent or purchased.",
       context: state.interaction.context,
@@ -45,6 +47,7 @@ export function linguaDisplay(state: Omit<LinguaState, "display">): LinguaState[
       knowledge: [...state.interaction.selfKnowledge.map(k => `Your fictional role knows — ${k.key}: ${k.value}`), ...state.interaction.partnerKnowledge.map(k => `Partner knows — ${k.key}: ${k.value}`), state.interaction.gap.mode === "ask" ? `Your role needs to ask about: ${state.interaction.gap.key}.` : state.interaction.gap.mode === "respond" ? `Respond using the shared source about: ${state.interaction.gap.key}.` : `Partner needs your role's information about: ${state.interaction.gap.key}.`],
       repair: state.interaction.misunderstanding ? `Partner's line ${state.interaction.misunderstanding.line + 1} contains a misunderstanding: ${state.interaction.misunderstanding.heard}.` : "No misunderstanding is marked in this exchange.",
     } } : {}),
+    ...(state.reading ? { reading: readingDisplay(state.reading, option) } : {}),
   };
 }
 export function linguaSelect(state: LinguaState, selected: number | null): LinguaState {
@@ -66,6 +69,7 @@ export function linguaMoveSatisfies(scene: LinguaInteraction, move: LinguaMove):
 }
 export function linguaEvidenceSupported(state: LinguaState): boolean {
   const option = state.selected === null ? undefined : state.options[state.selected];
+  if (state.reading) return !!option && readingSupported(state.reading, option);
   return !!option && option.evidence !== null && !!state.lines[option.evidence];
 }
 export function linguaClaimHolds(state: LinguaState): boolean { return linguaChoiceSatisfies(state); }

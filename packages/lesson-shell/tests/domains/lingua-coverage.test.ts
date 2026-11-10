@@ -19,7 +19,7 @@ it("accounts for every catalogue skill, including explicit content gaps", () => 
       expect(segment, row.skillId).not.toBeNull();
       expect(linguaTeachingSegmentSchema.safeParse(segment).success, row.skillId).toBe(true);
     } else if (row.binding === "pending_studio") {
-      expect(["lingua_entry_map", "lingua_script_board", "lingua_lexical_map", "lingua_form_builder", "lingua_speech_rehearsal", "lingua_text_reader", "lingua_composer", "lingua_mediation_bridge"]).toContain(row.kind);
+      expect(["lingua_entry_map", "lingua_script_board", "lingua_lexical_map", "lingua_form_builder", "lingua_speech_rehearsal", "lingua_composer", "lingua_mediation_bridge"]).toContain(row.kind);
     } else expect(row.unresolvedReason).toBeTruthy();
   }
 });

@@ -3,7 +3,7 @@ import { linguaTeachingSegmentSchema, type LinguaModel, type LinguaSegment } fro
 import type { LinguaExample, LinguaSpec } from "./lingua-specs.js";
 
 function state(example: LinguaExample): LinguaState {
-  const base = { lines: example.lines, options: example.options, selected: null, goal: example.goal, register: example.register, ...(example.interaction ? { interaction: example.interaction } : {}) };
+  const base = { lines: example.lines, options: example.options, selected: null, goal: example.goal, register: example.register, ...(example.interaction ? { interaction: example.interaction } : {}), ...(example.reading ? { reading: example.reading } : {}) };
   return { ...base, display: linguaDisplay(base) };
 }
 function task(example: LinguaExample, kind: LinguaSpec["kind"], id: string): LinguaModel["guided"] {
@@ -27,7 +27,7 @@ export function generateLinguaTeachingSegment(kind: LinguaSpec["kind"], spec: Li
   const result = {
     version: "teaching-segment/v1", segmentId: options.segmentId, domain: "world_languages",
     model: {
-      kind, family: kind === "lingua_listening_timeline" ? "lingua-03" : "lingua-09", construct: spec.construct,
+      kind, family: kind === "lingua_listening_timeline" ? "lingua-03" : kind === "lingua_text_reader" ? "lingua-07" : "lingua-09", construct: spec.construct,
       beats: [
         { id: "read", caption: spec.demo.prompt, state: demo },
         { id: "connect", caption: `I choose: “${demo.options[selected]!.message}”${demo.interaction ? ` Another context-appropriate reply: “${demo.interaction.alternative.message}”` : ""}`, why: spec.demo.explanation, state: linguaSelect(demo, selected) },
