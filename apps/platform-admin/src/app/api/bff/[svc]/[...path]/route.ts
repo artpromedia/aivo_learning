@@ -180,10 +180,10 @@ async function planModelServing(
       { status: 503 },
     );
   }
-  const headers: Record<string, string> = {
-    [HUMAN_DELEGATION_HEADER]: delegation,
-    "content-type": "application/json",
-  };
+  // Bodiless writes (cancel/retry) carry no content-type: Fastify rejects
+  // an empty application/json body with FST_ERR_CTP_EMPTY_JSON_BODY.
+  const headers: Record<string, string> = { [HUMAN_DELEGATION_HEADER]: delegation };
+  if (canonical) headers["content-type"] = "application/json";
   if (stepUp) headers["x-step-up-token"] = stepUp;
   return { body: canonical || undefined, headers };
 }

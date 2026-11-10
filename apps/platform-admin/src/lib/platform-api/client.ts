@@ -64,9 +64,9 @@ export async function bffMutate<T>(
   options?: { idempotencyKey?: string },
 ): Promise<Result<T>> {
   try {
-    const headers: Record<string, string> = {
-      "content-type": "application/json",
-    };
+    // No content-type on bodiless writes (cancel/retry/download-sign):
+    // Fastify rejects an empty application/json body with 400.
+    const headers: Record<string, string> = body === undefined ? {} : { "content-type": "application/json" };
     if (stepUpToken) headers["x-step-up-token"] = stepUpToken;
     // A retried uncertain write must carry the SAME key so the backend can
     // replay its receipt instead of executing twice.
