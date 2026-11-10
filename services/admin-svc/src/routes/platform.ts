@@ -20,6 +20,7 @@ import { verifyStepUpViaIdentity } from "../lib/step-up-internal.js";
 import { and, asc, count, desc, eq, gt, gte, ilike, lt, or, sql } from "drizzle-orm";
 import { requirePermission } from "../lib/permissions.js";
 import { computeTrialConversion } from "../lib/trial-conversion.js";
+import { readBillingFacts } from "../lib/billing-facts.js";
 import { testFaultEnabled } from "./test-helpers.js";
 import {
   USAGE_TRENDS_DEFAULT_DAYS,
@@ -2191,6 +2192,12 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
   );
 
   const SEATS_PAGE_LIMIT = 1000;
+  const SEATS_PAGE_MAX = 1000;
+  const SEAT_TAB_STATUS: Record<string, string> = {
+    "Over capacity": "over",
+    "Near capacity": "warn",
+    Healthy: "ok",
+  };
 
   // ── Seat enforcement console (§16) ──────────────────────────────────────────
   // Cross-tenant seat utilization for B2B (seat-licensed) tenants. `used` is the
@@ -2202,30 +2209,61 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
   app.get(
     "/api/admin-svc/seats",
     { preHandler: (req, reply) => requirePermission(req, reply, Permission.TenantRead) },
-    async () => {
+    async (req: any, reply) => {
+      const q = (req.query ?? {}) as Record<string, string | undefined>;
+      const rawSize = q.size ?? q.limit;
+      const limit = rawSize === undefined ? SEATS_PAGE_LIMIT : Number(rawSize);
+      if (!Number.isInteger(limit) || limit < 1 || limit > SEATS_PAGE_MAX) {
+        return reply.status(422).send({ error: "invalid_size", min: 1, max: SEATS_PAGE_MAX });
+      }
+      const status = q.tab ? SEAT_TAB_STATUS[q.tab] : undefined;
+      if (q.tab && !status) return reply.status(422).send({ error: "invalid_tab", allowed: Object.keys(SEAT_TAB_STATUS) });
+      const search = (q.q ?? "").trim();
+      if (search.length > 200) return reply.status(422).send({ error: "invalid_q" });
+      const cursor = decodeKeyset(q.cursor, (v) =>
+        typeof v.name === "string" && typeof v.id === "string" && /^[0-9a-f-]{36}$/i.test(v.id) ? { name: v.name, id: v.id } : null,
+      );
+      if (cursor === null) return reply.status(422).send({ error: "invalid_cursor" });
+
+      const filters = [sql`TRUE`];
+      if (status) filters.push(sql`status = ${status}`);
+      if (search) filters.push(sql`name ILIKE ${`%${search.replace(/[\\%_]/g, (c) => `\\${c}`)}%`}`);
+      const filterSql = sql.join(filters, sql` AND `);
+      const keyset = cursor ? sql`AND (name, id) > (${cursor.name}, ${cursor.id}::uuid)` : sql``;
+      // Same cap/status rules as the totals below; keyset (name, id) so every
+      // tenant is reachable one bounded page at a time.
+      const seatRowsCte = sql`
+        WITH s AS (
+          SELECT t.id, t.name, t.type, t.licensing_tier,
+                 COALESCE(t.seat_limit, sp.total) AS cap,
+                 sp.allocated AS pool_allocated,
+                 (SELECT count(*)::int FROM learners l WHERE l.tenant_id = t.id AND l.district_released_at IS NULL) AS used
+          FROM tenants t
+          LEFT JOIN seat_pools sp ON sp.tenant_id = t.id
+          WHERE t.type <> 'B2C_FAMILY'
+        ), r AS (
+          SELECT s.*,
+                 CASE WHEN cap IS NULL THEN 'unlimited'
+                      WHEN used > cap THEN 'over'
+                      WHEN used >= ceil(cap * ${sql.raw(String(SEAT_NEAR_CAP_RATIO))}) THEN 'warn'
+                      ELSE 'ok' END AS status
+          FROM s
+        )`;
       const rows = await db.execute(sql`
-        SELECT t.id, t.name, t.type, t.licensing_tier, t.seat_limit,
-               (SELECT count(*)::int FROM learners l WHERE l.tenant_id = t.id AND l.district_released_at IS NULL) AS used,
-               sp.total AS pool_total, sp.allocated AS pool_allocated, sp.used AS pool_used
-        FROM tenants t
-        LEFT JOIN seat_pools sp ON sp.tenant_id = t.id
-        WHERE t.type <> 'B2C_FAMILY'
-        ORDER BY t.name ASC, t.id ASC
-        LIMIT ${SEATS_PAGE_LIMIT}
+        ${seatRowsCte}
+        SELECT * FROM r WHERE ${filterSql} ${keyset}
+        ORDER BY name ASC, id ASC
+        LIMIT ${limit + 1}
       `);
-      const list = (Array.isArray(rows) ? rows : (rows as any).rows) as any[];
+      const matchedRows = await db.execute(sql`${seatRowsCte} SELECT count(*)::int AS n FROM r WHERE ${filterSql}`);
+      const fetched = (Array.isArray(rows) ? rows : (rows as any).rows) as any[];
+      const list = fetched.slice(0, limit);
+      const last = list[list.length - 1];
+      const nextCursor = fetched.length > limit && last ? encodeKeyset({ name: last.name, id: String(last.id) }) : null;
+      const matched = Number(((Array.isArray(matchedRows) ? matchedRows : (matchedRows as any).rows) as any[])[0]?.n ?? 0);
       const seats = list.map((r) => {
-        const cap = r.seat_limit ?? r.pool_total ?? null;
+        const cap = r.cap == null ? null : Number(r.cap);
         const used = Number(r.used ?? 0);
-        const utilizationPct = cap && cap > 0 ? Math.round((used / cap) * 100) : null;
-        const status =
-          cap == null
-            ? "unlimited"
-            : used > cap
-              ? "over"
-              : used >= Math.ceil(cap * 0.9)
-                ? "warn"
-                : "ok";
         return {
           tenantId: r.id,
           name: r.name,
@@ -2234,8 +2272,8 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
           seatLimit: cap,
           used,
           allocated: r.pool_allocated == null ? null : Number(r.pool_allocated),
-          utilizationPct,
-          status,
+          utilizationPct: cap && cap > 0 ? Math.round((used / cap) * 100) : null,
+          status: r.status,
         };
       });
       // Totals come from ONE whole-population aggregate, never from the
@@ -2275,11 +2313,18 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
         overCap: Number(agg.over_cap ?? 0),
         nearCap: Number(agg.near_cap ?? 0),
       };
+      const sourceAsOf = new Date().toISOString();
       return {
+        rows: seats,
         seats,
+        nextCursor,
+        total: matched,
+        limit,
         totals,
-        page: { limit: SEATS_PAGE_LIMIT, returned: seats.length, total: totals.tenants, truncated: seats.length < totals.tenants },
-        sourceAsOf: new Date().toISOString(),
+        // `truncated`: more rows exist past this page (follow nextCursor).
+        page: { limit, returned: seats.length, total: matched, truncated: nextCursor !== null },
+        asOf: sourceAsOf,
+        sourceAsOf,
       };
     },
   );
@@ -2361,6 +2406,8 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
         .from(subscriptions)
         .leftJoin(tenants, eq(subscriptions.tenantId, tenants.id))
         .orderBy(desc(subscriptions.updatedAt), desc(subscriptions.createdAt));
+      // MRR and licensed seats are billing-svc's; unknown (null) when it can't be read.
+      const facts = await readBillingFacts().catch(() => null);
 
       const seen = new Set<string>();
       const accounts: Array<Record<string, unknown>> = [];
@@ -2368,9 +2415,16 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
         const tenantId = String(row.tenantId);
         if (seen.has(tenantId)) continue;
         seen.add(tenantId);
+        const f = facts?.get(tenantId);
         accounts.push({
           id: row.id,
           tenantId,
+          mrr: f?.mrrCents == null ? null : f.mrrCents / 100,
+          mrrCents: f?.mrrCents ?? null,
+          currency: f?.currency ?? null,
+          interval: f ? f.interval : null,
+          mrrBasis: f?.basis ?? null,
+          seats: f?.seats ?? null,
           tenantName: row.tenantName,
           tenantType: row.tenantType,
           plan: row.plan,
@@ -2396,7 +2450,11 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
         });
       }
 
-      return { accounts };
+      return {
+        accounts,
+        missingSources: facts ? [] : ["billing-svc"],
+        sourceAsOf: new Date().toISOString(),
+      };
     },
   );
 

@@ -179,3 +179,60 @@ test("seat totals are whole-population and use matched finite-cap utilization (P
     await closeDb(db);
   }
 });
+
+test("seats list pages every tenant by keyset cursor; tab and q filter server-side", async (t) => {
+  if (SKIP) return t.skip("DATABASE_URL not set");
+  const { createDb, closeDb } = await import("@aivo/db");
+  const db = createDb(process.env.DATABASE_URL!);
+  const { app, admin } = await bootstrap(db);
+  try {
+    const get = async (qs: string) => {
+      const res = await app.inject({ method: "GET", url: `/api/admin-svc/seats${qs}`, headers: { authorization: admin } });
+      return res;
+    };
+    const over = await seedTenant(db, 1);
+    for (let i = 0; i < 2; i++) await addLearner(db, over);
+    await seedTenant(db, 50);
+    await seedTenant(db, null);
+
+    const seen = new Set<string>();
+    let cursor: string | null = null;
+    let pages = 0;
+    let total = -1;
+    do {
+      const res = await get(`?size=2${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`);
+      assert.equal(res.statusCode, 200, res.body);
+      const body = res.json();
+      assert.ok(body.rows.length <= 2);
+      assert.deepEqual(body.rows, body.seats);
+      for (const r of body.rows) {
+        assert.ok(!seen.has(r.tenantId), "keyset pages never repeat a tenant");
+        seen.add(r.tenantId);
+      }
+      assert.equal(body.page.truncated, body.nextCursor !== null);
+      total = body.totals.tenants;
+      cursor = body.nextCursor;
+      pages += 1;
+    } while (cursor && pages < 10_000);
+    assert.equal(seen.size, total, "following nextCursor reaches the whole population");
+
+    const overTab = (await get(`?tab=${encodeURIComponent("Over capacity")}&size=1000`)).json();
+    assert.ok(overTab.rows.every((r: any) => r.status === "over"));
+    assert.ok(overTab.rows.some((r: any) => r.tenantId === over));
+    assert.equal(overTab.total, overTab.totals.overCap);
+
+    const { tenants } = await import("@aivo/db");
+    const { eq } = await import("drizzle-orm");
+    const [row] = await db.select({ name: tenants.name }).from(tenants).where(eq(tenants.id, over));
+    const byName = (await get(`?q=${encodeURIComponent(row.name)}`)).json();
+    assert.deepEqual(byName.rows.map((r: any) => r.tenantId), [over]);
+
+    assert.equal((await get("?size=0")).statusCode, 422);
+    assert.equal((await get("?size=1001")).statusCode, 422);
+    assert.equal((await get("?tab=Bogus")).statusCode, 422);
+    assert.equal((await get("?cursor=not-a-cursor")).statusCode, 422);
+  } finally {
+    await app.close();
+    await closeDb(db);
+  }
+});
