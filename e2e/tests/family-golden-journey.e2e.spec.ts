@@ -252,7 +252,22 @@ test.describe("family adaptive-learning golden journey — real services", () =>
 
   test.beforeAll(async () => {
     test.setTimeout(420_000);
-    stack = await startBaselineStack({ goldenJourney: true, extraEnv: { E2E_BANK: "v2" } });
+    stack = await startBaselineStack({
+      goldenJourney: true,
+      aiStub: true,
+      extraEnv: {
+        E2E_BANK: "v2",
+        // Generation on, with authored lessons still preferred when one is
+        // bound (same setup as the learning-loop lane). Sage's authored
+        // lessons stop at grade 3, and the baseline's item draw is seeded per
+        // session, so about half the runs plan a grade 4-6 skill with no
+        // authored lesson; with generation off that is a typed
+        // no_lesson_for_grade refusal and G1 failed intermittently. The
+        // launcher's local ai-svc double serves those cells. No hosted model
+        // is reachable from this stack.
+        AIVO_LESSON_SCRIPT_MODE: "llm_preferred",
+      },
+    });
   });
 
   test.afterAll(async () => {
