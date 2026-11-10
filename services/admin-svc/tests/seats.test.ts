@@ -143,3 +143,39 @@ test("seat-limit PATCH needs step-up, then adjusts the cap + audits", async (t) 
     await closeDb(db);
   }
 });
+
+test("seat totals are whole-population and use matched finite-cap utilization (PD-A09)", async (t) => {
+  if (SKIP) return t.skip("DATABASE_URL not set");
+  const { createDb, closeDb } = await import("@aivo/db");
+  const db = createDb(process.env.DATABASE_URL!);
+  const { app, admin } = await bootstrap(db);
+  try {
+    const read = async () => {
+      const res = await app.inject({ method: "GET", url: "/api/admin-svc/seats", headers: { authorization: admin } });
+      assert.equal(res.statusCode, 200, res.body);
+      return res.json();
+    };
+    const before = await read();
+    const capped = await seedTenant(db, 100);
+    const uncapped = await seedTenant(db, null);
+    for (let i = 0; i < 2; i++) await addLearner(db, capped);
+    for (let i = 0; i < 3; i++) await addLearner(db, uncapped);
+    const after = await read();
+
+    assert.equal(after.totals.tenants - before.totals.tenants, 2);
+    assert.equal(after.totals.capped.capacity - before.totals.capped.capacity, 100);
+    assert.equal(after.totals.capped.used - before.totals.capped.used, 2);
+    assert.equal(after.totals.uncapped.used - before.totals.uncapped.used, 3);
+    assert.equal(after.totals.usedAll - before.totals.usedAll, 5);
+    // Uncapped usage never enters the utilization numerator.
+    const expected = after.totals.capped.capacity > 0
+      ? Math.round((after.totals.capped.used / after.totals.capped.capacity) * 100)
+      : null;
+    assert.equal(after.totals.utilizationPct, expected);
+    assert.equal(after.page.total, after.totals.tenants);
+    assert.equal(after.page.truncated, after.seats.length < after.totals.tenants);
+  } finally {
+    await app.close();
+    await closeDb(db);
+  }
+});

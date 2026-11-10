@@ -16,6 +16,7 @@ import {
   buildUsageTrendSeries,
   clampTrendDays,
   trendWindowStart,
+  usageTrendWindow,
   utcDayKey,
 } from "../src/lib/usage-trends.js";
 import { registerPlatformRoutes } from "../src/routes/platform.js";
@@ -202,4 +203,14 @@ test("usage-trends buckets new users/learners by UTC day", { skip: SKIP_DB }, as
   } finally {
     await app.close();
   }
+});
+
+test("usageTrendWindow: discloses the exact applied UTC day window (PD-03)", () => {
+  const now = new Date("2026-08-06T15:30:00.000Z");
+  assert.deepEqual(usageTrendWindow(7, now), {
+    timezone: "UTC",
+    bucket: "day",
+    windowStart: "2026-07-31T00:00:00.000Z",
+    windowEnd: "2026-08-06T15:30:00.000Z",
+  });
 });

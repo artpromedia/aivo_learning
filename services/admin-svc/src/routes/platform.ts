@@ -11,6 +11,7 @@
  * admin-svc (`platform_config`). Each config write inserts a new
  * append-only history row; `GET /config/history` returns the trail.
  */
+import { SEAT_NEAR_CAP_RATIO, seatUtilizationPct } from "@aivo/admin-contracts";
 import { FastifyInstance, FastifyReply } from "fastify";
 import { adminAuditLog, aiUsageLog, appendAudit, enterpriseSisConnections, iepGoals, integrationConnections, integrationSyncLogs, learners, learnerBrainProfiles, learnerSkillMastery, learnerStreaks, lessonRuns, platformConfig, platformOperatorNotificationPrefs, platformOperatorNotificationReads, seatPools, securityIncidents, subscriptions, tenants, tutorSessions, users } from "@aivo/db";
 import { createLogger } from "@aivo/observability";
@@ -25,6 +26,7 @@ import {
   buildUsageTrendSeries,
   clampTrendDays,
   trendWindowStart,
+  usageTrendWindow,
 } from "../lib/usage-trends.js";
 import { logAuditEvent, encodeCursor, decodeCursor } from "./audit.js";
 import {
@@ -694,9 +696,14 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
         .where(gte(learners.createdAt, since))
         .groupBy(learnerDay);
 
+      // Counts are read from the owning tables, so a day with no created rows
+      // is a measured zero, not missing data. The exact applied window,
+      // bucket and timezone travel with the series (PD-03).
       return {
         days,
         generatedAt: now.toISOString(),
+        sourceAsOf: now.toISOString(),
+        ...usageTrendWindow(days, now),
         points: buildUsageTrendSeries({ days, now, users: userRows, learners: learnerRows }),
       };
     },
@@ -2183,6 +2190,8 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
     },
   );
 
+  const SEATS_PAGE_LIMIT = 1000;
+
   // ── Seat enforcement console (§16) ──────────────────────────────────────────
   // Cross-tenant seat utilization for B2B (seat-licensed) tenants. `used` is the
   // LIVE learner count — the same metric learner-create enforcement uses
@@ -2201,8 +2210,8 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
         FROM tenants t
         LEFT JOIN seat_pools sp ON sp.tenant_id = t.id
         WHERE t.type <> 'B2C_FAMILY'
-        ORDER BY t.name ASC
-        LIMIT 1000
+        ORDER BY t.name ASC, t.id ASC
+        LIMIT ${SEATS_PAGE_LIMIT}
       `);
       const list = (Array.isArray(rows) ? rows : (rows as any).rows) as any[];
       const seats = list.map((r) => {
@@ -2229,14 +2238,49 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
           status,
         };
       });
+      // Totals come from ONE whole-population aggregate, never from the
+      // (bounded) row page: utilization is matched finite-cap usage over the
+      // same finite caps, with uncapped and zero-cap tenants disclosed apart.
+      const aggRows = await db.execute(sql`
+        WITH s AS (
+          SELECT COALESCE(t.seat_limit, sp.total) AS cap,
+                 (SELECT count(*)::int FROM learners l WHERE l.tenant_id = t.id AND l.district_released_at IS NULL) AS used
+          FROM tenants t
+          LEFT JOIN seat_pools sp ON sp.tenant_id = t.id
+          WHERE t.type <> 'B2C_FAMILY'
+        )
+        SELECT count(*)::int AS tenants,
+               COALESCE(sum(used), 0)::bigint AS used_all,
+               count(*) FILTER (WHERE cap > 0)::int AS capped_tenants,
+               COALESCE(sum(used) FILTER (WHERE cap > 0), 0)::bigint AS capped_used,
+               COALESCE(sum(cap) FILTER (WHERE cap > 0), 0)::bigint AS capped_capacity,
+               count(*) FILTER (WHERE cap IS NULL)::int AS uncapped_tenants,
+               COALESCE(sum(used) FILTER (WHERE cap IS NULL), 0)::bigint AS uncapped_used,
+               count(*) FILTER (WHERE cap IS NOT NULL AND cap <= 0)::int AS zero_cap_tenants,
+               COALESCE(sum(used) FILTER (WHERE cap IS NOT NULL AND cap <= 0), 0)::bigint AS zero_cap_used,
+               count(*) FILTER (WHERE cap IS NOT NULL AND used > cap)::int AS over_cap,
+               count(*) FILTER (WHERE cap > 0 AND used <= cap AND used >= ceil(cap * ${sql.raw(String(SEAT_NEAR_CAP_RATIO))}))::int AS near_cap
+        FROM s
+      `);
+      const agg = ((Array.isArray(aggRows) ? aggRows : (aggRows as any).rows) as any[])[0] ?? {};
+      const cappedUsed = Number(agg.capped_used ?? 0);
+      const cappedCapacity = Number(agg.capped_capacity ?? 0);
       const totals = {
-        tenants: seats.length,
-        capacity: seats.reduce((n, s) => n + (s.seatLimit ?? 0), 0),
-        used: seats.reduce((n, s) => n + s.used, 0),
-        nearCap: seats.filter((s) => s.status === "warn").length,
-        overCap: seats.filter((s) => s.status === "over").length,
+        tenants: Number(agg.tenants ?? 0),
+        usedAll: Number(agg.used_all ?? 0),
+        capped: { tenants: Number(agg.capped_tenants ?? 0), used: cappedUsed, capacity: cappedCapacity },
+        uncapped: { tenants: Number(agg.uncapped_tenants ?? 0), used: Number(agg.uncapped_used ?? 0) },
+        zeroCap: { tenants: Number(agg.zero_cap_tenants ?? 0), used: Number(agg.zero_cap_used ?? 0) },
+        utilizationPct: seatUtilizationPct(cappedUsed, cappedCapacity),
+        overCap: Number(agg.over_cap ?? 0),
+        nearCap: Number(agg.near_cap ?? 0),
       };
-      return { seats, totals };
+      return {
+        seats,
+        totals,
+        page: { limit: SEATS_PAGE_LIMIT, returned: seats.length, total: totals.tenants, truncated: seats.length < totals.tenants },
+        sourceAsOf: new Date().toISOString(),
+      };
     },
   );
 
