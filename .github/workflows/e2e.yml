@@ -806,8 +806,8 @@ jobs:
       - name: Build production web
         run: pnpm --filter @aivo/web build
         env:
-          # Same heap as every other web build in CI (ci.yml, e2e-realinfra.yml):
-          # next build of apps/web exceeds Node's default ~2 GB old space.
+          # Match the image/k6 builds; ci.yml owns the separate lint/typecheck gates.
+          NEXT_SKIP_BUILD_CHECKS: "1"
           NODE_OPTIONS: --max-old-space-size=4096
 
       # The e2e package pins @playwright/test; install it FIRST so the browser
