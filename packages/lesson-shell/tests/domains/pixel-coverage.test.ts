@@ -1,3 +1,5 @@
+import { EVAL_SCENARIOS } from "../../src/teaching/domains/pixel-eval-scenarios.js";
+import { evalModelSchema } from "../../src/teaching/domains/pixel-eval-model.js";
 import { accessControlModelSchema } from "../../src/teaching/domains/pixel-access-model.js";
 import { ACCESS_SCENARIOS } from "../../src/teaching/domains/pixel-access-scenarios.js";
 import { networkPathModelSchema } from "../../src/teaching/domains/pixel-network-model.js";
@@ -89,6 +91,9 @@ describe("pixel catalogue crosswalk", () => {
         } else if (row.kind === "data_structure") {
           expect(STRUCTURE_SCENARIOS.some(s => s.id === row.spec.scenario)).toBe(true);
           expect(dataStructureModelSchema.safeParse(segment?.model).success, row.skillId).toBe(true);
+        } else if (row.kind === "model_eval") {
+          expect(EVAL_SCENARIOS.some(s => s.id === row.spec.scenario)).toBe(true);
+          expect(evalModelSchema.safeParse(segment?.model).success, row.skillId).toBe(true);
         } else if (row.kind === "access_control") {
           expect(ACCESS_SCENARIOS.some(s => s.id === row.spec.scenario)).toBe(true);
           expect(accessControlModelSchema.safeParse(segment?.model).success, row.skillId).toBe(true);
@@ -114,7 +119,7 @@ describe("pixel catalogue crosswalk", () => {
         }
       }
     }
-    expect(rows.filter(row => !PENDING_KINDS.includes(row.kind))).toHaveLength(92);
+    expect(rows.filter(row => !PENDING_KINDS.includes(row.kind))).toHaveLength(98);
   });
   it("resolves case-insensitive canonical and universe ids, preferring canonical matches", () => {
     for (const row of PIXEL_TOPIC_MAP) expect(resolvePixelTopic([row.skillId.toUpperCase()])?.skillId).toBe(row.skillId);

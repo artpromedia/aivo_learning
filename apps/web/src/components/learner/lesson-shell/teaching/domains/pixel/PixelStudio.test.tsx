@@ -72,7 +72,7 @@ describe("pixel command grid studio", () => {
     expect(payloads("teaching_guided_attempt")[2]).toEqual({ segmentId: "web-sequence", taskId: model.misconception.fresh.id, pickedCount: 1, correct: true, hintIndex: 0 });
   });
   it.each(GRID_FOCUSES)("%s renders and completes an unscored guided, claim, reteach and fresh cycle", focus => {
-    expect(pixelTeachingDomain.kinds).toEqual(["command_grid", "block_events", "text_trace", "debug_test", "data_structure", "algorithm_trace", "module_contract", "ui_event_flow", "data_query", "network_path", "access_control"]);
+    expect(pixelTeachingDomain.kinds).toEqual(["command_grid", "block_events", "text_trace", "debug_test", "data_structure", "algorithm_trace", "module_contract", "ui_event_flow", "data_query", "network_path", "access_control", "model_eval"]);
     const { model, props } = render(focus);
     expect(q("pixel-state")).not.toBeNull();
     expect(q("pixel-robot")).not.toBeNull();

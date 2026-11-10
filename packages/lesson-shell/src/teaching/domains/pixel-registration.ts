@@ -1,3 +1,4 @@
+import { evalModelSchema } from "./pixel-eval-model.js";
 import type { TeachingDomainModule } from "./types.js";
 import { commandGridModelSchema } from "./pixel-grid-model.js";
 import { blockEventsModelSchema } from "./pixel-event-model.js";
@@ -19,6 +20,6 @@ export function registerPixelAttach(handler: NonNullable<TeachingDomainModule["a
 }
 export const pixelTeachingDomain: TeachingDomainModule = {
   tutor: "pixel",
-  modelSchemas: [commandGridModelSchema, blockEventsModelSchema, textTraceModelSchema, debugTestModelSchema, dataStructureModelSchema, algorithmTraceModelSchema, moduleContractModelSchema, uiEventFlowModelSchema, dataQueryModelSchema, networkPathModelSchema, accessControlModelSchema],
+  modelSchemas: [commandGridModelSchema, blockEventsModelSchema, textTraceModelSchema, debugTestModelSchema, dataStructureModelSchema, algorithmTraceModelSchema, moduleContractModelSchema, uiEventFlowModelSchema, dataQueryModelSchema, networkPathModelSchema, accessControlModelSchema, evalModelSchema],
   attach: (lesson, context) => attach?.(lesson, context) ?? lesson,
 };

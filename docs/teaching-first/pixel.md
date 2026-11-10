@@ -1,8 +1,8 @@
 # PIXEL coding teaching — implemented studios and open scope
 
 **C01–C10 implemented; C11 has sixteen implemented and five unresolved rows.**
-Three kinds remain pending. The 92 implemented rows
-generate schema-checked teaching on both clients: **92 / 119 mapped rows
+C12 adds all six bounded model experiments; two kinds remain pending. The 98 implemented rows
+generate schema-checked teaching on both clients: **98 / 119 mapped rows
 implemented**. Pending topics do not receive a generic demo, and existing
 authored teaching segments are retained.
 
@@ -23,9 +23,9 @@ need additional models beyond these teaching engines.
 
 Each implemented row identifies a real focus and scenario in `pixel-grid-scenarios.ts`,
 `pixel-event-scenarios.ts`, `pixel-trace-scenarios.ts`, `pixel-debug-scenarios.ts`,
-`pixel-structure-scenarios.ts`, `pixel-algorithm-scenarios.ts`, `pixel-module-scenarios.ts`, `pixel-ui-scenarios.ts`, `pixel-query-scenarios.ts`, `pixel-network-scenarios.ts` or `pixel-access-scenarios.ts`.
+`pixel-structure-scenarios.ts`, `pixel-algorithm-scenarios.ts`, `pixel-module-scenarios.ts`, `pixel-ui-scenarios.ts`, `pixel-query-scenarios.ts`, `pixel-network-scenarios.ts`, `pixel-access-scenarios.ts` or `pixel-eval-scenarios.ts`.
 The other families still use prospective planning specs: their `worked-example`
-scenario does not identify implemented scenario data. The eleven implemented kinds are
+scenario does not identify implemented scenario data. The twelve implemented kinds are
 removed from `PENDING_KINDS`; other kinds generate `null`.
 
 | Family | Kind | Mapped rows | Studio implemented (web/native) | Tested teaching cycle |
@@ -41,7 +41,7 @@ removed from `PENDING_KINDS`; other kinds generate `null`.
 | C09 | data_query | 7 | yes / yes | package invariants and web/native guided-flow telemetry tests |
 | C10 | network_path | 10 | yes / yes | bounded package invariants and web/native guided-flow telemetry tests |
 | C11 | access_control | 16 (5 unresolved) | yes / yes for mapped rows | package invariants and every-focus web/native telemetry cycles |
-| C12 | model_eval | 6 | no / no | no |
+| C12 | model_eval | 6 | yes / yes | split/version/metric invariants and every-focus web/native telemetry cycles |
 | C13 | change_review | 18 | no / no | no |
 | C14 | device_bench | 3 | no / no | no |
 
@@ -468,12 +468,80 @@ catalogs. Manual device/browser and assistive-technology checks remain open,
 along with real authentication, production policy integration, cryptographic
 security, legal review and the five human-judged rows above.
 
+## C12 bounded model experiments and independent checks
+
+All six C12 rows use concrete `lab-workbench` scenarios, with four different
+fixture datasets available for demonstration, guided and fresh tasks.
+
+| Row | Focus |
+| --- | --- |
+| `csta.1a-da-07` | `chart-guess` — observed mean and numeric prediction error |
+| `csta.1b-da-07` | `next-trial` — fitted line and a next-trial prediction |
+| `csta.2-da-09` | `validation-adjust` — compare candidates, adjust using validation, then test |
+| `csta.3a-da-12` | `observed-line` — coefficients from an observed relationship, not a causal conclusion |
+| `csta.3b-ap-08` | `learned-decision` — declared learned stage versus sensor and fixed action |
+| `csta.3b-da-07` | `heldout-evidence` — challenge a model using complete class counts |
+
+No additional rows are marked unresolved: each has a computable bounded scope,
+not a verdict about real AI reliability or human intentions. Existing fourteen
+human-judged rows remain unresolved. There are now **98 / 119** implemented
+mapped topics; the catalogue still contains 133 total rows.
+
+`pixel-model-eval.ts` fits observed means, ordinary least-squares lines,
+error-minimizing binary thresholds, one-nearest-neighbour and majority-class
+models. Constant predictors are explicit counterfactual baselines. Threshold
+ties prefer the earliest ordered boundary and direction; nearest-neighbour
+ties use stable row identities. Zero-variance line fits fall back to the mean.
+Metrics/predictions are displayed to three decimal places; validation ties
+at that precision keep candidate order.
+
+Training, validation and test identities must be disjoint. Only training rows
+fit parameters; validation comparisons select candidates; test observations
+never choose a candidate. All three metric partitions are recorded, including
+accuracy and TP/TN/FP/FN for classification or mean absolute error for numeric
+prediction. Data/model versions, fitted rules and prediction/observation
+comparisons travel in state. The imbalanced case exposes rare-class misses
+despite high aggregate accuracy; the nearest-neighbour case exposes perfect
+training matches with held-out failures.
+
+The test-reuse counterfactual actually adds test rows to training, recomputes
+the model and records how many test identities leaked. Its improved matches
+cannot support the independent-evidence claim. Other counterfactuals report
+training instead of test, omit the minority class, skip validation, fit a
+different predictor or misidentify a fixed stage as learned. Original fixture
+partitions never overlap even in a contaminated experiment.
+
+The sole supported verification claim is that predictions match stipulated
+held-out fixture labels. It is recomputed and qualified **on those rows only**;
+training/filtered reports and contaminated checks cannot establish it.
+Arbitrary generated statements, anthropomorphic claims, causal conclusions and
+outside-world facts have no verification contract and are not graded as true.
+Models calculate; they do not understand, think or want outcomes. Dataset
+identity checks are not a claim to detect semantic or real-world provenance
+leaks: the engine has only declared synthetic row identities.
+
+Bounds: 8 rows per partition, 3 candidate models, 6 pipeline stages, one
+numeric feature, binary class labels, bounded finite numeric fixtures and
+4096 default work units. No learner/private data, uploads, stochastic training,
+external model services, network requests or dynamic code execution.
+General bias, generative-model verification, responsible-application decisions,
+uncertainty calibration and production certification remain human-reviewed
+scope beyond these representative experiments.
+
+Schema refinement recomputes fitted facts, metrics, predictions, selections,
+claims and traces. Initial task states hide every derived result. Fresh tasks
+change observations and answers; exclusions fail closed. Web/native boards
+separate the three splits and display versions and revealed evidence. Tests
+cover all six complete unscored telemetry cycles, empty states and missing
+providers. Eleven chrome keys have real translations in all 20 catalogs.
+Manual browser/device and assistive-technology checks remain open.
+
 ## Open frontend work outside the implemented kinds
 
 Owner: **PIXEL frontend implementation**; these are unfinished work, not external
 blockers.
 
-1. Author concrete schemas and row-specific generators for C12–C14.
+1. Author concrete schemas and row-specific generators for C13–C14.
 2. Prefer real structured lesson content when an explicit supported contract exists;
    `structuredPixelSpec` currently returns `null`.
 3. Register remaining schemas and remove a pending kind only when both clients
