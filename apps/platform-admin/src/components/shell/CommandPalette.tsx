@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Search } from "lucide-react";
@@ -40,6 +40,7 @@ export function CommandPalette({
   const router = useRouter();
   const [q, setQ] = useState("");
   const [idx, setIdx] = useState(0);
+  const listId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const panelRef = useFocusTrap<HTMLDivElement>({ active: true, onClose, initialFocus: inputRef });
 
@@ -55,15 +56,27 @@ export function CommandPalette({
   }, [q, groups, actions, gotoWord, actionWord]);
 
   useEffect(() => setIdx(0), [q]);
+
+  // One keyboard model on the combobox input (PD-06): the active option is
+  // exposed via aria-activedescendant so screen readers announce it, and
+  // Home/End jump the selection; Tab stays with the shared focus trap.
+  function go(it: PaletteItem | undefined) {
+    if (!it) return;
+    onClose();
+    router.push(it.href);
+  }
+  function onInputKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
+    const n = items.length;
+    if (e.key === "ArrowDown") { e.preventDefault(); if (n) setIdx((i) => (i + 1) % n); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); if (n) setIdx((i) => (i - 1 + n) % n); }
+    else if (e.key === "Home" && n) { e.preventDefault(); setIdx(0); }
+    else if (e.key === "End" && n) { e.preventDefault(); setIdx(n - 1); }
+    else if (e.key === "Enter") { e.preventDefault(); go(items[idx]); }
+  }
+  const optionId = (i: number) => `${listId}-opt-${i}`;
   useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if (e.key === "ArrowDown") { e.preventDefault(); setIdx((i) => (i + 1) % Math.max(1, items.length)); }
-      else if (e.key === "ArrowUp") { e.preventDefault(); setIdx((i) => (i - 1 + items.length) % Math.max(1, items.length)); }
-      else if (e.key === "Enter") { const it = items[idx]; if (it) { onClose(); router.push(it.href); } }
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [items, idx, onClose, router]);
+    document.getElementById(optionId(idx))?.scrollIntoView?.({ block: "nearest" });
+  });
 
   return (
     <div
@@ -77,6 +90,12 @@ export function CommandPalette({
             ref={inputRef}
             value={q}
             onChange={(e) => setQ(e.target.value)}
+            onKeyDown={onInputKeyDown}
+            role="combobox"
+            aria-expanded={items.length > 0}
+            aria-controls={listId}
+            aria-autocomplete="list"
+            aria-activedescendant={items.length ? optionId(idx) : undefined}
             placeholder={t("searchPlaceholder")}
             aria-label={t("searchLabel")}
             className="flex-1 bg-transparent text-base text-ink outline-none"
@@ -87,16 +106,21 @@ export function CommandPalette({
         <div role="status" aria-live="polite" className="sr-only">
           {t("results", { count: items.length })}
         </div>
-        <div className="max-h-[360px] overflow-y-auto p-2">
+        <div id={listId} role="listbox" aria-label={t("searchLabel")} className="max-h-[360px] overflow-y-auto p-2">
           {items.length === 0 ? (
             <div className="p-7 text-center text-sm text-slate-500">{t("noMatches")}</div>
           ) : (
             items.map((it, i) => (
-              <button
+              <div
                 key={`${it.kind}:${it.href}`}
+                id={optionId(i)}
+                role="option"
+                aria-selected={i === idx}
+                tabIndex={-1}
                 onMouseEnter={() => setIdx(i)}
-                onClick={() => { onClose(); router.push(it.href); }}
-                className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start text-sm ${
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => go(it)}
+                className={`flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-start text-sm ${
                   i === idx ? "bg-aivo-primary/5" : ""
                 }`}
               >
@@ -108,7 +132,7 @@ export function CommandPalette({
                 >
                   {it.kindWord}
                 </span>
-              </button>
+              </div>
             ))
           )}
         </div>

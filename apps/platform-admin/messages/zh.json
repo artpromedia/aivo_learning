@@ -469,6 +469,7 @@
       "chipLabel": "环境：{env}"
     },
     "breadcrumbRoot": "控制平面",
+    "currentUrl": "当前 URL",
     "topbar": {
       "jump": "跳转到控制台或操作",
       "jumpTitle": "跳转到控制台或操作（⌘K）",
@@ -4497,7 +4498,13 @@
       "emptyTitle": "没有导出任务",
       "emptyBody": "没有可用的导出任务。",
       "scopeSummary": "整个 平台的数据",
-      "submitSensitive": "提交敏感数据导出"
+      "submitSensitive": "提交敏感数据导出",
+      "actionFailed": {
+        "download": "无法为导出 {id} 签发下载链接：{reason}",
+        "cancel": "导出 {id} 的取消未生效：{reason}",
+        "retry": "导出 {id} 的重试未被接受：{reason}"
+      },
+      "dismissError": "关闭"
     },
     "exportWizard": {
       "title": "创建导出任务",
@@ -7598,6 +7605,7 @@
         "jobsNeedRerun": "{names} 需要重新运行。",
         "mrrAtRisk": "{count, plural, other {# 个账户的月度经常性收入 {amount} 面临风险。}}",
         "seatsOverCap": "{names} 超出上限。",
+        "seatsOverCapCount": "{count, plural, other {# 个租户超出上限。}}",
         "seatsUsed": "已用席位",
         "billingAccountCount": "{count, plural, other {# 个计费账户}}",
         "period": "过去 {days} 天",
@@ -7643,6 +7651,9 @@
         "seatUtilizationHint": "已配置上限的租户的已用席位总数÷席位上限总数；容量无法读取时不可用。",
         "mrr": "月度经常性收入",
         "mrrBasis": "账单账户报告的各账户经常性收入按月标准化后的总和。",
+        "mrrNotReported": "{count, plural, other {# 个账户未报告 MRR}} — 总额未知",
+        "pastDueRevenueUnknown": "{count, plural, other {# 个账户逾期}}；风险收入未报告。",
+        "notReported": "未报告",
         "signupsday": "注册数/天",
         "growthUnavailable": "无法读取增长序列，因此不显示数值。",
         "openLearners": "打开学习者",
@@ -7800,7 +7811,8 @@
         "resolvedCasesInRead": "已解决工单（本次读取）",
         "startImpersonation": "开始模拟登录",
         "unknownReason": "不可用",
-        "seatsUsedCapacity": "{capacity} 个席位中已用 {used} 个"
+        "seatsUsedCapacity": "{capacity} 个席位中已用 {used} 个",
+        "seatsUsedCapacityExcluding": "{capacity} 个席位中已用 {used} 个 · {count, plural, other {已排除 # 个无上限租户}}"
       },
       "status": {
         "ok": "正常",

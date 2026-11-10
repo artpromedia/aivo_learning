@@ -25,8 +25,8 @@ const adaptAccount = (wire: unknown): BillingAccountRow => {
     id: String(r?.id ?? r?.accountId ?? r?.tenantId ?? r?.tenantName ?? "—"),
     tenant: tenant == null ? "—" : String(tenant),
     plan: r?.plan == null ? "—" : String(r.plan),
-    mrr: Number(r?.mrr ?? 0),
-    seats: Number(r?.seats ?? 0),
+    mrr: r?.mrr == null ? null : Number(r.mrr),
+    seats: r?.seats == null ? null : Number(r.seats),
     status: status.includes("past") ? "past_due" : status.includes("cancel") ? "canceled" : "current",
   };
 };
@@ -44,8 +44,12 @@ export function BillingClient({ canManage }: { canManage: boolean }) {
   const columns: GridColumn<BillingAccountRow>[] = [
     { key: "tenant", label: t("tenant"), sortable: true, cardRole: "title", cell: (r) => <span className="font-bold text-ink">{r.tenant}</span> },
     { key: "plan", label: t("plan"), sortable: true, cardRole: "badge", cell: (r) => <Badge tone="info">{r.plan}</Badge> },
-    { key: "mrr", label: t("revenue"), align: "right", sortable: true, cell: (r) => <span className="font-bold tabular-nums text-ink">{`$${r.mrr.toLocaleString()}`}</span> },
-    { key: "seats", label: t("seats"), align: "right", sortable: true, cell: (r) => <span className="tabular-nums">{r.seats.toLocaleString()}</span> },
+    { key: "mrr", label: t("revenue"), align: "right", sortable: true, cell: (r) => r.mrr == null
+      ? <span className="text-slate-600" title={common("mrrUnavailableReason")}>{common("unknown")}</span>
+      : <span className="font-bold tabular-nums text-ink">{`$${r.mrr.toLocaleString()}`}</span> },
+    { key: "seats", label: t("seats"), align: "right", sortable: true, cell: (r) => r.seats == null
+      ? <span className="text-slate-600">{common("unknown")}</span>
+      : <span className="tabular-nums">{r.seats.toLocaleString()}</span> },
     { key: "status", label: t("status"), sortable: true, cardRole: "badge", cell: (r) => <Badge tone={statusTone(r.status)}>{wireValueLabel(r.status, (key) => common(key as never))}</Badge> },
   ];
 

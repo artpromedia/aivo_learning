@@ -469,6 +469,7 @@
       "chipLabel": "Environment: {env}"
     },
     "breadcrumbRoot": "Control plane",
+    "currentUrl": "Current URL",
     "topbar": {
       "jump": "Jump to console or action",
       "jumpTitle": "Jump to console or action (⌘K)",
@@ -5591,7 +5592,13 @@
       "emptyTitle": "No export jobs",
       "emptyBody": "No export jobs are available.",
       "scopeSummary": "Platform-wide data",
-      "submitSensitive": "Submit sensitive export"
+      "submitSensitive": "Submit sensitive export",
+      "actionFailed": {
+        "download": "Download link for export {id} could not be issued: {reason}",
+        "cancel": "Cancel of export {id} was not applied: {reason}",
+        "retry": "Retry of export {id} was not accepted: {reason}"
+      },
+      "dismissError": "Dismiss"
     },
     "configWork": {
       "validationFailed": "Configuration validation failed.",
@@ -7598,6 +7605,7 @@
         "jobsNeedRerun": "{names} need a re-run.",
         "mrrAtRisk": "{amount} MRR at risk across {count, plural, one {# account} other {# accounts}}.",
         "seatsOverCap": "{names} exceed their cap.",
+        "seatsOverCapCount": "{count, plural, one {# tenant exceeds its cap.} other {# tenants exceed their cap.}}",
         "seatsUsed": "Seats used",
         "billingAccountCount": "{count, plural, one {# billing account} other {# billing accounts}}",
         "period": "Last {days, plural, one {24 hours} other {# days}}",
@@ -7643,6 +7651,9 @@
         "seatUtilizationHint": "Σ seats in use ÷ Σ seat caps across tenants with a configured cap; unavailable when capacity is unreadable.",
         "mrr": "MRR",
         "mrrBasis": "Sum of per-account MRR as reported by billing accounts, normalized monthly.",
+        "mrrNotReported": "{count, plural, one {# account has no reported MRR} other {# accounts have no reported MRR}} — total unknown",
+        "pastDueRevenueUnknown": "{count, plural, one {# account past due} other {# accounts past due}}; revenue at risk not reported.",
+        "notReported": "not reported",
         "signupsday": "sign-ups/day",
         "growthUnavailable": "Growth series unreadable — no figures are shown.",
         "openLearners": "Open learners",
@@ -7800,7 +7811,8 @@
         "resolvedCasesInRead": "Resolved cases (in read)",
         "startImpersonation": "Start impersonation",
         "unknownReason": "unavailable",
-        "seatsUsedCapacity": "{used} of {capacity} seats"
+        "seatsUsedCapacity": "{used} of {capacity} seats",
+        "seatsUsedCapacityExcluding": "{used} of {capacity} seats · {count, plural, one {# uncapped tenant excluded} other {# uncapped tenants excluded}}"
       },
       "status": {
         "ok": "Healthy",

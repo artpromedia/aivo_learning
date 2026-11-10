@@ -62,3 +62,18 @@ export function buildUsageTrendSeries(args: {
   }
   return points;
 }
+
+/** Exact applied window for a series: UTC day buckets, `[windowStart, windowEnd)`. */
+export function usageTrendWindow(days: number, now: Date): {
+  timezone: "UTC";
+  bucket: "day";
+  windowStart: string;
+  windowEnd: string;
+} {
+  return {
+    timezone: "UTC",
+    bucket: "day",
+    windowStart: trendWindowStart(days, now).toISOString(),
+    windowEnd: now.toISOString(),
+  };
+}

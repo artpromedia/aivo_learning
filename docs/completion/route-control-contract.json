@@ -11,7 +11,7 @@
       "platform-admin": {
         "routes": 81,
         "apis": 17,
-        "controls": 655
+        "controls": 705
       },
       "help-center": {
         "routes": 15,
@@ -28,7 +28,7 @@
       "routes": 468,
       "apis": 315,
       "screens": 107,
-      "controls": 1753
+      "controls": 1803
     }
   },
   "apps": {
@@ -9401,6 +9401,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "getSeatRows",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/seats",
+              "store": "services/admin-svc"
+            },
+            {
               "name": "getSupportCase",
               "kind": "read",
               "wire": "server-read",
@@ -9656,6 +9664,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "getSeatRows",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/seats",
+              "store": "services/admin-svc"
+            },
+            {
               "name": "getSupportCase",
               "kind": "read",
               "wire": "server-read",
@@ -9783,6 +9799,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "getSeatRows",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/seats",
+              "store": "services/admin-svc"
+            },
+            {
               "name": "getSupportCase",
               "kind": "read",
               "wire": "server-read",
@@ -9894,6 +9918,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "getSeatRows",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/seats",
+              "store": "services/admin-svc"
+            },
+            {
               "name": "getSupportCase",
               "kind": "read",
               "wire": "server-read",
@@ -9994,6 +10026,14 @@
               "wire": "bff-service",
               "method": "GET",
               "path": "admin/api/admin-svc/notifications${qs ? ",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "getSeatRows",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/seats",
               "store": "services/admin-svc"
             },
             {
@@ -10141,6 +10181,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "getSeatRows",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/seats",
+              "store": "services/admin-svc"
+            },
+            {
               "name": "getSupportCase",
               "kind": "read",
               "wire": "server-read",
@@ -10258,6 +10306,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "getSeatRows",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/seats",
+              "store": "services/admin-svc"
+            },
+            {
               "name": "getSupportCase",
               "kind": "read",
               "wire": "server-read",
@@ -10366,6 +10422,14 @@
               "wire": "bff-service",
               "method": "GET",
               "path": "admin/api/admin-svc/notifications${qs ? ",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "getSeatRows",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/seats",
               "store": "services/admin-svc"
             },
             {
@@ -10541,6 +10605,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "getSeatRows",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/seats",
+              "store": "services/admin-svc"
+            },
+            {
               "name": "getSupportCase",
               "kind": "read",
               "wire": "server-read",
@@ -10671,6 +10743,14 @@
               "wire": "bff-service",
               "method": "GET",
               "path": "admin/api/admin-svc/notifications${qs ? ",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "getSeatRows",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/seats",
               "store": "services/admin-svc"
             },
             {
@@ -10811,6 +10891,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "getSeatRows",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/seats",
+              "store": "services/admin-svc"
+            },
+            {
               "name": "getSupportCase",
               "kind": "read",
               "wire": "server-read",
@@ -10925,6 +11013,14 @@
               "wire": "bff-service",
               "method": "GET",
               "path": "admin/api/admin-svc/notifications${qs ? ",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "getSeatRows",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/seats",
               "store": "services/admin-svc"
             },
             {
@@ -11047,6 +11143,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "getSeatRows",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/seats",
+              "store": "services/admin-svc"
+            },
+            {
               "name": "getSupportCase",
               "kind": "read",
               "wire": "server-read",
@@ -11155,6 +11259,14 @@
               "wire": "bff-service",
               "method": "GET",
               "path": "admin/api/admin-svc/notifications${qs ? ",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "getSeatRows",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/seats",
               "store": "services/admin-svc"
             },
             {
@@ -11269,6 +11381,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "getSeatRows",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/seats",
+              "store": "services/admin-svc"
+            },
+            {
               "name": "getSupportCase",
               "kind": "read",
               "wire": "server-read",
@@ -11372,6 +11492,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "getSeatRows",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/seats",
+              "store": "services/admin-svc"
+            },
+            {
               "name": "getSupportCase",
               "kind": "read",
               "wire": "server-read",
@@ -11464,6 +11592,14 @@
               "wire": "bff-service",
               "method": "GET",
               "path": "admin/api/admin-svc/notifications${qs ? ",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "getSeatRows",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/seats",
               "store": "services/admin-svc"
             },
             {
@@ -11574,6 +11710,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "getSeatRows",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/seats",
+              "store": "services/admin-svc"
+            },
+            {
               "name": "getSupportCase",
               "kind": "read",
               "wire": "server-read",
@@ -11666,6 +11810,14 @@
               "wire": "bff-service",
               "method": "GET",
               "path": "admin/api/admin-svc/notifications${qs ? ",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "getSeatRows",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/seats",
               "store": "services/admin-svc"
             },
             {
@@ -11772,6 +11924,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "getSeatRows",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/seats",
+              "store": "services/admin-svc"
+            },
+            {
               "name": "getSupportCase",
               "kind": "read",
               "wire": "server-read",
@@ -11864,6 +12024,14 @@
               "wire": "bff-service",
               "method": "GET",
               "path": "admin/api/admin-svc/notifications${qs ? ",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "getSeatRows",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/seats",
               "store": "services/admin-svc"
             },
             {
@@ -11962,6 +12130,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "getSeatRows",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/seats",
+              "store": "services/admin-svc"
+            },
+            {
               "name": "getSupportCase",
               "kind": "read",
               "wire": "server-read",
@@ -12054,6 +12230,14 @@
               "wire": "bff-service",
               "method": "GET",
               "path": "admin/api/admin-svc/notifications${qs ? ",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "getSeatRows",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/seats",
               "store": "services/admin-svc"
             },
             {
@@ -12152,6 +12336,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "getSeatRows",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/seats",
+              "store": "services/admin-svc"
+            },
+            {
               "name": "getSupportCase",
               "kind": "read",
               "wire": "server-read",
@@ -12244,6 +12436,14 @@
               "wire": "bff-service",
               "method": "GET",
               "path": "admin/api/admin-svc/notifications${qs ? ",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "getSeatRows",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/seats",
               "store": "services/admin-svc"
             },
             {
@@ -12342,6 +12542,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "getSeatRows",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/seats",
+              "store": "services/admin-svc"
+            },
+            {
               "name": "getSupportCase",
               "kind": "read",
               "wire": "server-read",
@@ -12434,6 +12642,14 @@
               "wire": "bff-service",
               "method": "GET",
               "path": "admin/api/admin-svc/notifications${qs ? ",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "getSeatRows",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/seats",
               "store": "services/admin-svc"
             },
             {
@@ -12532,6 +12748,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "getSeatRows",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/seats",
+              "store": "services/admin-svc"
+            },
+            {
               "name": "getSupportCase",
               "kind": "read",
               "wire": "server-read",
@@ -12624,6 +12848,14 @@
               "wire": "bff-service",
               "method": "GET",
               "path": "admin/api/admin-svc/notifications${qs ? ",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "getSeatRows",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/seats",
               "store": "services/admin-svc"
             },
             {
@@ -12722,6 +12954,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "getSeatRows",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/seats",
+              "store": "services/admin-svc"
+            },
+            {
               "name": "getSupportCase",
               "kind": "read",
               "wire": "server-read",
@@ -12814,6 +13054,14 @@
               "wire": "bff-service",
               "method": "GET",
               "path": "admin/api/admin-svc/notifications${qs ? ",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "getSeatRows",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/seats",
               "store": "services/admin-svc"
             },
             {
@@ -12915,6 +13163,14 @@
               "wire": "bff-service",
               "method": "GET",
               "path": "admin/api/admin-svc/notifications${qs ? ",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "getSeatRows",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/seats",
               "store": "services/admin-svc"
             },
             {
@@ -13026,6 +13282,14 @@
               "wire": "bff-service",
               "method": "GET",
               "path": "admin/api/admin-svc/notifications${qs ? ",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "getSeatRows",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/seats",
               "store": "services/admin-svc"
             },
             {
@@ -13145,6 +13409,14 @@
               "wire": "bff-service",
               "method": "GET",
               "path": "admin/api/admin-svc/notifications${qs ? ",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "getSeatRows",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/seats",
               "store": "services/admin-svc"
             },
             {
@@ -13271,6 +13543,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "getSeatRows",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/seats",
+              "store": "services/admin-svc"
+            },
+            {
               "name": "getSupportCase",
               "kind": "read",
               "wire": "server-read",
@@ -13388,6 +13668,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "getSeatRows",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/seats",
+              "store": "services/admin-svc"
+            },
+            {
               "name": "getSupportCase",
               "kind": "read",
               "wire": "server-read",
@@ -13499,6 +13787,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "getSeatRows",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/seats",
+              "store": "services/admin-svc"
+            },
+            {
               "name": "getSupportCase",
               "kind": "read",
               "wire": "server-read",
@@ -13591,6 +13887,14 @@
               "wire": "bff-service",
               "method": "GET",
               "path": "admin/api/admin-svc/notifications${qs ? ",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "getSeatRows",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/seats",
               "store": "services/admin-svc"
             },
             {
@@ -13718,6 +14022,14 @@
               "wire": "bff-service",
               "method": "GET",
               "path": "admin/api/admin-svc/notifications${qs ? ",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "getSeatRows",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/seats",
               "store": "services/admin-svc"
             },
             {
@@ -13857,6 +14169,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "getSeatRows",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/seats",
+              "store": "services/admin-svc"
+            },
+            {
               "name": "getSupportCase",
               "kind": "read",
               "wire": "server-read",
@@ -13973,6 +14293,14 @@
               "wire": "bff-service",
               "method": "GET",
               "path": "admin/api/admin-svc/notifications${qs ? ",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "getSeatRows",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/seats",
               "store": "services/admin-svc"
             },
             {
@@ -14103,6 +14431,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "getSeatRows",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/seats",
+              "store": "services/admin-svc"
+            },
+            {
               "name": "getSupportCase",
               "kind": "read",
               "wire": "server-read",
@@ -14227,6 +14563,14 @@
               "wire": "bff-service",
               "method": "GET",
               "path": "admin/api/admin-svc/notifications${qs ? ",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "getSeatRows",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/seats",
               "store": "services/admin-svc"
             },
             {
@@ -14389,6 +14733,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "getSeatRows",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/seats",
+              "store": "services/admin-svc"
+            },
+            {
               "name": "getSupportCase",
               "kind": "read",
               "wire": "server-read",
@@ -14516,6 +14868,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "getSeatRows",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/seats",
+              "store": "services/admin-svc"
+            },
+            {
               "name": "getSupportCase",
               "kind": "read",
               "wire": "server-read",
@@ -14635,6 +14995,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "getSeatRows",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/seats",
+              "store": "services/admin-svc"
+            },
+            {
               "name": "getSupportCase",
               "kind": "read",
               "wire": "server-read",
@@ -14727,6 +15095,14 @@
               "wire": "bff-service",
               "method": "GET",
               "path": "admin/api/admin-svc/notifications${qs ? ",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "getSeatRows",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/seats",
               "store": "services/admin-svc"
             },
             {
@@ -14877,6 +15253,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "getSeatRows",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/seats",
+              "store": "services/admin-svc"
+            },
+            {
               "name": "getSupportCase",
               "kind": "read",
               "wire": "server-read",
@@ -14972,6 +15356,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "getSeatRows",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/seats",
+              "store": "services/admin-svc"
+            },
+            {
               "name": "getSupportCase",
               "kind": "read",
               "wire": "server-read",
@@ -15064,6 +15456,14 @@
               "wire": "bff-service",
               "method": "GET",
               "path": "admin/api/admin-svc/notifications${qs ? ",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "getSeatRows",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/seats",
               "store": "services/admin-svc"
             },
             {

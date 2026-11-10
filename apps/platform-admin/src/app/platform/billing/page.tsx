@@ -19,7 +19,8 @@ export default async function BillingPage() {
   const rows = src.data ?? [];
   const v = (s: string) => (src.data == null ? null : s);
 
-  const totalMrr = rows.reduce((sum, r) => sum + r.mrr, 0);
+  // Unknown (null) when any account has no reported amount — never a $0 addend.
+  const totalMrr = rows.some((r) => r.mrr == null) ? null : rows.reduce((sum, r) => sum + (r.mrr ?? 0), 0);
   const pastDue = rows.filter((r) => r.status === "past_due").length;
   const canceled = rows.filter((r) => r.status === "canceled").length;
 
@@ -54,7 +55,7 @@ export default async function BillingPage() {
       <StatStrip
         provenance={src}
         items={[
-          { label: copy("totalMrr"), value: v(`$${totalMrr.toLocaleString()}`) },
+          { label: copy("totalMrr"), value: totalMrr == null ? null : v(`$${totalMrr.toLocaleString()}`) },
           { label: copy("accounts"), value: v(String(rows.length)) },
           { label: copy("pastDue"), value: v(String(pastDue)), tone: "danger" },
           { label: copy("canceled"), value: v(String(canceled)), tone: "neutral" },

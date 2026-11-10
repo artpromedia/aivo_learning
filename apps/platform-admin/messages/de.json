@@ -469,6 +469,7 @@
       "chipLabel": "Umgebung: {env}"
     },
     "breadcrumbRoot": "Steuerungsebene",
+    "currentUrl": "Aktuelle URL",
     "topbar": {
       "jump": "Zu Konsole oder Aktion springen",
       "jumpTitle": "Zu Konsole oder Aktion springen (⌘K)",
@@ -4497,7 +4498,13 @@
       "emptyTitle": "Keine Exportaufträge",
       "emptyBody": "Keine Exportaufträge verfügbar.",
       "scopeSummary": "Plattformweite Daten",
-      "submitSensitive": "Sensiblen Export absenden"
+      "submitSensitive": "Sensiblen Export absenden",
+      "actionFailed": {
+        "download": "Download-Link für Export {id} konnte nicht ausgestellt werden: {reason}",
+        "cancel": "Abbruch von Export {id} wurde nicht angewendet: {reason}",
+        "retry": "Wiederholung von Export {id} wurde nicht angenommen: {reason}"
+      },
+      "dismissError": "Schließen"
     },
     "exportWizard": {
       "title": "Exportauftrag erstellen",
@@ -7598,6 +7605,7 @@
         "jobsNeedRerun": "{names} müssen erneut ausgeführt werden.",
         "mrrAtRisk": "{amount} an monatlich wiederkehrendem Umsatz ist bei {count, plural, one {# Konto} other {# Konten}} gefährdet.",
         "seatsOverCap": "{names} überschreiten ihre Grenze.",
+        "seatsOverCapCount": "{count, plural, one {# Mandant überschreitet sein Limit.} other {# Mandanten überschreiten ihr Limit.}}",
         "seatsUsed": "Genutzte Plätze",
         "billingAccountCount": "{count, plural, one {# Abrechnungskonto} other {# Abrechnungskonten}}",
         "period": "Letzte {days} Tage",
@@ -7643,6 +7651,9 @@
         "seatUtilizationHint": "Genutzte Plätze ÷ Platzgrenzen aller Mandanten mit konfigurierter Grenze; bei unlesbarer Kapazität nicht verfügbar.",
         "mrr": "Monatlich wiederkehrender Umsatz",
         "mrrBasis": "Summe der von Abrechnungskonten gemeldeten wiederkehrenden Umsätze, auf Monatsbasis normiert.",
+        "mrrNotReported": "{count, plural, one {# Konto ohne gemeldeten MRR} other {# Konten ohne gemeldeten MRR}} — Summe unbekannt",
+        "pastDueRevenueUnknown": "{count, plural, one {# Konto überfällig} other {# Konten überfällig}}; gefährdeter Umsatz nicht gemeldet.",
+        "notReported": "nicht gemeldet",
         "signupsday": "Anmeldungen/Tag",
         "growthUnavailable": "Wachstumsreihe nicht lesbar – keine Zahlen angezeigt.",
         "openLearners": "Lernende öffnen",
@@ -7800,7 +7811,8 @@
         "resolvedCasesInRead": "Gelöste Fälle (im Abruf)",
         "startImpersonation": "Identitätsübernahme starten",
         "unknownReason": "nicht verfügbar",
-        "seatsUsedCapacity": "{used} von {capacity} Plätzen"
+        "seatsUsedCapacity": "{used} von {capacity} Plätzen",
+        "seatsUsedCapacityExcluding": "{used} von {capacity} Plätzen · {count, plural, one {# Mandant ohne Limit ausgenommen} other {# Mandanten ohne Limit ausgenommen}}"
       },
       "status": {
         "ok": "Fehlerfrei",

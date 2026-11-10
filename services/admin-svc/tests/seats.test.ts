@@ -143,3 +143,138 @@ test("seat-limit PATCH needs step-up, then adjusts the cap + audits", async (t) 
     await closeDb(db);
   }
 });
+
+test("seat totals are whole-population and use matched finite-cap utilization (PD-A09)", async (t) => {
+  if (SKIP) return t.skip("DATABASE_URL not set");
+  const { createDb, closeDb } = await import("@aivo/db");
+  const db = createDb(process.env.DATABASE_URL!);
+  const { app, admin } = await bootstrap(db);
+  try {
+    const read = async () => {
+      const res = await app.inject({ method: "GET", url: "/api/admin-svc/seats", headers: { authorization: admin } });
+      assert.equal(res.statusCode, 200, res.body);
+      return res.json();
+    };
+    const before = await read();
+    const capped = await seedTenant(db, 100);
+    const uncapped = await seedTenant(db, null);
+    for (let i = 0; i < 2; i++) await addLearner(db, capped);
+    for (let i = 0; i < 3; i++) await addLearner(db, uncapped);
+    const after = await read();
+
+    assert.equal(after.totals.tenants - before.totals.tenants, 2);
+    assert.equal(after.totals.capped.capacity - before.totals.capped.capacity, 100);
+    assert.equal(after.totals.capped.used - before.totals.capped.used, 2);
+    assert.equal(after.totals.uncapped.used - before.totals.uncapped.used, 3);
+    assert.equal(after.totals.usedAll - before.totals.usedAll, 5);
+    // Uncapped usage never enters the utilization numerator.
+    const expected = after.totals.capped.capacity > 0
+      ? Math.round((after.totals.capped.used / after.totals.capped.capacity) * 100)
+      : null;
+    assert.equal(after.totals.utilizationPct, expected);
+    assert.equal(after.page.total, after.totals.tenants);
+    assert.equal(after.page.truncated, after.seats.length < after.totals.tenants);
+  } finally {
+    await app.close();
+    await closeDb(db);
+  }
+});
+
+test("seats list pages every tenant by keyset cursor; tab and q filter server-side", async (t) => {
+  if (SKIP) return t.skip("DATABASE_URL not set");
+  const { createDb, closeDb } = await import("@aivo/db");
+  const db = createDb(process.env.DATABASE_URL!);
+  const { app, admin } = await bootstrap(db);
+  try {
+    const get = async (qs: string) => {
+      const res = await app.inject({ method: "GET", url: `/api/admin-svc/seats${qs}`, headers: { authorization: admin } });
+      return res;
+    };
+    const over = await seedTenant(db, 1);
+    for (let i = 0; i < 2; i++) await addLearner(db, over);
+    await seedTenant(db, 50);
+    await seedTenant(db, null);
+
+    const seen = new Set<string>();
+    let cursor: string | null = null;
+    let pages = 0;
+    let total = -1;
+    do {
+      const res = await get(`?size=2${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`);
+      assert.equal(res.statusCode, 200, res.body);
+      const body = res.json();
+      assert.ok(body.rows.length <= 2);
+      assert.deepEqual(body.rows, body.seats);
+      for (const r of body.rows) {
+        assert.ok(!seen.has(r.tenantId), "keyset pages never repeat a tenant");
+        seen.add(r.tenantId);
+      }
+      assert.equal(body.page.truncated, body.nextCursor !== null);
+      total = body.totals.tenants;
+      cursor = body.nextCursor;
+      pages += 1;
+    } while (cursor && pages < 10_000);
+    assert.equal(seen.size, total, "following nextCursor reaches the whole population");
+
+    const p1 = (await get("?size=2")).json();
+    assert.equal(p1.offset, 1);
+    assert.equal(p1.prevCursor, null);
+    const p2 = (await get(`?size=2&cursor=${encodeURIComponent(p1.nextCursor)}`)).json();
+    assert.equal(p2.offset, 3);
+    const back = (await get(`?size=2&cursor=${encodeURIComponent(p2.prevCursor)}`)).json();
+    assert.equal(back.offset, 1);
+    assert.deepEqual(back.rows.map((r: any) => r.tenantId), p1.rows.map((r: any) => r.tenantId));
+
+    const overTab = (await get(`?tab=${encodeURIComponent("Over capacity")}&size=1000`)).json();
+    assert.ok(overTab.rows.every((r: any) => r.status === "over"));
+    assert.ok(overTab.rows.some((r: any) => r.tenantId === over));
+    assert.equal(overTab.total, overTab.totals.overCap);
+
+    const { tenants } = await import("@aivo/db");
+    const { eq } = await import("drizzle-orm");
+    const [row] = await db.select({ name: tenants.name }).from(tenants).where(eq(tenants.id, over));
+    const byName = (await get(`?q=${encodeURIComponent(row.name)}`)).json();
+    assert.deepEqual(byName.rows.map((r: any) => r.tenantId), [over]);
+
+    assert.equal((await get("?size=0")).statusCode, 422);
+    assert.equal((await get("?size=1001")).statusCode, 422);
+    assert.equal((await get("?tab=Bogus")).statusCode, 422);
+    assert.equal((await get("?cursor=not-a-cursor")).statusCode, 422);
+  } finally {
+    await app.close();
+    await closeDb(db);
+  }
+});
+
+test("billing accounts include seat-pool tenants billed without a subscription row", async (t) => {
+  if (SKIP) return t.skip("DATABASE_URL not set");
+  const { createDb, closeDb } = await import("@aivo/db");
+  const db = createDb(process.env.DATABASE_URL!);
+  const { app, admin } = await bootstrap(db);
+  const poolOnly = await seedTenant(db, null);
+  const realFetch = globalThis.fetch;
+  const prevToken = process.env.INTERNAL_SERVICE_TOKEN;
+  process.env.INTERNAL_SERVICE_TOKEN ??= "unit-test-token";
+  globalThis.fetch = (async (input: any, init?: any) => {
+    if (String(input).includes("/api/internal/reports/billing-accounts")) {
+      const accounts = [{ tenantId: poolOnly, mrrCents: 3000, currency: "USD", interval: "month", seats: 3, basis: "seat_pool" }];
+      return new Response(JSON.stringify({ accounts }), { status: 200, headers: { "content-type": "application/json" } });
+    }
+    return realFetch(input, init);
+  }) as typeof fetch;
+  try {
+    const res = await app.inject({ method: "GET", url: "/api/admin-svc/billing/accounts", headers: { authorization: admin } });
+    assert.equal(res.statusCode, 200, res.body);
+    const row = res.json().accounts.find((a: any) => a.tenantId === poolOnly);
+    assert.ok(row, "pool-only tenant is listed");
+    assert.equal(row.mrr, 30);
+    assert.equal(row.seats, 3);
+    assert.equal(row.mrrBasis, "seat_pool");
+    assert.equal(typeof row.tenantName, "string");
+  } finally {
+    globalThis.fetch = realFetch;
+    if (prevToken === undefined) delete process.env.INTERNAL_SERVICE_TOKEN;
+    await app.close();
+    await closeDb(db);
+  }
+});

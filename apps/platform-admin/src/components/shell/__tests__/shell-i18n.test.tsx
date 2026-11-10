@@ -18,6 +18,7 @@ import type { ReactElement } from "react";
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }),
   usePathname: () => "/platform/system-health",
+  useSearchParams: () => new URLSearchParams(""),
 }));
 
 import { PLATFORM_NAV, localizeNavGroups } from "@/components/nav/platform-admin-nav";

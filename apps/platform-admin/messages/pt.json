@@ -469,6 +469,7 @@
       "chipLabel": "Ambiente: {env}"
     },
     "breadcrumbRoot": "Plano de controle",
+    "currentUrl": "URL atual",
     "topbar": {
       "jump": "Ir para um console ou ação",
       "jumpTitle": "Ir para um console ou ação (⌘K)",
@@ -4497,7 +4498,13 @@
       "emptyTitle": "Sem trabalhos de exportação",
       "emptyBody": "Não há trabalhos de exportação disponíveis.",
       "scopeSummary": "Dados de toda a plataforma",
-      "submitSensitive": "Enviar exportação sensível"
+      "submitSensitive": "Enviar exportação sensível",
+      "actionFailed": {
+        "download": "Não foi possível emitir o link de download da exportação {id}: {reason}",
+        "cancel": "O cancelamento da exportação {id} não foi aplicado: {reason}",
+        "retry": "A nova tentativa da exportação {id} não foi aceita: {reason}"
+      },
+      "dismissError": "Dispensar"
     },
     "exportWizard": {
       "title": "Criar trabalho de exportação",
@@ -7598,6 +7605,7 @@
         "jobsNeedRerun": "{names} precisam de nova execução.",
         "mrrAtRisk": "{amount} de receita recorrente mensal em risco em {count, plural, one {# conta} other {# contas}}.",
         "seatsOverCap": "{names} excedem o limite.",
+        "seatsOverCapCount": "{count, plural, one {# locatário excede seu limite.} other {# locatários excedem seu limite.}}",
         "seatsUsed": "Lugares usados",
         "billingAccountCount": "{count, plural, one {# conta de faturação} other {# contas de faturação}}",
         "period": "Últimos {days} dias",
@@ -7643,6 +7651,9 @@
         "seatUtilizationHint": "Total de lugares usados ÷ total dos limites das organizações com limite configurado; indisponível se a capacidade não puder ser lida.",
         "mrr": "Receita mensal recorrente",
         "mrrBasis": "Soma das receitas recorrentes por conta comunicadas pela faturação, normalizadas mensalmente.",
+        "mrrNotReported": "{count, plural, one {# conta sem MRR informado} other {# contas sem MRR informado}} — total desconhecido",
+        "pastDueRevenueUnknown": "{count, plural, one {# conta em atraso} other {# contas em atraso}}; receita em risco não informada.",
+        "notReported": "não informado",
         "signupsday": "Inscrições/dia",
         "growthUnavailable": "Série de crescimento ilegível; nenhum valor é exibido.",
         "openLearners": "Abrir alunos",
@@ -7800,7 +7811,8 @@
         "resolvedCasesInRead": "Casos resolvidos (na leitura)",
         "startImpersonation": "Iniciar representação",
         "unknownReason": "indisponível",
-        "seatsUsedCapacity": "{used} de {capacity} lugares"
+        "seatsUsedCapacity": "{used} de {capacity} lugares",
+        "seatsUsedCapacityExcluding": "{used} de {capacity} lugares · {count, plural, one {# locatário sem limite excluído} other {# locatários sem limite excluídos}}"
       },
       "status": {
         "ok": "Saudável",

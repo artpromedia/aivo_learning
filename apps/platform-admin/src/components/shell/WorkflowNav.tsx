@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
@@ -15,6 +15,10 @@ import { isNavItemActive, resolveActiveNav } from "@/lib/nav-active";
 export function ContextNav({ groups, title }: { groups: SerializableNavGroup[]; title: string }) {
   const t = useTranslations("shell");
   const pathname = usePathname();
+  // Every filter/tab/record lives in the URL; disclosing it lets an operator
+  // see and share exactly the context they are looking at.
+  const query = useSearchParams()?.toString() ?? "";
+  const currentUrl = query ? `${pathname}?${query}` : pathname;
   const active = resolveActiveNav(pathname, groups);
   const crumb = active
     ? active.group.label
@@ -40,6 +44,13 @@ export function ContextNav({ groups, title }: { groups: SerializableNavGroup[]; 
           ) : null}
         </ol>
         </nav>
+        <code
+          title={t("currentUrl")}
+          aria-label={t("currentUrl")}
+          className="ms-auto hidden max-w-[45%] truncate font-mono text-[11px] text-slate-500 md:block"
+        >
+          {currentUrl}
+        </code>
       </div>
     </div>
   );

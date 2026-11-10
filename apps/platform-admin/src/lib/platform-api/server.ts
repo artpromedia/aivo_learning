@@ -1,4 +1,5 @@
 import "server-only";
+import { jobStatusOf } from "./job-status";
 import { readPlatformSession } from "@/lib/auth/session";
 import { validatePlatformClaims } from "@/lib/auth/claims";
 import { isJwtExpired, mintPlatformServiceToken } from "@/lib/auth/mint";
@@ -8,12 +9,13 @@ import { PILOT_FIXTURES } from "./pilot-fixtures";
 import { adaptPadRow } from "./pad-waitlist";
 import { adaptOperator, parseAssignableRolesResponse, type AssignableRoles } from "./operator-access";
 import { SESSION } from "@/lib/env";
+import { parseSeatUtilizationSummary, summarizeSeatUtilization } from "@aivo/admin-contracts";
 import type {
   PlatformKpi, PlatformHealthRow, TenantRow, BillingRow, FeatureFlagRow, AuditRow,
   SecurityIncidentRow, JobRow, ComplianceRow, AiCostRow, SafetyIncidentRow,
   SupportTicketRow, ContentItemRow, ImpersonationRow, LearnerRow, OperatorRow,
   SessionRow, ApiKeyRow, WebhookRow, IntegrationRow, FleetProviderRow, NotificationPref, EmailEventRow, EmailOutboxSummary,
-  CurriculumMappingRow, SeatRow, PlatformMetrics, UsageTrends, PilotStatusRow,
+  CurriculumMappingRow, SeatRow, SeatsRead, PlatformMetrics, UsageTrends, PilotStatusRow,
   CouponRow, CouponAnalytics, SupportTicketDetail, SupportTicketComment,
   PadWaitlistView, OverviewSourceResult, EvidenceBundleRow,
 } from "./types";
@@ -558,8 +560,8 @@ const adaptBillingRows = (w: any): BillingRow[] =>
   A(w, "accounts", "items").map((r: any) => ({
     tenant: str(r.tenantName ?? r.tenantId, "—"),
     plan: str(r.plan, "—"),
-    mrr: num(r.mrr),
-    seats: num(r.seats),
+    mrr: numOrNull(r.mrr),
+    seats: numOrNull(r.seats),
     status: ((s) => (s.includes("past") ? "past_due" : s.includes("cancel") ? "canceled" : "current"))(str(r.status).toLowerCase()) as BillingRow["status"],
   }));
 
@@ -802,11 +804,11 @@ export const getSecurityIncidents = (): Promise<SecurityIncidentRow[]> =>
 
 const adaptJobRows = (w: any): JobRow[] =>
   A(w, "jobs", "items").map((r: any) => ({
-    id: str(r.id ?? r.name),
+    id: str(r.id ?? r.name ?? r.jobName),
     name: str(r.name ?? r.jobName),
     schedule: str(r.schedule, "—"),
     lastRun: iso(r.lastRun ?? r.lastSeenAt ?? r.lastRunAt) || "—",
-    status: ((s) => (s.includes("fail") || s.includes("error") ? "failed" : s.includes("request") ? "requested" : s.includes("run") ? "running" : "ok"))(str(r.status ?? r.freshness ?? "ok").toLowerCase()) as JobRow["status"],
+    status: jobStatusOf(r),
   }));
 
 export const getJobs = (): Promise<JobRow[]> =>
@@ -1265,7 +1267,8 @@ export const readTrendsSource = (days = 30): Promise<OverviewSourceResult<UsageT
     },
     fixture: () => getUsageTrends(d),
     isEmpty: (t) => t.points.length === 0,
-    sourceAsOf: (w) => (typeof w?.generatedAt === "string" ? w.generatedAt : undefined),
+    sourceAsOf: (w) =>
+      typeof w?.sourceAsOf === "string" ? w.sourceAsOf : typeof w?.generatedAt === "string" ? w.generatedAt : undefined,
   });
 };
 
@@ -1287,13 +1290,25 @@ export const readTenantsSource = (): Promise<OverviewSourceResult<TenantRow[]>> 
     fixture: getTenants,
   });
 
-export const readSeatsSource = (): Promise<OverviewSourceResult<SeatRow[]>> =>
+const adaptSeatsRead = (w: any): SeatsRead => {
+  if (!Array.isArray(w?.seats)) throw new Error("seats envelope missing `seats`");
+  const rows = adaptSeatRows(w);
+  const totals = parseSeatUtilizationSummary(w?.totals);
+  const total = typeof w?.page?.total === "number" ? w.page.total : totals?.tenants;
+  return { rows, totals, truncated: Boolean(w?.page?.truncated) || (typeof total === "number" && rows.length < total) };
+};
+
+export const readSeatsSource = (): Promise<OverviewSourceResult<SeatsRead>> =>
   readSource({
     svc: "admin",
     path: "/api/admin-svc/seats",
     source: "admin-svc · seats",
-    adapt: adaptSeatRows,
-    fixture: getSeatRows,
+    adapt: adaptSeatsRead,
+    sourceAsOf: (w) => (typeof w?.sourceAsOf === "string" ? w.sourceAsOf : undefined),
+    fixture: async () => {
+      const rows = await getSeatRows();
+      return { rows, totals: summarizeSeatUtilization(rows), truncated: false };
+    },
   });
 
 const summarizeEmailCounts = (counts: Record<string, unknown>): EmailOutboxSummary => {
@@ -1328,7 +1343,10 @@ export const readBillingSource = (): Promise<OverviewSourceResult<BillingRow[]>>
     svc: "admin",
     path: "/api/admin-svc/billing/accounts",
     source: "admin-svc · billing accounts",
-    adapt: adaptBillingRows,
+    adapt: (w) => {
+      if (!Array.isArray(w?.accounts)) throw new Error("billing envelope missing `accounts`");
+      return adaptBillingRows(w);
+    },
     fixture: getBillingRows,
   });
 

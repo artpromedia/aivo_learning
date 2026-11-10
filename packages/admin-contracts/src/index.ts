@@ -28,3 +28,4 @@ export * from "./metric-format.js";
 export * from "./chart-series.js";
 export * from "./record-links.js";
 export * from "./pad-deposit.js";
+export * from "./seat-utilization.js";

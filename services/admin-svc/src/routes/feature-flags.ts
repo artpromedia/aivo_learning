@@ -127,7 +127,8 @@ export function registerFeatureFlagRoutes(app: FastifyInstance, db: any): void {
         active: overrides[meta.key] ?? envFlagActive(env, meta.envVar),
       }));
 
-      return { flags: { enterprise, sprintPipeline } };
+      // `rows`: the flat list the console grid pages over.
+      return { flags: { enterprise, sprintPipeline }, rows: [...enterprise, ...sprintPipeline] };
     },
   );
 

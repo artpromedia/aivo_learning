@@ -11,20 +11,23 @@
  * admin-svc (`platform_config`). Each config write inserts a new
  * append-only history row; `GET /config/history` returns the trail.
  */
+import { SEAT_NEAR_CAP_RATIO, seatUtilizationPct } from "@aivo/admin-contracts";
 import { FastifyInstance, FastifyReply } from "fastify";
 import { adminAuditLog, aiUsageLog, appendAudit, enterpriseSisConnections, iepGoals, integrationConnections, integrationSyncLogs, learners, learnerBrainProfiles, learnerSkillMastery, learnerStreaks, lessonRuns, platformConfig, platformOperatorNotificationPrefs, platformOperatorNotificationReads, seatPools, securityIncidents, subscriptions, tenants, tutorSessions, users } from "@aivo/db";
 import { createLogger } from "@aivo/observability";
 import { Permission, verifyJWT, isPlatformRole } from "@aivo/security";
 import { verifyStepUpViaIdentity } from "../lib/step-up-internal.js";
-import { and, asc, count, desc, eq, gt, gte, ilike, lt, or, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, gt, gte, ilike, inArray, lt, or, sql } from "drizzle-orm";
 import { requirePermission } from "../lib/permissions.js";
 import { computeTrialConversion } from "../lib/trial-conversion.js";
+import { readBillingFacts } from "../lib/billing-facts.js";
 import { testFaultEnabled } from "./test-helpers.js";
 import {
   USAGE_TRENDS_DEFAULT_DAYS,
   buildUsageTrendSeries,
   clampTrendDays,
   trendWindowStart,
+  usageTrendWindow,
 } from "../lib/usage-trends.js";
 import { logAuditEvent, encodeCursor, decodeCursor } from "./audit.js";
 import {
@@ -684,19 +687,24 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
       const userRows = await db
         .select({ day: userDay, count: count() })
         .from(users)
-        .where(gte(users.createdAt, since))
+        .where(and(gte(users.createdAt, since), lt(users.createdAt, now)))
         .groupBy(userDay);
 
       const learnerDay = sql<string>`to_char(date_trunc('day', ${learners.createdAt}), 'YYYY-MM-DD')`;
       const learnerRows = await db
         .select({ day: learnerDay, count: count() })
         .from(learners)
-        .where(gte(learners.createdAt, since))
+        .where(and(gte(learners.createdAt, since), lt(learners.createdAt, now)))
         .groupBy(learnerDay);
 
+      // Counts are read from the owning tables, so a day with no created rows
+      // is a measured zero, not missing data. The exact applied window,
+      // bucket and timezone travel with the series (PD-03).
       return {
         days,
         generatedAt: now.toISOString(),
+        sourceAsOf: now.toISOString(),
+        ...usageTrendWindow(days, now),
         points: buildUsageTrendSeries({ days, now, users: userRows, learners: learnerRows }),
       };
     },
@@ -2183,6 +2191,14 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
     },
   );
 
+  const SEATS_PAGE_LIMIT = 1000;
+  const SEATS_PAGE_MAX = 1000;
+  const SEAT_TAB_STATUS: Record<string, string> = {
+    "Over capacity": "over",
+    "Near capacity": "warn",
+    Healthy: "ok",
+  };
+
   // ── Seat enforcement console (§16) ──────────────────────────────────────────
   // Cross-tenant seat utilization for B2B (seat-licensed) tenants. `used` is the
   // LIVE learner count — the same metric learner-create enforcement uses
@@ -2193,30 +2209,77 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
   app.get(
     "/api/admin-svc/seats",
     { preHandler: (req, reply) => requirePermission(req, reply, Permission.TenantRead) },
-    async () => {
+    async (req: any, reply) => {
+      const q = (req.query ?? {}) as Record<string, string | undefined>;
+      const rawSize = q.size ?? q.limit;
+      const limit = rawSize === undefined ? SEATS_PAGE_LIMIT : Number(rawSize);
+      if (!Number.isInteger(limit) || limit < 1 || limit > SEATS_PAGE_MAX) {
+        return reply.status(422).send({ error: "invalid_size", min: 1, max: SEATS_PAGE_MAX });
+      }
+      const status = q.tab ? SEAT_TAB_STATUS[q.tab] : undefined;
+      if (q.tab && !status) return reply.status(422).send({ error: "invalid_tab", allowed: Object.keys(SEAT_TAB_STATUS) });
+      const search = (q.q ?? "").trim();
+      if (search.length > 200) return reply.status(422).send({ error: "invalid_q" });
+      const cursor = decodeKeyset(q.cursor, (v) =>
+        typeof v.name === "string" && typeof v.id === "string" && /^[0-9a-f-]{36}$/i.test(v.id)
+          ? { name: v.name, id: v.id, back: v.d === "prev" }
+          : null,
+      );
+      if (cursor === null) return reply.status(422).send({ error: "invalid_cursor" });
+
+      const filters = [sql`TRUE`];
+      if (status) filters.push(sql`status = ${status}`);
+      if (search) filters.push(sql`name ILIKE ${`%${search.replace(/[\\%_]/g, (c) => `\\${c}`)}%`}`);
+      const filterSql = sql.join(filters, sql` AND `);
+      const back = cursor?.back === true;
+      const keyset = cursor
+        ? back
+          ? sql`AND (name, id) < (${cursor.name}, ${cursor.id}::uuid)`
+          : sql`AND (name, id) > (${cursor.name}, ${cursor.id}::uuid)`
+        : sql``;
+      // Same cap/status rules as the totals below; keyset (name, id) so every
+      // tenant is reachable one bounded page at a time.
+      const seatRowsCte = sql`
+        WITH s AS (
+          SELECT t.id, t.name, t.type, t.licensing_tier,
+                 COALESCE(t.seat_limit, sp.total) AS cap,
+                 sp.allocated AS pool_allocated,
+                 (SELECT count(*)::int FROM learners l WHERE l.tenant_id = t.id AND l.district_released_at IS NULL) AS used
+          FROM tenants t
+          LEFT JOIN seat_pools sp ON sp.tenant_id = t.id
+          WHERE t.type <> 'B2C_FAMILY'
+        ), r AS (
+          SELECT s.*,
+                 CASE WHEN cap IS NULL THEN 'unlimited'
+                      WHEN used > cap THEN 'over'
+                      WHEN used >= ceil(cap * ${sql.raw(String(SEAT_NEAR_CAP_RATIO))}) THEN 'warn'
+                      ELSE 'ok' END AS status
+          FROM s
+        )`;
       const rows = await db.execute(sql`
-        SELECT t.id, t.name, t.type, t.licensing_tier, t.seat_limit,
-               (SELECT count(*)::int FROM learners l WHERE l.tenant_id = t.id AND l.district_released_at IS NULL) AS used,
-               sp.total AS pool_total, sp.allocated AS pool_allocated, sp.used AS pool_used
-        FROM tenants t
-        LEFT JOIN seat_pools sp ON sp.tenant_id = t.id
-        WHERE t.type <> 'B2C_FAMILY'
-        ORDER BY t.name ASC
-        LIMIT 1000
+        ${seatRowsCte}
+        SELECT * FROM r WHERE ${filterSql} ${keyset}
+        ORDER BY ${back ? sql`name DESC, id DESC` : sql`name ASC, id ASC`}
+        LIMIT ${limit}
       `);
-      const list = (Array.isArray(rows) ? rows : (rows as any).rows) as any[];
+      const matchedRows = await db.execute(sql`${seatRowsCte} SELECT count(*)::int AS n FROM r WHERE ${filterSql}`);
+      const fetched = (Array.isArray(rows) ? rows : (rows as any).rows) as any[];
+      const list = back ? [...fetched].reverse() : fetched;
+      const first = list[0];
+      const last = list[list.length - 1];
+      const matched = Number(((Array.isArray(matchedRows) ? matchedRows : (matchedRows as any).rows) as any[])[0]?.n ?? 0);
+      // 1-based position of this page's first row within the filtered list.
+      const before = first
+        ? await db.execute(
+            sql`${seatRowsCte} SELECT count(*)::int AS n FROM r WHERE ${filterSql} AND (name, id) < (${first.name}, ${first.id}::uuid)`,
+          )
+        : null;
+      const offset = before ? Number(((Array.isArray(before) ? before : (before as any).rows) as any[])[0]?.n ?? 0) + 1 : 1;
+      const nextCursor = last && offset - 1 + list.length < matched ? encodeKeyset({ name: last.name, id: String(last.id) }) : null;
+      const prevCursor = first && offset > 1 ? encodeKeyset({ name: first.name, id: String(first.id), d: "prev" }) : null;
       const seats = list.map((r) => {
-        const cap = r.seat_limit ?? r.pool_total ?? null;
+        const cap = r.cap == null ? null : Number(r.cap);
         const used = Number(r.used ?? 0);
-        const utilizationPct = cap && cap > 0 ? Math.round((used / cap) * 100) : null;
-        const status =
-          cap == null
-            ? "unlimited"
-            : used > cap
-              ? "over"
-              : used >= Math.ceil(cap * 0.9)
-                ? "warn"
-                : "ok";
         return {
           tenantId: r.id,
           name: r.name,
@@ -2225,18 +2288,62 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
           seatLimit: cap,
           used,
           allocated: r.pool_allocated == null ? null : Number(r.pool_allocated),
-          utilizationPct,
-          status,
+          utilizationPct: cap && cap > 0 ? Math.round((used / cap) * 100) : null,
+          status: r.status,
         };
       });
+      // Totals come from ONE whole-population aggregate, never from the
+      // (bounded) row page: utilization is matched finite-cap usage over the
+      // same finite caps, with uncapped and zero-cap tenants disclosed apart.
+      const aggRows = await db.execute(sql`
+        WITH s AS (
+          SELECT COALESCE(t.seat_limit, sp.total) AS cap,
+                 (SELECT count(*)::int FROM learners l WHERE l.tenant_id = t.id AND l.district_released_at IS NULL) AS used
+          FROM tenants t
+          LEFT JOIN seat_pools sp ON sp.tenant_id = t.id
+          WHERE t.type <> 'B2C_FAMILY'
+        )
+        SELECT count(*)::int AS tenants,
+               COALESCE(sum(used), 0)::bigint AS used_all,
+               count(*) FILTER (WHERE cap > 0)::int AS capped_tenants,
+               COALESCE(sum(used) FILTER (WHERE cap > 0), 0)::bigint AS capped_used,
+               COALESCE(sum(cap) FILTER (WHERE cap > 0), 0)::bigint AS capped_capacity,
+               count(*) FILTER (WHERE cap IS NULL)::int AS uncapped_tenants,
+               COALESCE(sum(used) FILTER (WHERE cap IS NULL), 0)::bigint AS uncapped_used,
+               count(*) FILTER (WHERE cap IS NOT NULL AND cap <= 0)::int AS zero_cap_tenants,
+               COALESCE(sum(used) FILTER (WHERE cap IS NOT NULL AND cap <= 0), 0)::bigint AS zero_cap_used,
+               count(*) FILTER (WHERE cap IS NOT NULL AND used > cap)::int AS over_cap,
+               count(*) FILTER (WHERE cap > 0 AND used <= cap AND used >= ceil(cap * ${sql.raw(String(SEAT_NEAR_CAP_RATIO))}))::int AS near_cap
+        FROM s
+      `);
+      const agg = ((Array.isArray(aggRows) ? aggRows : (aggRows as any).rows) as any[])[0] ?? {};
+      const cappedUsed = Number(agg.capped_used ?? 0);
+      const cappedCapacity = Number(agg.capped_capacity ?? 0);
       const totals = {
-        tenants: seats.length,
-        capacity: seats.reduce((n, s) => n + (s.seatLimit ?? 0), 0),
-        used: seats.reduce((n, s) => n + s.used, 0),
-        nearCap: seats.filter((s) => s.status === "warn").length,
-        overCap: seats.filter((s) => s.status === "over").length,
+        tenants: Number(agg.tenants ?? 0),
+        usedAll: Number(agg.used_all ?? 0),
+        capped: { tenants: Number(agg.capped_tenants ?? 0), used: cappedUsed, capacity: cappedCapacity },
+        uncapped: { tenants: Number(agg.uncapped_tenants ?? 0), used: Number(agg.uncapped_used ?? 0) },
+        zeroCap: { tenants: Number(agg.zero_cap_tenants ?? 0), used: Number(agg.zero_cap_used ?? 0) },
+        utilizationPct: seatUtilizationPct(cappedUsed, cappedCapacity),
+        overCap: Number(agg.over_cap ?? 0),
+        nearCap: Number(agg.near_cap ?? 0),
       };
-      return { seats, totals };
+      const sourceAsOf = new Date().toISOString();
+      return {
+        rows: seats,
+        seats,
+        nextCursor,
+        prevCursor,
+        offset,
+        total: matched,
+        limit,
+        totals,
+        // `truncated`: more rows exist past this page (follow nextCursor).
+        page: { limit, returned: seats.length, total: matched, truncated: nextCursor !== null },
+        asOf: sourceAsOf,
+        sourceAsOf,
+      };
     },
   );
 
@@ -2317,6 +2424,8 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
         .from(subscriptions)
         .leftJoin(tenants, eq(subscriptions.tenantId, tenants.id))
         .orderBy(desc(subscriptions.updatedAt), desc(subscriptions.createdAt));
+      // MRR and licensed seats are billing-svc's; unknown (null) when it can't be read.
+      const facts = await readBillingFacts().catch(() => null);
 
       const seen = new Set<string>();
       const accounts: Array<Record<string, unknown>> = [];
@@ -2324,9 +2433,16 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
         const tenantId = String(row.tenantId);
         if (seen.has(tenantId)) continue;
         seen.add(tenantId);
+        const f = facts?.get(tenantId);
         accounts.push({
           id: row.id,
           tenantId,
+          mrr: f?.mrrCents == null ? null : f.mrrCents / 100,
+          mrrCents: f?.mrrCents ?? null,
+          currency: f?.currency ?? null,
+          interval: f ? f.interval : null,
+          mrrBasis: f?.basis ?? null,
+          seats: f?.seats ?? null,
           tenantName: row.tenantName,
           tenantType: row.tenantType,
           plan: row.plan,
@@ -2352,7 +2468,38 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
         });
       }
 
-      return { accounts };
+      // Seat-pool tenants billed without a subscription row are still accounts.
+      const poolOnly = facts ? [...facts.values()].filter((f) => !seen.has(f.tenantId)) : [];
+      if (poolOnly.length) {
+        const named = await db
+          .select({ id: tenants.id, name: tenants.name, type: tenants.type })
+          .from(tenants)
+          .where(inArray(tenants.id, poolOnly.map((f) => f.tenantId)));
+        const byId = new Map<string, any>(named.map((n: any) => [String(n.id), n]));
+        for (const f of poolOnly) {
+          accounts.push({
+            id: `seat-pool:${f.tenantId}`,
+            tenantId: f.tenantId,
+            mrr: f.mrrCents == null ? null : f.mrrCents / 100,
+            mrrCents: f.mrrCents,
+            currency: f.currency,
+            interval: f.interval,
+            mrrBasis: f.basis,
+            seats: f.seats,
+            tenantName: byId.get(f.tenantId)?.name ?? null,
+            tenantType: byId.get(f.tenantId)?.type ?? null,
+            plan: null,
+            status: null,
+            paymentStatus: null,
+            paymentMethod: null,
+          });
+        }
+      }
+      return {
+        accounts,
+        missingSources: facts ? [] : ["billing-svc"],
+        sourceAsOf: new Date().toISOString(),
+      };
     },
   );
 

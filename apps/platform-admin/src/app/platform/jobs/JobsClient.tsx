@@ -1,5 +1,6 @@
 "use client";
 
+import { jobStatusOf } from "@/lib/platform-api/job-status";
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Badge } from "@/components/primitives";
@@ -18,13 +19,12 @@ const statusTone = (s: JobRow["status"]) => (s === "ok" ? "ok" : s === "running"
 const adaptJob = (wire: unknown): JobRow => {
   const r = wire as Record<string, unknown>;
   const last = r?.lastRun ?? r?.lastSeenAt ?? r?.lastRunAt;
-  const s = String(r?.status ?? r?.freshness ?? "ok").toLowerCase();
   return {
-    id: String(r?.id ?? r?.name ?? ""),
+    id: String(r?.id ?? r?.name ?? r?.jobName ?? ""),
     name: String(r?.name ?? r?.jobName ?? ""),
     schedule: r?.schedule == null ? "—" : String(r.schedule),
     lastRun: (typeof last === "string" ? last : last ? String(last) : "") || "—",
-    status: s.includes("fail") || s.includes("error") ? "failed" : s.includes("request") ? "requested" : s.includes("run") ? "running" : "ok",
+    status: jobStatusOf(r),
   };
 };
 

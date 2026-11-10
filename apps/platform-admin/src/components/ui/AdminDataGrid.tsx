@@ -136,7 +136,9 @@ export function AdminDataGrid<Row extends { id: string }>({
       const params = preserveNavParams(serializeQuery(next), window.location.search);
       const search = params.toString();
       const url = `${window.location.pathname}${search ? `?${search}` : ""}`;
-      window.history.replaceState(window.history.state, "", url);
+      // null state: Next syncs useSearchParams (breadcrumb URL) only for
+      // replaceState calls that don't carry its own router state.
+      window.history.replaceState(null, "", url);
     }
   }, []);
 
@@ -202,7 +204,7 @@ export function AdminDataGrid<Row extends { id: string }>({
   }
 
   const rows = page?.rows ?? [];
-  const rowPad = density === "dense" ? "h-9 py-1.5" : "h-12 py-3";
+  const rowPad = density === "dense" ? "h-9 py-1.5" : "h-11 py-2.5";
   const announce = (text: string) => {
     if (liveRef.current) liveRef.current.textContent = text;
   };
@@ -544,6 +546,9 @@ export function AdminDataGrid<Row extends { id: string }>({
           <ul className={cn("space-y-2 p-4 plane-compact:hidden", status === "loading" && "opacity-60")}>
             {rows.map((row) => {
               const name = rowName(row);
+              // Same authorized action set as the table's row menu (PD-01):
+              // a compact layout never drops an operator's actions.
+              const actions = (rowActions?.(row) ?? []).filter((a) => !a.manage || canManage);
               const title = columns.find((c) => c.cardRole === "title") ?? columns[0];
               const badges = columns.filter((c) => c.cardRole === "badge");
               const meta = columns.filter(
@@ -576,14 +581,33 @@ export function AdminDataGrid<Row extends { id: string }>({
                       </div>
                     ))}
                   </dl>
-                  {onRowClick ? (
-                    <button
-                      type="button"
-                      onClick={() => onRowClick(row)}
-                      className="mt-2 text-xs font-extrabold text-aivo-primary underline-offset-2 hover:underline"
-                    >
-                      {t("openRow", { name })}
-                    </button>
+                  {onRowClick || actions.length ? (
+                    <div className="mt-2 flex flex-wrap items-center gap-2" role="group" aria-label={t("rowActions", { name })}>
+                      {onRowClick ? (
+                        <button
+                          type="button"
+                          onClick={() => onRowClick(row)}
+                          className="text-xs font-extrabold text-aivo-primary underline-offset-2 hover:underline"
+                        >
+                          {t("openRow", { name })}
+                        </button>
+                      ) : null}
+                      {actions.map((a) => (
+                        <button
+                          key={a.label}
+                          type="button"
+                          onClick={() => a.onSelect(row)}
+                          className={cn(
+                            "min-h-[32px] rounded-md border px-2.5 text-xs font-bold",
+                            a.danger
+                              ? "border-danger-confirm/40 text-danger-confirm hover:bg-danger-wash"
+                              : "border-plane-200 text-slate-700 hover:bg-aivo-primary/5",
+                          )}
+                        >
+                          {a.label}
+                        </button>
+                      ))}
+                    </div>
                   ) : null}
                 </li>
               );

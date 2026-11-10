@@ -469,6 +469,7 @@
       "chipLabel": "Environnement : {env}"
     },
     "breadcrumbRoot": "Plan de contrôle",
+    "currentUrl": "URL actuelle",
     "topbar": {
       "jump": "Aller à une console ou une action",
       "jumpTitle": "Aller à une console ou une action (⌘K)",
@@ -4497,7 +4498,13 @@
       "emptyTitle": "Aucune tâche d’export",
       "emptyBody": "Aucune tâche d’export n’est disponible.",
       "scopeSummary": "Données de toute la plateforme",
-      "submitSensitive": "Envoyer l’export sensible"
+      "submitSensitive": "Envoyer l’export sensible",
+      "actionFailed": {
+        "download": "Le lien de téléchargement de l’export {id} n’a pas pu être émis : {reason}",
+        "cancel": "L’annulation de l’export {id} n’a pas été appliquée : {reason}",
+        "retry": "La relance de l’export {id} n’a pas été acceptée : {reason}"
+      },
+      "dismissError": "Fermer"
     },
     "exportWizard": {
       "title": "Créer une tâche d’export",
@@ -7598,6 +7605,7 @@
         "jobsNeedRerun": "{names} nécessitent une nouvelle exécution.",
         "mrrAtRisk": "{amount} de revenus mensuels récurrents sont à risque pour {count, plural, one {# compte} other {# comptes}}.",
         "seatsOverCap": "{names} dépassent leur plafond.",
+        "seatsOverCapCount": "{count, plural, one {# locataire dépasse sa limite.} other {# locataires dépassent leur limite.}}",
         "seatsUsed": "Places utilisées",
         "billingAccountCount": "{count, plural, one {# compte de facturation} other {# comptes de facturation}}",
         "period": "Derniers {days} jours",
@@ -7643,6 +7651,9 @@
         "seatUtilizationHint": "Total des places utilisées ÷ total des plafonds des organisations configurées ; indisponible si la capacité est illisible.",
         "mrr": "Revenu mensuel récurrent",
         "mrrBasis": "Somme des revenus récurrents par compte déclarés par la facturation, normalisés par mois.",
+        "mrrNotReported": "{count, plural, one {# compte sans MRR déclaré} other {# comptes sans MRR déclaré}} — total inconnu",
+        "pastDueRevenueUnknown": "{count, plural, one {# compte en retard} other {# comptes en retard}} ; revenu à risque non déclaré.",
+        "notReported": "non déclaré",
         "signupsday": "Inscriptions/jour",
         "growthUnavailable": "Série de croissance illisible ; aucun chiffre affiché.",
         "openLearners": "Ouvrir les apprenants",
@@ -7800,7 +7811,8 @@
         "resolvedCasesInRead": "Dossiers résolus (dans la lecture)",
         "startImpersonation": "Démarrer une usurpation",
         "unknownReason": "indisponible",
-        "seatsUsedCapacity": "{used} places sur {capacity}"
+        "seatsUsedCapacity": "{used} places sur {capacity}",
+        "seatsUsedCapacityExcluding": "{used} places sur {capacity} · {count, plural, one {# locataire sans plafond exclu} other {# locataires sans plafond exclus}}"
       },
       "status": {
         "ok": "Saine",

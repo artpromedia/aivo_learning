@@ -298,11 +298,21 @@ export interface SeatRow {
   status: "ok" | "warn" | "over" | "unlimited";
 }
 
+/** Seats read: the bounded row page plus the source's whole-population totals. */
+export interface SeatsRead {
+  rows: SeatRow[];
+  /** Whole-population aggregate from admin-svc; null when the source omitted it. */
+  totals: import("@aivo/admin-contracts").SeatUtilizationSummary | null;
+  /** True when `rows` is a bounded page smaller than the measured population. */
+  truncated: boolean;
+}
+
 export interface BillingRow {
   tenant: string;
   plan: string;
-  mrr: number;
-  seats: number;
+  /** Monthly recurring revenue (USD); null when billing did not report one — never 0. */
+  mrr: number | null;
+  seats: number | null;
   status: "current" | "past_due" | "canceled";
 }
 

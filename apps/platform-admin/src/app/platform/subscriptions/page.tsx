@@ -29,7 +29,8 @@ export default async function SubscriptionsPage() {
 
   const current = rows.filter((r) => r.status === "current").length;
   const pastDue = rows.filter((r) => r.status === "past_due").length;
-  const seats = rows.reduce((n, r) => n + (r.seats || 0), 0);
+  // Unknown when any account has no reported seat count — never a 0 addend.
+  const seats = rows.some((r) => r.seats == null) ? null : rows.reduce((n, r) => n + (r.seats ?? 0), 0);
 
   return (
     <>
@@ -45,7 +46,7 @@ export default async function SubscriptionsPage() {
           { label: tb("count"), value: v(String(rows.length)) },
           { label: tb("current"), value: v(String(current)), tone: "ok" },
           { label: tb("pastDue"), value: v(String(pastDue)), tone: pastDue > 0 ? "danger" : "neutral" },
-          { label: tb("seats"), value: v(seats.toLocaleString(locale)), foot: tb("seatsFoot") },
+          { label: tb("seats"), value: seats == null ? null : v(seats.toLocaleString(locale)), foot: tb("seatsFoot") },
         ]}
       />
       <SubscriptionsClient tenants={tenants} canManage={canManage} operator={operatorOf(session)} />
