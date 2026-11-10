@@ -460,9 +460,12 @@ function discoverBuildContexts() {
 }
 
 function trackedFiles() {
+  // The tracked-file list is over Node's 1 MiB default maxBuffer, which
+  // surfaces as `spawnSync git ENOBUFS`; size the buffer explicitly.
   return execFileSync("git", ["ls-files", "-z"], {
     cwd: ROOT,
     encoding: "utf8",
+    maxBuffer: 256 * 1024 * 1024,
   })
     .split("\0")
     .filter(Boolean);
