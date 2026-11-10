@@ -9756,6 +9756,9 @@
         "published": "公開済み"
       },
       "inbox": {
+        "continue": "プランの作成を続ける",
+        "reviewDraft": "下書きを確認",
+        "viewPublished": "公開済みのプランを表示",
         "empty": "現在、カリキュラムのリクエストはありません。",
         "from": "{parent} さんから {learner} さんのためのリクエスト",
         "accept": "承諾",
@@ -9779,6 +9782,7 @@
         "expires": "{date} に期限切れ"
       },
       "intake": {
+        "statusUnavailable": "現在このファイルの状況を確認できません。まだ処理中の可能性があります。",
         "title": "カリキュラムを追加",
         "upload": "ファイルをアップロード",
         "paste": "テキストを貼り付け",

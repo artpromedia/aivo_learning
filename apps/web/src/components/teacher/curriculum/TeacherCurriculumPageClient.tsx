@@ -165,7 +165,7 @@ export function TeacherCurriculumPageClient({
         ) : (
           <React.Fragment key={refreshTick}>
             {tab === "requests" && (
-              <RequestsInbox onStart={(request) => openIntake(request)} />
+              <RequestsInbox onStart={(request) => openIntake(request)} onOpenVersion={setEditorVersionId} />
             )}
             {tab === "mine" && (
               <MineTab onOpen={setEditorVersionId} onAdd={() => openIntake(null)} />

@@ -10282,6 +10282,9 @@
         "published": "Published"
       },
       "inbox": {
+        "continue": "Continue the plan",
+        "reviewDraft": "Review the draft",
+        "viewPublished": "View the published plan",
         "empty": "No curriculum requests right now.",
         "from": "Requested by {parent} for {learner}",
         "accept": "Accept",
@@ -10305,6 +10308,7 @@
         "expires": "Expires {date}"
       },
       "intake": {
+        "statusUnavailable": "We can't check on this file right now. It may still be processing.",
         "title": "Add curriculum",
         "upload": "Upload a file",
         "paste": "Paste text",

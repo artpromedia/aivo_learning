@@ -9756,6 +9756,9 @@
         "published": "Veröffentlicht"
       },
       "inbox": {
+        "continue": "Plan fortsetzen",
+        "reviewDraft": "Entwurf prüfen",
+        "viewPublished": "Veröffentlichten Plan ansehen",
         "empty": "Zurzeit keine Lehrplan-Anfragen.",
         "from": "Angefragt von {parent} für {learner}",
         "accept": "Annehmen",
@@ -9779,6 +9782,7 @@
         "expires": "Läuft am {date} ab"
       },
       "intake": {
+        "statusUnavailable": "Der Stand dieser Datei lässt sich gerade nicht abrufen. Möglicherweise wird sie noch verarbeitet.",
         "title": "Lehrplan hinzufügen",
         "upload": "Datei hochladen",
         "paste": "Text einfügen",

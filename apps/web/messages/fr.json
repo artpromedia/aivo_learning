@@ -9756,6 +9756,9 @@
         "published": "Publiés"
       },
       "inbox": {
+        "continue": "Continuer le plan",
+        "reviewDraft": "Réviser le brouillon",
+        "viewPublished": "Voir le plan publié",
         "empty": "Aucune demande de programme pour le moment.",
         "from": "Demandé par {parent} pour {learner}",
         "accept": "Accepter",
@@ -9779,6 +9782,7 @@
         "expires": "Expire le {date}"
       },
       "intake": {
+        "statusUnavailable": "Nous ne pouvons pas vérifier l’état de ce fichier pour le moment. Il est peut-être encore en cours de traitement.",
         "title": "Ajouter un programme",
         "upload": "Importer un fichier",
         "paste": "Coller du texte",

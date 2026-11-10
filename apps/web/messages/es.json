@@ -9756,6 +9756,9 @@
         "published": "Publicados"
       },
       "inbox": {
+        "continue": "Continuar el plan",
+        "reviewDraft": "Revisar el borrador",
+        "viewPublished": "Ver el plan publicado",
         "empty": "No hay solicitudes de plan de estudios por ahora.",
         "from": "Solicitado por {parent} para {learner}",
         "accept": "Aceptar",
@@ -9779,6 +9782,7 @@
         "expires": "Vence el {date}"
       },
       "intake": {
+        "statusUnavailable": "Ahora no podemos comprobar el estado de este archivo. Puede que aún se esté procesando.",
         "title": "Agregar plan de estudios",
         "upload": "Cargar un archivo",
         "paste": "Pegar texto",

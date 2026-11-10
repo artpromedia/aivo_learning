@@ -9756,6 +9756,9 @@
         "published": "Publicados"
       },
       "inbox": {
+        "continue": "Continuar o plano",
+        "reviewDraft": "Revisar o rascunho",
+        "viewPublished": "Ver o plano publicado",
         "empty": "Nenhuma solicitação de currículo no momento.",
         "from": "Solicitado por {parent} para {learner}",
         "accept": "Aceitar",
@@ -9779,6 +9782,7 @@
         "expires": "Expira em {date}"
       },
       "intake": {
+        "statusUnavailable": "Não conseguimos verificar este arquivo agora. Ele ainda pode estar sendo processado.",
         "title": "Adicionar currículo",
         "upload": "Enviar um arquivo",
         "paste": "Colar texto",
