@@ -8,7 +8,7 @@ import type { TeachingStudioNativeProps } from "../../../TeachingStudioNative";
 import type { LinguaSceneModel } from "./types";
 import { LinguaSceneView } from "./LinguaSceneView";
 
-const LINGUA_MODEL_KINDS = ["lingua_composer", "lingua_script_board", "lingua_lexical_map", "lingua_form_builder", "lingua_entry_map", "lingua_listening_timeline", "lingua_register_roleplay", "lingua_text_reader", "lingua_speech_rehearsal"] as const;
+const LINGUA_MODEL_KINDS = ["lingua_mediation_bridge", "lingua_composer", "lingua_script_board", "lingua_lexical_map", "lingua_form_builder", "lingua_entry_map", "lingua_listening_timeline", "lingua_register_roleplay", "lingua_text_reader", "lingua_speech_rehearsal"] as const;
 
 const STAGES = ["model", "guided", "misconception", "reteach", "fresh", "done"] as const;
 type Stage = typeof STAGES[number];
@@ -83,7 +83,7 @@ function LinguaPlayer({ segment, interestSlug, large, awaitingNext, cursorKey, i
     return () => clearTimeout(timer);
   });
   const body = [s.text, large && s.large];
-  const button = (label: string, action: () => void, id?: string, disabled = false) => <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} disabled={disabled} testID={id} accessibilityLanguage={(model.kind === "lingua_composer" || model.kind === "lingua_script_board" || model.kind === "lingua_form_builder") && id?.startsWith("lingua-choice-") ? "es" : undefined} onPress={action} style={s.button}><Text style={[body, (model.kind === "lingua_composer" || model.kind === "lingua_script_board") && id?.startsWith("lingua-choice-") && s.scriptText]} accessibilityLanguage={(model.kind === "lingua_composer" || model.kind === "lingua_script_board" || model.kind === "lingua_form_builder") && id?.startsWith("lingua-choice-") ? "es" : undefined}>{label}</Text></Pressable>;
+  const button = (label: string, action: () => void, id?: string, disabled = false, language?: "en" | "es") => <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} disabled={disabled} testID={id} accessibilityLanguage={language ?? ((model.kind === "lingua_composer" || model.kind === "lingua_script_board" || model.kind === "lingua_form_builder") && id?.startsWith("lingua-choice-") ? "es" : undefined)} onPress={action} style={s.button}><Text style={[body, (model.kind === "lingua_mediation_bridge" || model.kind === "lingua_composer" || model.kind === "lingua_script_board") && id?.startsWith("lingua-choice-") && s.scriptText]} accessibilityLanguage={language ?? ((model.kind === "lingua_composer" || model.kind === "lingua_script_board" || model.kind === "lingua_form_builder") && id?.startsWith("lingua-choice-") ? "es" : undefined)}>{label}</Text></Pressable>;
   return <View style={s.root} testID="lingua-studio">
     <Text style={body}>{e("practiceOnly")}</Text><Text style={body}>{e("simulation")}</Text><Text style={body}>{e("unavailable")}</Text>
     {bridge && <View><Text style={body}>{bridge.caption}</Text>{button(e("plain"), () => setPlain(true))}</View>}
@@ -93,7 +93,7 @@ function LinguaPlayer({ segment, interestSlug, large, awaitingNext, cursorKey, i
         <View style={s.buttons}>{button(t("replay"), () => move(cursor.stage, 0))}{button(t("back"), () => move(cursor.stage, index - 1), undefined, index === 0)}{button(t("next"), next, "lingua-next")}{!reduced && button(t(playing ? "pause" : "play"), () => setPlaying(!playing))}</View>
       </>}
       {(cursor.stage === "guided" || cursor.stage === "fresh") && <View style={s.root}><Text style={body}>{t("yourTurn")}</Text><Text style={body}>{guided.prompt}</Text><LinguaSceneView state={guided.state} caption={guided.prompt} large={large} />
-        {guided.choices.map((c, i) => <React.Fragment key={i}>{button(c.label, () => pick(i), `lingua-choice-${i}`)}</React.Fragment>)}
+        {guided.choices.map((c, i) => <React.Fragment key={i}>{button(c.label, () => pick(i), `lingua-choice-${i}`, false, c.state.display.mediation?.selectedLanguage)}</React.Fragment>)}
         {choice !== null && <Text style={body} accessibilityLiveRegion="polite">{choice === guided.correct ? guided.right : guided.hints[0]}</Text>}
         {choice !== null && <View testID="lingua-response"><LinguaSceneView state={guided.choices[choice]!.state} caption={guided.prompt} large={large} /></View>}
         {choice === guided.correct && button(t("next"), () => move(cursor.stage === "fresh" ? "done" : "misconception"), "lingua-guided-next")}

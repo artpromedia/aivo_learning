@@ -18,6 +18,9 @@ import type { ScriptSource, ScriptMisconception } from "./lingua-script-engine.j
 import { LINGUA_COMPOSER_SPECS } from "./lingua-composer-specs.js";
 import type { ComposerSource, ComposerMisconception } from "./lingua-composer-engine.js";
 
+import { LINGUA_MEDIATION_SPECS } from "./lingua-mediation-specs.js";
+import type { MediationSource, MediationMisconception } from "./lingua-mediation-engine.js";
+
 export interface LinguaExample {
   prompt: string;
   lines: LinguaLine[];
@@ -31,12 +34,13 @@ export interface LinguaExample {
   form?: FormSource;
   lexical?: LexicalSource;
   script?: ScriptSource;
+  mediation?: MediationSource;
   composer?: ComposerSource;
   explanation: string;
-  misconceptions?: Readonly<Record<number, ListeningMisconception | RegisterMisconception | ReadingMisconception | SpeechMisconception | EntryMisconception | FormMisconception | LexicalMisconception | ScriptMisconception | ComposerMisconception>>;
+  misconceptions?: Readonly<Record<number, ListeningMisconception | RegisterMisconception | ReadingMisconception | SpeechMisconception | EntryMisconception | FormMisconception | LexicalMisconception | ScriptMisconception | ComposerMisconception | MediationMisconception>>;
 }
 export interface LinguaSpec {
-  kind: "lingua_composer" | "lingua_script_board" | "lingua_lexical_map" | "lingua_form_builder" | "lingua_entry_map" | "lingua_listening_timeline" | "lingua_register_roleplay" | "lingua_text_reader" | "lingua_speech_rehearsal";
+  kind: "lingua_mediation_bridge" | "lingua_composer" | "lingua_script_board" | "lingua_lexical_map" | "lingua_form_builder" | "lingua_entry_map" | "lingua_listening_timeline" | "lingua_register_roleplay" | "lingua_text_reader" | "lingua_speech_rehearsal";
   construct: string;
   demo: LinguaExample;
   guided: LinguaExample;
@@ -76,4 +80,5 @@ export const LINGUA_SPECS: Readonly<Record<string, LinguaSpec>> = {
   ...LINGUA_LEXICAL_SPECS,
   ...LINGUA_SCRIPT_SPECS,
   ...LINGUA_COMPOSER_SPECS,
+  ...LINGUA_MEDIATION_SPECS,
 };

@@ -48,3 +48,5 @@ export const linguaTeachingDomain: TeachingDomainModule = {
     } catch { return lesson; }
   },
 };
+
+export * from "./lingua-mediation-engine.js";

@@ -5,11 +5,15 @@ import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 import type { TeachingStudioProps } from "../../TeachingStudio";
 import { LinguaTeachingStudio } from "./index";
-import { cases } from "./test-cases";
+import { cases, skillIds } from "./test-cases";
 import { TeachingTelemetryProvider } from "../../TeachingTelemetry";
 
 vi.mock("next-intl", () => ({ useTranslations: () => (key: string) => key }));
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+it("covers every mapped row across all ten web studios", () => {
+  expect(skillIds).toHaveLength(228); expect(new Set(skillIds).size).toBe(228);
+  expect(cases).toHaveLength(228); expect(new Set(cases.map(c => c.spec.kind)).size).toBe(10);
+});
 it.each(cases)("renders and guides $kind without scoring or sending", ({ segment, spec }) => {
   const onDone = vi.fn();
   const request = vi.spyOn(globalThis, "fetch");
@@ -23,6 +27,20 @@ it.each(cases)("renders and guides $kind without scoring or sending", ({ segment
   const button = (text: string) => act(() => { const node = [...host.querySelectorAll("button")].find(b => b.textContent === text)!; expect(node, text).toBeTruthy(); node.click(); });
   expect(host.querySelector("[data-testid=lingua-scene]")).toBeTruthy();
   expect(host.textContent).toContain(spec.demo.lines[0]!.text);
+  if (spec.demo.display.mediation) {
+    const mediation = spec.demo.display.mediation;
+    expect(host.querySelector("[data-testid=lingua-mediation]")?.getAttribute("dir")).toBe("ltr");
+    expect(host.textContent).toContain("Fictional authored source cards");
+    expect(host.textContent).toContain(mediation.audience); expect(host.textContent).toContain(mediation.purpose);
+    const cards = [...host.querySelectorAll("[data-testid=lingua-mediation-source]")];
+    expect(cards).toHaveLength(mediation.cards.length);
+    for (const [i, card] of mediation.cards.entries()) {
+      expect(cards[i]?.getAttribute("lang")).toBe("es"); expect(cards[i]?.getAttribute("dir")).toBe("ltr");
+      for (const text of [card.title, card.who, card.where, card.when, card.text]) expect(cards[i]?.textContent).toContain(text);
+    }
+    expect(host.querySelector("[data-testid=lingua-mediation-relay]")).toBeNull();
+    expect(host.querySelector("textarea, input, audio, video")).toBeNull();
+  }
   if (spec.demo.display.composer) {
     const composer = spec.demo.display.composer;
     expect(host.querySelector("[data-testid=lingua-composer-original]")?.textContent).toBe(composer.original);
@@ -121,6 +139,12 @@ it.each(cases)("renders and guides $kind without scoring or sending", ({ segment
   act(() => root.unmount()); root = createRoot(host);
   act(() => root.render(<LinguaTeachingStudio {...props} />));
   expect(host.textContent).toContain(segment.model.beats[1]!.caption);
+  if (spec.demo.display.mediation) {
+    const selected = segment.model.beats[1]!.state.display.mediation!;
+    expect(host.querySelector("[data-testid=lingua-mediation-selected]")?.textContent).toBe(selected.selected);
+    expect(host.querySelector("[data-testid=lingua-mediation-selected]")?.getAttribute("lang")).toBe(selected.selectedLanguage);
+    for (const citation of selected.citations) expect(host.querySelector("[data-testid=lingua-mediation-evidence]")?.textContent).toContain(citation.text);
+  }
   if (spec.demo.display.script) expect(host.querySelector("[data-testid=lingua-script-selected]")?.textContent).toBe(segment.model.beats[1]!.state.display.script!.selected);
   if (spec.demo.display.lexical) expect(host.querySelector("[data-testid=lingua-lexical-selected]")?.textContent).toContain(segment.model.beats[1]!.state.display.lexical!.selected!.meaning);
   if (spec.demo.display.form) {
@@ -148,6 +172,11 @@ it.each(cases)("renders and guides $kind without scoring or sending", ({ segment
     expect(onDone).not.toHaveBeenCalled();
   }
   click("[data-testid=lingua-choice-0]"); expect(onDone).not.toHaveBeenCalled();
+  if (spec.demo.display.mediation) {
+    expect(host.querySelector("[data-testid=lingua-choice-0]")?.getAttribute("lang")).toBe(segment.model.guided.choices[0]!.state.display.mediation!.selectedLanguage);
+    expect(host.querySelector("[data-testid=lingua-choice-0]")?.getAttribute("dir")).toBe("ltr");
+    expect(host.querySelector("[data-testid=lingua-mediation-selected]")?.textContent).toBe(segment.model.guided.choices[0]!.label);
+  }
   if (spec.demo.display.script) expect(host.querySelector("[data-testid=lingua-choice-0]")?.getAttribute("lang")).toBe("es");
   expect(host.querySelector("[data-testid=lingua-response]")?.textContent).toContain(segment.model.guided.choices[0]!.label);
   click("[data-testid=lingua-choice-1]"); click("[data-testid=lingua-guided-next]");
@@ -174,6 +203,22 @@ it("tracks the separate composer form beat and meaning choices without draft tex
   expect(send.mock.calls.filter(([event]) => event === "teaching_guided_attempt").map(([, , payload]) => payload.correct)).toEqual([false, true]);
   expect(JSON.stringify(send.mock.calls)).not.toContain(segment.model.beats[0]!.state.display.composer!.original);
   expect(JSON.stringify(send.mock.calls)).not.toMatch(/answerText|learnerDraft|myDraft|mastery|score/);
+  expect(host.querySelector("textarea, input")).toBeNull();
+  act(() => root.unmount()); host.remove();
+});
+
+it("emits text-free mediation choice telemetry without sending source cards or relays", () => {
+  const { segment } = cases.find(c => c.spec.kind === "lingua_mediation_bridge")!;
+  const send = vi.fn(); const host = document.createElement("div"); document.body.appendChild(host); const root = createRoot(host);
+  const props = { segment, reducedMotion: true, onDone: vi.fn() } as unknown as TeachingStudioProps;
+  act(() => root.render(<TeachingTelemetryProvider stepId="learn" onTeachingEvent={send}><LinguaTeachingStudio {...props} /></TeachingTelemetryProvider>));
+  const click = (id: string) => act(() => (host.querySelector(`[data-testid=${id}]`) as HTMLButtonElement).click());
+  click("lingua-next"); click("lingua-next"); click("lingua-choice-0"); click("lingua-choice-1");
+  expect(send.mock.calls.filter(([event]) => event === "teaching_guided_attempt").map(([, , payload]) => payload.correct)).toEqual([false, true]);
+  const payloads = JSON.stringify(send.mock.calls);
+  for (const state of [segment.model.beats[0]!.state, segment.model.guided.state]) for (const card of state.display.mediation!.cards) expect(payloads).not.toContain(card.text);
+  expect(payloads).not.toContain(segment.model.guided.choices[1]!.label);
+  expect(payloads).not.toMatch(/answerText|learnerDraft|mastery|score/);
   expect(host.querySelector("textarea, input")).toBeNull();
   act(() => root.unmount()); host.remove();
 });

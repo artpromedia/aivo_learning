@@ -6,8 +6,8 @@ it("accounts for every catalogue skill, including explicit content gaps", () => 
   const catalogue = JSON.parse(readFileSync(new URL("../../../skill-graphs/data/catalogue.generated.json", import.meta.url), "utf8")).skills.filter((s: { subject: string }) => s.subject === "world-languages");
   const universe = JSON.parse(readFileSync(new URL("../../../skill-graphs/data/k12-universe/world-languages.json", import.meta.url), "utf8")).entries;
   expect(catalogue).toHaveLength(228);
-  expect(LINGUA_TOPIC_MAP.filter(r => r.binding === "mapped")).toHaveLength(192);
-  console.info("Lingua coverage: 192/228 mapped");
+  expect(LINGUA_TOPIC_MAP.filter(r => r.binding === "mapped")).toHaveLength(228);
+  console.info("Lingua coverage: 228/228 mapped");
   expect(LINGUA_TOPIC_MAP.map(r => r.skillId).sort()).toEqual(catalogue.map((s: { id: string }) => s.id).sort());
   for (const skill of catalogue) {
     const row = LINGUA_TOPIC_MAP.find(r => r.skillId === skill.id)!;
@@ -21,7 +21,7 @@ it("accounts for every catalogue skill, including explicit content gaps", () => 
       expect(segment, row.skillId).not.toBeNull();
       expect(linguaTeachingSegmentSchema.safeParse(segment).success, row.skillId).toBe(true);
     } else if (row.binding === "pending_studio") {
-      expect(["lingua_mediation_bridge"]).toContain(row.kind);
+      throw new Error(`Pending studio: ${row.skillId}`);
     } else expect(row.unresolvedReason).toBeTruthy();
   }
 });

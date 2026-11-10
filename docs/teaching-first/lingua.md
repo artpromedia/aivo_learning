@@ -2,9 +2,58 @@
 
 ## Delivery status
 
-Families 01, 02, 03, 04, 05, 06, 07, 08 and 09 are fully mapped: 3 entry-map, 23 script-board, 16 lexical-map, 9 form-builder, 23 listening, 27 speech-rehearsal, 23 reading, 21 composer and 47 interaction rows have skill-specific worked, guided and fresh examples (192 mapped total). The remaining 36 rows are pending studios; this is not completion of all ten families. Universe references that were unresolved remain explicitly unresolved; mapping a teaching script does not invent a universe reference.
+All ten families are fully mapped: 3 entry-map, 23 script-board, 23 listening, 16 lexical-map, 9 form-builder, 27 speech-rehearsal, 23 reading, 21 composer, 47 interaction and 36 mediation rows have skill-specific worked, guided and fresh examples (**228/228 mapped; zero pending studios**). This completes frontend authoring coverage only, not server lesson binding, authentic-source assessment or learner-journey delivery. Universe references that were unresolved remain explicitly unresolved; mapping a teaching script does not invent a universe reference.
 
-Nine workspaces in the web/native studios implement captioned model beats, guided response selection, a misconception check, reteaching, a different fresh task, static all-steps mode, replay, manual navigation, reduced-motion handling and cursor resume. They acknowledge participation only. No microphone, audio asset, pronunciation scoring, external messaging, score or mastery update exists. Interactions model repairs, information gaps, context-specific address, boundaries, access requests and alternative valid replies. They are bounded authored simulations, not open-ended conversational assessment or live transactions.
+All ten workspaces in the web/native studios implement captioned model beats, guided response selection, a misconception check, reteaching, a different fresh task, static all-steps mode, replay, manual navigation, reduced-motion handling and cursor resume. They acknowledge participation only. No microphone, audio asset, pronunciation scoring, external messaging, score or mastery update exists. Interactions model repairs, information gaps, context-specific address, boundaries, access requests and alternative valid replies. They are bounded authored simulations, not open-ended conversational assessment or live transactions.
+
+### Mediation: source-grounded relays, comparisons and contextual perspectives
+
+`lingua-mediation-specs.ts` owns all 36 family-10 objectives, with 108 distinct authored worked/guided/fresh source sets. Each phase supplies one or two Spanish cards, explicitly labeled fictional, with who/where/when provenance and exact cited spans. The target reader, purpose and relay language are explicit. English and Spanish relays remain language-tagged. The engine pins each option's relation (`preserves`, `adds_unsupported`, `overgeneralizes`, `drops_attribution`, `literal_word_for_word`, `loses_key_detail`, `wrong_audience`), attribution, audience and source references; strict schemas reject forged cards, context, spans, relays and displayed facts. These checks validate bounded authored alternatives, not general machine translation or arbitrary semantic truth.
+
+The model reads the sources and purpose before selecting an attributed relay and explaining its evidence. Guided work, a named misconception with specific reteaching, and a different fresh source set follow. Misconceptions distinguish unsupported additions, cultural overgeneralization, dropped source credit, literal idiom transfer, lost key details and audience mismatch. Source cards and candidate relays are authored teaching analogues, never authentic quotations, real biography or research. Misleading alternatives are explicitly identified as candidate relays; their generalizations are rejected, not taught as cultural facts.
+
+Culture assignments remain relays/comparisons of products, practices and explicitly stated perspectives, **not partner exchanges**. `actfl.cultures.9` investigates whose perspective is documented and which interpretations remain unsupported. Public-request comparison retains each text's audience and action. Regional/celebration comparisons concern named fictional events, not population-wide norms. Idiom/proverb cards explain contextual meanings; career and lifelong-use cards retain bounded tasks and revisable plans without guaranteeing employment or proficiency. Community projects/exchange logs are simulated and do not arrange visits, contact people, collect personal information or send messages. Cross-curricular sources retain their units, sequence, uncertainty and individual attribution.
+
+Both panels retain Spanish originals and contextual provenance, show selected relay language and cited Spanish evidence, and reuse static all-steps, reduced-motion/manual controls, accessible choices, native cursor resume and text-free unscored telemetry. There is no open-ended learner relay input, observed interpreting, authentic-source assessment, real outreach or learner-journey certification.
+
+The 36 family-10 rows read from the topic map are:
+
+- `actfl.communities.12`
+- `actfl.connections.11`
+- `actfl.cultures.9`
+- `aivo.world-languages.1.sort-culture-products`
+- `aivo.world-languages.10.community-project-contribution`
+- `aivo.world-languages.10.media-cultural-values`
+- `aivo.world-languages.10.profile-bilingual-professional`
+- `aivo.world-languages.10.regional-diversity-explain`
+- `aivo.world-languages.11.analyze-cultural-art`
+- `aivo.world-languages.11.compare-rhetorical-conventions`
+- `aivo.world-languages.11.global-issue-media`
+- `aivo.world-languages.11.history-shapes-institutions`
+- `aivo.world-languages.12.capstone-community-project`
+- `aivo.world-languages.12.insider-viewpoints-issue`
+- `aivo.world-languages.12.plan-lifelong-use`
+- `aivo.world-languages.2.find-new-sounds`
+- `aivo.world-languages.2.holiday-symbols-identify`
+- `aivo.world-languages.2.teach-culture-game`
+- `aivo.world-languages.3.picture-dictionary-facts`
+- `aivo.world-languages.4.landmarks-foods-arts`
+- `aivo.world-languages.4.research-simple-sources`
+- `aivo.world-languages.5.class-exchange-participation`
+- `aivo.world-languages.5.famous-figures-match`
+- `aivo.world-languages.5.present-crosscurricular-fact`
+- `aivo.world-languages.6.compare-idioms-proverbs`
+- `aivo.world-languages.6.observe-daily-practices`
+- `aivo.world-languages.6.product-practice-link`
+- `aivo.world-languages.6.use-language-community`
+- `aivo.world-languages.7.compare-regional-holiday`
+- `aivo.world-languages.7.crossclass-target-sources`
+- `aivo.world-languages.8.document-community-connections`
+- `aivo.world-languages.8.geography-history-shapes`
+- `aivo.world-languages.9.cite-crosscurricular-sources`
+- `aivo.world-languages.9.correct-stereotypes-evidence`
+- `aivo.world-languages.9.products-practices-perspectives`
+- `aivo.world-languages.k.match-culture-pictures`
 
 ### Composer: authored plans, meaning revision and separate form correction
 
@@ -133,6 +182,7 @@ Owner for every row below: **Claude backend**.
 | Lexical evidence, media equivalents and safe template selection | Review/version word-referent mappings, cognate/loanword conventions, family links and transcript/picture descriptions; select objective-matched server examples whose demos do not collide with scored answers. The cat template currently fails closed for such a collision. No general dictionary, live media inference, observed naming evidence or server learner-journey certification is supplied by these panels. |
 | Script review, input and production evidence | Review/version orthographic conventions, protected grapheme/digraph spans, syllable boundaries, history notes, text-described variants and keyboard-layout guidance; bind objective-matched server lessons to safe examples. No handwriting recognition, motor measurement, audio transcription evaluator, timed note-taking, independent spelling assessment or publication approval is provided. Server production evidence and learner-journey certification remain open. |
 | Composer draft lineage, persistence and independent writing | Review/version plans, revision effects, voice/register judgments, span edits and fictional attribution. Bind safe objective-specific server lessons. Learner drafting is not implemented: privacy lifecycle, exact-text lineage, persistence, consent and independent production evidence require separate design and backend work. Choice participation neither certifies writing proficiency nor establishes authorship or publication readiness. |
+| Mediation source review and independent relay evidence | Review/version fictional source context, attributions, cultural scope, idiom interpretations, audience judgments and source-span relations. Bind safe objective-specific server lessons and reviewed authentic-source equivalents separately. No general translation evaluator, observed interpreting, real outreach, personal-data collection, independent community participation evidence or learner-journey certification is supplied. All of these backend/product dependencies remain open. |
 | Artifacts | Versioned lesson/artifact storage, access controls, provenance, invalidation and retrieval for review/resume; no live learner artifact submission is implemented in these studios. |
 
 ### Server lesson / learner-journey finding
@@ -158,7 +208,7 @@ All 228 catalogue skills are represented. Existing universe references are prese
 | lingua-07 | 23 | 23 |
 | lingua-08 | 21 | 21 |
 | lingua-09 | 47 | 47 |
-| lingua-10 | 36 | 0 |
+| lingua-10 | 36 | 36 |
 
 ### Assignment overrides
 
@@ -218,4 +268,4 @@ All 228 catalogue skills are represented. Existing universe references are prese
 - Native: explicit Jest `--testMatch` for the Lingua folder, TypeScript and `audit:copy`.
 - Repository i18n audit and `git diff --check`.
 
-Coverage checks distinguish missing authored content from pending studios. Passing tests do not mean all requested skill-specific examples or all ten state engines are complete. Visual verification has not been performed.
+Coverage checks assert all 228 rows are mapped, no pending studios remain, every spec generates a schema-valid segment, all ten kinds have studios, and both renderer fixture lists cover the exact catalogue. Web/native suites render and guide every row. This is frontend authoring coverage, not end-to-end learner-journey delivery or closure of any backend dependency above. Visual verification has not been performed.
