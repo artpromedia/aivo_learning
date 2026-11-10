@@ -911,6 +911,27 @@ function generateBatchTwoMathScene(spec: TopicSpec, segmentId: string): Teaching
       ({ "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹" })[digit] ?? digit);
   }
   const shiftedX = (value: number) => value < 0 ? `x + ${Math.abs(value)}` : `x − ${value}`;
+  const shiftedPolynomial = (a: number, b: number, c: number, power = 2, input = "x") => {
+    const inside = b < 0 ? `${input} + ${Math.abs(b)}` : `${input} − ${b}`;
+    return formatMathExpression([
+      { coefficient: a, variable: `(${inside})`, exponent: power },
+      { coefficient: c },
+    ]);
+  };
+  const shiftedLinear = (a: number, b: number, c: number, input = "x") => {
+    const inside = b < 0 ? `${input} + ${Math.abs(b)}` : `${input} − ${b}`;
+    return formatMathExpression([
+      { coefficient: a, variable: `(${inside})` },
+      { coefficient: c },
+    ]);
+  };
+  function evaluateQuadraticAt(x: number, b: number, c: number) {
+    return formatMathExpression([
+      { coefficient: 1, variable: `(${x})`, exponent: 2 },
+      { coefficient: b, variable: `(${x})` },
+      { coefficient: c },
+    ]);
+  }
   const polynomialText = (s: BatchTwoState) => {
     const coefficients = s.values ?? [1, 0, 0];
     if (kind === "rate_of_change" && s.view === "derivative_rule" && s.rule === "chain") {
@@ -963,25 +984,25 @@ function generateBatchTwoMathScene(spec: TopicSpec, segmentId: string): Teaching
       return `What is ${s.a} × ${s.b}?`;
     }
     if (kind === "function_family") {
-      if (focus === "compare" && s.family === "quadratic") return `At x = ${s.degree}, which output is greater: y = ${s.a}(${shiftedX(Number(s.b))})² ${signedTerm(Number(s.c))} or y = ${formatCoefficientTerm(Number(s.second), "x")}?`;
+      if (focus === "compare" && s.family === "quadratic") return `At x = ${s.degree}, which output is greater: y = ${shiftedPolynomial(Number(s.a), Number(s.b), Number(s.c))} or y = ${formatCoefficientTerm(Number(s.second), "x")}?`;
       if (focus === "compare") return `At x = 2, which output is greater: y = ${formatCoefficientTerm(Number(s.a), "x")} ${signedTerm(Number(s.b))} or y = ${formatCoefficientTerm(Number(s.c), "x")} ${signedTerm(Number(s.second))}?`;
       if (focus === "combine") return `If f(x) = ${formatCoefficientTerm(Number(s.a), "x")} + ${s.b} and g(x) = x + ${s.c}, what is f(g(${s.degree}))?`;
       if (focus === "inequality_region") return `For this example, shade y ≥ ${formatMathExpression([{ coefficient: Number(s.a), variable: "x" }, { coefficient: Number(s.c) }])}. Is point (${s.degree}, ${s.second}) in the shaded region?`;
       if (focus === "system") return `Where do y = ${formatCoefficientTerm(Number(s.a), "x")} ${signedTerm(Number(s.c))} and y = ${formatCoefficientTerm(Number(s.b), "x")} ${signedTerm(Number(s.second))} meet?`;
       if (focus === "table") return `For y = ${formatMathExpression([{ coefficient: Number(s.a), variable: "x" }, { coefficient: Number(s.c) }])}, what is y when x = ${s.degree}?`;
       if (focus === "growth") return `A quantity starts at ${s.a} and is multiplied by ${s.second} each step. What is it after ${s.degree} steps?`;
-      if (focus === "shift") return `Where is the vertex of y = ${s.a}(${shiftedX(Number(s.b))})² ${signedTerm(Number(s.c))}?`;
+      if (focus === "shift") return `Where is the vertex of y = ${shiftedPolynomial(Number(s.a), Number(s.b), Number(s.c))}?`;
       if (focus === "inverse" && s.family === "logarithmic") return `What is the inverse of y = log_${s.second}(x)?`;
       if (focus === "inverse") return `What is the rule for the inverse of y = ${formatMathExpression([{ coefficient: Number(s.a), variable: "x" }, { coefficient: Number(s.c) }])}?`;
       if (focus === "asymptote") return `What vertical line is an asymptote when the denominator is x − ${s.b}?`;
       if (focus === "intersection" && s.family === "exponential") return `At what x-values do y = ${s.second}ˣ and y = ${formatCoefficientTerm(Number(s.second), "x")} meet?`;
       if (focus === "intersection" && s.family === "sqrt") return `Where do y = √x and y = ${s.second} meet?`;
-      if (focus === "intersection" && s.family === "quadratic") return `Where do y = (${shiftedX(Number(s.b))})² ${signedTerm(Number(s.c))} and y = ${formatCoefficientTerm(Number(s.second), "x")} meet?`;
+      if (focus === "intersection" && s.family === "quadratic") return `Where do y = ${shiftedPolynomial(1, Number(s.b), Number(s.c))} and y = ${formatCoefficientTerm(Number(s.second), "x")} meet?`;
       if (focus === "zeros") return s.family === "cubic"
-        ? `Where does y = ${s.a}(${shiftedX(Number(s.b))})³ ${signedTerm(Number(s.c))} cross the x-axis?`
-        : `Which x-values make y = ${s.a}(${shiftedX(Number(s.b))})² ${signedTerm(Number(s.c))} equal zero?`;
-      if (focus === "linear_vs_nonlinear") return `Is y = ${formatMathExpression([{ coefficient: Number(s.a), variable: shiftedX(Number(s.b)) }, { coefficient: Number(s.c) }])} linear or nonlinear?`;
-      if (focus === "key_features" && ["quadratic", "absolute"].includes(String(s.family))) return `Where is the vertex of y = ${s.a}(${shiftedX(Number(s.b))})² ${signedTerm(Number(s.c))}?`;
+        ? `Where does y = ${shiftedPolynomial(Number(s.a), Number(s.b), Number(s.c), 3)} cross the x-axis?`
+        : `Which x-values make y = ${shiftedPolynomial(Number(s.a), Number(s.b), Number(s.c))} equal zero?`;
+      if (focus === "linear_vs_nonlinear") return `Is y = ${shiftedLinear(Number(s.a), Number(s.b), Number(s.c))} linear or nonlinear?`;
+      if (focus === "key_features" && ["quadratic", "absolute"].includes(String(s.family))) return `Where is the vertex of y = ${shiftedPolynomial(Number(s.a), Number(s.b), Number(s.c))}?`;
       if (focus === "key_features" && ["exponential", "logarithmic"].includes(String(s.family))) return `What is the horizontal asymptote of the ${s.family} rule shifted by ${s.c}?`;
       if (focus === "key_features" && s.family === "linear") return `What are the slope and y-intercept of y = ${formatMathExpression([{ coefficient: Number(s.a), variable: shiftedX(Number(s.b)) }, { coefficient: Number(s.c) }])}?`;
       if (focus === "key_features" && s.family === "piecewise") {
@@ -990,8 +1011,8 @@ function generateBatchTwoMathScene(spec: TopicSpec, segmentId: string): Teaching
       }
       if (focus === "stretch") return `For y = ${s.a} sin(${formatCoefficientTerm(Number(s.second), "x")}) + ${s.c}, what are its amplitude and period?`;
       if (focus === "perpendicular") return `What is the slope of a line perpendicular to a line with slope ${s.a}?`;
-      if (focus === "focus_directrix") return `For y = ${s.a}(${shiftedX(Number(s.b))})² ${signedTerm(Number(s.c))}, find the focus and directrix.`;
-      if (focus === "complex_roots") return `Solve ${s.a}(${shiftedX(Number(s.b))})² ${signedTerm(Number(s.c))} = ${s.target}.`;
+      if (focus === "focus_directrix") return `For y = ${shiftedPolynomial(Number(s.a), Number(s.b), Number(s.c))}, find the focus and directrix.`;
+      if (focus === "complex_roots") return `Solve ${shiftedPolynomial(Number(s.a), Number(s.b), Number(s.c))} = ${s.target}.`;
       return `For the ${s.family ?? "function"} rule, what output matches input ${s.degree}?`;
     }
     if (kind === "probability") {
@@ -1171,7 +1192,7 @@ function generateBatchTwoMathScene(spec: TopicSpec, segmentId: string): Teaching
     }
     if (focus === "remainder") return [
       { expression: `p(x) = ${formatMathExpression([{ coefficient: 1, variable: "x", exponent: 2 }, { coefficient: Number(s.b), variable: "x" }, { coefficient: Number(s.c) }])}`, reason: "Use the polynomial in the question." },
-      { expression: `p(${x}) = ${x}² ${signedTerm(Number(s.b))}(${x}) ${signedTerm(Number(s.c))}`, reason: "Evaluate at the zero of the divisor." },
+      { expression: `p(${x}) = ${evaluateQuadraticAt(Number(x), Number(s.b), Number(s.c))}`, reason: "Evaluate at the zero of the divisor." },
       { expression: batchTwoResult(kind, s), reason: "This value is the remainder." },
     ];
     if (focus === "rational_divide") return [
@@ -1224,7 +1245,9 @@ function generateBatchTwoMathScene(spec: TopicSpec, segmentId: string): Teaching
           ? Number(s.a) * (x - Number(s.b)) ** 2 + Number(s.c)
           : Number(s.a) * x + Number(s.b);
         const secondValue = s.family === "quadratic" ? Number(s.second) * x : Number(s.c) * x + Number(s.second);
-        const firstWork = s.family === "quadratic" ? `${s.a}(${x} − ${s.b})² ${signedTerm(Number(s.c))}` : `${s.a} × ${x} ${signedTerm(Number(s.b))}`;
+        const firstWork = s.family === "quadratic"
+          ? shiftedPolynomial(Number(s.a), Number(s.b), Number(s.c), 2, String(x))
+          : `${s.a} × ${x} ${signedTerm(Number(s.b))}`;
         const secondWork = s.family === "quadratic" ? `${s.second} × ${x}` : `${s.c} × ${x} ${signedTerm(Number(s.second))}`;
         return `At x = ${x}, the rules give ${firstWork} = ${first} and ${secondWork} = ${secondValue}.`;
       }
@@ -1237,7 +1260,7 @@ function generateBatchTwoMathScene(spec: TopicSpec, segmentId: string): Teaching
         return `At x = ${s.degree}, the boundary is y = ${s.a} × ${s.degree} + ${s.c} = ${boundary}. Since the point's y-value is ${s.second}, it is ${Number(s.second) >= boundary ? "above" : "below"} the boundary: ${answer}.`;
       }
       if (focus === "linear_vs_nonlinear") return `The rule has x to the first power, so it is ${answer}.`;
-      if (focus === "key_features" && ["quadratic", "absolute"].includes(String(s.family))) return `In vertex form, y = ${s.a}(${shiftedX(Number(s.b))})² ${signedTerm(Number(s.c))} has vertex (${s.b}, ${s.c}).`;
+      if (focus === "key_features" && ["quadratic", "absolute"].includes(String(s.family))) return `In vertex form, y = ${shiftedPolynomial(Number(s.a), Number(s.b), Number(s.c))} has vertex (${s.b}, ${s.c}).`;
       if (focus === "key_features" && ["exponential", "logarithmic"].includes(String(s.family))) return `The graph approaches the horizontal line y = ${s.c}, so its asymptote is ${answer}.`;
       if (focus === "key_features" && s.family === "linear") return `The coefficient of x gives slope ${s.a}; at x = 0, y = ${s.c}.`;
       if (focus === "intersection" && s.family === "exponential") {
@@ -1245,11 +1268,11 @@ function generateBatchTwoMathScene(spec: TopicSpec, segmentId: string): Teaching
         return `At x = 1, ${base}¹ = ${base} and ${base} × 1 = ${base}. Solve ${base}ˣ = ${formatCoefficientTerm(base, "x")} for the other meeting point: ${answer}.`;
       }
       if (focus === "intersection" && s.family === "sqrt") return `At y = ${s.second}, √x = ${s.second}; square both sides to get x = ${Number(s.second) ** 2}.`;
-      if (focus === "intersection" && s.family === "quadratic") return `Set (${shiftedX(Number(s.b))})² ${signedTerm(Number(s.c))} equal to ${formatCoefficientTerm(Number(s.second), "x")} and solve the resulting quadratic: ${answer}.`;
+      if (focus === "intersection" && s.family === "quadratic") return `Set ${shiftedPolynomial(1, Number(s.b), Number(s.c))} equal to ${formatCoefficientTerm(Number(s.second), "x")} and solve the resulting quadratic: ${answer}.`;
       if (focus === "key_features" && s.family === "piecewise") return `Read each segment from left to right: ${answer}.`;
       if (focus === "system") return `Set ${formatCoefficientTerm(Number(s.a), "x")} ${signedTerm(Number(s.c))} equal to ${formatCoefficientTerm(Number(s.b), "x")} ${signedTerm(Number(s.second))}; the intersection is ${answer}.`;
       if (focus === "table") return `Substitute x = ${s.degree} into y = ${formatMathExpression([{ coefficient: Number(s.a), variable: "x" }, { coefficient: Number(s.c) }])}: y = ${answer}.`;
-      if (focus === "shift") return `The vertex of y = ${s.a}(x − ${s.b})² + ${s.c} is (${s.b}, ${s.c}).`;
+      if (focus === "shift") return `The vertex of y = ${shiftedPolynomial(Number(s.a), Number(s.b), Number(s.c))} is (${s.b}, ${s.c}).`;
       if (focus === "growth") return `Start at ${s.a}; multiply by ${s.second} for each of ${s.degree} steps.`;
       if (focus === "inverse" && s.family === "logarithmic") return `Rewrite y = log_${s.second}(x) as x = ${s.second}ʸ, then switch x and y: ${answer}.`;
       if (focus === "inverse") return `Swap x and y in y = ${formatCoefficientTerm(Number(s.a), "x")} ${signedTerm(Number(s.c))}, then solve for y: ${answer}.`;
@@ -1888,7 +1911,7 @@ function generateBatchTwoMathScene(spec: TopicSpec, segmentId: string): Teaching
     ];
   } else if (kind === "expression" && focus === "distribute") {
     [claimPrompt, feedbackYes, feedbackNo, reteachCopy] = [
-      `Is ${demo.a}(${demo.b} + ${demo.c}) equal to ${formatMathExpression([{ coefficient: Number(demo.a), variable: "x" }, { coefficient: Number(demo.c) }])}?`,
+      `Is ${demo.a}(${demo.b} + ${demo.c}) equal to ${demo.a} × ${demo.b} + ${demo.c}?`,
       `Multiply ${demo.a} by both terms: ${demo.a} × ${demo.b} + ${demo.a} × ${demo.c} = ${result(demo)}.`,
       "Right. The outside factor multiplies every term inside the parentheses.",
       `${demo.a}(${demo.b} + ${demo.c}) = ${Number(demo.a) * Number(demo.b)} + ${Number(demo.a) * Number(demo.c)} = ${result(demo)}.`,
@@ -1949,9 +1972,9 @@ function generateBatchTwoMathScene(spec: TopicSpec, segmentId: string): Teaching
   } else if (kind === "expression" && focus === "remainder") {
     [claimPrompt, feedbackYes, feedbackNo, reteachCopy] = [
       `Is the remainder of ${formatMathExpression([{ coefficient: 1, variable: "x", exponent: 2 }, { coefficient: Number(demo.b), variable: "x" }, { coefficient: Number(demo.c) }])} divided by x − ${demo.a} always zero?`,
-      `Evaluate p(${demo.a}): ${demo.a}² ${signedTerm(Number(demo.b))}(${demo.a}) ${signedTerm(Number(demo.c))} = ${result(demo)}, so the remainder is not zero.`,
+      `Evaluate p(${demo.a}): ${evaluateQuadraticAt(Number(demo.a), Number(demo.b), Number(demo.c))} = ${result(demo)}, so the remainder is not zero.`,
       "Right. The remainder theorem says the remainder is p(a), not always zero.",
-      `Substitute x = ${demo.a}: p(${demo.a}) = ${demo.a}² ${signedTerm(Number(demo.b))}(${demo.a}) ${signedTerm(Number(demo.c))} = ${result(demo)}.`,
+      `Substitute x = ${demo.a}: p(${demo.a}) = ${evaluateQuadraticAt(Number(demo.a), Number(demo.b), Number(demo.c))} = ${result(demo)}.`,
     ];
   } else if (kind === "expression" && focus === "difference_squares") {
     [claimPrompt, feedbackYes, feedbackNo, reteachCopy] = [
@@ -1968,18 +1991,24 @@ function generateBatchTwoMathScene(spec: TopicSpec, segmentId: string): Teaching
       `${result(demo)} gives constants whose sum is ${demo.b} and product is ${demo.c}.`,
     ];
   } else if (kind === "function_family" && focus === "shift") {
+    const shift = Number(demo.b);
+    const verticalShift = Number(demo.c);
+    const direction = shift < 0 ? "left" : "right";
+    const oppositeDirection = shift < 0 ? "right" : "left";
+    const verticalDirection = verticalShift < 0 ? "down" : "up";
     [claimPrompt, feedbackYes, feedbackNo, reteachCopy] = [
-      `Does y = (x − ${demo.b})² + ${demo.c} shift left ${demo.b}?`,
-      `The vertex is (${demo.b}, ${demo.c}); x − ${demo.b} shifts the graph right ${demo.b}.`,
+      `Does y = ${shiftedPolynomial(1, shift, verticalShift)} shift ${oppositeDirection} ${Math.abs(shift)}?`,
+      `The vertex is (${demo.b}, ${demo.c}); ${shiftedX(shift)} shifts the graph ${direction} ${Math.abs(shift)}.`,
       "Right. The sign inside the parentheses points the shift in the opposite direction.",
-      `Read the vertex (${demo.b}, ${demo.c}); the graph shifts right ${demo.b} and up ${demo.c}.`,
+      `Read the vertex (${demo.b}, ${demo.c}); the graph shifts ${direction} ${Math.abs(shift)} and ${verticalDirection} ${Math.abs(verticalShift)}.`,
     ];
   } else if (kind === "function_family" && focus === "linear_vs_nonlinear") {
+    const rule = shiftedLinear(Number(demo.a), Number(demo.b), Number(demo.c));
     [claimPrompt, feedbackYes, feedbackNo, reteachCopy] = [
-      `Is y = ${demo.a}(x − ${demo.b}) + ${demo.c} nonlinear because it has a coefficient?`,
+      `Is y = ${rule} nonlinear because it has a coefficient?`,
       "A coefficient does not make a rule nonlinear; the input is only to the first power.",
       "Right. A linear rule has a constant rate of change.",
-      `The rule y = ${demo.a}(x − ${demo.b}) + ${demo.c} is linear because x is not squared.`,
+      `The rule y = ${rule} is linear because x is not squared.`,
     ];
   } else if (kind === "function_family" && focus === "compare") {
     const x = Number(demo.degree);
@@ -1987,7 +2016,9 @@ function generateBatchTwoMathScene(spec: TopicSpec, segmentId: string): Teaching
       ? Number(demo.a) * (x - Number(demo.b)) ** 2 + Number(demo.c)
       : Number(demo.a) * x + Number(demo.b);
     const secondValue = demo.family === "quadratic" ? Number(demo.second) * x : Number(demo.c) * x + Number(demo.second);
-    const firstWork = demo.family === "quadratic" ? `${demo.a}(1 − ${demo.b})² ${signedTerm(Number(demo.c))}` : `${demo.a} × 2 ${signedTerm(Number(demo.b))}`;
+    const firstWork = demo.family === "quadratic"
+      ? shiftedPolynomial(Number(demo.a), Number(demo.b), Number(demo.c), 2, "1")
+      : `${demo.a} × 2 ${signedTerm(Number(demo.b))}`;
     const secondWork = demo.family === "quadratic" ? `${demo.second} × 1` : `${demo.c} × 2 ${signedTerm(Number(demo.second))}`;
     [claimPrompt, feedbackYes, feedbackNo, reteachCopy] = [
       `At x = ${x}, is the output ${Math.min(first, secondValue)} greater than ${Math.max(first, secondValue)}?`,
@@ -2037,11 +2068,18 @@ function generateBatchTwoMathScene(spec: TopicSpec, segmentId: string): Teaching
     ];
   } else if (kind === "function_family" && focus === "table") {
     const answer = Number(demo.a) * (Number(demo.degree) - Number(demo.b)) + Number(demo.c);
+    const rule = shiftedLinear(Number(demo.a), Number(demo.b), Number(demo.c));
+    const calculation = shiftedLinear(
+      Number(demo.a),
+      Number(demo.b),
+      Number(demo.c),
+      String(Number(demo.degree)),
+    );
     [claimPrompt, feedbackYes, feedbackNo, reteachCopy] = [
-      `For y = ${demo.a}(x − ${demo.b}) + ${demo.c}, is y just ${demo.a} when x = ${demo.degree}?`,
-      `Substitute x = ${demo.degree}: ${demo.a}(${Number(demo.degree) - Number(demo.b)}) + ${demo.c} = ${answer}.`,
+      `For y = ${rule}, is y just ${demo.a} when x = ${demo.degree}?`,
+      `Substitute x = ${demo.degree}: ${calculation} = ${answer}.`,
       "Right. Use the input in the rule, then follow the operations.",
-      `Put ${demo.degree} in for x and calculate ${demo.a}(${Number(demo.degree) - Number(demo.b)}) + ${demo.c} = ${answer}.`,
+      `Put ${demo.degree} in for x and calculate ${calculation} = ${answer}.`,
     ];
   } else if (kind === "function_family" && focus === "system") {
     const first = Number(demo.a) + Number(demo.c);
@@ -2053,11 +2091,17 @@ function generateBatchTwoMathScene(spec: TopicSpec, segmentId: string): Teaching
       `Set ${formatCoefficientTerm(Number(demo.a), "x")} ${signedTerm(Number(demo.c))} equal to ${formatCoefficientTerm(Number(demo.b), "x")} ${signedTerm(Number(demo.second))}, solve for x, then find y: ${result(demo)}.`,
     ];
   } else if (kind === "function_family" && focus === "zeros") {
+    const polynomial = shiftedPolynomial(
+      Number(demo.a),
+      Number(demo.b),
+      Number(demo.c),
+      demo.family === "cubic" ? 3 : 2,
+    );
     [claimPrompt, feedbackYes, feedbackNo, reteachCopy] = [
-      `Does x = ${demo.b} always make ${demo.a}(x − ${demo.b})² ${signedTerm(Number(demo.c))} equal zero?`,
-      `${demo.a}(x − ${demo.b})² ${signedTerm(Number(demo.c))} at x = ${demo.b} equals ${demo.c}; solve the full equation; the zeros are ${result(demo)}.`,
+      `Does x = ${demo.b} always make y = ${polynomial} equal zero?`,
+      `At x = ${demo.b}, y = ${polynomial} equals ${demo.c}; solve the full equation; the zeros are ${result(demo)}.`,
       "Right. A zero is an input where the whole rule equals zero.",
-      `Set ${demo.a}(x − ${demo.b})² ${signedTerm(Number(demo.c))} to zero and solve: ${result(demo)}.`,
+      `Set y = ${polynomial} equal to zero and solve: ${result(demo)}.`,
     ];
   } else if (kind === "function_family" && focus === "intersection") {
     if (demo.family === "exponential") {
@@ -2116,19 +2160,21 @@ function generateBatchTwoMathScene(spec: TopicSpec, segmentId: string): Teaching
     ];
   } else if (kind === "function_family" && focus === "focus_directrix") {
     const p = 1 / (4 * Number(demo.a));
+    const polynomial = shiftedPolynomial(Number(demo.a), Number(demo.b), Number(demo.c));
     [claimPrompt, feedbackYes, feedbackNo, reteachCopy] = [
-      `For y = ${demo.a}(x − ${demo.b})² + ${demo.c}, is the focus at the vertex (${demo.b}, ${demo.c})?`,
+      `For y = ${polynomial}, is the focus at the vertex (${demo.b}, ${demo.c})?`,
       `The focus is p = 1/(4a) = ${p} above the vertex; the directrix is ${p} below it: ${result(demo)}.`,
       "Right. The focus and directrix lie the same distance from the vertex on opposite sides.",
       `Use p = 1/(4 × ${demo.a}) = ${p}; move p from (${demo.b}, ${demo.c}) to locate both: ${result(demo)}.`,
     ];
   } else if (kind === "function_family" && focus === "complex_roots") {
     const root = Math.sqrt(Math.abs(Number(demo.c) / Number(demo.a)));
+    const polynomial = shiftedPolynomial(Number(demo.a), Number(demo.b), Number(demo.c));
     [claimPrompt, feedbackYes, feedbackNo, reteachCopy] = [
-      `Does solving ${demo.a}(x − ${demo.b})² + ${demo.c} = 0 give the real roots ${Number(demo.b) - root} and ${Number(demo.b) + root}?`,
+      `Does solving ${polynomial} = 0 give the real roots ${Number(demo.b) - root} and ${Number(demo.b) + root}?`,
       `The squared term equals a negative number, so the roots are imaginary: ${result(demo)}.`,
       "Right. A negative square has no real solution, so use i for the roots.",
-      `Isolate the square in ${demo.a}(x − ${demo.b})² + ${demo.c} = 0, then take the square root using i: ${result(demo)}.`,
+      `Isolate the square in ${polynomial} = 0, then take the square root using i: ${result(demo)}.`,
     ];
   } else if (kind === "probability" && demo.view === "tree") {
     const p = Number(demo.b) / Number(demo.a);

@@ -131,6 +131,25 @@ describe("TeachingStudioNative (teaching-segment/v1)", () => {
     expect(api.getByTestId("fraction-model-plain")).toBeTruthy();
   });
 
+  it("tracks the learner's picture choice and labels an interest picture without server metadata", () => {
+    const serverApi = renderTeach({
+      teaching: {
+        teachingVariant: { variantId: "train_cargo", source: "profile_interest", chosenAt: null },
+        teachingCursor: null,
+        teachingAssistance: {},
+      },
+      sessionId: "s-source-server",
+    } as Partial<StepActivityProps>);
+    expect(serverApi.getByText(/picked from what you like/i)).toBeTruthy();
+    fireEvent.press(serverApi.getByText("Change picture"));
+    fireEvent.press(serverApi.getByText("Oranges"));
+    expect(serverApi.getByText(/you picked this/i)).toBeTruthy();
+    serverApi.unmount();
+
+    const interestApi = renderTeach({ teachingInterest: "trains", sessionId: "s-source-interest" } as Partial<StepActivityProps>);
+    expect(interestApi.getByText(/picked from what you like/i)).toBeTruthy();
+  });
+
   it("guided participation never submits; only the done CTA acknowledges the teach step", () => {
     const { getByTestId, props } = renderTeach({ sessionId: "s-flow" } as Partial<StepActivityProps>);
     fireEvent.press(getByTestId("teaching-skip"));

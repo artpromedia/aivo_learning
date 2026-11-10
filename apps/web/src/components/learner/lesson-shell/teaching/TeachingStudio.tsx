@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { teachingVariantSourceLabelKey, type TeachingVariantSource } from "@aivo/lesson-shell/client";
+import { teachingVariantSourceLabelKey, type TeachingVariantId, type TeachingVariantSource } from "@aivo/lesson-shell/client";
 import { useTranslations } from "next-intl";
 import { Pause, Play, RotateCcw, Volume2 } from "lucide-react";
 import {
@@ -40,6 +40,7 @@ export interface TeachingStudioProps {
   /** The learner's usable profile interest slug (fail-closed: null when unknown). */
   interestSlug: string | null;
   teachingVariantSource?: TeachingVariantSource;
+  serverVariant?: TeachingVariantId | null;
   /** False when a server-realized teaching program owns the picture choice. */
   allowPictureChange?: boolean;
   largeText: boolean;
@@ -87,6 +88,7 @@ function FractionTeachingStudio({
   tutor,
   interestSlug,
   teachingVariantSource,
+  serverVariant,
   allowPictureChange = true,
   largeText,
   reducedMotion: reducedMotionPref,
@@ -144,6 +146,14 @@ function FractionTeachingStudio({
   const [playing, setPlaying] = React.useState(false);
   const [showAll, setShowAll] = React.useState(false);
   const [themeOpen, setThemeOpen] = React.useState(false);
+  const [learnerChangedThisSession, setLearnerChangedThisSession] = React.useState(false);
+  const sourceLabel = teachingVariantSourceLabelKey({
+    source: teachingVariantSource,
+    serverVariant,
+    interestVariant,
+    currentVariant: cursor.variant,
+    learnerChangedThisSession,
+  });
 
   const beats: readonly TeachingBeat[] =
     cursor.stage === "reteach" ? (model.misconception?.reteach ?? []) : model.beats;
@@ -186,7 +196,7 @@ function FractionTeachingStudio({
     <div className="flex flex-wrap items-center gap-2" data-testid="teaching-theme">
       <span className="text-xs font-extrabold text-muted">
         {t("picture", { label: t(`variant.${cursor.variant}`) })}
-        {teachingVariantSourceLabelKey(teachingVariantSource) ? ` · ${t(teachingVariantSourceLabelKey(teachingVariantSource)!)}` : ""}
+        {sourceLabel ? ` · ${t(sourceLabel)}` : ""}
       </span>
       {allowPictureChange && model.variants.length > 1 && (
         <button type="button" className={cn(btn, "min-h-9 px-3 text-xs")} style={btnStyle} aria-expanded={themeOpen} onClick={() => setThemeOpen((o) => !o)}>
@@ -209,6 +219,7 @@ function FractionTeachingStudio({
               className={cn(btn, "min-h-9 px-3 text-xs", cursor.variant === v.variant && "ring-2")}
               style={btnStyle}
               onClick={() => {
+                setLearnerChangedThisSession(true);
                 update({ variant: v.variant });
                 setThemeOpen(false);
               }}

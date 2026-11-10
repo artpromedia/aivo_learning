@@ -203,7 +203,20 @@ describe("platform-neutral lesson scene geometry", () => {
   });
 
   it("copy-lints the generated math-topic and proposal dump", () => {
-    const forbidden = [/(?<![\d.])1x\b/i, /-1x\b/i, /−1x\b/i, /(?<![\d.])1y\b/i, /-1y\b/i, /−1y\b/i, /\+\s+[−-]/, /x¹(?![⁰¹²³⁴⁵⁶⁷⁸⁹])/];
+    const forbidden = [/(?<![\d.])1x\b/i, /-1x\b/i, /−1x\b/i, /(?<![\d.])1y\b/i, /-1y\b/i, /−1y\b/i, /\+\s+[−-]/, /[−-]\s+[−-]/, /(?<![\w.])1\(/, /x¹(?![⁰¹²³⁴⁵⁶⁷⁸⁹])/];
+    const algebraicVariable = /\b\d*[xy]\b/i;
+    // Numeric prompts in these scenes still need x/y notation for coordinates, inequalities, graph rules, or equations; unit-circle identity explanations use x/y for the point's coordinates.
+    const variableNotationContexts = new Set([
+      "coordinate/default",
+      "open_line/inequality",
+      "ratio_table/proportional_graph",
+      "linear_function/default",
+      "function_family/key_features",
+      "data_display/fit",
+      "unit_circle/coordinates",
+      "unit_circle/identity",
+      "circle_measure/equation",
+    ]);
     const strings = (value: unknown): string[] => typeof value === "string"
       ? [value]
       : Array.isArray(value)
@@ -232,6 +245,28 @@ describe("platform-neutral lesson scene geometry", () => {
       ];
       for (const text of copies) {
         for (const pattern of forbidden) expect(text, `${topic.id}: ${text}`).not.toMatch(pattern);
+      }
+      if (segment.model.kind === "fraction_area") continue;
+      const model = segment.model;
+      const guidedState = model.guided.state as unknown as Record<string, unknown>;
+      const numericDistribute = model.kind === "expression" && guidedState.focus === "distribute" && !guidedState.variable;
+      if (algebraicVariable.test(model.guided.prompt) && !numericDistribute) continue;
+      const focus = String(guidedState.focus ?? "default");
+      if (!numericDistribute && variableNotationContexts.has(`${model.kind}/${focus}`)) continue;
+      const learnerCopy = [
+        ...model.beats.flatMap((beat) => [beat.caption, beat.why ?? ""]),
+        ...model.guided.choices.map((choice) => choice.label),
+        ...(model.misconception ? [
+          model.misconception.prompt,
+          model.misconception.feedbackYes,
+          model.misconception.feedbackNo,
+          ...model.misconception.reteach.flatMap((beat) => [beat.caption, beat.why ?? ""]),
+          model.misconception.fresh.prompt,
+          ...model.misconception.fresh.choices.map((choice) => choice.label),
+        ] : []),
+      ];
+      for (const text of learnerCopy) {
+        expect(text, `${topic.id}: variable-free prompt introduced a variable: ${text}`).not.toMatch(algebraicVariable);
       }
     }
   });
