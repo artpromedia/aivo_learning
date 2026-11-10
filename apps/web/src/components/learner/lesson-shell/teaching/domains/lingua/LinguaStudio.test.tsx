@@ -23,6 +23,12 @@ it.each(Object.values(LINGUA_SPECS))("renders and guides $kind without scoring o
   const button = (text: string) => act(() => { const node = [...host.querySelectorAll("button")].find(b => b.textContent === text)!; expect(node, text).toBeTruthy(); node.click(); });
   expect(host.querySelector("[data-testid=lingua-scene]")).toBeTruthy();
   expect(host.textContent).toContain(spec.demo.lines[0]!.text);
+  if (spec.demo.interaction) {
+    expect(host.querySelector("[data-testid=lingua-interaction]")?.textContent).toContain("Simulation only — nothing is sent or purchased.");
+    expect(host.textContent).toContain(spec.demo.interaction.relationship);
+    expect(host.textContent).toContain(spec.demo.interaction.selfKnowledge[0]!.value);
+    expect(host.querySelector("[data-testid=lingua-repair]")?.textContent).toBe(segment.model.beats[0]!.state.display.interaction!.repair);
+  }
   expect(host.textContent).toContain("simulation"); expect(host.textContent).toContain("unavailable");
   expect([...host.querySelectorAll("button")].some(b => b.textContent === "play")).toBe(false);
   button("plain"); expect(host.textContent).toContain(spec.demo.lines[0]!.text);
@@ -31,6 +37,7 @@ it.each(Object.values(LINGUA_SPECS))("renders and guides $kind without scoring o
   act(() => root.unmount()); root = createRoot(host);
   act(() => root.render(<LinguaTeachingStudio {...props} />));
   expect(host.textContent).toContain(segment.model.beats[1]!.caption);
+  if (spec.demo.interaction) expect(host.textContent).toContain(spec.demo.interaction.alternative.message);
   click("[data-testid=lingua-next]");
   click("[data-testid=lingua-choice-0]"); expect(onDone).not.toHaveBeenCalled();
   expect(host.querySelector("[data-testid=lingua-response]")?.textContent).toContain(segment.model.guided.choices[0]!.label);

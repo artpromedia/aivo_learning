@@ -49,10 +49,10 @@ function LinguaPlayer({ segment, interestSlug, largeText, reducedMotion, awaitin
     <p>{e("practiceOnly")}</p><p>{e("simulation")}</p><p>{e("unavailable")}</p>
     {bridge && <aside><p>{bridge.caption}</p><button type="button" onClick={() => setPlain(true)}>{e("plain")}</button></aside>}
     <button type="button" onClick={() => setAll(!all)}>{t(all ? "backToPlayer" : "allSteps")}</button>
-    {all ? model.beats.map(b => <section key={b.id}><p>{b.caption}</p>{b.why && <p>{t("why")}: {b.why}</p>}<LinguaSceneView state={b.state} /></section>) : <>
+    {all ? model.beats.map(b => <section key={b.id}><p>{b.caption}</p>{b.why && <p>{t("why")}: {b.why}</p>}<LinguaSceneView state={b.state} caption={b.caption} /></section>) : <>
       {player && <>
         <p aria-live="polite">{beat.caption}</p>{beat.why && <p>{t("why")}: {beat.why}</p>}
-        <LinguaSceneView state={beat.state} />
+        <LinguaSceneView state={beat.state} caption={beat.caption} />
         <div className="flex flex-wrap gap-3">
           <button type="button" onClick={() => move(cursor.stage, 0)}>{t("replay")}</button>
           <button type="button" disabled={index === 0} onClick={() => move(cursor.stage, index - 1)}>{t("back")}</button>
@@ -62,15 +62,15 @@ function LinguaPlayer({ segment, interestSlug, largeText, reducedMotion, awaitin
         </div>
       </>}
       {(cursor.stage === "guided" || cursor.stage === "fresh") && <section>
-        <h3>{t("yourTurn")}</h3><p>{guided.prompt}</p><LinguaSceneView state={guided.state} />
+        <h3>{t("yourTurn")}</h3><p>{guided.prompt}</p><LinguaSceneView state={guided.state} caption={guided.prompt} />
         <div className="flex flex-col gap-2">{guided.choices.map((c, i) => <button type="button" className="min-h-12 rounded-lg border p-3 text-left" key={i} data-testid={`lingua-choice-${i}`} onClick={() => setChoice(i)}>{c.label}</button>)}</div>
         {choice !== null && <p role="status">{choice === guided.correct ? guided.right : guided.hints[0]}</p>}
-        {choice !== null && <div data-testid="lingua-response"><LinguaSceneView state={guided.choices[choice]!.state} /></div>}
+        {choice !== null && <div data-testid="lingua-response"><LinguaSceneView state={guided.choices[choice]!.state} caption={guided.prompt} /></div>}
         {choice === guided.correct && <button type="button" data-testid="lingua-guided-next" onClick={() => move(cursor.stage === "fresh" ? "done" : "misconception")}>{t("next")}</button>}
         <button type="button" onClick={() => move(cursor.stage === "fresh" ? "done" : "misconception")}>{t("skipTogether")}</button>
       </section>}
       {cursor.stage === "misconception" && <section>
-        <p>{model.misconception.prompt}</p><LinguaSceneView state={model.misconception.state} />
+        <p>{model.misconception.prompt}</p><LinguaSceneView state={model.misconception.state} caption={model.misconception.prompt} />
         <button type="button" onClick={() => setClaim(true)}>{t("yesItIs")}</button><button type="button" onClick={() => setClaim(false)}>{t("noItIsNot")}</button>
         {claim !== null && <><p role="status">{claim ? model.misconception.feedbackYes : model.misconception.feedbackNo}</p><button type="button" onClick={() => move("reteach")}>{t("showWhy")}</button></>}
       </section>}
