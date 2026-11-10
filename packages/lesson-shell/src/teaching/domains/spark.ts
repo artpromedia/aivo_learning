@@ -14,10 +14,11 @@ import { FAIR_TEST_FOCUSES, FAIR_TEST_SCENARIOS, generateFairTestModel, fairTest
 import { resolveSparkTopic, type SparkTopicRow } from "./spark-topic-map.js";
 import { MEASUREMENT_FOCUSES, MEASUREMENT_FOCUS_SCENARIOS, generateMeasurementModel, type MeasurementSpec } from "./spark-measurement.js";
 import { MATTER_SCENARIOS, generateMatterModel, type MatterSpec } from "./spark-matter.js";
+import { FIELD_KINDS, fieldKitFor, type FieldKindSpec } from "./spark-field.js";
 import { REACTION_SCENARIOS, generateReactionModel, type ReactionSpec } from "./spark-reactions.js";
 
 function contextualizeEarlierCopy(model: SparkModel<{ title: string }, string, string, string>, row?: SparkTopicRow): void {
-  if (!row?.label || !row.spec || !["fair_test", "measurement_lab"].includes(model.kind)) return;
+  if (!row?.label || !row.spec || !["fair_test", "measurement_lab", ...FIELD_KINDS].includes(model.kind)) return;
   const copy = (text: string) => sparkCopy(text, row.spec!.gradeBand);
   model.construct = copy(row.label.replace(/[.!?]$/, "") + ".");
   for (const task of [model.guided, model.misconception.fresh]) task.hints = task.hints.map(h => copy(`For “${row.label}” in ${task.state.title.toLowerCase()}, ${h.charAt(0).toLowerCase()}${h.slice(1)}`));
@@ -27,9 +28,19 @@ export function structuredSparkSpec(_lesson: Lesson): FairTestSpec | null {
   return null;
 }
 
-export function generateSparkSegment(rowOrSpec: SparkTopicRow | FairTestSpec | MeasurementSpec | MatterSpec | ReactionSpec | ForceSpec | EnergySpec | WaveSpec | CircuitSpec, options: { segmentId: string; avoid?: ReadonlySet<string> }): TeachingSegment | null {
+export function generateSparkSegment(rowOrSpec: SparkTopicRow | FieldKindSpec | FairTestSpec | MeasurementSpec | MatterSpec | ReactionSpec | ForceSpec | EnergySpec | WaveSpec | CircuitSpec, options: { segmentId: string; avoid?: ReadonlySet<string> }): TeachingSegment | null {
   try {
-    if ("status" in rowOrSpec && (rowOrSpec.status !== "mapped" || !["fair_test", "measurement_lab", "particle_matter", "reaction_ledger", "force_motion", "energy_bar", "wave_lab", "circuit_bench"].includes(rowOrSpec.kind ?? ""))) return null;
+    if ("status" in rowOrSpec && (rowOrSpec.status !== "mapped" || !["fair_test", "measurement_lab", "particle_matter", "reaction_ledger", "force_motion", "energy_bar", "wave_lab", "circuit_bench", ...FIELD_KINDS].includes(rowOrSpec.kind ?? ""))) return null;
+    const fieldKind = "status" in rowOrSpec || "kind" in rowOrSpec ? rowOrSpec.kind : null;
+    const kit = fieldKind ? fieldKitFor(fieldKind) : null;
+    if (kit) {
+      const fieldSpec = "status" in rowOrSpec ? rowOrSpec.spec : rowOrSpec;
+      if (!fieldSpec) return null;
+      const model = kit.segmentModel({ focus: fieldSpec.focus, scenario: fieldSpec.scenario, gradeBand: fieldSpec.gradeBand }, options.segmentId, options.avoid);
+      if (!model) return null;
+      contextualizeEarlierCopy(model, "status" in rowOrSpec ? rowOrSpec : undefined);
+      return { version: "teaching-segment/v1", segmentId: options.segmentId, domain: "science", model } as unknown as TeachingSegment;
+    }
     const spec = "status" in rowOrSpec ? rowOrSpec.spec : rowOrSpec;
     const wave = spec && Object.hasOwn(WAVE_SCENARIOS, spec.focus) && WAVE_SCENARIOS[(spec as WaveSpec).focus].includes(spec.scenario) && (!("status" in rowOrSpec) || rowOrSpec.kind === "wave_lab");
     const circuit = spec && Object.hasOwn(CIRCUIT_SCENARIOS, spec.focus) && CIRCUIT_SCENARIOS[(spec as CircuitSpec).focus].includes(spec.scenario) && (!("status" in rowOrSpec) || rowOrSpec.kind === "circuit_bench");
