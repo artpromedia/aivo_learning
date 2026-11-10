@@ -469,6 +469,7 @@
       "chipLabel": "Umgebung: {env}"
     },
     "breadcrumbRoot": "Steuerungsebene",
+    "currentUrl": "Aktuelle URL",
     "topbar": {
       "jump": "Zu Konsole oder Aktion springen",
       "jumpTitle": "Zu Konsole oder Aktion springen (⌘K)",

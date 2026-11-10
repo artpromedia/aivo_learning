@@ -469,6 +469,7 @@
       "chipLabel": "परिवेश: {env}"
     },
     "breadcrumbRoot": "कंट्रोल प्लेन",
+    "currentUrl": "वर्तमान URL",
     "topbar": {
       "jump": "कंसोल या कार्रवाई पर जाएँ",
       "jumpTitle": "कंसोल या कार्रवाई पर जाएँ (⌘K)",

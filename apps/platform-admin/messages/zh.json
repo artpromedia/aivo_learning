@@ -469,6 +469,7 @@
       "chipLabel": "环境：{env}"
     },
     "breadcrumbRoot": "控制平面",
+    "currentUrl": "当前 URL",
     "topbar": {
       "jump": "跳转到控制台或操作",
       "jumpTitle": "跳转到控制台或操作（⌘K）",

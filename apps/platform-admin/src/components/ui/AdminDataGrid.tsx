@@ -202,7 +202,7 @@ export function AdminDataGrid<Row extends { id: string }>({
   }
 
   const rows = page?.rows ?? [];
-  const rowPad = density === "dense" ? "h-9 py-1.5" : "h-12 py-3";
+  const rowPad = density === "dense" ? "h-9 py-1.5" : "h-11 py-2.5";
   const announce = (text: string) => {
     if (liveRef.current) liveRef.current.textContent = text;
   };

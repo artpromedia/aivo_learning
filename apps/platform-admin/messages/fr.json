@@ -469,6 +469,7 @@
       "chipLabel": "Environnement : {env}"
     },
     "breadcrumbRoot": "Plan de contrôle",
+    "currentUrl": "URL actuelle",
     "topbar": {
       "jump": "Aller à une console ou une action",
       "jumpTitle": "Aller à une console ou une action (⌘K)",

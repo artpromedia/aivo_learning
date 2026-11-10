@@ -469,6 +469,7 @@
       "chipLabel": "환경: {env}"
     },
     "breadcrumbRoot": "컨트롤 플레인",
+    "currentUrl": "현재 URL",
     "topbar": {
       "jump": "콘솔 또는 작업으로 이동",
       "jumpTitle": "콘솔 또는 작업으로 이동 (⌘K)",

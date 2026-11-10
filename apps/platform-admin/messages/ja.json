@@ -469,6 +469,7 @@
       "chipLabel": "環境: {env}"
     },
     "breadcrumbRoot": "コントロールプレーン",
+    "currentUrl": "現在のURL",
     "topbar": {
       "jump": "コンソールまたは操作へ移動",
       "jumpTitle": "コンソールまたは操作へ移動（⌘K）",
