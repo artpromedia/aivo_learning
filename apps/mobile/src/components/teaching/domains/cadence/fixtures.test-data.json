@@ -1,0 +1,2696 @@
+{
+  "states": [
+    {
+      "highlight": false,
+      "tempoBpm": 40,
+      "beatsPerBar": 4,
+      "bars": 2,
+      "sounds": [
+        {
+          "label": "Drum tap",
+          "onsetBeat": 1
+        },
+        {
+          "label": "Soft tap",
+          "onsetBeat": 1.5
+        }
+      ],
+      "derived": {
+        "totalBeats": 8,
+        "secondsPerBeat": 1.5,
+        "onBeat": [
+          "Drum tap"
+        ],
+        "offBeat": [
+          "Soft tap"
+        ],
+        "strongBeats": [
+          1,
+          5
+        ],
+        "events": [
+          {
+            "atBeat": 1,
+            "beats": 0.5,
+            "label": "Drum tap"
+          },
+          {
+            "atBeat": 1.5,
+            "beats": 0.5,
+            "label": "Soft tap"
+          }
+        ]
+      }
+    },
+    {
+      "highlight": true,
+      "tempoBpm": 40,
+      "beatsPerBar": 4,
+      "bars": 2,
+      "sounds": [
+        {
+          "label": "Drum tap",
+          "onsetBeat": 1
+        },
+        {
+          "label": "Soft tap",
+          "onsetBeat": 1.5
+        }
+      ],
+      "derived": {
+        "totalBeats": 8,
+        "secondsPerBeat": 1.5,
+        "onBeat": [
+          "Drum tap"
+        ],
+        "offBeat": [
+          "Soft tap"
+        ],
+        "strongBeats": [
+          1,
+          5
+        ],
+        "events": [
+          {
+            "atBeat": 1,
+            "beats": 0.5,
+            "label": "Drum tap"
+          },
+          {
+            "atBeat": 1.5,
+            "beats": 0.5,
+            "label": "Soft tap"
+          }
+        ]
+      }
+    },
+    {
+      "tempoBpm": 60,
+      "beatsPerBar": 2,
+      "bars": 2,
+      "sounds": [
+        {
+          "label": "Drum tap",
+          "onsetBeat": 0
+        },
+        {
+          "label": "Soft tap",
+          "onsetBeat": 1.5
+        }
+      ],
+      "derived": {
+        "totalBeats": 4,
+        "secondsPerBeat": 1,
+        "onBeat": [
+          "Drum tap"
+        ],
+        "offBeat": [
+          "Soft tap"
+        ],
+        "strongBeats": [
+          1,
+          3
+        ],
+        "events": [
+          {
+            "atBeat": 0,
+            "beats": 0.5,
+            "label": "Drum tap"
+          },
+          {
+            "atBeat": 1.5,
+            "beats": 0.5,
+            "label": "Soft tap"
+          }
+        ]
+      }
+    },
+    {
+      "tempoBpm": 120,
+      "beatsPerBar": 3,
+      "bars": 2,
+      "sounds": [
+        {
+          "label": "Drum tap",
+          "onsetBeat": 0.5
+        },
+        {
+          "label": "Soft tap",
+          "onsetBeat": 1.5
+        }
+      ],
+      "derived": {
+        "totalBeats": 6,
+        "secondsPerBeat": 0.5,
+        "onBeat": [],
+        "offBeat": [
+          "Drum tap",
+          "Soft tap"
+        ],
+        "strongBeats": [
+          1,
+          4
+        ],
+        "events": [
+          {
+            "atBeat": 0.5,
+            "beats": 0.5,
+            "label": "Drum tap"
+          },
+          {
+            "atBeat": 1.5,
+            "beats": 0.5,
+            "label": "Soft tap"
+          }
+        ]
+      }
+    },
+    {
+      "highlight": false,
+      "meter": {
+        "top": 4,
+        "bottom": 4
+      },
+      "notes": [
+        {
+          "value": 1,
+          "rest": false
+        },
+        {
+          "value": 1,
+          "rest": false
+        },
+        {
+          "value": 1,
+          "rest": false
+        },
+        {
+          "value": 1,
+          "rest": false
+        },
+        {
+          "value": 4,
+          "rest": false
+        }
+      ],
+      "derived": {
+        "unitsPerBar": 16,
+        "beatUnits": 4,
+        "noteUnits": [
+          1,
+          1,
+          1,
+          1,
+          4
+        ],
+        "barTotals": [
+          8
+        ],
+        "complete": false,
+        "remainingUnits": 8,
+        "counts": [
+          "1",
+          "1-e",
+          "1-&",
+          "1-a",
+          "2"
+        ],
+        "events": [
+          {
+            "atBeat": 0,
+            "beats": 0.25,
+            "midi": 60,
+            "label": "Sixteenth note"
+          },
+          {
+            "atBeat": 0.25,
+            "beats": 0.25,
+            "midi": 60,
+            "label": "Sixteenth note"
+          },
+          {
+            "atBeat": 0.5,
+            "beats": 0.25,
+            "midi": 60,
+            "label": "Sixteenth note"
+          },
+          {
+            "atBeat": 0.75,
+            "beats": 0.25,
+            "midi": 60,
+            "label": "Sixteenth note"
+          },
+          {
+            "atBeat": 1,
+            "beats": 1,
+            "midi": 60,
+            "label": "Quarter note"
+          }
+        ]
+      }
+    },
+    {
+      "highlight": true,
+      "meter": {
+        "top": 4,
+        "bottom": 4
+      },
+      "notes": [
+        {
+          "value": 1,
+          "rest": false
+        },
+        {
+          "value": 1,
+          "rest": false
+        },
+        {
+          "value": 1,
+          "rest": false
+        },
+        {
+          "value": 1,
+          "rest": false
+        },
+        {
+          "value": 4,
+          "rest": false
+        }
+      ],
+      "derived": {
+        "unitsPerBar": 16,
+        "beatUnits": 4,
+        "noteUnits": [
+          1,
+          1,
+          1,
+          1,
+          4
+        ],
+        "barTotals": [
+          8
+        ],
+        "complete": false,
+        "remainingUnits": 8,
+        "counts": [
+          "1",
+          "1-e",
+          "1-&",
+          "1-a",
+          "2"
+        ],
+        "events": [
+          {
+            "atBeat": 0,
+            "beats": 0.25,
+            "midi": 60,
+            "label": "Sixteenth note"
+          },
+          {
+            "atBeat": 0.25,
+            "beats": 0.25,
+            "midi": 60,
+            "label": "Sixteenth note"
+          },
+          {
+            "atBeat": 0.5,
+            "beats": 0.25,
+            "midi": 60,
+            "label": "Sixteenth note"
+          },
+          {
+            "atBeat": 0.75,
+            "beats": 0.25,
+            "midi": 60,
+            "label": "Sixteenth note"
+          },
+          {
+            "atBeat": 1,
+            "beats": 1,
+            "midi": 60,
+            "label": "Quarter note"
+          }
+        ]
+      }
+    },
+    {
+      "meter": {
+        "top": 4,
+        "bottom": 4
+      },
+      "notes": [
+        {
+          "value": 2,
+          "rest": false
+        },
+        {
+          "value": 2,
+          "rest": false
+        },
+        {
+          "value": 4,
+          "rest": false
+        }
+      ],
+      "derived": {
+        "unitsPerBar": 16,
+        "beatUnits": 4,
+        "noteUnits": [
+          2,
+          2,
+          4
+        ],
+        "barTotals": [
+          8
+        ],
+        "complete": false,
+        "remainingUnits": 8,
+        "counts": [
+          "1",
+          "1-&",
+          "2"
+        ],
+        "events": [
+          {
+            "atBeat": 0,
+            "beats": 0.5,
+            "midi": 60,
+            "label": "Eighth note"
+          },
+          {
+            "atBeat": 0.5,
+            "beats": 0.5,
+            "midi": 60,
+            "label": "Eighth note"
+          },
+          {
+            "atBeat": 1,
+            "beats": 1,
+            "midi": 60,
+            "label": "Quarter note"
+          }
+        ]
+      }
+    },
+    {
+      "meter": {
+        "top": 4,
+        "bottom": 4
+      },
+      "notes": [
+        {
+          "value": 4,
+          "rest": false
+        },
+        {
+          "value": 4,
+          "rest": false
+        }
+      ],
+      "derived": {
+        "unitsPerBar": 16,
+        "beatUnits": 4,
+        "noteUnits": [
+          4,
+          4
+        ],
+        "barTotals": [
+          8
+        ],
+        "complete": false,
+        "remainingUnits": 8,
+        "counts": [
+          "1",
+          "2"
+        ],
+        "events": [
+          {
+            "atBeat": 0,
+            "beats": 1,
+            "midi": 60,
+            "label": "Quarter note"
+          },
+          {
+            "atBeat": 1,
+            "beats": 1,
+            "midi": 60,
+            "label": "Quarter note"
+          }
+        ]
+      }
+    },
+    {
+      "highlight": false,
+      "clef": "bass",
+      "keyFifths": 0,
+      "notes": [
+        {
+          "step": 0,
+          "accidental": "flat",
+          "units": 4,
+          "bar": 1
+        },
+        {
+          "step": 0,
+          "accidental": "none",
+          "units": 4,
+          "bar": 1
+        }
+      ],
+      "derived": {
+        "barTotals": [
+          8
+        ],
+        "letters": [
+          "G",
+          "G"
+        ],
+        "effectiveAccidentals": [
+          "flat",
+          "flat"
+        ],
+        "names": [
+          "G♭2",
+          "G♭2"
+        ],
+        "midi": [
+          42,
+          42
+        ],
+        "keyName": "C major",
+        "events": [
+          {
+            "atBeat": 0,
+            "beats": 1,
+            "midi": 42,
+            "label": "G♭2"
+          },
+          {
+            "atBeat": 1,
+            "beats": 1,
+            "midi": 42,
+            "label": "G♭2"
+          }
+        ]
+      }
+    },
+    {
+      "highlight": true,
+      "clef": "bass",
+      "keyFifths": 0,
+      "notes": [
+        {
+          "step": 0,
+          "accidental": "flat",
+          "units": 4,
+          "bar": 1
+        },
+        {
+          "step": 0,
+          "accidental": "none",
+          "units": 4,
+          "bar": 1
+        }
+      ],
+      "derived": {
+        "barTotals": [
+          8
+        ],
+        "letters": [
+          "G",
+          "G"
+        ],
+        "effectiveAccidentals": [
+          "flat",
+          "flat"
+        ],
+        "names": [
+          "G♭2",
+          "G♭2"
+        ],
+        "midi": [
+          42,
+          42
+        ],
+        "keyName": "C major",
+        "events": [
+          {
+            "atBeat": 0,
+            "beats": 1,
+            "midi": 42,
+            "label": "G♭2"
+          },
+          {
+            "atBeat": 1,
+            "beats": 1,
+            "midi": 42,
+            "label": "G♭2"
+          }
+        ]
+      }
+    },
+    {
+      "clef": "bass",
+      "keyFifths": 0,
+      "notes": [
+        {
+          "step": 6,
+          "accidental": "sharp",
+          "units": 4,
+          "bar": 1
+        },
+        {
+          "step": 6,
+          "accidental": "none",
+          "units": 4,
+          "bar": 1
+        }
+      ],
+      "derived": {
+        "barTotals": [
+          8
+        ],
+        "letters": [
+          "F",
+          "F"
+        ],
+        "effectiveAccidentals": [
+          "sharp",
+          "sharp"
+        ],
+        "names": [
+          "F♯3",
+          "F♯3"
+        ],
+        "midi": [
+          54,
+          54
+        ],
+        "keyName": "C major",
+        "events": [
+          {
+            "atBeat": 0,
+            "beats": 1,
+            "midi": 54,
+            "label": "F♯3"
+          },
+          {
+            "atBeat": 1,
+            "beats": 1,
+            "midi": 54,
+            "label": "F♯3"
+          }
+        ]
+      }
+    },
+    {
+      "clef": "treble",
+      "keyFifths": 0,
+      "notes": [
+        {
+          "step": 6,
+          "accidental": "sharp",
+          "units": 4,
+          "bar": 1
+        },
+        {
+          "step": 6,
+          "accidental": "none",
+          "units": 4,
+          "bar": 2
+        }
+      ],
+      "derived": {
+        "barTotals": [
+          4,
+          4
+        ],
+        "letters": [
+          "D",
+          "D"
+        ],
+        "effectiveAccidentals": [
+          "sharp",
+          "natural"
+        ],
+        "names": [
+          "D♯5",
+          "D5"
+        ],
+        "midi": [
+          75,
+          74
+        ],
+        "keyName": "C major",
+        "events": [
+          {
+            "atBeat": 0,
+            "beats": 1,
+            "midi": 75,
+            "label": "D♯5"
+          },
+          {
+            "atBeat": 4,
+            "beats": 1,
+            "midi": 74,
+            "label": "D5"
+          }
+        ]
+      }
+    },
+    {
+      "highlight": false,
+      "tonic": "C",
+      "mode": "major",
+      "notes": [
+        {
+          "midi": 84,
+          "beats": 1
+        },
+        {
+          "midi": 86,
+          "beats": 1
+        },
+        {
+          "midi": 84,
+          "beats": 1
+        }
+      ],
+      "queryIndex": 2,
+      "reference": [
+        {
+          "midi": 84,
+          "beats": 1
+        },
+        {
+          "midi": 86,
+          "beats": 1
+        },
+        {
+          "midi": 84,
+          "beats": 1
+        }
+      ],
+      "derived": {
+        "names": [
+          "C6",
+          "D6",
+          "C6"
+        ],
+        "scaleDegrees": [
+          "Degree 1",
+          "Degree 2",
+          "Degree 1"
+        ],
+        "intervalsSemitones": [
+          2,
+          -2
+        ],
+        "intervalNames": [
+          "Major second",
+          "Major second"
+        ],
+        "motions": [
+          "Step",
+          "Step"
+        ],
+        "directions": [
+          "Upward",
+          "Downward"
+        ],
+        "highest": "D6",
+        "lowest": "C6",
+        "rangeSemitones": 2,
+        "endsOnTonic": true,
+        "matchesReference": true,
+        "transposition": "Perfect unison",
+        "events": [
+          {
+            "atBeat": 0,
+            "beats": 1,
+            "midi": 84,
+            "label": "C6"
+          },
+          {
+            "atBeat": 1,
+            "beats": 1,
+            "midi": 86,
+            "label": "D6"
+          },
+          {
+            "atBeat": 2,
+            "beats": 1,
+            "midi": 84,
+            "label": "C6"
+          }
+        ]
+      }
+    },
+    {
+      "highlight": true,
+      "tonic": "C",
+      "mode": "major",
+      "notes": [
+        {
+          "midi": 84,
+          "beats": 1
+        },
+        {
+          "midi": 86,
+          "beats": 1
+        },
+        {
+          "midi": 84,
+          "beats": 1
+        }
+      ],
+      "queryIndex": 2,
+      "reference": [
+        {
+          "midi": 84,
+          "beats": 1
+        },
+        {
+          "midi": 86,
+          "beats": 1
+        },
+        {
+          "midi": 84,
+          "beats": 1
+        }
+      ],
+      "derived": {
+        "names": [
+          "C6",
+          "D6",
+          "C6"
+        ],
+        "scaleDegrees": [
+          "Degree 1",
+          "Degree 2",
+          "Degree 1"
+        ],
+        "intervalsSemitones": [
+          2,
+          -2
+        ],
+        "intervalNames": [
+          "Major second",
+          "Major second"
+        ],
+        "motions": [
+          "Step",
+          "Step"
+        ],
+        "directions": [
+          "Upward",
+          "Downward"
+        ],
+        "highest": "D6",
+        "lowest": "C6",
+        "rangeSemitones": 2,
+        "endsOnTonic": true,
+        "matchesReference": true,
+        "transposition": "Perfect unison",
+        "events": [
+          {
+            "atBeat": 0,
+            "beats": 1,
+            "midi": 84,
+            "label": "C6"
+          },
+          {
+            "atBeat": 1,
+            "beats": 1,
+            "midi": 86,
+            "label": "D6"
+          },
+          {
+            "atBeat": 2,
+            "beats": 1,
+            "midi": 84,
+            "label": "C6"
+          }
+        ]
+      }
+    },
+    {
+      "tonic": "C",
+      "mode": "major",
+      "notes": [
+        {
+          "midi": 60,
+          "beats": 1
+        },
+        {
+          "midi": 64,
+          "beats": 1
+        },
+        {
+          "midi": 60,
+          "beats": 1
+        }
+      ],
+      "queryIndex": 0,
+      "reference": [
+        {
+          "midi": 60,
+          "beats": 1
+        },
+        {
+          "midi": 64,
+          "beats": 1
+        },
+        {
+          "midi": 60,
+          "beats": 1
+        }
+      ],
+      "derived": {
+        "names": [
+          "C4",
+          "E4",
+          "C4"
+        ],
+        "scaleDegrees": [
+          "Degree 1",
+          "Degree 3",
+          "Degree 1"
+        ],
+        "intervalsSemitones": [
+          4,
+          -4
+        ],
+        "intervalNames": [
+          "Major third",
+          "Major third"
+        ],
+        "motions": [
+          "Skip",
+          "Skip"
+        ],
+        "directions": [
+          "Upward",
+          "Downward"
+        ],
+        "highest": "E4",
+        "lowest": "C4",
+        "rangeSemitones": 4,
+        "endsOnTonic": true,
+        "matchesReference": true,
+        "transposition": "Perfect unison",
+        "events": [
+          {
+            "atBeat": 0,
+            "beats": 1,
+            "midi": 60,
+            "label": "C4"
+          },
+          {
+            "atBeat": 1,
+            "beats": 1,
+            "midi": 64,
+            "label": "E4"
+          },
+          {
+            "atBeat": 2,
+            "beats": 1,
+            "midi": 60,
+            "label": "C4"
+          }
+        ]
+      }
+    },
+    {
+      "tonic": "C",
+      "mode": "major",
+      "notes": [
+        {
+          "midi": 60,
+          "beats": 1
+        },
+        {
+          "midi": 67,
+          "beats": 1
+        },
+        {
+          "midi": 60,
+          "beats": 1
+        }
+      ],
+      "queryIndex": 1,
+      "reference": [
+        {
+          "midi": 60,
+          "beats": 1
+        },
+        {
+          "midi": 67,
+          "beats": 1
+        },
+        {
+          "midi": 60,
+          "beats": 1
+        }
+      ],
+      "derived": {
+        "names": [
+          "C4",
+          "G4",
+          "C4"
+        ],
+        "scaleDegrees": [
+          "Degree 1",
+          "Degree 5",
+          "Degree 1"
+        ],
+        "intervalsSemitones": [
+          7,
+          -7
+        ],
+        "intervalNames": [
+          "Perfect fifth",
+          "Perfect fifth"
+        ],
+        "motions": [
+          "Leap",
+          "Leap"
+        ],
+        "directions": [
+          "Upward",
+          "Downward"
+        ],
+        "highest": "G4",
+        "lowest": "C4",
+        "rangeSemitones": 7,
+        "endsOnTonic": true,
+        "matchesReference": true,
+        "transposition": "Perfect unison",
+        "events": [
+          {
+            "atBeat": 0,
+            "beats": 1,
+            "midi": 60,
+            "label": "C4"
+          },
+          {
+            "atBeat": 1,
+            "beats": 1,
+            "midi": 67,
+            "label": "G4"
+          },
+          {
+            "atBeat": 2,
+            "beats": 1,
+            "midi": 60,
+            "label": "C4"
+          }
+        ]
+      }
+    },
+    {
+      "highlight": false,
+      "tonic": "C",
+      "mode": "major",
+      "chords": [
+        {
+          "degree": 1,
+          "inversion": 0,
+          "seventh": false
+        },
+        {
+          "degree": 4,
+          "inversion": 2,
+          "seventh": false
+        }
+      ],
+      "queryIndex": 1,
+      "derived": {
+        "symbols": [
+          "C",
+          "F/C"
+        ],
+        "chordTones": [
+          [
+            "C4",
+            "E4",
+            "G4"
+          ],
+          [
+            "C5",
+            "F5",
+            "A5"
+          ]
+        ],
+        "midi": [
+          [
+            60,
+            64,
+            67
+          ],
+          [
+            72,
+            77,
+            81
+          ]
+        ],
+        "bassNote": [
+          "C4",
+          "C5"
+        ],
+        "roman": [
+          "I",
+          "IV6/4"
+        ],
+        "quality": [
+          "Major triad",
+          "Major triad"
+        ],
+        "functions": [
+          "Tonic role",
+          "Predominant role"
+        ],
+        "commonTones": [
+          [
+            "C"
+          ]
+        ],
+        "cadence": "No cadence",
+        "appliedTargets": [
+          "",
+          ""
+        ],
+        "sources": [
+          "Diatonic triad",
+          "Diatonic triad"
+        ],
+        "totalBars": 2,
+        "events": [
+          {
+            "atBeat": 0,
+            "beats": 4,
+            "midi": 60,
+            "label": "C4"
+          },
+          {
+            "atBeat": 0,
+            "beats": 4,
+            "midi": 64,
+            "label": "E4"
+          },
+          {
+            "atBeat": 0,
+            "beats": 4,
+            "midi": 67,
+            "label": "G4"
+          },
+          {
+            "atBeat": 4,
+            "beats": 4,
+            "midi": 72,
+            "label": "C5"
+          },
+          {
+            "atBeat": 4,
+            "beats": 4,
+            "midi": 77,
+            "label": "F5"
+          },
+          {
+            "atBeat": 4,
+            "beats": 4,
+            "midi": 81,
+            "label": "A5"
+          }
+        ]
+      }
+    },
+    {
+      "highlight": true,
+      "tonic": "C",
+      "mode": "major",
+      "chords": [
+        {
+          "degree": 1,
+          "inversion": 0,
+          "seventh": false
+        },
+        {
+          "degree": 4,
+          "inversion": 2,
+          "seventh": false
+        }
+      ],
+      "queryIndex": 1,
+      "derived": {
+        "symbols": [
+          "C",
+          "F/C"
+        ],
+        "chordTones": [
+          [
+            "C4",
+            "E4",
+            "G4"
+          ],
+          [
+            "C5",
+            "F5",
+            "A5"
+          ]
+        ],
+        "midi": [
+          [
+            60,
+            64,
+            67
+          ],
+          [
+            72,
+            77,
+            81
+          ]
+        ],
+        "bassNote": [
+          "C4",
+          "C5"
+        ],
+        "roman": [
+          "I",
+          "IV6/4"
+        ],
+        "quality": [
+          "Major triad",
+          "Major triad"
+        ],
+        "functions": [
+          "Tonic role",
+          "Predominant role"
+        ],
+        "commonTones": [
+          [
+            "C"
+          ]
+        ],
+        "cadence": "No cadence",
+        "appliedTargets": [
+          "",
+          ""
+        ],
+        "sources": [
+          "Diatonic triad",
+          "Diatonic triad"
+        ],
+        "totalBars": 2,
+        "events": [
+          {
+            "atBeat": 0,
+            "beats": 4,
+            "midi": 60,
+            "label": "C4"
+          },
+          {
+            "atBeat": 0,
+            "beats": 4,
+            "midi": 64,
+            "label": "E4"
+          },
+          {
+            "atBeat": 0,
+            "beats": 4,
+            "midi": 67,
+            "label": "G4"
+          },
+          {
+            "atBeat": 4,
+            "beats": 4,
+            "midi": 72,
+            "label": "C5"
+          },
+          {
+            "atBeat": 4,
+            "beats": 4,
+            "midi": 77,
+            "label": "F5"
+          },
+          {
+            "atBeat": 4,
+            "beats": 4,
+            "midi": 81,
+            "label": "A5"
+          }
+        ]
+      }
+    },
+    {
+      "tonic": "C",
+      "mode": "major",
+      "chords": [
+        {
+          "degree": 1,
+          "inversion": 0,
+          "seventh": false
+        },
+        {
+          "degree": 1,
+          "inversion": 1,
+          "seventh": false
+        }
+      ],
+      "queryIndex": 1,
+      "derived": {
+        "symbols": [
+          "C",
+          "C/E"
+        ],
+        "chordTones": [
+          [
+            "C4",
+            "E4",
+            "G4"
+          ],
+          [
+            "E4",
+            "G4",
+            "C5"
+          ]
+        ],
+        "midi": [
+          [
+            60,
+            64,
+            67
+          ],
+          [
+            64,
+            67,
+            72
+          ]
+        ],
+        "bassNote": [
+          "C4",
+          "E4"
+        ],
+        "roman": [
+          "I",
+          "I6"
+        ],
+        "quality": [
+          "Major triad",
+          "Major triad"
+        ],
+        "functions": [
+          "Tonic role",
+          "Tonic role"
+        ],
+        "commonTones": [
+          [
+            "E",
+            "G",
+            "C"
+          ]
+        ],
+        "cadence": "No cadence",
+        "appliedTargets": [
+          "",
+          ""
+        ],
+        "sources": [
+          "Diatonic triad",
+          "Diatonic triad"
+        ],
+        "totalBars": 2,
+        "events": [
+          {
+            "atBeat": 0,
+            "beats": 4,
+            "midi": 60,
+            "label": "C4"
+          },
+          {
+            "atBeat": 0,
+            "beats": 4,
+            "midi": 64,
+            "label": "E4"
+          },
+          {
+            "atBeat": 0,
+            "beats": 4,
+            "midi": 67,
+            "label": "G4"
+          },
+          {
+            "atBeat": 4,
+            "beats": 4,
+            "midi": 64,
+            "label": "E4"
+          },
+          {
+            "atBeat": 4,
+            "beats": 4,
+            "midi": 67,
+            "label": "G4"
+          },
+          {
+            "atBeat": 4,
+            "beats": 4,
+            "midi": 72,
+            "label": "C5"
+          }
+        ]
+      }
+    },
+    {
+      "tonic": "C",
+      "mode": "major",
+      "chords": [
+        {
+          "degree": 1,
+          "inversion": 0,
+          "seventh": false
+        },
+        {
+          "degree": 5,
+          "inversion": 2,
+          "seventh": true
+        }
+      ],
+      "queryIndex": 1,
+      "derived": {
+        "symbols": [
+          "C",
+          "G7/D"
+        ],
+        "chordTones": [
+          [
+            "C4",
+            "E4",
+            "G4"
+          ],
+          [
+            "D5",
+            "F5",
+            "G5",
+            "B5"
+          ]
+        ],
+        "midi": [
+          [
+            60,
+            64,
+            67
+          ],
+          [
+            74,
+            77,
+            79,
+            83
+          ]
+        ],
+        "bassNote": [
+          "C4",
+          "D5"
+        ],
+        "roman": [
+          "I",
+          "V4/3"
+        ],
+        "quality": [
+          "Major triad",
+          "Dominant seventh"
+        ],
+        "functions": [
+          "Tonic role",
+          "Dominant role"
+        ],
+        "commonTones": [
+          [
+            "G"
+          ]
+        ],
+        "cadence": "Half cadence",
+        "appliedTargets": [
+          "",
+          ""
+        ],
+        "sources": [
+          "Diatonic triad",
+          "Diatonic seventh"
+        ],
+        "totalBars": 2,
+        "events": [
+          {
+            "atBeat": 0,
+            "beats": 4,
+            "midi": 60,
+            "label": "C4"
+          },
+          {
+            "atBeat": 0,
+            "beats": 4,
+            "midi": 64,
+            "label": "E4"
+          },
+          {
+            "atBeat": 0,
+            "beats": 4,
+            "midi": 67,
+            "label": "G4"
+          },
+          {
+            "atBeat": 4,
+            "beats": 4,
+            "midi": 74,
+            "label": "D5"
+          },
+          {
+            "atBeat": 4,
+            "beats": 4,
+            "midi": 77,
+            "label": "F5"
+          },
+          {
+            "atBeat": 4,
+            "beats": 4,
+            "midi": 79,
+            "label": "G5"
+          },
+          {
+            "atBeat": 4,
+            "beats": 4,
+            "midi": 83,
+            "label": "B5"
+          }
+        ]
+      }
+    },
+    {
+      "highlight": false,
+      "sections": [
+        {
+          "materialId": "bell theme",
+          "variant": 0,
+          "bars": 2,
+          "description": "a falling bell tune"
+        },
+        {
+          "materialId": "contrast 1",
+          "variant": 0,
+          "bars": 2,
+          "description": "a rising cello tune"
+        },
+        {
+          "materialId": "bell theme",
+          "variant": 0,
+          "bars": 2,
+          "description": "a falling bell tune"
+        },
+        {
+          "materialId": "contrast 2",
+          "variant": 0,
+          "bars": 2,
+          "description": "a short flute answer"
+        },
+        {
+          "materialId": "bell theme",
+          "variant": 0,
+          "bars": 2,
+          "description": "a falling bell tune"
+        }
+      ],
+      "queryIndex": 4,
+      "queryMaterial": "bell theme",
+      "derived": {
+        "letters": [
+          "A",
+          "B",
+          "A",
+          "C",
+          "A"
+        ],
+        "formString": "A B A C A",
+        "formName": "Rondo form",
+        "returns": [
+          3,
+          5
+        ],
+        "totalBars": 10,
+        "selectedRelation": "Exact repeat",
+        "events": [
+          {
+            "atBeat": 0,
+            "beats": 8,
+            "label": "A: a falling bell tune"
+          },
+          {
+            "atBeat": 8,
+            "beats": 8,
+            "label": "B: a rising cello tune"
+          },
+          {
+            "atBeat": 16,
+            "beats": 8,
+            "label": "A: a falling bell tune"
+          },
+          {
+            "atBeat": 24,
+            "beats": 8,
+            "label": "C: a short flute answer"
+          },
+          {
+            "atBeat": 32,
+            "beats": 8,
+            "label": "A: a falling bell tune"
+          }
+        ]
+      }
+    },
+    {
+      "highlight": true,
+      "sections": [
+        {
+          "materialId": "bell theme",
+          "variant": 0,
+          "bars": 2,
+          "description": "a falling bell tune"
+        },
+        {
+          "materialId": "contrast 1",
+          "variant": 0,
+          "bars": 2,
+          "description": "a rising cello tune"
+        },
+        {
+          "materialId": "bell theme",
+          "variant": 0,
+          "bars": 2,
+          "description": "a falling bell tune"
+        },
+        {
+          "materialId": "contrast 2",
+          "variant": 0,
+          "bars": 2,
+          "description": "a short flute answer"
+        },
+        {
+          "materialId": "bell theme",
+          "variant": 0,
+          "bars": 2,
+          "description": "a falling bell tune"
+        }
+      ],
+      "queryIndex": 4,
+      "queryMaterial": "bell theme",
+      "derived": {
+        "letters": [
+          "A",
+          "B",
+          "A",
+          "C",
+          "A"
+        ],
+        "formString": "A B A C A",
+        "formName": "Rondo form",
+        "returns": [
+          3,
+          5
+        ],
+        "totalBars": 10,
+        "selectedRelation": "Exact repeat",
+        "events": [
+          {
+            "atBeat": 0,
+            "beats": 8,
+            "label": "A: a falling bell tune"
+          },
+          {
+            "atBeat": 8,
+            "beats": 8,
+            "label": "B: a rising cello tune"
+          },
+          {
+            "atBeat": 16,
+            "beats": 8,
+            "label": "A: a falling bell tune"
+          },
+          {
+            "atBeat": 24,
+            "beats": 8,
+            "label": "C: a short flute answer"
+          },
+          {
+            "atBeat": 32,
+            "beats": 8,
+            "label": "A: a falling bell tune"
+          }
+        ]
+      }
+    },
+    {
+      "sections": [
+        {
+          "materialId": "opening tune",
+          "variant": 0,
+          "bars": 4,
+          "description": "a rising flute tune"
+        },
+        {
+          "materialId": "contrast 1",
+          "variant": 0,
+          "bars": 4,
+          "description": "a falling cello tune"
+        },
+        {
+          "materialId": "opening tune",
+          "variant": 0,
+          "bars": 4,
+          "description": "a rising flute tune"
+        }
+      ],
+      "queryIndex": 2,
+      "queryMaterial": "opening tune",
+      "derived": {
+        "letters": [
+          "A",
+          "B",
+          "A"
+        ],
+        "formString": "A B A",
+        "formName": "Ternary form",
+        "returns": [
+          3
+        ],
+        "totalBars": 12,
+        "selectedRelation": "Exact repeat",
+        "events": [
+          {
+            "atBeat": 0,
+            "beats": 16,
+            "label": "A: a rising flute tune"
+          },
+          {
+            "atBeat": 16,
+            "beats": 16,
+            "label": "B: a falling cello tune"
+          },
+          {
+            "atBeat": 32,
+            "beats": 16,
+            "label": "A: a rising flute tune"
+          }
+        ]
+      }
+    },
+    {
+      "sections": [
+        {
+          "materialId": "opening tune",
+          "variant": 0,
+          "bars": 3,
+          "description": "a rising flute tune"
+        },
+        {
+          "materialId": "contrast 1",
+          "variant": 0,
+          "bars": 3,
+          "description": "a falling cello tune"
+        }
+      ],
+      "queryIndex": 1,
+      "queryMaterial": "opening tune",
+      "derived": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "formString": "A B",
+        "formName": "Binary form",
+        "returns": [],
+        "totalBars": 6,
+        "selectedRelation": "New material",
+        "events": [
+          {
+            "atBeat": 0,
+            "beats": 12,
+            "label": "A: a rising flute tune"
+          },
+          {
+            "atBeat": 12,
+            "beats": 12,
+            "label": "B: a falling cello tune"
+          }
+        ]
+      }
+    }
+  ],
+  "segments": [
+    {
+      "version": "teaching-segment/v1",
+      "segmentId": "test-pulse_grid",
+      "domain": "music",
+      "model": {
+        "kind": "pulse_grid",
+        "family": "music_beat_pulse",
+        "focus": "count_beats",
+        "construct": "A pulse keeps equal time, even when the sounds change.",
+        "beats": [
+          {
+            "id": "look",
+            "state": {
+              "$state": 0
+            },
+            "caption": "This separate grid has 2 bars with 4 pulse spaces apiece."
+          },
+          {
+            "id": "mark",
+            "state": {
+              "$state": 1
+            },
+            "caption": "Mark its bar starts: 1, 5. The tempo reference is 40 pulses per minute."
+          },
+          {
+            "id": "conclude",
+            "state": {
+              "$state": 1
+            },
+            "caption": "2 bars with 4 pulse spaces each give 8 beats. The drum tap and soft tap do not fill every space.",
+            "why": "The grid measures the pulse. Extra sounds and silence change the rhythm, not the pulse spacing."
+          }
+        ],
+        "guided": {
+          "stage": "guided",
+          "purpose": "practice",
+          "id": "guided",
+          "prompt": "Count the pulse spaces across the whole grid, including spaces with no sound. How many are there?",
+          "state": {
+            "$state": 2
+          },
+          "ask": "count_beats",
+          "choices": [
+            {
+              "label": "6 beats",
+              "feedback": "The drum tap and soft tap are sound events, not extra pulse spaces. The grid has 2 equal groups of 2.",
+              "misconception": "sounds_are_pulse"
+            },
+            {
+              "label": "5 beats",
+              "feedback": "The end edge after 4 spaces is not another beat. Count spaces, not both edges.",
+              "misconception": "count_end_edge"
+            },
+            {
+              "label": "4 beats"
+            }
+          ],
+          "correct": 2,
+          "hints": [
+            "Count every pulse space once. Do not count only the sound marks."
+          ],
+          "right": "2 bars with 2 pulse spaces each give 4 beats. The drum tap and soft tap do not fill every space."
+        },
+        "misconception": {
+          "id": "check",
+          "prompt": "A learner predicts “6 beats” for this grid. Does the grid support that prediction?",
+          "state": {
+            "$state": 2
+          },
+          "claim": {
+            "type": "count_beats",
+            "params": {
+              "answer": "6 beats"
+            }
+          },
+          "claimHolds": false,
+          "feedbackYes": "Trace the grid from left to right. Mark 2 pulse spaces in each bar, across 2 bars. Keep the 60 pulses per minute separate from the 2 sound marks.",
+          "feedbackNo": "2 bars with 2 pulse spaces each give 4 beats. The drum tap and soft tap do not fill every space.",
+          "reteach": [
+            {
+              "id": "isolate",
+              "state": {
+                "$state": 2
+              },
+              "caption": "Trace the grid from left to right. Mark 2 pulse spaces in each bar, across 2 bars. Keep the 60 pulses per minute separate from the 2 sound marks."
+            },
+            {
+              "id": "rebuild",
+              "state": {
+                "$state": 2
+              },
+              "caption": "2 bars with 2 pulse spaces each give 4 beats. The drum tap and soft tap do not fill every space.",
+              "why": "The grid measures the pulse. Extra sounds and silence change the rhythm, not the pulse spacing."
+            }
+          ],
+          "fresh": {
+            "stage": "guided",
+            "purpose": "practice",
+            "id": "fresh",
+            "prompt": "Count the pulse spaces across the whole grid, including spaces with no sound. How many are there?",
+            "state": {
+              "$state": 3
+            },
+            "ask": "count_beats",
+            "choices": [
+              {
+                "label": "6 beats"
+              },
+              {
+                "label": "8 beats",
+                "feedback": "The drum tap and soft tap are sound events, not extra pulse spaces. The grid has 2 equal groups of 3.",
+                "misconception": "sounds_are_pulse"
+              },
+              {
+                "label": "7 beats",
+                "feedback": "The end edge after 6 spaces is not another beat. Count spaces, not both edges.",
+                "misconception": "count_end_edge"
+              }
+            ],
+            "correct": 0,
+            "hints": [
+              "Count every pulse space once. Do not count only the sound marks."
+            ],
+            "right": "2 bars with 3 pulse spaces each give 6 beats. The drum tap and soft tap do not fill every space."
+          }
+        },
+        "create": {
+          "prompt": "Plan a pulse pattern. You can tap, use a switch, or just follow the grid silently. Nothing here is scored.",
+          "options": [
+            {
+              "id": "plan-0",
+              "label": "Start with the first grid",
+              "state": {
+                "$state": 2
+              }
+            },
+            {
+              "id": "plan-1",
+              "label": "Start with the second grid",
+              "state": {
+                "$state": 3
+              }
+            }
+          ],
+          "reflectionStems": [
+            "The pulse keeps going when…",
+            "I placed a sound…"
+          ]
+        },
+        "themes": [
+          {
+            "variant": "plain",
+            "label": "Plain",
+            "nouns": {}
+          }
+        ]
+      }
+    },
+    {
+      "version": "teaching-segment/v1",
+      "segmentId": "test-rhythm_grid",
+      "domain": "music",
+      "model": {
+        "kind": "rhythm_grid",
+        "family": "music_rhythm_metre",
+        "focus": "attacks_in_beat",
+        "construct": "Durations fill time; rests take time too.",
+        "beats": [
+          {
+            "id": "look",
+            "state": {
+              "$state": 4
+            },
+            "caption": "Inspect this separate 4/4 grid. Its bar spans 16 small boxes."
+          },
+          {
+            "id": "mark",
+            "state": {
+              "$state": 5
+            },
+            "caption": "Mark widths 1 + 1 + 1 + 1 + 4. One large beat spans 4 small boxes."
+          },
+          {
+            "id": "conclude",
+            "state": {
+              "$state": 5
+            },
+            "caption": "The 4 short beginnings share the 4 small boxes of the opening beat. Its closing edge is not a new attack.",
+            "why": "Add durations before deciding where a note begins or whether a bar is full. The meter tells us the group size."
+          }
+        ],
+        "guided": {
+          "stage": "guided",
+          "purpose": "practice",
+          "id": "guided",
+          "prompt": "Read the first large beat. How many separate sounds begin inside it?",
+          "state": {
+            "$state": 6
+          },
+          "ask": "attacks_in_beat",
+          "choices": [
+            {
+              "label": "1 sound attacks",
+              "feedback": "That counts the whole beat as one event. These widths are 2, 2, 4 small boxes; each new sounding symbol begins an attack.",
+              "misconception": "count_beat_not_attacks"
+            },
+            {
+              "label": "2 sound attacks"
+            },
+            {
+              "label": "4 sound attacks",
+              "feedback": "That counts the closing edge as another sound. The beat ends after 4 small boxes; the next sound belongs to the next beat.",
+              "misconception": "end_edge_is_attack"
+            }
+          ],
+          "correct": 1,
+          "hints": [
+            "Count beginnings, not the end edge of a held sound."
+          ],
+          "right": "The first beat spans 4 small boxes. Its sounding beginnings are 2: 2 sound attacks."
+        },
+        "misconception": {
+          "id": "check",
+          "prompt": "A learner says “1 sound attacks” about this pattern. Does the grid support that answer?",
+          "state": {
+            "$state": 6
+          },
+          "claim": {
+            "type": "attacks_in_beat",
+            "params": {
+              "answer": "1 sound attacks"
+            }
+          },
+          "claimHolds": false,
+          "feedbackYes": "Point to each symbol and count its boxes, including quiet time. In 4/4, each large beat spans 4 small boxes. Join tied symbols into one held sound before counting attacks.",
+          "feedbackNo": "The first beat spans 4 small boxes. Its sounding beginnings are 2: 2 sound attacks.",
+          "reteach": [
+            {
+              "id": "isolate",
+              "state": {
+                "$state": 6
+              },
+              "caption": "Point to each symbol and count its boxes, including quiet time. In 4/4, each large beat spans 4 small boxes. Join tied symbols into one held sound before counting attacks."
+            },
+            {
+              "id": "rebuild",
+              "state": {
+                "$state": 6
+              },
+              "caption": "The first beat spans 4 small boxes. Its sounding beginnings are 2: 2 sound attacks.",
+              "why": "Add durations before deciding where a note begins or whether a bar is full. The meter tells us the group size."
+            }
+          ],
+          "fresh": {
+            "stage": "guided",
+            "purpose": "practice",
+            "id": "fresh",
+            "prompt": "Read the first large beat. How many separate sounds begin inside it?",
+            "state": {
+              "$state": 7
+            },
+            "ask": "attacks_in_beat",
+            "choices": [
+              {
+                "label": "2 sound attacks",
+                "feedback": "That counts the whole beat as one event. These widths are 4, 4 small boxes; each new sounding symbol begins an attack.",
+                "misconception": "count_beat_not_attacks"
+              },
+              {
+                "label": "4 sound attacks",
+                "feedback": "That counts the closing edge as another sound. The beat ends after 4 small boxes; the next sound belongs to the next beat.",
+                "misconception": "end_edge_is_attack"
+              },
+              {
+                "label": "1 sound attacks"
+              }
+            ],
+            "correct": 2,
+            "hints": [
+              "Count beginnings, not the end edge of a held sound."
+            ],
+            "right": "The first beat spans 4 small boxes. Its sounding beginnings are 1: 1 sound attacks."
+          }
+        },
+        "create": {
+          "prompt": "Choose a starting rhythm and plan a change. You may tap, use pads, or read silently. This plan is not scored.",
+          "options": [
+            {
+              "id": "plan-0",
+              "label": "Use the first rhythm",
+              "state": {
+                "$state": 6
+              }
+            },
+            {
+              "id": "plan-1",
+              "label": "Use the second rhythm",
+              "state": {
+                "$state": 7
+              }
+            }
+          ],
+          "reflectionStems": [
+            "I kept time for the rest by…",
+            "I would change this duration…"
+          ]
+        },
+        "themes": [
+          {
+            "variant": "plain",
+            "label": "Plain",
+            "nouns": {}
+          }
+        ]
+      }
+    },
+    {
+      "version": "teaching-segment/v1",
+      "segmentId": "test-staff_reader",
+      "domain": "music",
+      "model": {
+        "kind": "staff_reader",
+        "family": "music_notation_literacy",
+        "focus": "accidental_effect",
+        "construct": "Clef, position, key signs, and bar lines work together to name a pitch.",
+        "beats": [
+          {
+            "id": "look",
+            "state": {
+              "$state": 8
+            },
+            "caption": "Read a separate bass staff from its bottom line."
+          },
+          {
+            "id": "mark",
+            "state": {
+              "$state": 9
+            },
+            "caption": "Locate steps 0, 0. Read 0 key signs before local changes."
+          },
+          {
+            "id": "conclude",
+            "state": {
+              "$state": 9
+            },
+            "caption": "The flat on G♭2 carries to the matching letter and octave in this bar. It moves the plain letter pitch down by one semitone.",
+            "why": "A position alone is not a pitch name. The clef sets the letters; key signs and accidentals set their alterations."
+          }
+        ],
+        "guided": {
+          "stage": "guided",
+          "purpose": "practice",
+          "id": "guided",
+          "prompt": "How is the last note changed from its plain letter pitch?",
+          "state": {
+            "$state": 10
+          },
+          "ask": "accidental_effect",
+          "choices": [
+            {
+              "label": "Raised one semitone"
+            },
+            {
+              "label": "Lowered one semitone",
+              "feedback": "That reads the direction of alteration backwards. The written signs produce F♯3 in bar 1; a flat lowers, a sharp raises, and a natural restores the plain letter.",
+              "misconception": "accidental_only_one_note"
+            },
+            {
+              "label": "Unaltered letter pitch",
+              "feedback": "That ignores the key or an earlier sign for this letter and octave. The last F♯3 in bar 1 still has its written alteration; it is not the plain letter pitch.",
+              "misconception": "accidental_past_barline"
+            }
+          ],
+          "correct": 0,
+          "hints": [
+            "Check the key signs, then earlier signs for the same letter and octave in this bar. A bar line resets earlier changes."
+          ],
+          "right": "The last note is F♯3 in bar 1. The earlier sharp still applies in this bar. Raised one semitone."
+        },
+        "misconception": {
+          "id": "check",
+          "prompt": "A learner predicts “Unaltered letter pitch” for this staff. Do the clef and signs support that prediction?",
+          "state": {
+            "$state": 10
+          },
+          "claim": {
+            "type": "accidental_effect",
+            "params": {
+              "answer": "Unaltered letter pitch"
+            }
+          },
+          "claimHolds": false,
+          "feedbackYes": "Find the bass clef. Locate the first note 6 steps above the bottom line. Read the 0 key signs, then any local sign in the same bar. Reset local signs at a bar line.",
+          "feedbackNo": "The last note is F♯3 in bar 1. The earlier sharp still applies in this bar. Raised one semitone.",
+          "reteach": [
+            {
+              "id": "isolate",
+              "state": {
+                "$state": 10
+              },
+              "caption": "Find the bass clef. Locate the first note 6 steps above the bottom line. Read the 0 key signs, then any local sign in the same bar. Reset local signs at a bar line."
+            },
+            {
+              "id": "rebuild",
+              "state": {
+                "$state": 10
+              },
+              "caption": "The last note is F♯3 in bar 1. The earlier sharp still applies in this bar. Raised one semitone.",
+              "why": "A position alone is not a pitch name. The clef sets the letters; key signs and accidentals set their alterations."
+            }
+          ],
+          "fresh": {
+            "stage": "guided",
+            "purpose": "practice",
+            "id": "fresh",
+            "prompt": "How is the last note changed from its plain letter pitch?",
+            "state": {
+              "$state": 11
+            },
+            "ask": "accidental_effect",
+            "choices": [
+              {
+                "label": "Raised one semitone",
+                "feedback": "That keeps a sharp after its cancellation or its bar line. The last D5 in bar 2 has no effective sharp; inspect the natural sign or reset before carrying an earlier change.",
+                "misconception": "accidental_only_one_note"
+              },
+              {
+                "label": "Unaltered letter pitch"
+              },
+              {
+                "label": "Lowered one semitone",
+                "feedback": "That reads the direction of alteration backwards. The written signs produce D5 in bar 2; a flat lowers, a sharp raises, and a natural restores the plain letter.",
+                "misconception": "accidental_past_barline"
+              }
+            ],
+            "correct": 1,
+            "hints": [
+              "Check the key signs, then earlier signs for the same letter and octave in this bar. A bar line resets earlier changes."
+            ],
+            "right": "The last note is D5 in bar 2. The earlier sharp ended at the bar line; the key has no sharps. Unaltered letter pitch."
+          }
+        },
+        "create": {
+          "prompt": "Choose a staff plan. Move one note or change one sign, then explain what would sound different. This is not scored.",
+          "options": [
+            {
+              "id": "plan-0",
+              "label": "Use the first staff",
+              "state": {
+                "$state": 10
+              }
+            },
+            {
+              "id": "plan-1",
+              "label": "Use the second staff",
+              "state": {
+                "$state": 11
+              }
+            }
+          ],
+          "reflectionStems": [
+            "I checked the clef before…",
+            "My changed sign would…"
+          ]
+        },
+        "themes": [
+          {
+            "variant": "plain",
+            "label": "Plain",
+            "nouns": {}
+          }
+        ]
+      }
+    },
+    {
+      "version": "teaching-segment/v1",
+      "segmentId": "test-pitch_contour",
+      "domain": "music",
+      "model": {
+        "kind": "pitch_contour",
+        "family": "music_pitch_melody",
+        "focus": "interval_name",
+        "construct": "Pitch height, letter distance and the home note describe a melody.",
+        "beats": [
+          {
+            "id": "look",
+            "state": {
+              "$state": 12
+            },
+            "caption": "Read this separate phrase above C: C6, D6, C6."
+          },
+          {
+            "id": "mark",
+            "state": {
+              "$state": 13
+            },
+            "caption": "Mark the pitch distances: 2, -2 semitones. The span is 2 semitones."
+          },
+          {
+            "id": "conclude",
+            "state": {
+              "$state": 13
+            },
+            "caption": "The first distance is 2 semitones, spelled C6 to D6: Major second.",
+            "why": "Letter distance supplies an interval’s number; semitone distance supplies its quality. Moving a tune preserves its inner distances."
+          }
+        ],
+        "guided": {
+          "stage": "guided",
+          "purpose": "practice",
+          "id": "guided",
+          "prompt": "From C4 to E4, what is the exact interval?",
+          "state": {
+            "$state": 14
+          },
+          "ask": "interval_name",
+          "choices": [
+            {
+              "label": "Major third"
+            },
+            {
+              "label": "Minor third",
+              "feedback": "That keeps the letter number but changes the quality. Spelled C4 to E4, the distance is 4 semitones, which gives major third, not minor third.",
+              "misconception": "interval_name_mistake_minor_third"
+            },
+            {
+              "label": "Major second",
+              "feedback": "That substitutes a semitone count or one endpoint for the letter number. C4 to E4 spans the letters of major third and exactly 4 semitones, not major second.",
+              "misconception": "interval_name_mistake_major_second"
+            }
+          ],
+          "correct": 0,
+          "hints": [
+            "Follow the named pitches in order. Compare pitch height and letter distance, not volume."
+          ],
+          "right": "The first distance is 4 semitones, spelled C4 to E4: Major third."
+        },
+        "misconception": {
+          "id": "check",
+          "prompt": "A learner predicts “Perfect fifth” for this phrase. Do its pitches support that prediction?",
+          "state": {
+            "$state": 14
+          },
+          "claim": {
+            "type": "interval_name",
+            "params": {
+              "answer": "Perfect fifth"
+            }
+          },
+          "claimHolds": false,
+          "feedbackYes": "Point to C4, E4, C4 in order. Compare each letter and height with home C, then inspect the selected relationship.",
+          "feedbackNo": "The first distance is 4 semitones, spelled C4 to E4: Major third.",
+          "reteach": [
+            {
+              "id": "isolate",
+              "state": {
+                "$state": 14
+              },
+              "caption": "Point to C4, E4, C4 in order. Compare each letter and height with home C, then inspect the selected relationship."
+            },
+            {
+              "id": "rebuild",
+              "state": {
+                "$state": 14
+              },
+              "caption": "The first distance is 4 semitones, spelled C4 to E4: Major third.",
+              "why": "Letter distance supplies an interval’s number; semitone distance supplies its quality. Moving a tune preserves its inner distances."
+            }
+          ],
+          "fresh": {
+            "stage": "guided",
+            "purpose": "practice",
+            "id": "fresh",
+            "prompt": "From C4 to G4, what is the exact interval?",
+            "state": {
+              "$state": 15
+            },
+            "ask": "interval_name",
+            "choices": [
+              {
+                "label": "Perfect fifth"
+              },
+              {
+                "label": "Augmented fifth",
+                "feedback": "That keeps the letter number but changes the quality. Spelled C4 to G4, the distance is 7 semitones, which gives perfect fifth, not augmented fifth.",
+                "misconception": "interval_name_mistake_augmented_fifth"
+              },
+              {
+                "label": "Major second",
+                "feedback": "That substitutes a semitone count or one endpoint for the letter number. C4 to G4 spans the letters of perfect fifth and exactly 7 semitones, not major second.",
+                "misconception": "interval_name_mistake_major_second"
+              }
+            ],
+            "correct": 0,
+            "hints": [
+              "Follow the named pitches in order. Compare pitch height and letter distance, not volume."
+            ],
+            "right": "The first distance is 7 semitones, spelled C4 to G4: Perfect fifth."
+          }
+        },
+        "create": {
+          "prompt": "Choose a phrase. Change one pitch or its length and explain what stays the same. Reading or silent planning is welcome; this is not scored.",
+          "options": [
+            {
+              "id": "plan-0",
+              "label": "Start with the first phrase",
+              "state": {
+                "$state": 14
+              }
+            },
+            {
+              "id": "plan-1",
+              "label": "Start with the second phrase",
+              "state": {
+                "$state": 15
+              }
+            }
+          ],
+          "reflectionStems": [
+            "I kept the home note by…",
+            "My changed pitch would…"
+          ]
+        },
+        "themes": [
+          {
+            "variant": "plain",
+            "label": "Plain",
+            "nouns": {}
+          }
+        ]
+      }
+    },
+    {
+      "version": "teaching-segment/v1",
+      "segmentId": "test-chord_stack",
+      "domain": "music",
+      "model": {
+        "kind": "chord_stack",
+        "family": "music_harmony_texture",
+        "focus": "roman",
+        "construct": "A chord's members, bass and key work together to explain its role.",
+        "beats": [
+          {
+            "id": "look",
+            "state": {
+              "$state": 16
+            },
+            "caption": "Read this separate harmonic plan in C. Its root degrees are 1, 4."
+          },
+          {
+            "id": "mark",
+            "state": {
+              "$state": 17
+            },
+            "caption": "Mark bass pitches C4, C5. Compare the complete sounding sets before naming them."
+          },
+          {
+            "id": "conclude",
+            "state": {
+              "$state": 17
+            },
+            "caption": "The selected sounding members are C5, F5, A5. Bass C5 belongs to IV6/4; IV6/4 — major triad.",
+            "why": "Inversion changes the bass without changing the root. A cadence depends on harmonic motion toward or away from the tonic."
+          }
+        ],
+        "guided": {
+          "stage": "guided",
+          "purpose": "practice",
+          "id": "guided",
+          "prompt": "Home is C major. Selected chord 2 sounds E4, G4, C5; its bass is E4. Which Roman symbol includes its quality and inversion?",
+          "state": {
+            "$state": 18
+          },
+          "ask": "roman",
+          "choices": [
+            {
+              "label": "I6 — Major triad"
+            },
+            {
+              "label": "I — Major triad",
+              "feedback": "That keeps the root but drops the inversion figure. Bass E4 is not the root position bass of I6; read the ordered members E4, G4, C5 before choosing a figure.",
+              "misconception": "roman_mistake_i_major_triad"
+            },
+            {
+              "label": "V — Major triad",
+              "feedback": "That names a different root or quality from a familiar pitch. Its root position set G4, B4, D5 would omit E and C from the actual E4, G4, C5. Read the whole harmony, not one shared member.",
+              "misconception": "roman_mistake_v_major_triad"
+            }
+          ],
+          "correct": 0,
+          "hints": [
+            "Use the home note, every chord member and the bass. Do not name a chord from its lowest note alone."
+          ],
+          "right": "The selected sounding members are E4, G4, C5. Bass E4 belongs to I6; I6 — major triad."
+        },
+        "misconception": {
+          "id": "check",
+          "prompt": "Someone predicts “V4/3 — Dominant seventh” for this harmony. Does the whole progression support that prediction?",
+          "state": {
+            "$state": 18
+          },
+          "claim": {
+            "type": "roman",
+            "params": {
+              "answer": "V4/3 — Dominant seventh"
+            }
+          },
+          "claimHolds": false,
+          "feedbackYes": "Read the selected members E4, G4, C5. Find their root in C, then check the bass and the next chord before naming their role.",
+          "feedbackNo": "The selected sounding members are E4, G4, C5. Bass E4 belongs to I6; I6 — major triad.",
+          "reteach": [
+            {
+              "id": "isolate",
+              "state": {
+                "$state": 18
+              },
+              "caption": "Read the selected members E4, G4, C5. Find their root in C, then check the bass and the next chord before naming their role."
+            },
+            {
+              "id": "rebuild",
+              "state": {
+                "$state": 18
+              },
+              "caption": "The selected sounding members are E4, G4, C5. Bass E4 belongs to I6; I6 — major triad.",
+              "why": "Inversion changes the bass without changing the root. A cadence depends on harmonic motion toward or away from the tonic."
+            }
+          ],
+          "fresh": {
+            "stage": "guided",
+            "purpose": "practice",
+            "id": "fresh",
+            "prompt": "Home is C major. Selected chord 2 sounds D5, F5, G5, B5; its bass is D5. Which Roman symbol includes its quality and inversion?",
+            "state": {
+              "$state": 19
+            },
+            "ask": "roman",
+            "choices": [
+              {
+                "label": "I — Major triad",
+                "feedback": "That names a different root or quality from a familiar pitch. Its root position set C4, E4, G4 would omit D and F and B from the actual D5, F5, G5, B5. Read the whole harmony, not one shared member.",
+                "misconception": "roman_mistake_i_major_triad"
+              },
+              {
+                "label": "V4/3 — Dominant seventh"
+              },
+              {
+                "label": "V — Major triad",
+                "feedback": "That keeps the root but drops the inversion figure. Bass D5 is not the root position bass of V4/3; read the ordered members D5, F5, G5, B5 before choosing a figure.",
+                "misconception": "roman_mistake_v_major_triad"
+              }
+            ],
+            "correct": 1,
+            "hints": [
+              "Use the home note, every chord member and the bass. Do not name a chord from its lowest note alone."
+            ],
+            "right": "The selected sounding members are D5, F5, G5, B5. Bass D5 belongs to V4/3; V4/3 — dominant seventh."
+          }
+        },
+        "create": {
+          "prompt": "Choose a harmonic plan. Change one chord or inversion and explain its effect on the bass or arrival. Silent planning is welcome; this is not scored.",
+          "options": [
+            {
+              "id": "plan-0",
+              "label": "Use the first progression",
+              "state": {
+                "$state": 18
+              }
+            },
+            {
+              "id": "plan-1",
+              "label": "Use the second progression",
+              "state": {
+                "$state": 19
+              }
+            }
+          ],
+          "reflectionStems": [
+            "I kept this common tone…",
+            "My new bass changes…"
+          ]
+        },
+        "themes": [
+          {
+            "variant": "plain",
+            "label": "Plain",
+            "nouns": {}
+          }
+        ]
+      }
+    },
+    {
+      "version": "teaching-segment/v1",
+      "segmentId": "test-form_map",
+      "domain": "music",
+      "model": {
+        "kind": "form_map",
+        "family": "music_form_structure",
+        "focus": "form_name",
+        "construct": "Musical material, not loudness or length alone, determines section identity.",
+        "beats": [
+          {
+            "id": "look",
+            "state": {
+              "$state": 20
+            },
+            "caption": "Read this separate plan: a falling bell tune; a rising cello tune; a falling bell tune; a short flute answer; a falling bell tune."
+          },
+          {
+            "id": "mark",
+            "state": {
+              "$state": 21
+            },
+            "caption": "Assign letters by musical identity: A B A C A. Its section lengths are 2, 2, 2, 2, 2 bars."
+          },
+          {
+            "id": "conclude",
+            "state": {
+              "$state": 21
+            },
+            "caption": "The material pattern A B A C A gives rondo form. Returns depend on the tune, not a change of instrument alone.",
+            "why": "The same tune can come back with a different sound. A different tune gets a new letter even when it has the same length."
+          }
+        ],
+        "guided": {
+          "stage": "guided",
+          "purpose": "practice",
+          "id": "guided",
+          "prompt": "Read the section map A B A. Compare each tune, not just its length. Which form fits?",
+          "state": {
+            "$state": 22
+          },
+          "ask": "form_name",
+          "choices": [
+            {
+              "label": "Ternary form"
+            },
+            {
+              "label": "Binary form",
+              "feedback": "That applies the rule for two contrasting main sections. The actual map is A B A, with 3 sections. Compare the whole sequence of tunes rather than only an equal length or a louder sound.",
+              "misconception": "form_name_mistake_binary_form"
+            },
+            {
+              "label": "Rondo form",
+              "feedback": "That applies the rule for several returns of the opening alternating with different contrasts. The actual map is A B A, with 3 sections. Compare the whole sequence of tunes rather than only an equal length or a louder sound.",
+              "misconception": "form_name_mistake_rondo_form"
+            }
+          ],
+          "correct": 0,
+          "hints": [
+            "Follow the tune's identity across the map. Equal lengths or different instruments alone do not decide whether music returns."
+          ],
+          "right": "The material pattern A B A gives ternary form. Returns depend on the tune, not a change of instrument alone."
+        },
+        "misconception": {
+          "id": "check",
+          "prompt": "Someone predicts “Binary form” for this map. Does the material support that reading?",
+          "state": {
+            "$state": 22
+          },
+          "claim": {
+            "type": "form_name",
+            "params": {
+              "answer": "Binary form"
+            }
+          },
+          "claimHolds": false,
+          "feedbackYes": "Trace A B A. Point to the opening a rising flute tune, then compare later melodies before assigning letters or adding bars.",
+          "feedbackNo": "The material pattern A B A gives ternary form. Returns depend on the tune, not a change of instrument alone.",
+          "reteach": [
+            {
+              "id": "isolate",
+              "state": {
+                "$state": 22
+              },
+              "caption": "Trace A B A. Point to the opening a rising flute tune, then compare later melodies before assigning letters or adding bars."
+            },
+            {
+              "id": "rebuild",
+              "state": {
+                "$state": 22
+              },
+              "caption": "The material pattern A B A gives ternary form. Returns depend on the tune, not a change of instrument alone.",
+              "why": "The same tune can come back with a different sound. A different tune gets a new letter even when it has the same length."
+            }
+          ],
+          "fresh": {
+            "stage": "guided",
+            "purpose": "practice",
+            "id": "fresh",
+            "prompt": "Read the section map A B. Compare each tune, not just its length. Which form fits?",
+            "state": {
+              "$state": 23
+            },
+            "ask": "form_name",
+            "choices": [
+              {
+                "label": "Ternary form",
+                "feedback": "That applies the rule for an opening, a contrast, and the opening's return. The actual map is A B, with 2 sections. Compare the whole sequence of tunes rather than only an equal length or a louder sound.",
+                "misconception": "form_name_mistake_ternary_form"
+              },
+              {
+                "label": "Rondo form",
+                "feedback": "That applies the rule for several returns of the opening alternating with different contrasts. The actual map is A B, with 2 sections. Compare the whole sequence of tunes rather than only an equal length or a louder sound.",
+                "misconception": "form_name_mistake_rondo_form"
+              },
+              {
+                "label": "Binary form"
+              }
+            ],
+            "correct": 2,
+            "hints": [
+              "Follow the tune's identity across the map. Equal lengths or different instruments alone do not decide whether music returns."
+            ],
+            "right": "The material pattern A B gives binary form. Returns depend on the tune, not a change of instrument alone."
+          }
+        },
+        "create": {
+          "prompt": "Choose a section plan. Change a tune, its scoring or its length, then explain whether its letter should change. This planning is not scored.",
+          "options": [
+            {
+              "id": "plan-0",
+              "label": "Use the first section plan",
+              "state": {
+                "$state": 22
+              }
+            },
+            {
+              "id": "plan-1",
+              "label": "Use the second section plan",
+              "state": {
+                "$state": 23
+              }
+            }
+          ],
+          "reflectionStems": [
+            "I heard this material return…",
+            "My changed section keeps…"
+          ]
+        },
+        "themes": [
+          {
+            "variant": "plain",
+            "label": "Plain",
+            "nouns": {}
+          }
+        ]
+      }
+    }
+  ]
+}
