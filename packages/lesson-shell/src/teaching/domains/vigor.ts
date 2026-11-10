@@ -59,7 +59,7 @@ export function generateVigorSegment(row: VigorTopicRow | VigorBoundSpec, option
 }
 const attachVigorTeachingSegments: NonNullable<TeachingDomainModule["attach"]> = (lesson, ctx) => {
   if (ctx.tutorSlug !== "vigor") return lesson;
-  const index = lesson.steps.findIndex(s => s.stage === "learn" && s.kind === "teach" && !s.teaching && !s.id.includes("~reteach") && !/~a\d+(?:-|$)/.test(s.id));
+  const index = lesson.steps.findIndex(s => s.stage === "learn" && s.kind === "teach" && !s.teaching && !s.teachingModel && !s.id.includes("~reteach") && !/~a\d+(?:-|$)/.test(s.id));
   if (index < 0) return lesson;
   const explicit = lesson.steps.some(s => (s as unknown as { vigorSpec?: unknown }).vigorSpec !== undefined);
   const topic = structuredVigorSpec(lesson) ?? (explicit ? null : resolveVigorTopic([...(ctx.graphSkillIds ?? []), ...(ctx.skillCode ? [ctx.skillCode] : [])]));

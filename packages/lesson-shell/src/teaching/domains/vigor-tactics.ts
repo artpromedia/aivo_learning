@@ -8,7 +8,7 @@ export const TACTICS_SCENARIOS = ["passing-lanes", "cut-to-space", "goal-side", 
 const cell = z.object({ x: z.number().int().min(0).max(7), y: z.number().int().min(0).max(5) }).strict();
 const player = z.object({ id: z.string().min(1), name: z.string().min(1).max(30), cell }).strict();
 const spot = z.object({ id: z.string().min(1), cell }).strict();
-const facts = z.object({ lanes: z.array(z.object({ teammate: z.string(), cells: z.array(cell), blockedBy: z.array(z.string()), open: z.boolean(), distanceSquared: z.number().int() }).strict()), openSpace: z.array(cell), nearestOpenTeammate: z.string().nullable(), supportSpot: z.string().nullable(), defensiveSpot: z.string().nullable(), nextTurn: z.string().nullable(), role: z.enum(["Attack", "Defend", "Support"]) }).strict();
+const facts = z.object({ lanes: z.array(z.object({ teammate: z.string(), cells: z.array(cell), blockedBy: z.array(z.string()), open: z.boolean(), distanceSquared: z.number().int() }).strict()), openSpace: z.array(cell), defensiveLaneCells: z.array(cell), nearestOpenTeammate: z.string().nullable(), supportSpot: z.string().nullable(), defensiveSpot: z.string().nullable(), nextTurn: z.string().nullable(), role: z.enum(["Attack", "Defend", "Support"]) }).strict();
 const rawState = z.object({ title: z.string().min(1).max(80), cols: z.number().int().min(3).max(8), rows: z.number().int().min(3).max(6), ownTeam: z.array(player.extend({ turns: z.number().int().min(0).max(20) }).strict()).min(3).max(6), opponents: z.array(player).min(2).max(6), ballHolder: z.string(), rolePlayer: z.string(), defensiveLane: z.tuple([z.string(), z.string()]), defenseTarget: z.enum(["goal", "receiver"]), goal: cell, supportCandidates: z.array(spot).length(3), defenseCandidates: z.array(spot).length(3), derived: facts }).strict();
 export type TacticsState = z.infer<typeof rawState>;
 export const tacticsSpotLabel = (c: VigorCell): string => `Column ${c.x + 1}, row ${c.y + 1}`;
@@ -30,11 +30,12 @@ export function deriveTactics(s: Omit<TacticsState, "derived">): TacticsState["d
   const openSpace: VigorCell[] = [];
   for (let y = 0; y < s.rows; y++) for (let x = 0; x < s.cols; x++) if (free({ x, y })) openSpace.push({ x, y });
   const supportSpot = ownPossession ? uniqueId(s.supportCandidates.filter(c => free(c.cell) && laneTo(c.cell).open)) : null;
-  const defensiveCells = vigorLineCells(sender.cell, s.defenseTarget === "goal" ? s.goal : receiver.cell).slice(1, -1);
+  const defensiveLaneCells = vigorLineCells(sender.cell, s.defenseTarget === "goal" ? s.goal : receiver.cell);
+  const defensiveCells = defensiveLaneCells.slice(1, -1);
   const defensiveSpot = uniqueId(s.defenseCandidates.filter(c => free(c.cell) && defensiveCells.some(p => sameVigorCell(p, c.cell))));
   const leastTurns = Math.min(...s.ownTeam.map(p => p.turns));
   const nextTurn = uniqueId(s.ownTeam.filter(p => p.turns === leastTurns));
-  return { lanes, openSpace, nearestOpenTeammate, supportSpot, defensiveSpot, nextTurn, role: !ownPossession ? "Defend" : holder.id === rolePlayer.id ? "Attack" : "Support" };
+  return { lanes, openSpace, defensiveLaneCells, nearestOpenTeammate, supportSpot, defensiveSpot, nextTurn, role: !ownPossession ? "Defend" : holder.id === rolePlayer.id ? "Attack" : "Support" };
 }
 export const tacticsStateSchema = rawState.superRefine((s, ctx) => {
   const issue = (message: string) => ctx.addIssue({ code: "custom", message }), players = [...s.ownTeam, ...s.opponents];

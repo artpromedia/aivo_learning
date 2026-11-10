@@ -83,6 +83,7 @@ it("computes passing cells, nearest open teammate, occupied spaces, defensive la
   expect(d.openSpace).toHaveLength(s.cols * s.rows - s.ownTeam.length - s.opponents.length);
   expect([0, 1, 2].map(v => tacticsScene("possession-change", v, "role").derived.role)).toEqual(["Attack", "Support", "Defend"]);
   const goal = tacticsScene("goal-side", 2); expect(goal.defenseTarget).toBe("goal"); expect(goal.derived.defensiveSpot).toBe("lane");
+  expect(goal.derived.defensiveLaneCells).toEqual([{ x: 7, y: 0 }, { x: 7, y: 1 }, { x: 7, y: 2 }, { x: 7, y: 3 }, { x: 7, y: 4 }]);
 });
 it("rejects duplicate/off-board players and missing roles; ambiguous or blocked questions have no answer", () => {
   const s = tacticsScene("pressure-pass", 0);
@@ -114,6 +115,7 @@ it("derives fictional component totals, rest days and an actually goal-meeting e
 });
 it("maps fictional body, talk, FITT and warning cues without requesting personal measurements", () => {
   expect([0, 1, 2].map(v => effortScene("talk-scale", v).derived.talkLevel)).toEqual(["light", "moderate", "vigorous"]);
+  expect(effortScene("talk-scale", 0).derived.talkScale).toEqual([{ level: "light", evidence: "can_sing" }, { level: "moderate", evidence: "whole_sentences" }, { level: "vigorous", evidence: "few_words" }]);
   expect([0, 1, 2].map(v => effortScene("fitt-edit", v).derived.fittHeading)).toEqual(["Frequency", "Intensity", "Time"]);
   const s = effortScene("heart-cards", 0);
   expect(s.derived.bodyEffect).toContain("16 beats per minute");

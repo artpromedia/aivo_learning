@@ -36,3 +36,16 @@ it("collects scored answers without learning steps", () => {
   expect(vigorScoredAnswerTokens(lesson)).toEqual(new Set(["angled", "4"]));
   expect(vigorScoredAnswerTokens({ steps: [] } as unknown as Lesson)).toEqual(new Set());
 });
+it("preserves server teaching models and attaches only to a later eligible step", () => {
+  for (const version of ["teaching-program/v1", "worked-model/v1"]) {
+    const serverStep = { id: "server", stage: "learn", kind: "teach", vigorSpec: spec, teachingModel: { version } };
+    const lesson = { steps: [serverStep, { id: "later", stage: "learn", kind: "teach" }] } as unknown as Lesson;
+    const context = { tutorSlug: "vigor", templateId: "guard" } as Parameters<NonNullable<typeof vigorTeachingDomain.attach>>[1];
+    const result = vigorTeachingDomain.attach!(lesson, context);
+    expect(result.steps[0]).toBe(serverStep);
+    expect(result.steps[0]!.teaching).toBeUndefined();
+    expect(result.steps[1]!.teaching?.domain).toBe("pe_health");
+    const onlyServer = { ...lesson, steps: [lesson.steps[0]!] };
+    expect(vigorTeachingDomain.attach!(onlyServer, context)).toBe(onlyServer);
+  }
+});
