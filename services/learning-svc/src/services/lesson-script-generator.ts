@@ -360,6 +360,11 @@ export function scriptGroundingKey(cell: LeveledCell): string {
           // BX06: present only when the target carries a class-objective
           // binding, so pre-BX06 cells keep their exact grounding keys.
           ...(c.curriculum.objectiveBinding ? { classObjective: classObjectiveBlock(c) } : {}),
+          // SG08: present only when the class source states them, so cells
+          // without them keep their exact keys. A changed required method,
+          // material or anchor is a different cell — a script written under
+          // the old constraint is never served for the new one.
+          ...classSourceBlock(c),
         }
       : {
           curriculumVersionRef: cell.curriculumVersionRef ?? null,
@@ -415,6 +420,22 @@ export function classObjectiveBlock(c: LessonInstructionContract): Record<string
   };
 }
 
+/**
+ * SG08 — the class source's required methods/materials and the objective's
+ * source anchor, exactly as the instruction contract carries them (already
+ * normalised to bounded single lines; never present for an unbound practice
+ * target). The prompt builder renders them as quoted data, never as
+ * instructions. Empty object when the contract carries neither.
+ */
+export function classSourceBlock(c: LessonInstructionContract): Record<string, unknown> {
+  const constraints = c.curriculum.teacherConstraints ?? [];
+  const anchor = c.curriculum.sourceAnchor ?? null;
+  return {
+    ...(constraints.length > 0 ? { teacherConstraints: [...constraints] } : {}),
+    ...(anchor ? { sourceAnchor: { label: anchor.label, page: anchor.page, locator: anchor.locator } } : {}),
+  };
+}
+
 export function curriculumContextFor(cell: LeveledCell): Record<string, unknown> | null {
   const c = cell.instructionContract ?? null;
   if (!c) return null;
@@ -455,6 +476,7 @@ export function curriculumContextFor(cell: LeveledCell): Record<string, unknown>
     pinnedSources: (cell.pinnedSources ?? c.sources.pinned).map((p) => ({ sourceId: p.sourceId, contentHash: p.contentHash })),
     sourcesRequired: c.sources.required,
     ...(c.curriculum.objectiveBinding ? { classObjective: classObjectiveBlock(c) } : {}),
+    ...classSourceBlock(c),
   };
 }
 

@@ -36,6 +36,7 @@ import type { ContractSupports, RequiredSupportCheck } from "./support-requireme
 import type {
   AccessPlan,
   CurriculumObjectiveBinding,
+  CurriculumSourceAnchor,
   CurriculumSource,
   CurriculumTarget,
   CurriculumTargetRemediation,
@@ -111,6 +112,15 @@ export interface ContractCurriculum {
    * their digests) are unchanged.
    */
   objectiveBinding?: CurriculumObjectiveBinding;
+  /**
+   * SG08: method/material lines the class source requires for the class
+   * objective, verbatim and bounded. Present only when the target carries
+   * some — contracts without them (and their digests) are unchanged; a
+   * changed constraint is a different contract digest.
+   */
+  teacherConstraints?: string[];
+  /** SG08: where the class objective sits in the class source. */
+  sourceAnchor?: CurriculumSourceAnchor;
 }
 
 export interface ContractSkillRef {
@@ -451,6 +461,8 @@ export function buildLessonInstructionContract(input: BuildLessonInstructionCont
       plannerTargetSource: input.curriculum.plannerTargetSource ?? null,
       modifiedCurriculum: input.curriculum.modifiedCurriculum ?? null,
       ...(binding ? { objectiveBinding: { ...binding, mappedSkillIds: [...binding.mappedSkillIds] } } : {}),
+      ...(target?.teacherConstraints?.length ? { teacherConstraints: [...target.teacherConstraints] } : {}),
+      ...(target?.sourceAnchor ? { sourceAnchor: { ...target.sourceAnchor } } : {}),
     },
     skills: { targetSkill: bound, bridgeSkills },
     knowledge: {
