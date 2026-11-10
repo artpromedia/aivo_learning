@@ -247,6 +247,16 @@ class TestInstructionContractRole:
         ctx.update(overrides)
         return ctx
 
+    def test_bound_role_keeps_each_required_method(self):
+        ctx = self._bound_context(teacherConstraints=["Use a number line"])
+        system_prompt, _ = build_content_generation_prompt(
+            subject="Math", topic="Comparing fractions", grade_target="4", delivery_level="4", functioning_level="STANDARD",
+            brain_context={}, curriculum_context=ctx,
+        )
+        section = _grounding_section(system_prompt)
+        assert "Teacher's required methods and materials (quoted from the teacher's own plan — keep each one" in section
+        assert '  - "Use a number line"' in section
+
     def test_bound_role_teaches_the_class_objective(self):
         system_prompt, _ = build_content_generation_prompt(
             subject="Math", topic="Comparing fractions", grade_target="4", delivery_level="4", functioning_level="STANDARD",
@@ -314,7 +324,9 @@ class TestInstructionContractRole:
             brain_context={}, curriculum_context=BRIDGE_CONTEXT,
         )
         section = _grounding_section(system_prompt)
-        assert "Teacher's required methods and materials" in section
+        # On a bridge the methods belong to the class objective: fit, never contradict.
+        assert "Teacher's required methods and materials for the CLASS OBJECTIVE" in section
+        assert "never teach a method that contradicts it" in section
         assert '  - "Use bar models for every problem"' in section
         assert '  - "Materials: base-ten blocks"' in section
         assert "never the required method, material, facts or original task" in section
@@ -349,6 +361,7 @@ class TestInstructionContractRole:
             )[0]
         )
         assert "Authoritative class source material is REQUIRED" in section
+        assert "Teacher's required methods" not in section
         assert "(1 source chunk(s) pinned by the server)" in section
         assert "never invent a quotation, page or task" in section
         # Chunk ids/hashes are server receipts, not prompt content.

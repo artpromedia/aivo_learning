@@ -958,7 +958,16 @@ def _build_curriculum_grounding_block(curriculum_context: dict | None) -> str:
         lines.extend(bridge_lines)
 
     constraints = _grounding_teacher_constraints(curriculum_context, class_objective)
-    if constraints and role != "unbound":
+    if constraints and role == "bridge":
+        lines.append(
+            "- Teacher's required methods and materials for the CLASS OBJECTIVE (quoted "
+            "from the teacher's own plan — use each one wherever it fits the bridge "
+            "skill and never teach a method that contradicts it; an interest theme or "
+            "access support may change the presentation, never the required method, "
+            "material, facts or original task):"
+        )
+        lines.extend(f'  - "{c}"' for c in constraints)
+    elif constraints and role != "unbound":
         lines.append(
             "- Teacher's required methods and materials (quoted from the teacher's own "
             "plan — keep each one; an interest theme or access support may change the "
