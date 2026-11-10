@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
 import * as React from "react";
+import { TeachingTelemetryProvider } from "../../TeachingTelemetry";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { getTutorShell } from "@aivo/lesson-shell";
-import { generateForgeSegment } from "../../../../../../../../../packages/lesson-shell/src/teaching/domains/forge";
-import type { ForgeModel } from "../../../../../../../../../packages/lesson-shell/src/teaching/domains/forge-schema";
+import { generateForgeSegment } from "@aivo/lesson-shell/client";
+import type { ForgeModel } from "@aivo/lesson-shell/client";
 import { getTeachingStudioForKind } from "../registry";
 import type { TeachingStudioProps } from "../../TeachingStudio";
 
@@ -29,16 +30,53 @@ const SPECS = {
   forge_mechanism: { focus: "lever", scenario: "crowbar", gradeBand: "68" },
   forge_circuit: { focus: "led_resistor", scenario: "red-led-5v", gradeBand: "68" },
 } as const;
-function render(kind: keyof typeof SPECS, overrides: Partial<TeachingStudioProps> = {}) {
+function render(kind: keyof typeof SPECS, overrides: Partial<TeachingStudioProps> = {}, onTeachingEvent?: ReturnType<typeof vi.fn>, detached = false) {
   const segment = generateForgeSegment(SPECS[kind], { segmentId: `web-${kind}` })!;
   const Studio = getTeachingStudioForKind(kind)!;
   const props: TeachingStudioProps = { segment, tutor: getTutorShell("forge")!, interestSlug: null, largeText: false, reducedMotion: true, awaitingNext: false, onDone: vi.fn(), ...overrides };
   host = document.createElement("div"); document.body.appendChild(host); root = createRoot(host);
-  act(() => root!.render(<Studio {...props} />));
+  act(() => root!.render(detached ? <><TeachingTelemetryProvider stepId="other" onTeachingEvent={onTeachingEvent}>{null}</TeachingTelemetryProvider><Studio {...props} /></> : onTeachingEvent ? <TeachingTelemetryProvider stepId="teach" onTeachingEvent={onTeachingEvent}><Studio {...props} /></TeachingTelemetryProvider> : <Studio {...props} />));
   return { props, model: segment.model as unknown as ForgeModel };
 }
 
 describe("ForgeStudio", () => {
+  for (const kind of Object.keys(SPECS) as (keyof typeof SPECS)[]) it(`does not dispatch outside a provider for ${kind}`, () => {
+    const events = vi.fn();
+    const { model } = render(kind, {}, events, true);
+
+    click("teaching-skip");
+    click(`teaching-choice-${model.guided.correct}`);
+    click("teaching-guided-next");
+    click("teaching-claim-yes");
+    click("teaching-reteach");
+    expect(events).not.toHaveBeenCalled();
+  });
+
+  for (const kind of Object.keys(SPECS) as (keyof typeof SPECS)[]) it(`emits each unscored action once for ${kind}`, () => {
+    const events = vi.fn();
+    const { model } = render(kind, {}, events);
+
+    const calls = (type: string) => events.mock.calls.filter(([event]) => event === type);
+    expect(calls("teaching_beat_viewed")).toHaveLength(1);
+    click("teaching-next");
+    expect(calls("teaching_beat_viewed")).toHaveLength(2);
+    click("teaching-skip");
+    expect(calls("teaching_skipped")).toHaveLength(1);
+    click(`teaching-choice-${(model.guided.correct + 1) % 3}`);
+    click(`teaching-choice-${model.guided.correct}`);
+    expect(calls("teaching_guided_attempt")).toHaveLength(2);
+    expect(calls("teaching_guided_attempt")[0]![2]).toMatchObject({ pickedCount: 1, correct: false, hintIndex: 1 });
+    expect(calls("teaching_guided_attempt")[1]![2]).toMatchObject({ pickedCount: 2, correct: true, hintIndex: 1 });
+    click("teaching-guided-next");
+    click("teaching-claim-no");
+    expect(calls("teaching_misconception_answered")).toHaveLength(1);
+    expect(calls("teaching_misconception_answered")[0]![2]).toMatchObject({ correct: !model.misconception.claimHolds });
+    click("teaching-reteach");
+    expect(calls("teaching_reteach_viewed")).toHaveLength(1);
+    expect(calls("teaching_beat_viewed")).toHaveLength(3);
+    expect(events.mock.calls.every(([type]) => type.startsWith("teaching_"))).toBe(true);
+  });
+
   for (const kind of Object.keys(SPECS) as (keyof typeof SPECS)[]) it(`renders ${kind} from the engine and completes its guided check`, () => {
     const { props, model } = render(kind);
     expect(q("teaching-caption").textContent).toBe(model.beats[0]!.caption);

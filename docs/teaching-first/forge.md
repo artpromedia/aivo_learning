@@ -34,7 +34,24 @@ Crosswalk: `packages/lesson-shell/src/teaching/domains/forge-topic-map.ts`. Each
 | E11 Systems, reliability and testing | — | — | no catalogue rows | no | — |
 | E12 Engineering ethics, safety and professional practice | — | — | no catalogue rows | no | — |
 
-E05–E12 have no rows in the pinned catalogue, so nothing routes to them. Engines are not built ahead of content to avoid guessed bindings.
+E05–E12 are documented proposals: they have no rows in the pinned catalogue, so nothing routes to them. Engines are not built ahead of content to avoid guessed bindings.
+
+The unresolved row is a real catalogue skill: `aivo.engineering.5.wind-electromagnet` (grade 5, circuits, universe ref `u.engineering.aivo.circuits.5.wind-electromagnet`). Its evidence requires comparing coil turns on matching iron cores at the same current and counting lifted clips. None of the existing circuit engines models magnetic pickup or coil turns. It therefore remains explicitly unresolved, owned by FORGE frontend, until a deterministic virtual coil-turns board and reviewed teaching content exist; routing it to an unrelated circuit focus would misrepresent the objective. No new skill is invented.
+
+## Runtime integration and delivery
+
+All four studio kinds call `useTeachingTelemetry()` on web and native: model/reteach beats (including the all-steps view), guided/fresh checks with attempt count, correctness and hints, misconception answers, reteach entry and skip. Events are unscored assistance only, never independent evidence or mastery. Model and reteach beat indices occupy separate ranges so the provider's per-segment beat deduplication does not swallow reteach views.
+
+Native accepts `TeachingCursorProps` through `TeachingStudioNativeProps`, restores validated stage and bounded beat from the server (or the current device's in-memory cursor), and reports subsequent moves via `onCursorChange`. Web keeps sessionStorage compatibility with the server cursor bridge. Teaching examples still pass the existing scored-answer avoidance guard; telemetry adds no answer-reveal path.
+
+These are implemented studio surfaces, not a claim that all 123 mapped objectives have delivered learner journeys. The server content pack contains the FORGE “Strongest shape” lesson (`forge-strongest-shape`, objective: test shapes and pick one strong enough to hold a bridge). Other mapped objectives require an actual server lesson before their journeys may be marked delivered.
+
+The client and root entry points only add the FORGE-owned barrel; no telemetry, session, shell, runtime contract, shared types or other tutor files are changed.
+
+shared_file_requests (gate blockers outside FORGE scope):
+- Shared lesson-shell owner: export `teachingVariantSourceLabelKey` from the root entry point as well as client; the existing entry-points parity test fails on this pre-existing client-only export.
+- Nova owner: the existing `6.RP.A.3a` topic uses `roundTo: 1000` and produces `0.667`, failing the package coverage test's two-decimal maximum.
+- Shared mobile owners: lint errors in `lessonShell.tsx` (unused `TeachingVariantSource`) and `teaching-scenes/index.tsx` (missing component display name).
 
 ## How a segment is built
 
@@ -63,7 +80,7 @@ E05–E12 have no rows in the pinned catalogue, so nothing routes to them. Engin
 
 ## Backend dependencies (FORGE backend packet)
 
-- Server cursor: the studios keep the cursor in `sessionStorage` (web) or memory (native) only. Cross-device resume needs the server teaching cursor.
-- Evidence: teaching only acknowledges the teach step through `onDone`; it never writes scores or mastery. Assistance (beats seen, hints, reteach) is not sent anywhere yet.
+- Server cursor and assistance ledger: wired to teaching-runtime/v1 through the existing provider and native cursor callback. Teaching only acknowledges the teach step through `onDone`; assistance events never write scores or mastery.
 - Artifacts: no learner design notebooks, measurements or photos are stored. Learner-entered data needs the backend artifact store.
 - Review queues: no teacher review of design work exists yet; capstone and notebook skills need the review queue before learner artifacts can be assessed.
+- Still open (owner: Claude backend): picture variants beyond Nova's four, web in-process prepare parity, reviewer queues for teaching content, and invalidating stale evidence when content changes.

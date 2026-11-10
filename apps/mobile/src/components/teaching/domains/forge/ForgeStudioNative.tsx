@@ -1,19 +1,34 @@
 import * as React from "react";
+import { useTeachingTelemetry } from "../../TeachingTelemetry";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslations } from "@mobile/i18n";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { speak } from "@mobile/speak";
 import type { TeachingStudioNativeProps } from "../../../TeachingStudioNative";
-import type { ForgeModel as DisplayModel } from "../../../../../../../packages/lesson-shell/src/teaching/domains/forge-schema";
+import type { ForgeModel as DisplayModel } from "@aivo/lesson-shell/client";
 import { ForgeStateViewNative } from "./ForgeStateViewNative";
 
 type Stage = "model" | "guided" | "misconception" | "reteach" | "fresh" | "done";
 interface Cursor { stage: Stage; beat: number }
 const CURSORS = new Map<string, Cursor>();
-export function ForgeStudioNative({ segment, tutorName, interestSlug, large, awaitingNext, cursorKey, onDone }: TeachingStudioNativeProps) {
+export function ForgeStudioNative({ segment, tutorName, interestSlug, large, awaitingNext, cursorKey, initialCursor, onCursorChange, onDone }: TeachingStudioNativeProps) {
   const t = useTranslations("learner.lesson.teaching"), s = useTranslations("learner.lesson.teaching.domains.forge");
   const model = segment.model as unknown as DisplayModel;
-  const [cursor, setCursor] = React.useState<Cursor>(() => cursorKey && CURSORS.get(cursorKey) || { stage: "model", beat: 0 });
+  const telemetry = useTeachingTelemetry();
+  const [cursor, setCursor] = React.useState<Cursor>(() => {
+    const saved = (cursorKey && CURSORS.get(cursorKey)) || initialCursor;
+    const stage = saved && ["model", "guided", "misconception", "reteach", "fresh", "done"].includes(saved.stage) ? saved.stage as Stage : "model";
+    const length = stage === "reteach" ? model.misconception.reteach.length : model.beats.length;
+    return { stage, beat: Math.max(0, Math.min(Number.isInteger(saved && saved.beat) ? (saved as Cursor).beat : 0, length - 1)) };
+  });
+  const report = React.useRef(onCursorChange);
+  report.current = onCursorChange;
+  const previous = React.useRef(cursor);
+  React.useEffect(() => {
+    if (previous.current.stage === cursor.stage && previous.current.beat === cursor.beat) return;
+    previous.current = cursor;
+    report.current?.(cursor);
+  }, [cursor]);
   const [plain, setPlain] = React.useState(false), [showAll, setShowAll] = React.useState(false);
   const [pick, setPick] = React.useState<number | null>(null), [fails, setFails] = React.useState(0), [claim, setClaim] = React.useState<boolean | null>(null);
   const done = React.useRef(false);
@@ -23,6 +38,15 @@ export function ForgeStudioNative({ segment, tutorName, interestSlug, large, awa
   const move = (stage: Stage, beat = 0) => { const next = { stage, beat }; setCursor(next); if (cursorKey) CURSORS.set(cursorKey, next); setPick(null); setClaim(null); setFails(0); };
   const beats = cursor.stage === "reteach" ? model.misconception.reteach : model.beats;
   const inPlayer = cursor.stage === "model" || cursor.stage === "reteach", beat = beats[cursor.beat]!;
+  React.useEffect(() => {
+    const shown = showAll
+      ? [...model.beats.map((b, i) => ({ b, i, stage: "model" })), ...model.misconception.reteach.map((b, i) => ({ b, i: model.beats.length + i, stage: "reteach" }))]
+      : inPlayer ? [{ b: beat, i: cursor.stage === "reteach" ? model.beats.length + cursor.beat : cursor.beat, stage: cursor.stage }] : [];
+    for (const { b, i, stage } of shown) telemetry.beatViewed({ segmentId: segment.segmentId, beat: i, beatId: b.id, stage });
+  }, [showAll, model, inPlayer, beat, cursor.beat, cursor.stage, segment.segmentId, telemetry]);
+  React.useEffect(() => {
+    if (cursor.stage === "reteach") telemetry.reteachViewed({ segmentId: segment.segmentId });
+  }, [cursor.stage, segment.segmentId, telemetry]);
   const body = [styles.body, large && styles.large];
   const button = (label: string, fn: () => void, testID?: string, disabled = false, state?: DisplayModel["guided"]["state"]) => <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} onPress={fn} testID={testID} disabled={disabled} style={[styles.button, disabled && styles.disabled]}><Text style={body}>{state ? format(label, state) : label}</Text></Pressable>;
   return <View style={styles.wrap} testID={showAll ? "teaching-static" : `teaching-studio-${cursor.stage}${inPlayer ? `-${beat.id}` : cursor.stage === "guided" || cursor.stage === "fresh" ? `-${cursor.stage}` : ""}`}>
@@ -37,19 +61,19 @@ export function ForgeStudioNative({ segment, tutorName, interestSlug, large, awa
         {button(t("hearStep"), () => speak(realize(beat.caption)))}
         {button(t("allSteps"), () => setShowAll(true))}
         {cursor.beat < beats.length - 1 ? button(t("next"), () => move(cursor.stage, cursor.beat + 1), "teaching-next") : button(t(cursor.stage === "model" ? "yourTurn" : "tryNewOne"), () => move(cursor.stage === "model" ? "guided" : "fresh"), "teaching-your-turn")}
-        {cursor.stage === "model" && button(t("skipToTurn"), () => move("guided"), "teaching-skip")}
+        {cursor.stage === "model" && button(t("skipToTurn"), () => { telemetry.skipped({ segmentId: segment.segmentId, stage: cursor.stage }); move("guided"); }, "teaching-skip")}
       </View>
     </> : cursor.stage === "guided" || cursor.stage === "fresh" ? (() => {
       const task = cursor.stage === "guided" ? model.guided : model.misconception.fresh;
       const right = pick === task.correct;
       return <><Text style={body}>{format(task.prompt, task.state)}</Text><ForgeStateViewNative state={task.state} large={large} realize={realize} />
-        {task.choices.map((c, i) => <React.Fragment key={i}>{button(realize(c.label), () => { setPick(i); if (i !== task.correct) setFails(n => n + 1); }, `teaching-choice-${i}`, right, task.state)}</React.Fragment>)}
+        {task.choices.map((c, i) => <React.Fragment key={i}>{button(realize(c.label), () => { telemetry.guidedAttempt({ segmentId: segment.segmentId, taskId: task.id, pickedCount: fails + 1, correct: i === task.correct, hintIndex: Math.min(fails + (i === task.correct ? 0 : 1), task.hints.length) }); setPick(i); if (i !== task.correct) setFails(n => n + 1); }, `teaching-choice-${i}`, right, task.state)}</React.Fragment>)}
         {pick !== null && <Text style={body} accessibilityLiveRegion="polite" testID={right ? "teaching-guided-right" : "teaching-hint"}>{format(right ? task.right : task.choices[pick]!.feedback ?? "", task.state)} {right ? t("practiceNote") : format(task.hints[Math.min(fails - 1, task.hints.length - 1)]!, task.state)}</Text>}
         {button(t("next"), () => move(cursor.stage === "guided" ? "misconception" : "done"), "teaching-guided-next", !right)}
       </>;
     })() : cursor.stage === "misconception" ? <>
       <Text style={body}>{format(model.misconception.prompt, model.misconception.state)}</Text><ForgeStateViewNative state={model.misconception.state} large={large} realize={realize} />
-      <View style={styles.row}>{button(t("yesItIs"), () => setClaim(true), "teaching-claim-yes")}{button(t("noItIsNot"), () => setClaim(false), "teaching-claim-no")}</View>
+      <View style={styles.row}>{button(t("yesItIs"), () => { telemetry.misconceptionAnswered({ segmentId: segment.segmentId, claimId: model.misconception.id, correct: model.misconception.claimHolds }); setClaim(true); }, "teaching-claim-yes")}{button(t("noItIsNot"), () => { telemetry.misconceptionAnswered({ segmentId: segment.segmentId, claimId: model.misconception.id, correct: !model.misconception.claimHolds }); setClaim(false); }, "teaching-claim-no")}</View>
       {claim !== null && <Text style={body} accessibilityLiveRegion="polite">{format(claim ? model.misconception.feedbackYes : model.misconception.feedbackNo, model.misconception.state)}</Text>}
       {button(t("showWhy"), () => move("reteach"), "teaching-reteach", claim === null)}
     </> : <><Text style={body}>{t("doneNote")}</Text>{button(t("readyToPractice"), () => { if (!done.current && !awaitingNext) { done.current = true; onDone(); } }, "teaching-done", awaitingNext)}{button(t("watchAgain"), () => { done.current = false; move("model"); })}</>}

@@ -1,3 +1,4 @@
+export * from "./teaching/domains/forge-client.js";
 export * from "./types.js";
 export * from "./teaching-segment.js";
 export * from "./teaching-scene-geometry.js";
