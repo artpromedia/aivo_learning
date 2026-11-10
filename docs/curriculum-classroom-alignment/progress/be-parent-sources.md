@@ -1,6 +1,7 @@
 # be-parent-sources — progress
 
 Branch: `devin/1794335004-sca-be-parent-sources` (base `devin/1794335004-syllabus-classroom-alignment`).
+Contract notes: `../contracts/be-parent-sources.md`.
 
 ## Done
 
@@ -18,12 +19,32 @@ Branch: `devin/1794335004-sca-be-parent-sources` (base `devin/1794335004-syllabu
   `GET /api/teacher/sync-jobs/:jobId[?classId=]` and new
   `GET /api/teacher/syllabus-link/intents?classId=` re-check class ownership
   on every read.
+- **SG09 (backend half) / contract §4 — effective sources.**
+  `GET /api/family/learners/:learnerId/curriculum/effective-sources?weekOf=`
+  (`services/family-svc/src/routes/curriculum-effective-sources.ts`,
+  composition in `src/lib/effective-sources.ts`, shared resolver client in
+  `src/lib/curriculum-context-client.ts`; registered from `curriculum-hub.ts`).
+- **Tests** (all run locally against Postgres, brain resolver stubbed at the
+  fetch boundary): `test/syllabus-link.test.ts` (12),
+  `test/curriculum-effective-sources.test.ts` (10),
+  `test/effective-sources-compose.test.ts` (9, no database).
 
 ## In progress
 
-- `GET /api/family/learners/:learnerId/curriculum/effective-sources` (contract §4).
-- New tests for link atomicity, intents and effective sources.
+- Nothing.
 
-## Next
+## Next / not done
 
-- Contract notes (`contracts/be-parent-sources.md`), final test run, report.
+- Not run: any test against a live brain-svc resolver, browser, native or a
+  deployed environment.
+- `packages/api-client` OpenAPI output and the BFF allowlist are not
+  regenerated here (see the final report).
+- Merge note: `packages/db/src/curriculum-publication.ts` conflicts with
+  be-authoring in three adjacent-line hunks (failure-code union, failure
+  fields, audit details). Keep both sides; in the audit details keep
+  `unverifiedStandardsAccepted` (the variable) and drop
+  `unverifiedStandardsAccepted: pending.length > 0` — `pending` is no longer
+  in scope there. Journal and destructive-exports conflicts are keep-both.
+  That resolution was tried locally: family-svc typechecks and
+  syllabus-link (12), curriculum-publication-atomic (14) and
+  curriculum-effective-sources (10) pass on the merged tree.
