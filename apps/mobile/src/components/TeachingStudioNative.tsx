@@ -9,7 +9,7 @@
  * Geometry and labels come from the shared math engine in @aivo/lesson-shell.
  */
 import * as React from "react";
-import { teachingVariantSourceLabelKey, type TeachingVariantSource } from "@aivo/lesson-shell/client";
+import { teachingVariantSourceLabelKey, type TeachingVariantId, type TeachingVariantSource } from "@aivo/lesson-shell/client";
 import type { TeachingCursorProps } from "@mobile/components/teaching/TeachingTelemetry";
 import { useTeachingTelemetry } from "@mobile/components/teaching/TeachingTelemetry";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -127,6 +127,7 @@ export interface TeachingStudioNativeProps extends TeachingCursorProps {
   tutorColor: string;
   interestSlug: string | null;
   teachingVariantSource?: TeachingVariantSource;
+  serverVariant?: TeachingVariantId | null;
   allowPictureChange?: boolean;
   large: boolean;
   awaitingNext: boolean;
@@ -147,7 +148,7 @@ export function TeachingStudioNative(props: TeachingStudioNativeProps) {
   return <FractionTeachingStudioNative {...props} segment={props.segment as FractionNativeSegment} />;
 }
 
-function FractionTeachingStudioNative({ segment, tutorName, tutorColor, interestSlug, teachingVariantSource, allowPictureChange = true, large, awaitingNext, cursorKey, initialCursor, onCursorChange, onDone }: Omit<TeachingStudioNativeProps, "segment"> & { segment: FractionNativeSegment }) {
+function FractionTeachingStudioNative({ segment, tutorName, tutorColor, interestSlug, teachingVariantSource, serverVariant, allowPictureChange = true, large, awaitingNext, cursorKey, initialCursor, onCursorChange, onDone }: Omit<TeachingStudioNativeProps, "segment"> & { segment: FractionNativeSegment }) {
   const telemetry = useTeachingTelemetry();
   const t = useTranslations("learner.lesson.teaching");
   const model = segment.model;
@@ -158,6 +159,14 @@ function FractionTeachingStudioNative({ segment, tutorName, tutorColor, interest
   const [cursor, setCursorState] = React.useState<Cursor>(
     () => (cursorKey && CURSORS.get(cursorKey)) || fromServer(initialCursor, model, interestVariant) || { stage: "model", beat: 0, variant: interestVariant ?? "plain" },
   );
+  const [learnerChangedThisSession, setLearnerChangedThisSession] = React.useState(false);
+  const sourceLabel = teachingVariantSourceLabelKey({
+    source: teachingVariantSource,
+    serverVariant,
+    interestVariant,
+    currentVariant: cursor.variant,
+    learnerChangedThisSession,
+  });
   const touched = React.useRef(!!(cursorKey && CURSORS.get(cursorKey)) || !!initialCursor);
   const report = React.useRef(onCursorChange);
   report.current = onCursorChange;
@@ -216,14 +225,14 @@ function FractionTeachingStudioNative({ segment, tutorName, tutorColor, interest
     <View style={s.row} testID="teaching-theme">
       <Text style={s.meta}>
         {t("picture", { label: t(`variant.${cursor.variant}`) })}
-        {teachingVariantSourceLabelKey(teachingVariantSource) ? ` · ${t(teachingVariantSourceLabelKey(teachingVariantSource)!)}` : ""}
+        {sourceLabel ? ` · ${t(sourceLabel)}` : ""}
       </Text>
       {allowPictureChange && model.variants.length > 1 ? <Btn label={t("changePicture")} onPress={() => setThemeOpen((o) => !o)} /> : null}
       {allowPictureChange && cursor.variant !== "plain" ? <Btn label={t("usePlain")} onPress={() => setCursor({ variant: "plain" })} testID="teaching-use-plain" /> : null}
       {allowPictureChange && themeOpen ? (
         <View style={s.row} accessibilityRole="radiogroup">
           {model.variants.map((v) => (
-            <Btn key={v.variant} label={t(`variant.${v.variant}`)} selected={cursor.variant === v.variant} onPress={() => { setCursor({ variant: v.variant }); setThemeOpen(false); }} />
+            <Btn key={v.variant} label={t(`variant.${v.variant}`)} selected={cursor.variant === v.variant} onPress={() => { setLearnerChangedThisSession(true); setCursor({ variant: v.variant }); setThemeOpen(false); }} />
           ))}
         </View>
       ) : null}

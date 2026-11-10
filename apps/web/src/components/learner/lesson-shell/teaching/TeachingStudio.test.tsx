@@ -116,6 +116,19 @@ afterEach(() => {
 });
 
 describe("TeachingStudio", () => {
+  it("tracks the learner's picture choice and labels an interest picture without server metadata", () => {
+    render({ interestSlug: "trains", teachingVariantSource: "profile_interest", serverVariant: "train_cargo" });
+    expect(q("[data-testid=teaching-theme]")?.textContent).toContain("picked from what you like");
+    click(button("Change picture"));
+    click(button("Orange"));
+    expect(q("[data-testid=teaching-theme]")?.textContent).toMatch(/you picked this/i);
+
+    act(() => root?.unmount());
+    host?.remove();
+    render({ interestSlug: "trains" });
+    expect(q("[data-testid=teaching-theme]")?.textContent).toContain("picked from what you like");
+  });
+
   it("hides picture controls when the server teaching program owns the realization", () => {
     render({ allowPictureChange: false });
     expect(button("Change picture")).toBeUndefined();
