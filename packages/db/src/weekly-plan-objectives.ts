@@ -28,7 +28,6 @@ export function weeklyObjectiveContentHash(text: unknown): string {
 export interface WeeklyObjectiveIdentityInput {
   id?: unknown;
   text: string;
-  [key: string]: unknown;
 }
 
 const OBJECTIVE_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

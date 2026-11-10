@@ -416,6 +416,9 @@ export interface ResolvedTargetBundle {
     selectedObjective: {
       index: number;
       id: string | null;
+      /** SG07: the plan objective's stable id + wording digest (evidence key). */
+      planObjectiveId?: string | null;
+      objectiveContentHash?: string | null;
       text: string;
       allCompleted: boolean;
     } | null;
@@ -998,7 +1001,7 @@ export async function resolveInstructionalTarget(
       const evidence = await fetchWeeklyObjectiveEvidence(
         opts.db,
         opts.learnerId,
-        plan.id,
+        plan,
       ).catch(() => ({ completed: new Set<number>(), deferred: new Set<number>() }));
       const selected = selectWeeklyObjective(plan, evidence.completed, evidence.deferred);
       weeklyPlanSummary = {
@@ -1009,6 +1012,8 @@ export async function resolveInstructionalTarget(
         selectedObjective: {
           index: selected.index,
           id: selected.syllabusObjectiveId,
+          planObjectiveId: selected.planObjectiveId,
+          objectiveContentHash: selected.contentHash,
           text: selected.text,
           allCompleted: selected.allCompleted,
         },

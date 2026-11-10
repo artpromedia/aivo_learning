@@ -616,7 +616,9 @@ test("7. weekly progression: a BRIDGE session never completes the class objectiv
         subject: "math",
         status: "COMPLETED",
         curriculumProvenance: {
-          weeklyPlan: { id: weekly.id, objectiveIndex },
+          // What the lesson shell persists at launch: the plan AND the exact
+          // revision. A position without its revision is not evidence (SG07).
+          weeklyPlan: { id: weekly.id, revision: Number(weekly.revision), objectiveIndex },
           ...(bindingState ? { objectiveBinding: { state: bindingState } } : {}),
         },
       })

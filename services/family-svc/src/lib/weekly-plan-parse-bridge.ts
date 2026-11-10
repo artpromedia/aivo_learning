@@ -19,10 +19,20 @@
  *    not by an earlier read);
  *  - each row updates under an expected-revision compare-and-set, so a
  *    concurrent correction wins over the parser, never the reverse.
+ *
+ * Syllabus → classroom alignment (SG07 / SG09):
+ *  - an UNREADABLE document never yields objectives. That includes an
+ *    extraction whose only "text" is the file's own name (the extractor's
+ *    `source: "filename"` fallback): a filename is a hint about the file,
+ *    never source text. Such a plan gets `objectives: []` and
+ *    `needsCorrection.reason = "extraction_failed"`;
+ *  - every objective written here carries a stable `id`
+ *    (`assignWeeklyObjectiveIds`), so completion evidence follows the
+ *    objective's wording across revisions instead of its array position.
  */
 import { createHash } from "node:crypto";
 import { and, eq, inArray, sql } from "drizzle-orm";
-import { curriculumDocuments, weeklyPlans } from "@aivo/db";
+import { assignWeeklyObjectiveIds, curriculumDocuments, weeklyPlans } from "@aivo/db";
 import { gradeForScope, mapWeeklyPlanObjectivesSafe } from "./objective-mapping.js";
 
 export interface PlanObjective {
@@ -83,6 +93,93 @@ export function objectivesFromExtractedText(text: string | null | undefined): Pl
   }));
 }
 
+/** What a weekly plan may take from a document's extraction. */
+export type DocumentSourceText =
+  /** Real body text (text layer or OCR). */
+  | { state: "readable"; text: string }
+  /** Extraction has not finished — not something the teacher owes. */
+  | { state: "pending"; text: null }
+  /** Nothing readable came out of the file. */
+  | { state: "unreadable"; text: null };
+
+/** The extractor's own filename → words rule (`extractSyllabusText`). */
+export function filenameAsText(fileName: unknown): string {
+  return String(fileName ?? "")
+    .replace(/\.[A-Za-z0-9]+$/, "")
+    .replace(/[_\-.+]/g, " ");
+}
+
+const squash = (t: unknown) => String(t ?? "").replace(/\s+/g, " ").trim().toLowerCase();
+
+/**
+ * Decide what the document's stored extraction is worth as SOURCE TEXT.
+ *
+ * `extractionSource` is the extractor's own report when the caller has it
+ * (`extractSyllabusText(...).source`); `"filename"` / `"none"` mean no body
+ * text was read. Without that report the stored row decides: a failed or
+ * empty extraction is unreadable, and so is stored "text" that is nothing
+ * but the file's name — the fallback the extractor writes when it could not
+ * read the body. A long, informative filename is still not a syllabus.
+ */
+export function documentSourceText(
+  doc: {
+    extractedText?: string | null;
+    extractionStatus?: string | null;
+    parseStatus?: string | null;
+    originalFileName?: string | null;
+  },
+  opts: { extractionSource?: string | null } = {},
+): DocumentSourceText {
+  const unreadable: DocumentSourceText = { state: "unreadable", text: null };
+  if (opts.extractionSource === "filename" || opts.extractionSource === "none") return unreadable;
+  const text = typeof doc.extractedText === "string" ? doc.extractedText.trim() : "";
+  if (doc.extractionStatus === "failed" || doc.extractionStatus === "unreadable") return unreadable;
+  if (!text) {
+    if (doc.parseStatus === "failed" || doc.extractionStatus === "extracted") return unreadable;
+    return { state: "pending", text: null };
+  }
+  const fileWords = squash(filenameAsText(doc.originalFileName));
+  if (fileWords && squash(text) === fileWords) return unreadable;
+  return { state: "readable", text: withoutFilenamePrefix(text, doc.originalFileName) };
+}
+
+/**
+ * The extractor stores `<filename words> <body>` on one line, so the file's
+ * name used to open the first line of the body and ride into the first
+ * objective. Drop exactly that prefix (same words, same case, followed by
+ * whitespace) — line numbers are unchanged, so anchors still point at the
+ * document.
+ */
+export function withoutFilenamePrefix(text: string, fileName: unknown): string {
+  const prefix = filenameAsText(fileName).trim();
+  if (!prefix || !text.startsWith(prefix)) return text;
+  const rest = text.slice(prefix.length);
+  return /^\s/.test(rest) ? rest.replace(/^[^\S\r\n]+/, "") : text;
+}
+
+/** Why a plan still needs the teacher, named exactly (contract §5). */
+export type NeedsCorrectionReason = "extraction_failed" | "missing_week" | "missing_objectives";
+
+/**
+ * The `needsCorrection` block for a plan: the missing fields plus ONE named
+ * reason. An unreadable source outranks the rest (the teacher must know the
+ * file gave nothing before being asked to type objectives); a missing week
+ * is never inferred from the document or the clock.
+ */
+export function needsCorrectionFor(
+  missing: ReadonlyArray<string>,
+  opts: { extractionFailed?: boolean } = {},
+): { missing?: string[]; reason?: NeedsCorrectionReason } {
+  if (missing.length === 0) return {};
+  const reason: NeedsCorrectionReason =
+    opts.extractionFailed && missing.includes("objectives")
+      ? "extraction_failed"
+      : missing.includes("weekOf")
+        ? "missing_week"
+        : "missing_objectives";
+  return { missing: [...missing], reason };
+}
+
 export function weeklyPlanFingerprint(args: {
   docSha256: string | null;
   objectives: PlanObjective[] | null;
@@ -121,6 +218,10 @@ export interface BridgeOutcome {
 export async function bridgeDocumentIntoWeeklyPlans(
   db: any,
   documentId: string,
+  opts: {
+    /** The extractor's `source` for this run, when the caller has it. */
+    extractionSource?: string | null;
+  } = {},
 ): Promise<BridgeOutcome> {
   const outcome: BridgeOutcome = { documentId, updatedPlanIds: [], needsCorrectionPlanIds: [] };
   const [doc] = await db
@@ -130,9 +231,11 @@ export async function bridgeDocumentIntoWeeklyPlans(
     .limit(1);
   if (!doc) return outcome;
 
-  const extractionFailed =
-    doc.extractionStatus === "failed" || (doc.parseStatus === "failed" && !doc.extractedText);
-  const objectives = objectivesFromExtractedText(doc.extractedText);
+  const source = documentSourceText(doc, opts);
+  // Still extracting: nothing to converge yet — the plan keeps waiting.
+  if (source.state === "pending") return outcome;
+  const extractionFailed = source.state === "unreadable";
+  const objectives = source.state === "readable" ? objectivesFromExtractedText(source.text) : null;
 
   const waiting = await db
     .select()
@@ -165,32 +268,34 @@ export async function bridgeDocumentIntoWeeklyPlans(
         : "parser_completed_no_objectives";
     // BX06: parser-filled objectives are mapped to graph skills exactly like
     // typed ones (best effort — a failure stores them `unmapped`).
+    const nextRevision = Number(plan.revision) + 1;
     const stored = objectives
-      ? (
-          await mapWeeklyPlanObjectivesSafe(db, {
-            tenantId: plan.tenantId ? String(plan.tenantId) : null,
-            subject: String(plan.subject),
-            grade: await gradeForScope(db, String(plan.scopeType), String(plan.scopeId)),
-            objectives,
-          })
-        ).objectives
+      ? assignWeeklyObjectiveIds(
+          (
+            await mapWeeklyPlanObjectivesSafe(db, {
+              tenantId: plan.tenantId ? String(plan.tenantId) : null,
+              subject: String(plan.subject),
+              grade: await gradeForScope(db, String(plan.scopeType), String(plan.scopeId)),
+              objectives,
+            })
+          ).objectives,
+          plan.objectives as unknown[],
+          nextRevision,
+        )
       : [];
     const [updated] = await db
       .update(weeklyPlans)
       .set({
         objectives: stored,
         state: nextState,
-        needsCorrection:
-          missing.length > 0
-            ? { missing, ...(extractionFailed ? { reason: "extraction_failed" } : {}) }
-            : {},
+        needsCorrection: needsCorrectionFor(missing, { extractionFailed }),
         sourceFingerprint: weeklyPlanFingerprint({
           docSha256: doc.sha256 ?? null,
           objectives,
           weekStart: plan.weekStart,
           subject: String(plan.subject),
         }),
-        revision: Number(plan.revision) + 1,
+        revision: nextRevision,
         statusEvents: [
           ...(plan.statusEvents as unknown[]),
           { at: now.toISOString(), from: plan.state, to: nextState, reason },
