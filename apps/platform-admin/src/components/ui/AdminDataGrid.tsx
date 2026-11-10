@@ -136,7 +136,9 @@ export function AdminDataGrid<Row extends { id: string }>({
       const params = preserveNavParams(serializeQuery(next), window.location.search);
       const search = params.toString();
       const url = `${window.location.pathname}${search ? `?${search}` : ""}`;
-      window.history.replaceState(window.history.state, "", url);
+      // null state: Next syncs useSearchParams (breadcrumb URL) only for
+      // replaceState calls that don't carry its own router state.
+      window.history.replaceState(null, "", url);
     }
   }, []);
 
