@@ -9765,6 +9765,8 @@
         "acceptedToast": "요청을 수락했습니다",
         "declinedToast": "요청을 거절했습니다",
         "status": {
+          "cancelled": "취소됨",
+          "unknown": "상태 미보고",
           "new": "새 요청",
           "accepted": "수락됨",
           "inProgress": "진행 중",
@@ -9802,6 +9804,22 @@
         }
       },
       "review": {
+        "saveAndCheck": "저장 후 확인",
+        "unsavedBanner": "{count, plural, other {저장되지 않은 수정 #건}}. 저장된 사본은 리비전 {revision}입니다. 게시에는 저장된 사본이 사용되므로 먼저 저장하세요.",
+        "unsavedBannerNoRevision": "{count, plural, other {저장되지 않은 수정 #건}}. 유지하려면 저장하세요.",
+        "keptLocally": "저장할 때까지 이 기기에도 보관됩니다.",
+        "notKeptLocally": "이 기기에 보관할 수 없으니 나가기 전에 저장하세요.",
+        "savedRevision": "저장된 사본: 리비전 {revision}, {date}에 저장됨",
+        "savedRevisionNoDate": "저장된 사본: 리비전 {revision}",
+        "savedRevisionToast": "리비전 {revision}(으)로 저장되었습니다",
+        "checkedOnRevision": "리비전 {revision}에서 성취기준 확인됨",
+        "notCheckedOnRevision": "리비전 {revision}의 성취기준이 아직 확인되지 않음",
+        "publishHintDirty": "먼저 수정 내용을 저장하세요",
+        "noRevision": "서버가 어떤 저장 사본인지 알려 주지 않아 확인과 게시가 꺼져 있습니다. 저장은 계속 사용할 수 있습니다.",
+        "notSavedTitle": "저장되지 않았습니다.",
+        "saveFailed": "수정 내용은 그대로 남아 있습니다. 다시 저장해 보세요.",
+        "saveUnacknowledged": "서버가 저장을 확인해 주지 않아 수정 내용이 아직 저장되지 않은 상태로 표시됩니다. 다시 시도하세요.",
+        "statusesStale": "확인은 실행되었지만 최신 상태를 불러오지 못했습니다. 페이지를 새로 고쳐 확인하세요.",
         "title": "분석된 계획 검토",
         "banner": "초안이 저장되었습니다 — 아직 수업에는 사용되지 않아요. 내용이 맞으면 게시하세요.",
         "confidence": "분석 신뢰도",
@@ -9829,6 +9847,9 @@
         "empty": "검토 대기 중인 항목이 없습니다."
       },
       "publish": {
+        "revisionLine": "{date}에 저장된 리비전 {revision}을(를) 게시합니다.",
+        "revisionLineNoDate": "리비전 {revision}을(를) 게시합니다.",
+        "receiptToast": "게시되었습니다. 누구에게 언제 적용되는지는 버전을 열어 확인하세요.",
         "cta": "게시",
         "title": "이 계획 게시하기",
         "scopeLearners": "학생별",
@@ -9859,6 +9880,7 @@
         "emptyBody": "게시된 계획이 여기에 표시됩니다."
       },
       "documents": {
+        "statusUnknown": "상태 미보고",
         "title": "원본 문서",
         "parseFailed": "이 파일을 읽지 못했습니다",
         "retryParse": "다시 분석하기",
@@ -9868,6 +9890,123 @@
         "infected": "악성코드 검사 실패",
         "download": "다운로드",
         "empty": "아직 원본 문서가 없습니다."
+      },
+      "conflict": {
+        "title": "어느 버전을 사용할까요?",
+        "changedElsewhere": "이 초안이 다른 곳에서 저장되었습니다. 저장된 사본은 이제 리비전 {revision}이며, 내 수정 내용은 저장되지 않았습니다.",
+        "mine": "여기",
+        "theirs": "리비전 {revision}",
+        "absent": "없음",
+        "keepMine": "리비전 {revision} 위에 내 수정 유지",
+        "takeTheirs": "리비전 {revision} 사용, 내 수정 버리기",
+        "blocked": "선택할 때까지 저장, 확인, 게시를 사용할 수 없습니다.",
+        "noDiff": "제목, 단원, 학습 목표에서 차이를 찾지 못했습니다.",
+        "loadingStored": "비교를 위해 리비전 {revision}을(를) 불러오는 중…",
+        "storedUnavailable": "비교할 리비전 {revision}을(를) 불러오지 못했습니다.",
+        "fieldUnit": "단원 {n}",
+        "fieldTerm": "학기",
+        "fieldObjective": "단원 {unit}, 학습 목표 {n}"
+      },
+      "leave": {
+        "title": "{count, plural, other {수정 #건}}을 먼저 저장할까요?",
+        "bodyKept": "저장하거나 버리세요. 그 대신 이 페이지를 닫으면 리비전 {revision}의 저장되지 않은 사본으로 이 기기에 남습니다.",
+        "bodyNotKept": "저장하거나 버리세요. 다른 곳에는 보관되어 있지 않습니다.",
+        "saveAndLeave": "저장하고 나가기",
+        "stay": "머무르기",
+        "discard": "수정 내용 버리기"
+      },
+      "localDraft": {
+        "title": "{date}에 저장되지 않은 수정 내용이 있습니다",
+        "bodySame": "리비전 {revision}에서 수정한 내용이며, 이 리비전이 여전히 저장된 사본입니다.",
+        "bodyMoved": "리비전 {base}에서 수정한 내용입니다. 저장된 사본은 이제 리비전 {current}입니다.",
+        "restore": "내 수정 복원",
+        "discard": "버리기",
+        "blocked": "선택할 때까지 편집, 저장, 게시를 사용할 수 없습니다."
+      },
+      "source": {
+        "title": "내 파일에서",
+        "noFile": "파일 이름이 보고되지 않았습니다",
+        "documentId": "문서 ID {id}",
+        "status": {
+          "full": "파일 전체를 읽음",
+          "partial": "파일의 일부만 읽음",
+          "unreadable": "파일을 읽지 못함",
+          "unknown": "읽기 상태 미보고"
+        },
+        "origin": {
+          "text": "텍스트로 읽음",
+          "ocr": "스캔본 또는 사진에서 읽음",
+          "none": "읽은 텍스트 없음"
+        },
+        "coverage": "{total}{unit, select, page {쪽} sheet {시트} char {자} other {개}} 중 {read}{unit, select, page {쪽} sheet {시트} char {자} other {개}} 읽음",
+        "coverageUnknown": "읽은 분량이 보고되지 않았습니다",
+        "omittedTitle": "{count, plural, other {빠진 구간 #개}}",
+        "unreadableBody": "이 파일에서 아무것도 읽지 못해 단원이나 학습 목표를 가져오지 않았습니다. 파일 이름은 내용으로 취급하지 않습니다.",
+        "anchor": "내 파일에서 · <mono>{anchor}</mono>",
+        "noAnchor": "이 학습 목표에 해당하는 파일 내 위치가 기록되어 있지 않습니다.",
+        "see": "출처 보기",
+        "hide": "원문 숨기기",
+        "excerptNote": "파일에서 읽은 그대로 표시됩니다. 인용된 텍스트일 뿐입니다.",
+        "unavailable": "원문을 불러오지 못했습니다.",
+        "constraints": "내 파일에서 요구하는 사항",
+        "statedInFile": "내 파일 기준:"
+      },
+      "status": {
+        "catalogueLabel": "성취기준 목록",
+        "skillLabel": "지도 가능한 기능",
+        "edited": "수정됨 — 다시 확인하려면 저장하세요",
+        "catalogue": {
+          "valid": "목록에 있음",
+          "invalid": "목록에 없음",
+          "pending": "아직 확인 안 됨",
+          "unknown": "상태 미보고"
+        },
+        "skill": {
+          "matched": "기능 확인됨",
+          "needs_review": "기능 제안됨 — 검토 필요",
+          "unmatched": "연결된 기능 없음",
+          "unknown": "상태 미보고"
+        }
+      },
+      "published": {
+        "view": "보기",
+        "readOnly": "읽기 전용",
+        "revision": "리비전 {revision}",
+        "lineageTitle": "이 버전의 현황",
+        "lineageUnavailable": "이 버전의 게시 및 배정 정보가 보고되지 않았습니다.",
+        "publishedAt": "{date}에 게시됨",
+        "openSuperseded": "이 버전이 대체한 버전 열기",
+        "openSuperseding": "이 버전을 대체한 버전 열기",
+        "assignmentsTitle": "적용 대상",
+        "noAssignments": "이 버전에 기록된 배정이 없습니다.",
+        "assignment": {
+          "active": "적용 중",
+          "scheduled": "예정됨",
+          "ended": "종료됨",
+          "revoked": "철회됨",
+          "unknown": "상태 미보고"
+        },
+        "scope": {
+          "classroom": "학급",
+          "learner": "학생",
+          "school": "학교",
+          "district": "교육구",
+          "unknown": "기타 범위"
+        },
+        "pacingTitle": "진도",
+        "pacing": {
+          "applied": "진도 업데이트됨",
+          "pending": "진도 업데이트 대기 중",
+          "failed": "진도 업데이트 실패",
+          "unknown": "진도 상태 미보고",
+          "unavailable": "진도 상태를 불러오지 못했습니다"
+        },
+        "pacingAppliedAt": "{date}에 업데이트됨",
+        "receipt": "확인 번호 {id}",
+        "pacingNote": "계획을 게시하는 것만으로는 진도가 업데이트되지 않습니다. 여기에는 실제로 적용된 내용이 표시됩니다.",
+        "unavailableTitle": "이 버전을 열 수 없습니다",
+        "unavailableBody": "삭제되었거나 계정에 접근 권한이 없을 수 있습니다. 대신 다른 항목을 열지 않았습니다.",
+        "backToList": "커리큘럼으로 돌아가기"
       },
       "subjects": {
         "math": "수학",

@@ -9765,6 +9765,8 @@
         "acceptedToast": "Demande acceptée",
         "declinedToast": "Demande refusée",
         "status": {
+          "cancelled": "Annulée",
+          "unknown": "Statut non communiqué",
           "new": "Nouvelle",
           "accepted": "Acceptée",
           "inProgress": "En cours",
@@ -9802,6 +9804,22 @@
         }
       },
       "review": {
+        "saveAndCheck": "Enregistrer et vérifier",
+        "unsavedBanner": "{count, plural, one {# modification non enregistrée} other {# modifications non enregistrées}}. La copie enregistrée est la révision {revision}. La publication utilise la copie enregistrée : enregistrez d’abord.",
+        "unsavedBannerNoRevision": "{count, plural, one {# modification non enregistrée} other {# modifications non enregistrées}}. Enregistrez pour les conserver.",
+        "keptLocally": "Elles sont aussi conservées sur cet appareil jusqu’à l’enregistrement.",
+        "notKeptLocally": "Elles ne peuvent pas être conservées sur cet appareil : enregistrez avant de quitter la page.",
+        "savedRevision": "Copie enregistrée : révision {revision}, enregistrée le {date}",
+        "savedRevisionNoDate": "Copie enregistrée : révision {revision}",
+        "savedRevisionToast": "Enregistré comme révision {revision}",
+        "checkedOnRevision": "Standards vérifiés sur la révision {revision}",
+        "notCheckedOnRevision": "Standards pas encore vérifiés sur la révision {revision}",
+        "publishHintDirty": "Enregistrez d’abord vos modifications",
+        "noRevision": "Le serveur n’a pas indiqué de quelle copie enregistrée il s’agit : la vérification et la publication sont désactivées. L’enregistrement fonctionne toujours.",
+        "notSavedTitle": "Non enregistré.",
+        "saveFailed": "Vos modifications sont toujours là. Réessayez d’enregistrer.",
+        "saveUnacknowledged": "Le serveur n’a pas confirmé l’enregistrement : vos modifications restent marquées comme non enregistrées. Réessayez.",
+        "statusesStale": "La vérification a été effectuée, mais les derniers statuts n’ont pas pu être chargés. Rechargez la page pour les voir.",
         "title": "Réviser le plan analysé",
         "banner": "Brouillon enregistré — pas encore utilisé pour enseigner. Publiez-le quand tout vous semble bon.",
         "confidence": "Fiabilité de l’analyse",
@@ -9829,6 +9847,9 @@
         "empty": "Rien en attente de révision."
       },
       "publish": {
+        "revisionLine": "Vous publiez la révision {revision}, enregistrée le {date}.",
+        "revisionLineNoDate": "Vous publiez la révision {revision}.",
+        "receiptToast": "Publié. Ouvrez la version pour voir à qui elle s’applique et quand.",
         "cta": "Publier",
         "title": "Publier ce plan",
         "scopeLearners": "Élèves",
@@ -9859,6 +9880,7 @@
         "emptyBody": "Les plans publiés apparaîtront ici."
       },
       "documents": {
+        "statusUnknown": "Statut non communiqué",
         "title": "Documents sources",
         "parseFailed": "Impossible de lire ce fichier",
         "retryParse": "Relancer l’analyse",
@@ -9868,6 +9890,123 @@
         "infected": "Rejeté par l’analyse anti-malware",
         "download": "Télécharger",
         "empty": "Aucun document source pour le moment."
+      },
+      "conflict": {
+        "title": "Quelle version voulez-vous ?",
+        "changedElsewhere": "Ce brouillon a été enregistré ailleurs. La copie enregistrée est maintenant la révision {revision}, et vos modifications n’ont pas été enregistrées.",
+        "mine": "Ici",
+        "theirs": "Révision {revision}",
+        "absent": "Absent",
+        "keepMine": "Garder mes modifications par-dessus la révision {revision}",
+        "takeTheirs": "Prendre la révision {revision} et abandonner mes modifications",
+        "blocked": "L’enregistrement, la vérification et la publication restent désactivés tant que vous n’avez pas choisi.",
+        "noDiff": "Aucune différence n’a été trouvée dans le titre, les unités ou les objectifs.",
+        "loadingStored": "Chargement de la révision {revision} pour comparer…",
+        "storedUnavailable": "Impossible de charger la révision {revision} pour comparer.",
+        "fieldUnit": "Unité {n}",
+        "fieldTerm": "Période",
+        "fieldObjective": "Unité {unit}, objectif {n}"
+      },
+      "leave": {
+        "title": "Enregistrer d’abord {count, plural, one {votre modification} other {vos # modifications}} ?",
+        "bodyKept": "Enregistrez-les ou abandonnez-les. Si vous fermez plutôt cette page, elles restent sur cet appareil comme copie non enregistrée de la révision {revision}.",
+        "bodyNotKept": "Enregistrez-les ou abandonnez-les. Elles ne sont conservées nulle part ailleurs.",
+        "saveAndLeave": "Enregistrer et quitter",
+        "stay": "Rester",
+        "discard": "Abandonner les modifications"
+      },
+      "localDraft": {
+        "title": "Vous avez des modifications non enregistrées du {date}",
+        "bodySame": "Elles ont été faites sur la révision {revision}, qui est toujours la copie enregistrée.",
+        "bodyMoved": "Elles ont été faites sur la révision {base}. La copie enregistrée est maintenant la révision {current}.",
+        "restore": "Restaurer mes modifications",
+        "discard": "Les abandonner",
+        "blocked": "La modification, l’enregistrement et la publication restent désactivés tant que vous n’avez pas choisi."
+      },
+      "source": {
+        "title": "Depuis votre fichier",
+        "noFile": "Aucun nom de fichier communiqué",
+        "documentId": "Identifiant du document : {id}",
+        "status": {
+          "full": "Fichier lu en entier",
+          "partial": "Seule une partie du fichier a été lue",
+          "unreadable": "Impossible de lire le fichier",
+          "unknown": "État de lecture non communiqué"
+        },
+        "origin": {
+          "text": "Lu comme texte",
+          "ocr": "Lu à partir d’un scan ou d’une photo",
+          "none": "Aucun texte lu"
+        },
+        "coverage": "Lecture : {read} sur {total} {unit, select, page {pages} sheet {feuilles} char {caractères} other {parties}}",
+        "coverageUnknown": "Étendue de la lecture non communiquée",
+        "omittedTitle": "{count, plural, one {# section omise} other {# sections omises}}",
+        "unreadableBody": "Rien n’a pu être lu dans ce fichier : aucune unité ni aucun objectif n’en a été tiré. Le nom du fichier n’est pas considéré comme son contenu.",
+        "anchor": "Depuis votre fichier · <mono>{anchor}</mono>",
+        "noAnchor": "Aucun emplacement de votre fichier n’est enregistré pour cet objectif.",
+        "see": "Voir d’où cela vient",
+        "hide": "Masquer le texte source",
+        "excerptNote": "Affiché tel qu’il a été lu dans votre fichier. Il s’agit uniquement d’un texte cité.",
+        "unavailable": "Impossible de charger le texte source.",
+        "constraints": "Votre fichier demande",
+        "statedInFile": "Dans votre fichier :"
+      },
+      "status": {
+        "catalogueLabel": "Catalogue des standards",
+        "skillLabel": "Compétence enseignable",
+        "edited": "Modifié — enregistrez pour le revérifier",
+        "catalogue": {
+          "valid": "Dans le catalogue",
+          "invalid": "Absent du catalogue",
+          "pending": "Pas encore vérifié",
+          "unknown": "Statut non communiqué"
+        },
+        "skill": {
+          "matched": "Compétence confirmée",
+          "needs_review": "Compétence suggérée — à vérifier par vous",
+          "unmatched": "Aucune compétence associée",
+          "unknown": "Statut non communiqué"
+        }
+      },
+      "published": {
+        "view": "Voir",
+        "readOnly": "Lecture seule",
+        "revision": "Révision {revision}",
+        "lineageTitle": "Situation de cette version",
+        "lineageUnavailable": "Les détails de publication et d’attribution n’ont pas été communiqués pour cette version.",
+        "publishedAt": "Publiée le {date}",
+        "openSuperseded": "Ouvrir la version qu’elle a remplacée",
+        "openSuperseding": "Ouvrir la version qui l’a remplacée",
+        "assignmentsTitle": "À qui elle s’applique",
+        "noAssignments": "Aucune attribution n’est enregistrée pour cette version.",
+        "assignment": {
+          "active": "En vigueur",
+          "scheduled": "Programmée",
+          "ended": "Terminée",
+          "revoked": "Retirée",
+          "unknown": "Statut non communiqué"
+        },
+        "scope": {
+          "classroom": "Classe",
+          "learner": "Élève",
+          "school": "École",
+          "district": "District scolaire",
+          "unknown": "Autre périmètre"
+        },
+        "pacingTitle": "Rythme d’enseignement",
+        "pacing": {
+          "applied": "Rythme mis à jour",
+          "pending": "Mise à jour du rythme en attente",
+          "failed": "Échec de la mise à jour du rythme",
+          "unknown": "Statut du rythme non communiqué",
+          "unavailable": "Impossible de charger le statut du rythme"
+        },
+        "pacingAppliedAt": "Mis à jour le {date}",
+        "receipt": "Reçu {id}",
+        "pacingNote": "Publier un plan ne met pas à jour le rythme à lui seul. Ceci montre ce qui a réellement été appliqué.",
+        "unavailableTitle": "Impossible d’ouvrir cette version",
+        "unavailableBody": "Elle a peut-être été supprimée, ou votre compte n’y a peut-être pas accès. Rien d’autre n’a été ouvert à sa place.",
+        "backToList": "Retour au programme"
       },
       "subjects": {
         "math": "Mathématiques",

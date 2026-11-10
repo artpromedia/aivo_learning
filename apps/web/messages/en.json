@@ -10291,6 +10291,8 @@
         "acceptedToast": "Request accepted",
         "declinedToast": "Request declined",
         "status": {
+          "cancelled": "Cancelled",
+          "unknown": "Status not reported",
           "new": "New",
           "accepted": "Accepted",
           "inProgress": "In progress",
@@ -10328,6 +10330,22 @@
         }
       },
       "review": {
+        "saveAndCheck": "Save & check",
+        "unsavedBanner": "{count, plural, one {# unsaved edit} other {# unsaved edits}}. The saved copy is rev {revision}. Publish uses the saved copy, so save first.",
+        "unsavedBannerNoRevision": "{count, plural, one {# unsaved edit} other {# unsaved edits}}. Save to keep them.",
+        "keptLocally": "They are also kept on this device until you save.",
+        "notKeptLocally": "They can't be kept on this device, so save before you leave.",
+        "savedRevision": "Saved copy: rev {revision}, saved {date}",
+        "savedRevisionNoDate": "Saved copy: rev {revision}",
+        "savedRevisionToast": "Saved as rev {revision}",
+        "checkedOnRevision": "Standards checked on rev {revision}",
+        "notCheckedOnRevision": "Standards not checked on rev {revision} yet",
+        "publishHintDirty": "Save your edits first",
+        "noRevision": "The server didn't say which saved copy this is, so checking and publishing are off. Saving still works.",
+        "notSavedTitle": "Not saved.",
+        "saveFailed": "Your edits are still here. Try saving again.",
+        "saveUnacknowledged": "The server didn't confirm the save, so your edits are still marked unsaved. Try again.",
+        "statusesStale": "The check ran, but the latest statuses couldn't be loaded. Reload the page to see them.",
         "title": "Review the parsed plan",
         "banner": "Draft saved — not teaching yet. Publish when it looks right.",
         "confidence": "Parse confidence",
@@ -10355,6 +10373,9 @@
         "empty": "Nothing waiting for review."
       },
       "publish": {
+        "revisionLine": "You are publishing rev {revision}, saved {date}.",
+        "revisionLineNoDate": "You are publishing rev {revision}.",
+        "receiptToast": "Published. Open the version to see who it applies to and when.",
         "cta": "Publish",
         "title": "Publish this plan",
         "scopeLearners": "Students",
@@ -10385,6 +10406,7 @@
         "emptyBody": "Published plans will appear here."
       },
       "documents": {
+        "statusUnknown": "Status not reported",
         "title": "Source documents",
         "parseFailed": "Couldn't read this file",
         "retryParse": "Try parsing again",
@@ -10394,6 +10416,123 @@
         "infected": "Failed malware scan",
         "download": "Download",
         "empty": "No source documents yet."
+      },
+      "conflict": {
+        "title": "Which version do you want?",
+        "changedElsewhere": "This draft was saved somewhere else. The saved copy is now rev {revision}, and your edits were not saved.",
+        "mine": "Here",
+        "theirs": "Rev {revision}",
+        "absent": "Not present",
+        "keepMine": "Keep mine on top of rev {revision}",
+        "takeTheirs": "Take rev {revision}, discard mine",
+        "blocked": "Save, check and publish stay off until you choose.",
+        "noDiff": "No differences were found in the title, units or objectives.",
+        "loadingStored": "Loading rev {revision} to compare…",
+        "storedUnavailable": "Rev {revision} couldn't be loaded to compare.",
+        "fieldUnit": "Unit {n}",
+        "fieldTerm": "Term",
+        "fieldObjective": "Unit {unit}, objective {n}"
+      },
+      "leave": {
+        "title": "Save your {count, plural, one {# edit} other {# edits}} first?",
+        "bodyKept": "Save them or discard them. If you close this page instead, they stay on this device as an unsaved copy of rev {revision}.",
+        "bodyNotKept": "Save them or discard them. They are not kept anywhere else.",
+        "saveAndLeave": "Save and leave",
+        "stay": "Stay",
+        "discard": "Discard edits"
+      },
+      "localDraft": {
+        "title": "You have unsaved edits from {date}",
+        "bodySame": "They were made on rev {revision}, which is still the saved copy.",
+        "bodyMoved": "They were made on rev {base}. The saved copy is now rev {current}.",
+        "restore": "Restore my edits",
+        "discard": "Discard them",
+        "blocked": "Editing, saving and publishing stay off until you choose."
+      },
+      "source": {
+        "title": "From your file",
+        "noFile": "No file name was reported",
+        "documentId": "Document ID {id}",
+        "status": {
+          "full": "Whole file read",
+          "partial": "Only part of the file was read",
+          "unreadable": "File couldn't be read",
+          "unknown": "Read status not reported"
+        },
+        "origin": {
+          "text": "Read as text",
+          "ocr": "Read from a scan or photo",
+          "none": "No text was read"
+        },
+        "coverage": "{read} of {total} {unit, select, page {pages} sheet {sheets} char {characters} other {parts}} read",
+        "coverageUnknown": "How much was read wasn't reported",
+        "omittedTitle": "{count, plural, one {# section left out} other {# sections left out}}",
+        "unreadableBody": "Nothing could be read from this file, so no units or objectives were taken from it. The file name is not treated as its content.",
+        "anchor": "From your file · <mono>{anchor}</mono>",
+        "noAnchor": "No place in your file is recorded for this objective.",
+        "see": "See where this came from",
+        "hide": "Hide the source text",
+        "excerptNote": "Shown as it was read from your file. It is quoted text only.",
+        "unavailable": "The source text couldn't be loaded.",
+        "constraints": "Your file asks for",
+        "statedInFile": "In your file:"
+      },
+      "status": {
+        "catalogueLabel": "Standards catalogue",
+        "skillLabel": "Teachable skill",
+        "edited": "Edited — save to check it again",
+        "catalogue": {
+          "valid": "In the catalogue",
+          "invalid": "Not in the catalogue",
+          "pending": "Not checked yet",
+          "unknown": "Status not reported"
+        },
+        "skill": {
+          "matched": "Skill confirmed",
+          "needs_review": "Skill suggested — needs your review",
+          "unmatched": "Not matched to a skill",
+          "unknown": "Status not reported"
+        }
+      },
+      "published": {
+        "view": "View",
+        "readOnly": "Read only",
+        "revision": "Rev {revision}",
+        "lineageTitle": "Where this version stands",
+        "lineageUnavailable": "Publication and assignment details weren't reported for this version.",
+        "publishedAt": "Published {date}",
+        "openSuperseded": "Open the version this replaced",
+        "openSuperseding": "Open the version that replaced this",
+        "assignmentsTitle": "Who it applies to",
+        "noAssignments": "No assignments are recorded for this version.",
+        "assignment": {
+          "active": "In effect",
+          "scheduled": "Scheduled",
+          "ended": "Ended",
+          "revoked": "Withdrawn",
+          "unknown": "Status not reported"
+        },
+        "scope": {
+          "classroom": "Class",
+          "learner": "Student",
+          "school": "School",
+          "district": "District",
+          "unknown": "Other scope"
+        },
+        "pacingTitle": "Pacing",
+        "pacing": {
+          "applied": "Pacing updated",
+          "pending": "Pacing update pending",
+          "failed": "Pacing update failed",
+          "unknown": "Pacing status not reported",
+          "unavailable": "Pacing status couldn't be loaded"
+        },
+        "pacingAppliedAt": "Updated {date}",
+        "receipt": "Receipt {id}",
+        "pacingNote": "Publishing a plan does not by itself update pacing. This shows what was actually applied.",
+        "unavailableTitle": "This version can't be opened",
+        "unavailableBody": "It may have been removed, or your account may not have access to it. Nothing else was opened in its place.",
+        "backToList": "Back to curriculum"
       },
       "subjects": {
         "math": "Math",

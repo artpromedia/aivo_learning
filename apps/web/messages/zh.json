@@ -9765,6 +9765,8 @@
         "acceptedToast": "已接受请求",
         "declinedToast": "已婉拒请求",
         "status": {
+          "cancelled": "已取消",
+          "unknown": "未报告状态",
           "new": "新请求",
           "accepted": "已接受",
           "inProgress": "进行中",
@@ -9802,6 +9804,22 @@
         }
       },
       "review": {
+        "saveAndCheck": "保存并检查",
+        "unsavedBanner": "{count, plural, other {有 # 处未保存的修改}}。已保存的副本是修订版 {revision}。发布使用的是已保存的副本，请先保存。",
+        "unsavedBannerNoRevision": "{count, plural, other {有 # 处未保存的修改}}。保存后才会保留。",
+        "keptLocally": "在你保存之前，它们也会保留在此设备上。",
+        "notKeptLocally": "无法保留在此设备上，请在离开前保存。",
+        "savedRevision": "已保存的副本：修订版 {revision}，保存于 {date}",
+        "savedRevisionNoDate": "已保存的副本：修订版 {revision}",
+        "savedRevisionToast": "已保存为修订版 {revision}",
+        "checkedOnRevision": "已在修订版 {revision} 上检查标准",
+        "notCheckedOnRevision": "尚未在修订版 {revision} 上检查标准",
+        "publishHintDirty": "请先保存你的修改",
+        "noRevision": "服务器未说明这是哪个已保存的副本，因此检查和发布已停用。保存仍然可用。",
+        "notSavedTitle": "未保存。",
+        "saveFailed": "你的修改仍在这里。请再次尝试保存。",
+        "saveUnacknowledged": "服务器未确认保存，因此你的修改仍标记为未保存。请重试。",
+        "statusesStale": "检查已运行，但无法加载最新状态。请重新加载页面查看。",
         "title": "审核解析出的计划",
         "banner": "草稿已保存——尚未用于教学。确认无误后即可发布。",
         "confidence": "解析置信度",
@@ -9829,6 +9847,9 @@
         "empty": "没有等待审核的内容。"
       },
       "publish": {
+        "revisionLine": "你正在发布修订版 {revision}（保存于 {date}）。",
+        "revisionLineNoDate": "你正在发布修订版 {revision}。",
+        "receiptToast": "已发布。打开该版本可查看适用对象和生效时间。",
         "cta": "发布",
         "title": "发布此计划",
         "scopeLearners": "学生",
@@ -9859,6 +9880,7 @@
         "emptyBody": "已发布的计划会显示在这里。"
       },
       "documents": {
+        "statusUnknown": "未报告状态",
         "title": "源文档",
         "parseFailed": "无法读取此文件",
         "retryParse": "重新尝试解析",
@@ -9868,6 +9890,123 @@
         "infected": "未通过恶意软件扫描",
         "download": "下载",
         "empty": "还没有源文档。"
+      },
+      "conflict": {
+        "title": "你想要哪个版本？",
+        "changedElsewhere": "此草稿已在其他地方保存。已保存的副本现在是修订版 {revision}，你的修改尚未保存。",
+        "mine": "此处",
+        "theirs": "修订版 {revision}",
+        "absent": "不存在",
+        "keepMine": "在修订版 {revision} 的基础上保留我的修改",
+        "takeTheirs": "采用修订版 {revision}，放弃我的修改",
+        "blocked": "在你做出选择之前，保存、检查和发布均不可用。",
+        "noDiff": "标题、单元和学习目标中未发现差异。",
+        "loadingStored": "正在加载修订版 {revision} 以便比较…",
+        "storedUnavailable": "无法加载修订版 {revision} 进行比较。",
+        "fieldUnit": "单元 {n}",
+        "fieldTerm": "学期",
+        "fieldObjective": "单元 {unit}，学习目标 {n}"
+      },
+      "leave": {
+        "title": "要先保存这 {count, plural, other {# 处修改}}吗？",
+        "bodyKept": "请保存或放弃这些修改。如果你直接关闭此页面，它们会作为修订版 {revision} 的未保存副本保留在此设备上。",
+        "bodyNotKept": "请保存或放弃这些修改。它们没有保存在其他任何地方。",
+        "saveAndLeave": "保存并离开",
+        "stay": "留在此页",
+        "discard": "放弃修改"
+      },
+      "localDraft": {
+        "title": "你有 {date} 的未保存修改",
+        "bodySame": "这些修改基于修订版 {revision}，它仍是已保存的副本。",
+        "bodyMoved": "这些修改基于修订版 {base}。已保存的副本现在是修订版 {current}。",
+        "restore": "恢复我的修改",
+        "discard": "放弃它们",
+        "blocked": "在你做出选择之前，编辑、保存和发布均不可用。"
+      },
+      "source": {
+        "title": "来自你的文件",
+        "noFile": "未报告文件名",
+        "documentId": "文档 ID {id}",
+        "status": {
+          "full": "已读取整个文件",
+          "partial": "仅读取了文件的一部分",
+          "unreadable": "无法读取文件",
+          "unknown": "未报告读取状态"
+        },
+        "origin": {
+          "text": "按文本读取",
+          "ocr": "从扫描件或照片读取",
+          "none": "未读取到文本"
+        },
+        "coverage": "已读取 {read}/{total} {unit, select, page {页} sheet {个工作表} char {个字符} other {部分}}",
+        "coverageUnknown": "未报告读取了多少内容",
+        "omittedTitle": "{count, plural, other {有 # 个部分未纳入}}",
+        "unreadableBody": "未能从此文件读取任何内容，因此没有从中提取单元或学习目标。文件名不会被当作文件内容。",
+        "anchor": "来自你的文件 · <mono>{anchor}</mono>",
+        "noAnchor": "此学习目标没有记录其在文件中的位置。",
+        "see": "查看出处",
+        "hide": "隐藏来源文本",
+        "excerptNote": "按从文件中读取的原样显示。仅作为引用文本。",
+        "unavailable": "无法加载来源文本。",
+        "constraints": "你的文件要求",
+        "statedInFile": "文件中注明："
+      },
+      "status": {
+        "catalogueLabel": "标准目录",
+        "skillLabel": "可教授的技能",
+        "edited": "已修改——保存后可重新检查",
+        "catalogue": {
+          "valid": "在目录中",
+          "invalid": "不在目录中",
+          "pending": "尚未检查",
+          "unknown": "未报告状态"
+        },
+        "skill": {
+          "matched": "技能已确认",
+          "needs_review": "已建议技能——需要你审核",
+          "unmatched": "未匹配到技能",
+          "unknown": "未报告状态"
+        }
+      },
+      "published": {
+        "view": "查看",
+        "readOnly": "只读",
+        "revision": "修订版 {revision}",
+        "lineageTitle": "此版本的状况",
+        "lineageUnavailable": "未报告此版本的发布和分配详情。",
+        "publishedAt": "发布于 {date}",
+        "openSuperseded": "打开被此版本取代的版本",
+        "openSuperseding": "打开取代此版本的版本",
+        "assignmentsTitle": "适用对象",
+        "noAssignments": "此版本没有记录任何分配。",
+        "assignment": {
+          "active": "生效中",
+          "scheduled": "已安排",
+          "ended": "已结束",
+          "revoked": "已撤回",
+          "unknown": "未报告状态"
+        },
+        "scope": {
+          "classroom": "班级",
+          "learner": "学生",
+          "school": "学校",
+          "district": "学区",
+          "unknown": "其他范围"
+        },
+        "pacingTitle": "教学进度",
+        "pacing": {
+          "applied": "进度已更新",
+          "pending": "进度更新待处理",
+          "failed": "进度更新失败",
+          "unknown": "未报告进度状态",
+          "unavailable": "无法加载进度状态"
+        },
+        "pacingAppliedAt": "更新于 {date}",
+        "receipt": "回执 {id}",
+        "pacingNote": "发布计划本身并不会更新进度。此处显示实际已应用的内容。",
+        "unavailableTitle": "无法打开此版本",
+        "unavailableBody": "它可能已被移除，或者你的账户无权访问。系统没有打开其他内容来代替它。",
+        "backToList": "返回课程"
       },
       "subjects": {
         "math": "数学",

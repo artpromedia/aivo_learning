@@ -606,7 +606,7 @@ export function ReviewEditor({ detail, onBack, onPublished, leaveRequestRef }: R
                 ? t("review.validating")
                 : dirty
                   ? t("review.saveAndCheck")
-                  : t("review.checkStandards")}
+                  : t("review.validate")}
             </Button>
             <Button
               variant="dark"
