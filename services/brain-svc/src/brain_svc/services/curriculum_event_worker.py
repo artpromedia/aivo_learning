@@ -230,6 +230,9 @@ def apply_curriculum_event(
     if replayed_outcome is not None:
         return {**replayed_outcome, "replayed": True}
 
+    # Late import: pacing_receipts resolves scopes through this module.
+    from brain_svc.services import pacing_receipts
+
     assignment_id = str(payload["assignmentId"])
     outcome: dict[str, Any] = {
         "replayed": False,
@@ -241,12 +244,37 @@ def apply_curriculum_event(
         "plansDetached": 0,
     }
 
-    if event_type in _PIN_EVENTS:
+    if event_type in _PIN_EVENTS and pacing_receipts.assignment_already_ended(db, assignment_id):
+        # SG11 (stale / out-of-order): the assignment's ``ended`` event was
+        # already applied, so this late published/scheduled delivery must not
+        # re-pin plans onto an assignment that governs no one. It stays an
+        # immutable log fact; the receipt records why nothing was applied.
+        outcome["stale"] = True
+        outcome["pacingReceipt"] = _open_receipt_safely(
+            db,
+            idempotency_key=idempotency_key,
+            event_type=event_type,
+            payload=payload,
+            tenant_id=tenant_id,
+            learner_ids=[],
+            stale=True,
+        )
+    elif event_type in _PIN_EVENTS:
         subject = str(payload["subject"])
         learner_ids = resolve_affected_learner_ids(
             db, str(payload["scopeType"]), str(payload["scopeId"]), tenant_id
         )
         outcome["affectedLearners"] = len(learner_ids)
+        # SG11: "event accepted" becomes a durable receipt in THIS
+        # transaction; "pacing applied" is only ever written by the fan-out.
+        outcome["pacingReceipt"] = _open_receipt_safely(
+            db,
+            idempotency_key=idempotency_key,
+            event_type=event_type,
+            payload=payload,
+            tenant_id=tenant_id,
+            learner_ids=learner_ids,
+        )
         if learner_ids:
             result = db.execute(
                 text(
@@ -293,6 +321,17 @@ def apply_curriculum_event(
             {"state": next_state, "aid": assignment_id},
         )
         touched = int(getattr(result, "rowcount", 0) or 0)
+        # SG11: that assignment's receipts stop claiming anything about
+        # current pacing (an unfinished fan-out for it is halted).
+        outcome["receiptsSuperseded"] = _supersede_receipts_safely(
+            db,
+            assignment_id=assignment_id,
+            detail=(
+                pacing_receipts.DETAIL_ENDED
+                if next_state == "detached"
+                else pacing_receipts.DETAIL_SUPERSEDED
+            ),
+        )
         if next_state == "detached":
             outcome["plansDetached"] = touched
         else:
@@ -318,6 +357,34 @@ def apply_curriculum_event(
         },
     )
     return outcome
+
+
+def _open_receipt_safely(db: Any, **kwargs: Any) -> dict | None:
+    """Open the pacing application receipt in a SAVEPOINT. A receipt store
+    that is unavailable (e.g. migration 0395 not applied yet) must not make
+    event application less available than it was: the event still applies
+    and the route falls back to the receipt-less best-effort refresh. With
+    no receipt, every status surface reports ``unknown`` — never applied."""
+    from brain_svc.services import pacing_receipts
+
+    try:
+        with db.begin_nested():
+            view = pacing_receipts.open_receipt(db, **kwargs)
+    except Exception as exc:
+        logger.warning("pacing application receipt not recorded: %s", type(exc).__name__)
+        return None
+    return {"receiptId": view["receiptId"], "status": view["status"], "detail": view["detail"]}
+
+
+def _supersede_receipts_safely(db: Any, **kwargs: Any) -> int:
+    from brain_svc.services import pacing_receipts
+
+    try:
+        with db.begin_nested():
+            return pacing_receipts.supersede_receipts(db, **kwargs)
+    except Exception as exc:
+        logger.warning("pacing application receipts not superseded: %s", type(exc).__name__)
+        return 0
 
 
 #: BX08 item 1: events after which the affected learners' pacing plans are

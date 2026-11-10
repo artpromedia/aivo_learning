@@ -2766,6 +2766,13 @@
       "when": 1792526804501,
       "tag": "0394_weekly_plan_objective_ids",
       "breakpoints": true
+    },
+    {
+      "idx": 395,
+      "version": "7",
+      "when": 1792526904501,
+      "tag": "0395_pacing_application_receipts",
+      "breakpoints": true
     }
   ]
 }

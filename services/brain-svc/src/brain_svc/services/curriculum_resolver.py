@@ -38,6 +38,7 @@ import hashlib
 import json
 import logging
 import os
+import re
 import time
 from collections.abc import Awaitable, Callable
 from datetime import date, datetime, timedelta
@@ -2935,6 +2936,11 @@ def _unit_objectives(db: Any, unit_id: str) -> list[dict]:
                               -- instead of failing the whole resolution.
                               to_jsonb(o) ->> 'mapping_status' AS mapping_status,
                               to_jsonb(o) ->> 'mapping_source' AS mapping_source,
+                              -- SG08: the objective's own source requirements
+                              -- (ingestion columns). Same to_jsonb read: a DB
+                              -- without the columns answers NULL = none.
+                              to_jsonb(o) -> 'teacher_constraints' AS teacher_constraints,
+                              to_jsonb(o) -> 'source_anchor' AS source_anchor,
                               COALESCE(
                                 (SELECT json_agg(s.standard_code)
                                    FROM curriculum_objective_standards s
@@ -3080,11 +3086,69 @@ def mapping_steers(status: str, *, proposed_mappings_steer: bool) -> bool:
     return False
 
 
+#: SG08 bounds — a teacher constraint is a short source line, not a document.
+TEACHER_CONSTRAINT_MAX_CHARS = 300
+TEACHER_CONSTRAINTS_MAX = 8
+_SOURCE_LINE_CONTROL_RE = re.compile(r"[\x00-\x1f\x7f\u2028\u2029]+")
+_SOURCE_LINE_SPACE_RE = re.compile(r"\s{2,}")
+
+
+def _source_line(value: Any, limit: int) -> str | None:
+    """One untrusted source string as a bounded single line, or None."""
+    if not isinstance(value, str):
+        return None
+    line = _SOURCE_LINE_SPACE_RE.sub(" ", _SOURCE_LINE_CONTROL_RE.sub(" ", value)).strip()
+    if not line:
+        return None
+    return line if len(line) <= limit else line[: limit - 1].rstrip() + "…"
+
+
+def objective_teacher_constraints(raw: Any) -> list[str]:
+    """SG08: the method/material lines the class source requires for one
+    objective (wire contract §2 ``teacherConstraints``). Strings only, one
+    line each, bounded, de-duplicated in source order. A missing column, a
+    NULL or any other shape is ``[]`` — a method is never invented."""
+    raw = _safe_json(raw, [])
+    if not isinstance(raw, list):
+        return []
+    out: list[str] = []
+    for item in raw:
+        line = _source_line(item, TEACHER_CONSTRAINT_MAX_CHARS)
+        if line and line not in out:
+            out.append(line)
+        if len(out) >= TEACHER_CONSTRAINTS_MAX:
+            break
+    return out
+
+
+def objective_source_anchor(raw: Any) -> dict | None:
+    """SG08: the objective's source anchor in the wire-contract shape
+    ``{label, page, locator}``. Only an object with a non-empty ``label`` is
+    an anchor; legacy shapes (``{line}``, ``{start, end}``) are ``None``."""
+    raw = _safe_json(raw, None)
+    if not isinstance(raw, dict):
+        return None
+    label = _source_line(raw.get("label"), 160)
+    if not label:
+        return None
+    page = raw.get("page")
+    return {
+        "label": label,
+        "page": page if isinstance(page, int) and not isinstance(page, bool) and page > 0 else None,
+        "locator": _source_line(raw.get("locator"), 160),
+    }
+
+
 def build_objective_details(rows: list[dict], *, proposed_mappings_steer: bool) -> list[dict]:
     """objectiveDetails wire entries (contract C). ``skillRefs`` carries the
     flattened graph skill ids ONLY when the mapping steers — a non-steering
     mapping must not reach the sequencer's focus set — and
-    ``mappingStatus`` always says which state the objective is in."""
+    ``mappingStatus`` always says which state the objective is in.
+
+    SG08: each entry also carries the objective's own ``teacherConstraints``
+    (``[]`` when the source states none) and ``sourceAnchor`` (``None`` when
+    unknown), so the lesson contract can keep the teacher's required
+    method/material and cite where the objective sits in the source."""
     out: list[dict] = []
     for o in rows:
         status = objective_mapping_status(o)
@@ -3098,6 +3162,8 @@ def build_objective_details(rows: list[dict], *, proposed_mappings_steer: bool) 
                 "standardCodes": list(o.get("standard_codes") or []),
                 "skillRefs": flatten_skill_refs(o.get("skill_refs")) if steers else [],
                 "mappingStatus": status,
+                "teacherConstraints": objective_teacher_constraints(o.get("teacher_constraints")),
+                "sourceAnchor": objective_source_anchor(o.get("source_anchor")),
             }
         )
     return out

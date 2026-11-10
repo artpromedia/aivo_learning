@@ -54,6 +54,11 @@
       "table": "curriculum_link_intents"
     }
   ],
+  "0395_pacing_application_receipts": [
+    {
+      "table": "pacing_application_receipts"
+    }
+  ],
   "0390_content_reviewer_contact": [
     {
       "table": "content_reviewers",

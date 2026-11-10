@@ -69,6 +69,7 @@ import {
 } from "../lib/learnerContext.js";
 import { resolveMemoryConsent } from "../lib/personalizationConsent.js";
 import { composeAndPersistPlanForSession, loadLatestPlanRow } from "./learningPlan.js";
+import { agentOpenClaim } from "../lib/agent-open-binding.js";
 import { composeOutcomeRecord } from "../agent/outcome-updater.js";
 import type { TutorLearningPlanV2, TutorOutcomeRecordV1 } from "@aivo/aivo-intelligence-contracts";
 import { resolveTenantIdForLearner } from "../lib/tenant.js";
@@ -969,6 +970,12 @@ export function registerAgentSessionRoutes(
       );
     }
 
+    // SG12: the open response and the audit row state what this open
+    // ACHIEVED — a bound plan (for the lesson run, or tutor-led) or
+    // conversation only, with a closed reason — never an unconditional
+    // "full".
+    const openClaim = agentOpenClaim(planBinding, { lessonRunId });
+
     // Meter usage-limited (Free) learners: reserve a chunk of the weekly
     // pool tied to this agent session. Turns heartbeat it; close reconciles
     // and releases the remainder.
@@ -1003,6 +1010,9 @@ export function registerAgentSessionRoutes(
         tutorKey,
         lessonRunId,
         planBinding,
+        openRung: openClaim.rung,
+        openBindingState: openClaim.binding.state,
+        degradedReason: openClaim.degradedReason,
         functioningLevel: negotiated,
         profileState,
         deliveryLevel,
@@ -1027,7 +1037,9 @@ export function registerAgentSessionRoutes(
       profileRevision: learnerProfileRevision,
       deliveryLevel,
       deliveryLevelSource,
-      rung: "full",
+      rung: openClaim.rung,
+      degradedReason: openClaim.degradedReason,
+      binding: openClaim.binding,
       profileVersion: getTutorAgentProfile(tutorKey)?.profileVersion ?? null,
       ...(usage ? { usage } : {}),
     };
