@@ -1,5 +1,6 @@
 import { COMPASS_TOPIC_MAP } from "./compass-topic-map.js";
 import { generateCompassSegment } from "./compass.js";
+import { COMPASS_FAMILIES } from "./compass-schema.js";
 
 export function dumpCompassScripts(): string {
   return COMPASS_TOPIC_MAP.map(row => {
@@ -18,5 +19,15 @@ export function compassCoverageSummary() {
     perFamily[row.family] = (perFamily[row.family] ?? 0) + 1;
     if (generateCompassSegment(row, { segmentId: "coverage-summary" })) generatedFamilies.add(row.family);
   }
-  return { total: COMPASS_TOPIC_MAP.length, mapped, unresolved, perFamily, families_with_studio: generatedFamilies.size };
+  const families = COMPASS_FAMILIES.map(family => {
+    const rows = COMPASS_TOPIC_MAP.filter(row => row.status === "mapped" && row.family === family);
+    perFamily[family] ??= 0;
+    return {
+      family, rows: rows.length,
+      distinctFoci: new Set(rows.flatMap(row => row.status === "mapped" ? [row.spec.focus] : [])).size,
+      distinctScenarios: new Set(rows.flatMap(row => row.status === "mapped" ? [row.spec.scenario] : [])).size,
+      ...(family === "COM-E03" ? { generatorReady: true, reason: "Generator ready, no canonical rows bound: the catalogue has no executive-function inhibition subDomain." } : {}),
+    };
+  });
+  return { total: COMPASS_TOPIC_MAP.length, mapped, unresolved, perFamily, families, families_with_studio: generatedFamilies.size };
 }

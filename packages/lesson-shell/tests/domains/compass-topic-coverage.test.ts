@@ -3,8 +3,9 @@ import { describe, expect, it } from "vitest";
 import { COMPASS_TOPIC_MAP, resolveCompassTopic } from "../../src/teaching/domains/compass-topic-map.js";
 import { COMPASS_FAMILIES, compassFamiliesForKind } from "../../src/teaching/domains/compass-schema.js";
 import { compassTeachingDomain, generateCompassSegment } from "../../src/teaching/domains/compass.js";
+import { chooseCompassWorkedExample } from "../../src/teaching/domains/compass-spec-policy.js";
 
-interface Skill { id: string; skillCode?: string; subject: string; gradeBand: string; subDomain: string; label: string; universeRefs?: string[] }
+interface Skill { id: string; skillCode?: string; subject: string; gradeBand: string; subDomain: string; label: string; summary: string; universeRefs?: string[] }
 function source(path: string): unknown { return JSON.parse(readFileSync(new URL(`../../../skill-graphs/data/${path}`, import.meta.url), "utf8")); }
 describe("compass catalogue coverage", () => {
   it("binds legacy IDs and safety/transport skills from their meaning, not ID spelling", () => {
@@ -32,6 +33,7 @@ describe("compass catalogue coverage", () => {
       expect(row.skillCode).toBe(skill.skillCode ?? null);
       expect(row.subject).toBe(skill.subject);
       expect(row.label).toBe(skill.label);
+      expect(row.summary).toBe(skill.summary);
       expect(row.subDomain).toBe(skill.subDomain);
       expect(row.universeRefs).toEqual(skill.universeRefs ?? []);
       expect(row.universeIds).toEqual(skill.universeRefs ?? []);
@@ -43,10 +45,33 @@ describe("compass catalogue coverage", () => {
     }
     expect(resolveCompassTopic(["not-a-skill"])).toBeNull();
   });
+  it("varies scenarios and constructs without forcing canonical rows into E03", () => {
+    for (const family of COMPASS_FAMILIES) {
+      const rows = COMPASS_TOPIC_MAP.filter(row => row.status === "mapped" && row.family === family);
+      const specs = rows.flatMap(row => row.status === "mapped" ? [row.spec] : []);
+      if (rows.length > 5) expect(new Set(specs.map(s => s.scenario)).size, family).toBeGreaterThanOrEqual(3);
+      if (rows.length > 10) expect(new Set(specs.map(s => s.focus)).size, family).toBeGreaterThanOrEqual(2);
+    }
+    expect(COMPASS_TOPIC_MAP.filter(row => row.status === "mapped" && row.family === "COM-E03")).toHaveLength(0);
+    const admin = COMPASS_TOPIC_MAP.filter(row => row.status === "mapped" && row.family === "COM-L05");
+    for (const row of admin) if (row.status === "mapped") {
+      expect(row.kind).not.toBe("compass_money_ledger");
+      expect(["library-card-form", "field-trip-form", "appointment-details"]).toContain(row.spec.scenario);
+    }
+    const transition = COMPASS_TOPIC_MAP.filter(row => row.status === "mapped" && row.family === "COM-L12");
+    expect(transition.some(row => row.status === "mapped" && row.kind === "compass_check_revise")).toBe(true);
+    expect(transition.some(row => row.status === "mapped" && row.kind === "compass_plan_timeline")).toBe(true);
+    for (const scenario of ["work-visit", "pathway-visit", "application-schedule", "job-application", "course-application"]) expect(transition.some(row => row.status === "mapped" && row.spec.scenario === scenario)).toBe(true);
+  });
   for (const row of COMPASS_TOPIC_MAP) it(`generates ${row.skillId}`, () => {
     if (row.status !== "mapped") throw new Error(row.reason);
     expect(COMPASS_FAMILIES).toContain(row.family);
     expect(compassFamiliesForKind(row.kind)).toContain(row.family);
+    const selected = chooseCompassWorkedExample({ skillId: row.skillId, label: row.label, summary: row.summary, family: row.family, gradeBand: row.spec.gradeBand });
+    expect(row.spec).toEqual(selected.spec);
+    expect(row.kind).toBe(selected.kind);
+    expect(row.binding.focusBasis).toEqual(selected.focusBasis);
+    expect(row.binding.scenarioBasis).toEqual(selected.scenarioBasis);
     const segment = generateCompassSegment(row, { segmentId: `coverage/${row.skillId}`.slice(0, 80) });
     expect(segment).not.toBeNull();
     expect(segment!.domain).toBe(row.subject === "life" ? "life_skills" : "executive_function");

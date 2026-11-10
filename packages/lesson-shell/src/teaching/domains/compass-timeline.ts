@@ -60,8 +60,15 @@ const scenes = [
   { id: "train-delay", family: "COM-L08", person: "Aria", title: "Aria's train trip to the museum", plan: "Plan extra time for a train delay", labels: ["Ride to the station", "Wait during the delay", "Ride to the museum stop", "Meet the agreed supporter", "Follow the access route", "Join the group at reception"] },
   { id: "pathway-visit", family: "COM-L12", person: "Alex", title: "Alex explores a college visit", plan: "Explore a college visit with chosen support", labels: ["Choose a visit picture", "List a question", "Share the question", "Explore a course option", "Discuss access with a supporter", "Record a learner-chosen next step"] },
   { id: "role-explore", family: "COM-L12", person: "Jo", title: "Jo explores a studio visit", plan: "Explore a studio visit and keep other paths open", labels: ["Choose a role picture", "Draw a question", "Talk about the role", "Compare training options", "Discuss chosen support", "Record an option to explore later"] },
+  {"id":"club-plan","family":"COM-E05","person":"Omar","title":"Omar plans a club drawing session","plan":"Leave time for materials before sharing drawings","labels":["Choose paper","Set out pencils","Draw together","Write a caption","Ask for feedback","Save the club display"]},
+  {"id":"baking-clock","family":"COM-E07","person":"Mina","title":"Mina times a pretend baking session","plan":"Count preparation and waiting time with a chosen helper","labels":["Read the picture recipe","Mix with a helper","Wait for the pretend oven","Cool with the helper","Check the serving plan","Put away the recipe"]},
+  {"id":"reading-goal","family":"COM-E10","person":"Ben","title":"Ben plans a reading club goal","plan":"Work backward from a learner-chosen sharing time","labels":["Choose a book picture","Read a short part","Share one idea","Record a question","Review the chosen goal","Save a next-step plan"]},
+  {"id":"puzzle-break","family":"COM-E11","person":"Zoe","title":"Zoe pauses and returns to a puzzle","plan":"Keep a rest pause and a clear place to return","labels":["Choose a puzzle","Rest pause","Find the saved piece","Try a new section","Check the return cue","Save the next piece"]},
+  {"id":"museum-shuttle","family":"COM-L08","person":"Eli","title":"Eli plans a pretend shuttle trip","plan":"Keep the shuttle wait and meet a chosen helper","labels":["Meet the agreed helper","Wait for the shuttle","Ride to the museum","Check the entrance together","Pause at the meeting spot","Join the booked group"]},
+  {"id":"work-visit","family":"COM-L12","person":"Noor","title":"Noor explores a workplace visit","plan":"Plan a visit to explore a role without choosing a career outcome","labels":["Choose a role picture","Draw a question","Share the question","Visit the pretend work area","Discuss chosen access supports","Record an option to explore"]},
+  {"id":"application-schedule","family":"COM-L12","person":"Leo","title":"Leo plans time for a course application","plan":"Schedule small application steps while keeping other paths open","labels":["Choose a course picture","Ask a general question","Save a question card","Draft a practice response","Review with chosen support","Record a learner-chosen next step"]},
 ] as const;
-export const TIMELINE_SCENARIOS = ["homework-evening", "library-time", "poster-plan", "garden-plan", "project-milestones", "display-milestones", "study-break", "practice-break", "bus-transfer", "train-delay", "pathway-visit", "role-explore"] as const;
+export const TIMELINE_SCENARIOS = ["homework-evening", "library-time", "poster-plan", "garden-plan", "project-milestones", "display-milestones", "study-break", "practice-break", "bus-transfer", "train-delay", "pathway-visit", "role-explore", "club-plan", "baking-clock", "reading-goal", "puzzle-break", "museum-shuttle", "work-visit", "application-schedule"] as const;
 function scene(scenario: string, band: CompassSpec["gradeBand"], variant: number): TimelineState {
   const row = scenes.find(s => s.id === scenario);
   if (!row) throw new Error("Unsupported timeline scenario");
@@ -74,6 +81,10 @@ function scene(scenario: string, band: CompassSpec["gradeBand"], variant: number
     "study-break": [5, 10, 20, 7, 12, 3], "practice-break": [4, 8, 18, 12, 6, 5],
     "bus-transfer": [22, 8, 14, 6, 5, 3], "train-delay": [18, 12, 25, 5, 8, 4],
     "pathway-visit": [8, 12, 6, 25, 20, 10], "role-explore": [7, 15, 10, 22, 18, 8],
+    "club-plan": [5, 7, 18, 9, 6, 4], "baking-clock": [5, 12, 18, 15, 6, 4],
+    "reading-goal": [5, 18, 7, 9, 12, 4], "puzzle-break": [4, 8, 16, 12, 6, 5],
+    "museum-shuttle": [6, 10, 18, 7, 5, 4], "work-visit": [6, 8, 5, 22, 12, 7],
+    "application-schedule": [5, 8, 4, 18, 12, 6],
   };
   const offset = variant % 2;
   const legs = row.labels.slice(0, count).map((label, i) => ({ id: `leg${i + 1}`, label, minutes: (band === "prek2" ? (i === 1 ? 60 : 120) : durations[row.id]![i]!) + (i === count - 1 ? offset * (band === "prek2" ? 60 : 7) : 0), ...(i ? { after: `leg${i}` } : {}) }));

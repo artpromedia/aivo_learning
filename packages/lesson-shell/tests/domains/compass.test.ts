@@ -78,7 +78,7 @@ describe("compass teaching domain", () => {
     const attached = compassTeachingDomain.attach!(l, context);
     expect(attached).not.toBeNull();
     expect(compassCopyContainsAnswer(compassLearnerCopy((attached!.steps[0]!.teaching as unknown as CompassSegment).model), tokens)).toBe(false);
-    expect(generateCompassSegment({ kind: "compass_routine_sequence", focus: "next_after_pause", scenario: "bag-bookmark", gradeBand: "35" }, { segmentId: "exhausted", avoid: new Set(["Mia", "Sam"]) })).toBeNull();
+    expect(generateCompassSegment({ kind: "compass_routine_sequence", focus: "next_after_pause", scenario: "bag-bookmark", gradeBand: "35" }, { segmentId: "exhausted", avoid: new Set(["Mia", "Sam", "Owen"]) })).toBeNull();
     expect(compassCopyContainsAnswer(["A book is packed."], new Set(["book"]))).toBe(true);
     expect(compassCopyContainsAnswer(["A booklet is packed."], new Set(["book"]))).toBe(false);
     expect(JSON.stringify(initial)).not.toMatch(/"(score|mastery|points|xp)"/i);

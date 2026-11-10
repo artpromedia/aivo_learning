@@ -21,8 +21,8 @@ export function compassFamiliesForKind(kind: CompassKind): readonly CompassFamil
   switch (kind) {
     case "compass_routine_sequence": return ["COM-E01", "COM-E02", "COM-L01", "COM-L02"];
     case "compass_plan_timeline": return ["COM-E05", "COM-E07", "COM-E10", "COM-E11", "COM-L08", "COM-L12"];
-    case "compass_money_ledger": return ["COM-L04", "COM-L05"];
-    case "compass_check_revise": return ["COM-E08", "COM-E09", "COM-L10", "COM-L11"];
+    case "compass_money_ledger": return ["COM-L04"];
+    case "compass_check_revise": return ["COM-E08", "COM-E09", "COM-L05", "COM-L10", "COM-L11", "COM-L12"];
     case "compass_sort_rules": return ["COM-E04", "COM-E06", "COM-L03"];
     case "compass_safe_choice": return ["COM-E03", "COM-L06", "COM-L07", "COM-L09"];
   }

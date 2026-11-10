@@ -44,14 +44,14 @@ export function moneyClaim(s: MoneyState, c: CompassClaim): boolean { return mon
 function schema(family: CompassFamily) {
   return compassModelSchemaForKind("compass_money_ledger", family, { state: moneyStateSchema, asks: [...MONEY_FOCUSES], focuses: [...MONEY_FOCUSES], claims: [...MONEY_FOCUSES], derive: deriveMoney, answer: moneyAnswer, claim: moneyClaim, applyValid: s => moneyStateSchema.safeParse(s).success });
 }
-export const moneyModelSchema = z.union([schema("COM-L04"), schema("COM-L05")]);
+export const moneyModelSchema = schema("COM-L04");
 const scenes = [
   { id: "snack-shop", family: "COM-L04", person: "Mia", title: "Mia plans snacks for the club", goods: "oat bar", fee: "Club packing fee", plan: "Choose snack packs before adding a treat" },
   { id: "saving-goal", family: "COM-L04", person: "Eli", title: "Eli saves for drawing supplies", goods: "pencil", fee: "Supply delivery fee", plan: "Keep some pretend money for a sketchbook" },
   { id: "receipt-fee", family: "COM-L04", person: "Ava", title: "Ava checks the art shop receipt", goods: "card", fee: "Art shop handling fee", plan: "List the handling fee before choosing card packs" },
-  { id: "grocery-value", family: "COM-L05", person: "Noor", title: "Noor compares rice packs", goods: "rice", fee: "Grocery delivery fee", plan: "Compare equal rice portions before choosing packs" },
-  { id: "phone-plans", family: "COM-L05", person: "Kai", title: "Kai compares pretend data plans", goods: "data", fee: "Plan setup fee", plan: "Compare data units and keep money for setup" },
-  { id: "bus-passes", family: "COM-L05", person: "Leo", title: "Leo compares bus ticket packs", goods: "bus ticket", fee: "Ticket printing fee", plan: "Compare tickets per pack before setting a budget" },
+  { id: "grocery-value", family: "COM-L04", person: "Noor", title: "Noor compares rice packs", goods: "rice", fee: "Grocery delivery fee", plan: "Compare equal rice portions before choosing packs" },
+  { id: "phone-plans", family: "COM-L04", person: "Kai", title: "Kai compares pretend data plans", goods: "data", fee: "Plan setup fee", plan: "Compare data units and keep money for setup" },
+  { id: "bus-passes", family: "COM-L04", person: "Leo", title: "Leo compares bus ticket packs", goods: "bus ticket", fee: "Ticket printing fee", plan: "Compare tickets per pack before setting a budget" },
 ] as const;
 export const MONEY_SCENARIOS = ["snack-shop", "saving-goal", "receipt-fee", "grocery-value", "phone-plans", "bus-passes"] as const;
 function scene(scenario: string, band: CompassSpec["gradeBand"], variant: number): MoneyState {
