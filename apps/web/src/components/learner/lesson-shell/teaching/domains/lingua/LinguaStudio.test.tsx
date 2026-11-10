@@ -23,6 +23,24 @@ it.each(cases)("renders and guides $kind without scoring or sending", ({ segment
   const button = (text: string) => act(() => { const node = [...host.querySelectorAll("button")].find(b => b.textContent === text)!; expect(node, text).toBeTruthy(); node.click(); });
   expect(host.querySelector("[data-testid=lingua-scene]")).toBeTruthy();
   expect(host.textContent).toContain(spec.demo.lines[0]!.text);
+  if (spec.demo.display.lexical) {
+    const lexical = spec.demo.display.lexical;
+    expect(host.querySelector("[data-testid=lingua-lexical]")).toBeTruthy();
+    expect(host.querySelector("[data-testid=lingua-lexical-word]")?.getAttribute("lang")).toBe("es");
+    expect(host.querySelector("[data-testid=lingua-lexical-word]")?.textContent).toBe(lexical.word);
+    expect(host.querySelector("[data-testid=lingua-lexical-context]")?.textContent).toBe(lexical.context);
+    expect(host.textContent).toContain(lexical.medium);
+    for (const [i, referent] of lexical.referents.entries()) {
+      const card = host.querySelector(`[data-testid=lingua-referent-${i}]`)!;
+      expect(card.textContent).toContain(referent.meaning); expect(card.textContent).toContain(referent.description);
+      expect(card.textContent).toContain(referent.category); expect(card.textContent).toContain(referent.quantity);
+      expect(card.querySelector("[aria-hidden=true]")?.textContent).toContain(referent.glyph);
+    }
+    for (const evidence of lexical.evidence) expect([...host.querySelectorAll(`[lang=${evidence.language}]`)].some(node => node.textContent === evidence.span)).toBe(true);
+    expect(!!host.querySelector("[data-testid=lingua-lexical-family]")).toBe(lexical.family.length > 0);
+    expect(host.querySelector("[data-testid=lingua-lexical-selected]")).toBeNull();
+    expect(host.querySelector("audio, video")).toBeNull();
+  }
   if (spec.demo.display.form) {
     const form = spec.demo.display.form;
     expect(host.querySelector("[data-testid=lingua-form]")).toBeTruthy();
@@ -72,6 +90,7 @@ it.each(cases)("renders and guides $kind without scoring or sending", ({ segment
   act(() => root.unmount()); root = createRoot(host);
   act(() => root.render(<LinguaTeachingStudio {...props} />));
   expect(host.textContent).toContain(segment.model.beats[1]!.caption);
+  if (spec.demo.display.lexical) expect(host.querySelector("[data-testid=lingua-lexical-selected]")?.textContent).toContain(segment.model.beats[1]!.state.display.lexical!.selected!.meaning);
   if (spec.demo.display.form) {
     expect(host.querySelector("[data-testid=lingua-form-sentence]")?.textContent).toBe(segment.model.beats[1]!.state.display.form!.sentence);
     expect(host.querySelector("[data-testid=lingua-form-focus]")?.textContent).toBe(segment.model.beats[1]!.state.display.form!.focus);

@@ -8,7 +8,7 @@ import type { TeachingStudioNativeProps } from "../../../TeachingStudioNative";
 import type { LinguaSceneModel } from "./types";
 import { LinguaSceneView } from "./LinguaSceneView";
 
-const LINGUA_MODEL_KINDS = ["lingua_form_builder", "lingua_entry_map", "lingua_listening_timeline", "lingua_register_roleplay", "lingua_text_reader", "lingua_speech_rehearsal"] as const;
+const LINGUA_MODEL_KINDS = ["lingua_lexical_map", "lingua_form_builder", "lingua_entry_map", "lingua_listening_timeline", "lingua_register_roleplay", "lingua_text_reader", "lingua_speech_rehearsal"] as const;
 
 const STAGES = ["model", "guided", "misconception", "reteach", "fresh", "done"] as const;
 type Stage = typeof STAGES[number];

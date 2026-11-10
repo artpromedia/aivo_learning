@@ -14,6 +14,22 @@ it.each(cases)("renders and guides $kind without scoring", async ({ segment, spe
   await act(async () => {});
   expect(api.getByTestId("lingua-scene")).toBeTruthy();
   expect(api.getByText(spec.demo.lines[0]!.text)).toBeTruthy();
+  if (spec.demo.display.lexical) {
+    const lexical = spec.demo.display.lexical;
+    expect(api.getByTestId("lingua-lexical")).toBeTruthy();
+    expect(api.getByTestId("lingua-lexical-word").props.accessibilityLanguage).toBe("es");
+    expect(api.getByTestId("lingua-lexical-word").props.children).toBe(lexical.word);
+    expect(api.getByTestId("lingua-lexical-context").props.children).toBe(lexical.context);
+    expect(api.getByText(lexical.medium)).toBeTruthy();
+    for (const [i, referent] of lexical.referents.entries()) {
+      expect(api.getByTestId(`lingua-referent-${i}`)).toBeTruthy();
+      expect(api.getAllByText(referent.description).length).toBeGreaterThan(0);
+      expect(api.getAllByText(referent.meaning).length).toBeGreaterThan(0);
+    }
+    expect(!!api.queryByTestId("lingua-lexical-family")).toBe(lexical.family.length > 0);
+    expect(api.queryByTestId("lingua-lexical-selected")).toBeNull();
+    expect(api.queryByText("transcript")).toBeNull();
+  }
   if (spec.demo.display.form) {
     const form = spec.demo.display.form;
     expect(api.getByTestId("lingua-form")).toBeTruthy();
@@ -62,6 +78,10 @@ it.each(cases)("renders and guides $kind without scoring", async ({ segment, spe
   fireEvent.press(api.getByTestId("lingua-next"));
   api.unmount(); api = render(<LinguaTeachingStudio {...props} />); await act(async () => {});
   expect(api.getByText(segment.model.beats[1]!.caption)).toBeTruthy();
+  if (spec.demo.display.lexical) {
+    expect(api.getByTestId("lingua-lexical-selected")).toBeTruthy();
+    expect(api.getAllByText(segment.model.beats[1]!.state.display.lexical!.selected!.meaning).length).toBeGreaterThan(0);
+  }
   if (spec.demo.display.form) {
     expect(api.getByTestId("lingua-form-sentence").props.children).toBe(segment.model.beats[1]!.state.display.form!.sentence);
     expect(api.getByTestId("lingua-form-focus").props.children).toBe(segment.model.beats[1]!.state.display.form!.focus);
