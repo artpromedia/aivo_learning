@@ -4089,6 +4089,2642 @@
           }
         ]
       }
+    },
+    {
+      "title": "Keep one rhythm against another",
+      "meter": 4,
+      "bars": 4,
+      "parts": [
+        {
+          "name": "Clarinet",
+          "role": "melody",
+          "entranceBeat": 4,
+          "patternBeats": [
+            0,
+            1,
+            2
+          ],
+          "pitches": [
+            72,
+            74,
+            76
+          ],
+          "dynamic": "p"
+        },
+        {
+          "name": "Viola",
+          "role": "harmony",
+          "entranceBeat": 8,
+          "patternBeats": [
+            0,
+            2
+          ],
+          "pitches": [
+            48,
+            55
+          ],
+          "dynamic": "f"
+        },
+        {
+          "name": "Bell",
+          "role": "rhythm",
+          "entranceBeat": 0,
+          "patternBeats": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "dynamic": "mf"
+        }
+      ],
+      "queryBeat": 4,
+      "queryPart": 0,
+      "queryRole": "rhythm",
+      "derived": {
+        "entranceOrder": [
+          "Bell",
+          "Clarinet",
+          "Viola"
+        ],
+        "restsBefore": [
+          4,
+          8,
+          0
+        ],
+        "playingAt": [
+          [
+            "Bell"
+          ],
+          [
+            "Bell"
+          ],
+          [
+            "Bell"
+          ],
+          [
+            "Bell"
+          ],
+          [
+            "Clarinet",
+            "Bell"
+          ],
+          [
+            "Clarinet",
+            "Bell"
+          ],
+          [
+            "Clarinet",
+            "Bell"
+          ],
+          [
+            "Bell"
+          ],
+          [
+            "Clarinet",
+            "Viola",
+            "Bell"
+          ],
+          [
+            "Clarinet",
+            "Bell"
+          ],
+          [
+            "Clarinet",
+            "Viola",
+            "Bell"
+          ],
+          [
+            "Bell"
+          ],
+          [
+            "Clarinet",
+            "Viola",
+            "Bell"
+          ],
+          [
+            "Clarinet",
+            "Bell"
+          ],
+          [
+            "Clarinet",
+            "Viola",
+            "Bell"
+          ],
+          [
+            "Bell"
+          ]
+        ],
+        "pulseKeeper": [
+          "Bell"
+        ],
+        "pitchNames": [
+          [
+            "C5",
+            "D5",
+            "E5"
+          ],
+          [
+            "C3",
+            "G3"
+          ],
+          []
+        ],
+        "events": [
+          {
+            "atBeat": 0,
+            "beats": 0.5,
+            "label": "Bell"
+          },
+          {
+            "atBeat": 1,
+            "beats": 0.5,
+            "label": "Bell"
+          },
+          {
+            "atBeat": 2,
+            "beats": 0.5,
+            "label": "Bell"
+          },
+          {
+            "atBeat": 3,
+            "beats": 0.5,
+            "label": "Bell"
+          },
+          {
+            "atBeat": 4,
+            "beats": 0.5,
+            "midi": 72,
+            "label": "Clarinet"
+          },
+          {
+            "atBeat": 4,
+            "beats": 0.5,
+            "label": "Bell"
+          },
+          {
+            "atBeat": 5,
+            "beats": 0.5,
+            "midi": 74,
+            "label": "Clarinet"
+          },
+          {
+            "atBeat": 5,
+            "beats": 0.5,
+            "label": "Bell"
+          },
+          {
+            "atBeat": 6,
+            "beats": 0.5,
+            "midi": 76,
+            "label": "Clarinet"
+          },
+          {
+            "atBeat": 6,
+            "beats": 0.5,
+            "label": "Bell"
+          },
+          {
+            "atBeat": 7,
+            "beats": 0.5,
+            "label": "Bell"
+          },
+          {
+            "atBeat": 8,
+            "beats": 0.5,
+            "midi": 72,
+            "label": "Clarinet"
+          },
+          {
+            "atBeat": 8,
+            "beats": 0.5,
+            "midi": 48,
+            "label": "Viola"
+          },
+          {
+            "atBeat": 8,
+            "beats": 0.5,
+            "label": "Bell"
+          },
+          {
+            "atBeat": 9,
+            "beats": 0.5,
+            "midi": 74,
+            "label": "Clarinet"
+          },
+          {
+            "atBeat": 9,
+            "beats": 0.5,
+            "label": "Bell"
+          },
+          {
+            "atBeat": 10,
+            "beats": 0.5,
+            "midi": 76,
+            "label": "Clarinet"
+          },
+          {
+            "atBeat": 10,
+            "beats": 0.5,
+            "midi": 55,
+            "label": "Viola"
+          },
+          {
+            "atBeat": 10,
+            "beats": 0.5,
+            "label": "Bell"
+          },
+          {
+            "atBeat": 11,
+            "beats": 0.5,
+            "label": "Bell"
+          },
+          {
+            "atBeat": 12,
+            "beats": 0.5,
+            "midi": 72,
+            "label": "Clarinet"
+          },
+          {
+            "atBeat": 12,
+            "beats": 0.5,
+            "midi": 48,
+            "label": "Viola"
+          },
+          {
+            "atBeat": 12,
+            "beats": 0.5,
+            "label": "Bell"
+          },
+          {
+            "atBeat": 13,
+            "beats": 0.5,
+            "midi": 74,
+            "label": "Clarinet"
+          },
+          {
+            "atBeat": 13,
+            "beats": 0.5,
+            "label": "Bell"
+          },
+          {
+            "atBeat": 14,
+            "beats": 0.5,
+            "midi": 76,
+            "label": "Clarinet"
+          },
+          {
+            "atBeat": 14,
+            "beats": 0.5,
+            "midi": 55,
+            "label": "Viola"
+          },
+          {
+            "atBeat": 14,
+            "beats": 0.5,
+            "label": "Bell"
+          },
+          {
+            "atBeat": 15,
+            "beats": 0.5,
+            "label": "Bell"
+          }
+        ]
+      },
+      "highlight": false
+    },
+    {
+      "title": "Keep one rhythm against another",
+      "meter": 4,
+      "bars": 4,
+      "parts": [
+        {
+          "name": "Clarinet",
+          "role": "melody",
+          "entranceBeat": 4,
+          "patternBeats": [
+            0,
+            1,
+            2
+          ],
+          "pitches": [
+            72,
+            74,
+            76
+          ],
+          "dynamic": "p"
+        },
+        {
+          "name": "Viola",
+          "role": "harmony",
+          "entranceBeat": 8,
+          "patternBeats": [
+            0,
+            2
+          ],
+          "pitches": [
+            48,
+            55
+          ],
+          "dynamic": "f"
+        },
+        {
+          "name": "Bell",
+          "role": "rhythm",
+          "entranceBeat": 0,
+          "patternBeats": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "dynamic": "mf"
+        }
+      ],
+      "queryBeat": 4,
+      "queryPart": 0,
+      "queryRole": "rhythm",
+      "derived": {
+        "entranceOrder": [
+          "Bell",
+          "Clarinet",
+          "Viola"
+        ],
+        "restsBefore": [
+          4,
+          8,
+          0
+        ],
+        "playingAt": [
+          [
+            "Bell"
+          ],
+          [
+            "Bell"
+          ],
+          [
+            "Bell"
+          ],
+          [
+            "Bell"
+          ],
+          [
+            "Clarinet",
+            "Bell"
+          ],
+          [
+            "Clarinet",
+            "Bell"
+          ],
+          [
+            "Clarinet",
+            "Bell"
+          ],
+          [
+            "Bell"
+          ],
+          [
+            "Clarinet",
+            "Viola",
+            "Bell"
+          ],
+          [
+            "Clarinet",
+            "Bell"
+          ],
+          [
+            "Clarinet",
+            "Viola",
+            "Bell"
+          ],
+          [
+            "Bell"
+          ],
+          [
+            "Clarinet",
+            "Viola",
+            "Bell"
+          ],
+          [
+            "Clarinet",
+            "Bell"
+          ],
+          [
+            "Clarinet",
+            "Viola",
+            "Bell"
+          ],
+          [
+            "Bell"
+          ]
+        ],
+        "pulseKeeper": [
+          "Bell"
+        ],
+        "pitchNames": [
+          [
+            "C5",
+            "D5",
+            "E5"
+          ],
+          [
+            "C3",
+            "G3"
+          ],
+          []
+        ],
+        "events": [
+          {
+            "atBeat": 0,
+            "beats": 0.5,
+            "label": "Bell"
+          },
+          {
+            "atBeat": 1,
+            "beats": 0.5,
+            "label": "Bell"
+          },
+          {
+            "atBeat": 2,
+            "beats": 0.5,
+            "label": "Bell"
+          },
+          {
+            "atBeat": 3,
+            "beats": 0.5,
+            "label": "Bell"
+          },
+          {
+            "atBeat": 4,
+            "beats": 0.5,
+            "midi": 72,
+            "label": "Clarinet"
+          },
+          {
+            "atBeat": 4,
+            "beats": 0.5,
+            "label": "Bell"
+          },
+          {
+            "atBeat": 5,
+            "beats": 0.5,
+            "midi": 74,
+            "label": "Clarinet"
+          },
+          {
+            "atBeat": 5,
+            "beats": 0.5,
+            "label": "Bell"
+          },
+          {
+            "atBeat": 6,
+            "beats": 0.5,
+            "midi": 76,
+            "label": "Clarinet"
+          },
+          {
+            "atBeat": 6,
+            "beats": 0.5,
+            "label": "Bell"
+          },
+          {
+            "atBeat": 7,
+            "beats": 0.5,
+            "label": "Bell"
+          },
+          {
+            "atBeat": 8,
+            "beats": 0.5,
+            "midi": 72,
+            "label": "Clarinet"
+          },
+          {
+            "atBeat": 8,
+            "beats": 0.5,
+            "midi": 48,
+            "label": "Viola"
+          },
+          {
+            "atBeat": 8,
+            "beats": 0.5,
+            "label": "Bell"
+          },
+          {
+            "atBeat": 9,
+            "beats": 0.5,
+            "midi": 74,
+            "label": "Clarinet"
+          },
+          {
+            "atBeat": 9,
+            "beats": 0.5,
+            "label": "Bell"
+          },
+          {
+            "atBeat": 10,
+            "beats": 0.5,
+            "midi": 76,
+            "label": "Clarinet"
+          },
+          {
+            "atBeat": 10,
+            "beats": 0.5,
+            "midi": 55,
+            "label": "Viola"
+          },
+          {
+            "atBeat": 10,
+            "beats": 0.5,
+            "label": "Bell"
+          },
+          {
+            "atBeat": 11,
+            "beats": 0.5,
+            "label": "Bell"
+          },
+          {
+            "atBeat": 12,
+            "beats": 0.5,
+            "midi": 72,
+            "label": "Clarinet"
+          },
+          {
+            "atBeat": 12,
+            "beats": 0.5,
+            "midi": 48,
+            "label": "Viola"
+          },
+          {
+            "atBeat": 12,
+            "beats": 0.5,
+            "label": "Bell"
+          },
+          {
+            "atBeat": 13,
+            "beats": 0.5,
+            "midi": 74,
+            "label": "Clarinet"
+          },
+          {
+            "atBeat": 13,
+            "beats": 0.5,
+            "label": "Bell"
+          },
+          {
+            "atBeat": 14,
+            "beats": 0.5,
+            "midi": 76,
+            "label": "Clarinet"
+          },
+          {
+            "atBeat": 14,
+            "beats": 0.5,
+            "midi": 55,
+            "label": "Viola"
+          },
+          {
+            "atBeat": 14,
+            "beats": 0.5,
+            "label": "Bell"
+          },
+          {
+            "atBeat": 15,
+            "beats": 0.5,
+            "label": "Bell"
+          }
+        ]
+      },
+      "highlight": true
+    },
+    {
+      "title": "Keep one rhythm against another",
+      "meter": 4,
+      "bars": 4,
+      "parts": [
+        {
+          "name": "Flute",
+          "role": "melody",
+          "entranceBeat": 0,
+          "patternBeats": [
+            0,
+            1,
+            2
+          ],
+          "pitches": [
+            72,
+            74,
+            76
+          ],
+          "dynamic": "p"
+        },
+        {
+          "name": "Cello",
+          "role": "harmony",
+          "entranceBeat": 4,
+          "patternBeats": [
+            0,
+            2
+          ],
+          "pitches": [
+            48,
+            55
+          ],
+          "dynamic": "f"
+        },
+        {
+          "name": "Drum",
+          "role": "rhythm",
+          "entranceBeat": 8,
+          "patternBeats": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "dynamic": "mf"
+        }
+      ],
+      "queryBeat": 4,
+      "queryPart": 0,
+      "queryRole": "rhythm",
+      "derived": {
+        "entranceOrder": [
+          "Flute",
+          "Cello",
+          "Drum"
+        ],
+        "restsBefore": [
+          0,
+          4,
+          8
+        ],
+        "playingAt": [
+          [
+            "Flute"
+          ],
+          [
+            "Flute"
+          ],
+          [
+            "Flute"
+          ],
+          [],
+          [
+            "Flute",
+            "Cello"
+          ],
+          [
+            "Flute"
+          ],
+          [
+            "Flute",
+            "Cello"
+          ],
+          [],
+          [
+            "Flute",
+            "Cello",
+            "Drum"
+          ],
+          [
+            "Flute",
+            "Drum"
+          ],
+          [
+            "Flute",
+            "Cello",
+            "Drum"
+          ],
+          [
+            "Drum"
+          ],
+          [
+            "Flute",
+            "Cello",
+            "Drum"
+          ],
+          [
+            "Flute",
+            "Drum"
+          ],
+          [
+            "Flute",
+            "Cello",
+            "Drum"
+          ],
+          [
+            "Drum"
+          ]
+        ],
+        "pulseKeeper": [
+          "Drum"
+        ],
+        "pitchNames": [
+          [
+            "C5",
+            "D5",
+            "E5"
+          ],
+          [
+            "C3",
+            "G3"
+          ],
+          []
+        ],
+        "events": [
+          {
+            "atBeat": 0,
+            "beats": 0.5,
+            "midi": 72,
+            "label": "Flute"
+          },
+          {
+            "atBeat": 1,
+            "beats": 0.5,
+            "midi": 74,
+            "label": "Flute"
+          },
+          {
+            "atBeat": 2,
+            "beats": 0.5,
+            "midi": 76,
+            "label": "Flute"
+          },
+          {
+            "atBeat": 4,
+            "beats": 0.5,
+            "midi": 72,
+            "label": "Flute"
+          },
+          {
+            "atBeat": 4,
+            "beats": 0.5,
+            "midi": 48,
+            "label": "Cello"
+          },
+          {
+            "atBeat": 5,
+            "beats": 0.5,
+            "midi": 74,
+            "label": "Flute"
+          },
+          {
+            "atBeat": 6,
+            "beats": 0.5,
+            "midi": 76,
+            "label": "Flute"
+          },
+          {
+            "atBeat": 6,
+            "beats": 0.5,
+            "midi": 55,
+            "label": "Cello"
+          },
+          {
+            "atBeat": 8,
+            "beats": 0.5,
+            "midi": 72,
+            "label": "Flute"
+          },
+          {
+            "atBeat": 8,
+            "beats": 0.5,
+            "midi": 48,
+            "label": "Cello"
+          },
+          {
+            "atBeat": 8,
+            "beats": 0.5,
+            "label": "Drum"
+          },
+          {
+            "atBeat": 9,
+            "beats": 0.5,
+            "midi": 74,
+            "label": "Flute"
+          },
+          {
+            "atBeat": 9,
+            "beats": 0.5,
+            "label": "Drum"
+          },
+          {
+            "atBeat": 10,
+            "beats": 0.5,
+            "midi": 76,
+            "label": "Flute"
+          },
+          {
+            "atBeat": 10,
+            "beats": 0.5,
+            "midi": 55,
+            "label": "Cello"
+          },
+          {
+            "atBeat": 10,
+            "beats": 0.5,
+            "label": "Drum"
+          },
+          {
+            "atBeat": 11,
+            "beats": 0.5,
+            "label": "Drum"
+          },
+          {
+            "atBeat": 12,
+            "beats": 0.5,
+            "midi": 72,
+            "label": "Flute"
+          },
+          {
+            "atBeat": 12,
+            "beats": 0.5,
+            "midi": 48,
+            "label": "Cello"
+          },
+          {
+            "atBeat": 12,
+            "beats": 0.5,
+            "label": "Drum"
+          },
+          {
+            "atBeat": 13,
+            "beats": 0.5,
+            "midi": 74,
+            "label": "Flute"
+          },
+          {
+            "atBeat": 13,
+            "beats": 0.5,
+            "label": "Drum"
+          },
+          {
+            "atBeat": 14,
+            "beats": 0.5,
+            "midi": 76,
+            "label": "Flute"
+          },
+          {
+            "atBeat": 14,
+            "beats": 0.5,
+            "midi": 55,
+            "label": "Cello"
+          },
+          {
+            "atBeat": 14,
+            "beats": 0.5,
+            "label": "Drum"
+          },
+          {
+            "atBeat": 15,
+            "beats": 0.5,
+            "label": "Drum"
+          }
+        ]
+      }
+    },
+    {
+      "title": "Keep one rhythm against another",
+      "meter": 4,
+      "bars": 4,
+      "parts": [
+        {
+          "name": "Violin",
+          "role": "melody",
+          "entranceBeat": 8,
+          "patternBeats": [
+            0,
+            1,
+            2
+          ],
+          "pitches": [
+            72,
+            74,
+            76
+          ],
+          "dynamic": "p"
+        },
+        {
+          "name": "Bass",
+          "role": "harmony",
+          "entranceBeat": 0,
+          "patternBeats": [
+            0,
+            2
+          ],
+          "pitches": [
+            48,
+            55
+          ],
+          "dynamic": "f"
+        },
+        {
+          "name": "Shaker",
+          "role": "rhythm",
+          "entranceBeat": 4,
+          "patternBeats": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "dynamic": "mf"
+        }
+      ],
+      "queryBeat": 4,
+      "queryPart": 0,
+      "queryRole": "rhythm",
+      "derived": {
+        "entranceOrder": [
+          "Bass",
+          "Shaker",
+          "Violin"
+        ],
+        "restsBefore": [
+          8,
+          0,
+          4
+        ],
+        "playingAt": [
+          [
+            "Bass"
+          ],
+          [],
+          [
+            "Bass"
+          ],
+          [],
+          [
+            "Bass",
+            "Shaker"
+          ],
+          [
+            "Shaker"
+          ],
+          [
+            "Bass",
+            "Shaker"
+          ],
+          [
+            "Shaker"
+          ],
+          [
+            "Violin",
+            "Bass",
+            "Shaker"
+          ],
+          [
+            "Violin",
+            "Shaker"
+          ],
+          [
+            "Violin",
+            "Bass",
+            "Shaker"
+          ],
+          [
+            "Shaker"
+          ],
+          [
+            "Violin",
+            "Bass",
+            "Shaker"
+          ],
+          [
+            "Violin",
+            "Shaker"
+          ],
+          [
+            "Violin",
+            "Bass",
+            "Shaker"
+          ],
+          [
+            "Shaker"
+          ]
+        ],
+        "pulseKeeper": [
+          "Shaker"
+        ],
+        "pitchNames": [
+          [
+            "C5",
+            "D5",
+            "E5"
+          ],
+          [
+            "C3",
+            "G3"
+          ],
+          []
+        ],
+        "events": [
+          {
+            "atBeat": 0,
+            "beats": 0.5,
+            "midi": 48,
+            "label": "Bass"
+          },
+          {
+            "atBeat": 2,
+            "beats": 0.5,
+            "midi": 55,
+            "label": "Bass"
+          },
+          {
+            "atBeat": 4,
+            "beats": 0.5,
+            "midi": 48,
+            "label": "Bass"
+          },
+          {
+            "atBeat": 4,
+            "beats": 0.5,
+            "label": "Shaker"
+          },
+          {
+            "atBeat": 5,
+            "beats": 0.5,
+            "label": "Shaker"
+          },
+          {
+            "atBeat": 6,
+            "beats": 0.5,
+            "midi": 55,
+            "label": "Bass"
+          },
+          {
+            "atBeat": 6,
+            "beats": 0.5,
+            "label": "Shaker"
+          },
+          {
+            "atBeat": 7,
+            "beats": 0.5,
+            "label": "Shaker"
+          },
+          {
+            "atBeat": 8,
+            "beats": 0.5,
+            "midi": 72,
+            "label": "Violin"
+          },
+          {
+            "atBeat": 8,
+            "beats": 0.5,
+            "midi": 48,
+            "label": "Bass"
+          },
+          {
+            "atBeat": 8,
+            "beats": 0.5,
+            "label": "Shaker"
+          },
+          {
+            "atBeat": 9,
+            "beats": 0.5,
+            "midi": 74,
+            "label": "Violin"
+          },
+          {
+            "atBeat": 9,
+            "beats": 0.5,
+            "label": "Shaker"
+          },
+          {
+            "atBeat": 10,
+            "beats": 0.5,
+            "midi": 76,
+            "label": "Violin"
+          },
+          {
+            "atBeat": 10,
+            "beats": 0.5,
+            "midi": 55,
+            "label": "Bass"
+          },
+          {
+            "atBeat": 10,
+            "beats": 0.5,
+            "label": "Shaker"
+          },
+          {
+            "atBeat": 11,
+            "beats": 0.5,
+            "label": "Shaker"
+          },
+          {
+            "atBeat": 12,
+            "beats": 0.5,
+            "midi": 72,
+            "label": "Violin"
+          },
+          {
+            "atBeat": 12,
+            "beats": 0.5,
+            "midi": 48,
+            "label": "Bass"
+          },
+          {
+            "atBeat": 12,
+            "beats": 0.5,
+            "label": "Shaker"
+          },
+          {
+            "atBeat": 13,
+            "beats": 0.5,
+            "midi": 74,
+            "label": "Violin"
+          },
+          {
+            "atBeat": 13,
+            "beats": 0.5,
+            "label": "Shaker"
+          },
+          {
+            "atBeat": 14,
+            "beats": 0.5,
+            "midi": 76,
+            "label": "Violin"
+          },
+          {
+            "atBeat": 14,
+            "beats": 0.5,
+            "midi": 55,
+            "label": "Bass"
+          },
+          {
+            "atBeat": 14,
+            "beats": 0.5,
+            "label": "Shaker"
+          },
+          {
+            "atBeat": 15,
+            "beats": 0.5,
+            "label": "Shaker"
+          }
+        ]
+      }
+    },
+    {
+      "excerpt": "An imagined teaching excerpt described by specific musical features, not a claim about all music from a place.",
+      "heardFeatures": [
+        "Large orchestral palette",
+        "Flexible beat timing",
+        "Wide dynamic range"
+      ],
+      "comparisonFeatures": [
+        "A separately described texture"
+      ],
+      "claim": {
+        "kind": "period",
+        "value": "Romantic"
+      },
+      "candidates": [
+        "Baroque",
+        "Classical",
+        "Romantic"
+      ],
+      "contextNote": "These are comparison examples, not tests of origin. Personal associations can differ; a shared feature belongs to many kinds of music.",
+      "documentedConnection": false,
+      "evidenceOrigin": "teaching_example",
+      "derived": {
+        "profiles": [
+          {
+            "label": "Baroque comparison example",
+            "features": [
+              "Continuous bass foundation",
+              "Terraced dynamic changes",
+              "Ornamented melodic lines"
+            ]
+          },
+          {
+            "label": "Classical comparison example",
+            "features": [
+              "Balanced four bar phrases",
+              "Alberti bass pattern",
+              "Clear phrase cadences"
+            ]
+          },
+          {
+            "label": "Romantic comparison example",
+            "features": [
+              "Large orchestral palette",
+              "Flexible beat timing",
+              "Wide dynamic range"
+            ]
+          }
+        ],
+        "claimLabel": "Romantic comparison example",
+        "supportingFeatures": [
+          "Large orchestral palette",
+          "Flexible beat timing",
+          "Wide dynamic range"
+        ],
+        "unmatchedFeatures": [],
+        "supportCount": 3,
+        "bestClaim": "Romantic comparison example",
+        "sharedFeatures": [],
+        "events": []
+      },
+      "highlight": false
+    },
+    {
+      "excerpt": "An imagined teaching excerpt described by specific musical features, not a claim about all music from a place.",
+      "heardFeatures": [
+        "Large orchestral palette",
+        "Flexible beat timing",
+        "Wide dynamic range"
+      ],
+      "comparisonFeatures": [
+        "A separately described texture"
+      ],
+      "claim": {
+        "kind": "period",
+        "value": "Romantic"
+      },
+      "candidates": [
+        "Baroque",
+        "Classical",
+        "Romantic"
+      ],
+      "contextNote": "These are comparison examples, not tests of origin. Personal associations can differ; a shared feature belongs to many kinds of music.",
+      "documentedConnection": false,
+      "evidenceOrigin": "teaching_example",
+      "derived": {
+        "profiles": [
+          {
+            "label": "Baroque comparison example",
+            "features": [
+              "Continuous bass foundation",
+              "Terraced dynamic changes",
+              "Ornamented melodic lines"
+            ]
+          },
+          {
+            "label": "Classical comparison example",
+            "features": [
+              "Balanced four bar phrases",
+              "Alberti bass pattern",
+              "Clear phrase cadences"
+            ]
+          },
+          {
+            "label": "Romantic comparison example",
+            "features": [
+              "Large orchestral palette",
+              "Flexible beat timing",
+              "Wide dynamic range"
+            ]
+          }
+        ],
+        "claimLabel": "Romantic comparison example",
+        "supportingFeatures": [
+          "Large orchestral palette",
+          "Flexible beat timing",
+          "Wide dynamic range"
+        ],
+        "unmatchedFeatures": [],
+        "supportCount": 3,
+        "bestClaim": "Romantic comparison example",
+        "sharedFeatures": [],
+        "events": []
+      },
+      "highlight": true
+    },
+    {
+      "excerpt": "An imagined teaching excerpt described by specific musical features, not a claim about all music from a place.",
+      "heardFeatures": [
+        "Continuous bass foundation",
+        "Terraced dynamic changes",
+        "Ornamented melodic lines"
+      ],
+      "comparisonFeatures": [
+        "Continuous bass foundation"
+      ],
+      "claim": {
+        "kind": "period",
+        "value": "Baroque"
+      },
+      "candidates": [
+        "Baroque",
+        "Classical",
+        "Romantic"
+      ],
+      "contextNote": "These are comparison examples, not tests of origin. Personal associations can differ; a shared feature belongs to many kinds of music.",
+      "documentedConnection": false,
+      "evidenceOrigin": "teaching_example",
+      "derived": {
+        "profiles": [
+          {
+            "label": "Baroque comparison example",
+            "features": [
+              "Continuous bass foundation",
+              "Terraced dynamic changes",
+              "Ornamented melodic lines"
+            ]
+          },
+          {
+            "label": "Classical comparison example",
+            "features": [
+              "Balanced four bar phrases",
+              "Alberti bass pattern",
+              "Clear phrase cadences"
+            ]
+          },
+          {
+            "label": "Romantic comparison example",
+            "features": [
+              "Large orchestral palette",
+              "Flexible beat timing",
+              "Wide dynamic range"
+            ]
+          }
+        ],
+        "claimLabel": "Baroque comparison example",
+        "supportingFeatures": [
+          "Continuous bass foundation",
+          "Terraced dynamic changes",
+          "Ornamented melodic lines"
+        ],
+        "unmatchedFeatures": [],
+        "supportCount": 3,
+        "bestClaim": "Baroque comparison example",
+        "sharedFeatures": [
+          "Continuous bass foundation"
+        ],
+        "events": []
+      }
+    },
+    {
+      "excerpt": "An imagined teaching excerpt described by specific musical features, not a claim about all music from a place.",
+      "heardFeatures": [
+        "Balanced four bar phrases",
+        "Alberti bass pattern",
+        "Clear phrase cadences"
+      ],
+      "comparisonFeatures": [
+        "Balanced four bar phrases"
+      ],
+      "claim": {
+        "kind": "period",
+        "value": "Classical"
+      },
+      "candidates": [
+        "Baroque",
+        "Classical",
+        "Romantic"
+      ],
+      "contextNote": "These are comparison examples, not tests of origin. Personal associations can differ; a shared feature belongs to many kinds of music.",
+      "documentedConnection": false,
+      "evidenceOrigin": "teaching_example",
+      "derived": {
+        "profiles": [
+          {
+            "label": "Baroque comparison example",
+            "features": [
+              "Continuous bass foundation",
+              "Terraced dynamic changes",
+              "Ornamented melodic lines"
+            ]
+          },
+          {
+            "label": "Classical comparison example",
+            "features": [
+              "Balanced four bar phrases",
+              "Alberti bass pattern",
+              "Clear phrase cadences"
+            ]
+          },
+          {
+            "label": "Romantic comparison example",
+            "features": [
+              "Large orchestral palette",
+              "Flexible beat timing",
+              "Wide dynamic range"
+            ]
+          }
+        ],
+        "claimLabel": "Classical comparison example",
+        "supportingFeatures": [
+          "Balanced four bar phrases",
+          "Alberti bass pattern",
+          "Clear phrase cadences"
+        ],
+        "unmatchedFeatures": [],
+        "supportCount": 3,
+        "bestClaim": "Classical comparison example",
+        "sharedFeatures": [
+          "Balanced four bar phrases"
+        ],
+        "events": []
+      }
+    },
+    {
+      "title": "Plan editable notes separately from a recording",
+      "tracks": [
+        {
+          "name": "Synth",
+          "source": "loop_audio",
+          "gainDb": -15,
+          "sourcePeakDb": 0,
+          "muted": false,
+          "effects": [
+            "reverb"
+          ],
+          "startSec": 0,
+          "durationSec": 12
+        },
+        {
+          "name": "Flute",
+          "source": "midi_instrument",
+          "gainDb": -15,
+          "sourcePeakDb": 0,
+          "muted": false,
+          "effects": [
+            "eq",
+            "compression"
+          ],
+          "startSec": 0,
+          "durationSec": 12
+        },
+        {
+          "name": "Shaker",
+          "source": "mic_audio",
+          "gainDb": -3,
+          "sourcePeakDb": 0,
+          "muted": false,
+          "effects": [
+            "delay"
+          ],
+          "startSec": 0,
+          "durationSec": 12
+        }
+      ],
+      "masterDb": -6,
+      "queryTrack": 0,
+      "exportPlan": "notation",
+      "status": "plan_only",
+      "derived": {
+        "signalPaths": [
+          "Recorded loop audio → Synth track → Reverb → Master → Output",
+          "MIDI note instructions → Flute track → Equalization → Compression → Master → Output",
+          "Recorded microphone audio → Shaker track → Delay → Master → Output"
+        ],
+        "audible": [
+          "Synth",
+          "Flute",
+          "Shaker"
+        ],
+        "loudest": [
+          "Shaker"
+        ],
+        "peakDb": -5.464419818230064,
+        "clipping": false,
+        "midiTracks": [
+          "Flute"
+        ],
+        "sourceDescriptions": [
+          "A stored waveform repeats as a loop; repeating it does not turn it into note instructions.",
+          "Editable note instructions need an instrument to make sound; they are not a recorded waveform.",
+          "A microphone captured a waveform; note editing requires a separate transcription."
+        ],
+        "events": []
+      },
+      "highlight": false
+    },
+    {
+      "title": "Plan editable notes separately from a recording",
+      "tracks": [
+        {
+          "name": "Synth",
+          "source": "loop_audio",
+          "gainDb": -15,
+          "sourcePeakDb": 0,
+          "muted": false,
+          "effects": [
+            "reverb"
+          ],
+          "startSec": 0,
+          "durationSec": 12
+        },
+        {
+          "name": "Flute",
+          "source": "midi_instrument",
+          "gainDb": -15,
+          "sourcePeakDb": 0,
+          "muted": false,
+          "effects": [
+            "eq",
+            "compression"
+          ],
+          "startSec": 0,
+          "durationSec": 12
+        },
+        {
+          "name": "Shaker",
+          "source": "mic_audio",
+          "gainDb": -3,
+          "sourcePeakDb": 0,
+          "muted": false,
+          "effects": [
+            "delay"
+          ],
+          "startSec": 0,
+          "durationSec": 12
+        }
+      ],
+      "masterDb": -6,
+      "queryTrack": 0,
+      "exportPlan": "notation",
+      "status": "plan_only",
+      "derived": {
+        "signalPaths": [
+          "Recorded loop audio → Synth track → Reverb → Master → Output",
+          "MIDI note instructions → Flute track → Equalization → Compression → Master → Output",
+          "Recorded microphone audio → Shaker track → Delay → Master → Output"
+        ],
+        "audible": [
+          "Synth",
+          "Flute",
+          "Shaker"
+        ],
+        "loudest": [
+          "Shaker"
+        ],
+        "peakDb": -5.464419818230064,
+        "clipping": false,
+        "midiTracks": [
+          "Flute"
+        ],
+        "sourceDescriptions": [
+          "A stored waveform repeats as a loop; repeating it does not turn it into note instructions.",
+          "Editable note instructions need an instrument to make sound; they are not a recorded waveform.",
+          "A microphone captured a waveform; note editing requires a separate transcription."
+        ],
+        "events": []
+      },
+      "highlight": true
+    },
+    {
+      "title": "Plan editable notes separately from a recording",
+      "tracks": [
+        {
+          "name": "Piano",
+          "source": "midi_instrument",
+          "gainDb": -3,
+          "sourcePeakDb": 0,
+          "muted": false,
+          "effects": [
+            "reverb"
+          ],
+          "startSec": 0,
+          "durationSec": 12
+        },
+        {
+          "name": "Voice",
+          "source": "mic_audio",
+          "gainDb": -15,
+          "sourcePeakDb": 0,
+          "muted": false,
+          "effects": [
+            "eq",
+            "compression"
+          ],
+          "startSec": 0,
+          "durationSec": 12
+        },
+        {
+          "name": "Drum",
+          "source": "loop_audio",
+          "gainDb": -15,
+          "sourcePeakDb": 0,
+          "muted": false,
+          "effects": [
+            "delay"
+          ],
+          "startSec": 0,
+          "durationSec": 12
+        }
+      ],
+      "masterDb": -6,
+      "queryTrack": 0,
+      "exportPlan": "notation",
+      "status": "plan_only",
+      "derived": {
+        "signalPaths": [
+          "MIDI note instructions → Piano track → Reverb → Master → Output",
+          "Recorded microphone audio → Voice track → Equalization → Compression → Master → Output",
+          "Recorded loop audio → Drum track → Delay → Master → Output"
+        ],
+        "audible": [
+          "Piano",
+          "Voice",
+          "Drum"
+        ],
+        "loudest": [
+          "Piano"
+        ],
+        "peakDb": -5.464419818230064,
+        "clipping": false,
+        "midiTracks": [
+          "Piano"
+        ],
+        "sourceDescriptions": [
+          "Editable note instructions need an instrument to make sound; they are not a recorded waveform.",
+          "A microphone captured a waveform; note editing requires a separate transcription.",
+          "A stored waveform repeats as a loop; repeating it does not turn it into note instructions."
+        ],
+        "events": []
+      }
+    },
+    {
+      "title": "Plan editable notes separately from a recording",
+      "tracks": [
+        {
+          "name": "Organ",
+          "source": "mic_audio",
+          "gainDb": -15,
+          "sourcePeakDb": 0,
+          "muted": false,
+          "effects": [
+            "reverb"
+          ],
+          "startSec": 0,
+          "durationSec": 12
+        },
+        {
+          "name": "Guitar",
+          "source": "loop_audio",
+          "gainDb": -3,
+          "sourcePeakDb": 0,
+          "muted": false,
+          "effects": [
+            "eq",
+            "compression"
+          ],
+          "startSec": 0,
+          "durationSec": 12
+        },
+        {
+          "name": "Bell",
+          "source": "midi_instrument",
+          "gainDb": -15,
+          "sourcePeakDb": 0,
+          "muted": false,
+          "effects": [
+            "delay"
+          ],
+          "startSec": 0,
+          "durationSec": 12
+        }
+      ],
+      "masterDb": -6,
+      "queryTrack": 0,
+      "exportPlan": "notation",
+      "status": "plan_only",
+      "derived": {
+        "signalPaths": [
+          "Recorded microphone audio → Organ track → Reverb → Master → Output",
+          "Recorded loop audio → Guitar track → Equalization → Compression → Master → Output",
+          "MIDI note instructions → Bell track → Delay → Master → Output"
+        ],
+        "audible": [
+          "Organ",
+          "Guitar",
+          "Bell"
+        ],
+        "loudest": [
+          "Guitar"
+        ],
+        "peakDb": -5.464419818230064,
+        "clipping": false,
+        "midiTracks": [
+          "Bell"
+        ],
+        "sourceDescriptions": [
+          "A microphone captured a waveform; note editing requires a separate transcription.",
+          "A stored waveform repeats as a loop; repeating it does not turn it into note instructions.",
+          "Editable note instructions need an instrument to make sound; they are not a recorded waveform."
+        ],
+        "events": []
+      }
+    },
+    {
+      "goal": {
+        "criterion": "dynamic_contrast",
+        "target": 6,
+        "instruction": "Compare one observed criterion at a located musical moment; do not grade the performer."
+      },
+      "attempts": [
+        {
+          "label": "Attempt 1",
+          "value": 7,
+          "bar": 4,
+          "beat": 1,
+          "observation": "Observed dynamic contrast in decibels observed at this marked moment."
+        },
+        {
+          "label": "Attempt 2",
+          "value": 8,
+          "bar": 4,
+          "beat": 1,
+          "observation": "Observed dynamic contrast in decibels observed at this marked moment."
+        },
+        {
+          "label": "Attempt 3",
+          "value": 9,
+          "bar": 4,
+          "beat": 1,
+          "observation": "Observed dynamic contrast in decibels observed at this marked moment."
+        }
+      ],
+      "sharing": "private",
+      "recordingRequired": false,
+      "derived": {
+        "criterionLabel": "Observed dynamic contrast in decibels",
+        "lowerBetter": false,
+        "met": [
+          true,
+          true,
+          true
+        ],
+        "best": [
+          "Attempt 3"
+        ],
+        "trend": "improving",
+        "nextStep": "keep",
+        "events": []
+      },
+      "highlight": false
+    },
+    {
+      "goal": {
+        "criterion": "dynamic_contrast",
+        "target": 6,
+        "instruction": "Compare one observed criterion at a located musical moment; do not grade the performer."
+      },
+      "attempts": [
+        {
+          "label": "Attempt 1",
+          "value": 7,
+          "bar": 4,
+          "beat": 1,
+          "observation": "Observed dynamic contrast in decibels observed at this marked moment."
+        },
+        {
+          "label": "Attempt 2",
+          "value": 8,
+          "bar": 4,
+          "beat": 1,
+          "observation": "Observed dynamic contrast in decibels observed at this marked moment."
+        },
+        {
+          "label": "Attempt 3",
+          "value": 9,
+          "bar": 4,
+          "beat": 1,
+          "observation": "Observed dynamic contrast in decibels observed at this marked moment."
+        }
+      ],
+      "sharing": "private",
+      "recordingRequired": false,
+      "derived": {
+        "criterionLabel": "Observed dynamic contrast in decibels",
+        "lowerBetter": false,
+        "met": [
+          true,
+          true,
+          true
+        ],
+        "best": [
+          "Attempt 3"
+        ],
+        "trend": "improving",
+        "nextStep": "keep",
+        "events": []
+      },
+      "highlight": true
+    },
+    {
+      "goal": {
+        "criterion": "steady_tempo",
+        "target": 2,
+        "instruction": "Compare one observed criterion at a located musical moment; do not grade the performer."
+      },
+      "attempts": [
+        {
+          "label": "Attempt 1",
+          "value": 8,
+          "bar": 2,
+          "beat": 1,
+          "observation": "Tempo deviation in beats per minute observed at this marked moment."
+        },
+        {
+          "label": "Attempt 2",
+          "value": 6,
+          "bar": 2,
+          "beat": 1,
+          "observation": "Tempo deviation in beats per minute observed at this marked moment."
+        },
+        {
+          "label": "Attempt 3",
+          "value": 4,
+          "bar": 2,
+          "beat": 1,
+          "observation": "Tempo deviation in beats per minute observed at this marked moment."
+        }
+      ],
+      "sharing": "private",
+      "recordingRequired": false,
+      "derived": {
+        "criterionLabel": "Tempo deviation in beats per minute",
+        "lowerBetter": true,
+        "met": [
+          false,
+          false,
+          false
+        ],
+        "best": [
+          "Attempt 3"
+        ],
+        "trend": "improving",
+        "nextStep": "slow_down",
+        "events": []
+      }
+    },
+    {
+      "goal": {
+        "criterion": "revision",
+        "target": 0,
+        "instruction": "Compare one observed criterion at a located musical moment; do not grade the performer."
+      },
+      "attempts": [
+        {
+          "label": "Attempt 1",
+          "value": 6,
+          "bar": 3,
+          "beat": 1,
+          "observation": "Unresolved written revision requests observed at this marked moment."
+        },
+        {
+          "label": "Attempt 2",
+          "value": 4,
+          "bar": 3,
+          "beat": 1,
+          "observation": "Unresolved written revision requests observed at this marked moment."
+        },
+        {
+          "label": "Attempt 3",
+          "value": 2,
+          "bar": 3,
+          "beat": 1,
+          "observation": "Unresolved written revision requests observed at this marked moment."
+        }
+      ],
+      "sharing": "teacher_only",
+      "recordingRequired": false,
+      "derived": {
+        "criterionLabel": "Unresolved written revision requests",
+        "lowerBetter": true,
+        "met": [
+          false,
+          false,
+          false
+        ],
+        "best": [
+          "Attempt 3"
+        ],
+        "trend": "improving",
+        "nextStep": "isolate",
+        "events": []
+      }
+    },
+    {
+      "instrument": "Practice pad",
+      "targetBpm": 120,
+      "bars": [
+        {
+          "bar": 1,
+          "notes": 2,
+          "feature": "Evenly spaced attacks"
+        },
+        {
+          "bar": 2,
+          "notes": 4,
+          "feature": "Evenly spaced attacks"
+        },
+        {
+          "bar": 3,
+          "notes": 16,
+          "feature": "Repeated offbeat entries"
+        }
+      ],
+      "runs": [
+        {
+          "bpm": 84,
+          "bars": [
+            3
+          ],
+          "clean": true
+        },
+        {
+          "bpm": 84,
+          "bars": [
+            3
+          ],
+          "clean": true
+        },
+        {
+          "bpm": 84,
+          "bars": [
+            3
+          ],
+          "clean": true
+        }
+      ],
+      "derived": {
+        "requiredCleanRuns": 3,
+        "incrementBpm": 8,
+        "percentOfTarget": [
+          70,
+          70,
+          70
+        ],
+        "hardestBar": 3,
+        "nextBpm": 92,
+        "cleanStreak": 3,
+        "ready": false,
+        "events": []
+      },
+      "highlight": false
+    },
+    {
+      "instrument": "Practice pad",
+      "targetBpm": 120,
+      "bars": [
+        {
+          "bar": 1,
+          "notes": 2,
+          "feature": "Evenly spaced attacks"
+        },
+        {
+          "bar": 2,
+          "notes": 4,
+          "feature": "Evenly spaced attacks"
+        },
+        {
+          "bar": 3,
+          "notes": 16,
+          "feature": "Repeated offbeat entries"
+        }
+      ],
+      "runs": [
+        {
+          "bpm": 84,
+          "bars": [
+            3
+          ],
+          "clean": true
+        },
+        {
+          "bpm": 84,
+          "bars": [
+            3
+          ],
+          "clean": true
+        },
+        {
+          "bpm": 84,
+          "bars": [
+            3
+          ],
+          "clean": true
+        }
+      ],
+      "derived": {
+        "requiredCleanRuns": 3,
+        "incrementBpm": 8,
+        "percentOfTarget": [
+          70,
+          70,
+          70
+        ],
+        "hardestBar": 3,
+        "nextBpm": 92,
+        "cleanStreak": 3,
+        "ready": false,
+        "events": []
+      },
+      "highlight": true
+    },
+    {
+      "instrument": "Practice pad",
+      "targetBpm": 120,
+      "bars": [
+        {
+          "bar": 1,
+          "notes": 16,
+          "feature": "Repeated offbeat entries"
+        },
+        {
+          "bar": 2,
+          "notes": 4,
+          "feature": "Evenly spaced attacks"
+        },
+        {
+          "bar": 3,
+          "notes": 6,
+          "feature": "Evenly spaced attacks"
+        }
+      ],
+      "runs": [
+        {
+          "bpm": 60,
+          "bars": [
+            1
+          ],
+          "clean": true
+        }
+      ],
+      "derived": {
+        "requiredCleanRuns": 3,
+        "incrementBpm": 8,
+        "percentOfTarget": [
+          50
+        ],
+        "hardestBar": 1,
+        "nextBpm": 60,
+        "cleanStreak": 1,
+        "ready": false,
+        "events": []
+      }
+    },
+    {
+      "instrument": "Practice pad",
+      "targetBpm": 120,
+      "bars": [
+        {
+          "bar": 1,
+          "notes": 2,
+          "feature": "Evenly spaced attacks"
+        },
+        {
+          "bar": 2,
+          "notes": 16,
+          "feature": "Repeated offbeat entries"
+        },
+        {
+          "bar": 3,
+          "notes": 6,
+          "feature": "Evenly spaced attacks"
+        }
+      ],
+      "runs": [
+        {
+          "bpm": 72,
+          "bars": [
+            2
+          ],
+          "clean": true
+        },
+        {
+          "bpm": 72,
+          "bars": [
+            2
+          ],
+          "clean": true
+        },
+        {
+          "bpm": 72,
+          "bars": [
+            2
+          ],
+          "clean": true
+        }
+      ],
+      "derived": {
+        "requiredCleanRuns": 3,
+        "incrementBpm": 8,
+        "percentOfTarget": [
+          60,
+          60,
+          60
+        ],
+        "hardestBar": 2,
+        "nextBpm": 80,
+        "cleanStreak": 3,
+        "ready": false,
+        "events": []
+      }
+    },
+    {
+      "title": "Fit word stress to musical emphasis",
+      "syllables": [
+        {
+          "text": "Birds",
+          "word": 0,
+          "midi": 60,
+          "beats": 1,
+          "stressed": true,
+          "breathAfter": false
+        },
+        {
+          "text": "fly",
+          "word": 1,
+          "midi": 62,
+          "beats": 1,
+          "stressed": true,
+          "breathAfter": false
+        },
+        {
+          "text": "trees",
+          "word": 2,
+          "midi": 64,
+          "beats": 1,
+          "stressed": true,
+          "breathAfter": false
+        },
+        {
+          "text": "sway",
+          "word": 3,
+          "midi": 62,
+          "beats": 1,
+          "stressed": false,
+          "breathAfter": false
+        },
+        {
+          "text": "rest",
+          "word": 4,
+          "midi": 60,
+          "beats": 1,
+          "stressed": false,
+          "breathAfter": true
+        }
+      ],
+      "comfortable": {
+        "low": 60,
+        "high": 72
+      },
+      "phraseEnds": [
+        4
+      ],
+      "beatsPerBar": 4,
+      "leadingBeats": 2,
+      "route": "hum",
+      "derived": {
+        "noteNames": [
+          "C4",
+          "D4",
+          "E4",
+          "D4",
+          "C4"
+        ],
+        "comfortNames": [
+          "C4",
+          "C5"
+        ],
+        "rangeSemitones": 4,
+        "outsideComfort": [],
+        "breathPoints": [
+          4
+        ],
+        "longestSyllables": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "stressedOnStrongBeat": [
+          2
+        ],
+        "onsets": [
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "phrases": [
+          "Birds fly trees sway rest"
+        ],
+        "events": [
+          {
+            "atBeat": 2,
+            "beats": 1,
+            "midi": 60,
+            "label": "Birds"
+          },
+          {
+            "atBeat": 3,
+            "beats": 1,
+            "midi": 62,
+            "label": "fly"
+          },
+          {
+            "atBeat": 4,
+            "beats": 1,
+            "midi": 64,
+            "label": "trees"
+          },
+          {
+            "atBeat": 5,
+            "beats": 1,
+            "midi": 62,
+            "label": "sway"
+          },
+          {
+            "atBeat": 6,
+            "beats": 1,
+            "midi": 60,
+            "label": "rest"
+          }
+        ]
+      },
+      "highlight": false
+    },
+    {
+      "title": "Fit word stress to musical emphasis",
+      "syllables": [
+        {
+          "text": "Birds",
+          "word": 0,
+          "midi": 60,
+          "beats": 1,
+          "stressed": true,
+          "breathAfter": false
+        },
+        {
+          "text": "fly",
+          "word": 1,
+          "midi": 62,
+          "beats": 1,
+          "stressed": true,
+          "breathAfter": false
+        },
+        {
+          "text": "trees",
+          "word": 2,
+          "midi": 64,
+          "beats": 1,
+          "stressed": true,
+          "breathAfter": false
+        },
+        {
+          "text": "sway",
+          "word": 3,
+          "midi": 62,
+          "beats": 1,
+          "stressed": false,
+          "breathAfter": false
+        },
+        {
+          "text": "rest",
+          "word": 4,
+          "midi": 60,
+          "beats": 1,
+          "stressed": false,
+          "breathAfter": true
+        }
+      ],
+      "comfortable": {
+        "low": 60,
+        "high": 72
+      },
+      "phraseEnds": [
+        4
+      ],
+      "beatsPerBar": 4,
+      "leadingBeats": 2,
+      "route": "hum",
+      "derived": {
+        "noteNames": [
+          "C4",
+          "D4",
+          "E4",
+          "D4",
+          "C4"
+        ],
+        "comfortNames": [
+          "C4",
+          "C5"
+        ],
+        "rangeSemitones": 4,
+        "outsideComfort": [],
+        "breathPoints": [
+          4
+        ],
+        "longestSyllables": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "stressedOnStrongBeat": [
+          2
+        ],
+        "onsets": [
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "phrases": [
+          "Birds fly trees sway rest"
+        ],
+        "events": [
+          {
+            "atBeat": 2,
+            "beats": 1,
+            "midi": 60,
+            "label": "Birds"
+          },
+          {
+            "atBeat": 3,
+            "beats": 1,
+            "midi": 62,
+            "label": "fly"
+          },
+          {
+            "atBeat": 4,
+            "beats": 1,
+            "midi": 64,
+            "label": "trees"
+          },
+          {
+            "atBeat": 5,
+            "beats": 1,
+            "midi": 62,
+            "label": "sway"
+          },
+          {
+            "atBeat": 6,
+            "beats": 1,
+            "midi": 60,
+            "label": "rest"
+          }
+        ]
+      },
+      "highlight": true
+    },
+    {
+      "title": "Fit word stress to musical emphasis",
+      "syllables": [
+        {
+          "text": "Birds",
+          "word": 0,
+          "midi": 60,
+          "beats": 1,
+          "stressed": true,
+          "breathAfter": false
+        },
+        {
+          "text": "fly",
+          "word": 1,
+          "midi": 62,
+          "beats": 1,
+          "stressed": true,
+          "breathAfter": true
+        },
+        {
+          "text": "trees",
+          "word": 2,
+          "midi": 64,
+          "beats": 1,
+          "stressed": true,
+          "breathAfter": false
+        },
+        {
+          "text": "sway",
+          "word": 3,
+          "midi": 62,
+          "beats": 1,
+          "stressed": false,
+          "breathAfter": false
+        },
+        {
+          "text": "rest",
+          "word": 4,
+          "midi": 60,
+          "beats": 1,
+          "stressed": false,
+          "breathAfter": true
+        }
+      ],
+      "comfortable": {
+        "low": 60,
+        "high": 72
+      },
+      "phraseEnds": [
+        1,
+        4
+      ],
+      "beatsPerBar": 4,
+      "leadingBeats": 0,
+      "route": "tap",
+      "derived": {
+        "noteNames": [
+          "C4",
+          "D4",
+          "E4",
+          "D4",
+          "C4"
+        ],
+        "comfortNames": [
+          "C4",
+          "C5"
+        ],
+        "rangeSemitones": 4,
+        "outsideComfort": [],
+        "breathPoints": [
+          1,
+          4
+        ],
+        "longestSyllables": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "stressedOnStrongBeat": [
+          0
+        ],
+        "onsets": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "phrases": [
+          "Birds fly",
+          "trees sway rest"
+        ],
+        "events": [
+          {
+            "atBeat": 0,
+            "beats": 1,
+            "midi": 60,
+            "label": "Birds"
+          },
+          {
+            "atBeat": 1,
+            "beats": 1,
+            "midi": 62,
+            "label": "fly"
+          },
+          {
+            "atBeat": 2,
+            "beats": 1,
+            "midi": 64,
+            "label": "trees"
+          },
+          {
+            "atBeat": 3,
+            "beats": 1,
+            "midi": 62,
+            "label": "sway"
+          },
+          {
+            "atBeat": 4,
+            "beats": 1,
+            "midi": 60,
+            "label": "rest"
+          }
+        ]
+      }
+    },
+    {
+      "title": "Fit word stress to musical emphasis",
+      "syllables": [
+        {
+          "text": "Birds",
+          "word": 0,
+          "midi": 60,
+          "beats": 1,
+          "stressed": true,
+          "breathAfter": false
+        },
+        {
+          "text": "fly",
+          "word": 1,
+          "midi": 62,
+          "beats": 1,
+          "stressed": true,
+          "breathAfter": false
+        },
+        {
+          "text": "trees",
+          "word": 2,
+          "midi": 64,
+          "beats": 1,
+          "stressed": true,
+          "breathAfter": false
+        },
+        {
+          "text": "sway",
+          "word": 3,
+          "midi": 62,
+          "beats": 1,
+          "stressed": false,
+          "breathAfter": true
+        },
+        {
+          "text": "rest",
+          "word": 4,
+          "midi": 60,
+          "beats": 1,
+          "stressed": false,
+          "breathAfter": true
+        }
+      ],
+      "comfortable": {
+        "low": 60,
+        "high": 72
+      },
+      "phraseEnds": [
+        3,
+        4
+      ],
+      "beatsPerBar": 4,
+      "leadingBeats": 3,
+      "route": "plan",
+      "derived": {
+        "noteNames": [
+          "C4",
+          "D4",
+          "E4",
+          "D4",
+          "C4"
+        ],
+        "comfortNames": [
+          "C4",
+          "C5"
+        ],
+        "rangeSemitones": 4,
+        "outsideComfort": [],
+        "breathPoints": [
+          3,
+          4
+        ],
+        "longestSyllables": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "stressedOnStrongBeat": [
+          1
+        ],
+        "onsets": [
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "phrases": [
+          "Birds fly trees sway",
+          "rest"
+        ],
+        "events": [
+          {
+            "atBeat": 3,
+            "beats": 1,
+            "midi": 60,
+            "label": "Birds"
+          },
+          {
+            "atBeat": 4,
+            "beats": 1,
+            "midi": 62,
+            "label": "fly"
+          },
+          {
+            "atBeat": 5,
+            "beats": 1,
+            "midi": 64,
+            "label": "trees"
+          },
+          {
+            "atBeat": 6,
+            "beats": 1,
+            "midi": 62,
+            "label": "sway"
+          },
+          {
+            "atBeat": 7,
+            "beats": 1,
+            "midi": 60,
+            "label": "rest"
+          }
+        ]
+      }
     }
   ],
   "segments": [
@@ -5503,6 +8139,954 @@
           "reflectionStems": [
             "My source idea stays recognisable because…",
             "I changed the musical idea by…"
+          ]
+        },
+        "themes": [
+          {
+            "variant": "plain",
+            "label": "Plain",
+            "nouns": {}
+          }
+        ]
+      }
+    },
+    {
+      "version": "teaching-segment/v1",
+      "segmentId": "fixture-ensemble_parts",
+      "domain": "music",
+      "model": {
+        "kind": "ensemble_parts",
+        "family": "music_ensemble_collaboration",
+        "focus": "playing_at_beat",
+        "construct": "Count rests, trace separate parts and distinguish a musical job from loudness.",
+        "beats": [
+          {
+            "id": "look",
+            "state": {
+              "$state": 36
+            },
+            "caption": "Inspect these 3 separate part rows in 4 bars."
+          },
+          {
+            "id": "mark",
+            "state": {
+              "$state": 37
+            },
+            "caption": "Mark each entrance: Clarinet at beat 5; Viola at beat 9; Bell at beat 1. Then follow the rows separately."
+          },
+          {
+            "id": "conclude",
+            "state": {
+              "$state": 37
+            },
+            "caption": "Clarinet, Bell. Clarinet begins at beat 5; Viola at beat 9; Bell at beat 1. The written job and pattern matter more than volume.",
+            "why": "A shared count lets different lines enter and rest independently."
+          }
+        ],
+        "guided": {
+          "stage": "guided",
+          "purpose": "practice",
+          "id": "guided",
+          "prompt": "At beat 5, which named parts strike? Count the first beat as 1.",
+          "state": {
+            "$state": 38
+          },
+          "ask": "playing_at_beat",
+          "choices": [
+            {
+              "label": "Flute, Cello, Drum",
+              "misconception": "ignore-counted-rests",
+              "feedback": "That assumes every part strikes together. At beat 5 the marked rows are Flute, Cello; the entrances are 1, 5, 9."
+            },
+            {
+              "label": "Flute, Cello"
+            },
+            {
+              "label": "Drum",
+              "misconception": "merge-ensemble-rows",
+              "feedback": "That chooses a row whose marks do not include this moment. At beat 5 the marked rows are Flute, Cello; the entrances are 1, 5, 9."
+            }
+          ],
+          "correct": 1,
+          "hints": [
+            "Count from the start, including silent beats, and trace each row separately."
+          ],
+          "right": "Flute, Cello. Flute begins at beat 1; Cello at beat 5; Drum at beat 9. The written job and pattern matter more than volume."
+        },
+        "misconception": {
+          "id": "check",
+          "prompt": "A player follows the other part instead of counting their own row. Does that support this choice?",
+          "state": {
+            "$state": 38
+          },
+          "claim": {
+            "type": "playing_at_beat",
+            "params": {
+              "answer": "Flute, Cello, Drum"
+            }
+          },
+          "claimHolds": false,
+          "feedbackYes": "Count every silent space before Flute enters at beat 1. Then trace that row without joining it to another part.",
+          "feedbackNo": "Flute, Cello. Flute begins at beat 1; Cello at beat 5; Drum at beat 9. The written job and pattern matter more than volume.",
+          "reteach": [
+            {
+              "id": "isolate",
+              "state": {
+                "$state": 38
+              },
+              "caption": "Count every silent space before Flute enters at beat 1. Then trace that row without joining it to another part."
+            },
+            {
+              "id": "rebuild",
+              "state": {
+                "$state": 38
+              },
+              "caption": "Flute, Cello. Flute begins at beat 1; Cello at beat 5; Drum at beat 9. The written job and pattern matter more than volume.",
+              "why": "A shared count lets different lines enter and rest independently."
+            }
+          ],
+          "fresh": {
+            "stage": "guided",
+            "purpose": "practice",
+            "id": "fresh",
+            "prompt": "At beat 5, which named parts strike? Count the first beat as 1.",
+            "state": {
+              "$state": 39
+            },
+            "ask": "playing_at_beat",
+            "choices": [
+              {
+                "label": "Violin, Bass, Shaker",
+                "misconception": "ignore-counted-rests",
+                "feedback": "That assumes every part strikes together. At beat 5 the marked rows are Bass, Shaker; the entrances are 9, 1, 5."
+              },
+              {
+                "label": "Violin",
+                "misconception": "merge-ensemble-rows",
+                "feedback": "That chooses a row whose marks do not include this moment. At beat 5 the marked rows are Bass, Shaker; the entrances are 9, 1, 5."
+              },
+              {
+                "label": "Bass, Shaker"
+              }
+            ],
+            "correct": 2,
+            "hints": [
+              "Count from the start, including silent beats, and trace each row separately."
+            ],
+            "right": "Bass, Shaker. Violin begins at beat 9; Bass at beat 1; Shaker at beat 5. The written job and pattern matter more than volume."
+          }
+        },
+        "create": {
+          "prompt": "Plan a cue and a playable repeating part. Point or tap; singing and recording are not required.",
+          "options": [
+            {
+              "id": "plan-0",
+              "label": "Plan the first group",
+              "state": {
+                "$state": 38
+              }
+            },
+            {
+              "id": "plan-1",
+              "label": "Plan the second group",
+              "state": {
+                "$state": 39
+              }
+            }
+          ],
+          "reflectionStems": [
+            "My entrance follows this count…",
+            "My part supports the group by…"
+          ]
+        },
+        "themes": [
+          {
+            "variant": "plain",
+            "label": "Plain",
+            "nouns": {}
+          }
+        ]
+      }
+    },
+    {
+      "version": "teaching-segment/v1",
+      "segmentId": "fixture-context_listening",
+      "domain": "music",
+      "model": {
+        "kind": "context_listening",
+        "family": "music_context_culture",
+        "focus": "best_claim",
+        "construct": "Describe music specifically and respectfully. Features can support a comparison, not prove a people’s identity or a piece’s origin.",
+        "beats": [
+          {
+            "id": "look",
+            "state": {
+              "$state": 40
+            },
+            "caption": "Read a separate imagined excerpt with 3 described features."
+          },
+          {
+            "id": "mark",
+            "state": {
+              "$state": 41
+            },
+            "caption": "Mark the 3 observations separately. This reference lists “Large orchestral palette”, “Flexible beat timing”, “Wide dynamic range”."
+          },
+          {
+            "id": "conclude",
+            "state": {
+              "$state": 41
+            },
+            "caption": "Romantic comparison example. The Romantic comparison example lists “Large orchestral palette”, “Flexible beat timing”, “Wide dynamic range”. These examples do not describe every performance.",
+            "why": "Many traditions share musical features, and each contains varied practices. Interpretation needs evidence and context."
+          }
+        ],
+        "guided": {
+          "stage": "guided",
+          "purpose": "practice",
+          "id": "guided",
+          "prompt": "Among the supplied comparison examples, which profile has the strongest set of matching features? This does not establish origin.",
+          "state": {
+            "$state": 42
+          },
+          "ask": "best_claim",
+          "choices": [
+            {
+              "label": "Classical comparison example",
+              "misconception": "ignore-specific-source-evidence",
+              "feedback": "Classical comparison example matches 0 of the 3 observations. Compare the full feature list rather than guessing a period or tradition."
+            },
+            {
+              "label": "Baroque comparison example"
+            },
+            {
+              "label": "Romantic comparison example",
+              "misconception": "infer-origin-from-resemblance",
+              "feedback": "Romantic comparison example lists “Large orchestral palette”, which is absent from these observations. Do not infer an unobserved musical feature from a label."
+            }
+          ],
+          "correct": 1,
+          "hints": [
+            "Compare specific features and the supplied source note. Similarity alone does not establish contact or a whole tradition’s identity."
+          ],
+          "right": "Baroque comparison example. The Baroque comparison example lists “Continuous bass foundation”, “Terraced dynamic changes”, “Ornamented melodic lines”. These examples do not describe every performance."
+        },
+        "misconception": {
+          "id": "check",
+          "prompt": "Someone treats a broad association as stronger than the supplied musical and source evidence. Is that supported?",
+          "state": {
+            "$state": 42
+          },
+          "claim": {
+            "type": "best_claim",
+            "params": {
+              "answer": "Classical comparison example"
+            }
+          },
+          "claimHolds": false,
+          "feedbackYes": "The first excerpt supplies 3 particular features. Compare them with the listed reference profiles, then check the source note. A resemblance does not establish origin.",
+          "feedbackNo": "Baroque comparison example. The Baroque comparison example lists “Continuous bass foundation”, “Terraced dynamic changes”, “Ornamented melodic lines”. These examples do not describe every performance.",
+          "reteach": [
+            {
+              "id": "isolate",
+              "state": {
+                "$state": 42
+              },
+              "caption": "The first excerpt supplies 3 particular features. Compare them with the listed reference profiles, then check the source note. A resemblance does not establish origin."
+            },
+            {
+              "id": "rebuild",
+              "state": {
+                "$state": 42
+              },
+              "caption": "Baroque comparison example. The Baroque comparison example lists “Continuous bass foundation”, “Terraced dynamic changes”, “Ornamented melodic lines”. These examples do not describe every performance.",
+              "why": "Many traditions share musical features, and each contains varied practices. Interpretation needs evidence and context."
+            }
+          ],
+          "fresh": {
+            "stage": "guided",
+            "purpose": "practice",
+            "id": "fresh",
+            "prompt": "Among the supplied comparison examples, which profile has the strongest set of matching features? This does not establish origin.",
+            "state": {
+              "$state": 43
+            },
+            "ask": "best_claim",
+            "choices": [
+              {
+                "label": "Baroque comparison example",
+                "misconception": "ignore-specific-source-evidence",
+                "feedback": "Baroque comparison example matches 0 of the 3 observations. Compare the full feature list rather than guessing a period or tradition."
+              },
+              {
+                "label": "Classical comparison example"
+              },
+              {
+                "label": "Romantic comparison example",
+                "misconception": "infer-origin-from-resemblance",
+                "feedback": "Romantic comparison example lists “Large orchestral palette”, which is absent from these observations. Do not infer an unobserved musical feature from a label."
+              }
+            ],
+            "correct": 1,
+            "hints": [
+              "Compare specific features and the supplied source note. Similarity alone does not establish contact or a whole tradition’s identity."
+            ],
+            "right": "Classical comparison example. The Classical comparison example lists “Balanced four bar phrases”, “Alberti bass pattern”, “Clear phrase cadences”. These examples do not describe every performance."
+          }
+        },
+        "create": {
+          "prompt": "Write a respectful comparison or a personal response, naming one specific feature and one limit of the evidence. No audio is needed.",
+          "options": [
+            {
+              "id": "plan-0",
+              "label": "Compare the first excerpt",
+              "state": {
+                "$state": 42
+              }
+            },
+            {
+              "id": "plan-1",
+              "label": "Compare the second excerpt",
+              "state": {
+                "$state": 43
+              }
+            }
+          ],
+          "reflectionStems": [
+            "My observation is…",
+            "The evidence does not establish…"
+          ]
+        },
+        "themes": [
+          {
+            "variant": "plain",
+            "label": "Plain",
+            "nouns": {}
+          }
+        ]
+      }
+    },
+    {
+      "version": "teaching-segment/v1",
+      "segmentId": "fixture-track_mixer",
+      "domain": "music",
+      "model": {
+        "kind": "track_mixer",
+        "family": "music_technology_production",
+        "focus": "midi_or_audio",
+        "construct": "MIDI describes notes; audio stores sound. A signal path plan is not an exported file.",
+        "beats": [
+          {
+            "id": "look",
+            "state": {
+              "$state": 44
+            },
+            "caption": "Inspect a separate plan with 3 tracks. No file has been created."
+          },
+          {
+            "id": "mark",
+            "state": {
+              "$state": 45
+            },
+            "caption": "Recorded loop audio → Synth track → Reverb → Master → Output. Enabled tracks in this preview: 3. No file was rendered."
+          },
+          {
+            "id": "conclude",
+            "state": {
+              "$state": 45
+            },
+            "caption": "Recorded loop audio. This plan has 3 tracks and master gain -6 decibels; the conservative peak estimate is -5.46 decibels. This is a plan, not an export.",
+            "why": "A routing diagram distinguishes stored material, processing and output without pretending to render audio."
+          }
+        ],
+        "guided": {
+          "stage": "guided",
+          "purpose": "practice",
+          "id": "guided",
+          "prompt": "What kind of source is selected for the first track?",
+          "state": {
+            "$state": 46
+          },
+          "ask": "midi_or_audio",
+          "choices": [
+            {
+              "label": "MIDI note instructions"
+            },
+            {
+              "label": "Recorded microphone audio",
+              "misconception": "confuse-source-and-preview",
+              "feedback": "Piano: A microphone recording requires a captured waveform. Here the selected source is MIDI note instructions; inspect its description."
+            },
+            {
+              "label": "Recorded loop audio",
+              "misconception": "reverse-routing-or-export-assumption",
+              "feedback": "Piano: A repeating stored waveform is different from the selected source. Here the selected source is MIDI note instructions; inspect its description."
+            }
+          ],
+          "correct": 0,
+          "hints": [
+            "Separate stored waveforms from note instructions. Follow the arrows and combine gains only for enabled tracks."
+          ],
+          "right": "MIDI note instructions. This plan has 3 tracks and master gain -6 decibels; the conservative peak estimate is -5.46 decibels. This is a plan, not an export."
+        },
+        "misconception": {
+          "id": "check",
+          "prompt": "Someone treats the routing diagram as a completed recording and ignores a source or switch. Is that justified?",
+          "state": {
+            "$state": 46
+          },
+          "claim": {
+            "type": "midi_or_audio",
+            "params": {
+              "answer": "Recorded microphone audio"
+            }
+          },
+          "claimHolds": false,
+          "feedbackYes": "This plan has 3 tracks. Trace the selected source, its gain and its enabled switch before the master. A stored waveform differs from note instructions; neither is a completed export here.",
+          "feedbackNo": "MIDI note instructions. This plan has 3 tracks and master gain -6 decibels; the conservative peak estimate is -5.46 decibels. This is a plan, not an export.",
+          "reteach": [
+            {
+              "id": "isolate",
+              "state": {
+                "$state": 46
+              },
+              "caption": "This plan has 3 tracks. Trace the selected source, its gain and its enabled switch before the master. A stored waveform differs from note instructions; neither is a completed export here."
+            },
+            {
+              "id": "rebuild",
+              "state": {
+                "$state": 46
+              },
+              "caption": "MIDI note instructions. This plan has 3 tracks and master gain -6 decibels; the conservative peak estimate is -5.46 decibels. This is a plan, not an export.",
+              "why": "A routing diagram distinguishes stored material, processing and output without pretending to render audio."
+            }
+          ],
+          "fresh": {
+            "stage": "guided",
+            "purpose": "practice",
+            "id": "fresh",
+            "prompt": "What kind of source is selected for the first track?",
+            "state": {
+              "$state": 47
+            },
+            "ask": "midi_or_audio",
+            "choices": [
+              {
+                "label": "Recorded microphone audio"
+              },
+              {
+                "label": "Recorded loop audio",
+                "misconception": "confuse-source-and-preview",
+                "feedback": "Organ: A repeating stored waveform is different from the selected source. Here the selected source is recorded microphone audio; inspect its description."
+              },
+              {
+                "label": "MIDI note instructions",
+                "misconception": "reverse-routing-or-export-assumption",
+                "feedback": "Organ: Note instructions are editable events, not a stored recording. Here the selected source is recorded microphone audio; inspect its description."
+              }
+            ],
+            "correct": 0,
+            "hints": [
+              "Separate stored waveforms from note instructions. Follow the arrows and combine gains only for enabled tracks."
+            ],
+            "right": "Recorded microphone audio. This plan has 3 tracks and master gain -6 decibels; the conservative peak estimate is -5.46 decibels. This is a plan, not an export."
+          }
+        },
+        "create": {
+          "prompt": "Plan an edit, a cue or an export format on paper. This studio creates no audio file and does not claim an export succeeded.",
+          "options": [
+            {
+              "id": "plan-0",
+              "label": "Plan the first signal path",
+              "state": {
+                "$state": 46
+              }
+            },
+            {
+              "id": "plan-1",
+              "label": "Plan the second signal path",
+              "state": {
+                "$state": 47
+              }
+            }
+          ],
+          "reflectionStems": [
+            "This source stores…",
+            "My planned output would still require…"
+          ]
+        },
+        "themes": [
+          {
+            "variant": "plain",
+            "label": "Plain",
+            "nouns": {}
+          }
+        ]
+      }
+    },
+    {
+      "version": "teaching-segment/v1",
+      "segmentId": "fixture-rehearsal_log",
+      "domain": "music",
+      "model": {
+        "kind": "rehearsal_log",
+        "family": "music_perform_reflect",
+        "focus": "next_step",
+        "construct": "Use a private, located observation to plan one revision. This is reflection, not a grade.",
+        "beats": [
+          {
+            "id": "look",
+            "state": {
+              "$state": 48
+            },
+            "caption": "Read a separate private log of 3 observations at bar 4."
+          },
+          {
+            "id": "mark",
+            "state": {
+              "$state": 49
+            },
+            "caption": "At bar 4, beat 1, compare observed dynamic contrast in decibels: 7, 8, 9 against target 6. These are written observations, not a grade."
+          },
+          {
+            "id": "conclude",
+            "state": {
+              "$state": 49
+            },
+            "caption": "Keep this focused plan. At bar 4, the observations are 7, 8, 9 against a criterion of 6. These observations do not assign a grade.",
+            "why": "A criterion and a musical moment make feedback actionable; one success does not finish a whole piece."
+          }
+        ],
+        "guided": {
+          "stage": "guided",
+          "purpose": "practice",
+          "id": "guided",
+          "prompt": "Use this rule: when every observed moment meets its target, retain the plan. For unmet timing goals, use a slower pass; for another unmet goal, focus on the named location. Which next action fits?",
+          "state": {
+            "$state": 50
+          },
+          "ask": "next_step",
+          "choices": [
+            {
+              "label": "Keep this focused plan",
+              "misconception": "count-attempts-instead-of-evidence",
+              "feedback": "That counts attempts or applies the criterion in the wrong direction. At bar 2, the observations are 8, 6, 4 against a criterion of 2. Inspect the located values instead."
+            },
+            {
+              "label": "Reduce tempo for the same passage"
+            },
+            {
+              "label": "Isolate the located passage",
+              "misconception": "generalize-one-success",
+              "feedback": "That treats a single success or another feature as a conclusion about the whole performance. At bar 2, the observations are 8, 6, 4 against a criterion of 2. Keep the claim local."
+            }
+          ],
+          "correct": 1,
+          "hints": [
+            "Compare like observations at the same located passage. More attempts alone do not establish improvement."
+          ],
+          "right": "Reduce tempo for the same passage. At bar 2, the observations are 8, 6, 4 against a criterion of 2. These observations do not assign a grade."
+        },
+        "misconception": {
+          "id": "check",
+          "prompt": "Someone judges the whole piece by the number of attempts rather than the located criterion. Does this log support that?",
+          "state": {
+            "$state": 50
+          },
+          "claim": {
+            "type": "next_step",
+            "params": {
+              "answer": "Keep this focused plan"
+            }
+          },
+          "claimHolds": false,
+          "feedbackYes": "At bar 2, compare the three observations with the stated target of 2. Name one located difference before choosing the next action.",
+          "feedbackNo": "Reduce tempo for the same passage. At bar 2, the observations are 8, 6, 4 against a criterion of 2. These observations do not assign a grade.",
+          "reteach": [
+            {
+              "id": "isolate",
+              "state": {
+                "$state": 50
+              },
+              "caption": "At bar 2, compare the three observations with the stated target of 2. Name one located difference before choosing the next action."
+            },
+            {
+              "id": "rebuild",
+              "state": {
+                "$state": 50
+              },
+              "caption": "Reduce tempo for the same passage. At bar 2, the observations are 8, 6, 4 against a criterion of 2. These observations do not assign a grade.",
+              "why": "A criterion and a musical moment make feedback actionable; one success does not finish a whole piece."
+            }
+          ],
+          "fresh": {
+            "stage": "guided",
+            "purpose": "practice",
+            "id": "fresh",
+            "prompt": "Use this rule: when every observed moment meets its target, retain the plan. For unmet timing goals, use a slower pass; for another unmet goal, focus on the named location. Which next action fits?",
+            "state": {
+              "$state": 51
+            },
+            "ask": "next_step",
+            "choices": [
+              {
+                "label": "Keep this focused plan",
+                "misconception": "count-attempts-instead-of-evidence",
+                "feedback": "That counts attempts or applies the criterion in the wrong direction. At bar 3, the observations are 6, 4, 2 against a criterion of 0. Inspect the located values instead."
+              },
+              {
+                "label": "Reduce tempo for the same passage",
+                "misconception": "generalize-one-success",
+                "feedback": "That treats a single success or another feature as a conclusion about the whole performance. At bar 3, the observations are 6, 4, 2 against a criterion of 0. Keep the claim local."
+              },
+              {
+                "label": "Isolate the located passage"
+              }
+            ],
+            "correct": 2,
+            "hints": [
+              "Compare like observations at the same located passage. More attempts alone do not establish improvement."
+            ],
+            "right": "Isolate the located passage. At bar 3, the observations are 6, 4, 2 against a criterion of 0. These observations do not assign a grade."
+          }
+        },
+        "create": {
+          "prompt": "Keep private written notes, or share only a written plan with a teacher. No recording or public performance is required.",
+          "options": [
+            {
+              "id": "plan-0",
+              "label": "Keep a private written plan",
+              "state": {
+                "$state": 50
+              }
+            },
+            {
+              "id": "plan-1",
+              "label": "Prepare teacher only written notes",
+              "state": {
+                "$state": 51
+              }
+            }
+          ],
+          "reflectionStems": [
+            "The located evidence is…",
+            "I will change this one feature…"
+          ]
+        },
+        "themes": [
+          {
+            "variant": "plain",
+            "label": "Plain",
+            "nouns": {}
+          }
+        ]
+      }
+    },
+    {
+      "version": "teaching-segment/v1",
+      "segmentId": "fixture-practice_loop",
+      "domain": "music",
+      "model": {
+        "kind": "practice_loop",
+        "family": "music_instrumental_practice",
+        "focus": "next_tempo",
+        "construct": "A small, counted practice loop is more useful than rushing through the whole piece.",
+        "beats": [
+          {
+            "id": "look",
+            "state": {
+              "$state": 52
+            },
+            "caption": "Read this separate plan for 3 bars at a target of 120 beats per minute."
+          },
+          {
+            "id": "mark",
+            "state": {
+              "$state": 53
+            },
+            "caption": "At 84 beats per minute the matching streak is 3. Add 8 only after 3 matching runs on the same bars at the same speed, capped at 120."
+          },
+          {
+            "id": "conclude",
+            "state": {
+              "$state": 53
+            },
+            "caption": "92 beats per minute. The last run uses 84 beats per minute against a target of 120, with 3 matching runs in a row; bar 3 has 16 note attacks.",
+            "why": "A repeatable rule changes one demand at a time; it does not measure mastery."
+          }
+        ],
+        "guided": {
+          "stage": "guided",
+          "purpose": "practice",
+          "id": "guided",
+          "prompt": "Apply the displayed tempo rule. What speed should the next run use?",
+          "state": {
+            "$state": 54
+          },
+          "ask": "next_tempo",
+          "choices": [
+            {
+              "label": "68 beats per minute",
+              "misconception": "ignore-local-run-rule",
+              "feedback": "That changes the speed or chosen bar before checking its count. The last run uses 60 beats per minute against a target of 120, with 1 matching run in a row; bar 1 has 16 note attacks. Apply the rule to this small section."
+            },
+            {
+              "label": "60 beats per minute"
+            },
+            {
+              "label": "120 beats per minute",
+              "misconception": "jump-to-whole-target",
+              "feedback": "That jumps to the whole target or a different bar without the required evidence. The last run uses 60 beats per minute against a target of 120, with 1 matching run in a row; bar 1 has 16 note attacks."
+            }
+          ],
+          "correct": 1,
+          "hints": [
+            "Compare one bar and one speed at a time. A clean run is a written observation, not an automatic judgment."
+          ],
+          "right": "60 beats per minute. The last run uses 60 beats per minute against a target of 120, with 1 matching run in a row; bar 1 has 16 note attacks."
+        },
+        "misconception": {
+          "id": "check",
+          "prompt": "A player wants to jump ahead without checking the local practice record. Does the plan support that?",
+          "state": {
+            "$state": 54
+          },
+          "claim": {
+            "type": "next_tempo",
+            "params": {
+              "answer": "68 beats per minute"
+            }
+          },
+          "claimHolds": false,
+          "feedbackYes": "At 60 beats per minute, count the uninterrupted matching runs backward. One clean run is not three; the target is a cap, not a requirement to rush.",
+          "feedbackNo": "60 beats per minute. The last run uses 60 beats per minute against a target of 120, with 1 matching run in a row; bar 1 has 16 note attacks.",
+          "reteach": [
+            {
+              "id": "isolate",
+              "state": {
+                "$state": 54
+              },
+              "caption": "At 60 beats per minute, count the uninterrupted matching runs backward. One clean run is not three; the target is a cap, not a requirement to rush."
+            },
+            {
+              "id": "rebuild",
+              "state": {
+                "$state": 54
+              },
+              "caption": "60 beats per minute. The last run uses 60 beats per minute against a target of 120, with 1 matching run in a row; bar 1 has 16 note attacks.",
+              "why": "A repeatable rule changes one demand at a time; it does not measure mastery."
+            }
+          ],
+          "fresh": {
+            "stage": "guided",
+            "purpose": "practice",
+            "id": "fresh",
+            "prompt": "Apply the displayed tempo rule. What speed should the next run use?",
+            "state": {
+              "$state": 55
+            },
+            "ask": "next_tempo",
+            "choices": [
+              {
+                "label": "72 beats per minute",
+                "misconception": "ignore-local-run-rule",
+                "feedback": "That changes the speed or chosen bar before checking its count. The last run uses 72 beats per minute against a target of 120, with 3 matching runs in a row; bar 2 has 16 note attacks. Apply the rule to this small section."
+              },
+              {
+                "label": "120 beats per minute",
+                "misconception": "jump-to-whole-target",
+                "feedback": "That jumps to the whole target or a different bar without the required evidence. The last run uses 72 beats per minute against a target of 120, with 3 matching runs in a row; bar 2 has 16 note attacks."
+              },
+              {
+                "label": "80 beats per minute"
+              }
+            ],
+            "correct": 2,
+            "hints": [
+              "Compare one bar and one speed at a time. A clean run is a written observation, not an automatic judgment."
+            ],
+            "right": "80 beats per minute. The last run uses 72 beats per minute against a target of 120, with 3 matching runs in a row; bar 2 has 16 note attacks."
+          }
+        },
+        "create": {
+          "prompt": "Write a private practice loop, or tap its rhythm without an instrument. No recording is needed.",
+          "options": [
+            {
+              "id": "plan-0",
+              "label": "Plan the first small loop",
+              "state": {
+                "$state": 54
+              }
+            },
+            {
+              "id": "plan-1",
+              "label": "Plan the second small loop",
+              "state": {
+                "$state": 55
+              }
+            }
+          ],
+          "reflectionStems": [
+            "I isolated this bar because…",
+            "My next change follows this evidence…"
+          ]
+        },
+        "themes": [
+          {
+            "variant": "plain",
+            "label": "Plain",
+            "nouns": {}
+          }
+        ]
+      }
+    },
+    {
+      "version": "teaching-segment/v1",
+      "segmentId": "fixture-vocal_phrase",
+      "domain": "music",
+      "model": {
+        "kind": "vocal_phrase",
+        "family": "music_vocal_practice",
+        "focus": "stress_on_beat",
+        "construct": "Tap or plan without singing. Stop and rest if uncomfortable. This plan does not judge how accurately anyone sings.",
+        "beats": [
+          {
+            "id": "look",
+            "state": {
+              "$state": 56
+            },
+            "caption": "Read a separate lyric of 5 syllables. You may point without using your voice."
+          },
+          {
+            "id": "mark",
+            "state": {
+              "$state": 57
+            },
+            "caption": "Trace 5 written syllables across 1 phrase; the planning comfort band runs from C4 to C5. You may tap silently."
+          },
+          {
+            "id": "conclude",
+            "state": {
+              "$state": 57
+            },
+            "caption": "Syllable 3. There are 5 syllables; their lengths are 1, 1, 1, 1, 1 beats; the phrase begins after 2 silent beats. Stop and rest if uncomfortable.",
+            "why": "Comfort and meaningful words matter more than forcing a sound. A written plan is not a pitch accuracy test."
+          }
+        ],
+        "guided": {
+          "stage": "guided",
+          "purpose": "practice",
+          "id": "guided",
+          "prompt": "Which marked word stress starts on a strong bar beat?",
+          "state": {
+            "$state": 58
+          },
+          "ask": "stress_on_beat",
+          "choices": [
+            {
+              "label": "Syllable 2",
+              "misconception": "confuse-pitch-length-stress",
+              "feedback": "That mixes height, loudness and length. There are 5 syllables; their lengths are 1, 1, 1, 1, 1 beats; the phrase begins right on the first bar line. Read the written positions instead."
+            },
+            {
+              "label": "Syllable 1"
+            },
+            {
+              "label": "Syllable 3",
+              "misconception": "force-voice-or-ignore-boundary",
+              "feedback": "That ignores the planned phrase, comfort boundary or strong beat. There are 5 syllables; their lengths are 1, 1, 1, 1, 1 beats; the phrase begins right on the first bar line. Never push your voice to fit a plan."
+            }
+          ],
+          "correct": 1,
+          "hints": [
+            "Point or tap the written pattern. Keep complete words together and compare lengths and beat positions, not loudness."
+          ],
+          "right": "Syllable 1. There are 5 syllables; their lengths are 1, 1, 1, 1, 1 beats; the phrase begins right on the first bar line. Stop and rest if uncomfortable."
+        },
+        "misconception": {
+          "id": "check",
+          "prompt": "Someone ignores the written phrase or beat pattern and chooses by sound height alone. Is that supported?",
+          "state": {
+            "$state": 58
+          },
+          "claim": {
+            "type": "stress_on_beat",
+            "params": {
+              "answer": "Syllable 2"
+            }
+          },
+          "claimHolds": false,
+          "feedbackYes": "Point through each complete word and compare its written length. Stop and rest if uncomfortable; you can tap or make a silent plan.",
+          "feedbackNo": "Syllable 1. There are 5 syllables; their lengths are 1, 1, 1, 1, 1 beats; the phrase begins right on the first bar line. Stop and rest if uncomfortable.",
+          "reteach": [
+            {
+              "id": "isolate",
+              "state": {
+                "$state": 58
+              },
+              "caption": "Point through each complete word and compare its written length. Stop and rest if uncomfortable; you can tap or make a silent plan."
+            },
+            {
+              "id": "rebuild",
+              "state": {
+                "$state": 58
+              },
+              "caption": "Syllable 1. There are 5 syllables; their lengths are 1, 1, 1, 1, 1 beats; the phrase begins right on the first bar line. Stop and rest if uncomfortable.",
+              "why": "Comfort and meaningful words matter more than forcing a sound. A written plan is not a pitch accuracy test."
+            }
+          ],
+          "fresh": {
+            "stage": "guided",
+            "purpose": "practice",
+            "id": "fresh",
+            "prompt": "Which marked word stress starts on a strong bar beat?",
+            "state": {
+              "$state": 59
+            },
+            "ask": "stress_on_beat",
+            "choices": [
+              {
+                "label": "Syllable 1",
+                "misconception": "confuse-pitch-length-stress",
+                "feedback": "That mixes height, loudness and length. There are 5 syllables; their lengths are 1, 1, 1, 1, 1 beats; the phrase begins after 3 silent beats. Read the written positions instead."
+              },
+              {
+                "label": "Syllable 3",
+                "misconception": "force-voice-or-ignore-boundary",
+                "feedback": "That ignores the planned phrase, comfort boundary or strong beat. There are 5 syllables; their lengths are 1, 1, 1, 1, 1 beats; the phrase begins after 3 silent beats. Never push your voice to fit a plan."
+              },
+              {
+                "label": "Syllable 2"
+              }
+            ],
+            "correct": 2,
+            "hints": [
+              "Point or tap the written pattern. Keep complete words together and compare lengths and beat positions, not loudness."
+            ],
+            "right": "Syllable 2. There are 5 syllables; their lengths are 1, 1, 1, 1, 1 beats; the phrase begins after 3 silent beats. Stop and rest if uncomfortable."
+          }
+        },
+        "create": {
+          "prompt": "Choose a non singing route: tap the rhythm or plan on paper. Humming is optional. Stop and rest if uncomfortable; no recording is required.",
+          "options": [
+            {
+              "id": "plan-0",
+              "label": "Tap the rhythm without singing",
+              "state": {
+                "$state": 58
+              }
+            },
+            {
+              "id": "plan-1",
+              "label": "Make a silent phrase plan",
+              "state": {
+                "$state": 59
+              }
+            }
+          ],
+          "reflectionStems": [
+            "I kept these words together because…",
+            "My comfortable alternative is…"
           ]
         },
         "themes": [

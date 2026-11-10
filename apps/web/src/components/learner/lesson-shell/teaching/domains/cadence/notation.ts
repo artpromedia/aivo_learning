@@ -13,3 +13,5 @@ export const REST_PATHS = {
   eighth: "M29 12 L17 48 M28 15 Q26 27 17 22",
   sixteenth: "M32 8 L18 48 M31 12 Q29 23 20 18 M27 25 Q25 35 15 30",
 } as const;
+
+export const LEVEL_UNIT = "dB";
