@@ -7605,6 +7605,7 @@
         "jobsNeedRerun": "{names} 재실행 필요.",
         "mrrAtRisk": "{count, plural, other {#개 계정의 월 반복 매출 {amount}이 위험에 처해 있습니다.}}",
         "seatsOverCap": "{names} 한도 초과.",
+        "seatsOverCapCount": "{count, plural, other {테넌트 #곳이 한도를 초과했습니다.}}",
         "seatsUsed": "사용 좌석",
         "billingAccountCount": "{count, plural, other {#개의 청구 계정}}",
         "period": "지난 {days}일",

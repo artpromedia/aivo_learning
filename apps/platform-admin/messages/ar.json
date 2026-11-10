@@ -7605,6 +7605,7 @@
         "jobsNeedRerun": "المهام {names} تحتاج إلى إعادة تشغيل.",
         "mrrAtRisk": "{amount} من الإيرادات الشهرية المتكررة معرضة للخطر عبر {count, plural, zero {لا حسابات} one {حساب واحد} two {حسابين} few {# حسابات} many {# حسابًا} other {# حساب}}.",
         "seatsOverCap": "المؤسسات {names} تتجاوز حدودها.",
+        "seatsOverCapCount": "{count, plural, one {# مستأجر يتجاوز حدّه.} other {# مستأجرين يتجاوزون حدّهم.}}",
         "seatsUsed": "المقاعد المستخدمة",
         "billingAccountCount": "{count, plural, zero {لا توجد حسابات فوترة} one {حساب فوترة واحد} two {حسابا فوترة} few {# حسابات فوترة} many {# حساب فوترة} other {# حساب فوترة}}",
         "period": "آخر {days} يوم",

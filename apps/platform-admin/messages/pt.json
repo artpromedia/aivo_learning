@@ -7605,6 +7605,7 @@
         "jobsNeedRerun": "{names} precisam de nova execução.",
         "mrrAtRisk": "{amount} de receita recorrente mensal em risco em {count, plural, one {# conta} other {# contas}}.",
         "seatsOverCap": "{names} excedem o limite.",
+        "seatsOverCapCount": "{count, plural, one {# locatário excede seu limite.} other {# locatários excedem seu limite.}}",
         "seatsUsed": "Lugares usados",
         "billingAccountCount": "{count, plural, one {# conta de faturação} other {# contas de faturação}}",
         "period": "Últimos {days} dias",

@@ -7605,6 +7605,7 @@
         "jobsNeedRerun": "{names} को दोबारा चलाना होगा।",
         "mrrAtRisk": "{count, plural, one {# खाते} other {# खातों}} में {amount} का मासिक आवर्ती राजस्व जोखिम में है।",
         "seatsOverCap": "{names} अपनी सीमा से ऊपर हैं।",
+        "seatsOverCapCount": "{count, plural, one {# टेनेंट अपनी सीमा से अधिक है।} other {# टेनेंट अपनी सीमा से अधिक हैं।}}",
         "seatsUsed": "उपयोग की गई सीटें",
         "billingAccountCount": "{count, plural, one {# बिलिंग खाता} other {# बिलिंग खाते}}",
         "period": "पिछले {days} दिन",

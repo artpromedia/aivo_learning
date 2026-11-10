@@ -7605,6 +7605,7 @@
         "jobsNeedRerun": "{names} の再実行が必要です。",
         "mrrAtRisk": "{count, plural, other {#件のアカウントで、MRR {amount} がリスクにさらされています。}}",
         "seatsOverCap": "{names} が上限を超えています。",
+        "seatsOverCapCount": "{count, plural, other {# 件のテナントが上限を超えています。}}",
         "seatsUsed": "使用中の利用枠",
         "billingAccountCount": "{count, plural, other {#件の請求アカウント}}",
         "period": "過去{days}日間",

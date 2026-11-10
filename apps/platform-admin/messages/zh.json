@@ -7605,6 +7605,7 @@
         "jobsNeedRerun": "{names} 需要重新运行。",
         "mrrAtRisk": "{count, plural, other {# 个账户的月度经常性收入 {amount} 面临风险。}}",
         "seatsOverCap": "{names} 超出上限。",
+        "seatsOverCapCount": "{count, plural, other {# 个租户超出上限。}}",
         "seatsUsed": "已用席位",
         "billingAccountCount": "{count, plural, other {# 个计费账户}}",
         "period": "过去 {days} 天",

@@ -7605,6 +7605,7 @@
         "jobsNeedRerun": "{names} müssen erneut ausgeführt werden.",
         "mrrAtRisk": "{amount} an monatlich wiederkehrendem Umsatz ist bei {count, plural, one {# Konto} other {# Konten}} gefährdet.",
         "seatsOverCap": "{names} überschreiten ihre Grenze.",
+        "seatsOverCapCount": "{count, plural, one {# Mandant überschreitet sein Limit.} other {# Mandanten überschreiten ihr Limit.}}",
         "seatsUsed": "Genutzte Plätze",
         "billingAccountCount": "{count, plural, one {# Abrechnungskonto} other {# Abrechnungskonten}}",
         "period": "Letzte {days} Tage",

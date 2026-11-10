@@ -7605,6 +7605,7 @@
         "jobsNeedRerun": "{names} need a re-run.",
         "mrrAtRisk": "{amount} MRR at risk across {count, plural, one {# account} other {# accounts}}.",
         "seatsOverCap": "{names} exceed their cap.",
+        "seatsOverCapCount": "{count, plural, one {# tenant exceeds its cap.} other {# tenants exceed their cap.}}",
         "seatsUsed": "Seats used",
         "billingAccountCount": "{count, plural, one {# billing account} other {# billing accounts}}",
         "period": "Last {days, plural, one {24 hours} other {# days}}",

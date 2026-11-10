@@ -342,7 +342,10 @@ function seatsAttention(items: AttentionItem[], bag: SourceBag): void {
   if (overCount > 0) {
     items.push({
       id: "seats-over", severity: "high", title: message("attention.seatsOver"), count: overCount,
-      detail: message("copy.seatsOverCap", { names: `${over.map((s) => s.name).slice(0, 3).join(", ")}${over.length > 3 ? "…" : ""}` }),
+      // Totals cover every tenant; names only exist for the bounded row page.
+      detail: over.length === 0
+        ? message("copy.seatsOverCapCount", { count: overCount })
+        : message("copy.seatsOverCap", { names: `${over.map((s) => s.name).slice(0, 3).join(", ")}${overCount > Math.min(3, over.length) ? "…" : ""}` }),
       consoleLabel: message("copy.seats"), source: r.source, href: "/platform/seats?tab=Over%20capacity",
     });
   }
