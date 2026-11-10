@@ -155,6 +155,35 @@ export function extractionOriginLabel(origin: string, t: (key: string) => string
   return null;
 }
 
+/** Reason codes the ingestion pipeline gives for a left-out section (source.reason.*). */
+const OMITTED_REASONS = new Set([
+  "no_text_found",
+  "ocr_failed",
+  "ocr_unavailable",
+  "images_not_read",
+  "char_limit",
+  "page_limit",
+  "time_limit",
+  "unsupported_format",
+  "unreadable_file",
+  "omitted_list_truncated",
+  "term_without_units",
+  "source_unit_not_in_model_output",
+  "model_returned_no_units",
+  "model_output_cap_reached",
+  "constraint_unattributed",
+  "objective_limit",
+  "standards_limit",
+  "topics_limit",
+  "vocabulary_limit",
+  "constraints_limit",
+]);
+
+/** Why a section was left out, in words. A code this client does not know is never shown raw. */
+export function omittedReasonLabel(reason: string, t: (key: string) => string): string {
+  return t(OMITTED_REASONS.has(reason) ? `source.reason.${reason}` : "source.reason.other");
+}
+
 export function pacingStatusChip(status: string, t: (key: string) => string): StatusChip {
   switch (status) {
     case "applied":

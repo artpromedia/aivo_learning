@@ -236,7 +236,7 @@ export function ReviewEditor({ detail, onBack, onPublished, leaveRequestRef }: R
     setConflict({
       currentRevision: found.currentRevision,
       serverDiff: found.diff,
-      stored: found.stored ? { ...found.stored, validatedRevision: null } : null,
+      stored: found.stored,
       storedState: found.stored ? "ready" : "loading",
     });
     // The 409 did not carry the stored copy: read it to compare. It is held, not applied.
@@ -344,6 +344,11 @@ export function ReviewEditor({ detail, onBack, onPublished, leaveRequestRef }: R
     if (busyRef.current || blockedRef.current) return failed;
     const base = snapshotRef.current;
     const sent = draftRef.current;
+    if (sent.units.length === 0) {
+      // The server stores a plan with at least one unit.
+      setSaveError(t("review.needsUnit"));
+      return failed;
+    }
     busyRef.current = true;
     setPhase("saving");
     setSaveError(null);
@@ -407,7 +412,7 @@ export function ReviewEditor({ detail, onBack, onPublished, leaveRequestRef }: R
           message: "",
           currentRevision: data.revision,
           diff: [],
-          stored: { version: data.version, units: data.units },
+          stored: { version: data.version, units: data.units, validatedRevision: data.validatedRevision },
         });
       }
       return;

@@ -34,17 +34,18 @@ import {
 function PacingStatus({ versionId }: { versionId: string }) {
   const t = useTranslations("teacher.curriculum");
   const tc = useTranslations("common");
-  const status = useResult(() => getCurriculumApplicationStatus(versionId), [versionId]);
-  const data = status.status === "success" ? status.data : null;
+  const applied = useResult(() => getCurriculumApplicationStatus(versionId), [versionId]);
+  const loading = applied.status === "loading";
+  const data = applied.status === "success" ? applied.data : null;
   const chip = data ? pacingStatusChip(data.pacing.status, t) : null;
   return (
     <Card padding="sm" as="section" aria-label={t("published.pacingTitle")} className="flex flex-col gap-2">
       <h3 className="font-heading text-base font-bold text-ink">{t("published.pacingTitle")}</h3>
-      {status.status === "loading" && <p role="status" className="text-sm text-muted">{tc("states.loading")}</p>}
-      {status.status !== "loading" && !data && (
+      {loading && <p role="status" className="text-sm text-muted">{tc("states.loading")}</p>}
+      {!loading && !data && (
         <div className="flex flex-wrap items-center gap-2.5" data-pacing-status="unavailable">
           <Badge tone="neutral" dot>{t("published.pacing.unavailable")}</Badge>
-          <Button variant="secondary" size="sm" shape="rounded" className="h-8 px-3 text-xs" onClick={status.reload}>
+          <Button variant="secondary" size="sm" shape="rounded" className="h-8 px-3 text-xs" onClick={applied.reload}>
             {tc("actions.tryAgain")}
           </Button>
         </div>

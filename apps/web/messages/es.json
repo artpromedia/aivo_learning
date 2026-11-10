@@ -9804,6 +9804,7 @@
         }
       },
       "review": {
+        "needsUnit": "Añade al menos una unidad antes de guardar.",
         "saveAndCheck": "Guardar y comprobar",
         "unsavedBanner": "{count, plural, one {# cambio sin guardar} other {# cambios sin guardar}}. La copia guardada es la revisión {revision}. Al publicar se usa la copia guardada, así que guarda primero.",
         "unsavedBannerNoRevision": "{count, plural, one {# cambio sin guardar} other {# cambios sin guardar}}. Guarda para conservarlos.",
@@ -9924,6 +9925,30 @@
         "blocked": "Editar, guardar y publicar siguen desactivados hasta que elijas."
       },
       "source": {
+        "textUnavailable": "No se pudo leer el texto de este lugar de tu archivo.",
+        "reason": {
+          "no_text_found": "No se encontró texto",
+          "ocr_failed": "Falló la lectura de la imagen",
+          "ocr_unavailable": "La lectura de imágenes no estaba disponible",
+          "images_not_read": "No se leyeron las imágenes del archivo",
+          "char_limit": "Supera el límite de longitud",
+          "page_limit": "Supera el límite de páginas",
+          "time_limit": "No se alcanzó en el tiempo permitido",
+          "unsupported_format": "Este tipo de archivo no se puede leer",
+          "unreadable_file": "No se pudo abrir el archivo",
+          "omitted_list_truncated": "Se omitió más de lo que aparece aquí",
+          "term_without_units": "No se encontraron unidades para este periodo",
+          "source_unit_not_in_model_output": "No se trasladó al borrador",
+          "model_returned_no_units": "No se obtuvieron unidades de esta parte",
+          "model_output_cap_reached": "Supera el límite de tamaño del borrador",
+          "constraint_unattributed": "No se pudo vincular a un objetivo",
+          "objective_limit": "Supera el límite de objetivos por unidad",
+          "standards_limit": "Supera el límite de estándares",
+          "topics_limit": "Supera el límite de temas",
+          "vocabulary_limit": "Supera el límite de vocabulario",
+          "constraints_limit": "Supera el límite de notas de método y materiales",
+          "other": "Motivo no informado"
+        },
         "title": "De tu archivo",
         "noFile": "No se informó el nombre del archivo",
         "documentId": "ID del documento {id}",

@@ -9804,6 +9804,7 @@
         }
       },
       "review": {
+        "needsUnit": "저장하기 전에 단원을 하나 이상 추가하세요.",
         "saveAndCheck": "저장 후 확인",
         "unsavedBanner": "{count, plural, other {저장되지 않은 수정 #건}}. 저장된 사본은 리비전 {revision}입니다. 게시에는 저장된 사본이 사용되므로 먼저 저장하세요.",
         "unsavedBannerNoRevision": "{count, plural, other {저장되지 않은 수정 #건}}. 유지하려면 저장하세요.",
@@ -9924,6 +9925,30 @@
         "blocked": "선택할 때까지 편집, 저장, 게시를 사용할 수 없습니다."
       },
       "source": {
+        "textUnavailable": "파일의 이 위치에 있는 텍스트를 읽지 못했습니다.",
+        "reason": {
+          "no_text_found": "텍스트를 찾지 못함",
+          "ocr_failed": "이미지 읽기 실패",
+          "ocr_unavailable": "이미지 읽기를 사용할 수 없었음",
+          "images_not_read": "파일 안의 이미지는 읽지 않음",
+          "char_limit": "길이 제한 초과",
+          "page_limit": "페이지 제한 초과",
+          "time_limit": "허용 시간 안에 도달하지 못함",
+          "unsupported_format": "읽을 수 없는 파일 형식",
+          "unreadable_file": "파일을 열지 못함",
+          "omitted_list_truncated": "여기 표시된 것보다 더 많이 빠짐",
+          "term_without_units": "이 학기의 단원을 찾지 못함",
+          "source_unit_not_in_model_output": "초안에 반영되지 않음",
+          "model_returned_no_units": "이 부분에서 단원이 만들어지지 않음",
+          "model_output_cap_reached": "초안 크기 제한 초과",
+          "constraint_unattributed": "학습 목표에 연결하지 못함",
+          "objective_limit": "단원당 학습 목표 수 제한 초과",
+          "standards_limit": "성취기준 수 제한 초과",
+          "topics_limit": "주제 수 제한 초과",
+          "vocabulary_limit": "어휘 수 제한 초과",
+          "constraints_limit": "지도 방법·자료 메모 수 제한 초과",
+          "other": "사유 미보고"
+        },
         "title": "내 파일에서",
         "noFile": "파일 이름이 보고되지 않았습니다",
         "documentId": "문서 ID {id}",

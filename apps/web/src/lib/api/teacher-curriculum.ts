@@ -328,7 +328,7 @@ export interface RevisionConflict {
   currentRevision: DraftRevision;
   diff: FieldDiff[];
   /** The stored content, when the server included it. */
-  stored: { version: TeacherCurriculumVersion; units: TeacherCurriculumUnit[] } | null;
+  stored: { version: TeacherCurriculumVersion; units: TeacherCurriculumUnit[]; validatedRevision: number | null } | null;
 }
 
 /**
@@ -347,7 +347,10 @@ export function revisionConflictOf(result: Result<unknown>): RevisionConflict | 
     message: str(details.error) ?? result.error?.message ?? "",
     currentRevision,
     diff: parseFieldDiff(details.diff),
-    stored: version && Array.isArray(details.units) ? { version, units: parseUnits(details.units) } : null,
+    stored:
+      version && Array.isArray(details.units)
+        ? { version, units: parseUnits(details.units), validatedRevision: num(details.validatedRevision) }
+        : null,
   };
 }
 
@@ -499,6 +502,8 @@ export type ObjectiveSourceRead =
   | { kind: "found"; value: ObjectiveSource }
   /** 404 `no_source_anchor`: the server says this goal has no recorded place in the file. */
   | { kind: "no_anchor" }
+  /** 404 `source_text_unavailable`: there is an anchor, but the text there could not be read. */
+  | { kind: "text_unavailable" }
   | { kind: "error"; ref: string | null };
 
 /**
@@ -518,6 +523,7 @@ export async function getObjectiveSource(versionId: string, objectiveId: string)
   const body = (await res.json().catch(() => null)) as unknown;
   if (!res.ok) {
     if (res.status === 404 && isObj(body) && body.code === "no_source_anchor") return { kind: "no_anchor" };
+    if (res.status === 404 && isObj(body) && body.code === "source_text_unavailable") return { kind: "text_unavailable" };
     return { kind: "error", ref: `AIVO-SVC-${res.status}` };
   }
   const anchor = isObj(body) ? parseSourceAnchor(body.anchor) : null;

@@ -9804,6 +9804,7 @@
         }
       },
       "review": {
+        "needsUnit": "保存前请至少添加一个单元。",
         "saveAndCheck": "保存并检查",
         "unsavedBanner": "{count, plural, other {有 # 处未保存的修改}}。已保存的副本是修订版 {revision}。发布使用的是已保存的副本，请先保存。",
         "unsavedBannerNoRevision": "{count, plural, other {有 # 处未保存的修改}}。保存后才会保留。",
@@ -9924,6 +9925,30 @@
         "blocked": "在你做出选择之前，编辑、保存和发布均不可用。"
       },
       "source": {
+        "textUnavailable": "无法读取文件中该位置的文本。",
+        "reason": {
+          "no_text_found": "未找到文本",
+          "ocr_failed": "图片读取失败",
+          "ocr_unavailable": "图片读取功能不可用",
+          "images_not_read": "未读取文件中的图片",
+          "char_limit": "超出长度限制",
+          "page_limit": "超出页数限制",
+          "time_limit": "在允许的时间内未处理到",
+          "unsupported_format": "无法读取此文件类型",
+          "unreadable_file": "无法打开文件",
+          "omitted_list_truncated": "未纳入的内容比此处列出的更多",
+          "term_without_units": "未找到该学期的单元",
+          "source_unit_not_in_model_output": "未带入草稿",
+          "model_returned_no_units": "此部分未生成任何单元",
+          "model_output_cap_reached": "超出草稿大小限制",
+          "constraint_unattributed": "无法关联到学习目标",
+          "objective_limit": "超出每个单元的学习目标数量限制",
+          "standards_limit": "超出标准数量限制",
+          "topics_limit": "超出主题数量限制",
+          "vocabulary_limit": "超出词汇数量限制",
+          "constraints_limit": "超出教学方法和材料说明的数量限制",
+          "other": "未报告原因"
+        },
         "title": "来自你的文件",
         "noFile": "未报告文件名",
         "documentId": "文档 ID {id}",

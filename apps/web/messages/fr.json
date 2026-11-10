@@ -9804,6 +9804,7 @@
         }
       },
       "review": {
+        "needsUnit": "Ajoutez au moins une unité avant d’enregistrer.",
         "saveAndCheck": "Enregistrer et vérifier",
         "unsavedBanner": "{count, plural, one {# modification non enregistrée} other {# modifications non enregistrées}}. La copie enregistrée est la révision {revision}. La publication utilise la copie enregistrée : enregistrez d’abord.",
         "unsavedBannerNoRevision": "{count, plural, one {# modification non enregistrée} other {# modifications non enregistrées}}. Enregistrez pour les conserver.",
@@ -9924,6 +9925,30 @@
         "blocked": "La modification, l’enregistrement et la publication restent désactivés tant que vous n’avez pas choisi."
       },
       "source": {
+        "textUnavailable": "Le texte à cet endroit de votre fichier n’a pas pu être lu.",
+        "reason": {
+          "no_text_found": "Aucun texte trouvé",
+          "ocr_failed": "La lecture de l’image a échoué",
+          "ocr_unavailable": "La lecture d’images n’était pas disponible",
+          "images_not_read": "Les images du fichier n’ont pas été lues",
+          "char_limit": "Au-delà de la limite de longueur",
+          "page_limit": "Au-delà de la limite de pages",
+          "time_limit": "Non atteint dans le temps imparti",
+          "unsupported_format": "Ce type de fichier ne peut pas être lu",
+          "unreadable_file": "Impossible d’ouvrir le fichier",
+          "omitted_list_truncated": "Davantage a été omis que ce qui est listé ici",
+          "term_without_units": "Aucune unité trouvée pour cette période",
+          "source_unit_not_in_model_output": "Non repris dans le brouillon",
+          "model_returned_no_units": "Aucune unité n’a été produite à partir de cette partie",
+          "model_output_cap_reached": "Au-delà de la limite de taille du brouillon",
+          "constraint_unattributed": "N’a pas pu être rattaché à un objectif",
+          "objective_limit": "Au-delà de la limite d’objectifs par unité",
+          "standards_limit": "Au-delà de la limite de standards",
+          "topics_limit": "Au-delà de la limite de thèmes",
+          "vocabulary_limit": "Au-delà de la limite de vocabulaire",
+          "constraints_limit": "Au-delà de la limite de notes sur la méthode et le matériel",
+          "other": "Raison non communiquée"
+        },
         "title": "Depuis votre fichier",
         "noFile": "Aucun nom de fichier communiqué",
         "documentId": "Identifiant du document : {id}",

@@ -9804,6 +9804,7 @@
         }
       },
       "review": {
+        "needsUnit": "保存する前に単元を1つ以上追加してください。",
         "saveAndCheck": "保存して確認",
         "unsavedBanner": "{count, plural, other {未保存の変更が#件あります}}。保存済みのコピーはリビジョン{revision}です。公開されるのは保存済みのコピーなので、先に保存してください。",
         "unsavedBannerNoRevision": "{count, plural, other {未保存の変更が#件あります}}。残すには保存してください。",
@@ -9924,6 +9925,30 @@
         "blocked": "選択するまで、編集・保存・公開は使えません。"
       },
       "source": {
+        "textUnavailable": "ファイル内のこの位置のテキストは読み取れませんでした。",
+        "reason": {
+          "no_text_found": "テキストが見つかりませんでした",
+          "ocr_failed": "画像の読み取りに失敗しました",
+          "ocr_unavailable": "画像の読み取りを利用できませんでした",
+          "images_not_read": "ファイル内の画像は読み取られていません",
+          "char_limit": "文字数の上限を超えています",
+          "page_limit": "ページ数の上限を超えています",
+          "time_limit": "制限時間内に処理できませんでした",
+          "unsupported_format": "この形式のファイルは読み取れません",
+          "unreadable_file": "ファイルを開けませんでした",
+          "omitted_list_truncated": "ここに表示されている以外にも含まれていない部分があります",
+          "term_without_units": "この学期の単元が見つかりませんでした",
+          "source_unit_not_in_model_output": "下書きに取り込まれていません",
+          "model_returned_no_units": "この部分からは単元が作成されませんでした",
+          "model_output_cap_reached": "下書きのサイズ上限を超えています",
+          "constraint_unattributed": "学習目標に関連付けられませんでした",
+          "objective_limit": "単元あたりの学習目標数の上限を超えています",
+          "standards_limit": "基準数の上限を超えています",
+          "topics_limit": "トピック数の上限を超えています",
+          "vocabulary_limit": "語彙数の上限を超えています",
+          "constraints_limit": "指導方法・教材メモの上限を超えています",
+          "other": "理由は報告されていません"
+        },
         "title": "ファイルの内容",
         "noFile": "ファイル名は報告されていません",
         "documentId": "文書ID {id}",

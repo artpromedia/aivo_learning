@@ -9804,6 +9804,7 @@
         }
       },
       "review": {
+        "needsUnit": "أضف وحدة واحدة على الأقل قبل الحفظ.",
         "saveAndCheck": "حفظ وتحقّق",
         "unsavedBanner": "{count, plural, one {تعديل واحد غير محفوظ} two {تعديلان غير محفوظين} few {# تعديلات غير محفوظة} many {# تعديلًا غير محفوظ} other {# تعديل غير محفوظ}}. النسخة المحفوظة هي المراجعة {revision}. النشر يستخدم النسخة المحفوظة، لذا احفظ أولًا.",
         "unsavedBannerNoRevision": "{count, plural, one {تعديل واحد غير محفوظ} two {تعديلان غير محفوظين} few {# تعديلات غير محفوظة} many {# تعديلًا غير محفوظ} other {# تعديل غير محفوظ}}. احفظ للاحتفاظ بها.",
@@ -9924,6 +9925,30 @@
         "blocked": "يبقى التعديل والحفظ والنشر متوقفة إلى أن تختار."
       },
       "source": {
+        "textUnavailable": "تعذّرت قراءة النص في هذا الموضع من ملفك.",
+        "reason": {
+          "no_text_found": "لم يُعثر على نص",
+          "ocr_failed": "فشلت قراءة الصورة",
+          "ocr_unavailable": "قراءة الصور لم تكن متاحة",
+          "images_not_read": "لم تُقرأ الصور داخل الملف",
+          "char_limit": "تجاوز حدّ الطول",
+          "page_limit": "تجاوز حدّ الصفحات",
+          "time_limit": "لم يتم الوصول إليه في الوقت المتاح",
+          "unsupported_format": "نوع الملف غير قابل للقراءة",
+          "unreadable_file": "تعذّر فتح الملف",
+          "omitted_list_truncated": "لم يُدرج أكثر مما هو مذكور هنا",
+          "term_without_units": "لم يُعثر على وحدات لهذا الفصل الدراسي",
+          "source_unit_not_in_model_output": "لم يُنقل إلى المسودة",
+          "model_returned_no_units": "لم تُستخرج وحدات من هذا الجزء",
+          "model_output_cap_reached": "تجاوز حدّ حجم المسودة",
+          "constraint_unattributed": "تعذّر ربطه بهدف",
+          "objective_limit": "تجاوز حدّ الأهداف لكل وحدة",
+          "standards_limit": "تجاوز حدّ المعايير",
+          "topics_limit": "تجاوز حدّ الموضوعات",
+          "vocabulary_limit": "تجاوز حدّ المفردات",
+          "constraints_limit": "تجاوز حدّ ملاحظات الطريقة والمواد",
+          "other": "السبب غير مُبلَّغ عنه"
+        },
         "title": "من ملفك",
         "noFile": "لم يُبلَّغ عن اسم ملف",
         "documentId": "معرّف المستند {id}",

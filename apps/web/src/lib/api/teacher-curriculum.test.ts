@@ -103,6 +103,7 @@ describe("save content", () => {
       error: "This draft was changed on another device.", code: "revision_conflict",
       currentRevision: { ...REV, id: "rev-9", number: 9 },
       diff: [{ path: "title", label: "Title", mine: "Mine", theirs: "Theirs" }],
+      validatedRevision: 9,
       version: { ...VERSION, title: "Theirs" }, units: [UNIT],
     }));
     const r = await saveCurriculumContent("v1", { expectedRevision: 7, units: [] });
@@ -111,6 +112,7 @@ describe("save content", () => {
     expect(conflict?.message).toBe("This draft was changed on another device.");
     expect(conflict?.diff).toEqual([{ path: "title", label: "Title", mine: "Mine", theirs: "Theirs" }]);
     expect(conflict?.stored?.version.title).toBe("Theirs");
+    expect(conflict?.stored?.validatedRevision).toBe(9);
   });
 
   it("does not treat other 409s as a revision conflict", async () => {
@@ -155,6 +157,8 @@ describe("objective source", () => {
   it("tells a recorded 'no anchor' apart from any other 404", async () => {
     fetchMock.mockResolvedValue(respond(404, { code: "no_source_anchor" }));
     expect(await getObjectiveSource("v1", "o1")).toEqual({ kind: "no_anchor" });
+    fetchMock.mockResolvedValue(respond(404, { error: "unreadable", code: "source_text_unavailable", anchor: { label: "p.3" } }));
+    expect(await getObjectiveSource("v1", "o1")).toEqual({ kind: "text_unavailable" });
     fetchMock.mockResolvedValue(respond(404, { error: "Version not found" }));
     expect(await getObjectiveSource("v1", "o1")).toEqual({ kind: "error", ref: "AIVO-SVC-404" });
   });

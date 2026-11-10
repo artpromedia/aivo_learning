@@ -10330,6 +10330,7 @@
         }
       },
       "review": {
+        "needsUnit": "Add at least one unit before saving.",
         "saveAndCheck": "Save & check",
         "unsavedBanner": "{count, plural, one {# unsaved edit} other {# unsaved edits}}. The saved copy is rev {revision}. Publish uses the saved copy, so save first.",
         "unsavedBannerNoRevision": "{count, plural, one {# unsaved edit} other {# unsaved edits}}. Save to keep them.",
@@ -10450,6 +10451,30 @@
         "blocked": "Editing, saving and publishing stay off until you choose."
       },
       "source": {
+        "textUnavailable": "The text at this place in your file couldn't be read.",
+        "reason": {
+          "no_text_found": "No text was found",
+          "ocr_failed": "Reading the image failed",
+          "ocr_unavailable": "Image reading wasn't available",
+          "images_not_read": "Images inside the file were not read",
+          "char_limit": "Past the length limit",
+          "page_limit": "Past the page limit",
+          "time_limit": "Not reached in the time allowed",
+          "unsupported_format": "File type can't be read",
+          "unreadable_file": "The file couldn't be opened",
+          "omitted_list_truncated": "More were left out than are listed here",
+          "term_without_units": "No units were found for this term",
+          "source_unit_not_in_model_output": "Not carried into the draft",
+          "model_returned_no_units": "No units were produced from this part",
+          "model_output_cap_reached": "Past the draft size limit",
+          "constraint_unattributed": "Couldn't be tied to an objective",
+          "objective_limit": "Past the limit of objectives per unit",
+          "standards_limit": "Past the standards limit",
+          "topics_limit": "Past the topics limit",
+          "vocabulary_limit": "Past the vocabulary limit",
+          "constraints_limit": "Past the limit for method and material notes",
+          "other": "Reason not reported"
+        },
         "title": "From your file",
         "noFile": "No file name was reported",
         "documentId": "Document ID {id}",

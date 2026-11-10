@@ -9804,6 +9804,7 @@
         }
       },
       "review": {
+        "needsUnit": "Fügen Sie vor dem Speichern mindestens eine Einheit hinzu.",
         "saveAndCheck": "Speichern & prüfen",
         "unsavedBanner": "{count, plural, one {# ungespeicherte Änderung} other {# ungespeicherte Änderungen}}. Die gespeicherte Kopie ist Fassung {revision}. Veröffentlicht wird die gespeicherte Kopie – speichern Sie also zuerst.",
         "unsavedBannerNoRevision": "{count, plural, one {# ungespeicherte Änderung} other {# ungespeicherte Änderungen}}. Speichern Sie, um sie zu behalten.",
@@ -9924,6 +9925,30 @@
         "blocked": "Bearbeiten, Speichern und Veröffentlichen bleiben deaktiviert, bis Sie sich entschieden haben."
       },
       "source": {
+        "textUnavailable": "Der Text an dieser Stelle Ihrer Datei konnte nicht gelesen werden.",
+        "reason": {
+          "no_text_found": "Kein Text gefunden",
+          "ocr_failed": "Bild konnte nicht gelesen werden",
+          "ocr_unavailable": "Bilderkennung war nicht verfügbar",
+          "images_not_read": "Bilder in der Datei wurden nicht gelesen",
+          "char_limit": "Über der Längengrenze",
+          "page_limit": "Über der Seitengrenze",
+          "time_limit": "In der verfügbaren Zeit nicht erreicht",
+          "unsupported_format": "Dateityp kann nicht gelesen werden",
+          "unreadable_file": "Die Datei konnte nicht geöffnet werden",
+          "omitted_list_truncated": "Es wurde mehr ausgelassen, als hier aufgeführt ist",
+          "term_without_units": "Für diesen Abschnitt wurden keine Einheiten gefunden",
+          "source_unit_not_in_model_output": "Nicht in den Entwurf übernommen",
+          "model_returned_no_units": "Aus diesem Teil wurden keine Einheiten erstellt",
+          "model_output_cap_reached": "Über der Größengrenze des Entwurfs",
+          "constraint_unattributed": "Konnte keinem Lernziel zugeordnet werden",
+          "objective_limit": "Über der Grenze für Lernziele pro Einheit",
+          "standards_limit": "Über der Grenze für Standards",
+          "topics_limit": "Über der Grenze für Themen",
+          "vocabulary_limit": "Über der Grenze für Wortschatz",
+          "constraints_limit": "Über der Grenze für Hinweise zu Methode und Material",
+          "other": "Grund nicht gemeldet"
+        },
         "title": "Aus Ihrer Datei",
         "noFile": "Kein Dateiname gemeldet",
         "documentId": "Dokument-ID {id}",

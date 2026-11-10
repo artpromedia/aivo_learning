@@ -26,6 +26,7 @@ import {
   catalogueStatusChip,
   extractionOriginLabel,
   extractionStatusChip,
+  omittedReasonLabel,
   skillMatchStatusChip,
 } from "./shared";
 
@@ -67,7 +68,7 @@ export function ExtractionFacts({ extraction, compact = false }: { extraction: E
               {extraction.omitted.map((section, i) => (
                 <li key={`${section.label}-${i}`}>
                   <span className="font-bold">{section.label}</span>
-                  {section.reason ? <span> — {section.reason}</span> : null}
+                  <span> — {omittedReasonLabel(section.reason, t)}</span>
                 </li>
               ))}
             </ul>
@@ -238,6 +239,9 @@ export function ObjectiveSource({
           )}
           {read !== null && read !== "loading" && read.kind === "no_anchor" && (
             <p className="text-sm font-bold text-muted-strong">{t("source.noAnchor")}</p>
+          )}
+          {read !== null && read !== "loading" && read.kind === "text_unavailable" && (
+            <p className="text-sm font-bold text-muted-strong">{t("source.textUnavailable")}</p>
           )}
           {read !== null && read !== "loading" && read.kind === "error" && (
             <div role="alert" className="flex flex-wrap items-center gap-2.5 text-sm text-muted-strong">
