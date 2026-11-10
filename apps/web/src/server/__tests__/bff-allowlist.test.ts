@@ -92,6 +92,14 @@ describe("BFF allowlist covers every real frontend call site", () => {
     }
     expect(allowlist.BFF_ALLOWLIST.iepCanonical).toBeUndefined();
   });
+
+  it("allows the teacher objective source excerpt read", () => {
+    expect(
+      allowlist.isAllowed("family", "GET", [
+        "api", "teacher", "curriculum", "versions", "version-id", "objectives", "objective-id", "source",
+      ]),
+    ).toBe(true);
+  });
 });
 
 describe("BFF proxy — hard denials 404 without an upstream request", () => {

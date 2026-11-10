@@ -386,6 +386,7 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "POST", pattern: "/api/teacher/curriculum/documents/:param/parse" },
     { method: "GET", pattern: "/api/teacher/curriculum/versions" },
     { method: "GET", pattern: "/api/teacher/curriculum/versions/:param" },
+    { method: "GET", pattern: "/api/teacher/curriculum/versions/:param/objectives/:param/source" },
     { method: "PATCH", pattern: "/api/teacher/curriculum/versions/:param" },
     // Syllabus→classroom alignment §6: pacing application receipts for a published version.
     { method: "GET", pattern: "/api/teacher/curriculum/versions/:param/application-status" },

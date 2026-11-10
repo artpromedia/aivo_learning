@@ -1,0 +1,118 @@
+appId: com.aivo.mobile
+name: teacher-curriculum-dirty-publish-blocked
+tags:
+  - teacher
+  - curriculum
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Teacher"
+      ROLE_ID: "auth-role-teacher"
+      EMAIL: ${MAESTRO_TEACHER_EMAIL}
+      PASSWORD: ${MAESTRO_TEACHER_PASSWORD}
+- extendedWaitUntil:
+    visible:
+      id: "shell-body-teacher"
+    timeout: 20000
+- tapOn:
+    id: "nav-tab-more"
+- tapOn:
+    id: "more-item-syllabus"
+- tapOn:
+    id: "syllabus-section-mine"
+- scrollUntilVisible:
+    element:
+      id: "curriculum-version-${MAESTRO_CURRICULUM_VERSION_ID}"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- tapOn:
+    id: "curriculum-version-${MAESTRO_CURRICULUM_VERSION_ID}"
+- scrollUntilVisible:
+    element:
+      id: "objective-text-1-1"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- extendedWaitUntil:
+    visible:
+      id: "objective-text-1-1"
+    timeout: 20000
+- tapOn:
+    id: "objective-text-1-1"
+- eraseText: 128
+# typing-guard-exempt: authored fixture text changes the seeded objective.
+- inputText: Compare fractions using fraction strips.
+- pressKey: Back
+- repeat:
+    times: 5
+    commands:
+      - swipe:
+          start: "50%, 88%"
+          end: "50%, 29%"
+          duration: 500
+- tapOn:
+    id: "review-publish"
+- assertVisible:
+    id: "review-publish-hint"
+- assertNotVisible:
+    id: "publish-confirm"
+- takeScreenshot: teacher-curriculum-dirty-publish-blocked-hint
+- repeat:
+    times: 5
+    commands:
+      - swipe:
+          start: "50%, 29%"
+          end: "50%, 88%"
+          duration: 500
+- assertVisible:
+    id: "review-back"
+- tapOn:
+    id: "review-back"
+- assertVisible:
+    id: "review-leave-card"
+- tapOn:
+    id: "review-leave-stay"
+- assertVisible:
+    id: "review-unsaved-banner"
+- scrollUntilVisible:
+    element:
+      id: "objective-text-1-1"
+    direction: DOWN
+    timeout: 10000
+    centerElement: true
+- assertVisible:
+    id: "objective-text-1-1"
+    text: ".*fraction strips.*"
+- takeScreenshot: teacher-curriculum-dirty-publish-blocked-stay
+- repeat:
+    times: 5
+    commands:
+      - swipe:
+          start: "50%, 29%"
+          end: "50%, 88%"
+          duration: 500
+- assertVisible:
+    id: "review-back"
+- tapOn:
+    id: "review-back"
+- assertVisible:
+    id: "review-leave-card"
+- tapOn:
+    id: "review-leave-discard"
+- extendedWaitUntil:
+    visible:
+      id: "syllabus-section-mine"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "curriculum-version-${MAESTRO_CURRICULUM_VERSION_ID}"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- assertVisible:
+    id: "curriculum-version-${MAESTRO_CURRICULUM_VERSION_ID}"
+- assertNotVisible:
+    id: "review-unsaved-banner"
+- takeScreenshot: teacher-curriculum-dirty-publish-blocked-discard
