@@ -1,7 +1,7 @@
 # PIXEL coding teaching — implemented studios and open scope
 
-**C01–C09 implemented; five kinds remain pending.** All 66 rows in these families
-generate schema-checked teaching on both clients: **66 / 124 mapped rows
+**C01–C10 implemented; four kinds remain pending.** All 76 rows in these families
+generate schema-checked teaching on both clients: **76 / 124 mapped rows
 implemented**. Pending topics do not receive a generic demo, and existing
 authored teaching segments are retained.
 
@@ -22,9 +22,9 @@ need additional models beyond these teaching engines.
 
 Each implemented row identifies a real focus and scenario in `pixel-grid-scenarios.ts`,
 `pixel-event-scenarios.ts`, `pixel-trace-scenarios.ts`, `pixel-debug-scenarios.ts`,
-`pixel-structure-scenarios.ts`, `pixel-algorithm-scenarios.ts`, `pixel-module-scenarios.ts`, `pixel-ui-scenarios.ts` or `pixel-query-scenarios.ts`.
+`pixel-structure-scenarios.ts`, `pixel-algorithm-scenarios.ts`, `pixel-module-scenarios.ts`, `pixel-ui-scenarios.ts`, `pixel-query-scenarios.ts` or `pixel-network-scenarios.ts`.
 The other families still use prospective planning specs: their `worked-example`
-scenario does not identify implemented scenario data. The nine implemented kinds are
+scenario does not identify implemented scenario data. The ten implemented kinds are
 removed from `PENDING_KINDS`; other kinds generate `null`.
 
 | Family | Kind | Mapped rows | Studio implemented (web/native) | Tested teaching cycle |
@@ -38,7 +38,7 @@ removed from `PENDING_KINDS`; other kinds generate `null`.
 | C07 | module_contract | 10 | yes / yes | package invariants and web/native guided-flow tests |
 | C08 | ui_event_flow | 9 | yes / yes | package invariants and web/native guided-flow tests |
 | C09 | data_query | 7 | yes / yes | package invariants and web/native guided-flow telemetry tests |
-| C10 | network_path | 10 | no / no | no |
+| C10 | network_path | 10 | yes / yes | bounded package invariants and web/native guided-flow telemetry tests |
 | C11 | access_control | 21 | no / no | no |
 | C12 | model_eval | 6 | no / no | no |
 | C13 | change_review | 18 | no / no | no |
@@ -359,12 +359,58 @@ cycle and telemetry. Chrome is translated in all 20 catalogs; the script dump
 now covers 66 topics. General databases, transactions, schema migrations,
 learner-authored queries and real-world sampling validity remain open.
 
+## C10 simulated systems and network paths
+
+All ten mapped rows have concrete focuses in `pixel-network-scenarios.ts`:
+part jobs, computing devices, device flow, app/hardware, packet messages,
+protocol rules, software layers, recovering routes, OS jobs, and capacity/delay.
+Four labelled simulation datasets change the data and answers for fresh tasks.
+These are bounded teaching projections, not closure of the packet's wider
+systems scope or guarantees about real systems.
+
+`pixel-network-path.ts` interprets typed component roles and directed live/broken
+links. Breadth-first search computes shortest live paths with lexical tie-breaking;
+cycles terminate. Examples connect input, processing, saved storage and output,
+or an app, kernel, driver and screen. RAM and saved disk have separate roles.
+OS-job classification covers scheduling, file management and permission checks;
+it does not execute host processes or change permissions.
+
+The packet simulator splits character tokens into bounded pieces, processes
+explicit arrivals/losses, deduplicates indices, and reconstructs by index.
+Incomplete messages report missing indices instead of inventing content.
+A bounded protocol requires matching formats and an optional required hello.
+The timing model uses ceiling(traffic/capacity) transmission ticks plus fixed
+propagation, with zero elapsed time for no traffic. It assumes a single transfer,
+no competing traffic and fixed packet service; it is not an Internet latency model.
+
+Limits: 16 nodes, 24 directed links, 12 message characters, piece sizes 1–4,
+24 arrivals, 12 loss indices, capacity 1–12 packets/tick, traffic 0–24 packets,
+and propagation 0–12 ticks. Work is bounded by a default 512-unit budget.
+There are no real device/network calls, dynamic programs or host configuration.
+Task snapshots contain no future path, message, missing-index findings or timing
+result. Schema refinement recomputes snapshots/traces; named counterfactual
+executions supply distractors. Scored-answer avoidance fails closed on exhaustion.
+
+Both clients render the labelled simulation, component/link graph as an accessible
+adjacency list, computed path, indexed packet pieces, missing pieces, elapsed ticks
+and trace. All ten focuses have complete unscored-cycle and telemetry tests.
+All 20 catalogs translate the simulation chrome. The script dump covers 76 topics.
+
+No mapped row is left without a bounded teaching task. Important qualifications:
+the network-design row evaluates a proposed added endpoint and alternate
+routing after marked failures, **not** general scalable-network design; OS jobs
+teaches responsibilities, **not** full scheduling or access-control behavior.
+Deadlock, races, synchronization, competing-flow queues, routing convergence,
+real transport protocols, physical-device behavior and integrated assessment
+evidence remain explicitly open. A representative simulation does not close
+those broader packet requirements.
+
 ## Open frontend work outside the implemented kinds
 
 Owner: **PIXEL frontend implementation**; these are unfinished work, not external
 blockers.
 
-1. Author concrete schemas and row-specific generators for C10–C14.
+1. Author concrete schemas and row-specific generators for C11–C14.
 2. Prefer real structured lesson content when an explicit supported contract exists;
    `structuredPixelSpec` currently returns `null`.
 3. Register remaining schemas and remove a pending kind only when both clients
