@@ -1,16 +1,17 @@
 # PIXEL coding teaching — implemented studios and open scope
 
 **C01–C10 implemented; C11 has sixteen implemented and five unresolved rows.**
-C12 adds all six bounded model experiments; two kinds remain pending. The 98 implemented rows
-generate schema-checked teaching on both clients: **98 / 119 mapped rows
+C12 is implemented; C13 adds fifteen rows and defers three human-judged rows.
+Only C14 remains pending. The 113 implemented rows
+generate schema-checked teaching on both clients: **113 / 116 mapped rows
 implemented**. Pending topics do not receive a generic demo, and existing
 authored teaching segments are retained.
 
 ## Source and mapping
 
 The crosswalk in `pixel-topic-map.ts` contains every coding skill in
-`packages/skill-graphs/data/catalogue.generated.json`: **133 total, 119 mapped,
-14 unresolved**. Canonical ids, labels, grade bands, subdomains and universe refs
+`packages/skill-graphs/data/catalogue.generated.json`: **133 total, 116 mapped,
+17 unresolved**. Canonical ids, labels, grade bands, subdomains and universe refs
 are retained. Tests compare every row with the catalogue and check each ref
 against `packages/skill-graphs/data/k12-universe/coding.json`.
 
@@ -23,9 +24,9 @@ need additional models beyond these teaching engines.
 
 Each implemented row identifies a real focus and scenario in `pixel-grid-scenarios.ts`,
 `pixel-event-scenarios.ts`, `pixel-trace-scenarios.ts`, `pixel-debug-scenarios.ts`,
-`pixel-structure-scenarios.ts`, `pixel-algorithm-scenarios.ts`, `pixel-module-scenarios.ts`, `pixel-ui-scenarios.ts`, `pixel-query-scenarios.ts`, `pixel-network-scenarios.ts`, `pixel-access-scenarios.ts` or `pixel-eval-scenarios.ts`.
+`pixel-structure-scenarios.ts`, `pixel-algorithm-scenarios.ts`, `pixel-module-scenarios.ts`, `pixel-ui-scenarios.ts`, `pixel-query-scenarios.ts`, `pixel-network-scenarios.ts`, `pixel-access-scenarios.ts`, `pixel-eval-scenarios.ts` or `pixel-change-scenarios.ts`.
 The other families still use prospective planning specs: their `worked-example`
-scenario does not identify implemented scenario data. The twelve implemented kinds are
+scenario does not identify implemented scenario data. The thirteen implemented kinds are
 removed from `PENDING_KINDS`; other kinds generate `null`.
 
 | Family | Kind | Mapped rows | Studio implemented (web/native) | Tested teaching cycle |
@@ -42,7 +43,7 @@ removed from `PENDING_KINDS`; other kinds generate `null`.
 | C10 | network_path | 10 | yes / yes | bounded package invariants and web/native guided-flow telemetry tests |
 | C11 | access_control | 16 (5 unresolved) | yes / yes for mapped rows | package invariants and every-focus web/native telemetry cycles |
 | C12 | model_eval | 6 | yes / yes | split/version/metric invariants and every-focus web/native telemetry cycles |
-| C13 | change_review | 18 | no / no | no |
+| C13 | change_review | 15 (3 unresolved) | yes / yes for mapped rows | artifact/diff/review invariants and every-focus web/native telemetry cycles |
 | C14 | device_bench | 3 | no / no | no |
 
 ### Unresolved rows
@@ -411,8 +412,8 @@ those broader packet requirements.
 Sixteen of the twenty-one original C11 rows now have concrete focus/scenario
 pairs in `pixel-access-scenarios.ts`. Four synthetic sandbox cases provide
 different demonstration, guided and fresh fixtures and answers. This increases
-the implemented dump to 92 topics. Five former prospective mappings are now
-explicitly unresolved, bringing the full catalogue to 119 mapped and 14
+the implemented dump to 92 topics at the C11 milestone. Five former prospective
+mappings became explicitly unresolved, bringing that milestone to 119 mapped and 14
 unresolved rows out of 133; canonical metadata and universe references remain
 unchanged.
 
@@ -482,10 +483,10 @@ fixture datasets available for demonstration, guided and fresh tasks.
 | `csta.3b-ap-08` | `learned-decision` — declared learned stage versus sensor and fixed action |
 | `csta.3b-da-07` | `heldout-evidence` — challenge a model using complete class counts |
 
-No additional rows are marked unresolved: each has a computable bounded scope,
-not a verdict about real AI reliability or human intentions. Existing fourteen
-human-judged rows remain unresolved. There are now **98 / 119** implemented
-mapped topics; the catalogue still contains 133 total rows.
+No additional rows were marked unresolved at the C12 milestone: each has a
+computable bounded scope, not a verdict about real AI reliability or human
+intentions. That milestone retained fourteen human-judged unresolved rows and
+**98 / 119** implemented mapped topics, out of 133 total rows.
 
 `pixel-model-eval.ts` fits observed means, ordinary least-squares lines,
 error-minimizing binary thresholds, one-nearest-neighbour and majority-class
@@ -536,12 +537,102 @@ cover all six complete unscored telemetry cycles, empty states and missing
 providers. Eleven chrome keys have real translations in all 20 catalogs.
 Manual browser/device and assistive-technology checks remain open.
 
+## C13 isolated change, review and delivery
+
+Fifteen rows use concrete `lab-project` scenarios in
+`pixel-change-scenarios.ts`. Four synthetic projects change the numerical
+artifact, acceptance criteria, identifiers and fresh answers. The current dump
+contains 113 implemented topics out of 116 mapped rows; the full catalogue is
+133 rows, with 17 explicit unresolved entries.
+
+| Implemented row | Focus |
+| --- | --- |
+| `csta.1b-ap-13` | `user-plan` |
+| `csta.1b-ap-17` | `linked-history` |
+| `csta.2-ap-15` | `checked-feedback` |
+| `csta.2-ap-18` | `task-board` |
+| `csta.2-ap-19` | `change-trail` |
+| `csta.2-ic-22` | `merge-contributions` |
+| `csta.3a-ap-13` | `prototype-check` |
+| `csta.3a-ap-22` | `dependency-build` |
+| `csta.3a-ap-23` | `decision-record` |
+| `csta.3b-ap-17` | `release-recovery` |
+| `csta.3b-ap-20` | `meaningful-history` |
+| `csta.3b-ap-21` | `criteria-coverage` |
+| `csta.3b-ap-22` | `regression-review` |
+| `csta.3b-ap-23` | `review-evidence` |
+| `csta.depth.2.ap.15` | `build-story` |
+
+Three collaboration rows remain unresolved, owned by **coding curriculum and
+assessment owners**:
+
+| Row | Why no computed verdict |
+| --- | --- |
+| `csta.1b-ap-16` — try a different team job | Actual role participation and reflection require human review; assigning a task is insufficient. |
+| `csta.1b-ic-20` — invite an unheard view | Authentic inclusion and missing perspectives require contextual human interpretation. |
+| `csta.3a-ic-27` — collaboration across contexts | Accessibility, culture and stakeholder perspectives cannot be judged from task transitions. |
+
+The implemented collaboration-adjacent rows are narrower: merging checks
+synthetic contributions, ownership records show task state, and history links
+typed reasons to requirements. They do not certify inclusive collaboration,
+quality of rationale, communication skill or individual learning from team
+activity. Explaining a build is supported by a computed visible trail, not a
+machine judgment of a child's prose.
+
+`pixel-change-review.ts` interprets a bounded numerical artifact, typed field
+patches and linear commit ancestry. Actual before/after differences determine
+substantive edits and last-change provenance. Empty commits do not move blame.
+Typed reason/requirement links explain recorded intent without judging whether
+a design argument is good. Three-way merging preserves independent changes,
+reports divergent same-field edits, and accepts explicit side resolutions.
+Unresolved fields retain their base values; merged field origins are recorded.
+
+Requirements carry independent input/expected-output criteria. The engine
+compiles the artifact's behavior to typed C06 instructions and reuses
+`runDebugTests`; it does not compare prewritten artifact answers. Strict review
+requires all criteria to match, complete declared criterion/test links, valid
+dependency versions, no conflict and no synthetic secret findings. The
+regression fixture adds a feature while breaking an old, previously satisfied
+criterion. A prototype's acceptance covers only its advertised toy contract,
+not product completion or certification.
+
+A deliberately unsafe selected-tests-only counterfactual illustrates superficial
+review; missing tests remain visible, and accepting that preview is not an
+authorized release path. Dependency mismatches are computed without installing
+anything. DEMO- tokens are the only permitted token inputs; scanning includes
+base/commit history and branch contributions. Removing a token in a later
+commit does not erase the finding. Derived diff records redact token values.
+
+Plan revision changes a criterion, reopens affected completed work and its
+completed dependants, records reassignment, and blocks premature completion.
+The release simulator uses the same strict gates. Rollback restores the exact
+previous version **and artifact**, not just a display label; candidate artifacts
+under review remain distinct from deployed simulation state.
+
+Bounds: 4 requirements with up to 2 criteria each, 4 commits with up to 3 typed
+patches each, 4 dependencies, 4 acyclic tasks, 6 plan changes, 4 fields per
+merge branch and 4 release/rollback operations. Default budget: 1024 work
+units, including a bounded reserve for C06 checks (40 interpreter steps per
+fixture maximum). No real repository, filesystem writes, package installs,
+external accounts, publishing, deployments, credentials or network calls occur.
+All code-like inputs are typed data, never dynamically executed.
+
+Schema refinement recomputes artifacts, history, origins, checks, findings,
+conflicts, task states, delivery and traces. Initial tasks expose no future
+derived results. Named typed counterfactuals produce choices, fresh tasks change
+project data/answers, and exclusions fail closed. Both clients render visible
+criteria, diffs and review evidence with full unscored telemetry cycles tested
+for every focus. Fourteen chrome keys are translated across all 20 catalogs.
+Manual device/browser and assistive-technology verification, authentic
+collaboration review, real version-control/build tools and operational
+monitoring remain open beyond these isolated representative simulations.
+
 ## Open frontend work outside the implemented kinds
 
 Owner: **PIXEL frontend implementation**; these are unfinished work, not external
 blockers.
 
-1. Author concrete schemas and row-specific generators for C13–C14.
+1. Author concrete schemas and row-specific generators for C14.
 2. Prefer real structured lesson content when an explicit supported contract exists;
    `structuredPixelSpec` currently returns `null`.
 3. Register remaining schemas and remove a pending kind only when both clients

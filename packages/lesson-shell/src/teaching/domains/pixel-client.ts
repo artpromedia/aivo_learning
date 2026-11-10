@@ -1,3 +1,6 @@
+export { generateChangeReviewModel } from "./pixel-change-generator.js";
+export { changeReviewModelSchema } from "./pixel-change-model.js";
+export { CHANGE_FOCUSES, CHANGE_SCENARIOS } from "./pixel-change-scenarios.js";
 export { generateModelEvalModel } from "./pixel-eval-generator.js";
 export { evalModelSchema } from "./pixel-eval-model.js";
 export { EVAL_FOCUSES, EVAL_SCENARIOS } from "./pixel-eval-scenarios.js";
