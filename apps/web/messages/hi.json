@@ -2686,6 +2686,13 @@
       "gotItNext": "समझ गया — आगे ▸",
       "letsTryIt": "चलो करके देखें ▶",
       "smallStep": "छोटा कदम {current}, कुल {total} में से",
+      "modelStep": "चरण {current}, कुल {total} में से",
+      "modelBack": "पीछे",
+      "modelNext": "अगला चरण",
+      "modelReplay": "फिर से देखें",
+      "modelHear": "यह चरण सुनें",
+      "modelWhy": "क्यों:",
+      "modelPicture": "चित्र {tag}",
       "next": "आगे ▸",
       "tapToPlace": "ब्लॉक को सही क्रम में छुओ",
       "resetOrder": "क्रम फिर से शुरू करो",
@@ -3652,6 +3659,15 @@
         "note": "चलो यहीं से शुरू करें। तुम्हारा सही स्तर हम थोड़ी देर बाद ढूँढ लेंगे।"
       },
       "voiceUnavailable": "इस डिवाइस पर {language} में पढ़कर सुनाना उपलब्ध नहीं है। शब्द स्क्रीन पर बने रहेंगे।",
+      "bridgeTryIt": "करके देखें",
+      "bridgeCheck": "मेरी सोच जाँचें",
+      "bridgeAgain": "फिर से कोशिश करें",
+      "bridgeGiven": "हम क्या जानते हैं",
+      "bridgeAsked": "क्या पूछा गया है",
+      "bridgeExtra": "ज़रूरी नहीं",
+      "bridgeClaim": "दावा",
+      "bridgeChoose": "चुनें",
+      "bridgePicked": "चुना गया",
       "askAboutStep": "इस चरण के बारे में {tutor} से पूछो",
       "askPlaceholder": "{tutor} से एक सवाल पूछो…",
       "askLooksLikeAnswer": "यह एक उत्तर जैसा लगता है। चरण में ही उत्तर दो ताकि {tutor} उसे जाँच सके।",
@@ -4065,10 +4081,21 @@
           "themedVersion": "थीम वाला संस्करण"
         },
         "muse": {
+              "sculptureStudio": "मूर्तिकला स्टूडियो",
+              "craftStudio": "मिट्टी और बुनाई स्टूडियो",
+              "photoStudio": "दृश्य चयन स्टूडियो",
+              "layoutStudio": "डिज़ाइन स्टूडियो",
+              "planningStudio": "स्थान योजना स्टूडियो",
+              "drawingStudio": "चित्रांकन के चरण",
+              "paintingStudio": "रंग लगाने के प्रयोग",
+              "collageStudio": "कोलाज पटल",
+              "printingStudio": "छपाई की मेज़",
+              "screenPlan": "यह स्क्रीन पर बिना अंक वाली योजना है, औज़ारों पर वास्तविक नियंत्रण का प्रमाण नहीं।",
           "plainVersion": "सादे आकार इस्तेमाल करें",
           "themedVersion": "मेरी थीम इस्तेमाल करें",
           "canvasLabel": "दस गुणा दस की रचना ग्रिड",
           "piece": "{label}: स्थान {x}, {y}; आकार {w} गुणा {h}; मान {value}; परत {layer}।",
+          "pieceMeasured": "{label}: {w} खाने चौड़ा, {h} खाने ऊँचा। धूसर मान {value} (0 गहरा, 9 हल्का)।",
           "compositionFacts": "दृश्य भार: {balance}। सबसे तेज़ विरोध: {focal}। भरा: {positive}%; खाली: {negative}%।",
           "colorInputs": "शुरुआती मान: {value}। मिलावट: {addition}। प्रकाश की दिशा: {light}।",
           "colorFacts": "मिश्रण: {mixture}। विपरीत रंग: {complement}। छाया: {shadow}।",
@@ -8699,6 +8726,35 @@
       "setupTitle": "{name} का सेटअप",
       "genericLearner": "आपका बच्चा",
       "openFullList": "पूरी सूची खोलें"
+    },
+    "crossDomain": {
+      "title": "दूसरे विषयों से मदद",
+      "intro": "दूसरे विषय की मदद सिर्फ़ यह बदलती है कि पाठ कैसे दिखाया जाए, या एक छोटा पुल जोड़ती है। यह कभी अंक नहीं देती, कभी पाठ नहीं रोकती और कभी स्तर नहीं बदलती।",
+      "stateOn": "{learner} के लिए चालू",
+      "stateOff": "{learner} के लिए बंद",
+      "reasons": {
+        "granted": "आपकी मौजूदा सहमति सेटिंग से अनुमति है।",
+        "no_consent_record": "उपयोग नहीं: व्यक्तिगत सीखने के लिए कोई सहमति दर्ज नहीं है।",
+        "consent_declined_or_revoked": "उपयोग नहीं: व्यक्तिगत सीखने की सहमति अस्वीकार या वापस ली गई।",
+        "consent_expired": "उपयोग नहीं: व्यक्तिगत सीखने की सहमति समाप्त हो गई।",
+        "declined_by_learner_or_adult": "नीचे दिए गए फ़ैसले से बंद किया गया।",
+        "error": "सेटिंग जाँची नहीं जा सकी, इसलिए दूसरे विषयों से कुछ भी उपयोग नहीं होता।"
+      },
+      "turnOff": "दूसरे विषयों की मदद बंद करें",
+      "declineSupport": "उपयोग न करें: {support}",
+      "supports": {
+        "read_aloud": "शब्द ज़ोर से पढ़ना",
+        "chunking": "छोटे कदम"
+      },
+      "declineBridge": "यह पुल उपयोग न करें",
+      "withdraw": "पूर्ववत करें",
+      "decisions": "फ़ैसले",
+      "none": "अभी कोई फ़ैसला नहीं।",
+      "decidedBy": "फ़ैसला किया: {who}",
+      "allScope": "दूसरे विषयों की सारी मदद",
+      "saved": "सहेजा गया।",
+      "failed": "सहेजा नहीं जा सका। फिर कोशिश करें।",
+      "unavailable": "यह अभी उपलब्ध नहीं है।"
     }
   },
   "teacher": {
@@ -23754,7 +23810,8 @@
         "stale_evidence": "साक्ष्य पुराना पड़ चुका है",
         "rebaseline_due": "जाँच का समय आ गया है",
         "insufficient_evidence": "साक्ष्य अभी जुटाए जा रहे हैं",
-        "not_assessed": "अभी तक आकलन नहीं हुआ"
+        "not_assessed": "अभी तक आकलन नहीं हुआ",
+        "transfer_hypothesis": "दूसरे विषय की रणनीति (आज़माइश)"
       }
     },
     "freshness": {
@@ -23820,6 +23877,7 @@
         "diagnosisConceptGap": "अवधारणा में अंतर — जाँच से पहले विचार बैठा ही नहीं था",
         "diagnosisHintDependent": "संकेत पर निर्भर — जाँच को संकेत-सीढ़ी ने सँभाला",
         "diagnosisModalityMismatch": "प्रस्तुति में मेल नहीं — पहले के चरण अपने दम पर हुए, फिर जाँच की प्रस्तुति समझ में नहीं आई",
+        "diagnosisMisconception": "गलत धारणा — चुने गए उत्तर से एक खास गलतफहमी दिखी, इसलिए दूसरे मॉडल और नए प्रश्न के साथ फिर से सिखाया गया",
         "plan": "{tutor} ने “{lesson}” के भीतर {skill} को दूसरे तरीक़े से फिर पढ़ाया, फिर उसी कौशल की दोबारा जाँच की।",
         "recheckPassed": "दोबारा जाँच अपने दम पर पास हुई।",
         "recheckSupported": "दोबारा जाँच में भी मिलकर-हल करने की सहायता चाहिए थी।",
@@ -31216,6 +31274,20 @@
         "processing": "फ़ोटो जाँची जा रही है",
         "ready": "तैयार",
         "rejected": "इस फ़ोटो का अभी उपयोग नहीं किया जा सकता"
+      },
+      "goalReport": {
+        "title": "इस प्रोजेक्ट के लक्ष्य",
+        "assigned": "दिया गया लक्ष्य",
+        "project": "प्रोजेक्ट लक्ष्य",
+        "statuses": {
+          "met_independently": "खुद से पूरा",
+          "met_with_support": "मदद से पूरा",
+          "partially_met": "कुछ हद तक",
+          "not_yet": "अभी नहीं",
+          "not_assessed": "अभी जाँचा नहीं गया"
+        },
+        "notCounted": "{count, plural, one {# समीक्षा अभी गिनी नहीं गई} other {# समीक्षाएँ अभी गिनी नहीं गईं}}",
+        "note": "हर लक्ष्य सिर्फ़ अपना जाँचा गया काम दिखाता है। प्रोजेक्ट पूरा होने का मतलब यह नहीं कि सारे लक्ष्य पूरे हो गए।"
       }
     },
     "voice": {

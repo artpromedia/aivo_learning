@@ -1058,6 +1058,7 @@
   "learner": {
     "lesson": {
       "teaching": {
+        "sceneWorkspace": "Espacio de trabajo de {kind}: {focus}",
         "domains": {
         "sage": {
           "englishStudy": "Estudio de palabras y escritura en inglés",
@@ -1459,10 +1460,21 @@
           "themedVersion": "Versión temática"
         },
         "muse": {
+              "sculptureStudio": "Taller de escultura",
+              "craftStudio": "Taller de arcilla y tejido",
+              "photoStudio": "Taller de encuadre",
+              "layoutStudio": "Taller de diseño",
+              "planningStudio": "Taller de planificación de espacios",
+              "drawingStudio": "Etapas del dibujo",
+              "paintingStudio": "Pruebas de pintura",
+              "collageStudio": "Tablero de collage",
+              "printingStudio": "Mesa de estampación",
+              "screenPlan": "Este plan en pantalla no se califica ni demuestra el manejo físico de herramientas.",
           "plainVersion": "Usar formas neutras",
           "themedVersion": "Usar mi tema",
           "canvasLabel": "Cuadrícula de composición de diez por diez",
           "piece": "{label}: posición {x}, {y}; tamaño {w} por {h}; valor {value}; capa {layer}.",
+          "pieceMeasured": "{label}: {w} cuadros de ancho y {h} de alto. Valor gris {value} (0 oscuro, 9 claro).",
           "compositionFacts": "Peso visual: {balance}. Mayor contraste: {focal}. Ocupado: {positive}%; vacío: {negative}%.",
           "colorInputs": "Valor inicial: {value}. Adición: {addition}. Luz desde: {light}.",
           "colorFacts": "Mezcla: {mixture}. Tono opuesto: {complement}. Sombra: {shadow}.",

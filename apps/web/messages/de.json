@@ -2686,6 +2686,13 @@
       "gotItNext": "Verstanden — weiter ▸",
       "letsTryIt": "Probieren wir es ▶",
       "smallStep": "Kleiner Schritt {current} von {total}",
+      "modelStep": "Schritt {current} von {total}",
+      "modelBack": "Zurück",
+      "modelNext": "Nächster Schritt",
+      "modelReplay": "Noch einmal",
+      "modelHear": "Diesen Schritt anhören",
+      "modelWhy": "Warum:",
+      "modelPicture": "Bild {tag}",
       "next": "Weiter ▸",
       "tapToPlace": "Tippe die Blöcke der Reihe nach an",
       "resetOrder": "Reihenfolge neu starten",
@@ -3652,6 +3659,15 @@
         "note": "Fangen wir hier an. Dein genau passendes Niveau finden wir etwas später."
       },
       "voiceUnavailable": "Vorlesen ist auf diesem Gerät auf {language} nicht verfügbar. Der Text bleibt auf dem Bildschirm.",
+      "bridgeTryIt": "Probier es",
+      "bridgeCheck": "Mein Denken prüfen",
+      "bridgeAgain": "Noch einmal",
+      "bridgeGiven": "Was wir wissen",
+      "bridgeAsked": "Was gefragt ist",
+      "bridgeExtra": "Nicht nötig",
+      "bridgeClaim": "Behauptung",
+      "bridgeChoose": "Wählen",
+      "bridgePicked": "Gewählt",
       "askAboutStep": "Frag {tutor} zu diesem Schritt",
       "askPlaceholder": "Stell {tutor} eine Frage …",
       "askLooksLikeAnswer": "Das sieht nach einer Antwort aus. Antworte direkt im Schritt, damit {tutor} sie prüfen kann.",
@@ -4065,10 +4081,21 @@
             "themedVersion": "Themenversion"
           },
           "muse": {
+              "sculptureStudio": "Skulpturenatelier",
+              "craftStudio": "Ton- und Textilatelier",
+              "photoStudio": "Bildausschnitt-Atelier",
+              "layoutStudio": "Gestaltungsatelier",
+              "planningStudio": "Raumplanungsatelier",
+              "drawingStudio": "Zeichenphasen",
+              "paintingStudio": "Malversuche",
+              "collageStudio": "Collagefläche",
+              "printingStudio": "Druckwerkstatt",
+              "screenPlan": "Dieser unbewertete Bildschirmplan belegt keine praktische Werkzeugbeherrschung.",
             "plainVersion": "Neutrale Formen verwenden",
             "themedVersion": "Mein Thema verwenden",
             "canvasLabel": "Kompositionsraster mit zehn mal zehn Feldern",
             "piece": "{label}: Position {x}, {y}; Größe {w} mal {h}; Helligkeitswert {value}; Ebene {layer}.",
+            "pieceMeasured": "{label}: {w} Kästchen breit, {h} Kästchen hoch. Grauwert {value} (0 dunkel, 9 hell).",
             "compositionFacts": "Visuelles Gewicht: {balance}. Stärkster Kontrast: {focal}. Belegt: {positive} %; leer: {negative} %.",
             "colorInputs": "Ausgangswert: {value}. Zugabe: {addition}. Licht von: {light}.",
             "colorFacts": "Mischung: {mixture}. Gegenfarbe: {complement}. Schatten: {shadow}.",
@@ -8699,6 +8726,35 @@
       "setupTitle": "Einrichtung für {name}",
       "genericLearner": "Ihr Kind",
       "openFullList": "Vollständige Liste öffnen"
+    },
+    "crossDomain": {
+      "title": "Unterstützung aus anderen Fächern",
+      "intro": "Unterstützung aus einem anderen Fach ändert nur, wie eine Lektion gezeigt wird, oder fügt eine kurze Brücke hinzu. Sie gibt nie Punkte, blockiert nie eine Lektion und ändert nie das Niveau.",
+      "stateOn": "Für {learner} an",
+      "stateOff": "Für {learner} aus",
+      "reasons": {
+        "granted": "Durch Ihre aktuellen Einwilligungseinstellungen erlaubt.",
+        "no_consent_record": "Nicht genutzt: Es liegt keine Einwilligung für personalisiertes Lernen vor.",
+        "consent_declined_or_revoked": "Nicht genutzt: Die Einwilligung für personalisiertes Lernen wurde abgelehnt oder widerrufen.",
+        "consent_expired": "Nicht genutzt: Die Einwilligung für personalisiertes Lernen ist abgelaufen.",
+        "declined_by_learner_or_adult": "Durch eine Entscheidung unten ausgeschaltet.",
+        "error": "Die Einstellungen konnten nicht geprüft werden, daher wird nichts aus anderen Fächern genutzt."
+      },
+      "turnOff": "Unterstützung aus anderen Fächern ausschalten",
+      "declineSupport": "Nicht nutzen: {support}",
+      "supports": {
+        "read_aloud": "Vorlesen",
+        "chunking": "kleinere Schritte"
+      },
+      "declineBridge": "Diese Brücke nicht nutzen",
+      "withdraw": "Rückgängig",
+      "decisions": "Entscheidungen",
+      "none": "Noch keine Entscheidungen.",
+      "decidedBy": "Entschieden von: {who}",
+      "allScope": "Alle Unterstützung aus anderen Fächern",
+      "saved": "Gespeichert.",
+      "failed": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
+      "unavailable": "Das ist gerade nicht verfügbar."
     }
   },
   "teacher": {
@@ -23754,7 +23810,8 @@
         "stale_evidence": "Belege sind veraltet",
         "rebaseline_due": "Zwischenstand fällig",
         "insufficient_evidence": "Belege werden noch gesammelt",
-        "not_assessed": "Noch nicht eingeschätzt"
+        "not_assessed": "Noch nicht eingeschätzt",
+        "transfer_hypothesis": "Strategie aus einem anderen Fach (Versuch)"
       }
     },
     "freshness": {
@@ -23820,6 +23877,7 @@
         "diagnosisConceptGap": "Konzeptlücke — die Idee war vor der Überprüfung noch nicht angekommen",
         "diagnosisHintDependent": "Hinweisabhängig — die Hinweisleiter hat die Überprüfung getragen",
         "diagnosisModalityMismatch": "Modalitäts-Konflikt — die früheren Schritte gelangen selbstständig, dann passte die Darstellung der Überprüfung nicht",
+        "diagnosisMisconception": "Fehlvorstellung — eine Antwort zeigte ein bestimmtes Missverständnis, daher wurde mit einem anderen Modell und einer neuen Aufgabe neu erklärt",
         "plan": "{tutor} hat {skill} in „{lesson}“ auf eine andere Weise erneut vermittelt und dieselbe Fähigkeit danach noch einmal überprüft.",
         "recheckPassed": "Die erneute Überprüfung wurde selbstständig bestanden.",
         "recheckSupported": "Die erneute Überprüfung brauchte weiterhin Unterstützung durch gemeinsames Lösen.",
@@ -31216,6 +31274,20 @@
         "processing": "Foto wird geprüft",
         "ready": "Bereit",
         "rejected": "Dieses Foto kann noch nicht verwendet werden"
+      },
+      "goalReport": {
+        "title": "Ziele in diesem Projekt",
+        "assigned": "Zugewiesenes Ziel",
+        "project": "Projektziel",
+        "statuses": {
+          "met_independently": "Selbst erreicht",
+          "met_with_support": "Mit Hilfe erreicht",
+          "partially_met": "Teilweise",
+          "not_yet": "Noch nicht",
+          "not_assessed": "Noch nicht bewertet"
+        },
+        "notCounted": "{count, plural, one {# Bewertung zählt noch nicht} other {# Bewertungen zählen noch nicht}}",
+        "note": "Jedes Ziel zeigt nur seine eigene bewertete Arbeit. Ein fertiges Projekt heißt nicht, dass alle Ziele erreicht sind."
       }
     },
     "voice": {

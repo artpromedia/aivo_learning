@@ -2686,6 +2686,13 @@
       "gotItNext": "わかった — つぎへ ▸",
       "letsTryIt": "やってみよう ▶",
       "smallStep": "小さな一歩 {current}／{total}",
+      "modelStep": "ステップ {current}／{total}",
+      "modelBack": "もどる",
+      "modelNext": "次のステップ",
+      "modelReplay": "もう一度",
+      "modelHear": "このステップを聞く",
+      "modelWhy": "なぜ：",
+      "modelPicture": "図 {tag}",
       "next": "つぎへ ▸",
       "tapToPlace": "ブロックをじゅんばんにタップしてね",
       "resetOrder": "じゅんばんをやりなおす",
@@ -3652,6 +3659,15 @@
         "note": "まずはここから始めよう。ぴったりのレベルはもう少しあとで見つけるよ。"
       },
       "voiceUnavailable": "この端末では{language}の読み上げを利用できません。文字は画面に表示されたままです。",
+      "bridgeTryIt": "やってみよう",
+      "bridgeCheck": "考えを確かめる",
+      "bridgeAgain": "もう一度",
+      "bridgeGiven": "わかっていること",
+      "bridgeAsked": "聞かれていること",
+      "bridgeExtra": "いらないもの",
+      "bridgeClaim": "主張",
+      "bridgeChoose": "選ぶ",
+      "bridgePicked": "選んだ",
       "askAboutStep": "このステップについて{tutor}にきく",
       "askPlaceholder": "{tutor}にしつもんする…",
       "askLooksLikeAnswer": "それはこたえのようです。{tutor}がチェックできるように、ステップでこたえてね。",
@@ -4065,10 +4081,21 @@
           "themedVersion": "テーマ版"
         },
         "muse": {
+              "sculptureStudio": "彫刻スタジオ",
+              "craftStudio": "粘土・織物スタジオ",
+              "photoStudio": "フレーミングスタジオ",
+              "layoutStudio": "デザインスタジオ",
+              "planningStudio": "空間計画スタジオ",
+              "drawingStudio": "描画の段階",
+              "paintingStudio": "絵の具の試作",
+              "collageStudio": "コラージュの台紙",
+              "printingStudio": "版画の作業台",
+              "screenPlan": "これは採点されない画面上の計画であり、実際の道具の操作能力を示すものではありません。",
           "plainVersion": "基本の図形を使う",
           "themedVersion": "自分のテーマを使う",
           "canvasLabel": "縦横十マスの構図グリッド",
           "piece": "{label}：位置 {x}、{y}、大きさ {w} × {h}、明度 {value}、レイヤー {layer}。",
+          "pieceMeasured": "{label}：横{w}マス、縦{h}マス。灰色の明るさ{value}（0は暗く、9は明るい）。",
           "compositionFacts": "視覚的な重さ：{balance}。最も強い対比：{focal}。図形：{positive}％、余白：{negative}％。",
           "colorInputs": "最初の明度：{value}。加えるもの：{addition}。光の方向：{light}。",
           "colorFacts": "混色：{mixture}。反対の色相：{complement}。影：{shadow}。",
@@ -8699,6 +8726,35 @@
       "setupTitle": "{name} さんのセットアップ",
       "genericLearner": "お子さん",
       "openFullList": "一覧をすべて開く"
+    },
+    "crossDomain": {
+      "title": "ほかの教科からのサポート",
+      "intro": "ほかの教科からのサポートは、レッスンの見せ方を変えるか、短い橋渡しを加えるだけです。点数を与えたり、レッスンを止めたり、レベルを変えたりすることはありません。",
+      "stateOn": "{learner} はオン",
+      "stateOff": "{learner} はオフ",
+      "reasons": {
+        "granted": "現在の同意設定で許可されています。",
+        "no_consent_record": "使用しません：個別学習への同意が登録されていません。",
+        "consent_declined_or_revoked": "使用しません：個別学習への同意が拒否または撤回されました。",
+        "consent_expired": "使用しません：個別学習への同意の期限が切れました。",
+        "declined_by_learner_or_adult": "下の決定によりオフになっています。",
+        "error": "設定を確認できなかったため、ほかの教科からは何も使いません。"
+      },
+      "turnOff": "ほかの教科からのサポートをオフにする",
+      "declineSupport": "使わない：{support}",
+      "supports": {
+        "read_aloud": "読み上げ",
+        "chunking": "小さなステップ"
+      },
+      "declineBridge": "この橋渡しを使わない",
+      "withdraw": "元に戻す",
+      "decisions": "決定",
+      "none": "まだ決定はありません。",
+      "decidedBy": "決めた人：{who}",
+      "allScope": "ほかの教科からのすべてのサポート",
+      "saved": "保存しました。",
+      "failed": "保存できませんでした。もう一度お試しください。",
+      "unavailable": "今は利用できません。"
     }
   },
   "teacher": {
@@ -23754,7 +23810,8 @@
         "stale_evidence": "エビデンスが古くなっています",
         "rebaseline_due": "確認の時期です",
         "insufficient_evidence": "エビデンスを集めているところです",
-        "not_assessed": "まだ評価していません"
+        "not_assessed": "まだ評価していません",
+        "transfer_hypothesis": "ほかの教科の方法（試行中）"
       }
     },
     "freshness": {
@@ -23820,6 +23877,7 @@
         "diagnosisConceptGap": "概念のギャップ — 確認テストの前に、その考え方が定着していませんでした",
         "diagnosisHintDependent": "ヒント依存 — 確認テストはヒントの段階的な支援に支えられていました",
         "diagnosisModalityMismatch": "モダリティの不一致 — 前の手順は自力でできていましたが、確認テストの表し方がしっくりきませんでした",
+        "diagnosisMisconception": "誤概念 — 特定の誤解を示す答えを選んだため、別のモデルと新しい問題で教え直しました",
         "plan": "{tutor}は「{lesson}」の中で{skill}を別の方法で教え直し、その後、同じスキルを再確認しました。",
         "recheckPassed": "再確認は自力で合格しました。",
         "recheckSupported": "再確認では、まだ「いっしょに解く」サポートが必要でした。",
@@ -31216,6 +31274,20 @@
         "processing": "写真を確認中",
         "ready": "準備完了",
         "rejected": "この写真はまだ使用できません"
+      },
+      "goalReport": {
+        "title": "このプロジェクトの目標",
+        "assigned": "課題の目標",
+        "project": "プロジェクトの目標",
+        "statuses": {
+          "met_independently": "自分で達成",
+          "met_with_support": "助けを借りて達成",
+          "partially_met": "一部できた",
+          "not_yet": "まだ",
+          "not_assessed": "まだ確認されていない"
+        },
+        "notCounted": "{count, plural, other {# 件の確認はまだ数えられていません}}",
+        "note": "各目標は、その目標について確認された作品だけを示します。プロジェクトを終えても、すべての目標を達成したことにはなりません。"
       }
     },
     "voice": {

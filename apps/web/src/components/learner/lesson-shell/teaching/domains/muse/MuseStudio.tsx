@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { museGuidedParticipation } from "./MuseEvidence";
 import { useTranslations } from "next-intl";
 import { useMediaFlag } from "@/hooks/useMediaFlag";
 import type { TeachingStudioProps } from "../../TeachingStudio";
@@ -22,11 +23,12 @@ export function MuseStudio({ segment, tutor, interestSlug, largeText, reducedMot
   const [pick, setPick] = React.useState<number | null>(null), [fails, setFails] = React.useState(0), [claim, setClaim] = React.useState<boolean | null>(null);
   const [artifactPick, setArtifactPick] = React.useState<string | null>(null), [reflection, setReflection] = React.useState(""), [saved, setSaved] = React.useState(false);
   const saveArtifact = () => {
-    try { window.sessionStorage.setItem(`muse-artifact/${segment.segmentId}`, JSON.stringify({ pick: artifactPick, reflection })); setSaved(true); } catch { setSaved(false); }
+    try { window.sessionStorage.setItem(`muse-artifact/${segment.segmentId}`, JSON.stringify({ pick: artifactPick, reflection, guidedEvidence: [model.guided, model.misconception.fresh].map(museGuidedParticipation), ...(model.create.options.some(o => "studio" in o.state) ? { state: model.create.options.find(o => o.id === artifactPick)?.state } : {}) })); setSaved(true); } catch { setSaved(false); }
   };
   const done = React.useRef(false), osReduced = useMediaFlag("(prefers-reduced-motion: reduce)", false);
   const reduced = reducedMotion || osReduced;
-  const theme = plain ? undefined : model.themes?.find(v => v.variant === interestSlug);
+  const serverRealized = "realization" in segment && segment.realization != null;
+  const theme = serverRealized || plain ? undefined : model.themes?.find(v => v.variant === interestSlug);
   const realize = (text: string) => Object.entries(theme?.nouns ?? {}).reduce((out, [from, to]) => out.split(from).join(to), text);
   const format = (text: string, _state: DisplayModel["guided"]["state"]) => realize(text);
   const display = <T,>(state: T): T => JSON.parse(realize(JSON.stringify(state))) as T;
@@ -42,9 +44,9 @@ export function MuseStudio({ segment, tutor, interestSlug, largeText, reducedMot
   const button = (label: string, fn: () => void, id?: string, disabled = false, state?: DisplayModel["guided"]["state"]) => <button type="button" className="min-h-11 rounded-lg border-2 border-current px-4 py-2 font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50" onClick={fn} data-testid={id} disabled={disabled}>{state ? format(label, state) : label}</button>;
   return <section className={`min-w-0 space-y-4 ${largeText ? "text-lg" : "text-base"}`} data-testid={showAll ? "teaching-static" : "teaching-studio"} data-stage={cursor.stage}>
     <h3 className="font-bold">{t("tutorShowing", { tutor: tutor.name })} · {format(model.construct, model.beats[0]!.state)}</h3>
-    {model.themes && button(s(plain ? "themedVersion" : "plainVersion"), () => setPlain(v => !v), "teaching-use-plain")}
-    {showAll ? <><ol className="space-y-4">{[...model.beats, ...model.misconception.reteach].map(b => <li key={b.id}><MuseStateView state={display(b.state)} /><p>{format(b.caption, b.state)}</p>{b.why && <p>{format(t("why", { text: b.why }), b.state)}</p>}</li>)}</ol>{button(t("backToPlayer"), () => setShowAll(false))}</> : inPlayer ? <>
-      <MuseStateView state={display(beat.state)} /><p aria-live="polite" data-testid="teaching-caption">{format(beat.caption, beat.state)}</p>{beat.why && <p>{format(t("why", { text: beat.why }), beat.state)}</p>}
+    {!serverRealized && model.themes && button(s(plain ? "themedVersion" : "plainVersion"), () => setPlain(v => !v), "teaching-use-plain")}
+    {showAll ? <><ol className="space-y-4">{[...model.beats, ...model.misconception.reteach].map(b => <li key={b.id}><MuseStateView focus={model.focus} state={display(b.state)} /><p>{format(b.caption, b.state)}</p>{b.why && <p>{format(t("why", { text: b.why }), b.state)}</p>}</li>)}</ol>{button(t("backToPlayer"), () => setShowAll(false))}</> : inPlayer ? <>
+      <MuseStateView focus={model.focus} state={display(beat.state)} /><p aria-live="polite" data-testid="teaching-caption">{format(beat.caption, beat.state)}</p>{beat.why && <p>{format(t("why", { text: beat.why }), beat.state)}</p>}
       <p>{t("stepOf", { current: cursor.beat + 1, total: beats.length })}</p>
       <div className="flex flex-wrap gap-2">
         {button(t("back"), () => move(cursor.stage, cursor.beat - 1), undefined, cursor.beat === 0)}
@@ -58,19 +60,19 @@ export function MuseStudio({ segment, tutor, interestSlug, largeText, reducedMot
     </> : cursor.stage === "guided" || cursor.stage === "fresh" ? (() => {
       const task = cursor.stage === "guided" ? model.guided : model.misconception.fresh;
       const right = pick === task.correct;
-      return <><p>{format(task.prompt, task.state)}</p><MuseStateView state={display(task.state)} task />
+      return <><p>{format(task.prompt, task.state)}</p><MuseStateView focus={model.focus} state={display(task.state)} task />
         <div className="grid gap-2">{task.choices.map((c, i) => <React.Fragment key={i}>{button(realize(c.label), () => { setPick(i); if (i !== task.correct) setFails(n => n + 1); }, `teaching-choice-${i}`, right, task.state)}</React.Fragment>)}</div>
         {pick !== null && <p role="status" data-testid={right ? "teaching-guided-right" : "teaching-hint"}>{format(right ? task.right : task.choices[pick]!.feedback ?? "", task.state)} {right ? t("practiceNote") : format(task.hints[Math.min(fails - 1, task.hints.length - 1)]!, task.state)}</p>}
         {button(t("next"), () => move(cursor.stage === "guided" ? "misconception" : "create"), "teaching-guided-next", !right)}
       </>;
     })() : cursor.stage === "misconception" ? <>
-      <p>{format(model.misconception.prompt, model.misconception.state)}</p><MuseStateView state={display(model.misconception.state)} task />
+      <p>{format(model.misconception.prompt, model.misconception.state)}</p><MuseStateView focus={model.focus} state={display(model.misconception.state)} task />
       <div className="flex flex-wrap gap-2">{button(t("yesItIs"), () => setClaim(true), "teaching-claim-yes")}{button(t("noItIsNot"), () => setClaim(false), "teaching-claim-no")}</div>
       {claim !== null && <p role="status">{format(claim ? model.misconception.feedbackYes : model.misconception.feedbackNo, model.misconception.state)}</p>}
       {button(t("showWhy"), () => move("reteach"), "teaching-reteach", claim === null)}
     </> : cursor.stage === "create" ? <>
       <p>{realize(model.create.prompt)}</p>
-      {model.create.options.map(o => <div key={o.id}><MuseStateView state={display(o.state)} task />{button(realize(o.label), () => { setArtifactPick(o.id); setSaved(false); }, `muse-create-${o.id}`)}</div>)}
+      {model.create.options.map(o => <div key={o.id}><MuseStateView focus={model.focus} state={display(o.state)} task />{button(realize(o.label), () => { setArtifactPick(o.id); setSaved(false); }, `muse-create-${o.id}`)}</div>)}
       <label className="block">{s("reflection")}<textarea className="block w-full rounded border-2 border-current p-2" value={reflection} maxLength={1200} onChange={e => { setReflection(e.target.value); setSaved(false); }} /></label>
       <ul>{model.create.reflectionStems.map(stem => <li key={stem}>{realize(stem)}</li>)}</ul>
       {button(s("saveArtifact"), saveArtifact, "muse-save", !artifactPick)}

@@ -41,6 +41,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { and, eq, sql } from "drizzle-orm";
 import {
   authorizeLearnerRead,
+  REPORTS_EXPORT,
   REPORTS_READ,
   reportRuns,
   runAdminOperation,
@@ -313,13 +314,13 @@ export function registerRoleExportRoutes(app: FastifyInstance, deps: RoleExportD
     if (key.length > 255) return reply.code(400).send({ error: "invalid_idempotency_key", code: "invalid_idempotency_key" });
 
     if (learnerId) {
-      // The canonical learner read policy decides the learner scope (owner,
-      // co-parent, teacher link, caseload, or a grant carrying reports).
+      // PR-05: exporting a durable report requires REPORTS_EXPORT
+      // (`caregiver.reports.download` for caregivers, not mere `reports.view`).
       const decision = await authorizeLearnerRead(
         db,
         { sub: caller.actorId, tenantId: caller.tenantId, role: caller.role },
         learnerId,
-        REPORTS_READ,
+        REPORTS_EXPORT,
       );
       if (!decision.allow) {
         if (decision.reason === "authorization_unavailable") return unavailable(reply);
@@ -432,6 +433,18 @@ export function registerRoleExportRoutes(app: FastifyInstance, deps: RoleExportD
     try {
       const row = await loadOwnedJob(deps.db, caller, request.params.jobId);
       if (!row) return notFound(reply);
+      if (row.learnerId) {
+        const decision = await authorizeLearnerRead(
+          deps.db,
+          { sub: caller.actorId, tenantId: caller.tenantId, role: caller.role },
+          row.learnerId,
+          REPORTS_EXPORT,
+        );
+        if (!decision.allow) {
+          if (decision.reason === "authorization_unavailable") return unavailable(reply);
+          return reply.code(403).send({ error: "Access denied", code: decision.reason });
+        }
+      }
       return { job: jobWire(row, now()), readAt: now().toISOString() };
     } catch (err) {
       request.log?.error({ err: (err as Error)?.message }, "role export read unavailable");
@@ -447,6 +460,19 @@ export function registerRoleExportRoutes(app: FastifyInstance, deps: RoleExportD
     try {
       const row = await loadOwnedJob(deps.db, caller, request.params.jobId);
       if (!row) return notFound(reply);
+      if (row.learnerId) {
+        // PR-05: recheck current learner export authority before issuing a fresh link.
+        const decision = await authorizeLearnerRead(
+          deps.db,
+          { sub: caller.actorId, tenantId: caller.tenantId, role: caller.role },
+          row.learnerId,
+          REPORTS_EXPORT,
+        );
+        if (!decision.allow) {
+          if (decision.reason === "authorization_unavailable") return unavailable(reply);
+          return reply.code(403).send({ error: "Access denied", code: decision.reason });
+        }
+      }
       const { status } = exportStatus(row, now());
       if (status === "expired") return reply.code(410).send({ error: "gone", code: "export_expired" });
       if (status !== "ready" || !row.artifactRef) {
@@ -494,6 +520,24 @@ export function registerRoleExportRoutes(app: FastifyInstance, deps: RoleExportD
     }
     if (!row.downloadExpiresAt || new Date(row.downloadExpiresAt).getTime() <= now().getTime()) {
       return reply.code(403).send({ error: "forbidden", code: "download_link_expired" });
+    }
+    if (row.learnerId && row.requestedBy && row.tenantId) {
+      // PR-05: reverify that the requester's learner export authority has not been revoked
+      // since the download link was issued.
+      const decision = await authorizeLearnerRead(
+        deps.db,
+        {
+          sub: row.requestedBy,
+          tenantId: row.tenantId,
+          role: row.requestedByRole ?? "CAREGIVER",
+        },
+        row.learnerId,
+        REPORTS_EXPORT,
+      );
+      if (!decision.allow) {
+        if (decision.reason === "authorization_unavailable") return unavailable(reply);
+        return reply.code(403).send({ error: "Access denied", code: decision.reason });
+      }
     }
     const { status } = exportStatus(row, now());
     if (status === "expired") return reply.code(410).send({ error: "gone", code: "export_expired" });

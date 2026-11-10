@@ -1058,6 +1058,7 @@
   "learner": {
     "lesson": {
       "teaching": {
+        "sceneWorkspace": "Arbeitsbereich {kind}: {focus}",
         "domains": {
         "sage": {
           "englishStudy": "Englische Wörter und Schrift untersuchen",
@@ -1459,10 +1460,21 @@
           "themedVersion": "Themenversion"
         },
         "muse": {
+              "sculptureStudio": "Skulpturenatelier",
+              "craftStudio": "Ton- und Textilatelier",
+              "photoStudio": "Bildausschnitt-Atelier",
+              "layoutStudio": "Gestaltungsatelier",
+              "planningStudio": "Raumplanungsatelier",
+              "drawingStudio": "Zeichenphasen",
+              "paintingStudio": "Malversuche",
+              "collageStudio": "Collagefläche",
+              "printingStudio": "Druckwerkstatt",
+              "screenPlan": "Dieser unbewertete Bildschirmplan belegt keine praktische Werkzeugbeherrschung.",
           "plainVersion": "Neutrale Formen verwenden",
           "themedVersion": "Mein Thema verwenden",
           "canvasLabel": "Kompositionsraster mit zehn mal zehn Feldern",
           "piece": "{label}: Position {x}, {y}; Größe {w} mal {h}; Helligkeitswert {value}; Ebene {layer}.",
+          "pieceMeasured": "{label}: {w} Kästchen breit, {h} Kästchen hoch. Grauwert {value} (0 dunkel, 9 hell).",
           "compositionFacts": "Visuelles Gewicht: {balance}. Stärkster Kontrast: {focal}. Belegt: {positive} %; leer: {negative} %.",
           "colorInputs": "Ausgangswert: {value}. Zugabe: {addition}. Licht von: {light}.",
           "colorFacts": "Mischung: {mixture}. Gegenfarbe: {complement}. Schatten: {shadow}.",

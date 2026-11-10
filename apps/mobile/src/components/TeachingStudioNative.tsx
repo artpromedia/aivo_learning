@@ -36,6 +36,18 @@ interface Cursor { stage: Stage; beat: number; variant: FractionVariant }
 /** Exact in-app resume (backgrounding / remount). Durable cross-device resume is a server contract. */
 const CURSORS = new Map<string, Cursor>();
 
+const STAGES: readonly Stage[] = ["model", "guided", "misconception", "reteach", "fresh", "done"];
+/** The server cursor as this studio's cursor, if it is one this model can show. */
+function fromServer(
+  server: { stage: string; beat: number; variant?: string | null } | null | undefined,
+  model: FractionAreaModel,
+  fallback: FractionVariant | null,
+): Cursor | null {
+  if (!server || !(STAGES as readonly string[]).includes(server.stage)) return null;
+  const variant = model.variants.find((v) => v.variant === server.variant)?.variant ?? fallback ?? "plain";
+  return { stage: server.stage as Stage, beat: Math.max(0, server.beat), variant };
+}
+
 const PAINT: Record<FractionVariant, { fill: string; empty: string; stroke: string }> = {
   plain: { fill: "#7C3AED", empty: "#FFFFFF", stroke: "#3B0764" },
   train_cargo: { fill: "#0F766E", empty: "#F0FDFA", stroke: "#134E4A" },
@@ -114,6 +126,13 @@ export interface TeachingStudioNativeProps {
   large: boolean;
   awaitingNext: boolean;
   cursorKey?: string | null;
+  /**
+   * teaching-runtime/v1: where the server says the learner was (another
+   * device / a restart), used when this app has no in-memory cursor yet.
+   */
+  initialCursor?: { stage: string; beat: number; variant?: string | null } | null;
+  /** teaching-runtime/v1: every cursor change, for the durable server cursor. */
+  onCursorChange?: (cursor: { stage: string; beat: number; variant?: string }) => void;
   onDone: () => void;
 }
 
@@ -121,12 +140,12 @@ type FractionNativeSegment = Omit<TeachingSegment, "model"> & { model: FractionA
 
 export function TeachingStudioNative(props: TeachingStudioNativeProps) {
   if (props.segment.model.kind !== "fraction_area") {
-    return <MathSceneStudioNative segment={props.segment} tutorName={props.tutorName} tutorColor={props.tutorColor} large={props.large} awaitingNext={props.awaitingNext} cursorKey={props.cursorKey} onDone={props.onDone} />;
+    return <MathSceneStudioNative segment={props.segment} tutorName={props.tutorName} tutorColor={props.tutorColor} large={props.large} awaitingNext={props.awaitingNext} cursorKey={props.cursorKey} initialCursor={props.initialCursor} onCursorChange={props.onCursorChange} onDone={props.onDone} />;
   }
   return <FractionTeachingStudioNative {...props} segment={props.segment as FractionNativeSegment} />;
 }
 
-function FractionTeachingStudioNative({ segment, tutorName, tutorColor, interestSlug, large, awaitingNext, cursorKey, onDone }: Omit<TeachingStudioNativeProps, "segment"> & { segment: FractionNativeSegment }) {
+function FractionTeachingStudioNative({ segment, tutorName, tutorColor, interestSlug, large, awaitingNext, cursorKey, initialCursor, onCursorChange, onDone }: Omit<TeachingStudioNativeProps, "segment"> & { segment: FractionNativeSegment }) {
   const t = useTranslations("learner.lesson.teaching");
   const model = segment.model;
   const interestVariant = React.useMemo(() => {
@@ -134,9 +153,17 @@ function FractionTeachingStudioNative({ segment, tutorName, tutorColor, interest
     return v && model.variants.some((x) => x.variant === v) ? v : null;
   }, [interestSlug, model]);
   const [cursor, setCursorState] = React.useState<Cursor>(
-    () => (cursorKey && CURSORS.get(cursorKey)) || { stage: "model", beat: 0, variant: interestVariant ?? "plain" },
+    () => (cursorKey && CURSORS.get(cursorKey)) || fromServer(initialCursor, model, interestVariant) || { stage: "model", beat: 0, variant: interestVariant ?? "plain" },
   );
-  const touched = React.useRef(!!(cursorKey && CURSORS.get(cursorKey)));
+  const touched = React.useRef(!!(cursorKey && CURSORS.get(cursorKey)) || !!initialCursor);
+  const report = React.useRef(onCursorChange);
+  report.current = onCursorChange;
+  const first = React.useRef(true);
+  React.useEffect(() => {
+    // The mount state is where the learner already is; only moves are reported.
+    if (first.current) { first.current = false; return; }
+    report.current?.({ stage: cursor.stage, beat: cursor.beat, variant: cursor.variant });
+  }, [cursor.stage, cursor.beat, cursor.variant]);
   React.useEffect(() => {
     if (!touched.current && interestVariant) setCursorState((c) => ({ ...c, variant: interestVariant }));
   }, [interestVariant]);

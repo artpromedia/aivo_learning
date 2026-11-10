@@ -38,7 +38,7 @@
  * cross-plan assignment of the row in between, does not turn the retry into
  * a `no_active_plan` or payload-mismatch refusal.
  */
-import { and, asc, eq, inArray, isNull, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, notInArray, or, sql } from "drizzle-orm";
 import {
   spedGoalObservations,
   spedGoals,
@@ -75,6 +75,21 @@ export interface EvidenceInput {
   channel: "independent" | "supported";
   supportDetail?: string;
   accessBarriers?: string[];
+  /**
+   * IEP-02: When true (durable event consumers), allows pre-activation
+   * non-terminal IEP plans (`evidence_collecting`, `drafting`, `in_review`,
+   * `ready_for_signatures`) to park incoming baseline/canonical evidence as
+   * unlinked observations + human-assignment tasks instead of dropping them.
+   */
+  allowDraftPlanParking?: boolean;
+  /**
+   * IEP-10: Explicit measurement unit & scale carried by upstream signals
+   * (e.g. `probability_0_1` / `mastery_probability` on `brain.mastery.updated`).
+   * Used to prevent internal 0..1 mastery estimates from contaminating goal
+   * progress measured in native units (`percent`, `wcpm`, `frequency`, etc.).
+   */
+  measurementUnit?: string;
+  measurementScale?: string;
   /**
    * Absent = the source reported NO measurement: persisted as an explicit
    * unknown (NULL value_raw), never a fabricated 0 — a measured zero and
@@ -169,6 +184,8 @@ export function evidenceInputFingerprint(input: EvidenceInput, resolvedPlanId: s
     channel: input.channel,
     supportDetail: input.supportDetail ?? null,
     accessBarriers: [...(input.accessBarriers ?? [])].sort(),
+    ...(input.measurementUnit !== undefined ? { measurementUnit: input.measurementUnit } : {}),
+    ...(input.measurementScale !== undefined ? { measurementScale: input.measurementScale } : {}),
     value: input.value
       ? { raw: input.value.raw, numerator: input.value.numerator ?? null, denominator: input.value.denominator ?? null }
       : null,
@@ -179,6 +196,33 @@ export function evidenceInputFingerprint(input: EvidenceInput, resolvedPlanId: s
     sourceEventId: input.sourceEventId,
   });
   return `sha256:${digest}`;
+}
+
+/**
+ * IEP-10: Determines whether an incoming `mastery_evidence` signal may enter
+ * legal IEP goal progress computation for a given measurement plan.
+ *
+ * Internal `brain.mastery.updated` events carry 0..1 mastery probabilities
+ * (`scale: "probability_0_1"`, `unit: "mastery_probability"`). Those estimates
+ * MUST NOT enter `computeGoalProgress` on goals measured in native units
+ * (`percent`, `wcpm`, `frequency`, `duration`, `rubric`, etc.). Only an
+ * explicit, non-probability measurement unit matching the goal's measurement
+ * plan unit is admitted to direct goal linkage.
+ */
+export function isCompatibleMasteryMeasurement(
+  input: Pick<EvidenceInput, "sourceKind" | "measurementUnit" | "measurementScale">,
+  measurementPlan?: Pick<IepGoalMeasurementPlan, "unit"> | null,
+): boolean {
+  if (input.sourceKind !== "mastery_evidence") return true;
+  if (!measurementPlan) return false;
+  const incomingUnit = (input.measurementUnit ?? "").trim().toLowerCase();
+  const incomingScale = (input.measurementScale ?? "").trim().toLowerCase();
+  const planUnit = String(measurementPlan.unit ?? "").trim().toLowerCase();
+  if (!incomingUnit || !planUnit) return false;
+  if (incomingScale === "probability_0_1" || incomingUnit === "mastery_probability") {
+    return planUnit === "mastery_probability" || planUnit === "probability_0_1";
+  }
+  return incomingUnit === planUnit;
 }
 
 type StoredObservation = typeof spedGoalObservations.$inferSelect;
@@ -277,9 +321,18 @@ export async function ingestEvidenceAtomically(db: Database, input: EvidenceInpu
  *   recorded" — it was) or as a payload mismatch (only the resolved plan id
  *   differed). Bound to the learner like an explicit id; falls back to the
  *   active plan if the stored id no longer resolves for this learner.
- * - otherwise the learner's ACTIVE plan (a first write).
+ * - otherwise the learner's ACTIVE plan (or, when `allowDraftPlanParking` is
+ *   enabled by durable consumers, the learner's latest non-terminal pre-active
+ *   plan so baseline/canonical evidence is parked rather than dropped — IEP-02).
  */
-async function loadActivePlanGoals(db: IngestionTx, tenantId: string, learnerId: string, planId?: string, replayPlanId?: string) {
+async function loadActivePlanGoals(
+  db: IngestionTx,
+  tenantId: string,
+  learnerId: string,
+  planId?: string,
+  replayPlanId?: string,
+  allowDraftPlanParking?: boolean,
+) {
   // A05 fix: an EXPLICIT planId must be proven to belong to the authorized
   // learner before its goals are loaded. Filtering by id+tenant alone let a
   // staffer authorized on child A pass child B's planId and mix B's
@@ -298,6 +351,20 @@ async function loadActivePlanGoals(db: IngestionTx, tenantId: string, learnerId:
       .where(and(eq(spedIepPlans.tenantId, tenantId), eq(spedIepPlans.learnerId, learnerId), eq(spedIepPlans.lifecycleState, "active")));
   let [plan] = planId ? await byIdForLearner(planId) : replayPlanId ? await byIdForLearner(replayPlanId) : await activeForLearner();
   if (!plan && !planId && replayPlanId) [plan] = await activeForLearner();
+  if (!plan && !planId && allowDraftPlanParking) {
+    [plan] = await db
+      .select()
+      .from(spedIepPlans)
+      .where(
+        and(
+          eq(spedIepPlans.tenantId, tenantId),
+          eq(spedIepPlans.learnerId, learnerId),
+          notInArray(spedIepPlans.lifecycleState, ["archived", "superseded"]),
+        ),
+      )
+      .orderBy(desc(spedIepPlans.createdAt))
+      .limit(1);
+  }
   if (planId && !plan) {
     // The plan id was supplied but does not resolve for THIS learner. It may
     // not exist, or it belongs to another child — either way, refuse without
@@ -588,7 +655,14 @@ export async function ingestEvidence(db: IngestionTx, input: EvidenceInput): Pro
   }
   const replayPlanId = recordedPlanIdOf(family);
 
-  const { plan, goals, activePlansByGoal } = await loadActivePlanGoals(db, input.tenantId, input.learnerId, input.planId, replayPlanId);
+  const { plan, goals, activePlansByGoal } = await loadActivePlanGoals(
+    db,
+    input.tenantId,
+    input.learnerId,
+    input.planId,
+    replayPlanId,
+    input.allowDraftPlanParking,
+  );
   if (!plan) {
     // Reachable for a FIRST write (empty family) — nothing is recorded — or,
     // degenerately, for an owned family none of whose rows carries a plan id
@@ -604,7 +678,18 @@ export async function ingestEvidence(db: IngestionTx, input: EvidenceInput): Pro
     explicitGoalId: input.goalId,
     explicitObjectiveId: input.objectiveId,
   };
-  const resolution = resolveGoalLinks(evidence, goals, activePlansByGoal);
+  const rawResolution = resolveGoalLinks(evidence, goals, activePlansByGoal);
+  const incompatibleMasteryUnit =
+    rawResolution.outcome === "linked" &&
+    input.sourceKind === "mastery_evidence" &&
+    rawResolution.links.some((link) => !isCompatibleMasteryMeasurement(input, activePlansByGoal.get(link.goalId)));
+  const isProbabilityScaleMastery =
+    input.sourceKind === "mastery_evidence" &&
+    ((input.measurementScale ?? "").trim().toLowerCase() === "probability_0_1" ||
+      (input.measurementUnit ?? "").trim().toLowerCase() === "mastery_probability");
+  const resolution: LinkageResolution = incompatibleMasteryUnit
+    ? { outcome: "unlinked", reason: "incompatible_measurement_unit" }
+    : rawResolution;
 
   if (family.length > 0) return replayFamily(db, input, plan, resolution, fingerprint, family);
 
@@ -623,6 +708,10 @@ export async function ingestEvidence(db: IngestionTx, input: EvidenceInput): Pro
   };
 
   if (resolution.outcome === "unlinked") {
+    const quarantineRawAsNormalized = incompatibleMasteryUnit || isProbabilityScaleMastery;
+    const unlinkedSupportDetail = incompatibleMasteryUnit
+      ? [input.supportDetail, "contextual_mastery_estimate_incompatible_with_goal_unit"].filter(Boolean).join("; ")
+      : input.supportDetail;
     const [observationRow] = await db
       .insert(spedGoalObservations)
       .values({
@@ -641,12 +730,12 @@ export async function ingestEvidence(db: IngestionTx, input: EvidenceInput): Pro
         observerRole: input.observerRole,
         setting: input.setting,
         channel: input.channel,
-        supportDetail: input.supportDetail,
+        supportDetail: unlinkedSupportDetail,
         accessBarriers: input.accessBarriers ?? [],
-        valueRaw: input.value?.raw,
-        valueNumerator: input.value?.numerator,
-        valueDenominator: input.value?.denominator,
-        normalizedValue: input.normalizedValue,
+        valueRaw: quarantineRawAsNormalized ? undefined : input.value?.raw,
+        valueNumerator: quarantineRawAsNormalized ? undefined : input.value?.numerator,
+        valueDenominator: quarantineRawAsNormalized ? undefined : input.value?.denominator,
+        normalizedValue: input.normalizedValue ?? (quarantineRawAsNormalized ? input.value?.raw : undefined),
         quality: input.quality,
         observedAt: new Date(input.observedAt),
         evidenceArtifact: input.evidenceArtifact,

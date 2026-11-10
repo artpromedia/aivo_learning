@@ -181,8 +181,65 @@ const REDUCED_CHOICE_LABELS = ["Reduced choices"];
 const VISUAL_SUPPORT_LABELS = ["Visual supports", "Visual schedule", "visual_supports", "Visual timer"];
 const AAC_LABELS = ["AAC device or app", "AAC always available", "aac_device"];
 
+const ROLE_PRECEDENCE: Record<ContributorRole, number> = {
+  official: 7,
+  learner: 6,
+  therapist: 5,
+  teacher: 4,
+  parent: 3,
+  caregiver: 2,
+  system: 1,
+};
+
+const ACC_01_TO_RESPONSE_MODE: Record<string, string> = {
+  "Eye gaze": "eye_gaze",
+  "Switch access": "switch",
+  "With a partner's help": "partner_assisted",
+  "Speaking answers": "speech",
+  "Mouse & keyboard": "typing",
+  Touchscreen: "touch",
+};
+
+/** Assistive access modes take precedence over generic touch/typing defaults when multiple modes are reported. */
+const RESPONSE_MODE_ASSISTIVE_PRIORITY: Record<string, number> = {
+  eye_gaze: 6,
+  switch: 5,
+  partner_assisted: 4,
+  aac: 4,
+  speech: 3,
+  typing: 2,
+  touch: 1,
+};
+
+function sortEvidenceDeterministically(evidence: PersistedEvidence[]): PersistedEvidence[] {
+  return [...evidence].sort((a, b) => {
+    if (a.constructId !== b.constructId) return a.constructId < b.constructId ? -1 : 1;
+    const kindDiff = (KIND_BASE[b.evidenceKind] ?? 0) - (KIND_BASE[a.evidenceKind] ?? 0);
+    if (kindDiff !== 0) return kindDiff;
+    const roleDiff = (ROLE_PRECEDENCE[b.contributorRole] ?? 0) - (ROLE_PRECEDENCE[a.contributorRole] ?? 0);
+    if (roleDiff !== 0) return roleDiff;
+    const valA = JSON.stringify(a.value ?? "");
+    const valB = JSON.stringify(b.value ?? "");
+    if (valA !== valB) return valA < valB ? -1 : 1;
+    return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+  });
+}
+
+function classifyContradictionSetting(positions: Array<{ setting?: string }>): {
+  settingDifference: boolean;
+  status: "unresolved_context_difference" | "unresolved_same_setting_conflict";
+} {
+  const settings = new Set(positions.map((p) => (p.setting && p.setting.trim() ? p.setting.trim() : "unspecified")));
+  const settingDifference = settings.size >= 2;
+  return {
+    settingDifference,
+    status: settingDifference ? "unresolved_context_difference" : "unresolved_same_setting_conflict",
+  };
+}
+
 export function synthesizeProfileRevision(input: SynthesisInput): SynthesisOutput {
-  const cmap = byConstruct(input.evidence);
+  const sortedEvidence = sortEvidenceDeterministically(input.evidence);
+  const cmap = byConstruct(sortedEvidence);
   const fieldProvenance: Record<string, FieldProvenance> = {};
   const contradictions: Array<Record<string, unknown>> = [];
   const missingEvidence: Array<Record<string, unknown>> = [];
@@ -199,7 +256,7 @@ export function synthesizeProfileRevision(input: SynthesisInput): SynthesisOutpu
   if (base) {
     fieldProvenance["academicPlacements"] = provenance(
       answered(cmap.get("PLACEMENT") ?? []).concat(
-        input.evidence.filter((e) => e.constructId.startsWith("PLACEMENT-")),
+        sortedEvidence.filter((e) => e.constructId.startsWith("PLACEMENT-")),
       ),
       "demonstrated",
     );
@@ -236,35 +293,85 @@ export function synthesizeProfileRevision(input: SynthesisInput): SynthesisOutpu
 
   // ---- Communication profile ----------------------------------------------
   const comEv = answered(cmap.get("COM-01"));
-  const comModeEv = answered(cmap.get("COM-MODE"));
+  const comModeEv = answered(cmap.get("COM-MODE")).filter((e) => e.value !== "unknown");
   const iepComEv = answered(cmap.get("IEP-COMMUNICATION-SYSTEM"));
   const ctxLangEv = answered(cmap.get("CTX-01"));
   const allComEv = [...comEv, ...comModeEv, ...iepComEv];
   const expressiveForms = valuesOf(comEv);
+  const comModes = valuesOf(comModeEv);
+  const languagesOfInstruction = valuesOf(ctxLangEv);
   const aacAvailable =
     expressiveForms.some((f) => AAC_LABELS.includes(f)) ||
-    valuesOf(comModeEv).includes("aac_device") ||
+    comModes.includes("aac_device") ||
     iepComEv.length > 0;
-  const communicationProfile = allComEv.length
+
+  let comContradiction = false;
+  if (comModes.length >= 2) {
+    comContradiction = true;
+    const positions = comModeEv.map((e) => ({
+      evidenceIds: [e.id],
+      sourceRole: e.contributorRole,
+      setting: e.setting,
+      value: e.value,
+    }));
+    const { settingDifference, status } = classifyContradictionSetting(positions);
+    contradictions.push({
+      constructId: "COM-MODE",
+      domain: "communication",
+      summary: settingDifference
+        ? "Contributors reported different primary communication modes across settings — all modes retained."
+        : "Contributors reported different primary communication modes within the same setting — all modes retained for review.",
+      positions,
+      rule: "categorical_conflict_publish_all",
+      settingDifference,
+      status,
+    });
+  }
+  if (languagesOfInstruction.length >= 2) {
+    comContradiction = true;
+    const positions = ctxLangEv.map((e) => ({
+      evidenceIds: [e.id],
+      sourceRole: e.contributorRole,
+      setting: e.setting,
+      value: e.value,
+    }));
+    const { settingDifference, status } = classifyContradictionSetting(positions);
+    contradictions.push({
+      constructId: "CTX-01",
+      domain: "context",
+      summary: settingDifference
+        ? "Contributors reported different languages of instruction across settings — retained as a set."
+        : "Contributors reported different languages of instruction within the same setting — retained as a set.",
+      positions,
+      rule: "categorical_conflict_publish_all",
+      settingDifference,
+      status,
+    });
+  }
+
+  const communicationProfile = allComEv.length || ctxLangEv.length
     ? {
         expressiveForms,
+        communicationModes: comModes,
         aacAvailable,
         bySetting: comEv.map((e) => ({
           setting: e.setting ?? "unspecified",
           forms: Array.isArray(e.value) ? e.value : [e.value],
           sourceRole: e.contributorRole,
         })),
-        languageOfInstruction: valuesOf(ctxLangEv)[0],
+        languageOfInstruction: languagesOfInstruction[0],
+        ...(languagesOfInstruction.length > 0 ? { languagesOfInstruction } : {}),
       }
     : null;
-  if (allComEv.length) {
+  if (allComEv.length || ctxLangEv.length) {
     fieldProvenance["synthesisProfile.communicationProfile"] = provenance(
-      allComEv,
+      [...allComEv, ...ctxLangEv],
       iepComEv.length ? "verified" : "reported",
+      comContradiction ? "range_published" : "none",
     );
   }
 
-  // ---- Contradiction scan on shared freq constructs (rule D) --------------
+  // ---- Contradiction scan on shared freq constructs (rule D, AA-04) -------
   for (const constructId of ["EF-01", "ADL-01", "ADL-02", "COM-03", "APA-01", "APA-02"]) {
     const evs = answered(cmap.get(constructId));
     if (evs.length < 2) continue;
@@ -274,23 +381,32 @@ export function synthesizeProfileRevision(input: SynthesisInput): SynthesisOutpu
     if (indexed.length < 2) continue;
     const spread = Math.max(...indexed.map((x) => x.idx)) - Math.min(...indexed.map((x) => x.idx));
     if (spread >= 2) {
+      const positions = indexed.map((x) => ({
+        evidenceIds: [x.e.id],
+        sourceRole: x.e.contributorRole,
+        setting: x.e.setting,
+        value: x.e.value,
+      }));
+      const { settingDifference, status } = classifyContradictionSetting(positions);
       contradictions.push({
         constructId,
         domain: evs[0].domain,
-        summary: `Contributors reported meaningfully different frequencies for ${constructId} across settings — published as a range, not averaged.`,
-        positions: indexed.map((x) => ({
-          evidenceIds: [x.e.id],
-          sourceRole: x.e.contributorRole,
-          setting: x.e.setting,
-          value: x.e.value,
-        })),
+        summary: settingDifference
+          ? `Contributors reported meaningfully different frequencies for ${constructId} across settings — published as a range, not averaged.`
+          : `Contributors reported meaningfully different frequencies for ${constructId} within the same setting — published as an unresolved conflict, not averaged.`,
+        positions,
         rule: "freq_spread_gte_2_publish_range",
-        status: "explained_by_setting",
+        settingDifference,
+        status,
       });
       hypotheses.push({
-        text: `${constructId} varies by setting — identify the conditions (supports, environment) behind the higher-frequency observations.`,
+        text: settingDifference
+          ? `${constructId} varies by setting — identify the conditions (supports, environment) behind the higher-frequency observations.`
+          : `${constructId} differs between observers in the same setting — clarify task demands, time of day, and support level.`,
         evidenceIds: indexed.map((x) => x.e.id),
-        testVia: "structured observation across settings",
+        testVia: settingDifference
+          ? "structured observation across settings"
+          : "joint observation or task-condition comparison within setting",
       });
     }
   }
@@ -376,13 +492,61 @@ export function synthesizeProfileRevision(input: SynthesisInput): SynthesisOutpu
     reducedMotion: baseAccess.reducedMotion ?? false,
   };
   const accessEvidence: PersistedEvidence[] = [];
+  let accessContradiction = false;
 
-  const respEv = answered(cmap.get("ACC-RESPONSE"));
-  if (respEv.length) {
-    const mapped = RESPONSE_MODE_MAP[String(respEv[respEv.length - 1].value)];
-    if (mapped) {
-      accessProfile.responseMode = mapped;
-      accessEvidence.push(...respEv);
+  const respEv = answered(cmap.get("ACC-RESPONSE")).filter((e) => e.value !== "unknown");
+  const acc01Ev = answered(cmap.get("ACC-01"));
+  const candidateModes: Array<{ mode: string; ev: PersistedEvidence }> = [];
+  for (const e of respEv) {
+    const mapped = RESPONSE_MODE_MAP[String(e.value)];
+    if (mapped) candidateModes.push({ mode: mapped, ev: e });
+  }
+  for (const e of acc01Ev) {
+    const labels = Array.isArray(e.value) ? e.value : [e.value];
+    for (const label of labels) {
+      const mapped = ACC_01_TO_RESPONSE_MODE[String(label)];
+      if (mapped) candidateModes.push({ mode: mapped, ev: e });
+    }
+  }
+  if (candidateModes.length > 0) {
+    const distinctModes = [...new Set(candidateModes.map((c) => c.mode))];
+    accessProfile.supportedResponseModes = distinctModes;
+    // Order-invariant selection: sort by assistive priority desc, then role precedence desc, then mode name asc.
+    const sortedCandidates = [...candidateModes].sort((a, b) => {
+      const prioDiff =
+        (RESPONSE_MODE_ASSISTIVE_PRIORITY[b.mode] ?? 0) -
+        (RESPONSE_MODE_ASSISTIVE_PRIORITY[a.mode] ?? 0);
+      if (prioDiff !== 0) return prioDiff;
+      const roleDiff =
+        (ROLE_PRECEDENCE[b.ev.contributorRole] ?? 0) -
+        (ROLE_PRECEDENCE[a.ev.contributorRole] ?? 0);
+      if (roleDiff !== 0) return roleDiff;
+      return a.mode < b.mode ? -1 : a.mode > b.mode ? 1 : 0;
+    });
+    accessProfile.responseMode = sortedCandidates[0].mode;
+    accessEvidence.push(...respEv, ...acc01Ev);
+
+    const distinctRespValues = [...new Set(respEv.map((e) => RESPONSE_MODE_MAP[String(e.value)]).filter(Boolean))];
+    if (distinctRespValues.length >= 2) {
+      accessContradiction = true;
+      const positions = respEv.map((e) => ({
+        evidenceIds: [e.id],
+        sourceRole: e.contributorRole,
+        setting: e.setting,
+        value: RESPONSE_MODE_MAP[String(e.value)] ?? e.value,
+      }));
+      const { settingDifference, status } = classifyContradictionSetting(positions);
+      contradictions.push({
+        constructId: "ACC-RESPONSE",
+        domain: "access",
+        summary: settingDifference
+          ? "Contributors reported different primary response methods across settings — all supported modes retained."
+          : "Contributors reported different primary response methods within the same setting — all supported modes retained for review.",
+        positions,
+        rule: "categorical_conflict_publish_all",
+        settingDifference,
+        status,
+      });
     }
   }
   if (aacAvailable) {
@@ -415,13 +579,35 @@ export function synthesizeProfileRevision(input: SynthesisInput): SynthesisOutpu
     fieldProvenance["accessProfile"] = provenance(
       [...new Map(accessEvidence.map((e) => [e.id, e])).values()],
       iepAccEv.length ? "verified" : "reported",
+      accessContradiction ? "range_published" : "none",
     );
   }
 
-  // ---- Cognitive & learning profile ---------------------------------------
+  // ---- Cognitive & learning profile (AA-05: tag unmeasured defaults) -------
   const baseCognitive = (base?.cognitiveProfile ?? {}) as Record<string, unknown>;
+  const efEv = [...answered(cmap.get("EF-01")), ...answered(cmap.get("EF-SPAN"))];
+  const defaultedCognitiveFields: string[] = [];
+  if (baseCognitive.attentionEnduranceMinutes === undefined && efEv.length === 0) {
+    defaultedCognitiveFields.push("attentionEnduranceMinutes");
+  }
+  if (baseCognitive.workingMemorySupport === undefined) {
+    defaultedCognitiveFields.push("workingMemorySupport");
+  }
+  if (baseCognitive.taskInitiationSupport === undefined) {
+    defaultedCognitiveFields.push("taskInitiationSupport");
+  }
+  if (baseCognitive.cognitiveFlexibilitySupport === undefined) {
+    defaultedCognitiveFields.push("cognitiveFlexibilitySupport");
+  }
+  const derivedAttentionMinutes =
+    baseCognitive.attentionEnduranceMinutes ??
+    (efEv.some((e) => e.value === "rarely" || e.value === "Rarely" || e.value === "very_short" || e.value === "short")
+      ? 8
+      : efEv.some((e) => e.value === "sometimes" || e.value === "Sometimes")
+        ? 10
+        : 15);
   const cognitiveProfile: Record<string, unknown> = {
-    attentionEnduranceMinutes: baseCognitive.attentionEnduranceMinutes ?? 15,
+    attentionEnduranceMinutes: derivedAttentionMinutes,
     workingMemorySupport: baseCognitive.workingMemorySupport ?? "none",
     taskInitiationSupport: baseCognitive.taskInitiationSupport ?? "none",
     cognitiveFlexibilitySupport: baseCognitive.cognitiveFlexibilitySupport ?? "none",
@@ -429,12 +615,39 @@ export function synthesizeProfileRevision(input: SynthesisInput): SynthesisOutpu
     calmingStrategies: regulationSupports,
     motivationThemes: interests,
     specialInterests: interests,
+    isDefault: defaultedCognitiveFields.length > 0 && !base,
+    defaultedFields: defaultedCognitiveFields,
   };
-  if (regEv.length || triggerEv.length || interestsEv.length) {
-    fieldProvenance["cognitiveProfile"] = provenance(
-      [...regEv, ...triggerEv, ...interestsEv],
-      "reported",
+  if (defaultedCognitiveFields.length > 0) {
+    limitations.push(
+      `Cognitive profile fields [${defaultedCognitiveFields.join(", ")}] use neutral system defaults because no direct or observational measure was recorded.`,
     );
+  }
+  const cogEv = [...regEv, ...triggerEv, ...interestsEv, ...efEv];
+  if (cogEv.length) {
+    fieldProvenance["cognitiveProfile"] = {
+      ...provenance(cogEv, "reported"),
+      ...(defaultedCognitiveFields.length > 0
+        ? {
+            limitations: [
+              `Defaulted unmeasured fields: ${defaultedCognitiveFields.join(", ")}`,
+            ],
+          }
+        : {}),
+    };
+  } else {
+    fieldProvenance["cognitiveProfile"] = {
+      evidenceIds: [],
+      evidenceKinds: [],
+      sourceRoles: ["system"],
+      settings: [],
+      confidence: 0.1,
+      contradiction: "none",
+      verification: "derived",
+      limitations: [
+        `All cognitive support parameters defaulted (${defaultedCognitiveFields.join(", ")}) — not yet assessed.`,
+      ],
+    };
   }
 
   // ---- Reported (unverified) context vs verified records (rule C) ---------

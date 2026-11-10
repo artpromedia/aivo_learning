@@ -195,6 +195,7 @@ export async function registerParentAssessmentRoutes(app: FastifyInstance) {
               type: "string",
               enum: [
                 "verbal",
+                "mixed",
                 "limited_verbal",
                 "non_verbal",
                 "pre_symbolic",
@@ -207,10 +208,12 @@ export async function registerParentAssessmentRoutes(app: FastifyInstance) {
               type: "string",
               enum: [
                 "independent",
+                "with_prompts",
                 "guided",
                 "switch_access",
                 "eye_gaze",
                 "partner_assisted",
+                "hand_over_hand",
                 "unknown",
               ],
             },
@@ -221,10 +224,12 @@ export async function registerParentAssessmentRoutes(app: FastifyInstance) {
                 "voice",
                 "touch_select",
                 "switch_scan",
+                "eye_gaze",
                 "partner_response",
                 "unknown",
               ],
             },
+            supportLevel: { type: "string", maxLength: 40 },
             attentionSpan: {
               type: "string",
               enum: ["typical", "short", "very_short", "variable", "task_dependent"],
@@ -290,14 +295,49 @@ export async function registerParentAssessmentRoutes(app: FastifyInstance) {
         submitterRelationship === "parent" ? "parent" : "caregiver";
 
       // Idempotent replay: the same clientAssessmentId returns the existing
-      // canonical row instead of appending a duplicate (outbox retries).
+      // canonical row instead of appending a duplicate (outbox retries), ONLY
+      // when scope and payload match (AA-07).
       if (typeof body.clientAssessmentId === "string" && body.clientAssessmentId) {
         const [existing] = await db
-          .select({ id: parentAssessments.id, completedAt: parentAssessments.completedAt })
+          .select({
+            id: parentAssessments.id,
+            completedAt: parentAssessments.completedAt,
+            tenantId: parentAssessments.tenantId,
+            learnerId: parentAssessments.learnerId,
+            submittedBy: parentAssessments.submittedBy,
+            submitterRelationship: parentAssessments.submitterRelationship,
+            instrumentVersion: parentAssessments.instrumentVersion,
+            communicationMode: parentAssessments.communicationMode,
+            deviceInteraction: parentAssessments.deviceInteraction,
+            responseMethod: parentAssessments.responseMethod,
+          })
           .from(parentAssessments)
           .where(eq(parentAssessments.clientAssessmentId, body.clientAssessmentId))
           .limit(1);
         if (existing) {
+          const scopeMismatch =
+            (existing.learnerId !== undefined && existing.learnerId !== body.learnerId) ||
+            (existing.tenantId !== undefined && existing.tenantId !== learnerTenantId) ||
+            (existing.submittedBy !== undefined && existing.submittedBy !== (submitterId ?? null)) ||
+            (existing.submitterRelationship !== undefined &&
+              existing.submitterRelationship !== submitterRelationship) ||
+            (existing.instrumentVersion !== undefined &&
+              existing.instrumentVersion !== (body.instrumentVersion ?? null));
+          const payloadMismatch =
+            (existing.communicationMode !== undefined &&
+              existing.communicationMode !== body.communicationMode) ||
+            (existing.deviceInteraction !== undefined &&
+              existing.deviceInteraction !== body.deviceInteraction) ||
+            (existing.responseMethod !== undefined &&
+              existing.responseMethod !== body.responseMethod);
+          if (scopeMismatch || payloadMismatch) {
+            return reply.status(409).send({
+              error: "client_assessment_id_conflict",
+              code: "client_assessment_id_conflict",
+              message:
+                "clientAssessmentId is already bound to a different learner, submitter, instrument version, or payload",
+            });
+          }
           assessmentSubmissionSyncTotal.increment(1, {
             role: respondentRole,
             status: "idempotent_replay",

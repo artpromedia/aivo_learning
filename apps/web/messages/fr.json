@@ -2686,6 +2686,13 @@
       "gotItNext": "Compris — suivant ▸",
       "letsTryIt": "On essaie ▶",
       "smallStep": "Petit pas {current} sur {total}",
+      "modelStep": "Étape {current} sur {total}",
+      "modelBack": "Retour",
+      "modelNext": "Étape suivante",
+      "modelReplay": "Revoir",
+      "modelHear": "Écouter cette étape",
+      "modelWhy": "Pourquoi :",
+      "modelPicture": "Image {tag}",
       "next": "Suivant ▸",
       "tapToPlace": "Touche les blocs dans l’ordre",
       "resetOrder": "Recommencer l’ordre",
@@ -3652,6 +3659,15 @@
         "note": "Commençons ici. Nous trouverons ton niveau idéal un peu plus tard."
       },
       "voiceUnavailable": "La lecture à voix haute n'est pas disponible en {language} sur cet appareil. Le texte reste à l'écran.",
+      "bridgeTryIt": "Essaie",
+      "bridgeCheck": "Vérifier mon raisonnement",
+      "bridgeAgain": "Réessayer",
+      "bridgeGiven": "Ce que l’on sait",
+      "bridgeAsked": "Ce qui est demandé",
+      "bridgeExtra": "Pas utile",
+      "bridgeClaim": "Affirmation",
+      "bridgeChoose": "Choisir",
+      "bridgePicked": "Choisie",
       "askAboutStep": "Pose une question à {tutor} sur cette étape",
       "askPlaceholder": "Pose une question à {tutor}…",
       "askLooksLikeAnswer": "On dirait une réponse. Réponds dans l’étape pour que {tutor} puisse la vérifier.",
@@ -4065,10 +4081,21 @@
             "themedVersion": "Version thématique"
           },
           "muse": {
+              "sculptureStudio": "Atelier de sculpture",
+              "craftStudio": "Atelier d’argile et de tissage",
+              "photoStudio": "Atelier de cadrage",
+              "layoutStudio": "Atelier de conception",
+              "planningStudio": "Atelier d’aménagement",
+              "drawingStudio": "Étapes du dessin",
+              "paintingStudio": "Essais de peinture",
+              "collageStudio": "Support de collage",
+              "printingStudio": "Atelier de gravure",
+              "screenPlan": "Ce plan à l’écran n’est pas noté et ne prouve pas la maîtrise physique des outils.",
             "plainVersion": "Utiliser des formes neutres",
             "themedVersion": "Utiliser mon thème",
             "canvasLabel": "Grille de composition de dix sur dix",
             "piece": "{label} : position {x}, {y} ; taille {w} sur {h} ; valeur {value} ; couche {layer}.",
+            "pieceMeasured": "{label} : {w} carreaux de large et {h} de haut. Valeur grise {value} (0 foncé, 9 clair).",
             "compositionFacts": "Poids visuel : {balance}. Contraste maximal : {focal}. Occupé : {positive} % ; vide : {negative} %.",
             "colorInputs": "Valeur initiale : {value}. Ajout : {addition}. Lumière venant de : {light}.",
             "colorFacts": "Mélange : {mixture}. Teinte opposée : {complement}. Ombre : {shadow}.",
@@ -8699,6 +8726,35 @@
       "setupTitle": "Configuration de {name}",
       "genericLearner": "votre élève",
       "openFullList": "Ouvrir la liste complète"
+    },
+    "crossDomain": {
+      "title": "Soutien venant d’autres matières",
+      "intro": "Le soutien d’une autre matière change seulement la présentation d’une leçon ou ajoute une courte passerelle. Il ne donne jamais de crédit, ne bloque jamais une leçon et ne change jamais le niveau de l’élève.",
+      "stateOn": "Activé pour {learner}",
+      "stateOff": "Désactivé pour {learner}",
+      "reasons": {
+        "granted": "Autorisé par vos réglages de consentement actuels.",
+        "no_consent_record": "Non utilisé : aucun consentement à l’apprentissage personnalisé n’est enregistré.",
+        "consent_declined_or_revoked": "Non utilisé : le consentement à l’apprentissage personnalisé a été refusé ou retiré.",
+        "consent_expired": "Non utilisé : le consentement à l’apprentissage personnalisé a expiré.",
+        "declined_by_learner_or_adult": "Désactivé par une décision ci-dessous.",
+        "error": "Impossible de vérifier les réglages : rien d’autres matières n’est utilisé."
+      },
+      "turnOff": "Désactiver le soutien d’autres matières",
+      "declineSupport": "Ne pas utiliser : {support}",
+      "supports": {
+        "read_aloud": "lecture à voix haute",
+        "chunking": "petites étapes"
+      },
+      "declineBridge": "Ne pas utiliser cette passerelle",
+      "withdraw": "Annuler",
+      "decisions": "Décisions",
+      "none": "Aucune décision pour l’instant.",
+      "decidedBy": "Décidé par : {who}",
+      "allScope": "Tout le soutien d’autres matières",
+      "saved": "Enregistré.",
+      "failed": "Impossible d’enregistrer. Réessayez.",
+      "unavailable": "Ce n’est pas disponible pour le moment."
     }
   },
   "teacher": {
@@ -23754,7 +23810,8 @@
         "stale_evidence": "Les preuves ne sont plus à jour",
         "rebaseline_due": "Point d’étape à faire",
         "insufficient_evidence": "Collecte de preuves en cours",
-        "not_assessed": "Pas encore évalué"
+        "not_assessed": "Pas encore évalué",
+        "transfer_hypothesis": "Stratégie d’une autre matière (essai)"
       }
     },
     "freshness": {
@@ -23820,6 +23877,7 @@
         "diagnosisConceptGap": "Lacune conceptuelle — l’idée n’était pas acquise avant la vérification",
         "diagnosisHintDependent": "Dépendance aux indices — l’échelle d’indices a porté la vérification",
         "diagnosisModalityMismatch": "Décalage de modalité — les étapes précédentes étaient autonomes, puis la représentation de la vérification n’a pas fonctionné",
+        "diagnosisMisconception": "Idée fausse — une réponse a révélé un malentendu précis, la notion a donc été réexpliquée avec un autre modèle et un nouvel exercice",
         "plan": "{tutor} a réenseigné {skill} d’une autre façon dans « {lesson} », puis a revérifié la même compétence.",
         "recheckPassed": "La nouvelle vérification a été réussie en autonomie.",
         "recheckSupported": "La nouvelle vérification a encore nécessité le soutien « résolvons-le ensemble ».",
@@ -31216,6 +31274,20 @@
         "processing": "Vérification de la photo",
         "ready": "Prête",
         "rejected": "Cette photo ne peut pas encore être utilisée"
+      },
+      "goalReport": {
+        "title": "Objectifs de ce projet",
+        "assigned": "Objectif assigné",
+        "project": "Objectif du projet",
+        "statuses": {
+          "met_independently": "Atteint seul",
+          "met_with_support": "Atteint avec de l’aide",
+          "partially_met": "En partie",
+          "not_yet": "Pas encore",
+          "not_assessed": "Pas encore évalué"
+        },
+        "notCounted": "{count, plural, one {# évaluation n’est pas encore comptée} other {# évaluations ne sont pas encore comptées}}",
+        "note": "Chaque objectif ne montre que son propre travail évalué. Finir le projet ne veut pas dire que tous les objectifs sont atteints."
       }
     },
     "voice": {

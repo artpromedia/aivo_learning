@@ -25,8 +25,8 @@ describe("MUSE curriculum crosswalk", () => {
     expect(new Set(MUSE_TOPIC_MAP.map(r => r.family)).size).toBe(14);
     expect(resolveMuseTopic([])).toBeNull(); expect(resolveMuseTopic(["not-a-skill"])).toBeNull();
   });
-  it("generates implemented kinds and explicitly leaves the other twelve PENDING", () => {
-    const pending = new Set(MUSE_KINDS.filter(k => !["composition_canvas", "color_lab"].includes(k)));
+  it("generates implemented kinds and explicitly leaves the other three PENDING", () => {
+    const pending = new Set(MUSE_KINDS.filter(k => !["composition_canvas", "color_lab", "drawing_stages", "paint_layers", "collage_board", "print_matrix", "form_builder", "weave_loom", "frame_sequence", "layout_hierarchy", "plan_model"].includes(k)));
     for (const row of MUSE_TOPIC_MAP) {
       const segment = generateMuseSegment(row, { segmentId: "coverage" });
       if (pending.has(row.kind)) expect(segment).toBeNull();

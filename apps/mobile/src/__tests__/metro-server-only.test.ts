@@ -138,3 +138,101 @@ test("babel aliases @aivo/lesson-shell/client before the bare root", () => {
   const tsconfig = JSON.parse(fs.readFileSync(path.join(projectRoot, "tsconfig.json"), "utf8"));
   assert.deepEqual(tsconfig.compilerOptions.paths["@aivo/lesson-shell/client"], ["../../packages/lesson-shell/src/client"]);
 });
+
+// The shared web ladder core, aliased into the native bundle as `@/…`.
+const WEB_SRC = path.join(workspaceRoot, "apps", "web", "src");
+const LADDER_CORE = path.join(WEB_SRC, "components", "learner", "stage", "band", "useSupportLadderCore.ts");
+
+test("web-DOM-only packages are refused even when a shared web module imports them", () => {
+  for (const name of ["lucide-react", "next-intl", "next/link"]) {
+    assert.throws(
+      () => resolveFrom(LADDER_CORE, name),
+      /is the web-only package (lucide-react|next-intl|next), which renders DOM elements React Native cannot mount/,
+      name,
+    );
+  }
+});
+
+test("only the web-DOM-only packages themselves are flagged, never native lookalikes", () => {
+  const { webDomOnlyPackage } = require(path.join(projectRoot, "metro.server-only.js"));
+  assert.equal(webDomOnlyPackage("/r/node_modules/.pnpm/lucide-react@0.1/node_modules/lucide-react/dist/esm/icons/leaf.js"), "lucide-react");
+  assert.equal(webDomOnlyPackage("C:\\r\\node_modules\\next\\dist\\client\\link.js"), "next");
+  assert.equal(webDomOnlyPackage("/r/node_modules/next-intl/dist/index.js"), "next-intl");
+  for (const file of [
+    "/r/node_modules/lucide-react-native/dist/index.js",
+    "/r/node_modules/react-native-svg/src/index.ts",
+    "/r/node_modules/@next/env/dist/index.js",
+    "/r/node_modules/react-dom/index.js",
+  ]) {
+    assert.equal(webDomOnlyPackage(file), null, file);
+  }
+});
+
+const RESOLVE_EXTS = ["", ".ts", ".tsx", "/index.ts", "/index.tsx"];
+function resolveSource(base: string): string | null {
+  for (const ext of RESOLVE_EXTS) {
+    const file = base + ext;
+    if (fs.existsSync(file) && fs.statSync(file).isFile()) return file;
+  }
+  return null;
+}
+function sourceFiles(dir: string, out: string[] = []): string[] {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      if (entry.name !== "__tests__" && entry.name !== "node_modules") sourceFiles(full, out);
+    } else if (/\.tsx?$/.test(entry.name) && !/\.test\.tsx?$/.test(entry.name)) {
+      out.push(full);
+    }
+  }
+  return out;
+}
+/** Runtime module specifiers of a TS source (type-only imports are erased by Babel). */
+function runtimeSpecifiers(source: string): string[] {
+  const code = source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`])\/\/.*$/gm, "$1");
+  const specs: string[] = [];
+  for (const m of code.matchAll(/(?:^|[;\n])\s*(?:import|export)\s+(type\s+)?[^;]*?\bfrom\s*["']([^"']+)["']/g)) if (!m[1]) specs.push(m[2]);
+  for (const m of code.matchAll(/(?:^|[;\n])\s*import\s*["']([^"']+)["']/g)) specs.push(m[1]);
+  for (const m of code.matchAll(/\b(?:require|import)\(\s*["']([^"']+)["']\s*\)/g)) specs.push(m[1]);
+  return specs;
+}
+
+test("no shared web module the mobile bundle reaches through @/ imports a web-DOM-only package", () => {
+  const reached = new Map<string, string>();
+  const queue: string[] = [];
+  const visit = (spec: string, from: string) => {
+    const target = spec.startsWith("@/")
+      ? resolveSource(path.join(WEB_SRC, spec.slice(2)))
+      : spec.startsWith(".") && from.startsWith(WEB_SRC)
+        ? resolveSource(path.resolve(path.dirname(from), spec))
+        : null;
+    if (target && target.startsWith(WEB_SRC) && !reached.has(target)) {
+      reached.set(target, from);
+      queue.push(target);
+    }
+  };
+  for (const file of sourceFiles(path.join(projectRoot, "src"))) {
+    for (const spec of runtimeSpecifiers(fs.readFileSync(file, "utf8"))) visit(spec, file);
+  }
+  const offenders: string[] = [];
+  while (queue.length) {
+    const file = queue.shift()!;
+    for (const spec of runtimeSpecifiers(fs.readFileSync(file, "utf8"))) {
+      if (/^(lucide-react|next|next-intl)(\/|$)/.test(spec)) {
+        offenders.push(`${path.relative(workspaceRoot, file)} imports ${spec} (reached from ${path.relative(workspaceRoot, reached.get(file)!)})`);
+      }
+      visit(spec, file);
+    }
+  }
+  assert.ok(reached.has(LADDER_CORE), "the walk must follow @/ aliases into the shared band ladder core");
+  assert.deepEqual(offenders, []);
+});
+
+test("the shared band ladder names its icons and never builds an element", () => {
+  const core = fs.readFileSync(LADDER_CORE, "utf8");
+  assert.doesNotMatch(core, /createElement\(/, "the ladder core is shared with React Native: no element construction");
+  assert.match(core, /icon: BandIconName;/);
+  const nativeRail = fs.readFileSync(path.join(projectRoot, "src", "components", "stage", "band", "BandSupportRailNative.tsx"), "utf8");
+  assert.match(nativeRail, /\{BAND_GLYPH\[card\.icon\]\}/);
+  assert.match(nativeRail, /\{BAND_GLYPH\[feedback\.icon\]\}/);
+});

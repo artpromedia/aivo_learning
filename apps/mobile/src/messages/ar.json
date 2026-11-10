@@ -1058,6 +1058,7 @@
   "learner": {
     "lesson": {
       "teaching": {
+        "sceneWorkspace": "مساحة عمل {kind} الرياضية: {focus}",
         "domains": {
         "sage": {
           "englishStudy": "دراسة الكلمات والكتابة بالإنجليزية",
@@ -1459,10 +1460,21 @@
           "themedVersion": "النسخة ذات الموضوع"
         },
         "muse": {
+              "sculptureStudio": "مرسم النحت",
+              "craftStudio": "مرسم الطين والنسيج",
+              "photoStudio": "مرسم التأطير",
+              "layoutStudio": "مرسم التصميم",
+              "planningStudio": "مرسم تخطيط المساحات",
+              "drawingStudio": "مراحل الرسم",
+              "paintingStudio": "تجارب التلوين",
+              "collageStudio": "لوحة الكولاج",
+              "printingStudio": "منضدة الطباعة",
+              "screenPlan": "هذه خطة على الشاشة بلا درجات، وليست دليلاً على التحكم الفعلي بالأدوات.",
           "plainVersion": "استخدام أشكال محايدة",
           "themedVersion": "استخدام موضوعي",
           "canvasLabel": "شبكة تكوين من عشرة في عشرة",
           "piece": "{label}: الموضع {x}، {y}؛ الحجم {w} في {h}؛ القيمة {value}؛ الطبقة {layer}.",
+          "pieceMeasured": "{label}: العرض {w} مربعات والارتفاع {h} مربعات. درجة الرمادي {value} (0 داكن، 9 فاتح).",
           "compositionFacts": "الوزن البصري: {balance}. أقوى تباين: {focal}. المشغول: {positive}٪؛ الفارغ: {negative}٪.",
           "colorInputs": "القيمة الأولى: {value}. الإضافة: {addition}. الضوء من: {light}.",
           "colorFacts": "المزيج: {mixture}. اللون المقابل: {complement}. الظل: {shadow}.",

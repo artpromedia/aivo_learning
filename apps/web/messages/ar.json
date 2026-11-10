@@ -2686,6 +2686,13 @@
       "gotItNext": "فهمت — التالي ▸",
       "letsTryIt": "لنجرّبها ▶",
       "smallStep": "خطوة صغيرة {current} من {total}",
+      "modelStep": "الخطوة {current} من {total}",
+      "modelBack": "رجوع",
+      "modelNext": "الخطوة التالية",
+      "modelReplay": "إعادة",
+      "modelHear": "استمع إلى هذه الخطوة",
+      "modelWhy": "لماذا:",
+      "modelPicture": "الصورة {tag}",
       "next": "التالي ▸",
       "tapToPlace": "اضغط على المكعبات بالترتيب",
       "resetOrder": "ابدأ الترتيب من جديد",
@@ -3652,6 +3659,15 @@
         "note": "لنبدأ من هنا. سنجد مستواك المناسب تمامًا بعد قليل."
       },
       "voiceUnavailable": "القراءة بصوت عالٍ غير متاحة بلغة {language} على هذا الجهاز. تبقى الكلمات على الشاشة.",
+      "bridgeTryIt": "جرّبها",
+      "bridgeCheck": "تحقّق من تفكيري",
+      "bridgeAgain": "حاول مرة أخرى",
+      "bridgeGiven": "ما نعرفه",
+      "bridgeAsked": "المطلوب",
+      "bridgeExtra": "غير مطلوب",
+      "bridgeClaim": "الادّعاء",
+      "bridgeChoose": "اختر",
+      "bridgePicked": "تم الاختيار",
       "askAboutStep": "اسأل {tutor} عن هذه الخطوة",
       "askPlaceholder": "اطرح سؤالًا على {tutor}…",
       "askLooksLikeAnswer": "يبدو هذا كإجابة. أجب في الخطوة نفسها ليتحقق منها {tutor}.",
@@ -4065,10 +4081,21 @@
           "themedVersion": "النسخة ذات الموضوع"
         },
         "muse": {
+              "sculptureStudio": "مرسم النحت",
+              "craftStudio": "مرسم الطين والنسيج",
+              "photoStudio": "مرسم التأطير",
+              "layoutStudio": "مرسم التصميم",
+              "planningStudio": "مرسم تخطيط المساحات",
+              "drawingStudio": "مراحل الرسم",
+              "paintingStudio": "تجارب التلوين",
+              "collageStudio": "لوحة الكولاج",
+              "printingStudio": "منضدة الطباعة",
+              "screenPlan": "هذه خطة على الشاشة بلا درجات، وليست دليلاً على التحكم الفعلي بالأدوات.",
           "plainVersion": "استخدام أشكال محايدة",
           "themedVersion": "استخدام موضوعي",
           "canvasLabel": "شبكة تكوين من عشرة في عشرة",
           "piece": "{label}: الموضع {x}، {y}؛ الحجم {w} في {h}؛ القيمة {value}؛ الطبقة {layer}.",
+          "pieceMeasured": "{label}: العرض {w} مربعات والارتفاع {h} مربعات. درجة الرمادي {value} (0 داكن، 9 فاتح).",
           "compositionFacts": "الوزن البصري: {balance}. أقوى تباين: {focal}. المشغول: {positive}٪؛ الفارغ: {negative}٪.",
           "colorInputs": "القيمة الأولى: {value}. الإضافة: {addition}. الضوء من: {light}.",
           "colorFacts": "المزيج: {mixture}. اللون المقابل: {complement}. الظل: {shadow}.",
@@ -8699,6 +8726,35 @@
       "setupTitle": "إعداد {name}",
       "genericLearner": "طفلك",
       "openFullList": "افتح القائمة كاملة"
+    },
+    "crossDomain": {
+      "title": "الدعم من المواد الأخرى",
+      "intro": "الدعم من مادة أخرى يغيّر فقط طريقة عرض الدرس أو يضيف جسرًا قصيرًا. لا يمنح درجات أبدًا، ولا يمنع درسًا، ولا يغيّر مستوى المتعلّم.",
+      "stateOn": "مفعّل لـ {learner}",
+      "stateOff": "متوقّف لـ {learner}",
+      "reasons": {
+        "granted": "مسموح به حسب إعدادات الموافقة الحالية.",
+        "no_consent_record": "غير مستخدم: لا توجد موافقة مسجّلة على التعلّم المخصّص.",
+        "consent_declined_or_revoked": "غير مستخدم: تم رفض الموافقة على التعلّم المخصّص أو سحبها.",
+        "consent_expired": "غير مستخدم: انتهت صلاحية الموافقة على التعلّم المخصّص.",
+        "declined_by_learner_or_adult": "تم إيقافه بقرار أدناه.",
+        "error": "تعذّر التحقّق من الإعدادات، لذلك لا يُستخدم شيء من المواد الأخرى."
+      },
+      "turnOff": "إيقاف الدعم من المواد الأخرى",
+      "declineSupport": "لا تستخدم: {support}",
+      "supports": {
+        "read_aloud": "قراءة الكلمات بصوت عالٍ",
+        "chunking": "خطوات أصغر"
+      },
+      "declineBridge": "لا تستخدم هذا الجسر",
+      "withdraw": "تراجع",
+      "decisions": "القرارات",
+      "none": "لا توجد قرارات بعد.",
+      "decidedBy": "بقرار من: {who}",
+      "allScope": "كل الدعم من المواد الأخرى",
+      "saved": "تم الحفظ.",
+      "failed": "تعذّر الحفظ. حاول مرة أخرى.",
+      "unavailable": "هذا غير متاح الآن."
     }
   },
   "teacher": {
@@ -23754,7 +23810,8 @@
         "stale_evidence": "الأدلة لم تعد حديثة",
         "rebaseline_due": "حان موعد المراجعة الدورية",
         "insufficient_evidence": "ما زال جمع الأدلة جاريًا",
-        "not_assessed": "لم تُقيَّم بعد"
+        "not_assessed": "لم تُقيَّم بعد",
+        "transfer_hypothesis": "استراتيجية من مادة أخرى (تجربة)"
       }
     },
     "freshness": {
@@ -23820,6 +23877,7 @@
         "diagnosisConceptGap": "فجوة في المفهوم — لم ترسخ الفكرة قبل التحقّق",
         "diagnosisHintDependent": "اعتماد على التلميحات — سلّم التلميحات هو الذي حمل التحقّق",
         "diagnosisModalityMismatch": "عدم تطابق في نمط العرض — كانت الخطوات السابقة مستقلة، ثم لم تصل طريقة عرض التحقّق",
+        "diagnosisMisconception": "فهم خاطئ — اختار إجابة تكشف سوء فهم محدّدًا، فأُعيد الشرح بنموذج مختلف وسؤال جديد",
         "plan": "أعاد {tutor} تدريس {skill} بطريقة أخرى داخل «{lesson}»، ثم أعاد التحقّق من المهارة نفسها.",
         "recheckPassed": "اجتاز التحقّق المُعاد باستقلالية.",
         "recheckSupported": "ما زال التحقّق المُعاد يحتاج إلى دعم الحل معًا.",
@@ -31216,6 +31274,20 @@
         "processing": "جارٍ التحقق من الصورة",
         "ready": "جاهزة",
         "rejected": "لا يمكن استخدام هذه الصورة بعد"
+      },
+      "goalReport": {
+        "title": "أهداف هذا المشروع",
+        "assigned": "هدف مُسنَد",
+        "project": "هدف المشروع",
+        "statuses": {
+          "met_independently": "تحقّق بمفردك",
+          "met_with_support": "تحقّق بمساعدة",
+          "partially_met": "جزئيًا",
+          "not_yet": "ليس بعد",
+          "not_assessed": "لم يُراجَع بعد"
+        },
+        "notCounted": "{count, plural, one {مراجعة واحدة لم تُحتسب بعد} other {# مراجعات لم تُحتسب بعد}}",
+        "note": "يعرض كل هدف عمله المُراجَع فقط. إنهاء المشروع لا يعني تحقّق كل الأهداف."
       }
     },
     "voice": {

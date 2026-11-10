@@ -3,7 +3,8 @@ import { WAVE_SCENARIOS, generateWaveModel, type WaveSpec } from "./spark-waves.
 import { CIRCUIT_SCENARIOS, generateCircuitModel, type CircuitSpec } from "./spark-circuits.js";
 import { FORCE_SCENARIOS, generateForceModel, type ForceSpec } from "./spark-forces.js";
 import { ENERGY_SCENARIOS, generateEnergyModel, type EnergySpec } from "./spark-energy.js";
-import { registerSparkAttach } from "./spark-registration.js";
+import { sparkTeachingDomain as sparkRegistrationDomain } from "./spark-registration.js";
+import type { TeachingDomainModule } from "./types.js";
 import { sparkCopy } from "./spark-copy.js";
 import type { SparkModel } from "./spark-schema.js";
 import type { Lesson } from "../../types.js";
@@ -124,7 +125,7 @@ export function generateSparkSegment(rowOrSpec: SparkTopicRow | FairTestSpec | M
   } catch { return null; }
 }
 
-registerSparkAttach((lesson, ctx) => {
+const attachSparkTeachingSegments: NonNullable<TeachingDomainModule["attach"]> = (lesson, ctx) => {
     if (ctx.tutorSlug !== "spark") return lesson;
     try {
       const index = lesson.steps.findIndex(s => s.stage === "learn" && s.kind === "teach" && !s.teaching && !s.id.includes("~reteach") && !/~a\d+(?:-|$)/.test(s.id));
@@ -138,4 +139,10 @@ registerSparkAttach((lesson, ctx) => {
       steps[index] = { ...step, teaching: segment };
       return { ...lesson, steps };
     } catch { return lesson; }
-});
+};
+/**
+ * Side-effect-free (entry-points audit): the domain carries its generator
+ * directly instead of registering it at import time, so tree-shaking can
+ * never drop the registration and importing this module runs nothing.
+ */
+export const sparkTeachingDomain: TeachingDomainModule = { ...sparkRegistrationDomain, attach: attachSparkTeachingSegments };

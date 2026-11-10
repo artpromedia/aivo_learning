@@ -894,7 +894,7 @@ export function getLessonShellSummary(
 
 export interface ShellLedgerReteachEntry {
   skillCode: string;
-  diagnosis: "hint_dependent" | "concept_gap" | "modality_mismatch";
+  diagnosis: "hint_dependent" | "concept_gap" | "modality_mismatch" | "misconception";
   at: string;
   /** null = the inserted re-check has not been answered yet. */
   passed: boolean | null;

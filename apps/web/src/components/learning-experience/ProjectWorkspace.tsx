@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
+import { GoalReportCard } from "./GoalReportCard";
 import { Button } from "@/components/primitives/Button";
 import { Card } from "@/components/primitives/Card";
 import { LxOffline } from "@/components/learning-experience/LxOffline";
@@ -109,6 +110,7 @@ export function ProjectWorkspace({ learnerId, projectId, enabled }: { learnerId:
         </ul>
         {unsupported.length ? <ul className="mt-2 flex flex-wrap gap-2 text-sm text-muted">{unsupported.map((cell) => <li key={`${cell.subjectKey}-${cell.responseMethod}`}>{t("projects.unsupportedMode", { mode: t(`projects.responseModes.${cell.responseMethod}`) })}: {cell.explanation}</li>)}</ul> : null}
       </header>
+      <GoalReportCard projectId={project.projectId} />
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(18rem,0.65fr)]">
         <section className="min-w-0 space-y-5">
           <Card>

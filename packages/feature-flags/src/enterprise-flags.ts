@@ -134,6 +134,22 @@ export const ENTERPRISE_FLAG_ENV_VARS = {
   // Default OFF. Disabling stops new bindings only; already-bound sessions
   // keep scoring, drafts and receipts (work is preserved).
   taskSupportBinding: "AIVO_FEATURE_TASK_SUPPORT_BINDING",
+  // teaching-program/v1: target-bound teaching programs (explain → worked
+  // model → guided → reteach → fresh independent check) become eligible in
+  // lesson selection, realized per learner from the governed interest
+  // decision. Rollout gate, default OFF: OFF serves the registered authored
+  // rotation exactly as before; sessions already served keep their lesson.
+  teachingPrograms: "AIVO_FEATURE_TEACHING_PROGRAMS",
+  // Cross-domain learning transfer (cross-domain-support-plan/v1): this
+  // learner's qualified evidence in OTHER subjects may shape presentation
+  // and add reviewed bridges in the target lesson; target-side trials are
+  // recorded as transfer hypotheses. Default ON (product decision
+  // 2026-11-09, after the three v2 relations were human-reviewed): it still
+  // serves only digest-matched reviewed relations and only for learners with
+  // personalization consent and no decline. Never credits, blocks or
+  // demotes. Turn off per tenant with "false", or everywhere with
+  // AIVO_KILL_CROSS_DOMAIN_SUPPORT; OFF serves lessons exactly as before.
+  crossDomainSupport: "AIVO_FEATURE_CROSS_DOMAIN_SUPPORT",
   // P8 whole-learner HEALTH and SEL content (Harmony HAR-* and Vigor VIG-*
   // families) — the release gate. Default OFF everywhere: learning-svc
   // serves no health/SEL task to any tenant, whatever the district's
@@ -404,6 +420,8 @@ export function resolveEnterpriseFlags(
     offlineLearningPackages: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.offlineLearningPackages, false),
     learnerVoice: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.learnerVoice, false),
     taskSupportBinding: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.taskSupportBinding, false),
+    teachingPrograms: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.teachingPrograms, false),
+    crossDomainSupport: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.crossDomainSupport, true),
     wholeLearnerHealthSel: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.wholeLearnerHealthSel, false),
     iepCanonicalCutover: readBooleanFromSource(
       source,
@@ -1073,6 +1091,26 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
     surface: "ux",
     riskBand: "medium",
     defaultValue: false,
+  },
+  teachingPrograms: {
+    key: "teachingPrograms",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.teachingPrograms,
+    label: "Teaching-first programs (teaching-program/v1)",
+    description:
+      "learning-svc lesson-shell prepare. ON: a compiled teaching program whose canonical target is the learner's validated objective (e.g. Nova unit fractions, 3.NF.A.1) is selected first and realized for the learner's qualified interest context via tutor-svc's interest constraint engine. OFF (default): teaching-program templates are not eligible and the authored rotation serves unchanged; sessions already served keep their lesson, state and receipts.",
+    surface: "ux",
+    riskBand: "medium",
+    defaultValue: false,
+  },
+  crossDomainSupport: {
+    key: "crossDomainSupport",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.crossDomainSupport,
+    label: "Cross-domain learning support",
+    description:
+      "learning-svc lesson-shell prepare/completion. ON: the target lesson is resolved first by its own authority; then this learner's qualified evidence in other subjects may add construct-safe presentation support (e.g. read-aloud for a math item, never for a decoding item) and reviewed bridges, and the target's fresh evidence is recorded as a transfer-hypothesis trial in Main Brain findings. ON is the default; it still serves only relations whose human review matches their current digest, and only for learners with personalization consent and no decline. OFF: no cross-domain evidence is read and lessons serve unchanged. It never credits, blocks or demotes.",
+    surface: "ux",
+    riskBand: "medium",
+    defaultValue: true,
   },
   wholeLearnerHealthSel: {
     key: "wholeLearnerHealthSel",

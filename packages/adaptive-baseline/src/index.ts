@@ -150,6 +150,10 @@ export interface ItemResponse {
   accessBarrier?: boolean;
   /** Barrier taxonomy value (ACCESS_BARRIER_KINDS in @aivo/aivo-intelligence-contracts). */
   barrierKind?: string;
+  /** Actual response mode used on the attempt (T04). */
+  actualResponseMode?: string;
+  /** Optional bounded process telemetry envelope (T05). */
+  telemetry?: ProcessTelemetryEnvelope;
 }
 
 export interface BaselineState {
@@ -796,18 +800,42 @@ export interface ModalityFit {
   n: number;
 }
 
+export interface ProcessTelemetryEnvelope {
+  wallElapsedMs: number;
+  foregroundExposureMs: number;
+  firstMeaningfulActionMs: number | null;
+  responseCommitMs: number;
+  explicitPauseMs: number;
+  backgroundMs: number;
+  technicalWaitMs: number;
+  narrationAccessMs: number;
+  selectionRevisionCount: number;
+  supportExposure: {
+    supportType: SupportPromptType | null;
+    hintOpenedCount: number;
+    workedExampleOpened: boolean;
+    readAloudReplayCount: number;
+  };
+  actualResponseMode: string;
+  telemetryQuality: "complete" | "partial_pause_adjusted" | "degraded_clock" | "not_collected";
+}
+
 export interface LearningProfile {
   /**
    * Modality fit ordered best→worst by accuracy (ties broken by larger
-   * n, then by canonical modality order).
+   * n, then by canonical modality order). Empty when no `consumedModality`
+   * telemetry was observed.
    */
   modalityFit: ModalityFit[];
   /**
-   * Median time-to-respond on correct items, ms. Robust estimator —
-   * unaffected by the long-tail bail-outs typical of slow-processing
-   * learners.
+   * Median time-to-respond on correct items with valid positive timing, ms.
+   * 0 when no valid timing samples were observed (`processingSpeedStatus === "not_observed"`).
    */
   processingSpeedMs: number;
+  /** Number of valid positive timing samples included in `processingSpeedMs`. */
+  processingSpeedSampleCount?: number;
+  /** Whether `processingSpeedMs` reflects observed valid timing or missingness. */
+  processingSpeedStatus?: "measured" | "not_observed";
   /**
    * 0…1 fraction of items where any frustration / disengagement signal
    * fired. Lower is better. Useful threshold for "needs break".
@@ -815,8 +843,7 @@ export interface LearningProfile {
   frustrationRate: number;
   /**
    * Streak length before the first frustration / disengagement signal
-   * appeared. A higher number means the learner sustained attention
-   * longer before fatigue. ≥ administered.length means no signal fired.
+   * appeared when affect was observed; 0 when affect was never assessed.
    */
   attentionRunLength: number;
   /**
@@ -825,11 +852,14 @@ export interface LearningProfile {
    */
   thetaPlacement: number;
   /**
-   * One of "low" / "moderate" / "high" — derived from frustrationRate
-   * (≥0.4 → low, ≥0.15 → moderate, else high). This is the column the
-   * parent dashboard surfaces to gate session length.
+   * One of "low" / "moderate" / "high" when affect signals were observed,
+   * or "not_assessed" when no affect telemetry was captured (T02).
    */
-  frustrationTolerance: "low" | "moderate" | "high";
+  frustrationTolerance: "low" | "moderate" | "high" | "not_assessed";
+  /** Whether affect / frustration was actually observed during the run. */
+  affectStatus?: "measured" | "not_observed";
+  /** Whether consumed modality was actually observed during the run. */
+  modalityFitStatus?: "measured" | "not_observed";
 }
 
 /** Canonical modality order for stable tie-breaking. */
@@ -845,21 +875,21 @@ export function buildLearningProfile(
   // responses only (ADR 0009 §4: a skip is never a negative signal).
   const scored = state.administered.filter((r) => !r.skipped);
 
-  // ---- modality fit -----------------------------------------------------
+  // ---- modality fit (T01/T02: never fan out unconsumed multi-modal/audio/kinesthetic items)
   const buckets = new Map<Modality, { correct: number; n: number }>();
   for (const r of scored) {
     const it = itemById.get(r.itemId);
     if (!it) continue;
-    // Default to all delivered modalities if the client did not supply
-    // `consumedModality`; this still credits the learner against each
-    // available modality, which is the conservative read.
-    const mods: readonly Modality[] = r.consumedModality ? [r.consumedModality] : it.modalities;
-    for (const m of mods) {
-      const cur = buckets.get(m) ?? { correct: 0, n: 0 };
-      cur.n += 1;
-      if (r.correct) cur.correct += 1;
-      buckets.set(m, cur);
-    }
+    const singleScreenModality =
+      it.modalities.length === 1 && (it.modalities[0] === "visual" || it.modalities[0] === "reading")
+        ? it.modalities[0]
+        : undefined;
+    const effectiveModality = r.consumedModality ?? singleScreenModality;
+    if (!effectiveModality) continue;
+    const cur = buckets.get(effectiveModality) ?? { correct: 0, n: 0 };
+    cur.n += 1;
+    if (r.correct) cur.correct += 1;
+    buckets.set(effectiveModality, cur);
   }
   const modalityFit: ModalityFit[] = [...buckets.entries()].map(([modality, b]) => ({
     modality,
@@ -872,9 +902,15 @@ export function buildLearningProfile(
     return MODALITY_ORDER.indexOf(a.modality) - MODALITY_ORDER.indexOf(b.modality);
   });
 
-  // ---- processing speed (median over correct items) ---------------------
+  // ---- processing speed (median over correct items with valid >0 timing) --
   const correctTimes = scored
-    .filter((r) => r.correct)
+    .filter(
+      (r) =>
+        r.correct &&
+        typeof r.responseTimeMs === "number" &&
+        Number.isFinite(r.responseTimeMs) &&
+        r.responseTimeMs > 0,
+    )
     .map((r) => r.responseTimeMs)
     .sort((a, b) => a - b);
   const processingSpeedMs =
@@ -886,31 +922,44 @@ export function buildLearningProfile(
             (correctTimes[correctTimes.length / 2 - 1] + correctTimes[correctTimes.length / 2]) / 2,
           );
 
-  // ---- frustration rate + run-length ------------------------------------
+  // ---- frustration rate + run-length (T02: never fabricate when absent) ---
+  const hasObservedAffect = scored.some((r) => Array.isArray(r.affect));
   let frustrationCount = 0;
-  let attentionRunLength = scored.length;
-  for (let i = 0; i < scored.length; i++) {
-    const r = scored[i];
-    const fired = r.affect?.some((a) => a === "frustration" || a === "disengagement");
-    if (fired) {
-      frustrationCount += 1;
-      if (attentionRunLength === scored.length) {
-        attentionRunLength = i;
+  let attentionRunLength = hasObservedAffect ? scored.length : 0;
+  if (hasObservedAffect) {
+    for (let i = 0; i < scored.length; i++) {
+      const r = scored[i];
+      const fired = r.affect?.some((a) => a === "frustration" || a === "disengagement");
+      if (fired) {
+        frustrationCount += 1;
+        if (attentionRunLength === scored.length) {
+          attentionRunLength = i;
+        }
       }
     }
   }
-  const frustrationRate = scored.length === 0 ? 0 : frustrationCount / scored.length;
+  const frustrationRate =
+    !hasObservedAffect || scored.length === 0 ? 0 : frustrationCount / scored.length;
 
-  const frustrationTolerance: LearningProfile["frustrationTolerance"] =
-    frustrationRate >= 0.4 ? "low" : frustrationRate >= 0.15 ? "moderate" : "high";
+  const frustrationTolerance: LearningProfile["frustrationTolerance"] = !hasObservedAffect
+    ? "not_assessed"
+    : frustrationRate >= 0.4
+      ? "low"
+      : frustrationRate >= 0.15
+        ? "moderate"
+        : "high";
 
   return {
     modalityFit,
     processingSpeedMs,
+    processingSpeedSampleCount: correctTimes.length,
+    processingSpeedStatus: correctTimes.length > 0 ? "measured" : "not_observed",
     frustrationRate,
     attentionRunLength,
     thetaPlacement: Math.round(state.theta * 10) / 10,
     frustrationTolerance,
+    affectStatus: hasObservedAffect ? "measured" : "not_observed",
+    modalityFitStatus: modalityFit.length > 0 ? "measured" : "not_observed",
   };
 }
 
@@ -965,6 +1014,16 @@ export interface SupportedRetestRecord {
   /** Whether the learner answered correctly once support was given. */
   correctWithSupport: boolean;
   promptType: SupportPromptType;
+  /** Time spent on the supported attempt, ms (T03). */
+  responseTimeMs?: number;
+  /** Whether the client confirmed the support scaffold was actually rendered (T03). */
+  supportRendered?: boolean;
+  /** Whether the learner interacted with / opened the support scaffold (T03). */
+  supportUsed?: boolean;
+  /** Actual response mode used on the attempt (T04). */
+  actualResponseMode?: string;
+  /** Optional bounded process telemetry envelope (T05). */
+  telemetry?: ProcessTelemetryEnvelope;
 }
 
 /** Default cap on how many missed items are re-served with support. */

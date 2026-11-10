@@ -165,6 +165,18 @@ export const REPORTS_READ: LearnerReadPolicy = {
   allowTeacher: true,
 };
 
+/**
+ * Durable report export / download (PR-05): caregivers must hold the explicit
+ * `caregiver.reports.download` permission (not mere `caregiver.reports.view`),
+ * while therapists (`therapist.reports.view`), live teachers, parent-owners,
+ * co-parents, caseload clinicians, and the learner themself retain export
+ * authority.
+ */
+export const REPORTS_EXPORT: LearnerReadPolicy = {
+  actions: ["caregiver.reports.download", "therapist.reports.view"],
+  allowTeacher: true,
+};
+
 /** Lesson sessions shaped as the session list / calendar. */
 export const SESSIONS_READ: LearnerReadPolicy = {
   actions: [

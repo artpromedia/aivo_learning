@@ -28,7 +28,9 @@ export type FindingType =
   | "prerequisite_gap"
   | "sustained_regression"
   | "stale_evidence"
-  | "rebaseline_due";
+  | "rebaseline_due"
+  /** Cross-domain learning transfer: a target-verified strategy hypothesis (never mastery). */
+  | "transfer_hypothesis";
 
 /**
  * Whether progress monitoring actually runs for this deployment (ATM-08):
