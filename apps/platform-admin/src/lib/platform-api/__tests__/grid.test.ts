@@ -36,3 +36,11 @@ describe("identity staff directory grid contract", () => {
     });
   });
 });
+
+describe("service list envelopes reach the grid", () => {
+  it.each(["seats", "accounts", "jobs"])("reads rows from `%s`", (key) => {
+    const page = adaptPage({ [key]: [{ id: "a" }, { id: "b" }], nextCursor: "n2" }, (w) => w as { id: string });
+    expect(page.rows.map((r) => r.id)).toEqual(["a", "b"]);
+    expect(page.nextCursor).toBe("n2");
+  });
+});
