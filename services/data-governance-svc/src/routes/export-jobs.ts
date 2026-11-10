@@ -705,15 +705,18 @@ function registerSurface(
 
     // Over the review threshold the job is held, not generated. An estimate
     // whose source is down is NOT evidence of being under the threshold
-    // (PD-04): the job fails closed into review instead of generating. A
-    // dataset with no honest row source fails in generation as before.
+    // (PD-04): refuse before any write with a retriable 503 rather than
+    // generating unreviewed. A dataset with no honest row source fails in
+    // generation as before.
     let flagged = false;
     if (policy.reviewThreshold !== null) {
       try {
         flagged =
           (await countDatasetRows(db, policy.dataset, ctx.tenantId)) > policy.reviewThreshold;
       } catch (error) {
-        flagged = !(error instanceof GeneratorUnavailableError);
+        if (!(error instanceof GeneratorUnavailableError)) {
+          return reply.code(503).send({ error: "estimate temporarily unavailable", code: "estimate_unavailable" });
+        }
       }
     }
 

@@ -440,7 +440,7 @@ describe("customer surface /api/governance/org/exports", () => {
     await app.close();
   });
 
-  it("fails closed into awaiting_review when the row estimate cannot be computed (PD-04)", async () => {
+  it("refuses with a retriable 503 and writes no job when the row estimate cannot be computed (PD-04)", async () => {
     const app = await makeApp(fakeDb({ countFails: true }));
     const created = await app.inject({
       method: "POST",
@@ -448,13 +448,10 @@ describe("customer surface /api/governance/org/exports", () => {
       headers: { ...DA, "x-step-up-token": stepUp },
       payload: { dataset: "org.learners", fields: [], filters: "", reason: "annual archive" },
     });
-    expect(created.statusCode).toBe(201);
-    const { id } = created.json() as { id: string };
-    await new Promise((r) => setTimeout(r, 50));
-    const job = await exportJobStore.getById(id);
-    expect(job?.status).toBe("awaiting_review");
-    expect(job?.policyFlagged).toBe(true);
-    expect(job?.storageRef).toBeNull();
+    expect(created.statusCode).toBe(503);
+    expect((created.json() as { code: string }).code).toBe("estimate_unavailable");
+    const list = await app.inject({ method: "GET", url: "/api/governance/org/exports", headers: DA });
+    expect((list.json() as { jobs: unknown[] }).jobs).toHaveLength(0);
     await app.close();
   });
 
