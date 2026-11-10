@@ -3955,7 +3955,12 @@
         },
         "harmony": {},
         "pixel": {},
-        "forge": {},
+        "forge": {
+          "measurements": "Medições",
+          "resultsHidden": "Os resultados ficam ocultos até você escolher.",
+          "plainVersion": "Versão simples",
+          "themedVersion": "Versão temática"
+        },
         "muse": {
           "plainVersion": "Usar formas neutras",
           "themedVersion": "Usar meu tema",

@@ -1,11 +1,10 @@
 import type * as React from "react";
 import type { TeachingStudioProps } from "../../TeachingStudio";
+import { ForgeStudio } from "./ForgeStudio";
 
-function ForgeTeachingStudio(_props: TeachingStudioProps): null {
-  return null;
-}
+export const FORGE_KINDS = ["forge_design_cycle", "forge_structure", "forge_mechanism", "forge_circuit"] as const;
 
 export const forgeTeachingDomain = {
-  kinds: [] as readonly string[],
-  Studio: ForgeTeachingStudio,
+  kinds: FORGE_KINDS,
+  Studio: ForgeStudio,
 } satisfies { kinds: readonly string[]; Studio: React.ComponentType<TeachingStudioProps> };

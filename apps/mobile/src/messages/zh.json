@@ -1336,7 +1336,12 @@
         },
         "harmony": {},
         "pixel": {},
-        "forge": {},
+        "forge": {
+          "measurements": "测量结果",
+          "resultsHidden": "在你做出选择前，结果会保持隐藏。",
+          "plainVersion": "简单版",
+          "themedVersion": "主题版"
+        },
         "muse": {
           "plainVersion": "使用基本形状",
           "themedVersion": "使用我的主题",

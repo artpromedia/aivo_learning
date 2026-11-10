@@ -1336,7 +1336,12 @@
         },
         "harmony": {},
         "pixel": {},
-        "forge": {},
+        "forge": {
+          "measurements": "Mesures",
+          "resultsHidden": "Les résultats restent cachés jusqu'à ton choix.",
+          "plainVersion": "Version simple",
+          "themedVersion": "Version thématique"
+        },
         "muse": {
           "plainVersion": "Utiliser des formes neutres",
           "themedVersion": "Utiliser mon thème",
