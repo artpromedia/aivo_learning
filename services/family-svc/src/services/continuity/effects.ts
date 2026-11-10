@@ -38,6 +38,7 @@ import { defaultPermissionsForRelationship, type RelationshipKind } from "@aivo/
 import { recordStatusChange, setPermissionsOnGrant } from "../../routes/access-grants.js";
 import { publishRelationshipEvent } from "../../lib/relationship-events.js";
 import { mirrorRelationshipLifecycle, toLifecycleRole } from "../../lib/relationship-outbox.js";
+import { reconcileCoParentMembership } from "../../lib/co-parent-membership.js";
 import type { ContinuityPreview } from "./preview.js";
 import type { ContinuityTransport } from "./transport.js";
 import type { Db, LearnerSummary, TransitionContext } from "./context.js";
@@ -612,6 +613,20 @@ function planEffects(input: ExecutorInput): Effect[] {
             newSeatId = created.id;
           }
           await tx.update(learners).set({ parentId: newManagerUserId, updatedAt: now }).where(eq(learners.id, learnerId));
+          // The removed primary may lose (and the new manager gain) a
+          // cross-tenant PARENT membership — same tx as the seat writes.
+          if (oldPrimary?.userId) {
+            await reconcileCoParentMembership(tx, {
+              userId: oldPrimary.userId,
+              tenantId: oldPrimary.tenantId,
+              actorId: input.actor.userId,
+            });
+          }
+          await reconcileCoParentMembership(tx, {
+            userId: newManagerUserId,
+            tenantId: newSeat?.tenantId ?? row.tenantId,
+            actorId: input.actor.userId,
+          });
           return {
             outcome: "applied",
             detail: {
@@ -858,26 +873,40 @@ export async function executeCompensation(input: ExecutorInput & { reason: strin
           const previousSeat = detail.previousSeat as { id: string; status: string } | null;
           const newSeat = detail.newSeat as { id: string; created: boolean; previousStatus: string | null } | null;
           const now = new Date();
+          const touched: Array<{ userId: string | null; tenantId: string }> = [];
+          const seatOwner = { userId: learnerParents.userId, tenantId: learnerParents.tenantId };
           if (newSeat) {
             if (newSeat.created) {
-              await tx
-                .update(learnerParents)
-                .set({ status: "REMOVED", isPrimary: false, revokedAt: now, updatedAt: now })
-                .where(eq(learnerParents.id, newSeat.id));
+              touched.push(
+                ...(await tx
+                  .update(learnerParents)
+                  .set({ status: "REMOVED", isPrimary: false, revokedAt: now, updatedAt: now })
+                  .where(eq(learnerParents.id, newSeat.id))
+                  .returning(seatOwner)),
+              );
             } else {
-              await tx
-                .update(learnerParents)
-                .set({ isPrimary: false, status: newSeat.previousStatus ?? "ACCEPTED", source: "family_invitation", updatedAt: now })
-                .where(eq(learnerParents.id, newSeat.id));
+              touched.push(
+                ...(await tx
+                  .update(learnerParents)
+                  .set({ isPrimary: false, status: newSeat.previousStatus ?? "ACCEPTED", source: "family_invitation", updatedAt: now })
+                  .where(eq(learnerParents.id, newSeat.id))
+                  .returning(seatOwner)),
+              );
             }
           }
           if (previousSeat) {
-            await tx
-              .update(learnerParents)
-              .set({ status: previousSeat.status, isPrimary: true, revokedAt: null, updatedAt: now })
-              .where(eq(learnerParents.id, previousSeat.id));
+            touched.push(
+              ...(await tx
+                .update(learnerParents)
+                .set({ status: previousSeat.status, isPrimary: true, revokedAt: null, updatedAt: now })
+                .where(eq(learnerParents.id, previousSeat.id))
+                .returning(seatOwner)),
+            );
           }
           await tx.update(learners).set({ parentId: previousParentId, updatedAt: now }).where(eq(learners.id, input.ctx.learner.id));
+          for (const seat of touched) {
+            await reconcileCoParentMembership(tx, { userId: seat.userId, tenantId: seat.tenantId });
+          }
           return { outcome: "compensated", detail: { restoredParentId: previousParentId } };
         });
         break;

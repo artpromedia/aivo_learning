@@ -55,6 +55,7 @@ import {
 } from "../lib/learner-read-access.js";
 import { listTeacherLearnerIds, resolveTeacherLink } from "../lib/policy.js";
 import { mirrorRelationshipLifecycle, toLifecycleRole } from "../lib/relationship-outbox.js";
+import { reconcileCoParentMembership } from "../lib/co-parent-membership.js";
 import { acceptAccessInvitation } from "./access-grants.js";
 import { emitFamilyAudit, emitChildProfileDisclosure } from "../lib/audit.js";
 import {
@@ -1781,10 +1782,19 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
           )
           .limit(1);
         if (existingSeat) {
-          await db
-            .update(learnerParents)
-            .set({ status: "CANCELLED", updatedAt: now })
-            .where(eq(learnerParents.id, row.id));
+          await db.transaction(async (tx) => {
+            await tx
+              .update(learnerParents)
+              .set({ status: "CANCELLED", updatedAt: now })
+              .where(eq(learnerParents.id, row.id));
+            // Self-heal: a co-parent whose seat predates the membership grant
+            // picks it up on any re-accept.
+            await reconcileCoParentMembership(tx, {
+              userId: claims.sub,
+              tenantId: row.tenantId,
+              actorId: row.invitedBy,
+            });
+          });
           accepted.push({ role: "parent", learnerId: row.learnerId });
           continue;
         }
@@ -1806,15 +1816,29 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
               userId: claims.sub,
               kind: "accepted",
             });
+            // A co-parent homed in their own tenant needs a PARENT membership
+            // in the family tenant to act on this seat (same tx as the seat).
+            await reconcileCoParentMembership(tx, {
+              userId: claims.sub,
+              tenantId: row.tenantId,
+              actorId: row.invitedBy,
+            });
           });
         } catch (err: any) {
           // A concurrent accept won the seat between the pre-check and this
           // write — same duplicate, same graceful release.
           if (String(err?.code) === "23505" || String(err?.cause?.code) === "23505") {
-            await db
-              .update(learnerParents)
-              .set({ status: "CANCELLED", updatedAt: now })
-              .where(eq(learnerParents.id, row.id));
+            await db.transaction(async (tx) => {
+              await tx
+                .update(learnerParents)
+                .set({ status: "CANCELLED", updatedAt: now })
+                .where(eq(learnerParents.id, row.id));
+              await reconcileCoParentMembership(tx, {
+                userId: claims.sub,
+                tenantId: row.tenantId,
+                actorId: row.invitedBy,
+              });
+            });
             accepted.push({ role: "parent", learnerId: row.learnerId });
             continue;
           }

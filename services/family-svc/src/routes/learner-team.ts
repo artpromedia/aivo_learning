@@ -60,6 +60,7 @@ import {
 } from "../lib/collaboration-seats.js";
 import { publishRelationshipEvent } from "../lib/relationship-events.js";
 import { mirrorRelationshipLifecycle } from "../lib/relationship-outbox.js";
+import { reconcileCoParentMembership } from "../lib/co-parent-membership.js";
 
 const INVITE_TTL_HOURS = 72;
 // Resolved at call time (not module load) so the fail-loud email path reflects
@@ -787,6 +788,15 @@ export async function registerLearnerTeamRoutes(app: FastifyInstance) {
                 .insert(table as any)
                 .values(base)
                 .returning();
+              // An existing account is seated ACCEPTED immediately, so it never
+              // reaches the accept-invite membership grant.
+              if (role === "parent" && autoAccept) {
+                await reconcileCoParentMembership(tx, {
+                  userId: existingUser?.id,
+                  tenantId,
+                  actorId: claims.sub,
+                });
+              }
               return row;
             },
             { source: "family_invitation", action: "invite", userId: claims.sub },
@@ -1007,6 +1017,13 @@ export async function registerLearnerTeamRoutes(app: FastifyInstance) {
           kind: "suspended",
           reason: "parent_suspended",
         });
+        if (member.role === "parent") {
+          await reconcileCoParentMembership(tx, {
+            userId: member.userId,
+            tenantId: lctx.tenantId,
+            actorId: claims.sub,
+          });
+        }
         return { code: 200 as const, member };
       });
       if (outcome.code === 404) return reply.code(404).send({ error: "Member not found" });
@@ -1080,6 +1097,13 @@ export async function registerLearnerTeamRoutes(app: FastifyInstance) {
               kind: "reactivated",
               reason: "parent_reactivated",
             });
+            if (pre.role === "parent") {
+              await reconcileCoParentMembership(tx, {
+                userId: pre.userId,
+                tenantId: lctx.tenantId,
+                actorId: claims.sub,
+              });
+            }
           },
           // Exclude the row being reactivated so the capacity check has room.
           { action: "reactivate", excludeId: memberId, userId: claims.sub },
@@ -1153,6 +1177,13 @@ export async function registerLearnerTeamRoutes(app: FastifyInstance) {
           kind: "revoked",
           reason: "parent_removed",
         });
+        if (member.role === "parent") {
+          await reconcileCoParentMembership(tx, {
+            userId: member.userId,
+            tenantId: lctx.tenantId,
+            actorId: claims.sub,
+          });
+        }
         return { code: 200 as const, member };
       });
       if (outcome.code === 404) return reply.code(404).send({ error: "Member not found" });
@@ -1319,6 +1350,13 @@ export async function registerLearnerTeamRoutes(app: FastifyInstance) {
               kind: "suspended",
               reason: "plan_downgrade",
             });
+            if (role === "parent") {
+              await reconcileCoParentMembership(tx, {
+                userId: m.userId,
+                tenantId: lctx.tenantId,
+                actorId: claims.sub,
+              });
+            }
             out.push({ id: m.id, userId: m.userId, role });
           }
         }
