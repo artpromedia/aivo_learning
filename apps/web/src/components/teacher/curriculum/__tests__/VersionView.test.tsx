@@ -278,6 +278,16 @@ describe("workspace deep link", () => {
     expect(root().querySelector("[data-review-state]")).toBeNull();
   });
 
+  it("follows a link to another version while the page is already open", async () => {
+    getDetail.mockImplementation(async (id: string) => ok(detailOf(wireDetail({ version: wireVersion({ id, title: `Plan ${id}` }) }))));
+    await mountPage("v-1");
+    await view!.rerender(withToasts(<TeacherCurriculumPageClient initialVersionId="v-2" />));
+    await flush();
+    expect(getDetail).toHaveBeenLastCalledWith("v-2");
+    expect((root().querySelector("#review-version-title") as HTMLInputElement).value).toBe("Plan v-2");
+    expect(new URL(window.location.href).searchParams.get("versionId")).toBe("v-2");
+  });
+
   it("asks before a tab change drops unsaved edits", async () => {
     getDetail.mockResolvedValue(ok(detailOf(wireDetail())));
     await mountPage("v1");

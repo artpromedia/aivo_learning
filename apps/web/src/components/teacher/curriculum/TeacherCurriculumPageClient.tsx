@@ -63,6 +63,16 @@ export function TeacherCurriculumPageClient({
     else action();
   };
 
+  // A link to another version while this page is already open (assistant
+  // receipt, class-sync review) arrives as a new prop, not a new mount.
+  const openedFromLink = React.useRef(initialVersionId);
+  React.useEffect(() => {
+    if (!initialVersionId || initialVersionId === openedFromLink.current) return;
+    openedFromLink.current = initialVersionId;
+    if (leaveRequestRef.current) leaveRequestRef.current(() => setEditorVersionId(initialVersionId));
+    else setEditorVersionId(initialVersionId);
+  }, [initialVersionId]);
+
   React.useEffect(() => {
     syncVersionParam(editorVersionId);
   }, [editorVersionId]);
