@@ -18,7 +18,7 @@ Culture source cards and bulletins are explicitly authored fictional participant
 
 The interaction misconceptions are `partner_detail_mismatch`, `repair_without_clarification`, `copies_partner_info`, `wrong_register`, `ignores_misunderstanding`, `answers_different_question`, `overgeneralizes_practice` and `invalidates_boundary`. Every displayed distractor has a named tag and example-specific feedback. The older repair tag remains supported alongside the explicit misunderstanding tag.
 
-Web and native render only precomputed context, knowledge, register and repair descriptions plus “Simulation only — nothing is sent or purchased.” Strict schemas reject unknown sending/action fields, non-simulation flags, contact links, email/phone details and payment identifiers. There are no network or payment actions in either player. Semantic moves are authored and validated structurally; this is not automatic interpretation of arbitrary free-form Spanish.
+Web and native render only precomputed context, knowledge, register and repair descriptions plus “Simulation only — nothing is sent or purchased.” Strict schemas reject unknown sending/action fields, non-simulation flags, contact links, email/phone details and payment identifiers. No simulated dialogue is sent and no payment action exists; the shared runtime may send unscored telemetry. Semantic moves are authored and validated structurally; this is not automatic interpretation of arbitrary free-form Spanish.
 
 ### Listening content and evidence
 
@@ -34,7 +34,37 @@ The listening misconceptions are `detail_from_wrong_line`, `guess_without_eviden
 
 `lingua-engine.ts` precomputes display messages, evidence text and register descriptions. Strict schemas verify these fields and guided labels against the engine, check exactly one satisfying guided choice, require named distractors and check the misconception claim. The app uses local structural types and displays these values without deriving answers or importing package domain modules in production. Spanish text lives only in package specs, never locale messages. Bridges change English context only. No Spanish speech recognition or accent judgment is claimed.
 
-Attach runs only for Lingua, preserves existing teaching and structured scenes, resolves graph skill IDs before the skill code, and fails closed for unavailable specs, invalid scenes and scored-answer demo collisions.
+Attach runs only for Lingua, preserves existing `teaching`, `teachingModel` and structured scenes, resolves graph skill IDs before the skill code, and fails closed for unavailable specs, invalid scenes and scored-answer demo collisions. Neither `teaching-program/v1` nor `worked-model/v1` is extended to Lingua; those contracts remain fractions-only.
+
+## Runtime telemetry and evidence boundary
+
+Both players call the shared `useTeachingTelemetry()` hook. Model/static-all-steps and reteach exposures emit `beatViewed`; reteach beat numbers are offset by the model's beat count so the shared provider's per-segment beat deduplication does not hide reteaching. Each pick emits one `guidedAttempt` with cumulative picks (saturated at the shared contract's maximum of 100) and the hint actually displayed (the first hint, not a fabricated hint count for repeated misses). Claim answers, entering reteach and explicit skips emit their corresponding unscored events. Without a provider these calls are no-ops. Payloads contain identifiers and support/correctness metadata, never Spanish answers or scored-item answers.
+
+Native accepts the shared `TeachingCursorProps`: validated server stage/beat seeds an uncached player, an existing same-key device cursor takes precedence, and each distinct cursor is reported through `onCursorChange`. Invalid stages/negative or fractional beats fall back safely; oversized model/reteach beats are clamped. The enclosing shared runtime owns server persistence. Web retains its sessionStorage cursor for `ServerCursorBridge`. Lingua's English interest bridges do not claim to implement Nova's server picture variants.
+
+Use the vocabulary in `TEACHING_EVIDENCE_KINDS` and `classifyTeachingOutcome` (`packages/lesson-shell/src/teaching/evidence.ts`): viewing/replaying a teach step is `instructional_exposure`; acknowledging it is `participation`, not mastery. Guided-phase work is `guided_practice`; assistance on a server practice/check can be `supported`. A segment's so-called fresh task is still an unscored teaching task, not `independent` evidence. Only the lesson's separately server-scored first-try, unhinted, unexposed independent check can qualify as `independent`; the server classifier and exposure ledger remain authoritative. Transcript evidence in the listening panel means support for an interpretation, not mastery evidence.
+
+## Backend dependencies
+
+Owner for every row below: **Claude backend**.
+
+| Dependency | Current boundary / needed work |
+| --- | --- |
+| Picture variants | `TEACHING_VARIANT_IDS` still offers only Nova's `plain`, `train_cargo`, `orange`, `apple`; reviewed Lingua variants and server selection are needed before claiming more. |
+| Web in-process prepare parity | Starting picture and `resumeOutcome` need parity with learning-svc; event-route parity alone is not prepare parity. |
+| Content reviewer queues | Queue, review decisions, provenance and publication/version gates for teaching scripts and culture source cards. Authored fictional cards are not external source verification. |
+| Stale evidence invalidation | Version content/segments and invalidate or explicitly migrate stale exposure/support/evidence when content changes; matching an old cursor key is insufficient. |
+| Server cursor | Shared durable cursor/outbox/resume APIs exist; verify actual Lingua session/step/segment binding and cross-device restore. Native now supplies the cursor props; this is not a live backend certification. |
+| Evidence | Persist unscored assistance with idempotency and retain exposure-ledger/scorer distinctions; objective-level server checks must exist before independent evidence is claimed. |
+| Artifacts | Versioned lesson/artifact storage, access controls, provenance, invalidation and retrieval for review/resume; no live learner artifact submission is implemented in these studios. |
+
+### Server lesson / learner-journey finding
+
+World-language server content **does exist in source**. `packages/lesson-shell/src/templates/lingua.ts` defines `lingua.greetings-in-spanish.v1` (`actfl.nl.com.greet`, plus the template's literal `actfl.world-languages.K.communication` reference) and `lingua.cat-drinks-milk.v1` (`actfl.world-languages.2.communication`). `templates/index.ts` registers those plus Lingua handoff/all-tutors templates; the handoff references `prek.world-languages.greeting`, and all-tutors also references `actfl.world-languages.1.communication`. The learning-svc lesson-shell route uses this template registry. The cat objective is assigned to the still-pending lexical family, not to either delivered studio.
+
+`packages/content-pack/src/seeds/index.ts` registers world-language K, Novice-Low, 3–5 and 9–12 packs. `services/tutor-svc/src/content-packs/index.ts` also registers `linguaStarterPack` from `lingua.pack.ts`. These are concrete content/registry findings, not proof that every mapped objective is selectable in a deployed server session or that its teaching attachment passes the scored-answer avoidance gate.
+
+The crosswalk's **mapped** column reports frontend authoring only. No row is marked **learner journey delivered** here: that requires an objective-matched server lesson and verified end-to-end selection, attachment, scoring boundaries, cursor/evidence persistence and artifacts. Deployment/database availability and all 228 objective-to-server mappings were not checked in this batch.
 
 ## Crosswalk
 
