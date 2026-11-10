@@ -1,4 +1,5 @@
 import "server-only";
+import { jobStatusOf } from "./job-status";
 import { readPlatformSession } from "@/lib/auth/session";
 import { validatePlatformClaims } from "@/lib/auth/claims";
 import { isJwtExpired, mintPlatformServiceToken } from "@/lib/auth/mint";
@@ -803,11 +804,11 @@ export const getSecurityIncidents = (): Promise<SecurityIncidentRow[]> =>
 
 const adaptJobRows = (w: any): JobRow[] =>
   A(w, "jobs", "items").map((r: any) => ({
-    id: str(r.id ?? r.name),
+    id: str(r.id ?? r.name ?? r.jobName),
     name: str(r.name ?? r.jobName),
     schedule: str(r.schedule, "—"),
     lastRun: iso(r.lastRun ?? r.lastSeenAt ?? r.lastRunAt) || "—",
-    status: ((s) => (s.includes("fail") || s.includes("error") ? "failed" : s.includes("request") ? "requested" : s.includes("run") ? "running" : "ok"))(str(r.status ?? r.freshness ?? "ok").toLowerCase()) as JobRow["status"],
+    status: jobStatusOf(r),
   }));
 
 export const getJobs = (): Promise<JobRow[]> =>
