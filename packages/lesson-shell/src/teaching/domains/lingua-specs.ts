@@ -3,6 +3,8 @@ import { LINGUA_LISTENING_SPECS } from "./lingua-listening-specs.js";
 import { LINGUA_INTERACTION_SPECS } from "./lingua-interaction-specs.js";
 import { LINGUA_READING_SPECS } from "./lingua-reading-specs.js";
 import type { ReadingSource, ReadingMisconception } from "./lingua-reading-engine.js";
+import { LINGUA_SPEECH_SPECS } from "./lingua-speech-specs.js";
+import type { SpeechSource, SpeechMisconception } from "./lingua-speech-engine.js";
 
 export interface LinguaExample {
   prompt: string;
@@ -12,11 +14,12 @@ export interface LinguaExample {
   register: LinguaAddress | "not_applicable";
   interaction?: LinguaInteraction;
   reading?: ReadingSource;
+  speech?: SpeechSource;
   explanation: string;
-  misconceptions?: Readonly<Record<number, ListeningMisconception | RegisterMisconception | ReadingMisconception>>;
+  misconceptions?: Readonly<Record<number, ListeningMisconception | RegisterMisconception | ReadingMisconception | SpeechMisconception>>;
 }
 export interface LinguaSpec {
-  kind: "lingua_listening_timeline" | "lingua_register_roleplay" | "lingua_text_reader";
+  kind: "lingua_listening_timeline" | "lingua_register_roleplay" | "lingua_text_reader" | "lingua_speech_rehearsal";
   construct: string;
   demo: LinguaExample;
   guided: LinguaExample;
@@ -50,4 +53,5 @@ export const LINGUA_SPECS: Readonly<Record<string, LinguaSpec>> = {
   ...LINGUA_LISTENING_SPECS,
   ...LINGUA_INTERACTION_SPECS,
   ...LINGUA_READING_SPECS,
+  ...LINGUA_SPEECH_SPECS,
 };

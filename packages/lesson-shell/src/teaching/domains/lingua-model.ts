@@ -4,13 +4,20 @@ import { READING_MISCONCEPTIONS } from "./lingua-reading-engine.js";
 import { readingExample } from "./lingua-reading-specs.js";
 import type { LinguaState } from "./lingua-engine.js";
 import type { ReadingMisconception } from "./lingua-reading-engine.js";
-type Misconception = typeof LISTENING_MISCONCEPTIONS[number] | typeof REGISTER_MISCONCEPTIONS[number] | ReadingMisconception;
+import { SPEECH_MISCONCEPTIONS, type SpeechMisconception } from "./lingua-speech-engine.js";
+import { speechExample } from "./lingua-speech-specs.js";
+type Misconception = typeof LISTENING_MISCONCEPTIONS[number] | typeof REGISTER_MISCONCEPTIONS[number] | ReadingMisconception | SpeechMisconception;
 interface Beat { id: string; caption: string; why?: string; state: LinguaState }
 interface Task { id: string; prompt: string; state: LinguaState; choices: { label: string; state: LinguaState; misconception?: Misconception }[]; correct: number; hints: string[]; right: string }
-interface Scene<K> { kind: K; family: "lingua-03" | "lingua-07" | "lingua-09"; construct: string; beats: Beat[]; guided: Task; misconception: { id: Misconception; prompt: string; state: LinguaState; claimHolds: boolean; feedbackYes: string; feedbackNo: string; reteach: Beat[]; fresh: Task }; bridges?: { interest: "trains" | "space" | "dinosaurs"; caption: string }[] }
+interface Scene<K> { kind: K; family: "lingua-03" | "lingua-06" | "lingua-07" | "lingua-09"; construct: string; beats: Beat[]; guided: Task; misconception: { id: Misconception; prompt: string; state: LinguaState; claimHolds: boolean; feedbackYes: string; feedbackNo: string; reteach: Beat[]; fresh: Task }; bridges?: { interest: "trains" | "space" | "dinosaurs"; caption: string }[] }
 
 const text = z.string().min(1).max(600);
 const spans = z.array(z.number().int().nonnegative()).min(1).max(12);
+const speechWord = z.object({ text, syllables: z.array(text).min(1).max(12) }).strict();
+const repair = z.object({ original: text, repaired: text, reason: text }).strict();
+const speech = z.object({ message: text, purpose: text, audience: text, words: z.array(speechWord).min(1).max(150), focus: z.number().int().nonnegative(), groups: z.array(text).min(1).max(12), neededDetails: z.array(text).min(1).max(12), repair, alternative: text, capture: z.literal("none"), modes: z.tuple([z.literal("text"), z.literal("aac"), z.literal("typed")]), contrast: z.object({ other: speechWord, meaning: text, otherMeaning: text }).strict().optional() }).strict();
+const speechPlan = z.object({ details: z.array(text).max(12), stress: z.number().int().nonnegative(), intonation: z.enum(["question", "statement"]), accent: z.enum(["meaning_first", "copy_one_model"]), repair: z.enum(["local", "restart_all"]) }).strict();
+const speechLabels = z.object({ message: text, purpose: text, audience: text, words: z.array(text).min(1).max(150), focus: text, pauses: z.array(z.object({ text, annotation: text }).strict()).min(1).max(12), repair, alternative: text, contrast: text }).strict();
 const claim = z.object({ kind: z.enum(["stated", "inferred", "reader_opinion", "gloss"]), spans }).strict();
 const reading = z.object({ title: text, original: z.string().min(1).max(6000), spans: z.array(z.object({ text, source: text }).strict()).min(1).max(12), glosses: z.array(z.object({ word: text, gloss: text }).strict()).max(12), structure: z.array(z.object({ kind: z.enum(["sequence", "main", "detail", "compare", "chart"]), spans }).strict()).min(1).max(12), anchors: z.array(z.object({ detail: text, value: text, kind: z.enum(["stated", "inferred"]), spans }).strict()).min(1).max(12) }).strict();
 const readingLabels = z.object({ title: text, spans: z.array(z.object({ text, source: text, number: z.number().int().positive(), label: text }).strict()).min(1).max(12), glosses: z.array(z.object({ word: text, gloss: text }).strict()).max(12), structure: z.array(z.object({ label: text, spans: text }).strict()).min(1).max(12), selectedEvidence: z.array(z.number().int().positive()).max(12), claim: text, support: text }).strict();
@@ -20,16 +27,23 @@ const knowledge = z.array(z.object({ key: text, value: text }).strict()).min(1).
 const interaction = z.object({ simulation: z.literal(true), context: text, relationship: text, addresses: z.array(address).min(1).max(4), functions: z.array(move.shape.function).min(1).max(4), selfKnowledge: knowledge, partnerKnowledge: knowledge, gap: z.object({ key: text, mode: z.enum(["supply", "ask", "respond"]) }).strict(), misunderstanding: z.object({ line: z.number().int().nonnegative(), heard: text }).strict().nullable(), alternative: z.object({ message: text, move }).strict() }).strict();
 export const linguaStateSchema = z.object({
   lines: z.array(z.object({ speaker: text, text, purpose: text, misunderstanding: z.boolean().optional() }).strict()).min(1).max(12),
-  options: z.array(z.object({ message: text, detail: text, value: text, evidence: z.number().int().nonnegative().nullable(), move: move.optional(), claim: claim.optional() }).strict()).min(2).max(4),
+  options: z.array(z.object({ message: text, detail: text, value: text, evidence: z.number().int().nonnegative().nullable(), move: move.optional(), speechPlan: speechPlan.optional(), claim: claim.optional() }).strict()).min(2).max(4),
   selected: z.number().int().nonnegative().nullable(),
   goal: z.object({ detail: text, value: text }).strict(),
   register: z.enum(["tú", "usted", "vosotros", "ustedes", "not_applicable"]),
   interaction: interaction.optional(),
   reading: reading.optional(),
-  display: z.object({ message: text, evidence: text, register: text, reading: readingLabels.optional(), interaction: z.object({ simulation: text, context: text, relationship: text, knowledge: z.array(text).min(1).max(17), repair: text }).strict().optional() }).strict(),
+  speech: speech.optional(),
+  display: z.object({ message: text, evidence: text, register: text, reading: readingLabels.optional(), interaction: z.object({ simulation: text, context: text, relationship: text, knowledge: z.array(text).min(1).max(17), repair: text }).strict().optional(), speech: speechLabels.optional() }).strict(),
 }).strict().superRefine((state, ctx) => {
   if (state.options.some(o => o.evidence !== null && o.evidence >= state.lines.length) || (state.selected !== null && state.selected >= state.options.length)) ctx.addIssue({ code: "custom", message: "Invalid transcript reference" });
   if (JSON.stringify(linguaDisplay(state)) !== JSON.stringify(state.display)) ctx.addIssue({ code: "custom", message: "Display must match engine" });
+  if (state.speech) {
+    const source = state.speech;
+    const example = speechExample(source.message);
+    if (!example || JSON.stringify(source) !== JSON.stringify(example.speech) || JSON.stringify(state.lines) !== JSON.stringify(example.lines) || JSON.stringify(state.options) !== JSON.stringify(example.options) || JSON.stringify(state.goal) !== JSON.stringify(example.goal)) ctx.addIssue({ code: "custom", message: "Speech rehearsal must match its pinned written source and plans" });
+    if (source.groups.join(" ") !== source.message || source.focus >= source.words.length || source.words.some(w => w.syllables.join("") !== w.text) || source.repair.original === source.repair.repaired || source.alternative === source.message || new Set(source.neededDetails).size !== source.neededDetails.length || state.options.some(o => !o.speechPlan || o.move || o.claim) || state.reading || state.interaction) ctx.addIssue({ code: "custom", message: "Written rehearsal structure and alternatives must remain intact" });
+  } else if (state.options.some(o => o.speechPlan)) ctx.addIssue({ code: "custom", message: "Speech plans require a written rehearsal source" });
   if (state.reading) {
     const source = state.reading;
     const example = readingExample(source.title);
@@ -49,8 +63,8 @@ export const linguaStateSchema = z.object({
     if (/https?:\/\/|www\.|[\w.+-]+@[\w.-]+\.[a-z]{2,}|(?:\d[ ()+.-]*){7,}/i.test(JSON.stringify(state))) ctx.addIssue({ code: "custom", message: "No contact details or payment identifiers in simulations" });
   }
 });
-export function linguaSceneSchemaForKind<K extends "lingua_listening_timeline" | "lingua_register_roleplay" | "lingua_text_reader">(kind: K): z.ZodType<Scene<K>> {
-  const misconceptions = kind === "lingua_listening_timeline" ? LISTENING_MISCONCEPTIONS : kind === "lingua_text_reader" ? READING_MISCONCEPTIONS : REGISTER_MISCONCEPTIONS;
+export function linguaSceneSchemaForKind<K extends "lingua_listening_timeline" | "lingua_register_roleplay" | "lingua_text_reader" | "lingua_speech_rehearsal">(kind: K): z.ZodType<Scene<K>> {
+  const misconceptions = kind === "lingua_listening_timeline" ? LISTENING_MISCONCEPTIONS : kind === "lingua_text_reader" ? READING_MISCONCEPTIONS : kind === "lingua_speech_rehearsal" ? SPEECH_MISCONCEPTIONS : REGISTER_MISCONCEPTIONS;
   const beat = z.object({ id: text, caption: text, why: text.optional(), state: linguaStateSchema }).strict();
   const guided = z.object({
     id: text, prompt: text, state: linguaStateSchema,
@@ -65,7 +79,7 @@ export function linguaSceneSchemaForKind<K extends "lingua_listening_timeline" |
     }
   });
   const schema = z.object({
-    kind: z.literal(kind), family: z.literal(kind === "lingua_listening_timeline" ? "lingua-03" : kind === "lingua_text_reader" ? "lingua-07" : "lingua-09"), construct: text,
+    kind: z.literal(kind), family: z.literal(kind === "lingua_listening_timeline" ? "lingua-03" : kind === "lingua_text_reader" ? "lingua-07" : kind === "lingua_speech_rehearsal" ? "lingua-06" : "lingua-09"), construct: text,
     beats: z.array(beat).min(2).max(8), guided,
     misconception: z.object({ id: z.enum(misconceptions), prompt: text, state: linguaStateSchema, claimHolds: z.boolean(), feedbackYes: text, feedbackNo: text, reteach: z.array(beat).min(1).max(4), fresh: guided }).strict(),
     bridges: z.array(z.object({ interest: z.enum(["trains", "space", "dinosaurs"]), caption: text }).strict()).max(3).optional(),
@@ -76,6 +90,7 @@ export function linguaSceneSchemaForKind<K extends "lingua_listening_timeline" |
     const states = [...model.beats, ...model.misconception.reteach].map(b => b.state).concat(model.guided.state, model.misconception.state, model.misconception.fresh.state, model.guided.choices.map(c => c.state), model.misconception.fresh.choices.map(c => c.state));
     if (states.some(s => kind !== "lingua_register_roleplay" ? s.register !== "not_applicable" : s.register === "not_applicable")) fail("Register must fit the workspace");
     if (states.some(s => kind === "lingua_text_reader" ? !s.reading : !!s.reading)) fail("Reading state must fit the workspace");
+    if (states.some(s => kind === "lingua_speech_rehearsal" ? !s.speech : !!s.speech)) fail("Speech rehearsal state must fit the workspace");
     if (states.some(s => kind === "lingua_register_roleplay" ? !s.interaction : !!s.interaction)) fail("Simulation state must fit the workspace");
     if (kind === "lingua_register_roleplay") {
       if (!model.beats.some(b => b.state.interaction && b.caption.includes(b.state.interaction.alternative.message))) fail("Model must demonstrate another valid reply");
@@ -91,7 +106,8 @@ export function linguaSceneSchemaForKind<K extends "lingua_listening_timeline" |
 export const listeningTimelineModelSchema = linguaSceneSchemaForKind("lingua_listening_timeline");
 export const registerRoleplayModelSchema = linguaSceneSchemaForKind("lingua_register_roleplay");
 export const textReaderModelSchema = linguaSceneSchemaForKind("lingua_text_reader");
-export const LINGUA_MODEL_SCHEMAS = [listeningTimelineModelSchema, registerRoleplayModelSchema, textReaderModelSchema] as const;
+export const speechRehearsalModelSchema = linguaSceneSchemaForKind("lingua_speech_rehearsal");
+export const LINGUA_MODEL_SCHEMAS = [listeningTimelineModelSchema, registerRoleplayModelSchema, textReaderModelSchema, speechRehearsalModelSchema] as const;
 export const linguaModelSchema = z.union(LINGUA_MODEL_SCHEMAS);
 export const linguaTeachingSegmentSchema = z.object({ version: z.literal("teaching-segment/v1"), segmentId: z.string().min(1).max(80), domain: z.literal("world_languages"), model: linguaModelSchema }).strict();
 export type LinguaModel = z.infer<typeof linguaModelSchema>;
