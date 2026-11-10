@@ -1322,7 +1322,16 @@
           "rayDiagram": "光线图",
           "circuitDiagram": "虚拟电路图",
           "currentLabel": "电流",
-          "virtualCircuit": "仅限低电压虚拟模拟。"
+          "virtualCircuit": "仅限低电压虚拟模拟。",
+          "pathwayDiagram": "路径图",
+          "alleleSquare": "等位基因方格",
+          "traitTable": "性状表",
+          "layerDiagram": "岩层示意图",
+          "skyDiagram": "天空模型示意图",
+          "barChart": "条形图",
+          "dataGraph": "数据图",
+          "motionArrows": "方向箭头",
+          "hiddenUntilChoice": "选择前隐藏"
         },
         "harmony": {},
         "pixel": {},

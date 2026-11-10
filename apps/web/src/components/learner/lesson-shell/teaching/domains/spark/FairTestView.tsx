@@ -15,8 +15,8 @@ export interface SparkState {
 export interface SparkTask<S = SparkState> { id: string; prompt: string; state: S; ask: string; choices: { label: string; feedback?: string }[]; correct: number; hints: string[]; right: string }
 export interface SparkBeat<S = SparkState> { id: string; caption: string; why?: string; state: S }
 export interface SparkModel<S = SparkState> {
-  kind: "fair_test" | "measurement_lab" | "particle_matter" | "reaction_ledger" | "force_motion" | "energy_bar" | "wave_lab" | "circuit_bench"; construct: string; beats: SparkBeat<S>[]; guided: SparkTask<S>;
-  misconception: { prompt: string; state: S; claimHolds: boolean; feedbackYes: string; feedbackNo: string; reteach: SparkBeat<S>[]; fresh: SparkTask<S> };
+  kind: "fair_test" | "measurement_lab" | "particle_matter" | "reaction_ledger" | "force_motion" | "energy_bar" | "wave_lab" | "circuit_bench" | "life_process" | "inheritance_lab" | "food_web" | "rock_record" | "sky_model" | "earth_cycle"; construct: string; beats: SparkBeat<S>[]; guided: SparkTask<S>;
+  misconception: { id: string; prompt: string; state: S; claimHolds: boolean; feedbackYes: string; feedbackNo: string; reteach: SparkBeat<S>[]; fresh: SparkTask<S> };
   themes?: { variant: string; label: string; nouns: Record<string, string> }[];
 }
 

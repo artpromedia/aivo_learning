@@ -3941,7 +3941,16 @@
           "rayDiagram": "光線図",
           "circuitDiagram": "仮想回路図",
           "currentLabel": "電流",
-          "virtualCircuit": "低電圧の仮想シミュレーションのみです。"
+          "virtualCircuit": "低電圧の仮想シミュレーションのみです。",
+          "pathwayDiagram": "経路図",
+          "alleleSquare": "対立遺伝子の表",
+          "traitTable": "形質の表",
+          "layerDiagram": "地層の図",
+          "skyDiagram": "天体モデルの図",
+          "barChart": "棒グラフ",
+          "dataGraph": "データのグラフ",
+          "motionArrows": "向きの矢印",
+          "hiddenUntilChoice": "選ぶまで隠れています"
         },
         "harmony": {},
         "pixel": {},

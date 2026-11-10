@@ -1322,7 +1322,16 @@
           "rayDiagram": "Diagrama de rayos de luz",
           "circuitDiagram": "Esquema del circuito virtual",
           "currentLabel": "Corriente",
-          "virtualCircuit": "Solo simulación virtual de baja tensión."
+          "virtualCircuit": "Solo simulación virtual de baja tensión.",
+          "pathwayDiagram": "Diagrama de recorrido",
+          "alleleSquare": "Cuadro de alelos",
+          "traitTable": "Tabla de rasgos",
+          "layerDiagram": "Diagrama de capas de roca",
+          "skyDiagram": "Diagrama del modelo del cielo",
+          "barChart": "Gráfico de barras",
+          "dataGraph": "Gráfica de datos",
+          "motionArrows": "Flechas de dirección",
+          "hiddenUntilChoice": "Oculto hasta que elijas"
         },
         "harmony": {},
         "pixel": {},

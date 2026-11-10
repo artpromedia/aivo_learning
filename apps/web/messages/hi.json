@@ -3941,7 +3941,16 @@
           "rayDiagram": "प्रकाश किरण आरेख",
           "circuitDiagram": "आभासी परिपथ आरेख",
           "currentLabel": "विद्युत धारा",
-          "virtualCircuit": "केवल कम वोल्टेज वाला आभासी अनुकरण।"
+          "virtualCircuit": "केवल कम वोल्टेज वाला आभासी अनुकरण।",
+          "pathwayDiagram": "मार्ग आरेख",
+          "alleleSquare": "एलील वर्ग",
+          "traitTable": "लक्षण तालिका",
+          "layerDiagram": "चट्टान परत आरेख",
+          "skyDiagram": "आकाश मॉडल आरेख",
+          "barChart": "बार चार्ट",
+          "dataGraph": "डेटा ग्राफ़",
+          "motionArrows": "दिशा तीर",
+          "hiddenUntilChoice": "चुनने तक छिपा है"
         },
         "harmony": {},
         "pixel": {},
