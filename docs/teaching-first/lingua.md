@@ -2,9 +2,21 @@
 
 ## Delivery status
 
-Families 03, 07 and 09 are fully mapped: 23 listening, 23 reading and 47 interaction rows have skill-specific worked, guided and fresh examples (93 mapped total). The remaining 135 rows are pending studios; this is not completion of all ten families. Universe references that were unresolved remain explicitly unresolved; mapping a teaching script does not invent a universe reference.
+Families 03, 06, 07 and 09 are fully mapped: 23 listening, 27 speech-rehearsal, 23 reading and 47 interaction rows have skill-specific worked, guided and fresh examples (120 mapped total). The remaining 108 rows are pending studios; this is not completion of all ten families. Universe references that were unresolved remain explicitly unresolved; mapping a teaching script does not invent a universe reference.
 
-Three workspaces in the web/native studios implement captioned model beats, guided response selection, a misconception check, reteaching, a different fresh task, static all-steps mode, replay, manual navigation, reduced-motion handling and cursor resume. They acknowledge participation only. No microphone, audio asset, pronunciation scoring, external messaging, score or mastery update exists. Interactions model repairs, information gaps, context-specific address, boundaries, access requests and alternative valid replies. They are bounded authored simulations, not open-ended conversational assessment or live transactions.
+Four workspaces in the web/native studios implement captioned model beats, guided response selection, a misconception check, reteaching, a different fresh task, static all-steps mode, replay, manual navigation, reduced-motion handling and cursor resume. They acknowledge participation only. No microphone, audio asset, pronunciation scoring, external messaging, score or mastery update exists. Interactions model repairs, information gaps, context-specific address, boundaries, access requests and alternative valid replies. They are bounded authored simulations, not open-ended conversational assessment or live transactions.
+
+### Speech rehearsal: written plans, not observed speech
+
+`lingua-speech-specs.ts` covers all 27 family-06 skills with 81 different authored messages. K–2 use original rhyme cues, favorite-picture names, fictional calendar updates and household drawings. Grades 3–8 add descriptions, introductions, five-sentence school-day sequences, how-to steps, linked retellings, attributed routine comparisons, contextual cultural findings, tour storyboards and two-reason recommendations. Grades 9–12 rehearse fictional pitches with questions, connected presentations, time-frame repairs, audience/register changes, bounded source-based arguments, formal question responses and original creative work.
+
+The schema pins the exact written Spanish, authored syllable boundaries, purpose/audience, pause groups, required meaning details, repair pair/reason and alternative expression. `writtenStress` uses a written accent when present, otherwise the usual vowel/n/s ending rule (including consonant-plus-n/s exceptions). These are word-level written annotations, not phonetic transcription or a claim that every word receives prominence in connected speech. Pause groups are authored; the engine labels statements and distinguishes possible yes/no rises from possible wh-question falls. Natural patterns vary, and the labels are not a universal spoken template. Meaning contrasts include papa/papá, esta/está and término/termino; papa is explicitly the potato word in the example's reviewed vocabulary variety.
+
+The engine checks a communication plan's needed details, written focus stress, question role, meaning-first accent policy and local-repair action. Every shown distractor has a named misconception: `written_stress_changes_meaning`, `question_as_statement`, `drops_key_word`, `accent_as_failure`, `restarts_instead_of_repairs`, `missing_audience_detail`. It validates authored plans, not arbitrary learner speech or free typed responses. Demo avoidance also covers alternative/repair/contrast text and English explanations, so these cannot bypass the scored-answer exposure guard.
+
+Both apps always retain the written message and offer typing and use with an AAC device; speaking is optional. No microphone, recording, pronunciation/accent score or native-speaker imitation requirement exists. Accent differences alone are not communication failure. The optional **I practised** button creates only a local per-card self-attestation tagged `participation`, with `observedSpeech: false`. UI copy explicitly says that no speech was observed or assessed. The tap is not a guided attempt, does not complete the lesson, and sends no separate speech event or typed text. It is not a durable server speech record; ordinary final teaching acknowledgement remains owned by the shared runtime and classified with `TEACHING_EVIDENCE_KINDS` / `classifyTeachingOutcome` as participation, never independent speech evidence. No practice route is speech-only.
+
+All source cards, culture examples and researched-position findings are fictional authored teaching material, not authentic quotations or real research results. Tour/video objectives use written storyboards, never real image capture or recording. Formal-question examples rehearse relevant answers but cannot verify spontaneous or unpreviewed performance. These objective mappings therefore do not claim an observed speaking proficiency or delivered server learner journey. All family-06 scripts are included in the dump for review; target Spanish never enters locale chrome and is unchanged by interest bridges.
 
 ### Reading content and evidence
 
@@ -87,7 +99,7 @@ All 228 catalogue skills are represented. Existing universe references are prese
 | lingua-03 | 23 | 23 |
 | lingua-04 | 16 | 0 |
 | lingua-05 | 9 | 0 |
-| lingua-06 | 27 | 0 |
+| lingua-06 | 27 | 27 |
 | lingua-07 | 23 | 23 |
 | lingua-08 | 21 | 0 |
 | lingua-09 | 47 | 47 |
