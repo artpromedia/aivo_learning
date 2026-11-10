@@ -41,7 +41,7 @@ export function CurriculumEffectiveSources({
   name,
   hubReadOnly,
   subjectLabel,
-  reloadKey,
+  reloadRef,
   onAddPlan,
   onReviewPlans,
 }: {
@@ -50,8 +50,8 @@ export function CurriculumEffectiveSources({
   /** The hub's own verdict; either read saying read-only hides the links. */
   hubReadOnly: boolean;
   subjectLabel: (subject: string) => string;
-  /** Bumped by the weekly-plan section after a write so this view re-reads. */
-  reloadKey: number;
+  /** Filled with this view's re-read, so a weekly-plan write can refresh it. */
+  reloadRef: React.MutableRefObject<(() => void) | null>;
   onAddPlan: (subject: string) => void;
   onReviewPlans: () => void;
 }) {
@@ -66,12 +66,12 @@ export function CurriculumEffectiveSources({
   );
   // A reload keeps the cards already on screen (no drop back to loading).
   const reload = read.reload;
-  const seenKey = React.useRef(reloadKey);
   React.useEffect(() => {
-    if (seenKey.current === reloadKey) return;
-    seenKey.current = reloadKey;
-    reload();
-  }, [reloadKey, reload]);
+    reloadRef.current = reload;
+    return () => {
+      reloadRef.current = null;
+    };
+  }, [reloadRef, reload]);
 
   if (read.status === "loading") {
     return (

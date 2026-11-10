@@ -21,7 +21,7 @@
  *     • read-only renders the facts ("In use" / "Waiting") and no actions.
  */
 import * as React from "react";
-import { render, screen, fireEvent, waitFor, within } from "@testing-library/react-native";
+import { act, render, screen, fireEvent, waitFor, within } from "@testing-library/react-native";
 
 jest.mock("@mobile/AppContext", () => ({
   useApp: () => ({ scenario: "populated" }),
@@ -96,6 +96,7 @@ const mockHub = {
 };
 
 let mockHubReadOnly = false;
+let mockNoSchool = false;
 const mockUpload = jest.fn(async (_input: Record<string, unknown>) => ({
   status: "success" as const,
   data: { document: { id: "doc-new", fileName: "weekly-plan-math.jpg" } },
@@ -111,7 +112,25 @@ jest.mock("@mobile/shared", () => {
     ...actual,
     api: {
       ...actual.api,
-      getCurriculumHub: jest.fn(async () => ({ status: "success", data: { ...mockHub, readOnly: mockHubReadOnly } })),
+      getCurriculumHub: jest.fn(async () => ({
+        status: "success",
+        data: {
+          ...mockHub,
+          readOnly: mockHubReadOnly,
+          ...(mockNoSchool
+            ? {
+                affiliation: {
+                  ...mockHub.affiliation,
+                  schoolingMode: null,
+                  districtId: null,
+                  districtName: null,
+                  confirmed: false,
+                  status: "unconfirmed",
+                },
+              }
+            : {}),
+        },
+      })),
       listCurriculumRequests: jest.fn(async () => ({ status: "success", data: [] })),
       getEducationContext: jest.fn(async () => ({ status: "success", data: null })),
       uploadCurriculumDocument: (input: Record<string, unknown>) => mockUpload(input),
@@ -229,6 +248,15 @@ beforeEach(() => {
   mockPermission.mockResolvedValue({ granted: true });
   mockCamera.mockClear();
   mockHubReadOnly = false;
+  mockNoSchool = false;
+});
+
+// A write re-reads both views; let those reads land inside act() so a test
+// never ends with a state update still in flight.
+afterEach(async () => {
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
 });
 
 /* ---------------------------------- 5d ---------------------------------- */
@@ -383,6 +411,17 @@ describe("5d — this week per subject (server-resolved effective sources)", () 
       objectives: ["Read a poem aloud", "Find the rhyme"],
     });
   });
+
+  it("a family with no school connection still gets the server-resolved cards and the weekly-plan section", async () => {
+    mockNoSchool = true;
+    serve({ effective: effective([source({ kind: "parent_weekly_plan", reason: "parent_plan_this_week", classroomName: null })]) });
+    render(<CurriculumTab learnerId="l1" name="Ana" />);
+
+    const card = await screen.findByTestId("effective-source-math");
+    expect(within(card).getByText("Your weekly plan")).toBeTruthy();
+    expect(within(card).getByText("Your weekly plan is in use this week.")).toBeTruthy();
+    expect(screen.getByTestId("weekly-plans-toggle")).toBeTruthy();
+  });
 });
 
 /* ---------------------------------- 5e ---------------------------------- */
@@ -404,6 +443,7 @@ describe("5e — weekly-plan recovery and conflict", () => {
     await renderTab();
 
     const card = await screen.findByTestId("weekly-plan-plan-u");
+    expect(screen.getByText("1 plan needs you")).toBeTruthy();
     expect(within(card).getByText("We can't read this file yet")).toBeTruthy();
     // The body names the file, says it is saved, and that the name was not used.
     expect(
@@ -549,6 +589,7 @@ describe("5e — weekly-plan recovery and conflict", () => {
 
     // Nothing is waiting on the adult, so the section is closed until opened.
     expect(screen.queryByTestId("weekly-plan-plan-p")).toBeNull();
+    expect(await screen.findByText("1 current plan")).toBeTruthy();
     fireEvent.press(screen.getByTestId("weekly-plans-toggle"));
 
     const card = await screen.findByTestId("weekly-plan-plan-p");
@@ -640,6 +681,19 @@ describe("5e — weekly-plan recovery and conflict", () => {
     await waitFor(() => expect(planReads()).toBeGreaterThanOrEqual(before));
     expect(mockWrite).toHaveBeenCalledTimes(1);
     expect(screen.queryByText("Your choice is saved.")).toBeNull();
+  });
+
+  it("a write re-reads the server-resolved 'this week' view instead of guessing the new winner", async () => {
+    serve({ effective: effective([source({})]), plans: [current, incoming], plansReadOnly: false });
+    await renderTab();
+    const effectiveReads = () => mockRead.mock.calls.filter(([path]) => path.includes("effective-sources")).length;
+
+    fireEvent.press(await screen.findByTestId("weekly-plan-use-new-plan-new"));
+    const before = effectiveReads();
+    await screen.findByText("Your choice is saved.");
+    await waitFor(() => expect(effectiveReads()).toBe(before + 1));
+    // Still the server's answer on screen — the client did not relabel it.
+    expect(within(screen.getByTestId("effective-source-math")).getByText("Class plan · Room 12")).toBeTruthy();
   });
 
   it("read-only viewers see the facts labelled In use / Waiting and no actions", async () => {

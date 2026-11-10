@@ -2836,6 +2836,7 @@
             "goalsLabel": "Objectifs de cette semaine (un par ligne)",
             "weekLabel": "Semaine couverte par ce plan",
             "weekHint": "N'importe quel jour de cette semaine, au format AAAA-MM-JJ",
+            "weekPlaceholder": "AAAA-MM-JJ",
             "save": "Enregistrer les objectifs",
             "photo": "Prendre plutôt le plan en photo",
             "needGoals": "Ajoutez au moins un objectif.",

@@ -2836,6 +2836,7 @@
             "goalsLabel": "이번 주 목표 (한 줄에 하나)",
             "weekLabel": "이 계획이 해당하는 주",
             "weekHint": "그 주의 아무 날짜나 YYYY-MM-DD 형식으로 입력",
+            "weekPlaceholder": "YYYY-MM-DD",
             "save": "목표 저장",
             "photo": "대신 계획 사진 찍기",
             "needGoals": "목표를 하나 이상 추가하세요.",

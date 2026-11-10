@@ -2836,6 +2836,7 @@
             "goalsLabel": "本周目标（每行一个）",
             "weekLabel": "这份计划覆盖的周次",
             "weekHint": "该周内的任意一天，格式为 YYYY-MM-DD",
+            "weekPlaceholder": "YYYY-MM-DD",
             "save": "保存目标",
             "photo": "改为给计划拍照",
             "needGoals": "请至少添加一个目标。",

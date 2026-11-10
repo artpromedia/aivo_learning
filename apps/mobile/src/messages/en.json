@@ -2836,6 +2836,7 @@
             "goalsLabel": "This week's goals (one per line)",
             "weekLabel": "Week this plan covers",
             "weekHint": "Any day in that week, written as YYYY-MM-DD",
+            "weekPlaceholder": "YYYY-MM-DD",
             "save": "Save goals",
             "photo": "Take a photo of the plan instead",
             "needGoals": "Add at least one goal.",

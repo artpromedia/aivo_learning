@@ -181,20 +181,20 @@ export function CurriculumWeeklyPlans({
     subject: string,
     next: (documentId: string) => Promise<Result<unknown>>,
     okText: string,
-  ) => {
-    if (busy) return;
+  ): Promise<boolean> => {
+    if (busy) return false;
     setNotice(null);
     const photo = await capturePlanPhoto(subject);
-    if (photo.status === "cancelled") return;
+    if (photo.status === "cancelled") return false;
     if (photo.status === "denied") {
       setNotice({ text: t("photo.denied"), warn: true });
-      return;
+      return false;
     }
     if (photo.status === "failed") {
       setNotice({ text: t("photo.failed"), warn: true });
-      return;
+      return false;
     }
-    await run(
+    return run(
       key,
       async () => {
         const uploaded = await api.uploadCurriculumDocument({
@@ -254,7 +254,7 @@ export function CurriculumWeeklyPlans({
             </Text>
           ) : null}
         </View>
-        <Text style={p.btnLabelText}>{isOpen ? t("hide") : t("show")}</Text>
+        <Text style={[p.btnLabel, p.btnLabelText]}>{isOpen ? t("hide") : t("show")}</Text>
       </Pressable>
 
       {isOpen ? (
@@ -419,7 +419,9 @@ export function CurriculumWeeklyPlans({
                           ...(deviceTimezone() ? { timezone: deviceTimezone() } : {}),
                         }),
                       t("photo.sent"),
-                    ).then(() => undefined)
+                    ).then((ok) => {
+                      if (ok) onAddSubjectChange(null);
+                    })
                   }
                   onSave={async (objectives, weekOf) => {
                     const ok = await run(
@@ -591,7 +593,7 @@ function MissingWeekCard(props: { plan: WeeklyPlan; onUse: (weekOf: string) => v
           setValue(next);
           setError(false);
         }}
-        placeholder="YYYY-MM-DD"
+        placeholder={t("composer.weekPlaceholder")}
         accessibilityLabel={t("composer.weekLabel")}
         accessibilityHint={t("composer.weekHint")}
         autoCapitalize="none"
@@ -823,7 +825,7 @@ function GoalsComposer({
               setWeek(next);
               setError(null);
             }}
-            placeholder="YYYY-MM-DD"
+            placeholder={t("composer.weekPlaceholder")}
             accessibilityLabel={t("composer.weekLabel")}
             accessibilityHint={t("composer.weekHint")}
             autoCapitalize="none"

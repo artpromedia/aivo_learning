@@ -119,11 +119,11 @@ export function CurriculumTab({ learnerId, name }: { learnerId: string; name: st
   const [cancelTarget, setCancelTarget] = React.useState<string | null>(null);
   const [composerSubject, setComposerSubject] = React.useState<string | null>(null);
   // 5d/5e: the weekly-plan section opens itself only when a plan is waiting
-  // on the adult (null = no explicit choice yet); a write there bumps the
-  // key so the "this week" cards re-read the server's resolved view.
+  // on the adult (null = no explicit choice yet); a write there re-reads
+  // the "this week" cards so they show the server's resolved view again.
   const [weeklyOpen, setWeeklyOpen] = React.useState<boolean | null>(null);
   const [weeklyAddSubject, setWeeklyAddSubject] = React.useState<string | null>(null);
-  const [effectiveReloadKey, setEffectiveReloadKey] = React.useState(0);
+  const reloadEffectiveSources = React.useRef<(() => void) | null>(null);
 
   const subjectLabel = (subject: string) => {
     const key = SUBJECT_LABEL_KEY[subject];
@@ -193,7 +193,7 @@ export function CurriculumTab({ learnerId, name }: { learnerId: string; name: st
             name={name}
             hubReadOnly={readOnly}
             subjectLabel={subjectLabel}
-            reloadKey={effectiveReloadKey}
+            reloadRef={reloadEffectiveSources}
             onAddPlan={(subject) => {
               setWeeklyAddSubject(subject);
               setWeeklyOpen(true);
@@ -212,7 +212,7 @@ export function CurriculumTab({ learnerId, name }: { learnerId: string; name: st
             onOpenChange={setWeeklyOpen}
             addSubject={weeklyAddSubject}
             onAddSubjectChange={setWeeklyAddSubject}
-            onChanged={() => setEffectiveReloadKey((key) => key + 1)}
+            onChanged={() => reloadEffectiveSources.current?.()}
           />
         );
 

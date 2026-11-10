@@ -2836,6 +2836,7 @@
             "goalsLabel": "Ziele dieser Woche (eines pro Zeile)",
             "weekLabel": "Woche, die dieser Plan abdeckt",
             "weekHint": "Ein beliebiger Tag dieser Woche im Format JJJJ-MM-TT",
+            "weekPlaceholder": "JJJJ-MM-TT",
             "save": "Ziele speichern",
             "photo": "Stattdessen den Plan fotografieren",
             "needGoals": "Fügen Sie mindestens ein Ziel hinzu.",

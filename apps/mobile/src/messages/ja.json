@@ -2836,6 +2836,7 @@
             "goalsLabel": "今週の目標（1行に1つ）",
             "weekLabel": "この計画の対象週",
             "weekHint": "その週のいずれかの日を YYYY-MM-DD の形式で入力",
+            "weekPlaceholder": "YYYY-MM-DD",
             "save": "目標を保存",
             "photo": "代わりに計画の写真を撮る",
             "needGoals": "目標を1つ以上追加してください。",
