@@ -7,6 +7,16 @@ import { compassTeachingDomain, generateCompassSegment } from "../../src/teachin
 interface Skill { id: string; skillCode?: string; subject: string; gradeBand: string; subDomain: string; label: string; universeRefs?: string[] }
 function source(path: string): unknown { return JSON.parse(readFileSync(new URL(`../../../skill-graphs/data/${path}`, import.meta.url), "utf8")); }
 describe("compass catalogue coverage", () => {
+  it("binds legacy IDs and safety/transport skills from their meaning, not ID spelling", () => {
+    const cases = [
+      ["cec.ls.il.healthcare.12", "COM-L06"], ["cec.ls.il.housing.12", "COM-L03"],
+      ["prek.life-skills.make-choice", "COM-L11"], ["aivo.life.12.home-maintenance-log", "COM-L03"],
+      ["aivo.life.11.attend-appointment-solo", "COM-L08"], ["aivo.life.k.stop-at-signal", "COM-L07"],
+      ["aivo.life.2.cross-with-signal", "COM-L07"], ["aivo.life.8.rideshare-safety-check", "COM-L07"],
+      ["aivo.life.7.use-cleaners-safely", "COM-L07"],
+    ];
+    for (const [id, family] of cases) expect(resolveCompassTopic([id!])).toMatchObject({ status: "mapped", family });
+  });
   it("preserves every identity, exact universe references and separate adult scope", () => {
     const skills = (source("catalogue.generated.json") as { skills: Skill[] }).skills.filter(s => ["life", "executive-function"].includes(s.subject));
     expect(skills).toHaveLength(504);
