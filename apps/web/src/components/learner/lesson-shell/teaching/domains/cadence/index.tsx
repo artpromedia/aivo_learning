@@ -1,11 +1,9 @@
 import type * as React from "react";
 import type { TeachingStudioProps } from "../../TeachingStudio";
-
-function CadenceTeachingStudio(_props: TeachingStudioProps): null {
-  return null;
-}
+import { CadenceStudio } from "./CadenceStudio";
+import { CADENCE_KINDS } from "./view-types";
 
 export const cadenceTeachingDomain = {
-  kinds: [] as readonly string[],
-  Studio: CadenceTeachingStudio,
+  kinds: CADENCE_KINDS,
+  Studio: CadenceStudio,
 } satisfies { kinds: readonly string[]; Studio: React.ComponentType<TeachingStudioProps> };
