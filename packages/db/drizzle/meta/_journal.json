@@ -2738,6 +2738,13 @@
       "when": 1792526404501,
       "tag": "0390_content_reviewer_contact",
       "breakpoints": true
+    },
+    {
+      "idx": 395,
+      "version": "7",
+      "when": 1792526904501,
+      "tag": "0395_pacing_application_receipts",
+      "breakpoints": true
     }
   ]
 }
