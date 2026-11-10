@@ -1,12 +1,14 @@
 import * as React from "react";
 import { act, fireEvent, render, cleanup } from "@testing-library/react-native";
-import { AccessibilityInfo } from "react-native";
+import { useTranslations } from "@mobile/i18n";
+import { AccessibilityInfo, Text } from "react-native";
 import type { TeachingSegment } from "@aivo/lesson-shell/client";
+import { CadenceStateView } from "./CadenceStateView";
 import { CadenceStudioNative } from "./CadenceStudioNative";
 import { TeachingTelemetryProvider } from "../../TeachingTelemetry";
 import { cadencePracticeEvidence } from "./useCadence";
 import { fixtures } from "./fixtures.test-helper";
-import type { Model } from "./view-types";
+import type { Model, PitchState } from "./view-types";
 jest.mock("@mobile/speak", () => ({ speak: jest.fn() }));
 afterEach(() => { cleanup(); jest.restoreAllMocks(); jest.useRealTimers(); });
 async function mount(index = 0, provider = true, initialCursor?: { stage: string; beat: number }) {
@@ -76,4 +78,36 @@ it("disables automatic stepping for reduced motion", async () => {
   expect(api.getByTestId("cadence-play").props.accessibilityState.disabled).toBe(true);
   fireEvent.press(api.getByTestId("cadence-next"));
   expect(api.getByText(api.model.beats[1]!.caption)).toBeTruthy();
+});
+
+it("reads staff positions as sentences without naming the asked pitch", () => {
+  const state = (fixtures[2]!.model as unknown as Model).guided.state;
+  const api = render(<CadenceStateView kind="staff_reader" state={state} task focus="note_name" />);
+  expect(api.getByText("No key signature.")).toBeTruthy();
+  expect(api.getByText(/^Note 1: (?:on|in) /)).toBeTruthy();
+  expect(api.queryByText(/staff step|Written key signs| · |in bar 1/)).toBeNull();
+  (state as import("./view-types").StaffState).derived.names.forEach(name => expect(api.queryByText(name)).toBeNull());
+});
+it("provides visible timed listening clues and pitch patterns", async () => {
+  const api = await mount(7); fireEvent.press(api.getByTestId("cadence-skip"));
+  expect(api.getByText("At 0 seconds, look at these parts.")).toBeTruthy();
+  expect(api.getAllByText(/beats per minute/).length).toBeGreaterThan(0);
+  expect(api.getAllByText(/plays/).length).toBeGreaterThan(0);
+});
+
+it("formats fractional beat lengths as words", () => {
+  function Fraction() {
+    const t = useTranslations("learner.lesson.teaching.domains.cadence");
+    return <Text>{t("beatLength", { part: "half", count: 0.5 })}</Text>;
+  }
+  expect(render(<Fraction />).getByText("half a beat")).toBeTruthy();
+});
+
+it("describes pitch positions without stating the highest named pitch", () => {
+  const model = fixtures[3]!.model as unknown as Model, state = model.guided.state as PitchState;
+  const api = render(<CadenceStateView kind="pitch_contour" state={state} task focus="highest_note" />);
+  const asked = state.derived.names[state.notes.findIndex(n => n.midi === Math.max(...state.notes.map(n => n.midi)))]!;
+  expect(api.queryByText(new RegExp(asked))).toBeNull();
+  expect(api.getByText(/treble staff with no key signature/)).toBeTruthy();
+  expect(api.getAllByText(/^Note \d+:/)).toHaveLength(state.notes.length);
 });

@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 import * as React from "react";
+import { readFileSync } from "node:fs";
+import { createTranslator } from "next-intl";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vitest";
@@ -7,18 +9,19 @@ import type { TeachingSegment, TutorShellIdentity } from "@aivo/lesson-shell/cli
 import { CadenceStudio } from "./CadenceStudio";
 import { cadencePracticeEvidence, restoreCursor } from "./useCadence";
 import { startCadenceAudio } from "./audio";
+import { CadenceStateView } from "./CadenceStateView";
+import { observationRows } from "./observations";
+import type { PitchState, State } from "./view-types";
 import { CLEF_PATHS } from "./notation";
 import { TeachingTelemetryProvider } from "../../TeachingTelemetry";
 import { fixtures } from "./fixtures.test-helper";
 import messages from "../../../../../../../messages/en.json";
 import type { Model } from "./view-types";
 
-vi.mock("next-intl", () => ({ useTranslations: (namespace: string) => (key: string, values?: Record<string, unknown>) => {
-  let value: unknown = messages;
-  for (const part of (namespace + "." + key).split(".")) value = (value as Record<string, unknown>)[part];
-  if (typeof value !== "string") throw new Error(key);
-  return Object.entries(values ?? {}).reduce((s, [k, v]) => s.replaceAll("{" + k + "}", String(v)), value);
-} }));
+vi.mock("next-intl", async importOriginal => {
+  const actual = await importOriginal<typeof import("next-intl")>();
+  return { ...actual, useTranslations: (namespace: string) => actual.createTranslator({ locale: "en", messages, namespace: namespace as never, onError: error => { throw error; } }) };
+});
 vi.mock("@/hooks/useMediaFlag", () => ({ useMediaFlag: () => false }));
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let root: Root | undefined, host: HTMLDivElement;
@@ -122,4 +125,69 @@ it("keeps an empty event list silent and gives an audio failure a visual fallbac
   const { model } = mount(); click("cadence-audio");
   expect(host.textContent).toContain(messages.learner.lesson.teaching.domains.cadence.audioUnavailable);
   expect(host.textContent).toContain(model.beats[0]!.caption);
+});
+
+
+it("uses readable staff sentences without revealing pitch or a meaningless bar number", () => {
+  const state = (fixtures[2]!.model as unknown as Model).guided.state;
+  host = document.createElement("div"); document.body.append(host); root = createRoot(host);
+  act(() => root!.render(<CadenceStateView kind="staff_reader" state={state} task focus="note_name" />));
+  expect(host.textContent).toContain("No key signature.");
+  expect(host.textContent).toMatch(/Note 1: (?:on|in) /);
+  expect(host.textContent).not.toMatch(/staff step|Written key signs| · |in bar 1/);
+  const staff = state as import("./view-types").StaffState;
+  staff.derived.names.forEach(name => expect(host.textContent).not.toContain(name));
+});
+it("makes listening features answerable visibly without enabling audio", () => {
+  mount(7); click("cadence-skip");
+  expect(host.textContent).toContain("At 0 seconds, look at these parts.");
+  expect(host.textContent).toContain("beats per minute");
+  expect(host.textContent).toContain("plays");
+  expect(host.querySelector('[data-testid="cadence-audio"]')).toBeNull();
+});
+it("hides result pitch labels when a motif asks for a pitch", () => {
+  const model = fixtures[8]!.model as unknown as Model;
+  host = document.createElement("div"); document.body.append(host); root = createRoot(host);
+  act(() => root!.render(<CadenceStateView kind="motif_workshop" state={model.guided.state} task focus="result_note" />));
+  expect(host.textContent).toContain("Source idea, note 1");
+  expect(host.textContent).not.toContain("Resulting idea, note 1");
+});
+
+it("formats every state description in every locale, including beat fractions", () => {
+  for (const locale of ["en", "es", "fr", "de", "pt", "zh", "ja", "ko", "ar", "hi"]) {
+    const catalog = JSON.parse(readFileSync(new URL("../../../../../../../messages/" + locale + ".json", import.meta.url), "utf8")) as typeof messages;
+    const block = catalog.learner.lesson.teaching.domains.cadence;
+    const t = createTranslator({ locale, messages: block, onError: error => { throw error; } });
+    for (const [key, message] of Object.entries(block)) {
+      const values: Record<string, string | number> = {};
+      for (const [, name] of message.matchAll(/\{(\w+)(?:,|\})/g)) values[name!] = ["count", "units", "bars", "index", "number", "seconds", "tempo", "bar", "pulse", "next", "old"].includes(name!) ? 1 : "other";
+      expect(t(key as keyof typeof block, values)).not.toContain("INVALID_MESSAGE");
+    }
+    if (locale === "en") {
+      expect(t("beatLength", { part: "half", count: 0.5 })).toBe("half a beat");
+      expect(t("beatLength", { part: "quarter", count: 0.25 })).toBe("a quarter of a beat");
+    }
+  }
+});
+
+it("describes individual counted elements without giving the requested total", () => {
+  const translate = createTranslator({locale: "en", messages: messages.learner.lesson.teaching.domains.cadence, onError: error => { throw error; }});
+  const t = (key: string, values?: Record<string, string | number>) => translate(key as never, values);
+  const rhythm = fixtures[1]!.model as unknown as Model;
+  const state = { ...rhythm.guided.state, tuplet: { notes: 3, spanBeats: 1 } } as State;
+  const rows = observationRows("rhythm_grid", state, true, "tuplet_count", t);
+  expect(rows.filter(line => line.startsWith("Small note"))).toHaveLength(3);
+  expect(rows.join(" ")).not.toMatch(/3 notes share/);
+  const pulse = fixtures[0]!.model as unknown as Model;
+  expect(observationRows("pulse_grid", pulse.guided.state, true, "count_beats", t).join(" ")).not.toContain("Each group");
+});
+
+it("makes a highest pitch identifiable from written positions without naming it", () => {
+  const model = fixtures[3]!.model as unknown as Model, state = model.guided.state as PitchState;
+  host = document.createElement("div"); document.body.append(host); root = createRoot(host);
+  act(() => root!.render(<CadenceStateView kind="pitch_contour" state={state} task focus="highest_note" />));
+  const asked = state.derived.names[state.notes.findIndex(n => n.midi === Math.max(...state.notes.map(n => n.midi)))]!;
+  expect(host.textContent).not.toContain(asked);
+  expect(host.textContent).toContain("treble staff with no key signature");
+  expect(host.textContent!.match(/Note \d+:/g)).toHaveLength(state.notes.length);
 });

@@ -21,9 +21,9 @@ function Studio({ segment, tutor, interestSlug, largeText, reducedMotion, awaiti
   const text = (value: string) => Object.entries(theme?.nouns ?? {}).reduce((out, [a, b]) => out.split(a).join(b), value);
   const display = (state: State): State => theme ? JSON.parse(text(JSON.stringify(state))) : state;
   const button = (key: string, fn: () => void, id?: string, disabled = false, raw = false) => <button type="button" className="min-h-11 rounded-lg border-2 border-current px-4 py-2 font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50" onClick={fn} data-testid={id} disabled={disabled}>{raw ? text(key) : t(key)}</button>;
-  const view = (state: State, task = false) => <CadenceStateView kind={model.kind} state={display(state)} task={task} />;
+  const view = (state: State, task = false) => <CadenceStateView kind={model.kind} state={display(state)} task={task} focus={model.focus} />;
   const soundEvents = c.beat.state.derived.events;
-  const canHear = !("tempoPlan" in c.beat.state || "modulation" in c.beat.state || "holdBeats" in c.beat.state) && soundEvents.some(e => e.midi !== undefined || model.kind === "pulse_grid");
+  const canHear = !(model.kind === "expression_compare" && ["instrument_family", "instrument_name", "ensemble_type", "source_group"].includes(model.focus)) && !("tempoPlan" in c.beat.state || "modulation" in c.beat.state || "holdBeats" in c.beat.state) && soundEvents.some(e => e.midi !== undefined || model.kind === "pulse_grid");
   const hear = () => {
     if (audioPlaying) { audio.current?.stop(); setAudioPlaying(false); return; }
     setAudioError(false);

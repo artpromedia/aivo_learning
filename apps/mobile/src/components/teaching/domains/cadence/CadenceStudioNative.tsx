@@ -24,7 +24,7 @@ function Studio({ segment, tutorName, large, awaitingNext, cursorKey, initialCur
     const label = raw ? key : t(key);
     return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} disabled={disabled} onPress={fn} testID={testID} style={[styles.button, disabled && styles.disabled]}><Text style={body}>{label}</Text></Pressable>;
   };
-  const view = (state: State, task = false) => <CadenceStateView kind={model.kind} state={state} task={task} />;
+  const view = (state: State, task = false) => <CadenceStateView kind={model.kind} state={state} task={task} focus={model.focus} />;
   return <View style={styles.wrap} testID={"cadence-studio-" + c.cursor.stage}>
     <Text style={body} accessibilityRole="header">{t("showing", { tutor: tutorName })} · {model.construct}</Text>
     {button(plain ? "themed" : "plain", () => setPlain(v => !v), "cadence-plain")}
