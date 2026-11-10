@@ -1,0 +1,5468 @@
+[
+  {
+    "version": "teaching-segment/v1",
+    "segmentId": "web-compass_routine_sequence",
+    "domain": "executive_function",
+    "model": {
+      "kind": "compass_routine_sequence",
+      "family": "COM-E02",
+      "focus": "next_after_pause",
+      "construct": "Use needs arrows and saved progress to explain a workable sequence.",
+      "beats": [
+        {
+          "id": "work-0",
+          "state": {
+            "title": "Mia packs her school bag",
+            "steps": [
+              {
+                "id": "step4",
+                "label": "Add the folder",
+                "needs": [
+                  "step3"
+                ]
+              },
+              {
+                "id": "step1",
+                "label": "Read the picture list",
+                "needs": []
+              },
+              {
+                "id": "step2",
+                "label": "Find the book",
+                "needs": [
+                  "step1"
+                ]
+              },
+              {
+                "id": "step3",
+                "label": "Put the book in the bag",
+                "needs": [
+                  "step2"
+                ]
+              }
+            ],
+            "done": [],
+            "proposedOrder": [
+              "step4",
+              "step1",
+              "step2",
+              "step3"
+            ],
+            "derived": {
+              "validOrder": [
+                "Read the picture list",
+                "Find the book",
+                "Put the book in the bag",
+                "Add the folder"
+              ],
+              "firstStep": "Read the picture list",
+              "nextStep": "Read the picture list",
+              "blockedSteps": [
+                "Add the folder",
+                "Find the book",
+                "Put the book in the bag"
+              ],
+              "orderValid": false
+            }
+          },
+          "caption": "Mia reads the needs arrows. “Read the picture list” needs no earlier step. “Find the book” must wait for it. Nothing is done yet."
+        },
+        {
+          "id": "work-1",
+          "state": {
+            "title": "Mia packs her school bag",
+            "steps": [
+              {
+                "id": "step4",
+                "label": "Add the folder",
+                "needs": [
+                  "step3"
+                ]
+              },
+              {
+                "id": "step1",
+                "label": "Read the picture list",
+                "needs": []
+              },
+              {
+                "id": "step2",
+                "label": "Find the book",
+                "needs": [
+                  "step1"
+                ]
+              },
+              {
+                "id": "step3",
+                "label": "Put the book in the bag",
+                "needs": [
+                  "step2"
+                ]
+              }
+            ],
+            "done": [
+              "step1"
+            ],
+            "proposedOrder": [
+              "step4",
+              "step1",
+              "step2",
+              "step3"
+            ],
+            "derived": {
+              "validOrder": [
+                "Read the picture list",
+                "Find the book",
+                "Put the book in the bag",
+                "Add the folder"
+              ],
+              "firstStep": "Read the picture list",
+              "nextStep": "Find the book",
+              "blockedSteps": [
+                "Add the folder",
+                "Put the book in the bag"
+              ],
+              "orderValid": false
+            }
+          },
+          "caption": "Mark “Read the picture list” done. “Find the book” needed that step, so it is ready now. “Put the book in the bag” still waits for “Find the book”.",
+          "why": "“Find the book” needs “Read the picture list” first. The done mark shows that need is met. List position alone cannot tell Mia what is ready."
+        },
+        {
+          "id": "work-2",
+          "state": {
+            "title": "Mia packs her school bag",
+            "steps": [
+              {
+                "id": "step4",
+                "label": "Add the folder",
+                "needs": [
+                  "step3"
+                ]
+              },
+              {
+                "id": "step1",
+                "label": "Read the picture list",
+                "needs": []
+              },
+              {
+                "id": "step2",
+                "label": "Find the book",
+                "needs": [
+                  "step1"
+                ]
+              },
+              {
+                "id": "step3",
+                "label": "Put the book in the bag",
+                "needs": [
+                  "step2"
+                ]
+              }
+            ],
+            "done": [
+              "step1",
+              "step2"
+            ],
+            "proposedOrder": [
+              "step4",
+              "step1",
+              "step2",
+              "step3"
+            ],
+            "derived": {
+              "validOrder": [
+                "Read the picture list",
+                "Find the book",
+                "Put the book in the bag",
+                "Add the folder"
+              ],
+              "firstStep": "Read the picture list",
+              "nextStep": "Put the book in the bag",
+              "blockedSteps": [
+                "Add the folder"
+              ],
+              "orderValid": false
+            }
+          },
+          "caption": "Mark “Find the book” done. “Put the book in the bag” needed that step, so it is ready now. “Add the folder” still waits for “Put the book in the bag”."
+        },
+        {
+          "id": "work-3",
+          "state": {
+            "title": "Mia packs her school bag",
+            "steps": [
+              {
+                "id": "step4",
+                "label": "Add the folder",
+                "needs": [
+                  "step3"
+                ]
+              },
+              {
+                "id": "step1",
+                "label": "Read the picture list",
+                "needs": []
+              },
+              {
+                "id": "step2",
+                "label": "Find the book",
+                "needs": [
+                  "step1"
+                ]
+              },
+              {
+                "id": "step3",
+                "label": "Put the book in the bag",
+                "needs": [
+                  "step2"
+                ]
+              }
+            ],
+            "done": [
+              "step1",
+              "step2",
+              "step3"
+            ],
+            "proposedOrder": [
+              "step4",
+              "step1",
+              "step2",
+              "step3"
+            ],
+            "derived": {
+              "validOrder": [
+                "Read the picture list",
+                "Find the book",
+                "Put the book in the bag",
+                "Add the folder"
+              ],
+              "firstStep": "Read the picture list",
+              "nextStep": "Add the folder",
+              "blockedSteps": [],
+              "orderValid": false
+            }
+          },
+          "caption": "Mark “Put the book in the bag” done. “Add the folder” needed that step, so it is ready now. No later step is waiting."
+        }
+      ],
+      "guided": {
+        "id": "guided",
+        "prompt": "We stopped here. The marks show what is done. Which step can come next?",
+        "state": {
+          "title": "Mia packs her school bag",
+          "steps": [
+            {
+              "id": "step4",
+              "label": "Add the folder",
+              "needs": [
+                "step3"
+              ]
+            },
+            {
+              "id": "step1",
+              "label": "Read the picture list",
+              "needs": []
+            },
+            {
+              "id": "step2",
+              "label": "Find the book",
+              "needs": [
+                "new-card"
+              ]
+            },
+            {
+              "id": "step3",
+              "label": "Put the book in the bag",
+              "needs": [
+                "step2"
+              ]
+            },
+            {
+              "id": "new-card",
+              "label": "Read Mia's new card",
+              "needs": [
+                "step1"
+              ]
+            }
+          ],
+          "done": [
+            "step1"
+          ],
+          "proposedOrder": [
+            "step4",
+            "step1",
+            "step2",
+            "step3",
+            "new-card"
+          ],
+          "derived": {
+            "validOrder": [
+              "Read the picture list",
+              "Read Mia's new card",
+              "Find the book",
+              "Put the book in the bag",
+              "Add the folder"
+            ],
+            "firstStep": "Read the picture list",
+            "nextStep": "Read Mia's new card",
+            "blockedSteps": [
+              "Add the folder",
+              "Find the book",
+              "Put the book in the bag"
+            ],
+            "orderValid": false
+          }
+        },
+        "ask": "next_after_pause",
+        "choices": [
+          {
+            "label": "Read Mia's new card"
+          },
+          {
+            "label": "Read the picture list",
+            "feedback": "For “Mia packs her school bag”: “Read the picture list” is already done. We stopped after it. Keep the work already finished.",
+            "misconception": "Restart after a pause"
+          },
+          {
+            "label": "Add the folder",
+            "feedback": "For “Mia packs her school bag”: “Add the folder” still needs unfinished work. Keep that step waiting until its needs are done.",
+            "misconception": "Skip unfinished work"
+          }
+        ],
+        "correct": 0,
+        "hints": [
+          "Read the needs arrows, not just the list order.",
+          "Keep completed work marked. Check each unfinished need."
+        ],
+        "right": "For “Mia packs her school bag”, “Read Mia's new card” fits the needs arrows and the done marks."
+      },
+      "misconception": {
+        "id": "check",
+        "prompt": "Mia says the step “Add the folder” can come next. Is that true for this plan?",
+        "state": {
+          "title": "Mia packs her school bag",
+          "steps": [
+            {
+              "id": "step4",
+              "label": "Add the folder",
+              "needs": [
+                "step3"
+              ]
+            },
+            {
+              "id": "step1",
+              "label": "Read the picture list",
+              "needs": []
+            },
+            {
+              "id": "step2",
+              "label": "Find the book",
+              "needs": [
+                "step1"
+              ]
+            },
+            {
+              "id": "step3",
+              "label": "Put the book in the bag",
+              "needs": [
+                "step2"
+              ]
+            }
+          ],
+          "done": [
+            "step1"
+          ],
+          "proposedOrder": [
+            "step4",
+            "step1",
+            "step2",
+            "step3"
+          ],
+          "derived": {
+            "validOrder": [
+              "Read the picture list",
+              "Find the book",
+              "Put the book in the bag",
+              "Add the folder"
+            ],
+            "firstStep": "Read the picture list",
+            "nextStep": "Find the book",
+            "blockedSteps": [
+              "Add the folder",
+              "Put the book in the bag"
+            ],
+            "orderValid": false
+          }
+        },
+        "claim": {
+          "type": "next_after_pause",
+          "params": {
+            "answer": "Add the folder"
+          }
+        },
+        "claimHolds": false,
+        "feedbackYes": "Look again at Mia's plan. “Add the folder” needs “Put the book in the bag” first. That need is not done yet.",
+        "feedbackNo": "“Add the folder” needs “Put the book in the bag” first. That need is not done yet.",
+        "reteach": [
+          {
+            "id": "check-done",
+            "state": {
+              "title": "Mia packs her school bag",
+              "steps": [
+                {
+                  "id": "step4",
+                  "label": "Add the folder",
+                  "needs": [
+                    "step3"
+                  ]
+                },
+                {
+                  "id": "step1",
+                  "label": "Read the picture list",
+                  "needs": []
+                },
+                {
+                  "id": "step2",
+                  "label": "Find the book",
+                  "needs": [
+                    "step1"
+                  ]
+                },
+                {
+                  "id": "step3",
+                  "label": "Put the book in the bag",
+                  "needs": [
+                    "step2"
+                  ]
+                }
+              ],
+              "done": [
+                "step1"
+              ],
+              "proposedOrder": [
+                "step4",
+                "step1",
+                "step2",
+                "step3"
+              ],
+              "derived": {
+                "validOrder": [
+                  "Read the picture list",
+                  "Find the book",
+                  "Put the book in the bag",
+                  "Add the folder"
+                ],
+                "firstStep": "Read the picture list",
+                "nextStep": "Find the book",
+                "blockedSteps": [
+                  "Add the folder",
+                  "Put the book in the bag"
+                ],
+                "orderValid": false
+              }
+            },
+            "caption": "Use a checklist for Mia. Is “Read the picture list” marked done? Yes. Keep that mark."
+          },
+          {
+            "id": "check-arrows",
+            "state": {
+              "title": "Mia packs her school bag",
+              "steps": [
+                {
+                  "id": "step4",
+                  "label": "Add the folder",
+                  "needs": [
+                    "step3"
+                  ]
+                },
+                {
+                  "id": "step1",
+                  "label": "Read the picture list",
+                  "needs": []
+                },
+                {
+                  "id": "step2",
+                  "label": "Find the book",
+                  "needs": [
+                    "step1"
+                  ]
+                },
+                {
+                  "id": "step3",
+                  "label": "Put the book in the bag",
+                  "needs": [
+                    "step2"
+                  ]
+                }
+              ],
+              "done": [
+                "step1"
+              ],
+              "proposedOrder": [
+                "step4",
+                "step1",
+                "step2",
+                "step3"
+              ],
+              "derived": {
+                "validOrder": [
+                  "Read the picture list",
+                  "Find the book",
+                  "Put the book in the bag",
+                  "Add the folder"
+                ],
+                "firstStep": "Read the picture list",
+                "nextStep": "Find the book",
+                "blockedSteps": [
+                  "Add the folder",
+                  "Put the book in the bag"
+                ],
+                "orderValid": false
+              }
+            },
+            "caption": "Check every arrow from “Find the book”. Each goes to a done step. This step is ready.",
+            "why": "“Find the book” passes the all-needs-done check. A place near the top of the list is not enough."
+          },
+          {
+            "id": "check-wait",
+            "state": {
+              "title": "Mia packs her school bag",
+              "steps": [
+                {
+                  "id": "step4",
+                  "label": "Add the folder",
+                  "needs": [
+                    "step3"
+                  ]
+                },
+                {
+                  "id": "step1",
+                  "label": "Read the picture list",
+                  "needs": []
+                },
+                {
+                  "id": "step2",
+                  "label": "Find the book",
+                  "needs": [
+                    "step1"
+                  ]
+                },
+                {
+                  "id": "step3",
+                  "label": "Put the book in the bag",
+                  "needs": [
+                    "step2"
+                  ]
+                }
+              ],
+              "done": [
+                "step1"
+              ],
+              "proposedOrder": [
+                "step4",
+                "step1",
+                "step2",
+                "step3"
+              ],
+              "derived": {
+                "validOrder": [
+                  "Read the picture list",
+                  "Find the book",
+                  "Put the book in the bag",
+                  "Add the folder"
+                ],
+                "firstStep": "Read the picture list",
+                "nextStep": "Find the book",
+                "blockedSteps": [
+                  "Add the folder",
+                  "Put the book in the bag"
+                ],
+                "orderValid": false
+              }
+            },
+            "caption": "Check “Put the book in the bag”. Its arrow goes to “Find the book”, which is not done. Leave it waiting."
+          }
+        ],
+        "fresh": {
+          "id": "fresh",
+          "prompt": "We stopped here. The marks show what is done. Which step can come next?",
+          "state": {
+            "title": "Sam sets up a board game",
+            "steps": [
+              {
+                "id": "step4",
+                "label": "Read the setup card",
+                "needs": [
+                  "step3"
+                ]
+              },
+              {
+                "id": "step3",
+                "label": "Set out the board",
+                "needs": [
+                  "step2"
+                ]
+              },
+              {
+                "id": "step2",
+                "label": "Find the pieces",
+                "needs": [
+                  "new-card"
+                ]
+              },
+              {
+                "id": "step1",
+                "label": "Open the game box",
+                "needs": []
+              },
+              {
+                "id": "new-card",
+                "label": "Read Sam's new card",
+                "needs": [
+                  "step1"
+                ]
+              }
+            ],
+            "done": [
+              "step1"
+            ],
+            "proposedOrder": [
+              "step4",
+              "step3",
+              "step2",
+              "step1",
+              "new-card"
+            ],
+            "derived": {
+              "validOrder": [
+                "Open the game box",
+                "Read Sam's new card",
+                "Find the pieces",
+                "Set out the board",
+                "Read the setup card"
+              ],
+              "firstStep": "Open the game box",
+              "nextStep": "Read Sam's new card",
+              "blockedSteps": [
+                "Read the setup card",
+                "Set out the board",
+                "Find the pieces"
+              ],
+              "orderValid": false
+            }
+          },
+          "ask": "next_after_pause",
+          "choices": [
+            {
+              "label": "Open the game box",
+              "feedback": "For “Sam sets up a board game”: “Open the game box” is already done. We stopped after it. Keep the work already finished.",
+              "misconception": "Restart after a pause"
+            },
+            {
+              "label": "Read the setup card",
+              "feedback": "For “Sam sets up a board game”: “Read the setup card” still needs unfinished work. Keep that step waiting until its needs are done.",
+              "misconception": "Skip unfinished work"
+            },
+            {
+              "label": "Read Sam's new card"
+            }
+          ],
+          "correct": 2,
+          "hints": [
+            "Read the needs arrows, not just the list order.",
+            "Keep completed work marked. Check each unfinished need."
+          ],
+          "right": "For “Sam sets up a board game”, “Read Sam's new card” fits the needs arrows and the done marks."
+        }
+      },
+      "apply": {
+        "prompt": "Make your own plan for getting ready tomorrow. Pick a starting routine to change; either can work. Add the support or pause you want.",
+        "options": [
+          {
+            "id": "one",
+            "label": "Pack the school bag the night before",
+            "state": {
+              "title": "Mia packs her school bag",
+              "steps": [
+                {
+                  "id": "step4",
+                  "label": "Add the folder",
+                  "needs": [
+                    "step3"
+                  ]
+                },
+                {
+                  "id": "step1",
+                  "label": "Read the picture list",
+                  "needs": []
+                },
+                {
+                  "id": "step2",
+                  "label": "Find the book",
+                  "needs": [
+                    "step1"
+                  ]
+                },
+                {
+                  "id": "step3",
+                  "label": "Put the book in the bag",
+                  "needs": [
+                    "step2"
+                  ]
+                }
+              ],
+              "done": [
+                "step1"
+              ],
+              "proposedOrder": [
+                "step4",
+                "step1",
+                "step2",
+                "step3"
+              ],
+              "derived": {
+                "validOrder": [
+                  "Read the picture list",
+                  "Find the book",
+                  "Put the book in the bag",
+                  "Add the folder"
+                ],
+                "firstStep": "Read the picture list",
+                "nextStep": "Find the book",
+                "blockedSteps": [
+                  "Add the folder",
+                  "Put the book in the bag"
+                ],
+                "orderValid": false
+              }
+            }
+          },
+          {
+            "id": "two",
+            "label": "Put a game setup picture beside the box",
+            "state": {
+              "title": "Sam sets up a board game",
+              "steps": [
+                {
+                  "id": "step4",
+                  "label": "Read the setup card",
+                  "needs": [
+                    "step3"
+                  ]
+                },
+                {
+                  "id": "step3",
+                  "label": "Set out the board",
+                  "needs": [
+                    "step2"
+                  ]
+                },
+                {
+                  "id": "step2",
+                  "label": "Find the pieces",
+                  "needs": [
+                    "step1"
+                  ]
+                },
+                {
+                  "id": "step1",
+                  "label": "Open the game box",
+                  "needs": []
+                }
+              ],
+              "done": [
+                "step1"
+              ],
+              "proposedOrder": [
+                "step4",
+                "step3",
+                "step2",
+                "step1"
+              ],
+              "derived": {
+                "validOrder": [
+                  "Open the game box",
+                  "Find the pieces",
+                  "Set out the board",
+                  "Read the setup card"
+                ],
+                "firstStep": "Open the game box",
+                "nextStep": "Find the pieces",
+                "blockedSteps": [
+                  "Read the setup card",
+                  "Set out the board"
+                ],
+                "orderValid": false
+              }
+            }
+          }
+        ],
+        "reflectionStems": [
+          "One step that must come first is…",
+          "If I stop here, I will mark…"
+        ]
+      },
+      "themes": [
+        {
+          "variant": "plain",
+          "label": "Everyday plans",
+          "nouns": {}
+        }
+      ]
+    }
+  },
+  {
+    "version": "teaching-segment/v1",
+    "segmentId": "web-compass_plan_timeline",
+    "domain": "life_skills",
+    "model": {
+      "kind": "compass_plan_timeline",
+      "family": "COM-L08",
+      "focus": "buffer",
+      "construct": "Account for linked tasks, waits and breaks when checking a deadline.",
+      "beats": [
+        {
+          "id": "place-0",
+          "state": {
+            "title": "Leo's bus trip to the library",
+            "startTime": 900,
+            "deadline": 1080,
+            "tasks": [
+              {
+                "id": "leg1",
+                "label": "Ride to the town stop",
+                "minutes": 22
+              }
+            ],
+            "derived": {
+              "schedule": [
+                {
+                  "id": "leg1",
+                  "label": "Ride to the town stop",
+                  "start": 900,
+                  "finish": 922,
+                  "startText": "3:00 p.m.",
+                  "finishText": "3:22 p.m."
+                }
+              ],
+              "finishTime": 922,
+              "finishText": "3:22 p.m.",
+              "totalMinutes": 22,
+              "bufferMinutes": 158,
+              "fits": true,
+              "latestStart": 1058,
+              "latestStartText": "5:38 p.m.",
+              "startText": "3:00 p.m.",
+              "deadlineText": "6:00 p.m."
+            }
+          },
+          "caption": "Leo adds “Ride to the town stop”: 3:00 p.m. + 22 minutes = 3:22 p.m."
+        },
+        {
+          "id": "place-1",
+          "state": {
+            "title": "Leo's bus trip to the library",
+            "startTime": 900,
+            "deadline": 1080,
+            "tasks": [
+              {
+                "id": "leg1",
+                "label": "Ride to the town stop",
+                "minutes": 22
+              },
+              {
+                "id": "leg2",
+                "label": "Wait for the transfer",
+                "minutes": 8,
+                "after": "leg1"
+              }
+            ],
+            "derived": {
+              "schedule": [
+                {
+                  "id": "leg1",
+                  "label": "Ride to the town stop",
+                  "start": 900,
+                  "finish": 922,
+                  "startText": "3:00 p.m.",
+                  "finishText": "3:22 p.m."
+                },
+                {
+                  "id": "leg2",
+                  "label": "Wait for the transfer",
+                  "start": 922,
+                  "finish": 930,
+                  "startText": "3:22 p.m.",
+                  "finishText": "3:30 p.m."
+                }
+              ],
+              "finishTime": 930,
+              "finishText": "3:30 p.m.",
+              "totalMinutes": 30,
+              "bufferMinutes": 150,
+              "fits": true,
+              "latestStart": 1050,
+              "latestStartText": "5:30 p.m.",
+              "startText": "3:00 p.m.",
+              "deadlineText": "6:00 p.m."
+            }
+          },
+          "caption": "Leo adds “Wait for the transfer”: 3:22 p.m. + 8 minutes = 3:30 p.m.",
+          "why": "“Wait for the transfer” takes 8 minutes after “Ride to the town stop”. Leo must leave that time on the clock before the next part can start."
+        },
+        {
+          "id": "place-2",
+          "state": {
+            "title": "Leo's bus trip to the library",
+            "startTime": 900,
+            "deadline": 1080,
+            "tasks": [
+              {
+                "id": "leg1",
+                "label": "Ride to the town stop",
+                "minutes": 22
+              },
+              {
+                "id": "leg2",
+                "label": "Wait for the transfer",
+                "minutes": 8,
+                "after": "leg1"
+              },
+              {
+                "id": "leg3",
+                "label": "Ride to the library",
+                "minutes": 14,
+                "after": "leg2"
+              }
+            ],
+            "derived": {
+              "schedule": [
+                {
+                  "id": "leg1",
+                  "label": "Ride to the town stop",
+                  "start": 900,
+                  "finish": 922,
+                  "startText": "3:00 p.m.",
+                  "finishText": "3:22 p.m."
+                },
+                {
+                  "id": "leg2",
+                  "label": "Wait for the transfer",
+                  "start": 922,
+                  "finish": 930,
+                  "startText": "3:22 p.m.",
+                  "finishText": "3:30 p.m."
+                },
+                {
+                  "id": "leg3",
+                  "label": "Ride to the library",
+                  "start": 930,
+                  "finish": 944,
+                  "startText": "3:30 p.m.",
+                  "finishText": "3:44 p.m."
+                }
+              ],
+              "finishTime": 944,
+              "finishText": "3:44 p.m.",
+              "totalMinutes": 44,
+              "bufferMinutes": 136,
+              "fits": true,
+              "latestStart": 1036,
+              "latestStartText": "5:16 p.m.",
+              "startText": "3:00 p.m.",
+              "deadlineText": "6:00 p.m."
+            }
+          },
+          "caption": "Leo adds “Ride to the library”: 3:30 p.m. + 14 minutes = 3:44 p.m."
+        },
+        {
+          "id": "place-3",
+          "state": {
+            "title": "Leo's bus trip to the library",
+            "startTime": 900,
+            "deadline": 1080,
+            "tasks": [
+              {
+                "id": "leg1",
+                "label": "Ride to the town stop",
+                "minutes": 22
+              },
+              {
+                "id": "leg2",
+                "label": "Wait for the transfer",
+                "minutes": 8,
+                "after": "leg1"
+              },
+              {
+                "id": "leg3",
+                "label": "Ride to the library",
+                "minutes": 14,
+                "after": "leg2"
+              },
+              {
+                "id": "leg4",
+                "label": "Walk with Mom to the door",
+                "minutes": 6,
+                "after": "leg3"
+              }
+            ],
+            "derived": {
+              "schedule": [
+                {
+                  "id": "leg1",
+                  "label": "Ride to the town stop",
+                  "start": 900,
+                  "finish": 922,
+                  "startText": "3:00 p.m.",
+                  "finishText": "3:22 p.m."
+                },
+                {
+                  "id": "leg2",
+                  "label": "Wait for the transfer",
+                  "start": 922,
+                  "finish": 930,
+                  "startText": "3:22 p.m.",
+                  "finishText": "3:30 p.m."
+                },
+                {
+                  "id": "leg3",
+                  "label": "Ride to the library",
+                  "start": 930,
+                  "finish": 944,
+                  "startText": "3:30 p.m.",
+                  "finishText": "3:44 p.m."
+                },
+                {
+                  "id": "leg4",
+                  "label": "Walk with Mom to the door",
+                  "start": 944,
+                  "finish": 950,
+                  "startText": "3:44 p.m.",
+                  "finishText": "3:50 p.m."
+                }
+              ],
+              "finishTime": 950,
+              "finishText": "3:50 p.m.",
+              "totalMinutes": 50,
+              "bufferMinutes": 130,
+              "fits": true,
+              "latestStart": 1030,
+              "latestStartText": "5:10 p.m.",
+              "startText": "3:00 p.m.",
+              "deadlineText": "6:00 p.m."
+            }
+          },
+          "caption": "Leo adds “Walk with Mom to the door”: 3:44 p.m. + 6 minutes = 3:50 p.m. Finish: 3:50 p.m. Due: 6:00 p.m. 130 minutes left."
+        }
+      ],
+      "guided": {
+        "id": "guided",
+        "prompt": "Compare the finish with the deadline. How much time is left, or how late is the plan?",
+        "state": {
+          "title": "Leo's bus trip to the library",
+          "startTime": 900,
+          "deadline": 1080,
+          "tasks": [
+            {
+              "id": "leg1",
+              "label": "Ride to the town stop",
+              "minutes": 22
+            },
+            {
+              "id": "leg2",
+              "label": "Wait for the transfer",
+              "minutes": 8,
+              "after": "leg1"
+            },
+            {
+              "id": "leg3",
+              "label": "Ride to the library",
+              "minutes": 14,
+              "after": "leg2"
+            },
+            {
+              "id": "leg4",
+              "label": "Walk with Mom to the door",
+              "minutes": 17,
+              "after": "leg3"
+            }
+          ],
+          "derived": {
+            "schedule": [
+              {
+                "id": "leg1",
+                "label": "Ride to the town stop",
+                "start": 900,
+                "finish": 922,
+                "startText": "3:00 p.m.",
+                "finishText": "3:22 p.m."
+              },
+              {
+                "id": "leg2",
+                "label": "Wait for the transfer",
+                "start": 922,
+                "finish": 930,
+                "startText": "3:22 p.m.",
+                "finishText": "3:30 p.m."
+              },
+              {
+                "id": "leg3",
+                "label": "Ride to the library",
+                "start": 930,
+                "finish": 944,
+                "startText": "3:30 p.m.",
+                "finishText": "3:44 p.m."
+              },
+              {
+                "id": "leg4",
+                "label": "Walk with Mom to the door",
+                "start": 944,
+                "finish": 961,
+                "startText": "3:44 p.m.",
+                "finishText": "4:01 p.m."
+              }
+            ],
+            "finishTime": 961,
+            "finishText": "4:01 p.m.",
+            "totalMinutes": 61,
+            "bufferMinutes": 119,
+            "fits": true,
+            "latestStart": 1019,
+            "latestStartText": "4:59 p.m.",
+            "startText": "3:00 p.m.",
+            "deadlineText": "6:00 p.m."
+          }
+        },
+        "ask": "buffer",
+        "choices": [
+          {
+            "label": "127 minutes left",
+            "feedback": "For “Leo's bus trip to the library”: this leaves out “Wait for the transfer”, an 8-minute part. Put that time back and check the clock again.",
+            "misconception": "Leave out a planned part"
+          },
+          {
+            "label": "239 minutes left",
+            "feedback": "For “Leo's bus trip to the library”: this uses a start two hours earlier than the plan shows. Use the current start and keep every part.",
+            "misconception": "Use an old start time"
+          },
+          {
+            "label": "119 minutes left"
+          }
+        ],
+        "correct": 2,
+        "hints": [
+          "Follow each after arrow. Count waits and rest time too.",
+          "Use the starting clock and the duration of each linked part."
+        ],
+        "right": "Leo's bus trip to the library. Start: 3:00 p.m. All parts take 61 minutes. Finish: 4:01 p.m. Due: 6:00 p.m. The answer is 119 minutes left."
+      },
+      "misconception": {
+        "id": "check",
+        "prompt": "Leo skips “Wait for the transfer” in the sum and says there will be 138 minutes left. Does that count the whole plan?",
+        "state": {
+          "title": "Leo's bus trip to the library",
+          "startTime": 900,
+          "deadline": 1080,
+          "tasks": [
+            {
+              "id": "leg1",
+              "label": "Ride to the town stop",
+              "minutes": 22
+            },
+            {
+              "id": "leg2",
+              "label": "Wait for the transfer",
+              "minutes": 8,
+              "after": "leg1"
+            },
+            {
+              "id": "leg3",
+              "label": "Ride to the library",
+              "minutes": 14,
+              "after": "leg2"
+            },
+            {
+              "id": "leg4",
+              "label": "Walk with Mom to the door",
+              "minutes": 6,
+              "after": "leg3"
+            }
+          ],
+          "derived": {
+            "schedule": [
+              {
+                "id": "leg1",
+                "label": "Ride to the town stop",
+                "start": 900,
+                "finish": 922,
+                "startText": "3:00 p.m.",
+                "finishText": "3:22 p.m."
+              },
+              {
+                "id": "leg2",
+                "label": "Wait for the transfer",
+                "start": 922,
+                "finish": 930,
+                "startText": "3:22 p.m.",
+                "finishText": "3:30 p.m."
+              },
+              {
+                "id": "leg3",
+                "label": "Ride to the library",
+                "start": 930,
+                "finish": 944,
+                "startText": "3:30 p.m.",
+                "finishText": "3:44 p.m."
+              },
+              {
+                "id": "leg4",
+                "label": "Walk with Mom to the door",
+                "start": 944,
+                "finish": 950,
+                "startText": "3:44 p.m.",
+                "finishText": "3:50 p.m."
+              }
+            ],
+            "finishTime": 950,
+            "finishText": "3:50 p.m.",
+            "totalMinutes": 50,
+            "bufferMinutes": 130,
+            "fits": true,
+            "latestStart": 1030,
+            "latestStartText": "5:10 p.m.",
+            "startText": "3:00 p.m.",
+            "deadlineText": "6:00 p.m."
+          }
+        },
+        "claim": {
+          "type": "buffer",
+          "params": {
+            "answer": "138 minutes left"
+          }
+        },
+        "claimHolds": false,
+        "feedbackYes": "Check the missing part. “Wait for the transfer” takes 8 minutes. Leo left it out. Keep it between “Ride to the town stop” and “Ride to the library”, then check the clock again.",
+        "feedbackNo": "“Wait for the transfer” takes 8 minutes. Leo left it out. Keep it between “Ride to the town stop” and “Ride to the library”, then check the clock again.",
+        "reteach": [
+          {
+            "id": "sum",
+            "state": {
+              "title": "Leo's bus trip to the library",
+              "startTime": 900,
+              "deadline": 1080,
+              "tasks": [
+                {
+                  "id": "leg1",
+                  "label": "Ride to the town stop",
+                  "minutes": 22
+                },
+                {
+                  "id": "leg2",
+                  "label": "Wait for the transfer",
+                  "minutes": 8,
+                  "after": "leg1"
+                },
+                {
+                  "id": "leg3",
+                  "label": "Ride to the library",
+                  "minutes": 14,
+                  "after": "leg2"
+                },
+                {
+                  "id": "leg4",
+                  "label": "Walk with Mom to the door",
+                  "minutes": 6,
+                  "after": "leg3"
+                }
+              ],
+              "derived": {
+                "schedule": [
+                  {
+                    "id": "leg1",
+                    "label": "Ride to the town stop",
+                    "start": 900,
+                    "finish": 922,
+                    "startText": "3:00 p.m.",
+                    "finishText": "3:22 p.m."
+                  },
+                  {
+                    "id": "leg2",
+                    "label": "Wait for the transfer",
+                    "start": 922,
+                    "finish": 930,
+                    "startText": "3:22 p.m.",
+                    "finishText": "3:30 p.m."
+                  },
+                  {
+                    "id": "leg3",
+                    "label": "Ride to the library",
+                    "start": 930,
+                    "finish": 944,
+                    "startText": "3:30 p.m.",
+                    "finishText": "3:44 p.m."
+                  },
+                  {
+                    "id": "leg4",
+                    "label": "Walk with Mom to the door",
+                    "start": 944,
+                    "finish": 950,
+                    "startText": "3:44 p.m.",
+                    "finishText": "3:50 p.m."
+                  }
+                ],
+                "finishTime": 950,
+                "finishText": "3:50 p.m.",
+                "totalMinutes": 50,
+                "bufferMinutes": 130,
+                "fits": true,
+                "latestStart": 1030,
+                "latestStartText": "5:10 p.m.",
+                "startText": "3:00 p.m.",
+                "deadlineText": "6:00 p.m."
+              }
+            },
+            "caption": "Try a minutes list for Leo: 22 + 8 + 14 + 6 = 50 minutes. Include “Wait for the transfer”."
+          },
+          {
+            "id": "add-start",
+            "state": {
+              "title": "Leo's bus trip to the library",
+              "startTime": 900,
+              "deadline": 1080,
+              "tasks": [
+                {
+                  "id": "leg1",
+                  "label": "Ride to the town stop",
+                  "minutes": 22
+                },
+                {
+                  "id": "leg2",
+                  "label": "Wait for the transfer",
+                  "minutes": 8,
+                  "after": "leg1"
+                },
+                {
+                  "id": "leg3",
+                  "label": "Ride to the library",
+                  "minutes": 14,
+                  "after": "leg2"
+                },
+                {
+                  "id": "leg4",
+                  "label": "Walk with Mom to the door",
+                  "minutes": 6,
+                  "after": "leg3"
+                }
+              ],
+              "derived": {
+                "schedule": [
+                  {
+                    "id": "leg1",
+                    "label": "Ride to the town stop",
+                    "start": 900,
+                    "finish": 922,
+                    "startText": "3:00 p.m.",
+                    "finishText": "3:22 p.m."
+                  },
+                  {
+                    "id": "leg2",
+                    "label": "Wait for the transfer",
+                    "start": 922,
+                    "finish": 930,
+                    "startText": "3:22 p.m.",
+                    "finishText": "3:30 p.m."
+                  },
+                  {
+                    "id": "leg3",
+                    "label": "Ride to the library",
+                    "start": 930,
+                    "finish": 944,
+                    "startText": "3:30 p.m.",
+                    "finishText": "3:44 p.m."
+                  },
+                  {
+                    "id": "leg4",
+                    "label": "Walk with Mom to the door",
+                    "start": 944,
+                    "finish": 950,
+                    "startText": "3:44 p.m.",
+                    "finishText": "3:50 p.m."
+                  }
+                ],
+                "finishTime": 950,
+                "finishText": "3:50 p.m.",
+                "totalMinutes": 50,
+                "bufferMinutes": 130,
+                "fits": true,
+                "latestStart": 1030,
+                "latestStartText": "5:10 p.m.",
+                "startText": "3:00 p.m.",
+                "deadlineText": "6:00 p.m."
+              }
+            },
+            "caption": "Now add the whole 50-minute block to 3:00 p.m. It ends at 3:50 p.m.",
+            "why": "The 8 minutes for “Wait for the transfer” belong inside the total, even though they are not the main activity."
+          },
+          {
+            "id": "compare",
+            "state": {
+              "title": "Leo's bus trip to the library",
+              "startTime": 900,
+              "deadline": 1080,
+              "tasks": [
+                {
+                  "id": "leg1",
+                  "label": "Ride to the town stop",
+                  "minutes": 22
+                },
+                {
+                  "id": "leg2",
+                  "label": "Wait for the transfer",
+                  "minutes": 8,
+                  "after": "leg1"
+                },
+                {
+                  "id": "leg3",
+                  "label": "Ride to the library",
+                  "minutes": 14,
+                  "after": "leg2"
+                },
+                {
+                  "id": "leg4",
+                  "label": "Walk with Mom to the door",
+                  "minutes": 6,
+                  "after": "leg3"
+                }
+              ],
+              "derived": {
+                "schedule": [
+                  {
+                    "id": "leg1",
+                    "label": "Ride to the town stop",
+                    "start": 900,
+                    "finish": 922,
+                    "startText": "3:00 p.m.",
+                    "finishText": "3:22 p.m."
+                  },
+                  {
+                    "id": "leg2",
+                    "label": "Wait for the transfer",
+                    "start": 922,
+                    "finish": 930,
+                    "startText": "3:22 p.m.",
+                    "finishText": "3:30 p.m."
+                  },
+                  {
+                    "id": "leg3",
+                    "label": "Ride to the library",
+                    "start": 930,
+                    "finish": 944,
+                    "startText": "3:30 p.m.",
+                    "finishText": "3:44 p.m."
+                  },
+                  {
+                    "id": "leg4",
+                    "label": "Walk with Mom to the door",
+                    "start": 944,
+                    "finish": 950,
+                    "startText": "3:44 p.m.",
+                    "finishText": "3:50 p.m."
+                  }
+                ],
+                "finishTime": 950,
+                "finishText": "3:50 p.m.",
+                "totalMinutes": 50,
+                "bufferMinutes": 130,
+                "fits": true,
+                "latestStart": 1030,
+                "latestStartText": "5:10 p.m.",
+                "startText": "3:00 p.m.",
+                "deadlineText": "6:00 p.m."
+              }
+            },
+            "caption": "Compare Leo's finish, 3:50 p.m. with the due time, 6:00 p.m. There are 130 minutes left."
+          }
+        ],
+        "fresh": {
+          "id": "fresh",
+          "prompt": "Compare the finish with the deadline. How much time is left, or how late is the plan?",
+          "state": {
+            "title": "Aria's train trip to the museum",
+            "startTime": 960,
+            "deadline": 1080,
+            "tasks": [
+              {
+                "id": "leg1",
+                "label": "Ride to the station",
+                "minutes": 18
+              },
+              {
+                "id": "leg2",
+                "label": "Wait during the delay",
+                "minutes": 12,
+                "after": "leg1"
+              },
+              {
+                "id": "leg3",
+                "label": "Ride to the museum stop",
+                "minutes": 25,
+                "after": "leg2"
+              },
+              {
+                "id": "leg4",
+                "label": "Meet the agreed supporter",
+                "minutes": 23,
+                "after": "leg3"
+              }
+            ],
+            "derived": {
+              "schedule": [
+                {
+                  "id": "leg1",
+                  "label": "Ride to the station",
+                  "start": 960,
+                  "finish": 978,
+                  "startText": "4:00 p.m.",
+                  "finishText": "4:18 p.m."
+                },
+                {
+                  "id": "leg2",
+                  "label": "Wait during the delay",
+                  "start": 978,
+                  "finish": 990,
+                  "startText": "4:18 p.m.",
+                  "finishText": "4:30 p.m."
+                },
+                {
+                  "id": "leg3",
+                  "label": "Ride to the museum stop",
+                  "start": 990,
+                  "finish": 1015,
+                  "startText": "4:30 p.m.",
+                  "finishText": "4:55 p.m."
+                },
+                {
+                  "id": "leg4",
+                  "label": "Meet the agreed supporter",
+                  "start": 1015,
+                  "finish": 1038,
+                  "startText": "4:55 p.m.",
+                  "finishText": "5:18 p.m."
+                }
+              ],
+              "finishTime": 1038,
+              "finishText": "5:18 p.m.",
+              "totalMinutes": 78,
+              "bufferMinutes": 42,
+              "fits": true,
+              "latestStart": 1002,
+              "latestStartText": "4:42 p.m.",
+              "startText": "4:00 p.m.",
+              "deadlineText": "6:00 p.m."
+            }
+          },
+          "ask": "buffer",
+          "choices": [
+            {
+              "label": "54 minutes left",
+              "feedback": "For “Aria's train trip to the museum”: this leaves out “Wait during the delay”, a 12-minute part. Put that time back and check the clock again.",
+              "misconception": "Leave out a planned part"
+            },
+            {
+              "label": "162 minutes left",
+              "feedback": "For “Aria's train trip to the museum”: this uses a start two hours earlier than the plan shows. Use the current start and keep every part.",
+              "misconception": "Use an old start time"
+            },
+            {
+              "label": "42 minutes left"
+            }
+          ],
+          "correct": 2,
+          "hints": [
+            "Follow each after arrow. Count waits and rest time too.",
+            "Use the starting clock and the duration of each linked part."
+          ],
+          "right": "Aria's train trip to the museum. Start: 4:00 p.m. All parts take 78 minutes. Finish: 5:18 p.m. Due: 6:00 p.m. The answer is 42 minutes left."
+        }
+      },
+      "apply": {
+        "prompt": "Make your own pretend afternoon or journey plan. Pick an idea to change. Keep time for waits and breaks; choose any support you want.",
+        "options": [
+          {
+            "id": "one",
+            "label": "Take an earlier bus and keep the transfer wait",
+            "state": {
+              "title": "Leo's bus trip to the library",
+              "startTime": 900,
+              "deadline": 1080,
+              "tasks": [
+                {
+                  "id": "leg1",
+                  "label": "Ride to the town stop",
+                  "minutes": 22
+                },
+                {
+                  "id": "leg2",
+                  "label": "Wait for the transfer",
+                  "minutes": 8,
+                  "after": "leg1"
+                },
+                {
+                  "id": "leg3",
+                  "label": "Ride to the library",
+                  "minutes": 14,
+                  "after": "leg2"
+                },
+                {
+                  "id": "leg4",
+                  "label": "Walk with Mom to the door",
+                  "minutes": 6,
+                  "after": "leg3"
+                }
+              ],
+              "derived": {
+                "schedule": [
+                  {
+                    "id": "leg1",
+                    "label": "Ride to the town stop",
+                    "start": 900,
+                    "finish": 922,
+                    "startText": "3:00 p.m.",
+                    "finishText": "3:22 p.m."
+                  },
+                  {
+                    "id": "leg2",
+                    "label": "Wait for the transfer",
+                    "start": 922,
+                    "finish": 930,
+                    "startText": "3:22 p.m.",
+                    "finishText": "3:30 p.m."
+                  },
+                  {
+                    "id": "leg3",
+                    "label": "Ride to the library",
+                    "start": 930,
+                    "finish": 944,
+                    "startText": "3:30 p.m.",
+                    "finishText": "3:44 p.m."
+                  },
+                  {
+                    "id": "leg4",
+                    "label": "Walk with Mom to the door",
+                    "start": 944,
+                    "finish": 950,
+                    "startText": "3:44 p.m.",
+                    "finishText": "3:50 p.m."
+                  }
+                ],
+                "finishTime": 950,
+                "finishText": "3:50 p.m.",
+                "totalMinutes": 50,
+                "bufferMinutes": 130,
+                "fits": true,
+                "latestStart": 1030,
+                "latestStartText": "5:10 p.m.",
+                "startText": "3:00 p.m.",
+                "deadlineText": "6:00 p.m."
+              }
+            }
+          },
+          {
+            "id": "two",
+            "label": "Plan extra time for a train delay",
+            "state": {
+              "title": "Aria's train trip to the museum",
+              "startTime": 960,
+              "deadline": 1080,
+              "tasks": [
+                {
+                  "id": "leg1",
+                  "label": "Ride to the station",
+                  "minutes": 18
+                },
+                {
+                  "id": "leg2",
+                  "label": "Wait during the delay",
+                  "minutes": 12,
+                  "after": "leg1"
+                },
+                {
+                  "id": "leg3",
+                  "label": "Ride to the museum stop",
+                  "minutes": 25,
+                  "after": "leg2"
+                },
+                {
+                  "id": "leg4",
+                  "label": "Meet the agreed supporter",
+                  "minutes": 12,
+                  "after": "leg3"
+                }
+              ],
+              "derived": {
+                "schedule": [
+                  {
+                    "id": "leg1",
+                    "label": "Ride to the station",
+                    "start": 960,
+                    "finish": 978,
+                    "startText": "4:00 p.m.",
+                    "finishText": "4:18 p.m."
+                  },
+                  {
+                    "id": "leg2",
+                    "label": "Wait during the delay",
+                    "start": 978,
+                    "finish": 990,
+                    "startText": "4:18 p.m.",
+                    "finishText": "4:30 p.m."
+                  },
+                  {
+                    "id": "leg3",
+                    "label": "Ride to the museum stop",
+                    "start": 990,
+                    "finish": 1015,
+                    "startText": "4:30 p.m.",
+                    "finishText": "4:55 p.m."
+                  },
+                  {
+                    "id": "leg4",
+                    "label": "Meet the agreed supporter",
+                    "start": 1015,
+                    "finish": 1027,
+                    "startText": "4:55 p.m.",
+                    "finishText": "5:07 p.m."
+                  }
+                ],
+                "finishTime": 1027,
+                "finishText": "5:07 p.m.",
+                "totalMinutes": 67,
+                "bufferMinutes": 53,
+                "fits": true,
+                "latestStart": 1013,
+                "latestStartText": "4:53 p.m.",
+                "startText": "4:00 p.m.",
+                "deadlineText": "6:00 p.m."
+              }
+            }
+          }
+        ],
+        "reflectionStems": [
+          "One part I must leave time for is…",
+          "My backup plan if we finish late is…"
+        ]
+      },
+      "themes": [
+        {
+          "variant": "plain",
+          "label": "Pretend plans",
+          "nouns": {}
+        }
+      ]
+    }
+  },
+  {
+    "version": "teaching-segment/v1",
+    "segmentId": "web-compass_money_ledger",
+    "domain": "life_skills",
+    "model": {
+      "kind": "compass_money_ledger",
+      "family": "COM-L04",
+      "focus": "best_value",
+      "construct": "Use quantities, fees and matching units to explain a pretend spending plan.",
+      "beats": [
+        {
+          "id": "line-0",
+          "state": {
+            "title": "Noor compares rice packs",
+            "note": "Pretend dollars only. Packs have the same kind of units. Compare unit prices rounded to the nearest cent; a half cent rounds up.",
+            "paidCents": 10000,
+            "budgetCents": 8000,
+            "items": [
+              {
+                "label": "Small rice pack",
+                "priceCents": 200,
+                "qty": 1,
+                "sizeUnits": 1
+              }
+            ],
+            "derived": {
+              "lines": [
+                {
+                  "label": "Small rice pack",
+                  "totalCents": 200,
+                  "totalText": "$2.00",
+                  "unitPriceCents": 200,
+                  "unitPriceText": "$2.00"
+                }
+              ],
+              "totalCents": 200,
+              "changeCents": 9800,
+              "remainingCents": 7800,
+              "affordable": true,
+              "bestValue": "Small rice pack",
+              "totalText": "$2.00",
+              "changeText": "$98.00",
+              "remainingText": "$78.00",
+              "paidText": "$100.00",
+              "budgetText": "$80.00"
+            }
+          },
+          "caption": "Noor compares “Small rice pack”: $2.00 ÷ 1 matching units = $2.00 per unit, rounded to cents."
+        },
+        {
+          "id": "line-1",
+          "state": {
+            "title": "Noor compares rice packs",
+            "note": "Pretend dollars only. Packs have the same kind of units. Compare unit prices rounded to the nearest cent; a half cent rounds up.",
+            "paidCents": 10000,
+            "budgetCents": 8000,
+            "items": [
+              {
+                "label": "Small rice pack",
+                "priceCents": 200,
+                "qty": 1,
+                "sizeUnits": 1
+              },
+              {
+                "label": "Large rice pack",
+                "priceCents": 800,
+                "qty": 1,
+                "sizeUnits": 4
+              }
+            ],
+            "derived": {
+              "lines": [
+                {
+                  "label": "Small rice pack",
+                  "totalCents": 200,
+                  "totalText": "$2.00",
+                  "unitPriceCents": 200,
+                  "unitPriceText": "$2.00"
+                },
+                {
+                  "label": "Large rice pack",
+                  "totalCents": 800,
+                  "totalText": "$8.00",
+                  "unitPriceCents": 200,
+                  "unitPriceText": "$2.00"
+                }
+              ],
+              "totalCents": 1000,
+              "changeCents": 9000,
+              "remainingCents": 7000,
+              "affordable": true,
+              "bestValue": "Small rice pack",
+              "totalText": "$10.00",
+              "changeText": "$90.00",
+              "remainingText": "$70.00",
+              "paidText": "$100.00",
+              "budgetText": "$80.00"
+            }
+          },
+          "caption": "Noor compares “Large rice pack”: $8.00 ÷ 4 matching units = $2.00 per unit, rounded to cents.",
+          "why": "The small and large rice packs hold different numbers of units. Dividing each price by its units makes the comparison fair."
+        },
+        {
+          "id": "line-2",
+          "state": {
+            "title": "Noor compares rice packs",
+            "note": "Pretend dollars only. Packs have the same kind of units. Compare unit prices rounded to the nearest cent; a half cent rounds up.",
+            "paidCents": 10000,
+            "budgetCents": 8000,
+            "items": [
+              {
+                "label": "Small rice pack",
+                "priceCents": 200,
+                "qty": 1,
+                "sizeUnits": 1
+              },
+              {
+                "label": "Large rice pack",
+                "priceCents": 800,
+                "qty": 1,
+                "sizeUnits": 4
+              },
+              {
+                "label": "Medium rice pack",
+                "priceCents": 1200,
+                "qty": 1,
+                "sizeUnits": 2
+              }
+            ],
+            "derived": {
+              "lines": [
+                {
+                  "label": "Small rice pack",
+                  "totalCents": 200,
+                  "totalText": "$2.00",
+                  "unitPriceCents": 200,
+                  "unitPriceText": "$2.00"
+                },
+                {
+                  "label": "Large rice pack",
+                  "totalCents": 800,
+                  "totalText": "$8.00",
+                  "unitPriceCents": 200,
+                  "unitPriceText": "$2.00"
+                },
+                {
+                  "label": "Medium rice pack",
+                  "totalCents": 1200,
+                  "totalText": "$12.00",
+                  "unitPriceCents": 600,
+                  "unitPriceText": "$6.00"
+                }
+              ],
+              "totalCents": 2200,
+              "changeCents": 7800,
+              "remainingCents": 5800,
+              "affordable": true,
+              "bestValue": "Small rice pack",
+              "totalText": "$22.00",
+              "changeText": "$78.00",
+              "remainingText": "$58.00",
+              "paidText": "$100.00",
+              "budgetText": "$80.00"
+            }
+          },
+          "caption": "Noor compares “Medium rice pack”: $12.00 ÷ 2 matching units = $6.00 per unit, rounded to cents."
+        }
+      ],
+      "guided": {
+        "id": "guided",
+        "prompt": "A shared bundle was added. Which pack has the lowest rounded cost for one matching unit?",
+        "state": {
+          "title": "Noor compares rice packs",
+          "note": "Pretend dollars only. Packs have the same kind of units. Compare unit prices rounded to the nearest cent; a half cent rounds up.",
+          "paidCents": 10000,
+          "budgetCents": 8000,
+          "items": [
+            {
+              "label": "Small rice pack",
+              "priceCents": 200,
+              "qty": 1,
+              "sizeUnits": 1
+            },
+            {
+              "label": "Large rice pack",
+              "priceCents": 800,
+              "qty": 1,
+              "sizeUnits": 4
+            },
+            {
+              "label": "Medium rice pack",
+              "priceCents": 1200,
+              "qty": 1,
+              "sizeUnits": 2
+            },
+            {
+              "label": "Shared rice bundle",
+              "priceCents": 400,
+              "qty": 1,
+              "sizeUnits": 4
+            }
+          ],
+          "derived": {
+            "lines": [
+              {
+                "label": "Small rice pack",
+                "totalCents": 200,
+                "totalText": "$2.00",
+                "unitPriceCents": 200,
+                "unitPriceText": "$2.00"
+              },
+              {
+                "label": "Large rice pack",
+                "totalCents": 800,
+                "totalText": "$8.00",
+                "unitPriceCents": 200,
+                "unitPriceText": "$2.00"
+              },
+              {
+                "label": "Medium rice pack",
+                "totalCents": 1200,
+                "totalText": "$12.00",
+                "unitPriceCents": 600,
+                "unitPriceText": "$6.00"
+              },
+              {
+                "label": "Shared rice bundle",
+                "totalCents": 400,
+                "totalText": "$4.00",
+                "unitPriceCents": 100,
+                "unitPriceText": "$1.00"
+              }
+            ],
+            "totalCents": 2600,
+            "changeCents": 7400,
+            "remainingCents": 5400,
+            "affordable": true,
+            "bestValue": "Shared rice bundle",
+            "totalText": "$26.00",
+            "changeText": "$74.00",
+            "remainingText": "$54.00",
+            "paidText": "$100.00",
+            "budgetText": "$80.00"
+          }
+        },
+        "ask": "best_value",
+        "choices": [
+          {
+            "label": "Small rice pack",
+            "feedback": "For “Noor compares rice packs”: “Small rice pack” has fewer units. Compare cost for one unit, not just the pack price.",
+            "misconception": "Cheapest pack must be best value"
+          },
+          {
+            "label": "Shared rice bundle"
+          },
+          {
+            "label": "Medium rice pack",
+            "feedback": "For “Noor compares rice packs”: units divided by price measures how much you get per cent. A smaller result gives less for the money. Compare cents for one unit instead.",
+            "misconception": "Minimize units per cent instead of cents per unit"
+          }
+        ],
+        "correct": 1,
+        "hints": [
+          "Multiply price by quantity on every line, including fees.",
+          "Compare prices for the same size unit."
+        ],
+        "right": "Noor compares rice packs: Shared rice bundle. Use every line and the amount named in the question."
+      },
+      "misconception": {
+        "id": "claim",
+        "prompt": "Noor compares only the price tags and chooses “Small rice pack”. Does that match the list?",
+        "state": {
+          "title": "Noor compares rice packs",
+          "note": "Pretend dollars only. Packs have the same kind of units. Compare unit prices rounded to the nearest cent; a half cent rounds up.",
+          "paidCents": 10000,
+          "budgetCents": 8000,
+          "items": [
+            {
+              "label": "Small rice pack",
+              "priceCents": 200,
+              "qty": 1,
+              "sizeUnits": 1
+            },
+            {
+              "label": "Large rice pack",
+              "priceCents": 800,
+              "qty": 1,
+              "sizeUnits": 4
+            },
+            {
+              "label": "Medium rice pack",
+              "priceCents": 1200,
+              "qty": 1,
+              "sizeUnits": 2
+            },
+            {
+              "label": "Shared rice bundle",
+              "priceCents": 400,
+              "qty": 1,
+              "sizeUnits": 4
+            }
+          ],
+          "derived": {
+            "lines": [
+              {
+                "label": "Small rice pack",
+                "totalCents": 200,
+                "totalText": "$2.00",
+                "unitPriceCents": 200,
+                "unitPriceText": "$2.00"
+              },
+              {
+                "label": "Large rice pack",
+                "totalCents": 800,
+                "totalText": "$8.00",
+                "unitPriceCents": 200,
+                "unitPriceText": "$2.00"
+              },
+              {
+                "label": "Medium rice pack",
+                "totalCents": 1200,
+                "totalText": "$12.00",
+                "unitPriceCents": 600,
+                "unitPriceText": "$6.00"
+              },
+              {
+                "label": "Shared rice bundle",
+                "totalCents": 400,
+                "totalText": "$4.00",
+                "unitPriceCents": 100,
+                "unitPriceText": "$1.00"
+              }
+            ],
+            "totalCents": 2600,
+            "changeCents": 7400,
+            "remainingCents": 5400,
+            "affordable": true,
+            "bestValue": "Shared rice bundle",
+            "totalText": "$26.00",
+            "changeText": "$74.00",
+            "remainingText": "$54.00",
+            "paidText": "$100.00",
+            "budgetText": "$80.00"
+          }
+        },
+        "claim": {
+          "type": "best_value",
+          "params": {
+            "answer": "Small rice pack"
+          }
+        },
+        "claimHolds": false,
+        "feedbackYes": "Check that shortcut. Noor compared pack prices, but the rice packs contain different numbers of units. Compare one unit at a time.",
+        "feedbackNo": "Noor compared pack prices, but the rice packs contain different numbers of units. Compare one unit at a time.",
+        "reteach": [
+          {
+            "id": "expand",
+            "state": {
+              "title": "Noor compares rice packs",
+              "note": "Pretend dollars only. Packs have the same kind of units. Compare unit prices rounded to the nearest cent; a half cent rounds up.",
+              "paidCents": 10000,
+              "budgetCents": 8000,
+              "items": [
+                {
+                  "label": "Small rice pack",
+                  "priceCents": 200,
+                  "qty": 1,
+                  "sizeUnits": 1
+                },
+                {
+                  "label": "Large rice pack",
+                  "priceCents": 800,
+                  "qty": 1,
+                  "sizeUnits": 4
+                },
+                {
+                  "label": "Medium rice pack",
+                  "priceCents": 1200,
+                  "qty": 1,
+                  "sizeUnits": 2
+                },
+                {
+                  "label": "Shared rice bundle",
+                  "priceCents": 400,
+                  "qty": 1,
+                  "sizeUnits": 4
+                }
+              ],
+              "derived": {
+                "lines": [
+                  {
+                    "label": "Small rice pack",
+                    "totalCents": 200,
+                    "totalText": "$2.00",
+                    "unitPriceCents": 200,
+                    "unitPriceText": "$2.00"
+                  },
+                  {
+                    "label": "Large rice pack",
+                    "totalCents": 800,
+                    "totalText": "$8.00",
+                    "unitPriceCents": 200,
+                    "unitPriceText": "$2.00"
+                  },
+                  {
+                    "label": "Medium rice pack",
+                    "totalCents": 1200,
+                    "totalText": "$12.00",
+                    "unitPriceCents": 600,
+                    "unitPriceText": "$6.00"
+                  },
+                  {
+                    "label": "Shared rice bundle",
+                    "totalCents": 400,
+                    "totalText": "$4.00",
+                    "unitPriceCents": 100,
+                    "unitPriceText": "$1.00"
+                  }
+                ],
+                "totalCents": 2600,
+                "changeCents": 7400,
+                "remainingCents": 5400,
+                "affordable": true,
+                "bestValue": "Shared rice bundle",
+                "totalText": "$26.00",
+                "changeText": "$74.00",
+                "remainingText": "$54.00",
+                "paidText": "$100.00",
+                "budgetText": "$80.00"
+              }
+            },
+            "caption": "Try equal-size groups of 4 rice units. You need 4 small packs, costing $8.00."
+          },
+          {
+            "id": "separate",
+            "state": {
+              "title": "Noor compares rice packs",
+              "note": "Pretend dollars only. Packs have the same kind of units. Compare unit prices rounded to the nearest cent; a half cent rounds up.",
+              "paidCents": 10000,
+              "budgetCents": 8000,
+              "items": [
+                {
+                  "label": "Small rice pack",
+                  "priceCents": 200,
+                  "qty": 1,
+                  "sizeUnits": 1
+                },
+                {
+                  "label": "Large rice pack",
+                  "priceCents": 800,
+                  "qty": 1,
+                  "sizeUnits": 4
+                },
+                {
+                  "label": "Medium rice pack",
+                  "priceCents": 1200,
+                  "qty": 1,
+                  "sizeUnits": 2
+                },
+                {
+                  "label": "Shared rice bundle",
+                  "priceCents": 400,
+                  "qty": 1,
+                  "sizeUnits": 4
+                }
+              ],
+              "derived": {
+                "lines": [
+                  {
+                    "label": "Small rice pack",
+                    "totalCents": 200,
+                    "totalText": "$2.00",
+                    "unitPriceCents": 200,
+                    "unitPriceText": "$2.00"
+                  },
+                  {
+                    "label": "Large rice pack",
+                    "totalCents": 800,
+                    "totalText": "$8.00",
+                    "unitPriceCents": 200,
+                    "unitPriceText": "$2.00"
+                  },
+                  {
+                    "label": "Medium rice pack",
+                    "totalCents": 1200,
+                    "totalText": "$12.00",
+                    "unitPriceCents": 600,
+                    "unitPriceText": "$6.00"
+                  },
+                  {
+                    "label": "Shared rice bundle",
+                    "totalCents": 400,
+                    "totalText": "$4.00",
+                    "unitPriceCents": 100,
+                    "unitPriceText": "$1.00"
+                  }
+                ],
+                "totalCents": 2600,
+                "changeCents": 7400,
+                "remainingCents": 5400,
+                "affordable": true,
+                "bestValue": "Shared rice bundle",
+                "totalText": "$26.00",
+                "changeText": "$74.00",
+                "remainingText": "$54.00",
+                "paidText": "$100.00",
+                "budgetText": "$80.00"
+              }
+            },
+            "caption": "For Noor, the same 4 units need 1 large packs or 1 shared bundles. Multiply each pack price by that count, then compare equal-size costs.",
+            "why": "Equal-size groups hold the same amount of rice. Comparing those costs avoids mistaking a lower pack price for a lower cost per unit."
+          }
+        ],
+        "fresh": {
+          "id": "fresh",
+          "prompt": "A shared bundle was added. Which pack has the lowest rounded cost for one matching unit?",
+          "state": {
+            "title": "Mia plans snacks for the club",
+            "note": "Pretend dollars only. Packs have the same kind of units. Compare unit prices rounded to the nearest cent; a half cent rounds up.",
+            "paidCents": 10000,
+            "budgetCents": 8000,
+            "items": [
+              {
+                "label": "Small oat bar pack",
+                "priceCents": 225,
+                "qty": 1,
+                "sizeUnits": 1
+              },
+              {
+                "label": "Large oat bar pack",
+                "priceCents": 900,
+                "qty": 1,
+                "sizeUnits": 4
+              },
+              {
+                "label": "Medium oat bar pack",
+                "priceCents": 1350,
+                "qty": 1,
+                "sizeUnits": 2
+              },
+              {
+                "label": "Shared oat bar bundle",
+                "priceCents": 450,
+                "qty": 1,
+                "sizeUnits": 4
+              }
+            ],
+            "derived": {
+              "lines": [
+                {
+                  "label": "Small oat bar pack",
+                  "totalCents": 225,
+                  "totalText": "$2.25",
+                  "unitPriceCents": 225,
+                  "unitPriceText": "$2.25"
+                },
+                {
+                  "label": "Large oat bar pack",
+                  "totalCents": 900,
+                  "totalText": "$9.00",
+                  "unitPriceCents": 225,
+                  "unitPriceText": "$2.25"
+                },
+                {
+                  "label": "Medium oat bar pack",
+                  "totalCents": 1350,
+                  "totalText": "$13.50",
+                  "unitPriceCents": 675,
+                  "unitPriceText": "$6.75"
+                },
+                {
+                  "label": "Shared oat bar bundle",
+                  "totalCents": 450,
+                  "totalText": "$4.50",
+                  "unitPriceCents": 113,
+                  "unitPriceText": "$1.13"
+                }
+              ],
+              "totalCents": 2925,
+              "changeCents": 7075,
+              "remainingCents": 5075,
+              "affordable": true,
+              "bestValue": "Shared oat bar bundle",
+              "totalText": "$29.25",
+              "changeText": "$70.75",
+              "remainingText": "$50.75",
+              "paidText": "$100.00",
+              "budgetText": "$80.00"
+            }
+          },
+          "ask": "best_value",
+          "choices": [
+            {
+              "label": "Small oat bar pack",
+              "feedback": "For “Mia plans snacks for the club”: “Small oat bar pack” has fewer units. Compare cost for one unit, not just the pack price.",
+              "misconception": "Cheapest pack must be best value"
+            },
+            {
+              "label": "Medium oat bar pack",
+              "feedback": "For “Mia plans snacks for the club”: units divided by price measures how much you get per cent. A smaller result gives less for the money. Compare cents for one unit instead.",
+              "misconception": "Minimize units per cent instead of cents per unit"
+            },
+            {
+              "label": "Shared oat bar bundle"
+            }
+          ],
+          "correct": 2,
+          "hints": [
+            "Multiply price by quantity on every line, including fees.",
+            "Compare prices for the same size unit."
+          ],
+          "right": "Mia plans snacks for the club: Shared oat bar bundle. Use every line and the amount named in the question."
+        }
+      },
+      "apply": {
+        "prompt": "Make your own pretend spending plan. Choose an idea, change the quantities or budget, and explain what you would keep money for.",
+        "options": [
+          {
+            "id": "one",
+            "label": "Compare equal rice portions before choosing packs",
+            "state": {
+              "title": "Noor compares rice packs",
+              "note": "Pretend dollars only. Packs have the same kind of units. Compare unit prices rounded to the nearest cent; a half cent rounds up.",
+              "paidCents": 10000,
+              "budgetCents": 8000,
+              "items": [
+                {
+                  "label": "Small rice pack",
+                  "priceCents": 200,
+                  "qty": 1,
+                  "sizeUnits": 1
+                },
+                {
+                  "label": "Large rice pack",
+                  "priceCents": 800,
+                  "qty": 1,
+                  "sizeUnits": 4
+                },
+                {
+                  "label": "Medium rice pack",
+                  "priceCents": 1200,
+                  "qty": 1,
+                  "sizeUnits": 2
+                },
+                {
+                  "label": "Shared rice bundle",
+                  "priceCents": 400,
+                  "qty": 1,
+                  "sizeUnits": 4
+                }
+              ],
+              "derived": {
+                "lines": [
+                  {
+                    "label": "Small rice pack",
+                    "totalCents": 200,
+                    "totalText": "$2.00",
+                    "unitPriceCents": 200,
+                    "unitPriceText": "$2.00"
+                  },
+                  {
+                    "label": "Large rice pack",
+                    "totalCents": 800,
+                    "totalText": "$8.00",
+                    "unitPriceCents": 200,
+                    "unitPriceText": "$2.00"
+                  },
+                  {
+                    "label": "Medium rice pack",
+                    "totalCents": 1200,
+                    "totalText": "$12.00",
+                    "unitPriceCents": 600,
+                    "unitPriceText": "$6.00"
+                  },
+                  {
+                    "label": "Shared rice bundle",
+                    "totalCents": 400,
+                    "totalText": "$4.00",
+                    "unitPriceCents": 100,
+                    "unitPriceText": "$1.00"
+                  }
+                ],
+                "totalCents": 2600,
+                "changeCents": 7400,
+                "remainingCents": 5400,
+                "affordable": true,
+                "bestValue": "Shared rice bundle",
+                "totalText": "$26.00",
+                "changeText": "$74.00",
+                "remainingText": "$54.00",
+                "paidText": "$100.00",
+                "budgetText": "$80.00"
+              }
+            }
+          },
+          {
+            "id": "two",
+            "label": "Choose snack packs before adding a treat",
+            "state": {
+              "title": "Mia plans snacks for the club",
+              "note": "Pretend dollars only. Packs have the same kind of units. Compare unit prices rounded to the nearest cent; a half cent rounds up.",
+              "paidCents": 10000,
+              "budgetCents": 8000,
+              "items": [
+                {
+                  "label": "Small oat bar pack",
+                  "priceCents": 225,
+                  "qty": 1,
+                  "sizeUnits": 1
+                },
+                {
+                  "label": "Large oat bar pack",
+                  "priceCents": 900,
+                  "qty": 1,
+                  "sizeUnits": 4
+                },
+                {
+                  "label": "Medium oat bar pack",
+                  "priceCents": 1350,
+                  "qty": 1,
+                  "sizeUnits": 2
+                },
+                {
+                  "label": "Shared oat bar bundle",
+                  "priceCents": 450,
+                  "qty": 1,
+                  "sizeUnits": 4
+                }
+              ],
+              "derived": {
+                "lines": [
+                  {
+                    "label": "Small oat bar pack",
+                    "totalCents": 225,
+                    "totalText": "$2.25",
+                    "unitPriceCents": 225,
+                    "unitPriceText": "$2.25"
+                  },
+                  {
+                    "label": "Large oat bar pack",
+                    "totalCents": 900,
+                    "totalText": "$9.00",
+                    "unitPriceCents": 225,
+                    "unitPriceText": "$2.25"
+                  },
+                  {
+                    "label": "Medium oat bar pack",
+                    "totalCents": 1350,
+                    "totalText": "$13.50",
+                    "unitPriceCents": 675,
+                    "unitPriceText": "$6.75"
+                  },
+                  {
+                    "label": "Shared oat bar bundle",
+                    "totalCents": 450,
+                    "totalText": "$4.50",
+                    "unitPriceCents": 113,
+                    "unitPriceText": "$1.13"
+                  }
+                ],
+                "totalCents": 2925,
+                "changeCents": 7075,
+                "remainingCents": 5075,
+                "affordable": true,
+                "bestValue": "Shared oat bar bundle",
+                "totalText": "$29.25",
+                "changeText": "$70.75",
+                "remainingText": "$50.75",
+                "paidText": "$100.00",
+                "budgetText": "$80.00"
+              }
+            }
+          }
+        ],
+        "reflectionStems": [
+          "One cost I must include is…",
+          "I would keep money for…"
+        ]
+      },
+      "themes": [
+        {
+          "variant": "plain",
+          "label": "Pretend shopping",
+          "nouns": {}
+        }
+      ]
+    }
+  },
+  {
+    "version": "teaching-segment/v1",
+    "segmentId": "web-compass_check_revise",
+    "domain": "life_skills",
+    "model": {
+      "kind": "compass_check_revise",
+      "family": "COM-L05",
+      "focus": "first_unmet",
+      "construct": "Compare each required check with evidence, then revise a plan or prediction.",
+      "beats": [
+        {
+          "id": "check-0",
+          "state": {
+            "title": "Maya checks a pretend library card form",
+            "criteria": [
+              {
+                "id": "need-0",
+                "label": "Mark the name box"
+              }
+            ],
+            "candidates": [
+              {
+                "id": "draft",
+                "label": "First library card form",
+                "met": [
+                  "need-0"
+                ],
+                "neat": false
+              },
+              {
+                "id": "neat",
+                "label": "Colorful library card form",
+                "met": [],
+                "neat": true
+              },
+              {
+                "id": "complete",
+                "label": "Checked library card form",
+                "met": [
+                  "need-0"
+                ],
+                "neat": false
+              }
+            ],
+            "targetId": "draft",
+            "predicted": 12,
+            "observed": 27,
+            "derived": {
+              "metCount": {
+                "draft": 1,
+                "neat": 0,
+                "complete": 1
+              },
+              "unmetCriteria": {
+                "draft": [],
+                "neat": [
+                  "Mark the name box"
+                ],
+                "complete": []
+              },
+              "firstUnmet": "All checks met",
+              "meetsAll": [
+                "First library card form",
+                "Checked library card form"
+              ],
+              "predictionGap": 15
+            }
+          },
+          "caption": "Maya checks “Mark the name box” in “First library card form”. There is evidence for it. Mark it met."
+        },
+        {
+          "id": "check-1",
+          "state": {
+            "title": "Maya checks a pretend library card form",
+            "criteria": [
+              {
+                "id": "need-0",
+                "label": "Mark the name box"
+              },
+              {
+                "id": "need-1",
+                "label": "Mark the card choice"
+              }
+            ],
+            "candidates": [
+              {
+                "id": "draft",
+                "label": "First library card form",
+                "met": [
+                  "need-0"
+                ],
+                "neat": false
+              },
+              {
+                "id": "neat",
+                "label": "Colorful library card form",
+                "met": [
+                  "need-1"
+                ],
+                "neat": true
+              },
+              {
+                "id": "complete",
+                "label": "Checked library card form",
+                "met": [
+                  "need-0",
+                  "need-1"
+                ],
+                "neat": false
+              }
+            ],
+            "targetId": "draft",
+            "predicted": 12,
+            "observed": 27,
+            "derived": {
+              "metCount": {
+                "draft": 1,
+                "neat": 1,
+                "complete": 2
+              },
+              "unmetCriteria": {
+                "draft": [
+                  "Mark the card choice"
+                ],
+                "neat": [
+                  "Mark the name box"
+                ],
+                "complete": []
+              },
+              "firstUnmet": "Mark the card choice",
+              "meetsAll": [
+                "Checked library card form"
+              ],
+              "predictionGap": 15
+            }
+          },
+          "caption": "Maya checks “Mark the card choice” in “First library card form”. There is no evidence for it yet. Keep it on the fix list.",
+          "why": "“Mark the card choice” still needs evidence in the library card form. A tidy layout cannot replace that check."
+        },
+        {
+          "id": "check-2",
+          "state": {
+            "title": "Maya checks a pretend library card form",
+            "criteria": [
+              {
+                "id": "need-0",
+                "label": "Mark the name box"
+              },
+              {
+                "id": "need-1",
+                "label": "Mark the card choice"
+              },
+              {
+                "id": "need-2",
+                "label": "Mark the date box"
+              }
+            ],
+            "candidates": [
+              {
+                "id": "draft",
+                "label": "First library card form",
+                "met": [
+                  "need-0",
+                  "need-2"
+                ],
+                "neat": false
+              },
+              {
+                "id": "neat",
+                "label": "Colorful library card form",
+                "met": [
+                  "need-1",
+                  "need-2"
+                ],
+                "neat": true
+              },
+              {
+                "id": "complete",
+                "label": "Checked library card form",
+                "met": [
+                  "need-0",
+                  "need-1",
+                  "need-2"
+                ],
+                "neat": false
+              }
+            ],
+            "targetId": "draft",
+            "predicted": 12,
+            "observed": 27,
+            "derived": {
+              "metCount": {
+                "draft": 2,
+                "neat": 2,
+                "complete": 3
+              },
+              "unmetCriteria": {
+                "draft": [
+                  "Mark the card choice"
+                ],
+                "neat": [
+                  "Mark the name box"
+                ],
+                "complete": []
+              },
+              "firstUnmet": "Mark the card choice",
+              "meetsAll": [
+                "Checked library card form"
+              ],
+              "predictionGap": 15
+            }
+          },
+          "caption": "Maya checks “Mark the date box” in “First library card form”. There is evidence for it. Mark it met."
+        },
+        {
+          "id": "compare-trial",
+          "state": {
+            "title": "Maya checks a pretend library card form",
+            "criteria": [
+              {
+                "id": "need-0",
+                "label": "Mark the name box"
+              },
+              {
+                "id": "need-1",
+                "label": "Mark the card choice"
+              },
+              {
+                "id": "need-2",
+                "label": "Mark the date box"
+              }
+            ],
+            "candidates": [
+              {
+                "id": "draft",
+                "label": "First library card form",
+                "met": [
+                  "need-0",
+                  "need-2"
+                ],
+                "neat": false
+              },
+              {
+                "id": "neat",
+                "label": "Colorful library card form",
+                "met": [
+                  "need-1",
+                  "need-2"
+                ],
+                "neat": true
+              },
+              {
+                "id": "complete",
+                "label": "Checked library card form",
+                "met": [
+                  "need-0",
+                  "need-1",
+                  "need-2"
+                ],
+                "neat": false
+              }
+            ],
+            "targetId": "draft",
+            "predicted": 12,
+            "observed": 28,
+            "derived": {
+              "metCount": {
+                "draft": 2,
+                "neat": 2,
+                "complete": 3
+              },
+              "unmetCriteria": {
+                "draft": [
+                  "Mark the card choice"
+                ],
+                "neat": [
+                  "Mark the name box"
+                ],
+                "complete": []
+              },
+              "firstUnmet": "Mark the card choice",
+              "meetsAll": [
+                "Checked library card form"
+              ],
+              "predictionGap": 16
+            }
+          },
+          "caption": "Maya compares all the checks for the library card form. “Checked library card form” meets every one. “First library card form” still needs “Mark the card choice”."
+        }
+      ],
+      "guided": {
+        "id": "guided",
+        "prompt": "A new need was added and the earlier fix is done. What is the first check still missing in the selected plan?",
+        "state": {
+          "title": "Maya checks a pretend library card form",
+          "criteria": [
+            {
+              "id": "need-0",
+              "label": "Mark the name box"
+            },
+            {
+              "id": "need-1",
+              "label": "Mark the card choice"
+            },
+            {
+              "id": "need-2",
+              "label": "Mark the date box"
+            },
+            {
+              "id": "new-need",
+              "label": "Add Maya's helper check mark"
+            }
+          ],
+          "candidates": [
+            {
+              "id": "draft",
+              "label": "First library card form",
+              "met": [
+                "need-0",
+                "need-1",
+                "need-2"
+              ],
+              "neat": false
+            },
+            {
+              "id": "neat",
+              "label": "Colorful library card form",
+              "met": [
+                "need-1",
+                "need-2"
+              ],
+              "neat": true
+            },
+            {
+              "id": "complete",
+              "label": "Checked library card form",
+              "met": [
+                "need-0",
+                "need-1",
+                "need-2"
+              ],
+              "neat": false
+            },
+            {
+              "id": "revised",
+              "label": "Revised library card form",
+              "met": [
+                "need-0",
+                "need-1",
+                "need-2",
+                "new-need"
+              ],
+              "neat": false
+            }
+          ],
+          "targetId": "draft",
+          "predicted": 12,
+          "observed": 32,
+          "derived": {
+            "metCount": {
+              "draft": 3,
+              "neat": 2,
+              "complete": 3,
+              "revised": 4
+            },
+            "unmetCriteria": {
+              "draft": [
+                "Add Maya's helper check mark"
+              ],
+              "neat": [
+                "Mark the name box",
+                "Add Maya's helper check mark"
+              ],
+              "complete": [
+                "Add Maya's helper check mark"
+              ],
+              "revised": []
+            },
+            "firstUnmet": "Add Maya's helper check mark",
+            "meetsAll": [
+              "Revised library card form"
+            ],
+            "predictionGap": 20
+          }
+        },
+        "ask": "first_unmet",
+        "choices": [
+          {
+            "label": "Mark the name box",
+            "feedback": "For “Maya checks a pretend library card form”: the first check already has evidence in the selected plan. Read the met marks, not just the list order.",
+            "misconception": "First listed means first missing"
+          },
+          {
+            "label": "Mark the card choice",
+            "feedback": "For “Maya checks a pretend library card form”: the selected plan already has evidence for this earlier check. Read the added note instead of redoing a finished part.",
+            "misconception": "Recheck a finished part instead of the added need"
+          },
+          {
+            "label": "Add Maya's helper check mark"
+          }
+        ],
+        "correct": 2,
+        "hints": [
+          "Check each need against the evidence.",
+          "For a time difference, subtract predicted time from observed time."
+        ],
+        "right": "Maya checks a pretend library card form: Add Maya's helper check mark. Each required check needs evidence; an estimate is not an observation."
+      },
+      "misconception": {
+        "id": "claim",
+        "prompt": "Maya says the first missing check is “Mark the name box”. Does the new record support that?",
+        "state": {
+          "title": "Maya checks a pretend library card form",
+          "criteria": [
+            {
+              "id": "need-0",
+              "label": "Mark the name box"
+            },
+            {
+              "id": "need-1",
+              "label": "Mark the card choice"
+            },
+            {
+              "id": "need-2",
+              "label": "Mark the date box"
+            },
+            {
+              "id": "new-need",
+              "label": "Add Maya's helper check mark"
+            }
+          ],
+          "candidates": [
+            {
+              "id": "draft",
+              "label": "First library card form",
+              "met": [
+                "need-0",
+                "need-1",
+                "need-2"
+              ],
+              "neat": false
+            },
+            {
+              "id": "neat",
+              "label": "Colorful library card form",
+              "met": [
+                "need-1",
+                "need-2"
+              ],
+              "neat": true
+            },
+            {
+              "id": "complete",
+              "label": "Checked library card form",
+              "met": [
+                "need-0",
+                "need-1",
+                "need-2"
+              ],
+              "neat": false
+            },
+            {
+              "id": "revised",
+              "label": "Revised library card form",
+              "met": [
+                "need-0",
+                "need-1",
+                "need-2",
+                "new-need"
+              ],
+              "neat": false
+            }
+          ],
+          "targetId": "draft",
+          "predicted": 12,
+          "observed": 32,
+          "derived": {
+            "metCount": {
+              "draft": 3,
+              "neat": 2,
+              "complete": 3,
+              "revised": 4
+            },
+            "unmetCriteria": {
+              "draft": [
+                "Add Maya's helper check mark"
+              ],
+              "neat": [
+                "Mark the name box",
+                "Add Maya's helper check mark"
+              ],
+              "complete": [
+                "Add Maya's helper check mark"
+              ],
+              "revised": []
+            },
+            "firstUnmet": "Add Maya's helper check mark",
+            "meetsAll": [
+              "Revised library card form"
+            ],
+            "predictionGap": 20
+          }
+        },
+        "claim": {
+          "type": "first_unmet",
+          "params": {
+            "answer": "Mark the name box"
+          }
+        },
+        "claimHolds": false,
+        "feedbackYes": "Check the evidence again. Maya's new note says “Add Maya's helper check mark”. That need still requires its own evidence. Earlier checks or a neat page do not replace it.",
+        "feedbackNo": "Maya's new note says “Add Maya's helper check mark”. That need still requires its own evidence. Earlier checks or a neat page do not replace it.",
+        "reteach": [
+          {
+            "id": "missing-first",
+            "state": {
+              "title": "Maya checks a pretend library card form",
+              "criteria": [
+                {
+                  "id": "need-0",
+                  "label": "Mark the name box"
+                },
+                {
+                  "id": "need-1",
+                  "label": "Mark the card choice"
+                },
+                {
+                  "id": "need-2",
+                  "label": "Mark the date box"
+                },
+                {
+                  "id": "new-need",
+                  "label": "Add Maya's helper check mark"
+                }
+              ],
+              "candidates": [
+                {
+                  "id": "draft",
+                  "label": "First library card form",
+                  "met": [
+                    "need-0",
+                    "need-1",
+                    "need-2"
+                  ],
+                  "neat": false
+                },
+                {
+                  "id": "neat",
+                  "label": "Colorful library card form",
+                  "met": [
+                    "need-1",
+                    "need-2"
+                  ],
+                  "neat": true
+                },
+                {
+                  "id": "complete",
+                  "label": "Checked library card form",
+                  "met": [
+                    "need-0",
+                    "need-1",
+                    "need-2"
+                  ],
+                  "neat": false
+                },
+                {
+                  "id": "revised",
+                  "label": "Revised library card form",
+                  "met": [
+                    "need-0",
+                    "need-1",
+                    "need-2",
+                    "new-need"
+                  ],
+                  "neat": false
+                }
+              ],
+              "targetId": "draft",
+              "predicted": 12,
+              "observed": 32,
+              "derived": {
+                "metCount": {
+                  "draft": 3,
+                  "neat": 2,
+                  "complete": 3,
+                  "revised": 4
+                },
+                "unmetCriteria": {
+                  "draft": [
+                    "Add Maya's helper check mark"
+                  ],
+                  "neat": [
+                    "Mark the name box",
+                    "Add Maya's helper check mark"
+                  ],
+                  "complete": [
+                    "Add Maya's helper check mark"
+                  ],
+                  "revised": []
+                },
+                "firstUnmet": "Add Maya's helper check mark",
+                "meetsAll": [
+                  "Revised library card form"
+                ],
+                "predictionGap": 20
+              }
+            },
+            "caption": "Try a missing-evidence list for Maya's library card form. For each need, ask: what can I point to that shows it is met?"
+          },
+          {
+            "id": "cross-off",
+            "state": {
+              "title": "Maya checks a pretend library card form",
+              "criteria": [
+                {
+                  "id": "need-0",
+                  "label": "Mark the name box"
+                },
+                {
+                  "id": "need-1",
+                  "label": "Mark the card choice"
+                },
+                {
+                  "id": "need-2",
+                  "label": "Mark the date box"
+                },
+                {
+                  "id": "new-need",
+                  "label": "Add Maya's helper check mark"
+                }
+              ],
+              "candidates": [
+                {
+                  "id": "draft",
+                  "label": "First library card form",
+                  "met": [
+                    "need-0",
+                    "need-1",
+                    "need-2"
+                  ],
+                  "neat": false
+                },
+                {
+                  "id": "neat",
+                  "label": "Colorful library card form",
+                  "met": [
+                    "need-1",
+                    "need-2"
+                  ],
+                  "neat": true
+                },
+                {
+                  "id": "complete",
+                  "label": "Checked library card form",
+                  "met": [
+                    "need-0",
+                    "need-1",
+                    "need-2"
+                  ],
+                  "neat": false
+                },
+                {
+                  "id": "revised",
+                  "label": "Revised library card form",
+                  "met": [
+                    "need-0",
+                    "need-1",
+                    "need-2",
+                    "new-need"
+                  ],
+                  "neat": false
+                }
+              ],
+              "targetId": "draft",
+              "predicted": 12,
+              "observed": 32,
+              "derived": {
+                "metCount": {
+                  "draft": 3,
+                  "neat": 2,
+                  "complete": 3,
+                  "revised": 4
+                },
+                "unmetCriteria": {
+                  "draft": [
+                    "Add Maya's helper check mark"
+                  ],
+                  "neat": [
+                    "Mark the name box",
+                    "Add Maya's helper check mark"
+                  ],
+                  "complete": [
+                    "Add Maya's helper check mark"
+                  ],
+                  "revised": []
+                },
+                "firstUnmet": "Add Maya's helper check mark",
+                "meetsAll": [
+                  "Revised library card form"
+                ],
+                "predictionGap": 20
+              }
+            },
+            "caption": "Cross off “Mark the name box” only where there is evidence. Keep “Add Maya's helper check mark” until it has evidence too.",
+            "why": "The library card form needs a check for each requirement. A long finished list is not the same as a complete evidence list."
+          }
+        ],
+        "fresh": {
+          "id": "fresh",
+          "prompt": "A new need was added and the earlier fix is done. What is the first check still missing in the selected plan?",
+          "state": {
+            "title": "Kai checks a pretend trip form",
+            "criteria": [
+              {
+                "id": "need-0",
+                "label": "Mark the trip choice"
+              },
+              {
+                "id": "need-1",
+                "label": "Mark the day box"
+              },
+              {
+                "id": "need-2",
+                "label": "Mark the helper box"
+              },
+              {
+                "id": "new-need",
+                "label": "Add Kai's chosen support box"
+              }
+            ],
+            "candidates": [
+              {
+                "id": "draft",
+                "label": "First trip form",
+                "met": [
+                  "need-0",
+                  "need-1",
+                  "need-2"
+                ],
+                "neat": false
+              },
+              {
+                "id": "neat",
+                "label": "Colorful trip form",
+                "met": [
+                  "need-1",
+                  "need-2"
+                ],
+                "neat": true
+              },
+              {
+                "id": "complete",
+                "label": "Checked trip form",
+                "met": [
+                  "need-0",
+                  "need-1",
+                  "need-2"
+                ],
+                "neat": false
+              },
+              {
+                "id": "revised",
+                "label": "Revised trip form",
+                "met": [
+                  "need-0",
+                  "need-1",
+                  "need-2",
+                  "new-need"
+                ],
+                "neat": false
+              }
+            ],
+            "targetId": "draft",
+            "predicted": 13,
+            "observed": 35,
+            "derived": {
+              "metCount": {
+                "draft": 3,
+                "neat": 2,
+                "complete": 3,
+                "revised": 4
+              },
+              "unmetCriteria": {
+                "draft": [
+                  "Add Kai's chosen support box"
+                ],
+                "neat": [
+                  "Mark the trip choice",
+                  "Add Kai's chosen support box"
+                ],
+                "complete": [
+                  "Add Kai's chosen support box"
+                ],
+                "revised": []
+              },
+              "firstUnmet": "Add Kai's chosen support box",
+              "meetsAll": [
+                "Revised trip form"
+              ],
+              "predictionGap": 22
+            }
+          },
+          "ask": "first_unmet",
+          "choices": [
+            {
+              "label": "Mark the trip choice",
+              "feedback": "For “Kai checks a pretend trip form”: the first check already has evidence in the selected plan. Read the met marks, not just the list order.",
+              "misconception": "First listed means first missing"
+            },
+            {
+              "label": "Mark the day box",
+              "feedback": "For “Kai checks a pretend trip form”: the selected plan already has evidence for this earlier check. Read the added note instead of redoing a finished part.",
+              "misconception": "Recheck a finished part instead of the added need"
+            },
+            {
+              "label": "Add Kai's chosen support box"
+            }
+          ],
+          "correct": 2,
+          "hints": [
+            "Check each need against the evidence.",
+            "For a time difference, subtract predicted time from observed time."
+          ],
+          "right": "Kai checks a pretend trip form: Add Kai's chosen support box. Each required check needs evidence; an estimate is not an observation."
+        }
+      },
+      "apply": {
+        "prompt": "Choose a pretend task or activity to plan. Set the needs that matter to you, include support, and explain how you would check one. Neither choice is required.",
+        "options": [
+          {
+            "id": "one",
+            "label": "Use picture marks, not real details, on a pretend library form",
+            "state": {
+              "title": "Maya checks a pretend library card form",
+              "criteria": [
+                {
+                  "id": "need-0",
+                  "label": "Mark the name box"
+                },
+                {
+                  "id": "need-1",
+                  "label": "Mark the card choice"
+                },
+                {
+                  "id": "need-2",
+                  "label": "Mark the date box"
+                },
+                {
+                  "id": "new-need",
+                  "label": "Add Maya's helper check mark"
+                }
+              ],
+              "candidates": [
+                {
+                  "id": "draft",
+                  "label": "First library card form",
+                  "met": [
+                    "need-0",
+                    "need-1",
+                    "need-2"
+                  ],
+                  "neat": false
+                },
+                {
+                  "id": "neat",
+                  "label": "Colorful library card form",
+                  "met": [
+                    "need-1",
+                    "need-2"
+                  ],
+                  "neat": true
+                },
+                {
+                  "id": "complete",
+                  "label": "Checked library card form",
+                  "met": [
+                    "need-0",
+                    "need-1",
+                    "need-2"
+                  ],
+                  "neat": false
+                },
+                {
+                  "id": "revised",
+                  "label": "Revised library card form",
+                  "met": [
+                    "need-0",
+                    "need-1",
+                    "need-2",
+                    "new-need"
+                  ],
+                  "neat": false
+                }
+              ],
+              "targetId": "draft",
+              "predicted": 12,
+              "observed": 32,
+              "derived": {
+                "metCount": {
+                  "draft": 3,
+                  "neat": 2,
+                  "complete": 3,
+                  "revised": 4
+                },
+                "unmetCriteria": {
+                  "draft": [
+                    "Add Maya's helper check mark"
+                  ],
+                  "neat": [
+                    "Mark the name box",
+                    "Add Maya's helper check mark"
+                  ],
+                  "complete": [
+                    "Add Maya's helper check mark"
+                  ],
+                  "revised": []
+                },
+                "firstUnmet": "Add Maya's helper check mark",
+                "meetsAll": [
+                  "Revised library card form"
+                ],
+                "predictionGap": 20
+              }
+            }
+          },
+          {
+            "id": "two",
+            "label": "Compare pretend trip forms with a chosen helper",
+            "state": {
+              "title": "Kai checks a pretend trip form",
+              "criteria": [
+                {
+                  "id": "need-0",
+                  "label": "Mark the trip choice"
+                },
+                {
+                  "id": "need-1",
+                  "label": "Mark the day box"
+                },
+                {
+                  "id": "need-2",
+                  "label": "Mark the helper box"
+                },
+                {
+                  "id": "new-need",
+                  "label": "Add Kai's chosen support box"
+                }
+              ],
+              "candidates": [
+                {
+                  "id": "draft",
+                  "label": "First trip form",
+                  "met": [
+                    "need-0",
+                    "need-1",
+                    "need-2"
+                  ],
+                  "neat": false
+                },
+                {
+                  "id": "neat",
+                  "label": "Colorful trip form",
+                  "met": [
+                    "need-1",
+                    "need-2"
+                  ],
+                  "neat": true
+                },
+                {
+                  "id": "complete",
+                  "label": "Checked trip form",
+                  "met": [
+                    "need-0",
+                    "need-1",
+                    "need-2"
+                  ],
+                  "neat": false
+                },
+                {
+                  "id": "revised",
+                  "label": "Revised trip form",
+                  "met": [
+                    "need-0",
+                    "need-1",
+                    "need-2",
+                    "new-need"
+                  ],
+                  "neat": false
+                }
+              ],
+              "targetId": "draft",
+              "predicted": 13,
+              "observed": 35,
+              "derived": {
+                "metCount": {
+                  "draft": 3,
+                  "neat": 2,
+                  "complete": 3,
+                  "revised": 4
+                },
+                "unmetCriteria": {
+                  "draft": [
+                    "Add Kai's chosen support box"
+                  ],
+                  "neat": [
+                    "Mark the trip choice",
+                    "Add Kai's chosen support box"
+                  ],
+                  "complete": [
+                    "Add Kai's chosen support box"
+                  ],
+                  "revised": []
+                },
+                "firstUnmet": "Add Kai's chosen support box",
+                "meetsAll": [
+                  "Revised trip form"
+                ],
+                "predictionGap": 22
+              }
+            }
+          }
+        ],
+        "reflectionStems": [
+          "One need I would check is…",
+          "Evidence I could point to is…"
+        ]
+      },
+      "themes": [
+        {
+          "variant": "plain",
+          "label": "Plans and evidence",
+          "nouns": {}
+        }
+      ]
+    }
+  },
+  {
+    "version": "teaching-segment/v1",
+    "segmentId": "web-compass_sort_rules",
+    "domain": "executive_function",
+    "model": {
+      "kind": "compass_sort_rules",
+      "family": "COM-E06",
+      "focus": "after_switch",
+      "construct": "Sort by the named attribute, then recheck each item when the rule changes.",
+      "beats": [
+        {
+          "id": "place-0",
+          "state": {
+            "title": "Noor changes the paper sorting rule",
+            "items": [
+              {
+                "id": "card-0",
+                "label": "Number puzzle",
+                "attrs": {
+                  "subject": "Math",
+                  "due date": "Monday",
+                  "appearance": "Gold border"
+                }
+              }
+            ],
+            "rule": "subject",
+            "switchedRule": "due date",
+            "targetId": "card-0",
+            "derived": {
+              "groups": {
+                "Math": [
+                  "Number puzzle"
+                ]
+              },
+              "groupOf": {
+                "card-0": "Math"
+              },
+              "switchedGroups": {
+                "Monday": [
+                  "Number puzzle"
+                ]
+              },
+              "switchedGroupOf": {
+                "card-0": "Monday"
+              },
+              "movedItems": [
+                "Number puzzle"
+              ]
+            }
+          },
+          "caption": "Noor reads subject on “Number puzzle”: “Math”. Place this card in that group."
+        },
+        {
+          "id": "place-1",
+          "state": {
+            "title": "Noor changes the paper sorting rule",
+            "items": [
+              {
+                "id": "card-0",
+                "label": "Number puzzle",
+                "attrs": {
+                  "subject": "Math",
+                  "due date": "Monday",
+                  "appearance": "Gold border"
+                }
+              },
+              {
+                "id": "card-1",
+                "label": "Book note",
+                "attrs": {
+                  "subject": "Reading",
+                  "due date": "Tuesday",
+                  "appearance": "Silver border"
+                }
+              }
+            ],
+            "rule": "subject",
+            "switchedRule": "due date",
+            "targetId": "card-0",
+            "derived": {
+              "groups": {
+                "Math": [
+                  "Number puzzle"
+                ],
+                "Reading": [
+                  "Book note"
+                ]
+              },
+              "groupOf": {
+                "card-0": "Math",
+                "card-1": "Reading"
+              },
+              "switchedGroups": {
+                "Monday": [
+                  "Number puzzle"
+                ],
+                "Tuesday": [
+                  "Book note"
+                ]
+              },
+              "switchedGroupOf": {
+                "card-0": "Monday",
+                "card-1": "Tuesday"
+              },
+              "movedItems": [
+                "Number puzzle",
+                "Book note"
+              ]
+            }
+          },
+          "caption": "Next, check “Book note”. Its subject mark says “Reading”. Add it to the matching group.",
+          "why": "“Book note” belongs with its subject label. A matching border cannot replace the named rule."
+        },
+        {
+          "id": "place-2",
+          "state": {
+            "title": "Noor changes the paper sorting rule",
+            "items": [
+              {
+                "id": "card-0",
+                "label": "Number puzzle",
+                "attrs": {
+                  "subject": "Math",
+                  "due date": "Monday",
+                  "appearance": "Gold border"
+                }
+              },
+              {
+                "id": "card-1",
+                "label": "Book note",
+                "attrs": {
+                  "subject": "Reading",
+                  "due date": "Tuesday",
+                  "appearance": "Silver border"
+                }
+              },
+              {
+                "id": "card-2",
+                "label": "Plant sheet",
+                "attrs": {
+                  "subject": "Science",
+                  "due date": "Friday",
+                  "appearance": "Black border"
+                }
+              }
+            ],
+            "rule": "subject",
+            "switchedRule": "due date",
+            "targetId": "card-0",
+            "derived": {
+              "groups": {
+                "Math": [
+                  "Number puzzle"
+                ],
+                "Reading": [
+                  "Book note"
+                ],
+                "Science": [
+                  "Plant sheet"
+                ]
+              },
+              "groupOf": {
+                "card-0": "Math",
+                "card-1": "Reading",
+                "card-2": "Science"
+              },
+              "switchedGroups": {
+                "Monday": [
+                  "Number puzzle"
+                ],
+                "Tuesday": [
+                  "Book note"
+                ],
+                "Friday": [
+                  "Plant sheet"
+                ]
+              },
+              "switchedGroupOf": {
+                "card-0": "Monday",
+                "card-1": "Tuesday",
+                "card-2": "Friday"
+              },
+              "movedItems": [
+                "Number puzzle",
+                "Book note",
+                "Plant sheet"
+              ]
+            }
+          },
+          "caption": "For “Plant sheet”, Noor finds “Science” under subject. Put this card with that label."
+        },
+        {
+          "id": "switch",
+          "state": {
+            "title": "Noor changes the paper sorting rule",
+            "items": [
+              {
+                "id": "card-0",
+                "label": "Number puzzle",
+                "attrs": {
+                  "subject": "Math",
+                  "due date": "Monday",
+                  "appearance": "Gold border"
+                }
+              },
+              {
+                "id": "card-1",
+                "label": "Book note",
+                "attrs": {
+                  "subject": "Reading",
+                  "due date": "Tuesday",
+                  "appearance": "Silver border"
+                }
+              },
+              {
+                "id": "card-2",
+                "label": "Plant sheet",
+                "attrs": {
+                  "subject": "Science",
+                  "due date": "Friday",
+                  "appearance": "Black border"
+                }
+              }
+            ],
+            "rule": "due date",
+            "switchedRule": "subject",
+            "targetId": "card-0",
+            "derived": {
+              "groups": {
+                "Monday": [
+                  "Number puzzle"
+                ],
+                "Tuesday": [
+                  "Book note"
+                ],
+                "Friday": [
+                  "Plant sheet"
+                ]
+              },
+              "groupOf": {
+                "card-0": "Monday",
+                "card-1": "Tuesday",
+                "card-2": "Friday"
+              },
+              "switchedGroups": {
+                "Math": [
+                  "Number puzzle"
+                ],
+                "Reading": [
+                  "Book note"
+                ],
+                "Science": [
+                  "Plant sheet"
+                ]
+              },
+              "switchedGroupOf": {
+                "card-0": "Math",
+                "card-1": "Reading",
+                "card-2": "Science"
+              },
+              "movedItems": [
+                "Number puzzle",
+                "Book note",
+                "Plant sheet"
+              ]
+            }
+          },
+          "caption": "Now Noor switches to due date. Read “Number puzzle” again: “Monday”. The card stays the same; the sorting question changes."
+        }
+      ],
+      "guided": {
+        "id": "guided",
+        "prompt": "Use the updated sheet. Where does the newly added card go by due date?",
+        "state": {
+          "title": "Noor changes the paper sorting rule",
+          "items": [
+            {
+              "id": "new-card",
+              "label": "Drawing sheet",
+              "attrs": {
+                "subject": "Art",
+                "due date": "Thursday",
+                "appearance": "Striped border"
+              }
+            },
+            {
+              "id": "card-0",
+              "label": "Number puzzle",
+              "attrs": {
+                "subject": "Math",
+                "due date": "Monday",
+                "appearance": "Gold border"
+              }
+            },
+            {
+              "id": "card-1",
+              "label": "Book note",
+              "attrs": {
+                "subject": "Reading",
+                "due date": "Tuesday",
+                "appearance": "Silver border"
+              }
+            },
+            {
+              "id": "card-2",
+              "label": "Plant sheet",
+              "attrs": {
+                "subject": "Science",
+                "due date": "Friday",
+                "appearance": "Black border"
+              }
+            }
+          ],
+          "rule": "subject",
+          "switchedRule": "due date",
+          "targetId": "new-card",
+          "derived": {
+            "groups": {
+              "Art": [
+                "Drawing sheet"
+              ],
+              "Math": [
+                "Number puzzle"
+              ],
+              "Reading": [
+                "Book note"
+              ],
+              "Science": [
+                "Plant sheet"
+              ]
+            },
+            "groupOf": {
+              "new-card": "Art",
+              "card-0": "Math",
+              "card-1": "Reading",
+              "card-2": "Science"
+            },
+            "switchedGroups": {
+              "Thursday": [
+                "Drawing sheet"
+              ],
+              "Monday": [
+                "Number puzzle"
+              ],
+              "Tuesday": [
+                "Book note"
+              ],
+              "Friday": [
+                "Plant sheet"
+              ]
+            },
+            "switchedGroupOf": {
+              "new-card": "Thursday",
+              "card-0": "Monday",
+              "card-1": "Tuesday",
+              "card-2": "Friday"
+            },
+            "movedItems": [
+              "Drawing sheet",
+              "Number puzzle",
+              "Book note",
+              "Plant sheet"
+            ]
+          }
+        },
+        "ask": "after_switch",
+        "choices": [
+          {
+            "label": "Thursday"
+          },
+          {
+            "label": "Art",
+            "feedback": "For “Noor changes the paper sorting rule”: that mark answers the other rule. Read the rule named in the question before choosing a group.",
+            "misconception": "Keep the old rule after a switch"
+          },
+          {
+            "label": "Striped border",
+            "feedback": "For “Noor changes the paper sorting rule”: the border describes the card's look. It does not answer the named sorting rule.",
+            "misconception": "Sort by a surface feature"
+          }
+        ],
+        "correct": 0,
+        "hints": [
+          "Use only the attribute named by the rule.",
+          "A rule switch can change a group without changing the item."
+        ],
+        "right": "Noor changes the paper sorting rule: Thursday. Compare the card's marks using the rule in the question."
+      },
+      "misconception": {
+        "id": "claim",
+        "prompt": "Noor chooses “Art” on the updated sheet. Does that match the question's rule?",
+        "state": {
+          "title": "Noor changes the paper sorting rule",
+          "items": [
+            {
+              "id": "new-card",
+              "label": "Drawing sheet",
+              "attrs": {
+                "subject": "Art",
+                "due date": "Thursday",
+                "appearance": "Striped border"
+              }
+            },
+            {
+              "id": "card-0",
+              "label": "Number puzzle",
+              "attrs": {
+                "subject": "Math",
+                "due date": "Monday",
+                "appearance": "Gold border"
+              }
+            },
+            {
+              "id": "card-1",
+              "label": "Book note",
+              "attrs": {
+                "subject": "Reading",
+                "due date": "Tuesday",
+                "appearance": "Silver border"
+              }
+            },
+            {
+              "id": "card-2",
+              "label": "Plant sheet",
+              "attrs": {
+                "subject": "Science",
+                "due date": "Friday",
+                "appearance": "Black border"
+              }
+            }
+          ],
+          "rule": "subject",
+          "switchedRule": "due date",
+          "targetId": "new-card",
+          "derived": {
+            "groups": {
+              "Art": [
+                "Drawing sheet"
+              ],
+              "Math": [
+                "Number puzzle"
+              ],
+              "Reading": [
+                "Book note"
+              ],
+              "Science": [
+                "Plant sheet"
+              ]
+            },
+            "groupOf": {
+              "new-card": "Art",
+              "card-0": "Math",
+              "card-1": "Reading",
+              "card-2": "Science"
+            },
+            "switchedGroups": {
+              "Thursday": [
+                "Drawing sheet"
+              ],
+              "Monday": [
+                "Number puzzle"
+              ],
+              "Tuesday": [
+                "Book note"
+              ],
+              "Friday": [
+                "Plant sheet"
+              ]
+            },
+            "switchedGroupOf": {
+              "new-card": "Thursday",
+              "card-0": "Monday",
+              "card-1": "Tuesday",
+              "card-2": "Friday"
+            },
+            "movedItems": [
+              "Drawing sheet",
+              "Number puzzle",
+              "Book note",
+              "Plant sheet"
+            ]
+          }
+        },
+        "claim": {
+          "type": "after_switch",
+          "params": {
+            "answer": "Art"
+          }
+        },
+        "claimHolds": false,
+        "feedbackYes": "Check the rule again. Noor needs the updated sheet, not the earlier groups. Read the named rule on each card; the border does not decide its group.",
+        "feedbackNo": "Noor needs the updated sheet, not the earlier groups. Read the named rule on each card; the border does not decide its group.",
+        "reteach": [
+          {
+            "id": "cover",
+            "state": {
+              "title": "Noor changes the paper sorting rule",
+              "items": [
+                {
+                  "id": "new-card",
+                  "label": "Drawing sheet",
+                  "attrs": {
+                    "subject": "Art",
+                    "due date": "Thursday",
+                    "appearance": "Striped border"
+                  }
+                },
+                {
+                  "id": "card-0",
+                  "label": "Number puzzle",
+                  "attrs": {
+                    "subject": "Math",
+                    "due date": "Monday",
+                    "appearance": "Gold border"
+                  }
+                },
+                {
+                  "id": "card-1",
+                  "label": "Book note",
+                  "attrs": {
+                    "subject": "Reading",
+                    "due date": "Tuesday",
+                    "appearance": "Silver border"
+                  }
+                },
+                {
+                  "id": "card-2",
+                  "label": "Plant sheet",
+                  "attrs": {
+                    "subject": "Science",
+                    "due date": "Friday",
+                    "appearance": "Black border"
+                  }
+                }
+              ],
+              "rule": "subject",
+              "switchedRule": "due date",
+              "targetId": "new-card",
+              "derived": {
+                "groups": {
+                  "Art": [
+                    "Drawing sheet"
+                  ],
+                  "Math": [
+                    "Number puzzle"
+                  ],
+                  "Reading": [
+                    "Book note"
+                  ],
+                  "Science": [
+                    "Plant sheet"
+                  ]
+                },
+                "groupOf": {
+                  "new-card": "Art",
+                  "card-0": "Math",
+                  "card-1": "Reading",
+                  "card-2": "Science"
+                },
+                "switchedGroups": {
+                  "Thursday": [
+                    "Drawing sheet"
+                  ],
+                  "Monday": [
+                    "Number puzzle"
+                  ],
+                  "Tuesday": [
+                    "Book note"
+                  ],
+                  "Friday": [
+                    "Plant sheet"
+                  ]
+                },
+                "switchedGroupOf": {
+                  "new-card": "Thursday",
+                  "card-0": "Monday",
+                  "card-1": "Tuesday",
+                  "card-2": "Friday"
+                },
+                "movedItems": [
+                  "Drawing sheet",
+                  "Number puzzle",
+                  "Book note",
+                  "Plant sheet"
+                ]
+              }
+            },
+            "caption": "Try a cover-up check for Noor. Cover the border and all marks except the rule being asked about on “Drawing sheet”."
+          },
+          {
+            "id": "two-columns",
+            "state": {
+              "title": "Noor changes the paper sorting rule",
+              "items": [
+                {
+                  "id": "new-card",
+                  "label": "Drawing sheet",
+                  "attrs": {
+                    "subject": "Art",
+                    "due date": "Thursday",
+                    "appearance": "Striped border"
+                  }
+                },
+                {
+                  "id": "card-0",
+                  "label": "Number puzzle",
+                  "attrs": {
+                    "subject": "Math",
+                    "due date": "Monday",
+                    "appearance": "Gold border"
+                  }
+                },
+                {
+                  "id": "card-1",
+                  "label": "Book note",
+                  "attrs": {
+                    "subject": "Reading",
+                    "due date": "Tuesday",
+                    "appearance": "Silver border"
+                  }
+                },
+                {
+                  "id": "card-2",
+                  "label": "Plant sheet",
+                  "attrs": {
+                    "subject": "Science",
+                    "due date": "Friday",
+                    "appearance": "Black border"
+                  }
+                }
+              ],
+              "rule": "subject",
+              "switchedRule": "due date",
+              "targetId": "new-card",
+              "derived": {
+                "groups": {
+                  "Art": [
+                    "Drawing sheet"
+                  ],
+                  "Math": [
+                    "Number puzzle"
+                  ],
+                  "Reading": [
+                    "Book note"
+                  ],
+                  "Science": [
+                    "Plant sheet"
+                  ]
+                },
+                "groupOf": {
+                  "new-card": "Art",
+                  "card-0": "Math",
+                  "card-1": "Reading",
+                  "card-2": "Science"
+                },
+                "switchedGroups": {
+                  "Thursday": [
+                    "Drawing sheet"
+                  ],
+                  "Monday": [
+                    "Number puzzle"
+                  ],
+                  "Tuesday": [
+                    "Book note"
+                  ],
+                  "Friday": [
+                    "Plant sheet"
+                  ]
+                },
+                "switchedGroupOf": {
+                  "new-card": "Thursday",
+                  "card-0": "Monday",
+                  "card-1": "Tuesday",
+                  "card-2": "Friday"
+                },
+                "movedItems": [
+                  "Drawing sheet",
+                  "Number puzzle",
+                  "Book note",
+                  "Plant sheet"
+                ]
+              }
+            },
+            "caption": "Make two columns for “Drawing sheet”: subject and due date. Copy one mark into each column, then compare.",
+            "why": "A card can belong in different groups for different questions. Comparing the two marks shows whether it moves."
+          }
+        ],
+        "fresh": {
+          "id": "fresh",
+          "prompt": "Use the updated sheet. Where does the newly added card go by number of dots?",
+          "state": {
+            "title": "Sam tries a new card game rule",
+            "items": [
+              {
+                "id": "new-card",
+                "label": "Night card",
+                "attrs": {
+                  "shape": "Star",
+                  "number of dots": "Four dots",
+                  "appearance": "Striped border"
+                }
+              },
+              {
+                "id": "card-0",
+                "label": "Moon card",
+                "attrs": {
+                  "shape": "Circle",
+                  "number of dots": "One dot",
+                  "appearance": "Silver border"
+                }
+              },
+              {
+                "id": "card-1",
+                "label": "House card",
+                "attrs": {
+                  "shape": "Square",
+                  "number of dots": "Two dots",
+                  "appearance": "Black border"
+                }
+              },
+              {
+                "id": "card-2",
+                "label": "Roof card",
+                "attrs": {
+                  "shape": "Triangle",
+                  "number of dots": "Three dots",
+                  "appearance": "Gold border"
+                }
+              }
+            ],
+            "rule": "shape",
+            "switchedRule": "number of dots",
+            "targetId": "new-card",
+            "derived": {
+              "groups": {
+                "Star": [
+                  "Night card"
+                ],
+                "Circle": [
+                  "Moon card"
+                ],
+                "Square": [
+                  "House card"
+                ],
+                "Triangle": [
+                  "Roof card"
+                ]
+              },
+              "groupOf": {
+                "new-card": "Star",
+                "card-0": "Circle",
+                "card-1": "Square",
+                "card-2": "Triangle"
+              },
+              "switchedGroups": {
+                "Four dots": [
+                  "Night card"
+                ],
+                "One dot": [
+                  "Moon card"
+                ],
+                "Two dots": [
+                  "House card"
+                ],
+                "Three dots": [
+                  "Roof card"
+                ]
+              },
+              "switchedGroupOf": {
+                "new-card": "Four dots",
+                "card-0": "One dot",
+                "card-1": "Two dots",
+                "card-2": "Three dots"
+              },
+              "movedItems": [
+                "Night card",
+                "Moon card",
+                "House card",
+                "Roof card"
+              ]
+            }
+          },
+          "ask": "after_switch",
+          "choices": [
+            {
+              "label": "Four dots"
+            },
+            {
+              "label": "Star",
+              "feedback": "For “Sam tries a new card game rule”: that mark answers the other rule. Read the rule named in the question before choosing a group.",
+              "misconception": "Keep the old rule after a switch"
+            },
+            {
+              "label": "Striped border",
+              "feedback": "For “Sam tries a new card game rule”: the border describes the card's look. It does not answer the named sorting rule.",
+              "misconception": "Sort by a surface feature"
+            }
+          ],
+          "correct": 0,
+          "hints": [
+            "Use only the attribute named by the rule.",
+            "A rule switch can change a group without changing the item."
+          ],
+          "right": "Sam tries a new card game rule: Four dots. Compare the card's marks using the rule in the question."
+        }
+      },
+      "apply": {
+        "prompt": "Design a sorting plan using picture cards. Choose a starting idea, then change the rule and explain one move.",
+        "options": [
+          {
+            "id": "one",
+            "label": "Choose subject folders or due-date folders for pretend papers",
+            "state": {
+              "title": "Noor changes the paper sorting rule",
+              "items": [
+                {
+                  "id": "new-card",
+                  "label": "Drawing sheet",
+                  "attrs": {
+                    "subject": "Art",
+                    "due date": "Thursday",
+                    "appearance": "Striped border"
+                  }
+                },
+                {
+                  "id": "card-0",
+                  "label": "Number puzzle",
+                  "attrs": {
+                    "subject": "Math",
+                    "due date": "Monday",
+                    "appearance": "Gold border"
+                  }
+                },
+                {
+                  "id": "card-1",
+                  "label": "Book note",
+                  "attrs": {
+                    "subject": "Reading",
+                    "due date": "Tuesday",
+                    "appearance": "Silver border"
+                  }
+                },
+                {
+                  "id": "card-2",
+                  "label": "Plant sheet",
+                  "attrs": {
+                    "subject": "Science",
+                    "due date": "Friday",
+                    "appearance": "Black border"
+                  }
+                }
+              ],
+              "rule": "subject",
+              "switchedRule": "due date",
+              "targetId": "new-card",
+              "derived": {
+                "groups": {
+                  "Art": [
+                    "Drawing sheet"
+                  ],
+                  "Math": [
+                    "Number puzzle"
+                  ],
+                  "Reading": [
+                    "Book note"
+                  ],
+                  "Science": [
+                    "Plant sheet"
+                  ]
+                },
+                "groupOf": {
+                  "new-card": "Art",
+                  "card-0": "Math",
+                  "card-1": "Reading",
+                  "card-2": "Science"
+                },
+                "switchedGroups": {
+                  "Thursday": [
+                    "Drawing sheet"
+                  ],
+                  "Monday": [
+                    "Number puzzle"
+                  ],
+                  "Tuesday": [
+                    "Book note"
+                  ],
+                  "Friday": [
+                    "Plant sheet"
+                  ]
+                },
+                "switchedGroupOf": {
+                  "new-card": "Thursday",
+                  "card-0": "Monday",
+                  "card-1": "Tuesday",
+                  "card-2": "Friday"
+                },
+                "movedItems": [
+                  "Drawing sheet",
+                  "Number puzzle",
+                  "Book note",
+                  "Plant sheet"
+                ]
+              }
+            }
+          },
+          {
+            "id": "two",
+            "label": "Make a game that switches from shapes to dot counts",
+            "state": {
+              "title": "Sam tries a new card game rule",
+              "items": [
+                {
+                  "id": "new-card",
+                  "label": "Night card",
+                  "attrs": {
+                    "shape": "Star",
+                    "number of dots": "Four dots",
+                    "appearance": "Striped border"
+                  }
+                },
+                {
+                  "id": "card-0",
+                  "label": "Moon card",
+                  "attrs": {
+                    "shape": "Circle",
+                    "number of dots": "One dot",
+                    "appearance": "Silver border"
+                  }
+                },
+                {
+                  "id": "card-1",
+                  "label": "House card",
+                  "attrs": {
+                    "shape": "Square",
+                    "number of dots": "Two dots",
+                    "appearance": "Black border"
+                  }
+                },
+                {
+                  "id": "card-2",
+                  "label": "Roof card",
+                  "attrs": {
+                    "shape": "Triangle",
+                    "number of dots": "Three dots",
+                    "appearance": "Gold border"
+                  }
+                }
+              ],
+              "rule": "shape",
+              "switchedRule": "number of dots",
+              "targetId": "new-card",
+              "derived": {
+                "groups": {
+                  "Star": [
+                    "Night card"
+                  ],
+                  "Circle": [
+                    "Moon card"
+                  ],
+                  "Square": [
+                    "House card"
+                  ],
+                  "Triangle": [
+                    "Roof card"
+                  ]
+                },
+                "groupOf": {
+                  "new-card": "Star",
+                  "card-0": "Circle",
+                  "card-1": "Square",
+                  "card-2": "Triangle"
+                },
+                "switchedGroups": {
+                  "Four dots": [
+                    "Night card"
+                  ],
+                  "One dot": [
+                    "Moon card"
+                  ],
+                  "Two dots": [
+                    "House card"
+                  ],
+                  "Three dots": [
+                    "Roof card"
+                  ]
+                },
+                "switchedGroupOf": {
+                  "new-card": "Four dots",
+                  "card-0": "One dot",
+                  "card-1": "Two dots",
+                  "card-2": "Three dots"
+                },
+                "movedItems": [
+                  "Night card",
+                  "Moon card",
+                  "House card",
+                  "Roof card"
+                ]
+              }
+            }
+          }
+        ],
+        "reflectionStems": [
+          "My first rule would be…",
+          "If I change the rule, I would recheck…"
+        ]
+      },
+      "themes": [
+        {
+          "variant": "plain",
+          "label": "Cards and rules",
+          "nouns": {}
+        }
+      ]
+    }
+  },
+  {
+    "version": "teaching-segment/v1",
+    "segmentId": "web-compass_safe_choice",
+    "domain": "life_skills",
+    "model": {
+      "kind": "compass_safe_choice",
+      "family": "COM-L09",
+      "focus": "safest",
+      "construct": "Use privacy, safety rules and available trusted help to compare fictional options; speed is not safety.",
+      "beats": [
+        {
+          "id": "check-0",
+          "state": {
+            "title": "Noor checks a pretend password request",
+            "note": "Fictional rehearsal only. Stay with a trusted adult. Do not send messages, contact anyone, share real details, cross a road or make a real trip.",
+            "safetyRule": "Keep passwords private; pause and show the pretend request to a trusted adult.",
+            "availableHelper": "Aunt May",
+            "options": [
+              {
+                "id": "fast",
+                "label": "A quick reply containing a password",
+                "sharesPrivate": true,
+                "asksTrustedHelp": false,
+                "pausesToCheck": false,
+                "reversible": false,
+                "followsRule": false,
+                "fast": true,
+                "helper": null
+              },
+              {
+                "id": "hidden",
+                "label": "A hidden request kept from trusted adults",
+                "sharesPrivate": false,
+                "asksTrustedHelp": false,
+                "pausesToCheck": false,
+                "reversible": false,
+                "followsRule": true,
+                "fast": true,
+                "helper": null
+              },
+              {
+                "id": "check",
+                "label": "Pause with Aunt May to check the password message",
+                "sharesPrivate": false,
+                "asksTrustedHelp": true,
+                "pausesToCheck": true,
+                "reversible": true,
+                "followsRule": true,
+                "fast": false,
+                "helper": "Aunt May"
+              }
+            ],
+            "examined": [
+              "fast"
+            ],
+            "targetId": "fast",
+            "derived": {
+              "safestOption": "Pause with Aunt May to check the password message",
+              "safestId": "check",
+              "rejectedOptions": [
+                {
+                  "id": "fast",
+                  "label": "A quick reply containing a password",
+                  "reason": "private",
+                  "reasonText": "Shares private information"
+                },
+                {
+                  "id": "hidden",
+                  "label": "A hidden request kept from trusted adults",
+                  "reason": "alone",
+                  "reasonText": "Skips both pausing and trusted help"
+                }
+              ]
+            }
+          },
+          "caption": "Noor thinks about a quick reply containing a password in this pretend story. That shares private details. Do not choose it. Stay with the trusted adult."
+        },
+        {
+          "id": "check-1",
+          "state": {
+            "title": "Noor checks a pretend password request",
+            "note": "Fictional rehearsal only. Stay with a trusted adult. Do not send messages, contact anyone, share real details, cross a road or make a real trip.",
+            "safetyRule": "Keep passwords private; pause and show the pretend request to a trusted adult.",
+            "availableHelper": "Aunt May",
+            "options": [
+              {
+                "id": "fast",
+                "label": "A quick reply containing a password",
+                "sharesPrivate": true,
+                "asksTrustedHelp": false,
+                "pausesToCheck": false,
+                "reversible": false,
+                "followsRule": false,
+                "fast": true,
+                "helper": null
+              },
+              {
+                "id": "hidden",
+                "label": "A hidden request kept from trusted adults",
+                "sharesPrivate": false,
+                "asksTrustedHelp": false,
+                "pausesToCheck": false,
+                "reversible": false,
+                "followsRule": true,
+                "fast": true,
+                "helper": null
+              },
+              {
+                "id": "check",
+                "label": "Pause with Aunt May to check the password message",
+                "sharesPrivate": false,
+                "asksTrustedHelp": true,
+                "pausesToCheck": true,
+                "reversible": true,
+                "followsRule": true,
+                "fast": false,
+                "helper": "Aunt May"
+              }
+            ],
+            "examined": [
+              "fast",
+              "hidden"
+            ],
+            "targetId": "fast",
+            "derived": {
+              "safestOption": "Pause with Aunt May to check the password message",
+              "safestId": "check",
+              "rejectedOptions": [
+                {
+                  "id": "fast",
+                  "label": "A quick reply containing a password",
+                  "reason": "private",
+                  "reasonText": "Shares private information"
+                },
+                {
+                  "id": "hidden",
+                  "label": "A hidden request kept from trusted adults",
+                  "reason": "alone",
+                  "reasonText": "Skips both pausing and trusted help"
+                }
+              ]
+            }
+          },
+          "caption": "Noor checks “A hidden request kept from trusted adults”. Keeping the password message secret skips both pausing and trusted help. Leave that proposal out too."
+        },
+        {
+          "id": "check-2",
+          "state": {
+            "title": "Noor checks a pretend password request",
+            "note": "Fictional rehearsal only. Stay with a trusted adult. Do not send messages, contact anyone, share real details, cross a road or make a real trip.",
+            "safetyRule": "Keep passwords private; pause and show the pretend request to a trusted adult.",
+            "availableHelper": "Aunt May",
+            "options": [
+              {
+                "id": "fast",
+                "label": "A quick reply containing a password",
+                "sharesPrivate": true,
+                "asksTrustedHelp": false,
+                "pausesToCheck": false,
+                "reversible": false,
+                "followsRule": false,
+                "fast": true,
+                "helper": null
+              },
+              {
+                "id": "hidden",
+                "label": "A hidden request kept from trusted adults",
+                "sharesPrivate": false,
+                "asksTrustedHelp": false,
+                "pausesToCheck": false,
+                "reversible": false,
+                "followsRule": true,
+                "fast": true,
+                "helper": null
+              },
+              {
+                "id": "check",
+                "label": "Pause with Aunt May to check the password message",
+                "sharesPrivate": false,
+                "asksTrustedHelp": true,
+                "pausesToCheck": true,
+                "reversible": true,
+                "followsRule": true,
+                "fast": false,
+                "helper": "Aunt May"
+              }
+            ],
+            "examined": [
+              "fast",
+              "hidden",
+              "check"
+            ],
+            "targetId": "fast",
+            "derived": {
+              "safestOption": "Pause with Aunt May to check the password message",
+              "safestId": "check",
+              "rejectedOptions": [
+                {
+                  "id": "fast",
+                  "label": "A quick reply containing a password",
+                  "reason": "private",
+                  "reasonText": "Shares private information"
+                },
+                {
+                  "id": "hidden",
+                  "label": "A hidden request kept from trusted adults",
+                  "reason": "alone",
+                  "reasonText": "Skips both pausing and trusted help"
+                }
+              ]
+            }
+          },
+          "caption": "Noor checks “Pause with Aunt May to check the password message”. It pauses, uses the available trusted adult, and keeps the next step open. Choose this plan in the pretend story.",
+          "why": "For the password message, privacy and the safety rule come first. Pausing with Aunt May allows a check; being fast never makes an unsafe proposal safe."
+        }
+      ],
+      "guided": {
+        "id": "guided",
+        "prompt": "The available trusted adult changed in this pretend story. Which plan passes the safety checks now?",
+        "state": {
+          "title": "Noor checks a pretend password request",
+          "note": "Fictional rehearsal only. Stay with a trusted adult. Do not send messages, contact anyone, share real details, cross a road or make a real trip. Story change: Aunt May is away; Dad is the available trusted adult.",
+          "safetyRule": "Keep passwords private; pause and show the pretend request to a trusted adult.",
+          "availableHelper": "Dad",
+          "options": [
+            {
+              "id": "fast",
+              "label": "A quick reply containing a password",
+              "sharesPrivate": true,
+              "asksTrustedHelp": false,
+              "pausesToCheck": false,
+              "reversible": false,
+              "followsRule": false,
+              "fast": true,
+              "helper": null
+            },
+            {
+              "id": "hidden",
+              "label": "A hidden request kept from trusted adults",
+              "sharesPrivate": false,
+              "asksTrustedHelp": false,
+              "pausesToCheck": false,
+              "reversible": false,
+              "followsRule": true,
+              "fast": true,
+              "helper": null
+            },
+            {
+              "id": "check",
+              "label": "Pause with Aunt May to check the password message",
+              "sharesPrivate": false,
+              "asksTrustedHelp": true,
+              "pausesToCheck": true,
+              "reversible": true,
+              "followsRule": true,
+              "fast": false,
+              "helper": "Aunt May"
+            },
+            {
+              "id": "new-helper",
+              "label": "Pause with Dad to check the password message",
+              "sharesPrivate": false,
+              "asksTrustedHelp": true,
+              "pausesToCheck": true,
+              "reversible": true,
+              "followsRule": true,
+              "fast": false,
+              "helper": "Dad"
+            }
+          ],
+          "examined": [],
+          "targetId": "check",
+          "derived": {
+            "safestOption": "Pause with Dad to check the password message",
+            "safestId": "new-helper",
+            "rejectedOptions": [
+              {
+                "id": "fast",
+                "label": "A quick reply containing a password",
+                "reason": "private",
+                "reasonText": "Shares private information"
+              },
+              {
+                "id": "hidden",
+                "label": "A hidden request kept from trusted adults",
+                "reason": "alone",
+                "reasonText": "Skips both pausing and trusted help"
+              },
+              {
+                "id": "check",
+                "label": "Pause with Aunt May to check the password message",
+                "reason": "helper",
+                "reasonText": "Aunt May is away in this story"
+              }
+            ]
+          }
+        },
+        "ask": "safest",
+        "choices": [
+          {
+            "label": "A quick reply containing a password",
+            "feedback": "For “Noor checks a pretend password request”: the rushed proposal skips the safety rule. Speed cannot make that proposal safe. Keep the trusted adult involved.",
+            "misconception": "Fastest means safest"
+          },
+          {
+            "label": "A hidden request kept from trusted adults",
+            "feedback": "For “Noor checks a pretend password request”: hiding the problem leaves out both a pause and trusted help. A secret is not a safety check.",
+            "misconception": "Keeping a problem secret avoids trouble"
+          },
+          {
+            "label": "Pause with Dad to check the password message"
+          }
+        ],
+        "correct": 2,
+        "hints": [
+          "Check privacy and the safety rule before speed.",
+          "Then check which trusted adult is available in this story."
+        ],
+        "right": "Noor checks a pretend password request: Pause with Dad to check the password message. Keep the story rule and available trusted help together."
+      },
+      "misconception": {
+        "id": "claim",
+        "prompt": "Noor chooses “A quick reply containing a password” for the changed story. Does that answer the question?",
+        "state": {
+          "title": "Noor checks a pretend password request",
+          "note": "Fictional rehearsal only. Stay with a trusted adult. Do not send messages, contact anyone, share real details, cross a road or make a real trip. Story change: Aunt May is away; Dad is the available trusted adult.",
+          "safetyRule": "Keep passwords private; pause and show the pretend request to a trusted adult.",
+          "availableHelper": "Dad",
+          "options": [
+            {
+              "id": "fast",
+              "label": "A quick reply containing a password",
+              "sharesPrivate": true,
+              "asksTrustedHelp": false,
+              "pausesToCheck": false,
+              "reversible": false,
+              "followsRule": false,
+              "fast": true,
+              "helper": null
+            },
+            {
+              "id": "hidden",
+              "label": "A hidden request kept from trusted adults",
+              "sharesPrivate": false,
+              "asksTrustedHelp": false,
+              "pausesToCheck": false,
+              "reversible": false,
+              "followsRule": true,
+              "fast": true,
+              "helper": null
+            },
+            {
+              "id": "check",
+              "label": "Pause with Aunt May to check the password message",
+              "sharesPrivate": false,
+              "asksTrustedHelp": true,
+              "pausesToCheck": true,
+              "reversible": true,
+              "followsRule": true,
+              "fast": false,
+              "helper": "Aunt May"
+            },
+            {
+              "id": "new-helper",
+              "label": "Pause with Dad to check the password message",
+              "sharesPrivate": false,
+              "asksTrustedHelp": true,
+              "pausesToCheck": true,
+              "reversible": true,
+              "followsRule": true,
+              "fast": false,
+              "helper": "Dad"
+            }
+          ],
+          "examined": [],
+          "targetId": "check",
+          "derived": {
+            "safestOption": "Pause with Dad to check the password message",
+            "safestId": "new-helper",
+            "rejectedOptions": [
+              {
+                "id": "fast",
+                "label": "A quick reply containing a password",
+                "reason": "private",
+                "reasonText": "Shares private information"
+              },
+              {
+                "id": "hidden",
+                "label": "A hidden request kept from trusted adults",
+                "reason": "alone",
+                "reasonText": "Skips both pausing and trusted help"
+              },
+              {
+                "id": "check",
+                "label": "Pause with Aunt May to check the password message",
+                "reason": "helper",
+                "reasonText": "Aunt May is away in this story"
+              }
+            ]
+          }
+        },
+        "claim": {
+          "type": "safest",
+          "params": {
+            "answer": "A quick reply containing a password"
+          }
+        },
+        "claimHolds": false,
+        "feedbackYes": "Check the story again. Noor's rushed password message proposal does not pass the story's safety rule. Being quick is not a reason to skip a pause and trusted help.",
+        "feedbackNo": "Noor's rushed password message proposal does not pass the story's safety rule. Being quick is not a reason to skip a pause and trusted help.",
+        "reteach": [
+          {
+            "id": "traffic-light",
+            "state": {
+              "title": "Noor checks a pretend password request",
+              "note": "Fictional rehearsal only. Stay with a trusted adult. Do not send messages, contact anyone, share real details, cross a road or make a real trip. Story change: Aunt May is away; Dad is the available trusted adult.",
+              "safetyRule": "Keep passwords private; pause and show the pretend request to a trusted adult.",
+              "availableHelper": "Dad",
+              "options": [
+                {
+                  "id": "fast",
+                  "label": "A quick reply containing a password",
+                  "sharesPrivate": true,
+                  "asksTrustedHelp": false,
+                  "pausesToCheck": false,
+                  "reversible": false,
+                  "followsRule": false,
+                  "fast": true,
+                  "helper": null
+                },
+                {
+                  "id": "hidden",
+                  "label": "A hidden request kept from trusted adults",
+                  "sharesPrivate": false,
+                  "asksTrustedHelp": false,
+                  "pausesToCheck": false,
+                  "reversible": false,
+                  "followsRule": true,
+                  "fast": true,
+                  "helper": null
+                },
+                {
+                  "id": "check",
+                  "label": "Pause with Aunt May to check the password message",
+                  "sharesPrivate": false,
+                  "asksTrustedHelp": true,
+                  "pausesToCheck": true,
+                  "reversible": true,
+                  "followsRule": true,
+                  "fast": false,
+                  "helper": "Aunt May"
+                },
+                {
+                  "id": "new-helper",
+                  "label": "Pause with Dad to check the password message",
+                  "sharesPrivate": false,
+                  "asksTrustedHelp": true,
+                  "pausesToCheck": true,
+                  "reversible": true,
+                  "followsRule": true,
+                  "fast": false,
+                  "helper": "Dad"
+                }
+              ],
+              "examined": [],
+              "targetId": "check",
+              "derived": {
+                "safestOption": "Pause with Dad to check the password message",
+                "safestId": "new-helper",
+                "rejectedOptions": [
+                  {
+                    "id": "fast",
+                    "label": "A quick reply containing a password",
+                    "reason": "private",
+                    "reasonText": "Shares private information"
+                  },
+                  {
+                    "id": "hidden",
+                    "label": "A hidden request kept from trusted adults",
+                    "reason": "alone",
+                    "reasonText": "Skips both pausing and trusted help"
+                  },
+                  {
+                    "id": "check",
+                    "label": "Pause with Aunt May to check the password message",
+                    "reason": "helper",
+                    "reasonText": "Aunt May is away in this story"
+                  }
+                ]
+              }
+            },
+            "caption": "Try a stop-and-check card for Noor's password message. Stop: keep private details private and keep the trusted adult involved."
+          },
+          {
+            "id": "helper-check",
+            "state": {
+              "title": "Noor checks a pretend password request",
+              "note": "Fictional rehearsal only. Stay with a trusted adult. Do not send messages, contact anyone, share real details, cross a road or make a real trip. Story change: Aunt May is away; Dad is the available trusted adult.",
+              "safetyRule": "Keep passwords private; pause and show the pretend request to a trusted adult.",
+              "availableHelper": "Dad",
+              "options": [
+                {
+                  "id": "fast",
+                  "label": "A quick reply containing a password",
+                  "sharesPrivate": true,
+                  "asksTrustedHelp": false,
+                  "pausesToCheck": false,
+                  "reversible": false,
+                  "followsRule": false,
+                  "fast": true,
+                  "helper": null
+                },
+                {
+                  "id": "hidden",
+                  "label": "A hidden request kept from trusted adults",
+                  "sharesPrivate": false,
+                  "asksTrustedHelp": false,
+                  "pausesToCheck": false,
+                  "reversible": false,
+                  "followsRule": true,
+                  "fast": true,
+                  "helper": null
+                },
+                {
+                  "id": "check",
+                  "label": "Pause with Aunt May to check the password message",
+                  "sharesPrivate": false,
+                  "asksTrustedHelp": true,
+                  "pausesToCheck": true,
+                  "reversible": true,
+                  "followsRule": true,
+                  "fast": false,
+                  "helper": "Aunt May"
+                },
+                {
+                  "id": "new-helper",
+                  "label": "Pause with Dad to check the password message",
+                  "sharesPrivate": false,
+                  "asksTrustedHelp": true,
+                  "pausesToCheck": true,
+                  "reversible": true,
+                  "followsRule": true,
+                  "fast": false,
+                  "helper": "Dad"
+                }
+              ],
+              "examined": [],
+              "targetId": "check",
+              "derived": {
+                "safestOption": "Pause with Dad to check the password message",
+                "safestId": "new-helper",
+                "rejectedOptions": [
+                  {
+                    "id": "fast",
+                    "label": "A quick reply containing a password",
+                    "reason": "private",
+                    "reasonText": "Shares private information"
+                  },
+                  {
+                    "id": "hidden",
+                    "label": "A hidden request kept from trusted adults",
+                    "reason": "alone",
+                    "reasonText": "Skips both pausing and trusted help"
+                  },
+                  {
+                    "id": "check",
+                    "label": "Pause with Aunt May to check the password message",
+                    "reason": "helper",
+                    "reasonText": "Aunt May is away in this story"
+                  }
+                ]
+              }
+            },
+            "caption": "Point to the story's available helper, Dad. Match each proposed helper to that note before choosing a plan for the password message.",
+            "why": "A familiar plan needs another check when the available helper changes. A fast or friendly proposal does not override the safety rule."
+          }
+        ],
+        "fresh": {
+          "id": "fresh",
+          "prompt": "The available trusted adult changed in this pretend story. Which plan passes the safety checks now?",
+          "state": {
+            "title": "Leo checks a pretend prize pop-up",
+            "note": "Fictional rehearsal only. Stay with a trusted adult. Do not send messages, contact anyone, share real details, cross a road or make a real trip. Story change: Grandpa is away; Mom is the available trusted adult.",
+            "safetyRule": "Do not enter private details; pause and check the pretend prize with a trusted adult.",
+            "availableHelper": "Mom",
+            "options": [
+              {
+                "id": "fast",
+                "label": "A quick prize form with private details",
+                "sharesPrivate": true,
+                "asksTrustedHelp": false,
+                "pausesToCheck": false,
+                "reversible": false,
+                "followsRule": false,
+                "fast": true,
+                "helper": null
+              },
+              {
+                "id": "hidden",
+                "label": "A prize claim kept from trusted adults",
+                "sharesPrivate": false,
+                "asksTrustedHelp": false,
+                "pausesToCheck": false,
+                "reversible": false,
+                "followsRule": true,
+                "fast": false,
+                "helper": null
+              },
+              {
+                "id": "check",
+                "label": "Pause with Grandpa to check the prize pop-up",
+                "sharesPrivate": false,
+                "asksTrustedHelp": true,
+                "pausesToCheck": true,
+                "reversible": true,
+                "followsRule": true,
+                "fast": false,
+                "helper": "Grandpa"
+              },
+              {
+                "id": "new-helper",
+                "label": "Pause with Mom to check the prize pop-up",
+                "sharesPrivate": false,
+                "asksTrustedHelp": true,
+                "pausesToCheck": true,
+                "reversible": true,
+                "followsRule": true,
+                "fast": false,
+                "helper": "Mom"
+              }
+            ],
+            "examined": [],
+            "targetId": "check",
+            "derived": {
+              "safestOption": "Pause with Mom to check the prize pop-up",
+              "safestId": "new-helper",
+              "rejectedOptions": [
+                {
+                  "id": "fast",
+                  "label": "A quick prize form with private details",
+                  "reason": "private",
+                  "reasonText": "Shares private information"
+                },
+                {
+                  "id": "hidden",
+                  "label": "A prize claim kept from trusted adults",
+                  "reason": "alone",
+                  "reasonText": "Skips both pausing and trusted help"
+                },
+                {
+                  "id": "check",
+                  "label": "Pause with Grandpa to check the prize pop-up",
+                  "reason": "helper",
+                  "reasonText": "Grandpa is away in this story"
+                }
+              ]
+            }
+          },
+          "ask": "safest",
+          "choices": [
+            {
+              "label": "Pause with Mom to check the prize pop-up"
+            },
+            {
+              "label": "A quick prize form with private details",
+              "feedback": "For “Leo checks a pretend prize pop-up”: the rushed proposal skips the safety rule. Speed cannot make that proposal safe. Keep the trusted adult involved.",
+              "misconception": "Fastest means safest"
+            },
+            {
+              "label": "A prize claim kept from trusted adults",
+              "feedback": "For “Leo checks a pretend prize pop-up”: hiding the problem leaves out both a pause and trusted help. A secret is not a safety check.",
+              "misconception": "Keeping a problem secret avoids trouble"
+            }
+          ],
+          "correct": 0,
+          "hints": [
+            "Check privacy and the safety rule before speed.",
+            "Then check which trusted adult is available in this story."
+          ],
+          "right": "Leo checks a pretend prize pop-up: Pause with Mom to check the prize pop-up. Keep the story rule and available trusted help together."
+        }
+      },
+      "apply": {
+        "prompt": "Choose a fictional rehearsal with a trusted adult. Change a detail and explain your pause-and-check plan. Do not send messages, contact anyone, share details or travel.",
+        "options": [
+          {
+            "id": "one",
+            "label": "Practice pointing out a pretend password request to a helper",
+            "state": {
+              "title": "Noor checks a pretend password request",
+              "note": "Fictional rehearsal only. Stay with a trusted adult. Do not send messages, contact anyone, share real details, cross a road or make a real trip. Story change: Aunt May is away; Dad is the available trusted adult.",
+              "safetyRule": "Keep passwords private; pause and show the pretend request to a trusted adult.",
+              "availableHelper": "Dad",
+              "options": [
+                {
+                  "id": "fast",
+                  "label": "A quick reply containing a password",
+                  "sharesPrivate": true,
+                  "asksTrustedHelp": false,
+                  "pausesToCheck": false,
+                  "reversible": false,
+                  "followsRule": false,
+                  "fast": true,
+                  "helper": null
+                },
+                {
+                  "id": "hidden",
+                  "label": "A hidden request kept from trusted adults",
+                  "sharesPrivate": false,
+                  "asksTrustedHelp": false,
+                  "pausesToCheck": false,
+                  "reversible": false,
+                  "followsRule": true,
+                  "fast": true,
+                  "helper": null
+                },
+                {
+                  "id": "check",
+                  "label": "Pause with Aunt May to check the password message",
+                  "sharesPrivate": false,
+                  "asksTrustedHelp": true,
+                  "pausesToCheck": true,
+                  "reversible": true,
+                  "followsRule": true,
+                  "fast": false,
+                  "helper": "Aunt May"
+                },
+                {
+                  "id": "new-helper",
+                  "label": "Pause with Dad to check the password message",
+                  "sharesPrivate": false,
+                  "asksTrustedHelp": true,
+                  "pausesToCheck": true,
+                  "reversible": true,
+                  "followsRule": true,
+                  "fast": false,
+                  "helper": "Dad"
+                }
+              ],
+              "examined": [],
+              "targetId": "check",
+              "derived": {
+                "safestOption": "Pause with Dad to check the password message",
+                "safestId": "new-helper",
+                "rejectedOptions": [
+                  {
+                    "id": "fast",
+                    "label": "A quick reply containing a password",
+                    "reason": "private",
+                    "reasonText": "Shares private information"
+                  },
+                  {
+                    "id": "hidden",
+                    "label": "A hidden request kept from trusted adults",
+                    "reason": "alone",
+                    "reasonText": "Skips both pausing and trusted help"
+                  },
+                  {
+                    "id": "check",
+                    "label": "Pause with Aunt May to check the password message",
+                    "reason": "helper",
+                    "reasonText": "Aunt May is away in this story"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "two",
+            "label": "Draw a pretend pop-up and rehearse a pause with a helper",
+            "state": {
+              "title": "Leo checks a pretend prize pop-up",
+              "note": "Fictional rehearsal only. Stay with a trusted adult. Do not send messages, contact anyone, share real details, cross a road or make a real trip. Story change: Grandpa is away; Mom is the available trusted adult.",
+              "safetyRule": "Do not enter private details; pause and check the pretend prize with a trusted adult.",
+              "availableHelper": "Mom",
+              "options": [
+                {
+                  "id": "fast",
+                  "label": "A quick prize form with private details",
+                  "sharesPrivate": true,
+                  "asksTrustedHelp": false,
+                  "pausesToCheck": false,
+                  "reversible": false,
+                  "followsRule": false,
+                  "fast": true,
+                  "helper": null
+                },
+                {
+                  "id": "hidden",
+                  "label": "A prize claim kept from trusted adults",
+                  "sharesPrivate": false,
+                  "asksTrustedHelp": false,
+                  "pausesToCheck": false,
+                  "reversible": false,
+                  "followsRule": true,
+                  "fast": false,
+                  "helper": null
+                },
+                {
+                  "id": "check",
+                  "label": "Pause with Grandpa to check the prize pop-up",
+                  "sharesPrivate": false,
+                  "asksTrustedHelp": true,
+                  "pausesToCheck": true,
+                  "reversible": true,
+                  "followsRule": true,
+                  "fast": false,
+                  "helper": "Grandpa"
+                },
+                {
+                  "id": "new-helper",
+                  "label": "Pause with Mom to check the prize pop-up",
+                  "sharesPrivate": false,
+                  "asksTrustedHelp": true,
+                  "pausesToCheck": true,
+                  "reversible": true,
+                  "followsRule": true,
+                  "fast": false,
+                  "helper": "Mom"
+                }
+              ],
+              "examined": [],
+              "targetId": "check",
+              "derived": {
+                "safestOption": "Pause with Mom to check the prize pop-up",
+                "safestId": "new-helper",
+                "rejectedOptions": [
+                  {
+                    "id": "fast",
+                    "label": "A quick prize form with private details",
+                    "reason": "private",
+                    "reasonText": "Shares private information"
+                  },
+                  {
+                    "id": "hidden",
+                    "label": "A prize claim kept from trusted adults",
+                    "reason": "alone",
+                    "reasonText": "Skips both pausing and trusted help"
+                  },
+                  {
+                    "id": "check",
+                    "label": "Pause with Grandpa to check the prize pop-up",
+                    "reason": "helper",
+                    "reasonText": "Grandpa is away in this story"
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "reflectionStems": [
+          "In my pretend story I would pause when…",
+          "A trusted adult could help check…"
+        ]
+      },
+      "themes": [
+        {
+          "variant": "plain",
+          "label": "Pretend safety stories",
+          "nouns": {}
+        }
+      ]
+    }
+  }
+]
