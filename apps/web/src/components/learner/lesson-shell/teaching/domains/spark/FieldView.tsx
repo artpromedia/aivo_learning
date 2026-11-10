@@ -24,7 +24,7 @@ export function FieldView({ state, task = false }: { state: FieldState; task?: b
   const bars = task ? d.bars.filter(b => b.phase !== "after") : d.bars;
   const box = "mx-auto w-full max-w-lg";
   return <figure className="min-w-0 space-y-3 rounded-lg border border-default p-3" data-testid="spark-field" data-record={state.record}>
-    <figcaption className="font-bold">{state.title} · {t(`${state.source}Data`)}</figcaption>
+    <figcaption className="font-bold">{state.title} · {t(state.source === "sample" ? "sampleData" : state.source === "learner" ? "learnerData" : "simulatedData")}</figcaption>
     {d.nodes.length > 0 && d.layers.length === 0 && <><svg viewBox="0 0 320 180" role="img" aria-label={t("pathwayDiagram")} className={box} data-testid="field-pathway">
       {d.links.map((l, j) => { const a = d.nodes.find(n => n.id === l.from), b = d.nodes.find(n => n.id === l.to); return a && b ? <line key={j} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="currentColor" strokeWidth="2"><title>{l.label}</title></line> : null; })}
       {d.nodes.map(n => <g key={n.id} data-testid="field-node"><circle cx={n.x} cy={n.y} r="7" fill="var(--background, white)" stroke="currentColor" strokeWidth="2" /><text x={n.x} y={n.y + 22} textAnchor="middle" fontSize="10" fill="currentColor">{label(n)}</text></g>)}

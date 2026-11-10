@@ -58,6 +58,8 @@ export function TeachingPreviewClient({
   const t = useTranslations("teacher.teachingPreview");
   const [query, setQuery] = useState("");
   const [grade, setGrade] = useState("all");
+  // Finishing a preview has nowhere to go next, so it starts the segment over.
+  const [run, setRun] = useState(0);
   const grades = useMemo(() => [...new Set(topics.map((topic) => topic.grade))].sort((a, b) => a === "Proposed" ? 1 : b === "Proposed" ? -1 : a.localeCompare(b, undefined, { numeric: true })), [topics]);
   const filtered = useMemo(() => topics.filter((topic) =>
     (grade === "all" || topic.grade === grade) &&
@@ -110,7 +112,7 @@ export function TeachingPreviewClient({
           <p className="mt-1 text-xs text-muted">{t("previewJourney")}: {t(selected.evidence.previewJourney === "passed" ? "passed" : "notRun")} · {t("learnerJourney")}: {t(selected.evidence.learnerJourney === "server_program_gated_off" ? "serverProgramGatedOff" : "blockedBackend")}</p>
           {selected.evidence.previewJourney === "passed" && <p className="mt-1 text-xs text-muted">{t("previewRunEvidence")}</p>}
         </div>
-        {segment ? <TeachingStudio segment={segment} tutor={tutor} interestSlug={null} largeText={false} reducedMotion={false} awaitingNext={false} onDone={() => undefined} /> : <p role="alert" className="rounded border border-red-500 p-3 text-sm">{t("unavailable")}</p>}
+        {segment ? <TeachingStudio key={`${selected.id}:${run}`} segment={segment} tutor={tutor} interestSlug={null} largeText={false} reducedMotion={false} awaitingNext={false} onDone={() => setRun((n) => n + 1)} /> : <p role="alert" className="rounded border border-red-500 p-3 text-sm">{t("unavailable")}</p>}
       </> : <p className="rounded border border-default bg-card p-4 text-sm">{t("noSelection")}</p>}
     </section>
   </div>;

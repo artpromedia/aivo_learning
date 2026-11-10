@@ -1141,7 +1141,15 @@ export default function AdaptiveBaselineRunner({
             {inRetest.current && item?.support && (
               <div
                 data-testid="baseline-support-scaffold"
+                role="button"
+                tabIndex={0}
                 onClick={() => setSupportOpened(true)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    setSupportOpened(true);
+                  }
+                }}
                 className="mt-4 rounded-lg border border-amber-200 bg-amber-50/80 p-4 text-left"
               >
                 <p className="text-xs font-extrabold uppercase tracking-wider text-amber-800">
