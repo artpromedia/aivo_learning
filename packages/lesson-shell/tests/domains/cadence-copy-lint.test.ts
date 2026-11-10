@@ -44,7 +44,7 @@ function lint(model: CadenceModel<unknown>, gradeBand?: string) {
   expect(model.misconception.prompt.toLowerCase()).not.toContain(model.guided.choices[model.guided.correct]!.label.toLowerCase());
   expect(model.misconception.reteach[0]!.caption).not.toBe(model.guided.choices.find((_, i) => i !== model.guided.correct)!.feedback);
 }
-for (const row of CADENCE_TOPIC_MAP) if (["pulse_grid", "rhythm_grid", "staff_reader", "pitch_contour", "chord_stack", "form_map"].includes(row.kind)) it(`lints mapped script ${row.skillId}`, () => {
+for (const row of CADENCE_TOPIC_MAP) if (["pulse_grid", "rhythm_grid", "staff_reader", "pitch_contour", "chord_stack", "form_map", "expression_compare", "listening_map", "motif_workshop"].includes(row.kind)) it(`lints mapped script ${row.skillId}`, () => {
   const segment = generateCadenceSegment(row, { segmentId: "copy" }); expect(segment).not.toBeNull();
   lint(segment!.model as unknown as CadenceModel<unknown>, row.spec.gradeBand);
 });

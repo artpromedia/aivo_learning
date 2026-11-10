@@ -1,3 +1,6 @@
+import { generateExpressionModel, expressionModelSchema, EXPRESSION_FOCUSES, EXPRESSION_SCENARIOS } from "./cadence-expression.js";
+import { generateListeningModel, listeningModelSchema, LISTENING_FOCUSES, LISTENING_SCENARIOS } from "./cadence-listening.js";
+import { generateMotifModel, motifModelSchema, MOTIF_FOCUSES, MOTIF_SCENARIOS } from "./cadence-motif.js";
 import { generatePitchModel, pitchModelSchema, PITCH_FOCUSES, PITCH_SCENARIOS } from "./cadence-pitch.js";
 import { generateChordModel, chordModelSchema, CHORD_FOCUSES, CHORD_SCENARIOS } from "./cadence-chord.js";
 import { generateFormModel, formModelSchema, FORM_FOCUSES, FORM_SCENARIOS } from "./cadence-form.js";
@@ -24,14 +27,14 @@ export function generateCadenceSegment(row: CadenceTopicRow | CadenceBoundSpec, 
   if (!options.segmentId || options.segmentId.length > 80) return null;
   if ("status" in row && row.status !== "mapped") return null;
   const spec = "status" in row ? row.spec : row;
-  if (!["pulse_grid", "rhythm_grid", "staff_reader", "pitch_contour", "chord_stack", "form_map"].includes(row.kind) || !["prek2", "35", "68", "912"].includes(spec.gradeBand)) return null;
-  const focuses: readonly string[] = row.kind === "pulse_grid" ? PULSE_FOCUSES : row.kind === "rhythm_grid" ? RHYTHM_FOCUSES : row.kind === "staff_reader" ? STAFF_FOCUSES : row.kind === "pitch_contour" ? PITCH_FOCUSES : row.kind === "chord_stack" ? CHORD_FOCUSES : FORM_FOCUSES;
-  const scenarios: readonly string[] = row.kind === "pulse_grid" ? PULSE_SCENARIOS : row.kind === "rhythm_grid" ? RHYTHM_SCENARIOS : row.kind === "staff_reader" ? STAFF_SCENARIOS : row.kind === "pitch_contour" ? PITCH_SCENARIOS : row.kind === "chord_stack" ? CHORD_SCENARIOS : FORM_SCENARIOS;
+  if (!["pulse_grid", "rhythm_grid", "staff_reader", "pitch_contour", "chord_stack", "form_map", "expression_compare", "listening_map", "motif_workshop"].includes(row.kind) || !["prek2", "35", "68", "912"].includes(spec.gradeBand)) return null;
+  const focuses: readonly string[] = row.kind === "pulse_grid" ? PULSE_FOCUSES : row.kind === "rhythm_grid" ? RHYTHM_FOCUSES : row.kind === "staff_reader" ? STAFF_FOCUSES : row.kind === "pitch_contour" ? PITCH_FOCUSES : row.kind === "chord_stack" ? CHORD_FOCUSES : row.kind === "expression_compare" ? EXPRESSION_FOCUSES : row.kind === "listening_map" ? LISTENING_FOCUSES : row.kind === "motif_workshop" ? MOTIF_FOCUSES : FORM_FOCUSES;
+  const scenarios: readonly string[] = row.kind === "pulse_grid" ? PULSE_SCENARIOS : row.kind === "rhythm_grid" ? RHYTHM_SCENARIOS : row.kind === "staff_reader" ? STAFF_SCENARIOS : row.kind === "pitch_contour" ? PITCH_SCENARIOS : row.kind === "chord_stack" ? CHORD_SCENARIOS : row.kind === "expression_compare" ? EXPRESSION_SCENARIOS : row.kind === "listening_map" ? LISTENING_SCENARIOS : row.kind === "motif_workshop" ? MOTIF_SCENARIOS : FORM_SCENARIOS;
   if (!focuses.includes(spec.focus) || !scenarios.includes(spec.scenario)) return null;
   const avoid = new Set([...(options.avoid ?? [])].map(normalizeCadenceAnswerToken));
   for (const scenario of [spec.scenario, ...scenarios.filter(s => s !== spec.scenario)]) for (const variant of [0, 1, 2]) {
     try {
-      const model = row.kind === "pulse_grid" ? generatePulseModel({ ...spec, scenario }, options.segmentId, variant) : row.kind === "rhythm_grid" ? generateRhythmModel({ ...spec, scenario }, options.segmentId, variant) : row.kind === "staff_reader" ? generateStaffModel({ ...spec, scenario }, options.segmentId, variant) : row.kind === "pitch_contour" ? generatePitchModel({ ...spec, scenario }, options.segmentId) : row.kind === "chord_stack" ? generateChordModel({ ...spec, scenario }, options.segmentId) : generateFormModel({ ...spec, scenario }, options.segmentId);
+      const model = row.kind === "pulse_grid" ? generatePulseModel({ ...spec, scenario }, options.segmentId, variant) : row.kind === "rhythm_grid" ? generateRhythmModel({ ...spec, scenario }, options.segmentId, variant) : row.kind === "staff_reader" ? generateStaffModel({ ...spec, scenario }, options.segmentId, variant) : row.kind === "pitch_contour" ? generatePitchModel({ ...spec, scenario }, options.segmentId) : row.kind === "chord_stack" ? generateChordModel({ ...spec, scenario }, options.segmentId) : row.kind === "expression_compare" ? generateExpressionModel({ ...spec, scenario }, options.segmentId) : row.kind === "listening_map" ? generateListeningModel({ ...spec, scenario }, options.segmentId) : row.kind === "motif_workshop" ? generateMotifModel({ ...spec, scenario }, options.segmentId) : generateFormModel({ ...spec, scenario }, options.segmentId);
       const answers = [model.guided, model.misconception.fresh].map(t => t.choices[t.correct]!.label);
       const collect = (value: unknown): void => {
         if (typeof value === "string" || typeof value === "number") answers.push(String(value));
@@ -59,4 +62,4 @@ const attachCadenceTeachingSegments: NonNullable<TeachingDomainModule["attach"]>
   const steps = lesson.steps.slice(); steps[index] = { ...step, teaching };
   return { ...lesson, steps };
 };
-export const cadenceTeachingDomain: TeachingDomainModule = { tutor: "cadence", modelSchemas: [pulseModelSchema, rhythmModelSchema, staffModelSchema, pitchModelSchema, chordModelSchema, formModelSchema], attach: attachCadenceTeachingSegments };
+export const cadenceTeachingDomain: TeachingDomainModule = { tutor: "cadence", modelSchemas: [pulseModelSchema, rhythmModelSchema, staffModelSchema, pitchModelSchema, chordModelSchema, formModelSchema, expressionModelSchema, listeningModelSchema, motifModelSchema], attach: attachCadenceTeachingSegments };

@@ -58,5 +58,5 @@ export function cadenceModelSchemaForKind<S extends z.ZodTypeAny>(kind: CadenceK
   }) as unknown as z.ZodType<CadenceModel<z.infer<S>>>;
 }
 
-export const cadenceEventSchema = z.object({ atBeat: z.number().finite().nonnegative(), beats: z.number().finite().positive(), midi: z.number().int().min(0).max(127).optional(), label: z.string().min(1).max(80) }).strict();
+export const cadenceEventSchema = z.object({ atBeat: z.number().finite().nonnegative(), beats: z.number().finite().positive(), midi: z.number().int().min(0).max(127).optional(), velocity: z.number().min(0).max(1).optional(), label: z.string().min(1).max(80) }).strict();
 export type CadenceEvent = z.infer<typeof cadenceEventSchema>;

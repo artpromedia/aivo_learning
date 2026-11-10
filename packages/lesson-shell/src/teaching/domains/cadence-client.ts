@@ -1,3 +1,9 @@
+export { DYNAMIC_LADDER, EXPRESSION_SOURCES, EXPRESSION_FOCUSES, deriveExpression, expressionAnswer, expressionClaim, expressionCreateValid, expressionStateSchema, expressionModelSchema } from "./cadence-expression.js";
+export type { ExpressionState } from "./cadence-expression.js";
+export { LISTENING_FEATURES, LISTENING_FOCUSES, deriveListening, listeningAnswer, listeningClaim, listeningCreateValid, listeningStateSchema, listeningModelSchema } from "./cadence-listening.js";
+export type { ListeningState } from "./cadence-listening.js";
+export { MOTIF_TRANSFORMS, MOTIF_LABELS, MOTIF_FOCUSES, deriveMotif, motifAnswer, motifClaim, motifCreateValid, motifStateSchema, motifModelSchema } from "./cadence-motif.js";
+export type { MotifState } from "./cadence-motif.js";
 export type { CadenceBeat, CadenceEvent, CadenceFamily, CadenceGradeBand, CadenceKind, CadenceModel, CadenceSpec, CadenceTask } from "./cadence-schema.js";
 export { PULSE_GLYPHS, derivePulse, pulseAnswer, pulseClaim, pulseCreateValid, pulseStateSchema, pulseModelSchema } from "./cadence-pulse.js";
 export type { PulseState } from "./cadence-pulse.js";
@@ -13,4 +19,4 @@ export { FORM_GLYPHS, deriveForm, formAnswer, formClaim, formCreateValid, formSt
 export type { FormState } from "./cadence-form.js";
 export { CADENCE_TONICS, CADENCE_MODES, cadencePitchClass, cadencePitchName, cadenceScalePitch, cadenceInterval } from "./cadence-theory.js";
 export type { CadenceMode } from "./cadence-theory.js";
-export const CADENCE_STUDIO_KINDS = ["pulse_grid", "rhythm_grid", "staff_reader", "pitch_contour", "chord_stack", "form_map"] as const;
+export const CADENCE_STUDIO_KINDS = ["pulse_grid", "rhythm_grid", "staff_reader", "pitch_contour", "chord_stack", "form_map", "expression_compare", "listening_map", "motif_workshop"] as const;

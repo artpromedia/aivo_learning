@@ -137,7 +137,7 @@ const staffExtensions = z.object({
   graphic: z.object({ legend: z.array(z.object({ shape, sound: z.string().min(1).max(40), midi: z.number().int().min(0).max(127), beats: z.number().positive().max(4) }).strict()).min(2).max(3), symbols: z.array(shape).min(2).max(8), queryIndex: z.number().int().nonnegative().max(7) }).strict().optional(),
 });
 const staffInput = z.object({ highlight: z.boolean().optional(), clef: z.enum(["treble", "bass"]), expectedBars: z.number().int().min(1).max(8).optional(), keyFifths: z.number().int().min(-7).max(7), notes: z.array(z.object({ step: z.number().int().min(-2).max(10), accidental, units: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(6), z.literal(8), z.literal(12), z.literal(16)]), bar: z.number().int().min(1).max(8) }).strict()).min(2).max(32) }).strict().extend(staffExtensions.shape);
-const facts = z.object({ barTotals: z.array(z.number()), letters: z.array(z.string()), effectiveAccidentals: z.array(z.enum(["sharp", "flat", "natural"])), names: z.array(z.string()), midi: z.array(z.number().int()), keyName: z.string(), fifthsNeighbor: z.string().optional(), concertName: z.string().optional(), concertMidi: z.number().int().optional(), transpositionInterval: z.string().optional(), playOrder: z.array(z.string()).optional(), scoreLines: z.array(z.object({ instrument: z.string(), concertMidi: z.array(z.number().int()) }).strict()).optional(), matchingPart: z.string().optional(), graphicSounds: z.array(z.string()).optional(), events: z.array(cadenceEventSchema) }).strict();
+const facts = z.object({ writtenNames: z.array(z.string()).optional(), scoreWrittenNames: z.array(z.array(z.string())).optional(), extractedWrittenNames: z.array(z.string()).optional(), barTotals: z.array(z.number()), letters: z.array(z.string()), effectiveAccidentals: z.array(z.enum(["sharp", "flat", "natural"])), names: z.array(z.string()), midi: z.array(z.number().int()), keyName: z.string(), fifthsNeighbor: z.string().optional(), concertName: z.string().optional(), concertMidi: z.number().int().optional(), transpositionInterval: z.string().optional(), playOrder: z.array(z.string()).optional(), scoreLines: z.array(z.object({ instrument: z.string(), concertMidi: z.array(z.number().int()) }).strict()).optional(), matchingPart: z.string().optional(), graphicSounds: z.array(z.string()).optional(), events: z.array(cadenceEventSchema) }).strict();
 export const staffStateSchema = staffInput.extend({ derived: facts }).superRefine((s, ctx) => {
   if (s.fifthsDirection && Math.abs(s.keyFifths + (s.fifthsDirection === "sharper" ? 1 : -1)) > 7) ctx.addIssue({ code: "custom", message: "Neighbor lies beyond the supported circle" });
   if (s.roadmap && (new Set(s.roadmap.map(b => b.letter)).size !== s.roadmap.length || s.roadmap.filter(b => b.jump).length > 1 || s.roadmap.some(b => b.jump === "ds") && !s.roadmap.some(b => b.segno) || s.roadmap.some(b => b.toCoda) && !s.roadmap.some(b => b.coda))) ctx.addIssue({ code: "custom", message: "Roadmap requires unique letters and valid jump destinations" });
@@ -167,6 +167,7 @@ export function deriveStaff(s: z.infer<typeof staffInput>): StaffState["derived"
   if (s.transposing) {
     const code = s.transposing.instrument === "B♭ clarinet" ? "bb" : s.transposing.instrument === "E♭ alto saxophone" ? "eb" : "f";
     extra.concertMidi = s.transposing.writtenMidi + STAFF_TRANSPOSITIONS[code].semitones;
+    extra.writtenNames = [staffMidiName(s.transposing.writtenMidi)];
     extra.concertName = staffTransposedName(s.transposing.writtenMidi, code); extra.transpositionInterval = STAFF_TRANSPOSITIONS[code].interval;
     events.splice(0, events.length, { atBeat: 0, beats: 1, midi: extra.concertMidi, label: extra.concertName });
   }
@@ -175,6 +176,8 @@ export function deriveStaff(s: z.infer<typeof staffInput>): StaffState["derived"
     events.splice(0, events.length, ...extra.playOrder.map((letter, i) => ({ atBeat: i * 4, beats: 4, label: `Bar ${letter}` })));
   }
   if (s.fullScore) {
+    extra.scoreWrittenNames = s.fullScore.parts.map(p => p.writtenMidi.map(staffMidiName));
+    extra.extractedWrittenNames = s.fullScore.extracted.writtenMidi.map(staffMidiName);
     extra.scoreLines = s.fullScore.parts.map(p => ({ instrument: p.instrument, concertMidi: p.writtenMidi.map(n => n + STAFF_TRANSPOSITIONS[p.transposition].semitones) }));
     const extracted = s.fullScore.extracted.writtenMidi.map(n => n + STAFF_TRANSPOSITIONS[s.fullScore!.extracted.transposition].semitones);
     const matches = extra.scoreLines.filter(p => p.concertMidi.length === extracted.length && p.concertMidi.every((n, i) => n === extracted[i]));

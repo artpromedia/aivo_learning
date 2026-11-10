@@ -5,8 +5,8 @@ import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import * as cadence from "../../src/teaching/domains/cadence-client.js";
 
-it("exposes exactly the six implemented studio kinds without lesson selection", () => {
-  expect(cadence.CADENCE_STUDIO_KINDS).toEqual(["pulse_grid", "rhythm_grid", "staff_reader", "pitch_contour", "chord_stack", "form_map"]);
+it("exposes exactly the nine implemented studio kinds without lesson selection", () => {
+  expect(cadence.CADENCE_STUDIO_KINDS).toEqual(["pulse_grid", "rhythm_grid", "staff_reader", "pitch_contour", "chord_stack", "form_map", "expression_compare", "listening_map", "motif_workshop"]);
   expect(cadence).not.toHaveProperty("generateCadenceSegment");
   expect(cadence).not.toHaveProperty("CADENCE_TOPIC_MAP");
   expect(cadence).not.toHaveProperty("cadenceScoredAnswerTokens");
@@ -14,7 +14,7 @@ it("exposes exactly the six implemented studio kinds without lesson selection", 
   expect(cadence.STAFF_GLYPHS.bass).toBe("𝄢");
 });
 it("exposes fail-closed validators for each studio", () => {
-  const schemas = [cadence.pulseModelSchema, cadence.rhythmModelSchema, cadence.staffModelSchema, cadence.pitchModelSchema, cadence.chordModelSchema, cadence.formModelSchema];
+  const schemas = [cadence.pulseModelSchema, cadence.rhythmModelSchema, cadence.staffModelSchema, cadence.pitchModelSchema, cadence.chordModelSchema, cadence.formModelSchema, cadence.expressionModelSchema, cadence.listeningModelSchema, cadence.motifModelSchema];
   for (const schema of schemas) for (const value of [null, {}, { kind: "unknown" }]) expect(schema.safeParse(value).success).toBe(false);
 });
 it("keeps the complete barrel runtime graph inside CADENCE and zod", () => {
@@ -24,7 +24,7 @@ it("keeps the complete barrel runtime graph inside CADENCE and zod", () => {
     const file = pending.pop()!;
     if (seen.has(file)) continue;
     seen.add(file);
-    expect(file).toMatch(/\/cadence-(?:client|schema|model|copy|pulse|rhythm|staff|pitch|chord|form|theory)\.ts$/);
+    expect(file).toMatch(/\/cadence-(?:client|schema|model|copy|pulse|rhythm|staff|pitch|chord|form|theory|expression|listening|motif)\.ts$/);
     const source = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true);
     for (const statement of source.statements) {
       if (!ts.isImportDeclaration(statement) && !ts.isExportDeclaration(statement)) continue;
@@ -35,5 +35,5 @@ it("keeps the complete barrel runtime graph inside CADENCE and zod", () => {
       else expect(specifier).toBe("zod");
     }
   }
-  expect(seen.size).toBe(11);
+  expect(seen.size).toBe(14);
 });

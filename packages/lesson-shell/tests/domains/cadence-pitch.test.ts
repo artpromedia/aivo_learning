@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { assertCadenceDemo } from "./cadence-test-helpers.js";
 import { CADENCE_TOPIC_MAP } from "../../src/teaching/domains/cadence-topic-map.js";
-import { generatePitchModel, derivePitch, pitchAnswer, pitchCreateValid, pitchStateSchema, pitchModelSchema } from "../../src/teaching/domains/cadence-pitch.js";
+import { generatePitchModel, PITCH_SCENARIOS, derivePitch, pitchAnswer, pitchCreateValid, pitchStateSchema, pitchModelSchema } from "../../src/teaching/domains/cadence-pitch.js";
 const outcomeCounts: Record<string, number> = {"direction":3,"step_or_leap":3,"interval_name":3,"highest_note":3,"scale_degree":3,"ends_on_tonic":2,"matches_reference":2,"scale_type":3,"transposition":3};
 const rows = CADENCE_TOPIC_MAP.filter(row => row.kind === "pitch_contour");
 describe("pitch_contour", () => {
@@ -32,4 +32,12 @@ describe("pitch_contour", () => {
     expect(() => generatePitchModel({ ...rows[0]!.spec, scenario: "unknown" }, "test")).toThrow();
     expect(() => pitchAnswer(generatePitchModel(rows[0]!.spec, "test").guided.state, "unknown")).toThrow();
   });
+});
+
+it("derives exact written positions without putting a pitch name into the practice equivalent", () => {
+  const base = generatePitchModel({ focus: "highest_note", scenario: PITCH_SCENARIOS[0]!, gradeBand: "68" }, "positions").guided.state;
+  const state = { ...base, notes: [60, 61, 64, 79].map(midi => ({ midi, beats: 1 })) };
+  const d = derivePitch(state);
+  expect(d.notation).toEqual([{ step: -2, sign: "none" }, { step: -2, sign: "♯" }, { step: 0, sign: "none" }, { step: 9, sign: "none" }]);
+  expect(pitchStateSchema.safeParse({ ...state, derived: d }).success).toBe(true);
 });
