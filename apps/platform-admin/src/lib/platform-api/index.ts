@@ -6,6 +6,13 @@ import type {
   Result, LearnerProfile, ContractCollaborationLimits, WebhookRow,
   SupportTicketRow, SupportTicketDetail, SupportTicketComment,
 } from "./types";
+import {
+  SUPPORT_REASON_HEADER,
+  encodeSupportReason,
+  type LearnerProfileRevisionSummary,
+  type LearnerProfileRevisions,
+  type ProfileReviewAction,
+} from "./learner-profile-revisions";
 
 /**
  * CLIENT-side platform API: mutations (browser → BFF → namespaced service) plus
@@ -239,6 +246,75 @@ export async function getLearnerProfile(id: string): Promise<Result<LearnerProfi
     });
     if (!res.ok) return { status: "error", error: `HTTP_${res.status}` };
     return { status: "success", data: (await res.json()) as LearnerProfile };
+  } catch {
+    return { status: "error", error: "NETWORK" };
+  }
+}
+
+// --- Learner profile revisions (platform placement review) -------------------
+// Dedicated audited routes, not the generic BFF: the operator's need-to-know
+// reason travels percent-encoded in x-support-reason, and a review carries the
+// explicit step-up grant exactly like bffMutate does.
+async function profileRevisionError(res: Response): Promise<Result<never>> {
+  const j = (await res.json().catch(() => ({}))) as { error?: unknown; operation?: unknown; scope?: unknown };
+  const error = typeof j.error === "string" ? j.error : "";
+  if (error.toLowerCase() === "step_up_required") {
+    return {
+      status: "error",
+      error: "step_up_required",
+      httpStatus: res.status,
+      ...(typeof j.operation === "string" ? { operation: j.operation } : {}),
+      ...(typeof j.scope === "string" ? { scope: j.scope } : {}),
+    };
+  }
+  if (error.toLowerCase() === "session_expired") {
+    return { status: "error", error: "SESSION_EXPIRED", httpStatus: res.status };
+  }
+  const code = error || `HTTP_${res.status}`;
+  return { status: "error", error: code, code, httpStatus: res.status };
+}
+
+/** Audited raw read of a learner's profile revisions; `reason` is required. */
+export async function getLearnerProfileRevisions(
+  id: string,
+  reason: string,
+): Promise<Result<LearnerProfileRevisions>> {
+  try {
+    const res = await fetch(`/api/platform/learners/${encodeURIComponent(id)}/profile-revisions`, {
+      headers: { accept: "application/json", [SUPPORT_REASON_HEADER]: encodeSupportReason(reason) },
+      cache: "no-store",
+    });
+    if (!res.ok) return profileRevisionError(res);
+    return { status: "success", data: (await res.json()) as LearnerProfileRevisions };
+  } catch {
+    return { status: "error", error: "NETWORK" };
+  }
+}
+
+/** Approve (governs placement) or reject a revision — step-up-gated. */
+export async function reviewLearnerProfileRevision(
+  id: string,
+  revisionId: string,
+  input: { action: ProfileReviewAction; note: string; reason: string },
+  stepUpToken?: string,
+): Promise<Result<{ revision: LearnerProfileRevisionSummary }>> {
+  try {
+    const headers: Record<string, string> = {
+      "content-type": "application/json",
+      [SUPPORT_REASON_HEADER]: encodeSupportReason(input.reason),
+    };
+    if (stepUpToken) headers["x-step-up-token"] = stepUpToken;
+    const res = await fetch(
+      `/api/platform/learners/${encodeURIComponent(id)}/profile-revisions/${encodeURIComponent(revisionId)}/review`,
+      {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ action: input.action, note: input.note }),
+        cache: "no-store",
+      },
+    );
+    if (!res.ok) return profileRevisionError(res);
+    return { status: "success", data: (await res.json()) as { revision: LearnerProfileRevisionSummary } };
   } catch {
     return { status: "error", error: "NETWORK" };
   }

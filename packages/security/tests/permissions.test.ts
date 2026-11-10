@@ -6,6 +6,7 @@ import {
   allPermissions,
   allRoles,
   hasPermission,
+  highRiskOperation,
   isPermission,
   isRole,
   permissionsForRole,
@@ -77,6 +78,28 @@ test("whole_learner_policy:approve is a registry permission granted per user and
       `${role} holds whole_learner_policy:approve only through the wildcard`,
     );
   }
+});
+
+test("learner:profile_review is held by PLATFORM_ADMIN only and is a step-up-gated operation", () => {
+  assert.equal(Permission.LearnerProfileReview, "learner:profile_review");
+  assert.ok(allPermissions.includes(Permission.LearnerProfileReview));
+  for (const role of allRoles) {
+    assert.equal(
+      rolePermissions[role].includes(Permission.LearnerProfileReview),
+      false,
+      `${role} must not bundle learner:profile_review`,
+    );
+    assert.equal(
+      hasPermission(role, Permission.LearnerProfileReview),
+      role === Role.PLATFORM_ADMIN,
+      `${role} holds learner:profile_review only through the wildcard`,
+    );
+  }
+  const op = highRiskOperation("learner.profile_review");
+  assert.ok(op, "learner.profile_review registered in HIGH_RISK_OPERATIONS");
+  assert.equal(op?.permission, Permission.LearnerProfileReview);
+  // assessment-svc's stepUpRefused verifies exactly this scope.
+  assert.equal(op?.scope, "config:update");
 });
 
 test("internal staff are least-privilege and do not inherit staff provisioning", () => {

@@ -199,6 +199,11 @@ export const HIGH_RISK_OPERATIONS = {
   "model_program.approve": { permission: Permission.ModelProgramApprove, scope: "config:update" },
   "model_program.qualify": { permission: Permission.ModelProgramQualify, scope: "config:update" },
   "model_program.revoke": { permission: Permission.ModelProgramRevoke, scope: "config:update" },
+  // Platform placement review (approve / reject) of a learner's pending
+  // adaptive-profile revision. assessment-svc verifies the forwarded grant
+  // for PLATFORM_ADMIN reviewers via `stepUpRefused` (scope config:update,
+  // single-use jti), the same contract as its baseline-policy mutations.
+  "learner.profile_review": { permission: Permission.LearnerProfileReview, scope: "config:update" },
   // `as const satisfies` (round 10) instead of a `Record<string, …>`
   // annotation: the annotation collapsed HighRiskOperationKey to `string`,
   // so any prose ("Submit sensitive export", a dialog label, a typo) type-

@@ -47,9 +47,11 @@ const adaptLearner = (wire: unknown, fallback: { name: string; grade: string }):
  */
 export function LearnersClient({
   canImpersonate,
+  canReviewProfile = false,
   operator,
 }: {
   canImpersonate: boolean;
+  canReviewProfile?: boolean;
   operator: Operator;
 }) {
   const common = useTranslations("platformB.common");
@@ -90,6 +92,7 @@ export function LearnersClient({
         <LearnerProfileDrawer
           id={openId}
           canImpersonate={canImpersonate}
+          canReviewProfile={canReviewProfile}
           onClose={() => setOpenId(null)}
           onConfirm={setConfirm}
           run={run}

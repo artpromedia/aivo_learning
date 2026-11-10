@@ -152,8 +152,14 @@ const STEP_UP_JTI_RETENTION_MS = 6 * 60 * 1000; // ≥ token TTL (identity-svc p
 
 // Exported: the policy-exception routes (same domain, same `config:update`
 // scope, same single-use ledger) enforce the identical step-up contract on
-// exception APPROVAL (doc 03: "Policy exception approve — step-up yes").
-export async function stepUpRefused(req: any, reply: any): Promise<boolean> {
+// exception APPROVAL (doc 03: "Policy exception approve — step-up yes"), and
+// the platform placement review of a profile revision does too. Routes that
+// authenticate without populating `req.user` pass the verified caller's sub.
+export async function stepUpRefused(
+  req: any,
+  reply: any,
+  subject: string | undefined = req.user?.sub,
+): Promise<boolean> {
   if (!loadAdminEnterpriseFlags().STEP_UP_AUTH) return false;
   const challenge = (code = "STEP_UP_REQUIRED") => {
     reply
@@ -175,7 +181,8 @@ export async function stepUpRefused(req: any, reply: any): Promise<boolean> {
     // Round 9: require the explicit step_up token family.
     claims.token_use !== "step_up" ||
     claims.scope !== STEP_UP_SCOPE ||
-    claims.sub !== req.user?.sub
+    !subject ||
+    claims.sub !== subject
   ) {
     return challenge();
   }

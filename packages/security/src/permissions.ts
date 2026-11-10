@@ -121,6 +121,13 @@ export enum Permission {
   // unlocks platform DSAR erase / compliance export). Revoking a policy is
   // one-person and needs no grant.
   WholeLearnerPolicyApprove = "whole_learner_policy:approve",
+  // --- Platform placement review of a learner's synthesized adaptive-profile
+  // revision (assessment-svc POST …/profile/revisions/:id/review). Consumer
+  // learners have no campus reviewer, so the platform console is their only
+  // approver; approval makes the revision govern placement. Deliberately in
+  // NO role bundle: only PLATFORM_ADMIN holds it (through `*`), matching
+  // assessment-svc's REVIEWER_ROLES, which admit no other platform role.
+  LearnerProfileReview = "learner:profile_review",
 }
 
 export const rolePermissions: Record<Role, readonly Permission[]> = {

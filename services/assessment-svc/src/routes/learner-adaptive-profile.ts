@@ -21,8 +21,10 @@
  * SCHOOL_ADMIN / DISTRICT_ADMIN assigned to the learner's campus
  * (`authorizeSchoolReview` — being the learner's guardian never stands in
  * for that assignment) — a synthesized revision never becomes brain input
- * without a human approval. The synthesis trigger keeps the engine-based
- * `canAccessLearner`. Every revision/evidence query is scoped to the
+ * without a human approval. A PLATFORM_ADMIN placement review also needs a
+ * fresh single-use step-up grant (`x-step-up-token`, scope config:update)
+ * when ADMIN_ENTERPRISE_STEP_UP_AUTH is on. The synthesis trigger keeps the
+ * engine-based `canAccessLearner`. Every revision/evidence query is scoped to the
  * learner's tenant. Synthesis is feature-gated by
  * AIVO_FEATURE_EVIDENCE_PROFILE_SYNTHESIS.
  */
@@ -45,6 +47,7 @@ import {
   loadProfileLearner,
 } from "../lib/profile-read-authorization.js";
 import { rawRevisionWire } from "../services/adaptive-profile-writer.js";
+import { stepUpRefused } from "./baseline-policy-templates.js";
 import { runProfileSynthesis } from "../services/evidence-ledger.js";
 
 const REVIEWER_ROLES = new Set(["PLATFORM_ADMIN", "DISTRICT_ADMIN", "SCHOOL_ADMIN", "SPED_LEAD"]);
@@ -465,6 +468,11 @@ export async function registerLearnerAdaptiveProfileRoutes(app: FastifyInstance)
       if (revision.reviewStatus !== "pending_review") {
         return reply.status(409).send({ error: "already_reviewed", reviewStatus: revision.reviewStatus });
       }
+      // A platform reviewer acts cross-tenant from the platform console, so
+      // the decision needs a fresh single-use step-up grant (scope
+      // config:update, HIGH_RISK_OPERATIONS "learner.profile_review").
+      // Checked last, so a 404/409 never burns the operator's grant.
+      if (role === "PLATFORM_ADMIN" && (await stepUpRefused(req, reply, claims.sub))) return;
 
       const now = new Date();
       if (body.action === "approve") {

@@ -74,6 +74,7 @@ if (registry.size === 0) {
 //   jobs.destructive          admin-svc jobs run-now              "config:update"
 //   security.policy.write     admin-svc security incidents        "config:update"
 //   tutor_agent.*             tutor-svc lib/step-up.ts            "config:update"
+//   learner.profile_review    assessment-svc learner-adaptive-profile.ts review → stepUpRefused "config:update"
 const BACKEND_SCOPES = {
   "tenant.suspend": "tenant:suspend",
   "billing.mutate": "config:update",
@@ -93,6 +94,7 @@ const BACKEND_SCOPES = {
   "tutor_agent.kill": "config:update",
   "tutor_agent.stage.write": "config:update",
   "tutor_agent.tool.kill": "config:update",
+  "learner.profile_review": "config:update",
 };
 
 const failures = [];

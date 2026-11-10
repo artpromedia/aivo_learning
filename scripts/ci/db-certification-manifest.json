@@ -1801,6 +1801,10 @@
         {
           "file": "test/profile-presentation-approval.test.ts",
           "minCases": 3
+        },
+        {
+          "file": "test/profile-review-platform-step-up.test.ts",
+          "minCases": 5
         }
       ]
     }

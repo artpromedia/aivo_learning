@@ -1,3 +1,4 @@
+import { Permission, hasPermission } from "@aivo/security/permissions";
 import { requireConsole, mayManage, operatorOf } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
@@ -8,12 +9,14 @@ import { getTranslations } from "next-intl/server";
 /**
  * /platform/learners — cross-tenant directory (minimised PII). Opening a profile
  * performs an audited, field-scoped read; the record is read-only except via the
- * gated, step-up impersonation flow (super-admin only).
+ * gated, step-up impersonation flow (super-admin only) and the step-up-gated
+ * profile-revision placement review (learner:profile_review).
  */
 export default async function LearnersPage() {
   const session = await requireConsole("learners");
   const t = await getTranslations("platformB.learners");
   const canImpersonate = mayManage(session, "learners");
+  const canReviewProfile = hasPermission(session.permissions, Permission.LearnerProfileReview);
   // The stat strip reads the CURRENT summary server-side; the list itself is
   // fetched by the grid through the cursor endpoint one page at a time, so the
   // full directory never crosses to the browser (D20).
@@ -40,7 +43,7 @@ export default async function LearnersPage() {
           { label: t("tenants"), value: v(String(new Set(learners.map((l) => l.tenant)).size)) },
         ]}
       />
-      <LearnersClient canImpersonate={canImpersonate} operator={operatorOf(session)} />
+      <LearnersClient canImpersonate={canImpersonate} canReviewProfile={canReviewProfile} operator={operatorOf(session)} />
     </>
   );
 }

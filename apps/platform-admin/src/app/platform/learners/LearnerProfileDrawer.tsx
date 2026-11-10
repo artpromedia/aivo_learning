@@ -8,6 +8,7 @@ import type { ConfirmConfig } from "@/components/ui/ConfirmDialog";
 import { getLearnerProfile, startLearnerImpersonation } from "@/lib/platform-api";
 import type { Result, LearnerProfile } from "@/lib/platform-api/types";
 import type { StepUpRun } from "@/components/auth/useStepUp";
+import { LearnerProfileRevisions } from "./LearnerProfileRevisions";
 
 /**
  * Download the already-loaded, already-authorized learner profile as JSON. The
@@ -41,16 +42,20 @@ const LEVELS: Record<number, { name: string; tone: "ok" | "info" | "neutral" | "
  * ladder (L1–L5), AI tutor progress, IEP goals. Read-only + FERPA/COPPA-logged
  * (the fetch hits the audited /api/platform/learners/:id/profile route). "Log in
  * to learner" is super-admin only, reason-required, and step-up-gated.
+ * "Profile revisions" (learner:profile_review holders only) is the platform
+ * placement review: a reason-gated raw read plus step-up-gated approve/reject.
  */
 export function LearnerProfileDrawer({
   id,
   canImpersonate,
+  canReviewProfile = false,
   onClose,
   onConfirm,
   run,
 }: {
   id: string;
   canImpersonate: boolean;
+  canReviewProfile?: boolean;
   onClose: () => void;
   onConfirm: (c: ConfirmConfig) => void;
   run: StepUpRun;
@@ -186,6 +191,12 @@ export function LearnerProfileDrawer({
                     )}
                   </div>
                 </DrawerSection>
+
+                {canReviewProfile ? (
+                  <DrawerSection title={t("profileRevisions.title")}>
+                    <LearnerProfileRevisions learnerId={p.id} learnerName={p.name} onConfirm={onConfirm} run={run} />
+                  </DrawerSection>
+                ) : null}
 
                 <div className="flex items-start gap-2.5 rounded-xl border border-plane-100 bg-plane-50 px-3.5 py-3">
                   <span className="text-xs leading-snug text-slate-500">{t("privacyNotice")}</span>
