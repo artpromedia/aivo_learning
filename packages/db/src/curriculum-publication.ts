@@ -36,6 +36,9 @@ import {
 import { auditEvents } from "./schema/audit.js";
 import { appendAudit } from "./audit-append.js";
 import { enqueueAdaptiveEvent } from "./adaptive-outbox.js";
+import { settleCurriculumRevision, type CurriculumDraftRevision } from "./curriculum-revision.js";
+
+export * from "./curriculum-revision.js";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type DbLike = any;
@@ -87,6 +90,13 @@ export interface PublishCurriculumVersionInput {
   requestContext?: { ip?: string | null; userAgent?: string | null };
   sourceService: string;
   auditEventType?: string;
+  /**
+   * SG05: the draft revision the actor reviewed. Compared with the stored
+   * revision INSIDE the publication transaction (the version row is locked),
+   * so a save that landed after the review can never be published unseen.
+   * Omitted by legacy callers: the publish is then audited as unbound.
+   */
+  expectedRevision?: number | null;
 }
 
 export type PublishFailureCode =
@@ -98,7 +108,8 @@ export type PublishFailureCode =
   | "invalid_standards"
   | "unverified_standards"
   | "invalid_effective_window"
-  | "no_scopes";
+  | "no_scopes"
+  | "revision_conflict";
 
 export interface PublishFailure {
   ok: false;
@@ -106,6 +117,8 @@ export interface PublishFailure {
   message: string;
   invalidCodes?: string[];
   pendingCodes?: string[];
+  /** Set on `revision_conflict`: the revision the stored content is at. */
+  currentRevision?: CurriculumDraftRevision;
 }
 
 export interface PublishSuccess {
@@ -121,6 +134,8 @@ export interface PublishSuccess {
   effectiveTo: string | null;
   /** True when the whole request was an idempotency-key replay. */
   idempotentReplay: boolean;
+  /** The exact draft revision that was published (absent on a replay). */
+  revision?: CurriculumDraftRevision;
 }
 
 export type PublishOutcome = PublishSuccess | PublishFailure;
@@ -237,6 +252,24 @@ export async function publishCurriculumVersion(
         `A ${versionRow.status} version cannot be published — review it first.`,
       );
     }
+    // ---- Exact revision (SG05) --------------------------------------------
+    // The row is locked, and every revision-aware save takes the same lock,
+    // so the content read below is the content this transaction publishes.
+    // Content an untracked writer changed since the last recorded revision
+    // advances the revision first — a caller naming the old one is refused.
+    const settled = await settleCurriculumRevision(tx, versionRow, { bump: false });
+    if (
+      input.expectedRevision !== undefined &&
+      input.expectedRevision !== null &&
+      input.expectedRevision !== settled.revision.number
+    ) {
+      return fail(
+        "revision_conflict",
+        "This draft changed after you reviewed it. Review the current content before publishing.",
+        { currentRevision: settled.revision },
+      );
+    }
+
     if (input.separationOfDuty?.require) {
       const sameActor = versionRow.approvedBy != null && versionRow.approvedBy === input.actorId;
       if (sameActor && input.separationOfDuty.secondApprovalAcknowledged !== true) {
@@ -529,6 +562,10 @@ export async function publishCurriculumVersion(
         authorityLevel: input.authorityLevel,
         idempotencyKey: input.idempotencyKey ?? null,
         unverifiedStandardsAccepted: pending.length > 0,
+        revision: settled.revision.number,
+        contentHash: settled.revision.hash,
+        revisionBound: input.expectedRevision !== undefined && input.expectedRevision !== null,
+        validatedRevision: settled.validatedRevision,
       },
       ipAddress: input.requestContext?.ip ?? null,
       userAgent: input.requestContext?.userAgent ?? null,
@@ -545,6 +582,7 @@ export async function publishCurriculumVersion(
       effectiveFrom: input.effectiveFrom,
       effectiveTo,
       idempotentReplay: false,
+      revision: settled.revision,
     };
   });
 }

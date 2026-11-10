@@ -1696,6 +1696,45 @@ export const getCurriculumVersionSchema = {
   },
 } as const;
 
+// SG05 (contract §1): a 409 from these routes is either the plain
+// "version is immutable" error or a `RevisionConflict`
+// ({ code: "revision_conflict", currentRevision, diff, version, units }) —
+// passthrough so the conflict payload is never stripped.
+export const getCurriculumObjectiveSourceSchema = {
+  tags: ["Curriculum"],
+  operationId: "getCurriculumObjectiveSource",
+  summary: "GET /api/teacher/curriculum/versions/:versionId/objectives/:objectiveId/source",
+  params: {
+    type: "object",
+    required: ["versionId", "objectiveId"],
+    additionalProperties: true,
+    properties: { versionId: { type: "string" }, objectiveId: { type: "string" } },
+  },
+  response: {
+    200: passthroughObject,
+    400: errorResponse,
+    401: errorResponse,
+    403: errorResponse,
+    404: passthroughObject,
+  },
+} as const;
+
+export const saveCurriculumVersionContentSchema = {
+  tags: ["Curriculum"],
+  operationId: "saveCurriculumVersionContent",
+  summary: "PUT /api/teacher/curriculum/versions/:versionId/content",
+  params: versionIdParams,
+  response: {
+    200: passthroughObject,
+    400: errorResponse,
+    401: errorResponse,
+    403: errorResponse,
+    404: errorResponse,
+    409: passthroughObject,
+    428: passthroughObject,
+  },
+} as const;
+
 export const updateCurriculumVersionMetaSchema = {
   tags: ["Curriculum"],
   operationId: "updateCurriculumVersionMeta",
@@ -1707,7 +1746,7 @@ export const updateCurriculumVersionMetaSchema = {
     401: errorResponse,
     403: errorResponse,
     404: errorResponse,
-    409: errorResponse,
+    409: passthroughObject,
   },
 } as const;
 
@@ -1722,7 +1761,7 @@ export const saveCurriculumVersionUnitsSchema = {
     401: errorResponse,
     403: errorResponse,
     404: errorResponse,
-    409: errorResponse,
+    409: passthroughObject,
   },
 } as const;
 
@@ -1737,6 +1776,7 @@ export const validateCurriculumStandardsSchema = {
     401: errorResponse,
     403: errorResponse,
     404: errorResponse,
+    409: passthroughObject,
     503: errorResponse,
   },
 } as const;
@@ -1752,8 +1792,9 @@ export const publishCurriculumVersionSchema = {
     401: errorResponse,
     403: errorResponse,
     404: errorResponse,
-    409: errorResponse,
+    409: passthroughObject,
     422: errorResponse,
+    428: passthroughObject,
   },
 } as const;
 

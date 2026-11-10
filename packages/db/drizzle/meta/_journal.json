@@ -2738,6 +2738,13 @@
       "when": 1792526404501,
       "tag": "0390_content_reviewer_contact",
       "breakpoints": true
+    },
+    {
+      "idx": 391,
+      "version": "7",
+      "when": 1792526504501,
+      "tag": "0391_curriculum_version_revision",
+      "breakpoints": true
     }
   ]
 }

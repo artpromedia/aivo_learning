@@ -16,7 +16,7 @@
  *     ones require an explicit acknowledgement and stay unclaimed.
  */
 import { FastifyInstance } from "fastify";
-import { and, asc, desc, eq, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import {
   classrooms,
   classroomEnrollments,
@@ -35,6 +35,11 @@ import {
   endCurriculumAssignments,
   classroomTimezone,
   todayInTimezone,
+  loadCurriculumTree,
+  settleCurriculumRevision,
+  type CurriculumDraftRevision,
+  type RawCurriculumUnit,
+  type SettledCurriculumRevision,
 } from "@aivo/db";
 import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import { authenticateRequest, isUuid } from "../auth.js";
@@ -67,10 +72,26 @@ import {
 } from "../lib/objective-mapping.js";
 import { pacingFromProvenance, recordPacing, requestUnitPacing, type PacingRecord } from "../lib/unit-pacing.js";
 import { validateVersionStandards } from "../lib/standards-validation.js";
+import {
+  diffContent,
+  loadSourceDocument,
+  normalizeMetaBody,
+  normalizeUnitsBody,
+  optionalContentColumns,
+  parseExpectedRevision,
+  projectDetailUnits,
+  readSourceAnchor,
+  resolveSourceExcerpt,
+  sourceInfoFromDocument,
+  type DetailUnit,
+  type NormalizedUnit,
+  type VersionMetaField,
+} from "../lib/curriculum-authoring.js";
 import { sendCurriculumUpdateEmail } from "../lib/curriculum-notify.js";
 import {
   archiveCurriculumVersionSchema,
   downloadCurriculumDocumentSchema,
+  getCurriculumObjectiveSourceSchema,
   getCurriculumVersionSchema,
   listAssignableCurriculumLearnersSchema,
   teacherWillTeachSchema,
@@ -78,6 +99,7 @@ import {
   listCurriculumVersionsSchema,
   parseCurriculumDocumentSchema,
   publishCurriculumVersionSchema,
+  saveCurriculumVersionContentSchema,
   saveCurriculumVersionUnitsSchema,
   updateCurriculumVersionMetaSchema,
   uploadCurriculumDocumentSchema,
@@ -179,51 +201,162 @@ async function reopenStandardVerdicts(db: any, versionId: string, which: "all" |
   return n;
 }
 
-async function versionDetail(db: any, versionId: string) {
-  const units = await db
-    .select()
-    .from(curriculumVersionUnits)
-    .where(eq(curriculumVersionUnits.versionId, versionId))
-    .orderBy(asc(curriculumVersionUnits.termNumber), asc(curriculumVersionUnits.orderIndex));
-  const out = [];
-  for (const unit of units) {
-    const objectives = await db
+async function versionDetail(db: any, versionId: string): Promise<DetailUnit[]> {
+  return projectDetailUnits(await loadCurriculumTree(db, versionId));
+}
+
+function isEditable(status: unknown): boolean {
+  return (EDITABLE_STATUSES as readonly string[]).includes(String(status));
+}
+
+/**
+ * SG05: the revision the stored content is at, with that content.
+ *
+ * A draft is settled under its row lock: a missing hash is recorded and
+ * content an untracked writer changed advances the revision, so the number
+ * returned always describes exactly the tree returned with it. A frozen
+ * (published and later) version is only read — its recorded hash is the
+ * publication receipt and is never rewritten.
+ */
+async function readRevision(
+  db: any,
+  version: any,
+): Promise<{ version: any; settled: SettledCurriculumRevision }> {
+  if (!isEditable(version.status)) {
+    return { version, settled: await settleCurriculumRevision(db, version, { bump: false, frozen: true }) };
+  }
+  return db.transaction(async (tx: any) => {
+    const [locked] = await tx
       .select()
-      .from(curriculumUnitObjectives)
-      .where(eq(curriculumUnitObjectives.unitId, unit.id))
-      .orderBy(asc(curriculumUnitObjectives.orderIndex));
-    const objOut = [];
-    for (const obj of objectives) {
-      const standards = await db
-        .select()
-        .from(curriculumObjectiveStandards)
-        .where(eq(curriculumObjectiveStandards.objectiveId, obj.id));
-      objOut.push({
-        id: obj.id,
-        orderIndex: obj.orderIndex,
-        text: obj.objectiveText,
-        requirement: obj.requirement,
-        cognitiveLevel: obj.cognitiveLevel,
-        confidence: obj.confidence,
-        // BX06: the graph skill(s) this objective teaches and how that was
-        // decided (see GET …/mappings for the review screen).
-        skillRefs: readSkillRefs(obj.skillRefs),
-        mappingSource: obj.mappingSource ?? null,
-        mappingStatus: obj.mappingStatus ?? "unmapped",
-        mappingConfidence: obj.mappingConfidence ?? null,
-        standards: standards.map((s: any) => ({
-          id: s.id,
-          code: s.standardCode,
-          framework: s.framework,
-          validationStatus: s.validationStatus,
-          validationEvidence: s.validationEvidence,
-        })),
-      });
+      .from(curriculumVersions)
+      .where(eq(curriculumVersions.id, version.id))
+      .for("update");
+    if (!locked) {
+      return { version, settled: await settleCurriculumRevision(tx, version, { bump: false, frozen: true }) };
     }
-    out.push({
-      id: unit.id,
+    const settled = await settleCurriculumRevision(tx, locked, { bump: false, frozen: !isEditable(locked.status) });
+    const [fresh] = await tx.select().from(curriculumVersions).where(eq(curriculumVersions.id, version.id));
+    return { version: fresh ?? locked, settled };
+  });
+}
+
+type ContentRequest = { meta?: Partial<Record<VersionMetaField, string | null>>; units?: NormalizedUnit[] };
+
+/** Contract §1 `RevisionConflict` (HTTP 409): the stored content and how the request differs from it. */
+function revisionConflictBody(version: any, settled: SettledCurriculumRevision, mine: ContentRequest, error?: string) {
+  const units = projectDetailUnits(settled.tree);
+  return {
+    error: error ?? "This draft changed since you loaded it. Review the current content before saving again.",
+    code: "revision_conflict" as const,
+    currentRevision: settled.revision,
+    validatedRevision: settled.validatedRevision,
+    diff: diffContent(mine, version, units),
+    version,
+    units,
+  };
+}
+
+type DraftWrite<T> =
+  | { kind: "not_found" }
+  | { kind: "immutable"; status: string }
+  | { kind: "conflict"; body: ReturnType<typeof revisionConflictBody> }
+  | { kind: "saved"; value: T; version: any; revision: CurriculumDraftRevision; units: DetailUnit[] };
+
+/**
+ * One revision-aware draft save: lock the version row, compare-and-set on
+ * `expected` (null = legacy caller, last write wins but the revision still
+ * advances), apply the change, then record the new revision — all in one
+ * transaction, so a failed save changes nothing and two saves never
+ * interleave.
+ */
+async function writeDraft<T>(
+  db: any,
+  versionId: string,
+  expected: number | null,
+  mine: ContentRequest,
+  apply: (tx: any, locked: any, storedTree: RawCurriculumUnit[]) => Promise<T>,
+): Promise<DraftWrite<T>> {
+  return db.transaction(async (tx: any): Promise<DraftWrite<T>> => {
+    const [locked] = await tx
+      .select()
+      .from(curriculumVersions)
+      .where(eq(curriculumVersions.id, versionId))
+      .for("update");
+    if (!locked) return { kind: "not_found" };
+    if (!isEditable(locked.status)) return { kind: "immutable", status: locked.status };
+    const settled = await settleCurriculumRevision(tx, locked, { bump: false });
+    if (expected !== null && expected !== settled.revision.number) {
+      const [current] = await tx.select().from(curriculumVersions).where(eq(curriculumVersions.id, versionId));
+      return { kind: "conflict", body: revisionConflictBody(current ?? locked, settled, mine) };
+    }
+    const value = await apply(tx, locked, settled.tree);
+    const [after] = await tx.select().from(curriculumVersions).where(eq(curriculumVersions.id, versionId));
+    const saved = await settleCurriculumRevision(tx, after, { bump: true });
+    const [fresh] = await tx.select().from(curriculumVersions).where(eq(curriculumVersions.id, versionId));
+    return { kind: "saved", value, version: fresh, revision: saved.revision, units: projectDetailUnits(saved.tree) };
+  });
+}
+
+function sameLines(a: unknown, b: string[]): boolean {
+  const stored = Array.isArray(a) ? a.map((x) => (typeof x === "string" ? x : String((x as any)?.text ?? ""))) : [];
+  return stored.length === b.length && stored.every((line, i) => line.trim() === b[i]);
+}
+
+/**
+ * Save the unit / objective / standard tree (inside the caller's
+ * transaction). Units and objectives the request names by a stored id are
+ * UPDATED in place — their ids stay stable across saves, and columns this
+ * route does not author (the objective's source anchor, parser metadata)
+ * survive. Rows without a stored id are inserted; stored rows the request
+ * no longer contains are deleted.
+ *
+ * Unchanged rules: a teacher's mapping decision follows its objective only
+ * while the text is the same (BX06), every other objective goes back to
+ * 'unmapped' for the publish-time mapping run, and every standard code is
+ * re-created `pending` — no verdict is carried over a save.
+ */
+async function saveUnitTree(
+  tx: any,
+  versionId: string,
+  units: NormalizedUnit[],
+  storedTree: RawCurriculumUnit[],
+): Promise<{ carried: number; droppedObjectiveIds: string[]; standardsReopened: number }> {
+  const storedUnits = new Map(storedTree.map((u) => [String(u.id), u] as const));
+  const storedObjectives = new Map(storedTree.flatMap((u) => u.objectives.map((o) => [String(o.id), o] as const)));
+  const priorObjectives = storedObjectives.size
+    ? await tx
+        .select()
+        .from(curriculumUnitObjectives)
+        .where(inArray(curriculumUnitObjectives.id, [...storedObjectives.keys()]))
+    : [];
+  const carrier = teacherDecisionCarrier(priorObjectives);
+  // BX06: a unit-level code (the parser could not place it on one
+  // objective) stays unit-level through a save of the same objective text —
+  // the editor round-trips plain codes only.
+  const priorUnitLevel = new Set<string>();
+  let standardsReopened = 0;
+  for (const o of storedObjectives.values()) {
+    for (const ps of o.standards) {
+      if (ps.validation_status !== "pending") standardsReopened++;
+      if ((ps.validation_evidence as any)?.attribution !== "unit") continue;
+      priorUnitLevel.add(unitLevelKey(String(o.objective_text ?? ""), String(ps.standard_code)));
+    }
+  }
+  const optional = await optionalContentColumns(tx);
+  if (storedObjectives.size > 0) {
+    await tx
+      .delete(curriculumObjectiveStandards)
+      .where(inArray(curriculumObjectiveStandards.objectiveId, [...storedObjectives.keys()]));
+  }
+
+  const keptUnits = new Set<string>();
+  const keptObjectives = new Set<string>();
+  let carried = 0;
+  for (let order = 0; order < units.length; order++) {
+    const unit = units[order]!;
+    const values = {
       termNumber: unit.termNumber,
-      orderIndex: unit.orderIndex,
+      orderIndex: order,
       title: unit.title,
       durationWeeks: unit.durationWeeks,
       topics: unit.topics,
@@ -231,10 +364,110 @@ async function versionDetail(db: any, versionId: string) {
       pacingStart: unit.pacingStart,
       pacingEnd: unit.pacingEnd,
       confidence: unit.confidence,
-      objectives: objOut,
-    });
+    };
+    let unitId: string;
+    const storedUnit = unit.id && !keptUnits.has(unit.id) ? storedUnits.get(unit.id) : undefined;
+    if (storedUnit) {
+      unitId = String(storedUnit.id);
+      await tx.update(curriculumVersionUnits).set(values).where(eq(curriculumVersionUnits.id, unitId));
+    } else {
+      const [row] = await tx
+        .insert(curriculumVersionUnits)
+        .values({ versionId, ...values })
+        .returning({ id: curriculumVersionUnits.id });
+      unitId = row.id;
+    }
+    keptUnits.add(unitId);
+    // The source's own term label / stated dates / constraint lines are
+    // written only when the request carries them, the column exists
+    // (migration 0392) and the value actually changes.
+    if ("termLabel" in unit && optional.has("curriculum_version_units.term_label") && (storedUnit?.term_label ?? null) !== unit.termLabel) {
+      await tx.execute(sql`UPDATE curriculum_version_units SET term_label = ${unit.termLabel ?? null} WHERE id = ${unitId}`);
+    }
+    if ("startDate" in unit && optional.has("curriculum_version_units.source_start_date") && (storedUnit?.source_start_date ?? null) !== unit.startDate) {
+      await tx.execute(sql`UPDATE curriculum_version_units SET source_start_date = ${unit.startDate ?? null}::date WHERE id = ${unitId}`);
+    }
+    if ("endDate" in unit && optional.has("curriculum_version_units.source_end_date") && (storedUnit?.source_end_date ?? null) !== unit.endDate) {
+      await tx.execute(sql`UPDATE curriculum_version_units SET source_end_date = ${unit.endDate ?? null}::date WHERE id = ${unitId}`);
+    }
+    if (
+      unit.teacherConstraints &&
+      optional.has("curriculum_version_units.teacher_constraints") &&
+      !sameLines(storedUnit?.teacher_constraints, unit.teacherConstraints)
+    ) {
+      await tx.execute(
+        sql`UPDATE curriculum_version_units SET teacher_constraints = ${JSON.stringify(unit.teacherConstraints)}::jsonb WHERE id = ${unitId}`,
+      );
+    }
+
+    for (const obj of unit.objectives) {
+      const decision = carrier.take(obj.id, obj.text);
+      if (decision) carried++;
+      const objectiveValues = {
+        unitId,
+        orderIndex: obj.orderIndex,
+        objectiveText: obj.text,
+        requirement: obj.requirement,
+        cognitiveLevel: obj.cognitiveLevel,
+        ...(decision ?? {
+          skillRefs: [],
+          mappingSource: null,
+          mappingStatus: "unmapped",
+          mappingConfidence: null,
+          mappedAt: null,
+          mappedBy: null,
+        }),
+      };
+      let objectiveId: string;
+      const storedObjective = obj.id && !keptObjectives.has(obj.id) ? storedObjectives.get(obj.id) : undefined;
+      if (storedObjective) {
+        objectiveId = String(storedObjective.id);
+        await tx
+          .update(curriculumUnitObjectives)
+          .set({ ...objectiveValues, confidence: null })
+          .where(eq(curriculumUnitObjectives.id, objectiveId));
+      } else {
+        const [row] = await tx
+          .insert(curriculumUnitObjectives)
+          .values(objectiveValues)
+          .returning({ id: curriculumUnitObjectives.id });
+        objectiveId = row.id;
+      }
+      keptObjectives.add(objectiveId);
+      if (
+        obj.teacherConstraints &&
+        optional.has("curriculum_unit_objectives.teacher_constraints") &&
+        !sameLines(storedObjective?.teacher_constraints, obj.teacherConstraints)
+      ) {
+        await tx.execute(
+          sql`UPDATE curriculum_unit_objectives SET teacher_constraints = ${JSON.stringify(obj.teacherConstraints)}::jsonb WHERE id = ${objectiveId}`,
+        );
+      }
+      for (const c of obj.standards) {
+        // A unit-level marker only ever DOWNGRADES a code (proposal-only),
+        // so the client may set it; it is also carried from the prior row.
+        const unitLevel = c.unitLevel || priorUnitLevel.has(unitLevelKey(obj.text, c.code));
+        await tx.insert(curriculumObjectiveStandards).values({
+          objectiveId,
+          standardCode: c.code,
+          framework: c.framework,
+          // Every edit re-opens validation — codes are never carried over
+          // as "valid" without a fresh catalogue check.
+          validationStatus: "pending",
+          ...(unitLevel ? { validationEvidence: { attribution: "unit" } } : {}),
+        });
+      }
+    }
   }
-  return out;
+  const goneObjectives = [...storedObjectives.keys()].filter((id) => !keptObjectives.has(id));
+  if (goneObjectives.length > 0) {
+    await tx.delete(curriculumUnitObjectives).where(inArray(curriculumUnitObjectives.id, goneObjectives));
+  }
+  const goneUnits = [...storedUnits.keys()].filter((id) => !keptUnits.has(id));
+  if (goneUnits.length > 0) {
+    await tx.delete(curriculumVersionUnits).where(inArray(curriculumVersionUnits.id, goneUnits));
+  }
+  return { carried, droppedObjectiveIds: carrier.dropped(), standardsReopened };
 }
 
 /**
@@ -378,6 +611,83 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
       return null;
     }
     return claims;
+  };
+
+  /**
+   * The version's own source document row (every column it has), or null.
+   * Only a document under the SAME source authority as the version counts —
+   * a mislinked document id never exposes another owner's text.
+   */
+  const ownSourceDocument = async (version: any): Promise<Record<string, unknown> | null> => {
+    const doc = await loadSourceDocument(db, version.documentId);
+    return doc && String(doc.source_id) === String(version.sourceId) ? doc : null;
+  };
+  const versionSourceInfo = async (version: any) => sourceInfoFromDocument(await ownSourceDocument(version));
+
+  /**
+   * Contract §3 lineage of a version that can no longer be edited: what it
+   * replaced, what replaced it, and where it is (or was) assigned. Only
+   * versions under the teacher's own source are named, and a scope is named
+   * only while the teacher may still see it (their own classroom, a learner
+   * with a live relationship) — otherwise `scopeName` is null.
+   */
+  const versionLineage = async (version: any, assignments: any[], claims: { sub: string; tenantId: string }) => {
+    let supersedesVersionId: string | null = null;
+    if (version.supersedesVersionId) {
+      const [prev] = await db
+        .select({ id: curriculumVersions.id })
+        .from(curriculumVersions)
+        .where(and(eq(curriculumVersions.id, version.supersedesVersionId), eq(curriculumVersions.sourceId, version.sourceId)));
+      supersedesVersionId = prev?.id ?? null;
+    }
+    const successors = await db
+      .select({ id: curriculumVersions.id, status: curriculumVersions.status, publishedAt: curriculumVersions.publishedAt })
+      .from(curriculumVersions)
+      .where(and(eq(curriculumVersions.supersedesVersionId, version.id), eq(curriculumVersions.sourceId, version.sourceId)))
+      .orderBy(asc(curriculumVersions.publishedAt));
+    // Only a successor that was actually published replaced this version.
+    const supersededBy = successors.find((v: any) => v.publishedAt != null && !isEditable(v.status));
+
+    const classroomIds = assignments.filter((a) => a.scopeType === "CLASSROOM" && isUuid(a.scopeId)).map((a) => String(a.scopeId));
+    const learnerScopeIds = assignments.filter((a) => a.scopeType === "LEARNER" && isUuid(a.scopeId)).map((a) => String(a.scopeId));
+    const names = new Map<string, string>();
+    if (classroomIds.length > 0) {
+      const rooms = await db
+        .select({ id: classrooms.id, name: classrooms.name })
+        .from(classrooms)
+        .where(and(inArray(classrooms.id, classroomIds), eq(classrooms.teacherId, claims.sub)));
+      for (const r of rooms) if (r.name) names.set(`CLASSROOM|${r.id}`, String(r.name));
+    }
+    if (learnerScopeIds.length > 0) {
+      let live: string[] = [];
+      try {
+        live = await liveLearnerIds(claims);
+      } catch {
+        live = []; // fail closed: no names without a positive authorization answer
+      }
+      const visible = learnerScopeIds.filter((id) => live.includes(id));
+      if (visible.length > 0) {
+        const rows = await db.select({ id: learners.id, name: learners.name }).from(learners).where(inArray(learners.id, visible));
+        for (const r of rows) if (r.name) names.set(`LEARNER|${r.id}`, String(r.name));
+      }
+    }
+    const iso = (v: unknown) => (v instanceof Date ? v.toISOString() : typeof v === "string" && v ? v : null);
+    return {
+      supersedesVersionId,
+      supersededByVersionId: supersededBy?.id ?? null,
+      publishedAt: iso(version.publishedAt),
+      effectiveFrom: version.effectiveFrom ?? null,
+      effectiveTo: version.effectiveTo ?? null,
+      assignments: assignments.map((a) => ({
+        id: a.id,
+        scopeType: a.scopeType,
+        scopeId: a.scopeId,
+        scopeName: names.get(`${a.scopeType}|${a.scopeId}`) ?? null,
+        status: a.status,
+        effectiveFrom: a.effectiveFrom ?? null,
+        effectiveTo: a.effectiveTo ?? null,
+      })),
+    };
   };
 
   /** Upload (file or pasted text) → document + queued parse job. */
@@ -669,15 +979,21 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
     };
   });
 
-  /** Full draft/version detail for the review editor. */
+  /**
+   * Full draft/version detail for the review editor. SG05: `revision` names
+   * exactly the content returned. Contract §2/§3: `source` (what was read of
+   * the upload), per-objective anchor / catalogue / skill-match status, and
+   * for a version that can no longer be edited `readOnly` + `lineage`.
+   */
   app.get("/api/teacher/curriculum/versions/:versionId", { schema: getCurriculumVersionSchema }, async (request, reply) => {
     const claims = await requireTeacher(request, reply);
     if (!claims) return;
     const { versionId } = request.params as { versionId: string };
     if (!isUuid(versionId)) return reply.code(400).send({ error: "Invalid version id" });
-    const { version, owned } = await loadOwnVersion(db, versionId, claims.sub);
-    if (!version || !owned) return reply.code(404).send({ error: "Version not found" });
-    const units = await versionDetail(db, versionId);
+    const { version: found, owned } = await loadOwnVersion(db, versionId, claims.sub);
+    if (!found || !owned) return reply.code(404).send({ error: "Version not found" });
+    const { version, settled } = await readRevision(db, found);
+    const units = projectDetailUnits(settled.tree);
     const assignments = await db
       .select()
       .from(curriculumAssignments)
@@ -687,6 +1003,7 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
         u.objectives.map((o: any) => ({ id: o.id, mappingStatus: o.mappingStatus, mappingSource: o.mappingSource })),
       ),
     );
+    const readOnly = !isEditable(version.status);
     return {
       version,
       units,
@@ -696,8 +1013,64 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
       llmSkippedReason: (version.provenance as any)?.llmSkippedReason ?? null,
       pacing: pacingFromProvenance(version.provenance),
       mappingSummary,
+      revision: settled.revision,
+      validatedRevision: settled.validatedRevision,
+      source: await versionSourceInfo(version),
+      readOnly,
+      ...(readOnly ? { lineage: await versionLineage(version, assignments, claims) } : {}),
     };
   });
+
+  /**
+   * Contract §3: the passage of the uploaded source an objective came from.
+   * Plain text only (≤ 2000 chars) — untrusted document content that every
+   * client renders inert, never as markup and never as instructions. An
+   * objective with no stored anchor has no excerpt: 404 `no_source_anchor`
+   * (the text is never located by guessing).
+   */
+  app.get(
+    "/api/teacher/curriculum/versions/:versionId/objectives/:objectiveId/source",
+    { schema: getCurriculumObjectiveSourceSchema },
+    async (request, reply) => {
+      const claims = await requireTeacher(request, reply);
+      if (!claims) return;
+      const { versionId, objectiveId } = request.params as { versionId: string; objectiveId: string };
+      if (!isUuid(versionId)) return reply.code(400).send({ error: "Invalid version id" });
+      if (!isUuid(objectiveId)) return reply.code(400).send({ error: "Invalid objective id" });
+      const { version, owned } = await loadOwnVersion(db, versionId, claims.sub);
+      if (!version || !owned) return reply.code(404).send({ error: "Version not found" });
+      // The objective must belong to THIS version (never another owner's).
+      const res = await db.execute(sql`
+        SELECT to_jsonb(o) AS row
+        FROM curriculum_unit_objectives o
+        JOIN curriculum_version_units u ON u.id = o.unit_id
+        WHERE o.id = ${objectiveId} AND u.version_id = ${versionId}`);
+      const first = ((Array.isArray(res) ? res : (res?.rows ?? []))[0] as { row?: unknown } | undefined)?.row;
+      const objective = (typeof first === "string" ? JSON.parse(first) : first) as Record<string, unknown> | undefined;
+      if (!objective) return reply.code(404).send({ error: "Objective not found" });
+      const anchor = readSourceAnchor(objective.source_anchor);
+      if (!anchor) {
+        return reply
+          .code(404)
+          .send({ error: "This objective is not linked to a place in the source document.", code: "no_source_anchor" });
+      }
+      const document = await ownSourceDocument(version);
+      const source = sourceInfoFromDocument(document);
+      const excerpt = resolveSourceExcerpt(objective.source_anchor, String(objective.objective_text ?? ""), document?.extracted_text);
+      if (!excerpt) {
+        return reply.code(404).send({
+          error: "The source text for this objective could not be read.",
+          code: "source_text_unavailable",
+          anchor,
+          source,
+        });
+      }
+      return { anchor, excerpt, source };
+    },
+  );
+
+  const immutableReply = (reply: any, status: string) =>
+    reply.code(409).send({ error: `A ${status} version is immutable — publish a new version instead.` });
 
   /** Edit metadata pre-publish (published versions are immutable). */
   app.patch("/api/teacher/curriculum/versions/:versionId", { schema: updateCurriculumVersionMetaSchema }, async (request, reply) => {
@@ -707,31 +1080,32 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
     if (!isUuid(versionId)) return reply.code(400).send({ error: "Invalid version id" });
     const { version, owned } = await loadOwnVersion(db, versionId, claims.sub);
     if (!version || !owned) return reply.code(404).send({ error: "Version not found" });
-    if (!(EDITABLE_STATUSES as readonly string[]).includes(version.status)) {
-      return reply
-        .code(409)
-        .send({ error: `A ${version.status} version is immutable — publish a new version instead.` });
-    }
+    if (!isEditable(version.status)) return immutableReply(reply, version.status);
     const body = (request.body ?? {}) as Record<string, any>;
-    const update: Record<string, unknown> = { updatedAt: new Date() };
-    if (body.title) update.title = String(body.title).slice(0, 255);
-    if (body.subject) update.subject = String(body.subject).slice(0, 64).toLowerCase();
-    if (body.gradeLevel !== undefined) update.gradeLevel = body.gradeLevel ? String(body.gradeLevel).slice(0, 20) : null;
-    if (body.academicYear !== undefined) update.academicYear = body.academicYear ? String(body.academicYear).slice(0, 20) : null;
-    if (body.term !== undefined) update.term = body.term ? String(body.term).slice(0, 32) : null;
-    if (body.courseName !== undefined) update.courseName = body.courseName ? String(body.courseName).slice(0, 255) : null;
-    await db.update(curriculumVersions).set(update).where(eq(curriculumVersions.id, versionId));
-    // BX06 review: a catalogue verdict is bound to the subject (and, for a
-    // grade-less fragment, the class grade) it was checked at. Changing
-    // either re-opens those verdicts, so a fragment validated at grade 2 can
-    // never publish a confirmed grade-K mapping (nor a stale `invalid` block
-    // a now-correct code).
-    const subjectChanged = "subject" in update && update.subject !== version.subject;
-    const gradeChanged =
-      "gradeLevel" in update && graphGradeBand(update.gradeLevel as string | null) !== graphGradeBand(version.gradeLevel);
-    const reopened = subjectChanged || gradeChanged
-      ? await reopenStandardVerdicts(db, versionId, subjectChanged ? "all" : "grade_less")
-      : 0;
+    const expected = parseExpectedRevision(body.expectedRevision);
+    if (!expected.ok) return reply.code(400).send({ error: "expectedRevision must be a positive integer" });
+    const meta = normalizeMetaBody(body);
+    const result = await writeDraft(db, versionId, expected.value, { meta }, async (tx, locked) => {
+      await tx
+        .update(curriculumVersions)
+        .set({ ...meta, updatedAt: new Date() })
+        .where(eq(curriculumVersions.id, versionId));
+      // BX06 review: a catalogue verdict is bound to the subject (and, for a
+      // grade-less fragment, the class grade) it was checked at. Changing
+      // either re-opens those verdicts, so a fragment validated at grade 2 can
+      // never publish a confirmed grade-K mapping (nor a stale `invalid` block
+      // a now-correct code).
+      const subjectChanged = "subject" in meta && meta.subject !== locked.subject;
+      const gradeChanged =
+        "gradeLevel" in meta && graphGradeBand(meta.gradeLevel as string | null) !== graphGradeBand(locked.gradeLevel);
+      return subjectChanged || gradeChanged
+        ? await reopenStandardVerdicts(tx, versionId, subjectChanged ? "all" : "grade_less")
+        : 0;
+    });
+    if (result.kind === "not_found") return reply.code(404).send({ error: "Version not found" });
+    if (result.kind === "immutable") return immutableReply(reply, result.status);
+    if (result.kind === "conflict") return reply.code(409).send(result.body);
+    const reopened = result.value;
     await emitFamilyAudit({
       db,
       request,
@@ -739,15 +1113,22 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
       tenantId: version.tenantId,
       learnerId: "",
       resourceId: versionId,
-      details: { fields: Object.keys(update).filter((k) => k !== "updatedAt"), standardsReopened: reopened },
+      details: {
+        fields: Object.keys(meta),
+        standardsReopened: reopened,
+        revision: result.revision.number,
+        contentHash: result.revision.hash,
+        revisionBound: expected.value !== null,
+      },
       actor: { userId: claims.sub, role: claims.role },
     });
-    return { ok: true, standardsReopened: reopened };
+    return { ok: true, standardsReopened: reopened, revision: result.revision, validatedRevision: null };
   });
 
   /**
    * Replace the full unit/objective/standard structure (the review editor
-   * saves wholesale — simple, order-correct, and only possible pre-publish).
+   * saves wholesale — order-correct, and only possible pre-publish). One
+   * transaction; rows the request names by id keep their id.
    */
   app.put("/api/teacher/curriculum/versions/:versionId/units", { schema: saveCurriculumVersionUnitsSchema }, async (request, reply) => {
     const claims = await requireTeacher(request, reply);
@@ -756,110 +1137,24 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
     if (!isUuid(versionId)) return reply.code(400).send({ error: "Invalid version id" });
     const { version, owned } = await loadOwnVersion(db, versionId, claims.sub);
     if (!version || !owned) return reply.code(404).send({ error: "Version not found" });
-    if (!(EDITABLE_STATUSES as readonly string[]).includes(version.status)) {
-      return reply
-        .code(409)
-        .send({ error: `A ${version.status} version is immutable — publish a new version instead.` });
-    }
-    const body = (request.body ?? {}) as { units?: any[] };
-    if (!Array.isArray(body.units) || body.units.length === 0) {
-      return reply.code(400).send({ error: "units must be a non-empty array" });
-    }
-    if (body.units.length > 100) return reply.code(400).send({ error: "Too many units" });
+    if (!isEditable(version.status)) return immutableReply(reply, version.status);
+    const body = (request.body ?? {}) as { units?: any[]; expectedRevision?: unknown };
+    const expected = parseExpectedRevision(body.expectedRevision);
+    if (!expected.ok) return reply.code(400).send({ error: "expectedRevision must be a positive integer" });
+    const normalized = normalizeUnitsBody(body.units);
+    if (!normalized.ok) return reply.code(400).send({ error: normalized.error });
 
-    // BX06: the save re-creates every objective (new ids); a teacher's
-    // mapping decision follows its objective (same id + same text, or a
-    // unique same-text match) instead of resetting to 'unmapped' and being
-    // re-mapped automatically on publish.
-    const priorUnitIds = (
-      await db
-        .select({ id: curriculumVersionUnits.id })
-        .from(curriculumVersionUnits)
-        .where(eq(curriculumVersionUnits.versionId, versionId))
-    ).map((u: any) => u.id);
-    const priorObjectives = priorUnitIds.length
-      ? await db.select().from(curriculumUnitObjectives).where(inArray(curriculumUnitObjectives.unitId, priorUnitIds))
-      : [];
-    const carrier = teacherDecisionCarrier(priorObjectives);
-    // BX06: a unit-level code (the parser could not place it on one
-    // objective) stays unit-level through a wholesale save of the same
-    // objective text — the editor round-trips plain codes only.
-    const priorUnitLevel = new Set<string>();
-    if (priorObjectives.length > 0) {
-      const textOf = new Map<string, string>(priorObjectives.map((o: any) => [String(o.id), String(o.objectiveText ?? "")]));
-      const priorStandards = await db
-        .select()
-        .from(curriculumObjectiveStandards)
-        .where(inArray(curriculumObjectiveStandards.objectiveId, [...textOf.keys()]));
-      for (const ps of priorStandards) {
-        if ((ps.validationEvidence as any)?.attribution !== "unit") continue;
-        priorUnitLevel.add(unitLevelKey(textOf.get(String(ps.objectiveId)) ?? "", String(ps.standardCode)));
-      }
-    }
-    let carriedDecisions = 0;
-
-    await db.delete(curriculumVersionUnits).where(eq(curriculumVersionUnits.versionId, versionId));
-    let order = 0;
-    for (const unit of body.units) {
-      const [unitRow] = await db
-        .insert(curriculumVersionUnits)
-        .values({
-          versionId,
-          termNumber: Math.max(1, Number(unit.termNumber) || 1),
-          orderIndex: order++,
-          title: String(unit.title || `Unit ${order}`).slice(0, 255),
-          durationWeeks: Math.max(1, Number(unit.durationWeeks) || 1),
-          topics: Array.isArray(unit.topics) ? unit.topics.slice(0, 50) : [],
-          vocabulary: Array.isArray(unit.vocabulary) ? unit.vocabulary.slice(0, 100) : [],
-          pacingStart: unit.pacingStart || null,
-          pacingEnd: unit.pacingEnd || null,
-          confidence: typeof unit.confidence === "number" ? unit.confidence : null,
-        })
-        .returning({ id: curriculumVersionUnits.id });
-      const objectives = Array.isArray(unit.objectives) ? unit.objectives.slice(0, 50) : [];
-      for (let i = 0; i < objectives.length; i++) {
-        const obj = objectives[i];
-        const text = String(obj?.text || "").trim();
-        if (!text) continue;
-        const storedText = text.slice(0, 4000);
-        const carried = carrier.take(obj?.id, storedText);
-        if (carried) carriedDecisions++;
-        const [objRow] = await db
-          .insert(curriculumUnitObjectives)
-          .values({
-            unitId: unitRow.id,
-            orderIndex: i,
-            objectiveText: storedText,
-            requirement: obj?.requirement === "optional" ? "optional" : "required",
-            cognitiveLevel: obj?.cognitiveLevel ? String(obj.cognitiveLevel).slice(0, 32) : null,
-            ...(carried ?? {}),
-          })
-          .returning({ id: curriculumUnitObjectives.id });
-        const codes = Array.isArray(obj?.standards) ? obj.standards.slice(0, 25) : [];
-        for (const c of codes) {
-          const code = String(typeof c === "string" ? c : c?.code || "").trim();
-          if (!code) continue;
-          // A unit-level marker only ever DOWNGRADES a code (proposal-only),
-          // so the client may set it; it is also carried from the prior row.
-          const unitLevel =
-            (typeof c === "object" && c !== null && (c.attribution === "unit" || c.validationEvidence?.attribution === "unit")) ||
-            priorUnitLevel.has(unitLevelKey(storedText, code.slice(0, 64)));
-          await db.insert(curriculumObjectiveStandards).values({
-            objectiveId: objRow.id,
-            standardCode: code.slice(0, 64),
-            framework: c?.framework ? String(c.framework).slice(0, 64) : null,
-            // Every edit re-opens validation — codes are never carried over
-            // as "valid" without a fresh catalogue check.
-            validationStatus: "pending",
-            ...(unitLevel ? { validationEvidence: { attribution: "unit" } } : {}),
-          });
-        }
-      }
-    }
-    await db
-      .update(curriculumVersions)
-      .set({ status: "NEEDS_REVIEW", updatedAt: new Date() })
-      .where(eq(curriculumVersions.id, versionId));
+    const result = await writeDraft(db, versionId, expected.value, { units: normalized.units }, async (tx, _locked, storedTree) => {
+      const saved = await saveUnitTree(tx, versionId, normalized.units, storedTree);
+      await tx
+        .update(curriculumVersions)
+        .set({ status: "NEEDS_REVIEW", updatedAt: new Date() })
+        .where(eq(curriculumVersions.id, versionId));
+      return saved;
+    });
+    if (result.kind === "not_found") return reply.code(404).send({ error: "Version not found" });
+    if (result.kind === "immutable") return immutableReply(reply, result.status);
+    if (result.kind === "conflict") return reply.code(409).send(result.body);
     await emitFamilyAudit({
       db,
       request,
@@ -867,19 +1162,108 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
       tenantId: version.tenantId,
       learnerId: "",
       resourceId: versionId,
-      details: { unitCount: body.units.length, mappingDecisionsCarried: carriedDecisions, mappingDecisionsDropped: carrier.dropped().length },
+      details: {
+        unitCount: normalized.units.length,
+        mappingDecisionsCarried: result.value.carried,
+        mappingDecisionsDropped: result.value.droppedObjectiveIds.length,
+        revision: result.revision.number,
+        contentHash: result.revision.hash,
+        revisionBound: expected.value !== null,
+      },
       actor: { userId: claims.sub, role: claims.role },
     });
     return {
       ok: true,
-      units: await versionDetail(db, versionId),
+      units: result.units,
       // BX06: decisions whose objective was reworded or removed — the
       // editor tells the teacher those need deciding again.
-      mappingDecisions: { carried: carriedDecisions, droppedObjectiveIds: carrier.dropped() },
+      mappingDecisions: { carried: result.value.carried, droppedObjectiveIds: result.value.droppedObjectiveIds },
+      revision: result.revision,
+      validatedRevision: null,
     };
   });
 
-  /** Validate every standard code against the curriculum-svc catalogue. */
+  /**
+   * SG05 atomic save (contract §1): title, metadata, units and objectives in
+   * ONE transaction with compare-and-set on the draft revision. The caller
+   * names the revision it edited; if the stored draft has moved on nothing
+   * is written and the 409 carries the current revision, the stored content
+   * and a field diff against the request. The response is the saved content
+   * (the editor replaces its snapshot from it — no refetch).
+   */
+  app.put(
+    "/api/teacher/curriculum/versions/:versionId/content",
+    { schema: saveCurriculumVersionContentSchema },
+    async (request, reply) => {
+      const claims = await requireTeacher(request, reply);
+      if (!claims) return;
+      const { versionId } = request.params as { versionId: string };
+      if (!isUuid(versionId)) return reply.code(400).send({ error: "Invalid version id" });
+      const { version, owned } = await loadOwnVersion(db, versionId, claims.sub);
+      if (!version || !owned) return reply.code(404).send({ error: "Version not found" });
+      if (!isEditable(version.status)) return immutableReply(reply, version.status);
+      const body = (request.body ?? {}) as Record<string, any>;
+      const expected = parseExpectedRevision(body.expectedRevision);
+      if (!expected.ok) return reply.code(400).send({ error: "expectedRevision must be a positive integer" });
+      if (expected.value === null) {
+        return reply
+          .code(428)
+          .send({ error: "expectedRevision is required to save this draft.", code: "revision_required" });
+      }
+      const normalized = normalizeUnitsBody(body.units);
+      if (!normalized.ok) return reply.code(400).send({ error: normalized.error });
+      const meta = normalizeMetaBody(body);
+
+      const result = await writeDraft(db, versionId, expected.value, { meta, units: normalized.units }, async (tx, _locked, storedTree) => {
+        const saved = await saveUnitTree(tx, versionId, normalized.units, storedTree);
+        await tx
+          .update(curriculumVersions)
+          .set({ ...meta, status: "NEEDS_REVIEW", updatedAt: new Date() })
+          .where(eq(curriculumVersions.id, versionId));
+        return saved;
+      });
+      if (result.kind === "not_found") return reply.code(404).send({ error: "Version not found" });
+      if (result.kind === "immutable") return immutableReply(reply, result.status);
+      if (result.kind === "conflict") return reply.code(409).send(result.body);
+      await emitFamilyAudit({
+        db,
+        request,
+        eventType: "CURRICULUM_VERSION_EDITED",
+        tenantId: version.tenantId,
+        learnerId: "",
+        resourceId: versionId,
+        details: {
+          fields: Object.keys(meta),
+          unitCount: normalized.units.length,
+          mappingDecisionsCarried: result.value.carried,
+          mappingDecisionsDropped: result.value.droppedObjectiveIds.length,
+          standardsReopened: result.value.standardsReopened,
+          revision: result.revision.number,
+          previousRevision: expected.value,
+          contentHash: result.revision.hash,
+          revisionBound: true,
+        },
+        actor: { userId: claims.sub, role: claims.role },
+      });
+      return {
+        ok: true,
+        revision: result.revision,
+        validatedRevision: null,
+        version: result.version,
+        units: result.units,
+        mappingDecisions: { carried: result.value.carried, droppedObjectiveIds: result.value.droppedObjectiveIds },
+        // Every stored verdict this save put back to `pending`.
+        standardsReopened: result.value.standardsReopened,
+      };
+    },
+  );
+
+  /**
+   * Validate every standard code against the curriculum-svc catalogue.
+   * SG05: the check is bound to a revision — a caller naming a stale one is
+   * refused, and the verdicts are recorded as covering the revision only if
+   * the draft is still at it when the catalogue has answered.
+   */
   app.post(
     "/api/teacher/curriculum/versions/:versionId/validate-standards",
     { schema: validateCurriculumStandardsSchema },
@@ -888,15 +1272,46 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
       if (!claims) return;
       const { versionId } = request.params as { versionId: string };
       if (!isUuid(versionId)) return reply.code(400).send({ error: "Invalid version id" });
-      const { version, owned } = await loadOwnVersion(db, versionId, claims.sub);
-      if (!version || !owned) return reply.code(404).send({ error: "Version not found" });
+      const { version: found, owned } = await loadOwnVersion(db, versionId, claims.sub);
+      if (!found || !owned) return reply.code(404).send({ error: "Version not found" });
+      const expected = parseExpectedRevision(((request.body ?? {}) as Record<string, unknown>).expectedRevision);
+      if (!expected.ok) return reply.code(400).send({ error: "expectedRevision must be a positive integer" });
+      const { version, settled } = await readRevision(db, found);
+      if (expected.value !== null && expected.value !== settled.revision.number) {
+        return reply
+          .code(409)
+          .send(
+            revisionConflictBody(
+              version,
+              settled,
+              {},
+              "This draft changed since you loaded it. Review the current content before checking its standards.",
+            ),
+          );
+      }
+      const checkedRevision = settled.revision.number;
+      /**
+       * Record that the verdicts cover `checkedRevision` — only while the
+       * draft is still at it (a save that landed during the catalogue call
+       * re-created every code as `pending`, so the receipt must not claim
+       * the new content). Returns the revision the receipt now names.
+       */
+      const bindValidation = async (): Promise<number | null> => {
+        if (!isEditable(version.status)) return settled.validatedRevision;
+        const res = await db.execute(sql`
+          UPDATE curriculum_versions SET validated_revision = ${checkedRevision}
+          WHERE id = ${versionId} AND revision = ${checkedRevision}
+          RETURNING validated_revision AS row`);
+        return (Array.isArray(res) ? res : (res?.rows ?? [])).length > 0 ? checkedRevision : null;
+      };
 
-      const units = await versionDetail(db, versionId);
+      const units = projectDetailUnits(settled.tree);
       const allStandards = units.flatMap((u: any) =>
         u.objectives.flatMap((o: any) => o.standards.map((s: any) => ({ ...s, objectiveId: o.id }))),
       );
       if (allStandards.length === 0) {
-        return { validated: 0, valid: 0, invalid: 0, catalogueAvailable: true };
+        const validatedRevision = await bindValidation();
+        return { validated: 0, valid: 0, invalid: 0, catalogueAvailable: true, revision: settled.revision, validatedRevision };
       }
 
       // BX06: jurisdiction-aware — the pins come from the version's own
@@ -928,8 +1343,30 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
         catalogueAvailable: outcome.catalogueAvailable,
         jurisdiction: outcome.jurisdiction,
         verdicts: outcome.verdicts,
+        revision: settled.revision,
+        // No catalogue answer = nothing was validated at this revision.
+        validatedRevision: settled.validatedRevision,
       };
       if (!outcome.catalogueAvailable) return body;
+      const validatedRevision = await bindValidation();
+      if (validatedRevision === null && isEditable(version.status)) {
+        // The draft was saved while the catalogue was answering: these
+        // verdicts describe content that is no longer the draft.
+        const { version: current, settled: now } = await readRevision(db, version);
+        if (expected.value !== null) {
+          return reply
+            .code(409)
+            .send(
+              revisionConflictBody(
+                current,
+                now,
+                {},
+                "This draft was saved while its standards were being checked. Review the current content and check again.",
+              ),
+            );
+        }
+        return { ...body, revision: now.revision, validatedRevision: now.validatedRevision, staleValidation: true };
+      }
       await emitFamilyAudit({
         db,
         request,
@@ -943,10 +1380,13 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
           invalid: outcome.invalid,
           pending: outcome.pending,
           jurisdiction: { status: outcome.jurisdiction.status, pins: outcome.jurisdiction.pins },
+          revision: checkedRevision,
+          contentHash: settled.revision.hash,
+          revisionBound: expected.value !== null,
         },
         actor: { userId: claims.sub, role: claims.role },
       });
-      return body;
+      return { ...body, validatedRevision };
     },
   );
 
@@ -979,7 +1419,39 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
       effectiveTo?: string;
       changeSummary?: string;
       acceptUnverifiedStandards?: boolean;
+      expectedRevision?: unknown;
     };
+    // SG05: the publish names the exact revision the teacher reviewed.
+    // Legacy callers that omit it are accepted (and audited as unbound)
+    // unless CURRICULUM_REQUIRE_REVISION=1.
+    const expected = parseExpectedRevision(body.expectedRevision);
+    if (!expected.ok) return reply.code(400).send({ error: "expectedRevision must be a positive integer" });
+    if (expected.value === null && process.env.CURRICULUM_REQUIRE_REVISION === "1") {
+      return reply
+        .code(428)
+        .send({ error: "expectedRevision is required to publish this draft.", code: "revision_required" });
+    }
+    const publishConflict = async () => {
+      const { version: found } = await loadOwnVersion(db, versionId, claims.sub);
+      const { version: current, settled } = await readRevision(db, found ?? version);
+      return reply
+        .code(409)
+        .send(
+          revisionConflictBody(
+            current,
+            settled,
+            {},
+            "This draft changed after you reviewed it. Review the current content before publishing.",
+          ),
+        );
+    };
+    if (expected.value !== null) {
+      // Early refusal (before the mapping run). NOT the authority: the
+      // compare-and-set that counts happens inside the publication
+      // transaction, under the version row lock.
+      const { settled } = await readRevision(db, version);
+      if (settled.revision.number !== expected.value) return publishConflict();
+    }
     const learnerIds = (Array.isArray(body.learnerIds) ? body.learnerIds : []).filter(isUuid);
     const classroomId = isUuid(body.classroomId) ? String(body.classroomId) : null;
     if (learnerIds.length === 0 && !classroomId) {
@@ -1099,6 +1571,7 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
       idempotencyKey,
       publishableStatuses: PUBLISHABLE_STATUSES,
       acceptUnverifiedStandards: body.acceptUnverifiedStandards === true,
+      expectedRevision: expected.value,
       separationOfDuty: { require: false },
       closeRequestsFor: learnerIds.length > 0 ? { teacherUserId: claims.sub, learnerIds } : null,
       requestContext: {
@@ -1114,6 +1587,8 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
       switch (outcome.code) {
         case "version_not_found":
           return reply.code(404).send({ error: "Version not found" });
+        case "revision_conflict":
+          return publishConflict();
         case "already_published":
           return reply.code(409).send({ error: "Version is already published" });
         case "not_publishable":
@@ -1240,6 +1715,9 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
       status: scheduled ? "SCHEDULED_ASSIGNMENTS" : "ACTIVE",
       assignmentIds: created,
       effectiveFrom,
+      // SG05: the exact revision that was published (absent only on an
+      // idempotent replay, which published nothing new).
+      ...(outcome.revision ? { revision: outcome.revision } : {}),
       mapping:
         mapping.kind === "error"
           ? { state: mapping.state, message: mapping.message }
