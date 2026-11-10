@@ -1,6 +1,7 @@
 import type { TeachingDomainModule } from "./types.js";
 import { movementModelSchema, generateMovementModel, MOVEMENT_FOCUSES, MOVEMENT_SCENARIOS } from "./vigor-movement.js";
 import { labelModelSchema, generateLabelModel, LABEL_FOCUSES, LABEL_SCENARIOS } from "./vigor-label.js";
+import { decisionModelSchema, generateDecisionModel, DECISION_FOCUSES, DECISION_SCENARIOS } from "./vigor-decision.js";
 import { resolveVigorTopic, type VigorTopicRow } from "./vigor-topic-map.js";
 import { normalizeVigorAnswerToken, vigorScoredAnswerTokens } from "./vigor-copy.js";
 import { VIGOR_KINDS, type VigorSpec, type VigorKind } from "./vigor-schema.js";
@@ -18,16 +19,16 @@ export function structuredVigorSpec(lesson: Lesson): VigorBoundSpec | null {
 export function generateVigorSegment(row: VigorTopicRow | VigorBoundSpec, options: { segmentId: string; avoid?: ReadonlySet<string> }): TeachingSegment | null {
   if ("status" in row && row.status !== "mapped") return null;
   const spec = "status" in row ? row.spec : row;
-  if (!["movement_pathway", "label_compare"].includes(row.kind)) return null;
-  const focuses: readonly string[] = row.kind === "movement_pathway" ? MOVEMENT_FOCUSES : LABEL_FOCUSES;
-  const scenarios: readonly string[] = row.kind === "movement_pathway" ? MOVEMENT_SCENARIOS : LABEL_SCENARIOS;
+  if (!["movement_pathway", "label_compare", "decision_scene"].includes(row.kind)) return null;
+  const focuses: readonly string[] = row.kind === "movement_pathway" ? MOVEMENT_FOCUSES : row.kind === "label_compare" ? LABEL_FOCUSES : DECISION_FOCUSES;
+  const scenarios: readonly string[] = row.kind === "movement_pathway" ? MOVEMENT_SCENARIOS : row.kind === "label_compare" ? LABEL_SCENARIOS : DECISION_SCENARIOS;
   if (!focuses.includes(spec.focus) || !scenarios.includes(spec.scenario)) return null;
   const avoid = new Set([...(options.avoid ?? [])].map(normalizeVigorAnswerToken));
-  for (const scenario of [spec.scenario, ...scenarios.filter(s => s !== spec.scenario)]) for (const variant of [0, 1, 2]) {
+  for (const scenario of row.kind === "decision_scene" ? [spec.scenario] : [spec.scenario, ...scenarios.filter(s => s !== spec.scenario)]) for (const variant of [0, 1, 2]) {
     try {
-      const model = row.kind === "movement_pathway" ? generateMovementModel({ ...spec, scenario }, options.segmentId, variant) : generateLabelModel({ ...spec, scenario }, options.segmentId, variant);
+      const model = row.kind === "movement_pathway" ? generateMovementModel({ ...spec, scenario }, options.segmentId, variant) : row.kind === "label_compare" ? generateLabelModel({ ...spec, scenario }, options.segmentId, variant) : generateDecisionModel({ ...spec, scenario }, options.segmentId, variant);
       if ("family" in row) model.family = row.family;
-      const schema = row.kind === "movement_pathway" ? movementModelSchema : labelModelSchema;
+      const schema = row.kind === "movement_pathway" ? movementModelSchema : row.kind === "label_compare" ? labelModelSchema : decisionModelSchema;
       if (!schema.safeParse(model).success) continue;
       const answers = [model.guided, model.misconception.fresh].map(t => t.choices[t.correct]!.label);
       const collect = (value: unknown): void => {
@@ -55,4 +56,4 @@ const attachVigorTeachingSegments: NonNullable<TeachingDomainModule["attach"]> =
   const steps = lesson.steps.slice(); steps[index] = { ...step, teaching };
   return { ...lesson, steps };
 };
-export const vigorTeachingDomain: TeachingDomainModule = { tutor: "vigor", modelSchemas: [movementModelSchema, labelModelSchema], attach: attachVigorTeachingSegments };
+export const vigorTeachingDomain: TeachingDomainModule = { tutor: "vigor", modelSchemas: [movementModelSchema, labelModelSchema, decisionModelSchema], attach: attachVigorTeachingSegments };

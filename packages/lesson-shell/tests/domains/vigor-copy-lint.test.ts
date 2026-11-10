@@ -8,11 +8,16 @@ it("keeps identifiers, placeholders, long copy and answers out of learner instru
     const segment = generateVigorSegment(row, { segmentId: "copy" }); if (!segment) continue;
     const m = segment.model as unknown as VigorModel<{ title: string }>;
     const copy = [m.construct, ...m.beats.flatMap(b => [b.caption, b.why ?? ""]), m.misconception.prompt, m.misconception.feedbackYes, m.misconception.feedbackNo, ...m.misconception.reteach.flatMap(b => [b.caption, b.why ?? ""]), m.apply.prompt, ...m.apply.options.map(o => o.label), ...m.apply.reflectionStems];
+    copy.push(...m.access.alternatives, m.access.stopNote, ...m.safety, m.evidence.knowledge, m.evidence.performance);
     for (const t of [m.guided, m.misconception.fresh]) {
+      if ("setting" in t.state) {
+        const state = t.state as unknown as { setting: string; cues: { text: string }[]; options: { label: string }[] };
+        copy.push(state.setting, ...state.cues.map(c => c.text), ...state.options.map(o => o.label));
+      }
       copy.push(t.prompt, ...t.hints, t.right, ...t.choices.flatMap(c => [c.label, c.feedback ?? ""]));
       for (const c of t.choices.filter((_, i) => i !== t.correct)) expect(c.feedback).toContain(t.state.title);
       for (const text of [t.prompt, ...t.hints]) expect(text.toLowerCase()).not.toContain(t.choices[t.correct]!.label.toLowerCase());
     }
-    for (const text of copy) { expect(text.length).toBeLessThanOrEqual(280); expect(text).not.toMatch(/_|aivo\.|u\.physical-education\.|TODO|TBD|placeholder|movement_pathway|label_compare|as fast as|seconds|speed target/); }
+    for (const text of copy) { expect(text.length).toBeLessThanOrEqual(280); expect(text).not.toMatch(/_|aivo\.|u\.physical-education\.|TODO|TBD|placeholder|movement_pathway|label_compare|decision_scene|Result:|labeled inputs|occupied cells|for this example|tell me about a time|share your (?:personal|private)|describe your experience|as fast as|seconds|speed target/); }
   }
 });

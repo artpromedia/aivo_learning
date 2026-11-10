@@ -5,6 +5,7 @@ export function buildVigorModel<S>(spec: VigorSpec, segment: string, variant: nu
   kind: VigorKind; family: VigorFamily; scenarios: readonly string[];
   scene: (scenario: string, variant: number) => S; derive: (s: S) => unknown;
   answer: (s: S, focus: string) => string; choices: (s: S, focus: string) => string[];
+  explain: (s: S) => string; why: (s: S) => string; claimPrompt: (s: S, answer: string) => string;
   wrong?: (s: S, focus: string, label: string) => string;
   prompt: (focus: string) => string; evidence: (s: S) => string; hint: string;
 }): VigorModel<S> {
@@ -19,12 +20,12 @@ export function buildVigorModel<S>(spec: VigorSpec, segment: string, variant: nu
     choices.splice(correct, 0, { label: answer } as typeof choices[number]);
     return { id, state, ask: spec.focus, prompt: copy(config.prompt(spec.focus)), correct, choices, hints: [copy(config.hint)], right: copy(`${config.evidence(state)} The result is ${answer}.`) };
   };
-  const explain = (state: S) => copy(`${config.evidence(state)} Result: ${config.answer(state, spec.focus)}.`);
+  const explain = (state: S) => copy(config.explain(state));
   const claim = { type: spec.focus, params: { answer: config.choices(a, spec.focus).find(x => x !== config.answer(a, spec.focus))! } };
   return { kind: config.kind, family: config.family, focus: spec.focus, construct: copy(config.kind === "movement_pathway" ? "Read a route and explain how its spaces and turns fit together." : "Use serving labels to compare amounts without judging foods."),
-    beats: [{ id: "start", state: start, caption: explain(start) }, { id: "change", state: a, caption: explain(a), why: copy(config.kind === "movement_pathway" ? "Count each grid move once. A turn changes direction; check occupied spaces as well as the endpoint." : "Compare matching servings. Multiply the amount per serving by the number of servings for a total.") }],
+    beats: [{ id: "start", state: start, caption: explain(start) }, { id: "change", state: a, caption: explain(a), why: copy(config.why(a)) }],
     guided: task(a, "guided"),
-    misconception: { id: "claim", prompt: copy(`Someone predicts “${claim.params.answer}” for this example. Do the labeled inputs support that claim?`), state: a, claim, claimHolds: config.answer(a, spec.focus) === claim.params.answer, feedbackYes: copy(config.wrong?.(a, spec.focus, claim.params.answer) ?? `That prediction misses a labeled input. ${explain(a)}`), feedbackNo: copy(config.wrong?.(a, spec.focus, claim.params.answer) ?? `The claim does not fit these inputs. ${explain(a)}`), reteach: [{ id: "reset", state: start, caption: explain(start) }, { id: "retry", state: a, caption: explain(a), why: copy("Use this example's inputs, not a result remembered from another example.") }], fresh: task(b, "fresh") },
+    misconception: { id: "claim", prompt: copy(config.claimPrompt(a, claim.params.answer)), state: a, claim, claimHolds: config.answer(a, spec.focus) === claim.params.answer, feedbackYes: copy(config.wrong?.(a, spec.focus, claim.params.answer) ?? `Let’s check the serving amounts together. ${explain(a)}`), feedbackNo: copy(config.wrong?.(a, spec.focus, claim.params.answer) ?? `Those serving amounts tell us something different. ${explain(a)}`), reteach: [{ id: "reset", state: start, caption: explain(start) }, { id: "retry", state: a, caption: explain(a), why: copy(config.why(a)) }], fresh: task(b, "fresh") },
     apply: { prompt: copy(config.kind === "movement_pathway" ? "Choose a way to plan a route. Describe how you would leave space for the waiting mover. Trace or guide a marker instead of moving your body if you prefer." : "Choose a way to explore these food labels. Describe which serving number you would use to work out an amount for your plan. You do not need to eat or handle food."), options: [{ id: "describe", label: "Describe a plan", mode: "describe", state: a }, { id: "seated", label: "Explore from a seat", mode: "seated", state: b }, { id: "wheeled", label: "Guide a marker or use wheels", mode: "wheeled", state: a }], reflectionStems: [copy("I used the labels to notice…"), copy("If I changed one input, I would check…")] },
     access: { alternatives: ["Describe, point, watch, or guide a marker while seated; wheels are welcome."], stopNote: "Stop if anything feels uncomfortable. Ask a trusted adult for help." },
     safety: ["Use clear space and comfortable movements only. You can choose a non-physical version."],

@@ -31,8 +31,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_relationships_wellbeing",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "feelings-chart",
       "gradeBand": "prek2"
     },
     "status": "mapped"
@@ -121,8 +121,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_nutrition_food",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "food-choice",
       "gradeBand": "prek2"
     },
     "status": "mapped"
@@ -139,8 +139,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_nutrition_food",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "food-jobs",
       "gradeBand": "prek2"
     },
     "status": "mapped"
@@ -193,8 +193,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_outdoor_lifetime",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "sun-plan",
       "gradeBand": "prek2"
     },
     "status": "mapped"
@@ -211,8 +211,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_relationships_wellbeing",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "role-order",
       "gradeBand": "prek2"
     },
     "status": "mapped"
@@ -229,8 +229,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_safety_help",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "crossing",
       "gradeBand": "prek2"
     },
     "status": "mapped"
@@ -283,8 +283,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_relationships_wellbeing",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "calm-choice",
       "gradeBand": "prek2"
     },
     "status": "mapped"
@@ -319,8 +319,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_hygiene_prevention",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "return-plan",
       "gradeBand": "912"
     },
     "status": "mapped"
@@ -355,8 +355,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_safety_help",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "first-aid",
       "gradeBand": "912"
     },
     "status": "mapped"
@@ -391,8 +391,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_community_media",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "key_cue",
+      "scenario": "media-source",
       "gradeBand": "912"
     },
     "status": "mapped"
@@ -427,8 +427,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_safety_help",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "key_cue",
+      "scenario": "crisis",
       "gradeBand": "912"
     },
     "status": "mapped"
@@ -463,8 +463,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_relationships_wellbeing",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "support-friend",
       "gradeBand": "912"
     },
     "status": "mapped"
@@ -481,8 +481,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_relationships_wellbeing",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "access-consent",
       "gradeBand": "912"
     },
     "status": "mapped"
@@ -499,8 +499,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_relationships_wellbeing",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "conduct",
       "gradeBand": "912"
     },
     "status": "mapped"
@@ -517,8 +517,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_safety_help",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "private-support",
       "gradeBand": "912"
     },
     "status": "mapped"
@@ -589,8 +589,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_relationships_wellbeing",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "access-consent",
       "gradeBand": "912"
     },
     "status": "mapped"
@@ -625,8 +625,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_community_media",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "key_cue",
+      "scenario": "media-source",
       "gradeBand": "912"
     },
     "status": "mapped"
@@ -643,8 +643,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_nutrition_food",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "missing_cue",
+      "scenario": "budget-meal",
       "gradeBand": "912"
     },
     "status": "mapped"
@@ -661,8 +661,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_outdoor_lifetime",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "missing_cue",
+      "scenario": "outdoor-plan",
       "gradeBand": "912"
     },
     "status": "mapped"
@@ -697,8 +697,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_hygiene_prevention",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "kitchen",
       "gradeBand": "912"
     },
     "status": "mapped"
@@ -751,8 +751,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_relationships_wellbeing",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "team-role",
       "gradeBand": "912"
     },
     "status": "mapped"
@@ -769,8 +769,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_community_media",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "media-habit",
       "gradeBand": "912"
     },
     "status": "mapped"
@@ -805,8 +805,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_outdoor_lifetime",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "missing_cue",
+      "scenario": "safety-reminders",
       "gradeBand": "912"
     },
     "status": "mapped"
@@ -823,8 +823,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_relationships_wellbeing",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "missing_cue",
+      "scenario": "transition-support",
       "gradeBand": "912"
     },
     "status": "mapped"
@@ -859,8 +859,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_safety_help",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "emergency-location",
       "gradeBand": "912"
     },
     "status": "mapped"
@@ -877,8 +877,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_outdoor_lifetime",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "access-plan",
       "gradeBand": "912"
     },
     "status": "mapped"
@@ -913,8 +913,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_nutrition_food",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "budget-meal",
       "gradeBand": "912"
     },
     "status": "mapped"
@@ -949,8 +949,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_outdoor_lifetime",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "community-group",
       "gradeBand": "912"
     },
     "status": "mapped"
@@ -967,8 +967,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_safety_help",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "help-route",
       "gradeBand": "912"
     },
     "status": "mapped"
@@ -1003,8 +1003,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_outdoor_lifetime",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "missing_cue",
+      "scenario": "access-plan",
       "gradeBand": "912"
     },
     "status": "mapped"
@@ -1039,8 +1039,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_community_media",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "key_cue",
+      "scenario": "media-source",
       "gradeBand": "912"
     },
     "status": "mapped"
@@ -1057,8 +1057,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_nutrition_food",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "missing_cue",
+      "scenario": "food-groups",
       "gradeBand": "prek2"
     },
     "status": "mapped"
@@ -1093,8 +1093,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_safety_help",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "missing_cue",
+      "scenario": "hazard",
       "gradeBand": "prek2"
     },
     "status": "mapped"
@@ -1147,8 +1147,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_relationships_wellbeing",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "friendly-ending",
       "gradeBand": "prek2"
     },
     "status": "mapped"
@@ -1201,8 +1201,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_relationships_wellbeing",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "calm-choice",
       "gradeBand": "prek2"
     },
     "status": "mapped"
@@ -1219,8 +1219,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_relationships_wellbeing",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "team-role",
       "gradeBand": "prek2"
     },
     "status": "mapped"
@@ -1237,8 +1237,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_nutrition_food",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "key_cue",
+      "scenario": "hunger",
       "gradeBand": "prek2"
     },
     "status": "mapped"
@@ -1255,8 +1255,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_outdoor_lifetime",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "water",
       "gradeBand": "prek2"
     },
     "status": "mapped"
@@ -1273,8 +1273,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_relationships_wellbeing",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "feelings-chart",
       "gradeBand": "prek2"
     },
     "status": "mapped"
@@ -1363,8 +1363,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_relationships_wellbeing",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "encouragement",
       "gradeBand": "35"
     },
     "status": "mapped"
@@ -1381,8 +1381,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_relationships_wellbeing",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "role-order",
       "gradeBand": "35"
     },
     "status": "mapped"
@@ -1507,8 +1507,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_safety_help",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "help-route",
       "gradeBand": "35"
     },
     "status": "mapped"
@@ -1525,8 +1525,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_relationships_wellbeing",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "dispute",
       "gradeBand": "35"
     },
     "status": "mapped"
@@ -1543,8 +1543,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "pe_outdoor_lifetime",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "lane-check",
       "gradeBand": "35"
     },
     "status": "mapped"
@@ -1579,8 +1579,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_relationships_wellbeing",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "mood-pattern",
       "gradeBand": "35"
     },
     "status": "mapped"
@@ -1705,8 +1705,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_relationships_wellbeing",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "self-call",
       "gradeBand": "35"
     },
     "status": "mapped"
@@ -1759,8 +1759,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_relationships_wellbeing",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "inclusion",
       "gradeBand": "35"
     },
     "status": "mapped"
@@ -1777,8 +1777,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_nutrition_food",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "missing_cue",
+      "scenario": "snack-pair",
       "gradeBand": "35"
     },
     "status": "mapped"
@@ -1813,8 +1813,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_safety_help",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "injury",
       "gradeBand": "35"
     },
     "status": "mapped"
@@ -1831,8 +1831,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_relationships_wellbeing",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "key_cue",
+      "scenario": "body-feeling",
       "gradeBand": "35"
     },
     "status": "mapped"
@@ -1885,8 +1885,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_relationships_wellbeing",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "coping-menu",
       "gradeBand": "35"
     },
     "status": "mapped"
@@ -1903,8 +1903,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_nutrition_food",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "food-schedule",
       "gradeBand": "35"
     },
     "status": "mapped"
@@ -1921,8 +1921,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_relationships_wellbeing",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "access-consent",
       "gradeBand": "35"
     },
     "status": "mapped"
@@ -1993,8 +1993,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_safety_help",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "help-route",
       "gradeBand": "35"
     },
     "status": "mapped"
@@ -2011,8 +2011,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_nutrition_food",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "missing_cue",
+      "scenario": "food-groups",
       "gradeBand": "35"
     },
     "status": "mapped"
@@ -2065,8 +2065,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_safety_help",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "key_cue",
+      "scenario": "injury",
       "gradeBand": "35"
     },
     "status": "mapped"
@@ -2119,8 +2119,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_relationships_wellbeing",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "breathing-choice",
       "gradeBand": "35"
     },
     "status": "mapped"
@@ -2137,8 +2137,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_relationships_wellbeing",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "friendly-ending",
       "gradeBand": "35"
     },
     "status": "mapped"
@@ -2209,8 +2209,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_relationships_wellbeing",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "dispute",
       "gradeBand": "68"
     },
     "status": "mapped"
@@ -2227,8 +2227,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_relationships_wellbeing",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "missing_cue",
+      "scenario": "coping-menu",
       "gradeBand": "68"
     },
     "status": "mapped"
@@ -2281,8 +2281,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_nutrition_food",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "food-jobs",
       "gradeBand": "68"
     },
     "status": "mapped"
@@ -2299,8 +2299,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_safety_help",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "gear",
       "gradeBand": "68"
     },
     "status": "mapped"
@@ -2371,8 +2371,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_nutrition_food",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "missing_cue",
+      "scenario": "food-schedule",
       "gradeBand": "68"
     },
     "status": "mapped"
@@ -2425,8 +2425,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_relationships_wellbeing",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "coping-menu",
       "gradeBand": "68"
     },
     "status": "mapped"
@@ -2461,8 +2461,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_safety_help",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "key_cue",
+      "scenario": "heat",
       "gradeBand": "68"
     },
     "status": "mapped"
@@ -2587,8 +2587,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_safety_help",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "first-aid",
       "gradeBand": "68"
     },
     "status": "mapped"
@@ -2605,8 +2605,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_relationships_wellbeing",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "support-friend",
       "gradeBand": "68"
     },
     "status": "mapped"
@@ -2623,8 +2623,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_relationships_wellbeing",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "team-role",
       "gradeBand": "68"
     },
     "status": "mapped"
@@ -2641,8 +2641,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_safety_help",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "help-route",
       "gradeBand": "68"
     },
     "status": "mapped"
@@ -2677,8 +2677,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_safety_help",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "emergency-location",
       "gradeBand": "68"
     },
     "status": "mapped"
@@ -2731,8 +2731,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_relationships_wellbeing",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "encouragement",
       "gradeBand": "68"
     },
     "status": "mapped"
@@ -2767,8 +2767,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_nutrition_food",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "hydration",
       "gradeBand": "68"
     },
     "status": "mapped"
@@ -2785,8 +2785,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_relationships_wellbeing",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "dispute",
       "gradeBand": "68"
     },
     "status": "mapped"
@@ -2803,8 +2803,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_safety_help",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "help-route",
       "gradeBand": "68"
     },
     "status": "mapped"
@@ -2839,8 +2839,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_relationships_wellbeing",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "access-consent",
       "gradeBand": "68"
     },
     "status": "mapped"
@@ -2893,8 +2893,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_safety_help",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "emergency",
       "gradeBand": "68"
     },
     "status": "mapped"
@@ -2911,8 +2911,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_nutrition_food",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "growth-foods",
       "gradeBand": "68"
     },
     "status": "mapped"
@@ -2947,8 +2947,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_nutrition_food",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "missing_cue",
+      "scenario": "food-schedule",
       "gradeBand": "68"
     },
     "status": "mapped"
@@ -3001,8 +3001,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_community_media",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "media-habit",
       "gradeBand": "68"
     },
     "status": "mapped"
@@ -3037,8 +3037,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_safety_help",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "aed-awareness",
       "gradeBand": "68"
     },
     "status": "mapped"
@@ -3055,8 +3055,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_hygiene_prevention",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "sleep",
       "gradeBand": "912"
     },
     "status": "mapped"
@@ -3109,8 +3109,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_safety_help",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "missing_cue",
+      "scenario": "hazard",
       "gradeBand": "912"
     },
     "status": "mapped"
@@ -3163,8 +3163,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_relationships_wellbeing",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "dispute",
       "gradeBand": "912"
     },
     "status": "mapped"
@@ -3181,8 +3181,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_safety_help",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "emergency",
       "gradeBand": "912"
     },
     "status": "mapped"
@@ -3217,8 +3217,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_relationships_wellbeing",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "encouragement",
       "gradeBand": "912"
     },
     "status": "mapped"
@@ -3235,8 +3235,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_relationships_wellbeing",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "missing_cue",
+      "scenario": "stress-week",
       "gradeBand": "912"
     },
     "status": "mapped"
@@ -3271,8 +3271,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_nutrition_food",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "food-log",
       "gradeBand": "912"
     },
     "status": "mapped"
@@ -3307,8 +3307,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_relationships_wellbeing",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "breathing-choice",
       "gradeBand": "prek2"
     },
     "status": "mapped"
@@ -3325,8 +3325,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_safety_help",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "gear",
       "gradeBand": "prek2"
     },
     "status": "mapped"
@@ -3397,8 +3397,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_safety_help",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "playground",
       "gradeBand": "prek2"
     },
     "status": "mapped"
@@ -3433,8 +3433,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_relationships_wellbeing",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "key_cue",
+      "scenario": "body-feeling",
       "gradeBand": "prek2"
     },
     "status": "mapped"
@@ -3451,8 +3451,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_safety_help",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "storage",
       "gradeBand": "prek2"
     },
     "status": "mapped"
@@ -3469,8 +3469,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_nutrition_food",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "food-groups",
       "gradeBand": "prek2"
     },
     "status": "mapped"
@@ -3577,8 +3577,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_relationships_wellbeing",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "role-order",
       "gradeBand": "prek2"
     },
     "status": "mapped"
@@ -3609,8 +3609,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_community_media",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "media-source",
       "gradeBand": "68"
     },
     "status": "mapped"
@@ -3625,8 +3625,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_safety_help",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "help-route",
       "gradeBand": "912"
     },
     "status": "mapped"
@@ -3641,8 +3641,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_relationships_wellbeing",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "coping-menu",
       "gradeBand": "68"
     },
     "status": "mapped"
@@ -3673,8 +3673,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_community_media",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "advocacy",
       "gradeBand": "912"
     },
     "status": "mapped"
@@ -3785,8 +3785,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_nutrition_food",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "food-activity",
       "gradeBand": "prek2"
     },
     "status": "mapped"
@@ -3817,8 +3817,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_safety_help",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "hazard",
       "gradeBand": "35"
     },
     "status": "mapped"
@@ -3833,8 +3833,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_nutrition_food",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "food-groups",
       "gradeBand": "prek2"
     },
     "status": "mapped"
@@ -4009,8 +4009,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_relationships_wellbeing",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "team-role",
       "gradeBand": "912"
     },
     "status": "mapped"
@@ -4025,8 +4025,8 @@ export const VIGOR_TOPIC_MAP: readonly VigorTopicRow[] = [
     "family": "health_relationships_wellbeing",
     "kind": "decision_scene",
     "spec": {
-      "focus": "safe-choice",
-      "scenario": "everyday-choice",
+      "focus": "best_option",
+      "scenario": "conduct",
       "gradeBand": "68"
     },
     "status": "mapped"

@@ -18,7 +18,7 @@ it("preserves all 227 skills, labels, universe bindings, and explicit unbound en
     expect(resolveVigorTopic([s.id.toUpperCase()])).toBe(row);
     for (const id of row.universeIds) expect(resolveVigorTopic([id.toUpperCase()])).toBe(row);
     const segment = generateVigorSegment(row, { segmentId: "coverage" });
-    if (["movement_pathway", "label_compare"].includes(row.kind)) {
+    if (["movement_pathway", "label_compare", "decision_scene"].includes(row.kind)) {
       expect(segment, row.skillId).not.toBeNull();
       expect(vigorTeachingDomain.modelSchemas.some(schema => schema.safeParse(segment!.model).success)).toBe(true);
     } else expect(segment).toBeNull();

@@ -6,5 +6,7 @@ it("writes every mapped script or an explicit pending kind", () => {
   const dump = dumpVigorScripts();
   writeFileSync(`${homedir()}/vigor-scripts.txt`, dump);
   expect(dump.match(/\| (?:pe_|health_)/g)).toHaveLength(227);
-  expect(dump).toContain('"apply"'); expect(dump).toContain("PENDING: decision_scene not implemented yet");
+  expect(dump).toContain('"apply"'); expect(dump).toContain('"decision_scene"');
+  expect(dump.includes("PENDING: decision_scene")).toBe(false);
+  expect(dump).toContain("PENDING: object_trajectory not implemented yet");
 });
