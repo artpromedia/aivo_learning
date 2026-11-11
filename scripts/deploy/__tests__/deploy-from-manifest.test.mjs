@@ -122,7 +122,17 @@ case "$sub" in
     rel="\${3:-}"   # helm upgrade --install <rel> ...
     has "$rel" "\${SHIM_HELM_FAIL:-}" && { echo "Error: context deadline exceeded" >&2; exit 1; }
     exit 0 ;;
-  rollback|uninstall|template) exit 0 ;;
+  template)
+    # helm template <rel> <chart> ... --show-only templates/externalsecret.yaml
+    case " $* " in
+      *" --show-only templates/externalsecret.yaml "*)
+        has "$rel" "\${SHIM_EXTERNAL_SECRET:-}" || { echo "Error: could not find template templates/externalsecret.yaml in chart" >&2; exit 1; }
+        printf '%s\n' '---' '# Source: aivo-service/templates/externalsecret.yaml' 'apiVersion: external-secrets.io/v1beta1' 'kind: ExternalSecret' 'metadata:' "  name: $rel" '  labels:' '    app.kubernetes.io/managed-by: Helm' 'spec:' '  refreshInterval: "5m"' '  secretStoreRef:' '    kind: ClusterSecretStore' '    name: k8s-secret-store' '  target:' "    name: $rel-external" '    creationPolicy: Owner' '  data:'
+        for k in \${SHIM_ES_KEYS:-DATABASE_URL API_TOKEN}; do printf '%s\n' "    - secretKey: $k" '      remoteRef:' '        key: ns/doc' "        property: $k"; done
+        exit 0 ;;
+    esac
+    exit 0 ;;
+  rollback|uninstall) exit 0 ;;
   *) exit 0 ;;
 esac
 `;
@@ -138,7 +148,16 @@ case "\${1:-}" in
     kind="\${2:-}"; name="\${3:-}"
     case "$kind" in
       configmap|configmaps|cm) has "$name" "\${SHIM_CONFIGMAPS:-}" && exit 0; exit 1 ;;
-      secret|secrets)          has "$name" "\${SHIM_SECRETS:-}"    && exit 0; exit 1 ;;
+      secret|secrets)
+        has "$name" "\${SHIM_SECRETS:-}" || exit 1
+        case " $* " in *" -o json "*) printf '{"data":%s}\n' "\${SHIM_SECRET_DATA:-{\}}" ;; esac
+        exit 0 ;;
+      externalsecret)
+        printf '{"metadata":{"generation":2},"status":{"syncedResourceVersion":"%s","conditions":[{"type":"Ready","status":"%s","reason":"%s","message":"%s"}]}}\n' "\${SHIM_ES_SYNCED:-2-abc}" "\${SHIM_ES_READY:-True}" "\${SHIM_ES_REASON:-SecretSynced}" "\${SHIM_ES_MESSAGE:-Secret was synced}"
+        exit 0 ;;
+      ClusterSecretStore)
+        printf '{"status":{"conditions":[{"type":"Ready","status":"%s","reason":"%s","message":"store validated"}]}}\n' "\${SHIM_STORE_READY:-True}" "\${SHIM_STORE_REASON:-Valid}"
+        exit 0 ;;
       pods) exit 0 ;;
       *) exit 1 ;;
     esac ;;
@@ -181,6 +200,9 @@ function run(dir, args, env = {}) {
       SHIM_LOG: join(dir, "shim.log"),
       HELM_TIMEOUT: "1s",
       ROLLOUT_TIMEOUT: "1s",
+      EXTERNAL_SECRET_TIMEOUT: "1",
+      EXTERNAL_SECRET_POLL_SECONDS: "1",
+      SHIM_EXTERNAL_SECRET: "",
       SHIM_CONFIGMAPS: "",
       SHIM_SECRETS: "",
       SHIM_RELEASES: "",
@@ -370,3 +392,146 @@ test("no DEPLOY_REPORT env => no report written (local runs unaffected)", () => 
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+// --- ExternalSecret reconciliation before pods start -------------------------
+// Deploy — Production run 42948332090: model-serving-svc's pods waited the whole
+// helm timeout on `secret "model-serving-svc-external" not found`, and the
+// first-install cleanup then removed the ExternalSecret whose status held the
+// cause. The deploy now applies the release's rendered ExternalSecret, waits
+// for ESO to report it Ready for THAT spec and for the Secret to carry every
+// declared key, and only then lets the upgrade create pods.
+const b64 = (v) => Buffer.from(v).toString("base64");
+const SENTINEL = "VALUE-THAT-MUST-NEVER-BE-PRINTED";
+const HEALTHY = {
+  SHIM_CONFIGMAPS: "held-svc-trust",
+  SHIM_EXTERNAL_SECRET: "plain-svc",
+  SHIM_SECRETS: "plain-svc-external",
+  SHIM_SECRET_DATA: JSON.stringify({ DATABASE_URL: b64(SENTINEL), API_TOKEN: b64(SENTINEL) }),
+};
+const withRequired = (dir, keys) => {
+  const c = structuredClone(COMPONENTS);
+  c.components.find((x) => x.name === "plain-svc").requiredSecretKeys = keys;
+  writeFileSync(join(dir, "components.json"), JSON.stringify(c, null, 2));
+};
+
+test("the release's ExternalSecret is applied, adopted by Helm and verified BEFORE the upgrade creates pods", () => {
+  const dir = setup();
+  try {
+    const r = run(dir, [], HEALTHY);
+    assert.equal(r.status, 0, r.out);
+    const lines = r.log.split("\n");
+    const apply = lines.findIndex((l) => /^kubectl -n ns-staging apply -f /.test(l));
+    const upgrade = lines.findIndex((l) => /^helm upgrade --install plain-svc/.test(l));
+    assert.ok(apply >= 0 && upgrade > apply, `ExternalSecret must be applied before the upgrade:\n${r.log}`);
+    // Helm's ownership metadata, so the upgrade adopts the object (one lifecycle owner).
+    assert.match(r.log, /kubectl -n ns-staging annotate externalsecret plain-svc meta\.helm\.sh\/release-name=plain-svc meta\.helm\.sh\/release-namespace=ns-staging --overwrite/);
+    assert.match(r.out, /externalsecret\/plain-svc Ready for the applied spec; secret\/plain-svc-external carries every declared key/);
+    // A component whose chart renders no ExternalSecret is untouched.
+    assert.doesNotMatch(r.log, /externalsecret held-svc/);
+    assert.match(r.out, /deployed: .*plain-svc/);
+    assert.ok(!r.out.includes(SENTINEL) && !r.out.includes(b64(SENTINEL)), "secret values must never be printed");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("an ExternalSecret ESO cannot sync fails the component BEFORE any pod starts, with ESO's own reason and the store state", () => {
+  const dir = setup();
+  try {
+    const r = run(dir, [], {
+      ...HEALTHY,
+      SHIM_SECRETS: "",
+      SHIM_ES_READY: "False",
+      SHIM_ES_REASON: "SecretSyncedError",
+      SHIM_ES_MESSAGE: "could not get secret data from provider: key ns/doc property API_TOKEN not found",
+    });
+    assert.equal(r.status, 1, r.out);
+    assert.doesNotMatch(r.log, /helm upgrade --install plain-svc/, "no pod may be started on an unsynced secret");
+    // Nothing was installed, so there is nothing to uninstall or roll back —
+    // and the ExternalSecret that explains the failure is left in place.
+    assert.doesNotMatch(r.log, /helm (uninstall|rollback) plain-svc/);
+    assert.doesNotMatch(r.log, /kubectl .*delete externalsecret/);
+    assert.match(r.out, /Ready=False reason=SecretSyncedError/);
+    assert.match(r.out, /message: could not get secret data from provider: key ns\/doc property API_TOKEN not found/);
+    assert.match(r.out, /secret\/plain-svc-external does not exist/);
+    assert.match(r.out, /store ClusterSecretStore\/k8s-secret-store conditions:\n\s+Ready=True Valid/);
+    assert.match(r.out, /- plain-svc: externalsecret\/plain-svc not synced \(Ready=False, SecretSyncedError\) — secret\/plain-svc-external incomplete; pods not started/);
+    // The other component still deploys.
+    assert.match(r.out, /deployed: held-svc/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a Ready condition left over from an OLDER spec does not count: readiness is for the applied generation", () => {
+  const dir = setup();
+  try {
+    // Object generation is 2; ESO last synced generation 1.
+    const r = run(dir, [], { ...HEALTHY, SHIM_ES_SYNCED: "1-abc" });
+    assert.equal(r.status, 1, r.out);
+    assert.doesNotMatch(r.log, /helm upgrade --install plain-svc/);
+    assert.match(r.out, /externalsecret\/plain-svc not synced/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a declared key the Secret does not carry blocks the upgrade and asks ESO for one refresh", () => {
+  const dir = setup();
+  try {
+    const r = run(dir, [], { ...HEALTHY, SHIM_SECRET_DATA: JSON.stringify({ DATABASE_URL: b64(SENTINEL) }) });
+    assert.equal(r.status, 1, r.out);
+    assert.doesNotMatch(r.log, /helm upgrade --install plain-svc/);
+    assert.equal(r.log.split("\n").filter((l) => /annotate externalsecret plain-svc force-sync=/.test(l)).length, 1, "exactly one forced refresh");
+    assert.match(r.out, /keys absent, or required and empty \(names only\): API_TOKEN/);
+    assert.ok(!r.out.includes(SENTINEL) && !r.out.includes(b64(SENTINEL)), "secret values must never be printed");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("an EMPTY value blocks only for a key the component declares required; otherwise it is a named warning", () => {
+  const dir = setup();
+  try {
+    const empty = { ...HEALTHY, SHIM_SECRET_DATA: JSON.stringify({ DATABASE_URL: b64(SENTINEL), API_TOKEN: "" }) };
+    const optional = run(dir, [], empty);
+    assert.equal(optional.status, 0, optional.out);
+    assert.match(optional.out, /::warning title=Empty secret keys — plain-svc::secret\/plain-svc-external carries EMPTY values for: API_TOKEN/);
+    assert.match(optional.log, /helm upgrade --install plain-svc/);
+
+    writeFileSync(join(dir, "shim.log"), "");
+    withRequired(dir, ["API_TOKEN"]);
+    const required = run(dir, [], empty);
+    assert.equal(required.status, 1, required.out);
+    assert.doesNotMatch(required.log, /helm upgrade --install plain-svc/);
+    assert.match(required.out, /keys absent, or required and empty \(names only\): API_TOKEN/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a required key the environment's ExternalSecret does not even project is a values defect: refused at once, nothing applied", () => {
+  const dir = setup();
+  try {
+    withRequired(dir, ["DATABASE_URL", "POOL_HOP_TOKEN"]);
+    const r = run(dir, [], HEALTHY);
+    assert.equal(r.status, 1, r.out);
+    assert.doesNotMatch(r.log, /kubectl -n ns-staging apply -f /);
+    assert.doesNotMatch(r.log, /helm upgrade --install plain-svc/);
+    assert.match(r.out, /- plain-svc: required secret key\(s\) not projected by this environment's ExternalSecret: POOL_HOP_TOKEN — fix values-staging-plain-svc\.yaml; pods not started/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("--dry-run never reconciles an ExternalSecret (no cluster access)", () => {
+  const dir = setup();
+  try {
+    const r = run(dir, ["--dry-run"], HEALTHY);
+    assert.equal(r.status, 0, r.out);
+    assert.doesNotMatch(r.log, /kubectl/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+

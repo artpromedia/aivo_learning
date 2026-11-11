@@ -144,6 +144,12 @@
               "runbook": { "type": "string", "description": "Repo path (+ section) of the operator procedure that creates the object." }
             }
           }
+        },
+        "requiredSecretKeys": {
+          "type": "array",
+          "description": "Keys of the release's ExternalSecret-backed Secret (`<release>-external`) the component cannot run without. scripts/deploy/deploy-from-manifest.sh reconciles the release's ExternalSecret BEFORE the upgrade starts any pod and refuses the component when one of these is not declared by the rendered ExternalSecret, is absent from the Secret, or is empty. Key names only — a value never appears here, in the script's output or in a report.",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" }
         }
       },
       "allOf": [

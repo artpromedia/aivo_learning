@@ -292,6 +292,168 @@ helm_preflight() { # release k8sDeployment
   fi
 }
 
+# -----------------------------------------------------------------------------
+# reconcile_external_secret: materialise a release's ExternalSecret-backed
+# Secret BEFORE its pods exist.
+#
+# The chart renders the per-release ExternalSecret (`<release>`, target Secret
+# `<release>-external`) and the Deployment that requires that Secret through a
+# non-optional envFrom in ONE `helm upgrade --install`. Nothing orders them:
+# the pods are created at once and sit in CreateContainerConfigError until ESO
+# has synced. When ESO cannot sync — a remoteRef that is not in the store, a
+# store that is not Ready, denied provider access — they sit there for the
+# whole HELM_TIMEOUT and the deploy fails with a kubelet event
+# (`secret "<release>-external" not found`) that names the symptom and none of
+# the cause. On a first install the cleanup then removes the release, and the
+# ExternalSecret whose status held the cause goes with it (Deploy — Production
+# run 42948332090, model-serving-svc). The fleet-wide secret preflight does not
+# look at per-release targets.
+#
+# So, before the upgrade:
+#   1. render exactly the ExternalSecret this release's chart + values produce
+#      (`helm template --show-only`; the SAME values and --set flags the upgrade
+#      uses) and apply it. It carries Helm's ownership label/annotations, so
+#      the upgrade ADOPTS it: Helm stays the one lifecycle owner, and applying
+#      it again on every deploy is a no-op once the release owns it.
+#   2. wait until ESO reports Ready for the spec that was just applied (its
+#      syncedResourceVersion names the object's current generation — a Ready
+#      left over from an older spec does not count) …
+#   3. … and the target Secret carries EVERY key the spec declares, non-empty.
+#      Only key NAMES are ever read out of the Secret; values are never printed,
+#      logged or stored.
+# Anything else fails THIS component before a single pod is started, with the
+# ExternalSecret's own condition and the store's readiness in the log. The
+# applied ExternalSecret is left in place: it is inert without the release, it
+# is what an operator needs to look at, and the next deploy re-applies it.
+#
+# Covers: a missing remoteRef / denied provider access (ESO condition message
+# names the key path), a store that is not Ready, stale reconciliation (one
+# forced refresh when ESO says Ready but a declared key is absent or empty —
+# e.g. the spec gained a key, or a credential was rotated to an empty value),
+# timeout, repeated installs and upgrades (idempotent), and rollback (the
+# release's previous spec is re-applied by the next deploy of that manifest).
+# A release whose chart renders no ExternalSecret is a no-op.
+# -----------------------------------------------------------------------------
+EXTERNAL_SECRET_TIMEOUT="${EXTERNAL_SECRET_TIMEOUT:-180}"        # seconds
+EXTERNAL_SECRET_POLL_SECONDS="${EXTERNAL_SECRET_POLL_SECONDS:-5}"
+
+reconcile_external_secret() { # name <helm template args...>
+  local name="$1"; shift
+  local rendered es_name target store_kind store_name keys_json
+  rendered="$(mktemp)"
+  # --show-only fails when the template renders nothing (externalSecrets
+  # disabled): nothing to reconcile. A genuine render error is reported by the
+  # upgrade itself, with Helm's own message.
+  if ! helm template "${name}" "${REPO_ROOT}/infra/helm/aivo-service" "$@" \
+        --show-only templates/externalsecret.yaml > "${rendered}" 2>/dev/null \
+     || ! grep -q '^kind: ExternalSecret' "${rendered}"; then
+    rm -f "${rendered}"
+    return 0
+  fi
+
+  # Names come from the rendered object itself, never from a convention.
+  es_name="$(awk '/^metadata:/{m=1;next} m && /^  name:/{print $2; exit}' "${rendered}" | tr -d '"')"
+  target="$(awk '/^  target:/{t=1;next} t && /^    name:/{print $2; exit}' "${rendered}" | tr -d '"')"
+  store_kind="$(awk '/^  secretStoreRef:/{s=1;next} s && /^    kind:/{print $2; exit}' "${rendered}" | tr -d '"')"
+  store_name="$(awk '/^  secretStoreRef:/{s=1;next} s && /^    name:/{print $2; exit}' "${rendered}" | tr -d '"')"
+  keys_json="$(awk '/^[[:space:]]*- secretKey:/{print $3}' "${rendered}" | tr -d '"' | jq -R . | jq -cs .)"
+  if [ -z "${es_name}" ] || [ -z "${target}" ] || [ "${keys_json}" = "[]" ]; then
+    rm -f "${rendered}"
+    FAILURES+=("${name}: rendered ExternalSecret could not be read (name/target/keys) — refusing to start pods on an unknown credential contract")
+    return 1
+  fi
+
+  # Keys the component declares it cannot run without (components.json
+  # `requiredSecretKeys`). A required key the rendered ExternalSecret does not
+  # even project is a values defect — e.g. a per-release projection present
+  # for one environment and forgotten for the other — and no amount of
+  # waiting on ESO will fix it.
+  local required_json unprojected
+  required_json="$(jq -c --arg n "${name}" '[.components[] | select(.name==$n) | (.requiredSecretKeys // [])[]]' "${COMPONENTS_JSON}")"
+  unprojected="$(jq -r --argjson keys "${keys_json}" '. - $keys | join(" ")' <<<"${required_json}")"
+  if [ -n "${unprojected}" ]; then
+    rm -f "${rendered}"
+    FAILURES+=("${name}: required secret key(s) not projected by this environment's ExternalSecret: ${unprojected} — fix values-${ENVIRONMENT}-${name}.yaml; pods not started")
+    return 1
+  fi
+
+  echo "    reconciling externalsecret/${es_name} -> secret/${target} ($(jq 'length' <<<"${keys_json}") keys) before starting pods"
+  if ! kubectl -n "${NAMESPACE}" apply -f "${rendered}" >/dev/null; then
+    rm -f "${rendered}"
+    FAILURES+=("${name}: could not apply externalsecret/${es_name} — pods not started")
+    return 1
+  fi
+  rm -f "${rendered}"
+  # Helm adopts an existing object only when it carries the release's
+  # ownership metadata. The chart's labels already say managed-by=Helm; the
+  # release annotations are Helm's own and are added here.
+  kubectl -n "${NAMESPACE}" label externalsecret "${es_name}" \
+    app.kubernetes.io/managed-by=Helm --overwrite >/dev/null 2>&1 || true
+  kubectl -n "${NAMESPACE}" annotate externalsecret "${es_name}" \
+    "meta.helm.sh/release-name=${name}" "meta.helm.sh/release-namespace=${NAMESPACE}" --overwrite >/dev/null 2>&1 || true
+
+  local deadline=$((SECONDS + EXTERNAL_SECRET_TIMEOUT)) forced=0
+  local es_json ready gen synced missing="" reason="" message=""
+  while :; do
+    es_json="$(kubectl -n "${NAMESPACE}" get externalsecret "${es_name}" -o json 2>/dev/null || true)"
+    ready="$(jq -r '[(.status.conditions // [])[] | select(.type=="Ready")][0].status // "Unknown"' <<<"${es_json:-{\}}" 2>/dev/null || echo Unknown)"
+    reason="$(jq -r '[(.status.conditions // [])[] | select(.type=="Ready")][0].reason // ""' <<<"${es_json:-{\}}" 2>/dev/null || true)"
+    message="$(jq -r '[(.status.conditions // [])[] | select(.type=="Ready")][0].message // ""' <<<"${es_json:-{\}}" 2>/dev/null || true)"
+    gen="$(jq -r '.metadata.generation // ""' <<<"${es_json:-{\}}" 2>/dev/null || true)"
+    synced="$(jq -r '.status.syncedResourceVersion // ""' <<<"${es_json:-{\}}" 2>/dev/null || true)"
+    # Ready must describe the spec that is applied NOW: ESO stamps the
+    # generation it synced as the prefix of syncedResourceVersion.
+    if [ "${ready}" = "True" ] && { [ -z "${synced}" ] || [ -z "${gen}" ] || [ "${synced%%-*}" = "${gen}" ]; }; then
+      # Key NAMES only: jq emits names; no value leaves these pipelines.
+      #   absent  — a declared key the Secret does not carry at all;
+      #   empty   — carried, zero-length. Blocking for a REQUIRED key; for
+      #             any other key it is reported and left to the service
+      #             (an optional integration may legitimately be unset).
+      local secret_json absent empty_required empty_other
+      secret_json="$(kubectl -n "${NAMESPACE}" get secret "${target}" -o json 2>/dev/null || true)"
+      if [ -n "${secret_json}" ]; then
+        absent="$(jq -r --argjson keys "${keys_json}" '. as $s | $keys[] as $k | select((($s.data // {}) | has($k)) | not) | $k' <<<"${secret_json}" 2>/dev/null | tr '\n' ' ' || true)"
+        empty_required="$(jq -r --argjson keys "${required_json}" '. as $s | $keys[] | select((($s.data // {})[.] // "x") | length == 0)' <<<"${secret_json}" 2>/dev/null | tr '\n' ' ' || true)"
+        empty_other="$(jq -r --argjson keys "${keys_json}" --argjson req "${required_json}" '. as $s | ($keys - $req)[] | select((($s.data // {})[.] // "x") | length == 0)' <<<"${secret_json}" 2>/dev/null | tr '\n' ' ' || true)"
+        missing="${absent}${empty_required}"
+        if [ -z "${missing// /}" ]; then
+          [ -n "${empty_other// /}" ] && echo "::warning title=Empty secret keys — ${name}::secret/${target} carries EMPTY values for: ${empty_other}(not declared required for ${name}; names only)"
+          echo "    externalsecret/${es_name} Ready for the applied spec; secret/${target} carries every declared key"
+          return 0
+        fi
+      else
+        missing="<secret/${target} does not exist>"
+      fi
+      if [ "${forced}" -eq 0 ]; then
+        # ESO believes it is in sync but the Secret disagrees: ask for one
+        # immediate refresh instead of waiting out refreshInterval.
+        kubectl -n "${NAMESPACE}" annotate externalsecret "${es_name}" "force-sync=$(date +%s)" --overwrite >/dev/null 2>&1 || true
+        forced=1
+      fi
+    fi
+    [ "${SECONDS}" -ge "${deadline}" ] && break
+    sleep "${EXTERNAL_SECRET_POLL_SECONDS}"
+  done
+
+  echo "    --- externalsecret/${es_name} did not produce secret/${target} within ${EXTERNAL_SECRET_TIMEOUT}s ---"
+  echo "    Ready=${ready} reason=${reason:-<none>}"
+  [ -n "${message}" ] && echo "    message: ${message}"
+  if kubectl -n "${NAMESPACE}" get secret "${target}" >/dev/null 2>&1; then
+    echo "    secret/${target} exists; keys absent, or required and empty (names only): ${missing:-<none>}"
+  else
+    echo "    secret/${target} does not exist"
+  fi
+  if [ -n "${store_name}" ]; then
+    echo "    store ${store_kind:-ClusterSecretStore}/${store_name} conditions:"
+    kubectl -n "${NAMESPACE}" get "${store_kind:-ClusterSecretStore}" "${store_name}" -o json 2>/dev/null \
+      | jq -r '(.status.conditions // [])[] | "      \(.type)=\(.status) \(.reason // "") \(.message // "")"' 2>/dev/null \
+      || echo "      <store not readable>"
+  fi
+  echo "    --- end externalsecret diagnostics: ${name} ---"
+  FAILURES+=("${name}: externalsecret/${es_name} not synced (Ready=${ready}${reason:+, ${reason}}) — secret/${target} incomplete; pods not started")
+  return 1
+}
+
 deploy_helm() { # name digest
   local name="$1" digest="$2"
   local repo k8s values
@@ -348,6 +510,12 @@ deploy_helm() { # name digest
   # Reconcile pre-existing / out-of-band cluster state so the upgrade isn't
   # blocked by stuck locks, un-adopted objects, or a stale probe handler.
   helm_preflight "${name}" "${k8s}"
+  # Credentials first: the release's ExternalSecret must have produced its
+  # Secret, complete, before the upgrade creates pods that require it.
+  local tmpl_args=(-f "${values}")
+  [ -f "${svc_values}" ] && tmpl_args+=(-f "${svc_values}")
+  tmpl_args+=(--set "serviceName=${name}" --set "image.repository=${repo}" --set "image.digest=${digest}" -n "${NAMESPACE}")
+  reconcile_external_secret "${name}" "${tmpl_args[@]}" || return 1
   # Is there a deployed revision to roll back TO? Decided BEFORE the upgrade:
   # a first install that fails has nothing to roll back to ("release has no 0
   # version", Deploy — Staging #717), and the honest recovery is the one

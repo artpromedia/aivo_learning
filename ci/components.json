@@ -638,6 +638,11 @@
           "reason": "CC-05 trust document (issuers + JWKS + grants) mounted non-optionally by values-<env>-model-serving-svc.yaml; operator-generated, contents never committed (BLOCKED_REAL_ENV BRE-AUTH-CUTOVER)",
           "runbook": "docs/aivo-model-program/PRODUCTION_AUTH_MIGRATION.md §6.2"
         }
+      ],
+      "requiredSecretKeys": [
+        "DATABASE_URL",
+        "AIVO_MODEL_RUNTIME_AIVO_TUTOR_TOKEN",
+        "AIVO_MODEL_RUNTIME_AIVO_REASONER_TOKEN"
       ]
     },
     {
