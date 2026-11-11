@@ -88,16 +88,35 @@ describe("bound-skill resolution", () => {
   });
 
   it("a bridge serve never borrows another skill's model", () => {
-    // Vigor's PreK movement pathway collides with this lesson's scored steps.
-    // As a bridge serve it gets no studio; it does not fall back to the K
-    // balance model and call it the bridge's.
-    const bridge = outcome("vigor.all-tutors.v1", { skillId: "prek.pe-health.move-safely", role: "bridge" });
-    expect(bridge).toMatchObject({ status: "not_attached", reason: "answer_collision", kind: null, modelSkillId: null });
-    // The same skill bound as a target may open on the template's other
-    // declared skill, and the outcome says so.
-    expect(outcome("vigor.all-tutors.v1", { skillId: "prek.pe-health.move-safely", role: "target" })).toMatchObject({
-      status: "attached", reason: "attached_declared_alternate", modelSource: "declared_alternate", modelSkillId: "shape.k2.s1.balance", kind: "balance_base",
+    // A bridge skill with no mapped model gets no studio. It does not fall
+    // back to the template's other declared skill and call that the bridge's.
+    const t = template("vigor.all-tutors.v1");
+    const unmappedBridge = attachTeachingSegmentsWithOutcome(t.lesson, { tutorSlug: "vigor", templateId: t.id, graphSkillIds: t.graphSkillIds, boundSkillId: "prek.pe-health.not-a-mapped-skill", boundRole: "bridge" });
+    expect(unmappedBridge.outcome).toMatchObject({ status: "not_attached", reason: "mapping_missing", kind: null, modelSkillId: null });
+    // The same unmapped skill bound as a TARGET may open on the template's
+    // other declared skill, and the outcome says so.
+    const asTarget = attachTeachingSegmentsWithOutcome(t.lesson, { tutorSlug: "vigor", templateId: t.id, graphSkillIds: t.graphSkillIds, boundSkillId: "prek.pe-health.not-a-mapped-skill", boundRole: "target" });
+    expect(asTarget.outcome).toMatchObject({ status: "attached", reason: "attached_declared_alternate", modelSource: "declared_alternate", modelSkillId: "shape.k2.s1.balance", kind: "balance_base" });
+  });
+
+  it("Vigor: a grid position is not a quantity, a derived count still is", () => {
+    // The PreK movement pathway was refused on this lesson because a cone
+    // stood at x = 5 and the lesson scores five jumps.
+    expect(outcome("vigor.all-tutors.v1", { skillId: "prek.pe-health.move-safely", role: "bridge" })).toMatchObject({
+      status: "attached", reason: "attached_bound_skill", kind: "movement_pathway", boundRole: "bridge",
     });
+    const t = template("vigor.all-tutors.v1");
+    const ctx = teachingAttachContextFor(t, { skillId: "prek.pe-health.move-safely", role: "bridge" });
+    const served = attachTeachingSegmentsWithOutcome(t.lesson, ctx).lesson.steps.find((step) => step.teaching)!.teaching!;
+    const state = (served.model as unknown as { beats: { state: { blocked: { x: number }[]; derived: { steps: number } } }[] }).beats[0]!.state;
+    expect(state.blocked.some((cell) => cell.x === 5)).toBe(true);
+    // A lesson that scores the number of steps the model works out is still protected.
+    const steps = String(state.derived.steps);
+    const leaking: Lesson = { ...t.lesson, steps: t.lesson.steps.map((step) => (step.kind === "mcq" ? { ...step, choices: [{ t: steps, correct: true }, { t: "99" }] } : step)) };
+    const again = attachTeachingSegmentsWithOutcome(leaking, ctx);
+    const after = again.lesson.steps.find((step) => step.teaching)?.teaching as unknown as { model: { beats: { state: { derived: { steps: number } } }[] } } | undefined;
+    if (after) expect(after.model.beats.every((beat) => String(beat.state.derived.steps) !== steps)).toBe(true);
+    else expect(again.outcome).toMatchObject({ status: "not_attached", reason: "answer_collision" });
   });
 
   it("defaults to the template's first declared graph skill as a target", () => {
@@ -170,18 +189,19 @@ describe("attachment outcome", () => {
   });
 
   it("reports an answer collision as a collision, established on the unscored lesson", () => {
-    // Vigor's PreK movement pathway shows a count this lesson scores (a
-    // count target is withheld from the learner wire, so it is a real key).
-    const t = template("vigor.all-tutors.v1");
-    const ctx = teachingAttachContextFor(t, { skillId: "prek.pe-health.move-safely", role: "bridge" });
-    expect(outcome(t.id, { skillId: "prek.pe-health.move-safely", role: "bridge" })).toMatchObject({ status: "not_attached", reason: "answer_collision", path: null, kind: null });
-    // The guard is what withheld it: the same template without scored steps attaches.
-    const probe = attachTeachingSegmentsWithOutcome(unscored(t.lesson), ctx);
-    expect(probe.outcome).toMatchObject({ status: "attached", kind: "movement_pathway" });
-    // And the served lesson is untouched: no model that shows a scored answer.
-    const served = composeLesson({ template: t, adaptation: adaptationFor("vigor"), mode: "lesson", objective: { skillId: "prek.pe-health.move-safely", role: "bridge" } }).lesson;
-    expect(served.steps.some((step) => step.teaching)).toBe(false);
-    expect(scoredAnswerTokens(t.lesson).size).toBeGreaterThan(0);
+    // A lesson that scores exactly what the Spark model demonstrates.
+    const t = template("spark.what-plants-need.v1");
+    const ctx = teachingAttachContextFor(t, null);
+    const shown = attachTeachingSegmentsWithOutcome(t.lesson, ctx);
+    expect(JSON.stringify(shown.lesson.steps.find((step) => step.teaching)!.teaching)).toContain("Tadpole");
+    const colliding: Lesson = { ...t.lesson, steps: t.lesson.steps.map((step) => (step.kind === "mcq" && step.stage === "practice" ? { ...step, choices: [{ t: "Tadpole", correct: true }, { t: "Frog" }] } : step)) };
+    const refused = attachTeachingSegmentsWithOutcome(colliding, ctx);
+    expect(refused.outcome).toMatchObject({ status: "not_attached", reason: "answer_collision", path: null, kind: null });
+    // The guard is what withheld it: the same lesson without scored steps attaches.
+    expect(attachTeachingSegmentsWithOutcome(unscored(colliding), ctx).outcome).toMatchObject({ status: "attached", kind: "life_process" });
+    // And the lesson is returned untouched: no model that shows a scored answer.
+    expect(refused.lesson).toBe(colliding);
+    expect(scoredAnswerTokens(colliding).size).toBeGreaterThan(0);
   });
 
   it("separates an unmapped skill, a lesson with no teach step and a tutor with no studio", () => {
