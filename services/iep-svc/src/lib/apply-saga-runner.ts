@@ -38,6 +38,7 @@ import type { AmendmentDbLike } from "./amendment.js";
 import { computeRequiredChain, isChainComplete, type ChainSatisfactionContext } from "../domain/recommendations.js";
 import { isBindingStale, resolveConsentBindings, type ConsentBindingDb } from "./consent-binding.js";
 import { evaluateSignerPolicy } from "./signer-policy.js";
+import { noticeCountsAsGiven } from "../domain/notice-delivery.js";
 
 /** Shape a `sped_recommendations` row into the contracts type the pure validator checks. */
 export function toContractRecommendation(row: SpedRecommendationRow): IepRecommendation {
@@ -162,7 +163,9 @@ export async function resolveChainContext(
     .select({ deliveryState: spedNotices.deliveryState })
     .from(spedNotices)
     .where(eq(spedNotices.linkedRecommendationId, recommendation.id));
-  const parentNotified = linkedNotices.some((n) => n.deliveryState !== "draft");
+  // A notice whose delivery is known to have FAILED is not notice: the step
+  // stays open until a delivery succeeds (`domain/notice-delivery.ts`).
+  const parentNotified = linkedNotices.some((n) => noticeCountsAsGiven(n.deliveryState));
 
   return {
     staffApproved,

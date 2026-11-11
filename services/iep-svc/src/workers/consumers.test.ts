@@ -88,7 +88,7 @@ describe("POST /api/iep/internal/events (durable evidence consumer)", () => {
       payload: {},
     });
     expect(res.statusCode).toBe(200);
-    expect(res.json()).toEqual({ processed: false, reason: "unsupported_event_type" });
+    expect(res.json()).toEqual({ processed: false, reason: "unsupported_event_type", disposition: "refused" });
     expect(await claimRowsContaining(stack.db, key)).toHaveLength(0);
   }, 30_000);
 
@@ -101,7 +101,7 @@ describe("POST /api/iep/internal/events (durable evidence consumer)", () => {
       payload: {},
     });
     expect(res.statusCode).toBe(200);
-    expect(res.json()).toEqual({ processed: false, reason: "missing_tenant_or_learner" });
+    expect(res.json()).toEqual({ processed: false, reason: "missing_tenant_or_learner", disposition: "refused" });
     expect(await claimRowsContaining(stack.db, key)).toHaveLength(0);
   }, 30_000);
 
@@ -160,7 +160,7 @@ describe("POST /api/iep/internal/events (durable evidence consumer)", () => {
     // refusal is visible in the body, but the key stays free.
     const first = await postEvent(stack.app, body);
     expect(first.statusCode).toBe(200);
-    expect(first.json()).toEqual({ processed: false, reason: "no_active_plan" });
+    expect(first.json()).toEqual({ processed: false, reason: "no_active_plan", disposition: "deferred" });
     expect(await claimRowsContaining(stack.db, key)).toHaveLength(0);
     expect(
       await stack.db
@@ -185,7 +185,7 @@ describe("POST /api/iep/internal/events (durable evidence consumer)", () => {
 
     // And now it IS a duplicate.
     const again = await postEvent(stack.app, body);
-    expect(again.json()).toEqual({ processed: false, reason: "duplicate" });
+    expect(again.json()).toEqual({ processed: false, reason: "duplicate", disposition: "duplicate" });
   }, 30_000);
 
   it("answers a deterministic payload conflict / ownership mismatch as {processed:false, reason} (200), never a 500 the producer would retry — claim not burned, nothing written", async (ctx) => {
@@ -220,7 +220,7 @@ describe("POST /api/iep/internal/events (durable evidence consumer)", () => {
       payload: { canonicalSourceType: "teacher_assessments" },
     });
     expect(conflicting.statusCode, conflicting.body).toBe(200);
-    expect(conflicting.json()).toEqual({ processed: false, reason: "payload_conflict" });
+    expect(conflicting.json()).toEqual({ processed: false, reason: "payload_conflict", disposition: "refused" });
     // The refusal never echoes the stored row.
     expect(conflicting.body).not.toContain("40");
 
@@ -235,7 +235,7 @@ describe("POST /api/iep/internal/events (durable evidence consumer)", () => {
       payload: { canonicalSourceType: "teacher_assessments" },
     });
     expect(foreign.statusCode, foreign.body).toBe(200);
-    expect(foreign.json()).toEqual({ processed: false, reason: "ownership_mismatch" });
+    expect(foreign.json()).toEqual({ processed: false, reason: "ownership_mismatch", disposition: "refused" });
     expect(foreign.body).not.toContain(learnerId);
 
     // Only the first delivery's claim exists; exactly one row (the first
@@ -263,9 +263,9 @@ describe("POST /api/iep/internal/events (durable evidence consumer)", () => {
       occurredAt,
       payload: { canonicalSourceType: "teacher_assessments" },
     });
-    expect(again.json()).toEqual({ processed: false, reason: "payload_conflict" });
+    expect(again.json()).toEqual({ processed: false, reason: "payload_conflict", disposition: "refused" });
     const dup = await postEvent(stack.app, { eventType: EVENTS.MASTERY_UPDATED, tenantId, learnerId, idempotencyKey: key, occurredAt, payload: { newScore: 40 } });
-    expect(dup.json()).toEqual({ processed: false, reason: "duplicate" });
+    expect(dup.json()).toEqual({ processed: false, reason: "duplicate", disposition: "duplicate" });
     expect(await claimRowsContaining(stack.db, key)).toHaveLength(1);
   }, 30_000);
 
@@ -287,7 +287,7 @@ describe("POST /api/iep/internal/events (durable evidence consumer)", () => {
 
     const second = await postEvent(stack.app, body);
     expect(second.statusCode).toBe(200);
-    expect(second.json()).toEqual({ processed: false, reason: "duplicate" });
+    expect(second.json()).toEqual({ processed: false, reason: "duplicate", disposition: "duplicate" });
 
     const rows = await stack.db
       .select()

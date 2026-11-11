@@ -104,4 +104,44 @@ describe("POST /api/iep/versions/:versionId/signatures — guardian-signing defe
     });
     expect(stale.statusCode).toBe(409);
   }, 30_000);
+
+  it("signing evidence is verified by the server: unverifiable methods are refused, a typed signature needs its typed name, and a caller's stepUpVerified claim is never stored as verification", async (ctx) => {
+    if (!stack) return ctx.skip(skipReason);
+    const { app } = stack;
+    const identity = await seedIdentity(stack.db, { app });
+    const { versionId } = await createDraftPlanAndVersion(app, identity.caseManager.token, identity.learnerId);
+    const version = await app.inject({ method: "GET", url: `/api/iep/versions/${versionId}`, headers: { authorization: `Bearer ${identity.caseManager.token}` } });
+    const versionHash = version.json().contentHash as string;
+    const sign = (payload: Record<string, unknown>) =>
+      app.inject({
+        method: "POST",
+        url: `/api/iep/versions/${versionId}/signatures`,
+        headers: { authorization: `Bearer ${identity.caseManager.token}` },
+        payload: { signerRole: "case_manager", intent: "agreement", signedText: "I agree as case manager.", versionHash, ...payload },
+      });
+
+    // A caller-supplied artifact / envelope id is not a signature this service can verify.
+    for (const payload of [
+      { signatureKind: "drawn", drawnSignatureDocumentId: crypto.randomUUID() },
+      { signatureKind: "external_esign", externalEnvelopeId: "env-123" },
+    ]) {
+      const res = await sign(payload);
+      expect(res.statusCode, res.body).toBe(409);
+      expect(res.json().code).toBe("signature_method_not_enabled");
+    }
+    const noName = await sign({ signatureKind: "typed" });
+    expect(noName.statusCode, noName.body).toBe(400);
+    expect(noName.json().code).toBe("signature_evidence_missing");
+    const mixed = await sign({ signatureKind: "typed", typedName: "Test Case Manager", externalEnvelopeId: "env-123" });
+    expect(mixed.statusCode, mixed.body).toBe(400);
+    expect(mixed.json().code).toBe("signature_evidence_mismatch");
+
+    const none = await app.inject({ method: "GET", url: `/api/iep/versions/${versionId}/signatures`, headers: { authorization: `Bearer ${identity.caseManager.token}` } });
+    expect(none.json()).toHaveLength(0);
+
+    const signed = await sign({ signatureKind: "typed", typedName: "Test Case Manager", stepUpVerified: true });
+    expect(signed.statusCode, signed.body).toBe(201);
+    expect(signed.json().stepUpVerified).toBe(false);
+    expect(signed.json().versionHash).toBe(versionHash);
+  }, 30_000);
 });

@@ -33,6 +33,7 @@ import {
   familySigningRelationship,
   guardianAuthorityBasis,
   resolveTeamAuthorityBasis,
+  evaluateSignatureEvidence,
   versionHashMismatch,
   versionNotSignableReason,
 } from "../domain/signatures.js";
@@ -79,6 +80,14 @@ export function registerSignaturesRoutes(app: FastifyInstance, db: Database): vo
       if (notSignable) {
         await emitIepAudit({ db, request: req, eventType: "IEP_SIGNATURE_REJECTED", tenantId: version.tenantId, learnerId: version.learnerId, resourceId: versionId, details: { reason: notSignable } });
         return reply.status(409).send({ error: "This version is no longer open for signature.", code: "version_not_signable", versionState: version.state });
+      }
+
+      // Method evidence is checked by the server, never taken on the
+      // caller's word (`domain/signatures.ts`).
+      const evidence = evaluateSignatureEvidence(body);
+      if (!evidence.ok) {
+        await emitIepAudit({ db, request: req, eventType: "IEP_SIGNATURE_REJECTED", tenantId: version.tenantId, learnerId: version.learnerId, resourceId: versionId, details: { reason: evidence.code, signatureKind: body.signatureKind } });
+        return reply.status(evidence.status).send({ error: evidence.message, code: evidence.code });
       }
 
       if (versionHashMismatch(body.versionHash, version.contentHash)) {
@@ -129,7 +138,11 @@ export function registerSignaturesRoutes(app: FastifyInstance, db: Database): vo
             signedAt: new Date(),
             ipHash: hashOrNull((req.headers["x-forwarded-for"] as string | undefined)?.split(",")[0]?.trim() ?? req.ip),
             userAgentHash: hashOrNull(req.headers["user-agent"]),
-            stepUpVerified: body.stepUpVerified ?? false,
+            // Step-up is a fact only a verified step-up grant can establish.
+            // No such grant exists for IEP signing yet, so the record says
+            // `false` — a `stepUpVerified: true` in the request body is the
+            // caller's claim, and a claim is never stored as verification.
+            stepUpVerified: false,
             validity: "valid",
             createdBy: claims.sub,
           })
@@ -144,7 +157,7 @@ export function registerSignaturesRoutes(app: FastifyInstance, db: Database): vo
         return row!;
       });
 
-      await emitIepAudit({ db, request: req, eventType: "IEP_SIGNATURE_CREATED", tenantId: version.tenantId, learnerId: version.learnerId, resourceId: signature.id, resourceType: "sped_signature", details: { versionId, signerRole: body.signerRole } });
+      await emitIepAudit({ db, request: req, eventType: "IEP_SIGNATURE_CREATED", tenantId: version.tenantId, learnerId: version.learnerId, resourceId: signature.id, resourceType: "sped_signature", details: { versionId, signerRole: body.signerRole, signatureKind: body.signatureKind, ...(body.stepUpVerified ? { stepUpAssertionDiscarded: true } : {}) } });
 
       // A captured signature may be exactly what a `waiting_signatures`
       // apply saga on this plan needed to complete its required set.

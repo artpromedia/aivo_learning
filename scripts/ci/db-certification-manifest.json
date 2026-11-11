@@ -717,11 +717,15 @@
         },
         {
           "file": "src/routes/__tests__/notices.test.ts",
-          "minCases": 1
+          "minCases": 3
         },
         {
           "file": "src/routes/__tests__/observations-atomic.test.ts",
           "minCases": 18
+        },
+        {
+          "file": "src/routes/__tests__/pre-plan-evidence.test.ts",
+          "minCases": 1
         },
         {
           "file": "src/routes/__tests__/progress-correction.test.ts",
@@ -745,7 +749,7 @@
         },
         {
           "file": "src/routes/__tests__/signatures.test.ts",
-          "minCases": 1
+          "minCases": 2
         },
         {
           "file": "src/routes/__tests__/team.test.ts",

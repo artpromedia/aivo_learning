@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { resolveTeamAuthorityBasis, versionHashMismatch } from "./signatures.js";
+import { evaluateSignatureEvidence, resolveTeamAuthorityBasis, versionHashMismatch } from "./signatures.js";
 
 describe("versionHashMismatch", () => {
   it("is false when the presented hash matches the version's current content hash", () => {
@@ -23,5 +23,22 @@ describe("resolveTeamAuthorityBasis", () => {
 
   it("returns null when no active membership matches the signing role", () => {
     expect(resolveTeamAuthorityBasis("lea_representative", [])).toBeNull();
+  });
+});
+
+describe("evaluateSignatureEvidence", () => {
+  it("accepts a typed signature with a typed name and nothing else", () => {
+    expect(evaluateSignatureEvidence({ signatureKind: "typed", typedName: "A. Signer" })).toEqual({ ok: true });
+  });
+
+  it("refuses methods whose evidence this service cannot verify", () => {
+    expect(evaluateSignatureEvidence({ signatureKind: "drawn", drawnSignatureDocumentId: "d" })).toMatchObject({ ok: false, status: 409, code: "signature_method_not_enabled" });
+    expect(evaluateSignatureEvidence({ signatureKind: "external_esign", externalEnvelopeId: "e" })).toMatchObject({ ok: false, status: 409, code: "signature_method_not_enabled" });
+    expect(evaluateSignatureEvidence({ signatureKind: "anything-else" })).toMatchObject({ ok: false, code: "signature_method_not_enabled" });
+  });
+
+  it("refuses a typed signature with a blank name or another method's evidence attached", () => {
+    expect(evaluateSignatureEvidence({ signatureKind: "typed", typedName: "  " })).toMatchObject({ ok: false, status: 400, code: "signature_evidence_missing" });
+    expect(evaluateSignatureEvidence({ signatureKind: "typed", typedName: "A", drawnSignatureDocumentId: "d" })).toMatchObject({ ok: false, status: 400, code: "signature_evidence_mismatch" });
   });
 });
