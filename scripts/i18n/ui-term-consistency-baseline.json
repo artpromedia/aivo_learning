@@ -6,6 +6,12 @@
       "locale": "fr",
       "key": "admin.dashboard.kpi.emptyLearnersCaption",
       "reason": "\"Learners\" is rendered \"Les apprenants\"; the flagged \"listes d'élèves\" translates \"rosters\", which the catalog renders that way in five other strings."
+    },
+    {
+      "term": "learner",
+      "locale": "de",
+      "key": "brain.honest.theLearner",
+      "reason": "A fallback inserted where a name goes, in a nominative slot and an accusative slot. \"diese lernende Person\" is correct in both; \"dieser Lernende\" or \"diesen Lernenden\" would be wrong in one."
     }
   ]
 }

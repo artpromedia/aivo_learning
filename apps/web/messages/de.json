@@ -137,18 +137,18 @@
       "questionSource": "Die Fragen unten sind die gespeicherten Fragen dieser Abgabe.",
       "savedRefreshFailed": "Gespeichert, aber die Aktualisierung ist fehlgeschlagen. Versuchen Sie es erneut, um den aktuellen Stand der Bewertung zu prüfen.",
       "refreshRequired": "Die Datensatzversion hat sich geändert. Prüfen Sie den aktualisierten Datensatz und versuchen Sie es ausdrücklich erneut.",
-      "response": "Antwort der lernenden Person",
+      "response": "Antwort des Lernenden",
       "accessDenied": "Du hast keinen Zugriff auf diese Abgabe",
       "backToQueue": "Zurück zur Prüfungswarteschlange"
     },
     "iepInput": {
       "expired": "Diese Anfrage ist abgelaufen.",
-      "learner": "Lernende Person: {learner}",
-      "prompt": "Geben Sie Ihre Einschätzung zum IEP dieser lernenden Person ab.",
+      "learner": "Lernende:r: {learner}",
+      "prompt": "Geben Sie Ihre Einschätzung zum IEP dieses Lernenden ab.",
       "savedNotComplete": "Ihre Eingabe wurde gespeichert, aber die Anfrage konnte noch nicht abgeschlossen werden. Sie bleibt in Ihren Aufgaben.",
       "title": "IEP-Eingabe bereitstellen",
       "checkStatus": "Status prüfen",
-      "contributionUnavailable": "Die Eingabe durch Fachkräfte ist für diesen Schulbezirk noch nicht verfügbar. Hier wird nichts gespeichert — teilen Sie Ihre Eingabe der fallverantwortlichen Person auf dem üblichen Weg mit.",
+      "contributionUnavailable": "Die Eingabe durch Fachkräfte ist für diesen Schulbezirk noch nicht verfügbar. Hier wird nichts gespeichert — teilen Sie Ihre Eingabe dem Fallmanager auf dem üblichen Weg mit.",
       "withdrawn": "Diese Anfrage wurde zurückgezogen.",
       "accessDenied": "Du hast keinen Zugriff auf diese Anfrage",
       "backToTherapist": "Zurück zur Therapeutenseite",
@@ -176,7 +176,7 @@
       }
     },
     "teacherAccess": {
-      "body": "Der Lehrkraftzugriff für die lernende Person {learner}, Berechtigung {grant}, ist nicht verfügbar.",
+      "body": "Der Lehrkraftzugriff für den Lernenden {learner}, Berechtigung {grant}, ist nicht verfügbar.",
       "recovery": "Zurück zu den Lernenden"
     }
   },
@@ -196,7 +196,7 @@
       "reasons": "Gründe",
       "missingEvidence": "Fehlende Nachweise",
       "requestedBy": "Angefordert von",
-      "learner": "Lernende Person",
+      "learner": "Lernende:r",
       "adult": "Erwachsene Person",
       "system": "Das System",
       "applied": "Angewendet",
@@ -3263,7 +3263,7 @@
             "submitted": "Deine Antwort wurde geprüft.",
             "hear": "Anhören",
             "preSymbolic": "Nutze die Bildauswahl mit einer unterstützenden Person.",
-            "partner": "Eine Hilfsperson darf bei Weiter und Auswählen helfen. Die lernende Person entscheidet.",
+            "partner": "Eine Hilfsperson darf bei Weiter und Auswählen helfen. Der Lernende entscheidet.",
             "scanNext": "Nächste Auswahl",
             "scanSelect": "Auswahl bestätigen",
             "highlighted": "Hervorgehoben: {label}",
@@ -5929,7 +5929,7 @@
       "greetingMorningNoName": "Guten Morgen",
       "greetingAfternoonNoName": "Guten Tag",
       "greetingEveningNoName": "Guten Abend",
-      "aLearner": "eine lernende Person",
+      "aLearner": "ein Lernender",
       "gradeConfirm": {
         "title": "Eine kurze Prüfung für {name}",
         "bodyDob": "Fügen Sie das Geburtsdatum von {name} hinzu und bestätigen Sie die Klassenstufe. Das hilft uns, das passende Niveau vorzuschlagen und altersabhängige Schutzmaßnahmen anzuwenden — der Unterricht läuft in jedem Fall weiter.",
@@ -6305,7 +6305,7 @@
       },
       "streak": "{count}-Tage-Serie",
       "subtitle": "Verwalten Sie Profile, Einstufungen, Ziele und Betreuungsteams.",
-      "title": "Kinder"
+      "title": "Lernende"
     },
     "messages": {
       "caughtUp": "Sie sind auf dem neuesten Stand",
@@ -6398,7 +6398,7 @@
           "teacher": "Lehrkraft",
           "therapist": "Therapeut/in",
           "caregiver": "Betreuungsperson",
-          "learner": "Lernende/r",
+          "learner": "Lernende:r",
           "staff": "Mitarbeitende"
         }
       }
@@ -8804,7 +8804,7 @@
           },
           "provisional": {
             "title": "Mehr Belege nötig",
-            "body": "Die Aufgaben der lernenden Person liegen vor — eine Beobachtung einer erwachsenen Person ist nötig, bevor diese Fähigkeiten beschrieben werden."
+            "body": "Die Aufgaben des Lernenden liegen vor — eine Beobachtung einer erwachsenen Person ist nötig, bevor diese Fähigkeiten beschrieben werden."
           }
         }
       },
@@ -8814,9 +8814,9 @@
       },
       "states": {
         "offline": "Offline. Es wird das zuletzt am {time} synchronisierte Profil angezeigt. Ihre Bestätigung wird gesendet, sobald Sie wieder online sind — sie bleibt an Revision {version} gebunden.",
-        "wrongLearnerTitle": "Dieser Link gehört zu einer lernenden Person, auf die Sie keinen Zugriff haben",
-        "wrongLearnerBody": "Das Lernprofil öffnet sich nur für lernende Personen, die mit Ihrem Konto verknüpft sind. Aus diesem Link wurde nichts geladen.",
-        "wrongLearnerCta": "Zu meinen lernenden Personen",
+        "wrongLearnerTitle": "Dieser Link gehört zu einem Lernenden, auf den Sie keinen Zugriff haben",
+        "wrongLearnerBody": "Das Lernprofil öffnet sich nur für Lernende, die mit Ihrem Konto verknüpft sind. Aus diesem Link wurde nichts geladen.",
+        "wrongLearnerCta": "Zu meinen Lernenden",
         "revokedTitle": "Ihr Zugriff auf das Profil von {name} ist beendet",
         "revokedBody": "Die Familie oder Schule hat diese Berechtigung geändert. Alles, was auf diesem Gerät aus dem Profil gespeichert war, wurde gelöscht.",
         "revokedCta": "Bitten Sie die Familie, es erneut zu teilen",
@@ -10641,7 +10641,7 @@
       "answer": {
         "eyebrow": "Kurz gesagt",
         "q": "Was ist Aivo und wie funktioniert es?",
-        "a": "Aivo ist eine adaptive KI-Lernplattform für neurodivergente K-12-Kinder. Ein Elternteil oder eine Lehrkraft füllt eine kurze, ruhige Einschätzung aus. Aivo nutzt sie, um ein Virtuelles Gehirn zu bauen — ein lebendiges Modell davon, wie ein Kind am besten lernt — und 14 Fachtutoren passen Tempo, Beispiele und sensorische Darstellung in Echtzeit an dieses Profil an. Der Fortschritt wird auf IEP-artige Ziele abgebildet und mit Familien, Lehrkräften und Schulen geteilt. Schülerdaten werden niemals zum Training von Drittanbieter-KI-Modellen verwendet.",
+        "a": "Aivo ist eine adaptive KI-Lernplattform für neurodivergente K-12-Kinder. Ein Elternteil oder eine Lehrkraft füllt eine kurze, ruhige Einschätzung aus. Aivo nutzt sie, um ein Virtuelles Gehirn zu bauen — ein lebendiges Modell davon, wie ein Kind am besten lernt — und 14 Fachtutoren passen Tempo, Beispiele und sensorische Darstellung in Echtzeit an dieses Profil an. Der Fortschritt wird auf IEP-artige Ziele abgebildet und mit Familien, Lehrkräften und Schulen geteilt. Lernendendaten werden niemals zum Training von Drittanbieter-KI-Modellen verwendet.",
         "facts": [
           "Für neurodivergente K-12-Kinder entwickelt",
           "14 Fachtutoren plus ein Cloud Coach",
@@ -11110,7 +11110,7 @@
       "adaptsTitle": "Wie {name} sich an Ihr Kind anpasst",
       "exampleTitle": "Ein Einblick in eine Sitzung",
       "exampleSub": "Beispielhaft — jedes Gespräch passt sich dem Kind an.",
-      "exampleChild": "Kind",
+      "exampleChild": "Lernende:r",
       "focusTitle": "Schwerpunkte",
       "teamTitle": "Lernen Sie den Rest des Teams kennen",
       "teamSub": "Alle {count} Tutoren teilen sich das private Virtuelle Gehirn Ihres Kindes.",
@@ -11621,7 +11621,7 @@
       "answer": {
         "eyebrow": "Kurz gesagt",
         "q": "Wie unterstützt Aivo die Sonderpädagogik?",
-        "a": "Aivo baut für jeden Lernenden ein privates Virtuelles Gehirn und passt Tempo, Beispiele, Modalität und sensorische Belastung in Echtzeit über alle Funktionsniveaus hinweg an. Das Lernen wird auf IEP-artige Ziele mit Fortschrittsüberwachung abgebildet, sodass Fallverantwortliche und Lehrkräfte messbare Belege für Besprechungen haben. Es unterstützt Nachteilsausgleiche wie Sprachausgabe und reduzierte visuelle Belastung, arbeitet mit menschlicher Aufsicht und verwendet Schülerdaten niemals, um Drittanbieter-KI-Modelle zu trainieren.",
+        "a": "Aivo baut für jeden Lernenden ein privates Virtuelles Gehirn und passt Tempo, Beispiele, Modalität und sensorische Belastung in Echtzeit über alle Funktionsniveaus hinweg an. Das Lernen wird auf IEP-artige Ziele mit Fortschrittsüberwachung abgebildet, sodass Fallmanager und Lehrkräfte messbare Belege für Besprechungen haben. Es unterstützt Nachteilsausgleiche wie Sprachausgabe und reduzierte visuelle Belastung, arbeitet mit menschlicher Aufsicht und verwendet Schülerdaten niemals, um Drittanbieter-KI-Modelle zu trainieren.",
         "facts": [
           "Für alle Funktionsniveaus konzipiert",
           "IEP-konforme Ziele mit Fortschrittsüberwachung",
@@ -11700,7 +11700,7 @@
       },
       "faq": {
         "title": "Fragen zur Sonderpädagogik",
-        "sub": "Was Fallverantwortliche, Lehrkräfte und Therapeut:innen am häufigsten fragen.",
+        "sub": "Was Fallmanager, Lehrkräfte und Therapeut:innen am häufigsten fragen.",
         "items": [
           {
             "q": "Brauchen Schüler eine Diagnose oder ein IEP, um Aivo zu nutzen?",
@@ -11851,7 +11851,7 @@
       },
       "faq": {
         "title": "Fragen zur IEP-Integration",
-        "sub": "Was Fallverantwortliche und Lehrkräfte am häufigsten fragen.",
+        "sub": "Was Fallmanager und Lehrkräfte am häufigsten fragen.",
         "items": [
           {
             "q": "Kann ich unsere bestehenden IEP-Ziele importieren?",
@@ -18526,7 +18526,7 @@
         "spedAcknowledgmentsActive": "{count, plural, one {# aktiv} other {# aktiv}}",
         "spedAcknowledgmentsEmpty": "Für Ihre Schule sind keine Einwilligungen von Eltern erfasst.",
         "spedAcknowledgmentsGrantedAt": "Erteilt am {date}",
-        "spedAcknowledgmentsLearnerCol": "Lernende/r",
+        "spedAcknowledgmentsLearnerCol": "Lernende:r",
         "spedAcknowledgmentsParentCol": "Erteilt von",
         "spedAcknowledgmentsRecentTitle": "Aktuelle Einwilligungen",
         "spedAcknowledgmentsRevoked": "{count, plural, one {# widerrufen} other {# widerrufen}}",
@@ -18541,7 +18541,7 @@
         "spedCaseloadRosterAssignedCol": "Zugewiesen",
         "spedCaseloadRosterEmpty": "Derzeit keine aktiven Lernenden in diesem Fallbestand.",
         "spedCaseloadRosterGradeCol": "Klassenstufe",
-        "spedCaseloadRosterLearnerCol": "Lernende/r",
+        "spedCaseloadRosterLearnerCol": "Lernende:r",
         "spedCaseloadRosterNext": "Weiter",
         "spedCaseloadRosterPrev": "Zurück",
         "spedCaseloadRosterShowing": "{from}–{to} von {total} werden angezeigt",
@@ -18558,7 +18558,7 @@
         "spedClassesTitle": "Klassen mit IEP-Lernenden",
         "spedInterventionsCountCol": "Aktiv",
         "spedInterventionsEmpty": "Für Ihre Schule sind keine aktiven Interventionen erfasst.",
-        "spedInterventionsLearnerCol": "Lernende/r",
+        "spedInterventionsLearnerCol": "Lernende:r",
         "spedInterventionsRecentTitle": "Aktuelle Interventionen",
         "spedInterventionsStartCol": "Begonnen",
         "spedInterventionsSub": "Aktive Interventionen für Lernende an Ihrer Schule, nach MTSS-Stufe. Die jüngsten {limit} werden aufgeführt.",
@@ -18572,7 +18572,7 @@
         "spedReviewsDueIn": "Fällig in {days, plural, one {# Tag} other {# Tagen}}",
         "spedReviewsDueToday": "Heute fällig",
         "spedReviewsEmpty": "In den nächsten 4 Monaten stehen keine Überprüfungen an.",
-        "spedReviewsLearnerCol": "Lernende/r",
+        "spedReviewsLearnerCol": "Lernende:r",
         "spedReviewsOverdue": "Überfällig um {days, plural, one {# Tag} other {# Tage}}",
         "spedReviewsStatusCol": "Status",
         "spedReviewsSub": "Jährliche Überprüfungen, die in den nächsten 4 Monaten fällig oder bereits überfällig sind, früheste zuerst. Die IEP-Ansicht pro Lernende:r enthält den vollständigen Zeitplan.",
@@ -19276,7 +19276,7 @@
         "blocked": "Warten auf erforderliche Beiträge",
         "byCode": "Offene Blocker nach Code",
         "table": {
-          "learner": "Lernender",
+          "learner": "Lernende:r",
           "blockers": "Offene Blocker"
         },
         "blockedTitle": "Lernende, die auf diese Richtlinie warten",
@@ -19557,7 +19557,7 @@
           "learnerOrClass": "Lernender / Klasse",
           "issue": "Problem",
           "detail": "Details",
-          "learner": "Lernender",
+          "learner": "Lernende:r",
           "obligation": "Pflicht",
           "due": "Fällig"
         },
@@ -19820,7 +19820,7 @@
       "locksTitle": "Von der Organisation vorgegebene Richtlinien-Sperren",
       "locksSub": "{locked, plural, one {# Anforderung} other {# Anforderungen}} von Ihrer Organisation gesperrt, bei {learners, plural, one {# Lernenden} other {# Lernenden}} · {pending, plural, =0 {keine ausstehenden Ausnahmen} one {# ausstehende Ausnahme} other {# ausstehende Ausnahmen}}",
       "locksUnavailable": "Richtlinien-Sperren sind derzeit nicht verfügbar.",
-      "locksLearnerCol": "Lernende/r",
+      "locksLearnerCol": "Lernende:r",
       "locksRequirementCol": "Anforderung",
       "locksSourceCol": "Vorgegeben von",
       "locksActionsCol": "Aktionen",
@@ -20228,7 +20228,7 @@
       },
       "provision": {
         "crumbLearners": "Lernende",
-        "lede": "Fügen Sie Ihrer Schule eine lernende Person hinzu und laden Sie die Erziehungsberechtigten ein, das Onboarding abzuschließen: die Elterneinschätzung und die ersten Aktivitäten.",
+        "lede": "Fügen Sie Ihrer Schule einen Lernenden hinzu und laden Sie die Erziehungsberechtigten ein, das Onboarding abzuschließen: die Elterneinschätzung und die ersten Aktivitäten.",
         "title": "Lernende hinzufügen"
       },
       "receipt": {
@@ -21854,7 +21854,7 @@
         "backToPlans": "Zurück zu den Tarifen",
         "trialNote": "Testphase — endet am {date}. Vorher wird nichts berechnet.",
         "learnersLoadFailed": "Ihre Lernenden konnten nicht geladen werden — zum erneuten Versuch tippen.",
-        "addLearnerFirst": "Tarife gelten pro Lernendem — fügen Sie eine lernende Person hinzu, bevor Sie einen Tarif starten.",
+        "addLearnerFirst": "Tarife gelten pro Lernendem — fügen Sie einen Lernenden hinzu, bevor Sie einen Tarif starten.",
         "planFor": "Dieser Tarif ist für",
         "consentTrial": "Ich akzeptiere die Geschäftsbedingungen — meine Karte wird mit {price} belastet, wenn meine {days}-tägige kostenlose Testphase endet, sofern ich nicht kündige.",
         "consentNoTrial": "Ich akzeptiere die Geschäftsbedingungen — meine Karte wird mit {price} belastet.",
@@ -21875,7 +21875,7 @@
         "restorePurchases": "Käufe wiederherstellen",
         "secureNote": "Sichere Abrechnung · jederzeit kündbar · Konto & Abrechnung bleiben beim Elternteil.",
         "agreeTermsFirst": "Bitte akzeptieren Sie zuerst die Geschäftsbedingungen.",
-        "chooseLearner": "Wählen Sie, für welche lernende Person dieser Tarif ist.",
+        "chooseLearner": "Wählen Sie, für welchen Lernenden dieser Tarif ist.",
         "checkoutUnavailable": "Die Kasse ist derzeit nicht verfügbar — versuchen Sie es gleich noch einmal.",
         "checkoutOpenFailed": "Die sichere Kassenseite konnte auf diesem Gerät nicht geöffnet werden.",
         "planActive": "Ihr {plan}-Tarif ist aktiv.",
@@ -22310,7 +22310,7 @@
         "inviteNoticeHowTo": "Öffne den Einladungslink aus deiner E-Mail und melde dich dann mit dieser E-Mail-Adresse an — wir bringen dich direkt dorthin.",
         "mfaExpired": "Dieser Anmeldeversuch ist abgelaufen. Bitte melde dich erneut an.",
         "adult": "Erwachsener",
-        "learner": "Lernender",
+        "learner": "Lernende:r",
         "welcomeBack": "Willkommen zurück",
         "adultSubtitle": "Melde dich an, um deinen Lernenden weiter zu unterstützen.",
         "signingInAs": "Ich melde mich an als…",
@@ -22513,7 +22513,7 @@
         "noChallengesTitle": "Noch keine Herausforderungen",
         "noChallengesBody": "Bitte einen Erwachsenen, eine Herausforderung mit einem Freund oder Geschwister zu starten!",
         "you": "Du",
-        "learner": "Lernende(r)",
+        "learner": "Lernende:r",
         "lbNoteCheer": "Es geht nicht ums Gewinnen — feuert euch gegenseitig an!",
         "yourStars": "Deine Sterne",
         "questsCompleted": "Abgeschlossene Quests",
@@ -23134,8 +23134,8 @@
         "title": "Einblicke ins Lernen",
         "titleFor": "Einblicke ins Lernen von {name}",
         "subtitle": "Was die Belege zeigen – und woher sie genau stammen.",
-        "pickTitle": "Zuerst eine lernende Person auswählen",
-        "pickBody": "Öffnen Sie eine lernende Person in Ihrer Liste oder auf der Startseite, um die Einblicke ins Lernen zu sehen.",
+        "pickTitle": "Zuerst einen Lernenden auswählen",
+        "pickBody": "Öffnen Sie einen Lernenden in Ihrer Liste oder auf der Startseite, um die Einblicke ins Lernen zu sehen.",
         "findingsTitle": "Beobachtungen",
         "noFindingsTitle": "Nicht genügend Belege für eine Beobachtung",
         "noFindingsBody": "Es gibt noch nicht genügend aktuelle Belege für eine Beobachtung. Das ist etwas anderes als „keine Auffälligkeiten“ – es bedeutet, dass weitere Übungssitzungen nötig sind, bevor die Belege in die eine oder andere Richtung etwas aussagen können.",
@@ -23894,7 +23894,7 @@
       "recordKind": {
         "homework": "diese Hausaufgabe",
         "quiz": "dieses Quiz",
-        "learner": "dieses Lernprofil",
+        "learner": "diesen Lernenden",
         "assignment": "diese Aufgabe",
         "article": "diesen Artikel",
         "session": "diese Sitzung",
@@ -24923,7 +24923,7 @@
       "teacher": "Lehrkraft",
       "therapist": "Therapeutische Fachkraft",
       "caregiver": "Betreuungsperson",
-      "caseManager": "Fallverantwortliche Person",
+      "caseManager": "Fallmanager",
       "district": "Bezirksverwaltung",
       "policyOnly": "Die Bezirksrichtlinie wird separat mit zusätzlicher Identitätsprüfung und Prüfbeleg geprüft.",
       "receipt": "Bestätigter Beleg",
@@ -25380,7 +25380,7 @@
       },
       "review": {
         "title": "Überprüfen & einreichen",
-        "learner": "Lernender",
+        "learner": "Lernende:r",
         "eligibility": "Anspruchsberechtigung",
         "counts": "{levels} aktuelle Leistungsstände · {goals} Ziele · {accom} Anpassungen · {services} Dienste · {signers} Unterzeichnende",
         "note": "Dies erstellt einen IEP-ENTWURF. Setze ihn auf der IEP-Seite auf aktiv, sobald das Team zugestimmt hat und die erforderlichen Unterschriften erfasst sind."
@@ -25502,9 +25502,9 @@
       "recoDefer": "Erst mit dem Team sprechen",
       "recoDecline": "Ablehnen",
       "recoDecided": "Ihre Entscheidung ist festgehalten.",
-      "noIep": "Für diese lernende Person liegt noch kein IEP vor. Sie werden benachrichtigt, sobald ein Entwurf zur Durchsicht bereitsteht.",
+      "noIep": "Für diesen Lernenden liegt noch kein IEP vor. Sie werden benachrichtigt, sobald ein Entwurf zur Durchsicht bereitsteht.",
       "noIepTitle": "{name} · noch kein IEP",
-      "pickLearner": "Lernende Person auswählen"
+      "pickLearner": "Lernenden auswählen"
     },
     "caregiverAdvisory": {
       "badge": "Beratend — keine Einwilligungsbefugnis",
@@ -25622,7 +25622,7 @@
         "caseloadErrorTitle": "Der Fallbestand der Schule konnte nicht geladen werden",
         "truncatedNote": "Anzeige der ersten {shown} von {total} Lernenden dieser Schule.",
         "columns": {
-          "learner": "Lernende(r)",
+          "learner": "Lernende:r",
           "caseManager": "Fallmanager",
           "lifecycle": "Status",
           "pendingConsents": "Ausstehende Einwilligungen",
@@ -26656,7 +26656,7 @@
           "supportLabel": "Geleistete Unterstützung · optional",
           "supportLabelRequired": "Geleistete Unterstützung · erforderlich",
           "supportRequired": "Beschreiben Sie die geleistete Unterstützung.",
-          "reviewRequired": "Gesendet, aber noch nicht mit diesem Ziel verknüpft – zur Prüfung durch die Fallverantwortliche vorgemerkt. Zählt bis dahin nicht zum Fortschritt."
+          "reviewRequired": "Gesendet, aber noch nicht mit diesem Ziel verknüpft – zur Prüfung durch den Fallmanager vorgemerkt. Zählt bis dahin nicht zum Fortschritt."
         },
         "blocker": {
           "trigger": "Das kann ich nicht umsetzen",
@@ -28597,7 +28597,7 @@
         "footnote": "Eine Einwilligung hier unterschreibt nichts, und eine Signatur gibt für sich genommen niemals eine Einwilligung. Unterzeichnen ist ein eigener Schritt mit eigener Seite und eigener Aufzeichnung.",
         "change": {
           "title": "Genau das, worüber Sie entscheiden",
-          "learner": "Lernende/r",
+          "learner": "Lernende:r",
           "plan": "Plan",
           "planValue": "IEP-Plan {ref}",
           "appliesTo": "Gilt für",
@@ -28999,7 +28999,7 @@
         "notFoundBody": "Hier gibt es keine Anfrage für diesen Lernenden. Sie wurde möglicherweise von einem anderen Konto gesendet.",
         "referenceLine": "Anfrage {reference}",
         "sentLine": "Gesendet {date} · zu {topic}",
-        "notRouted": "Die Schule hat dieser Anfrage noch keine fallverantwortliche Person zugewiesen. Sie ist gespeichert und für das Team sichtbar.",
+        "notRouted": "Die Schule hat dieser Anfrage noch keinen Fallmanager zugewiesen. Sie ist gespeichert und für das Team sichtbar.",
         "concernLabel": "Ihre Anfrage",
         "evidenceLabel": "Was Ihnen aufgefallen ist",
         "notConsent": "Eine Anfrage ist eine Nachricht an das Schulteam. Sie ändert den Plan nicht, erteilt keine Einwilligung und unterschreibt nichts.",
@@ -30121,7 +30121,7 @@
         "stay": "Bleiben Sie in der Nähe und lassen Sie ihn oder sie nicht allein, bis er oder sie sich sicherer fühlt.",
         "emergency": "Bei unmittelbarer Gefahr rufen Sie jetzt die örtliche Notrufnummer an."
       },
-      "counselorLine": "Die Schulberatung kann helfen: Rufen Sie das Schulsekretariat an und fragen Sie nach der Beraterin bzw. dem Berater oder der fallverantwortlichen Person.",
+      "counselorLine": "Die Schulberatung kann helfen: Rufen Sie das Schulsekretariat an und fragen Sie nach der Beraterin bzw. dem Berater oder dem Fallmanager.",
       "counselorSelfLine": "Sie erhalten diesen Hinweis als zugewiesene Beraterin bzw. zugewiesener Berater. Bitte kontaktieren Sie die Familie über die üblichen Wege der Schule.",
       "resourcesTitle": "Kostenlose, vertrauliche Hilfsangebote",
       "resourcesHint": "Geben Sie sie an den Lernenden weiter oder rufen Sie selbst an, um Rat zu erhalten, was Sie sagen können.",
@@ -31429,7 +31429,7 @@
         "no_longer_applicable": "Nicht mehr zutreffend",
         "duplicate_of": "Duplikat von",
         "safeguarding_handoff": "Übergabe zum Schutz",
-        "learner_left": "Lernende Person hat die Schule verlassen"
+        "learner_left": "Lernende:r hat die Schule verlassen"
       },
       "roles": {
         "teacher": "Lehrkraft",
@@ -31679,7 +31679,7 @@
   "learnerSupportCases": {
     "title": "Unterstützungsfälle",
     "loading": "Unterstützungsfälle werden geladen...",
-    "empty": "Für diese lernende Person gibt es keine Unterstützungsfälle.",
+    "empty": "Für diesen Lernenden gibt es keine Unterstützungsfälle.",
     "unavailable": "Informationen zu Unterstützungsfällen sind vorübergehend nicht verfügbar.",
     "stale": "Die Informationen zu Unterstützungsfällen sind möglicherweise veraltet. Lade die neuesten verfügbaren Informationen.",
     "reload": "Neueste Informationen laden",
@@ -31874,7 +31874,7 @@
       "partial": "Einige Anfragen konnten nicht geprüft werden. Dieser Posteingang ist unvollständig.",
       "stale": "Zuvor geladene Informationen. Vor der Bestätigung aktualisieren.",
       "unavailable": "Anfragen nicht verfügbar. Verbindung prüfen und erneut versuchen.",
-      "selectLearner": "Eine lernende Person auswählen, um deren Anfragen zu sehen.",
+      "selectLearner": "Einen Lernenden auswählen, um dessen Anfragen zu sehen.",
       "ackPending": "Empfang wird bestätigt…",
       "ackFailed": "Empfang unbestätigt. Zur Prüfung aktualisieren oder dieselbe Anfrage erneut versuchen.",
       "title": "Unterstützungsanfragen",
@@ -31887,7 +31887,7 @@
       "acknowledge": "Bestätigen",
       "writtenWithHelp": "Mit Hilfe von {helper} verfasst",
       "attributionAdult": "einer erwachsenen Person",
-      "attributionLearner": "der lernenden Person",
+      "attributionLearner": "dem Lernenden",
       "audiences": {
         "guardians": "Erziehungsberechtigte",
         "teachers": "Lehrkräfte",
@@ -32641,7 +32641,7 @@
       "loading": "Haushaltsabrechnung wird geladen…",
       "tryAgain": "Erneut versuchen",
       "getHelp": "Hilfe erhalten",
-      "learnerFallback": "Lernende(r)",
+      "learnerFallback": "Lernende:r",
       "restoreFailed": "Dieses Abo konnte nicht wiederhergestellt werden. Bitte versuchen Sie es erneut.",
       "perMonth": "/Monat",
       "perYear": "/Jahr",
@@ -32680,7 +32680,7 @@
         "cta": "Lernenden-Abo hinzufügen"
       },
       "col": {
-        "learner": "Lernende(r)",
+        "learner": "Lernende:r",
         "plan": "Tarif",
         "interval": "Intervall",
         "list": "Liste",
@@ -32728,7 +32728,7 @@
         "shiftIntro": "Da {name} eine zahlende Position hat, ändern sich Positionen – und Preise – der anderen Kinder bei ihrer nächsten Verlängerung:",
         "caption": "Preisänderungen für die übrigen Kinder, wenn der Tarif von {name} endet",
         "col": {
-          "learner": "Lernende(r)",
+          "learner": "Lernende:r",
           "position": "Rang",
           "now": "Jetzt",
           "after": "Danach",
@@ -33049,7 +33049,7 @@
       "profileReadHint": "Deine Profildaten können auf dem Mobilgerät nicht abgerufen werden. Gib zum Speichern deinen vollständigen Namen und deine E-Mail-Adresse ein."
     },
     "teacherGradebook": {
-      "noScoreYet": "Für diese lernende Person wurden noch keine benoteten Arbeiten zurückgegeben."
+      "noScoreYet": "Für diesen Lernenden wurden noch keine benoteten Arbeiten zurückgegeben."
     }
   },
   "accessMutations": {
