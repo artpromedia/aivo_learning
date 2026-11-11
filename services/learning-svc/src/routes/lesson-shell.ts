@@ -3665,7 +3665,34 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         mode,
         learnerRationale: selection.context.learnerRationale,
         scaffold: { level: scaffoldLevel },
+        // The studio is resolved for the skill this serve is bound to (the
+        // contract target, or the bridge that selected the template), never
+        // for whichever of a multi-skill template's ids matches first.
+        objective:
+          selection.context.boundSkillId &&
+          (selection.context.objectiveBinding === "target" || selection.context.objectiveBinding === "bridge")
+            ? { skillId: selection.context.boundSkillId, role: selection.context.objectiveBinding }
+            : null,
       });
+      // teaching-attachment/v1: what attached and why, by safe identifiers
+      // only (no keys, no learner text). Logged for the delivery evidence
+      // and persisted with the serve so coverage is read from what was
+      // actually composed, not inferred from registry sizes.
+      request.log.info(
+        {
+          event: "lesson_shell.teaching_attachment",
+          learnerId,
+          lessonVersion: composed.lessonVersion,
+          lessonScriptMode: scriptMode,
+          objectiveBinding: selection.context.objectiveBinding,
+          ...composed.teachingAttachment,
+        },
+        "teaching studio attachment outcome",
+      );
+      provenance = {
+        ...provenance,
+        qualityGateResult: mergeServeExtras(provenance.qualityGateResult, { teachingAttachment: composed.teachingAttachment }),
+      };
       // Generated serves reuse the cache row's hash; authored serves hash
       // the authored template — provenance is never blank.
       servedContentHash = provenance.contentHash ?? lessonContentHash(template);

@@ -1703,6 +1703,15 @@ export interface SelectedLessonContext {
   lessonVersion: number;
   difficultyBand: DifficultyBand;
   objectiveBinding: ObjectiveBinding;
+  /**
+   * The canonical skill the selected template was matched on, when selection
+   * was objective-first: the contract target, or the bridge skill that bound
+   * the template. Written as the template declares it (its own graph id)
+   * when it declares one, else the contract skill's id. Null for band
+   * selection, which makes no objective claim. Composition resolves the
+   * teaching studio for THIS skill.
+   */
+  boundSkillId?: string | null;
   /** Internal rationale (logs/adult surfaces). */
   rationale: string;
   /** Learner-safe rationale rendered in the shell. */

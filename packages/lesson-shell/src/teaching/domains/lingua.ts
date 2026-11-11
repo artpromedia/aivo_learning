@@ -19,6 +19,7 @@ export * from "./lingua-composer-engine.js";
 
 export const linguaTeachingDomain: TeachingDomainModule = {
   tutor: "lingua",
+  resolveTopic: (ids) => resolveLinguaTopic(ids) ?? null,
   modelSchemas: LINGUA_MODEL_SCHEMAS,
   attach(lesson, ctx) {
     if (ctx.tutorSlug !== "lingua") return lesson;

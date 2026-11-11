@@ -17,7 +17,8 @@
  */
 import type { TutorAdaptationProfile, Lesson, LessonTemplate, Step } from "./types.js";
 import { lessonSchema } from "./types.js";
-import { attachTeachingSegments } from "./teaching-generators.js";
+import { attachTeachingSegmentsWithOutcome } from "./teaching-generators.js";
+import type { TeachingAttachmentOutcome, TeachingBoundRole } from "./teaching/domains/types.js";
 
 export const COMPOSER_MODEL = { name: "lesson-composer", version: "1" } as const;
 
@@ -37,6 +38,14 @@ export interface ComposeInput {
    * Omitted → legacy band-driven behaviour (level-1 semantics).
    */
   scaffold?: { level: number };
+  /**
+   * The canonical skill this serve is bound to (the instruction contract's
+   * target, or the bridge it warms up) and its role. The teaching studio is
+   * resolved for THIS skill, not for whichever of the template's declared
+   * graph skills happens to match first. Absent: the template's first
+   * declared graph skill, as a target.
+   */
+  objective?: { skillId: string; role: TeachingBoundRole } | null;
 }
 
 export interface ComposedLesson {
@@ -44,6 +53,8 @@ export interface ComposedLesson {
   composer: typeof COMPOSER_MODEL;
   templateId: string;
   lessonVersion: number;
+  /** teaching-attachment/v1: the studio that actually attached, and why. */
+  teachingAttachment: TeachingAttachmentOutcome;
 }
 
 const DEFAULT_BRAIN_WHY = "Warm-ups start from something you've seen before.";
@@ -110,11 +121,12 @@ export function composeLesson(input: ComposeInput): ComposedLesson {
     ...template.lesson,
     steps,
   };
-  const withTeaching = attachTeachingSegments(lesson, {
+  const { lesson: withTeaching, outcome: teachingAttachment } = attachTeachingSegmentsWithOutcome(lesson, {
     tutorSlug: template.tutorSlug,
     templateId: template.id,
     skillCode: template.teachingSkillHint ?? template.skillCode,
     graphSkillIds: template.graphSkillIds,
+    ...(input.objective ? { boundSkillId: input.objective.skillId, boundRole: input.objective.role } : {}),
   });
 
   // Never emit an invalid script — composition failures must fail loudly at
@@ -126,6 +138,7 @@ export function composeLesson(input: ComposeInput): ComposedLesson {
     composer: COMPOSER_MODEL,
     templateId: template.id,
     lessonVersion: template.version,
+    teachingAttachment,
   };
 }
 

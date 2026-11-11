@@ -104,7 +104,7 @@ describe("@aivo/lesson-shell/client", () => {
     for (const name of [
       "getTemplatesForTutor", "getAllTemplates", "getTemplateById", "HOMEWORK_TEMPLATE",
       "EXPLANATION_EXTENSIONS", "explanationExtensionFor",
-      "selectLesson", "templateBindsSkill", "allowedGradeRange", "SELECTOR_MODEL",
+      "selectLesson", "templateBindsSkill", "boundSkillIdFor", "allowedGradeRange", "SELECTOR_MODEL",
       "correctAnswerFor", "correctSceneResponse", "revealFor", "projectLessonForClient", "projectStepsForClient",
     ]) {
       expect(client, name).not.toHaveProperty(name);
@@ -132,6 +132,7 @@ describe("@aivo/lesson-shell/client", () => {
       "TeachingCompileError",
       "allowedGradeRange",
       "applyCrossDomainPlan",
+      "boundSkillIdFor",
       "chooseRealization",
       "clearTeachingCompileCache",
       "compileHomeworkProgramTemplate",

@@ -68,4 +68,4 @@ const attachCadenceTeachingSegments: NonNullable<TeachingDomainModule["attach"]>
   const steps = lesson.steps.slice(); steps[index] = { ...step, teaching };
   return { ...lesson, steps };
 };
-export const cadenceTeachingDomain: TeachingDomainModule = { tutor: "cadence", modelSchemas: [pulseModelSchema, rhythmModelSchema, staffModelSchema, pitchModelSchema, chordModelSchema, formModelSchema, expressionModelSchema, listeningModelSchema, motifModelSchema, ensembleModelSchema, contextModelSchema, trackModelSchema, rehearsalModelSchema, practiceModelSchema, vocalModelSchema], attach: attachCadenceTeachingSegments };
+export const cadenceTeachingDomain: TeachingDomainModule = { tutor: "cadence", modelSchemas: [pulseModelSchema, rhythmModelSchema, staffModelSchema, pitchModelSchema, chordModelSchema, formModelSchema, expressionModelSchema, listeningModelSchema, motifModelSchema, ensembleModelSchema, contextModelSchema, trackModelSchema, rehearsalModelSchema, practiceModelSchema, vocalModelSchema], attach: attachCadenceTeachingSegments, resolveTopic: (ids) => resolveCadenceTopic(ids) ?? null };

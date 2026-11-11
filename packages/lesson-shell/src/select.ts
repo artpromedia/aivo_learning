@@ -109,6 +109,15 @@ export function templateBindsSkill(template: LessonTemplate, skill: ContractSkil
  * target itself to a learner who has not had it (it stays reachable via the
  * no-immediate-repeat rule on the next session).
  */
+/**
+ * The id a template is bound to a contract skill by: the template's own
+ * declared graph id for that skill when it has one (the spelling its topic
+ * maps and evidence fold use), else the contract skill's id.
+ */
+export function boundSkillIdFor(template: LessonTemplate, skill: ContractSkillRef): string {
+  return (template.graphSkillIds ?? []).find((id) => graphSkillIdsMatchSkill([id], skill)) ?? skill.id;
+}
+
 function preferTeachingPrograms(pool: LessonTemplate[], skill: ContractSkillRef): LessonTemplate[] {
   const exact = (t: LessonTemplate) => Boolean(t.teaching) && (t.graphSkillIds ?? []).includes(skill.id);
   return [...pool.filter(exact), ...pool.filter((t) => !exact(t))];
@@ -178,6 +187,9 @@ export function selectLesson(input: SelectInput): SelectResult | null {
     const chosen = target ?? bridge;
     if (chosen) {
       const binding: ObjectiveBinding = target ? "target" : "bridge";
+      const boundSkill = target
+        ? objective.targetSkill!
+        : objective.bridgeSkills.find((b) => templateBindsSkill(chosen, b))!;
       return {
         template: chosen,
         context: {
@@ -188,6 +200,7 @@ export function selectLesson(input: SelectInput): SelectResult | null {
           lessonVersion: chosen.version,
           difficultyBand: band,
           objectiveBinding: binding,
+          boundSkillId: boundSkillIdFor(chosen, boundSkill),
           rationale: `objective=${binding} (${binding === "target" ? objective.targetSkill!.id : chosen.skillCode}); band=${band}; template=${chosen.id}`,
           learnerRationale:
             binding === "target"

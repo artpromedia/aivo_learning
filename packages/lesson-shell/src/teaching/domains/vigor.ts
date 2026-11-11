@@ -70,4 +70,4 @@ const attachVigorTeachingSegments: NonNullable<TeachingDomainModule["attach"]> =
   const steps = lesson.steps.slice(); steps[index] = { ...step, teaching };
   return { ...lesson, steps };
 };
-export const vigorTeachingDomain: TeachingDomainModule = { tutor: "vigor", modelSchemas: [movementModelSchema, labelModelSchema, decisionModelSchema, rhythmModelSchema, balanceModelSchema, objectModelSchema, tacticsModelSchema, effortModelSchema], attach: attachVigorTeachingSegments };
+export const vigorTeachingDomain: TeachingDomainModule = { tutor: "vigor", modelSchemas: [movementModelSchema, labelModelSchema, decisionModelSchema, rhythmModelSchema, balanceModelSchema, objectModelSchema, tacticsModelSchema, effortModelSchema], attach: attachVigorTeachingSegments, resolveTopic: (ids) => resolveVigorTopic(ids) ?? null };

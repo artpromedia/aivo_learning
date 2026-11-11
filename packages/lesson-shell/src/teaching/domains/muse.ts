@@ -72,4 +72,4 @@ const attachMuseTeachingSegments: NonNullable<TeachingDomainModule["attach"]> = 
  * directly instead of registering it at import time, so tree-shaking can
  * never drop the registration and importing this module runs nothing.
  */
-export const museTeachingDomain: TeachingDomainModule = { ...museRegistrationDomain, attach: attachMuseTeachingSegments };
+export const museTeachingDomain: TeachingDomainModule = { ...museRegistrationDomain, attach: attachMuseTeachingSegments, resolveTopic: (ids) => resolveMuseTopic(ids) ?? null };

@@ -240,8 +240,13 @@ export const LINGUA_TOPIC_MAP: readonly LinguaTopicRow[] = [
 ];
 
 export function resolveLinguaTopic(ids: readonly string[]): LinguaTopicRow | null {
+  // Graph ids are exact identities, but not case-exact: the skill graph
+  // writes the kindergarten grade as "K" ("actfl.world-languages.K.communication")
+  // and this map as "k". A case-sensitive compare left every K reference
+  // unmapped and the lesson took its model from the PreK bridge instead.
   for (const id of ids) {
-    const row = LINGUA_TOPIC_MAP.find(topic => topic.skillId === id);
+    const wanted = id.toLowerCase();
+    const row = LINGUA_TOPIC_MAP.find(topic => topic.skillId.toLowerCase() === wanted);
     if (row) return row;
   }
   return null;

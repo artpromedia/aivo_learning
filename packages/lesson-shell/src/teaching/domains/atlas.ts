@@ -62,6 +62,7 @@ export function attachAtlasTeachingSegments(lesson: Lesson, ctx: TeachingAttachC
 
 export const atlasTeachingDomain: TeachingDomainModule = {
   tutor: "atlas",
+  resolveTopic: (ids) => resolveAtlasTopic(ids) ?? null,
   modelSchemas: atlasModelSchemas,
   attach: attachAtlasTeachingSegments,
 };

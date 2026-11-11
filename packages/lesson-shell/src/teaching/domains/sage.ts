@@ -26,6 +26,7 @@ function authoredSpec(lesson: Lesson, avoid: string[], grade: string): SageSpec 
 
 export const sageTeachingDomain: TeachingDomainModule = {
   tutor: "sage",
+  resolveTopic: (ids) => resolveSageTopic(ids) ?? null,
   modelSchemas: SAGE_MODEL_SCHEMAS,
   attach(lesson, ctx) {
     if (ctx.tutorSlug !== "sage") return lesson;

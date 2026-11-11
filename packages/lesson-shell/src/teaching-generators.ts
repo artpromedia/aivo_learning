@@ -35,7 +35,12 @@ import { resolveMathTopic, topicTeachingSpec } from "./math-topic-map.js";
 import { generateTopicMathScene, topicModelAnswer } from "./teaching-topic-generators.js";
 import { TEACHING_DOMAIN_REGISTRY } from "./teaching/domains/index.js";
 import { registerNovaTeachingAttach } from "./teaching/domains/nova.js";
-import type { TeachingAttachContext } from "./teaching/domains/types.js";
+import type {
+  TeachingAttachContext,
+  TeachingAttachmentOutcome,
+  TeachingAttachmentReason,
+  TeachingModelSource,
+} from "./teaching/domains/types.js";
 
 export type TeachingSpec =
   | { kind: "fraction_area"; numerator: number; denominator: number; scoredNumerator?: number; compareTo?: { numerator: number; denominator: number } }
@@ -999,22 +1004,238 @@ export function deriveTeachingSpec(lesson: Lesson): TeachingSpec | null {
   return null;
 }
 
-export function attachTeachingSegments(lesson: Lesson, ctx: TeachingAttachContext): Lesson {
-  // teaching-program/v1 owns its complete lesson-level demonstration.
-  if (lesson.teaching) return lesson;
-  if (ctx.tutorSlug === "nova") registerNovaTeachingAttach(attachNovaTeachingSegments);
+/** The teach step an automatic studio may be attached to (one predicate for every tutor). */
+function isAttachableTeachStep(step: Step): boolean {
+  return (
+    step.stage === "learn" &&
+    step.kind === "teach" &&
+    !step.teaching &&
+    !step.teachingModel &&
+    !step.id.includes("~reteach") &&
+    !/~a\d+(?:-|$)/.test(step.id)
+  );
+}
+
+/**
+ * One domain attach over a lesson. Authored step models (`teachingModel`)
+ * are set aside first and restored afterwards, so a tutor's generator never
+ * overwrites a step a program already owns.
+ */
+function runDomainAttach(lesson: Lesson, ctx: TeachingAttachContext): Lesson {
   const domain = TEACHING_DOMAIN_REGISTRY[ctx.tutorSlug];
   const modelSteps = new Map(lesson.steps.filter((step) => step.teachingModel).map((step) => [step.id, step]));
   const attachable = modelSteps.size
     ? { ...lesson, steps: lesson.steps.filter((step) => !step.teachingModel) }
     : lesson;
-  const attached = domain?.attach?.(attachable, ctx) ?? attachable;
+  let attached: Lesson;
+  try {
+    attached = domain?.attach?.(attachable, ctx) ?? attachable;
+  } catch {
+    attached = attachable;
+  }
   if (!modelSteps.size) return attached;
   const originalIds = new Set(lesson.steps.map((step) => step.id));
   const attachedById = new Map(attached.steps.map((step) => [step.id, step]));
   const steps = lesson.steps.map((step) => modelSteps.get(step.id) ?? attachedById.get(step.id) ?? step);
   steps.push(...attached.steps.filter((step) => !originalIds.has(step.id)));
   return { ...attached, steps };
+}
+
+/** The step an attach call added a segment to, if any. */
+function newlyAttachedStep(before: Lesson, after: Lesson): Step | null {
+  const had = new Set(before.steps.filter((step) => step.teaching).map((step) => step.id));
+  return after.steps.find((step) => step.teaching && !had.has(step.id)) ?? null;
+}
+
+/**
+ * The curriculum authority's spelling of a graph skill id: dotted lowercase
+ * with the hyphenated framework prefix folded in ("executive-function.4.x"
+ * → "executive.function.4.x"). Mirrors `normalizeCurriculumSkillId` in
+ * @aivo/skill-graphs, which this package cannot import at runtime; a test
+ * pins the two together over every registered template id.
+ */
+export function canonicalTeachingSkillId(id: string): string {
+  return id.trim().toLowerCase().replace(/^([a-z0-9]+)-/, "$1.");
+}
+
+/** A skill id in the spelling the template declares and in the catalogue's. */
+function skillIdSpellings(id: string): string[] {
+  const canonical = canonicalTeachingSkillId(id);
+  return canonical === id ? [id] : [id, canonical];
+}
+
+interface AttachCandidate {
+  ctx: TeachingAttachContext;
+  reason: Extract<TeachingAttachmentReason, "attached_bound_skill" | "attached_template_hint" | "attached_declared_alternate">;
+  modelSkillId: string | null;
+  modelSource: Exclude<TeachingModelSource, "authored">;
+}
+
+/**
+ * The ordered resolutions an automatic attach may try. The bound skill is
+ * resolved FIRST and on its own id, so a multi-skill template can neither
+ * hand two ids to a resolver that refuses more than one match nor take the
+ * first matching row of a skill that is not being served. A target serve may
+ * then fall back to the template's own authored hint, and last to another
+ * skill the template declares (its prerequisite bridge); a bridge serve gets
+ * its bridge model or none. Every fallback is named in the outcome.
+ */
+function attachCandidates(ctx: TeachingAttachContext): AttachCandidate[] {
+  const declared = (ctx.graphSkillIds ?? []).map((id) => id.trim()).filter(Boolean);
+  const bound = ctx.boundSkillId?.trim() || declared[0] || null;
+  const role = ctx.boundRole ?? "target";
+  const base = { tutorSlug: ctx.tutorSlug, templateId: ctx.templateId, ...(bound ? { boundSkillId: bound } : {}), boundRole: role };
+  const candidates: AttachCandidate[] = [];
+  if (bound) {
+    candidates.push({ ctx: { ...base, graphSkillIds: skillIdSpellings(bound) }, reason: "attached_bound_skill", modelSkillId: bound, modelSource: "bound" });
+  }
+  if (role === "target") {
+    if (ctx.skillCode) {
+      candidates.push({
+        ctx: { ...base, skillCode: ctx.skillCode, graphSkillIds: bound ? skillIdSpellings(bound) : [] },
+        reason: "attached_template_hint",
+        modelSkillId: bound,
+        modelSource: "template_hint",
+      });
+    }
+    for (const other of declared) {
+      if (bound && canonicalTeachingSkillId(other) === canonicalTeachingSkillId(bound)) continue;
+      candidates.push({ ctx: { ...base, graphSkillIds: skillIdSpellings(other) }, reason: "attached_declared_alternate", modelSkillId: other, modelSource: "declared_alternate" });
+    }
+  }
+  if (candidates.length === 0) {
+    candidates.push({ ctx: { ...base, ...(ctx.skillCode ? { skillCode: ctx.skillCode } : {}), graphSkillIds: [] }, reason: "attached_template_hint", modelSkillId: null, modelSource: "template_hint" });
+  }
+  return candidates;
+}
+
+/**
+ * Why nothing attached. `answer_collision` is established by evidence, not
+ * guessed: the same candidates are re-run against the lesson WITHOUT its
+ * scored steps, and a model that appears only then was withheld by the
+ * answer guard. The probe's result is discarded; nothing it builds is served.
+ */
+function refusalReason(lesson: Lesson, ctx: TeachingAttachContext, candidates: AttachCandidate[]): TeachingAttachmentReason {
+  const domain = TEACHING_DOMAIN_REGISTRY[ctx.tutorSlug];
+  if (!domain?.attach) return "no_teaching_domain";
+  if (!lesson.steps.some(isAttachableTeachStep)) return "no_teach_step";
+  const unscored: Lesson = { ...lesson, steps: lesson.steps.filter((step) => step.kind === "welcome" || step.stage === "learn") };
+  for (const candidate of candidates) {
+    if (newlyAttachedStep(unscored, runDomainAttach(unscored, candidate.ctx))) return "answer_collision";
+  }
+  if (domain.resolveTopic) {
+    const mapped = candidates.some((candidate) => {
+      const ids = [...(candidate.ctx.graphSkillIds ?? []), ...(candidate.ctx.skillCode ? [candidate.ctx.skillCode] : [])];
+      try {
+        return ids.length > 0 && domain.resolveTopic!(ids) != null;
+      } catch {
+        return false;
+      }
+    });
+    if (!mapped) return "mapping_missing";
+  }
+  return "generator_refused";
+}
+
+export interface TeachingAttachmentResult {
+  lesson: Lesson;
+  outcome: TeachingAttachmentOutcome;
+}
+
+/**
+ * Attach the tutor's teaching studio to a composed lesson and report what
+ * happened (teaching-attachment/v1). Precedence, unchanged:
+ *   1. a lesson-level teaching program owns its whole demonstration;
+ *   2. an authored segment on a teach step is served as authored;
+ *   3. otherwise the tutor's generator attaches a model for the bound skill.
+ * The answer guard inside each generator stays in force on every candidate.
+ */
+export function attachTeachingSegmentsWithOutcome(lesson: Lesson, ctx: TeachingAttachContext): TeachingAttachmentResult {
+  const declared = (ctx.graphSkillIds ?? []).map((id) => id.trim()).filter(Boolean);
+  const boundSkillId = ctx.boundSkillId?.trim() || declared[0] || null;
+  const outcomeBase = {
+    version: "teaching-attachment/v1" as const,
+    tutorSlug: ctx.tutorSlug,
+    templateId: ctx.templateId,
+    boundSkillId,
+    boundRole: boundSkillId ? (ctx.boundRole ?? "target") : null,
+  };
+  // teaching-program/v1 owns its complete lesson-level demonstration.
+  if (lesson.teaching) {
+    const modelStep = lesson.steps.find((step) => step.teachingModel) ?? null;
+    return {
+      lesson,
+      outcome: {
+        ...outcomeBase,
+        status: "attached",
+        reason: "lesson_level_program",
+        path: "program",
+        stepId: modelStep?.id ?? null,
+        domain: null,
+        kind: modelStep?.teachingModel?.representation ?? null,
+        modelSkillId: null,
+        modelSource: "authored",
+      },
+    };
+  }
+  if (ctx.tutorSlug === "nova") registerNovaTeachingAttach(attachNovaTeachingSegments);
+
+  const authored = lesson.steps.find((step) => step.stage === "learn" && step.kind === "teach" && (step.teaching || step.teachingModel));
+  if (authored && !lesson.steps.some(isAttachableTeachStep)) {
+    return {
+      lesson,
+      outcome: {
+        ...outcomeBase,
+        status: "attached",
+        reason: "authored_step_model",
+        path: authored.teaching ? "segment" : "worked_model",
+        stepId: authored.id,
+        domain: authored.teaching?.domain ?? null,
+        kind: authored.teaching ? String((authored.teaching.model as { kind?: unknown }).kind ?? "") || null : authored.teachingModel?.representation ?? null,
+        modelSkillId: null,
+        modelSource: "authored",
+      },
+    };
+  }
+
+  const candidates = attachCandidates(ctx);
+  for (const candidate of candidates) {
+    const attached = runDomainAttach(lesson, candidate.ctx);
+    const step = newlyAttachedStep(lesson, attached);
+    if (!step?.teaching) continue;
+    return {
+      lesson: attached,
+      outcome: {
+        ...outcomeBase,
+        status: "attached",
+        reason: candidate.reason,
+        path: "segment",
+        stepId: step.id,
+        domain: step.teaching.domain,
+        kind: String((step.teaching.model as { kind?: unknown }).kind ?? "") || null,
+        modelSkillId: candidate.modelSkillId,
+        modelSource: candidate.modelSource,
+      },
+    };
+  }
+  return {
+    lesson,
+    outcome: {
+      ...outcomeBase,
+      status: "not_attached",
+      reason: refusalReason(lesson, ctx, candidates),
+      path: null,
+      stepId: null,
+      domain: null,
+      kind: null,
+      modelSkillId: null,
+      modelSource: null,
+    },
+  };
+}
+
+export function attachTeachingSegments(lesson: Lesson, ctx: TeachingAttachContext): Lesson {
+  return attachTeachingSegmentsWithOutcome(lesson, ctx).lesson;
 }
 
 export function attachNovaTeachingSegments(lesson: Lesson, ctx: TeachingAttachContext): Lesson {
