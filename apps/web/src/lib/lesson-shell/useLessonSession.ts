@@ -1228,9 +1228,10 @@ export function useLessonSession(options: {
    */
   queueExplainerEvent?: (sessionId: string, body: ExplainerEventBody) => Promise<unknown>;
   /**
-   * Durable fallback for teaching events (cursor, picture choice, assistance)
-   * when the live POST cannot reach the server. Native has no localStorage, so
-   * it wires its SecureStore outbox here; absent ⇒ the web localStorage outbox.
+   * Durable FIFO transport for teaching events (cursor, picture choice,
+   * assistance). Native has no localStorage, so it wires its SecureStore
+   * outbox here and every event goes through it, keeping cursor order;
+   * absent ⇒ live POST with the web localStorage outbox as fallback.
    */
   queueShellEvent?: (sessionId: string, body: ShellEventInput) => Promise<unknown>;
   /**
@@ -3208,14 +3209,9 @@ export function useLessonSession(options: {
         void sendLessonShellEventDurable(sessionId, body, learnerId);
         return;
       }
-      const handOff = () => { void queueShellEvent(sessionId, body).catch(() => {}); };
-      if (typeof navigator !== "undefined" && navigator.onLine === false) {
-        handOff();
-        return;
-      }
-      void sendLessonShellEvent(sessionId, body).then((result) => {
-        if (result.status === "error" && result.error?.code === "NETWORK") handOff();
-      }, handOff);
+      // Every event goes through the FIFO outbox, so a later cursor can never
+      // reach the server ahead of an earlier one still waiting to replay.
+      void queueShellEvent(sessionId, body).catch(() => {});
     },
     [learnerId, queueShellEvent, sessionId],
   );
