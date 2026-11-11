@@ -676,6 +676,18 @@ test.describe("baseline readiness — real services", () => {
     const fam = await newFamily();
     await submitParentAssessment(fam.learnerId, fam.parentToken);
 
+    // District authority over one learner's requirements follows enrollment:
+    // the learner must attend a campus of the district's tenant. Sharing a
+    // tenant is not enough (brief 02 section 2), so the fixture enrolls them.
+    const [campus] = await stack.sql<{ id: string }>(
+      `INSERT INTO schools (tenant_id, name) VALUES ($1, 'E2E Campus') RETURNING id`,
+      [fam.tenantId],
+    );
+    await stack.sql(`UPDATE learners SET school_id = $1 WHERE id = $2`, [
+      campus.id,
+      fam.learnerId,
+    ]);
+
     const districtAdmin = await seedUser(stack, fam.tenantId, "DISTRICT_ADMIN", "E2E District");
     const districtToken = await stack.signJwt({
       sub: districtAdmin.id,

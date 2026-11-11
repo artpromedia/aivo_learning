@@ -29,7 +29,7 @@ import { sendLearnerReadDenied } from "../lib/learner-read-access.js";
 import { emitFamilyAudit } from "../lib/audit.js";
 import { checkInviteRateLimit } from "../lib/invite-rate-limit.js";
 import { SeatLimitError, withSeatReservation } from "../lib/collaboration-seats.js";
-import { sendTeamInviteEmail, TeamInviteEmailError } from "./learner-team.js";
+import { sendTeamInviteEmail, TeamInviteEmailError, type TeamInviteEmailDelivery } from "./learner-team.js";
 import { sendCurriculumUpdateEmail } from "../lib/curriculum-notify.js";
 import {
   actOnCurriculumRequestSchema,
@@ -206,7 +206,7 @@ export async function registerCurriculumRequestRoutes(app: FastifyInstance) {
 
     let resolvedTeacherUserId: string | null = teacherUserId;
     let inviteId: string | null = null;
-    let emailDelivery: { status: "sent" | "pending" | "failed"; reason?: string } = {
+    let emailDelivery: TeamInviteEmailDelivery = {
       status: "pending",
     };
 
@@ -238,7 +238,9 @@ export async function registerCurriculumRequestRoutes(app: FastifyInstance) {
           .send({ error: "That teacher is not an accepted member of this learner's team", code: live.reason });
       }
       inviteId = rel && rel.status === "ACCEPTED" ? rel.id : null;
-      emailDelivery = { status: "sent" };
+      // The teacher is already on the team: no invitation email is sent, and
+      // the response no longer says one was.
+      emailDelivery = { status: "not_sent", reason: "already_a_member" };
     } else if (teacherEmail) {
       // Invite path on the canonical rails: seat-checked, curriculum-only
       // permission scope, hashed token, 72h TTL, durable email.
@@ -257,10 +259,11 @@ export async function registerCurriculumRequestRoutes(app: FastifyInstance) {
       if (existingInvite && existingInvite.status === "ACCEPTED") {
         resolvedTeacherUserId = existingInvite.teacherUserId;
         inviteId = existingInvite.id;
-        emailDelivery = { status: "sent" };
+        emailDelivery = { status: "not_sent", reason: "already_a_member" };
       } else if (existingInvite && existingInvite.status === "PENDING") {
         inviteId = existingInvite.id;
-        emailDelivery = { status: "sent" };
+        // An invitation is already out; this request sends no second email.
+        emailDelivery = { status: "not_sent", reason: "invitation_already_pending" };
       } else {
         const rawToken = crypto.randomBytes(32).toString("base64url");
         try {
@@ -311,7 +314,7 @@ export async function registerCurriculumRequestRoutes(app: FastifyInstance) {
             tenantId: learner.tenantId,
             learnerId,
           });
-          emailDelivery = { status: sent.status };
+          emailDelivery = sent;
         } catch (err) {
           emailDelivery = {
             status: "failed",
@@ -580,7 +583,7 @@ export async function registerCurriculumRequestRoutes(app: FastifyInstance) {
         .send({ error: `Invite rate limit exceeded (${rl.window}). Try again later.` });
     }
 
-    let emailDelivery: { status: "sent" | "pending" | "failed"; reason?: string } = {
+    let emailDelivery: TeamInviteEmailDelivery = {
       status: "sent",
     };
     // Email-invited teacher who hasn't accepted yet → rotate the invite
@@ -617,7 +620,7 @@ export async function registerCurriculumRequestRoutes(app: FastifyInstance) {
             tenantId: row.tenantId,
             learnerId: row.learnerId,
           });
-          emailDelivery = { status: sent.status };
+          emailDelivery = sent;
         } catch (err) {
           emailDelivery = {
             status: "failed",

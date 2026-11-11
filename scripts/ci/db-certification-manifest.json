@@ -282,6 +282,10 @@
           "minCases": 2
         },
         {
+          "file": "test/invite-eligibility-and-delivery.test.ts",
+          "minCases": 5
+        },
+        {
           "file": "test/invite-hygiene.test.ts",
           "minCases": 5
         },
