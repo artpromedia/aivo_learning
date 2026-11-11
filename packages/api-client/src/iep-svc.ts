@@ -2984,6 +2984,8 @@ export interface operations {
                 "application/json": {
                     meetingId?: string;
                     dryRun?: boolean;
+                    expectedVersionId?: string;
+                    expectedContentHash?: string;
                 };
             };
         };
@@ -6181,10 +6183,22 @@ export interface operations {
                     /** @enum {string} */
                     quality?: "high" | "medium" | "low";
                     observedAt?: string;
+                    idempotencyKey?: string;
                 };
             };
         };
         responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
             /** @description Default Response */
             201: {
                 headers: {
@@ -6226,6 +6240,20 @@ export interface operations {
             };
             /** @description Default Response */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                        code?: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
