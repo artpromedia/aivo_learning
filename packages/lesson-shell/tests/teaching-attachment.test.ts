@@ -15,17 +15,19 @@
  */
 import { normalizeCurriculumSkillId } from "@aivo/skill-graphs";
 import { describe, expect, it } from "vitest";
-import { composeLesson } from "../src/compose.js";
+import { composeLesson, teachingAttachContextFor } from "../src/compose.js";
 import { selectLesson, boundSkillIdFor } from "../src/select.js";
 import {
   attachTeachingSegmentsWithOutcome,
   canonicalTeachingSkillId,
+  revalidateTeachingAttachment,
   scoredAnswerTokens,
 } from "../src/teaching-generators.js";
 import { resolveChronoTopic } from "../src/teaching/domains/chrono-topic-map.js";
 import { resolveLinguaTopic } from "../src/teaching/domains/lingua-topic-map.js";
 import { getAllTemplates, getTemplateById, HOMEWORK_TEMPLATE } from "../src/templates/index.js";
-import type { Lesson, LessonTemplate, TutorAdaptationProfile } from "../src/types.js";
+import { lessonSchema } from "../src/types.js";
+import type { Lesson, LessonTemplate, Step, TutorAdaptationProfile } from "../src/types.js";
 import type { TeachingBoundRole } from "../src/teaching/domains/types.js";
 
 function adaptationFor(tutorSlug: string): TutorAdaptationProfile {
@@ -254,5 +256,110 @@ describe("selection reports the skill it bound", () => {
   it("falls back to the contract id when the template binds by display code only", () => {
     const t = { ...template("muse.stage-handoff.v1"), graphSkillIds: [] };
     expect(boundSkillIdFor(t, skill("ncas.arts.k2.create.imagine"))).toBe("ncas.arts.k2.create.imagine");
+  });
+});
+
+/**
+ * Final answer isolation. The prepare route binds an approved bank item and
+ * can add steps AFTER composition attached the studio, so the model must be
+ * checked again against the scored work the learner actually meets,
+ * including answers that stay in the item bank.
+ */
+describe("final answer isolation after composition", () => {
+  function composed(id: string) {
+    const t = template(id);
+    const c = composeLesson({ template: t, adaptation: adaptationFor(t.tutorSlug), mode: "lesson" });
+    return { t, c, ctx: teachingAttachContextFor(t, null) };
+  }
+  const studioOf = (lesson: Lesson) => lesson.steps.find((step) => step.teaching)?.teaching ?? null;
+
+  it("an unchanged lesson reproduces the composed studio exactly, for every attached template", () => {
+    let checked = 0;
+    for (const t of getAllTemplates()) {
+      if (t.tutorSlug === "homework") continue;
+      const c = composeLesson({ template: t, adaptation: adaptationFor(t.tutorSlug), mode: "lesson" });
+      const r = revalidateTeachingAttachment({ lesson: c.lesson, ctx: teachingAttachContextFor(t, null), prior: c.teachingAttachment });
+      expect(r.changed, t.id).toBe(false);
+      expect(r.lesson, t.id).toBe(c.lesson);
+      expect(r.outcome, t.id).toBe(c.teachingAttachment);
+      if (c.teachingAttachment.path === "segment" && c.teachingAttachment.modelSource !== "authored") checked += 1;
+    }
+    expect(checked).toBe(43);
+  });
+
+  it("a bank item's server-held answer that the model shows withholds the studio", () => {
+    const { c, ctx } = composed("spark.what-plants-need.v1");
+    expect(JSON.stringify(studioOf(c.lesson))).toContain("Tadpole");
+    const r = revalidateTeachingAttachment({ lesson: c.lesson, ctx, prior: c.teachingAttachment, serverHeldAnswers: ["Tadpole"] });
+    expect(r.changed).toBe(true);
+    expect(r.outcome).toMatchObject({ status: "not_attached", reason: "answer_collision", kind: null, stepId: null });
+    expect(studioOf(r.lesson)).toBeNull();
+    // Everything else on the lesson is served as it was.
+    expect(r.lesson.steps.map((step) => step.id)).toEqual(c.lesson.steps.map((step) => step.id));
+    expect(() => lessonSchema.parse(r.lesson)).not.toThrow();
+  });
+
+  it("serves the generator's next safe variant when it has one", () => {
+    const { c, ctx } = composed("spark.what-plants-need.v1");
+    const before = JSON.stringify(studioOf(c.lesson));
+    expect(before).toContain("Adult butterfly");
+    const r = revalidateTeachingAttachment({ lesson: c.lesson, ctx, prior: c.teachingAttachment, serverHeldAnswers: ["Adult butterfly"] });
+    expect(r.changed).toBe(true);
+    expect(r.outcome).toMatchObject({ status: "attached", kind: "life_process", stepId: c.teachingAttachment.stepId });
+    const after = JSON.stringify(studioOf(r.lesson));
+    expect(after).not.toBe(before);
+    expect(after).not.toContain("Adult butterfly");
+    expect(() => lessonSchema.parse(r.lesson)).not.toThrow();
+  });
+
+  it("a scored step added after composition is checked the same way", () => {
+    const { c, ctx } = composed("spark.what-plants-need.v1");
+    const late: Step = { id: "late-bound-item", stage: "practice", kind: "mcq", prompt: "Which one comes first?", hints: [], choices: [{ t: "Tadpole", correct: true }, { t: "Frog" }] };
+    const showAt = c.lesson.steps.findIndex((step) => step.stage === "show" || step.stage === "reflect");
+    const steps = c.lesson.steps.slice();
+    steps.splice(showAt >= 0 ? showAt : steps.length, 0, late);
+    const r = revalidateTeachingAttachment({ lesson: { ...c.lesson, steps }, ctx, prior: c.teachingAttachment });
+    expect(r.outcome).toMatchObject({ status: "not_attached", reason: "answer_collision" });
+    expect(studioOf(r.lesson)).toBeNull();
+    expect(r.lesson.steps.some((step) => step.id === "late-bound-item")).toBe(true);
+  });
+
+  it("holds across tutors: a held answer taken from the model always changes or withholds it", () => {
+    const cases: [string, string][] = [
+      ["echo.the-s-sound.v1", "ball"],
+      ["pixel.putting-steps-in-order.v1", "B1 ↓"],
+      ["cadence.copy-the-beat.v1", "4"],
+      ["lingua.greetings-in-spanish.v1", "Hola, soy Nora."],
+      ["compass.plan-a-big-task.v1", "Find the cup card"],
+      ["harmony.big-feelings-small-steps.v1", "soft touch"],
+    ];
+    for (const [id, held] of cases) {
+      const { c, ctx } = composed(id);
+      expect(JSON.stringify(studioOf(c.lesson)), id).toContain(JSON.stringify(held).slice(1, -1));
+      const r = revalidateTeachingAttachment({ lesson: c.lesson, ctx, prior: c.teachingAttachment, serverHeldAnswers: [held] });
+      expect(r.changed, id).toBe(true);
+      expect(JSON.stringify(studioOf(r.lesson)), id).not.toBe(JSON.stringify(studioOf(c.lesson)));
+    }
+  });
+
+  it("never puts the server-held answer, or the guard step, on the lesson or the outcome", () => {
+    const secret = "Tadpole";
+    const { c, ctx } = composed("spark.what-plants-need.v1");
+    const without = c.lesson.steps.filter((step) => !step.teaching);
+    const r = revalidateTeachingAttachment({ lesson: c.lesson, ctx, prior: c.teachingAttachment, serverHeldAnswers: [secret] });
+    expect(r.lesson.steps.some((step) => step.id.includes("answer-isolation-guard"))).toBe(false);
+    expect(JSON.stringify(r.outcome)).not.toContain(secret);
+    // The only place the word appeared was the withheld studio.
+    expect(JSON.stringify(without)).not.toContain(secret);
+    expect(JSON.stringify(r.lesson)).not.toContain(secret);
+  });
+
+  it("leaves an authored model and a lesson-level program to their own validation", () => {
+    for (const id of ["nova.comparing-fractions.v1", "nova.unit-fractions.v1"]) {
+      const { c, ctx } = composed(id);
+      const r = revalidateTeachingAttachment({ lesson: c.lesson, ctx, prior: c.teachingAttachment, serverHeldAnswers: ["1/2", "3"] });
+      expect(r.changed, id).toBe(false);
+      expect(r.lesson, id).toBe(c.lesson);
+    }
   });
 });

@@ -204,6 +204,27 @@ export interface BindingOutcome {
   bound: { stepId: string; itemKey: string; itemVersion: number; schema: TaskSupportSchema } | null;
   /** Why nothing was bound (operator-facing; never learner copy). */
   reason: string;
+  /**
+   * SERVER-ONLY: the bound item's keyed answers (every string and number
+   * leaf of its answer key), for the final teaching answer-isolation check.
+   * The key itself stays in the item bank; these never go on the lesson, a
+   * response or a log.
+   */
+  serverHeldAnswers?: string[];
+}
+
+/** Every string and number leaf of an item's answer key (server-only). */
+export function answerKeyLeaves(answerKey: unknown): string[] {
+  const out = new Set<string>();
+  const visit = (value: unknown): void => {
+    if (typeof value === "string" || typeof value === "number") {
+      const text = String(value).trim();
+      if (text) out.add(text);
+    } else if (Array.isArray(value)) value.forEach(visit);
+    else if (value && typeof value === "object") Object.values(value).forEach(visit);
+  };
+  visit(answerKey);
+  return [...out];
 }
 
 /**
@@ -284,6 +305,7 @@ export async function bindTaskSupportStep(
     lesson: { ...input.lesson, steps },
     bound: { stepId: step.id, itemKey: chosen.row.itemKey, itemVersion: chosen.row.version, schema: chosen.schema },
     reason: "bound",
+    serverHeldAnswers: answerKeyLeaves(chosen.row.answerKey),
   };
 }
 

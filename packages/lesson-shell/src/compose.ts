@@ -18,7 +18,7 @@
 import type { TutorAdaptationProfile, Lesson, LessonTemplate, Step } from "./types.js";
 import { lessonSchema } from "./types.js";
 import { attachTeachingSegmentsWithOutcome } from "./teaching-generators.js";
-import type { TeachingAttachmentOutcome, TeachingBoundRole } from "./teaching/domains/types.js";
+import type { TeachingAttachContext, TeachingAttachmentOutcome, TeachingBoundRole } from "./teaching/domains/types.js";
 
 export const COMPOSER_MODEL = { name: "lesson-composer", version: "1" } as const;
 
@@ -58,6 +58,20 @@ export interface ComposedLesson {
 }
 
 const DEFAULT_BRAIN_WHY = "Warm-ups start from something you've seen before.";
+
+/** The attach context for a template and bound objective: one definition for compose and the final re-check. */
+export function teachingAttachContextFor(
+  template: LessonTemplate,
+  objective?: { skillId: string; role: TeachingBoundRole } | null,
+): TeachingAttachContext {
+  return {
+    tutorSlug: template.tutorSlug,
+    templateId: template.id,
+    skillCode: template.teachingSkillHint ?? template.skillCode,
+    graphSkillIds: template.graphSkillIds,
+    ...(objective ? { boundSkillId: objective.skillId, boundRole: objective.role } : {}),
+  };
+}
 
 export function composeLesson(input: ComposeInput): ComposedLesson {
   const { template, adaptation } = input;
@@ -121,13 +135,10 @@ export function composeLesson(input: ComposeInput): ComposedLesson {
     ...template.lesson,
     steps,
   };
-  const { lesson: withTeaching, outcome: teachingAttachment } = attachTeachingSegmentsWithOutcome(lesson, {
-    tutorSlug: template.tutorSlug,
-    templateId: template.id,
-    skillCode: template.teachingSkillHint ?? template.skillCode,
-    graphSkillIds: template.graphSkillIds,
-    ...(input.objective ? { boundSkillId: input.objective.skillId, boundRole: input.objective.role } : {}),
-  });
+  const { lesson: withTeaching, outcome: teachingAttachment } = attachTeachingSegmentsWithOutcome(
+    lesson,
+    teachingAttachContextFor(template, input.objective),
+  );
 
   // Never emit an invalid script — composition failures must fail loudly at
   // the server, not render as a broken shell.

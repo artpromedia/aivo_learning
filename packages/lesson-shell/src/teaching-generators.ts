@@ -1203,6 +1203,10 @@ export function attachTeachingSegmentsWithOutcome(lesson: Lesson, ctx: TeachingA
     const attached = runDomainAttach(lesson, candidate.ctx);
     const step = newlyAttachedStep(lesson, attached);
     if (!step?.teaching) continue;
+    // A generated segment must be a valid, OWNED pair (its wire domain's
+    // tutor registers the model). An invalid one is never served: the next
+    // candidate is tried, and composition is not failed over it.
+    if (!teachingSegmentSchema.safeParse(step.teaching).success) continue;
     return {
       lesson: attached,
       outcome: {
@@ -1236,6 +1240,114 @@ export function attachTeachingSegmentsWithOutcome(lesson: Lesson, ctx: TeachingA
 
 export function attachTeachingSegments(lesson: Lesson, ctx: TeachingAttachContext): Lesson {
   return attachTeachingSegmentsWithOutcome(lesson, ctx).lesson;
+}
+
+/** Id of the guard-only step that carries server-held answers into a tutor's own answer guard. */
+const SERVER_HELD_GUARD_STEP_ID = "~answer-isolation-guard";
+
+export interface TeachingRevalidationInput {
+  /** The FINAL lesson: after item binding, cross-domain steps and personalization. */
+  lesson: Lesson;
+  /** The attach context composition used (same template, same bound skill). */
+  ctx: TeachingAttachContext;
+  /** What composition attached. */
+  prior: TeachingAttachmentOutcome;
+  /**
+   * Correct answers of scored work that are NOT on the lesson: an approved
+   * bank item's key stays in the item bank and is scored server-side. They
+   * are compared by each tutor's own guard and are never copied onto the
+   * lesson, the outcome or a log.
+   */
+  serverHeldAnswers?: readonly (string | number)[];
+}
+
+export interface TeachingRevalidationResult extends TeachingAttachmentResult {
+  /** True when the studio on the final lesson differs from the one composed. */
+  changed: boolean;
+}
+
+/**
+ * Final answer isolation. Composition attaches the studio against the
+ * template's own scored steps, but the prepare route can bind an approved
+ * bank item and add steps afterwards, so the scored work the learner
+ * actually meets can differ from what the generator avoided. This re-runs
+ * the SAME attach, through the same tutor guard, against the final lesson
+ * plus any server-held answers.
+ *
+ * Generators are deterministic, so an unchanged scored set reproduces the
+ * composed studio exactly (`changed: false`). When the final scored work
+ * collides, the generator's next safe variant is served if it has one;
+ * otherwise the lesson is served without the studio and the outcome says
+ * `answer_collision`. An authored segment or lesson-level program is
+ * validated where it is authored and is returned untouched.
+ */
+export function revalidateTeachingAttachment(input: TeachingRevalidationInput): TeachingRevalidationResult {
+  const { lesson, ctx, prior } = input;
+  if (prior.status !== "attached" || prior.path !== "segment" || prior.modelSource === "authored" || !prior.stepId) {
+    return { lesson, outcome: prior, changed: false };
+  }
+  const index = lesson.steps.findIndex((step) => step.id === prior.stepId);
+  const composedSegment = index >= 0 ? lesson.steps[index]!.teaching : undefined;
+  if (!composedSegment) return { lesson, outcome: prior, changed: false };
+
+  const bare: Lesson = {
+    ...lesson,
+    steps: lesson.steps.map((step, i) => {
+      if (i !== index) return step;
+      const { teaching: _removed, ...rest } = step;
+      return rest;
+    }),
+  };
+  const held = [...new Set((input.serverHeldAnswers ?? []).map((value) => String(value).trim()).filter(Boolean))];
+  const guard: Lesson = held.length
+    ? {
+        ...bare,
+        steps: [
+          ...bare.steps,
+          {
+            id: SERVER_HELD_GUARD_STEP_ID,
+            stage: "practice",
+            kind: "mcq",
+            prompt: "",
+            hints: [],
+            choices: held.map((t) => ({ t, correct: true })),
+          },
+        ],
+      }
+    : bare;
+
+  const rerun = attachTeachingSegmentsWithOutcome(guard, ctx);
+  const rerunStep = rerun.outcome.status === "attached" && rerun.outcome.stepId
+    ? rerun.lesson.steps.find((step) => step.id === rerun.outcome.stepId)
+    : undefined;
+  if (!rerunStep?.teaching || rerunStep.id !== prior.stepId) {
+    return {
+      lesson: bare,
+      outcome: rerun.outcome.status === "attached"
+        ? { ...rerun.outcome, status: "not_attached", reason: "generator_refused", path: null, stepId: null, domain: null, kind: null, modelSkillId: null, modelSource: null }
+        : rerun.outcome,
+      changed: true,
+    };
+  }
+  // Compare and serve in the wire shape: composition stores the segment as
+  // the lesson schema parsed it, so a raw generator result is parsed the
+  // same way before it is compared or put on the lesson.
+  const wire = teachingSegmentSchema.safeParse(rerunStep.teaching);
+  const composedWire = teachingSegmentSchema.safeParse(composedSegment);
+  if (!wire.success) {
+    return {
+      lesson: bare,
+      outcome: { ...rerun.outcome, status: "not_attached", reason: "generator_refused", path: null, stepId: null, domain: null, kind: null, modelSkillId: null, modelSource: null },
+      changed: true,
+    };
+  }
+  const changed = !composedWire.success || JSON.stringify(wire.data) !== JSON.stringify(composedWire.data);
+  if (!changed) return { lesson, outcome: prior, changed: false };
+  return {
+    lesson: { ...lesson, steps: lesson.steps.map((step, i) => (i === index ? { ...step, teaching: wire.data } : step)) },
+    outcome: rerun.outcome,
+    changed: true,
+  };
 }
 
 export function attachNovaTeachingSegments(lesson: Lesson, ctx: TeachingAttachContext): Lesson {

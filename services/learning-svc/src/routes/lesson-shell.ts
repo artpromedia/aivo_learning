@@ -68,6 +68,9 @@ import {
   type AnswerResult,
   classifyPracticeEvidence,
   composeLesson,
+  revalidateTeachingAttachment,
+  teachingAttachContextFor,
+  type TeachingAttachContext,
   teachingPracticeFor,
   applyCrossDomainPlan,
   deriveAdaptationProfile,
@@ -2398,6 +2401,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
 
     // Selection + composition (deterministic; failure = tutor_unavailable, never a chat fallback).
     let composed;
+    /** The attach context composition used, for the final answer-isolation re-check. */
+    let teachingAttachCtx: TeachingAttachContext | null = null;
+    /** SERVER-ONLY keyed answers of a bank item bound after composition. Never served or logged. */
+    let boundItemAnswers: string[] = [];
     let selection;
     let adaptivePlan: PlannedAdaptiveLesson | null = null;
     /** Per-skill durable evidence (latest masteryAfter per graph skill) from
@@ -3659,20 +3666,22 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       servedGraphSkillIds = template.graphSkillIds ?? [];
       servedEvidenceRole = template.evidenceRole ?? "graph";
 
+      // The studio is resolved for the skill this serve is bound to (the
+      // contract target, or the bridge that selected the template), never
+      // for whichever of a multi-skill template's ids matches first.
+      const boundObjective =
+        selection.context.boundSkillId &&
+        (selection.context.objectiveBinding === "target" || selection.context.objectiveBinding === "bridge")
+          ? { skillId: selection.context.boundSkillId, role: selection.context.objectiveBinding }
+          : null;
+      teachingAttachCtx = teachingAttachContextFor(template, boundObjective);
       composed = composeLesson({
         template,
         adaptation,
         mode,
         learnerRationale: selection.context.learnerRationale,
         scaffold: { level: scaffoldLevel },
-        // The studio is resolved for the skill this serve is bound to (the
-        // contract target, or the bridge that selected the template), never
-        // for whichever of a multi-skill template's ids matches first.
-        objective:
-          selection.context.boundSkillId &&
-          (selection.context.objectiveBinding === "target" || selection.context.objectiveBinding === "bridge")
-            ? { skillId: selection.context.boundSkillId, role: selection.context.objectiveBinding }
-            : null,
+        objective: boundObjective,
       });
       // teaching-attachment/v1: what attached and why, by safe identifiers
       // only (no keys, no learner text). Logged for the delivery evidence
@@ -3971,7 +3980,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           learnerId,
           enabled: taskSupportBindingEnabled(),
         });
-        if (binding.bound) composed = { ...composed, lesson: binding.lesson };
+        if (binding.bound) {
+          composed = { ...composed, lesson: binding.lesson };
+          boundItemAnswers = binding.serverHeldAnswers ?? [];
+        }
         request.log.info(
           { event: "task_support.binding", learnerId, tutorSlug, skillCode: composed.lesson.skillCode, reason: binding.reason, itemKey: binding.bound?.itemKey ?? null },
           "task-support binding decision",
@@ -4019,6 +4031,70 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         request.log.warn({ event: "lesson_shell.cross_domain_plan_failed", err: String(err) }, "cross-domain plan failed; serving the target lesson unchanged");
       }
     }
+
+    // FINAL ANSWER ISOLATION. Composition attached the teaching studio
+    // against the template's own scored steps. Since then an approved bank
+    // item may have been bound (its key stays in the item bank) and bridge
+    // steps may have been added, so the scored work this learner will meet
+    // is only settled HERE. Re-run the same attach, through the same tutor
+    // guard, against the final lesson and the server-held key before the
+    // lesson is stored or projected. An unchanged scored set reproduces the
+    // composed studio exactly; a collision serves the generator's next safe
+    // variant, or the lesson without the studio. A failure of the check
+    // itself withholds the studio: an unverified model is never served.
+    if (teachingAttachCtx && composed.teachingAttachment.status === "attached") {
+      const composedAttachment = composed.teachingAttachment;
+      try {
+        const recheck = revalidateTeachingAttachment({
+          lesson: composed.lesson,
+          ctx: teachingAttachCtx,
+          prior: composedAttachment,
+          serverHeldAnswers: boundItemAnswers,
+        });
+        if (recheck.changed) {
+          composed = { ...composed, lesson: recheck.lesson, teachingAttachment: recheck.outcome };
+          request.log.info(
+            {
+              event: "lesson_shell.teaching_isolation_recheck",
+              learnerId,
+              lessonScriptMode: scriptMode,
+              composedKind: composedAttachment.kind,
+              composedReason: composedAttachment.reason,
+              boundItem: boundItemAnswers.length > 0,
+              ...recheck.outcome,
+            },
+            "final answer-isolation re-check changed the teaching studio",
+          );
+          provenance = {
+            ...provenance,
+            qualityGateResult: mergeServeExtras(provenance.qualityGateResult, {
+              teachingAttachment: recheck.outcome,
+              teachingIsolationRecheck: { changed: true, composedKind: composedAttachment.kind, boundItem: boundItemAnswers.length > 0 },
+            }),
+          };
+        }
+      } catch (err) {
+        const withheld = {
+          ...composedAttachment,
+          status: "not_attached" as const,
+          reason: "generator_refused" as const,
+          path: null, stepId: null, domain: null, kind: null, modelSkillId: null, modelSource: null,
+        };
+        composed = {
+          ...composed,
+          lesson: composedAttachment.path === "segment" && composedAttachment.modelSource !== "authored"
+            ? { ...composed.lesson, steps: composed.lesson.steps.map((step) => (step.id === composedAttachment.stepId ? (({ teaching: _unverified, ...rest }) => rest)(step) : step)) }
+            : composed.lesson,
+          teachingAttachment: composedAttachment.path === "segment" && composedAttachment.modelSource !== "authored" ? withheld : composedAttachment,
+        };
+        request.log.warn(
+          { event: "lesson_shell.teaching_isolation_recheck_failed", learnerId, tutorSlug, err: String(err) },
+          "final answer-isolation re-check failed; the automatically attached studio is withheld",
+        );
+        provenance = { ...provenance, qualityGateResult: mergeServeExtras(provenance.qualityGateResult, { teachingAttachment: composed.teachingAttachment }) };
+      }
+    }
+    boundItemAnswers = [];
 
     // The session's starting estimate: the SERVED skill's own durable evidence
     // first (its latest masteryAfter — the same per-skill state the sequencer
