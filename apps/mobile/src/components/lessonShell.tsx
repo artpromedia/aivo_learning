@@ -19,7 +19,7 @@ import { interestSlugForTeachingVariant, isolateMathRuns, isRenderableTeachingSe
 import type { TeachingStudioNativeProps } from "@mobile/components/TeachingStudioNative";
 import { TeachingTelemetryProvider } from "@mobile/components/teaching/TeachingTelemetry";
 import { WorkedModelViewNative } from "@mobile/components/WorkedModelViewNative";
-import { getTeachingStudioForKind } from "@mobile/components/teaching/domains/registry";
+import { getTeachingStudioForSegment } from "@mobile/components/teaching/domains/registry";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
 // C03: the shell renders the WIRE lesson (`projectLessonForClient`) — no
 // answer key, no scene scoring rule — so the client shapes are what
@@ -250,7 +250,7 @@ export function StepActivity(rawProps: StepActivityProps) {
       // teaching-segment/v1 demonstration when the shared renderer supports
       // the model kind; otherwise the authored chunks (truthful fallback).
       if (!step.teachingModel && isRenderableTeachingSegment(step.teaching)) {
-        const Studio = getTeachingStudioForKind(step.teaching.model.kind);
+        const Studio = getTeachingStudioForSegment(step.teaching);
         if (!Studio) return <TeachCard {...props} />;
         return (
           <ServerTeachingStudio
@@ -265,6 +265,7 @@ export function StepActivity(rawProps: StepActivityProps) {
             interestSlug={props.teachingInterest ?? null}
             allowPictureChange={!Boolean(props.lesson.teaching?.realization)}
             large={Boolean(props.renderProfile?.largeText)}
+            reducedMotion={Boolean(props.renderProfile?.reducedMotion)}
             awaitingNext={props.awaitingNext}
             cursorKey={props.sessionId ? `${props.sessionId}:${step.id}` : null}
             onDone={() => void props.onAnswer({ acknowledged: true }, "tap")}

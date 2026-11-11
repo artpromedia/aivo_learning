@@ -4263,7 +4263,8 @@
             "saveArtifact": "Enregistrer ma version",
             "artifactSaved": "Enregistré localement, sans note.",
             "artifactLocal": "Enregistré uniquement pour cette session du navigateur ; non envoyé à un enseignant.",
-            "artifactNativeLocal": "Enregistré uniquement tant que cette application est ouverte ; non envoyé à un enseignant."
+            "artifactNativeLocal": "Enregistré uniquement sur cet appareil pour toi ; non envoyé à un enseignant.",
+            "artifactNativeUnsaved": "Impossible d'enregistrer sur cet appareil. Ta version n'est conservée que tant que l'application est ouverte."
           },
           "cadence": {
             "expression_compare": "Comparer les expressions",

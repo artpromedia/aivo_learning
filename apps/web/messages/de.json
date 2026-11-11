@@ -4263,7 +4263,8 @@
             "saveArtifact": "Meine Version speichern",
             "artifactSaved": "Lokal gespeichert, nicht benotet.",
             "artifactLocal": "Nur in dieser Browsersitzung gespeichert; nicht an eine Lehrkraft gesendet.",
-            "artifactNativeLocal": "Nur gespeichert, solange die App geöffnet ist; nicht an eine Lehrkraft gesendet."
+            "artifactNativeLocal": "Nur auf diesem Gerät für dich gespeichert; nicht an eine Lehrkraft gesendet.",
+            "artifactNativeUnsaved": "Speichern auf diesem Gerät nicht möglich. Deine Version bleibt nur, solange die App geöffnet ist."
           },
           "cadence": {
             "expression_compare": "Ausdruck vergleichen",

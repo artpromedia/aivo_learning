@@ -4263,7 +4263,8 @@
           "saveArtifact": "保存我的版本",
           "artifactSaved": "已保存在本地，不计分。",
           "artifactLocal": "仅在本次浏览器会话中保存，不会发送给老师。",
-          "artifactNativeLocal": "仅在应用打开期间保存，不会发送给老师。"
+          "artifactNativeLocal": "仅为你保存在此设备上，不会发送给老师。",
+          "artifactNativeUnsaved": "无法保存在此设备上。你的版本仅在应用打开期间保留。"
         },
         "cadence": {
           "expression_compare": "表现方式对比",

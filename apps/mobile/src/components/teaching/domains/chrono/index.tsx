@@ -26,7 +26,8 @@ function ChronoPlayer({ model, ...props }: TeachingStudioNativeProps & { model: 
   })());
   const previousCursor = React.useRef(cursor);
   React.useEffect(() => { if (previousCursor.current.stage === cursor.stage && previousCursor.current.beat === cursor.beat) return; previousCursor.current = cursor; props.onCursorChange?.(cursor); }, [cursor, props.onCursorChange]);
-  const [reduced, setReduced] = React.useState(true);
+  const [osReduced, setReduced] = React.useState(true);
+  const reduced = Boolean(props.reducedMotion) || osReduced;
   const [playing, setPlaying] = React.useState(false);
   const [showAll, setShowAll] = React.useState(false);
   const [choice, setChoice] = React.useState<string | null>(null);

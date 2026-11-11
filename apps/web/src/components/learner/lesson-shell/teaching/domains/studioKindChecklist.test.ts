@@ -1,0 +1,27 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { describe, expect, it } from "vitest";
+import { TEACHING_STUDIOS } from "@aivo/lesson-shell/client";
+import { TEACHING_STUDIO_DOMAINS_BY_TUTOR, getTeachingStudioForSegment } from "./registry";
+
+interface Row { tutor: string; model_kind: string; renderer_dispatch: string; authored_prepare: string; web_journey: string; native_journey: string }
+const checklist = JSON.parse(readFileSync(resolve(__dirname, "../../../../../../../../docs/teaching-studios/studio-kind-checklist.json"), "utf8")) as { tutor_kind_count: number; rows: Row[] };
+const domainsOf = (tutor: string) => Object.entries(TEACHING_STUDIOS).filter(([, studio]) => studio.tutor === tutor).map(([domain]) => domain);
+
+describe("studio kind checklist (web)", () => {
+  it("lists every tutor-kind membership once", () => {
+    expect(checklist.rows).toHaveLength(checklist.tutor_kind_count);
+    expect(new Set(checklist.rows.map((r) => `${r.tutor}:${r.model_kind}`)).size).toBe(checklist.rows.length);
+  });
+  it.each(checklist.rows.map((r) => [r.tutor, r.model_kind] as const))("%s %s renders with its own tutor's studio for every domain it owns", (tutor, kind) => {
+    const studio = TEACHING_STUDIO_DOMAINS_BY_TUTOR[tutor as keyof typeof TEACHING_STUDIO_DOMAINS_BY_TUTOR];
+    expect(studio, tutor).toBeTruthy();
+    expect(studio.kinds).toContain(kind);
+    const domains = domainsOf(tutor);
+    expect(domains.length, tutor).toBeGreaterThan(0);
+    for (const domain of domains) expect(getTeachingStudioForSegment({ domain, model: { kind } }), `${domain}/${kind}`).toBe(studio.Studio);
+  });
+  it("no journey or authored-prepare column claims evidence nobody recorded", () => {
+    for (const row of checklist.rows) expect([row.authored_prepare, row.web_journey, row.native_journey]).toEqual(["unverified", "unverified", "unverified"]);
+  });
+});

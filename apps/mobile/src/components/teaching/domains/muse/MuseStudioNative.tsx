@@ -7,6 +7,7 @@ import { C, FONT, RADIUS } from "@mobile/theme";
 import { speak } from "@mobile/speak";
 import type { TeachingStudioNativeProps } from "../../../TeachingStudioNative";
 import { MuseStateView, type DisplayModel, type MuseState } from "./MuseStateView";
+import { readTeachingStudioState, writeTeachingStudioState } from "@mobile/lib/teachingStudioState";
 
 type Stage = "model" | "guided" | "misconception" | "reteach" | "fresh" | "create" | "done";
 interface Cursor { stage: Stage; beat: number }
@@ -16,7 +17,13 @@ function restoreCursor(value: TeachingCursorProps["initialCursor"], model: Displ
   const last = value.stage === "reteach" ? model.misconception.reteach.length - 1 : value.stage === "model" ? model.beats.length - 1 : 0;
   return { stage: value.stage as Stage, beat: Math.max(0, Math.min(value.beat, last)) };
 }
-const ARTIFACTS = new Map<string, { pick: string; reflection: string; guidedEvidence: ReturnType<typeof museGuidedParticipation>[]; state?: MuseState }>();
+interface MuseArtifact { pick: string; reflection: string; guidedEvidence: ReturnType<typeof museGuidedParticipation>[]; state?: MuseState }
+const artifactKey = (segmentId: string) => `muse-artifact/${encodeURIComponent(segmentId)}`;
+function savedArtifact(value: unknown, model: DisplayModel): MuseArtifact | null {
+  if (!value || typeof value !== "object") return null;
+  const v = value as Partial<MuseArtifact>;
+  return typeof v.pick === "string" && model.create.options.some(o => o.id === v.pick) && typeof v.reflection === "string" && v.reflection.length <= 1200 ? v as MuseArtifact : null;
+}
 const CURSORS = new Map<string, Cursor>();
 export function MuseStudioNative({ segment, tutorName, interestSlug, large, awaitingNext, cursorKey, initialCursor, onCursorChange, onDone }: TeachingStudioNativeProps & TeachingCursorProps) {
   const t = useTranslations("learner.lesson.teaching"), s = useTranslations("learner.lesson.teaching.domains.muse");
@@ -26,6 +33,26 @@ export function MuseStudioNative({ segment, tutorName, interestSlug, large, awai
   const [plain, setPlain] = React.useState(false), [showAll, setShowAll] = React.useState(false);
   const [pick, setPick] = React.useState<number | null>(null), [fails, setFails] = React.useState(0), [claim, setClaim] = React.useState<boolean | null>(null);
   const [artifactPick, setArtifactPick] = React.useState<string | null>(null), [reflection, setReflection] = React.useState(""), [saved, setSaved] = React.useState(false);
+  const [stored, setStored] = React.useState<boolean | null>(null);
+  const editedArtifact = React.useRef(false);
+  React.useEffect(() => {
+    // A saved version outlives a restart on this device for this learner; a
+    // learner who has already started editing keeps their in-progress work.
+    let active = true;
+    void readTeachingStudioState(artifactKey(segment.segmentId)).then(value => {
+      const artifact = savedArtifact(value, model);
+      if (!active || !artifact || editedArtifact.current) return;
+      setArtifactPick(artifact.pick); setReflection(artifact.reflection); setSaved(true); setStored(true);
+    });
+    return () => { active = false; };
+  }, [segment.segmentId, model]);
+  const editArtifact = () => { editedArtifact.current = true; setSaved(false); setStored(null); };
+  const saveArtifact = () => {
+    if (!artifactPick) return;
+    const artifact: MuseArtifact = { pick: artifactPick, reflection, guidedEvidence: [model.guided, model.misconception.fresh].map(museGuidedParticipation), ...(model.create.options.some(o => "studio" in o.state) ? { state: model.create.options.find(o => o.id === artifactPick)?.state } : {}) };
+    setSaved(true); setStored(null);
+    void writeTeachingStudioState(artifactKey(segment.segmentId), artifact).then(setStored);
+  };
   const done = React.useRef(false);
   const serverRealized = "realization" in segment && segment.realization != null;
   const theme = serverRealized || plain ? undefined : model.themes?.find(v => v.variant === interestSlug);
@@ -81,11 +108,11 @@ export function MuseStudioNative({ segment, tutorName, interestSlug, large, awai
       {button(t("showWhy"), () => move("reteach"), "teaching-reteach", claim === null)}
     </> : cursor.stage === "create" ? <>
       <Text style={body}>{realize(model.create.prompt)}</Text>
-      {model.create.options.map(o => <View key={o.id}><MuseStateView focus={model.focus} state={display(o.state)} task large={large} />{button(realize(o.label), () => { setArtifactPick(o.id); setSaved(false); }, `muse-create-${o.id}`)}</View>)}
-      <Text style={body}>{s("reflection")}</Text><TextInput accessibilityLabel={s("reflection")} multiline maxLength={1200} value={reflection} onChangeText={value => { setReflection(value); setSaved(false); }} style={[styles.button, body]} />
+      {model.create.options.map(o => <View key={o.id}><MuseStateView focus={model.focus} state={display(o.state)} task large={large} />{button(realize(o.label), () => { setArtifactPick(o.id); editArtifact(); }, `muse-create-${o.id}`)}</View>)}
+      <Text style={body}>{s("reflection")}</Text><TextInput accessibilityLabel={s("reflection")} multiline maxLength={1200} value={reflection} onChangeText={value => { setReflection(value); editArtifact(); }} style={[styles.button, body]} />
       {model.create.reflectionStems.map(stem => <Text style={body} key={stem}>{realize(stem)}</Text>)}
-      {button(s("saveArtifact"), () => { if (artifactPick) { ARTIFACTS.set(segment.segmentId, { pick: artifactPick, reflection, guidedEvidence: [model.guided, model.misconception.fresh].map(museGuidedParticipation), ...(model.create.options.some(o => "studio" in o.state) ? { state: model.create.options.find(o => o.id === artifactPick)?.state } : {}) }); setSaved(true); } }, "muse-save", !artifactPick)}
-      <Text style={body} accessibilityLiveRegion="polite">{s(saved ? "artifactSaved" : "artifactNativeLocal")}</Text>
+      {button(s("saveArtifact"), saveArtifact, "muse-save", !artifactPick)}
+      <Text style={body} accessibilityLiveRegion="polite">{s(saved && stored === false ? "artifactNativeUnsaved" : saved ? "artifactSaved" : "artifactNativeLocal")}</Text>
       {button(t("next"), () => move("done"), "muse-create-next", !saved)}
     </> : <><Text style={body}>{t("doneNote")}</Text>{button(t("readyToPractice"), () => { if (!done.current && !awaitingNext) { done.current = true; onDone(); } }, "teaching-done", awaitingNext)}{button(t("watchAgain"), () => { done.current = false; move("model"); })}</>}
   </View>;

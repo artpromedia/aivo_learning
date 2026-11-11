@@ -93,6 +93,7 @@ import {
   typedServiceRefusalCode,
   type AgentObservationInput,
   type AgentObservationReceipt,
+  type ShellEventInput,
   type AgentTurnDecision,
   type ExplainerEventBody,
 } from "@/lib/api/lesson-shell";
@@ -1227,6 +1228,12 @@ export function useLessonSession(options: {
    */
   queueExplainerEvent?: (sessionId: string, body: ExplainerEventBody) => Promise<unknown>;
   /**
+   * Durable fallback for teaching events (cursor, picture choice, assistance)
+   * when the live POST cannot reach the server. Native has no localStorage, so
+   * it wires its SecureStore outbox here; absent ⇒ the web localStorage outbox.
+   */
+  queueShellEvent?: (sessionId: string, body: ShellEventInput) => Promise<unknown>;
+  /**
    * C04: where the pending attempt key is remembered across a client
    * restart, so a resubmission of the same work after a lost response is
    * STILL the same attempt (the server replays, never scores twice).
@@ -1287,6 +1294,7 @@ export function useLessonSession(options: {
     captureConsent = false,
     explainerSurface = "web",
     queueExplainerEvent,
+    queueShellEvent,
     holidayPlanItemId,
     entrySource,
     assignmentId,
@@ -3190,14 +3198,26 @@ export function useLessonSession(options: {
         );
         return { teachingVariant: ledger.variant, teachingCursor: ledger.cursor, teachingAssistance: ledger.assistance };
       });
-      void sendLessonShellEventDurable(sessionId, {
+      const body: ShellEventInput = {
         eventType,
         ...(stepId ? { stepId } : {}),
         payload: checked.payload,
         clientEventId: eid(),
-      }, learnerId);
+      };
+      if (!queueShellEvent) {
+        void sendLessonShellEventDurable(sessionId, body, learnerId);
+        return;
+      }
+      const handOff = () => { void queueShellEvent(sessionId, body).catch(() => {}); };
+      if (typeof navigator !== "undefined" && navigator.onLine === false) {
+        handOff();
+        return;
+      }
+      void sendLessonShellEvent(sessionId, body).then((result) => {
+        if (result.status === "error" && result.error?.code === "NETWORK") handOff();
+      }, handOff);
     },
-    [learnerId, sessionId],
+    [learnerId, queueShellEvent, sessionId],
   );
 
   const saveTaskDraft = React.useCallback<LessonSessionActions["saveTaskDraft"]>(

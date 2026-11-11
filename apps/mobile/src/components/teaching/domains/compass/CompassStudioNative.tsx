@@ -19,7 +19,7 @@ function restore(value: TeachingCursorProps["initialCursor"] | Cursor, model: Co
   return { stage: value.stage as Stage, beat: value.beat, variant: model.themes?.some(theme => theme.variant === value.variant) ? value.variant! : fallback };
 }
 export function CompassStudioNative(props: TeachingStudioNativeProps) { return <CompassSession key={props.segment.segmentId} {...props} />; }
-function CompassSession({ segment, tutorName, interestSlug, allowPictureChange = true, large, awaitingNext, cursorKey, initialCursor, onCursorChange, onDone }: TeachingStudioNativeProps) {
+function CompassSession({ segment, tutorName, interestSlug, allowPictureChange = true, large, reducedMotion, awaitingNext, cursorKey, initialCursor, onCursorChange, onDone }: TeachingStudioNativeProps) {
   const t = useTranslations("learner.lesson.teaching"), s = useTranslations("learner.lesson.teaching.domains.compass"), telemetry = useTeachingTelemetry();
   const model = segment.model as unknown as CompassDisplayModel;
   const themes = model.themes ?? [{ variant: "plain", label: s("plain"), nouns: {} }];
@@ -36,7 +36,8 @@ function CompassSession({ segment, tutorName, interestSlug, allowPictureChange =
   };
   const [showAll, setShowAll] = React.useState(false), [pick, setPick] = React.useState<number | null>(null), [fails, setFails] = React.useState(0);
   const [claim, setClaim] = React.useState<boolean | null>(null), [applyPick, setApplyPick] = React.useState<number | null>(null), [reflection, setReflection] = React.useState("");
-  const [reduced, setReduced] = React.useState(true);
+  const [osReduced, setReduced] = React.useState(true);
+  const reduced = Boolean(reducedMotion) || osReduced;
   const attempts = React.useRef(0), done = React.useRef(false), previousStage = React.useRef<Stage | null>(null);
   React.useEffect(() => {
     let active = true, changed = false;

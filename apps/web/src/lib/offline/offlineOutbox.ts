@@ -59,7 +59,10 @@ export type OutboxKind =
   // Personalized Lesson Explainer engagement events (ADR 0017) — best-effort
   // by contract; the durable queue only makes the best effort durable. The
   // server is idempotent on (sessionId, clientEventId), so replays are safe.
-  | "explainer.event";
+  | "explainer.event"
+  // Lesson-shell teaching events (cursor, picture choice, assistance) from a
+  // client without browser storage. Idempotent on (sessionId, clientEventId).
+  | "lesson-shell.event";
 export type OutboxMethod = "POST" | "PUT" | "PATCH";
 
 export interface OutboxOperation {
@@ -591,6 +594,30 @@ export function queueExplainerEvent(
     id: `explainer-event:${sessionId}:${body.clientEventId}`,
     kind: "explainer.event",
     endpoint: `/api/bff/learning/api/learning/lesson-shell/${encodeURIComponent(sessionId)}/explainer/events`,
+    method: "POST",
+    body,
+  });
+}
+
+/**
+ * Queue one lesson-shell teaching event (teaching_cursor, teaching_variant_chosen,
+ * assistance) for a later flush to the same /event route the live call uses.
+ * The clientEventId is the idempotency key, so a replay stores one row.
+ */
+export function queueLessonShellTeachingEvent(
+  outbox: OfflineOutbox,
+  sessionId: string,
+  body: {
+    eventType: string;
+    stepId?: string;
+    payload?: Record<string, unknown>;
+    clientEventId: string;
+  },
+): Promise<OutboxOperation> {
+  return outbox.enqueue({
+    id: `lesson-shell-event:${sessionId}:${body.clientEventId}`,
+    kind: "lesson-shell.event",
+    endpoint: `/api/bff/learning/api/learning/lesson-shell/${encodeURIComponent(sessionId)}/event`,
     method: "POST",
     body,
   });

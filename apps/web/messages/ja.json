@@ -4263,7 +4263,8 @@
           "saveArtifact": "自分の案を保存",
           "artifactSaved": "端末に保存しました。採点はしません。",
           "artifactLocal": "このブラウザーのセッション中のみ保存され、先生には送信されません。",
-          "artifactNativeLocal": "アプリを開いている間のみ保存され、先生には送信されません。"
+          "artifactNativeLocal": "この端末にだけあなた用に保存され、先生には送信されません。",
+          "artifactNativeUnsaved": "この端末に保存できませんでした。アプリを開いている間だけ残ります。"
         },
         "cadence": {
           "expression_compare": "表現の比較",
