@@ -47,6 +47,12 @@ before(async () => {
   if (SKIP) return;
   process.env.AIVO_FEATURE_TASK_SUPPORT_BINDING = "true";
   process.env.AIVO_MASTERY_MODEL_ENABLED = "1";
+  // A bank item binds into the authored lesson selected for the objective.
+  // With studio practice lessons on (the default) that selection can be an
+  // unscored practice lesson, which carries no bound item. This suite is
+  // about the binding, so it pins the authored rotation. The two features
+  // have not been reconciled: task-support binding is off in deployment.
+  process.env.AIVO_FEATURE_STUDIO_PRACTICE_LESSONS = "false";
   const { initKeys } = await import("@aivo/security");
   await initKeys();
   dbmod = await import("@aivo/db");
@@ -66,6 +72,7 @@ before(async () => {
 
 after(async () => {
   globalThis.fetch = realFetch;
+  delete process.env.AIVO_FEATURE_STUDIO_PRACTICE_LESSONS;
   if (SKIP) return;
   if (insertedItemIds.length) {
     await db

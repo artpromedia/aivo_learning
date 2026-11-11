@@ -3152,7 +3152,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         : selectLesson({
         // teaching-program/v1 rollout gate (per tenant, default OFF).
         teachingPrograms: await teachingProgramsEnabledForTenant(db, tenantId),
-        studioPractice: await studioPracticeLessonsEnabledForTenant(db, tenantId),
+        // studio-practice/v1 (per tenant, default ON), and only where no
+        // lesson can be generated: under an llm mode an unauthored skill
+        // gets a generated, scored lesson, and an unscored practice lesson
+        // must not take its place.
+        studioPractice: scriptMode === "authored_only" && (await studioPracticeLessonsEnabledForTenant(db, tenantId)),
         tutorSlug,
         adaptation,
         mode,

@@ -222,7 +222,7 @@ describe("selection", () => {
   const id = studioPracticeTemplateId(entry);
   const select = (extra: Partial<Parameters<typeof selectLesson>[0]>) => selectLesson({ tutorSlug: "spark", adaptation: adaptationFor("spark"), mode: "lesson", ...extra });
 
-  it("gate off (the default): the objective is served exactly as before", () => {
+  it("gate off (the caller passes nothing): the objective is served exactly as before", () => {
     const off = select({ objective: target(entry.skillId) })!;
     const explicitOff = select({ objective: target(entry.skillId), studioPractice: false })!;
     expect(off.template.studioPractice).toBeUndefined();
@@ -243,6 +243,24 @@ describe("selection", () => {
     const again = select({ objective: target(entry.skillId), studioPractice: true, recentTemplateIds: [id] })!;
     expect(again.template.studioPractice).toBeUndefined();
     expect(again.context.objectiveBinding).toBe("unbound");
+  });
+
+  it("stands in for a band pick and never opens a grade the tutor has no authored lesson for", () => {
+    // Cadence's authored lessons stop at grade 2; this practice lesson is for grade 3.
+    const row = STUDIO_PRACTICE_MANIFEST.find((e) => e.tutor === "cadence" && e.kind === "chord_stack")!;
+    expect(row.gradeBand).toBe("3");
+    const at = (grade: string) => selectLesson({
+      tutorSlug: "cadence", adaptation: adaptationFor("cadence"), mode: "lesson", studioPractice: true,
+      objective: target(row.skillId), gradeContext: { targetGrade: grade, deliveryLevel: grade },
+    });
+    // Grade 3: nothing authored in range, so nothing is served, exactly as with the gate off.
+    expect(at("3")).toBeNull();
+    expect(selectLesson({
+      tutorSlug: "cadence", adaptation: adaptationFor("cadence"), mode: "lesson",
+      objective: target(row.skillId), gradeContext: { targetGrade: "3", deliveryLevel: "3" },
+    })).toBeNull();
+    // Grade 2: authored lessons exist, so the practice lesson replaces the unbound pick.
+    expect(at("2")!.template.id).toBe(studioPracticeTemplateId(row));
   });
 
   it("an authored lesson for the target, or for a bridge, always wins", () => {

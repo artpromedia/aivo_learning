@@ -19,7 +19,7 @@
  * the exact skill and no authored lesson teaches that skill or a bridge to
  * it. It never enters band selection, and it is offered once: a learner who
  * has just done it is not handed the same practice again. The whole set is
- * behind a per-tenant rollout gate, default off (see `select.ts`).
+ * behind a per-tenant gate, default on (see `select.ts`).
  *
  * Same precedent as the compiled homework studio (`homework-program.ts`):
  * deterministic, versioned, practice-only.

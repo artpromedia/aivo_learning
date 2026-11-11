@@ -116,6 +116,13 @@ async function answer(fam: Family, sessionId: string, payload: Record<string, un
 
 /** Every (tutor, kind) the route served as a practice lesson in this run. */
 const routeServed = new Set<string>();
+/**
+ * Every (tutor, kind) whose practice lesson the route did NOT serve because
+ * the tutor has no authored lesson at that grade. A practice lesson stands in
+ * for a band pick, never for an empty catalogue: the tutor list shows the
+ * tutor as unavailable there and prepare must agree with it.
+ */
+const routeNoInventory = new Set<string>();
 
 test("gate off: an objective for a practice-only skill is served exactly as before", { skip: SKIP }, async () => {
   process.env[FLAG] = "false";
@@ -132,11 +139,18 @@ test("gate off: an objective for a practice-only skill is served exactly as befo
   }
 });
 
-test("gate on: every practice lesson is served for its skill, with its studio, as practice only", { skip: SKIP }, async () => {
+test("gate on: a practice lesson is served for its skill, with its studio, as practice only, wherever the tutor has authored lessons at that grade", { skip: SKIP }, async () => {
   for (const entry of STUDIO_PRACTICE_MANIFEST) {
     const where = `${entry.tutor}/${entry.kind}`;
     const fam = await seedFamily(gradeFor(entry));
     const res = await prepare(fam, entry.tutor, { objectiveGraphSkillId: entry.skillId });
+    if (res.body.status === "empty_curriculum") {
+      // No authored lesson for this tutor at this grade: nothing is served,
+      // a practice lesson included, and no session is opened.
+      assert.equal(res.body.sessionId ?? null, null, where);
+      routeNoInventory.add(`${entry.tutor}:${entry.kind}`);
+      continue;
+    }
     assert.equal(res.body.status, "ready", `${where}: ${JSON.stringify(res.body).slice(0, 300)}`);
     assert.equal(res.body.contentSource, "authored", where);
     assert.equal(res.body.generationMode, "authored_only", where);
@@ -168,7 +182,9 @@ test("gate on: every practice lesson is served for its skill, with its studio, a
     assert.doesNotMatch(JSON.stringify(wire), /"correct":\s*true/, `${where}: a keyed choice is on the learner wire`);
     routeServed.add(`${entry.tutor}:${entry.kind}`);
   }
-  assert.equal(routeServed.size, 126);
+  assert.equal(routeServed.size + routeNoInventory.size, 126);
+  console.log(`studio practice: served ${routeServed.size}; no authored lesson at that grade: ${[...routeNoInventory].sort().join(", ")}`);
+  assert.ok(routeServed.size > routeNoInventory.size * 5, `served ${routeServed.size}, no inventory ${routeNoInventory.size}`);
 });
 
 test("a learner can walk a practice lesson to the server-confirmed completion, and it records no skill-graph evidence", { skip: SKIP }, async () => {
@@ -176,7 +192,9 @@ test("a learner can walk a practice lesson to the server-confirmed completion, a
   const { eq } = await import("drizzle-orm");
   // One lesson per tutor.
   const perTutor = new Map<string, StudioPracticeEntry>();
-  for (const entry of STUDIO_PRACTICE_MANIFEST) if (!perTutor.has(entry.tutor)) perTutor.set(entry.tutor, entry);
+  for (const entry of STUDIO_PRACTICE_MANIFEST) {
+    if (!perTutor.has(entry.tutor) && routeServed.has(`${entry.tutor}:${entry.kind}`)) perTutor.set(entry.tutor, entry);
+  }
   assert.equal(perTutor.size, 14);
 
   for (const entry of perTutor.values()) {
@@ -224,12 +242,14 @@ test("a learner can walk a practice lesson to the server-confirmed completion, a
   }
 });
 
-test("the shared studio checklist marks as practice-route-tested exactly the studios this run served", { skip: SKIP }, async () => {
+test("the shared studio checklist marks as practice-route-tested exactly the studios this run served, and as practice-compiled exactly those with no authored lesson at their grade", { skip: SKIP }, async () => {
   const checklist = JSON.parse(readFileSync(resolve(import.meta.dirname, "../../../docs/teaching-studios/studio-kind-checklist.json"), "utf8")) as {
     rows: { tutor: string; model_kind: string; authored_prepare: string }[];
   };
   const marked = checklist.rows.filter((row) => row.authored_prepare === "practice-route-tested").map((row) => `${row.tutor}:${row.model_kind}`).sort();
   assert.deepEqual(marked, [...routeServed].sort());
+  const compiledOnly = checklist.rows.filter((row) => row.authored_prepare === "practice-compiled").map((row) => `${row.tutor}:${row.model_kind}`).sort();
+  assert.deepEqual(compiledOnly, [...routeNoInventory].sort());
 });
 
 test("authored_only: serving practice lessons never reaches a generation endpoint", { skip: SKIP }, async () => {

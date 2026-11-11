@@ -270,9 +270,15 @@ const checkChoiceStep = (s: Step) =>
 
 before(async () => {
   if (SKIP) return;
+  // This suite reads the answer keys of specific AUTHORED lessons. With
+  // studio practice lessons on (the default), a learner whose objective no
+  // authored lesson teaches is served an unscored practice lesson first,
+  // which has no keyed scene step to inspect. Pin the authored rotation.
+  process.env.AIVO_FEATURE_STUDIO_PRACTICE_LESSONS = "false";
   await boot();
 });
 after(async () => {
+  delete process.env.AIVO_FEATURE_STUDIO_PRACTICE_LESSONS;
   if (SKIP) return;
   await app?.close?.();
   if (db && closeDb) await closeDb(db);

@@ -77,7 +77,8 @@ export interface SelectInput {
    * per tenant). When true, and only when the objective names a skill that
    * NO authored template teaches as a target or a bridge, the compiled
    * practice lesson for that exact skill is selected instead of an unbound
-   * band pick. Off (the default): selection is exactly as before.
+   * band pick. The flag defaults to on; when the caller passes false or
+   * nothing, selection is exactly the authored rotation.
    */
   studioPractice?: boolean;
   /**
@@ -226,7 +227,13 @@ export function selectLesson(input: SelectInput): SelectResult | null {
   // skill, rather than an unbound band pick. Practice only, offered once: a
   // learner who has just done it falls through to the authored rotation, so
   // an unscored lesson can never become the only thing a skill serves.
-  if (objective && input.studioPractice === true) {
+  //
+  // It stands in for a band pick and never for an empty catalogue: where the
+  // grade guard leaves no authored lesson for this learner, the tutor is
+  // listed as unavailable at that grade and prepare answers
+  // empty_curriculum. A practice lesson must not turn that cell into a
+  // serve the tutor list does not promise.
+  if (objective && input.studioPractice === true && applyGradeGuard(templates, input.gradeContext ?? null, band).length > 0) {
     const practice = getStudioPracticeTemplates(input.tutorSlug).filter((t) => !recent.has(t.id));
     const wanted: { skill: ContractSkillRef; binding: ObjectiveBinding }[] = [
       ...(objective.targetStatus === "validated" && objective.targetSkill ? [{ skill: objective.targetSkill, binding: "target" as const }] : []),
