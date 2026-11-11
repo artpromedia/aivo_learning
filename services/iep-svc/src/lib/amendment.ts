@@ -230,6 +230,17 @@ export async function copyVersionContentForward(
   };
 }
 
+/**
+ * Contract -> column mapping for an accommodation. The contract field is
+ * `context`; the column is `contexts`. Spread straight into the insert, the
+ * unknown key was dropped and every amended accommodation was stored with
+ * NO context (instruction / assessment / environment …) at all.
+ */
+function accommodationColumns<T extends object>(draft: T): Omit<T, "context"> & { contexts?: unknown } {
+  const { context, ...rest } = draft as T & { context?: unknown };
+  return context === undefined ? rest : { ...rest, contexts: context };
+}
+
 function mapped(map: Map<string, string>, oldId: string): string {
   const next = map.get(oldId);
   if (!next) throw new StalePatchError(`referenced id ${oldId} was not present on the base version's copy`);
@@ -303,7 +314,7 @@ export async function applyPatch(
       return;
     }
     case "add_accommodation": {
-      await dbAny.insert(spedAccommodations).values({ id: crypto.randomUUID(), ...base, ...patch.accommodation });
+      await dbAny.insert(spedAccommodations).values({ id: crypto.randomUUID(), ...base, ...accommodationColumns(patch.accommodation) });
       return;
     }
     case "remove_accommodation": {
@@ -317,7 +328,7 @@ export async function applyPatch(
       const id = mapped(copy.accommodationIdMap, patch.accommodationId);
       const [row] = await dbAny.select({ name: spedAccommodations.name, description: spedAccommodations.description }).from(spedAccommodations).where(eq(spedAccommodations.id, id));
       if (!row || row.name !== patch.from.name || row.description !== patch.from.description) throw new StalePatchError(`update_accommodation: ${patch.accommodationId} no longer matches`);
-      await dbAny.update(spedAccommodations).set({ ...patch.to, updatedBy: actorId, updatedAt: new Date() }).where(eq(spedAccommodations.id, id));
+      await dbAny.update(spedAccommodations).set({ ...accommodationColumns(patch.to), updatedBy: actorId, updatedAt: new Date() }).where(eq(spedAccommodations.id, id));
       return;
     }
     case "add_modification": {

@@ -590,6 +590,15 @@
           "src/routes/__tests__/signatures.test.ts",
           "src/routes/__tests__/case-manager.test.ts",
           "src/lib/apply-saga-runner.test.ts"
+        ],
+        "single-activation-authority": [
+          "src/routes/__tests__/activation-authority.test.ts"
+        ],
+        "amendment-duty-and-evidence-continuity": [
+          "src/routes/__tests__/amendment-continuity.test.ts"
+        ],
+        "one-effective-observation-revision": [
+          "src/routes/__tests__/progress-correction.test.ts"
         ]
       },
       "nonDbSkipGates": [],
@@ -607,12 +616,20 @@
           "minCases": 6
         },
         {
+          "file": "src/routes/__tests__/activation-authority.test.ts",
+          "minCases": 7
+        },
+        {
           "file": "src/routes/__tests__/agent-artifacts.test.ts",
           "minCases": 10
         },
         {
           "file": "src/routes/__tests__/agent.test.ts",
           "minCases": 7
+        },
+        {
+          "file": "src/routes/__tests__/amendment-continuity.test.ts",
+          "minCases": 4
         },
         {
           "file": "src/routes/__tests__/b06-family-requests.test.ts",
@@ -705,6 +722,10 @@
         {
           "file": "src/routes/__tests__/observations-atomic.test.ts",
           "minCases": 18
+        },
+        {
+          "file": "src/routes/__tests__/progress-correction.test.ts",
+          "minCases": 4
         },
         {
           "file": "src/routes/__tests__/progress-report-scope.test.ts",
