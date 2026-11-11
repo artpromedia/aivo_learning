@@ -290,4 +290,52 @@ describe("TeachingStudioNative (teaching-segment/v1)", () => {
     fireEvent.press(api.getByTestId("teaching-your-turn"));
     expectFullPromptPicture();
   });
+
+  // Mobile E2E run 43040626948, iOS shard 1: in the reteach stage the Next
+  // button did nothing, 28 taps in a row. The host (TutorStage) hands the
+  // shell a teaching handler that is a new function on every render and that
+  // stores each event in state; see TeachingTelemetry.tsx for the loop that
+  // made. This walks the same studio the device met, under such a host.
+  it("the reteach stage advances and reports once under a host that re-renders on every teaching event", () => {
+    const events: string[] = [];
+    const onAnswer = jest.fn(async () => null);
+    function Host() {
+      const [, setLedger] = React.useState(0);
+      const onTeachingEvent: StepActivityProps["onTeachingEvent"] = (eventType) => {
+        events.push(eventType);
+        // The cap keeps a regression a failed assertion, not an endless render.
+        if (events.length <= 200) setLedger((n) => n + 1);
+      };
+      const props = {
+        step: n4, lesson: {}, renderProfile: null, tutor, phase: "idle", awaitingNext: false,
+        onAnswer, onNext: jest.fn(), onExit: jest.fn(), onVoiceUnsupported: jest.fn(), online: true,
+        sessionId: "s-reteach-host", onTeachingEvent,
+      } as unknown as StepActivityProps;
+      return <StepActivity {...props} />;
+    }
+    const { getByTestId, queryByTestId, getByText } = render(<Host />);
+    fireEvent.press(getByTestId("teaching-skip"));
+    fireEvent.press(getByTestId("teaching-part-0"));
+    fireEvent.press(getByTestId("teaching-check"));
+    fireEvent.press(getByTestId("teaching-guided-next"));
+    fireEvent.press(getByTestId("teaching-claim-yes"));
+    fireEvent.press(getByTestId("teaching-reteach"));
+    expect(getByTestId("teaching-studio-reteach-unequal-vs-equal")).toBeTruthy();
+    expect(getByText("Step 1 of 2")).toBeTruthy();
+    expect(events.filter((e) => e === "teaching_reteach_viewed")).toHaveLength(1);
+    const before = events.length;
+    fireEvent.press(getByTestId("teaching-next"));
+    expect(getByText("Step 2 of 2")).toBeTruthy();
+    expect(queryByTestId("teaching-next")).toBeNull();
+    fireEvent.press(getByTestId("teaching-your-turn"));
+    fireEvent.press(getByTestId("teaching-part-0"));
+    fireEvent.press(getByTestId("teaching-check"));
+    fireEvent.press(getByTestId("teaching-guided-next"));
+    expect(getByTestId("teaching-studio-done")).toBeTruthy();
+    fireEvent.press(getByTestId("teaching-done"));
+    expect(onAnswer).toHaveBeenCalledTimes(1);
+    expect(events.filter((e) => e === "teaching_reteach_viewed")).toHaveLength(1);
+    // A handful of events for the rest of the walk, not a flood.
+    expect(events.length - before).toBeLessThan(20);
+  });
 });
