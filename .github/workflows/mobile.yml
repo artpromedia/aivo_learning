@@ -135,7 +135,11 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # 45, not 20: installs take ~8 min and the component suite (281 suites
+    # after the teaching studios) plus the Metro export no longer fit in the
+    # remaining 12. At 20 the job was cancelled on every main push, which
+    # cross-platform-status in ci.yml reports as a red Mobile.
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:

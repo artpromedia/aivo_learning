@@ -2462,7 +2462,7 @@ jobs:
   cross-platform-status:
     needs: [verify, release-gate, admin-svc-district-certification]
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 50
     permissions:
       contents: read
       actions: read # listWorkflowRuns on mobile.yml
@@ -2478,7 +2478,7 @@ jobs:
                 ? context.payload.pull_request.head.sha
                 : context.sha;
             const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-            const deadline = Date.now() + 20 * 60 * 1000; // Mobile jobs have a 20-min ceiling
+            const deadline = Date.now() + 45 * 60 * 1000; // Mobile validate has a 45-min ceiling
             for (;;) {
               const { data } = await github.rest.actions.listWorkflowRuns({
                 owner: context.repo.owner,
