@@ -515,7 +515,7 @@ jobs:
       # drifted from English ships a broken interpolation to that locale. The
       # backlog is cleared, so drift here is a regression, not noise.
       - name: i18n ICU + glossary parity
-        run: pnpm --filter @aivo/web i18n:check
+        run: pnpm --filter @aivo/web i18n:check -- --strict
 
   verify-build:
     runs-on: ubuntu-latest

@@ -3743,7 +3743,7 @@
             "get_trusted_adult": "Chercher un adulte de confiance",
             "transcript": "Transcription de la conversation",
             "text": "Texte écrit",
-            "aac": "Communication alternative et améliorée",
+            "aac": "Communication alternative et améliorée (AAC)",
             "gesture": "Geste corporelle",
             "intended": "Sens voulu",
             "understood": "Sens compris",
@@ -4520,7 +4520,7 @@
             "pauseGroups": "Groupes de pause et intonation notée",
             "selfRepair": "Autocorrection prévue",
             "alternativeExpression": "Autre formulation",
-            "practiceOptions": "Utilise le texte, le clavier ou ton outil de communication alternative et améliorée. Parler est facultatif. Aucun microphone, enregistrement ou score de prononciation n’est utilisé.",
+            "practiceOptions": "Utilise le texte, le clavier ou ton outil de communication alternative et améliorée (AAC). Parler est facultatif. Aucun microphone, enregistrement ou score de prononciation n’est utilisé.",
             "typedEquivalent": "Équivalent saisi au clavier",
             "practised": "J’ai pratiqué",
             "participationNote": "La participation est notée uniquement sur cette carte. Aucune parole n’a été observée ni évaluée.",
@@ -9434,7 +9434,7 @@
       "nextMonth": "Mois suivant",
       "upcoming": "À venir",
       "empty": "Aucun événement prévu",
-      "emptyBody": "Les révisions du PEI, les leçons et les échéances des invitations apparaîtront ici.",
+      "emptyBody": "Les révisions de l’IEP, les leçons et les échéances des invitations apparaîtront ici.",
       "events": [
         {
           "kind": "leçons",
@@ -10569,7 +10569,7 @@
     },
     "homeMeta": {
       "title": "Aivo Learning — Apprentissage par IA adaptatif pour le K-12 neurodivergent",
-      "description": "Les détails du forfait sont affichés avant votre choix.",
+      "description": "Aivo crée un Virtual Brain privé pour chaque apprenant et 14 tuteurs IA qui s’adaptent en temps réel, avec des progrès alignés sur l’IEP pour les familles, les enseignants et les écoles. Commencez gratuitement.",
       "keywords": "apprentissage adaptatif, éducation neurodivergente, tuteur IA, logiciel d’éducation spécialisée, suivi des objectifs IEP, COPPA, FERPA, WCAG 2.2 AA, plateforme d’apprentissage K-12"
     },
     "how": {
@@ -11102,7 +11102,7 @@
     "families": {
       "meta": {
         "title": "Aivo pour les familles — Un accompagnement de l’apprentissage adaptatif pour les enfants neurodivergents",
-        "description": "Les détails du forfait sont affichés avant votre choix.",
+        "description": "Aivo propose un accompagnement d’apprentissage adaptatif pour les enfants neurodivergents. Commencez par l’offre gratuite et découvrez les options pour les familles.",
         "keywords": "application d’apprentissage pour enfants neurodivergents, aide aux devoirs, éducation spécialisée à la maison, suivi de l’IEP pour les parents, apprentissage autisme TDAH, K-12"
       },
       "breadcrumb": "Pour les familles",
@@ -11114,7 +11114,7 @@
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "Voir comment ça marche",
         "ctaSecondaryHref": "/how-it-works",
-        "trust": "Les détails du forfait sont affichés avant votre choix.",
+        "trust": "Aivo propose un accompagnement d’apprentissage adaptatif pour les enfants neurodivergents. Commencez par l’offre gratuite et découvrez les options pour les familles.",
         "highlights": [
           {
             "value": "14",
@@ -13390,7 +13390,7 @@
         "dismiss": "Fermer l’annonce"
       },
       "hero": {
-        "eyebrow": "Matériel Aivo",
+        "eyebrow": "Aivo Hardware",
         "tagline": "Une façon d’apprendre plus sereine et plus personnelle.",
         "support": "Conçu spécialement pour les apprenants neurodivergents, l’Aivo Pad réunit un matériel bienveillant, des outils d’apprentissage adaptatifs et l’Aivo Learning Suite en une seule expérience pensée pour la concentration.",
         "availability": "Liste d’attente ouverte",
@@ -14296,7 +14296,7 @@
             },
             "choosePlan": {
               "title": "Choisissez Aivo Free",
-              "body": "Sélectionnez l'abonnement à 0 $ sur l'écran des offres. Sans carte, sans expiration d'essai."
+              "body": "Choisissez Aivo Free. Aucune carte bancaire n’est requise."
             },
             "assessment": {
               "title": "Réalisez l'évaluation d'apprentissage",
@@ -14846,7 +14846,7 @@
           "steps": {
             "free": {
               "title": "Commencez avec l'offre gratuite",
-              "body": "Chaque parcours Aivo commence par une offre vraiment gratuite. C'est une offre, pas un essai : elle n'expire pas et ne demande aucune carte. Les offres payantes ajoutent des matières et du temps quand vous le souhaitez.",
+              "body": "Choisissez Aivo Free. Aucune carte bancaire n’est requise.",
               "price": "{name} : {price} par élève et par mois",
               "includes": "{tutors} tuteurs · {minutes} minutes d'enseignement par semaine",
               "trials": "Les détails du forfait sont présentés avant votre choix.",
@@ -15237,7 +15237,7 @@
       "familyPricing": {
         "meta": {
           "title": "Tarifs familiaux | Aivo Learning",
-          "description": "Commencez gratuitement, passez à l’offre supérieure quand elle le mérite. Une formule par apprenant aux conditions honnêtes : les prix, les détails de l’essai et les économies familiales proviennent directement du catalogue de formules en direct."
+          "description": "Aivo propose un accompagnement d’apprentissage adaptatif pour les enfants neurodivergents. Commencez par l’offre gratuite et découvrez les options pour les familles."
         },
         "breadcrumb": "Tarifs familiaux",
         "hero": {
@@ -15362,8 +15362,8 @@
           "trialNoCardChip": "Les détails du forfait sont présentés avant votre choix.",
           "trialCardChip": "Les détails du forfait sont présentés avant votre choix.",
           "unit": "/apprenant/mois",
-          "note": "Les prix et les conditions d'essai proviennent du catalogue d'offres en direct. Un essai se termine sans devenir une offre payante, sauf si vous choisissez de continuer.",
-          "unavailable": "Les détails des offres n'ont pas pu être chargés pour le moment. Votre compte n'est pas concerné, et l'écran des offres dans l'application affiche toujours les prix et les conditions d'essai en vigueur.",
+          "note": "Commencez avec Aivo Free, puis découvrez les offres familiales payantes quand vous voulez plus d’options.",
+          "unavailable": "Commencez avec Aivo Free, puis découvrez les offres familiales payantes quand vous voulez plus d’options.",
           "compareCta": "Comparer les offres en détail",
           "noteCard": "Les détails du forfait sont présentés avant votre choix."
         },
@@ -16499,7 +16499,7 @@
       },
       "tryFree": "Commencez avec le forfait Free. Les détails sont présentés avant votre choix.",
       "startOn": "Commencez avec {name}",
-      "cardRequired": "Carte requise pour démarrer l'essai. Annulez à tout moment.",
+      "cardRequired": "Commencez avec Aivo Free, puis découvrez les offres familiales payantes quand vous voulez plus d’options.",
       "noCardRequired": "Aucune carte requise.",
       "degraded": "Les détails des formules sont temporairement indisponibles. Rien ne va pas avec votre compte — le catalogue n'a pas pu être lu à l'instant, et nous préférons ne rien afficher plutôt qu'un montant erroné.",
       "degradedCta": "Renseignez-vous sur les formules",
@@ -23546,7 +23546,7 @@
         "declined": "Refusé. Profil actuel inchangé.",
         "expired": "Expiré. Approbation indisponible.",
         "elsewhere": "Un autre adulte a décidé. Consultez le dernier reçu.",
-        "iep": "Concerne le projet éducatif individualisé. Seule son équipe peut autoriser ce changement.",
+        "iep": "Concerne l’IEP. Seul le processus de l’équipe IEP peut autoriser ce changement.",
         "saving": "Envoi de la décision. Confirmation attendue.",
         "fromTo": "{from} → {to}",
         "unavailable": "Impossible de joindre Aivo. Vérifiez votre connexion, puis réessayez.",
@@ -24287,7 +24287,7 @@
         "personalization": "Personnalisation",
         "pipeline": "Pipeline d’améliorations"
       },
-      "title": "Le cerveau Aivo"
+      "title": "L’Aivo Brain"
     },
     "states": {
       "mastered_independent": "Maîtrisé en autonomie",
@@ -24839,7 +24839,7 @@
       "showToast": "Afficher une notification",
       "tabsAria": "Onglets de démonstration"
     },
-    "eyebrow": "Système de design Aivo",
+    "eyebrow": "Aivo Design System",
     "panels": {
       "confirm": "07 · Confirmation destructive",
       "edges": "06 · Cas limites de facturation et de séance",
@@ -24911,7 +24911,7 @@
       "someoneElse": "Un autre adulte a pris une décision",
       "linkEntry": "Aperçu depuis une notification",
       "consentAction": "Examiner le consentement",
-      "iepAction": "Poursuivre avec l’équipe du projet éducatif individualisé",
+      "iepAction": "Poursuivre avec le processus de l’équipe IEP",
       "syntheticLearner": "Sam · élève fictif",
       "states": {
         "pending": "Prêt pour examen",
@@ -24933,7 +24933,7 @@
         "undone": "Annulation confirmée. Profil précédent rétabli.",
         "elsewhere": "Un autre adulte a décidé. Consultez le dernier reçu.",
         "multiparty": "Parent a approuvé. Décision de l’enseignant requise. Rien d’appliqué.",
-        "iep": "Concerne le projet éducatif individualisé. Seule son équipe peut autoriser ce changement.",
+        "iep": "Concerne l’IEP. Seul le processus de l’équipe IEP peut autoriser ce changement.",
         "consent": "Consentement requis manquant. Vérifiez-le d’abord.",
         "amendment": "Modifiez la proposition. Rien ne change pendant l’examen.",
         "reminderDue": "Choisissez un rappel. Le profil reste inchangé.",
@@ -24951,7 +24951,7 @@
         "accommodation_remove": {
           "title": "Examiner une aide d’accès",
           "change": "Rappel permanent → rappel à la demande",
-          "why": "Sam utilise moins le rappel. Les aides obligatoires ne sont pas retirées hors du processus du projet individualisé."
+          "why": "Sam a moins utilisé le rappel dans les leçons d’exemple. Les aides obligatoires ne sont jamais retirées en dehors du processus IEP."
         },
         "functioning_level_change": {
           "title": "Examiner le profil d’aide",
@@ -25023,8 +25023,8 @@
       "send": "Envoyer pour examen",
       "contributionSaved": "Note enregistrée avec reçu fictif durable. Le profil reste inchangé.",
       "contributionFailed": "Note non enregistrée. Réessayez.",
-      "handoff": "Ouvrir le relais au projet individualisé",
-      "handoffNeed": "Aperçu seulement. B4 doit fournir la destination autorisée ; aucune réunion, orientation ni approbation n’est créée ici."
+      "handoff": "Ouvrir le relais vers l’IEP",
+      "handoffNeed": "Aperçu seulement. B4 doit fournir la destination IEP autorisée ; aucune réunion, orientation ni approbation n’est créée ici."
     }
   },
   "iep": {
@@ -32766,7 +32766,7 @@
   },
   "mobileFoundation": {
     "back": "Retour",
-    "brand": "Apprentissage Aivo",
+    "brand": "Aivo Learning",
     "cacheUnavailable": "Aucun IEP n’est enregistré sur cet appareil. Reconnectez-vous et réessayez.",
     "canonicalNotEnabled": "Les dossiers IEP canoniques ne sont pas activés pour cet organisme.",
     "emptyBody": "Le service a confirmé qu’aucun enregistrement n’est à afficher.",

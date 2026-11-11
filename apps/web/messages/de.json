@@ -3743,7 +3743,7 @@
             "get_trusted_adult": "Eine vertraute erwachsene Person holen",
             "transcript": "Gesprächsverlauf",
             "text": "Geschriebener Text",
-            "aac": "Unterstützte Kommunikation",
+            "aac": "Unterstützte Kommunikation (AAC)",
             "gesture": "Geste",
             "intended": "Gemeinte Bedeutung",
             "understood": "Verstandene Bedeutung",
@@ -4520,7 +4520,7 @@
             "pauseGroups": "Pausengruppen und notierter Tonverlauf",
             "selfRepair": "Geplante Selbstkorrektur",
             "alternativeExpression": "Andere Formulierung",
-            "practiceOptions": "Nutze Text, Tippen oder dein Gerät für Unterstützte Kommunikation. Sprechen ist freiwillig. Es gibt kein Mikrofon, keine Aufnahme und keine Aussprachebewertung.",
+            "practiceOptions": "Nutze Text, Tippen oder dein Gerät für Unterstützte Kommunikation (AAC). Sprechen ist freiwillig. Es gibt kein Mikrofon, keine Aufnahme und keine Aussprachebewertung.",
             "typedEquivalent": "Getippte Alternative",
             "practised": "Ich habe geübt",
             "participationNote": "Die Teilnahme ist nur auf dieser Karte vermerkt. Gesprochene Sprache wurde weder beobachtet noch bewertet.",
@@ -8110,8 +8110,8 @@
           "included_on_aivo_pad": "Das Aivo Pad enthält Aivo Focus auf dem Pad selbst — für dieses Gerät muss nie etwas gekauft werden.",
           "active": "Aivo Focus ist für {learner} aktiv.",
           "pending_purchase": "Ihr Kauf wird bestätigt. Der Focus-Schutz wird aktiv, sobald die Zahlungsplattform bestätigt — das kann einen Moment dauern.",
-          "restoring": "Der Store wird nach einem vorhandenen Aivo-Focus-Kauf durchsucht…",
-          "restore_empty": "Auf diesem Store-Konto wurde kein Aivo-Focus-Kauf gefunden.",
+          "restoring": "Der Store wird nach einem vorhandenen Kauf von Aivo Focus durchsucht…",
+          "restore_empty": "Auf diesem Store-Konto wurde kein Kauf von Aivo Focus gefunden.",
           "trial_not_applicable": "Aivo Focus hat keine Testphase — es ist ein einfaches monatliches Zusatzpaket, jederzeit kündbar.",
           "grace_period": "Ihre Zahlung braucht Aufmerksamkeit — Focus bleibt für {learner} aktiv, während Sie sie klären.",
           "billing_retry": "Wir versuchen Ihre Zahlung erneut — Focus bleibt für {learner} währenddessen aktiv.",
@@ -9434,7 +9434,7 @@
       "nextMonth": "Nächster Monat",
       "upcoming": "Demnächst",
       "empty": "Keine Termine geplant",
-      "emptyBody": "Hier erscheinen Förderplanbesprechungen, Unterrichtsstunden und Einladungsfristen.",
+      "emptyBody": "Hier erscheinen IEP-Besprechungen, Unterrichtsstunden und Einladungsfristen.",
       "events": [
         {
           "kind": "lessons",
@@ -11102,7 +11102,7 @@
     "families": {
       "meta": {
         "title": "Aivo für Familien — Adaptive Lernbegleitung für neurodivergente Kinder",
-        "description": "Tarifdetails werden vor der Auswahl angezeigt.",
+        "description": "Aivo bietet adaptive Lernunterstützung für neurodivergente Kinder. Starten Sie mit dem kostenlosen Tarif und entdecken Sie die Optionen für Familien.",
         "keywords": "Lern-App für neurodivergente Kinder, Hausaufgabenhilfe, Sonderpädagogik zu Hause, IEP-Verfolgung für Eltern, Lernen bei Autismus und ADHS, K-12"
       },
       "breadcrumb": "Für Familien",
@@ -11114,7 +11114,7 @@
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "So funktioniert’s",
         "ctaSecondaryHref": "/how-it-works",
-        "trust": "Kostenlos starten — ohne Karte · 14-Tage-Test bei Bezahltarifen · Für den Schutz von Kinderdaten gebaut",
+        "trust": "Aivo bietet adaptive Lernunterstützung für neurodivergente Kinder. Starten Sie mit dem kostenlosen Tarif und entdecken Sie die Optionen für Familien.",
         "highlights": [
           {
             "value": "14",
@@ -14296,7 +14296,7 @@
             },
             "choosePlan": {
               "title": "Aivo Free wählen",
-              "body": "Tarifdetails werden vor der Auswahl angezeigt."
+              "body": "Wählen Sie Aivo Free. Es ist keine Kreditkarte erforderlich."
             },
             "assessment": {
               "title": "Die Lern-Einschätzung abschließen",
@@ -14846,7 +14846,7 @@
           "steps": {
             "free": {
               "title": "Mit dem kostenlosen Tarif starten",
-              "body": "Jede Aivo-Reise beginnt mit einem wirklich kostenlosen Tarif. Er ist ein Tarif, kein Test: Er läuft nicht ab und braucht keine Karte. Bezahlte Tarife ergänzen Fächer und Zeit, wann immer Sie möchten.",
+              "body": "Wählen Sie Aivo Free. Es ist keine Kreditkarte erforderlich.",
               "price": "{name}: {price} pro Lernende/n und Monat",
               "includes": "{tutors} Tutoren · {minutes} Minuten Unterricht pro Woche",
               "trials": "Die Tarifdetails werden vor der Auswahl angezeigt.",
@@ -15237,7 +15237,7 @@
       "familyPricing": {
         "meta": {
           "title": "Familienpreise | Aivo Learning",
-          "description": "Kostenlos starten, upgraden, wenn es sich lohnt. Ein Tarif pro Lernendem mit ehrlichen Bedingungen: Preise, Testdetails und Familienersparnis stammen direkt aus dem aktuellen Tarifkatalog."
+          "description": "Aivo bietet adaptive Lernunterstützung für neurodivergente Kinder. Starten Sie mit dem kostenlosen Tarif und entdecken Sie die Optionen für Familien."
         },
         "breadcrumb": "Familienpreise",
         "hero": {
@@ -15284,7 +15284,7 @@
           "eyebrow": "Loslegen",
           "title": "Vom Konto zum angepassten Lernen, Schritt für Schritt",
           "lede": "Die Registrierung findet in der Aivo-App statt. Hier erfahren Sie genau, was Sie bei jedem Schritt erwartet – in dem Tempo, das zu Ihrem Kind passt.",
-          "note": "Tarifdetails werden vor der Auswahl angezeigt."
+          "note": "Starten Sie mit Aivo Free und entdecken Sie die kostenpflichtigen Familientarife, wenn Sie mehr Optionen möchten."
         },
         "continueCta": "Weiter zur Registrierung",
         "handoffNote": "Registrierung und Anmeldung erfolgen auf dem Host der Aivo-App. Auf dieser Seite geht nichts verloren – jeder Schritt oben lebt in der App.",
@@ -15362,8 +15362,8 @@
           "trialNoCardChip": "Die Tarifdetails werden vor der Auswahl angezeigt.",
           "trialCardChip": "Die Tarifdetails werden vor der Auswahl angezeigt.",
           "unit": "/Lernende:r/Monat",
-          "note": "Tarifdetails werden vor der Auswahl angezeigt.",
-          "unavailable": "Die Tarifdetails konnten gerade nicht geladen werden. Ihr Konto ist davon nicht betroffen, und der Tarifbildschirm in der App zeigt immer die aktuellen Preise und Testbedingungen.",
+          "note": "Starten Sie mit Aivo Free und entdecken Sie die kostenpflichtigen Familientarife, wenn Sie mehr Optionen möchten.",
+          "unavailable": "Starten Sie mit Aivo Free und entdecken Sie die kostenpflichtigen Familientarife, wenn Sie mehr Optionen möchten.",
           "compareCta": "Tarife im Detail vergleichen",
           "noteCard": "Die Tarifdetails werden vor der Auswahl angezeigt."
         },
@@ -16499,7 +16499,7 @@
       },
       "tryFree": "Beginnen Sie mit dem Free-Tarif. Die Details werden vor der Auswahl angezeigt.",
       "startOn": "Mit {name} starten",
-      "cardRequired": "Tarifdetails werden vor der Auswahl angezeigt.",
+      "cardRequired": "Starten Sie mit Aivo Free und entdecken Sie die kostenpflichtigen Familientarife, wenn Sie mehr Optionen möchten.",
       "noCardRequired": "Keine Karte erforderlich.",
       "degraded": "Tarifdetails sind vorübergehend nicht verfügbar. Mit Ihrem Konto ist alles in Ordnung – der Katalog konnte gerade nicht ausgelesen werden, und wir zeigen lieber nichts als eine falsche Zahl.",
       "degradedCta": "Fragen Sie uns zu den Tarifen",
@@ -23546,7 +23546,7 @@
         "declined": "Abgelehnt. Aktuelles Profil unverändert.",
         "expired": "Abgelaufen. Keine Freigabe möglich.",
         "elsewhere": "Andere erwachsene Person hat entschieden. Neuesten Beleg lesen.",
-        "iep": "Betrifft den Förderplan. Nur dessen Team darf dies genehmigen.",
+        "iep": "Betrifft den IEP. Nur das Verfahren des IEP-Teams darf dies genehmigen.",
         "saving": "Entscheidung wird gesendet. Bestätigung ausstehend.",
         "fromTo": "{from} → {to}",
         "unavailable": "Aivo ist nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
@@ -24287,7 +24287,7 @@
         "personalization": "Personalisierung",
         "pipeline": "Verbesserungs-Pipeline"
       },
-      "title": "Das Aivo-Gehirn"
+      "title": "Das Aivo Brain"
     },
     "states": {
       "mastered_independent": "Selbstständig beherrscht",
@@ -24911,7 +24911,7 @@
       "someoneElse": "Eine andere erwachsene Person hat entschieden",
       "linkEntry": "Mitteilungseinstieg ansehen",
       "consentAction": "Einwilligung prüfen",
-      "iepAction": "Zum Team für den individuellen Förderplan",
+      "iepAction": "Weiter zum Verfahren des IEP-Teams",
       "syntheticLearner": "Sam · synthetisches Lernprofil",
       "states": {
         "pending": "Bereit zur Prüfung",
@@ -24933,7 +24933,7 @@
         "undone": "Rücknahme bestätigt. Voriges Profil wiederhergestellt.",
         "elsewhere": "Andere erwachsene Person hat entschieden. Neuesten Beleg lesen.",
         "multiparty": "Elternteil hat genehmigt. Lehrkraft muss noch entscheiden. Nichts umgesetzt.",
-        "iep": "Betrifft den Förderplan. Nur dessen Team darf dies genehmigen.",
+        "iep": "Betrifft den IEP. Nur das Verfahren des IEP-Teams darf dies genehmigen.",
         "consent": "Einwilligung fehlt. Zuerst prüfen.",
         "amendment": "Vorschlag ändern. Während der Prüfung bleibt alles unverändert.",
         "reminderDue": "Erinnerung wählen. Profil unverändert.",
@@ -24951,7 +24951,7 @@
         "accommodation_remove": {
           "title": "Zugangshilfe prüfen",
           "change": "Ständiger Hinweis → Hinweis auf Anfrage",
-          "why": "Sam nutzte den Hinweis seltener. Verpflichtende Hilfen werden nur im Förderplanverfahren entfernt."
+          "why": "Sam nutzte den Hinweis in den Beispiellektionen seltener. Verpflichtende Hilfen werden nie außerhalb des IEP-Verfahrens entfernt."
         },
         "functioning_level_change": {
           "title": "Unterstützungsprofil prüfen",
@@ -25023,8 +25023,8 @@
       "send": "Zur Prüfung senden",
       "contributionSaved": "Notiz mit dauerhaftem Beispielbeleg erfasst. Profil unverändert.",
       "contributionFailed": "Notiz nicht gespeichert. Erneut versuchen.",
-      "handoff": "Förderplan-Übergabe öffnen",
-      "handoffNeed": "Nur Vorschau. B4 muss das berechtigte Förderplanziel liefern. Hier entsteht kein Termin, Auftrag oder Freigabe."
+      "handoff": "IEP-Übergabe öffnen",
+      "handoffNeed": "Nur Vorschau. B4 muss das berechtigte IEP-Ziel liefern. Hier entsteht kein Termin, Auftrag oder Freigabe."
     }
   },
   "iep": {
@@ -32766,7 +32766,7 @@
   },
   "mobileFoundation": {
     "back": "Zurück",
-    "brand": "Aivo-Lernen",
+    "brand": "Aivo Learning",
     "cacheUnavailable": "Auf diesem Gerät ist kein IEP gespeichert. Erneut verbinden und versuchen.",
     "canonicalNotEnabled": "Kanonische IEP-Datensätze sind für diese Organisation nicht aktiviert.",
     "emptyBody": "Der Dienst hat bestätigt, dass keine Einträge vorliegen.",

@@ -3743,7 +3743,7 @@
           "get_trusted_adult": "Procurar um adulto de confiança",
           "transcript": "Transcrição da conversa",
           "text": "Texto escrito",
-          "aac": "Comunicação aumentativa e alternativa",
+          "aac": "Comunicação aumentativa e alternativa (AAC)",
           "gesture": "Gesto",
           "intended": "Significado pretendido",
           "understood": "Significado entendido",
@@ -4520,7 +4520,7 @@
           "pauseGroups": "Grupos de pausa e entoação anotada",
           "selfRepair": "Autocorreção planejada",
           "alternativeExpression": "Outra forma de expressão",
-          "practiceOptions": "Use texto, digitação ou seu dispositivo de comunicação aumentativa e alternativa. Falar é opcional. Não há microfone, gravação nem nota de pronúncia.",
+          "practiceOptions": "Use texto, digitação ou seu dispositivo de comunicação aumentativa e alternativa (AAC). Falar é opcional. Não há microfone, gravação nem nota de pronúncia.",
           "typedEquivalent": "Alternativa digitada",
           "practised": "Eu pratiquei",
           "participationNote": "A participação fica anotada apenas neste cartão. Nenhuma fala foi observada ou avaliada.",
@@ -9434,7 +9434,7 @@
       "nextMonth": "Próximo mês",
       "upcoming": "Próximos eventos",
       "empty": "Nenhum evento agendado",
-      "emptyBody": "As revisões do PEI, as aulas e os prazos dos convites aparecerão aqui.",
+      "emptyBody": "As revisões do IEP, as aulas e os prazos dos convites aparecerão aqui.",
       "events": [
         {
           "kind": "lições",
@@ -11102,7 +11102,7 @@
     "families": {
       "meta": {
         "title": "Aivo para Famílias — Apoio de aprendizagem adaptativa para crianças neurodivergentes",
-        "description": "Os detalhes do plano são exibidos antes da escolha.",
+        "description": "A Aivo oferece apoio de aprendizagem adaptativa para crianças neurodivergentes. Comece com o plano gratuito e conheça as opções para famílias.",
         "keywords": "app de aprendizagem para crianças neurodivergentes, ajuda com a lição de casa, educação especial em casa, acompanhamento de IEP para pais, aprendizagem autismo TDAH, K-12"
       },
       "breadcrumb": "Para famílias",
@@ -11114,7 +11114,7 @@
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "Veja como funciona",
         "ctaSecondaryHref": "/how-it-works",
-        "trust": "Comece grátis — sem cartão · Teste de 14 dias nos planos pagos · Feito para a privacidade das crianças",
+        "trust": "A Aivo oferece apoio de aprendizagem adaptativa para crianças neurodivergentes. Comece com o plano gratuito e conheça as opções para famílias.",
         "highlights": [
           {
             "value": "14",
@@ -13390,7 +13390,7 @@
         "dismiss": "Dispensar aviso"
       },
       "hero": {
-        "eyebrow": "Hardware Aivo",
+        "eyebrow": "Aivo Hardware",
         "tagline": "Um jeito mais calmo e pessoal de aprender.",
         "support": "Criado especialmente para alunos neurodivergentes, o Aivo Pad reúne hardware acolhedor, ferramentas de aprendizagem adaptativa e a Aivo Learning Suite em uma experiência única e focada.",
         "availability": "Lista de espera aberta",
@@ -14296,7 +14296,7 @@
             },
             "choosePlan": {
               "title": "Escolha o Aivo Free",
-              "body": "Selecione a assinatura de US$ 0 na tela de planos. Sem cartão, sem expiração de teste."
+              "body": "Escolha o Aivo Free. Não é necessário cartão de crédito."
             },
             "assessment": {
               "title": "Conclua a avaliação de aprendizagem",
@@ -14846,7 +14846,7 @@
           "steps": {
             "free": {
               "title": "Comece no plano gratuito",
-              "body": "Toda jornada Aivo começa com um plano gratuito de verdade. É um plano, não um teste: não expira e não precisa de cartão. Os planos pagos acrescentam matérias e tempo quando você quiser.",
+              "body": "Escolha o Aivo Free. Não é necessário cartão de crédito.",
               "price": "{name}: {price} por aluno, por mês",
               "includes": "{tutors} tutores · {minutes} minutos de instrução por semana",
               "trials": "Os detalhes do plano são exibidos antes da escolha.",
@@ -15237,7 +15237,7 @@
       "familyPricing": {
         "meta": {
           "title": "Preços para famílias | Aivo Learning",
-          "description": "Comece grátis, faça o upgrade quando valer a pena. Um plano por aprendiz com termos honestos: preços, detalhes do teste e economia familiar vêm diretamente do catálogo de planos ativo."
+          "description": "A Aivo oferece apoio de aprendizagem adaptativa para crianças neurodivergentes. Comece com o plano gratuito e conheça as opções para famílias."
         },
         "breadcrumb": "Preços para famílias",
         "hero": {
@@ -15362,8 +15362,8 @@
           "trialNoCardChip": "Os detalhes do plano são exibidos antes da escolha.",
           "trialCardChip": "Os detalhes do plano são exibidos antes da escolha.",
           "unit": "/aluno/mês",
-          "note": "Preços e condições de teste vêm do catálogo de planos ao vivo. Um teste termina sem virar um plano pago, a menos que você decida continuar.",
-          "unavailable": "Não foi possível carregar os detalhes dos planos agora. Sua conta não é afetada, e a tela de planos no app sempre mostra os preços e as condições de teste atuais.",
+          "note": "Comece com o Aivo Free e conheça os planos familiares pagos quando quiser mais opções.",
+          "unavailable": "Comece com o Aivo Free e conheça os planos familiares pagos quando quiser mais opções.",
           "compareCta": "Comparar os planos em detalhe",
           "noteCard": "Os detalhes do plano são exibidos antes da escolha."
         },
@@ -16499,7 +16499,7 @@
       },
       "tryFree": "Comece com o plano Free. Os detalhes são exibidos antes da escolha.",
       "startOn": "Comece no {name}",
-      "cardRequired": "Os detalhes do plano são exibidos antes da escolha.",
+      "cardRequired": "Comece com o Aivo Free e conheça os planos familiares pagos quando quiser mais opções.",
       "noCardRequired": "Sem cartão necessário.",
       "degraded": "Os detalhes do plano estão temporariamente indisponíveis. Não há nada de errado com a sua conta — o catálogo não pôde ser lido neste momento, e preferimos não mostrar nada a mostrar um número errado.",
       "degradedCta": "Pergunte-nos sobre os planos",
@@ -23546,7 +23546,7 @@
         "declined": "Recusado. Perfil atual inalterado.",
         "expired": "Expirado. Aprovação indisponível.",
         "elsewhere": "Outro adulto já decidiu. Leia o último comprovante.",
-        "iep": "Afeta plano educacional individualizado. Só a equipe pode autorizar.",
+        "iep": "Afeta o IEP. Só o processo da equipe do IEP pode autorizar isto.",
         "saving": "Enviando decisão. Aguardando confirmação.",
         "fromTo": "{from} → {to}",
         "unavailable": "Não foi possível contactar a Aivo. Verifique a ligação e tente novamente.",
@@ -24287,7 +24287,7 @@
         "personalization": "Personalização",
         "pipeline": "Pipeline de melhorias"
       },
-      "title": "O Cérebro da Aivo"
+      "title": "O Aivo Brain"
     },
     "states": {
       "mastered_independent": "Dominado sem ajuda",
@@ -24839,7 +24839,7 @@
       "showToast": "Mostrar notificação",
       "tabsAria": "Abas de demonstração"
     },
-    "eyebrow": "Sistema de Design da Aivo",
+    "eyebrow": "Aivo Design System",
     "panels": {
       "confirm": "07 · Confirmação destrutiva",
       "edges": "06 · Casos de cobrança e sessão",
@@ -24911,7 +24911,7 @@
       "someoneElse": "Outro adulto tomou uma decisão",
       "linkEntry": "Prévia de entrada por notificação",
       "consentAction": "Rever consentimento",
-      "iepAction": "Continuar com a equipe do plano educacional individualizado",
+      "iepAction": "Continuar para o processo da equipe do IEP",
       "syntheticLearner": "Sam · estudante fictício",
       "states": {
         "pending": "Pronto para revisão",
@@ -24933,7 +24933,7 @@
         "undone": "Desfazer confirmado. Perfil anterior restaurado.",
         "elsewhere": "Outro adulto já decidiu. Leia o último comprovante.",
         "multiparty": "Responsável aprovou. Falta decisão do professor. Nada aplicado.",
-        "iep": "Afeta plano educacional individualizado. Só a equipe pode autorizar.",
+        "iep": "Afeta o IEP. Só o processo da equipe do IEP pode autorizar isto.",
         "consent": "Falta consentimento. Reveja primeiro.",
         "amendment": "Altere a proposta. Nada muda durante a revisão.",
         "reminderDue": "Escolha um lembrete. O perfil não muda.",
@@ -24951,7 +24951,7 @@
         "accommodation_remove": {
           "title": "Rever um apoio de acesso",
           "change": "Lembrete constante → lembrete a pedido",
-          "why": "Sam usou menos o lembrete. Apoios obrigatórios só são retirados pelo processo do plano individualizado."
+          "why": "Sam usou o lembrete com menos frequência nas aulas de exemplo. Apoios obrigatórios nunca são retirados fora do processo do IEP."
         },
         "functioning_level_change": {
           "title": "Rever o perfil de apoio",
@@ -25023,8 +25023,8 @@
       "send": "Enviar para revisão",
       "contributionSaved": "Nota registrada com comprovante fictício durável. O perfil não mudou.",
       "contributionFailed": "Nota não salva. Tente novamente.",
-      "handoff": "Abrir encaminhamento ao plano individualizado",
-      "handoffNeed": "Somente prévia. B4 deve fornecer o destino autorizado; nenhuma reunião, encaminhamento ou aprovação é criada aqui."
+      "handoff": "Abrir o encaminhamento ao IEP",
+      "handoffNeed": "Somente prévia. B4 deve fornecer o destino autorizado do IEP; nenhuma reunião, encaminhamento ou aprovação é criada aqui."
     }
   },
   "iep": {

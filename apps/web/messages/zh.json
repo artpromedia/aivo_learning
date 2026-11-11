@@ -3743,7 +3743,7 @@
           "get_trusted_adult": "寻求可信赖的成人帮助",
           "transcript": "对话记录",
           "text": "文字",
-          "aac": "辅助与替代沟通",
+          "aac": "辅助与替代沟通（AAC）",
           "gesture": "手势",
           "intended": "原本的意思",
           "understood": "理解的意思",
@@ -4520,7 +4520,7 @@
           "pauseGroups": "停顿分组与语调标注",
           "selfRepair": "计划中的自我修正",
           "alternativeExpression": "另一种表达方式",
-          "practiceOptions": "可以阅读文字、打字或使用辅助与替代沟通设备。说话是可选的。这里不使用麦克风、录音或发音评分。",
+          "practiceOptions": "可以阅读文字、打字或使用辅助与替代沟通（AAC）设备。说话是可选的。这里不使用麦克风、录音或发音评分。",
           "typedEquivalent": "打字表达",
           "practised": "我练习过了",
           "participationNote": "参与情况仅记录在这张卡片中。没有观察或评估实际说话。",
@@ -9434,7 +9434,7 @@
       "nextMonth": "下个月",
       "upcoming": "即将到来",
       "empty": "暂无安排",
-      "emptyBody": "个别化教育计划评审、课程和邀请截止日期将在此处显示。",
+      "emptyBody": "IEP 评审、课程和邀请截止日期将在此处显示。",
       "events": [
         {
           "kind": "lessons",
@@ -11102,7 +11102,7 @@
     "families": {
       "meta": {
         "title": "Aivo 面向家庭——为神经多样性孩子提供自适应学习支持",
-        "description": "选择前会显示方案详情。",
+        "description": "Aivo 为神经多样性儿童提供自适应学习支持。从免费方案开始，了解适合家庭的选项。",
         "keywords": "面向神经多样性孩子的学习应用, 作业辅导, 居家特殊教育, 面向家长的 IEP 跟踪, 自闭症 ADHD 学习, K-12"
       },
       "breadcrumb": "面向家庭",
@@ -11114,7 +11114,7 @@
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "了解工作原理",
         "ctaSecondaryHref": "/how-it-works",
-        "trust": "选择前会显示方案详情。",
+        "trust": "Aivo 为神经多样性儿童提供自适应学习支持。从免费方案开始，了解适合家庭的选项。",
         "highlights": [
           {
             "value": "14",
@@ -13390,7 +13390,7 @@
         "dismiss": "关闭公告"
       },
       "hero": {
-        "eyebrow": "Aivo 硬件",
+        "eyebrow": "Aivo Hardware",
         "tagline": "更平静、更贴心的学习方式。",
         "support": "Aivo Pad 专为神经多样性学习者打造，将支持性硬件、自适应学习工具与 Aivo Learning Suite 融合为一体，带来专注的学习体验。",
         "availability": "候补名单开放中",
@@ -14296,7 +14296,7 @@
             },
             "choosePlan": {
               "title": "选择 Aivo Free",
-              "body": "选择前会显示方案详情。"
+              "body": "选择 Aivo Free。无需信用卡。"
             },
             "assessment": {
               "title": "完成学习评估",
@@ -14378,7 +14378,7 @@
             },
             "whatIsFree": {
               "q": "到底什么是免费的？",
-              "a": "选择前会显示方案详情。"
+              "a": "选择 Aivo Free。无需信用卡。"
             },
             "breaks": {
               "q": "我们可以休息一下吗？",
@@ -14846,7 +14846,7 @@
           "steps": {
             "free": {
               "title": "从免费方案开始",
-              "body": "Aivo: 选择前会显示方案详情。",
+              "body": "选择 Aivo Free。无需信用卡。",
               "price": "{name}：每位学习者每月 {price}",
               "includes": "{tutors} 位导师 · 每周 {minutes} 分钟教学",
               "trials": "选择前会显示套餐详情。",
@@ -15237,7 +15237,7 @@
       "familyPricing": {
         "meta": {
           "title": "家庭定价 | Aivo Learning",
-          "description": "选择前会显示方案详情。"
+          "description": "Aivo 为神经多样性儿童提供自适应学习支持。从免费方案开始，了解适合家庭的选项。"
         },
         "breadcrumb": "家庭定价",
         "hero": {
@@ -15284,7 +15284,7 @@
           "eyebrow": "开始使用",
           "title": "从创建账户到自适应学习，一步一步来",
           "lede": "注册在 Aivo 应用中完成。以下是每一步的具体流程，节奏由您的孩子决定。",
-          "note": "选择前会显示方案详情。"
+          "note": "从 Aivo Free 开始，需要更多选项时再了解付费家庭方案。"
         },
         "continueCta": "继续注册",
         "handoffNote": "注册和登录在 Aivo 应用主机上进行。本页面没有任何需要保存的内容——上面的每一步都在应用中完成。",
@@ -15362,8 +15362,8 @@
           "trialNoCardChip": "选择前会显示套餐详情。",
           "trialCardChip": "选择前会显示套餐详情。",
           "unit": "/学习者/月",
-          "note": "选择前会显示方案详情。",
-          "unavailable": "选择前会显示方案详情。",
+          "note": "从 Aivo Free 开始，需要更多选项时再了解付费家庭方案。",
+          "unavailable": "从 Aivo Free 开始，需要更多选项时再了解付费家庭方案。",
           "compareCta": "详细比较各套餐",
           "noteCard": "选择前会显示套餐详情。"
         },
@@ -16499,7 +16499,7 @@
       },
       "tryFree": "从 Free 套餐开始。选择前会显示套餐详情。",
       "startOn": "从 {name} 开始",
-      "cardRequired": "选择前会显示方案详情。",
+      "cardRequired": "从 Aivo Free 开始，需要更多选项时再了解付费家庭方案。",
       "noCardRequired": "无需绑定银行卡。",
       "degraded": "方案详情暂时无法显示。您的账户没有任何问题——只是我们此刻无法读取方案目录，与其显示错误的数字，我们宁愿什么都不显示。",
       "degradedCta": "向我们咨询方案",
@@ -23546,7 +23546,7 @@
         "declined": "已拒绝，当前档案不变。",
         "expired": "已过期，无法批准。",
         "elsewhere": "另一位成人已决定，请查看最新回执。",
-        "iep": "涉及个别化教育计划，仅其团队流程可以授权。",
+        "iep": "涉及 IEP，仅 IEP 团队流程可以授权。",
         "saving": "正在发送决定，等待确认。",
         "fromTo": "{from} → {to}",
         "unavailable": "无法连接 Aivo。请检查网络连接后重试。",
@@ -24287,7 +24287,7 @@
         "personalization": "个性化",
         "pipeline": "改进流水线"
       },
-      "title": "Aivo 大脑"
+      "title": "Aivo Brain"
     },
     "states": {
       "mastered_independent": "独立掌握",
@@ -24839,7 +24839,7 @@
       "showToast": "显示提示",
       "tabsAria": "演示标签页"
     },
-    "eyebrow": "Aivo 设计系统",
+    "eyebrow": "Aivo Design System",
     "panels": {
       "confirm": "07 · 破坏性操作确认",
       "edges": "06 · 账单与课程边界情况",
@@ -24911,7 +24911,7 @@
       "someoneElse": "另一位成人已作出决定",
       "linkEntry": "预览通知入口",
       "consentAction": "查看同意授权",
-      "iepAction": "转交个别化教育计划团队",
+      "iepAction": "转交 IEP 团队流程",
       "syntheticLearner": "Sam · 合成学习者",
       "states": {
         "pending": "等待审核",
@@ -24933,7 +24933,7 @@
         "undone": "撤销已确认，已恢复先前档案。",
         "elsewhere": "另一位成人已决定，请查看最新回执。",
         "multiparty": "家长已批准，仍需教师决定，尚未应用更改。",
-        "iep": "涉及个别化教育计划，仅其团队流程可以授权。",
+        "iep": "涉及 IEP，仅 IEP 团队流程可以授权。",
         "consent": "缺少所需的同意授权，请先查看。",
         "amendment": "修改提案，审核期间不作更改。",
         "reminderDue": "选择提醒。当前档案保持不变。",
@@ -24951,7 +24951,7 @@
         "accommodation_remove": {
           "title": "审查无障碍支持",
           "change": "持续提示 → 按需提示",
-          "why": "示例中 Sam 使用提示的次数减少。必需支持仅可通过个别化教育计划流程撤除。"
+          "why": "在示例课程中，Sam 使用提示的次数减少。必需的支持绝不会在 IEP 流程之外撤除。"
         },
         "functioning_level_change": {
           "title": "审查支持档案",
@@ -25023,8 +25023,8 @@
       "send": "发送审核",
       "contributionSaved": "已用持久化示例回执记录备注，档案未更改。",
       "contributionFailed": "备注未保存，可以重试。",
-      "handoff": "打开个别化教育计划转交流程",
-      "handoffNeed": "仅供预览。B4 必须提供授权的计划目标；此处不会创建会议、转介或批准。"
+      "handoff": "打开 IEP 转交流程",
+      "handoffNeed": "仅供预览。B4 必须提供授权的 IEP 目标；此处不会创建会议、转介或批准。"
     }
   },
   "iep": {
