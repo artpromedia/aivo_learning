@@ -334,6 +334,18 @@ actor with campus scope can set it. The policy hash changes only when it is
 Each required document is satisfied by its own source document. One reviewed
 IEP no longer also satisfies `support_plan` or `other_authorized_evidence`.
 
+### 2.6 Teacher and therapist instruments entered by staff (changed)
+
+`POST /api/assessments/teacher` and `POST /api/assessments/therapist` (and the
+matching status reads) accept a `DISTRICT_ADMIN` or `SPED_LEAD` only when the
+learner is enrolled at a campus in that staff member's scope. A SPED lead needs
+an assignment to the learner's campus; a district admin covers the campuses of
+its own tenant. Staff whose only tie is the learner's tenant, and any staff for
+a learner with no campus, now get `403`. Teachers and therapists with an
+accepted relationship are unchanged.
+
+Proof: `test/adult-instrument-staff-scope.test.ts` (3).
+
 Proof for section 2: `test/onboarding-run-projection.test.ts`,
 `test/onboarding-projection.test.ts`, `test/baseline-requirements-api.test.ts`,
 `pnpm e2e:baseline-readiness` (20 scenarios).

@@ -5,7 +5,9 @@
  *   - connected therapist (ACCEPTED link) can submit
  *   - therapist WITHOUT a link gets 403
  *   - parent cannot submit
- *   - SPED_LEAD in-tenant can submit
+ *   - SPED_LEAD whose only tie is the learner's tenant is refused. A SPED
+ *     lead submits only with campus scope over the learner, which needs real
+ *     school rows: test/adult-instrument-staff-scope.test.ts
  *   - status route reports the latest completed row
  */
 import { test } from "node:test";
@@ -149,15 +151,18 @@ test("parent cannot submit a therapist assessment", async () => {
   await app.close();
 });
 
-test("SPED_LEAD in the learner's tenant can submit", async () => {
-  const app = await buildApp(BASE_ROWS);
+// This case used to assert 200: sharing the learner's tenant was the whole
+// rule. The accepted path is pinned in test/adult-instrument-staff-scope.test.ts.
+test("SPED_LEAD whose only tie is the learner's tenant cannot submit", async () => {
+  const { app, inserted } = await buildAppRecording(BASE_ROWS);
   const res = await app.inject({
     method: "POST",
     url: "/api/assessments/therapist",
     headers: { authorization: `Bearer ${await token(STRANGER, "SPED_LEAD")}` },
     payload: { learnerId: LEARNER },
   });
-  assert.equal(res.statusCode, 200);
+  assert.equal(res.statusCode, 403);
+  assert.equal(inserted.length, 0);
   await app.close();
 });
 

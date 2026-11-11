@@ -3,6 +3,7 @@ import { and, desc, eq } from "drizzle-orm";
 import { teacherAssessments, learners, learnerTeachers , recordSubmissionInsertVersion } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
 import { emitAssessmentAudit } from "../lib/audit.js";
+import { hasReadinessSchoolScope } from "../lib/readiness-read-access.js";
 import {
   enqueueCanonicalCompletionEvents,
   recomputeReadiness,
@@ -85,7 +86,13 @@ async function canSubmitTeacherAssessment(
   learnerId: string,
 ): Promise<{ allowed: boolean; tenantId: string | null }> {
   const [learner] = await db
-    .select({ tenantId: learners.tenantId })
+    .select({
+      id: learners.id,
+      tenantId: learners.tenantId,
+      parentId: learners.parentId,
+      userId: learners.userId,
+      schoolId: learners.schoolId,
+    })
     .from(learners)
     .where(eq(learners.id, learnerId))
     .limit(1);
@@ -95,10 +102,14 @@ async function canSubmitTeacherAssessment(
   // Internal services (e.g. the web BFF outbox relay) submit on behalf of an
   // authenticated teacher; the BFF enforced the relationship on its side.
   if (claims.role === "SERVICE") return { allowed: true, tenantId: learner.tenantId };
-  if (claims.role === "DISTRICT_ADMIN" && claims.tenantId === learner.tenantId) {
-    return { allowed: true, tenantId: learner.tenantId };
-  }
-  if (claims.role === "SPED_LEAD" && claims.tenantId === learner.tenantId) {
+  // District and SPED staff enter a teacher's input only for a learner
+  // enrolled at a campus in their scope. Sharing the learner's tenant used to
+  // be enough, which let any district admin or SPED lead of a tenant satisfy a
+  // required teacher input for a learner they hold no assignment to.
+  if (
+    (claims.role === "DISTRICT_ADMIN" || claims.role === "SPED_LEAD") &&
+    (await hasReadinessSchoolScope(db, claims, learner))
+  ) {
     return { allowed: true, tenantId: learner.tenantId };
   }
   if (claims.role === "TEACHER" && (await isTeacherOf(db, claims.sub, learnerId))) {
