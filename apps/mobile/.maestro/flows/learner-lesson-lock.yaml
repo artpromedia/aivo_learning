@@ -126,6 +126,12 @@ tags:
           when:
             notVisible: "You did it!.*"
           commands:
+            # A TEACHING STUDIO OWNS THE STEP (exact-release 42955897983): while it
+            # is up the shell offers none of the controls below, so drive it by
+            # its own contract ids first. The reveal that follows stands down
+            # while a studio is still mid-stage; the next iteration re-enters it.
+            - runFlow:
+                file: ../helpers/drive-teaching-studio.yaml
             # REVEAL THE STEP'S CONTROL (same rule as learner-lesson-complete):
             # header content can push a step's control — a Teach card's
             # lesson-advance — below the fold, where every guarded tap no-ops.
@@ -134,7 +140,7 @@ tags:
                   visible:
                     id: "lesson-root-step"
                   notVisible:
-                    id: "(lesson-next|lesson-advance|lesson-choice-0|lesson-speak-attest|lesson-scene-attest|lesson-move|band-check|feedback-(ok|support|accepted|retry))"
+                    id: "(lesson-next|lesson-advance|lesson-choice-0|lesson-speak-attest|lesson-scene-attest|lesson-move|band-check|feedback-(ok|support|accepted|retry)|teaching-studio-.*)"
                 commands:
                   - scrollUntilVisible:
                       element:

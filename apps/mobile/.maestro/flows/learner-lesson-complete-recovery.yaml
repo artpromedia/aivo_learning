@@ -133,6 +133,12 @@ onFlowComplete:
           notVisible:
             id: "lesson-root-error-recoverable"
           timeout: 1000
+      # A TEACHING STUDIO OWNS THE STEP (exact-release 42955897983): while it
+      # is up the shell offers none of the controls below, so drive it by
+      # its own contract ids first. The reveal that follows stands down
+      # while a studio is still mid-stage; the next iteration re-enters it.
+      - runFlow:
+          file: ../helpers/drive-teaching-studio.yaml
       # REVEAL THE STEP'S CONTROL (exact-release 42423454839, android shard
       # 1): representation controls above a Teach card push its "Got it,
       # next" (lesson-advance) below the Pixel 7 fold, every guarded tap
@@ -144,7 +150,7 @@ onFlowComplete:
             visible:
               id: "lesson-root-step"
             notVisible:
-              id: "(lesson-next|lesson-advance|lesson-choice-0|lesson-speak-attest|lesson-scene-attest|lesson-move|band-check|feedback-(ok|support|accepted|retry))"
+              id: "(lesson-next|lesson-advance|lesson-choice-0|lesson-speak-attest|lesson-scene-attest|lesson-move|band-check|feedback-(ok|support|accepted|retry)|teaching-studio-.*)"
           commands:
             - scrollUntilVisible:
                 element:

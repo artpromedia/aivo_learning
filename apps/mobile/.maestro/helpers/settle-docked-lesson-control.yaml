@@ -18,6 +18,10 @@
 # Slow drags in the column's right gutter avoid momentum and never start on
 # a stage scene or band line. Android reports clipped bounds and tablets
 # render no slot, so the guard runs on iOS phones only.
+#
+# A teaching studio replaces the step's controls and its button row ends the
+# column the same way (helpers/drive-teaching-studio.yaml), so its controls
+# settle here too.
 appId: com.aivo.mobile
 ---
 - runFlow:
@@ -29,12 +33,12 @@ appId: com.aivo.mobile
       - runFlow:
           when:
             visible:
-              id: "(lesson-next|lesson-advance|band-check)"
+              id: "(lesson-next|lesson-advance|band-check|teaching-next|teaching-your-turn|teaching-check|teaching-guided-next|teaching-claim-yes|teaching-reteach|teaching-done)"
           commands:
             - repeat:
                 while:
                   visible:
-                    id: "(lesson-next|lesson-advance|band-check)"
+                    id: "(lesson-next|lesson-advance|band-check|teaching-next|teaching-your-turn|teaching-check|teaching-guided-next|teaching-claim-yes|teaching-reteach|teaching-done)"
                     below:
                       id: "lesson-support-fab-slot"
                 times: 8
@@ -48,6 +52,6 @@ appId: com.aivo.mobile
                 end: "97%, 45%"
                 duration: 1500
             - assertNotVisible:
-                id: "(lesson-next|lesson-advance|band-check)"
+                id: "(lesson-next|lesson-advance|band-check|teaching-next|teaching-your-turn|teaching-check|teaching-guided-next|teaching-claim-yes|teaching-reteach|teaching-done)"
                 below:
                   id: "lesson-support-fab-slot"
