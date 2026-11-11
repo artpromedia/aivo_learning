@@ -19,11 +19,11 @@
  * question upstream of this implementation; approval-time is the safer,
  * more conservative default.)
  */
-import { and, eq, max } from "drizzle-orm";
+import { and, eq, inArray, max } from "drizzle-orm";
 import {
   spedIepPlans,
   spedIepVersions,
-  spedSignatures,
+  spedImplementationResponsibilities,
   spedTasks,
   spedTeamMemberships,
   type SpedIepPlanRow,
@@ -37,6 +37,9 @@ import { applyPatches, copyVersionContentForward, type AmendmentDbLike, type Ame
 import { computeVersionContentHash } from "./version-content.js";
 import { enqueueOutboxEvent } from "./outbox.js";
 import { voidOpenSignaturesForPlan } from "./signatures.js";
+import { commitVersionActivation } from "./activation.js";
+import { LIVE_RESPONSIBILITY_STATES } from "./implementation.js";
+import { evaluateSignerPolicy } from "./signer-policy.js";
 
 export interface ApplySagaExecutorCtx {
   tx: AmendmentDbLike;
@@ -48,39 +51,133 @@ export interface ApplySagaExecutorCtx {
   now: () => Date;
 }
 
-/** Activate `versionId` as the plan's active version, superseding whatever was active. */
-async function activateVersion(ctx: ApplySagaExecutorCtx, versionId: string): Promise<void> {
+/** Lifecycle states an amendment may be activated from: the plan is in force, with or without the amendment states recorded. */
+const AMENDMENT_ACTIVATABLE_STATES = ["active", "amendment_proposed", "amendment_review"] as const;
+
+type ActivationOutcome = { activated: true; detail: string } | { activated: false; detail: string };
+
+/**
+ * Activate the amendment through the ONE activation operation
+ * (`lib/activation.ts`) — the same exact-content, plan-head, signer-policy
+ * and duty-coverage checks the activation gate commits under, and the same
+ * atomic writes: old version superseded with its duties, unchanged duties
+ * carried forward, named providers materialized, pointer + events. A refusal
+ * writes nothing; the saga then WAITS (it never activates around a gap).
+ */
+async function activateVersion(ctx: ApplySagaExecutorCtx, versionId: string, signatures: "required" | "not_required"): Promise<ActivationOutcome> {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const tx = ctx.tx as any;
-  const [priorActive] = await tx
-    .select()
-    .from(spedIepVersions)
-    .where(and(eq(spedIepVersions.planId, ctx.plan.id), eq(spedIepVersions.state, "active")));
-  if (priorActive) {
-    await tx
-      .update(spedIepVersions)
-      .set({ state: "superseded", supersededAt: ctx.now() })
-      .where(eq(spedIepVersions.id, priorActive.id));
+  const [version] = await tx.select({ contentHash: spedIepVersions.contentHash }).from(spedIepVersions).where(eq(spedIepVersions.id, versionId));
+  const result = await commitVersionActivation(tx, {
+    plan: ctx.plan,
+    versionId,
+    expectedContentHash: version?.contentHash ?? "",
+    allowedPlanStates: AMENDMENT_ACTIVATABLE_STATES,
+    // The amendment replaces exactly the version it was drafted against. A
+    // competing amendment that activated first moved the head: this one is
+    // refused rather than silently superseding content it never saw.
+    expectedActiveVersionId: ctx.recommendation.baseVersionId,
+    signatures,
+    actorId: ctx.decision.decidedBy,
+    correlationId: ctx.correlationId,
+    reason: `Amendment applied from recommendation ${ctx.recommendation.id}.`,
+    now: ctx.now(),
+  });
+  if (result.ok) {
+    return { activated: true, detail: `version activated; ${result.carriedForward.length} duty(ies) carried forward, ${result.responsibilitiesDelivered} live` };
   }
-  await tx.update(spedIepVersions).set({ state: "active", activatedAt: ctx.now() }).where(eq(spedIepVersions.id, versionId));
-  await tx
-    .update(spedIepPlans)
-    .set({ activeVersionId: versionId, lifecycleState: "active", updatedAt: ctx.now() })
-    .where(eq(spedIepPlans.id, ctx.plan.id));
+  if (result.conflict === "plan_head_changed" || result.conflict === "content_changed") {
+    // Not recoverable by waiting: the base moved or the amendment's content
+    // is not what was validated. Fail the step so the saga compensates.
+    throw new Error(`amendment cannot be activated (${result.conflict}): ${result.detail}`);
+  }
+  if (result.conflict === "responsibilities_uncovered") {
+    // Tell the case manager exactly what needs an implementer; assigning it
+    // re-triggers this saga (routes/responsibilities.ts).
+    const managers: { personId: string }[] = await tx
+      .select({ personId: spedTeamMemberships.personId })
+      .from(spedTeamMemberships)
+      .where(and(eq(spedTeamMemberships.planId, ctx.plan.id), eq(spedTeamMemberships.state, "active"), eq(spedTeamMemberships.role, "case_manager")));
+    for (const m of managers) {
+      await tx
+        .insert(spedTasks)
+        .values({
+          tenantId: ctx.plan.tenantId,
+          districtId: ctx.plan.districtId,
+          schoolId: ctx.plan.schoolId,
+          learnerId: ctx.plan.learnerId,
+          planId: ctx.plan.id,
+          kind: "amendment_responsibility_required",
+          title: "Assign who implements the amended IEP",
+          description: `The approved amendment (recommendation ${ctx.recommendation.id}) cannot take effect until every item that needs an implementer has one.`,
+          deepLink: `/iep/versions/${versionId}/responsibilities`,
+          assigneeId: m.personId,
+          dedupeKey: `amendment-duties:${versionId}:${m.personId}`,
+          payload: { versionId, recommendationId: ctx.recommendation.id, uncovered: (result.uncovered ?? []).map((u) => ({ subjectKind: u.subjectKind, subjectId: u.subjectId })) },
+        })
+        .onConflictDoNothing({ target: [spedTasks.tenantId, spedTasks.dedupeKey] });
+    }
+  }
+  return { activated: false, detail: result.detail };
 }
 
-/** Undo `activateVersion`: restore the prior active version and the plan pointer. */
+/**
+ * Undo `activateVersion`: void the amendment, restore the prior active
+ * version, the plan pointer AND the duties that activation moved — the
+ * amendment's live duties are closed and the restored version's duties that
+ * were superseded by this activation are reopened in the state they held.
+ * A no-op on the pointer when the amendment never became active.
+ */
 async function deactivateVersion(ctx: ApplySagaExecutorCtx, versionId: string, restoreVersionId: string | null): Promise<void> {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const tx = ctx.tx as any;
+  const [amendment] = await tx.select({ state: spedIepVersions.state, activatedAt: spedIepVersions.activatedAt }).from(spedIepVersions).where(eq(spedIepVersions.id, versionId)).for("update");
+  const wasActive = amendment?.state === "active";
   await tx.update(spedIepVersions).set({ state: "voided" }).where(eq(spedIepVersions.id, versionId));
+  if (!wasActive) return;
+  const now = ctx.now();
+  const closed: { id: string; personId: string }[] = await tx
+    .update(spedImplementationResponsibilities)
+    .set({ state: "superseded", supersededAt: now, updatedAt: now })
+    .where(and(eq(spedImplementationResponsibilities.versionId, versionId), inArray(spedImplementationResponsibilities.state, [...LIVE_RESPONSIBILITY_STATES])))
+    .returning({ id: spedImplementationResponsibilities.id, personId: spedImplementationResponsibilities.personId });
+  if (closed.length > 0) {
+    await enqueueOutboxEvent(ctx.tx, {
+      eventType: "iep.responsibility.superseded",
+      tenantId: ctx.plan.tenantId,
+      learnerId: ctx.plan.learnerId,
+      correlationId: ctx.correlationId,
+      payload: { versionId, supersededByVersionId: restoreVersionId, responsibilityIds: closed.map((r) => r.id), assigneeIds: [...new Set(closed.map((r) => r.personId))] },
+    });
+  }
   if (restoreVersionId) {
     await tx.update(spedIepVersions).set({ state: "active", supersededAt: null }).where(eq(spedIepVersions.id, restoreVersionId));
+    // Reopen exactly the duties this activation closed (same supersession
+    // instant), in the state their own record shows.
+    if (amendment?.activatedAt) {
+      const reopen: { id: string; acknowledgedAt: Date | null }[] = await tx
+        .select({ id: spedImplementationResponsibilities.id, acknowledgedAt: spedImplementationResponsibilities.acknowledgedAt })
+        .from(spedImplementationResponsibilities)
+        .where(and(eq(spedImplementationResponsibilities.versionId, restoreVersionId), eq(spedImplementationResponsibilities.state, "superseded"), eq(spedImplementationResponsibilities.supersededAt, amendment.activatedAt)));
+      for (const r of reopen) {
+        await tx
+          .update(spedImplementationResponsibilities)
+          .set({ state: r.acknowledgedAt ? "acknowledged" : "pending_ack", supersededAt: null, updatedAt: now })
+          .where(eq(spedImplementationResponsibilities.id, r.id));
+      }
+    }
   }
   await tx
     .update(spedIepPlans)
-    .set({ activeVersionId: restoreVersionId, updatedAt: ctx.now() })
+    .set({ activeVersionId: restoreVersionId, updatedAt: now })
     .where(eq(spedIepPlans.id, ctx.plan.id));
+  await enqueueOutboxEvent(ctx.tx, {
+    eventType: "iep.access.superseded",
+    tenantId: ctx.plan.tenantId,
+    learnerId: ctx.plan.learnerId,
+    correlationId: ctx.correlationId,
+    payload: { subjectId: versionId, subjectKind: "version", causeCode: "amendment_compensated", supersededByVersionId: restoreVersionId },
+  });
 }
 
 export function buildApplySagaExecutors(ctx: ApplySagaExecutorCtx): Record<SagaStep, StepExecutor> {
@@ -170,24 +267,26 @@ export function buildApplySagaExecutors(ctx: ApplySagaExecutorCtx): Record<SagaS
     async run(stepCtx: StepContext) {
       const versionId = stepCtx.resultingVersionId!;
       if (!material) {
-        await activateVersion(ctx, versionId);
-        return { outcome: "skipped" as const, detail: "minor change — no re-signature required; activated immediately" };
+        const outcome = await activateVersion(ctx, versionId, "not_required");
+        if (!outcome.activated) return { outcome: "waiting" as const, detail: outcome.detail };
+        return { outcome: "skipped" as const, detail: `minor change — no re-signature required; ${outcome.detail}` };
       }
-      const [required, signatures] = await Promise.all([
-        tx
-          .select({ personId: spedTeamMemberships.personId })
-          .from(spedTeamMemberships)
-          .where(and(eq(spedTeamMemberships.planId, ctx.plan.id), eq(spedTeamMemberships.state, "active"), eq(spedTeamMemberships.signatureRequired, true))),
-        tx.select().from(spedSignatures).where(and(eq(spedSignatures.versionId, versionId), eq(spedSignatures.validity, "valid"))),
-      ]);
-      const signedPersonIds = new Set(signatures.map((s: { signerPersonId: string }) => s.signerPersonId));
-      const missing = required.filter((r: { personId: string }) => !signedPersonIds.has(r.personId));
+      // The shared signer policy (`lib/signer-policy.ts`): every required
+      // signer on the ACTIVE roster, on the amendment's exact content hash,
+      // in the role they still hold.
+      const [version] = await tx.select({ contentHash: spedIepVersions.contentHash }).from(spedIepVersions).where(eq(spedIepVersions.id, versionId));
+      const policy = await evaluateSignerPolicy(tx, { planId: ctx.plan.id, versionId, contentHash: version?.contentHash ?? "" });
+      const missing = policy.required.filter((r) => !r.signed);
       if (missing.length === 0) {
-        await activateVersion(ctx, versionId);
-        return { outcome: "done" as const, detail: "all required re-signatures collected; version activated" };
+        // No required signer left unsigned. `commitVersionActivation`
+        // re-reads the policy under its locks; a roster with no required
+        // signer at all (nothing to wait for) activates as the chain allows.
+        const outcome = await activateVersion(ctx, versionId, policy.required.length > 0 ? "required" : "not_required");
+        if (!outcome.activated) return { outcome: "waiting" as const, detail: outcome.detail };
+        return { outcome: "done" as const, detail: `all required re-signatures collected; ${outcome.detail}` };
       }
       // Open (dedup-safe) review tasks for every outstanding required signer.
-      for (const m of missing as { personId: string }[]) {
+      for (const m of missing) {
         await tx
           .insert(spedTasks)
           .values({

@@ -24,8 +24,6 @@ import {
   spedPriorWrittenNotices,
   spedRecommendationDecisions,
   spedRecommendations,
-  spedSignatures,
-  spedTeamMemberships,
   type Database,
   type SpedApplySagaRow,
   type SpedIepPlanRow,
@@ -39,6 +37,7 @@ import { buildApplySagaExecutors } from "./apply-saga-executors.js";
 import type { AmendmentDbLike } from "./amendment.js";
 import { computeRequiredChain, isChainComplete, type ChainSatisfactionContext } from "../domain/recommendations.js";
 import { isBindingStale, resolveConsentBindings, type ConsentBindingDb } from "./consent-binding.js";
+import { evaluateSignerPolicy } from "./signer-policy.js";
 
 /** Shape a `sped_recommendations` row into the contracts type the pure validator checks. */
 export function toContractRecommendation(row: SpedRecommendationRow): IepRecommendation {
@@ -150,15 +149,10 @@ export async function resolveChainContext(
 
   let signaturesComplete = false;
   if (resultingVersionId) {
-    const [required, signatures] = await Promise.all([
-      db
-        .select({ personId: spedTeamMemberships.personId })
-        .from(spedTeamMemberships)
-        .where(and(eq(spedTeamMemberships.planId, recommendation.planId), eq(spedTeamMemberships.state, "active"), eq(spedTeamMemberships.signatureRequired, true))),
-      db.select({ signerPersonId: spedSignatures.signerPersonId }).from(spedSignatures).where(and(eq(spedSignatures.versionId, resultingVersionId), eq(spedSignatures.validity, "valid"))),
-    ]);
-    const signed = new Set(signatures.map((s) => s.signerPersonId));
-    signaturesComplete = required.every((r) => signed.has(r.personId));
+    const [resultingVersion] = await db.select({ contentHash: spedIepVersions.contentHash }).from(spedIepVersions).where(eq(spedIepVersions.id, resultingVersionId));
+    if (resultingVersion) {
+      signaturesComplete = (await evaluateSignerPolicy(db, { planId: recommendation.planId, versionId: resultingVersionId, contentHash: resultingVersion.contentHash })).complete;
+    }
   }
 
   // ANY issued notice bound to this recommendation satisfies parent

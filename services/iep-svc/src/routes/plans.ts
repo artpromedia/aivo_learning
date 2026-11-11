@@ -14,7 +14,7 @@
  */
 import { and, desc, eq, isNull } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
-import { assessmentEvidence, spedIepPlans, spedLifecycleTransitions, spedNotices, spedTeamMemberships, type Database } from "@aivo/db";
+import { assessmentEvidence, spedIepPlans, spedIepVersions, spedLifecycleTransitions, spedNotices, spedTeamMemberships, type Database } from "@aivo/db";
 import { EVENTS } from "@aivo/events";
 import { authenticate, supportReasonFrom } from "../lib/auth.js";
 import { requireStaffOnLearner } from "../lib/authz.js";
@@ -295,6 +295,34 @@ export function registerPlansRoutes(app: FastifyInstance, db: Database): void {
           error: `Illegal lifecycle move: ${plan.lifecycleState} -> ${body.toState}`,
           code: validation.reason,
         });
+      }
+
+      // A state-only move never PRODUCES an active plan. `approved -> active`
+      // is activation: it belongs to the activation gate
+      // (`POST /plans/:planId/activate`), the one operation that binds the
+      // exact version, its signatures, consent, meeting and duties. The
+      // moves back to `active` from an amendment state are allowed only as
+      // what they are — withdrawing/closing an amendment on a plan whose
+      // active legal version is intact — and never change the version.
+      if (body.toState === "active") {
+        if (plan.lifecycleState === "approved") {
+          return reply.status(409).send({
+            error: "A plan becomes active only through the activation gate (POST /api/iep/plans/:planId/activate).",
+            code: "activation_required",
+          });
+        }
+        const [activeVersion] = plan.activeVersionId
+          ? await db
+              .select({ id: spedIepVersions.id, state: spedIepVersions.state })
+              .from(spedIepVersions)
+              .where(and(eq(spedIepVersions.id, plan.activeVersionId), eq(spedIepVersions.planId, planId)))
+          : [];
+        if (!activeVersion || activeVersion.state !== "active") {
+          return reply.status(409).send({
+            error: "The plan has no active legal version to return to — activate a version through the activation gate.",
+            code: "activation_required",
+          });
+        }
       }
 
       // Optimistic concurrency: the UPDATE only wins if lifecycle_state is

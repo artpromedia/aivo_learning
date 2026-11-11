@@ -239,7 +239,13 @@ export const activateIepPlanSchema = {
   body: {
     type: "object",
     additionalProperties: false,
-    properties: { meetingId: uuidString, dryRun: { type: "boolean" } },
+    properties: {
+      meetingId: uuidString,
+      dryRun: { type: "boolean" },
+      /** The exact draft the caller reviewed; a different current draft is a 409, never an activation. */
+      expectedVersionId: uuidString,
+      expectedContentHash: { type: "string", minLength: 1, maxLength: 128 },
+    },
   },
   response: {
     200: {
@@ -546,9 +552,11 @@ export const correctIepObservationSchema = {
       normalizedValue: { type: "number" },
       quality: { type: "string", enum: ["high", "medium", "low"] },
       observedAt: isoDateTime,
+      /** A retried request with the same key returns the correction its first attempt created. */
+      idempotencyKey: { type: "string", minLength: 1, maxLength: 120 },
     },
   },
-  response: { 201: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse },
+  response: { 200: passthroughObject, 201: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse, 409: errorResponse },
 } as const;
 
 export const assignIepObservationGoalSchema = {

@@ -11,6 +11,7 @@
  * measurement plan) rather than writing an unvalidated link.
  */
 import { and, eq, isNull } from "drizzle-orm";
+import { createHash } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import { spedGoalObservations, spedGoals, spedMeasurementPlans, type Database } from "@aivo/db";
 import { EVENTS } from "@aivo/events";
@@ -36,6 +37,12 @@ import {
 } from "./schemas.js";
 
 type ObservationBody = Omit<EvidenceInput, "tenantId" | "actorId" | "recordSource" | "correlationId">;
+
+/** A stable UUID-shaped token derived from `seed` (the correction row-key suffix must be a uuid — see `source_event_root`). */
+function deterministicUuid(seed: string): string {
+  const h = createHash("sha256").update(seed, "utf8").digest("hex");
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20, 32)}`;
+}
 
 export function registerObservationsRoutes(app: FastifyInstance, db: Database): void {
   app.post(
@@ -225,6 +232,7 @@ export function registerObservationsRoutes(app: FastifyInstance, db: Database): 
         normalizedValue?: number;
         quality?: "high" | "medium" | "low";
         observedAt?: string;
+        idempotencyKey?: string;
       };
 
       const [original] = await db
@@ -248,8 +256,37 @@ export function registerObservationsRoutes(app: FastifyInstance, db: Database): 
       // envelope id is minted first, stored as `recorded_event_id`, and reused
       // for the outbox row in the same transaction, so a correction is never
       // a goal-linked row without an event (and never a reconciliation gap).
+      //
+      // Exactly ONE effective revision per logical observation: the original
+      // is held `FOR UPDATE` and re-read inside the transaction, so two
+      // corrections of the same row serialize. The second finds the row
+      // already superseded and is refused (409, with the id of the current
+      // revision to correct instead) — it can never fork the chain into two
+      // live revisions that would both count. A retried request carrying the
+      // same `idempotencyKey` gets the row its first attempt created.
       const correctedEventId = crypto.randomUUID();
-      const correction = await db.transaction(async (tx) => {
+      const correctionSuffix = body.idempotencyKey ? deterministicUuid(`${original.id}:${body.idempotencyKey}`) : crypto.randomUUID();
+      const correctionSourceEventId = `${original.sourceEventId}:correction:${correctionSuffix}`;
+      const outcome = await db.transaction(async (tx) => {
+        const [held] = await tx
+          .select({ supersededById: spedGoalObservations.supersededById })
+          .from(spedGoalObservations)
+          .where(eq(spedGoalObservations.id, original.id))
+          .for("update");
+        if (held?.supersededById) {
+          const [successor] = await tx.select().from(spedGoalObservations).where(eq(spedGoalObservations.id, held.supersededById));
+          if (successor && body.idempotencyKey && successor.sourceEventId === correctionSourceEventId) {
+            return { replay: successor } as const;
+          }
+          // Walk to the tip so the caller is pointed at the revision in force.
+          let tip = successor;
+          for (let hops = 0; tip?.supersededById && hops < 64; hops += 1) {
+            const [next] = await tx.select().from(spedGoalObservations).where(eq(spedGoalObservations.id, tip.supersededById));
+            if (!next) break;
+            tip = next;
+          }
+          return { alreadyCorrected: tip?.id ?? held.supersededById } as const;
+        }
         const [row] = await tx
           .insert(spedGoalObservations)
           .values({
@@ -281,7 +318,7 @@ export function registerObservationsRoutes(app: FastifyInstance, db: Database): 
             evidenceArtifact: original.evidenceArtifact,
             // Row-key convention (see `source_event_root` in the schema): the
             // original ROW key plus a `:correction:<uuid>` suffix.
-            sourceEventId: `${original.sourceEventId}:correction:${crypto.randomUUID()}`,
+            sourceEventId: correctionSourceEventId,
             correctionOfId: original.id,
             correctionReason: body.reason,
             recordedEventId: correctedEventId,
@@ -298,8 +335,17 @@ export function registerObservationsRoutes(app: FastifyInstance, db: Database): 
           correlationId: req.id,
           payload: { observationId: row!.id, correctionOfId: original.id, goalId: original.goalId, reason: body.reason },
         });
-        return row!;
+        return { created: row! } as const;
       });
+      if ("replay" in outcome) return reply.status(200).send(outcome.replay);
+      if ("alreadyCorrected" in outcome) {
+        return reply.status(409).send({
+          error: "This observation has already been corrected — correct its current revision instead.",
+          code: "observation_already_corrected",
+          currentObservationId: outcome.alreadyCorrected,
+        });
+      }
+      const correction = outcome.created;
 
       await emitIepAudit({
         db,

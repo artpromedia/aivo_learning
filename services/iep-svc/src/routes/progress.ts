@@ -7,7 +7,7 @@
  * by the caller and stored with `narrativeProvenance: "team"` — there is no
  * server-side pathway to stamp `"ai_summary"` in this wave.
  */
-import { and, desc, eq, gte, isNull, lte } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, isNull, lte } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import {
   spedGoalObservations,
@@ -28,6 +28,7 @@ import { authorizeIepAction } from "../lib/iep-actions.js";
 import { emitIepAudit } from "../lib/audit.js";
 import { enqueueOutboxEvent } from "../lib/outbox.js";
 import { contentHashOf } from "../lib/canonical-json.js";
+import { resolveGoalLineage, resolveMeasurementSeries } from "../lib/version-lineage.js";
 import { EVENTS } from "@aivo/events";
 import {
   createIepProgressReportSchema,
@@ -122,6 +123,97 @@ export function isSnapshotReusable(
   return true;
 }
 
+/**
+ * The evidence one goal's progress is computed from, resolved ONE way for the
+ * live read and for report generation:
+ *
+ *   - the comparable measurement SERIES — this goal's plan plus the plans it
+ *     was copied forward from across amendments with the same measurement
+ *     definition (`lib/version-lineage.ts`), so an amendment that leaves a
+ *     goal's measurement alone keeps its history, and one that changes the
+ *     construct or instrument starts a new series;
+ *   - exactly ONE effective revision per logical observation: a row that has
+ *     been corrected (`superseded_by_id` set) is history, not evidence. Its
+ *     replacement stands in for it — including when the replacement is later
+ *     excluded, which excludes the observation rather than resurrecting the
+ *     value that was corrected away.
+ */
+async function loadGoalEvidence(db: Database, goal: typeof spedGoals.$inferSelect, planRow: typeof spedMeasurementPlans.$inferSelect) {
+  const series = await resolveMeasurementSeries(db, planRow);
+  const rows = await db
+    .select()
+    .from(spedGoalObservations)
+    .where(
+      and(
+        eq(spedGoalObservations.tenantId, goal.tenantId),
+        eq(spedGoalObservations.learnerId, goal.learnerId),
+        inArray(spedGoalObservations.measurementPlanId, series.measurementPlanIds),
+      ),
+    );
+  const effective = rows.filter((r) => !r.supersededById);
+  const observations = effective.map((r) => ({
+    ...toContractObservation(r),
+    // Ancestor-plan observations are presented under the current plan's id:
+    // the series resolver has already proven them comparable.
+    measurementPlanId: planRow.id,
+  }));
+  const standingIds = new Set(effective.filter((r) => !r.excludedAt).map((r) => r.id));
+  const goalIds = await resolveGoalLineage(db, goal);
+  return { series, observations, standingIds, goalIds, supersededCount: rows.length - effective.length };
+}
+
+/**
+ * Whether the goal was already mastered as of `asOfIso` (maintenance mode).
+ *
+ * Decided from the snapshot with the most recent EVIDENCE at or before the
+ * cutoff — never from whichever snapshot was computed last. A snapshot
+ * written while generating an older period's report has an older evidence
+ * watermark and so cannot change the current view; a later period's snapshot
+ * cannot reach back into an earlier period's report. A prior "mastered" that
+ * rested on an observation since corrected or excluded no longer stands.
+ */
+async function resolvePreviouslyMastered(
+  db: Database,
+  goal: typeof spedGoals.$inferSelect,
+  goalIds: string[],
+  standingIds: ReadonlySet<string>,
+  asOfIso: string,
+): Promise<boolean> {
+  const [prior] = await db
+    .select()
+    .from(spedProgressSnapshots)
+    .where(
+      and(
+        eq(spedProgressSnapshots.tenantId, goal.tenantId),
+        eq(spedProgressSnapshots.learnerId, goal.learnerId),
+        inArray(spedProgressSnapshots.goalId, goalIds),
+        lte(spedProgressSnapshots.dataFreshAsOf, new Date(asOfIso)),
+      ),
+    )
+    .orderBy(desc(spedProgressSnapshots.dataFreshAsOf), desc(spedProgressSnapshots.computedAt))
+    .limit(1);
+  if (!prior || (prior.status !== "mastered" && prior.status !== "maintaining")) return false;
+  const included = Array.isArray(prior.includedObservationIds) ? (prior.includedObservationIds as string[]) : [];
+  return included.every((id) => standingIds.has(id));
+}
+
+/** The newest stored snapshot of this goal that says exactly what `computation` says (or undefined). */
+async function findReusableSnapshot(
+  db: Database,
+  goal: typeof spedGoals.$inferSelect,
+  planRow: typeof spedMeasurementPlans.$inferSelect,
+  computation: ProgressComputation,
+  asOfIso: string,
+) {
+  const candidates = await db
+    .select()
+    .from(spedProgressSnapshots)
+    .where(and(eq(spedProgressSnapshots.goalId, goal.id), eq(spedProgressSnapshots.tenantId, goal.tenantId), eq(spedProgressSnapshots.versionId, goal.versionId)))
+    .orderBy(desc(spedProgressSnapshots.computedAt))
+    .limit(25);
+  return candidates.find((c) => isSnapshotReusable(c, planRow.id, planRow.planVersion, computation, asOfIso));
+}
+
 export function registerProgressRoutes(app: FastifyInstance, db: Database): void {
   app.get(
     "/api/iep/goals/:goalId/progress",
@@ -145,29 +237,21 @@ export function registerProgressRoutes(app: FastifyInstance, db: Database): void
       const [planRow] = await db.select().from(spedMeasurementPlans).where(eq(spedMeasurementPlans.id, goal.measurementPlanId));
       if (!planRow) return reply.status(400).send({ error: "Measurement plan not found.", code: "no_measurement_plan" });
 
-      const observationRows = await db.select().from(spedGoalObservations).where(eq(spedGoalObservations.goalId, goalId));
       const asOfIso = asOf ?? new Date().toISOString();
       if (Number.isNaN(Date.parse(asOfIso))) {
         return reply.status(400).send({ error: "Invalid asOf timestamp.", code: "invalid_as_of" });
       }
 
-      const [priorSnapshot] = await db
-        .select()
-        .from(spedProgressSnapshots)
-        .where(eq(spedProgressSnapshots.goalId, goalId))
-        .orderBy(desc(spedProgressSnapshots.computedAt))
-        .limit(1);
-
+      const evidence = await loadGoalEvidence(db, goal, planRow);
       const computation = computeGoalProgress({
         plan: toContractPlan(planRow),
-        observations: observationRows.map(toContractObservation),
+        observations: evidence.observations,
         asOf: asOfIso,
-        previouslyMastered: priorSnapshot?.status === "mastered" || priorSnapshot?.status === "maintaining",
+        previouslyMastered: await resolvePreviouslyMastered(db, goal, evidence.goalIds, evidence.standingIds, asOfIso),
       });
 
-      if (isSnapshotReusable(priorSnapshot, goal.measurementPlanId, planRow.planVersion, computation, asOfIso)) {
-        return reply.send(priorSnapshot);
-      }
+      const reusable = await findReusableSnapshot(db, goal, planRow, computation, asOfIso);
+      if (reusable) return reply.send(reusable);
 
       // IEP-07: Persist snapshot and enqueue IEP_GOAL_PROGRESS_COMPUTED inside ONE transaction.
       const snapshot = await db.transaction(async (tx) => {
@@ -286,17 +370,20 @@ export function registerProgressRoutes(app: FastifyInstance, db: Database): void
             .select()
             .from(spedMeasurementPlans)
             .where(eq(spedMeasurementPlans.id, goalRow.measurementPlanId));
-          const observationRows = planRow
-            ? await db.select().from(spedGoalObservations).where(eq(spedGoalObservations.goalId, g.goalId))
-            : [];
-          if (planRow && observationRows.length > 0) {
+          const evidence = planRow ? await loadGoalEvidence(db, goalRow, planRow) : null;
+          if (planRow && evidence && evidence.observations.length > 0) {
             const periodComputation = computeGoalProgress({
               plan: toContractPlan(planRow),
-              observations: observationRows.map(toContractObservation),
+              observations: evidence.observations,
               asOf: periodEndIso,
-              previouslyMastered: snapshot?.status === "mastered" || snapshot?.status === "maintaining",
+              // Mastery as of the period's end, from evidence at or before
+              // it — a later period's snapshot never reaches back here.
+              previouslyMastered: await resolvePreviouslyMastered(db, goalRow, evidence.goalIds, evidence.standingIds, periodEndIso),
             });
-            if (!isSnapshotReusable(snapshot, goalRow.measurementPlanId, planRow.planVersion, periodComputation, periodEndIso)) {
+            const reusable = await findReusableSnapshot(db, goalRow, planRow, periodComputation, periodEndIso);
+            if (reusable) {
+              snapshot = reusable;
+            } else {
               snapshot = await db.transaction(async (tx) => {
                 const [inserted] = await tx
                   .insert(spedProgressSnapshots)

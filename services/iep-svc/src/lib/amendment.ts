@@ -21,7 +21,7 @@
  * union in `@aivo/iep-contracts` is exhaustively handled below; anything
  * else is a defect, never a silent no-op.
  */
-import { eq } from "drizzle-orm";
+import { eq, getTableName } from "drizzle-orm";
 import {
   spedAccommodations,
   spedAssessmentParticipation,
@@ -41,6 +41,7 @@ import {
   spedTransportation,
 } from "@aivo/db";
 import type { IepPatch } from "@aivo/iep-contracts";
+import { VERSION_COPY_SOURCE } from "./version-lineage.js";
 
 export class StalePatchError extends Error {
   constructor(message: string) {
@@ -64,6 +65,7 @@ export interface AmendmentScope {
 
 export interface CopyResult {
   goalIdMap: Map<string, string>;
+  objectiveIdMap: Map<string, string>;
   measurementPlanIdMap: Map<string, string>;
   presentLevelIdMap: Map<string, string>;
   accommodationIdMap: Map<string, string>;
@@ -142,6 +144,13 @@ async function copyRows(
       ...(transform ? transform(row) : {}),
       createdBy: actorId,
       source: "applied_recommendation",
+      // Explicit copy lineage: which row of the base version this row
+      // continues. Duties, objectives and comparable measurement history
+      // follow a subject across versions through this stamp
+      // (`lib/version-lineage.ts`); the base row itself is never touched.
+      sourceSystem: VERSION_COPY_SOURCE,
+      sourceTable: getTableName(table),
+      sourceId: row.id as string,
     };
     await dbAny.insert(table).values(values);
   }
@@ -167,12 +176,16 @@ export async function copyVersionContentForward(
 
   const presentLevelIdMap = await copyRows(tx, spedPresentLevels, baseVersionId, newVersionId, scope, actorId);
 
-  await copyRows(tx, spedObjectives, baseVersionId, newVersionId, scope, actorId, (row) => ({
+  const objectiveIdMap = await copyRows(tx, spedObjectives, baseVersionId, newVersionId, scope, actorId, (row) => ({
     goalId: goalIdMap.get(row.goalId as string) ?? (row.goalId as string),
   }));
 
+  // A measurement plan scoped to an objective must follow that objective to
+  // its copy: left pointing at the base version's objective id, the amended
+  // version's plan would measure an objective that is not on the version.
   const measurementPlanIdMap = await copyRows(tx, spedMeasurementPlans, baseVersionId, newVersionId, scope, actorId, (row) => ({
     goalId: goalIdMap.get(row.goalId as string) ?? (row.goalId as string),
+    objectiveId: row.objectiveId ? (objectiveIdMap.get(row.objectiveId as string) ?? null) : null,
   }));
 
   // Fix up each copied goal's measurementPlanId to point at its own copy.
@@ -201,6 +214,7 @@ export async function copyVersionContentForward(
 
   return {
     goalIdMap,
+    objectiveIdMap,
     measurementPlanIdMap,
     presentLevelIdMap,
     accommodationIdMap,

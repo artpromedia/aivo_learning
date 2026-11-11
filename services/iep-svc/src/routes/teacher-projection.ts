@@ -20,7 +20,7 @@
  * never selected. This replaces the family-svc composite's legacy
  * `iepGoals`-derived `hasIep` / review-date inference for teacher surfaces.
  */
-import { and, asc, desc, eq, gte, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, isNotNull } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import {
   learnerAccessGrants,
@@ -75,7 +75,11 @@ async function activeVersionFor(db: Database, tenantId: string, learnerId: strin
   const [plan] = await db
     .select({ id: spedIepPlans.id, activeVersionId: spedIepPlans.activeVersionId })
     .from(spedIepPlans)
-    .where(and(eq(spedIepPlans.tenantId, tenantId), eq(spedIepPlans.learnerId, learnerId)))
+    // The plan in force is the newest plan that HAS an active version. A
+    // newer plan head that is still being drafted (no active version yet)
+    // is a proposal: it must never hide the duties of the plan the learner
+    // is actually being served under.
+    .where(and(eq(spedIepPlans.tenantId, tenantId), eq(spedIepPlans.learnerId, learnerId), isNotNull(spedIepPlans.activeVersionId)))
     .orderBy(desc(spedIepPlans.createdAt))
     .limit(1);
   if (!plan?.activeVersionId) return null;

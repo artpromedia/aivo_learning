@@ -2,6 +2,7 @@ import Fastify from "fastify";
 import cors from "@fastify/cors";
 import swagger from "@fastify/swagger";
 import swaggerUI from "@fastify/swagger-ui";
+import { VersionNotDraftError } from "./lib/draft-lock.js";
 import { createLogger, registerObservabilityPlugin, registerSafeErrorHandler } from "@aivo/observability";
 import { installAuditing } from "@aivo/audit-client";
 import { createDb } from "@aivo/db";
@@ -57,7 +58,12 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
 
   // 5xx bodies are `{ error: "internal_error", ref }`; 4xx keep `{ error: message }`.
   registerSafeErrorHandler(app, logger, {
-    clientErrorBody: (err) => ({ error: err?.message ?? "Bad Request" }),
+    // A typed domain refusal (e.g. `VersionNotDraftError`) keeps its stable
+    // `code` so clients branch on it rather than on message text.
+    clientErrorBody: (err) => ({
+      error: err?.message ?? "Bad Request",
+      ...(err instanceof VersionNotDraftError ? { code: err.code, versionState: err.versionState } : {}),
+    }),
   });
 
   // Shared CORS posture: explicit allowlist from CORS_ORIGINS/APP_URL,
