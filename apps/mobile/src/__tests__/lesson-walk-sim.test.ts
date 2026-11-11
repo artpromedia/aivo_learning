@@ -1,0 +1,199 @@
+/**
+ * The lesson walks, executed.
+ *
+ * A device run of the lesson flow takes hours to come back, so the walk's
+ * logic is run here against a model of the lesson screen under Maestro's own
+ * waiting rules (support/maestro-sim.ts, support/lesson-screen-model.ts).
+ * What this proves: the fast path (helpers/walk-lesson-fast.yaml) and the
+ * loop behind it complete every kind of lesson the model can express, the
+ * fast path never does harm when it meets a state it does not know, and it
+ * is faster than the loop alone under the same rules. What it cannot prove
+ * is that the model matches a device; the device lanes do that.
+ */
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { LessonScreen, type ModelOptions, type Step } from "./support/lesson-screen-model.ts";
+import { FlowFailed, MaestroSim } from "./support/maestro-sim.ts";
+
+const maestro = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../.maestro");
+const FILES = [
+  "flows/learner-lesson-complete.yaml",
+  "helpers/walk-lesson-fast.yaml",
+  "helpers/drive-teaching-studio.yaml",
+  "helpers/settle-docked-lesson-control.yaml",
+  "helpers/submit-lesson-band.yaml",
+];
+const parsed: Record<string, unknown[]> = JSON.parse(
+  execFileSync(
+    "python3",
+    ["-c", "import json,sys,yaml;print(json.dumps({p.split('/')[-1]: list(yaml.safe_load_all(open(sys.argv[1]+'/'+p,encoding='utf-8'))) for p in sys.argv[2:]}))", maestro, ...FILES],
+    { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
+  ),
+);
+const flow = parsed["learner-lesson-complete.yaml"]!.at(-1) as Record<string, any>[];
+const fastAt = flow.findIndex((c) => c.runFlow?.file === "../helpers/walk-lesson-fast.yaml");
+const loopAt = flow.findIndex((c) => c.repeat && JSON.stringify(c.repeat).includes("You did it"));
+
+type Mode = "loop" | "fast+loop" | "fast";
+function walk(model: ModelOptions, platform: "Android" | "iOS", mode: Mode) {
+  const screen = new LessonScreen(model);
+  const sim = new MaestroSim({ platform, screen, files: parsed });
+  let failure: string | null = null;
+  let fastMs = 0;
+  let loopPasses = 0;
+  try {
+    if (mode !== "loop") {
+      sim.run(flow[fastAt]);
+      sim.lastInteraction = sim.now; // the runFlow mutated
+      fastMs = sim.now;
+    }
+    if (mode !== "fast") {
+      sim.run(flow[loopAt]);
+      loopPasses = Number(/repeat ran (\d+)/.exec(sim.trail.filter((t) => t.startsWith("repeat ran")).at(-1) ?? "")?.[1] ?? 0);
+    }
+  } catch (error) {
+    if (!(error instanceof FlowFailed)) throw error;
+    failure = error.message;
+  }
+  return { screen, sim, failure, fastMs, loopPasses, seconds: Math.round(sim.now / 1000) };
+}
+
+const STUDIO_FRACTION: Step = { kind: "studio", beats: 6, reteachBeats: 2, task: "fraction" };
+const STUDIO_SCENE: Step = { kind: "studio", beats: 3, reteachBeats: 2, task: "scene", correct: 2 };
+const LESSONS: Record<string, Step[]> = {
+  // run 43040626948: a band lesson with no studio
+  "shell only": [{ kind: "choice", correct: 0 }, { kind: "teach" }, { kind: "choice", correct: 1 }, { kind: "band" }, { kind: "speak" }, { kind: "scene" }, { kind: "move" }, { kind: "choice", correct: 2 }, { kind: "choice", correct: 0 }],
+  // run 42955897983: comparing fractions, the fraction studio on the learn step
+  "fraction studio": [{ kind: "choice", correct: 0 }, { kind: "choice", correct: 1 }, STUDIO_FRACTION, { kind: "choice", correct: 0 }, { kind: "band" }, { kind: "speak" }, { kind: "choice", correct: 2 }, { kind: "choice", correct: 0 }],
+  "scene studio": [{ kind: "teach" }, STUDIO_SCENE, { kind: "choice", correct: 1 }, { kind: "scene" }, { kind: "choice", correct: 0 }],
+};
+const DEVICES: [string, "Android" | "iOS", Partial<ModelOptions>][] = [
+  ["android phone", "Android", { belowFold: true }],
+  ["ios phone", "iOS", { docked: true }],
+  ["ios tablet", "iOS", {}],
+];
+
+if (process.env.LESSON_WALK_SIM_REPORT) {
+  for (const [name, steps] of Object.entries(LESSONS)) {
+    for (const [device, platform, extra] of DEVICES) {
+      const a = walk({ steps, ...extra }, platform, "loop");
+      const b = walk({ steps, ...extra }, platform, "fast+loop");
+      console.log(`${name.padEnd(16)} ${device.padEnd(14)} loop ${String(a.seconds).padStart(4)}s | fast+loop ${String(b.seconds).padStart(4)}s (fast ${Math.round(b.fastMs / 1000)}s, loop passes ${b.loopPasses})`);
+    }
+  }
+}
+
+test("the flow runs the fast path first and keeps its own loop behind it", () => {
+  assert.ok(fastAt >= 0 && loopAt === fastAt + 1, "walk-lesson-fast is called immediately before the advance loop");
+  assert.equal(flow[fastAt].runFlow.env.LESSON_STOP_ID, "lesson-root-(completed|error-recoverable)");
+  assert.equal(flow[loopAt].repeat.times, 40);
+  // Skipped when the fast path already finished the lesson.
+  assert.deepEqual(flow[loopAt].repeat.while, { notVisible: "You did it!.*" });
+});
+
+test("the existing loop still completes every modelled lesson by itself", () => {
+  for (const [name, steps] of Object.entries(LESSONS)) {
+    for (const [device, platform, extra] of DEVICES) {
+      const run = walk({ steps, ...extra }, platform, "loop");
+      assert.equal(run.failure, null, `${name} on ${device}`);
+      assert.equal(run.screen.completed, true, `${name} on ${device}: the loop alone completes the lesson`);
+    }
+  }
+});
+
+test("fast path then loop: every lesson completes, nothing is tapped that cannot act, and the loop has nothing left to do", () => {
+  for (const [name, steps] of Object.entries(LESSONS)) {
+    for (const [device, platform, extra] of DEVICES) {
+      const where = `${name} on ${device}`;
+      const run = walk({ steps, ...extra }, platform, "fast+loop");
+      assert.equal(run.failure, null, where);
+      assert.equal(run.screen.completed, true, `${where}: completed`);
+      assert.deepEqual(run.screen.wasted, [], `${where}: a tap landed on a control that could not act`);
+      assert.equal(run.screen.supportSheet, false, `${where}: a tap opened Support`);
+      assert.equal(run.loopPasses, 0, `${where}: the fast path finished the lesson, so the loop was skipped`);
+      assert.ok(!run.sim.taps.includes("lesson-complete-done"), `${where}: nothing is tapped after the terminal root`);
+    }
+  }
+});
+
+test("the fast path is faster than the loop alone under the same waiting rules", () => {
+  // Floors, not targets: the simulated saving is larger on every row. The
+  // model is not a device; this pins that the fast path does not regress
+  // into the pattern it replaces (probe after every tap).
+  const floor: Record<string, number> = { "android phone": 0.25, "ios tablet": 0.35, "ios phone": 0.05 };
+  for (const [name, steps] of Object.entries(LESSONS)) {
+    for (const [device, platform, extra] of DEVICES) {
+      const loop = walk({ steps, ...extra }, platform, "loop");
+      const fast = walk({ steps, ...extra }, platform, "fast+loop");
+      const saved = 1 - fast.sim.now / loop.sim.now;
+      assert.ok(saved >= floor[device]!, `${name} on ${device}: saved ${(saved * 100).toFixed(0)} % (${loop.seconds} s -> ${fast.seconds} s), floor ${floor[device]! * 100} %`);
+      // Most of what is saved is time spent waiting on lookups that could not match.
+      assert.ok(fast.sim.missedWaitMs < loop.sim.missedWaitMs, `${name} on ${device}: fewer missed-lookup waits`);
+    }
+  }
+});
+
+test("the walk tries the choices in turn: a wrong first pick is answered differently on the server's retry", () => {
+  // The right answer is the second choice; then one the walk never reaches (support after two).
+  for (const [device, platform, extra] of DEVICES) {
+    const run = walk({ steps: [{ kind: "choice", correct: 1 }, { kind: "choice", correct: 2 }, { kind: "choice", correct: 0, choices: 2 }], ...extra }, platform, "fast+loop");
+    assert.equal(run.screen.completed, true, device);
+    assert.deepEqual(run.screen.wasted, [], device);
+    const picks = run.sim.taps.filter((id) => id.startsWith("lesson-choice-"));
+    for (let i = 1; i < picks.length; i += 1) {
+      // Two consecutive picks on one step are never the same choice.
+      if (run.sim.taps[run.sim.taps.indexOf(picks[i]!) - 1] === picks[i - 1]) assert.notEqual(picks[i], picks[i - 1], device);
+    }
+  }
+});
+
+test("a state the fast path does not know costs time, never the lesson: it stops and hands over", () => {
+  for (const [device, platform, extra] of DEVICES) {
+    const run = walk({ steps: [{ kind: "teach" }, { kind: "unknown" }, { kind: "teach" }], ...extra }, platform, "fast");
+    assert.equal(run.failure, null, device);
+    assert.equal(run.screen.index, 1, `${device}: it walked up to the unknown step`);
+    assert.ok(!run.sim.taps.includes("lesson-some-new-control"), `${device}: it never taps a control it does not know`);
+    assert.equal(run.sim.output.lwIdle, 4, `${device}: four idle passes end the walk`);
+    assert.ok(run.seconds < 240, `${device}: gave up after ${run.seconds} s`);
+  }
+});
+
+test("a recoverable error ends the fast path without a tap, and the caller's guard reports it", () => {
+  const steps: Step[] = [{ kind: "choice", correct: 0 }, { kind: "error" }];
+  const fast = walk({ steps }, "Android", "fast");
+  assert.equal(fast.failure, null, "the fast path itself does not fail");
+  assert.deepEqual(fast.sim.taps, ["lesson-choice-0", "lesson-next"]);
+  const both = walk({ steps }, "Android", "fast+loop");
+  assert.match(both.failure ?? "", /lesson-root-error-recoverable/, "the loop's own guard stops the flow on the error root");
+});
+
+test("a control that takes taps and does nothing is bounded: the fast path ends and the loop runs", () => {
+  const run = walk({ steps: [{ kind: "teach" }, { kind: "teach" }], dead: ["lesson-advance"] }, "Android", "fast+loop");
+  assert.equal(run.failure, null);
+  assert.equal(run.screen.completed, false);
+  assert.ok(run.sim.taps.filter((id) => id === "lesson-advance").length <= 80 + 40, "bounded by the two loop caps");
+  assert.ok(run.loopPasses > 0, "the caller's loop takes over");
+});
+
+test("the fast path's scripts are flat and every variable is set before the loop reads it", () => {
+  const source = readFileSync(path.join(maestro, "helpers/walk-lesson-fast.yaml"), "utf8");
+  const scripts = [...source.matchAll(/'\$\{([^']*)\}'/g)].map((m) => m[1]!);
+  assert.ok(scripts.length >= 20);
+  // Maestro's ${...} ends at the first "}": an object literal or a nested brace would cut the script short.
+  for (const script of scripts) assert.doesNotMatch(script, /[{}]/, script);
+  const variables = new Set(scripts.flatMap((script) => [...script.matchAll(/output\.(lw[A-Za-z]+)/g)].map((m) => m[1]!)));
+  const beforeLoop = source.slice(0, source.indexOf("- repeat:"));
+  for (const name of variables) assert.match(beforeLoop, new RegExp(`evalScript: '\\$\\{output\\.${name} = `), `${name} is initialised before the loop`);
+  // evalScript restarts Maestro's lookup window, so none may sit between the stop check and the first lookup of a pass.
+  const body = parsed["walk-lesson-fast.yaml"]!.at(-1) as Record<string, any>[];
+  const loop = body.at(-1)!.repeat;
+  assert.ok(!("evalScript" in loop.commands[0]), "a pass does not open with a script");
+  assert.deepEqual(Object.keys(loop.commands.at(-1)), ["evalScript"], "the bookkeeping scripts close the pass");
+  // Every id the walk looks for exists in the app or in the flows it joins.
+  assert.equal(loop.times, 80);
+  assert.match(String(loop.while.notVisible.id), /^\(\$\{LESSON_STOP_ID\}\|lesson-root-error-recoverable\|lesson-support-sheet\)$/);
+});

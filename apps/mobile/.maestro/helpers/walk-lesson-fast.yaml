@@ -1,0 +1,328 @@
+# Walk a lesson one action at a time, tapping what is there first.
+#
+# Why: Maestro waits up to 7 s for an optional lookup, counted from the last
+# tap, swipe or script. A loop that taps one control and then probes for the
+# others pays that wait after every tap. Run 43040626948 (android shard 1,
+# learner-lesson-complete, 788 s): the missed probes that follow a tap cost
+# 73 s (lesson-advance) and 87 s (lesson-speak-attest), and the teaching
+# studio gate cost 98 s on a lesson that mounted no studio.
+#
+# This walk does ONE thing per pass and then starts the next pass:
+#
+#   1. One lookup for everything that can simply be tapped: the controls
+#      that move the lesson on, shell and studio alike, and an open choice.
+#      It returns as soon as one is on screen, so in most states there is no
+#      wait at all. Tap it. Pass over.
+#   2. Only when none is there: the states that need more than a tap (a
+#      studio fraction task or claim, a band task, a verdict or control
+#      below the fold, a choice on a phone with docked Support). One of them
+#      acts. Pass over.
+#   3. A pass in which nothing acted counts as idle. After four idle passes
+#      in a row the walk stops and hands over. So does a run of twelve
+#      actions that never reached a step-1 control: a state it keeps poking
+#      without moving the lesson is not one it understands. (A studio whose
+#      buttons sit below the fold is worked by the studio helper alone, and
+#      needs up to ten such passes.)
+#
+# It is the FAST PATH, not the authority. The caller runs its own advance
+# loop next, unchanged; that loop finishes whatever this one left and is
+# skipped when the lesson is already at LESSON_STOP_ID. A state this walk
+# does not know costs time, never the lesson.
+#
+# One action per pass also means the walk can never run past
+# LESSON_STOP_ID: it is checked before every action.
+#
+# State lives in `output` (script variables), flat on purpose: no object
+# literal, so no `}` inside a `${...}` expression.
+#   output.lwActed    this pass has acted
+#   output.lwIdle     consecutive passes without an action
+#   output.lwStall    consecutive actions that were not a step-1 tap
+#   output.lwPick     which choice the single lookup offers next (0..3);
+#                     moves on after every tap
+#   output.lwChoice   which shell choice the docked-phone handler tries next
+#                     (0, then 1 after a server retry)
+#   output.lwDocked   iOS phones dock Support under the lesson column
+#                     ("unknown" until looked at once, then "yes" or "no")
+#
+# The walk also ends, without acting, on a recoverable error or an open
+# Support sheet: those belong to the caller's guards.
+#
+# Env: LESSON_STOP_ID   id (regex) that ends the walk when visible.
+appId: com.aivo.mobile
+---
+- evalScript: '${output.lwActed = false}'
+- evalScript: '${output.lwIdle = 0}'
+- evalScript: '${output.lwStall = 0}'
+- evalScript: '${output.lwChoice = 0}'
+- evalScript: '${output.lwPick = 0}'
+- evalScript: '${output.lwDocked = "unknown"}'
+- repeat:
+    times: 80
+    while:
+      notVisible:
+        id: "(${LESSON_STOP_ID}|lesson-root-error-recoverable|lesson-support-sheet)"
+      true: '${output.lwIdle < 4 && output.lwStall < 12}'
+    commands:
+      # ── iOS phones: settle a column-ending control clear of docked Support.
+      # Whether Support is docked is looked at once; tablets and Android
+      # never pay for the question again.
+      - runFlow:
+          when:
+            platform: iOS
+            true: '${output.lwDocked == "unknown"}'
+          commands:
+            - runFlow:
+                when:
+                  visible:
+                    id: "lesson-support-fab-slot"
+                commands:
+                  - evalScript: '${output.lwDocked = "yes"}'
+            - runFlow:
+                when:
+                  true: '${output.lwDocked == "unknown"}'
+                commands:
+                  - evalScript: '${output.lwDocked = "no"}'
+      - runFlow:
+          when:
+            true: '${output.lwDocked == "yes"}'
+          file: settle-docked-lesson-control.yaml
+
+      # ── 1. what is on screen and can simply be tapped ─────────────────────
+      # ONE lookup, so that whatever the step shows is found at once:
+      #   shell   Next, the Teach card's advance, the speak/scene
+      #           attestations, the Move step;
+      #   studio  the next beat, "your turn", a solved task's Next, "show me
+      #           why", "ready to practise";
+      #   and, where Support is not docked over the column, a choice: a
+      #   lesson choice or a studio scene-task choice.
+      # `enabled: true` leaves out a Next that still waits for an answer and
+      # every choice of a step that has been answered (lessonShell and
+      # MathSceneStudioNative disable them), so a choice is tapped only while
+      # the step is open. No answer key is on the wire, so the walk answers
+      # like a learner and tries the choices in turn: output.lwPick moves on
+      # after every tap, so a server retry or a studio hint is answered with
+      # a different choice (lesson choices alternate 0 and 1, as the caller's
+      # loop does; a studio task has four).
+      #
+      # On an iOS phone a choice can sit under the docked bar, where a tap
+      # opens Support. There the lookup leaves choices to the handlers below,
+      # which centre a choice before tapping it.
+      - runFlow:
+          when:
+            true: '${output.lwDocked == "yes"}'
+          commands:
+            - runFlow:
+                when:
+                  visible:
+                    id: "(lesson-next|lesson-advance|lesson-speak-attest|lesson-scene-attest|lesson-move|teaching-next|teaching-your-turn|teaching-guided-next|teaching-reteach|teaching-done)"
+                    enabled: true
+                commands:
+                  - tapOn:
+                      id: "(lesson-next|lesson-advance|lesson-speak-attest|lesson-scene-attest|lesson-move|teaching-next|teaching-your-turn|teaching-guided-next|teaching-reteach|teaching-done)"
+                      enabled: true
+                      retryTapIfNoChange: false
+                  - evalScript: '${output.lwActed = true}'
+                  - evalScript: '${output.lwStall = -1}'
+      - runFlow:
+          when:
+            true: '${output.lwDocked != "yes" && output.lwPick == 0}'
+          commands:
+            - runFlow:
+                when:
+                  visible:
+                    id: "(lesson-next|lesson-advance|lesson-speak-attest|lesson-scene-attest|lesson-move|teaching-next|teaching-your-turn|teaching-guided-next|teaching-reteach|teaching-done|lesson-choice-0|teaching-choice-0)"
+                    enabled: true
+                commands:
+                  - tapOn:
+                      id: "(lesson-next|lesson-advance|lesson-speak-attest|lesson-scene-attest|lesson-move|teaching-next|teaching-your-turn|teaching-guided-next|teaching-reteach|teaching-done|lesson-choice-0|teaching-choice-0)"
+                      enabled: true
+                      retryTapIfNoChange: false
+                  - evalScript: '${output.lwActed = true}'
+                  - evalScript: '${output.lwStall = -1}'
+      - runFlow:
+          when:
+            true: '${output.lwDocked != "yes" && output.lwPick == 1}'
+          commands:
+            - runFlow:
+                when:
+                  visible:
+                    id: "(lesson-next|lesson-advance|lesson-speak-attest|lesson-scene-attest|lesson-move|teaching-next|teaching-your-turn|teaching-guided-next|teaching-reteach|teaching-done|lesson-choice-1|teaching-choice-1)"
+                    enabled: true
+                commands:
+                  - tapOn:
+                      id: "(lesson-next|lesson-advance|lesson-speak-attest|lesson-scene-attest|lesson-move|teaching-next|teaching-your-turn|teaching-guided-next|teaching-reteach|teaching-done|lesson-choice-1|teaching-choice-1)"
+                      enabled: true
+                      retryTapIfNoChange: false
+                  - evalScript: '${output.lwActed = true}'
+                  - evalScript: '${output.lwStall = -1}'
+      - runFlow:
+          when:
+            true: '${output.lwDocked != "yes" && output.lwPick == 2}'
+          commands:
+            - runFlow:
+                when:
+                  visible:
+                    id: "(lesson-next|lesson-advance|lesson-speak-attest|lesson-scene-attest|lesson-move|teaching-next|teaching-your-turn|teaching-guided-next|teaching-reteach|teaching-done|lesson-choice-0|teaching-choice-2)"
+                    enabled: true
+                commands:
+                  - tapOn:
+                      id: "(lesson-next|lesson-advance|lesson-speak-attest|lesson-scene-attest|lesson-move|teaching-next|teaching-your-turn|teaching-guided-next|teaching-reteach|teaching-done|lesson-choice-0|teaching-choice-2)"
+                      enabled: true
+                      retryTapIfNoChange: false
+                  - evalScript: '${output.lwActed = true}'
+                  - evalScript: '${output.lwStall = -1}'
+      - runFlow:
+          when:
+            true: '${output.lwDocked != "yes" && output.lwPick == 3}'
+          commands:
+            - runFlow:
+                when:
+                  visible:
+                    id: "(lesson-next|lesson-advance|lesson-speak-attest|lesson-scene-attest|lesson-move|teaching-next|teaching-your-turn|teaching-guided-next|teaching-reteach|teaching-done|lesson-choice-1|teaching-choice-3)"
+                    enabled: true
+                commands:
+                  - tapOn:
+                      id: "(lesson-next|lesson-advance|lesson-speak-attest|lesson-scene-attest|lesson-move|teaching-next|teaching-your-turn|teaching-guided-next|teaching-reteach|teaching-done|lesson-choice-1|teaching-choice-3)"
+                      enabled: true
+                      retryTapIfNoChange: false
+                  - evalScript: '${output.lwActed = true}'
+                  - evalScript: '${output.lwStall = -1}'
+
+      # ── 2. states that need more than a tap ───────────────────────────────
+      # A teaching studio waiting on the learner (a task or a claim): one
+      # pass of the studio helper.
+      - runFlow:
+          when:
+            true: '${output.lwActed != true}'
+          commands:
+            - runFlow:
+                when:
+                  visible:
+                    id: "teaching-studio-.*"
+                commands:
+                  - runFlow:
+                      file: drive-teaching-studio.yaml
+                  - evalScript: '${output.lwActed = true}'
+
+      # A verdict whose Next sits below the fold (Android drops off-screen
+      # nodes): bring it into the tree; the next pass taps it.
+      - runFlow:
+          when:
+            true: '${output.lwActed != true}'
+          commands:
+            - runFlow:
+                when:
+                  visible:
+                    id: "(feedback-(ok|accepted|support)|attempt-sync-(saved|verified))"
+                  notVisible:
+                    id: "(lesson-next|feedback-retry)"
+                commands:
+                  - scrollUntilVisible:
+                      element:
+                        id: "(lesson-next|feedback-retry)"
+                      direction: DOWN
+                      timeout: 10000
+                      optional: true
+                  - runFlow:
+                      when:
+                        visible:
+                          id: "(lesson-next|feedback-retry)"
+                      commands:
+                        - evalScript: '${output.lwActed = true}'
+
+      # A native band task: adjust and check (the helper settles it too).
+      - runFlow:
+          when:
+            true: '${output.lwActed != true}'
+          commands:
+            - runFlow:
+                when:
+                  visible:
+                    id: "band-check"
+                    enabled: true
+                commands:
+                  - runFlow:
+                      file: submit-lesson-band.yaml
+                  - evalScript: '${output.lwActed = true}'
+
+      # A shell choice. No answer key is on the wire, so the walk answers like
+      # a learner: the first choice, and after the server asks for a retry
+      # the second.
+      - runFlow:
+          when:
+            true: '${output.lwActed != true && output.lwChoice == 0}'
+          commands:
+            - runFlow:
+                when:
+                  visible:
+                    id: "lesson-choice-0"
+                    enabled: true
+                commands:
+                  - scrollUntilVisible:
+                      element:
+                        id: "lesson-choice-0"
+                      direction: DOWN
+                      timeout: 5000
+                      centerElement: true
+                      optional: true
+                  - tapOn:
+                      id: "lesson-choice-0"
+                      optional: true
+                      retryTapIfNoChange: false
+                  - evalScript: '${output.lwActed = true}'
+                  - evalScript: '${output.lwChoice = 1}'
+      - runFlow:
+          when:
+            true: '${output.lwActed != true && output.lwChoice == 1}'
+          commands:
+            - runFlow:
+                when:
+                  visible:
+                    id: "lesson-choice-1"
+                    enabled: true
+                commands:
+                  - scrollUntilVisible:
+                      element:
+                        id: "lesson-choice-1"
+                      direction: UP
+                      timeout: 5000
+                      optional: true
+                  - tapOn:
+                      id: "lesson-choice-1"
+                      optional: true
+                      retryTapIfNoChange: false
+                  - evalScript: '${output.lwActed = true}'
+                  - evalScript: '${output.lwChoice = 0}'
+
+      # A step whose control is below the fold: bring one into the tree.
+      - runFlow:
+          when:
+            true: '${output.lwActed != true}'
+          commands:
+            - runFlow:
+                when:
+                  visible:
+                    id: "lesson-root-step"
+                  notVisible:
+                    id: "(lesson-next|lesson-advance|lesson-choice-0|lesson-speak-attest|lesson-scene-attest|lesson-move|band-check|feedback-(ok|support|accepted|retry)|attempt-sync-(saved|verified)|teaching-studio-.*)"
+                commands:
+                  - scrollUntilVisible:
+                      element:
+                        id: "(lesson-next|lesson-advance|lesson-choice-0|lesson-speak-attest|lesson-scene-attest|lesson-move|band-check)"
+                      direction: DOWN
+                      timeout: 10000
+                      optional: true
+                  - runFlow:
+                      when:
+                        visible:
+                          id: "(lesson-next|lesson-advance|lesson-choice-0|lesson-speak-attest|lesson-scene-attest|lesson-move|band-check)"
+                      commands:
+                        - evalScript: '${output.lwActed = true}'
+
+      # ── 3. keep count ─────────────────────────────────────────────────────
+      # A step-1 tap left lwStall at -1, so it counts back to 0 here; any other
+      # action adds one; an idle pass leaves it alone.
+      - evalScript: '${output.lwStall = output.lwActed == true ? output.lwStall + 1 : output.lwStall}'
+      - evalScript: '${output.lwPick = output.lwActed == true ? (output.lwPick + 1) % 4 : output.lwPick}'
+      - evalScript: '${output.lwIdle = output.lwActed == true ? 0 : output.lwIdle + 1}'
+      - evalScript: '${output.lwActed = false}'

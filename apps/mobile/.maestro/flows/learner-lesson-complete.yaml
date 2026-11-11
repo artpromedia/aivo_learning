@@ -256,8 +256,23 @@ tags:
 # lesson-complete-error-ref-<correlation id> markers — in the hierarchy.
 # (The adversarial counterpart, where the error IS the scenario, is
 # learner-lesson-complete-recovery.yaml.)
+#
+# THE FAST PATH RUNS FIRST. helpers/walk-lesson-fast.yaml walks the lesson
+# one action per pass, tapping what is on screen before probing for anything
+# else, and stops at the terminal root, at an error, or as soon as it meets a
+# state it does not know. The loop below is unchanged and still the
+# authority: it finishes whatever the fast path left, and its `while` skips
+# it when the lesson is already complete. Run 43040626948 (android shard 1):
+# this loop alone took 788 s, 258 s of it waiting on lookups that could not
+# match after a tap.
+- runFlow:
+    file: ../helpers/walk-lesson-fast.yaml
+    env:
+      LESSON_STOP_ID: "lesson-root-(completed|error-recoverable)"
 - repeat:
     times: 40
+    while:
+      notVisible: "You did it!.*"
     commands:
       - runFlow:
           when:
