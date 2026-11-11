@@ -148,6 +148,7 @@
       "savedNotComplete": "Tus aportes se guardaron, pero aún no pudimos completar esta solicitud. Sigue en tus tareas.",
       "title": "Aportar al IEP",
       "checkStatus": "Comprobar estado",
+      "contributionUnavailable": "Todavía no se puede agregar el aporte del proveedor al IEP desde esta página. Aquí no se guarda nada; comparta su aporte con el coordinador del caso por su canal habitual.",
       "withdrawn": "Esta solicitud se retiró.",
       "accessDenied": "No tienes acceso a esta solicitud",
       "backToTherapist": "Volver a la página de terapia"

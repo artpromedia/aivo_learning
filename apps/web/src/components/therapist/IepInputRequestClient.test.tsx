@@ -57,7 +57,7 @@ describe("IepInputRequestClient contribution recovery", () => {
       render(<IepInputRequestClient requestId="request-1" />);
 
       fireEvent.click(await screen.findByRole("button", { name: "common.actions.tryAgain" }));
-      await screen.findByRole("button", { name: "common.actions.save" });
+      await screen.findByText("d1Routes.iepInput.contributionUnavailable");
       expect(mockListTaskRequests).toHaveBeenCalledTimes(2);
     },
   );
@@ -86,34 +86,14 @@ describe("IepInputRequestClient contribution recovery", () => {
     render(<IepInputRequestClient requestId="request-1" />);
 
     fireEvent.click(await screen.findByRole("button", { name: "common.actions.tryAgain" }));
-    await screen.findByRole("button", { name: "common.actions.save" });
+    await screen.findByText("d1Routes.iepInput.contributionUnavailable");
     expect(mockListTaskRequests).toHaveBeenCalledTimes(2);
   });
 
-  it("guards double activation and remounts into saved-but-pending status without posting again", async () => {
-    let resolveContribution!: (value: unknown) => void;
-    mockContributeToIep.mockReturnValue(new Promise((resolve) => { resolveContribution = resolve; }));
-    const first = render(<IepInputRequestClient requestId="request-1" />);
-    await screen.findByRole("button", { name: "common.actions.save" });
-
-    const save = screen.getByRole("button", { name: "common.actions.save" });
-    fireEvent.click(save);
-    fireEvent.click(save);
-    expect(mockContributeToIep).toHaveBeenCalledTimes(1);
-
-    resolveContribution({ status: "success", data: {} });
-    expect(await screen.findByText("d1Routes.iepInput.savedNotComplete")).toBeTruthy();
-    expect(window.localStorage.getItem("iep-input:request-1")).toContain("learner-1");
-    expect(screen.queryByRole("button", { name: "common.actions.save" })).toBeNull();
-    expect(screen.getByRole("button", { name: "d1Routes.iepInput.checkStatus" })).toBeTruthy();
-
-    first.unmount();
+  it("fails closed: offers no save and never posts a default contribution", async () => {
     render(<IepInputRequestClient requestId="request-1" />);
-    await screen.findByText("d1Routes.iepInput.savedNotComplete");
+    expect(await screen.findByText("d1Routes.iepInput.contributionUnavailable")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "common.actions.save" })).toBeNull();
-    const callsBeforeStatus = mockListTaskRequests.mock.calls.length;
-    fireEvent.click(screen.getByRole("button", { name: "d1Routes.iepInput.checkStatus" }));
-    await waitFor(() => expect(mockListTaskRequests.mock.calls.length).toBeGreaterThan(callsBeforeStatus));
-    expect(mockContributeToIep).toHaveBeenCalledTimes(1);
+    expect(mockContributeToIep).not.toHaveBeenCalled();
   });
 });

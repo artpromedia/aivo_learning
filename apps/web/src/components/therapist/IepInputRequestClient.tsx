@@ -16,8 +16,6 @@ export default function IepInputRequestClient({ requestId }: { requestId: string
   const learnerId = search.get("learner");
   const [requests, setRequests] = React.useState<api.TaskRequestRecord[] | null>(null);
   const [message, setMessage] = React.useState("");
-  const [busy, setBusy] = React.useState(false);
-  const submitted = React.useRef(false);
   const [contributionPending, setContributionPending] = React.useState(false);
   const [readStatus, setReadStatus] = React.useState<"loading" | "ready" | "error" | "denied" | "not_found">("loading");
   const [readErrorCode, setReadErrorCode] = React.useState<string | null>(null);
@@ -84,37 +82,17 @@ export default function IepInputRequestClient({ requestId }: { requestId: string
   if (request.status === "COMPLETED") return <CarePage width="narrow">{pageHeader}<p role="status">{c("actions.done")}</p></CarePage>;
 
   const checkStatus = async () => { await load(); };
-  const submit = async () => {
-    if (busy || submitted.current || contributionPending) return;
-    submitted.current = true;
-    setBusy(true);
-    const saved = await api.contributeToIep(request.learnerId);
-    if (saved.status !== "success") {
-      setMessage(c("validation.saveFailed"));
-    } else if (!saved.data?.goalId) {
-      window.localStorage.setItem(markerKey, JSON.stringify({ learnerId: request.learnerId, at: new Date().toISOString() }));
-      setContributionPending(true);
-      setMessage(t("savedNotComplete"));
-    } else {
-      const completed = await api.completeTaskRequest(request.id, { kind: "iep_goal", id: saved.data.goalId });
-      setMessage(completed.status === "success" ? c("states.savedToast") : t("savedNotComplete"));
-      if (completed.status === "success") window.dispatchEvent(new Event("aivo:role-task-feed-reload"));
-      await load();
-    }
-    submitted.current = false;
-    setBusy(false);
-  };
-
   return (
     <CarePage width="narrow">
       {pageHeader}
       <CareSection title={t("prompt")}>
       {message && <p role="status" className="rounded border border-amber-200 bg-amber-50 p-3 text-sm">{message}</p>}
-      {!contributionPending ? (
-        <button type="button" disabled={busy} onClick={() => void submit()} className="rounded-sm border border-action bg-action px-4 py-2 text-sm font-bold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action disabled:opacity-50">
-          {busy ? c("states.loading") : c("actions.save")}
-        </button>
-      ) : null}
+      {/* Fail closed: the legacy family-svc contribute call posted an empty
+          body and minted a goal with no provider content. Until a canonical
+          provider-contribution contract exists, nothing is written here. */}
+      <p role="status" data-iep-input-unavailable className="rounded border border-default bg-surface p-3 text-sm text-ink-2">
+        {t("contributionUnavailable")}
+      </p>
       {contributionPending ? (
         <button type="button" onClick={() => void checkStatus()} className="rounded-sm border border-default bg-card px-4 py-2 text-sm font-bold text-ink-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action">
           {t("checkStatus")}

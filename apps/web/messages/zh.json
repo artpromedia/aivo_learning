@@ -148,6 +148,7 @@
       "savedNotComplete": "您的意见已保存，但暂时无法完成此请求。它仍会保留在您的任务中。",
       "title": "提供 IEP 意见",
       "checkStatus": "检查状态",
+      "contributionUnavailable": "目前还无法在此页面向 IEP 添加服务提供者意见。此处不会保存任何内容——请通过常用渠道将您的意见发送给个案负责人。",
       "withdrawn": "此请求已撤回。",
       "accessDenied": "您无权访问此请求",
       "backToTherapist": "返回治疗师主页"

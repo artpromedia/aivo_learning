@@ -148,6 +148,7 @@
       "savedNotComplete": "Votre contribution a été enregistrée, mais nous n’avons pas encore pu terminer cette demande. Elle reste dans vos tâches.",
       "title": "Contribuer au PEI (IEP)",
       "checkStatus": "Vérifier l’état",
+      "contributionUnavailable": "L'ajout de la contribution du prestataire à l'IEP depuis cette page n'est pas encore disponible. Rien n'est enregistré ici : transmettez votre contribution au responsable du dossier par votre canal habituel.",
       "withdrawn": "Cette demande a été retirée.",
       "accessDenied": "Vous n’avez pas accès à cette demande",
       "backToTherapist": "Retour à la page du thérapeute"

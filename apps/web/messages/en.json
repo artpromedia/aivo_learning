@@ -146,6 +146,7 @@
       "savedNotComplete": "Your input was saved, but we couldn’t mark this request complete yet. It stays in your tasks.",
       "title": "Provide IEP input",
       "checkStatus": "Check status",
+      "contributionUnavailable": "Adding provider input to the IEP from this page isn't available yet. Nothing is saved here — share your input with the case manager through your usual channel.",
       "withdrawn": "This request was withdrawn.",
       "accessDenied": "You don't have access to this request",
       "backToTherapist": "Back to therapist home"

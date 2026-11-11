@@ -148,6 +148,7 @@
       "savedNotComplete": "Sua contribuição foi salva, mas ainda não foi possível concluir esta solicitação. Ela permanece nas suas tarefas.",
       "title": "Contribuir com o IEP",
       "checkStatus": "Verificar status",
+      "contributionUnavailable": "Ainda não é possível adicionar a contribuição do profissional ao IEP por esta página. Nada é salvo aqui — compartilhe sua contribuição com o coordenador do caso pelo canal habitual.",
       "withdrawn": "Esta solicitação foi retirada.",
       "accessDenied": "Você não tem acesso a esta solicitação",
       "backToTherapist": "Voltar à página do terapeuta"
