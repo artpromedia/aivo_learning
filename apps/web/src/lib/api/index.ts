@@ -486,7 +486,9 @@ export const listLearnersForParent = async (parentId: ID, options?: { authoritat
     async () => ({ status: "error", error: { code: "SERVICE_UNREACHABLE", message: "Learner roster unavailable" } }),
   );
   const local = await call<Learner[]>("/api/parent/learners");
-  if (local.status === "success") return local;
+  // The BFF already consulted family-svc for ROSTER_UNAVAILABLE, and an empty parent id
+  // can only read an empty roster there — either way the failure is the answer.
+  if (local.status === "success" || !parentId || local.error?.code === "ROSTER_UNAVAILABLE") return local;
   return viaService<ParentDashboardWire, Learner[]>(
     "family", `/api/family/activity-feed/${encodeURIComponent(parentId)}`,
     (w) => adaptLearners(w, parentId),

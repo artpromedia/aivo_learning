@@ -31,3 +31,15 @@ describe("D10 authoritative roster (fetch fixtures, existing family endpoint)", 
     expect((await pending).status).toBe("error");
   });
 });
+
+describe("parent BFF roster", () => {
+  it("returns ROSTER_UNAVAILABLE instead of re-reading family-svc with an empty parent id", async () => {
+    const fetch = vi.fn().mockImplementation(async () => new Response(
+      JSON.stringify({ status: "error", error: { code: "ROSTER_UNAVAILABLE", message: "down" } }), { status: 503 }));
+    vi.stubGlobal("fetch", fetch);
+    const result = await listLearnersForParent("");
+    expect(result.status).toBe("error");
+    expect(result.error?.code).toBe("ROSTER_UNAVAILABLE");
+    expect(fetch.mock.calls.some(([url]) => String(url).includes("activity-feed"))).toBe(false);
+  });
+});
