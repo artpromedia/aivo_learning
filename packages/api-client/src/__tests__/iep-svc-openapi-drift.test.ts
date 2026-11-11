@@ -12,8 +12,10 @@
  * without needing iep-svc's `dist/` to exist:
  *
  *   - every operationId iep-svc's `routes/schemas.ts` currently exports
- *     must appear in the COMMITTED `openapi/iep-svc.json` (a new/renamed
- *     route whose doc was never regenerated);
+ *     — as a schema, or on its `inlineRouteOperations` list for routes whose
+ *     schemas are declared beside their handlers — must appear in the
+ *     COMMITTED `openapi/iep-svc.json` (a new/renamed route whose doc was
+ *     never regenerated);
  *   - every operationId in the committed spec must trace back to a schema
  *     iep-svc still exports (a route the client advertises that iep-svc no
  *     longer ships).
@@ -40,10 +42,16 @@ interface FastifySchemaLike {
 
 function upstreamOperationIds(): Set<string> {
   const ids = new Set<string>();
-  for (const entry of Object.values(upstream) as unknown[]) {
+  const take = (entry: unknown) => {
     if (entry && typeof entry === "object" && typeof (entry as FastifySchemaLike).operationId === "string") {
       ids.add((entry as FastifySchemaLike).operationId!);
     }
+  };
+  for (const entry of Object.values(upstream) as unknown[]) {
+    take(entry);
+    // `inlineRouteOperations`: the operations whose schemas are declared
+    // beside their handlers, listed in schemas.ts as an array of `{ operationId }`.
+    if (Array.isArray(entry)) entry.forEach(take);
   }
   return ids;
 }

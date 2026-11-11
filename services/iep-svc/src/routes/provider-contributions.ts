@@ -40,6 +40,7 @@ import { requireStaffOnLearner } from "../lib/authz.js";
 import { authorizeIepAction } from "../lib/iep-actions.js";
 import { emitIepAudit } from "../lib/audit.js";
 import { enqueueOutboxEvent } from "../lib/outbox.js";
+import { inlineOperation } from "./schemas.js";
 
 const uuid = { type: "string", minLength: 1 } as const;
 const errorResponse = { type: "object", required: ["error"], additionalProperties: true, properties: { error: { type: "string" }, code: { type: "string" } } } as const;
@@ -85,7 +86,7 @@ export function registerProviderContributionRoutes(app: FastifyInstance, db: Dat
     {
       schema: {
         tags: ["ProviderContributions"],
-        operationId: "createIepProviderContribution",
+        operationId: inlineOperation("createIepProviderContribution"),
         summary: "Provider: start a contribution (draft) — idempotent on clientRequestId; optionally bound to the task request it answers",
         security,
         params: { type: "object", required: ["learnerId"], additionalProperties: true, properties: { learnerId: uuid } },
@@ -191,7 +192,7 @@ export function registerProviderContributionRoutes(app: FastifyInstance, db: Dat
     {
       schema: {
         tags: ["ProviderContributions"],
-        operationId: "listIepProviderContributions",
+        operationId: inlineOperation("listIepProviderContributions"),
         summary: "A provider's own contributions for the learner (the case manager sees every submitted one); filter by taskRequestId",
         security,
         params: { type: "object", required: ["learnerId"], additionalProperties: true, properties: { learnerId: uuid } },
@@ -229,7 +230,7 @@ export function registerProviderContributionRoutes(app: FastifyInstance, db: Dat
     {
       schema: {
         tags: ["ProviderContributions"],
-        operationId: "updateIepProviderContribution",
+        operationId: inlineOperation("updateIepProviderContribution"),
         summary: "Provider: edit their own DRAFT contribution",
         security,
         params: { type: "object", required: ["id"], additionalProperties: true, properties: { id: uuid } },
@@ -273,7 +274,7 @@ export function registerProviderContributionRoutes(app: FastifyInstance, db: Dat
     {
       schema: {
         tags: ["ProviderContributions"],
-        operationId: "submitIepProviderContribution",
+        operationId: inlineOperation("submitIepProviderContribution"),
         summary: "Provider: hand the contribution to the team; completes the task request it answers in the same transaction",
         security,
         params: { type: "object", required: ["id"], additionalProperties: true, properties: { id: uuid } },
@@ -338,7 +339,7 @@ export function registerProviderContributionRoutes(app: FastifyInstance, db: Dat
     {
       schema: {
         tags: ["ProviderContributions"],
-        operationId: "decideIepProviderContribution",
+        operationId: inlineOperation("decideIepProviderContribution"),
         summary: "Case manager: record that a submitted contribution was incorporated (through normal authoring) or declined",
         security,
         params: { type: "object", required: ["id"], additionalProperties: true, properties: { id: uuid } },
