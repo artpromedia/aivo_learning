@@ -24,15 +24,24 @@ export async function readTeachingStudioState(key: string): Promise<unknown> {
 }
 
 /** False when the state could not be stored (too large or storage failed). */
-export async function writeTeachingStudioState(key: string, value: unknown): Promise<boolean> {
+// Writes to one key run in call order, so an older draft can't land last.
+const pending = new Map<string, Promise<unknown>>();
+
+export function writeTeachingStudioState(key: string, value: unknown): Promise<boolean> {
+  const storageKey = prefix(account) + key;
+  let raw: string;
   try {
-    const raw = JSON.stringify(value);
-    if (raw.length > MAX_BYTES) return false;
-    await AsyncStorage.setItem(prefix(account) + key, raw);
-    return true;
+    raw = JSON.stringify(value);
   } catch {
-    return false;
+    return Promise.resolve(false);
   }
+  if (raw.length > MAX_BYTES) return Promise.resolve(false);
+  const write = (pending.get(storageKey) ?? Promise.resolve())
+    .then(() => AsyncStorage.setItem(storageKey, raw))
+    .then(() => true, () => false);
+  pending.set(storageKey, write);
+  void write.then(() => { if (pending.get(storageKey) === write) pending.delete(storageKey); });
+  return write;
 }
 
 export async function purgeTeachingStudioState(accountId: string | null): Promise<void> {
