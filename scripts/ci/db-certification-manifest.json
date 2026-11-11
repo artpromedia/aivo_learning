@@ -712,6 +712,10 @@
           "minCases": 15
         },
         {
+          "file": "src/routes/__tests__/cutover-rehearsal.test.ts",
+          "minCases": 3
+        },
+        {
           "file": "src/routes/__tests__/draft-authoring.test.ts",
           "minCases": 5
         },

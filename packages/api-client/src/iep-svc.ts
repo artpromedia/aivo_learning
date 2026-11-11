@@ -2650,7 +2650,7 @@ export interface paths {
         /** List migration runs for the caller's district scope */
         get: operations["listIepMigrationRuns"];
         put?: never;
-        /** Create a migration run (dry_run defaults true). Source-adapter transforms are out of scope — this is the run/conflict/receipt lifecycle only. */
+        /** Create a migration run (dry_run defaults true) for one source system */
         post: operations["createIepMigrationRun"];
         delete?: never;
         options?: never;
@@ -2684,7 +2684,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Record a dry-run inventory pass (tallies/conflicts supplied by the out-of-scope source adapter) */
+        /** Dry run. With `source`, the service inventories the legacy store (or a supplied snapshot), transforms it and queues the conflicts it finds, writing nothing canonical; without it, externally supplied tallies/conflicts are recorded */
         post: operations["dryRunIepMigrationRun"];
         delete?: never;
         options?: never;
@@ -2718,7 +2718,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Apply — 409 unless zero open conflicts, a dry run has passed, and a typed name from an authenticated district admin is presented */
+        /** Apply — 409 unless zero open conflicts, a dry run has passed, and a typed name from an authenticated district admin is presented. With `source`, writes the canonical rows (provenance on every row) and refuses a source that changed since the dry run */
         post: operations["applyIepMigrationRun"];
         delete?: never;
         options?: never;
@@ -2735,8 +2735,42 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Roll back an applied run — clears its id-mapping trail and records a rollback receipt */
+        /** Roll back an applied run — removes the canonical rows and id mappings the run wrote and records a rollback receipt. Refused while the cutover flag is on, and when people have built on the migrated records */
         post: operations["rollbackIepMigrationRun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/iep/migration/runs/{id}/parity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Compare an applied run with its source as it is now: rows missing from the canonical record, migrated content that no longer matches, and source rows changed since apply (drift). Reports; never repairs */
+        post: operations["compareIepMigrationRunParity"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/iep/migration/cutover-readiness": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether the tenant can retire its legacy IEP writers: an applied run in place, clean parity, nothing half-run, and every IEP that was in force in the legacy store in force in the canonical one */
+        get: operations["getIepCutoverReadiness"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -14866,6 +14900,13 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    source?: {
+                        /** @enum {string} */
+                        kind: "platform_legacy" | "snapshot";
+                        snapshot?: {
+                            [key: string]: unknown;
+                        };
+                    };
                     tallies?: {
                         inventoried?: number;
                         mapped?: number;
@@ -14894,6 +14935,20 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                        code?: string;
+                    } & {
                         [key: string]: unknown;
                     };
                 };
@@ -14973,6 +15028,20 @@ export interface operations {
                 };
             };
             /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                        code?: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -15029,6 +15098,13 @@ export interface operations {
             content: {
                 "application/json": {
                     signedByName: string;
+                    source?: {
+                        /** @enum {string} */
+                        kind: "platform_legacy" | "snapshot";
+                        snapshot?: {
+                            [key: string]: unknown;
+                        };
+                    };
                     idMappings?: {
                         sourceTable: string;
                         sourceId: string;
@@ -15047,6 +15123,20 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                        code?: string;
+                    } & {
                         [key: string]: unknown;
                     };
                 };
@@ -15153,6 +15243,134 @@ export interface operations {
             };
             /** @description Default Response */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                        code?: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    compareIepMigrationRunParity: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    source: {
+                        /** @enum {string} */
+                        kind: "platform_legacy" | "snapshot";
+                        snapshot?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                        code?: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                        code?: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                        code?: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                        code?: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    getIepCutoverReadiness: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

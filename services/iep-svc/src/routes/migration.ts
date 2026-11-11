@@ -1,16 +1,21 @@
 /**
- * Migration-run routes: run lifecycle, conflict queue, apply gate, rollback.
+ * Migration-run routes: run lifecycle, conflict queue, apply gate, parity,
+ * cutover readiness and rollback.
  *
- * The source-adapter TRANSFORMS (how one legacy vendor's export maps onto
- * canonical `sped_*` rows) are OUT of scope here and land per-vendor in a
- * later wave — `dry-run` accepts tallies/conflicts an (external, not-yet-
- * built) adapter would supply; `apply` accepts pre-computed id mappings the
- * same way. What IS in scope, and fully real here: the state machine, the
- * conflict queue humans resolve (chooser + reason, never a silent auto-
- * pick), the apply gate (zero open conflicts, a completed dry run, a typed
- * name from an authenticated human district admin — never a service
- * account), and the receipt + `sped_id_mappings` trail apply/rollback
- * leave behind.
+ * A run can be driven two ways:
+ *   - WITH A SOURCE (`source` on dry-run / apply / parity): the service reads
+ *     the platform legacy store itself (`{ kind: "platform_legacy" }`) or is
+ *     handed an exported snapshot (`{ kind: "snapshot", snapshot }`, the web
+ *     Living IEP export). Inventory digests, conflicts, the canonical rows
+ *     and the id mappings are all computed here (`domain/migration-
+ *     backfill.ts`). Apply re-reads the source and refuses one that changed
+ *     since the dry run — what is applied is what was reviewed.
+ *   - WITHOUT one: tallies / conflicts / id mappings supplied by an external
+ *     adapter are recorded as given (the original contract, unchanged).
+ *
+ * Either way: conflicts are resolved by a person with a recorded choice and
+ * reason, apply needs zero open conflicts and a typed name from a human
+ * district admin, and apply / rollback each leave a receipt.
  */
 import { and, count, eq } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
@@ -28,7 +33,30 @@ import { enqueueOutboxEvent } from "../lib/outbox.js";
 import { EVENTS } from "@aivo/events";
 import { evaluateApplyGate, isDistrictAdminActor } from "../domain/migration.js";
 import {
+  CONFLICT_RESOLUTIONS,
+  compareParity,
+  planBackfill,
+  snapshotDigest,
+  snapshotInventory,
+  snapshotIssues,
+  type BackfillPlan,
+  type LegacyIepSnapshot,
+} from "../domain/migration-backfill.js";
+import {
+  PLATFORM_LEGACY_SOURCE,
+  BackfillPreconditionError,
+  applyBackfill,
+  cutoverReadiness,
+  isCutoverFlagOn,
+  loadMigratedRows,
+  loadPlanningContext,
+  readPlatformLegacySnapshot,
+  rollbackBackfill,
+} from "../lib/migration-backfill.js";
+import {
   applyIepMigrationRunSchema,
+  cutoverReadinessIepMigrationSchema,
+  parityIepMigrationRunSchema,
   createIepMigrationRunSchema,
   dryRunIepMigrationRunSchema,
   getIepMigrationRunSchema,
@@ -38,6 +66,34 @@ import {
 } from "./schemas.js";
 
 const DEFAULT_TALLIES = { inventoried: 0, mapped: 0, imported: 0, rejected: 0, conflicts: 0, reconciled: 0 };
+/** A snapshot of one tenant's legacy store is far larger than a normal request body. */
+const SNAPSHOT_BODY_LIMIT = 32 * 1024 * 1024;
+
+type SourceInput = { kind: "platform_legacy" } | { kind: "snapshot"; snapshot: unknown };
+type ResolvedSource = { ok: true; snapshot: LegacyIepSnapshot } | { ok: false; status: 400; body: Record<string, unknown> };
+
+/** Turn a request's `source` into a validated snapshot for this run. */
+async function resolveSource(db: Database, run: { tenantId: string; sourceSystem: string }, source: SourceInput): Promise<ResolvedSource> {
+  if (source.kind === "platform_legacy") {
+    if (run.sourceSystem !== PLATFORM_LEGACY_SOURCE) {
+      return { ok: false, status: 400, body: { error: `This run's source system is "${run.sourceSystem}"; the platform legacy store can only feed a "${PLATFORM_LEGACY_SOURCE}" run.`, code: "source_system_mismatch" } };
+    }
+    return { ok: true, snapshot: await readPlatformLegacySnapshot(db, run.tenantId) };
+  }
+  const issues = snapshotIssues(source.snapshot, { tenantId: run.tenantId, sourceSystem: run.sourceSystem });
+  if (issues.length > 0) return { ok: false, status: 400, body: { error: "The snapshot is not a valid legacy IEP export for this run.", code: "invalid_snapshot", issues } };
+  return { ok: true, snapshot: source.snapshot as LegacyIepSnapshot };
+}
+
+/** jsonb does not keep key order, so inventories are compared field by field. */
+const inventoryKey = (files: unknown) =>
+  (Array.isArray(files) ? (files as { name?: string; sha256?: string; rows?: number }[]) : [])
+    .map((f) => `${f.name}|${f.sha256}|${f.rows}`)
+    .sort()
+    .join("\n");
+const sameInventory = (a: unknown, b: unknown) => inventoryKey(a) === inventoryKey(b);
+/** A run that was dry-run from a real source, and so must be applied from one. */
+const snapshotDigestOf = (run: { tallies: unknown }) => (run.tallies as { snapshotDigest?: string } | null)?.snapshotDigest ?? null;
 
 export function registerMigrationRoutes(app: FastifyInstance, db: Database): void {
   app.post(
@@ -101,17 +157,72 @@ export function registerMigrationRoutes(app: FastifyInstance, db: Database): voi
 
   app.post(
     "/api/iep/migration/runs/:id/dry-run",
-    { schema: dryRunIepMigrationRunSchema, preHandler: authenticate },
+    { schema: dryRunIepMigrationRunSchema, preHandler: authenticate, bodyLimit: SNAPSHOT_BODY_LIMIT },
     async (req, reply) => {
       const claims = req.auth!;
       const { id } = req.params as { id: string };
-      const body = req.body as { tallies?: Partial<typeof DEFAULT_TALLIES>; conflicts?: { kind: string; sourceTable?: string; sourceId?: string; description: string; detail?: Record<string, unknown> }[] };
+      const body = (req.body ?? {}) as { source?: SourceInput; tallies?: Partial<typeof DEFAULT_TALLIES>; conflicts?: { kind: string; sourceTable?: string; sourceId?: string; description: string; detail?: Record<string, unknown> }[] };
       const [run] = await db.select().from(spedMigrationRuns).where(and(eq(spedMigrationRuns.id, id), eq(spedMigrationRuns.tenantId, claims.tenantId ?? "")));
       if (!run) return reply.status(404).send({ error: "Not found" });
       const access = requireDistrictScope(claims, run.districtId ?? claims.tenantId ?? "");
       if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
-      if (run.state !== "created" && run.state !== "inventory" && run.state !== "dry_run" && run.state !== "conflicts_pending") {
+      if (!["created", "inventory", "dry_run", "conflicts_pending", "ready_to_apply"].includes(run.state)) {
         return reply.status(409).send({ error: `Run is "${run.state}"; dry-run is only valid before apply.`, code: "invalid_state" });
+      }
+
+      if (body.source) {
+        const source = await resolveSource(db, run, body.source);
+        if (!source.ok) return reply.status(source.status).send(source.body);
+        const plan = planBackfill(source.snapshot, await loadPlanningContext(db, run, source.snapshot));
+        const inventory = snapshotInventory(source.snapshot);
+
+        // Reconcile the queue with this pass: a disagreement already in the
+        // queue (open or resolved) stays as it is; a new one is added; an
+        // open one the source no longer shows is closed as no longer present.
+        const existing = await db.select().from(spedMigrationConflicts).where(eq(spedMigrationConflicts.runId, id));
+        const keyOf = (c: { detail: unknown }) => (c.detail as { key?: string } | null)?.key;
+        const queued = new Set(existing.map(keyOf).filter(Boolean));
+        const stillOpen = new Set(plan.conflicts.map((c) => c.key));
+        const created = [];
+        for (const c of plan.conflicts) {
+          if (queued.has(c.key)) continue;
+          const [row] = await db
+            .insert(spedMigrationConflicts)
+            .values({ tenantId: run.tenantId, runId: id, kind: c.kind, sourceTable: c.sourceTable, sourceId: c.sourceId, description: c.description, detail: { ...c.detail, key: c.key, accepts: c.accepts }, state: "open", createdBy: claims.sub })
+            .returning();
+          created.push(row!);
+        }
+        for (const c of existing) {
+          const key = keyOf(c);
+          if (c.state === "open" && key && !stillOpen.has(key)) {
+            await db
+              .update(spedMigrationConflicts)
+              .set({ state: "resolved", resolution: "no_longer_present", resolvedReason: "The source no longer shows this disagreement.", resolvedBy: claims.sub, resolvedAt: new Date(), updatedBy: claims.sub, updatedAt: new Date() })
+              .where(eq(spedMigrationConflicts.id, c.id));
+          }
+        }
+        const [{ n }] = (await db.select({ n: count() }).from(spedMigrationConflicts).where(and(eq(spedMigrationConflicts.runId, id), eq(spedMigrationConflicts.state, "open")))) as [{ n: number }];
+        const openCount = Number(n ?? 0);
+        const nextState = openCount > 0 ? "conflicts_pending" : "ready_to_apply";
+        const tallies = { ...plan.tallies, conflicts: openCount, snapshotDigest: snapshotDigest(source.snapshot) };
+        const [updated] = await db.update(spedMigrationRuns).set({ state: nextState, tallies, sourceFiles: inventory, updatedBy: claims.sub, updatedAt: new Date() }).where(eq(spedMigrationRuns.id, id)).returning();
+
+        await emitIepAudit({ db, request: req, eventType: "IEP_MIGRATION_RUN_DRY_RUN_RECORDED", tenantId: run.tenantId, resourceId: id, resourceType: "sped_migration_run", details: { nextState, openConflicts: openCount, newConflicts: created.length, snapshotDigest: tallies.snapshotDigest, sourceKind: body.source.kind } });
+        return reply.send({
+          ...updated,
+          createdConflicts: created,
+          report: {
+            plans: plan.plans.length,
+            adoptionRequired: plan.plans.filter((p) => p.lifecycleState === "draft").length,
+            closedRecords: plan.plans.filter((p) => p.lifecycleState === "archived").length,
+            manualEntryItems: plan.plans.reduce((sum, p) => sum + p.manualEntry.length, 0),
+            rejected: plan.rejected,
+            skipped: plan.skipped,
+          },
+        });
+      }
+      if (snapshotDigestOf(run)) {
+        return reply.status(400).send({ error: "This run was inventoried from a source — present the source again to re-run it.", code: "source_required" });
       }
 
       const tallies = { ...DEFAULT_TALLIES, ...(run.tallies as object), ...(body.tallies ?? {}) };
@@ -149,6 +260,11 @@ export function registerMigrationRoutes(app: FastifyInstance, db: Database): voi
       const [conflict] = await db.select().from(spedMigrationConflicts).where(and(eq(spedMigrationConflicts.id, cid), eq(spedMigrationConflicts.runId, id)));
       if (!conflict) return reply.status(404).send({ error: "Not found" });
       if (conflict.state !== "open") return reply.status(409).send({ error: "Conflict already resolved.", code: "already_resolved" });
+      // A conflict the service itself raised names the choices that settle it.
+      const accepts = (conflict.detail as { accepts?: string[] } | null)?.accepts;
+      if (Array.isArray(accepts) && !accepts.includes(body.resolution)) {
+        return reply.status(400).send({ error: `"${body.resolution}" does not settle this conflict.`, code: "resolution_not_accepted", accepts, known: CONFLICT_RESOLUTIONS });
+      }
 
       const [resolved] = await db
         .update(spedMigrationConflicts)
@@ -171,11 +287,11 @@ export function registerMigrationRoutes(app: FastifyInstance, db: Database): voi
 
   app.post(
     "/api/iep/migration/runs/:id/apply",
-    { schema: applyIepMigrationRunSchema, preHandler: authenticate },
+    { schema: applyIepMigrationRunSchema, preHandler: authenticate, bodyLimit: SNAPSHOT_BODY_LIMIT },
     async (req, reply) => {
       const claims = req.auth!;
       const { id } = req.params as { id: string };
-      const body = req.body as { signedByName: string; idMappings?: { sourceTable: string; sourceId: string; canonicalTable: string; canonicalId: string; sourceDigest?: string }[] };
+      const body = req.body as { signedByName: string; source?: SourceInput; idMappings?: { sourceTable: string; sourceId: string; canonicalTable: string; canonicalId: string; sourceDigest?: string }[] };
       if (!isDistrictAdminActor(claims.sub, claims.role)) {
         return reply.status(403).send({ error: "Apply requires an authenticated human district admin — service accounts are rejected.", code: "district_admin_required" });
       }
@@ -191,12 +307,36 @@ export function registerMigrationRoutes(app: FastifyInstance, db: Database): voi
         return reply.status(409).send({ error: "Apply requires zero open conflicts and a completed dry run.", code: "not_ready", reasons: gate.reasons });
       }
 
+      // A run inventoried from a source is applied from that same source, as
+      // it is now: a source that changed since the dry run was never reviewed.
+      let backfill: BackfillPlan | null = null;
+      if (snapshotDigestOf(run) && !body.source) {
+        return reply.status(400).send({ error: "This run was inventoried from a source — present the source to apply it.", code: "source_required" });
+      }
+      if (body.source) {
+        if (!snapshotDigestOf(run)) return reply.status(409).send({ error: "Dry-run this run from the source before applying it.", code: "not_ready", reasons: ["no dry run was recorded from a source"] });
+        const source = await resolveSource(db, run, body.source);
+        if (!source.ok) return reply.status(source.status).send(source.body);
+        if (!sameInventory(snapshotInventory(source.snapshot), run.sourceFiles)) {
+          return reply.status(409).send({ error: "The source changed since the dry run. Run the dry run again and review it before applying.", code: "source_changed", dryRun: run.sourceFiles, now: snapshotInventory(source.snapshot) });
+        }
+        backfill = planBackfill(source.snapshot, await loadPlanningContext(db, run, source.snapshot));
+        if (backfill.conflicts.length > 0) {
+          return reply.status(409).send({ error: "The canonical record changed since the dry run and new conflicts appeared. Run the dry run again.", code: "not_ready", reasons: backfill.conflicts.map((c) => `${c.kind}:${c.sourceTable}:${c.sourceId}`) });
+        }
+      }
+
       const conflicts = await db.select().from(spedMigrationConflicts).where(eq(spedMigrationConflicts.runId, id));
       const conflictSummary: Record<string, number> = {};
       for (const c of conflicts) conflictSummary[c.kind] = (conflictSummary[c.kind] ?? 0) + 1;
 
       const now = new Date();
       const result = await db.transaction(async (tx) => {
+        // Serialize on the run row: two applies of one run write once.
+        const [held] = await tx.select().from(spedMigrationRuns).where(eq(spedMigrationRuns.id, id)).for("update");
+        if (!held || !evaluateApplyGate(0, held.state as never).ready) return { raced: held?.state ?? "missing" };
+        const applied = backfill ? await applyBackfill(tx, run, backfill, claims.sub) : null;
+        const tallies = applied ? { ...(run.tallies as object), imported: applied.plans + applied.rows } : run.tallies;
         const [receipt] = await tx
           .insert(spedMigrationReceipts)
           .values({
@@ -206,7 +346,7 @@ export function registerMigrationRoutes(app: FastifyInstance, db: Database): voi
             runState: "applied",
             sourceSystem: run.sourceSystem,
             sourceFiles: run.sourceFiles,
-            tallies: run.tallies,
+            tallies,
             conflictSummary,
             dryRun: false,
             signedBy: claims.sub,
@@ -233,7 +373,7 @@ export function registerMigrationRoutes(app: FastifyInstance, db: Database): voi
 
         const [updatedRun] = await tx
           .update(spedMigrationRuns)
-          .set({ state: "applied", appliedAt: now, signedBy: claims.sub, signedAt: now, rollbackRef: receipt!.id, updatedBy: claims.sub, updatedAt: now })
+          .set({ state: "applied", tallies, appliedAt: now, signedBy: claims.sub, signedAt: now, rollbackRef: receipt!.id, updatedBy: claims.sub, updatedAt: now })
           .where(eq(spedMigrationRuns.id, id))
           .returning();
 
@@ -241,13 +381,17 @@ export function registerMigrationRoutes(app: FastifyInstance, db: Database): voi
           eventType: EVENTS.IEP_MIGRATION_RUN_COMPLETED,
           tenantId: run.tenantId,
           correlationId: req.id,
-          payload: { runId: id, mappedCount: (body.idMappings ?? []).length, signedByName: body.signedByName },
+          payload: { runId: id, mappedCount: (body.idMappings ?? []).length + (applied?.idMappings ?? 0), signedByName: body.signedByName },
         });
 
-        return { run: updatedRun!, receipt: receipt! };
+        return { run: updatedRun!, receipt: receipt!, ...(applied ? { applied } : {}) };
+      }).catch((err: unknown) => {
+        if (err instanceof BackfillPreconditionError) return { raced: `changed underneath the apply (${err.message})` };
+        throw err;
       });
+      if ("raced" in result) return reply.status(409).send({ error: `The run is "${result.raced}" — it was applied or changed by another request.`, code: "not_ready", reasons: [`state is "${result.raced}"`] });
 
-      await emitIepAudit({ db, request: req, eventType: "IEP_MIGRATION_RUN_APPLIED", tenantId: run.tenantId, resourceId: id, resourceType: "sped_migration_run", details: { signedByName: body.signedByName, mappedCount: (body.idMappings ?? []).length } });
+      await emitIepAudit({ db, request: req, eventType: "IEP_MIGRATION_RUN_APPLIED", tenantId: run.tenantId, resourceId: id, resourceType: "sped_migration_run", details: { signedByName: body.signedByName, mappedCount: (body.idMappings ?? []).length, ...("applied" in result ? { applied: result.applied } : {}) } });
       return reply.send(result);
     },
   );
@@ -267,10 +411,19 @@ export function registerMigrationRoutes(app: FastifyInstance, db: Database): voi
       const access = requireDistrictScope(claims, run.districtId ?? claims.tenantId ?? "");
       if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
       if (run.state !== "applied") return reply.status(409).send({ error: `Only an applied run can be rolled back (state is "${run.state}").`, code: "not_applied" });
+      // Order matters: with the cutover flag on, the legacy writers are
+      // retired. Removing the canonical record first would leave the tenant
+      // with no IEP store it can write to.
+      if (await isCutoverFlagOn(db, run.tenantId)) {
+        return reply.status(409).send({ error: "This tenant's legacy IEP writers are retired (iepCanonicalCutover is on). Turn the cutover flag off first, then roll the run back.", code: "cutover_flag_on" });
+      }
 
       const now = new Date();
       const result = await db.transaction(async (tx) => {
-        await tx.delete(spedIdMappings).where(eq(spedIdMappings.migrationRunId, id));
+        const [held] = await tx.select().from(spedMigrationRuns).where(eq(spedMigrationRuns.id, id)).for("update");
+        if (held?.state !== "applied") return { raced: held?.state ?? "missing" };
+        const removal = await rollbackBackfill(tx, run);
+        if (!removal.ok) return { blocked: removal.blockedBy };
         const [receipt] = await tx
           .insert(spedMigrationReceipts)
           .values({
@@ -280,7 +433,7 @@ export function registerMigrationRoutes(app: FastifyInstance, db: Database): voi
             runState: "rolled_back",
             sourceSystem: run.sourceSystem,
             sourceFiles: run.sourceFiles,
-            tallies: run.tallies,
+            tallies: { ...(run.tallies as object), removed: removal.removed },
             conflictSummary: {},
             dryRun: false,
             signedBy: claims.sub,
@@ -294,11 +447,61 @@ export function registerMigrationRoutes(app: FastifyInstance, db: Database): voi
           .set({ state: "rolled_back", rolledBackAt: now, rolledBackReason: body.reason, updatedBy: claims.sub, updatedAt: now })
           .where(eq(spedMigrationRuns.id, id))
           .returning();
-        return { run: updatedRun!, receipt: receipt! };
+        return { run: updatedRun!, receipt: receipt!, removed: removal.removed };
       });
+      if ("raced" in result) return reply.status(409).send({ error: `Only an applied run can be rolled back (state is "${result.raced}").`, code: "not_applied" });
+      if ("blocked" in result) {
+        await emitIepAudit({ db, request: req, eventType: "IEP_MIGRATION_RUN_ROLLBACK_BLOCKED", tenantId: run.tenantId, resourceId: id, resourceType: "sped_migration_run", details: { reason: body.reason, blockedBy: result.blocked } });
+        return reply.status(409).send({ error: "People have built on records this run migrated. Rolling back would remove their work, so nothing was removed.", code: "rollback_blocked", blockedBy: result.blocked });
+      }
 
-      await emitIepAudit({ db, request: req, eventType: "IEP_MIGRATION_RUN_ROLLED_BACK", tenantId: run.tenantId, resourceId: id, resourceType: "sped_migration_run", details: { reason: body.reason } });
+      await emitIepAudit({ db, request: req, eventType: "IEP_MIGRATION_RUN_ROLLED_BACK", tenantId: run.tenantId, resourceId: id, resourceType: "sped_migration_run", details: { reason: body.reason, removed: result.removed } });
       return reply.send(result);
+    },
+  );
+
+  /* ---------------------------------- Parity ---------------------------------- */
+  app.post(
+    "/api/iep/migration/runs/:id/parity",
+    { schema: parityIepMigrationRunSchema, preHandler: authenticate, bodyLimit: SNAPSHOT_BODY_LIMIT },
+    async (req, reply) => {
+      const claims = req.auth!;
+      const { id } = req.params as { id: string };
+      const body = req.body as { source: SourceInput };
+      const [run] = await db.select().from(spedMigrationRuns).where(and(eq(spedMigrationRuns.id, id), eq(spedMigrationRuns.tenantId, claims.tenantId ?? "")));
+      if (!run) return reply.status(404).send({ error: "Not found" });
+      const access = requireDistrictScope(claims, run.districtId ?? claims.tenantId ?? "");
+      if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
+      if (run.state !== "applied") return reply.status(409).send({ error: `Parity compares an applied run with its source (state is "${run.state}").`, code: "not_applied" });
+      const source = await resolveSource(db, run, body.source);
+      if (!source.ok) return reply.status(source.status).send(source.body);
+
+      // The same transform that produced the run, over the source as it is
+      // NOW, against the rows the run left behind.
+      const expected = planBackfill(source.snapshot, await loadPlanningContext(db, run, source.snapshot));
+      const { findings, compared } = compareParity(expected, await loadMigratedRows(db, id));
+      const sourceMoved = !sameInventory(snapshotInventory(source.snapshot), run.sourceFiles);
+      const clean = findings.length === 0 && !sourceMoved;
+      const at = new Date();
+      const ref = `parity:${clean ? "clean" : "drift"}:${findings.length}:${at.toISOString()}`;
+      await db.update(spedMigrationRuns).set({ reconciliationReportRef: ref, updatedBy: claims.sub, updatedAt: at }).where(eq(spedMigrationRuns.id, id));
+      await emitIepAudit({ db, request: req, eventType: "IEP_MIGRATION_PARITY_COMPARED", tenantId: run.tenantId, resourceId: id, resourceType: "sped_migration_run", details: { clean, compared, findings: findings.length, sourceMoved } });
+      return reply.send({ runId: id, clean, compared, sourceChangedSinceApply: sourceMoved, findings: findings.slice(0, 500), findingCount: findings.length, comparedAt: at.toISOString() });
+    },
+  );
+
+  /* ----------------------------- Cutover readiness ----------------------------- */
+  app.get(
+    "/api/iep/migration/cutover-readiness",
+    { schema: cutoverReadinessIepMigrationSchema, preHandler: authenticate },
+    async (req, reply) => {
+      const claims = req.auth!;
+      if (!claims.tenantId) return reply.status(403).send({ error: "Forbidden" });
+      const role = (claims.role ?? "").toUpperCase();
+      if (role !== "DISTRICT_ADMIN" && role !== "PLATFORM_ADMIN") return reply.status(403).send({ error: "Forbidden" });
+      const readiness = await cutoverReadiness(db, claims.tenantId);
+      await emitIepAudit({ db, request: req, eventType: "IEP_MIGRATION_CUTOVER_READINESS_READ", tenantId: claims.tenantId, resourceId: claims.tenantId, resourceType: "tenant", details: { ready: readiness.ready, blockers: readiness.blockers } });
+      return reply.send(readiness);
     },
   );
 }

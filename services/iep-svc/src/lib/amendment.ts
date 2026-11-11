@@ -61,6 +61,11 @@ export interface AmendmentScope {
   schoolId: string;
   learnerId: string;
   planId: string;
+  /**
+   * `source` stamped on the copied rows. Defaults to `applied_recommendation`
+   * (an amendment); a draft opened from a migrated record passes `human_entry`.
+   */
+  recordSource?: string;
 }
 
 export interface CopyResult {
@@ -143,7 +148,7 @@ async function copyRows(
       ...rest,
       ...(transform ? transform(row) : {}),
       createdBy: actorId,
-      source: "applied_recommendation",
+      source: scope.recordSource ?? "applied_recommendation",
       // Explicit copy lineage: which row of the base version this row
       // continues. Duties, objectives and comparable measurement history
       // follow a subject across versions through this stamp

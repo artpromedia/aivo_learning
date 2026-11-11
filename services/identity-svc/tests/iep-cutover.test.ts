@@ -25,6 +25,7 @@ async function bootstrap() {
   const { registerInternalIepCutoverRoutes } = await import(
     "../src/routes/internal-iep-cutover.js"
   );
+  const { registerFeatureFlagRoutes } = await import("../src/routes/feature-flags.js");
   const { __resetIepCutoverResolverForTests } = await import("../src/lib/iep-cutover.js");
   // Fresh resolver cache per test — the module-level singleton otherwise
   // carries a stale 30s-TTL entry from an earlier test's tenant.
@@ -36,6 +37,7 @@ async function bootstrap() {
   registerDistrictTenantScope(app);
   await registerDistrictRoutes(app);
   registerInternalIepCutoverRoutes(app, db);
+  await registerFeatureFlagRoutes(app);
   await app.ready();
 
   const stamp = `${Date.now()}-${Math.floor(performance.now())}`;
@@ -239,6 +241,81 @@ test(
         await teardown(app, db);
       }
     } finally {
+      if (prevToken === undefined) delete process.env.INTERNAL_SERVICE_TOKEN;
+      else process.env.INTERNAL_SERVICE_TOKEN = prevToken;
+    }
+  },
+);
+
+test(
+  "cutover rehearsal: the operator flag retires the legacy writer at once, and turning it off restores it",
+  { skip: SKIP_DB },
+  async () => {
+    const prevToken = process.env.INTERNAL_SERVICE_TOKEN;
+    process.env.INTERNAL_SERVICE_TOKEN = "unit-test-internal-key";
+    const { app, db, tenant, learner, auth, tables } = await bootstrap();
+    try {
+      const { signJWT } = await import("@aivo/security");
+      const { randomUUID } = await import("node:crypto");
+      const operator = await signJWT({
+        sub: randomUUID(),
+        role: "PLATFORM_ADMIN",
+        email: "ops@aivo.test",
+      } as any);
+      const write = () =>
+        app.inject({
+          method: "POST",
+          url: "/api/district/iep",
+          headers: auth,
+          payload: JSON.stringify({
+            learnerId: learner.id,
+            startDate: "2026-01-01",
+            reviewDate: "2027-01-01",
+          }),
+        });
+      const flip = (enabled: boolean | null, headers: Record<string, string>) =>
+        app.inject({
+          method: "PATCH",
+          url: `/api/admin/tenants/${tenant.id}/flags/iepCanonicalCutover`,
+          headers,
+          payload: { enabled },
+        });
+      const cutoverRead = async () =>
+        JSON.parse(
+          (
+            await app.inject({
+              method: "GET",
+              url: `/api/internal/iep/cutover?tenantId=${tenant.id}`,
+              headers: { "x-internal-key": "unit-test-internal-key" },
+            })
+          ).body,
+        ).enabled;
+
+      // Before cutover the legacy writer works and the gate reads off. This
+      // read also warms the gate's cache: the flip below must not wait it out.
+      assert.equal((await write()).statusCode, 200);
+      assert.equal(await cutoverRead(), false);
+      assert.equal(await countIepRecords(db, tables, learner.id), 1);
+
+      // Only an AIVO operator can cut a tenant over.
+      assert.equal((await flip(true, { authorization: auth.authorization })).statusCode, 403);
+      assert.equal(await cutoverRead(), false);
+
+      // Cut over: the very next legacy write is a typed 410 and writes nothing.
+      assert.equal((await flip(true, { authorization: `Bearer ${operator}` })).statusCode, 200);
+      assert.equal(await cutoverRead(), true);
+      const retired = await write();
+      assert.equal(retired.statusCode, 410, retired.body);
+      assert.equal(JSON.parse(retired.body).error, "iep-legacy-write-retired");
+      assert.equal(await countIepRecords(db, tables, learner.id), 1);
+
+      // Roll the flag back (clearing the override): the legacy writer is restored.
+      assert.equal((await flip(null, { authorization: `Bearer ${operator}` })).statusCode, 200);
+      assert.equal(await cutoverRead(), false);
+      assert.equal((await write()).statusCode, 200);
+      assert.equal(await countIepRecords(db, tables, learner.id), 2);
+    } finally {
+      await teardown(app, db);
       if (prevToken === undefined) delete process.env.INTERNAL_SERVICE_TOKEN;
       else process.env.INTERNAL_SERVICE_TOKEN = prevToken;
     }

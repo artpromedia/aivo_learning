@@ -22001,7 +22001,7 @@
     "/api/iep/migration/runs": {
       "post": {
         "operationId": "createIepMigrationRun",
-        "summary": "Create a migration run (dry_run defaults true). Source-adapter transforms are out of scope — this is the run/conflict/receipt lifecycle only.",
+        "summary": "Create a migration run (dry_run defaults true) for one source system",
         "tags": [
           "Migration"
         ],
@@ -22238,7 +22238,7 @@
     "/api/iep/migration/runs/{id}/dry-run": {
       "post": {
         "operationId": "dryRunIepMigrationRun",
-        "summary": "Record a dry-run inventory pass (tallies/conflicts supplied by the out-of-scope source adapter)",
+        "summary": "Dry run. With `source`, the service inventories the legacy store (or a supplied snapshot), transforms it and queues the conflicts it finds, writing nothing canonical; without it, externally supplied tallies/conflicts are recorded",
         "tags": [
           "Migration"
         ],
@@ -22250,6 +22250,26 @@
                 "type": "object",
                 "additionalProperties": false,
                 "properties": {
+                  "source": {
+                    "type": "object",
+                    "required": [
+                      "kind"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "platform_legacy",
+                          "snapshot"
+                        ]
+                      },
+                      "snapshot": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    }
+                  },
                   "tallies": {
                     "type": "object",
                     "additionalProperties": false,
@@ -22339,6 +22359,28 @@
                 "schema": {
                   "type": "object",
                   "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": true,
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  }
                 }
               }
             }
@@ -22481,6 +22523,28 @@
               }
             }
           },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": true,
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "403": {
             "description": "Default Response",
             "content": {
@@ -22553,7 +22617,7 @@
     "/api/iep/migration/runs/{id}/apply": {
       "post": {
         "operationId": "applyIepMigrationRun",
-        "summary": "Apply — 409 unless zero open conflicts, a dry run has passed, and a typed name from an authenticated district admin is presented",
+        "summary": "Apply — 409 unless zero open conflicts, a dry run has passed, and a typed name from an authenticated district admin is presented. With `source`, writes the canonical rows (provenance on every row) and refuses a source that changed since the dry run",
         "tags": [
           "Migration"
         ],
@@ -22571,6 +22635,26 @@
                   "signedByName": {
                     "type": "string",
                     "minLength": 1
+                  },
+                  "source": {
+                    "type": "object",
+                    "required": [
+                      "kind"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "platform_legacy",
+                          "snapshot"
+                        ]
+                      },
+                      "snapshot": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    }
                   },
                   "idMappings": {
                     "type": "array",
@@ -22635,6 +22719,28 @@
                 "schema": {
                   "type": "object",
                   "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": true,
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  }
                 }
               }
             }
@@ -22711,7 +22817,7 @@
     "/api/iep/migration/runs/{id}/rollback": {
       "post": {
         "operationId": "rollbackIepMigrationRun",
-        "summary": "Roll back an applied run — clears its id-mapping trail and records a rollback receipt",
+        "summary": "Roll back an applied run — removes the canonical rows and id mappings the run wrote and records a rollback receipt. Refused while the cutover flag is on, and when people have built on the migrated records",
         "tags": [
           "Migration"
         ],
@@ -22808,6 +22914,217 @@
             }
           },
           "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": true,
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/iep/migration/runs/{id}/parity": {
+      "post": {
+        "operationId": "compareIepMigrationRunParity",
+        "summary": "Compare an applied run with its source as it is now: rows missing from the canonical record, migrated content that no longer matches, and source rows changed since apply (drift). Reports; never repairs",
+        "tags": [
+          "Migration"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "source"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "source": {
+                    "type": "object",
+                    "required": [
+                      "kind"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "platform_legacy",
+                          "snapshot"
+                        ]
+                      },
+                      "snapshot": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": true,
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": true,
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": true,
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": true,
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/iep/migration/cutover-readiness": {
+      "get": {
+        "operationId": "getIepCutoverReadiness",
+        "summary": "Whether the tenant can retire its legacy IEP writers: an applied run in place, clean parity, nothing half-run, and every IEP that was in force in the legacy store in force in the canonical one",
+        "tags": [
+          "Migration"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "403": {
             "description": "Default Response",
             "content": {
               "application/json": {

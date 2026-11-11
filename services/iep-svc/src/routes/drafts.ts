@@ -41,6 +41,7 @@ import { authorizeIepAction } from "../lib/iep-actions.js";
 import { emitIepAudit } from "../lib/audit.js";
 import { enqueueOutboxEvent } from "../lib/outbox.js";
 import { holdDraftVersion, refreshDraftContentHash } from "../lib/draft-lock.js";
+import { copyVersionContentForward } from "../lib/amendment.js";
 import { assembleVersionContent, computeVersionContentHash } from "../lib/version-content.js";
 import { LIVE_RESPONSIBILITY_STATES } from "../lib/implementation.js";
 import { canTransition, type IepLifecycleState } from "../domain/lifecycle.js";
@@ -210,21 +211,33 @@ export function registerDraftRoutes(app: FastifyInstance, db: Database): void {
         const versions = await tx.select().from(spedIepVersions).where(eq(spedIepVersions.planId, plan.id)).orderBy(desc(spedIepVersions.versionNumber));
         let version = versions.find((v) => v.state === "draft");
         let createdVersion = false;
+        let adoptedFromVersionId: string | null = null;
         if (!version) {
           const id = crypto.randomUUID();
-          const contentHash = await computeVersionContentHash(tx, id);
           [version] = await tx
             .insert(spedIepVersions)
-            .values({ id, tenantId: plan.tenantId, districtId: plan.districtId, schoolId: plan.schoolId, learnerId: plan.learnerId, planId: plan.id, versionNumber: (versions[0]?.versionNumber ?? 0) + 1, state: "draft", contentHash, effectiveStart: body.effectivePeriod?.start, effectiveEnd: body.effectivePeriod?.end, reason: "initial", createdBy: claims.sub, source: "human_entry" })
+            .values({ id, tenantId: plan.tenantId, districtId: plan.districtId, schoolId: plan.schoolId, learnerId: plan.learnerId, planId: plan.id, versionNumber: (versions[0]?.versionNumber ?? 0) + 1, state: "draft", contentHash: "pending", effectiveStart: body.effectivePeriod?.start, effectiveEnd: body.effectivePeriod?.end, reason: "initial", createdBy: claims.sub, source: "human_entry" })
             .returning();
+          // ADOPTION: a plan migrated from a legacy store carries the legacy
+          // IEP as a `historical` version. The first draft starts from that
+          // record (copied, with lineage back to it) — the migrated record
+          // itself is never edited, and nothing is in force until this draft
+          // has been through review, signatures and activation.
+          const migrated = versions.find((v) => v.state === "historical" && v.reason === "migration" && v.migrationRunId);
+          if (migrated) {
+            await copyVersionContentForward(tx, { tenantId: plan.tenantId, districtId: plan.districtId, schoolId: plan.schoolId, learnerId: plan.learnerId, planId: plan.id, recordSource: "human_entry" }, migrated.id, id, claims.sub);
+            adoptedFromVersionId = migrated.id;
+          }
+          const contentHash = await computeVersionContentHash(tx, id);
+          [version] = await tx.update(spedIepVersions).set({ contentHash }).where(eq(spedIepVersions.id, id)).returning();
           await enqueueOutboxEvent(tx, { eventType: EVENTS.IEP_VERSION_CREATED, tenantId: plan.tenantId, learnerId: plan.learnerId, correlationId: req.id, payload: { versionId: version!.id, planId: plan.id, versionNumber: version!.versionNumber, reason: "initial" } });
           createdVersion = true;
         }
-        return { version: version!, createdVersion, lifecycleState, movedLifecycle: path.length > 0 };
+        return { version: version!, createdVersion, adoptedFromVersionId, lifecycleState, movedLifecycle: path.length > 0 };
       });
       if ("raced" in outcome) return reply.status(409).send({ error: `The plan moved to "${outcome.raced}" — reload.`, code: "conflict" });
 
-      await emitIepAudit({ db, request: req, eventType: "IEP_DRAFT_RESUMED", tenantId: plan.tenantId, learnerId, resourceId: outcome.version.id, resourceType: "sped_iep_version", details: { planId: plan.id, createdVersion: outcome.createdVersion, movedLifecycle: outcome.movedLifecycle } });
+      await emitIepAudit({ db, request: req, eventType: "IEP_DRAFT_RESUMED", tenantId: plan.tenantId, learnerId, resourceId: outcome.version.id, resourceType: "sped_iep_version", details: { planId: plan.id, createdVersion: outcome.createdVersion, movedLifecycle: outcome.movedLifecycle, adoptedFromVersionId: outcome.adoptedFromVersionId } });
       const content = await assembleVersionContent(db, outcome.version.id);
       return reply.status(outcome.createdVersion ? 201 : 200).send({
         plan: { id: plan.id, learnerId, lifecycleState: outcome.lifecycleState },
@@ -233,6 +246,8 @@ export function registerDraftRoutes(app: FastifyInstance, db: Database): void {
         contentHash: outcome.version.contentHash,
         content,
         created: outcome.createdVersion,
+        /** Set when this draft was started from a migrated legacy record. */
+        adoptedFromVersionId: outcome.adoptedFromVersionId,
       });
     },
   );
