@@ -48,14 +48,16 @@ export function MuseStudioNative({ segment, tutorName, interestSlug, large, awai
     });
     return () => { active = false; };
   }, [segment.segmentId, model]);
-  const editArtifact = () => { editedArtifact.current = true; setSaved(false); setStored(null); };
+  // Each edit or save supersedes any write still in flight.
+  const saveSeq = React.useRef(0);
+  const editArtifact = () => { editedArtifact.current = true; saveSeq.current += 1; setSaved(false); setStored(null); };
   const saveArtifact = () => {
     if (!artifactPick) return;
     const artifact: MuseArtifact = { pick: artifactPick, reflection, guidedEvidence: [model.guided, model.misconception.fresh].map(museGuidedParticipation) };
-    editedArtifact.current = false; setSaved(false); setStored(null);
-    // Next unlocks only once the version is actually on the device.
+    editedArtifact.current = true; const seq = ++saveSeq.current; setSaved(false); setStored(null);
+    // Next unlocks only once this (latest) version is actually on the device.
     void writeTeachingStudioState(artifactKey(segment.segmentId), artifact).then(ok => {
-      if (editedArtifact.current) return;
+      if (seq !== saveSeq.current) return;
       setStored(ok); setSaved(ok);
     });
   };

@@ -111,3 +111,38 @@ it("Muse keeps Next locked until the saved version is on the device", async () =
   expect(api.getByTestId("muse-create-next").props.accessibilityState?.disabled).toBe(false);
   expect(api.getByText("artifactSaved")).toBeTruthy();
 });
+
+it("a write queued before sign-out never lands after the purge", async () => {
+  let releaseFirst!: () => void;
+  (AsyncStorage.setItem as jest.Mock)
+    .mockImplementationOnce((k: string, v: string) => new Promise<void>(done => { releaseFirst = () => { disk.set(k, v); done(); }; }));
+  const first = writeTeachingStudioState("echo/k", { typed: "one" });
+  const queued = writeTeachingStudioState("echo/k", { typed: "two" });
+  await Promise.resolve();
+  const purge = purgeTeachingStudioState("learner-1");
+  releaseFirst();
+  await purge;
+  await expect(queued).resolves.toBe(false);
+  await first;
+  expect(disk.size).toBe(0);
+});
+
+it("Muse: an older save finishing late neither unlocks Next for a newer save nor lets the startup read undo it", async () => {
+  const releases: Array<() => void> = [];
+  (AsyncStorage.setItem as jest.Mock).mockImplementation((k: string, v: string) => new Promise<void>(done => { releases.push(() => { disk.set(k, v); done(); }); }));
+  let releaseRead!: (v: string | null) => void;
+  (AsyncStorage.getItem as jest.Mock).mockImplementationOnce(() => new Promise(done => { releaseRead = done; }));
+  const segment = museSegment();
+  const options = (segment.model as unknown as DisplayModel).create.options;
+  const api = render(<MuseStudioNative {...museProps(segment)} />);
+  fireEvent.press(api.getByTestId(`muse-create-${options[0]!.id}`));
+  await act(async () => { fireEvent.press(api.getByTestId("muse-save")); });
+  fireEvent.changeText(api.getByLabelText("reflection"), "Second idea.");
+  await act(async () => { fireEvent.press(api.getByTestId("muse-save")); });
+  await act(async () => { releaseRead(JSON.stringify({ pick: options[1]!.id, reflection: "Stale.", guidedEvidence: [] })); });
+  expect(api.getByDisplayValue("Second idea.")).toBeTruthy();
+  await act(async () => { releases.shift()!(); });
+  expect(api.getByTestId("muse-create-next").props.accessibilityState?.disabled).toBe(true);
+  await act(async () => { releases.shift()!(); });
+  expect(api.getByTestId("muse-create-next").props.accessibilityState?.disabled).toBe(false);
+});
