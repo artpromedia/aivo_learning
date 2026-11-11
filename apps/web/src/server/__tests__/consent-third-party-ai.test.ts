@@ -107,11 +107,15 @@ describe("third-party AI consent scope", () => {
     await setThirdPartyAiConsent(db, parent, "maya", false);
     const ledger = await getConsentLedger(db, T, "maya");
     // The seed may carry earlier events for this learner; what matters is the
-    // TAIL this operation appended: revoke(s) of the superseded row(s), then
-    // ONE replacement grant whose scope no longer carries the token —
-    // history, never mutation.
+    // TAIL this operation appended: the guardian's decision is SUPERSEDED (it
+    // was replaced, not withdrawn — migration 0073 records it as what it is;
+    // it used to be written as "revoked"), then ONE replacement grant whose
+    // scope no longer carries the token — history, never mutation.
     const tail = ledger.slice(-2);
-    expect(tail.map((e) => e.event)).toEqual(["revoked", "granted"]);
+    expect(tail.map((e) => e.event)).toEqual(["superseded", "granted"]);
+    expect(tail[0].consentId).not.toBe("");
+    expect(tail[1].consentId).not.toBe(tail[0].consentId);
+    expect(tail[1].decisionAuthority).toBe("guardian");
     expect(tail[1].scope).not.toContain(THIRD_PARTY_AI_SCOPE);
     expect(tail[1].scope).toContain("ai_tutoring");
   });

@@ -45,13 +45,34 @@ export const consents = pgTable(
     scope: text("scope").notNull().default("ai_tutoring,data_processing"),
     // verifiable method (COPPA §312.5(b)): signed_form | credit_card | gov_id | district_authority
     method: text("method").notNull().default("district_authority"),
-    status: text("status").notNull().default("active"), // active | revoked
+    // active | revoked | superseded (replaced by a newer decision of the same
+    // authority — not active; migration 0073).
+    status: text("status").notNull().default("active"),
     evidenceRef: text("evidence_ref").notNull().default(""),
     grantedAt: timestamp("granted_at", { withTimezone: true }).notNull().defaultNow(),
     revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    /**
+     * WHO DECIDED (migration 0073): `guardian` — a guardian of the learner — or
+     * `district` — the organisation's permission (method district_authority).
+     * Two different facts, kept apart: a district's permission is never
+     * recorded as a guardian's consent, and neither is the learner's assent.
+     */
+    decisionAuthority: text("decision_authority").notNull().default("guardian"),
+    /** The consent policy the decision was recorded under. NULL = recorded
+     *  before 0073 (not known, never guessed). */
+    policyVersion: text("policy_version"),
+    /** The decision that replaced this one (status = 'superseded'). */
+    supersededBy: text("superseded_by"),
     createdAt: createdAt(),
   },
-  (t) => [index("consent_learner_idx").on(t.tenantId, t.learnerId)],
+  (t) => [
+    index("consent_learner_idx").on(t.tenantId, t.learnerId),
+    // One ACTIVE decision per authority per learner: a withdrawal can never
+    // miss a duplicate active row (migration 0073).
+    uniqueIndex("consent_one_active_per_authority_uq")
+      .on(t.tenantId, t.learnerId, t.decisionAuthority)
+      .where(sql`"status" = 'active'`),
+  ],
 );
 
 export const dataSubjectRequests = pgTable(
@@ -82,10 +103,16 @@ export const consentEvents = pgTable(
     tenantId: tenantCol(),
     learnerId: text("learner_id").notNull(),
     guardianId: text("guardian_id").notNull().default(""),
-    event: text("event").notNull(), // granted | revoked
+    event: text("event").notNull(), // granted | revoked | superseded
     method: text("method").notNull().default(""),
     scope: text("scope").notNull().default(""),
     actorId: text("actor_id").notNull().default(""),
+    /** The authority of the decision the event is about ('' = before 0073). */
+    decisionAuthority: text("decision_authority").notNull().default(""),
+    /** The consent policy in force for the event ('' = before 0073). */
+    policyVersion: text("policy_version").notNull().default(""),
+    /** The `consents` row the event is about ('' = before 0073). */
+    consentId: text("consent_id").notNull().default(""),
     at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
     createdAt: createdAt(),
   },

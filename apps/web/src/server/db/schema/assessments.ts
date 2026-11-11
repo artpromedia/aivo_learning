@@ -1,11 +1,12 @@
 /**
  * Shared learner assessment store.
  *
- * One row per (learner, respondent): the parent fills it out during onboarding,
- * and an invited teacher / caregiver / therapist fills out the SAME instrument
- * for the same child. `respondentRole` discriminates who answered, so AIVO can
- * build the child's brain from consistent, comparable multi-rater input. This is
- * the in-process (web BFF/PGlite) home for the role-agnostic instrument.
+ * One row per (tenant, learner, respondent, ROLE): the parent fills it out
+ * during onboarding, and an invited teacher / caregiver / therapist fills out
+ * their own instrument for the same child. `respondentRole` is part of the
+ * key (migration 0074): a person who acts for a learner in two roles holds two
+ * rows, so one role's answers are never validated, routed or delivered as
+ * another's. This is the in-process (web BFF/PGlite) home for the instrument.
  */
 import { pgTable, text, jsonb, boolean, integer, timestamp, uniqueIndex, index } from "drizzle-orm/pg-core";
 import { pk, tenantCol, createdAt, updatedAt } from "./_shared";
@@ -43,10 +44,19 @@ export const learnerAssessments = pgTable(
     syncedAt: timestamp("synced_at"),
     instrumentVersion: text("instrument_version"),
     locale: text("locale"),
+    /**
+     * `submitted_under_other_role` on a pre-0074 row that was submitted under
+     * a role other than the one it was created for: it may hold answers given
+     * in two roles, which cannot be separated after the fact. Flagged, kept
+     * for the role it was created for, never re-attributed. NULL otherwise.
+     */
+    legacyRoleAmbiguity: text("legacy_role_ambiguity"),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
-  (t) => [uniqueIndex("learner_assessment_respondent_idx").on(t.learnerId, t.respondentId)],
+  (t) => [
+    uniqueIndex("learner_assessment_actor_scope_uq").on(t.tenantId, t.learnerId, t.respondentId, t.respondentRole),
+  ],
 );
 
 export type LearnerAssessment = typeof learnerAssessments.$inferSelect;
@@ -70,6 +80,18 @@ export const assessmentSyncOutbox = pgTable(
     respondentRole: text("respondent_role").notNull(),
     /** `${assessmentId}:${submissionVersion}` — the cross-system idempotency key. */
     clientAssessmentId: text("client_assessment_id").notNull(),
+    /** The submission version this delivery is for (migration 0074). */
+    submissionVersion: integer("submission_version"),
+    /**
+     * The EXACT submitted version — answers plus the relationship, instrument
+     * version and locale it was submitted with — captured in the submit
+     * transaction (migration 0074). Delivery sends THIS, never the live row,
+     * so an edit made after submitting cannot change a queued version. NULL
+     * on a row queued before 0074.
+     */
+    payload: jsonb("payload"),
+    /** sha256:<hex> over the canonical JSON of `payload`. */
+    payloadHash: text("payload_hash"),
     /** pending | delivered | failed (failed = attempts exhausted; repairable). */
     status: text("status").notNull().default("pending"),
     attempts: integer("attempts").notNull().default(0),

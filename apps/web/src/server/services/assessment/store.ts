@@ -71,14 +71,28 @@ function toDto(row: typeof learnerAssessments.$inferSelect): AssessmentDto {
   };
 }
 
-/** Get-or-create the caller's assessment row for a learner (tagged with their role). */
+/**
+ * The row an actor's assessment for a learner lives in: scoped to THIS actor,
+ * in THIS role, in THIS tenant (migration 0074's unique key). The lookup used
+ * to be (learner, respondent) alone — it ignored the tenant, and a person
+ * acting in two roles shared one row whose role was whatever it was created
+ * with.
+ */
+const actorScope = (actor: Actor, learnerId: string) =>
+  and(
+    eq(learnerAssessments.tenantId, actor.tenantId),
+    eq(learnerAssessments.learnerId, learnerId),
+    eq(learnerAssessments.respondentId, actor.id),
+    eq(learnerAssessments.respondentRole, actor.role),
+  );
+
+/** Get-or-create the caller's assessment row for a learner, in their current role. */
 export async function getOrCreateAssessment(db: Db, actor: Actor, learnerId: string): Promise<AssessmentDto> {
-  const [existing] = await db
-    .select()
-    .from(learnerAssessments)
-    .where(and(eq(learnerAssessments.learnerId, learnerId), eq(learnerAssessments.respondentId, actor.id)));
+  const [existing] = await db.select().from(learnerAssessments).where(actorScope(actor, learnerId));
   if (existing) return toDto(existing);
 
+  // A concurrent first read for the same scope loses the insert race to the
+  // unique key and reads the winner's row.
   const [created] = await db
     .insert(learnerAssessments)
     .values({
@@ -87,8 +101,11 @@ export async function getOrCreateAssessment(db: Db, actor: Actor, learnerId: str
       respondentId: actor.id,
       respondentRole: actor.role,
     })
+    .onConflictDoNothing()
     .returning();
-  return toDto(created);
+  if (created) return toDto(created);
+  const [winner] = await db.select().from(learnerAssessments).where(actorScope(actor, learnerId));
+  return toDto(winner);
 }
 
 /**
@@ -102,6 +119,9 @@ const sqlIncrement = () => sql`${learnerAssessments.submissionVersion} + 1`;
 export async function markSubmitted(
   tx: Db,
   args: {
+    /** The tenant and role the row belongs to (migration 0074's key). */
+    tenantId: string;
+    respondentRole: string;
     learnerId: string;
     respondentId: string;
     relationship?: string | null;
@@ -134,8 +154,10 @@ export async function markSubmitted(
     })
     .where(
       and(
+        eq(learnerAssessments.tenantId, args.tenantId),
         eq(learnerAssessments.learnerId, args.learnerId),
         eq(learnerAssessments.respondentId, args.respondentId),
+        eq(learnerAssessments.respondentRole, args.respondentRole),
         ...(args.expectedVersion !== undefined
           ? [eq(learnerAssessments.submissionVersion, args.expectedVersion)]
           : []),
@@ -163,7 +185,7 @@ export async function saveSection(
   const [updated] = await db
     .update(learnerAssessments)
     .set({ responses, completedSections, updatedAt: new Date() })
-    .where(and(eq(learnerAssessments.learnerId, learnerId), eq(learnerAssessments.respondentId, actor.id)))
+    .where(actorScope(actor, learnerId))
     .returning();
   return toDto(updated);
 }

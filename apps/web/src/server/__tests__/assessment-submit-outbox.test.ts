@@ -46,6 +46,8 @@ const therapist = { id: "ppl-reyes", role: "therapist" as const, tenantId: T };
 async function submitFor(actor: { id: string; role: "parent" | "caregiver" | "teacher" | "therapist"; tenantId: string }, learnerId: string, relationship?: string) {
   await getOrCreateAssessment(db, actor, learnerId);
   const row = (await markSubmitted(db, {
+    tenantId: actor.tenantId,
+    respondentRole: actor.role,
     learnerId,
     respondentId: actor.id,
     relationship: relationship ?? actor.role,
@@ -58,6 +60,13 @@ async function submitFor(actor: { id: string; role: "parent" | "caregiver" | "te
     respondentId: actor.id,
     respondentRole: actor.role,
     submissionVersion: row.submissionVersion,
+    // The exact submitted version, captured with the submit (migration 0074).
+    snapshot: {
+      answers: (row.responses as Record<string, unknown>) ?? {},
+      respondentRelationship: row.respondentRelationship ?? null,
+      instrumentVersion: row.instrumentVersion ?? null,
+      locale: row.locale ?? null,
+    },
   });
   return row;
 }

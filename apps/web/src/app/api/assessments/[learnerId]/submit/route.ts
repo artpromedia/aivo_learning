@@ -5,6 +5,7 @@ import { canAssess, getOrCreateAssessment, markSubmitted } from "@/server/servic
 import {
   enqueueAssessmentSync,
   processAssessmentOutbox,
+  submissionHash,
   visibleSyncStatus,
 } from "@/server/services/assessment/outbox";
 import { appendAudit } from "@/server/core/audit";
@@ -51,6 +52,19 @@ function isConstructCell(v: unknown): boolean {
  * Then drains the outbox once inline (best effort) and returns the visible
  * status: draft | submitted | sync_pending | synced | sync_failed.
  */
+/**
+ * The answers changed between the completeness gate's read and the submit
+ * write (a section saved by another tab or a queued request). Submitting them
+ * would submit content that was never validated, so the transaction rolls
+ * back and the caller gets the same typed conflict as a double submit.
+ */
+class SubmitAnswersChangedError extends Error {
+  constructor() {
+    super("assessment_answers_changed_during_submit");
+    this.name = "SubmitAnswersChangedError";
+  }
+}
+
 export async function POST(req: Request, { params }: { params: Promise<{ learnerId: string }> }) {
   return guard(async () => {
     const auth = await authorize("progress:read");
@@ -156,13 +170,17 @@ export async function POST(req: Request, { params }: { params: Promise<{ learner
       }
     }
 
-    const submittedRow = await db.transaction(async (txRaw) => {
+    let queued: { clientAssessmentId: string; payloadHash: string } | null = null;
+    const submittedRow = await db
+      .transaction(async (txRaw) => {
       const tx = txRaw as unknown as typeof db;
       // expectedVersion pins the increment to the version this request READ
       // (and baked into the projection sourceRef): a concurrent submit that
       // already advanced it yields null → typed conflict, never an event or
       // outbox row carrying a version whose projection never happened.
       const row = await markSubmitted(tx, {
+        tenantId: auth.actor.tenantId,
+        respondentRole: role,
         learnerId,
         respondentId: auth.actor.id,
         relationship,
@@ -171,13 +189,28 @@ export async function POST(req: Request, { params }: { params: Promise<{ learner
         expectedVersion: current.submissionVersion,
       });
       if (!row) return null;
-      await enqueueAssessmentSync(tx, {
+      // The answers the completeness gate validated are the answers being
+      // submitted: a section saved between that read and this write would be
+      // submitted unvalidated, so it is a conflict, never a silent submit.
+      const submittedAnswers = (row.responses as Record<string, unknown>) ?? {};
+      if (submissionHash(submittedAnswers) !== submissionHash(answers)) {
+        throw new SubmitAnswersChangedError();
+      }
+      // The EXACT submitted version rides in the outbox row, captured here in
+      // the same transaction: delivery sends this snapshot, never the live row.
+      queued = await enqueueAssessmentSync(tx, {
         tenantId: auth.actor.tenantId,
         learnerId,
         assessmentId: row.id,
         respondentId: auth.actor.id,
         respondentRole: role,
         submissionVersion: row.submissionVersion,
+        snapshot: {
+          answers: submittedAnswers,
+          respondentRelationship: row.respondentRelationship ?? null,
+          instrumentVersion: row.instrumentVersion ?? null,
+          locale: row.locale ?? null,
+        },
       });
       await publish<AssessmentSubmittedPayload>(tx, {
         type: EVENTS.ASSESSMENT_SUBMITTED,
@@ -195,7 +228,12 @@ export async function POST(req: Request, { params }: { params: Promise<{ learner
         },
       });
       return row;
-    });
+      })
+      .catch((err: unknown) => {
+        // Rolled back: nothing was marked submitted, queued or published.
+        if (err instanceof SubmitAnswersChangedError) return null;
+        throw err;
+      });
 
     if (!submittedRow) {
       // A concurrent request already submitted this version (double-click /
@@ -238,9 +276,27 @@ export async function POST(req: Request, { params }: { params: Promise<{ learner
     }
 
     const fresh = await getOrCreateAssessment(db, auth.actor, learnerId);
+    const queuedVersion = queued as { clientAssessmentId: string; payloadHash: string } | null;
     return ok({
       ...fresh,
       syncStatus: visibleSyncStatus({ submitted: fresh.submitted, syncStatus: fresh.syncStatus }),
+      // The receipt for THIS submission: which actor, in which role and
+      // tenant, submitted which exact version (its content hash), under which
+      // instrument revision. `clientAssessmentId` is the id the canonical
+      // service dedupes on; `syncStatus` above is the row's CURRENT status.
+      receipt: {
+        assessmentId: submittedRow.id,
+        learnerId,
+        tenantId: auth.actor.tenantId,
+        respondentId: auth.actor.id,
+        respondentRole: role,
+        respondentRelationship: submittedRow.respondentRelationship ?? null,
+        submissionVersion: submittedRow.submissionVersion,
+        instrumentVersion: submittedRow.instrumentVersion ?? null,
+        clientAssessmentId: queuedVersion?.clientAssessmentId ?? null,
+        payloadHash: queuedVersion?.payloadHash ?? null,
+        submittedAt: submittedRow.submittedAt ? submittedRow.submittedAt.toISOString() : null,
+      },
       // Honest projection outcome ("projected" | "skipped"): a failed
       // projection never reaches this response — it blocked the submit.
       educationContext: contextOutcome.kind,

@@ -3,7 +3,15 @@ import { authorize, ok, fail, guard } from "@/server/core/http";
 import { parseJson } from "@/server/core/validate";
 import { assertCanReadLearner } from "@/server/core/scope";
 import { getDb } from "@/server/db/client";
-import { hasActiveConsent, hasThirdPartyAiConsent, recordConsent, revokeConsent, setThirdPartyAiConsent } from "@/server/services/compliance/consent";
+import {
+  ConsentValidationError,
+  hasActiveConsent,
+  hasThirdPartyAiConsent,
+  recordConsent,
+  resolveConsentDecisionAuthority,
+  revokeConsent,
+  setThirdPartyAiConsent,
+} from "@/server/services/compliance/consent";
 import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
@@ -43,27 +51,85 @@ const Body = z.object({
   allowed: z.boolean().optional(),
 });
 
-/** Grant or revoke a learner's COPPA consent. Scoped: a parent may only act on their own learner. */
+/**
+ * Grant or withdraw a learner's consent, or set the third-party-AI opt-in.
+ *
+ * DECISION AUTHORITY, not read scope. `iep:read` + "can read this learner" used
+ * to be the whole gate, which let a teacher, therapist, caregiver or any admin
+ * role grant consent (naming any guardian) or withdraw a guardian's. The
+ * caller must now hold authority over THIS learner's consent
+ * (`resolveConsentDecisionAuthority`):
+ *
+ *   guardian  a parent on the learner's record. The guardian of record is the
+ *             signed-in actor; a `guardianId` naming anyone else is refused.
+ *             Grants by a verifiable parental method (default
+ *             in_app_attestation), sets the AI opt-in, and withdraws —
+ *             ending every active decision for the learner.
+ *   district  a district / school admin of the learner's tenant: the
+ *             ORGANISATION's permission, method district_authority only. May
+ *             name a guardian only if they are one of the learner's. Withdraws
+ *             the organisation's own permission, never a guardian's consent.
+ *
+ * Anyone else: 403 CONSENT_AUTHORITY_REQUIRED. Scope and method are validated
+ * against what the authority may decide (422), and a grant returns a stable
+ * receipt — the decision id, authority, method, scope and policy version.
+ */
 export async function POST(req: Request) {
   return guard(async () => {
-    const auth = await authorize("iep:read"); // staff + guardians; scope enforced below
+    const auth = await authorize("iep:read"); // session + role floor; the decision authority is resolved below
     if (auth instanceof NextResponse) return auth;
     const parsed = await parseJson(req, Body);
     if (parsed instanceof NextResponse) return parsed;
     const db = await getDb();
-    if (!(await assertCanReadLearner(db, auth.actor, parsed.data.learnerId))) return fail("FORBIDDEN", "Not permitted for this learner", 403);
+    const { learnerId } = parsed.data;
 
-    if (parsed.data.action === "revoke") return ok(await revokeConsent(db, auth.actor, parsed.data.learnerId));
+    const decision = await resolveConsentDecisionAuthority(db, auth.actor, learnerId);
+    if (!decision) return fail("CONSENT_AUTHORITY_REQUIRED", "Not permitted to decide consent for this learner", 403);
+    const { authority, guardianIds } = decision;
+
+    if (parsed.data.action === "revoke") {
+      return ok(await revokeConsent(db, auth.actor, learnerId, { decisionAuthority: authority }));
+    }
     if (parsed.data.action === "set_ai_processing") {
       if (typeof parsed.data.allowed !== "boolean") return fail("VALIDATION", "allowed required for set_ai_processing", 400);
-      return ok(await setThirdPartyAiConsent(db, auth.actor, parsed.data.learnerId, parsed.data.allowed, parsed.data.evidenceRef));
+      // The third-party-AI opt-in is a guardian's decision; the organisation's
+      // permission cannot carry it.
+      if (authority !== "guardian") return fail("CONSENT_AUTHORITY_REQUIRED", "Only a guardian sets the third-party AI permission", 403);
+      return ok(await setThirdPartyAiConsent(db, auth.actor, learnerId, parsed.data.allowed, parsed.data.evidenceRef));
     }
-    // A guardian granting consent for their OWN learner is the guardian of record — default the
-    // guardianId to the signed-in actor so onboarding doesn't have to surface the parent's own id.
-    // Staff/admin acting on a learner's behalf must name the guardian explicitly.
-    const guardianId = parsed.data.guardianId
-      ?? (auth.actor.role === "parent" || auth.actor.role === "caregiver" ? auth.actor.id : undefined);
-    if (!guardianId) return fail("VALIDATION", "guardianId required to grant", 400);
-    return ok(await recordConsent(db, auth.actor, { learnerId: parsed.data.learnerId, guardianId, method: parsed.data.method ?? "district_authority", scope: parsed.data.scope, evidenceRef: parsed.data.evidenceRef }));
+
+    // WHO the decision is recorded for. A guardian decides as themself — a
+    // client-supplied id naming someone else is refused, never trusted. The
+    // organisation may name a guardian only when they really are one.
+    let guardianId: string;
+    if (authority === "guardian") {
+      if (parsed.data.guardianId && parsed.data.guardianId !== auth.actor.id) {
+        return fail("GUARDIAN_MISMATCH", "A guardian records consent as themself", 403);
+      }
+      guardianId = auth.actor.id;
+    } else {
+      if (parsed.data.guardianId && !guardianIds.includes(parsed.data.guardianId)) {
+        return fail("GUARDIAN_MISMATCH", "guardianId is not a guardian of this learner", 422);
+      }
+      // The organisation decides; the acting admin is the party of record when
+      // no guardian is named.
+      guardianId = parsed.data.guardianId ?? auth.actor.id;
+    }
+    const method = parsed.data.method ?? (authority === "guardian" ? "in_app_attestation" : "district_authority");
+    try {
+      return ok(
+        await recordConsent(db, auth.actor, {
+          learnerId,
+          guardianId,
+          method,
+          scope: parsed.data.scope,
+          evidenceRef: parsed.data.evidenceRef,
+          decisionAuthority: authority,
+        }),
+      );
+    } catch (err) {
+      if (err instanceof ConsentValidationError) return fail(err.code, err.message, 422);
+      throw err;
+    }
   });
 }
