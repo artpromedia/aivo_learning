@@ -227,6 +227,19 @@ jobs:
           node scripts/ci/check-learning-svc-lesson-mode.mjs
           node --test scripts/ci/__tests__/check-learning-svc-lesson-mode.test.mjs
 
+      # Onboarding and discovery release ledger (briefs 02 to 04,
+      # docs/release/onboarding-discovery-certification.json): the committed
+      # ledger must be internally consistent. A path is certified only by
+      # passed lanes of the proof class its platform needs, a path that depends
+      # on a Maestro flow still under pending-fixture/ stays open, and the
+      # recorded verdict equals the computed one. This step does NOT assert
+      # that the release is certified: `pnpm onboarding-discovery:certification`
+      # does, and it stays red while any path is open.
+      - name: onboarding/discovery certification ledger consistency
+        run: |
+          node --test scripts/ci/__tests__/check-onboarding-discovery-certification.test.mjs
+          node scripts/ci/check-onboarding-discovery-certification.mjs --structure
+
       # Item-bank contract: structure, answer keys, K-12 coverage floors
       # (mirroring the runtime adequacy gate), answer-letter balance, the
       # difficulty ladder, and REVIEW HONESTY — a bank containing any
