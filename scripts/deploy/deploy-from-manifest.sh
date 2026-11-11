@@ -458,6 +458,22 @@ diagnose_service() { # k8sDeployment name
     echo "    --- logs pod/${p} (previous container, if any) ---"
     kubectl -n "${NAMESPACE}" logs "${p}" --all-containers --tail=30 --timestamps --previous 2>/dev/null || true
   done
+  # A pod stuck on `secret "<release>-external" not found` is only the symptom:
+  # the ExternalSecret that should have materialized it failed to sync, and
+  # its status says why (which remote key/property the store does not hold).
+  # Conditions carry key NAMES and reasons, never secret values. Production
+  # Deploy #117 lost model-serving-svc's first install to this with no cause
+  # in the log.
+  if kubectl -n "${NAMESPACE}" get externalsecret "${k8s}" >/dev/null 2>&1; then
+    echo "    --- externalsecret/${k8s} (sync status) ---"
+    kubectl -n "${NAMESPACE}" get externalsecret "${k8s}" \
+      -o jsonpath='{range .status.conditions[*]}{.type}={.status} reason={.reason} message={.message}{"\n"}{end}' 2>/dev/null || true
+    kubectl -n "${NAMESPACE}" get events --field-selector "involvedObject.kind=ExternalSecret,involvedObject.name=${k8s}" \
+      --sort-by=.lastTimestamp -o custom-columns=TYPE:.type,REASON:.reason,MESSAGE:.message --no-headers 2>/dev/null | tail -n 5 || true
+    if ! kubectl -n "${NAMESPACE}" get secret "${k8s}-external" >/dev/null 2>&1; then
+      echo "    secret/${k8s}-external does NOT exist — the ExternalSecret above never synced; add the missing key(s) to the secret store, then re-run the deploy."
+    fi
+  fi
   echo "    --- end diagnostics: ${name} ---"
 }
 
