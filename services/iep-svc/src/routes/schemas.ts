@@ -2482,3 +2482,63 @@ export const getIepTeacherImplementationLearnerSchema = {
   params: { type: "object", required: ["learnerId"], additionalProperties: true, properties: { learnerId: uuidString } },
   response: { 200: passthroughObject, 403: errorResponse },
 } as const;
+
+/* ------------- Operations whose schemas live beside their handlers ------------ */
+
+/**
+ * Some route modules declare their request / response schemas next to the
+ * handler (`drafts.ts`, `version-supports.ts`, `provider-contributions.ts`,
+ * `progress-report-delivery.ts`, the observation readback). Their operation
+ * ids are declared HERE and referenced there through `inlineOperation(...)`,
+ * so this module stays the one list of what the service ships: an id a route
+ * file invents that this list does not carry does not compile, and the
+ * api-client drift gate reads `inlineRouteOperations` to compare the list
+ * with the committed OpenAPI document in both directions.
+ */
+export const INLINE_ROUTE_OPERATION_IDS = [
+  "getIepObservationBySourceEvent",
+  "getIepProgressReportSchedule",
+  "getIepProgressReportDelivery",
+  "listIepFamilyProgressReports",
+  "getIepFamilyProgressReport",
+  "acknowledgeIepFamilyProgressReport",
+  "acknowledgeIepProgressReport",
+  "downloadIepProgressReport",
+  "resumeIepDraft",
+  "saveIepDraft",
+  "submitIepDraft",
+  "reopenIepDraft",
+  "materializeIepImport",
+  "createIepProviderContribution",
+  "listIepProviderContributions",
+  "updateIepProviderContribution",
+  "submitIepProviderContribution",
+  "decideIepProviderContribution",
+] as const;
+export type InlineRouteOperationId = (typeof INLINE_ROUTE_OPERATION_IDS)[number];
+
+/** The id itself; typed so only an id on the list above can be used. */
+export const inlineOperation = <T extends InlineRouteOperationId>(id: T): T => id;
+
+/** Support sections that share one CRUD route shape (`version-supports.ts`). */
+export const IEP_SUPPORT_NOUNS = [
+  "Accommodation",
+  "Modification",
+  "SupplementaryAid",
+  "AssistiveTechnology",
+  "TransitionPlan",
+  "BehaviorSupport",
+  "EsyDecision",
+  "Transportation",
+] as const;
+export type IepSupportNoun = (typeof IEP_SUPPORT_NOUNS)[number];
+
+/** The four operation ids one support section's routes carry. */
+export const supportOperationIds = (noun: IepSupportNoun) =>
+  ({ create: `createIep${noun}`, list: `listIepVersion${noun}`, update: `updateIep${noun}`, remove: `removeIep${noun}` }) as const;
+
+/** Every operation declared beside its handler, in the shape the drift gate reads. */
+export const inlineRouteOperations: readonly { readonly operationId: string }[] = [
+  ...INLINE_ROUTE_OPERATION_IDS,
+  ...IEP_SUPPORT_NOUNS.flatMap((noun) => Object.values(supportOperationIds(noun))),
+].map((operationId) => ({ operationId }));

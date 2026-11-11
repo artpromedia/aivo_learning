@@ -33,6 +33,7 @@ import {
   correctIepObservationSchema,
   createIepObservationSchema,
   excludeIepObservationSchema,
+  inlineOperation,
   listIepGoalObservationsSchema,
 } from "./schemas.js";
 
@@ -192,7 +193,7 @@ export function registerObservationsRoutes(app: FastifyInstance, db: Database): 
     {
       schema: {
         tags: ["Observations"],
-        operationId: "getIepObservationBySourceEvent",
+        operationId: inlineOperation("getIepObservationBySourceEvent"),
         summary: "Read back the observation(s) recorded under one sourceEventId, with link state and review task",
         security: [{ bearerAuth: [] }],
         params: { type: "object", required: ["sourceEventId"], additionalProperties: true, properties: { sourceEventId: { type: "string", minLength: 1, maxLength: 160 } } },

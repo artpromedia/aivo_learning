@@ -40,6 +40,7 @@ import { emitIepAudit } from "../lib/audit.js";
 import { enqueueOutboxEvent } from "../lib/outbox.js";
 import { refreshDraftContentHash } from "../lib/draft-lock.js";
 import { LIVE_RESPONSIBILITY_STATES } from "../lib/implementation.js";
+import { supportOperationIds, type IepSupportNoun } from "./schemas.js";
 
 const str = (max?: number) => ({ type: "string", minLength: 1, ...(max ? { maxLength: max } : {}) }) as const;
 const optStr = { type: ["string", "null"] } as const;
@@ -55,7 +56,8 @@ const security = [{ bearerAuth: [] }];
 export interface SupportKind {
   /** URL segment and OpenAPI noun. */
   path: string;
-  noun: string;
+  /** Names the section in its operation ids; must be on the list in `schemas.ts`. */
+  noun: IepSupportNoun;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   table: any;
   /** JSON-schema properties of the writable fields (contract names). */
@@ -184,7 +186,7 @@ export function registerVersionSupportRoutes(app: FastifyInstance, db: Database)
       {
         schema: {
           tags: ["Supports"],
-          operationId: `createIep${kind.noun}`,
+          operationId: supportOperationIds(kind.noun).create,
           summary: `Add ${kind.noun} to a DRAFT version`,
           security,
           params: { type: "object", required: ["versionId"], additionalProperties: true, properties: { versionId: uuid } },
@@ -231,7 +233,7 @@ export function registerVersionSupportRoutes(app: FastifyInstance, db: Database)
       {
         schema: {
           tags: ["Supports"],
-          operationId: `listIepVersion${kind.noun}`,
+          operationId: supportOperationIds(kind.noun).list,
           summary: `List ${kind.noun} rows of a version`,
           security,
           params: { type: "object", required: ["versionId"], additionalProperties: true, properties: { versionId: uuid } },
@@ -256,7 +258,7 @@ export function registerVersionSupportRoutes(app: FastifyInstance, db: Database)
       {
         schema: {
           tags: ["Supports"],
-          operationId: `updateIep${kind.noun}`,
+          operationId: supportOperationIds(kind.noun).update,
           summary: `Update ${kind.noun} on a DRAFT version`,
           security,
           params: { type: "object", required: ["id"], additionalProperties: true, properties: { id: uuid } },
@@ -293,7 +295,7 @@ export function registerVersionSupportRoutes(app: FastifyInstance, db: Database)
       {
         schema: {
           tags: ["Supports"],
-          operationId: `removeIep${kind.noun}`,
+          operationId: supportOperationIds(kind.noun).remove,
           summary: `Remove ${kind.noun} from a DRAFT version (closes any pre-assigned responsibilities for it)`,
           security,
           params: { type: "object", required: ["id"], additionalProperties: true, properties: { id: uuid } },

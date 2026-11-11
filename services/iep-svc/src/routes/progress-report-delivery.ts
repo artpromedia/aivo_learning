@@ -29,6 +29,7 @@ import { loadPlanReportSchedule } from "../lib/report-schedule.js";
 import { validateDeliveryReport } from "../domain/notice-delivery.js";
 import { wordedProgressStatus } from "../domain/read-models.js";
 import { reportPeriodsNeedingAction } from "../domain/progress/report-schedule.js";
+import { inlineOperation } from "./schemas.js";
 
 export const REPORT_DELIVERY_NOTICE_TYPE = "progress_report_delivery";
 
@@ -109,7 +110,7 @@ export function registerProgressReportDeliveryRoutes(app: FastifyInstance, db: D
     {
       schema: {
         tags: ["Progress"],
-        operationId: "getIepProgressReportSchedule",
+        operationId: inlineOperation("getIepProgressReportSchedule"),
         summary: "Per-plan progress-report due schedule from the approved cadence and the school's reporting calendar",
         security,
         params: { type: "object", required: ["planId"], additionalProperties: true, properties: { planId: uuid } },
@@ -136,7 +137,7 @@ export function registerProgressReportDeliveryRoutes(app: FastifyInstance, db: D
     {
       schema: {
         tags: ["Progress"],
-        operationId: "getIepProgressReportDelivery",
+        operationId: inlineOperation("getIepProgressReportDelivery"),
         summary: "Delivery, view and acknowledgement record of one progress report (release is not delivery)",
         security,
         params: { type: "object", required: ["id"], additionalProperties: true, properties: { id: uuid } },
@@ -162,7 +163,7 @@ export function registerProgressReportDeliveryRoutes(app: FastifyInstance, db: D
     {
       schema: {
         tags: ["Progress"],
-        operationId: "listIepFamilyProgressReports",
+        operationId: inlineOperation("listIepFamilyProgressReports"),
         summary: "Family: released progress reports for the learner, newest first, with delivery and acknowledgement state",
         security,
         params: { type: "object", required: ["learnerId"], additionalProperties: true, properties: { learnerId: uuid } },
@@ -208,7 +209,7 @@ export function registerProgressReportDeliveryRoutes(app: FastifyInstance, db: D
     {
       schema: {
         tags: ["Progress"],
-        operationId: "getIepFamilyProgressReport",
+        operationId: inlineOperation("getIepFamilyProgressReport"),
         summary: "Family: the exact released copy of one progress report; opening it is recorded as viewed",
         security,
         params: { type: "object", required: ["id"], additionalProperties: true, properties: { id: uuid } },
@@ -253,9 +254,9 @@ export function registerProgressReportDeliveryRoutes(app: FastifyInstance, db: D
 
   /* ------------------------- Family: acknowledgement ---------------------- */
   for (const [path, operationId] of [
-    ["/api/iep/family/progress-reports/:id/acknowledge", "acknowledgeIepFamilyProgressReport"],
+    ["/api/iep/family/progress-reports/:id/acknowledge", inlineOperation("acknowledgeIepFamilyProgressReport")],
     // The path the client lane asked for (contract request C2) — same handler, same rules.
-    ["/api/iep/progress-reports/:id/acknowledge", "acknowledgeIepProgressReport"],
+    ["/api/iep/progress-reports/:id/acknowledge", inlineOperation("acknowledgeIepProgressReport")],
   ] as const)
   app.post(
     path,
@@ -345,7 +346,7 @@ export function registerProgressReportDeliveryRoutes(app: FastifyInstance, db: D
     {
       schema: {
         tags: ["Progress"],
-        operationId: "downloadIepProgressReport",
+        operationId: inlineOperation("downloadIepProgressReport"),
         summary: "Family: download the exact released copy as an accessible HTML document",
         security,
         params: { type: "object", required: ["id"], additionalProperties: true, properties: { id: uuid } },
