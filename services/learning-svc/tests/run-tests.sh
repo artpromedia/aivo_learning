@@ -14,20 +14,25 @@ cleanup() {
 trap cleanup EXIT
 
 parallel_tests=()
-explainer_tests=()
+isolated_tests=()
 for test_file in "$@"; do
-  if [[ "$test_file" == tests/lesson-explainer.test.ts ]]; then
-    explainer_tests+=("$test_file")
-  else
-    parallel_tests+=("$test_file")
-  fi
+  case "$test_file" in
+    # lesson-explainer retires a globally shared explainer asset, and
+    # lx-content-reviews clears and rewrites the global content-review table
+    # that other suites read, so neither may overlap the parallel batch.
+    tests/lesson-explainer.test.ts | tests/lx-content-reviews.integration.test.ts)
+      isolated_tests+=("$test_file")
+      ;;
+    *)
+      parallel_tests+=("$test_file")
+      ;;
+  esac
 done
 
 status=0
-if ((${#explainer_tests[@]})); then
-  # This suite retires a globally shared explainer asset while other suites use it.
-  tsx --test "${explainer_tests[@]}" || status=$?
-fi
+for test_file in "${isolated_tests[@]}"; do
+  tsx --test "$test_file" || { result=$?; ((status != 0)) || status=$result; }
+done
 if ((${#parallel_tests[@]})) || (($# == 0)); then
   tsx --test "${parallel_tests[@]}" || { result=$?; ((status != 0)) || status=$result; }
 fi
