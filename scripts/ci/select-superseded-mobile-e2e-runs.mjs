@@ -4,7 +4,10 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const ACTIVE_STATUSES = new Set(["queued", "in_progress", "waiting", "pending", "requested"]);
-const EXACT_RELEASE_TITLE = /^Mobile E2E — exact-release lane: ([0-9a-f]{7,40})$/;
+// A lane Deploy — Staging dispatched for a release: the full-suite
+// "exact-release lane", or a "post-deploy lane (<suite>)" when the deploy is
+// set to dispatch a smaller suite. A newer deployment supersedes either.
+export const RELEASE_LANE_TITLE = /^Mobile E2E — (?:exact-release lane|post-deploy lane \([a-z,-]+\)): ([0-9a-f]{7,40})$/;
 
 export function selectSupersededRuns(runs, releaseSha) {
   if (typeof releaseSha !== "string" || !/^[0-9a-fA-F]{40}$/.test(releaseSha)) {
@@ -19,7 +22,7 @@ export function selectSupersededRuns(runs, releaseSha) {
       if (event === "schedule") return true;
       if (event !== "workflow_dispatch") return false;
 
-      const match = typeof displayTitle === "string" ? EXACT_RELEASE_TITLE.exec(displayTitle) : null;
+      const match = typeof displayTitle === "string" ? RELEASE_LANE_TITLE.exec(displayTitle) : null;
       if (!match) return false;
       const runSha = match[1];
       return !runSha.startsWith(normalizedReleaseSha) && !normalizedReleaseSha.startsWith(runSha);

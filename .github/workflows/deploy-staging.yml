@@ -579,9 +579,9 @@ jobs:
                 if (run.event === "schedule") {
                   process.stdout.write("scheduled lane superseded by the newly deployed release");
                 } else {
-                  const match = /^Mobile E2E — exact-release lane: ([0-9a-f]{7,40})$/.exec(run.displayTitle);
+                  const match = /^Mobile E2E — (?:exact-release lane|post-deploy lane \([a-z,-]+\)): ([0-9a-f]{7,40})$/.exec(run.displayTitle);
                   if (!match) throw new Error("Selected workflow_dispatch run " + process.env.RUN_ID + " has an unparseable title");
-                  process.stdout.write("exact-release SHA " + match[1] + " differs from deployed SHA " + process.env.RELEASE_SHA);
+                  process.stdout.write("release-lane SHA " + match[1] + " differs from deployed SHA " + process.env.RELEASE_SHA);
                 }
               '
             )"
@@ -1452,6 +1452,21 @@ jobs:
   # schedule | workflow_dispatch) — Mobile E2E has no workflow_run lane, so
   # one deployment spawns exactly one device lane.
   #
+  # Which suite: `full` unless the repository variable
+  # MOBILE_E2E_POST_DEPLOY_SUITE says `release-critical`. A full lane takes a
+  # median 275 minutes (10 green runs), every deployment starts one, and a
+  # newer deployment cancels the one in flight, so a busy day spends hours of
+  # device time on lanes that never finish and the nightly queues behind
+  # them (294 and 69 minutes in two measured cases). With
+  # `release-critical` each deployment gets the tagged release-critical
+  # flows on both platforms and no device matrix. That lane is titled
+  # "post-deploy lane (release-critical)", NOT "exact-release lane": it is
+  # not device certification, production promotion does not accept it
+  # (policy: suite full), and Mobile Release carry-forward ignores it. The
+  # SHA to promote then needs a full lane of its own: the nightly on main
+  # HEAD, or a manual dispatch of Mobile E2E with release_sha=<sha> and
+  # suite=full. Leave the variable unset to keep certifying every deployment.
+  #
   # Dispatching on THIS run's ref means an exact-SHA branch deployment runs
   # the BRANCH's own mobile-e2e.yml against the branch's deployed build —
   # the pre-merge device-certification path. An automatic deploy's ref is
@@ -1476,19 +1491,31 @@ jobs:
           GH_REPO: ${{ github.repository }}
           SHA: ${{ needs.resolve.outputs.sha }}
           REF: ${{ github.ref_name }}
+          SUITE: ${{ vars.MOBILE_E2E_POST_DEPLOY_SUITE || 'full' }}
         run: |
           set -euo pipefail
+          case "${SUITE}" in
+            full) lane="exact-release lane"; what="every flow + device matrix, both platforms: device certification of this SHA" ;;
+            release-critical) lane="post-deploy lane (release-critical)"; what="release-critical flows, both platforms, no device matrix: NOT device certification" ;;
+            *)
+              echo "::error title=MOBILE_E2E_POST_DEPLOY_SUITE invalid::'${SUITE}' is not 'full' or 'release-critical'. Fix or unset the repository variable."
+              exit 1
+              ;;
+          esac
           gh workflow run mobile-e2e.yml \
             --ref "${REF}" \
             -f release_sha="${SHA}" \
-            -f suite=full \
+            -f suite="${SUITE}" \
             -f platform=both
           {
-            echo "### Mobile E2E dispatched (exact-release lane)"
+            echo "### Mobile E2E dispatched (${lane})"
             echo ""
             echo "- release_sha: \`${SHA}\`"
             echo "- workflow ref: \`${REF}\` (the dispatched ref's own mobile-e2e.yml runs)"
-            echo "- suite: full (every flow + device matrix, both platforms)"
+            echo "- suite: ${SUITE} (${what})"
+            if [ "${SUITE}" != "full" ]; then
+              echo "- To certify this SHA for production: dispatch Mobile E2E with release_sha=\`${SHA}\`, suite=full."
+            fi
           } >> "$GITHUB_STEP_SUMMARY"
           # Best-effort link to the spawned run (the API is eventually
           # consistent — a miss is not a failure; the dispatch above already

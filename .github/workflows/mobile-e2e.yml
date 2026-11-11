@@ -87,12 +87,23 @@ name: Mobile E2E
 # the release Deploy — Staging just deployed (it dispatches this workflow with
 # release_sha after EVERY successful deployment). The run name says which
 # lane a run is, at a glance.
+#
+# "exact-release lane" is a title other workflows act on: production
+# promotion reads it as the device certification of that SHA
+# (candidate-evidence-policy.json), Mobile Release carry-forward dispatches
+# on a green one, and Mobile Release locates it by title. Only a FULL-suite
+# run of a release may carry it. A release dispatched with a smaller suite
+# (Deploy — Staging can be set to do that, see its dispatch-mobile-e2e job)
+# is titled "post-deploy lane (<suite>)", so nothing mistakes a quick
+# post-deploy check for a certification.
 run-name: >-
   ${{ github.event_name == 'pull_request'
       && format('Mobile E2E — PR lane: binary vs current staging (#{0})', github.event.pull_request.number)
-      || inputs.release_sha
+      || inputs.release_sha && inputs.suite == 'full'
         && format('Mobile E2E — exact-release lane: {0}', inputs.release_sha)
-        || format('Mobile E2E — {0}', github.event_name) }}
+        || inputs.release_sha
+          && format('Mobile E2E — post-deploy lane ({0}): {1}', inputs.suite, inputs.release_sha)
+          || format('Mobile E2E — {0}', github.event_name) }}
 
 # zizmor's github-env audit flags every
 # GITHUB_ENV/GITHUB_PATH write below; those are ignored PER STEP because each
