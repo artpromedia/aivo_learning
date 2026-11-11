@@ -251,6 +251,20 @@ jobs:
           pnpm i18n:content-variants:test
           pnpm i18n:content-translate:test
 
+      # One rendering per language for product terms in the UI catalogs
+      # ("case manager", "learner"). The catalogs were translated in batches
+      # that each followed their neighbouring strings, so a term drifted into
+      # two or three renderings in several languages. The check fails on a
+      # string whose English uses the term and whose translation uses a
+      # rendering other than the catalog's working one
+      # (scripts/i18n/ui-term-consistency.config.json; recorded in the
+      # glossary as machine drafts, not reviewed by a native speaker). Pure
+      # Node over the catalog files: no build, no network.
+      - name: UI term consistency (one rendering per language)
+        run: |
+          pnpm i18n:ui-terms:test
+          pnpm i18n:ui-terms
+
       # Resolve the web pod's EFFECTIVE environment the way the kubelet will
       # (Deployment envFrom refs against the ConfigMaps in the same
       # kustomization) and assert every var the web server reads is present.

@@ -1,0 +1,4 @@
+{
+  "description": "Findings of scripts/i18n/ui-term-consistency.mjs that are accepted, each for a stated reason. An entry that no longer matches a finding fails the check, so this list only shrinks.",
+  "accepted": []
+}
