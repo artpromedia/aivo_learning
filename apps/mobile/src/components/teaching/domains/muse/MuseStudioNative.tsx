@@ -6,7 +6,7 @@ import { useTranslations } from "@mobile/i18n";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { speak } from "@mobile/speak";
 import type { TeachingStudioNativeProps } from "../../../TeachingStudioNative";
-import { MuseStateView, type DisplayModel, type MuseState } from "./MuseStateView";
+import { MuseStateView, type DisplayModel } from "./MuseStateView";
 import { readTeachingStudioState, writeTeachingStudioState } from "@mobile/lib/teachingStudioState";
 
 type Stage = "model" | "guided" | "misconception" | "reteach" | "fresh" | "create" | "done";
@@ -17,7 +17,9 @@ function restoreCursor(value: TeachingCursorProps["initialCursor"], model: Displ
   const last = value.stage === "reteach" ? model.misconception.reteach.length - 1 : value.stage === "model" ? model.beats.length - 1 : 0;
   return { stage: value.stage as Stage, beat: Math.max(0, Math.min(value.beat, last)) };
 }
-interface MuseArtifact { pick: string; reflection: string; guidedEvidence: ReturnType<typeof museGuidedParticipation>[]; state?: MuseState }
+// The picked option's studio state is re-derived from `pick` on restore, so it
+// isn't stored: some studios' state alone outgrows the device budget.
+interface MuseArtifact { pick: string; reflection: string; guidedEvidence: ReturnType<typeof museGuidedParticipation>[] }
 const artifactKey = (segmentId: string) => `muse-artifact/${encodeURIComponent(segmentId)}`;
 function savedArtifact(value: unknown, model: DisplayModel): MuseArtifact | null {
   if (!value || typeof value !== "object") return null;
@@ -49,9 +51,13 @@ export function MuseStudioNative({ segment, tutorName, interestSlug, large, awai
   const editArtifact = () => { editedArtifact.current = true; setSaved(false); setStored(null); };
   const saveArtifact = () => {
     if (!artifactPick) return;
-    const artifact: MuseArtifact = { pick: artifactPick, reflection, guidedEvidence: [model.guided, model.misconception.fresh].map(museGuidedParticipation), ...(model.create.options.some(o => "studio" in o.state) ? { state: model.create.options.find(o => o.id === artifactPick)?.state } : {}) };
-    setSaved(true); setStored(null);
-    void writeTeachingStudioState(artifactKey(segment.segmentId), artifact).then(setStored);
+    const artifact: MuseArtifact = { pick: artifactPick, reflection, guidedEvidence: [model.guided, model.misconception.fresh].map(museGuidedParticipation) };
+    editedArtifact.current = false; setSaved(false); setStored(null);
+    // Next unlocks only once the version is actually on the device.
+    void writeTeachingStudioState(artifactKey(segment.segmentId), artifact).then(ok => {
+      if (editedArtifact.current) return;
+      setStored(ok); setSaved(ok);
+    });
   };
   const done = React.useRef(false);
   const serverRealized = "realization" in segment && segment.realization != null;
@@ -112,7 +118,7 @@ export function MuseStudioNative({ segment, tutorName, interestSlug, large, awai
       <Text style={body}>{s("reflection")}</Text><TextInput accessibilityLabel={s("reflection")} multiline maxLength={1200} value={reflection} onChangeText={value => { setReflection(value); editArtifact(); }} style={[styles.button, body]} />
       {model.create.reflectionStems.map(stem => <Text style={body} key={stem}>{realize(stem)}</Text>)}
       {button(s("saveArtifact"), saveArtifact, "muse-save", !artifactPick)}
-      <Text style={body} accessibilityLiveRegion="polite">{s(saved && stored === false ? "artifactNativeUnsaved" : saved ? "artifactSaved" : "artifactNativeLocal")}</Text>
+      <Text style={body} accessibilityLiveRegion="polite">{s(stored === false ? "artifactNativeUnsaved" : saved ? "artifactSaved" : "artifactNativeLocal")}</Text>
       {button(t("next"), () => move("done"), "muse-create-next", !saved)}
     </> : <><Text style={body}>{t("doneNote")}</Text>{button(t("readyToPractice"), () => { if (!done.current && !awaitingNext) { done.current = true; onDone(); } }, "teaching-done", awaitingNext)}{button(t("watchAgain"), () => { done.current = false; move("model"); })}</>}
   </View>;

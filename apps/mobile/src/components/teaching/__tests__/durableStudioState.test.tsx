@@ -7,7 +7,7 @@ import { MuseStudioNative } from "../domains/muse/MuseStudioNative";
 import { EchoTeachingStudio } from "../domains/echo";
 import type { DisplayModel } from "../domains/muse/MuseStateView";
 import type { TeachingStudioNativeProps } from "../../TeachingStudioNative";
-import { purgeTeachingStudioState, setTeachingStudioAccount } from "@mobile/lib/teachingStudioState";
+import { purgeTeachingStudioState, setTeachingStudioAccount, writeTeachingStudioState } from "@mobile/lib/teachingStudioState";
 
 jest.mock("@mobile/speak", () => ({ speak: jest.fn() }));
 jest.mock("@mobile/i18n", () => ({ useTranslations: () => (key: string) => key }));
@@ -84,4 +84,30 @@ it("Echo keeps its practice mode, typed draft and cursor across a process restar
   await act(async () => {});
   expect(restarted.getByTestId("echo-typed-draft").props.value).toBe("I want the red cup.");
   expect(restarted.getByText("yourTurn")).toBeTruthy();
+});
+
+it("overlapping writes to one key land in call order, so an older draft never wins", async () => {
+  let releaseFirst!: () => void;
+  (AsyncStorage.setItem as jest.Mock)
+    .mockImplementationOnce((k: string, v: string) => new Promise<void>(done => { releaseFirst = () => { disk.set(k, v); done(); }; }));
+  const first = writeTeachingStudioState("echo/k", { typed: "old" });
+  const second = writeTeachingStudioState("echo/k", { typed: "new" });
+  await Promise.resolve();
+  releaseFirst();
+  await expect(Promise.all([first, second])).resolves.toEqual([true, true]);
+  expect(JSON.parse(disk.get("aivo.teaching-studio.learner-1.echo/k")!)).toEqual({ typed: "new" });
+});
+
+it("Muse keeps Next locked until the saved version is on the device", async () => {
+  let finish!: () => void;
+  (AsyncStorage.setItem as jest.Mock).mockImplementationOnce((k: string, v: string) => new Promise<void>(done => { finish = () => { disk.set(k, v); done(); }; }));
+  const segment = museSegment();
+  const api = render(<MuseStudioNative {...museProps(segment)} />);
+  await act(async () => {});
+  fireEvent.press(api.getByTestId(`muse-create-${(segment.model as unknown as DisplayModel).create.options[0]!.id}`));
+  await act(async () => { fireEvent.press(api.getByTestId("muse-save")); });
+  expect(api.getByTestId("muse-create-next").props.accessibilityState?.disabled).toBe(true);
+  await act(async () => { finish(); });
+  expect(api.getByTestId("muse-create-next").props.accessibilityState?.disabled).toBe(false);
+  expect(api.getByText("artifactSaved")).toBeTruthy();
 });
