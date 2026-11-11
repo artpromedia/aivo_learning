@@ -1,16 +1,24 @@
 /**
- * One in-progress Discovery bundle per learner (migration 0297's
- * `adaptive_baseline_sessions_one_in_progress_uq`), end to end through the
- * real start routes against Postgres.
+ * One unfinished Discovery bundle per learner (migration 0297's
+ * `adaptive_baseline_sessions_one_in_progress_uq`, widened by migration 0394
+ * to in_progress + awaiting_finalization), end to end through the real start
+ * routes against Postgres.
  *
  * Pinned guarantees:
  *   - concurrent POST /api/baseline/:id/start calls for one learner open ONE
  *     bundle: every call answers 200 with the same session (the losers of
  *     the insert race resume the winner), never a 500 and never a second row;
- *   - an in-progress run with nothing left to serve is abandoned (its answers
- *     stay in the row) and a fresh session opens — the index would otherwise
- *     refuse the new row — but only while it is still in progress: a run a
- *     concurrent writer completed keeps its status;
+ *   - an in-progress run with nothing left to serve holds complete responses:
+ *     it becomes awaiting_finalization and /start returns THAT session
+ *     (`done`, `awaitingFinalization`) — no new run. Until migration 0394 it
+ *     was abandoned and a fresh session opened, which threw its answers away;
+ *   - a run that moved to awaiting finalization while /start was judging it
+ *     keeps that status and is the session /start returns; a run an image
+ *     built before 0394 marked 'completed' in that window is mapped to
+ *     awaiting_finalization and returned the same way;
+ *   - an in-progress run that is not honestly resumable (its pinned pool no
+ *     longer verifies) is abandoned — its answers stay in the row — and a
+ *     fresh session opens;
  *   - a start that loses the insert race to a winner it cannot resume answers
  *     the typed, retryable 409 `baseline_session_in_progress` and never
  *     abandons the winner;
@@ -206,6 +214,7 @@ after(async () => {
   for (const learnerId of learnerIds) {
     await db.execute(sql`DELETE FROM baseline_readiness_snapshots WHERE learner_id = ${learnerId}`);
     await db.execute(sql`DELETE FROM baseline_generated_items WHERE learner_id = ${learnerId}`);
+    await db.execute(sql`DELETE FROM adaptive_baseline_session_state_reconciliations WHERE learner_id = ${learnerId}`);
     await db.execute(sql`DELETE FROM adaptive_baseline_sessions WHERE learner_id = ${learnerId}`);
     await db.execute(sql`DELETE FROM baseline_requirement_sets WHERE learner_id = ${learnerId}`);
     await db.execute(sql`DELETE FROM adaptive_event_outbox WHERE learner_id = ${learnerId}`);
@@ -248,16 +257,54 @@ test("concurrent starts open ONE bundle: every call answers 200 with the same se
   }
 });
 
-test("an in-progress run with nothing left to serve is abandoned and a fresh session opens", { skip: SKIP }, async () => {
+test("an in-progress run with nothing left to serve awaits finalization: /start returns it, no new run", { skip: SKIP }, async () => {
   const learnerId = await seedLearner();
   const first = await start(learnerId);
   assert.equal(first.statusCode, 200, first.body);
   const firstId = (first.json() as { sessionId: string }).sessionId;
-  // The run can no longer be resumed: its phase says done while the row is
-  // still in progress (nothing left to re-serve).
+  // Nothing left to re-serve: the run's phase says done while the row is
+  // still in progress (e.g. the last open section was deferred).
   await db.execute(sql`
     UPDATE adaptive_baseline_sessions
        SET state = jsonb_set(state, '{run,phase}', '"done"')
+     WHERE id = ${firstId}`);
+
+  const second = await start(learnerId);
+  assert.equal(second.statusCode, 200, second.body);
+  const secondBody = second.json() as {
+    sessionId: string;
+    resumed?: boolean;
+    done: boolean;
+    item: unknown;
+    awaitingFinalization?: boolean;
+    finalization?: { phase: string; revision: unknown };
+  };
+  assert.equal(secondBody.sessionId, firstId, "the SAME session: its responses are complete");
+  assert.equal(secondBody.done, true);
+  assert.equal(secondBody.item, null);
+  assert.equal(secondBody.awaitingFinalization, true);
+  assert.equal(secondBody.finalization?.phase, "pending");
+  assert.equal(secondBody.finalization?.revision, null, "no revision exists yet for this run");
+  assert.deepEqual(
+    (await sessionsOf(learnerId)).map((r) => [r.id, r.status]),
+    [[firstId, "awaiting_finalization"]],
+    "one row: nothing was abandoned and no second run opened",
+  );
+  // And it stays that way on every later start.
+  const third = await start(learnerId);
+  assert.equal((third.json() as { sessionId: string }).sessionId, firstId);
+  assert.equal((await sessionsOf(learnerId)).length, 1);
+});
+
+test("an in-progress run whose pinned pool no longer verifies is abandoned and a fresh session opens", { skip: SKIP }, async () => {
+  const learnerId = await seedLearner();
+  const first = await start(learnerId);
+  assert.equal(first.statusCode, 200, first.body);
+  const firstId = (first.json() as { sessionId: string }).sessionId;
+  // The run can no longer be resumed honestly: the pool it pinned has drifted.
+  await db.execute(sql`
+    UPDATE adaptive_baseline_sessions
+       SET state = jsonb_set(state, '{bankRef,itemPoolSnapshotHash}', '"sha256:drifted"')
      WHERE id = ${firstId}`);
 
   const second = await start(learnerId);
@@ -345,15 +392,44 @@ test("the retired client-authoritative start that loses the insert race answers 
   }
 });
 
-test("an unresumable run is abandoned only while still in progress: a run completed meanwhile keeps its status", { skip: SKIP }, async () => {
+test("a run that reached awaiting finalization while /start judged it keeps that status and is the session returned", { skip: SKIP }, async () => {
   const learnerId = await seedLearner();
   const first = await startedRun(learnerId);
   await db.execute(sql`
     UPDATE adaptive_baseline_sessions
        SET state = jsonb_set(state, '{run,phase}', '"done"')
      WHERE id = ${first.sessionId}`);
-  // A concurrent writer is completing the run while /start judges it
-  // unresumable; /start's abandon waits on that row, then must not override it.
+  // A concurrent last answer is moving the run to awaiting finalization while
+  // /start judges it; /start's own move waits on that row, then must neither
+  // override it nor open a second run.
+  const completing = await holdUncommitted(sql`
+    UPDATE adaptive_baseline_sessions
+       SET status = 'awaiting_finalization', completed_at = now(), state_version = state_version + 1
+     WHERE id = ${first.sessionId}`);
+  const pending = start(learnerId);
+  await waitUntilBlockedBy(completing.pid);
+  await completing.commit();
+  const second = await pending;
+  assert.equal(second.statusCode, 200, second.body);
+  const body = second.json() as { sessionId: string; awaitingFinalization?: boolean; done: boolean };
+  assert.equal(body.sessionId, first.sessionId);
+  assert.equal(body.awaitingFinalization, true);
+  assert.equal(body.done, true);
+  assert.deepEqual(
+    (await sessionsOf(learnerId)).map((r) => [r.id, r.status]),
+    [[first.sessionId, "awaiting_finalization"]],
+  );
+});
+
+test("a run an older image marked 'completed' while /start judged it is mapped to awaiting finalization, never replaced", { skip: SKIP }, async () => {
+  const learnerId = await seedLearner();
+  const first = await startedRun(learnerId);
+  await db.execute(sql`
+    UPDATE adaptive_baseline_sessions
+       SET state = jsonb_set(state, '{run,phase}', '"done"')
+     WHERE id = ${first.sessionId}`);
+  // What an assessment-svc image built before migration 0394 writes on a
+  // run's last answer (it can, during a rollout): 'completed', no revision.
   const completing = await holdUncommitted(sql`
     UPDATE adaptive_baseline_sessions SET status = 'completed', completed_at = now()
      WHERE id = ${first.sessionId}`);
@@ -362,26 +438,41 @@ test("an unresumable run is abandoned only while still in progress: a run comple
   await completing.commit();
   const second = await pending;
   assert.equal(second.statusCode, 200, second.body);
-  const secondId = (second.json() as { sessionId: string }).sessionId;
-  assert.notEqual(secondId, first.sessionId);
+  const body = second.json() as { sessionId: string; awaitingFinalization?: boolean };
+  assert.equal(body.sessionId, first.sessionId, "the finished run, not a new one");
+  assert.equal(body.awaitingFinalization, true);
   assert.deepEqual(
     (await sessionsOf(learnerId)).map((r) => [r.id, r.status]),
-    [
-      [first.sessionId, "completed"],
-      [secondId, "in_progress"],
-    ],
+    [[first.sessionId, "awaiting_finalization"]],
   );
+  // The mapping is recorded: which row, from what, to what, why, by whom.
+  const ledger = await db.execute(sql`
+    SELECT previous_status, new_status, reason, source, kept_session_id
+      FROM adaptive_baseline_session_state_reconciliations WHERE session_id = ${first.sessionId}`);
+  // Plain objects in a plain array: the driver returns an array subclass.
+  assert.deepEqual(Array.from((ledger.rows ?? ledger) as Array<Record<string, unknown>>, (r) => ({ ...r })), [
+    {
+      previous_status: "completed",
+      new_status: "awaiting_finalization",
+      reason: "responses_complete_unfinalized",
+      source: "baseline_start",
+      kept_session_id: first.sessionId,
+    },
+  ]);
+  await db.execute(sql`DELETE FROM adaptive_baseline_session_state_reconciliations WHERE learner_id = ${learnerId}`);
 });
 
 test("a start that loses the race to a winner it cannot resume answers 409 baseline_session_in_progress and never abandons it", { skip: SKIP }, async () => {
   const learnerId = await seedLearner();
-  // A real run's state, as the winner's (its phase says done: nothing to re-serve).
+  // A real run's state, as the winner's — but one this start cannot resume
+  // honestly: the pool it pinned no longer verifies.
   const template = await startedRun(learnerId);
   await db.execute(sql`UPDATE adaptive_baseline_sessions SET status = 'abandoned' WHERE id = ${template.sessionId}`);
   const winnerId = randomUUID();
   const winner = await holdUncommitted(sql`
     INSERT INTO adaptive_baseline_sessions (id, tenant_id, learner_id, status, state)
-    SELECT ${winnerId}, tenant_id, learner_id, 'in_progress', jsonb_set(state, '{run,phase}', '"done"')
+    SELECT ${winnerId}, tenant_id, learner_id, 'in_progress',
+           jsonb_set(state, '{bankRef,itemPoolSnapshotHash}', '"sha256:drifted"')
       FROM adaptive_baseline_sessions WHERE id = ${template.sessionId}`);
   // The start sees no in-progress run, then its insert waits on the winner's.
   const pending = start(learnerId);

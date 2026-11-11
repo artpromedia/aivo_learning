@@ -279,10 +279,17 @@ export const adaptiveBaselineSessions = pgTable(
     learnerId: uuid("learner_id")
       .references(() => learners.id)
       .notNull(),
-    /** "in_progress" | "completed" | "abandoned". Note: "completed" means the
-     *  adaptive RUN finished (set by /respond); it does NOT mean the downstream
-     *  writes ran. Finalization is tracked separately by `finalizedAt`. */
-    status: varchar("status", { length: 16 }).notNull().default("in_progress"),
+    /**
+     * BASELINE_SESSION_STATUSES member (migration 0394):
+     *   in_progress            answers are accepted
+     *   awaiting_finalization  every response is saved; no revision exists yet
+     *                          for THIS run (set by the last /respond)
+     *   completed              finalized (`finalizedAt` set) — or a run the
+     *                          retired client-authoritative route completed
+     *                          (no `bankRef` in state, `finalizedAt` NULL)
+     *   abandoned              superseded; its answers stay in the row
+     */
+    status: varchar("status", { length: 32 }).notNull().default("in_progress"),
     /** Serialized BaselineState (theta, infoSum, administered[], coveredSkills[]). */
     state: jsonb("state").notNull(),
     startedAt: timestamp("started_at").defaultNow().notNull(),
@@ -320,14 +327,127 @@ export const adaptiveBaselineSessions = pgTable(
      * present a legacy row's 0 as a measured count (contract §1.6).
      */
     breaksTaken: integer("breaks_taken").notNull().default(0),
+    // ---- Finalization state machine + authority (migration 0394).
+    /**
+     * Optimistic concurrency token: every state write (answer, pause,
+     * finalize) bumps it and is refused when the row moved since it was read.
+     */
+    stateVersion: integer("state_version").notNull().default(0),
+    /** BASELINE_FINALIZE_OUTCOMES member — the last finalize attempt for this run. */
+    lastFinalizeOutcome: varchar("last_finalize_outcome", { length: 32 }),
+    lastFinalizeAt: timestamp("last_finalize_at"),
+    /** Sanitized support ref of the last refused/failed finalize. */
+    lastFinalizeRef: varchar("last_finalize_ref", { length: 40 }),
+    finalizeAttempts: integer("finalize_attempts").notNull().default(0),
+    /**
+     * BASELINE_COLLECTION_HOLD_REASONS member, set when a write was refused
+     * because guardian consent is no longer effective. The run is PARKED:
+     * responses stay, nothing more is scored. Independent of `status` —
+     * collection state and the consent recheck are separate facts.
+     */
+    collectionHoldReason: varchar("collection_hold_reason", { length: 40 }),
+    collectionHoldAt: timestamp("collection_hold_at"),
+    /** Who opened the run, and under which BASELINE_ASSESSMENT_CAPABILITIES member. */
+    startedByActorId: uuid("started_by_actor_id"),
+    startedByCapability: varchar("started_by_capability", { length: 32 }),
+    /**
+     * The learner's own yes, when the client sent one, and the capability of
+     * the session that sent it. Its own record — not guardian consent, not an
+     * access selection, not collection state. NULL = not recorded, never
+     * "declined" (a learner who says "not now" never starts a run).
+     */
+    learnerAssentAt: timestamp("learner_assent_at"),
+    learnerAssentCapability: varchar("learner_assent_capability", { length: 32 }),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at").defaultNow().notNull(),
   },
   (t) => ({
-    /** At most one in-progress bundle per learner (migration 0297). */
+    /**
+     * At most one UNFINISHED run per learner. Created by migration 0297 for
+     * 'in_progress'; migration 0394 widened the predicate and kept the NAME,
+     * so an image built before 0394 still recognises the violation.
+     */
     oneInProgress: uniqueIndex("adaptive_baseline_sessions_one_in_progress_uq")
       .on(t.learnerId)
-      .where(sql`"status" = 'in_progress'`),
+      .where(sql`"status" IN ('in_progress', 'awaiting_finalization')`),
+    awaitingFinalization: index("adaptive_baseline_sessions_awaiting_finalization_idx")
+      .on(t.updatedAt)
+      .where(sql`"status" = 'awaiting_finalization'`),
+  }),
+);
+
+/** `adaptive_baseline_sessions.status` values (migration 0394). */
+export const BASELINE_SESSION_STATUSES = [
+  "in_progress",
+  "awaiting_finalization",
+  "completed",
+  "abandoned",
+] as const;
+export type BaselineSessionStatus = (typeof BASELINE_SESSION_STATUSES)[number];
+
+/** Statuses that count as the learner's ONE unfinished run. */
+export const BASELINE_UNFINISHED_STATUSES = ["in_progress", "awaiting_finalization"] as const;
+
+/** `adaptive_baseline_sessions.last_finalize_outcome` values. */
+export const BASELINE_FINALIZE_OUTCOMES = [
+  "finalized",
+  "blocked",
+  "consent_required",
+  "bank_integrity",
+  "grade_unresolvable",
+  "failed",
+] as const;
+export type BaselineFinalizeOutcome = (typeof BASELINE_FINALIZE_OUTCOMES)[number];
+
+/** `adaptive_baseline_sessions.collection_hold_reason` values. */
+export const BASELINE_COLLECTION_HOLD_REASONS = ["guardian_consent_not_effective"] as const;
+export type BaselineCollectionHoldReason = (typeof BASELINE_COLLECTION_HOLD_REASONS)[number];
+
+/**
+ * Who may drive a discovery run, and how an answer they send is recorded.
+ * Only `learner_self` is verified learner performance; the others are an
+ * adult session mediating the learner's run and are recorded as such.
+ * A contributor (teacher, caregiver, therapist) holds none of these: they
+ * give adult evidence through their own instrument, never run writes.
+ */
+export const BASELINE_ASSESSMENT_CAPABILITIES = [
+  "learner_self",
+  "guardian_facilitator",
+  "school_proctor",
+  "platform_support",
+] as const;
+export type BaselineAssessmentCapability = (typeof BASELINE_ASSESSMENT_CAPABILITIES)[number];
+
+/**
+ * Audit ledger of every status change the finalization-state mapping made:
+ * migration 0394's one-time legacy mapping, and the same deterministic rule
+ * applied at run time to a row an older image wrote during a rollout. The
+ * down migration exports it before dropping it (the restore path).
+ */
+export const adaptiveBaselineSessionStateReconciliations = pgTable(
+  "adaptive_baseline_session_state_reconciliations",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    sessionId: uuid("session_id").notNull(),
+    tenantId: uuid("tenant_id").notNull(),
+    learnerId: uuid("learner_id").notNull(),
+    /** The learner's run left unfinished; NULL when a finalized run superseded the row. */
+    keptSessionId: uuid("kept_session_id"),
+    previousStatus: varchar("previous_status", { length: 32 }).notNull(),
+    previousUpdatedAt: timestamp("previous_updated_at").notNull(),
+    newStatus: varchar("new_status", { length: 32 }).notNull(),
+    /** responses_complete_unfinalized | older_unfinished_run | superseded_by_finalized_run */
+    reason: varchar("reason", { length: 48 }).notNull(),
+    /** migration_0394 | reconciliation_worker | baseline_start */
+    source: varchar("source", { length: 32 }).notNull(),
+    reconciledAt: timestamp("reconciled_at").defaultNow().notNull(),
+  },
+  (t) => ({
+    bySession: index("adaptive_baseline_session_state_reconciliations_session_idx").on(t.sessionId),
+    byLearner: index("adaptive_baseline_session_state_reconciliations_learner_idx").on(
+      t.learnerId,
+      t.reconciledAt,
+    ),
   }),
 );
 

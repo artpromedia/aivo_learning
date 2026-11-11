@@ -1633,6 +1633,18 @@
         "one-in-progress-discovery-bundle": [
           "test/baseline-one-in-progress.test.ts"
         ],
+        "discovery-run-finalization-state-machine": [
+          "test/baseline-finalization-state.test.ts",
+          "test/baseline-one-in-progress.test.ts"
+        ],
+        "discovery-run-authority-attribution-and-consent-gate": [
+          "test/baseline-run-authority.test.ts",
+          "test/care-team-profile-authorization.test.ts"
+        ],
+        "next-action-run-state-documents-and-relationship-scope": [
+          "test/onboarding-run-projection.test.ts",
+          "test/onboarding-projection.test.ts"
+        ],
         "discovery-sections-bundle-coverage-and-pause": [
           "test/discovery-bundle-sections.test.ts"
         ],
@@ -1692,6 +1704,10 @@
           "minCases": 1
         },
         {
+          "file": "test/baseline-finalization-state.test.ts",
+          "minCases": 10
+        },
+        {
           "file": "test/baseline-finalize-e2e.test.ts",
           "minCases": 7
         },
@@ -1713,7 +1729,7 @@
         },
         {
           "file": "test/baseline-one-in-progress.test.ts",
-          "minCases": 10
+          "minCases": 12
         },
         {
           "file": "test/baseline-personalizer.test.ts",
@@ -1737,6 +1753,10 @@
         },
         {
           "file": "test/baseline-requirements-api.test.ts",
+          "minCases": 8
+        },
+        {
+          "file": "test/baseline-run-authority.test.ts",
           "minCases": 8
         },
         {
@@ -1817,6 +1837,10 @@
         },
         {
           "file": "test/onboarding-projection.test.ts",
+          "minCases": 5
+        },
+        {
+          "file": "test/onboarding-run-projection.test.ts",
           "minCases": 5
         },
         {

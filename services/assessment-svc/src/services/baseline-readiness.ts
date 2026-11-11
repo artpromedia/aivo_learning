@@ -96,6 +96,13 @@ interface PolicyHashSetFields {
   startGate: string;
   finalizeGate: string;
   allowParentWaiver: boolean;
+  /**
+   * `permitted` when a district/school policy lets school staff proctor the
+   * run (migration 0394). Hashed ONLY when permitted, so every set that
+   * predates the column — and every set that leaves it at the default —
+   * keeps the exact hash it was pinned with.
+   */
+  schoolProctoring?: string | null;
 }
 
 interface PolicyHashRequirementFields {
@@ -144,6 +151,7 @@ export function computePolicyHash(
     startGate: set.startGate,
     finalizeGate: set.finalizeGate,
     allowParentWaiver: set.allowParentWaiver === true,
+    ...(set.schoolProctoring === "permitted" ? { schoolProctoring: "permitted" } : {}),
     requirements: tuples,
   });
   return `sha256:${sha256Hex(body)}`;
@@ -633,6 +641,12 @@ interface Satisfaction {
   respondentUserId: string | null;
   validity?: string;
   accessVerificationStatus?: "baseline_access_verified" | "submitted_with_declared_unknowns";
+  /**
+   * Document requirements only: the SOURCE DOCUMENT this satisfaction rests
+   * on (an uploaded document id, or the finalised IEP profile id — every
+   * evidence row extracted from one document shares it).
+   */
+  documentKey?: string;
 }
 
 interface EvalCtx {
@@ -640,7 +654,19 @@ interface EvalCtx {
   now: Date;
   byRelId: Map<string, RelationshipInput>;
   relStatus: Map<string, NormalizedRelStatus>;
+  /**
+   * Source documents already used by a document requirement in THIS
+   * evaluation. One reviewed document discharges ONE required document: a
+   * learner whose policy requires an IEP/504 record AND a support plan needs
+   * two documents on file, not one counted twice.
+   */
+  claimedDocuments: Set<string>;
 }
+
+/** Requirements satisfied by a document on file, in the order they claim one. */
+const DOCUMENT_EVIDENCE_PRIORITY = ["iep_document", "support_plan", "other_authorized_evidence"] as const;
+const isDocumentEvidenceType = (t: string): boolean =>
+  (DOCUMENT_EVIDENCE_PRIORITY as readonly string[]).includes(t);
 
 function acceptedRelForUser(
   ctx: EvalCtx,
@@ -831,10 +857,12 @@ function findSatisfaction(
     const row = inputs.iepProfiles.find(
       (p) =>
         p.lifecycleState === "finalised" &&
-        (p.reviewDate == null || p.reviewDate.getTime() >= ctx.now.getTime()),
+        (p.reviewDate == null || p.reviewDate.getTime() >= ctx.now.getTime()) &&
+        !ctx.claimedDocuments.has(p.id),
     );
     if (row) {
       return {
+        documentKey: row.id,
         link: {
           canonicalSourceType: "iep_profiles",
           canonicalSourceId: row.id,
@@ -856,10 +884,12 @@ function findSatisfaction(
         e.contributorRole === "official" &&
         e.evidenceKind === "official_iep_504" &&
         (e.verificationStatus === "verified_official" ||
-          e.verificationStatus === "reviewer_amended"),
+          e.verificationStatus === "reviewer_amended") &&
+        !ctx.claimedDocuments.has(e.sourceDocumentId ?? e.id),
     );
     if (!evidence) return null;
     return {
+      documentKey: evidence.sourceDocumentId ?? evidence.id,
       link: {
         canonicalSourceType: "assessment_evidence",
         canonicalSourceId: evidence.id,
@@ -874,11 +904,18 @@ function findSatisfaction(
   }
 
   if (req.evidenceType === "support_plan" || req.evidenceType === "other_authorized_evidence") {
+    // A document another required document already rests on is not on file a
+    // second time: it is skipped here (before this, one reviewed IEP
+    // discharged a required support plan as well).
     const row = inputs.officialEvidence.find(
-      (e) => !e.superseded && (e.contributorRole === "official" || e.sourceDocumentId != null),
+      (e) =>
+        !e.superseded &&
+        (e.contributorRole === "official" || e.sourceDocumentId != null) &&
+        !ctx.claimedDocuments.has(e.sourceDocumentId ?? e.id),
     );
     if (!row) return null;
     return {
+      documentKey: row.sourceDocumentId ?? row.id,
       link: {
         canonicalSourceType: "assessment_evidence",
         canonicalSourceId: row.id,
@@ -993,9 +1030,27 @@ export function evaluateBaselineReadiness(
     now,
     byRelId: new Map(inputs.relationships.map((r) => [r.id, r])),
     relStatus: new Map(),
+    claimedDocuments: new Set(),
   };
   for (const rel of inputs.relationships) {
     ctx.relStatus.set(rel.id, normalizeRelationshipStatus(rel, now));
+  }
+
+  // DOCUMENT REQUIREMENTS are decided first and together, each against the
+  // documents no other required document has claimed. The order is fixed —
+  // the IEP/504 record (the strictest rule: reviewed official evidence), then
+  // a support plan, then other authorized evidence; policy order within a
+  // type — so the same policy and evidence always evaluate the same way,
+  // whatever order the requirement rows were stored in. A waived requirement
+  // claims nothing.
+  const documentSatisfaction = new Map<(typeof policy.requirements)[number], Satisfaction | null>();
+  for (const evidenceType of DOCUMENT_EVIDENCE_PRIORITY) {
+    for (const req of policy.requirements) {
+      if (req.evidenceType !== evidenceType || isWaived(req)) continue;
+      const satisfaction = findSatisfaction(req, null, ctx);
+      documentSatisfaction.set(req, satisfaction);
+      if (satisfaction?.documentKey) ctx.claimedDocuments.add(satisfaction.documentKey);
+    }
   }
 
   const required: ReadinessRequirementEntry[] = [];
@@ -1013,7 +1068,11 @@ export function evaluateBaselineReadiness(
       null;
 
     const waived = isWaived(req);
-    const satisfaction = waived ? null : findSatisfaction(req, anchorRel, ctx);
+    const satisfaction = waived
+      ? null
+      : isDocumentEvidenceType(req.evidenceType)
+        ? (documentSatisfaction.get(req) ?? null)
+        : findSatisfaction(req, anchorRel, ctx);
 
     const isMemberEvidence = role != null;
     const isPrimaryParentReq =

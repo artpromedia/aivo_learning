@@ -1412,7 +1412,7 @@ test("baseline writes: a policy lookup failure is 503 authorization_unavailable,
   }
 });
 
-test("baseline writes: a revoked professional cannot drive a baseline; the learner still runs their own", { skip: SKIP }, async () => {
+test("baseline writes: no professional drives a baseline, revoked or live; the learner and a guardian seat do", { skip: SKIP }, async () => {
   const start = (token: string) => inject("POST", `/api/baseline/${F.learnerId}/start`, token, { payload: { gradeBand: "7" } });
   for (const [label, token] of [
     ["revoked teacher", F.t.teacherRevoked],
@@ -1426,10 +1426,27 @@ test("baseline writes: a revoked professional cannot drive a baseline; the learn
   }
   const learnerRun = await start(F.t.learner);
   assert.equal(learnerRun.statusCode, 200, learnerRun.body);
-  assert.ok((learnerRun.json() as any).sessionId, "the learner's own run starts");
-  // Resume: the valid teacher reaches the same in-progress session.
+  const learnerBody = learnerRun.json() as any;
+  assert.ok(learnerBody.sessionId, "the learner's own run starts");
+  assert.deepEqual(learnerBody.authority, { capability: "learner_self", performance: "learner_session" });
+  // A teacher with a LIVE link sees the learner but holds no run capability:
+  // a roster link is not permission to be measured in the learner's place
+  // (lib/baseline-run-authority.ts). They are an input-only contributor and
+  // are told so — before this they resumed the learner's run and could
+  // submit scored answers for it.
   const teacherRun = await start(F.t.teacher);
-  assert.equal(teacherRun.statusCode, 200, teacherRun.body);
+  assert.equal(teacherRun.statusCode, 403, teacherRun.body);
+  assert.deepEqual(teacherRun.json(), {
+    error: "assessment_capability_denied",
+    code: "assessment_capability_denied",
+    reason: "input_only_contributor",
+    permitted: ["adult_instrument"],
+    retryable: false,
+  });
+  // A guardian seat resumes the SAME run, as a facilitator.
   const coParentRun = await start(F.t.coParentSeat);
   assert.equal(coParentRun.statusCode, 200, coParentRun.body);
+  const coParentBody = coParentRun.json() as any;
+  assert.equal(coParentBody.sessionId, learnerBody.sessionId, "the one unfinished run");
+  assert.deepEqual(coParentBody.authority, { capability: "guardian_facilitator", performance: "adult_mediated" });
 });

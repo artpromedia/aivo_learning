@@ -271,7 +271,9 @@ test("finalize persists guessing-aware SubjectMeasurements + measurement provena
   `);
   const { sessionId } = await drive(learnerId, alternate);
   const before = await sessionRow(sessionId);
-  assert.equal(before.status, "completed");
+  // Migration 0394: the last answer saves every response and the run AWAITS
+  // its finalize — it is not 'completed' until a revision exists for it.
+  assert.equal(before.status, "awaiting_finalization");
   assert.ok(before.completed_at, "the last answer completed the run");
   const administered: Array<{ itemId: string; skipped?: boolean }> = before.state.run.administered;
   const subjectOf = (key: string) => answerKeys.get(key)?.subject ?? "unknown";

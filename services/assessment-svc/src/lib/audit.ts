@@ -116,6 +116,10 @@ export type AssessmentAuditEventType =
   | "BASELINE_READINESS_EVALUATED"
   | "BASELINE_START_BLOCKED"
   | "BASELINE_FINALIZE_BLOCKED"
+  // A discovery write (resume / answer / pause / finalize) was refused because
+  // guardian consent is not effective: the run was parked with every response
+  // preserved and nothing more was scored (migration 0394).
+  | "BASELINE_COLLECTION_PARKED"
   // District/school policy templates (ADR 0014, migration 0189): every
   // template lifecycle action is traceable, and PLATFORM_ADMIN reads of
   // tenant-scoped aggregates are audited too.

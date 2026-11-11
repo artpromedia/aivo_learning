@@ -35,6 +35,17 @@
  *     placement, a mastery seed or a delivery band; every measured academic
  *     subject persists its contracts `SubjectMeasurement`
  *     (learner_profiles.subject_estimates + the revision's placements).
+ *   - ONE AUTHORITATIVE RUN (migration 0394): only the learner's unfinished
+ *     run (in_progress or awaiting_finalization) finalizes. An ABANDONED run
+ *     is refused — a stale client (or the worker) can no longer write an old
+ *     run's evidence over a newer revision.
+ *   - CONSENT AT FINALIZE: effective guardian consent is rechecked under the
+ *     consent gate lock before anything is derived. A withdrawal parks the
+ *     run with every response preserved; nothing is written.
+ *   - EXACT RECEIPT: the response names THIS session and the revision
+ *     finalized from it, says whether the two really match, and reports the
+ *     revision that governed before — a prior profile is never presented as
+ *     this run's result. Every attempt's outcome is recorded on the session.
  */
 import { createHash, randomUUID } from "node:crypto";
 import {
@@ -49,8 +60,15 @@ import {
   enqueueAdaptiveEvent,
 } from "@aivo/db";
 import { EVENTS, type BaselineLifecyclePayload } from "@aivo/events";
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray, lt, sql } from "drizzle-orm";
 import { selectRevisionForBaselineSession } from "@aivo/db";
+import {
+  GuardianConsentNotEffectiveError,
+  assertConsentForCollection,
+  parkForConsent,
+  recordFinalizeOutcome,
+} from "./baseline-run-state.js";
+import type { BaselineRunActor } from "../lib/baseline-run-authority.js";
 import {
   loadBaselineReadiness,
   persistReadinessSnapshot,
@@ -157,6 +175,15 @@ export class BaselineGradeUnresolvableError extends Error {
   constructor(readonly gradeRaw: string | null) {
     super(BASELINE_GRADE_UNRESOLVABLE);
     this.name = "BaselineGradeUnresolvableError";
+  }
+}
+
+/** The locked session is not this learner's unfinished run (abandoned, or a
+ *  client-authoritative completion): finalizing it must not happen. */
+class SessionNotFinalizableError extends Error {
+  constructor(readonly status: string) {
+    super("baseline_session_not_finalizable");
+    this.name = "SessionNotFinalizableError";
   }
 }
 
@@ -295,6 +322,21 @@ export interface FinalizePlacementResponse {
   adaptiveProfileVersion: number | null;
   finalizedAt: string | null;
   alreadyFinalized: boolean;
+  /** The session this receipt is for (the one named in the request). */
+  sessionId: string;
+  /**
+   * True when `adaptiveProfileId` is the revision finalized from THIS session
+   * (`source_baseline_session_id`). False only for a session finalized before
+   * revisions recorded their source run (pre-0296): the id then names the
+   * learner's latest revision, which a client must not present as this run's.
+   */
+  revisionMatchesSession: boolean;
+  /**
+   * The revision that governed this learner BEFORE this run's revision was
+   * written (the newest approved revision below it), or null when there was
+   * none. A rebaseline's prior profile, kept apart from the new run's result.
+   */
+  priorGoverningRevision: { id: string; profileVersion: number } | null;
   /**
    * K-T4: the learner's instruction language at start and the language each
    * subject was measured in (English, with the reason, when the subject's
@@ -307,6 +349,10 @@ export type FinalizeOutcome =
   | { kind: "finalized"; response: FinalizePlacementResponse }
   | { kind: "already_finalized"; response: FinalizePlacementResponse }
   | { kind: "blocked"; readiness: LoadedBaselineReadiness["readiness"] }
+  /** Guardian consent is not effective: parked, nothing derived, responses kept. */
+  | { kind: "consent_required" }
+  /** Not the learner's unfinished run (abandoned / client-authoritative completion). */
+  | { kind: "not_finalizable"; status: string }
   | { kind: "bank_integrity"; ref: string }
   | { kind: "grade_unresolvable"; ref: string }
   | { kind: "failed"; stage: FinalizeStage; ref: string };
@@ -323,6 +369,12 @@ export interface FinalizeSessionInput {
   log: any;
   /** Correlation id recorded on failure logs (Fastify req.id or a worker run id). */
   requestId?: string;
+  /**
+   * The capability the caller finalizes under (the route passes the resolved
+   * run authority). Absent for the reconciliation worker, which acts as the
+   * service on a run whose responses are already complete.
+   */
+  actor?: BaselineRunActor;
 }
 
 /** Latest canonical profile revision for a learner (id + version), if any. */
@@ -337,6 +389,28 @@ async function latestProfileRevision(db: any, learnerId: string) {
     .orderBy(desc(learnerAdaptiveProfiles.profileVersion))
     .limit(1);
   return rev ?? null;
+}
+
+/**
+ * The newest approved revision BELOW `belowVersion` — what governed before
+ * the revision at that version was written. Null when there was none.
+ */
+async function governingRevisionBefore(db: any, learner: any, belowVersion: number | null) {
+  if (!learner.tenantId || belowVersion == null) return null;
+  const [prior] = await db
+    .select({ id: learnerAdaptiveProfiles.id, profileVersion: learnerAdaptiveProfiles.profileVersion })
+    .from(learnerAdaptiveProfiles)
+    .where(
+      and(
+        eq(learnerAdaptiveProfiles.tenantId, learner.tenantId),
+        eq(learnerAdaptiveProfiles.learnerId, learner.id),
+        eq(learnerAdaptiveProfiles.reviewStatus, "approved"),
+        lt(learnerAdaptiveProfiles.profileVersion, belowVersion),
+      ),
+    )
+    .orderBy(desc(learnerAdaptiveProfiles.profileVersion))
+    .limit(1);
+  return prior ?? null;
 }
 
 /**
@@ -385,6 +459,9 @@ async function readFinalizedReplay(
     finalizedAt:
       finalizedAt instanceof Date ? finalizedAt.toISOString() : (finalizedAt as string | null),
     alreadyFinalized: true,
+    sessionId,
+    revisionMatchesSession: own != null,
+    priorGoverningRevision: own ? await governingRevisionBefore(db, learner, own.profileVersion) : null,
     placementLanguage: placementLanguageResult(
       (sess?.state as { bankParams?: { placementLanguage?: PlacementLanguagePin } } | undefined)?.bankParams?.placementLanguage,
       recorded,
@@ -422,6 +499,7 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
     const ref = newSupportRef();
     log?.error?.({ err_message: err?.message, session_id: row.id, ref }, "baseline_finalize_failed");
     baselineFinalizeOutcomeTotal.increment(1, { outcome: "bank_integrity" });
+    await recordFinalizeOutcome(db, row.id, "bank_integrity", ref);
     return { kind: "bank_integrity", ref };
   }
   const artifacts = await pinnedArtifactsFor(db, log);
@@ -438,9 +516,21 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
   // finalize serializes on the FOR UPDATE row lock and then replays
   // idempotently.
   let stage: FinalizeStage = "readiness_recheck";
-  let committed: { profileId: string; profileVersion: number; finalizedAt: string } | null = null;
+  let committed: {
+    profileId: string;
+    profileVersion: number;
+    finalizedAt: string;
+    priorGoverningRevision: { id: string; profileVersion: number } | null;
+  } | null = null;
   try {
     committed = await db.transaction(async (tx: any) => {
+      // CONSENT FIRST (lock order: consent gate → session row → revision
+      // writers). Finalizing derives a profile from the child's responses, so
+      // effective guardian consent is required here exactly as on an answer:
+      // read under the gate lock, a withdrawal either committed before (the
+      // finalize is refused, the run parks, every response is preserved) or
+      // commits after this transaction.
+      await assertConsentForCollection(tx, learner);
       // Lock the session row so concurrent finalizes serialize — and re-read
       // EVERYTHING the finalize consumes under that lock (S2): an answer that
       // committed after the caller's read is part of the evidence, and the
@@ -448,6 +538,7 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
       const [locked] = await tx
         .select({
           finalizedAt: adaptiveBaselineSessions.finalizedAt,
+          status: adaptiveBaselineSessions.status,
           state: adaptiveBaselineSessions.state,
           startedAt: adaptiveBaselineSessions.startedAt,
           completedAt: adaptiveBaselineSessions.completedAt,
@@ -460,6 +551,19 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
         // A peer already finalized while we waited on the lock — replay.
         return null;
       }
+      // ONE AUTHORITATIVE RUN. Only the learner's unfinished run finalizes:
+      // in_progress (a finalize that closes the run early), awaiting
+      // finalization, or a server-scored run an image built before 0394 left
+      // 'completed' during a rollout. An abandoned run was superseded — its
+      // answers are older than the run that replaced it — and a 'completed'
+      // row with no pinned bank is the retired client-authoritative route's,
+      // which wrote its own profile and was never a candidate.
+      const lockedStateProbe = (locked.state ?? {}) as Record<string, unknown>;
+      const finalizable =
+        locked.status === "in_progress" ||
+        locked.status === "awaiting_finalization" ||
+        (locked.status === "completed" && "bankRef" in lockedStateProbe);
+      if (!finalizable) throw new SessionNotFinalizableError(String(locked.status));
       // The revision writers' per-learner lock, BEFORE the first
       // learner-scoped row lock below (the learner_profiles upsert, the
       // learners curriculum update): recommendation-svc's apply takes this
@@ -735,6 +839,22 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
       if (!composed) {
         throw new BaselineGradeUnresolvableError(learner.gradeLevel ?? null);
       }
+      // What governs BEFORE this run's revision exists — reported on the
+      // receipt as the prior profile, never as this run's result.
+      const [priorGoverning] = learner.tenantId
+        ? await tx
+            .select({ id: learnerAdaptiveProfiles.id, profileVersion: learnerAdaptiveProfiles.profileVersion })
+            .from(learnerAdaptiveProfiles)
+            .where(
+              and(
+                eq(learnerAdaptiveProfiles.tenantId, learner.tenantId),
+                eq(learnerAdaptiveProfiles.learnerId, learner.id),
+                eq(learnerAdaptiveProfiles.reviewStatus, "approved"),
+              ),
+            )
+            .orderBy(desc(learnerAdaptiveProfiles.profileVersion))
+            .limit(1)
+        : [];
       const written = await writeAdaptiveProfile(tx, composed);
       // Read-after-write invariant: the revision just appended must come back
       // as the learner's latest — inside the same transaction, so a silent
@@ -1012,6 +1132,16 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
           completedAt,
           finalizedAt,
           updatedAt: finalizedAt,
+          // The state machine's terminal step, recorded with the finalize
+          // itself: the outcome, the bumped state version (a stale answer or
+          // pause can no longer land on this row) and no collection hold.
+          stateVersion: sql`${adaptiveBaselineSessions.stateVersion} + 1`,
+          lastFinalizeOutcome: "finalized",
+          lastFinalizeAt: finalizedAt,
+          lastFinalizeRef: null,
+          finalizeAttempts: sql`${adaptiveBaselineSessions.finalizeAttempts} + 1`,
+          collectionHoldReason: null,
+          collectionHoldAt: null,
           // Persist the bundle's coverage on the session in the SAME
           // transaction as its finalized state (contract §6). A non-Discovery
           // finalize leaves these NULL / 0 (never presented as a measured count).
@@ -1082,6 +1212,9 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
           estimatorVersion: servingEstimatorVersion,
           estimatorShadowAbsDifference: estimatorShadow.absDifference,
           ...(servingFallbackReason ? { estimatorFallbackReason: servingFallbackReason } : {}),
+          // Under which assessment capability the finalize was requested
+          // (absent for the reconciliation worker).
+          ...(input.actor ? { finalizedByCapability: input.actor.capability } : {}),
         },
       });
 
@@ -1089,9 +1222,34 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
         profileId: written.id,
         profileVersion: version,
         finalizedAt: finalizedAt.toISOString(),
+        priorGoverningRevision: priorGoverning ?? null,
       };
     });
   } catch (err: any) {
+    if (err instanceof GuardianConsentNotEffectiveError) {
+      // Rolled back before anything was derived. The run is parked with every
+      // response exactly as it was; an adult records consent, then the same
+      // session finalizes.
+      await parkForConsent(db, row.id);
+      await recordFinalizeOutcome(db, row.id, "consent_required", null);
+      await emitAssessmentAudit({
+        db,
+        request: request as any,
+        eventType: "BASELINE_COLLECTION_PARKED",
+        tenantId: learner.tenantId ?? null,
+        learnerId: learner.id,
+        resourceId: row.id,
+        resourceType: "adaptive_baseline_session",
+        details: { reason: "guardian_consent_not_effective", on: "finalize" },
+      });
+      baselineFinalizeOutcomeTotal.increment(1, { outcome: "consent_required" });
+      return { kind: "consent_required" };
+    }
+    if (err instanceof SessionNotFinalizableError) {
+      log?.warn?.({ session_id: row.id, status: err.status }, "baseline_finalize_refused_not_unfinished_run");
+      baselineFinalizeOutcomeTotal.increment(1, { outcome: "not_finalizable" });
+      return { kind: "not_finalizable", status: err.status };
+    }
     if (err instanceof LockedStateBankIntegrityError) {
       // The locked state no longer verifies against the pinned bank (drift /
       // swap): rolled back, nothing written — the same typed refusal as a
@@ -1099,6 +1257,7 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
       const ref = newSupportRef();
       log?.error?.({ err_message: err.causeMessage, session_id: row.id, ref }, "baseline_finalize_failed");
       baselineFinalizeOutcomeTotal.increment(1, { outcome: "bank_integrity" });
+      await recordFinalizeOutcome(db, row.id, "bank_integrity", ref);
       return { kind: "bank_integrity", ref };
     }
     if (err instanceof BaselineFinalizeBlockedError) {
@@ -1133,6 +1292,7 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
         },
       });
       baselineFinalizeOutcomeTotal.increment(1, { outcome: "blocked" });
+      await recordFinalizeOutcome(db, row.id, "blocked", null);
       return { kind: "blocked", readiness: err.loaded.readiness };
     }
     if (err instanceof BaselineGradeUnresolvableError) {
@@ -1145,6 +1305,7 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
         "baseline_finalize_refused_unresolvable_grade",
       );
       baselineFinalizeOutcomeTotal.increment(1, { outcome: "grade_unresolvable" });
+      await recordFinalizeOutcome(db, row.id, "grade_unresolvable", ref);
       return { kind: "grade_unresolvable", ref };
     }
     // The transaction rolled back — the session is NOT finalized and no
@@ -1171,6 +1332,13 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
     );
     baselineFinalizeOutcomeTotal.increment(1, { outcome: "failed" });
     baselineFinalizeFailureTotal.increment(1, { stage });
+    // Best effort: a database that just failed the finalize may fail this
+    // too, and the typed outcome must still reach the caller.
+    try {
+      await recordFinalizeOutcome(db, row.id, "failed", ref);
+    } catch (recordErr: any) {
+      log?.warn?.({ err_message: recordErr?.message, session_id: row.id }, "baseline_finalize_outcome_record_failed");
+    }
     return { kind: "failed", stage, ref };
   }
 
@@ -1221,6 +1389,10 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
       adaptiveProfileVersion: committed.profileVersion,
       finalizedAt: committed.finalizedAt,
       alreadyFinalized: false,
+      sessionId: row.id,
+      // Written by this transaction with source_baseline_session_id = row.id.
+      revisionMatchesSession: true,
+      priorGoverningRevision: committed.priorGoverningRevision,
       placementLanguage: placementLanguageResult(persisted.bankParams?.placementLanguage, measuredInLanguageBySubject(snapshot)),
     },
   };

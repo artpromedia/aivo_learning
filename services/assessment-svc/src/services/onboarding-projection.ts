@@ -22,26 +22,51 @@
  *     sessions.ts): stale ONLY when the pinned revision differs from the
  *     current one AND the current revision is not a guardian-decided
  *     recommendation effect.
+ *
+ * 1.1 (migration 0394) — next actions describe the ACTUAL requirement:
+ *   • AN OLDER GOVERNING REVISION NEVER MARKS A NEW RUN COMPLETE. The baseline
+ *     stage is complete only when a governing revision exists AND the learner
+ *     has no unfinished run. A rebaseline in flight is reported as what it
+ *     is; the prior profile is reported apart and keeps governing existing
+ *     learning (`baselineRun.activeLearningPermitted`).
+ *   • The run's EXACT state is one typed value (`baselineRun.state`) with the
+ *     one permitted resolution for it — consent required, evidence syncing,
+ *     startable, running, paused, responses complete, blocked finalize, saved
+ *     exact revision, acknowledged, stale review — correlated with the policy
+ *     pin, the exact pool and the revision finalized from THAT run.
+ *   • ONE REVIEWED DOCUMENT NEVER SATISFIES A DIFFERENT REQUIRED DOCUMENT. With
+ *     required document requirements the official-record stage is complete
+ *     only when EVERY one of them is met; reviewed evidence on file no longer
+ *     completes the stage on its own.
+ *   • `activeBaselineSession` is the learner's unfinished run — in progress
+ *     OR awaiting finalization — so a finished-but-unfinalized run is never
+ *     projected as "start a baseline".
  */
 import { and, desc, eq } from "drizzle-orm";
 import {
   assessmentEvidence,
   iepIngestions,
-  adaptiveBaselineSessions,
   brainStates,
   canTeach,
   selectGoverningRevision,
 } from "@aivo/db";
+import {
+  findUnfinishedSession,
+  readFinalizationStatus,
+  selectStatusSession,
+  type BaselineFinalizationStatus,
+} from "./baseline-run-state.js";
 import { normalizeGradeBand } from "@aivo/scoring";
 import {
   loadBaselineReadiness,
+  READINESS_BLOCKER_CODES,
   type BaselineReadinessProjection,
   type ReadinessRequirementEntry,
   type EvidenceLinkDraft,
 } from "./baseline-readiness.js";
 import { professionalReviewStatusFor } from "./family-profile-projection.js";
 
-export const ONBOARDING_PROJECTION_VERSION = "adaptive-onboarding-1.0";
+export const ONBOARDING_PROJECTION_VERSION = "adaptive-onboarding-1.1";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Contract types
@@ -69,6 +94,76 @@ export type OnboardingNextAction =
   | "review_profile"
   | "approve_brain"
   | "start_first_lesson";
+
+/**
+ * The discovery run's exact state. ONE value at a time, each with exactly one
+ * permitted resolution (`OnboardingBaselineRunV1.resolution`).
+ */
+export type OnboardingBaselineRunState =
+  /** Guardian consent is not effective: a start is refused, or the run is parked. */
+  | "consent_required"
+  /** A required input was submitted and its canonical sync has not landed. */
+  | "evidence_syncing"
+  /** Required inputs / a decision are outstanding: the run cannot start. */
+  | "blocked"
+  /** Nothing unfinished and the start gate is open. */
+  | "startable"
+  /** Answers are being collected. */
+  | "running"
+  /** The run is in progress and its last write was a pause. */
+  | "paused"
+  /** Every response is saved; the finalize has not committed. */
+  | "responses_complete"
+  /** Responses complete, and the last finalize was refused (policy, grade, pool). */
+  | "finalize_blocked"
+  /** The revision finalized from the latest run is saved; guardian review is pending. */
+  | "saved"
+  /** The guardian acknowledged that exact revision. */
+  | "acknowledged"
+  /** The guardian asked for changes on it, or the brain's approval pins another revision. */
+  | "stale_review";
+
+/** The one thing the signed-in adult can do about the run's current state. */
+export type OnboardingBaselineRunAction =
+  | "record_consent"
+  | "wait_for_evidence_sync"
+  | "resolve_required_inputs"
+  | "start_baseline"
+  | "resume_baseline"
+  | "finalize_baseline"
+  | "resolve_finalize_blockers"
+  | "review_profile"
+  | "rereview_profile"
+  | "start_first_lesson";
+
+export interface OnboardingBaselineRunV1 {
+  state: OnboardingBaselineRunState;
+  /** The specific permitted resolution for `state`, with its machine codes. */
+  resolution: { action: OnboardingBaselineRunAction; blockerCodes: string[] };
+  /**
+   * The exact run this is about: the unfinished run when there is one, else
+   * the latest finished run; null when the learner has never started one.
+   * Re-read from canonical rows (services/baseline-run-state.ts) — session,
+   * state version, policy pin, exact pool, finalize outcome, collection hold,
+   * learner assent, and the revision finalized from THIS run.
+   */
+  run: BaselineFinalizationStatus | null;
+  /** A governing revision exists while a NEWER run is unfinished. */
+  rebaselinePending: boolean;
+  /**
+   * Existing learning may continue on the prior governing profile while a
+   * rebaseline is unfinished: true exactly when the teach gate is open on the
+   * governing revision. Never true for a first run (there is no profile yet).
+   */
+  activeLearningPermitted: boolean;
+  /**
+   * The profile revision the next gates must be about: the governing revision
+   * when the latest run is finalized (profile acknowledgement, brain approval
+   * and the first lesson are gated against THIS id), null while a run is
+   * unfinished — its revision does not exist yet.
+   */
+  expectedProfileRevisionId: string | null;
+}
 
 export type BrainTeachGateStatus =
   | "no_brain"
@@ -125,13 +220,18 @@ export interface AdaptiveOnboardingProjectionV1 {
   canStartBaseline: boolean;
   /** EXACTLY readiness.canFinalize — never overridden here. */
   canFinalizeBaseline: boolean;
-  /** Counts/phase only — never items (render-safety lives in baseline-run). */
+  /**
+   * The learner's unfinished run — in progress OR awaiting finalization.
+   * Counts/phase only — never items (render-safety lives in baseline-run).
+   */
   activeBaselineSession: {
     sessionId: string;
     status: string;
     itemsAnswered: number;
     phase: string;
   } | null;
+  /** The run's exact state and its one permitted resolution (1.1). */
+  baselineRun: OnboardingBaselineRunV1;
   /**
    * Where the active session's pool came from. A held generated pool still
    * MEASURES via the reviewed calibrated bank (WS4 — generated items are
@@ -181,9 +281,17 @@ export interface OnboardingProjectionInputs {
     status: string;
     itemsAnswered: number;
     phase: string;
+    /** The run's last write was a pause (paused_at is its latest activity). */
+    paused: boolean;
     personalization: { aiItemCount: number; bankTopUpCount: number } | null;
     personalizationFallbackReason: string | null;
   } | null;
+  /**
+   * The exact status of the run the projection is about (the unfinished run,
+   * else the latest finished one). Optional so a caller of the pure core that
+   * predates 1.1 still evaluates; absent = no run facts were loaded.
+   */
+  run?: BaselineFinalizationStatus | null;
   currentProfileRevision: {
     id: string;
     profileVersion: number;
@@ -267,6 +375,85 @@ export function brainTeachGateStatusFor(
   return "approved_current";
 }
 
+/** The readiness blocker for a missing guardian consent. */
+const CONSENT_BLOCKER: string = READINESS_BLOCKER_CODES.guardianConsent;
+
+/**
+ * The run's exact state and its one permitted resolution. Pure: every input
+ * is a canonical fact the loader re-read (the unfinished run, the run's
+ * finalization status, the governing revision, the readiness projection).
+ */
+export function evaluateBaselineRun(input: {
+  readiness: BaselineReadinessProjection;
+  session: OnboardingProjectionInputs["activeBaselineSession"];
+  run: BaselineFinalizationStatus | null;
+  revision: OnboardingProjectionInputs["currentProfileRevision"];
+  guardianReviewStatus: AdaptiveOnboardingProjectionV1["guardianReviewStatus"];
+  brainGate: BrainTeachGateStatus;
+}): OnboardingBaselineRunV1 {
+  const { readiness, session, run, revision, guardianReviewStatus, brainGate } = input;
+  const blockerCodes = readiness.blockers.map((b) => b.code);
+  const consentMissing = blockerCodes.includes(CONSENT_BLOCKER);
+  const rebaselinePending = session != null && revision != null;
+  const base = {
+    run,
+    rebaselinePending,
+    // The prior profile keeps governing existing learning while a rebaseline
+    // is unfinished — exactly when the teach gate is open on it.
+    activeLearningPermitted: rebaselinePending && brainGate === "approved_current",
+    expectedProfileRevisionId: session == null ? (revision?.id ?? null) : null,
+  };
+  const as = (
+    state: OnboardingBaselineRunState,
+    action: OnboardingBaselineRunAction,
+    codes: string[] = [],
+  ): OnboardingBaselineRunV1 => ({ ...base, state, resolution: { action, blockerCodes: codes } });
+
+  if (session) {
+    // A parked run, or a run whose consent is no longer effective: nothing
+    // can be collected or derived until an adult records consent.
+    if (run?.collectionHold || consentMissing) return as("consent_required", "record_consent", [CONSENT_BLOCKER]);
+    if (session.status === "awaiting_finalization") {
+      const outcome = run?.lastFinalize?.outcome ?? null;
+      // The pinned policy refuses the finalize, or the last attempt needs an
+      // adult (grade, pool): name what blocks it instead of "finalize".
+      if (!readiness.canFinalize) return as("finalize_blocked", "resolve_finalize_blockers", blockerCodes);
+      if (outcome === "grade_unresolvable" || outcome === "bank_integrity") {
+        return as("finalize_blocked", "resolve_finalize_blockers", [`baseline_${outcome}`]);
+      }
+      return as("responses_complete", "finalize_baseline");
+    }
+    return session.paused ? as("paused", "resume_baseline") : as("running", "resume_baseline");
+  }
+
+  if (revision) {
+    // The latest run is finalized and its revision governs.
+    if (guardianReviewStatus === "changes_requested" || brainGate === "approved_stale") {
+      return as("stale_review", "rereview_profile", [
+        guardianReviewStatus === "changes_requested" ? "guardian_changes_requested" : "brain_profile_revision_stale",
+      ]);
+    }
+    if (guardianReviewStatus === "acknowledged") {
+      return as("acknowledged", brainGate === "approved_current" ? "start_first_lesson" : "review_profile");
+    }
+    return as("saved", "review_profile");
+  }
+
+  // No run yet.
+  if (consentMissing) return as("consent_required", "record_consent", [CONSENT_BLOCKER]);
+  if (readiness.canStart) return as("startable", "start_baseline");
+  const others = blockerCodes.filter((c) => c !== CONSENT_BLOCKER);
+  // Every outstanding required input was SUBMITTED and its canonical sync has
+  // not landed: there is nothing to collect again, only to wait for.
+  const unmet = (readiness.required ?? []).filter(
+    (e) => e.completionStatus !== "completed" && e.completionStatus !== "waived",
+  );
+  if (unmet.length > 0 && unmet.every((e) => e.syncStatus === "canonical_pending")) {
+    return as("evidence_syncing", "wait_for_evidence_sync", others);
+  }
+  return as("blocked", "resolve_required_inputs", others);
+}
+
 interface StageDraft {
   id: OnboardingStageId;
   complete: boolean;
@@ -347,10 +534,21 @@ export function evaluateOnboardingProjection(
 
   const parentComplete = parentEntry ? isMet(parentEntry) : false;
   const contributorsComplete = requiredContributorEntries.every(isMet);
+  // Per requirement: with required document requirements the stage is
+  // complete only when EVERY one is met (each rests on its own document —
+  // baseline-readiness). Reviewed evidence on file completes the stage only
+  // when no document is required (the stage is then optional and this is the
+  // "a record is on file" signal). It used to complete the stage on its own,
+  // which let one reviewed IEP hide an outstanding required support plan.
   const officialComplete =
-    official.reviewedEvidenceCount > 0 ||
-    (requiredDocEntries.length > 0 && requiredDocEntries.every(isMet));
-  const baselineComplete = revision != null;
+    requiredDocEntries.length > 0
+      ? requiredDocEntries.every(isMet)
+      : official.reviewedEvidenceCount > 0;
+  // An older governing revision never marks a NEW run complete: while the
+  // learner has an unfinished run the baseline is not done, whatever profile
+  // already governs.
+  const unfinished = inputs.activeBaselineSession;
+  const baselineComplete = revision != null && unfinished == null;
 
   const drafts: StageDraft[] = [
     { id: "add_learner", complete: true, optional: false, blockers: [] },
@@ -383,6 +581,8 @@ export function evaluateOnboardingProjection(
     },
     {
       id: "profile_review",
+      // About the governing revision. During a rebaseline that is the PRIOR
+      // profile; the new run's revision gets its own review once it exists.
       complete: revision != null && guardianReviewStatus === "acknowledged",
       optional: false,
       blockers: guardianReviewStatus === "changes_requested" ? ["guardian_changes_requested"] : [],
@@ -457,6 +657,14 @@ export function evaluateOnboardingProjection(
               : "approve_brain";
 
   const session = inputs.activeBaselineSession;
+  const baselineRun = evaluateBaselineRun({
+    readiness,
+    session,
+    run: inputs.run ?? null,
+    revision,
+    guardianReviewStatus,
+    brainGate,
+  });
 
   return {
     projectionVersion: ONBOARDING_PROJECTION_VERSION,
@@ -489,6 +697,7 @@ export function evaluateOnboardingProjection(
           phase: session.phase,
         }
       : null,
+    baselineRun,
     baselineSourceMode: session
       ? session.personalization
         ? "llm_personalized_uncalibrated_held"
@@ -527,12 +736,15 @@ const asNumber = (v: unknown, fallback: number): number =>
 
 /** Defensive read of the session state jsonb — counts/phase only, never items. */
 function sessionSummaryFrom(
-  row: { id: string; status: string; state: unknown } | undefined,
+  row: { id: string; status: string; state: unknown } | undefined | null,
 ): OnboardingProjectionInputs["activeBaselineSession"] {
   if (!row) return null;
   const state = (row.state ?? {}) as Record<string, unknown>;
   const run = (state.run ?? {}) as Record<string, unknown>;
   const phase = typeof run.phase === "string" ? run.phase : "independent";
+  // Four-area Discovery records the pause in the bundle state; a later answer
+  // clears it. A legacy single run has no pause.
+  const discovery = (state.discovery ?? null) as { paused?: unknown } | null;
   const personalization = state.personalization as
     | { aiItemCount?: unknown; bankTopUpCount?: unknown }
     | undefined;
@@ -541,6 +753,7 @@ function sessionSummaryFrom(
     status: row.status,
     itemsAnswered: asNumber(state.itemsAnswered, 0),
     phase,
+    paused: row.status === "in_progress" && discovery?.paused === true,
     personalization: personalization
       ? {
           aiItemCount: asNumber(personalization.aiItemCount, 0),
@@ -563,6 +776,18 @@ export async function loadOnboardingProjection(
   db: any,
   opts: { learner: any },
 ): Promise<AdaptiveOnboardingProjectionV1> {
+  return (await loadOnboardingProjectionWithEvidence(db, opts)).projection;
+}
+
+/**
+ * The projection plus the evidence links of the SAME readiness evaluation —
+ * the exact canonical rows that count for each satisfied requirement (the
+ * scoped next action reports them as receipts).
+ */
+export async function loadOnboardingProjectionWithEvidence(
+  db: any,
+  opts: { learner: any },
+): Promise<{ projection: AdaptiveOnboardingProjectionV1; satisfiedEvidence: EvidenceLinkDraft[] }> {
   const learner = opts.learner;
 
   const loaded = await loadBaselineReadiness(db, { learnerId: learner.id });
@@ -602,21 +827,16 @@ export async function loadOnboardingProjection(
   // is a not-finalized ingestion (packages/db/src/schema/iep-documents.ts).
   const hasPendingIngestion = ingestionRows.some((r: any) => r.status === "review");
 
-  const [activeSession] = await db
-    .select({
-      id: adaptiveBaselineSessions.id,
-      status: adaptiveBaselineSessions.status,
-      state: adaptiveBaselineSessions.state,
-    })
-    .from(adaptiveBaselineSessions)
-    .where(
-      and(
-        eq(adaptiveBaselineSessions.learnerId, learner.id),
-        eq(adaptiveBaselineSessions.status, "in_progress"),
-      ),
-    )
-    .orderBy(desc(adaptiveBaselineSessions.startedAt))
-    .limit(1);
+  // The learner's ONE unfinished run — in progress OR awaiting finalization
+  // (it used to look for 'in_progress' only, so a finished-but-unfinalized
+  // run projected as "start a baseline").
+  const activeSession = await findUnfinishedSession(db, learner.id);
+  // The exact status of the run this projection is about: the unfinished
+  // run, else the latest finished one.
+  const statusSession = activeSession ?? (await selectStatusSession(db, learner.id));
+  const run = statusSession
+    ? await readFinalizationStatus(db, { id: learner.id, tenantId: learner.tenantId ?? null }, statusSession)
+    : null;
 
   // The governing revision — the shared tenant-scoped selector, so this
   // projection and the family view always name the same revision.
@@ -635,7 +855,7 @@ export async function loadOnboardingProjection(
     .orderBy(desc(brainStates.version))
     .limit(1);
 
-  return evaluateOnboardingProjection({
+  const projection = evaluateOnboardingProjection({
     learner: {
       id: learner.id,
       gradeLevel: learner.gradeLevel ?? null,
@@ -645,6 +865,7 @@ export async function loadOnboardingProjection(
     satisfiedEvidence: loaded.satisfiedEvidence,
     officialRecord: { reviewedEvidenceCount, hasPendingIngestion },
     activeBaselineSession: sessionSummaryFrom(activeSession),
+    run,
     currentProfileRevision: revision
       ? {
           id: revision.id,
@@ -662,4 +883,5 @@ export async function loadOnboardingProjection(
         }
       : null,
   });
+  return { projection, satisfiedEvidence: loaded.satisfiedEvidence };
 }

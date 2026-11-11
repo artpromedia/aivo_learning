@@ -28,6 +28,12 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "review_required",
   ],
   [
+    "adaptiveBaselineSessionStateReconciliations",
+    "adaptive_baseline_session_state_reconciliations",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
     "adaptiveBaselineSessions",
     "adaptive_baseline_sessions",
     ["learner_id"],
