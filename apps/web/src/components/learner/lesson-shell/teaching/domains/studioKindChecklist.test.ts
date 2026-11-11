@@ -21,7 +21,15 @@ describe("studio kind checklist (web)", () => {
     expect(domains.length, tutor).toBeGreaterThan(0);
     for (const domain of domains) expect(getTeachingStudioForSegment({ domain, model: { kind } }), `${domain}/${kind}`).toBe(studio.Studio);
   });
-  it("no journey or authored-prepare column claims evidence nobody recorded", () => {
-    for (const row of checklist.rows) expect([row.authored_prepare, row.web_journey, row.native_journey]).toEqual(["unverified", "unverified", "unverified"]);
+  it("no journey column claims evidence nobody recorded", () => {
+    for (const row of checklist.rows) expect([row.web_journey, row.native_journey]).toEqual(["unverified", "unverified"]);
+  });
+  it("authored_prepare carries only values the backend suites hold to their evidence", () => {
+    // 'compose-tested' is asserted by packages/lesson-shell/tests/studio-kind-checklist.test.ts
+    // and 'prepare-route-tested' by services/learning-svc/tests/studio-authored-only-prepare.integration.test.ts;
+    // each fails if the column claims more or less than it proves.
+    for (const row of checklist.rows) expect(["unverified", "compose-tested", "prepare-route-tested"]).toContain(row.authored_prepare);
+    // Authored delivery is not a journey: a served studio still has no browser evidence here.
+    expect(checklist.rows.some((row) => row.authored_prepare !== "unverified" && row.web_journey !== "unverified")).toBe(false);
   });
 });

@@ -108,6 +108,7 @@ import {
   isTeachingShellEventType,
   teachingLedgerOf,
   teachingWireForClient,
+  teachingWireForLesson,
   validateTeachingEvent,
   composeAdaptation,
   inPlaceTextOf,
@@ -807,6 +808,17 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       );
     }
     return withoutInvalidTeaching(stored);
+  };
+  /**
+   * The teaching wire for a stored session: the saved studio cursor is
+   * returned only while it still belongs to the studio being served. A
+   * step whose stored studio was left off this serve gives up its cursor.
+   */
+  const teachingWireForStored = (shell: { lesson: Lesson; state: LessonShellState; teachingSegmentText?: unknown }) => {
+    const served = withoutInvalidTeaching(withStoredTeachingSegmentText(shell.lesson, shell.teachingSegmentText ?? null));
+    const servedStudios = new Set(served.steps.filter((step) => step.teaching).map((step) => step.id));
+    const withheld = new Set(shell.lesson.steps.filter((step) => step.teaching && !servedStudios.has(step.id)).map((step) => step.id));
+    return teachingWireForLesson(shell.state, served, { withheldStudioStepIds: withheld });
   };
 
   // ---- Tutor registry (backend-authoritative shell metadata) --------------
@@ -1658,7 +1670,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           lesson: projectLessonForClient(withholdWholeLearnerSteps(await hydrate(storedLessonFor(replaySession.shell, request.log, "replay")), await servePolicyFor()), replaySession.shell.renderProfile),
           renderProfile: replaySession.shell.renderProfile,
           shellState: pickShellState(replaySession.shell.state),
-          ...teachingWireForClient(replaySession.shell.state),
+          // The saved studio cursor is returned only while it still belongs
+          // to the studio on its step (teachingWireForLesson).
+          ...teachingWireForStored(replaySession.shell),
           entry: replaySession.shell.entry ?? null,
           progress: progressFor(replaySession.shell),
           stepIndex: replaySession.shell.state.stepIndex ?? 0,
@@ -1799,7 +1813,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             lesson: projectLessonForClient(withholdWholeLearnerSteps(await hydrate(storedLessonFor(existingShell, request.log, "reuse")), await servePolicyFor()), existingShell.renderProfile),
             renderProfile: existingShell.renderProfile,
             shellState: pickShellState(existingShell.state),
-            ...teachingWireForClient(existingShell.state),
+            ...teachingWireForStored(existingShell),
             stepIndex: existingShell.state.stepIndex ?? 0,
             replayed: true,
           });
@@ -2250,7 +2264,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           supports: resumed.supportLedger ? projectSupportsForClient(resumed.supportLedger) : null,
           planVersion: resumed.state.adaptive?.planVersion ?? 0,
           // teaching-runtime/v1: the saved picture, demonstration position and help history.
-          ...teachingWireForClient(resumed.state),
+          ...teachingWireForStored(resumed),
           // task-support@v1: saved partial work + served supports (classes only).
           taskSupport: taskSupportWire(resumed.state),
           agentic: await agenticProbe,
@@ -4713,7 +4727,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     return state(servedStatus, {
       ...(placementDeferral ? { placementDeferral: placementDeferralWire(placementDeferral) } : {}),
       ...(resumeMiss ? { resumeOutcome: { requestedSessionId: resumeMiss.requestedSessionId, status: "not_resumed" as const, reason: resumeMiss.reason } } : {}),
-      ...teachingWireForClient(shellState),
+      ...teachingWireForLesson(shellState, composed.lesson),
       sessionId: session.id,
       // The stored lesson (sessionData.lessonShell.lesson) keeps every answer
       // key because the answer route grades from it; the learner client only
@@ -5446,7 +5460,15 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           .onConflictDoNothing()
           .returning({ id: lessonShellEvents.id });
         if (inserted.length === 0) return { replayed: true as const, state, tutorSlug: shellData.tutorSlug };
-        state = { ...state, teaching: applyTeachingEvent(teachingLedgerOf(state), body.eventType, stepId, teachingPayload, now.toISOString()) };
+        // A cursor is saved against the segment it was taken in. A client
+        // that does not send the segment id gets the served step's own, so
+        // the cursor can later be matched to its studio and dropped if the
+        // studio on that step changes.
+        const ledgerPayload =
+          body.eventType === "teaching_cursor" && !teachingPayload.segmentId && step?.teaching?.segmentId
+            ? { ...teachingPayload, segmentId: step.teaching.segmentId }
+            : teachingPayload;
+        state = { ...state, teaching: applyTeachingEvent(teachingLedgerOf(state), body.eventType, stepId, ledgerPayload, now.toISOString()) };
         if (body.eventType === "speak_model_revealed" && step) {
           // Request 4: the example was shown, so an answer to this speak step
           // is modelled practice from now on (¼ "shown" credit, guided,

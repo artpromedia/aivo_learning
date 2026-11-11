@@ -14,6 +14,8 @@
  */
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { signJWT } from "@aivo/security";
 import {
   SERVED_CONTENT_PIN_VERSION,
@@ -97,6 +99,9 @@ after(async () => {
   if (db && closeDb) await closeDb(db);
 });
 
+/** Every (tutor, studio kind) the route served in this run, for the shared checklist. */
+const routeServed = new Set<string>();
+
 /** What one prepare served, read back from the stored session and the learner wire. */
 async function served(fam: Family, tutor: string) {
   const res = await prepare(fam, tutor);
@@ -132,6 +137,7 @@ function assertDelivered(tutor: string, grade: string, out: Awaited<ReturnType<t
     assert.equal(owner!.tutor, tutor, where);
     assert.equal(owner!.kind, attachment!.kind, where);
     assert.equal(owner!.domain, attachment!.domain, where);
+    routeServed.add(`${tutor}:${attachment!.kind}`);
   } else {
     assert.equal(attachment!.path, "program", where);
     assert.ok(wire.steps.some((candidate) => candidate.teachingModel), `${where}: the program's worked model is not on the wire`);
@@ -194,6 +200,18 @@ test("authored_only: grade 3 serves a studio where the catalogue has grade-3 con
   console.log(`authored_only studio delivery, grade 3\n${withContent.join("\n")}\nno grade-3 lesson: ${without.join(", ")}`);
 });
 
+test("the shared studio checklist marks as route-tested exactly the studios this run served", { skip: SKIP }, async () => {
+  // docs/teaching-studios/studio-kind-checklist.json is asserted by the
+  // clients (renderer dispatch) and by the backend (authored_prepare). Its
+  // 'prepare-route-tested' rows are the ones the two tests above served.
+  const checklist = JSON.parse(readFileSync(resolve(import.meta.dirname, "../../../docs/teaching-studios/studio-kind-checklist.json"), "utf8")) as {
+    rows: { tutor: string; model_kind: string; authored_prepare: string }[];
+  };
+  const marked = checklist.rows.filter((row) => row.authored_prepare === "prepare-route-tested").map((row) => `${row.tutor}:${row.model_kind}`).sort();
+  assert.deepEqual(marked, [...routeServed].sort());
+  assert.equal(marked.length, 22);
+});
+
 test("authored_only never reaches a generation endpoint", { skip: SKIP }, async () => {
   const hosts = [...new Set(outbound.map((url) => url.split("?")[0]!.replace(/[0-9a-f]{8}-[0-9a-f-]{27}/g, ":id")))];
   assert.ok(hosts.length > 0, "the service attempted its usual downstream reads, and they failed");
@@ -216,6 +234,28 @@ test("a resumed session serves the stored studio; a stored payload that is no lo
   assert.deepEqual(studioOf(resumed.body).teaching, studioOf(first.res.body).teaching);
   assert.equal((await db.select({ id: lessonSessions.id }).from(lessonSessions).where(eq(lessonSessions.learnerId, fam.learnerId))).length, 1, "resume starts no second session");
 
+  // A studio cursor saved without a segment id (an older client) is kept
+  // against the served segment, and comes back on resume carrying that
+  // segment's public id, which is the id on the wire studio itself.
+  const cursorEvent = await app.inject({
+    method: "POST",
+    url: `/api/learning/lesson-shell/${sessionId}/event`,
+    headers: { authorization: `Bearer ${fam.parentToken}` },
+    payload: { eventType: "teaching_cursor", stepId: attachment.stepId, payload: { stage: "guided", beat: 1 }, clientEventId: `cursor-${Date.now()}` },
+  });
+  assert.ok(cursorEvent.statusCode < 300, cursorEvent.body);
+  const withCursor = await prepare(fam, "spark", { resumeSessionId: sessionId });
+  assert.equal(withCursor.body.teachingCursor?.stepId, attachment.stepId);
+  assert.equal(withCursor.body.teachingCursor?.stage, "guided");
+  assert.equal(withCursor.body.teachingCursor?.segmentId, studioOf(withCursor.body).teaching.segmentId);
+  // The queued-outbox contract the clients rely on: the same clientEventId replays as one row.
+  const replayBody = { eventType: "teaching_cursor", stepId: attachment.stepId, payload: { stage: "guided", beat: 2 }, clientEventId: "cursor-replay-fixed" };
+  const send = () => app.inject({ method: "POST", url: `/api/learning/lesson-shell/${sessionId}/event`, headers: { authorization: `Bearer ${fam.parentToken}` }, payload: replayBody });
+  assert.ok((await send()).statusCode < 300);
+  const replayed = await send();
+  assert.ok(replayed.statusCode < 300, replayed.body);
+  assert.equal(replayed.json().replayed, true);
+
   // An old session with no pin (prepared before pins existed) resumes as stored.
   const row = await sessionRow(sessionId);
   const data = structuredClone(row.sessionData) as { lessonShell: { lesson: { steps: any[] }; servedContentPin?: unknown } };
@@ -236,6 +276,7 @@ test("a resumed session serves the stored studio; a stored payload that is no lo
   assert.equal(safe.body.status, "ready", JSON.stringify(safe.body).slice(0, 300));
   assert.equal(safe.body.sessionId, sessionId);
   assert.equal(studioOf(safe.body).teaching, undefined, "an invalid stored segment is not served");
+  assert.equal(safe.body.teachingCursor ?? null, null, "a cursor into a studio that is no longer served is not returned");
   assert.equal(studioOf(safe.body).prompt, studioOf(first.res.body).prompt, "the step keeps its authored copy");
   assert.deepEqual(safe.body.lesson.steps.map((step: any) => step.id), first.res.body.lesson.steps.map((step: any) => step.id));
 });

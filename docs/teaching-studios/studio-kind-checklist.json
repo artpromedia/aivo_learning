@@ -1,6 +1,6 @@
 {
   "source_commit": "8907560b900ba286ffe6763bd353af018011b16c",
-  "note": "renderer_dispatch is asserted on web and native by the studio-kind checklist tests (owner domain + kind -> that tutor's studio). authored_prepare, web_journey and native_journey stay 'unverified' until the integration owner runs them through the authored_only prepare path and real browser/device journeys.",
+  "note": "renderer_dispatch is asserted on web and native by the studio-kind checklist tests (owner domain + kind -> that tutor's studio). authored_prepare records backend evidence only, and each value is held to its test: 'prepare-route-tested' means the real prepare route served this studio from the authored catalogue in authored_only with generation unavailable (services/learning-svc/tests/studio-authored-only-prepare.integration.test.ts); 'compose-tested' means a registered authored template composes this studio for a declared target or bridge skill, without the route having served it (packages/lesson-shell/tests/studio-kind-checklist.test.ts); 'unverified' means no registered authored template reaches it. web_journey and native_journey stay 'unverified' until real browser and device journeys are run.",
   "tutor_count": 14,
   "tutor_kind_count": 168,
   "distinct_bare_kind_count": 167,
@@ -9,7 +9,7 @@
       "tutor": "atlas",
       "model_kind": "atlas_grid_map",
       "renderer_dispatch": "registry-tested",
-      "authored_prepare": "unverified",
+      "authored_prepare": "compose-tested",
       "web_journey": "unverified",
       "native_journey": "unverified"
     },
@@ -49,7 +49,7 @@
       "tutor": "atlas",
       "model_kind": "atlas_data_layers",
       "renderer_dispatch": "registry-tested",
-      "authored_prepare": "unverified",
+      "authored_prepare": "prepare-route-tested",
       "web_journey": "unverified",
       "native_journey": "unverified"
     },
@@ -89,7 +89,7 @@
       "tutor": "atlas",
       "model_kind": "atlas_place_sort",
       "renderer_dispatch": "registry-tested",
-      "authored_prepare": "unverified",
+      "authored_prepare": "prepare-route-tested",
       "web_journey": "unverified",
       "native_journey": "unverified"
     },
@@ -97,7 +97,7 @@
       "tutor": "cadence",
       "model_kind": "pulse_grid",
       "renderer_dispatch": "registry-tested",
-      "authored_prepare": "unverified",
+      "authored_prepare": "prepare-route-tested",
       "web_journey": "unverified",
       "native_journey": "unverified"
     },
@@ -105,7 +105,7 @@
       "tutor": "cadence",
       "model_kind": "rhythm_grid",
       "renderer_dispatch": "registry-tested",
-      "authored_prepare": "unverified",
+      "authored_prepare": "compose-tested",
       "web_journey": "unverified",
       "native_journey": "unverified"
     },
@@ -161,7 +161,7 @@
       "tutor": "cadence",
       "model_kind": "motif_workshop",
       "renderer_dispatch": "registry-tested",
-      "authored_prepare": "unverified",
+      "authored_prepare": "compose-tested",
       "web_journey": "unverified",
       "native_journey": "unverified"
     },
@@ -217,7 +217,7 @@
       "tutor": "chrono",
       "model_kind": "chrono-timeline",
       "renderer_dispatch": "registry-tested",
-      "authored_prepare": "unverified",
+      "authored_prepare": "compose-tested",
       "web_journey": "unverified",
       "native_journey": "unverified"
     },
@@ -225,7 +225,7 @@
       "tutor": "chrono",
       "model_kind": "chrono-source-inquiry",
       "renderer_dispatch": "registry-tested",
-      "authored_prepare": "unverified",
+      "authored_prepare": "prepare-route-tested",
       "web_journey": "unverified",
       "native_journey": "unverified"
     },
@@ -249,7 +249,7 @@
       "tutor": "chrono",
       "model_kind": "chrono-civic-process",
       "renderer_dispatch": "registry-tested",
-      "authored_prepare": "unverified",
+      "authored_prepare": "prepare-route-tested",
       "web_journey": "unverified",
       "native_journey": "unverified"
     },
@@ -273,7 +273,7 @@
       "tutor": "compass",
       "model_kind": "compass_routine_sequence",
       "renderer_dispatch": "registry-tested",
-      "authored_prepare": "unverified",
+      "authored_prepare": "prepare-route-tested",
       "web_journey": "unverified",
       "native_journey": "unverified"
     },
@@ -297,7 +297,7 @@
       "tutor": "compass",
       "model_kind": "compass_check_revise",
       "renderer_dispatch": "registry-tested",
-      "authored_prepare": "unverified",
+      "authored_prepare": "compose-tested",
       "web_journey": "unverified",
       "native_journey": "unverified"
     },
@@ -361,7 +361,7 @@
       "tutor": "echo",
       "model_kind": "conversation_map",
       "renderer_dispatch": "registry-tested",
-      "authored_prepare": "unverified",
+      "authored_prepare": "prepare-route-tested",
       "web_journey": "unverified",
       "native_journey": "unverified"
     },
@@ -377,7 +377,7 @@
       "tutor": "echo",
       "model_kind": "sound_contrast",
       "renderer_dispatch": "registry-tested",
-      "authored_prepare": "unverified",
+      "authored_prepare": "compose-tested",
       "web_journey": "unverified",
       "native_journey": "unverified"
     },
@@ -401,7 +401,7 @@
       "tutor": "forge",
       "model_kind": "forge_design_cycle",
       "renderer_dispatch": "registry-tested",
-      "authored_prepare": "unverified",
+      "authored_prepare": "prepare-route-tested",
       "web_journey": "unverified",
       "native_journey": "unverified"
     },
@@ -433,7 +433,7 @@
       "tutor": "harmony",
       "model_kind": "feeling_explorer",
       "renderer_dispatch": "registry-tested",
-      "authored_prepare": "unverified",
+      "authored_prepare": "prepare-route-tested",
       "web_journey": "unverified",
       "native_journey": "unverified"
     },
@@ -441,7 +441,7 @@
       "tutor": "harmony",
       "model_kind": "support_menu",
       "renderer_dispatch": "registry-tested",
-      "authored_prepare": "unverified",
+      "authored_prepare": "compose-tested",
       "web_journey": "unverified",
       "native_journey": "unverified"
     },
@@ -553,7 +553,7 @@
       "tutor": "lingua",
       "model_kind": "lingua_lexical_map",
       "renderer_dispatch": "registry-tested",
-      "authored_prepare": "unverified",
+      "authored_prepare": "prepare-route-tested",
       "web_journey": "unverified",
       "native_journey": "unverified"
     },
@@ -585,7 +585,7 @@
       "tutor": "lingua",
       "model_kind": "lingua_register_roleplay",
       "renderer_dispatch": "registry-tested",
-      "authored_prepare": "unverified",
+      "authored_prepare": "prepare-route-tested",
       "web_journey": "unverified",
       "native_journey": "unverified"
     },
@@ -609,7 +609,7 @@
       "tutor": "muse",
       "model_kind": "composition_canvas",
       "renderer_dispatch": "registry-tested",
-      "authored_prepare": "unverified",
+      "authored_prepare": "compose-tested",
       "web_journey": "unverified",
       "native_journey": "unverified"
     },
@@ -633,7 +633,7 @@
       "tutor": "muse",
       "model_kind": "paint_layers",
       "renderer_dispatch": "registry-tested",
-      "authored_prepare": "unverified",
+      "authored_prepare": "prepare-route-tested",
       "web_journey": "unverified",
       "native_journey": "unverified"
     },
@@ -721,7 +721,7 @@
       "tutor": "nova",
       "model_kind": "fraction_area",
       "renderer_dispatch": "registry-tested",
-      "authored_prepare": "unverified",
+      "authored_prepare": "prepare-route-tested",
       "web_journey": "unverified",
       "native_journey": "unverified"
     },
@@ -729,7 +729,7 @@
       "tutor": "nova",
       "model_kind": "number_line",
       "renderer_dispatch": "registry-tested",
-      "authored_prepare": "unverified",
+      "authored_prepare": "compose-tested",
       "web_journey": "unverified",
       "native_journey": "unverified"
     },
@@ -737,7 +737,7 @@
       "tutor": "nova",
       "model_kind": "angle",
       "renderer_dispatch": "registry-tested",
-      "authored_prepare": "unverified",
+      "authored_prepare": "compose-tested",
       "web_journey": "unverified",
       "native_journey": "unverified"
     },
@@ -745,7 +745,7 @@
       "tutor": "nova",
       "model_kind": "balance",
       "renderer_dispatch": "registry-tested",
-      "authored_prepare": "unverified",
+      "authored_prepare": "compose-tested",
       "web_journey": "unverified",
       "native_journey": "unverified"
     },
@@ -753,7 +753,7 @@
       "tutor": "nova",
       "model_kind": "coordinate",
       "renderer_dispatch": "registry-tested",
-      "authored_prepare": "unverified",
+      "authored_prepare": "compose-tested",
       "web_journey": "unverified",
       "native_journey": "unverified"
     },
@@ -761,7 +761,7 @@
       "tutor": "nova",
       "model_kind": "linear_function",
       "renderer_dispatch": "registry-tested",
-      "authored_prepare": "unverified",
+      "authored_prepare": "compose-tested",
       "web_journey": "unverified",
       "native_journey": "unverified"
     },
@@ -769,7 +769,7 @@
       "tutor": "nova",
       "model_kind": "count_bond",
       "renderer_dispatch": "registry-tested",
-      "authored_prepare": "unverified",
+      "authored_prepare": "prepare-route-tested",
       "web_journey": "unverified",
       "native_journey": "unverified"
     },
@@ -985,7 +985,7 @@
       "tutor": "pixel",
       "model_kind": "command_grid",
       "renderer_dispatch": "registry-tested",
-      "authored_prepare": "unverified",
+      "authored_prepare": "prepare-route-tested",
       "web_journey": "unverified",
       "native_journey": "unverified"
     },
@@ -993,7 +993,7 @@
       "tutor": "pixel",
       "model_kind": "block_events",
       "renderer_dispatch": "registry-tested",
-      "authored_prepare": "unverified",
+      "authored_prepare": "compose-tested",
       "web_journey": "unverified",
       "native_journey": "unverified"
     },
@@ -1009,7 +1009,7 @@
       "tutor": "pixel",
       "model_kind": "debug_test",
       "renderer_dispatch": "registry-tested",
-      "authored_prepare": "unverified",
+      "authored_prepare": "prepare-route-tested",
       "web_journey": "unverified",
       "native_journey": "unverified"
     },
@@ -1097,7 +1097,7 @@
       "tutor": "sage",
       "model_kind": "sound_boxes",
       "renderer_dispatch": "registry-tested",
-      "authored_prepare": "unverified",
+      "authored_prepare": "compose-tested",
       "web_journey": "unverified",
       "native_journey": "unverified"
     },
@@ -1129,7 +1129,7 @@
       "tutor": "sage",
       "model_kind": "word_meaning",
       "renderer_dispatch": "registry-tested",
-      "authored_prepare": "unverified",
+      "authored_prepare": "prepare-route-tested",
       "web_journey": "unverified",
       "native_journey": "unverified"
     },
@@ -1137,7 +1137,7 @@
       "tutor": "sage",
       "model_kind": "text_evidence",
       "renderer_dispatch": "registry-tested",
-      "authored_prepare": "unverified",
+      "authored_prepare": "prepare-route-tested",
       "web_journey": "unverified",
       "native_journey": "unverified"
     },
@@ -1177,7 +1177,7 @@
       "tutor": "spark",
       "model_kind": "fair_test",
       "renderer_dispatch": "registry-tested",
-      "authored_prepare": "unverified",
+      "authored_prepare": "prepare-route-tested",
       "web_journey": "unverified",
       "native_journey": "unverified"
     },
@@ -1193,7 +1193,7 @@
       "tutor": "spark",
       "model_kind": "particle_matter",
       "renderer_dispatch": "registry-tested",
-      "authored_prepare": "unverified",
+      "authored_prepare": "compose-tested",
       "web_journey": "unverified",
       "native_journey": "unverified"
     },
@@ -1209,7 +1209,7 @@
       "tutor": "spark",
       "model_kind": "force_motion",
       "renderer_dispatch": "registry-tested",
-      "authored_prepare": "unverified",
+      "authored_prepare": "compose-tested",
       "web_journey": "unverified",
       "native_journey": "unverified"
     },
@@ -1241,7 +1241,7 @@
       "tutor": "spark",
       "model_kind": "life_process",
       "renderer_dispatch": "registry-tested",
-      "authored_prepare": "unverified",
+      "authored_prepare": "prepare-route-tested",
       "web_journey": "unverified",
       "native_journey": "unverified"
     },
@@ -1289,7 +1289,7 @@
       "tutor": "vigor",
       "model_kind": "movement_pathway",
       "renderer_dispatch": "registry-tested",
-      "authored_prepare": "unverified",
+      "authored_prepare": "prepare-route-tested",
       "web_journey": "unverified",
       "native_journey": "unverified"
     },
@@ -1321,7 +1321,7 @@
       "tutor": "vigor",
       "model_kind": "balance_base",
       "renderer_dispatch": "registry-tested",
-      "authored_prepare": "unverified",
+      "authored_prepare": "compose-tested",
       "web_journey": "unverified",
       "native_journey": "unverified"
     },
@@ -1329,7 +1329,7 @@
       "tutor": "vigor",
       "model_kind": "effort_planner",
       "renderer_dispatch": "registry-tested",
-      "authored_prepare": "unverified",
+      "authored_prepare": "prepare-route-tested",
       "web_journey": "unverified",
       "native_journey": "unverified"
     },

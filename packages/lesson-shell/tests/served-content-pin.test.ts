@@ -15,6 +15,9 @@ import {
   withoutInvalidTeaching,
 } from "../src/served-content-pin.js";
 import { teachingSegmentSchema } from "../src/teaching-segment.js";
+import { projectLessonForClient, teachingWireForLesson } from "../src/answer-key.js";
+import { initShellState } from "../src/machine.js";
+import type { LessonShellState } from "../src/types.js";
 import { getAllTemplates, getTemplateById } from "../src/templates/index.js";
 import type { Lesson, Step, TutorAdaptationProfile } from "../src/types.js";
 
@@ -196,5 +199,63 @@ describe("a stored studio survives storage", () => {
     expect(withStoredTeachingSegmentText(lesson, null)).toBe(lesson);
     expect(withStoredTeachingSegmentText(lesson, undefined)).toBe(lesson);
     expect(withStoredTeachingSegmentText(lesson, {})).toBe(lesson);
+  });
+});
+
+/**
+ * The saved studio cursor is a position inside one segment. The clients
+ * dispatch a studio by its owning tutor and, where a studio checks segment
+ * identity, adopt a cursor only for the segment it was saved for. The
+ * server returns a cursor on the same terms.
+ */
+describe("the teaching cursor is returned only for the studio it was saved in", () => {
+  const { lesson } = composed("spark.what-plants-need.v1");
+  const step = lesson.steps.find((candidate) => candidate.teaching)!;
+  const publicId = (projectLessonForClient(lesson).steps.find((candidate) => candidate.id === step.id)!.teaching as { segmentId: string }).segmentId;
+  const stateWith = (cursor: Record<string, unknown> | null): LessonShellState => ({
+    ...initShellState({ now: new Date("2026-11-11T10:00:00Z"), mode: "lesson", masteryStart: 50 }),
+    teaching: { variant: null, cursor: cursor as never, assistance: {} },
+  });
+  const saved = (segmentId: string | null) => ({ stepId: step.id, segmentId, stage: "guided", beat: 2, variant: null, at: "2026-11-11T10:00:00.000Z" });
+
+  it("the wire's own segment id is the public one, and a cursor saved with it comes back", () => {
+    expect(publicId).toMatch(/^teach-[a-f0-9]{64}$/);
+    expect(teachingWireForLesson(stateWith(saved(publicId)), lesson).teachingCursor).toMatchObject({ stepId: step.id, segmentId: publicId, stage: "guided", beat: 2 });
+    // A cursor saved with the server's own id is the same segment.
+    expect(teachingWireForLesson(stateWith(saved(step.teaching!.segmentId)), lesson).teachingCursor).toMatchObject({ segmentId: publicId, beat: 2 });
+  });
+
+  it("an older client's cursor without a segment id is kept and given the served segment's id", () => {
+    expect(teachingWireForLesson(stateWith(saved(null)), lesson).teachingCursor).toMatchObject({ segmentId: publicId, stage: "guided", beat: 2 });
+  });
+
+  it("a cursor saved in a different segment is not returned", () => {
+    expect(teachingWireForLesson(stateWith(saved("another-lesson#x1/auto")), lesson).teachingCursor).toBeNull();
+    // The studio on the step was replaced by a parallel example.
+    const replaced: Lesson = { ...lesson, steps: lesson.steps.map((candidate) => (candidate.id === step.id ? { ...candidate, teaching: { ...candidate.teaching!, segmentId: `${candidate.teaching!.segmentId}-v2` } } : candidate)) };
+    expect(teachingWireForLesson(stateWith(saved(publicId)), replaced).teachingCursor).toBeNull();
+  });
+
+  it("a cursor for a step that is gone, or whose studio the server withheld, is not returned", () => {
+    expect(teachingWireForLesson(stateWith(saved(publicId)), { ...lesson, steps: lesson.steps.filter((candidate) => candidate.id !== step.id) }).teachingCursor).toBeNull();
+    const withheld: Lesson = { ...lesson, steps: lesson.steps.map(({ teaching: _t, ...rest }) => rest) };
+    const options = { withheldStudioStepIds: new Set([step.id]) };
+    expect(teachingWireForLesson(stateWith(saved(publicId)), withheld, options).teachingCursor).toBeNull();
+    expect(teachingWireForLesson(stateWith(saved(null)), withheld, options).teachingCursor).toBeNull();
+  });
+
+  it("a cursor on a step that carries no segment is durable as saved", () => {
+    const welcome = lesson.steps[0]!;
+    const cursor = { stepId: welcome.id, segmentId: "seg-1", stage: "model", beat: 3, variant: null, at: "2026-11-11T10:00:00.000Z" };
+    expect(welcome.teaching).toBeUndefined();
+    expect(teachingWireForLesson(stateWith(cursor), lesson).teachingCursor).toMatchObject({ stepId: welcome.id, stage: "model", beat: 3 });
+  });
+
+  it("no cursor stays no cursor, and a program's worked-model cursor is returned as saved", () => {
+    expect(teachingWireForLesson(stateWith(null), lesson).teachingCursor).toBeNull();
+    const program = composed("nova.unit-fractions.v1").lesson;
+    const worked = program.steps.find((candidate) => candidate.teachingModel)!;
+    const cursor = { stepId: worked.id, segmentId: null, stage: "model", beat: 1, variant: null, at: "2026-11-11T10:00:00.000Z" };
+    expect(teachingWireForLesson(stateWith(cursor), program).teachingCursor).toEqual(cursor);
   });
 });

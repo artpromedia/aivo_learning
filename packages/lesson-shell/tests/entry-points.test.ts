@@ -174,6 +174,7 @@ describe("@aivo/lesson-shell/client", () => {
       "teachingSegmentTextOf",
       "teachingShowsAnswer",
       "teachingWireForClient",
+      "teachingWireForLesson",
       "templateBindsSkill",
       "topicTeachingSpec",
       "verifyServedContentPin",
