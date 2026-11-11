@@ -5,7 +5,7 @@
  * internal payload, and every goal-progress figure is worded
  * (`domain/read-models.ts#wordedProgressStatus`), never a bare number.
  */
-import { and, asc, desc, eq, gte, inArray, isNull, lte, lt, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, isNotNull, isNull, lte, lt, sql } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import {
   learners,
@@ -39,6 +39,8 @@ import {
   requireSchoolCaseloadScope,
   requireStaffOnLearner,
 } from "../lib/authz.js";
+import { loadPlanReportSchedule } from "../lib/report-schedule.js";
+import { reportPeriodsNeedingAction } from "../domain/progress/report-schedule.js";
 import { emitIepAudit } from "../lib/audit.js";
 import { evaluateTimeline } from "../domain/compliance/timeline.js";
 import { FEDERAL_BASELINE_PACK } from "../domain/compliance/packs/federal-baseline.js";
@@ -235,7 +237,16 @@ export function registerReadModelRoutes(app: FastifyInstance, db: Database): voi
       const access = await requireGuardianOnLearner(db, claims, learnerId, { supportReason: supportReasonFrom(req) });
       if (!access.allow || !access.learner) return reply.status(403).send({ error: "Forbidden" });
 
-      const [plan] = await db.select().from(spedIepPlans).where(eq(spedIepPlans.learnerId, learnerId)).orderBy(desc(spedIepPlans.createdAt)).limit(1);
+      // The plan the family is shown is the one IN FORCE: the newest plan
+      // with an active version. A newer plan head still being drafted is
+      // staff work in progress and must not blank out the family's view of
+      // the plan their child is being served under. Tenant-scoped.
+      const learnerPlans = await db
+        .select()
+        .from(spedIepPlans)
+        .where(and(eq(spedIepPlans.tenantId, access.learner.tenantId), eq(spedIepPlans.learnerId, learnerId)))
+        .orderBy(desc(spedIepPlans.createdAt));
+      const plan = learnerPlans.find((p) => p.activeVersionId) ?? learnerPlans[0];
       if (!plan) return reply.status(404).send({ error: "Not found" });
 
       let versionSummary: { id: string; versionNumber: number; effectiveStart: string | null; effectiveEnd: string | null } | null = null;
@@ -262,12 +273,14 @@ export function registerReadModelRoutes(app: FastifyInstance, db: Database): voi
               })
               .from(spedProgressSnapshots)
               .where(eq(spedProgressSnapshots.goalId, g.id))
-              .orderBy(desc(spedProgressSnapshots.computedAt))
+              // Freshest EVIDENCE first: a snapshot computed later for an
+              // older reporting period must not present as current progress.
+              .orderBy(desc(spedProgressSnapshots.dataFreshAsOf), desc(spedProgressSnapshots.computedAt))
               .limit(1);
             const [latestObs] = await db
               .select({ observedAt: spedGoalObservations.observedAt })
               .from(spedGoalObservations)
-              .where(and(eq(spedGoalObservations.goalId, g.id), isNull(spedGoalObservations.excludedAt)))
+              .where(and(eq(spedGoalObservations.goalId, g.id), isNull(spedGoalObservations.excludedAt), isNull(spedGoalObservations.supersededById)))
               .orderBy(desc(spedGoalObservations.observedAt))
               .limit(1);
             const snapshotWatermark = snapshot?.dataFreshAsOf ?? snapshot?.computedAt ?? null;
@@ -585,17 +598,33 @@ export function registerReadModelRoutes(app: FastifyInstance, db: Database): voi
         }
       }
 
-      const queues: { key: string; count: number | null; unavailableReason?: string }[] = [
+      // Progress reports owed: per-plan schedules from the approved cadence
+      // and the school's reporting calendar (lib/report-schedule.ts), counted
+      // over this school's plans in force. A plan whose calendar is not
+      // configured has an UNKNOWN schedule — it is reported as such, never
+      // folded into the count as "nothing due".
+      const plansInForce = await db
+        .select()
+        .from(spedIepPlans)
+        .where(and(eq(spedIepPlans.tenantId, tenantId), eq(spedIepPlans.schoolId, schoolId), isNotNull(spedIepPlans.activeVersionId)));
+      let reportPeriodsDue = 0;
+      let plansWithoutCalendar = 0;
+      for (const p of plansInForce) {
+        const schedule = await loadPlanReportSchedule(db, p, now.toISOString());
+        if (schedule.status === "ok") reportPeriodsDue += reportPeriodsNeedingAction(schedule.periods).length;
+        else if (schedule.reason === "calendar_not_configured") plansWithoutCalendar += 1;
+      }
+      const progressReportsDue: { key: string; count: number | null; unavailableReason?: string; unknownCount?: number } =
+        plansInForce.length > 0 && plansWithoutCalendar === plansInForce.length
+          ? { key: "progress-reports-due", count: null, unavailableReason: "no reporting calendar (school_calendars terms) is configured for this school's learners — the due schedule cannot be computed" }
+          : { key: "progress-reports-due", count: reportPeriodsDue, ...(plansWithoutCalendar > 0 ? { unknownCount: plansWithoutCalendar, unavailableReason: `${plansWithoutCalendar} plan(s) have no reporting calendar and are not included in this count` } : {}) };
+
+      const queues: { key: string; count: number | null; unavailableReason?: string; unknownCount?: number }[] = [
         { key: "meetings-this-week", count: Number(meetingsRow[0]?.count ?? 0) },
         { key: "overdue-deadlines", count: overdueDeadlines },
         { key: "missing-consents", count: Number(missingConsentsRow[0]?.count ?? 0) },
         { key: "unsigned-versions", count: Number(unsignedRow[0]?.count ?? 0) },
-        {
-          key: "progress-reports-due",
-          count: null,
-          unavailableReason:
-            "progress-report due-date scheduling is not yet computed anywhere in this service — the federal baseline pack carries only a cadence POLICY (domain/compliance/evaluate.ts), not a per-plan due-date engine",
-        },
+        progressReportsDue,
         { key: "unlinked-evidence", count: Number(unlinkedRow[0]?.count ?? 0) },
         {
           key: "transfers-pending",

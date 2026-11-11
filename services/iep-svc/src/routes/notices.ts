@@ -9,10 +9,10 @@
  * notice is incomplete, and requires a human staff member with notice
  * authority — never a service credential.
  */
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, isNull } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import type { IepPriorWrittenNotice } from "@aivo/iep-contracts";
-import { spedNotices, spedPriorWrittenNotices, type Database, type SpedPriorWrittenNoticeRow } from "@aivo/db";
+import { spedNotices, spedPriorWrittenNotices, spedProgressReports, type Database, type SpedPriorWrittenNoticeRow } from "@aivo/db";
 import { EVENTS } from "@aivo/events";
 import { authenticate, supportReasonFrom } from "../lib/auth.js";
 import { requireStaffOnLearner } from "../lib/authz.js";
@@ -487,6 +487,11 @@ export function registerNoticesRoutes(app: FastifyInstance, db: Database): void 
         if (body.state === "delivered" && body.method) patch.deliveryMethod = body.method;
         if ((body.state === "viewed" || body.state === "acknowledged") && !held!.viewedAt) patch.viewedAt = now;
         const [updated] = await tx.update(spedNotices).set(patch).where(eq(spedNotices.id, id)).returning();
+        // A progress report's delivery record: mirror first arrival onto the
+        // report so "delivered" is readable from the report itself.
+        if (held!.noticeType === "progress_report_delivery" && held!.documentId && body.state !== "delivery_failed") {
+          await tx.update(spedProgressReports).set({ deliveredAt: now, deliveryMethod: body.method ?? held!.deliveryMethod ?? undefined }).where(and(eq(spedProgressReports.id, held!.documentId), isNull(spedProgressReports.deliveredAt)));
+        }
         return { row: updated!, changed: true, from: held!.deliveryState };
       });
       if ("refused" in outcome) {

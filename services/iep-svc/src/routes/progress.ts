@@ -14,6 +14,7 @@ import {
   spedGoals,
   spedIepPlans,
   spedMeasurementPlans,
+  spedNotices,
   spedProgressReports,
   spedProgressSnapshots,
   spedServiceDeliveries,
@@ -624,12 +625,43 @@ export function registerProgressRoutes(app: FastifyInstance, db: Database): void
           .returning();
         if (!casRow) return null;
 
+        // Release is not delivery. The delivery record is created HERE, in
+        // the release transaction, so every released report has one and its
+        // state (issued → delivered → viewed → acknowledged, or
+        // delivery_failed) is tracked on its own from this moment
+        // (routes/progress-report-delivery.ts; POST /notices/:id/deliver).
+        const [delivery] = await tx
+          .insert(spedNotices)
+          .values({
+            tenantId: report.tenantId,
+            districtId: report.districtId,
+            schoolId: report.schoolId,
+            learnerId: report.learnerId,
+            planId: report.planId,
+            noticeType: "progress_report_delivery",
+            documentId: id,
+            language: report.language,
+            deliveryState: "issued",
+            issuedBy: claims.sub,
+            issuedAt: now,
+            deliveryMethod: body.deliveryMethod,
+            createdBy: claims.sub,
+            source: "system",
+          })
+          .returning({ id: spedNotices.id });
         await enqueueOutboxEvent(tx, {
           eventType: EVENTS.IEP_PROGRESS_REPORT_RELEASED,
           tenantId: report.tenantId,
           learnerId: report.learnerId,
           correlationId: req.id,
-          payload: { progressReportId: id, planId: report.planId, releasedBy: claims.sub },
+          payload: { progressReportId: id, planId: report.planId, releasedBy: claims.sub, contentHash: report.contentHash, deliveryNoticeId: delivery!.id },
+        });
+        await enqueueOutboxEvent(tx, {
+          eventType: EVENTS.IEP_NOTICE_ISSUED,
+          tenantId: report.tenantId,
+          learnerId: report.learnerId,
+          correlationId: req.id,
+          payload: { noticeId: delivery!.id, noticeType: "progress_report_delivery", issuedBy: claims.sub, progressReportId: id },
         });
         return casRow;
       });

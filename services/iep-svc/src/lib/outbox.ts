@@ -57,7 +57,10 @@ export type IepLocalEventName =
   | "iep.family_request.family_reply"
   | "iep.family_request.staff_response"
   | "iep.family_request.withdrawn"
-  | "iep.family_request.closed";
+  | "iep.family_request.closed"
+  // Progress-report receipt by the family — ids and the content hash only.
+  | "iep.progress_report.viewed"
+  | "iep.progress_report.acknowledged";
 
 export interface EnqueueOutboxInput {
   eventType: EventName | IepLocalEventName;
