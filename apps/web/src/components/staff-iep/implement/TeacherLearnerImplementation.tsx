@@ -322,7 +322,7 @@ function MeasureCard({ measure, learnerId, onRecorded }: { measure: AssignedMeas
       value: "",
       channel: "",
       quality: "",
-      instrument: measure.measurementPlan ? `plan-v${measure.measurementPlan.planVersion}` : "",
+      instrument: "",
       support: "",
       // A stable client key per entry: a retry of the SAME draft re-sends
       // the same sourceEventId, so the server dedupes instead of duplicating.

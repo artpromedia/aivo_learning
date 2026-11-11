@@ -239,12 +239,21 @@ describe("TeacherLearnerImplementation (F2)", () => {
       setTa.call(support, "Visual schedule");
       support.dispatchEvent(new Event("input", { bubbles: true }));
     });
+    // Instrument is never pre-filled: the teacher names the probe they used.
+    const instrument = [...container!.querySelectorAll("label")]
+      .find((l) => l.textContent?.startsWith("Instrument or probe"))!
+      .querySelector("input")!;
+    await act(async () => {
+      const setIn = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+      setIn.call(instrument, "Weekly reading probe");
+      instrument.dispatchEvent(new Event("input", { bubbles: true }));
+    });
     await act(async () => {
       form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
     });
     await flush();
     expect(createObservation).toHaveBeenCalledTimes(1);
-    expect(createObservation.mock.calls[0][0]).toMatchObject({ channel: "supported", quality: "medium", supportDetail: "Visual schedule" });
+    expect(createObservation.mock.calls[0][0]).toMatchObject({ channel: "supported", quality: "medium", supportDetail: "Visual schedule", instrument: "Weekly reading probe" });
     expect(container!.querySelector('[role="alert"]')?.textContent).toMatch(/Saved as a draft on this device — not sent yet/);
     expect(text()).not.toContain("Recorded");
     expect(buttons().some((b) => b.textContent === "Retry")).toBe(true);
