@@ -26589,7 +26589,22 @@
           "sending": "Wird gesendet…",
           "retry": "Erneut versuchen",
           "cancel": "Abbrechen",
-          "correctionsNote": "Falscher Eintrag? Korrekturen werden dem Datensatz hinzugefügt — nichts wird gelöscht."
+          "correctionsNote": "Falscher Eintrag? Korrekturen werden dem Datensatz hinzugefügt — nichts wird gelöscht.",
+          "channelLabel": "Wie wurde es gezeigt?",
+          "channel_independent": "Selbstständig",
+          "channel_supported": "Mit Unterstützung",
+          "chooseChannel": "Wählen Sie, ob der Lernende es selbstständig oder mit Unterstützung gezeigt hat.",
+          "qualityLabel": "Qualität des Nachweises",
+          "quality_high": "Hoch",
+          "quality_medium": "Mittel",
+          "quality_low": "Niedrig",
+          "chooseQuality": "Wählen Sie die Qualität des Nachweises.",
+          "instrumentLabel": "Instrument oder Probe",
+          "instrumentRequired": "Nennen Sie das verwendete Instrument oder die Probe.",
+          "supportLabel": "Geleistete Unterstützung · optional",
+          "supportLabelRequired": "Geleistete Unterstützung · erforderlich",
+          "supportRequired": "Beschreiben Sie die geleistete Unterstützung.",
+          "reviewRequired": "Gesendet, aber noch nicht mit diesem Ziel verknüpft – zur Prüfung durch die Fallverantwortliche vorgemerkt. Zählt bis dahin nicht zum Fortschritt."
         },
         "blocker": {
           "trigger": "Das kann ich nicht umsetzen",

@@ -220,11 +220,31 @@ describe("TeacherLearnerImplementation (F2)", () => {
       value.dispatchEvent(new Event("input", { bubbles: true }));
     });
     const form = container!.querySelector("form")!;
+    // Channel and quality are never defaulted: submitting without them does not send.
+    await act(async () => {
+      form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    });
+    expect(createObservation).not.toHaveBeenCalled();
+    const [channel, quality] = [...container!.querySelectorAll<HTMLSelectElement>("select")].slice(1);
+    await act(async () => {
+      const setSel = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")!.set!;
+      setSel.call(channel, "supported");
+      channel.dispatchEvent(new Event("change", { bubbles: true }));
+      setSel.call(quality, "medium");
+      quality.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    const support = container!.querySelectorAll<HTMLTextAreaElement>("form textarea")[0]!;
+    await act(async () => {
+      const setTa = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!;
+      setTa.call(support, "Visual schedule");
+      support.dispatchEvent(new Event("input", { bubbles: true }));
+    });
     await act(async () => {
       form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
     });
     await flush();
     expect(createObservation).toHaveBeenCalledTimes(1);
+    expect(createObservation.mock.calls[0][0]).toMatchObject({ channel: "supported", quality: "medium", supportDetail: "Visual schedule" });
     expect(container!.querySelector('[role="alert"]')?.textContent).toMatch(/Saved as a draft on this device — not sent yet/);
     expect(text()).not.toContain("Recorded");
     expect(buttons().some((b) => b.textContent === "Retry")).toBe(true);

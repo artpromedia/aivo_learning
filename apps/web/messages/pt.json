@@ -26589,7 +26589,22 @@
           "sending": "Enviando…",
           "retry": "Tentar novamente",
           "cancel": "Cancelar",
-          "correctionsNote": "Registro errado? As correções são acrescentadas ao histórico — nada é apagado."
+          "correctionsNote": "Registro errado? As correções são acrescentadas ao histórico — nada é apagado.",
+          "channelLabel": "Como foi demonstrado?",
+          "channel_independent": "De forma independente",
+          "channel_supported": "Com apoio",
+          "chooseChannel": "Indique se o aluno fez isso de forma independente ou com apoio.",
+          "qualityLabel": "Qualidade da evidência",
+          "quality_high": "Alta",
+          "quality_medium": "Média",
+          "quality_low": "Baixa",
+          "chooseQuality": "Escolha a qualidade da evidência.",
+          "instrumentLabel": "Instrumento ou sondagem",
+          "instrumentRequired": "Informe o instrumento ou sondagem usado.",
+          "supportLabel": "Apoio oferecido · opcional",
+          "supportLabelRequired": "Apoio oferecido · obrigatório",
+          "supportRequired": "Descreva o apoio oferecido.",
+          "reviewRequired": "Enviado, mas ainda não vinculado a esta meta — aguarda revisão do coordenador do caso. Não conta para o progresso até lá."
         },
         "blocker": {
           "trigger": "Não consigo implementar isto",

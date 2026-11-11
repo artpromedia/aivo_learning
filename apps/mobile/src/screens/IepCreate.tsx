@@ -12,6 +12,7 @@ import { Icon } from "@mobile/icons";
 import { useTranslations } from "@mobile/i18n";
 import { useErrorText } from "@mobile/lib/useErrorText";
 import { secureKeyValueStore } from "@mobile/lib/secureStorage";
+import { IEP_CREATE_DRAFT_KEY } from "@mobile/lib/iepCanonicalCache";
 
 type StepId = "learner" | "levels" | "goals" | "accom" | "services" | "staff" | "dates" | "review";
 const STEPS: StepId[] = ["learner", "levels", "goals", "accom", "services", "staff", "dates", "review"];
@@ -45,7 +46,7 @@ const emptyDraft = (learnerId = ""): Draft => ({
 });
 
 /** On-device wizard resume blob (best-effort; SecureStore values are small). */
-const DRAFT_KEY = "aivo.iep.createDraft";
+const DRAFT_KEY = IEP_CREATE_DRAFT_KEY;
 
 /**
  * Native from-scratch IEP authoring wizard — the mobile port of the web
@@ -58,7 +59,10 @@ export function IepCreate() {
   const t = useTranslations("iep.create");
   const errorText = useErrorText();
   const tm = useTranslations("iep.mobile");
-  const { detail, setDetail, setScreen } = useApp();
+  const { detail, setDetail, setScreen, currentUser } = useApp();
+  // The draft is stamped with the actor/tenant/role it was written under and
+  // is discarded (never offered) under any other scope.
+  const draftScope = JSON.stringify([currentUser?.userId ?? null, currentUser?.tenantId ?? null, currentUser?.role ?? null, "iep.create"]);
   const preselectId = detail?.kind === "learner" ? detail.id : "";
   const learners = useData<AuthorableLearner[]>(() => api.listAuthorableLearners(), [], []);
   const people = useData<IepPerson[]>(() => api.listIepPeople(), [], []);
@@ -77,18 +81,22 @@ export function IepCreate() {
       hydrated.current = true;
       if (!alive || !raw) return;
       try {
-        const parsed = JSON.parse(raw) as { draft: Draft; stepIdx: number };
-        if (parsed?.draft?.learnerId !== undefined) setResumable(parsed);
+        const parsed = JSON.parse(raw) as { draft: Draft; stepIdx: number; scope?: string };
+        if (parsed?.scope !== draftScope || !currentUser?.userId) {
+          secureKeyValueStore.removeItem(DRAFT_KEY).catch(() => {});
+          return;
+        }
+        if (parsed?.draft?.learnerId !== undefined) setResumable({ draft: parsed.draft, stepIdx: parsed.stepIdx });
       } catch { /* corrupt blob — ignore */ }
     }).catch(() => { hydrated.current = true; });
     return () => { alive = false; };
-  }, []);
+  }, [draftScope, currentUser?.userId]);
 
   // Mirror every edit to the device store (fire-and-forget, size-capped store).
   React.useEffect(() => {
-    if (!hydrated.current) return;
-    secureKeyValueStore.setItem(DRAFT_KEY, JSON.stringify({ draft, stepIdx })).catch(() => {});
-  }, [draft, stepIdx]);
+    if (!hydrated.current || !currentUser?.userId) return;
+    secureKeyValueStore.setItem(DRAFT_KEY, JSON.stringify({ draft, stepIdx, scope: draftScope })).catch(() => {});
+  }, [draft, stepIdx, draftScope, currentUser?.userId]);
 
   const clearLocalDraft = () => { secureKeyValueStore.removeItem(DRAFT_KEY).catch(() => {}); };
 

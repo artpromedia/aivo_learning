@@ -26589,7 +26589,22 @@
           "sending": "جارٍ الإرسال…",
           "retry": "إعادة المحاولة",
           "cancel": "إلغاء",
-          "correctionsNote": "إدخال خاطئ؟ تُضاف التصحيحات إلى السجل — لا يُمحى شيء."
+          "correctionsNote": "إدخال خاطئ؟ تُضاف التصحيحات إلى السجل — لا يُمحى شيء.",
+          "channelLabel": "كيف أظهر ذلك؟",
+          "channel_independent": "باستقلالية",
+          "channel_supported": "بدعم",
+          "chooseChannel": "اختر ما إذا كان المتعلم قد فعل ذلك باستقلالية أو بدعم.",
+          "qualityLabel": "جودة الدليل",
+          "quality_high": "عالية",
+          "quality_medium": "متوسطة",
+          "quality_low": "منخفضة",
+          "chooseQuality": "اختر جودة الدليل.",
+          "instrumentLabel": "الأداة أو الاختبار",
+          "instrumentRequired": "اذكر الأداة أو الاختبار الذي استخدمته.",
+          "supportLabel": "الدعم المقدم · اختياري",
+          "supportLabelRequired": "الدعم المقدم · مطلوب",
+          "supportRequired": "صف الدعم الذي قدمته.",
+          "reviewRequired": "أُرسل، لكنه لم يُربط بهذا الهدف بعد — بانتظار مراجعة مدير الحالة. لا يُحتسب في التقدم حتى ذلك الحين."
         },
         "blocker": {
           "trigger": "لا أستطيع تنفيذ هذا",

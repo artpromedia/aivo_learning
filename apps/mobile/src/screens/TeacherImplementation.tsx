@@ -369,9 +369,16 @@ interface DraftObservation {
   time: string;
   setting: string;
   value: string;
-  notes: string;
+  /** Collected from the teacher — never defaulted: independent and supported evidence are never merged. */
+  channel: "independent" | "supported" | null;
+  quality: "high" | "medium" | "low" | null;
+  instrument: string;
+  support: string;
   sourceEventId: string;
 }
+
+const CHANNELS = ["independent", "supported"] as const;
+const QUALITIES = ["high", "medium", "low"] as const;
 
 function MeasureCard({ measure, learnerId, onRecorded }: { measure: AssignedMeasureWire; learnerId: string; onRecorded: () => void }) {
   const t = useTranslations("staffIep.implement.learner.observation");
@@ -382,6 +389,7 @@ function MeasureCard({ measure, learnerId, onRecorded }: { measure: AssignedMeas
   const [sending, setSending] = React.useState(false);
   const [unsent, setUnsent] = React.useState<string | null>(null);
   const [receipt, setReceipt] = React.useState<{ id: string; at: string } | null>(null);
+  const [review, setReview] = React.useState<string | null>(null);
 
   const start = () => {
     const now = new Date();
@@ -390,12 +398,16 @@ function MeasureCard({ measure, learnerId, onRecorded }: { measure: AssignedMeas
       time: `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`,
       setting: "classroom",
       value: "",
-      notes: "",
+      channel: null,
+      quality: null,
+      instrument: measure.measurementPlan ? `plan-v${measure.measurementPlan.planVersion}` : "",
+      support: "",
       // One stable client key per entry: a retry of the SAME draft re-sends
       // the same sourceEventId, so the server dedupes instead of duplicating.
       sourceEventId: `teacher-obs-${learnerId}-${measure.goalId}-${Date.now()}`,
     });
     setReceipt(null);
+    setReview(null);
     setUnsent(null);
   };
 
@@ -406,6 +418,10 @@ function MeasureCard({ measure, learnerId, onRecorded }: { measure: AssignedMeas
       setUnsent(t("invalidValue"));
       return;
     }
+    if (!draft.channel) { setUnsent(t("chooseChannel")); return; }
+    if (!draft.quality) { setUnsent(t("chooseQuality")); return; }
+    if (draft.instrument.trim() === "") { setUnsent(t("instrumentRequired")); return; }
+    if (draft.channel === "supported" && draft.support.trim() === "") { setUnsent(t("supportRequired")); return; }
     setSending(true);
     setUnsent(null);
     const observedAt = new Date(`${draft.date}T${draft.time}:00`).toISOString();
@@ -414,20 +430,23 @@ function MeasureCard({ measure, learnerId, onRecorded }: { measure: AssignedMeas
       goalId: measure.goalId,
       measurementPlanId: measure.measurementPlan?.id ?? undefined,
       sourceKind: "probe",
-      instrument: measure.measurementPlan ? `plan-v${measure.measurementPlan.planVersion}` : "teacher-observation",
+      instrument: draft.instrument.trim(),
       observerRole: "classroom_teacher",
       setting: draft.setting,
-      channel: "independent",
+      channel: draft.channel,
       value: { raw },
-      quality: "high",
+      quality: draft.quality,
       observedAt,
       sourceEventId: draft.sourceEventId,
-      ...(draft.notes.trim() ? { supportDetail: draft.notes.trim() } : {}),
+      ...(draft.support.trim() ? { supportDetail: draft.support.trim() } : {}),
     } as never);
     setSending(false);
     if (res.status === "success" && res.data) {
       const obs = res.data.observations?.[0];
-      setReceipt({ id: obs?.id ?? draft.sourceEventId, at: observedAt });
+      // Only a persisted observation id is a receipt; unlinked evidence is
+      // held for review and says so instead of claiming it was recorded.
+      if (obs?.id) setReceipt({ id: obs.id, at: obs.observedAt ?? observedAt });
+      else setReview(t("reviewRequired"));
       setDraft(null);
       onRecorded();
       return;
@@ -451,8 +470,9 @@ function MeasureCard({ measure, learnerId, onRecorded }: { measure: AssignedMeas
       </Text>
 
       {receipt ? (
-        <Text style={s.receipt} accessibilityRole="text">{`${t("receiptLabel")} ${fmtDate(receipt.at)} · ${tReceipt("id")} ${receipt.id.slice(0, 8)}`}</Text>
+        <Text style={s.receipt} accessibilityRole="text" selectable>{`${t("receiptLabel")} ${fmtDate(receipt.at)} · ${tReceipt("id")} ${receipt.id}`}</Text>
       ) : null}
+      {review ? <Text style={s.draftText} accessibilityRole="alert">{review}</Text> : null}
 
       {!draft ? (
         <View style={{ marginTop: 10 }}>
@@ -472,15 +492,27 @@ function MeasureCard({ measure, learnerId, onRecorded }: { measure: AssignedMeas
           />
           <Text style={s.fieldLabel}>{t("setting")}</Text>
           <ChipRow options={SETTINGS.map((k) => ({ key: k, label: t(`settings.${k}`) }))} value={draft.setting} onChange={(v) => setDraft({ ...draft, setting: v })} />
-          <Text style={s.fieldLabel}>{t("notes")}</Text>
+          <Text style={s.fieldLabel}>{t("channelLabel")}</Text>
+          <ChipRow options={CHANNELS.map((k) => ({ key: k, label: t(`channel_${k}`) }))} value={draft.channel ?? ""} onChange={(v) => setDraft({ ...draft, channel: v as DraftObservation["channel"] })} />
+          <Text style={s.fieldLabel}>{draft.channel === "supported" ? t("supportLabelRequired") : t("supportLabel")}</Text>
           <TextInput
-            value={draft.notes}
-            onChangeText={(v) => setDraft({ ...draft, notes: v })}
+            value={draft.support}
+            onChangeText={(v) => setDraft({ ...draft, support: v })}
             multiline
             editable={!sending}
-            accessibilityLabel={t("notes")}
+            accessibilityLabel={t("supportLabel")}
             style={s.inputMulti}
           />
+          <Text style={s.fieldLabel}>{t("instrumentLabel")}</Text>
+          <TextInput
+            value={draft.instrument}
+            onChangeText={(v) => setDraft({ ...draft, instrument: v })}
+            editable={!sending}
+            accessibilityLabel={t("instrumentLabel")}
+            style={s.input}
+          />
+          <Text style={s.fieldLabel}>{t("qualityLabel")}</Text>
+          <ChipRow options={QUALITIES.map((k) => ({ key: k, label: t(`quality_${k}`) }))} value={draft.quality ?? ""} onChange={(v) => setDraft({ ...draft, quality: v as DraftObservation["quality"] })} />
           <Text style={s.meta}>{`${t("date")}: ${draft.date} · ${t("time")}: ${draft.time}`}</Text>
           {unsent ? <Text style={s.draftText} accessibilityRole="alert">{t("draftOnDevice", { reason: unsent })}</Text> : null}
           <View style={{ flexDirection: "row", gap: SPACE.sm, flexWrap: "wrap" }}>

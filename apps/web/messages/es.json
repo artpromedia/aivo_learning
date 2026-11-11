@@ -26589,7 +26589,22 @@
           "sending": "Enviando…",
           "retry": "Reintentar",
           "cancel": "Cancelar",
-          "correctionsNote": "¿Entrada errónea? Las correcciones se añaden al registro — nada se borra."
+          "correctionsNote": "¿Entrada errónea? Las correcciones se añaden al registro — nada se borra.",
+          "channelLabel": "¿Cómo lo demostró?",
+          "channel_independent": "De forma independiente",
+          "channel_supported": "Con apoyo",
+          "chooseChannel": "Indique si el estudiante lo hizo de forma independiente o con apoyo.",
+          "qualityLabel": "Calidad de la evidencia",
+          "quality_high": "Alta",
+          "quality_medium": "Media",
+          "quality_low": "Baja",
+          "chooseQuality": "Elija la calidad de la evidencia.",
+          "instrumentLabel": "Instrumento o sondeo",
+          "instrumentRequired": "Indique el instrumento o sondeo que usó.",
+          "supportLabel": "Apoyo brindado · opcional",
+          "supportLabelRequired": "Apoyo brindado · obligatorio",
+          "supportRequired": "Describa el apoyo que brindó.",
+          "reviewRequired": "Enviado, pero aún no vinculado a esta meta: queda pendiente de revisión por el coordinador del caso. No cuenta para el progreso hasta entonces."
         },
         "blocker": {
           "trigger": "No puedo implementar esto",

@@ -26589,7 +26589,22 @@
           "sending": "Envoi…",
           "retry": "Réessayer",
           "cancel": "Annuler",
-          "correctionsNote": "Saisie erronée ? Les corrections s'ajoutent au dossier — rien n'est effacé."
+          "correctionsNote": "Saisie erronée ? Les corrections s'ajoutent au dossier — rien n'est effacé.",
+          "channelLabel": "Comment l'a-t-il montré ?",
+          "channel_independent": "De façon autonome",
+          "channel_supported": "Avec soutien",
+          "chooseChannel": "Indiquez si l'élève l'a fait de façon autonome ou avec soutien.",
+          "qualityLabel": "Qualité de la preuve",
+          "quality_high": "Élevée",
+          "quality_medium": "Moyenne",
+          "quality_low": "Faible",
+          "chooseQuality": "Choisissez la qualité de la preuve.",
+          "instrumentLabel": "Instrument ou sonde",
+          "instrumentRequired": "Indiquez l'instrument ou la sonde utilisé.",
+          "supportLabel": "Soutien apporté · facultatif",
+          "supportLabelRequired": "Soutien apporté · obligatoire",
+          "supportRequired": "Décrivez le soutien apporté.",
+          "reviewRequired": "Envoyé, mais pas encore lié à cet objectif : en attente de revue par le responsable du dossier. Ne compte pas dans les progrès d'ici là."
         },
         "blocker": {
           "trigger": "Je ne peux pas mettre ceci en œuvre",

@@ -26589,7 +26589,22 @@
           "sending": "发送中…",
           "retry": "重试",
           "cancel": "取消",
-          "correctionsNote": "输入有误?更正会追加到记录中 — 不会删除任何内容。"
+          "correctionsNote": "输入有误?更正会追加到记录中 — 不会删除任何内容。",
+          "channelLabel": "是如何表现的？",
+          "channel_independent": "独立完成",
+          "channel_supported": "在支持下完成",
+          "chooseChannel": "请选择学习者是独立完成还是在支持下完成。",
+          "qualityLabel": "证据质量",
+          "quality_high": "高",
+          "quality_medium": "中",
+          "quality_low": "低",
+          "chooseQuality": "请选择证据质量。",
+          "instrumentLabel": "工具或探测",
+          "instrumentRequired": "请填写所用的工具或探测。",
+          "supportLabel": "提供的支持 · 可选",
+          "supportLabelRequired": "提供的支持 · 必填",
+          "supportRequired": "请描述您提供的支持。",
+          "reviewRequired": "已发送，但尚未关联到此目标——等待个案负责人审核。在此之前不计入进展。"
         },
         "blocker": {
           "trigger": "我无法实施这一项",

@@ -26589,7 +26589,22 @@
           "sending": "送信中…",
           "retry": "再試行",
           "cancel": "キャンセル",
-          "correctionsNote": "入力を間違えましたか? 訂正は記録に追加されます — 何も消去されません。"
+          "correctionsNote": "入力を間違えましたか? 訂正は記録に追加されます — 何も消去されません。",
+          "channelLabel": "どのように示しましたか？",
+          "channel_independent": "自力で",
+          "channel_supported": "支援ありで",
+          "chooseChannel": "学習者が自力で行ったか支援ありで行ったかを選んでください。",
+          "qualityLabel": "エビデンスの質",
+          "quality_high": "高",
+          "quality_medium": "中",
+          "quality_low": "低",
+          "chooseQuality": "エビデンスの質を選んでください。",
+          "instrumentLabel": "使用した測定法・プローブ",
+          "instrumentRequired": "使用した測定法・プローブを入力してください。",
+          "supportLabel": "提供した支援 · 任意",
+          "supportLabelRequired": "提供した支援 · 必須",
+          "supportRequired": "提供した支援を記入してください。",
+          "reviewRequired": "送信しましたが、この目標にはまだ紐づいていません。ケースマネージャーの確認待ちで、それまで進捗には反映されません。"
         },
         "blocker": {
           "trigger": "これは実施できません",

@@ -26514,7 +26514,22 @@
           "sending": "Sending…",
           "retry": "Retry",
           "cancel": "Cancel",
-          "correctionsNote": "Wrong entry? Corrections are added to the record — nothing is erased."
+          "correctionsNote": "Wrong entry? Corrections are added to the record — nothing is erased.",
+          "channelLabel": "How was it shown?",
+          "channel_independent": "Independently",
+          "channel_supported": "With support",
+          "chooseChannel": "Choose whether the learner did this independently or with support.",
+          "qualityLabel": "Evidence quality",
+          "quality_high": "High",
+          "quality_medium": "Medium",
+          "quality_low": "Low",
+          "chooseQuality": "Choose the evidence quality.",
+          "instrumentLabel": "Instrument or probe",
+          "instrumentRequired": "Name the instrument or probe you used.",
+          "supportLabel": "Support provided · optional",
+          "supportLabelRequired": "Support provided · required",
+          "supportRequired": "Describe the support you provided.",
+          "reviewRequired": "Sent, but not linked to this goal yet — it is held for the case manager to review. It does not count toward progress until then."
         },
         "blocker": {
           "trigger": "I can't implement this",
