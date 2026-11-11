@@ -2363,3 +2363,86 @@ export function newClientRequestId(prefix = "fr"): string {
       : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
   return `${prefix}-${rand}`;
 }
+
+/* ------------------------ Provider contributions ------------------------- */
+
+export type ProviderContributionKind = "present_levels" | "goal_input" | "service_recommendation" | "progress_note";
+export const PROVIDER_CONTRIBUTION_KINDS: readonly ProviderContributionKind[] = ["present_levels", "goal_input", "service_recommendation", "progress_note"];
+export type ProviderContributionState = "draft" | "submitted" | "incorporated" | "declined";
+
+export interface ProviderContributionWire {
+  id: string;
+  learnerId: string;
+  taskRequestId: string | null;
+  kind: ProviderContributionKind;
+  body: string;
+  state: ProviderContributionState;
+  /** Send back as `expectedVersion` on the next edit or submit. */
+  version: number;
+  submittedAt: string | null;
+}
+
+export function listProviderContributions(
+  learnerId: string,
+  taskRequestId?: string,
+): Promise<Result<{ contributions: ProviderContributionWire[] }>> {
+  const query = taskRequestId ? `?taskRequestId=${encodeURIComponent(taskRequestId)}` : "";
+  return callCanonical(`/learners/${encodeURIComponent(learnerId)}/provider-contributions${query}`);
+}
+
+export function createProviderContribution(
+  learnerId: string,
+  input: { clientRequestId: string; taskRequestId?: string; kind: ProviderContributionKind; body: string },
+): Promise<Result<{ contribution: ProviderContributionWire; idempotent: boolean }>> {
+  return callCanonical(`/learners/${encodeURIComponent(learnerId)}/provider-contributions`, { method: "POST", body: input });
+}
+
+export function updateProviderContribution(
+  contributionId: string,
+  input: { expectedVersion: number; body?: string; kind?: ProviderContributionKind },
+): Promise<Result<{ contribution: ProviderContributionWire }>> {
+  return callCanonical(`/provider-contributions/${encodeURIComponent(contributionId)}`, { method: "PATCH", body: input });
+}
+
+/** Submitting completes the linked task request server-side — never call the task-request complete route for it. */
+export function submitProviderContribution(
+  contributionId: string,
+  input: { expectedVersion: number; clientRequestId: string },
+): Promise<Result<{ contribution: ProviderContributionWire; idempotent: boolean; taskRequest: { id: string; completed: boolean } | null }>> {
+  return callCanonical(`/provider-contributions/${encodeURIComponent(contributionId)}/submit`, { method: "POST", body: input });
+}
+
+/** The current row carried by a `409 stale_version` / `illegal_transition` refusal, when present. */
+export function contributionFromConflict(error: { details?: unknown } | undefined): ProviderContributionWire | null {
+  const c = (error?.details as { contribution?: ProviderContributionWire } | undefined)?.contribution;
+  return c && typeof c.id === "string" && typeof c.version === "number" ? c : null;
+}
+
+/* ---------------------- Family released progress reports ----------------- */
+
+export interface FamilyProgressReportSummaryWire {
+  id: string;
+  periodLabel: string;
+  releasedAt: string | null;
+  deliveryState: string;
+  /** The exact content an acknowledgement is a receipt for. */
+  contentHash: string;
+  acknowledgedAt: string | null;
+  goalCount: number;
+}
+
+export function listFamilyProgressReports(learnerId: string): Promise<Result<{ reports: FamilyProgressReportSummaryWire[] }>> {
+  return callCanonical(`/family/${encodeURIComponent(learnerId)}/progress-reports`);
+}
+
+export function acknowledgeFamilyProgressReport(
+  reportId: string,
+  input: { contentHash: string; clientRequestId?: string },
+): Promise<Result<{ id: string; acknowledgedAt: string; contentHash: string; idempotent: boolean }>> {
+  return callCanonical(`/progress-reports/${encodeURIComponent(reportId)}/acknowledge`, { method: "POST", body: input });
+}
+
+/** Same-origin path of the released report document (accessible HTML, served as a download). */
+export function familyProgressReportDownloadPath(reportId: string): string {
+  return apiUrl(`${PROXY}/progress-reports/${encodeURIComponent(reportId)}/download`);
+}

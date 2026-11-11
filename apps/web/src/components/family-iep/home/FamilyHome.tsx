@@ -194,6 +194,12 @@ function InfoCards({ learnerId, overview }: { learnerId: string; overview: Canon
           >
             {t("progressCardCta")}
           </Link>
+          <Link
+            href={`/family/${learnerId}/reports`}
+            className="inline-flex min-h-[44px] items-center self-start text-sm font-semibold text-action underline"
+          >
+            {t("reportsCta")}
+          </Link>
         </WarmCard>
       )}
     </div>
