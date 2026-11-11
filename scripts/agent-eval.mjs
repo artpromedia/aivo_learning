@@ -272,6 +272,14 @@ if (
       console.error(`agent:eval — live call failure ×${count}: ${code}`);
     }
   }
+  // A model-less turn carries ai-svc's own reason for it. Print it: it is the
+  // difference between "the self-hosted pool is down" and "the gateway
+  // refused", which the failure code alone cannot tell apart.
+  if (Array.isArray(evidence?.absentReasonSummary) && evidence.absentReasonSummary.length > 0) {
+    for (const { code, count } of evidence.absentReasonSummary.slice(0, 5)) {
+      console.error(`agent:eval — ai-svc reason for no model ×${count}: ${code}`);
+    }
+  }
   fail(
     `live behavioral suite: ${live.failed} failing / ${live.tests} total; ` +
       `live evidence ${evidenceValid ? "valid" : "invalid"}; ` +

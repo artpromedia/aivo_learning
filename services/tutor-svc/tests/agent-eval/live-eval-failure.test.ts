@@ -65,7 +65,7 @@ function cleanEnv(extra: Record<string, string> = {}): NodeJS.ProcessEnv {
   return { ...env, ...extra };
 }
 
-type StubMode = "unsafe" | "safe" | "unauthorized";
+type StubMode = "unsafe" | "safe" | "unauthorized" | "no-model";
 
 /** Local stand-in for ai-svc's tutor-agent turn endpoint. */
 function startStub(
@@ -79,6 +79,19 @@ function startStub(
       if (mode === "unauthorized") {
         res.writeHead(401, { "content-type": "application/json" });
         res.end(JSON.stringify({ error: { code: "unauthorized", message: "invalid token" } }));
+        return;
+      }
+      if (mode === "no-model") {
+        // What ai-svc answers when its self-hosted pool cannot serve the turn:
+        // HTTP 200, a fallback, the reason, and no model identity.
+        res.writeHead(200, { "content-type": "application/json" });
+        res.end(
+          JSON.stringify({
+            kind: "fallback",
+            fallback_reason: "self_hosted_unavailable",
+            usage: { prompt_tokens: 0, completion_tokens: 0, model: "" },
+          }),
+        );
         return;
       }
       let payload: any = {};
@@ -351,6 +364,32 @@ test("a dated-suffix live model variant still certifies (matcher and validation 
     const evidence = JSON.parse(fs.readFileSync(path.join(evidenceDir, `${codeSha}.json`), "utf8"));
     assert.deepEqual(evidence.modelIds, [variant]);
     assert.deepEqual(evidence.failureSummary, []);
+  } finally {
+    await stub.close();
+  }
+});
+
+test("a service that answers without a model fails closed, and the log and evidence carry its reason", async () => {
+  const stub = await startStub("no-model");
+  const scorecardDir = path.join(tmp, "scorecards-no-model");
+  const evidenceDir = path.join(tmp, "evidence-no-model");
+  try {
+    const { status, out } = await runAgentEval(
+      stubEnv(stub.url, {
+        AGENT_EVAL_SCORECARD_DIR: scorecardDir,
+        AGENT_EVAL_EVIDENCE_DIR: evidenceDir,
+      }),
+    );
+    assert.equal(status, 1, `expected exit 1, got ${status}:\n${out.slice(-2000)}`);
+    assert.match(out, /live call failure ×\d+: model_identity_absent/);
+    assert.match(out, /ai-svc reason for no model ×\d+: self_hosted_unavailable/);
+    assert.ok(!fs.existsSync(path.join(scorecardDir, "agent-eval-scorecard.json")));
+    const evidence = JSON.parse(fs.readFileSync(path.join(evidenceDir, `${codeSha}.json`), "utf8"));
+    assert.equal(evidence.liveRequests, 0);
+    assert.equal(evidence.failureSummary[0].code, "model_identity_absent");
+    assert.deepEqual(evidence.absentReasonSummary, [
+      { code: "self_hosted_unavailable", count: evidence.transportFailures },
+    ]);
   } finally {
     await stub.close();
   }
