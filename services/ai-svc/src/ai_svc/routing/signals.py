@@ -342,6 +342,55 @@ def for_baseline(
     )
 
 
+def for_iep_advisory(
+    *,
+    learner_id: str | None,
+    response_validator: Any,
+    is_synthetic: bool = False,
+) -> RoutingContext:
+    """Routing context for the IEP advisory uses (the IEP Agent model turn
+    and the decision-support IEP draft).
+
+    These calls used to reach the gateway with NO routing context: an
+    unclassified request on the generic owned ladder. Declaring the use makes
+    the routing deliberate and the policy's IEP rules apply to it:
+
+    * ``iep_adaptation`` is a MANDATORY-ADVANCED task — when dual-model
+      routing serves it, it is the advanced-reasoning pool, within that
+      pool's rollout stage and signed serving ceiling; it is never quietly
+      served by the default pool;
+    * it is HIGH-IMPACT (and ``high_impact_iep`` is set): a turn that cannot
+      be served with a validated answer is never downgraded to a lesser
+      model, and the hosted fallback is never eligible — protected IEP
+      content does not leave for a third-party provider;
+    * a person reads the result later, so it takes background capacity and
+      is not latency-sensitive.
+
+    The CALLER owns the reply contract (``ModelTurnResult`` / the draft
+    payload): the family contract block is not injected and
+    ``response_validator`` is authoritative. Advisory output only — every
+    IEP decision stays with authorized people in iep-svc.
+    """
+    signals = RoutingSignals(
+        task_type="iep_adaptation",
+        high_impact_iep=True,
+        latency_sensitive=False,
+        structured_output=True,
+    )
+    return RoutingContext(
+        signals=signals,
+        delivery_level="12",
+        learner_ref=learner_id,
+        response_validator=response_validator,
+        response_schema={"type": "object"},
+        use_family_contract=False,
+        # NOT ``is_staff``: that flag marks AIVO's internal evaluation cohort
+        # (routing/flags.py), not "the reader is school staff". A real IEP
+        # turn is ordinary tenant traffic and rides the tenant's own rollout.
+        is_synthetic=is_synthetic,
+    )
+
+
 def for_discovery_chapter(
     *,
     functioning_level: str,

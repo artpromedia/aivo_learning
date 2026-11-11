@@ -26,8 +26,11 @@ procedure below.
 1. Flip `iep_canonical_cutover` OFF for the tenant: clients return to legacy
    read/write paths; legacy 410s lift (flag-driven, no deploy).
 2. If canonical-side data must be discarded (bad migration apply): run the
-   migration rollback (restores the pre-apply anchor with a receipt). The
-   legacy plane was read-only input, so it is intact.
+   migration rollback (removes the rows the run wrote, with a receipt). The
+   legacy plane was read-only input, so it is intact. The service refuses
+   the rollback while the flag is still on (`cutover_flag_on` — do step 1
+   first) and when people have built on the migrated records
+   (`rollback_blocked` — step 3 applies). See `cutover-rehearsal.md`.
 3. If the tenant operated on the canonical plane post-cutover (writes exist
    that legacy never saw): DO NOT flip back silently — those writes are
    legal-record changes. Export the canonical delta (versions, consents,

@@ -105,6 +105,19 @@ export interface ProcessResult {
     | "no_active_plan"
     | "payload_conflict"
     | "ownership_mismatch";
+  /**
+   * What became of the evidence — stated explicitly so a producer never has
+   * to infer it from `processed` + `reason`:
+   *   applied    written to the learner's IEP evidence in this call;
+   *   duplicate  already applied by an earlier delivery of the same key;
+   *   deferred   NOT written and not lost: the learner has no plan yet, the
+   *              claim is un-burned, and the evidence is reconciled from the
+   *              canonical store when the first plan is created
+   *              (`lib/pre-plan-evidence.ts`) or on redelivery;
+   *   refused    will never be applied as sent (unsupported, malformed,
+   *              conflicting payload, another learner's key).
+   */
+  disposition: "applied" | "duplicate" | "deferred" | "refused";
   ingestion?: Awaited<ReturnType<typeof ingestEvidence>>;
 }
 
@@ -170,10 +183,10 @@ export async function processIncomingEvidenceEvent(
   // process must not burn its claim — a later deploy that supports the type
   // (or a corrected redelivery) still gets to do real work.
   if (!SUPPORTED_EVENT_TYPES.has(event.eventType)) {
-    return { processed: false, reason: "unsupported_event_type" };
+    return { processed: false, reason: "unsupported_event_type", disposition: "refused" };
   }
   if (!event.tenantId || !event.learnerId) {
-    return { processed: false, reason: "missing_tenant_or_learner" };
+    return { processed: false, reason: "missing_tenant_or_learner", disposition: "refused" };
   }
 
   const payload = event.payload ?? {};
@@ -206,7 +219,7 @@ export async function processIncomingEvidenceEvent(
   try {
     return await processInTransaction(db, event, { channel, supportDetail, occurredAt, payload });
   } catch (err) {
-    if (err instanceof NoActivePlanRefusal) return { processed: false, reason: "no_active_plan" };
+    if (err instanceof NoActivePlanRefusal) return { processed: false, reason: "no_active_plan", disposition: "deferred" };
     // Deterministic refusals from the shared core: the transaction (claim
     // included) has rolled back; answer instead of failing so the producer
     // does not retry an outcome that cannot change. Logged with the key and
@@ -224,7 +237,7 @@ export async function processIncomingEvidenceEvent(
         },
         "[iep-svc] evidence event refused by the ingestion core (claim not burned)",
       );
-      return { processed: false, reason };
+      return { processed: false, reason, disposition: "refused" };
     }
     throw err;
   }
@@ -244,7 +257,7 @@ async function processInTransaction(
   return db.transaction(async (tx) => {
     const claimKey = `${event.tenantId}:${event.eventType}:${event.idempotencyKey}`;
     const isNew = await claimEvent(tx, CONSUMER_NAME, claimKey);
-    if (!isNew) return { processed: false as const, reason: "duplicate" as const };
+    if (!isNew) return { processed: false as const, reason: "duplicate" as const, disposition: "duplicate" as const };
 
     const isMasteryEvent = event.eventType === EVENTS.MASTERY_UPDATED;
     const measurementUnit = pickString(payload, "unit", "measurementUnit");
@@ -298,7 +311,7 @@ async function processInTransaction(
     // redelivery once a plan is created/activated.
     if (!ingestion.linked && ingestion.reason === "no_active_plan") throw new NoActivePlanRefusal();
 
-    return { processed: true, ingestion };
+    return { processed: true, disposition: "applied" as const, ingestion };
   });
 }
 

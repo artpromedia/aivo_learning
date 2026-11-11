@@ -183,6 +183,19 @@ const DECISIONS = new Set(["accepted", "amended", "rejected", "pending"]);
 /** Task-vocabulary aliases (accept|edit|reject) map onto the web literals. */
 const DECISION_ALIAS: Record<string, string> = { accept: "accepted", edit: "amended", reject: "rejected" };
 
+/**
+ * What an upload is for. `iep_import` (the default) is the document-import
+ * pipeline: scan, store, extract, propose review items. A
+ * `family_request_attachment` is supporting evidence a family member sends
+ * with a request to the IEP team: the SAME validation, mandatory malware scan
+ * and store, then nothing else — no extraction, no ingestion. iep-svc accepts
+ * a reference to it on a family request only when it is scan-clean, was
+ * uploaded for this purpose, and by the person sending the request.
+ */
+const UPLOAD_PURPOSES = new Set(["iep_import", "family_request_attachment"]);
+/** Kept until deleted by a person; the retention job has no clock for it. */
+const RECORD_ATTACHMENT_RETENTION = "record_attachment";
+
 /** Deletion is a parent/admin action; care-team viewers never destroy records. */
 const DELETE_ROLES = new Set(["PARENT", "PLATFORM_ADMIN", "DISTRICT_ADMIN", "SPED_LEAD"]);
 
@@ -215,6 +228,7 @@ export async function registerIepDocumentRoutes(app: FastifyInstance) {
       let learnerId: string | undefined;
       let fileNameOverride: string | undefined;
       let retentionMode = "transient_delete";
+      let purpose = "iep_import";
       let pastedText: string | undefined;
       let fileName: string | undefined;
       let fileBuffer: Buffer | undefined;
@@ -239,6 +253,8 @@ export async function registerIepDocumentRoutes(app: FastifyInstance) {
             fileNameOverride = String(part.value);
           } else if (part.fieldname === "retentionMode") {
             retentionMode = String(part.value);
+          } else if (part.fieldname === "purpose") {
+            purpose = String(part.value);
           } else if (part.fieldname === "text") {
             pastedText = String(part.value);
           }
@@ -248,13 +264,22 @@ export async function registerIepDocumentRoutes(app: FastifyInstance) {
       }
 
       if (!learnerId) return reply.status(400).send({ error: "Missing learnerId field." });
-      if (retentionMode !== "transient_delete" && retentionMode !== "retain_30d") {
+      if (!UPLOAD_PURPOSES.has(purpose)) {
+        return reply.status(400).send({ error: "purpose must be iep_import or family_request_attachment.", code: "bad_purpose" });
+      }
+      const isAttachment = purpose === "family_request_attachment";
+      if (isAttachment) {
+        // An attachment is part of the request it is sent with: it is kept
+        // until a person deletes it, never purged on the import clocks. The
+        // mode is set here, not by the client.
+        retentionMode = RECORD_ATTACHMENT_RETENTION;
+      } else if (retentionMode !== "transient_delete" && retentionMode !== "retain_30d") {
         return reply.status(400).send({ error: "retentionMode must be transient_delete or retain_30d.", code: "bad_retention_mode" });
       }
 
       // Pasted text rides the same pipeline as an uploaded .txt file so every
       // ingestion has ONE real stored source document.
-      if (!fileBuffer && pastedText?.trim()) {
+      if (!fileBuffer && pastedText?.trim() && !isAttachment) {
         if (pastedText.length > MAX_TEXT_CHARS) {
           return reply.status(413).send({ error: "Pasted text is too long.", code: "text_too_long" });
         }
@@ -373,7 +398,12 @@ export async function registerIepDocumentRoutes(app: FastifyInstance) {
         "skipped";
       const ocrFailureStatus = (reason: "not_configured" | "invalid_url" | "unavailable") =>
         reason === "unavailable" ? "unavailable" : "ocr_required";
-      if (validation.ext === "txt") {
+      if (isAttachment) {
+        // Supporting evidence for a family request is read by people. It is
+        // not an IEP to import: no text is extracted from it and no review
+        // items are proposed from it.
+        extractionStatus = "skipped";
+      } else if (validation.ext === "txt") {
         documentText = fileBuffer.toString("utf8").replace(/\r\n/g, "\n");
         extractionStatus = documentText.trim() ? "complete" : "no_text";
       } else if (validation.ext === "pdf") {
@@ -479,6 +509,7 @@ export async function registerIepDocumentRoutes(app: FastifyInstance) {
           scanStatus,
           extractionStatus,
           retentionMode,
+          purpose,
         },
         ingestion: ingestionContract,
         ...(extractionMessage ? { extractionMessage } : {}),

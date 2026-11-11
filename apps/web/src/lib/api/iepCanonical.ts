@@ -420,6 +420,49 @@ export function getSignatureStatus(versionId: string): Promise<Result<SignatureS
   return callCanonical(`/versions/${encodeURIComponent(versionId)}/signature-status`);
 }
 
+export type FamilyNotSignableReason =
+  | "version_superseded"
+  | "version_historical"
+  | "version_voided"
+  | "no_signing_role"
+  | "already_signed";
+
+/** One of the caller's own signatures on the version (B06 guardian projection). */
+export interface FamilySignatureReceiptWire {
+  id: string;
+  signerRole: string;
+  intent: string;
+  signatureKind: string;
+  consentEstablishing: boolean;
+  signedAt: string;
+  validity: string;
+  versionHash: string;
+}
+
+/**
+ * `GET /versions/:id/family-signature-status` — the family decision holder's
+ * OWN line only (guardian, or the eligible student after a rights transfer).
+ * `contentHash` is exactly the `versionHash` a signature must send.
+ */
+export interface FamilySignatureStatusWire {
+  versionId: string;
+  versionNumber: number;
+  versionState: string;
+  contentHash: string;
+  relationship: "guardian" | "self";
+  signerRole: string | null;
+  signatureRequired: boolean;
+  signable: boolean;
+  notSignableReason: FamilyNotSignableReason | null;
+  signed: boolean;
+  mySignatures: FamilySignatureReceiptWire[];
+  asOf: string;
+}
+
+export function getFamilySignatureStatus(versionId: string): Promise<Result<FamilySignatureStatusWire>> {
+  return callCanonical(`/versions/${encodeURIComponent(versionId)}/family-signature-status`);
+}
+
 /* ---------------------------- Team memberships ---------------------------- */
 
 /**
@@ -2214,4 +2257,248 @@ export interface CaseManagerStateWire {
 
 export function getCaseManager(learnerId: string): Promise<Result<CaseManagerStateWire>> {
   return callCanonical(`/learners/${encodeURIComponent(learnerId)}/case-manager`);
+}
+
+/* ------------------------------------------------------------------ */
+/* B06 family requests                                                 */
+/* ------------------------------------------------------------------ */
+
+export type FamilyRequestTopic = "goal" | "support" | "service" | "child" | "meeting" | "other";
+export type FamilyRequestState = "submitted" | "acknowledged" | "in_review" | "responded" | "closed" | "withdrawn";
+
+export interface FamilyRequestWire {
+  id: string;
+  reference: string;
+  learnerId: string;
+  planId: string | null;
+  versionId: string | null;
+  topic: FamilyRequestTopic;
+  concern: string;
+  evidence: string;
+  state: FamilyRequestState;
+  /** Optimistic-concurrency counter; every mutation sends it as `expectedVersion`. */
+  version: number;
+  requesterRelationship: string;
+  requesterPersonId?: string;
+  routedToPersonId?: string | null;
+  routed: boolean;
+  acknowledgedAt: string | null;
+  respondedAt: string | null;
+  withdrawnAt: string | null;
+  closedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface FamilyRequestEventWire {
+  seq: number;
+  kind: string;
+  actorSide: "family" | "staff";
+  body: string | null;
+  fromState: string | null;
+  toState: string | null;
+  createdAt: string;
+}
+
+export interface FamilyRequestDetailWire {
+  request: FamilyRequestWire;
+  history: FamilyRequestEventWire[];
+  replayed?: boolean;
+}
+
+export interface CreateFamilyRequestInput {
+  clientRequestId: string;
+  topic: FamilyRequestTopic;
+  concern: string;
+  evidence?: string;
+  versionId?: string;
+}
+
+export const OPEN_FAMILY_REQUEST_STATES: readonly FamilyRequestState[] = ["submitted", "acknowledged", "in_review", "responded"];
+
+export function isOpenFamilyRequestState(state: string): boolean {
+  return (OPEN_FAMILY_REQUEST_STATES as readonly string[]).includes(state);
+}
+
+export function createFamilyRequest(learnerId: string, input: CreateFamilyRequestInput): Promise<Result<FamilyRequestDetailWire>> {
+  return callCanonical(`/learners/${encodeURIComponent(learnerId)}/family-requests`, { method: "POST", body: input });
+}
+
+export function listFamilyRequests(learnerId: string): Promise<Result<{ requests: FamilyRequestWire[] }>> {
+  return callCanonical(`/learners/${encodeURIComponent(learnerId)}/family-requests`);
+}
+
+export function listFamilyRequestQueue(): Promise<Result<{ requests: FamilyRequestWire[] }>> {
+  return callCanonical(`/family-requests/queue`);
+}
+
+export function getFamilyRequest(requestId: string): Promise<Result<FamilyRequestDetailWire>> {
+  return callCanonical(`/family-requests/${encodeURIComponent(requestId)}`);
+}
+
+export type FamilyRequestAction = "amend" | "reply" | "withdraw" | "acknowledge" | "start-review" | "respond" | "close";
+
+export interface FamilyRequestTransitionInput {
+  expectedVersion: number;
+  clientRequestId?: string;
+  concern?: string;
+  evidence?: string;
+  body?: string;
+  reason?: string;
+}
+
+export function transitionFamilyRequest(
+  requestId: string,
+  action: FamilyRequestAction,
+  input: FamilyRequestTransitionInput,
+): Promise<Result<FamilyRequestDetailWire>> {
+  return callCanonical(`/family-requests/${encodeURIComponent(requestId)}/${action}`, { method: "POST", body: input });
+}
+
+/** Stable idempotency key for one logical write (server pattern `^[A-Za-z0-9._:-]{8,100}$`). */
+export function newClientRequestId(prefix = "fr"): string {
+  const rand =
+    typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+      ? crypto.randomUUID()
+      : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+  return `${prefix}-${rand}`;
+}
+
+/* ------------------------ Provider contributions ------------------------- */
+
+export type ProviderContributionKind = "present_levels" | "goal_input" | "service_recommendation" | "progress_note";
+export const PROVIDER_CONTRIBUTION_KINDS: readonly ProviderContributionKind[] = ["present_levels", "goal_input", "service_recommendation", "progress_note"];
+export type ProviderContributionState = "draft" | "submitted" | "incorporated" | "declined";
+
+export interface ProviderContributionWire {
+  id: string;
+  learnerId: string;
+  taskRequestId: string | null;
+  kind: ProviderContributionKind;
+  body: string;
+  state: ProviderContributionState;
+  /** Send back as `expectedVersion` on the next edit or submit. */
+  version: number;
+  submittedAt: string | null;
+}
+
+export function listProviderContributions(
+  learnerId: string,
+  taskRequestId?: string,
+): Promise<Result<{ contributions: ProviderContributionWire[] }>> {
+  const query = taskRequestId ? `?taskRequestId=${encodeURIComponent(taskRequestId)}` : "";
+  return callCanonical(`/learners/${encodeURIComponent(learnerId)}/provider-contributions${query}`);
+}
+
+export function createProviderContribution(
+  learnerId: string,
+  input: { clientRequestId: string; taskRequestId?: string; kind: ProviderContributionKind; body: string },
+): Promise<Result<{ contribution: ProviderContributionWire; idempotent: boolean }>> {
+  return callCanonical(`/learners/${encodeURIComponent(learnerId)}/provider-contributions`, { method: "POST", body: input });
+}
+
+export function updateProviderContribution(
+  contributionId: string,
+  input: { expectedVersion: number; body?: string; kind?: ProviderContributionKind },
+): Promise<Result<{ contribution: ProviderContributionWire }>> {
+  return callCanonical(`/provider-contributions/${encodeURIComponent(contributionId)}`, { method: "PATCH", body: input });
+}
+
+/** Submitting completes the linked task request server-side — never call the task-request complete route for it. */
+export function submitProviderContribution(
+  contributionId: string,
+  input: { expectedVersion: number; clientRequestId: string },
+): Promise<Result<{ contribution: ProviderContributionWire; idempotent: boolean; taskRequest: { id: string; completed: boolean } | null }>> {
+  return callCanonical(`/provider-contributions/${encodeURIComponent(contributionId)}/submit`, { method: "POST", body: input });
+}
+
+/** The current row carried by a `409 stale_version` / `illegal_transition` refusal, when present. */
+export function contributionFromConflict(error: { details?: unknown } | undefined): ProviderContributionWire | null {
+  const c = (error?.details as { contribution?: ProviderContributionWire } | undefined)?.contribution;
+  return c && typeof c.id === "string" && typeof c.version === "number" ? c : null;
+}
+
+/* ---------------------- Family released progress reports ----------------- */
+
+export interface FamilyProgressReportSummaryWire {
+  id: string;
+  periodLabel: string;
+  releasedAt: string | null;
+  deliveryState: string;
+  /** The exact content an acknowledgement is a receipt for. */
+  contentHash: string;
+  acknowledgedAt: string | null;
+  goalCount: number;
+}
+
+export function listFamilyProgressReports(learnerId: string): Promise<Result<{ reports: FamilyProgressReportSummaryWire[] }>> {
+  return callCanonical(`/family/${encodeURIComponent(learnerId)}/progress-reports`);
+}
+
+export function acknowledgeFamilyProgressReport(
+  reportId: string,
+  input: { contentHash: string; clientRequestId?: string },
+): Promise<Result<{ id: string; acknowledgedAt: string; contentHash: string; idempotent: boolean }>> {
+  return callCanonical(`/progress-reports/${encodeURIComponent(reportId)}/acknowledge`, { method: "POST", body: input });
+}
+
+/** Same-origin path of the released report document (accessible HTML, served as a download). */
+export function familyProgressReportDownloadPath(reportId: string): string {
+  return apiUrl(`${PROXY}/progress-reports/${encodeURIComponent(reportId)}/download`);
+}
+
+/* ------------------------- Canonical draft authoring --------------------- */
+
+export interface IepDraftWire {
+  plan: { id: string; learnerId: string; lifecycleState: string };
+  version: { id: string; versionNumber: number; state: string };
+  /** Send back as `expectedVersion` on the next save / submit. */
+  contentHash: string;
+  content: Record<string, unknown[]>;
+  created: boolean;
+  adoptedFromVersionId?: string | null;
+}
+
+/** Create or resume the learner's canonical draft. */
+export function resumeIepDraft(learnerId: string): Promise<Result<IepDraftWire>> {
+  return callCanonical(`/learners/${encodeURIComponent(learnerId)}/draft`, { method: "POST", body: {} });
+}
+
+export interface SaveIepDraftInput {
+  expectedVersion: string;
+  clientRequestId?: string;
+  /** Items keyed by section; give each NEW item a client-generated uuid `id` so a retry is recognised. */
+  sections?: Record<string, Record<string, unknown>[]>;
+  remove?: Record<string, string[]>;
+}
+
+export function saveIepDraft(
+  versionId: string,
+  input: SaveIepDraftInput,
+): Promise<Result<{ versionId: string; contentHash: string; idempotent: boolean }>> {
+  return callCanonical(`/versions/${encodeURIComponent(versionId)}/draft`, { method: "PATCH", body: input });
+}
+
+/** Send the draft to team review. `409 draft_incomplete` carries `issues` in `error.details`. */
+export function submitIepDraft(
+  versionId: string,
+  input: { expectedVersion: string },
+): Promise<Result<{ planId: string; versionId: string; lifecycleState: string; contentHash: string }>> {
+  return callCanonical(`/versions/${encodeURIComponent(versionId)}/submit`, { method: "POST", body: input });
+}
+
+export interface IepImportReviewItemWire {
+  itemId: string;
+  kind: string;
+  decision: string;
+  outcome: "imported" | "already_imported" | "duplicate" | "needs_structured_entry" | "not_imported";
+}
+
+/** Bring a fully reviewed document import (`documentRef` = ingestion id) into a canonical draft, exactly once. */
+export function importIntoIepDraft(input: {
+  documentRef: string;
+  versionId: string;
+  clientRequestId?: string;
+}): Promise<Result<{ importId: string; state: string; contentHash: string; imported: number; idempotent: boolean; reviewItems: IepImportReviewItemWire[] }>> {
+  return callCanonical(`/imports`, { method: "POST", body: input });
 }

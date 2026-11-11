@@ -12,25 +12,21 @@
  * admits a guardian today.
  *
  * Legal-state safeguards:
- *   - The sign control exists ONLY when `GET /versions/:id/signature-status`
- *     succeeds and returns the viewer's own required line — the displayed
- *     hash comes from that read and the capture call sends EXACTLY that
- *     hash. No server-served hash → no sign control, ever.
- *   - AUTHORIZATION GAP (verified in services/iep-svc/src/routes/
- *     signatures.ts, recorded): the signature-status read is
- *     `requireStaffOnLearner`-gated, so a bare guardian gets 403 TODAY even
- *     though the signature CAPTURE route admits them (`parent_guardian` →
- *     `requireGuardianOnLearner`). On that denial this screen renders the
- *     honest not-available state — it cannot show the exact content a
- *     signature would bind to, so it offers no way to sign blind. The
- *     screen lights up automatically the day iep-svc admits families to
- *     the status read.
- *   - A 409 `version_hash_mismatch` renders the server's words verbatim
- *     (message + code) and re-reads the status so the rendered hash is
- *     current; the line is never shown as signed.
- *   - Success is asserted ONLY from the server's 201 response; the recorded
- *     facts are handed to the confirmation screen exactly as the server
- *     returned them. `consentEstablishing` is NEVER sent true (the field is
+ *   - The sign control exists ONLY when the guardian own-line read
+ *     `GET /versions/:id/family-signature-status` (B06) succeeds with
+ *     `signable: true` — the displayed hash comes from that read, and the
+ *     capture call sends EXACTLY that hash and the served `signerRole`. No
+ *     server-served hash → no sign control, ever. A 403 means this account
+ *     does not hold the family decision (e.g. after a rights transfer).
+ *   - `notSignableReason` is rendered as its own state (superseded,
+ *     historical, voided, no signing role, already signed).
+ *   - A 409 `version_hash_mismatch` / `version_not_signable` renders the
+ *     server's words and re-reads the status so the rendered hash and state
+ *     are current; it never retries blindly and never shows the line signed.
+ *   - Success is asserted ONLY from the server's 201 response, then the
+ *     projection is re-read so the receipt shown is the persisted one
+ *     (`mySignatures`). A receipt bound to an older content hash is shown
+ *     as needing a re-sign. `consentEstablishing` is NEVER sent true (the field is
  *     not sent at all): per iep-svc, a signature never establishes consent
  *     unless the signed language itself does — and this signed text does
  *     not.
@@ -47,10 +43,11 @@ import { useTranslations } from "next-intl";
 import { useErrorText } from "@/lib/errors/useErrorText";
 import {
   getCanonicalFamilyOverview,
-  getSignatureStatus,
+  getFamilySignatureStatus,
   isCanonicalNotEnabled,
   listConsents,
-  type SignatureStatusWire,
+  type FamilySignatureReceiptWire,
+  type FamilySignatureStatusWire,
 } from "@/lib/api/iepCanonical";
 // SEAM (recorded): the one existing client for POST /versions/:id/signatures
 // lives in the W4 staff module; composed here, not duplicated.
@@ -160,7 +157,7 @@ function SignatureLine({
   const errorText = useErrorText();
   const tErrors = useTranslations("errors");
   const router = useRouter();
-  const [status, setStatus] = React.useState<SignatureStatusWire | null>(null);
+  const [status, setStatus] = React.useState<FamilySignatureStatusWire | null>(null);
   const [loadState, setLoadState] = React.useState<"loading" | "ready" | "denied" | "error">("loading");
   const [loadMessage, setLoadMessage] = React.useState<string | null>(null);
   const [aff, setAff] = React.useState<Record<number, boolean>>({});
@@ -174,7 +171,7 @@ function SignatureLine({
     let alive = true;
     setLoadState("loading");
     void (async () => {
-      const result = await getSignatureStatus(versionId);
+      const result = await getFamilySignatureStatus(versionId);
       if (!alive) return;
       if (result.status === "success" && result.data) {
         setStatus(result.data);
@@ -183,7 +180,6 @@ function SignatureLine({
       }
       const error = result.status === "error" ? result.error : undefined;
       if (isPermissionDenied(error)) {
-        // The recorded authorization gap — see the module doc comment.
         setLoadState("denied");
         setLoadMessage(error?.message ?? null);
         return;
@@ -212,8 +208,8 @@ function SignatureLine({
       <div className="mx-auto w-full max-w-[720px] space-y-5 px-4 py-6 sm:px-6 [--focus-ring-color:var(--action-bg)]">
         <Header t={t} learnerId={learnerId} learnerName={learnerName} versionNumber={versionNumber} />
         <div role="status" className="rounded-lg border border-default bg-surface p-4">
-          <h2 className="text-sm font-extrabold text-ink">{t("statusUnavailableTitle")}</h2>
-          <p className="mt-1.5 text-sm font-semibold leading-relaxed text-ink-2">{t("statusUnavailableBody")}</p>
+          <h2 className="text-sm font-extrabold text-ink">{t("deniedTitle")}</h2>
+          <p className="mt-1.5 text-sm font-semibold leading-relaxed text-ink-2">{t("deniedBody")}</p>
           {loadMessage && (
             <p className="mt-2 text-xs text-muted">
               {t("serverSaid")} <span className="font-bold">{loadMessage}</span>
@@ -236,12 +232,16 @@ function SignatureLine({
     );
   }
 
-  const myLine = status.required.find((line) => line.personId === viewer.id) ?? null;
+  const signerRole = status.signerRole;
+  const canSign = status.signable && !status.signed && !!signerRole;
+  const receipts = newestFirst(status.mySignatures ?? [], (r) => r.signedAt);
+  const currentReceipt = receipts.find((r) => r.validity === "valid" && r.versionHash === status.contentHash) ?? null;
+  const staleReceipt = !currentReceipt ? (receipts.find((r) => r.versionHash !== status.contentHash) ?? null) : null;
   const affAll = [0, 1, 2].every((i) => aff[i]);
   const signedText = t("signedTextTemplate", { hash: shortHash(status.contentHash) });
 
   const sign = async () => {
-    if (!myLine) return;
+    if (!canSign || !signerRole) return;
     setSignError(null);
     if (!typedName.trim()) {
       setSignError({ code: "typed_name_required", message: t("typedNameRequired") });
@@ -249,7 +249,7 @@ function SignatureLine({
     }
     setBusy(true);
     const result = await createVersionSignature(versionId, {
-      signerRole: myLine.role,
+      signerRole,
       intent: "agreement",
       // consentEstablishing is deliberately NOT sent — this signed text does
       // not establish consent, and this client never claims it does.
@@ -260,7 +260,19 @@ function SignatureLine({
     });
     setBusy(false);
     if (result.status === "success" && result.data) {
-      // Success asserted only from the server's response row.
+      // Success asserted only from the server's response row, then confirmed
+      // against the persisted projection before handing off.
+      const readback = await getFamilySignatureStatus(versionId);
+      const persisted =
+        readback.status === "success" ? readback.data?.mySignatures?.find((r) => r.id === result.data!.id) ?? null : null;
+      if (readback.status === "success" && readback.data) setStatus(readback.data);
+      if (!persisted) {
+        // Accepted but not yet visible in the persisted projection: never
+        // claim "recorded" — say so and let the re-read settle it.
+        setSignError({ code: "receipt_unconfirmed", message: t("receiptUnconfirmed") });
+        setReloadTick((n) => n + 1);
+        return;
+      }
       let handedOff = false;
       try {
         sessionStorage.setItem(
@@ -284,8 +296,9 @@ function SignatureLine({
       message: errorText(result.error, t("signFailed")),
       ref: (result.status === "error" && result.error?.ref) || undefined,
     });
-    if (result.status === "error" && result.error?.code === "version_hash_mismatch") {
-      // The content changed under us — re-read so the rendered hash is current.
+    const code = result.status === "error" ? result.error?.code : undefined;
+    if (code === "version_hash_mismatch" || code === "version_not_signable") {
+      // The content or state changed under us — re-read so what renders is current.
       setReloadTick((n) => n + 1);
     }
   };
@@ -332,21 +345,32 @@ function SignatureLine({
         </div>
       )}
 
-      {!myLine && !recorded && (
-        <div role="status" className="rounded-lg border border-default bg-surface p-4">
-          <h2 className="text-sm font-extrabold text-ink">{t("notYourLineTitle")}</h2>
-          <p className="mt-1.5 text-sm font-semibold leading-relaxed text-ink-2">{t("notYourLineBody")}</p>
+      {!canSign && !recorded && status.notSignableReason && status.notSignableReason !== "already_signed" && (
+        <div role="status" className="rounded-lg border border-default bg-surface p-4" data-not-signable={status.notSignableReason}>
+          <h2 className="text-sm font-extrabold text-ink">{t(`notSignable_${status.notSignableReason}_title`)}</h2>
+          <p className="mt-1.5 text-sm font-semibold leading-relaxed text-ink-2">{t(`notSignable_${status.notSignableReason}_body`)}</p>
         </div>
       )}
 
-      {myLine?.signed && !recorded && (
+      {(status.signed || status.notSignableReason === "already_signed") && !recorded && (
         <div role="status" className="rounded-lg border border-[#A7F3D0] bg-[#ECFDF5] p-4">
           <h2 className="text-sm font-extrabold text-[#047857]">{t("alreadySignedTitle")}</h2>
           <p className="mt-1 text-sm font-semibold text-[#065F46]">{t("alreadySignedBody")}</p>
         </div>
       )}
 
-      {myLine && !myLine.signed && !recorded && (
+      {staleReceipt && canSign && (
+        <div role="status" className="rounded-lg border border-amber-200 bg-amber-50 p-4" data-resign-required>
+          <h2 className="text-sm font-extrabold text-amber-900">{t("resignTitle")}</h2>
+          <p className="mt-1 text-sm font-semibold text-amber-900">
+            {t("resignBody", { date: fmtDateTime(staleReceipt.signedAt) ?? staleReceipt.signedAt, hash: shortHash(staleReceipt.versionHash) })}
+          </p>
+        </div>
+      )}
+
+      {receipts.length > 0 && <SignatureReceipts receipts={receipts} contentHash={status.contentHash} />}
+
+      {canSign && !recorded && (
       <div className="rounded-md border border-action bg-card p-5 sm:p-6">
           <div className="text-sm font-extrabold text-ink">
             {t("yourLine")}
@@ -409,6 +433,29 @@ function SignatureLine({
       </aside>
       </div>
     </div>
+  );
+}
+
+function SignatureReceipts({ receipts, contentHash }: { receipts: FamilySignatureReceiptWire[]; contentHash: string }) {
+  const t = useTranslations("familyIep.decide.sign");
+  return (
+    <section aria-labelledby="family-signature-receipts" className="rounded-md border border-subtle bg-card p-4">
+      <h2 id="family-signature-receipts" className="text-sm font-extrabold text-ink">{t("receiptsTitle")}</h2>
+      <ul className="mt-2 space-y-1.5">
+        {receipts.map((r) => (
+          <li key={r.id} className="text-xs font-semibold text-ink-2" data-signature-receipt={r.id}>
+            {t("receiptLine", {
+              date: fmtDateTime(r.signedAt) ?? r.signedAt,
+              hash: shortHash(r.versionHash),
+              id: r.id.slice(0, 8),
+            })}{" "}
+            <span className="font-bold">
+              {r.versionHash === contentHash && r.validity === "valid" ? t("receiptCurrent") : t("receiptEarlier")}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

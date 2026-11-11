@@ -32,6 +32,7 @@ import { spedIepPlans, spedTeamMemberships, users, type Database } from "@aivo/d
 import { EVENTS } from "@aivo/events";
 import { authenticate, supportReasonFrom } from "../lib/auth.js";
 import { actionAuditStamp, authorizeIepAction, IEP_DENIED_MESSAGE } from "../lib/iep-actions.js";
+import { reconcilePrePlanEvidence } from "../lib/pre-plan-evidence.js";
 import { emitIepAudit } from "../lib/audit.js";
 import { enqueueOutboxEvent } from "../lib/outbox.js";
 import { assignIepCaseManagerSchema, getIepCaseManagerSchema } from "./schemas.js";
@@ -123,6 +124,10 @@ export function registerCaseManagerRoutes(app: FastifyInstance, db: Database): v
             correlationId: req.id,
             payload: { planId: plan.id, learnerId, lifecycleState: plan.lifecycleState, createdVia: "case_manager_bootstrap" },
           });
+          // This is a first-plan path too: bring the learner's pre-plan
+          // canonical evidence onto the new plan head exactly as plan
+          // creation does (`lib/pre-plan-evidence.ts`).
+          await reconcilePrePlanEvidence(tx, { tenantId: learner.tenantId, learnerId, planId: plan.id, correlationId: req.id });
         }
 
         const current = await tx

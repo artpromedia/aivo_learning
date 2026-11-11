@@ -1,6 +1,22 @@
 {
+  "0392_sped_family_request_evidence_refs": [
+    {
+      "table": "sped_family_request_events",
+      "columns": [
+        "id",
+        "request_id",
+        "evidence_refs"
+      ],
+      "where": "evidence_refs <> '[]'::jsonb"
+    }
+  ],
+  "0391_sped_provider_contributions": [
+    {
+      "table": "sped_provider_contributions"
+    }
+  ],
   "$comment": "Rows a down migration DESTROYS (drops/deletes/detaches). src/migrate-down.ts exports every listed selection to JSONL under .rollback-exports/<timestamp>/ BEFORE applying any step, and refuses to roll back if an export fails \u2014 so a rollback is lossless-by-default without an operator remembering to dump tables first. Keys are journal tags; each entry is {table, columns?, where?}. Keep entries in sync with the corresponding .down.sql analysis comments.",
-  "0391_studio_practice_review_kinds": [
+  "0393_studio_practice_review_kinds": [
     {
       "table": "content_review_assignments",
       "where": "content_kind IN ('studio_practice_wrapper','studio_practice_lessons')"

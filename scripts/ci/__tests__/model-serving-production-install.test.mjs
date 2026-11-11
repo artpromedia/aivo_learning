@@ -341,3 +341,107 @@ describe("traffic activation: a model leaves AIVO_MODEL_KILL_SWITCH only with a 
     assert.match(trafficActivationProblems({ values: VALUES, aiSvcValues: AI_SVC, reference: null, readFile: () => null, fileExists: () => false, signingPolicy: SIGNING, ceilings: CEILINGS }).join(), /must be a aivo\.production-model-traffic\/v1 document/);
   });
 });
+
+// --- Secret scope: the gateway receives only what it reads --------------------
+// Deploy — Production run 42948332090 failed the gateway's first install on
+// `secret "model-serving-svc-external" not found`. Two values defects sat
+// behind that Secret: production never projected the per-pool balancer hop
+// tokens (staging did), and the release's ExternalSecret carried every
+// fleet-wide credential — where ONE unresolvable remoteRef is enough for ESO
+// to refuse the whole sync. These tests replicate the chart's own render
+// rules (templates/externalsecret.yaml) on the committed values, so the
+// contract is checked without a cluster or a helm binary.
+describe("gateway secret scope (both environments)", () => {
+  const GATEWAY_FLEET_KEYS = ["DATABASE_URL", "INTERNAL_SERVICE_KEY", "INTERNAL_SERVICE_TOKEN"];
+  const POOL_TOKENS = {
+    AIVO_MODEL_RUNTIME_AIVO_TUTOR_TOKEN: "AIVO_BALANCER_INBOUND_TOKEN_TUTOR",
+    AIVO_MODEL_RUNTIME_AIVO_REASONER_TOKEN: "AIVO_BALANCER_INBOUND_TOKEN_REASONER",
+  };
+  const VAULT_DOC = { production: "aivo-prod/model-plane", staging: "aivo-staging/model-plane" };
+
+  /** The top-level `externalSecrets:` block of a values file (last one wins, as Helm merges). */
+  function externalSecretsBlock(yaml) {
+    const blocks = [...yaml.matchAll(/^externalSecrets:\n((?:(?:[ \t]+.*|[ \t]*#.*|)\n)*)/gm)].map((m) => m[1]);
+    assert.ok(blocks.length > 0, "values file has a top-level externalSecrets: block");
+    return blocks.join("\n");
+  }
+  /** `- secretKey: NAME` entries under `<list>:` inside the block. */
+  function listUnder(block, key) {
+    const m = new RegExp(`^  ${key}:\\n((?:(?:    .*|[ \\t]*#.*|)\\n)*)`, "m").exec(block);
+    return m ? m[1] : "";
+  }
+  const secretKeys = (text) => [...text.matchAll(/^\s*- secretKey:\s*([A-Z0-9_]+)\s*$/gm)].map((m) => m[1]);
+
+  for (const environment of ["production", "staging"]) {
+    const fleet = secretKeys(listUnder(externalSecretsBlock(read(`infra/helm/aivo-service/values-${environment}.yaml`)), "data"));
+    const own = externalSecretsBlock(read(`infra/helm/aivo-service/values-${environment}-model-serving-svc.yaml`));
+    const exclude = [...listUnder(own, "excludeKeys").matchAll(/^\s*-\s*([A-Z0-9_]+)\s*$/gm)].map((m) => m[1]);
+    const extraText = listUnder(own, "extraData");
+    const extra = secretKeys(extraText);
+
+    test(`${environment}: the fleet list was read (guards the parser itself)`, () => {
+      assert.ok(fleet.length >= 30, `fleet keys parsed: ${fleet.length}`);
+      for (const key of GATEWAY_FLEET_KEYS) assert.ok(fleet.includes(key), `${key} is a fleet credential`);
+    });
+
+    test(`${environment}: every exclusion names a real fleet key (the chart fails the render otherwise) and none is listed twice`, () => {
+      assert.deepEqual(exclude.filter((key) => !fleet.includes(key)), []);
+      assert.equal(new Set(exclude).size, exclude.length);
+    });
+
+    test(`${environment}: the gateway is projected exactly the fleet credentials it reads — a NEW fleet key must be decided here, never inherited`, () => {
+      const projected = fleet.filter((key) => !exclude.includes(key)).sort();
+      assert.deepEqual(projected, [...GATEWAY_FLEET_KEYS].sort(),
+        "add the new fleet key to externalSecrets.excludeKeys in the gateway values file, or to GATEWAY_FLEET_KEYS here with the source line that reads it");
+      // The self-hosted inference boundary never holds a hosted-provider key.
+      for (const key of ["ANTHROPIC_API_KEY", "OPENAI_API_KEY"]) {
+        if (fleet.includes(key)) assert.ok(exclude.includes(key), `${key} must be excluded from the gateway`);
+      }
+    });
+
+    test(`${environment}: each pool's hop token comes from that pool's own balancer inbound token, in this environment's model-plane document`, () => {
+      assert.deepEqual([...extra].sort(), Object.keys(POOL_TOKENS).sort());
+      // extraData may not shadow a fleet key (the chart fails the render).
+      assert.deepEqual(extra.filter((key) => fleet.includes(key)), []);
+      for (const [secretKey, property] of Object.entries(POOL_TOKENS)) {
+        const entry = new RegExp(`- secretKey: ${secretKey}\\n\\s+remoteRef: \\{ key: ([^,]+), property: ([A-Z0-9_]+) \\}`).exec(extraText);
+        assert.ok(entry, `${secretKey} is projected`);
+        assert.equal(entry[1].trim(), VAULT_DOC[environment]);
+        assert.equal(entry[2], property);
+      }
+      // Never the replica (upstream) or admin (drain) tokens, and never one token for both pools.
+      assert.doesNotMatch(extraText, /UPSTREAM_TOKEN|ADMIN_TOKEN/);
+      assert.equal(new Set(Object.values(POOL_TOKENS)).size, 2);
+    });
+  }
+
+  test("the hop-token properties are the ones the production balancers themselves read", () => {
+    const balancers = read("infra/runpod/balancer/k8s-dual-model.yaml");
+    for (const property of Object.values(POOL_TOKENS)) {
+      assert.match(balancers, new RegExp(`- secretKey: AIVO_BALANCER_INBOUND_TOKEN\\n\\s+remoteRef:\\n\\s+key: aivo-prod/model-plane\\n\\s+property: ${property}\\b`));
+    }
+  });
+
+  test("the component declares the credentials it cannot run without, and both environments project them", () => {
+    assert.deepEqual(component.requiredSecretKeys, ["DATABASE_URL", ...Object.keys(POOL_TOKENS)]);
+    for (const environment of ["production", "staging"]) {
+      const fleet = secretKeys(listUnder(externalSecretsBlock(read(`infra/helm/aivo-service/values-${environment}.yaml`)), "data"));
+      const own = externalSecretsBlock(read(`infra/helm/aivo-service/values-${environment}-model-serving-svc.yaml`));
+      const exclude = [...listUnder(own, "excludeKeys").matchAll(/^\s*-\s*([A-Z0-9_]+)\s*$/gm)].map((m) => m[1]);
+      const projected = new Set([...fleet.filter((key) => !exclude.includes(key)), ...secretKeys(listUnder(own, "extraData"))]);
+      for (const key of component.requiredSecretKeys) assert.ok(projected.has(key), `${environment}: ${key} is required but not projected`);
+    }
+  });
+
+  test("the gateway source reads no fleet credential beyond the three it is projected", () => {
+    const fleet = new Set(["production", "staging"].flatMap((environment) =>
+      secretKeys(listUnder(externalSecretsBlock(read(`infra/helm/aivo-service/values-${environment}.yaml`)), "data"))));
+    const src = new URL("../../../services/model-serving-svc/src/model_serving_svc/", import.meta.url);
+    const source = readdirSync(src, { recursive: true })
+      .filter((file) => String(file).endsWith(".py"))
+      .map((file) => readFileSync(new URL(String(file), src), "utf8"))
+      .join("\n");
+    const read_ = [...fleet].filter((key) => new RegExp(`\\b${key}\\b`).test(source)).sort();
+    assert.deepEqual(read_, [...GATEWAY_FLEET_KEYS].sort());
+  });
+});

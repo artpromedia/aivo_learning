@@ -16,7 +16,7 @@ import { execFileSync } from "node:child_process";
 import { and, eq } from "drizzle-orm";
 import {
   createDb,
-  spedAccommodations,
+  spedModifications,
   spedApplySagas,
   spedConsents,
   spedIepPlans,
@@ -115,11 +115,11 @@ describe("retriggerPlanSagas", () => {
         materiality: "minor",
         patches: [
           {
-            kind: "add_accommodation",
-            accommodation: {
+            kind: "add_modification",
+            modification: {
               name: "Preferential seating",
               description: "Seat near the front of the room, away from high-traffic areas.",
-              context: ["instruction"],
+              curriculumImpact: "Reduced item count; same standards.",
               settings: ["general education classroom"],
               evidence: [],
             },
@@ -187,8 +187,8 @@ describe("retriggerPlanSagas", () => {
     const [oldVersion] = await db.select().from(spedIepVersions).where(eq(spedIepVersions.id, versionId));
     expect(oldVersion!.state).toBe("superseded");
 
-    const newAccommodations = await db.select().from(spedAccommodations).where(and(eq(spedAccommodations.versionId, saga!.resultingVersionId!), eq(spedAccommodations.name, "Preferential seating")));
-    expect(newAccommodations).toHaveLength(1);
+    const newModifications = await db.select().from(spedModifications).where(and(eq(spedModifications.versionId, saga!.resultingVersionId!), eq(spedModifications.name, "Preferential seating")));
+    expect(newModifications).toHaveLength(1);
 
     // A third call is a no-op — the recommendation is already applied, so
     // there is nothing left to (re-)start.
@@ -269,11 +269,11 @@ describe("retriggerPlanSagas", () => {
         materiality: opts.materiality,
         patches: [
           {
-            kind: "add_accommodation",
-            accommodation: {
+            kind: "add_modification",
+            modification: {
               name: opts.accommodationName ?? "Preferential seating",
               description: "Seat near the front of the room.",
-              context: ["instruction"],
+              curriculumImpact: "Reduced item count; same standards.",
               settings: ["general education classroom"],
               evidence: [],
             },
@@ -455,7 +455,7 @@ describe("retriggerPlanSagas", () => {
   it("leaves no orphaned 'running' saga when the apply transaction aborts: a durable 'failed' row is written and bound to the decision", async (ctx) => {
     if (!db) return ctx.skip(skipReason);
     // Passes contract validation (no max length on the draft name) but
-    // violates sped_accommodations.name varchar(200) INSIDE the apply tx —
+    // violates sped_modifications.name varchar(200) INSIDE the apply tx —
     // the Postgres error aborts the transaction mid-saga (22001 then 25P02
     // on the journal write), which used to strand a pre-tx 'running' row.
     const f = await seedDecidedRecommendation({ materiality: "minor", accommodationName: "x".repeat(300) });

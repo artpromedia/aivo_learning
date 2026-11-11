@@ -57,7 +57,7 @@ export const BLOCKER_CONTEXT_CODES = ["classroom", "testing", "transition", "rel
 /** Staff identities that may hold an implementation responsibility. */
 export const IMPLEMENTER_IDENTITY_ROLES: ReadonlySet<string> = new Set(["TEACHER", "THERAPIST", "SPED_LEAD"]);
 
-const SUBJECT_TABLES = {
+export const RESPONSIBILITY_SUBJECT_TABLES = {
   accommodation: spedAccommodations,
   modification: spedModifications,
   supplementary_aid: spedSupplementaryAids,
@@ -90,7 +90,7 @@ export async function resolveSubject(
   kind: ResponsibilitySubjectKind,
   subjectId: string,
 ): Promise<ResolvedSubject | null> {
-  const table = SUBJECT_TABLES[kind];
+  const table = RESPONSIBILITY_SUBJECT_TABLES[kind];
   if (!table) return null;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const t = table as any;

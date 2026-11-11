@@ -529,6 +529,66 @@ test("retention job: finalized transient_delete purged, legal_hold kept, retain_
   }
 });
 
+test("family request attachment: scanned and stored like any upload, never extracted or ingested, never purged by the retention clocks; an infected one is refused", { skip: SKIP }, async () => {
+  try {
+    await freshDataDir();
+    setEnv("IEP_AV_REQUIRED", "true");
+    const clamdPort = await startClamd("ok");
+    setEnv("CLAMAV_HOST", "127.0.0.1");
+    setEnv("CLAMAV_PORT", String(clamdPort));
+    setEnv("CLAMAV_TIMEOUT_MS", "2000");
+    const { app, db } = await bootstrap();
+    const fx = await seed(db);
+    const { iepSourceDocuments, iepIngestions } = await import("@aivo/db");
+    const { eq } = await import("drizzle-orm");
+    const { runIepDocumentRetentionOnce } = await import("../src/jobs/iep-document-retention.js");
+
+    // The same IEP-shaped text that the import pipeline turns into review items.
+    const data = Buffer.from(IEP_TEXT, "utf8");
+    const res = await upload(app, fx.parentToken, fx, { filename: "evaluation-letter.txt", contentType: "text/plain", data }, { purpose: "family_request_attachment", retentionMode: "transient_delete" });
+    assert.equal(res.statusCode, 200, res.body);
+    const body = res.json();
+    assert.deepEqual(
+      { scan: body.document.scanStatus, extraction: body.document.extractionStatus, retention: body.document.retentionMode, purpose: body.document.purpose, ingestion: body.ingestion },
+      { scan: "clean", extraction: "skipped", retention: "record_attachment", purpose: "family_request_attachment", ingestion: null },
+    );
+    assert.equal((await db.select().from(iepIngestions).where(eq(iepIngestions.sourceDocumentId, body.document.id))).length, 0);
+
+    // The guardian reads their own attachment back, byte for byte.
+    const dl = await app.inject({ method: "GET", url: `/api/iep/documents/${body.document.id}/download`, headers: { authorization: `Bearer ${fx.parentToken}` } });
+    assert.equal(dl.statusCode, 200);
+    assert.ok(dl.rawPayload.equals(data));
+
+    // Neither retention clock applies, even long after upload.
+    await db.update(iepSourceDocuments).set({ createdAt: new Date(Date.now() - 400 * 86_400_000) }).where(eq(iepSourceDocuments.id, body.document.id));
+    await runIepDocumentRetentionOnce(db);
+    const [row] = await db.select().from(iepSourceDocuments).where(eq(iepSourceDocuments.id, body.document.id));
+    assert.deepEqual({ deletedAt: row.deletedAt, scanStatus: row.scanStatus, retentionMode: row.retentionMode }, { deletedAt: null, scanStatus: "clean", retentionMode: "record_attachment" });
+
+    // A client cannot ask for the attachment retention on an import, or invent a purpose.
+    const sneaky = await upload(app, fx.parentToken, fx, { filename: "x.txt", contentType: "text/plain", data }, { retentionMode: "record_attachment" });
+    assert.equal(sneaky.statusCode, 400);
+    assert.equal(sneaky.json().code, "bad_retention_mode");
+    const unknown = await upload(app, fx.parentToken, fx, { filename: "x.txt", contentType: "text/plain", data }, { purpose: "anything" });
+    assert.equal(unknown.statusCode, 400);
+    assert.equal(unknown.json().code, "bad_purpose");
+
+    // An infected attachment is refused exactly like an infected import.
+    await closeAll();
+    await freshDataDir();
+    const foundPort = await startClamd("found");
+    setEnv("CLAMAV_PORT", String(foundPort));
+    const second = await bootstrap();
+    const fx2 = await seed(second.db);
+    const infected = await upload(second.app, fx2.parentToken, fx2, { filename: "letter.txt", contentType: "text/plain", data }, { purpose: "family_request_attachment" });
+    assert.equal(infected.statusCode, 422, infected.body);
+    assert.equal(infected.json().code, "av_infected");
+    assert.equal((await second.db.select().from(iepSourceDocuments).where(eq(iepSourceDocuments.learnerId, fx2.learnerId))).length, 0);
+  } finally {
+    await closeAll();
+  }
+});
+
 // ── OCR contract (no DB needed) ──────────────────────────────────────────────
 
 test("OCR contract: refuses non-https / non-in-cluster URLs before any bytes leave", async () => {

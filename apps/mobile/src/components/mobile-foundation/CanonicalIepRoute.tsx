@@ -46,7 +46,7 @@ export function CanonicalIepRoute({ audience, render }: {
     setCached(null);
     if (offline && learnerId && actorId) {
       setCheckingCache(scope);
-      void iepCanonicalCache.get<Overview>(learnerId, kind).then((entry) => {
+      void iepCanonicalCache.get<Overview>(learnerId, kind, scope).then((entry) => {
         if (live && entry) setCached({ ...entry, scope });
       }).catch(() => undefined).finally(() => { if (live) setCheckingCache(null); });
     } else setCheckingCache(null);
@@ -54,9 +54,9 @@ export function CanonicalIepRoute({ audience, render }: {
   }, [offline, learnerId, actorId, kind, scope]);
   React.useEffect(() => {
     if (result.status === "success" && result.data && learnerId && actorId) {
-      void iepCanonicalCache.put({ learnerId, kind, payload: result.data }).catch(() => undefined);
+      void iepCanonicalCache.put({ learnerId, kind, scope, payload: result.data }).catch(() => undefined);
     }
-  }, [result.status, result.data, learnerId, actorId, kind]);
+  }, [result.status, result.data, learnerId, actorId, kind, scope]);
 
   let content: React.ReactNode;
   if (!actorId) content = <MobileState kind="permission" />;

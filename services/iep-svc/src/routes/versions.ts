@@ -7,19 +7,15 @@
  * draft -> active path and enumerates every legal condition; a failing
  * check NEVER silently activates — it returns the full report.
  */
-import { and, desc, eq, inArray, max } from "drizzle-orm";
+import { and, desc, eq, max } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import {
+  learners,
   spedComplianceResults,
-  spedExcusals,
   spedGoals,
   spedIepPlans,
   spedIepVersions,
-  spedImplementationResponsibilities,
-  spedMeetingParticipants,
-  spedMeetings,
   spedObjectives,
-  spedSignatures,
   type Database,
 } from "@aivo/db";
 import { EVENTS } from "@aivo/events";
@@ -29,17 +25,20 @@ import { actionAuditStamp, authorizeIepAction } from "../lib/iep-actions.js";
 import { emitIepAudit } from "../lib/audit.js";
 import { enqueueOutboxEvent } from "../lib/outbox.js";
 import { assembleVersionContent, computeVersionContentHash } from "../lib/version-content.js";
-import { evaluateImplementationCoverage, LIVE_RESPONSIBILITY_STATES } from "../lib/implementation.js";
+import { commitVersionActivation, MEETING_TYPE_FOR_REASON, previewImplementationCoverage, resolveActivationMeeting } from "../lib/activation.js";
+import { evaluateSignerPolicy, signerPolicyAllowsActivation } from "../lib/signer-policy.js";
 import { effectiveConsentStateByKind, listOwnPlanConsentsResolved } from "../lib/consent-binding.js";
-import { validateTransition } from "../domain/lifecycle.js";
+import { canTransition, IEP_LIFECYCLE_STATES, validateTransition } from "../domain/lifecycle.js";
 import { ensureFederalBaselinePackSeeded } from "../lib/compliance-pack-seed.js";
+import { resolveActiveCompliance } from "../lib/active-compliance.js";
+import { resolveAgeApplicability } from "../domain/compliance/applicability.js";
+import { FEDERAL_BASELINE_PACK } from "../domain/compliance/packs/federal-baseline.js";
 import {
   evaluateConsentRules,
   evaluateFederalBaseline,
   type ComplianceFinding,
   type EvaluateVersionInput,
 } from "../domain/compliance/evaluate.js";
-import { FEDERAL_BASELINE_PACK } from "../domain/compliance/packs/federal-baseline.js";
 import {
   activateIepPlanSchema,
   createIepVersionSchema,
@@ -55,12 +54,8 @@ interface CreateVersionBody {
   evidenceSnapshotHash?: string;
 }
 
-const MEETING_TYPE_FOR_REASON: Record<string, string | undefined> = {
-  initial: "initial_iep",
-  annual_review: "annual_review",
-  reevaluation: "reevaluation",
-  amendment: "amendment",
-};
+/** Lifecycle states from which the gate may activate a version (the legal `-> active` moves). */
+const ACTIVATABLE_PLAN_STATES = IEP_LIFECYCLE_STATES.filter((s) => canTransition(s, "active"));
 
 async function loadPlan(db: Database, tenantId: string, planId: string) {
   const [plan] = await db
@@ -202,7 +197,7 @@ export function registerVersionsRoutes(app: FastifyInstance, db: Database): void
     async (req, reply) => {
       const claims = req.auth!;
       const { planId } = req.params as { planId: string };
-      const body = (req.body as { meetingId?: string; dryRun?: boolean }) ?? {};
+      const body = (req.body as { meetingId?: string; dryRun?: boolean; expectedVersionId?: string; expectedContentHash?: string }) ?? {};
 
       const plan = await loadPlan(db, claims.tenantId ?? "", planId);
       if (!plan) return reply.status(404).send({ error: "Not found" });
@@ -217,6 +212,32 @@ export function registerVersionsRoutes(app: FastifyInstance, db: Database): void
         .orderBy(desc(spedIepVersions.versionNumber))
         .limit(1);
 
+      // Exact-target binding: a client that reviewed version X with content
+      // hash H activates X@H or nothing. A newer draft, or an edit since the
+      // review, is a 409 the client must re-review — never an activation of
+      // whatever the plan's latest draft happens to be now.
+      if (
+        (body.expectedVersionId && body.expectedVersionId !== latestVersion?.id) ||
+        (body.expectedContentHash && body.expectedContentHash !== latestVersion?.contentHash)
+      ) {
+        await emitIepAudit({
+          db,
+          request: req,
+          eventType: "IEP_VERSION_ACTIVATION_BLOCKED",
+          tenantId: plan.tenantId,
+          learnerId: plan.learnerId,
+          resourceId: planId,
+          details: { reason: "expected_version_mismatch", dryRun: !!body.dryRun },
+        });
+        return reply.status(409).send({
+          error: "The plan's current draft is not the version and content that was reviewed — reload and review the current draft.",
+          code: "conflict",
+          reason: "expected_version_mismatch",
+          currentVersionId: latestVersion?.id ?? null,
+          currentContentHash: latestVersion?.contentHash ?? null,
+        });
+      }
+
       const checks: ComplianceFinding[] = [];
       const blocking = (ruleId: string, passed: boolean, finding?: string) =>
         checks.push({ ruleId, ruleLayer: "federal_baseline", severity: "blocking", passed, finding });
@@ -227,7 +248,7 @@ export function registerVersionsRoutes(app: FastifyInstance, db: Database): void
         toActive.ok,
         toActive.ok
           ? undefined
-          : `Plan lifecycle is "${plan.lifecycleState}" — activation requires the legal "approved" -> "active" transition.`,
+          : `Plan lifecycle is "${plan.lifecycleState}" — activation requires an approved plan, or an active plan with an amendment under review.`,
       );
       blocking(
         "WAVE1-LATEST-VERSION-DRAFT",
@@ -282,57 +303,62 @@ export function registerVersionsRoutes(app: FastifyInstance, db: Database): void
       const assessmentParticipation = content.assessmentParticipation as EvaluateVersionInput["assessmentParticipation"];
       const alternateAssessment = assessmentParticipation.some((p) => p.participation === "alternate_assessment");
 
-      // No canonical learner date-of-birth resolution wired in wave 1 (no
-      // learner-record read route in scope) — transition-age/age-of-majority
-      // applicability defaults to what a `sped_transition_plans` row already
-      // on the version tells us; a learner-profile lookup is the natural
-      // follow-up once wave 2 wires cross-service learner reads.
+      // ONE interpretation of policy for the gate and the read models: the
+      // tenant's ACTIVE rule set (federal baseline tightened by any active
+      // state / district overlay — lib/active-compliance.ts), not the fixed
+      // federal evaluator alone.
+      const activeRules = await resolveActiveCompliance(db, plan.tenantId, { log: req.log });
+
+      // Applicability from governed learner facts (domain/compliance/
+      // applicability.ts): the learner's date of birth and the version's
+      // effective window decide whether the transition requirements apply —
+      // never whether a transition plan row happens to exist, which let a
+      // MISSING transition plan suppress the requirement to have one. An
+      // unknown date of birth is reported, and only then is the old
+      // content-derived signal used.
+      const [learnerFacts] = await db.select({ dateOfBirth: learners.dateOfBirth }).from(learners).where(and(eq(learners.id, plan.learnerId), eq(learners.tenantId, plan.tenantId)));
+      const ageApplicability = resolveAgeApplicability({
+        dateOfBirth: learnerFacts?.dateOfBirth ?? null,
+        effectiveStart: latestVersion.effectiveStart,
+        effectiveEnd: latestVersion.effectiveEnd,
+        today: new Date().toISOString(),
+        transitionAge: activeRules.transitionAgeDefault,
+        fallback: { hasTransitionPlan: !!transitionPlan, ageOfMajorityRecorded: !!transitionPlan?.ageOfMajorityProvidedAt },
+      });
+      if (ageApplicability.unknownFacts.length > 0) {
+        checks.push({
+          ruleId: "FACT-LEARNER-DATE-OF-BIRTH",
+          ruleLayer: "federal_baseline",
+          severity: "required",
+          passed: false,
+          finding: "The learner's date of birth is not on record, so whether the transition requirements apply could not be decided from the learner's age; it was inferred from the draft's own content. Record the date of birth to settle it.",
+        });
+      }
       const applicability: EvaluateVersionInput["applicability"] = {
         alternateAssessment,
-        transitionAge: !!transitionPlan,
-        ageOfMajorityWindow: !!transitionPlan?.ageOfMajorityProvidedAt,
+        transitionAge: ageApplicability.transitionAge.applies,
+        ageOfMajorityWindow: ageApplicability.ageOfMajorityWindow.applies,
         initialActivation: latestVersion.reason === "initial",
       };
 
+      // One meeting validator for a named and an auto-selected meeting alike
+      // (`lib/activation.ts`): this tenant + plan, the type this version's
+      // reason requires, actually held, attendance = attended or a
+      // parent-agreed excusal.
       const meetingType = MEETING_TYPE_FOR_REASON[latestVersion.reason];
       let meetingRoleSatisfied: Record<string, boolean> = {};
       if (meetingType) {
-        const meetingRows = body.meetingId
-          ? await db.select().from(spedMeetings).where(eq(spedMeetings.id, body.meetingId))
-          : await db
-              .select()
-              .from(spedMeetings)
-              .where(
-                and(
-                  eq(spedMeetings.planId, planId),
-                  eq(spedMeetings.meetingType, meetingType),
-                  eq(spedMeetings.status, "held"),
-                ),
-              )
-              .orderBy(desc(spedMeetings.agreedTime));
-        const meeting = meetingRows[0];
-        blocking(
-          "WAVE1-MEETING-RECORDED",
-          !!meeting,
-          meeting ? undefined : `No held "${meetingType}" meeting is recorded for this plan.`,
-        );
-        if (meeting) {
-          const participants = await db
-            .select()
-            .from(spedMeetingParticipants)
-            .where(eq(spedMeetingParticipants.meetingId, meeting.id));
-          const excusals = await db.select().from(spedExcusals).where(eq(spedExcusals.meetingId, meeting.id));
-          for (const rule of FEDERAL_BASELINE_PACK.requiredRoles) {
-            if (rule.meetingType !== "*" && rule.meetingType !== meetingType) continue;
-            const attended = participants.some(
-              (p) => p.displayRole === rule.role && (p.attendance === "attended" || p.attendance === "confirmed"),
-            );
-            const validExcusal =
-              rule.excusable &&
-              excusals.some(
-                (ex) => ex.role === rule.role && ex.state === "parent_agreed" && ex.meetingId === meeting.id,
-              );
-            meetingRoleSatisfied[rule.role] = attended || validExcusal;
+        const meetingVerdict = await resolveActivationMeeting(db, { plan, meetingType, meetingId: body.meetingId, requiredRoles: activeRules.requiredRoles });
+        blocking("WAVE1-MEETING-RECORDED", !!meetingVerdict.meetingId, meetingVerdict.finding ?? undefined);
+        meetingRoleSatisfied = meetingVerdict.roleSatisfied;
+        // Roles an active overlay requires beyond the federal baseline are
+        // enforced here (the federal evaluator below only knows its own).
+        if (meetingVerdict.meetingId) {
+          const federalRuleIds = new Set(FEDERAL_BASELINE_PACK.requiredRoles.map((r) => r.ruleId));
+          for (const rule of activeRules.requiredRoles) {
+            if (federalRuleIds.has(rule.ruleId) || (rule.meetingType !== "*" && rule.meetingType !== meetingType)) continue;
+            const satisfied = meetingRoleSatisfied[rule.role] ?? false;
+            checks.push({ ruleId: rule.ruleId, ruleLayer: rule.layer as ComplianceFinding["ruleLayer"], severity: rule.severity, passed: satisfied, finding: satisfied ? undefined : `Required role "${rule.role}" was not attended and has no valid excusal for the recorded meeting.` });
           }
         }
       }
@@ -424,24 +450,21 @@ export function registerVersionsRoutes(app: FastifyInstance, db: Database): void
         });
       }
 
-      // Signatures: at least one VALID signature bound to this exact version
-      // hash (a signature for stale content never satisfies activation).
-      const signatureRows = await db.select().from(spedSignatures).where(eq(spedSignatures.versionId, latestVersion.id));
-      const validSignature = signatureRows.some(
-        (s) => s.validity === "valid" && s.versionHash === latestVersion.contentHash,
-      );
-      blocking(
-        "WAVE1-SIGNATURES-VALID",
-        validSignature,
-        validSignature ? undefined : "No valid signature bound to this exact version's content hash.",
-      );
+      // Signatures: the shared signer policy (`lib/signer-policy.ts`) — every
+      // required signer on the plan's ACTIVE roster has a valid signature
+      // bound to this exact version's content hash, in the role they still
+      // hold, and at least one valid signature exists on that exact content.
+      // A signature for stale content never satisfies activation.
+      const signerPolicy = await evaluateSignerPolicy(db, { planId, versionId: latestVersion.id, contentHash: latestVersion.contentHash });
+      const signerVerdict = signerPolicyAllowsActivation(signerPolicy);
+      blocking("WAVE1-SIGNATURES-VALID", signerVerdict.ok, signerVerdict.finding);
 
       // Implementation coverage (design handoff S12 / red-team P0-08): every
       // accommodation, service prescription, and measured goal needs a live
       // responsibility before the plan becomes accountable classroom work.
       // A prescription that NAMES a provider counts as explicitly assigned
       // and is materialized below; nothing is ever assigned from a role.
-      const coverage = await evaluateImplementationCoverage(db, latestVersion.id);
+      const coverage = await previewImplementationCoverage(db, { plan, version: latestVersion, actorId: claims.sub });
       blocking(
         "JOURNEY-RESPONSIBILITIES-ASSIGNED",
         coverage.uncovered.length === 0,
@@ -462,6 +485,20 @@ export function registerVersionsRoutes(app: FastifyInstance, db: Database): void
       }));
 
       const canActivate = checks.every((c) => c.severity !== "blocking" || c.passed);
+      // What this evaluation was decided under — pinned on the response and
+      // the audit record, so a later reader can tell which rule layers and
+      // which learner facts produced the verdict.
+      const policyReceipt = {
+        appliedLayers: activeRules.appliedLayers,
+        compliancePack: compliancePack ? { id: compliancePack.id, version: compliancePack.version } : null,
+        transitionAgeThreshold: activeRules.transitionAgeDefault,
+        applicability: {
+          transitionAge: ageApplicability.transitionAge,
+          ageOfMajorityWindow: ageApplicability.ageOfMajorityWindow,
+          evaluatedThrough: ageApplicability.evaluatedThrough,
+          unknownFacts: ageApplicability.unknownFacts,
+        },
+      };
 
       if (!canActivate || body.dryRun) {
         await emitIepAudit({
@@ -476,6 +513,7 @@ export function registerVersionsRoutes(app: FastifyInstance, db: Database): void
         return reply.send({
           canActivate,
           checks,
+          policy: policyReceipt,
           readinessBlockers,
           implementation: { liveResponsibilityCount: coverage.liveResponsibilityCount, namedProviderAssignments: coverage.providerAutoAssignments.length, uncoveredCount: coverage.uncovered.length },
           plan,
@@ -496,150 +534,36 @@ export function registerVersionsRoutes(app: FastifyInstance, db: Database): void
         const consentRecheck = evaluateConsentRules({ ...evalInput, consentStateByKind: lockedConsentStateByKind });
         const consentNoLongerPassing = consentRecheck.filter((c) => c.severity === "blocking" && !c.passed);
         if (consentNoLongerPassing.length > 0) {
-          return { conflict: "consent_changed" as const, failedChecks: consentNoLongerPassing };
+          return { conflict: "consent_changed" as const, detail: "A consent this activation depends on changed while the activation was being applied — re-run the activation check.", failedChecks: consentNoLongerPassing };
         }
 
-        // Then HOLD the version being activated (`FOR UPDATE`, consent →
-        // version → plan — the order every writer of these rows takes) and
-        // require it to be the record the gate validated: the content hash
-        // the signature was checked against and the consent pins were
-        // compared with, still a draft. The consent re-check above read the
-        // version's hash without a lock, so an in-place draft edit that is
-        // IN FLIGHT (its UPDATE of `content_hash` uncommitted — the section
-        // / goal / prescription routes touch nothing else) is invisible to
-        // it; this lock waits for that edit to commit and then reads the
-        // drifted hash, so the plan is never activated on content the
-        // family did not consent to and nobody signed. An edit arriving
-        // second waits for this activation to commit.
-        const [heldVersion] = await tx
-          .select({ contentHash: spedIepVersions.contentHash, state: spedIepVersions.state })
-          .from(spedIepVersions)
-          .where(eq(spedIepVersions.id, latestVersion.id))
-          .for("update");
-        if (!heldVersion || heldVersion.contentHash !== latestVersion.contentHash || heldVersion.state !== "draft") {
-          return { conflict: "content_changed" as const, failedChecks: [] as typeof consentNoLongerPassing };
-        }
-
-        const [priorActive] = await tx
-          .select()
-          .from(spedIepVersions)
-          .where(and(eq(spedIepVersions.planId, planId), eq(spedIepVersions.state, "active")));
-        if (priorActive) {
-          await tx
-            .update(spedIepVersions)
-            .set({ state: "superseded", supersededAt: new Date() })
-            .where(eq(spedIepVersions.id, priorActive.id));
-          await enqueueOutboxEvent(tx, {
-            eventType: EVENTS.IEP_VERSION_SUPERSEDED,
-            tenantId: plan.tenantId,
-            learnerId: plan.learnerId,
-            correlationId: req.id,
-            payload: { versionId: priorActive.id, planId, supersededByVersionId: latestVersion.id },
-          });
-          // Stale duties end with the version (P0-08 / flow F5): every live
-          // responsibility on the superseded version is closed — history
-          // kept — and projection access flips immediately.
-          const staleRows = await tx
-            .update(spedImplementationResponsibilities)
-            .set({ state: "superseded", supersededAt: new Date(), updatedBy: claims.sub, updatedAt: new Date() })
-            .where(and(eq(spedImplementationResponsibilities.versionId, priorActive.id), inArray(spedImplementationResponsibilities.state, [...LIVE_RESPONSIBILITY_STATES])))
-            .returning({ id: spedImplementationResponsibilities.id, personId: spedImplementationResponsibilities.personId });
-          if (staleRows.length > 0) {
-            await enqueueOutboxEvent(tx, {
-              eventType: "iep.responsibility.superseded",
-              tenantId: plan.tenantId,
-              learnerId: plan.learnerId,
-              correlationId: req.id,
-              payload: { versionId: priorActive.id, supersededByVersionId: latestVersion.id, responsibilityIds: staleRows.map((r) => r.id), assigneeIds: [...new Set(staleRows.map((r) => r.personId))] },
-            });
-          }
-          await enqueueOutboxEvent(tx, {
-            eventType: "iep.access.superseded",
-            tenantId: plan.tenantId,
-            learnerId: plan.learnerId,
-            correlationId: req.id,
-            payload: { subjectId: priorActive.id, subjectKind: "version", causeCode: "version_superseded", supersededByVersionId: latestVersion.id },
-          });
-        }
-        // Materialize the explicitly named providers' responsibilities so
-        // they are delivered and acknowledged like everyone else's.
-        for (const auto of coverage.providerAutoAssignments) {
-          await tx.insert(spedImplementationResponsibilities).values({
-            tenantId: plan.tenantId,
-            districtId: plan.districtId,
-            schoolId: plan.schoolId,
-            learnerId: plan.learnerId,
-            planId,
-            versionId: latestVersion.id,
-            personId: auto.providerId,
-            staffRole: auto.providerRole,
-            subjectKind: "service_prescription",
-            subjectId: auto.prescriptionId,
-            subjectSummary: auto.summary,
-            state: "pending_ack",
-            effectiveStart: latestVersion.effectiveStart ?? auto.startDate,
-            effectiveEnd: latestVersion.effectiveEnd ?? undefined,
-            assignedBy: claims.sub,
-            assignedAt: new Date(),
-            revision: 1,
-            createdBy: claims.sub,
-            source: "human_entry",
-          });
-        }
-        // Deliver: every live responsibility on the now-active version lands
-        // in its assignee's inbox (one event per row, ids only).
-        const delivered = await tx
-          .select({ id: spedImplementationResponsibilities.id, personId: spedImplementationResponsibilities.personId, subjectKind: spedImplementationResponsibilities.subjectKind, subjectId: spedImplementationResponsibilities.subjectId, state: spedImplementationResponsibilities.state })
-          .from(spedImplementationResponsibilities)
-          .where(and(eq(spedImplementationResponsibilities.versionId, latestVersion.id), inArray(spedImplementationResponsibilities.state, [...LIVE_RESPONSIBILITY_STATES])));
-        for (const r of delivered) {
-          await enqueueOutboxEvent(tx, {
-            eventType: "iep.responsibility.assigned",
-            tenantId: plan.tenantId,
-            learnerId: plan.learnerId,
-            correlationId: req.id,
-            payload: { responsibilityId: r.id, versionId: latestVersion.id, planId, assigneeId: r.personId, subjectKind: r.subjectKind, subjectId: r.subjectId, state: r.state, delivered: true, idemKey: null },
-          });
-        }
-        const responsibilitiesDelivered = delivered.length;
-        const [activated] = await tx
-          .update(spedIepVersions)
-          .set({ state: "active", activatedAt: new Date() })
-          .where(eq(spedIepVersions.id, latestVersion.id))
-          .returning();
-        const [updatedPlan] = await tx
-          .update(spedIepPlans)
-          .set({ activeVersionId: latestVersion.id, lifecycleState: "active", updatedBy: claims.sub, updatedAt: new Date() })
-          .where(and(eq(spedIepPlans.id, planId), eq(spedIepPlans.lifecycleState, "approved")))
-          .returning();
-        if (!updatedPlan) {
-          throw new Error("concurrent_plan_transition");
-        }
-        await enqueueOutboxEvent(tx, {
-          eventType: EVENTS.IEP_VERSION_ACTIVATED,
-          tenantId: plan.tenantId,
-          learnerId: plan.learnerId,
+        // Then commit through the ONE activation operation
+        // (`lib/activation.ts`): it holds the version (`FOR UPDATE`, consent
+        // → version → plan — the order every writer of these rows takes)
+        // and requires the exact record the gate validated — still a draft,
+        // same content hash — so an in-place draft edit that was IN FLIGHT
+        // during the gate is seen as drift; holds the plan head; re-reads
+        // the signer policy and duty coverage under those locks; and writes
+        // the active pointer, the old version's disposition, the duties and
+        // every outbox event atomically.
+        const committed = await commitVersionActivation(tx, {
+          plan,
+          versionId: latestVersion.id,
+          expectedContentHash: latestVersion.contentHash,
+          allowedPlanStates: ACTIVATABLE_PLAN_STATES,
+          expectedActiveVersionId: plan.activeVersionId ?? null,
+          signatures: "required",
+          actorId: claims.sub,
+          authorityBasis: access.authorityBasis ?? null,
           correlationId: req.id,
-          payload: {
-            versionId: latestVersion.id,
-            planId,
-            versionNumber: latestVersion.versionNumber,
-            contentHash: latestVersion.contentHash,
-            effectiveStart: activated!.effectiveStart ?? null,
-            responsibilitiesDelivered,
-            actorId: claims.sub,
-            authorityBasis: access.authorityBasis ?? null,
-          },
+          reason: `Version ${latestVersion.versionNumber} activated through the activation gate.`,
         });
-        return { plan: updatedPlan, version: activated!, responsibilitiesDelivered };
-      }).catch((err) => {
-        if (err instanceof Error && err.message === "concurrent_plan_transition") return null;
-        throw err;
+        if (!committed.ok) {
+          return { conflict: committed.conflict, detail: committed.detail, failedChecks: [] as typeof consentNoLongerPassing };
+        }
+        return { plan: committed.plan, version: committed.version, responsibilitiesDelivered: committed.responsibilitiesDelivered, carriedForward: committed.carriedForward.length };
       });
 
-      if (!result) {
-        return reply.status(409).send({ error: "Plan lifecycle changed concurrently — retry.", code: "conflict" });
-      }
       if ("conflict" in result && result.conflict) {
         // Nothing was written (the transaction only read under its locks).
         await emitIepAudit({
@@ -652,10 +576,7 @@ export function registerVersionsRoutes(app: FastifyInstance, db: Database): void
           details: { dryRun: false, canActivate: false, reason: result.conflict, failedChecks: result.failedChecks.map((c) => c.ruleId) },
         });
         return reply.status(409).send({
-          error:
-            result.conflict === "content_changed"
-              ? "The version's content changed while the activation was being applied — re-run the activation check against the current draft."
-              : "A consent this activation depends on changed while the activation was being applied — re-run the activation check.",
+          error: result.detail,
           code: "conflict",
           reason: result.conflict,
           checks: result.failedChecks,
@@ -670,17 +591,18 @@ export function registerVersionsRoutes(app: FastifyInstance, db: Database): void
         learnerId: plan.learnerId,
         resourceId: latestVersion.id,
         resourceType: "sped_iep_version",
-        details: { ...actionAuditStamp(access, { learnerId: plan.learnerId, planId }), contentHash: latestVersion.contentHash, responsibilitiesDelivered: result.responsibilitiesDelivered },
+        details: { ...actionAuditStamp(access, { learnerId: plan.learnerId, planId }), contentHash: latestVersion.contentHash, responsibilitiesDelivered: result.responsibilitiesDelivered, policy: policyReceipt },
       });
 
       return reply.send({
         canActivate: true,
         checks,
+        policy: policyReceipt,
         readinessBlockers,
         implementation: { liveResponsibilityCount: result.responsibilitiesDelivered, namedProviderAssignments: coverage.providerAutoAssignments.length, uncoveredCount: 0 },
         plan: result.plan,
         version: result.version,
-        receipt: { id: latestVersion.id, actorId: claims.sub, authorityBasis: access.authorityBasis ?? null, policyVersion: access.policyVersion, at: result.version.activatedAt, contentHash: latestVersion.contentHash, responsibilitiesDelivered: result.responsibilitiesDelivered },
+        receipt: { id: latestVersion.id, actorId: claims.sub, authorityBasis: access.authorityBasis ?? null, policyVersion: access.policyVersion, at: result.version.activatedAt, contentHash: latestVersion.contentHash, responsibilitiesDelivered: result.responsibilitiesDelivered, responsibilitiesCarriedForward: result.carriedForward },
       });
     },
   );

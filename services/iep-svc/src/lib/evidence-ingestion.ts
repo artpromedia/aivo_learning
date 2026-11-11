@@ -70,6 +70,14 @@ export interface EvidenceInput {
   sourceKind: string;
   instrument: string;
   observerId?: string;
+  /**
+   * The observer the SERVER binds to the row (the signed-in person on the
+   * human route). Stored as `observer_id`, and deliberately NOT part of the
+   * replay identity: who is signed in is not something a retry can vary, and
+   * keeping it out means a row recorded before the binding existed (observer
+   * NULL) is still recognised as the same request when it is replayed.
+   */
+  recordObserverId?: string;
   observerRole: string;
   setting: string;
   channel: "independent" | "supported";
@@ -726,7 +734,7 @@ export async function ingestEvidence(db: IngestionTx, input: EvidenceInput): Pro
         sourceKind: input.sourceKind,
         instrument: input.instrument,
         skillRefs: input.skillRefs ?? [],
-        observerId: input.observerId,
+        observerId: input.recordObserverId ?? input.observerId,
         observerRole: input.observerRole,
         setting: input.setting,
         channel: input.channel,
@@ -785,7 +793,7 @@ export async function ingestEvidence(db: IngestionTx, input: EvidenceInput): Pro
         sourceKind: input.sourceKind,
         instrument: input.instrument,
         skillRefs: input.skillRefs ?? [],
-        observerId: input.observerId,
+        observerId: input.recordObserverId ?? input.observerId,
         observerRole: input.observerRole,
         setting: input.setting,
         channel: input.channel,

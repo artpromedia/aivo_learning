@@ -12,6 +12,8 @@ import { Icon } from "@mobile/icons";
 import { useTranslations } from "@mobile/i18n";
 import { useErrorText } from "@mobile/lib/useErrorText";
 import { secureKeyValueStore } from "@mobile/lib/secureStorage";
+import { IEP_CREATE_DRAFT_KEY } from "@mobile/lib/iepCanonicalCache";
+import { saveWizardToCanonical, type ItemIds, type NotSavedHere } from "@mobile/lib/iepCanonicalAuthoring";
 
 type StepId = "learner" | "levels" | "goals" | "accom" | "services" | "staff" | "dates" | "review";
 const STEPS: StepId[] = ["learner", "levels", "goals", "accom", "services", "staff", "dates", "review"];
@@ -45,7 +47,7 @@ const emptyDraft = (learnerId = ""): Draft => ({
 });
 
 /** On-device wizard resume blob (best-effort; SecureStore values are small). */
-const DRAFT_KEY = "aivo.iep.createDraft";
+const DRAFT_KEY = IEP_CREATE_DRAFT_KEY;
 
 /**
  * Native from-scratch IEP authoring wizard — the mobile port of the web
@@ -58,7 +60,10 @@ export function IepCreate() {
   const t = useTranslations("iep.create");
   const errorText = useErrorText();
   const tm = useTranslations("iep.mobile");
-  const { detail, setDetail, setScreen } = useApp();
+  const { detail, setDetail, setScreen, currentUser } = useApp();
+  // The draft is stamped with the actor/tenant/role it was written under and
+  // is discarded (never offered) under any other scope.
+  const draftScope = JSON.stringify([currentUser?.userId ?? null, currentUser?.tenantId ?? null, currentUser?.role ?? null, "iep.create"]);
   const preselectId = detail?.kind === "learner" ? detail.id : "";
   const learners = useData<AuthorableLearner[]>(() => api.listAuthorableLearners(), [], []);
   const people = useData<IepPerson[]>(() => api.listIepPeople(), [], []);
@@ -68,27 +73,38 @@ export function IepCreate() {
   const [error, setError] = React.useState<string | null>(null);
   const [resumable, setResumable] = React.useState<{ draft: Draft; stepIdx: number } | null>(null);
   const [resumeKey, setResumeKey] = React.useState(0);
+  // Stable ids for this wizard's items on the canonical draft: a retried save is the same write.
+  const canonicalIds = React.useRef<ItemIds>({});
+  const [canonicalSaved, setCanonicalSaved] = React.useState<{ submitted: boolean; notSavedHere: NotSavedHere[]; wantedReview: boolean } | null>(null);
   const hydrated = React.useRef(false);
 
   // Offer to resume a locally saved wizard session (explicit — never silent).
   React.useEffect(() => {
     let alive = true;
+    if (!currentUser?.userId) { hydrated.current = true; return; }
+    // Keep writes paused until this scope's read settles: logging in flips
+    // hydrated on, and an early write would overwrite the unread draft.
+    hydrated.current = false;
     secureKeyValueStore.getItem(DRAFT_KEY).then((raw) => {
       hydrated.current = true;
       if (!alive || !raw) return;
       try {
-        const parsed = JSON.parse(raw) as { draft: Draft; stepIdx: number };
-        if (parsed?.draft?.learnerId !== undefined) setResumable(parsed);
+        const parsed = JSON.parse(raw) as { draft: Draft; stepIdx: number; scope?: string };
+        if (parsed?.scope !== draftScope) {
+          secureKeyValueStore.removeItem(DRAFT_KEY).catch(() => {});
+          return;
+        }
+        if (parsed?.draft?.learnerId !== undefined) setResumable({ draft: parsed.draft, stepIdx: parsed.stepIdx });
       } catch { /* corrupt blob — ignore */ }
     }).catch(() => { hydrated.current = true; });
     return () => { alive = false; };
-  }, []);
+  }, [draftScope, currentUser?.userId]);
 
   // Mirror every edit to the device store (fire-and-forget, size-capped store).
   React.useEffect(() => {
-    if (!hydrated.current) return;
-    secureKeyValueStore.setItem(DRAFT_KEY, JSON.stringify({ draft, stepIdx })).catch(() => {});
-  }, [draft, stepIdx]);
+    if (!hydrated.current || !currentUser?.userId) return;
+    secureKeyValueStore.setItem(DRAFT_KEY, JSON.stringify({ draft, stepIdx, scope: draftScope })).catch(() => {});
+  }, [draft, stepIdx, draftScope, currentUser?.userId]);
 
   const clearLocalDraft = () => { secureKeyValueStore.removeItem(DRAFT_KEY).catch(() => {}); };
 
@@ -127,6 +143,23 @@ export function IepCreate() {
     if (kind === "submit" && !validateStep()) return;
     if (!draft.eligibilityPrimary.trim()) { setStepIdx(STEPS.indexOf("dates")); setError(t("errors.eligibilityRequired")); return; }
     setBusy(true);
+    // The canonical IEP record first. Only a district that has not moved to it
+    // (`not_enabled`) keeps the earlier draft path below.
+    const canonical = await saveWizardToCanonical(draft, kind, canonicalIds.current);
+    if (canonical.kind !== "not_enabled") {
+      setBusy(false);
+      if (canonical.kind === "saved") {
+        // The record now holds these entries; the device copy is no longer the only one.
+        clearLocalDraft();
+        setCanonicalSaved({ submitted: canonical.submitted, notSavedHere: canonical.notSavedHere, wantedReview: kind === "submit" });
+      } else if (canonical.kind === "incomplete") {
+        setError(tm("canonical.incomplete", { gaps: canonical.gaps.join("; ") }));
+      } else {
+        const key = { no_plan_head: "noPlanHead", plan_in_force: "planInForce", draft_under_review: "underReview", existing_draft: "existingDraft", stale_version: "changed", draft_incomplete: "notReady", failed: "failed" }[canonical.code];
+        setError(tm(`canonical.refusal.${key}`));
+      }
+      return;
+    }
     const res = await api.createIepDraft(toInput());
     setBusy(false);
     if (res.status === "success" && res.data) {
@@ -150,6 +183,30 @@ export function IepCreate() {
       </Pressable>
       <Text style={s.title}>{t("title")}</Text>
       <Text style={s.sub}>{t("subtitle")}</Text>
+
+      {canonicalSaved ? (
+        <View style={s.resumeCard} accessibilityLiveRegion="polite" testID="iep-create-canonical-saved">
+          <Text style={[s.resumeText, { fontWeight: "800" }]}>{tm("canonical.savedTitle")}</Text>
+          <Text style={s.resumeText}>{canonicalSaved.submitted ? tm("canonical.submittedBody") : tm("canonical.savedBody")}</Text>
+          {canonicalSaved.wantedReview && !canonicalSaved.submitted ? <Text style={s.resumeText}>{tm("canonical.refusal.notReady")}</Text> : null}
+          {canonicalSaved.notSavedHere.length > 0 ? (
+            <Text style={s.resumeText} testID="iep-create-not-saved-here">
+              {tm("canonical.notSavedHere", { items: canonicalSaved.notSavedHere.map((item) => tm(`canonical.item.${item}`)).join(", ") })}
+            </Text>
+          ) : null}
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              const learner = (learners.data ?? []).find((l) => l.id === draft.learnerId);
+              setDetail({ kind: "learner", id: draft.learnerId, title: learner?.name ?? "" });
+              setScreen("iep-living");
+            }}
+            style={{ minHeight: 44, justifyContent: "center" }}
+          >
+            <Text style={[s.resumeText, { fontWeight: "800", color: C.primary }]}>{tm("canonical.continue")}</Text>
+          </Pressable>
+        </View>
+      ) : null}
 
       {resumable ? (
         <View style={s.resumeCard} accessibilityLiveRegion="polite">

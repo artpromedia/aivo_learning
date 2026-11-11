@@ -16,7 +16,7 @@ import { authenticate, supportReasonFrom } from "../lib/auth.js";
 import { requireStaffOnLearner } from "../lib/authz.js";
 import { authorizeIepAction } from "../lib/iep-actions.js";
 import { emitIepAudit } from "../lib/audit.js";
-import { computeVersionContentHash } from "../lib/version-content.js";
+import { refreshDraftContentHash } from "../lib/draft-lock.js";
 import {
   createIepGoalSchema,
   createIepMeasurementPlanSchema,
@@ -85,10 +85,10 @@ async function loadGoalWithVersion(db: Database, tenantId: string, goalId: strin
   return { goal, version };
 }
 
+/** Hold the version, require it to still be a draft, restamp its hash (`lib/draft-lock.ts`). */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 async function refreshContentHash(tx: any, versionId: string): Promise<void> {
-  const hash = await computeVersionContentHash(tx, versionId);
-  await tx.update(spedIepVersions).set({ contentHash: hash }).where(eq(spedIepVersions.id, versionId));
+  await refreshDraftContentHash(tx, versionId);
 }
 
 export function registerGoalsRoutes(app: FastifyInstance, db: Database): void {

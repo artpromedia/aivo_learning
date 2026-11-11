@@ -68,7 +68,9 @@ async function seedApplyReadyRecommendation(s: TestStack, identity: SeededIdenti
       evidence: [{ evidenceId: crypto.randomUUID(), kind: "goal_observation" }],
       sufficiency: "Sufficient evidence per the case manager's review.",
       materiality: "material",
-      patches: [{ kind: "add_accommodation", accommodation: { name: "Preferential seating", description: "Seat near the front of the room.", context: ["instruction"], settings: ["general education classroom"], evidence: [] } }],
+      // A modification, not an accommodation: activation (`lib/activation.ts`) refuses an amendment whose
+      // new accommodation has no implementer assigned, and this fixture exercises the apply path, not duty assignment.
+      patches: [{ kind: "add_modification", modification: { name: "Shortened assignments", description: "Seat near the front of the room.", curriculumImpact: "Reduced item count; same standards.", settings: ["general education classroom"], evidence: [] } }],
       impact: "Environmental accommodation.",
       requiredChain: computeRequiredChain("material", { staffApproved: false, meetingHeldOrWrittenAgreement: false, priorWrittenNoticeIssued: false, parentConsentGranted: false, signaturesComplete: false, parentNotified: false }),
       state: "decided",

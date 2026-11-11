@@ -27,6 +27,7 @@ import { spedIepVersions, spedImplementationBlockers, spedImplementationResponsi
 import { EVENTS } from "@aivo/events";
 import { authenticate, supportReasonFrom } from "../lib/auth.js";
 import { actionAuditStamp, authorizeIepAction, IEP_DENIED_MESSAGE } from "../lib/iep-actions.js";
+import { retriggerPlanSagas } from "../lib/apply-saga-runner.js";
 import { emitIepAudit } from "../lib/audit.js";
 import { enqueueOutboxEvent } from "../lib/outbox.js";
 import {
@@ -206,6 +207,14 @@ export function registerResponsibilityRoutes(app: FastifyInstance, db: Database)
         resourceType: "sped_implementation_responsibility",
         details: { ...actionAuditStamp(access, { learnerId: version.learnerId, planId: version.planId }), versionId, assigneeId: body.personId, subjectKind: body.subjectKind, subjectId: body.subjectId, delivered },
       });
+      // An approved amendment may be waiting on exactly this assignment
+      // (`amendment_responsibility_required`): activation refuses while an
+      // item that needs an implementer has none.
+      if (version.state === "draft") {
+        await retriggerPlanSagas(db, version.planId, req.id).catch((err) => {
+          req.log.error({ err: String(err), planId: version.planId }, "[iep-svc] saga re-trigger after responsibility assignment failed");
+        });
+      }
       return reply.status(201).send({ responsibility: row, idempotent: false, receipt: receiptFor(row, claims.sub, access.authorityBasis ?? null, access.policyVersion) });
     },
   );

@@ -1323,13 +1323,25 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
     if (!decision.allow) return sendLearnerReadDenied(reply, decision);
 
     const body = (request.body ?? {}) as { goalText?: string; domain?: string };
+    // A contribution is what the contributor WROTE. An empty body used to be
+    // turned into an active goal made of default text — a legal-record row
+    // nobody authored. No content, no row.
+    const goalText = typeof body.goalText === "string" ? body.goalText.trim() : "";
+    if (!goalText) {
+      return reply.status(400).send({
+        error: "contribution_requires_content",
+        detail: "Send the contribution in goalText; nothing was recorded.",
+      });
+    }
     const [goal] = await db
       .insert(iepGoals)
       .values({
         learnerId,
-        goalText: body.goalText ?? "Care-team contribution: continue current supports",
-        domain: body.domain ?? "Therapy",
-        status: "active",
+        goalText,
+        domain: typeof body.domain === "string" && body.domain.trim() ? body.domain.trim() : "Therapy",
+        // The care team's input, not a team-approved goal: it is recorded
+        // for review, never as active plan content.
+        status: "proposed",
       })
       .returning();
 

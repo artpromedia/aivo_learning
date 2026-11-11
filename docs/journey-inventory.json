@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "generator": "scripts/generate-journey-inventory.mjs",
   "summary": {
-    "routes": 372,
+    "routes": 374,
     "personas": {
       "any_authenticated": 3,
       "caregiver": 17,
@@ -10,23 +10,23 @@
       "internal": 3,
       "learner": 30,
       "org_admin": 10,
-      "parent": 82,
+      "parent": 83,
       "public": 92,
       "school_admin": 17,
-      "staff": 33,
+      "staff": 34,
       "teacher": 31,
       "therapist": 13
     },
-    "controls": 735,
-    "serviceWired": 526,
+    "controls": 733,
+    "serviceWired": 524,
     "nextLocal": 209,
     "unwired": 0,
     "auditedNextLocalHandlers": 28,
     "perApp": {
       "web": {
-        "routes": 372,
+        "routes": 374,
         "apis": 288,
-        "controls": 735
+        "controls": 733
       },
       "platform-admin": {
         "routes": 81,
@@ -39,16 +39,16 @@
         "controls": 70
       },
       "mobile": {
-        "screens": 107,
-        "registered": 107,
+        "screens": 108,
+        "registered": 108,
         "controls": 293
       }
     },
     "repo": {
-      "routes": 468,
+      "routes": 470,
       "apis": 315,
-      "screens": 107,
-      "controls": 1803
+      "screens": 108,
+      "controls": 1801
     }
   },
   "routes": [
@@ -2388,6 +2388,12 @@
       "controls": []
     },
     {
+      "route": "/family/[learnerId]/reports",
+      "file": "apps/web/src/app/family/[learnerId]/reports/page.tsx",
+      "persona": "parent",
+      "controls": []
+    },
+    {
       "route": "/family/[learnerId]/request",
       "file": "apps/web/src/app/family/[learnerId]/request/page.tsx",
       "persona": "parent",
@@ -2481,6 +2487,12 @@
       "route": "/how-it-works",
       "file": "apps/web/src/app/(marketing)/how-it-works/page.tsx",
       "persona": "public",
+      "controls": []
+    },
+    {
+      "route": "/iep/family-requests",
+      "file": "apps/web/src/app/(staff)/iep/family-requests/page.tsx",
+      "persona": "staff",
       "controls": []
     },
     {
@@ -7328,20 +7340,6 @@
       "file": "apps/web/src/app/therapist/iep-input/[requestId]/page.tsx",
       "persona": "therapist",
       "controls": [
-        {
-          "name": "completeTaskRequest",
-          "wire": "service",
-          "store": "services/family-svc",
-          "path": "/api/family/task-requests/${encodeURIComponent(requestId)}/complete",
-          "auditWired": null
-        },
-        {
-          "name": "contributeToIep",
-          "wire": "service",
-          "store": "services/family-svc",
-          "path": "/api/family/iep/${encodeURIComponent(clientId)}/contribute",
-          "auditWired": null
-        },
         {
           "name": "listTaskRequests",
           "wire": "service",
@@ -15918,6 +15916,12 @@
             "path": "/api/family/learners/${encodeURIComponent(id)}/sessions"
           }
         ]
+      },
+      {
+        "screen": "ParentIepFamilyActions",
+        "file": "apps/mobile/src/screens/ParentIepFamilyActions.tsx",
+        "registered": true,
+        "controls": []
       },
       {
         "screen": "ParentIepReviewCanonical",

@@ -126,7 +126,9 @@ async function handle(req: Request, path: string[]): Promise<NextResponse> {
 
     const bodyBuf = await upstream.arrayBuffer();
     const resHeaders = new Headers();
-    for (const h of ["content-type", "cache-control", "etag", "last-modified", "vary"]) {
+    // content-disposition: a released report document is served as a download,
+    // exactly as iep-svc marked it — never rendered inline on this origin.
+    for (const h of ["content-type", "content-disposition", "x-content-type-options", "cache-control", "etag", "last-modified", "vary"]) {
       const v = upstream.headers.get(h);
       if (v) resHeaders.set(h, v);
     }

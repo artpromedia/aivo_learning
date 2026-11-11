@@ -9,7 +9,7 @@
  */
 import { describe, expect, it } from "vitest";
 import type { ModelTurnRequest } from "@aivo/iep-contracts";
-import { buildAiSvcModelClient } from "./ai-client.js";
+import { buildAiSvcModelClient, DEADLINE_HEADER } from "./ai-client.js";
 import { ModelUnavailableError } from "../domain/agent/orchestrator.js";
 
 const ENVELOPE = {
@@ -144,4 +144,38 @@ describe("buildAiSvcModelClient — fail-closed result parsing (F07-B)", () => {
       (err: unknown) => err instanceof ModelUnavailableError && err.code.startsWith("network:"),
     );
   });
+
+  it("sends its time budget so ai-svc can stop when this caller has given up", async () => {
+    let seen: Headers | null = null;
+    const capturing = (async (_url: unknown, init?: RequestInit) => {
+      seen = new Headers(init?.headers);
+      return new Response(JSON.stringify(VALID_RESULT), { status: 200, headers: { "Content-Type": "application/json" } });
+    }) as unknown as typeof fetch;
+    await buildAiSvcModelClient(capturing).turn(REQUEST);
+    const budget = Number(seen!.get(DEADLINE_HEADER));
+    expect(Number.isFinite(budget) && budget > 0).toBe(true);
+  });
+
+  it("carries ai-svc's own reason for an unserved turn instead of flattening it to http-<status>", async () => {
+    for (const code of ["owned-plane-input-exceeded", "owned-plane-output-exceeded", "review-queued", "self_hosted_unavailable", "dependency-unavailable"]) {
+      await expectUnavailable(fetchReturning(503, { detail: { error: { code, message: "x", retryable: false } } }), code);
+    }
+    await expectUnavailable(fetchReturning(504, { detail: { error: { code: "deadline-exceeded" } } }), "deadline-exceeded");
+  });
+
+  it("an unknown or malformed error body still fails closed as http-<status> — a code is never invented or echoed blindly", async () => {
+    await expectUnavailable(fetchReturning(503, { detail: { error: { code: "something-new" } } }), "http-503");
+    await expectUnavailable(fetchReturning(503, { detail: "IEP Agent model turn failed" }), "http-503");
+    await expectUnavailable(fetchReturning(503, "not json"), "http-503");
+  });
+
+  it("the local abort is reported as the deadline, not as a network fault", async () => {
+    const aborting = (async () => {
+      const err = new Error("The operation was aborted due to timeout");
+      err.name = "TimeoutError";
+      throw err;
+    }) as unknown as typeof fetch;
+    await expectUnavailable(aborting, "deadline-exceeded");
+  });
 });
+

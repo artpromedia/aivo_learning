@@ -140,6 +140,15 @@ export interface OrchestratorDeps {
   validate: ResponseValidator;
   store: TurnStore;
   artifacts: ArtifactWriter;
+  /**
+   * Told WHY the model did not serve a turn (the `ModelUnavailableError`
+   * code — e.g. `owned-plane-input-exceeded`, `review-queued`,
+   * `self_hosted_unavailable`, `deadline-exceeded`, `network:…`). The turn
+   * still degrades to the deterministic response either way; this is so the
+   * reason is on record instead of every cause collapsing into "outage".
+   * Codes only — never request content. Must not throw.
+   */
+  onModelUnavailable?: (code: string, request: AgentTurnRequest) => void;
 }
 
 /* ------------------------------ Pipeline -------------------------------- */
@@ -238,8 +247,14 @@ export async function runAgentTurn(
         language: request.language,
       });
     } catch (err) {
-      if (err instanceof ModelUnavailableError) modelOutage = true;
-      else throw err;
+      if (err instanceof ModelUnavailableError) {
+        modelOutage = true;
+        try {
+          deps.onModelUnavailable?.(err.code, request);
+        } catch {
+          /* reporting the reason must never change the turn's outcome */
+        }
+      } else throw err;
     }
   } else {
     modelOutage = true; // tenant policy / kill switch: identical degradation

@@ -42,10 +42,14 @@ documents) into the canonical plane. Authority: `migration:manage` to run,
 
 ## Rollback
 
-`POST /api/iep/migration/runs/:id/rollback` restores the pre-apply anchor
-(`rollbackRef`) and writes a rollback receipt. Sources were read-only inputs,
-so the legacy plane is intact by construction. Never hand-delete `sped_*`
-rows — rollback is the only sanctioned undo.
+`POST /api/iep/migration/runs/:id/rollback` removes exactly the rows the run
+wrote (by `migration_run_id`), its review tasks and id mappings, and writes a
+rollback receipt. Sources were read-only inputs, so the legacy plane is intact
+by construction. It is refused while the tenant's cutover flag is on, and when
+a version was created on a migrated plan after the migration — human work is
+never removed to make a rollback succeed. Never hand-delete `sped_*` rows —
+rollback is the only sanctioned undo. Full procedure and the conflict
+resolutions each conflict accepts: `cutover-rehearsal.md`.
 
 ## Verification checklist
 

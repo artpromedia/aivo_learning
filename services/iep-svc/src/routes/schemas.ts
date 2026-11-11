@@ -239,7 +239,13 @@ export const activateIepPlanSchema = {
   body: {
     type: "object",
     additionalProperties: false,
-    properties: { meetingId: uuidString, dryRun: { type: "boolean" } },
+    properties: {
+      meetingId: uuidString,
+      dryRun: { type: "boolean" },
+      /** The exact draft the caller reviewed; a different current draft is a 409, never an activation. */
+      expectedVersionId: uuidString,
+      expectedContentHash: { type: "string", minLength: 1, maxLength: 128 },
+    },
   },
   response: {
     200: {
@@ -546,9 +552,11 @@ export const correctIepObservationSchema = {
       normalizedValue: { type: "number" },
       quality: { type: "string", enum: ["high", "medium", "low"] },
       observedAt: isoDateTime,
+      /** A retried request with the same key returns the correction its first attempt created. */
+      idempotencyKey: { type: "string", minLength: 1, maxLength: 120 },
     },
   },
-  response: { 201: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse },
+  response: { 200: passthroughObject, 201: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse, 409: errorResponse },
 } as const;
 
 export const assignIepObservationGoalSchema = {
@@ -1259,7 +1267,7 @@ export const createIepSignatureSchema = {
       stepUpVerified: { type: "boolean" },
     },
   },
-  response: { 201: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse, 409: errorResponse },
+  response: { 201: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse, 409: errorResponse, 503: errorResponse },
 } as const;
 
 export const listIepVersionSignaturesSchema = {
@@ -1538,10 +1546,20 @@ export const getIepDistrictSummarySchema = {
 
 /* ------------------------------ Migration runs ------------------------------- */
 
+const migrationSource = {
+  type: "object",
+  required: ["kind"],
+  additionalProperties: false,
+  properties: {
+    kind: { type: "string", enum: ["platform_legacy", "snapshot"] },
+    snapshot: { type: "object", additionalProperties: true },
+  },
+} as const;
+
 export const createIepMigrationRunSchema = {
   tags: ["Migration"],
   operationId: "createIepMigrationRun",
-  summary: "Create a migration run (dry_run defaults true). Source-adapter transforms are out of scope — this is the run/conflict/receipt lifecycle only.",
+  summary: "Create a migration run (dry_run defaults true) for one source system",
   security: [{ bearerAuth: [] }],
   body: {
     type: "object",
@@ -1577,13 +1595,14 @@ export const listIepMigrationRunsSchema = {
 export const dryRunIepMigrationRunSchema = {
   tags: ["Migration"],
   operationId: "dryRunIepMigrationRun",
-  summary: "Record a dry-run inventory pass (tallies/conflicts supplied by the out-of-scope source adapter)",
+  summary: "Dry run. With `source`, the service inventories the legacy store (or a supplied snapshot), transforms it and queues the conflicts it finds, writing nothing canonical; without it, externally supplied tallies/conflicts are recorded",
   security: [{ bearerAuth: [] }],
   params: { type: "object", required: ["id"], additionalProperties: true, properties: { id: uuidString } },
   body: {
     type: "object",
     additionalProperties: false,
     properties: {
+      source: migrationSource,
       tallies: {
         type: "object",
         additionalProperties: false,
@@ -1613,7 +1632,7 @@ export const dryRunIepMigrationRunSchema = {
       },
     },
   },
-  response: { 200: passthroughObject, 403: errorResponse, 404: errorResponse, 409: errorResponse },
+  response: { 200: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse, 409: errorResponse },
 } as const;
 
 export const resolveIepMigrationConflictSchema = {
@@ -1633,13 +1652,13 @@ export const resolveIepMigrationConflictSchema = {
     additionalProperties: false,
     properties: { resolution: { type: "string", minLength: 1 }, reason: { type: "string", minLength: 1 } },
   },
-  response: { 200: passthroughObject, 403: errorResponse, 404: errorResponse, 409: errorResponse },
+  response: { 200: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse, 409: errorResponse },
 } as const;
 
 export const applyIepMigrationRunSchema = {
   tags: ["Migration"],
   operationId: "applyIepMigrationRun",
-  summary: "Apply — 409 unless zero open conflicts, a dry run has passed, and a typed name from an authenticated district admin is presented",
+  summary: "Apply — 409 unless zero open conflicts, a dry run has passed, and a typed name from an authenticated district admin is presented. With `source`, writes the canonical rows (provenance on every row) and refuses a source that changed since the dry run",
   security: [{ bearerAuth: [] }],
   params: { type: "object", required: ["id"], additionalProperties: true, properties: { id: uuidString } },
   body: {
@@ -1648,6 +1667,7 @@ export const applyIepMigrationRunSchema = {
     additionalProperties: false,
     properties: {
       signedByName: { type: "string", minLength: 1 },
+      source: migrationSource,
       idMappings: {
         type: "array",
         items: {
@@ -1665,13 +1685,31 @@ export const applyIepMigrationRunSchema = {
       },
     },
   },
-  response: { 200: passthroughObject, 403: errorResponse, 404: errorResponse, 409: errorResponse },
+  response: { 200: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse, 409: errorResponse },
+} as const;
+
+export const parityIepMigrationRunSchema = {
+  tags: ["Migration"],
+  operationId: "compareIepMigrationRunParity",
+  summary: "Compare an applied run with its source as it is now: rows missing from the canonical record, migrated content that no longer matches, and source rows changed since apply (drift). Reports; never repairs",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["id"], additionalProperties: true, properties: { id: uuidString } },
+  body: { type: "object", required: ["source"], additionalProperties: false, properties: { source: migrationSource } },
+  response: { 200: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse, 409: errorResponse },
+} as const;
+
+export const cutoverReadinessIepMigrationSchema = {
+  tags: ["Migration"],
+  operationId: "getIepCutoverReadiness",
+  summary: "Whether the tenant can retire its legacy IEP writers: an applied run in place, clean parity, nothing half-run, and every IEP that was in force in the legacy store in force in the canonical one",
+  security: [{ bearerAuth: [] }],
+  response: { 200: passthroughObject, 403: errorResponse },
 } as const;
 
 export const rollbackIepMigrationRunSchema = {
   tags: ["Migration"],
   operationId: "rollbackIepMigrationRun",
-  summary: "Roll back an applied run — clears its id-mapping trail and records a rollback receipt",
+  summary: "Roll back an applied run — removes the canonical rows and id mappings the run wrote and records a rollback receipt. Refused while the cutover flag is on, and when people have built on the migrated records",
   security: [{ bearerAuth: [] }],
   params: { type: "object", required: ["id"], additionalProperties: true, properties: { id: uuidString } },
   body: {

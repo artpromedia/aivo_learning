@@ -60,3 +60,42 @@ export function familySigningRelationship(
   if (rightsTransferred) return relationships.includes("self") ? "self" : null;
   return relationships.includes("guardian") ? "guardian" : null;
 }
+
+/**
+ * Signing methods whose evidence THIS service can verify itself.
+ *
+ * `typed` is verified end to end here: an authenticated session, the signer's
+ * live authority for the role, the exact content hash, and the typed name
+ * are all checked by the capture route. `drawn` and `external_esign` rest on
+ * an artifact held elsewhere (a stored drawing, a provider envelope); until
+ * the capture route can fetch and verify that artifact — it belongs to this
+ * signer, this tenant and this exact version hash — accepting a caller-
+ * supplied id would record an unverified reference as a valid signature.
+ * Add a kind here only together with its server-side verifier.
+ */
+export const VERIFIABLE_SIGNATURE_KINDS = ["typed"] as const;
+
+export interface SignatureEvidenceInput {
+  signatureKind: string;
+  typedName?: string | null;
+  drawnSignatureDocumentId?: string | null;
+  externalEnvelopeId?: string | null;
+}
+
+export type SignatureEvidenceVerdict =
+  | { ok: true }
+  | { ok: false; status: 400 | 409; code: "signature_method_not_enabled" | "signature_evidence_missing" | "signature_evidence_mismatch"; message: string };
+
+/** Validate that the method is one this service can verify and that its evidence is the evidence OF that method. */
+export function evaluateSignatureEvidence(input: SignatureEvidenceInput): SignatureEvidenceVerdict {
+  if (!(VERIFIABLE_SIGNATURE_KINDS as readonly string[]).includes(input.signatureKind)) {
+    return { ok: false, status: 409, code: "signature_method_not_enabled", message: `Signing by "${input.signatureKind}" is not enabled: its evidence cannot be verified by this service yet.` };
+  }
+  if (input.drawnSignatureDocumentId || input.externalEnvelopeId) {
+    return { ok: false, status: 400, code: "signature_evidence_mismatch", message: "A typed signature carries no drawn-signature document or external envelope reference." };
+  }
+  if (!input.typedName?.trim()) {
+    return { ok: false, status: 400, code: "signature_evidence_missing", message: "A typed signature requires the signer's typed name." };
+  }
+  return { ok: true };
+}

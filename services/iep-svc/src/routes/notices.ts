@@ -9,10 +9,10 @@
  * notice is incomplete, and requires a human staff member with notice
  * authority — never a service credential.
  */
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, isNull } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import type { IepPriorWrittenNotice } from "@aivo/iep-contracts";
-import { spedNotices, spedPriorWrittenNotices, type Database, type SpedPriorWrittenNoticeRow } from "@aivo/db";
+import { spedNotices, spedPriorWrittenNotices, spedProgressReports, type Database, type SpedPriorWrittenNoticeRow } from "@aivo/db";
 import { EVENTS } from "@aivo/events";
 import { authenticate, supportReasonFrom } from "../lib/auth.js";
 import { requireStaffOnLearner } from "../lib/authz.js";
@@ -20,6 +20,7 @@ import { authorizeIepAction, IEP_DENIED_MESSAGE } from "../lib/iep-actions.js";
 import { emitIepAudit } from "../lib/audit.js";
 import { enqueueOutboxEvent } from "../lib/outbox.js";
 import { retriggerPlanSagas } from "../lib/apply-saga-runner.js";
+import { validateDeliveryReport } from "../domain/notice-delivery.js";
 import { deterministicPwnNarrative, pwnBlockingIssues, pwnIssuanceIssues } from "../domain/compliance/pwn.js";
 import {
   countersignIepPwnSchema,
@@ -72,6 +73,23 @@ function toContractPwn(row: SpedPriorWrittenNoticeRow): IepPriorWrittenNotice {
     retentionClass: row.retentionClass as IepPriorWrittenNotice["retentionClass"],
   } as unknown as IepPriorWrittenNotice;
 }
+
+/** The typed PWN fields a reviewer's countersign covers. */
+const PWN_CONTENT_FIELDS = [
+  "linkedVersionId",
+  "linkedRecommendationId",
+  "actionKind",
+  "actionDescription",
+  "explanation",
+  "evidenceReliedUpon",
+  "proceduralSafeguardsStatement",
+  "assistanceResources",
+  "optionsConsidered",
+  "otherRelevantFactors",
+  "effectiveDate",
+  "issuingAgency",
+  "language",
+] as const;
 
 export function registerNoticesRoutes(app: FastifyInstance, db: Database): void {
   app.post(
@@ -252,27 +270,40 @@ export function registerNoticesRoutes(app: FastifyInstance, db: Database): void 
       if (!access) return;
 
       const patch: Record<string, unknown> = { updatedBy: claims.sub, updatedAt: new Date() };
-      for (const key of [
-        "linkedVersionId",
-        "linkedRecommendationId",
-        "actionKind",
-        "actionDescription",
-        "explanation",
-        "evidenceReliedUpon",
-        "proceduralSafeguardsStatement",
-        "assistanceResources",
-        "optionsConsidered",
-        "otherRelevantFactors",
-        "effectiveDate",
-        "issuingAgency",
-        "language",
-      ]) {
-        if (body[key] !== undefined) patch[key] = body[key];
+      const changed: string[] = [];
+      for (const key of PWN_CONTENT_FIELDS) {
+        if (body[key] === undefined) continue;
+        patch[key] = body[key];
+        if (JSON.stringify(body[key]) !== JSON.stringify((pwn as Record<string, unknown>)[key] ?? null)) changed.push(key);
       }
-      const [row] = await db.update(spedPriorWrittenNotices).set(patch).where(eq(spedPriorWrittenNotices.id, id)).returning();
+      // A review covers the content the reviewer saw. Changing the content
+      // withdraws the countersign and the narrative drafted from the earlier
+      // fields — both must be redone against what the notice now says. The
+      // earlier review stays in the audit trail (IEP_PWN_COUNTERSIGNED) and
+      // this change records that it no longer applies.
+      const reviewInvalidated = changed.length > 0 && (!!pwn.reviewerCountersignedAt || !!pwn.reviewerId);
+      const narrativeInvalidated = changed.length > 0 && !!pwn.narrativeText;
+      if (changed.length > 0) {
+        Object.assign(patch, { reviewerId: null, reviewerCountersignedAt: null, narrativeText: null, narrativeDraftedAt: null });
+      }
+      const row = await db.transaction(async (tx) => {
+        // Serialize with issuance (which holds the notice FOR UPDATE): an
+        // edit can never land on a notice that is being — or has been —
+        // issued, whatever the pre-transaction read above said.
+        const [heldNotice] = await tx.select({ deliveryState: spedNotices.deliveryState }).from(spedNotices).where(eq(spedNotices.id, pwn.noticeId)).for("share");
+        if (heldNotice && heldNotice.deliveryState !== "draft") return null;
+        const [updated] = await tx.update(spedPriorWrittenNotices).set(patch).where(eq(spedPriorWrittenNotices.id, id)).returning();
+        return updated!;
+      });
+      if (!row) {
+        return reply.status(409).send({ error: "The carrying notice has already been issued; PWN fields are frozen.", code: "notice_already_issued" });
+      }
 
-      await emitIepAudit({ db, request: req, eventType: "IEP_PWN_UPDATED", tenantId: pwn.tenantId, learnerId: pwn.learnerId, resourceId: id, resourceType: "sped_prior_written_notice", details: { fields: Object.keys(body) } });
-      return reply.send(row);
+      if (reviewInvalidated) {
+        await emitIepAudit({ db, request: req, eventType: "IEP_PWN_REVIEW_INVALIDATED", tenantId: pwn.tenantId, learnerId: pwn.learnerId, resourceId: id, resourceType: "sped_prior_written_notice", details: { changedFields: changed, priorReviewerId: pwn.reviewerId, priorCountersignedAt: pwn.reviewerCountersignedAt } });
+      }
+      await emitIepAudit({ db, request: req, eventType: "IEP_PWN_UPDATED", tenantId: pwn.tenantId, learnerId: pwn.learnerId, resourceId: id, resourceType: "sped_prior_written_notice", details: { fields: Object.keys(body), changedFields: changed, reviewInvalidated, narrativeInvalidated } });
+      return reply.send({ ...row, reviewInvalidated, narrativeInvalidated });
     },
   );
 
@@ -296,7 +327,16 @@ export function registerNoticesRoutes(app: FastifyInstance, db: Database): void 
       const narrativeText = deterministicPwnNarrative(contractPwn)!;
       const [row] = await db
         .update(spedPriorWrittenNotices)
-        .set({ narrativeText, narrativeProvenance: "team", narrativeDraftedAt: new Date(), updatedBy: claims.sub, updatedAt: new Date() })
+        .set({
+          narrativeText,
+          narrativeProvenance: "team",
+          narrativeDraftedAt: new Date(),
+          // A countersign covers the narrative the reviewer read; a
+          // different narrative needs a fresh one.
+          ...(narrativeText !== pwn.narrativeText ? { reviewerId: null, reviewerCountersignedAt: null } : {}),
+          updatedBy: claims.sub,
+          updatedAt: new Date(),
+        })
         .where(eq(spedPriorWrittenNotices.id, id))
         .returning();
 
@@ -359,6 +399,23 @@ export function registerNoticesRoutes(app: FastifyInstance, db: Database): void 
       }
 
       const issued = await db.transaction(async (tx) => {
+        // Issue is bound to the EXACT content: hold the notice and its PWN,
+        // then re-validate under the locks. An edit that committed after the
+        // checks above (it withdraws the countersign) or a concurrent issue
+        // is seen here — the notice is never issued on content nobody
+        // reviewed, and never issued twice.
+        const [heldNotice] = await tx.select({ deliveryState: spedNotices.deliveryState }).from(spedNotices).where(eq(spedNotices.id, id)).for("update");
+        if (!heldNotice || heldNotice.deliveryState !== "draft") return { blocked: "already_issued" as const, state: heldNotice?.deliveryState ?? "missing" };
+        if (pwn) {
+          const [heldPwn] = await tx.select().from(spedPriorWrittenNotices).where(eq(spedPriorWrittenNotices.id, pwn.id)).for("update");
+          const issues = heldPwn ? pwnIssuanceIssues(toContractPwn(heldPwn)) : ["pwn-missing:pwn_record"];
+          // A team narrative must still say what the typed fields say.
+          if (heldPwn?.narrativeText && heldPwn.narrativeProvenance === "team" && heldPwn.narrativeText !== deterministicPwnNarrative(toContractPwn(heldPwn))) {
+            issues.push("pwn-stale:narrativeText");
+          }
+          if (issues.length > 0) return { blocked: "pwn_not_ready" as const, issues };
+          pwn = heldPwn;
+        }
         const [row] = await tx
           .update(spedNotices)
           .set({ deliveryState: "issued", issuedBy: claims.sub, issuedAt: new Date(), updatedBy: claims.sub, updatedAt: new Date() })
@@ -380,8 +437,15 @@ export function registerNoticesRoutes(app: FastifyInstance, db: Database): void 
             payload: { pwnId: pwn.id, noticeId: id, actionKind: pwn.actionKind },
           });
         }
-        return row!;
+        return { row: row! };
       });
+      if ("blocked" in issued) {
+        if (issued.blocked === "already_issued") {
+          return reply.status(409).send({ error: `Notice already ${issued.state}.`, code: "already_issued" });
+        }
+        await emitIepAudit({ db, request: req, eventType: "IEP_NOTICE_ISSUANCE_BLOCKED", tenantId: notice.tenantId, learnerId: notice.learnerId, resourceId: id, details: { issues: issued.issues } });
+        return reply.status(409).send({ error: "PWN is not ready for issuance.", issues: issued.issues });
+      }
 
       await emitIepAudit({ db, request: req, eventType: "IEP_NOTICE_ISSUED", tenantId: notice.tenantId, learnerId: notice.learnerId, resourceId: id, resourceType: "sped_notice" });
 
@@ -393,7 +457,7 @@ export function registerNoticesRoutes(app: FastifyInstance, db: Database): void 
           req.log.error({ err: String(err), planId: notice.planId }, "[iep-svc] saga re-trigger after notice issuance failed");
         });
       }
-      return reply.send(issued);
+      return reply.send(issued.row);
     },
   );
 
@@ -408,20 +472,44 @@ export function registerNoticesRoutes(app: FastifyInstance, db: Database): void 
       if (!notice) return reply.status(404).send({ error: "Not found" });
       const access = await authorizeIepAction(req, reply, db, "notice.issue", { learnerId: notice.learnerId });
       if (!access) return;
-      if (notice.deliveryState === "draft") {
-        return reply.status(409).send({ error: "Notice has not been issued yet.", code: "not_issued" });
-      }
-
+      // The delivery record only moves forward, and a failure is recorded
+      // only while nothing has confirmed arrival (`domain/notice-delivery.ts`).
+      // The current state is re-read under a row lock so two channel reports
+      // racing each other cannot leave the weaker one on the record.
       const now = new Date();
-      const patch: Record<string, unknown> = { deliveryState: body.state, updatedBy: claims.sub, updatedAt: now };
-      if (body.state === "delivered") {
-        patch.deliveredAt = now;
-        if (body.method) patch.deliveryMethod = body.method;
+      const outcome = await db.transaction(async (tx) => {
+        const [held] = await tx.select().from(spedNotices).where(eq(spedNotices.id, id)).for("update");
+        const verdict = validateDeliveryReport(held?.deliveryState ?? "draft", body.state);
+        if (!verdict.ok) return { refused: verdict.code, state: held?.deliveryState ?? "draft" };
+        if (!verdict.changes) return { row: held!, changed: false };
+        const patch: Record<string, unknown> = { deliveryState: body.state, updatedBy: claims.sub, updatedAt: now };
+        if (body.state !== "delivery_failed" && !held!.deliveredAt) patch.deliveredAt = now;
+        if (body.state === "delivered" && body.method) patch.deliveryMethod = body.method;
+        if ((body.state === "viewed" || body.state === "acknowledged") && !held!.viewedAt) patch.viewedAt = now;
+        const [updated] = await tx.update(spedNotices).set(patch).where(eq(spedNotices.id, id)).returning();
+        // A progress report's delivery record: mirror first arrival onto the
+        // report so "delivered" is readable from the report itself.
+        if (held!.noticeType === "progress_report_delivery" && held!.documentId && body.state !== "delivery_failed") {
+          await tx.update(spedProgressReports).set({ deliveredAt: now, deliveryMethod: body.method ?? held!.deliveryMethod ?? undefined }).where(and(eq(spedProgressReports.id, held!.documentId), isNull(spedProgressReports.deliveredAt)));
+        }
+        return { row: updated!, changed: true, from: held!.deliveryState };
+      });
+      if ("refused" in outcome) {
+        return outcome.refused === "not_issued"
+          ? reply.status(409).send({ error: "Notice has not been issued yet.", code: "not_issued" })
+          : reply.status(409).send({ error: `Notice is already "${outcome.state}" — a "${body.state}" report cannot replace it.`, code: "delivery_regression", deliveryState: outcome.state });
       }
-      if (body.state === "viewed") patch.viewedAt = now;
-      const [row] = await db.update(spedNotices).set(patch).where(eq(spedNotices.id, id)).returning();
+      const row = outcome.row;
+      if (!outcome.changed) return reply.send(row);
 
-      await emitIepAudit({ db, request: req, eventType: "IEP_NOTICE_DELIVERED", tenantId: notice.tenantId, learnerId: notice.learnerId, resourceId: id, resourceType: "sped_notice", details: { state: body.state } });
+      await emitIepAudit({ db, request: req, eventType: "IEP_NOTICE_DELIVERED", tenantId: notice.tenantId, learnerId: notice.learnerId, resourceId: id, resourceType: "sped_notice", details: { state: body.state, from: outcome.from } });
+      // A delivery that succeeds after an earlier failure can be exactly the
+      // parent-notification step an approved amendment was waiting on.
+      if (notice.planId && outcome.from === "delivery_failed") {
+        await retriggerPlanSagas(db, notice.planId, req.id).catch((err) => {
+          req.log.error({ err: String(err), planId: notice.planId }, "[iep-svc] saga re-trigger after notice delivery failed");
+        });
+      }
       return reply.send(row);
     },
   );

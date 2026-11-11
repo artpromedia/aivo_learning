@@ -289,9 +289,16 @@ interface DraftObservation {
   time: string;
   setting: string;
   value: string;
-  notes: string;
+  /** Collected from the teacher — never defaulted: independent and supported evidence are never merged. */
+  channel: "" | "independent" | "supported";
+  quality: "" | "high" | "medium" | "low";
+  instrument: string;
+  support: string;
   sourceEventId: string;
 }
+
+const CHANNELS = ["independent", "supported"] as const;
+const QUALITIES = ["high", "medium", "low"] as const;
 
 function MeasureCard({ measure, learnerId, onRecorded }: { measure: AssignedMeasureWire; learnerId: string; onRecorded: () => void }) {
   const t = useTranslations("staffIep.implement.learner.observation");
@@ -302,6 +309,7 @@ function MeasureCard({ measure, learnerId, onRecorded }: { measure: AssignedMeas
   const [sending, setSending] = React.useState(false);
   const [unsent, setUnsent] = React.useState<string | null>(null);
   const [receipt, setReceipt] = React.useState<{ id: string; at: string } | null>(null);
+  const [review, setReview] = React.useState<string | null>(null);
   const valueRef = React.useRef<HTMLInputElement | null>(null);
 
   const start = () => {
@@ -312,12 +320,16 @@ function MeasureCard({ measure, learnerId, onRecorded }: { measure: AssignedMeas
       time: nowIsoTime(),
       setting: "classroom",
       value: "",
-      notes: "",
+      channel: "",
+      quality: "",
+      instrument: "",
+      support: "",
       // A stable client key per entry: a retry of the SAME draft re-sends
       // the same sourceEventId, so the server dedupes instead of duplicating.
       sourceEventId: `teacher-obs-${learnerId}-${measure.goalId}-${Date.now()}`,
     });
     setReceipt(null);
+    setReview(null);
     setUnsent(null);
     setOpen(true);
     setTimeout(() => valueRef.current?.focus(), 0);
@@ -330,6 +342,10 @@ function MeasureCard({ measure, learnerId, onRecorded }: { measure: AssignedMeas
       setUnsent(t("invalidValue"));
       return;
     }
+    if (!draft.channel) { setUnsent(t("chooseChannel")); return; }
+    if (!draft.quality) { setUnsent(t("chooseQuality")); return; }
+    if (draft.instrument.trim() === "") { setUnsent(t("instrumentRequired")); return; }
+    if (draft.channel === "supported" && draft.support.trim() === "") { setUnsent(t("supportRequired")); return; }
     setSending(true);
     setUnsent(null);
     const observedAt = new Date(`${draft.date}T${draft.time}:00`).toISOString();
@@ -338,20 +354,23 @@ function MeasureCard({ measure, learnerId, onRecorded }: { measure: AssignedMeas
       goalId: draft.goalId,
       measurementPlanId: draft.measurementPlanId || undefined,
       sourceKind: "probe",
-      instrument: measure.measurementPlan ? `plan-v${measure.measurementPlan.planVersion}` : "teacher-observation",
+      instrument: draft.instrument.trim(),
       observerRole: "classroom_teacher",
       setting: draft.setting,
-      channel: "independent",
+      channel: draft.channel,
       value: { raw },
-      quality: "high",
+      quality: draft.quality,
       observedAt,
       sourceEventId: draft.sourceEventId,
-      ...(draft.notes.trim() ? { supportDetail: draft.notes.trim() } : {}),
+      ...(draft.support.trim() ? { supportDetail: draft.support.trim() } : {}),
     } as never);
     setSending(false);
     if (res.status === "success" && res.data) {
       const obs = res.data.observations?.[0];
-      setReceipt({ id: obs?.id ?? draft.sourceEventId, at: observedAt });
+      // Only a persisted observation id is a receipt; unlinked evidence is
+      // held for review and says so instead of claiming it was recorded.
+      if (obs?.id) setReceipt({ id: obs.id, at: observedAt });
+      else setReview(t("reviewRequired"));
       setOpen(false);
       setDraft(null);
       onRecorded();
@@ -392,6 +411,7 @@ function MeasureCard({ measure, learnerId, onRecorded }: { measure: AssignedMeas
       </div>
 
       {receipt && <div className="mt-2"><ReceiptChip id={receipt.id} at={receipt.at} label={t("receiptLabel")} /></div>}
+      {review && <p role="status" className="mt-2 text-xs font-bold text-amber-800">{review}</p>}
 
       {open && draft && (
         <form
@@ -431,9 +451,31 @@ function MeasureCard({ measure, learnerId, onRecorded }: { measure: AssignedMeas
               className="min-h-[44px] rounded-input border border-default px-3 text-base font-bold text-ink"
             />
           </label>
+          <label className="flex flex-col gap-1 text-xs font-bold text-muted">
+            {t("channelLabel")}
+            <select required value={draft.channel} onChange={(e) => setDraft({ ...draft, channel: e.target.value as DraftObservation["channel"] })} className="min-h-[44px] rounded-input border border-default px-3 text-sm text-ink">
+              <option value="">{t("chooseChannel")}</option>
+              {CHANNELS.map((c) => (
+                <option key={c} value={c}>{t(`channel_${c}`)}</option>
+              ))}
+            </select>
+          </label>
+          <label className="flex flex-col gap-1 text-xs font-bold text-muted">
+            {t("qualityLabel")}
+            <select required value={draft.quality} onChange={(e) => setDraft({ ...draft, quality: e.target.value as DraftObservation["quality"] })} className="min-h-[44px] rounded-input border border-default px-3 text-sm text-ink">
+              <option value="">{t("chooseQuality")}</option>
+              {QUALITIES.map((q) => (
+                <option key={q} value={q}>{t(`quality_${q}`)}</option>
+              ))}
+            </select>
+          </label>
           <label className="flex flex-col gap-1 text-xs font-bold text-muted sm:col-span-2">
-            {t("notes")}
-            <textarea value={draft.notes} onChange={(e) => setDraft({ ...draft, notes: e.target.value })} rows={2} className="rounded-input border border-default px-3 py-2 text-sm text-ink" />
+            {t("instrumentLabel")}
+            <input required value={draft.instrument} onChange={(e) => setDraft({ ...draft, instrument: e.target.value })} className="min-h-[44px] rounded-input border border-default px-3 text-sm text-ink" />
+          </label>
+          <label className="flex flex-col gap-1 text-xs font-bold text-muted sm:col-span-2">
+            {draft.channel === "supported" ? t("supportLabelRequired") : t("supportLabel")}
+            <textarea value={draft.support} required={draft.channel === "supported"} onChange={(e) => setDraft({ ...draft, support: e.target.value })} rows={2} className="rounded-input border border-default px-3 py-2 text-sm text-ink" />
           </label>
           {unsent && (
             <p role="alert" className="text-xs font-bold text-amber-800 sm:col-span-2">{t("draftOnDevice", { reason: unsent })}</p>

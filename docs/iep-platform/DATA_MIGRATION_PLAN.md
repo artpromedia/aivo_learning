@@ -102,3 +102,23 @@ The E2E suite (Phase 12 scenario 30) restores a prior release against a
 migrated dataset and verifies: no canonical rows corrupted, receipts intact,
 flags reverted, legacy 410s lifted, and the dual-read comparator green on
 the restored plane.
+
+## Implementation status
+
+The adapter for stores #1 and #2 (plans, present levels, goals,
+accommodations / modifications, assistive technology), the conflict queue,
+transactional apply with provenance, on-demand parity, the cutover-readiness
+check and guarded rollback are implemented in `services/iep-svc`
+(`domain/migration-backfill.ts`, `lib/migration-backfill.ts`,
+`routes/migration.ts`) and rehearsed on scratch data. Two points differ from
+the invariants above, by decision:
+
+- **Invariant 4 is stricter in the implementation.** No migrated version is
+  ever `active`, signed or not: canonical activation requires signatures on
+  the exact canonical content and assigned implementers, which legacy evidence
+  cannot supply. In-force legacy IEPs are adopted through the canonical gates.
+- **Invariant 5 is deferred.** Legacy blended percentages are inventoried and
+  summarised for the team but not written as observations yet.
+
+Procedure, conflict resolutions, rollback rules and what is still not covered:
+`runbooks/cutover-rehearsal.md`.

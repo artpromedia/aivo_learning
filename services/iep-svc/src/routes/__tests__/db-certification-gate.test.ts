@@ -57,7 +57,7 @@ describe("AIVO_REQUIRE_DB_CERTIFICATION — IEP real-Postgres suites never pass 
     const r = runSuite("ordinary", childEnv({}));
     expect(r.status, r.out).toBe(0);
     expect(r.json, r.out).not.toBeNull();
-    expect({ passed: r.json!.numPassedTests, failed: r.json!.numFailedTests, skipped: r.json!.numPendingTests }).toEqual({ passed: 0, failed: 0, skipped: 1 });
+    expect({ passed: r.json!.numPassedTests, failed: r.json!.numFailedTests, skipped: r.json!.numPendingTests }).toEqual({ passed: 0, failed: 0, skipped: 3 });
   }, 200_000);
 
   it("certification run without AIVO_TEST_DATABASE_URL: the run FAILS with the reason — no skipped-green report", () => {

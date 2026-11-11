@@ -14,14 +14,15 @@
  */
 import { and, desc, eq, isNull } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
-import { assessmentEvidence, spedIepPlans, spedLifecycleTransitions, spedNotices, spedTeamMemberships, type Database } from "@aivo/db";
+import { spedIepPlans, spedIepVersions, spedLifecycleTransitions, spedNotices, spedTeamMemberships, type Database } from "@aivo/db";
 import { EVENTS } from "@aivo/events";
 import { authenticate, supportReasonFrom } from "../lib/auth.js";
 import { requireStaffOnLearner } from "../lib/authz.js";
 import { actionAuditStamp, authorizeIepAction, IEP_DENIED_MESSAGE } from "../lib/iep-actions.js";
 import { emitIepAudit } from "../lib/audit.js";
-import { ingestEvidence } from "../lib/evidence-ingestion.js";
 import { enqueueOutboxEvent } from "../lib/outbox.js";
+import { reconcilePrePlanEvidence } from "../lib/pre-plan-evidence.js";
+import { noticeCountsAsGiven } from "../domain/notice-delivery.js";
 import { validateTransition } from "../domain/lifecycle.js";
 import {
   ensureExampleStateOverlaySeeded,
@@ -125,46 +126,10 @@ export function registerPlansRoutes(app: FastifyInstance, db: Database): void {
 
         // IEP-02: Reconcile pre-plan canonical assessment/baseline evidence
         // already recorded for this learner into parked unlinked observations
-        // + human review tasks on the newly created plan (preserving original
-        // observed timestamp and stable canonical sourceEventId).
-        const priorEvidenceRows = await tx
-          .select({
-            sourceAssessmentId: assessmentEvidence.sourceAssessmentId,
-            sourceKind: assessmentEvidence.sourceKind,
-            observedTo: assessmentEvidence.observedTo,
-            createdAt: assessmentEvidence.createdAt,
-          })
-          .from(assessmentEvidence)
-          .where(and(eq(assessmentEvidence.tenantId, learner.tenantId), eq(assessmentEvidence.learnerId, learner.id)))
-          .orderBy(desc(assessmentEvidence.createdAt))
-          .limit(50);
-        const seenSources = new Set<string>();
-        for (const ev of priorEvidenceRows) {
-          if (!ev.sourceAssessmentId) continue;
-          const kind = ev.sourceKind ?? "assessment_evidence";
-          const sourceKey = `canonical:${kind}:${ev.sourceAssessmentId}:iep`;
-          if (seenSources.has(sourceKey)) continue;
-          seenSources.add(sourceKey);
-          const observedAt = (ev.observedTo ?? ev.createdAt ?? new Date()).toISOString();
-          await ingestEvidence(tx, {
-            tenantId: learner.tenantId,
-            learnerId: learner.id,
-            planId: row!.id,
-            sourceKind: "external_assessment",
-            instrument: kind,
-            observerRole: "system",
-            setting: "external",
-            channel: "supported",
-            supportDetail: "reconciled_from_pre_plan_canonical_evidence",
-            quality: "medium",
-            observedAt,
-            evidenceArtifact: { evidenceId: ev.sourceAssessmentId, kind: "assessment" as const },
-            sourceEventId: sourceKey,
-            allowDraftPlanParking: true,
-            recordSource: "integration_sync",
-            correlationId: req.id,
-          });
-        }
+        // + human review tasks on the newly created plan — every row, paged,
+        // with the source's observed time and stable provenance key
+        // (`lib/pre-plan-evidence.ts`; shared with the case-manager bootstrap).
+        await reconcilePrePlanEvidence(tx, { tenantId: learner.tenantId, learnerId: learner.id, planId: row!.id, correlationId: req.id });
 
         return row!;
       });
@@ -297,6 +262,34 @@ export function registerPlansRoutes(app: FastifyInstance, db: Database): void {
         });
       }
 
+      // A state-only move never PRODUCES an active plan. `approved -> active`
+      // is activation: it belongs to the activation gate
+      // (`POST /plans/:planId/activate`), the one operation that binds the
+      // exact version, its signatures, consent, meeting and duties. The
+      // moves back to `active` from an amendment state are allowed only as
+      // what they are — withdrawing/closing an amendment on a plan whose
+      // active legal version is intact — and never change the version.
+      if (body.toState === "active") {
+        if (plan.lifecycleState === "approved") {
+          return reply.status(409).send({
+            error: "A plan becomes active only through the activation gate (POST /api/iep/plans/:planId/activate).",
+            code: "activation_required",
+          });
+        }
+        const [activeVersion] = plan.activeVersionId
+          ? await db
+              .select({ id: spedIepVersions.id, state: spedIepVersions.state })
+              .from(spedIepVersions)
+              .where(and(eq(spedIepVersions.id, plan.activeVersionId), eq(spedIepVersions.planId, planId)))
+          : [];
+        if (!activeVersion || activeVersion.state !== "active") {
+          return reply.status(409).send({
+            error: "The plan has no active legal version to return to — activate a version through the activation gate.",
+            code: "activation_required",
+          });
+        }
+      }
+
       // Optimistic concurrency: the UPDATE only wins if lifecycle_state is
       // still the `from` we validated against. The state change, the
       // append-only `sped_lifecycle_transitions` row, and the outbox row
@@ -405,6 +398,11 @@ export function registerPlansRoutes(app: FastifyInstance, db: Database): void {
       }
       if (notice.deliveryState === "draft") {
         return reply.status(409).send({ error: "The age-of-majority notice has not been issued yet.", code: "notice_not_issued" });
+      }
+      // Rights transfer rests on the family having been given the notice; a
+      // delivery known to have failed is not that.
+      if (!noticeCountsAsGiven(notice.deliveryState)) {
+        return reply.status(409).send({ error: "Delivery of the age-of-majority notice failed — deliver it before recording the rights transfer.", code: "notice_delivery_failed" });
       }
 
       const [updated] = await db

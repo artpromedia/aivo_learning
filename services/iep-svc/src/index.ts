@@ -2,6 +2,7 @@ import Fastify from "fastify";
 import cors from "@fastify/cors";
 import swagger from "@fastify/swagger";
 import swaggerUI from "@fastify/swagger-ui";
+import { VersionNotDraftError } from "./lib/draft-lock.js";
 import { createLogger, registerObservabilityPlugin, registerSafeErrorHandler } from "@aivo/observability";
 import { installAuditing } from "@aivo/audit-client";
 import { createDb } from "@aivo/db";
@@ -21,6 +22,10 @@ import { registerResponsibilityRoutes } from "./routes/responsibilities.js";
 import { registerTeacherProjectionRoutes } from "./routes/teacher-projection.js";
 import { registerObservationsRoutes } from "./routes/observations.js";
 import { registerProgressRoutes } from "./routes/progress.js";
+import { registerProviderContributionRoutes } from "./routes/provider-contributions.js";
+import { registerDraftRoutes } from "./routes/drafts.js";
+import { registerVersionSupportRoutes } from "./routes/version-supports.js";
+import { registerProgressReportDeliveryRoutes } from "./routes/progress-report-delivery.js";
 import { registerMeetingsRoutes } from "./routes/meetings.js";
 import { registerNoticesRoutes } from "./routes/notices.js";
 import { registerConsentsRoutes } from "./routes/consents.js";
@@ -57,7 +62,12 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
 
   // 5xx bodies are `{ error: "internal_error", ref }`; 4xx keep `{ error: message }`.
   registerSafeErrorHandler(app, logger, {
-    clientErrorBody: (err) => ({ error: err?.message ?? "Bad Request" }),
+    // A typed domain refusal (e.g. `VersionNotDraftError`) keeps its stable
+    // `code` so clients branch on it rather than on message text.
+    clientErrorBody: (err) => ({
+      error: err?.message ?? "Bad Request",
+      ...(err instanceof VersionNotDraftError ? { code: err.code, versionState: err.versionState } : {}),
+    }),
   });
 
   // Shared CORS posture: explicit allowlist from CORS_ORIGINS/APP_URL,
@@ -102,6 +112,10 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
   registerTeacherProjectionRoutes(app, db);
   registerObservationsRoutes(app, db);
   registerProgressRoutes(app, db);
+  registerProgressReportDeliveryRoutes(app, db);
+  registerVersionSupportRoutes(app, db);
+  registerDraftRoutes(app, db);
+  registerProviderContributionRoutes(app, db);
   registerMeetingsRoutes(app, db);
   registerNoticesRoutes(app, db);
   registerConsentsRoutes(app, db);

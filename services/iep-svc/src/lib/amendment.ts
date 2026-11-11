@@ -21,7 +21,7 @@
  * union in `@aivo/iep-contracts` is exhaustively handled below; anything
  * else is a defect, never a silent no-op.
  */
-import { eq } from "drizzle-orm";
+import { eq, getTableName } from "drizzle-orm";
 import {
   spedAccommodations,
   spedAssessmentParticipation,
@@ -41,6 +41,7 @@ import {
   spedTransportation,
 } from "@aivo/db";
 import type { IepPatch } from "@aivo/iep-contracts";
+import { VERSION_COPY_SOURCE } from "./version-lineage.js";
 
 export class StalePatchError extends Error {
   constructor(message: string) {
@@ -60,10 +61,16 @@ export interface AmendmentScope {
   schoolId: string;
   learnerId: string;
   planId: string;
+  /**
+   * `source` stamped on the copied rows. Defaults to `applied_recommendation`
+   * (an amendment); a draft opened from a migrated record passes `human_entry`.
+   */
+  recordSource?: string;
 }
 
 export interface CopyResult {
   goalIdMap: Map<string, string>;
+  objectiveIdMap: Map<string, string>;
   measurementPlanIdMap: Map<string, string>;
   presentLevelIdMap: Map<string, string>;
   accommodationIdMap: Map<string, string>;
@@ -141,7 +148,14 @@ async function copyRows(
       ...rest,
       ...(transform ? transform(row) : {}),
       createdBy: actorId,
-      source: "applied_recommendation",
+      source: scope.recordSource ?? "applied_recommendation",
+      // Explicit copy lineage: which row of the base version this row
+      // continues. Duties, objectives and comparable measurement history
+      // follow a subject across versions through this stamp
+      // (`lib/version-lineage.ts`); the base row itself is never touched.
+      sourceSystem: VERSION_COPY_SOURCE,
+      sourceTable: getTableName(table),
+      sourceId: row.id as string,
     };
     await dbAny.insert(table).values(values);
   }
@@ -167,12 +181,16 @@ export async function copyVersionContentForward(
 
   const presentLevelIdMap = await copyRows(tx, spedPresentLevels, baseVersionId, newVersionId, scope, actorId);
 
-  await copyRows(tx, spedObjectives, baseVersionId, newVersionId, scope, actorId, (row) => ({
+  const objectiveIdMap = await copyRows(tx, spedObjectives, baseVersionId, newVersionId, scope, actorId, (row) => ({
     goalId: goalIdMap.get(row.goalId as string) ?? (row.goalId as string),
   }));
 
+  // A measurement plan scoped to an objective must follow that objective to
+  // its copy: left pointing at the base version's objective id, the amended
+  // version's plan would measure an objective that is not on the version.
   const measurementPlanIdMap = await copyRows(tx, spedMeasurementPlans, baseVersionId, newVersionId, scope, actorId, (row) => ({
     goalId: goalIdMap.get(row.goalId as string) ?? (row.goalId as string),
+    objectiveId: row.objectiveId ? (objectiveIdMap.get(row.objectiveId as string) ?? null) : null,
   }));
 
   // Fix up each copied goal's measurementPlanId to point at its own copy.
@@ -201,6 +219,7 @@ export async function copyVersionContentForward(
 
   return {
     goalIdMap,
+    objectiveIdMap,
     measurementPlanIdMap,
     presentLevelIdMap,
     accommodationIdMap,
@@ -214,6 +233,17 @@ export async function copyVersionContentForward(
     esyDecisionIdMap,
     transportationIdMap,
   };
+}
+
+/**
+ * Contract -> column mapping for an accommodation. The contract field is
+ * `context`; the column is `contexts`. Spread straight into the insert, the
+ * unknown key was dropped and every amended accommodation was stored with
+ * NO context (instruction / assessment / environment …) at all.
+ */
+function accommodationColumns<T extends object>(draft: T): Omit<T, "context"> & { contexts?: unknown } {
+  const { context, ...rest } = draft as T & { context?: unknown };
+  return context === undefined ? rest : { ...rest, contexts: context };
 }
 
 function mapped(map: Map<string, string>, oldId: string): string {
@@ -289,7 +319,7 @@ export async function applyPatch(
       return;
     }
     case "add_accommodation": {
-      await dbAny.insert(spedAccommodations).values({ id: crypto.randomUUID(), ...base, ...patch.accommodation });
+      await dbAny.insert(spedAccommodations).values({ id: crypto.randomUUID(), ...base, ...accommodationColumns(patch.accommodation) });
       return;
     }
     case "remove_accommodation": {
@@ -303,7 +333,7 @@ export async function applyPatch(
       const id = mapped(copy.accommodationIdMap, patch.accommodationId);
       const [row] = await dbAny.select({ name: spedAccommodations.name, description: spedAccommodations.description }).from(spedAccommodations).where(eq(spedAccommodations.id, id));
       if (!row || row.name !== patch.from.name || row.description !== patch.from.description) throw new StalePatchError(`update_accommodation: ${patch.accommodationId} no longer matches`);
-      await dbAny.update(spedAccommodations).set({ ...patch.to, updatedBy: actorId, updatedAt: new Date() }).where(eq(spedAccommodations.id, id));
+      await dbAny.update(spedAccommodations).set({ ...accommodationColumns(patch.to), updatedBy: actorId, updatedAt: new Date() }).where(eq(spedAccommodations.id, id));
       return;
     }
     case "add_modification": {

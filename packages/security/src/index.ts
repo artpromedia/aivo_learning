@@ -215,7 +215,13 @@ export type StepUpScope =
   // RT-08: suspending or resuming a customer's order suspends or restores
   // its enterprise contract (access to contract-governed entitlements). Its
   // own scope, shared only by the suspend/resume pair.
-  | "order:suspend";
+  | "order:suspend"
+  // Signing an IEP (or consenting through a signature) is a legal act by a
+  // named person. Its own scope so the grant proves a fresh factor for THIS
+  // act: no administrative grant can be replayed into a signature, and a
+  // signing grant authorizes nothing else. Any signed-in signer — guardian,
+  // eligible student, team member — may complete it for themselves.
+  | "iep:sign";
 
 export * from "./audit-chain.js";
 export * from "./ip-allowlist.js";
@@ -257,6 +263,7 @@ export const STEP_UP_SCOPES: readonly StepUpScope[] = [
   "quote:issue",
   "order:authorize",
   "order:suspend",
+  "iep:sign",
 ] as const;
 
 /**

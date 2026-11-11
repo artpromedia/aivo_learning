@@ -22,6 +22,7 @@ import { EVENTS } from "@aivo/events";
 import { authenticate, supportReasonFrom } from "../lib/auth.js";
 import { requireStaffOnLearner } from "../lib/authz.js";
 import { authorizeIepAction } from "../lib/iep-actions.js";
+import { evaluateSignerPolicy } from "../lib/signer-policy.js";
 import { emitIepAudit } from "../lib/audit.js";
 import { enqueueOutboxEvent } from "../lib/outbox.js";
 import { retriggerPlanSagas } from "../lib/apply-saga-runner.js";
@@ -32,9 +33,11 @@ import {
   familySigningRelationship,
   guardianAuthorityBasis,
   resolveTeamAuthorityBasis,
+  evaluateSignatureEvidence,
   versionHashMismatch,
   versionNotSignableReason,
 } from "../domain/signatures.js";
+import { SIGNING_STEP_UP_SCOPE, signingStepUpRequired, verifySigningStepUp } from "../lib/step-up.js";
 import {
   createIepSignatureSchema,
   getIepVersionFamilySignatureStatusSchema,
@@ -80,6 +83,14 @@ export function registerSignaturesRoutes(app: FastifyInstance, db: Database): vo
         return reply.status(409).send({ error: "This version is no longer open for signature.", code: "version_not_signable", versionState: version.state });
       }
 
+      // Method evidence is checked by the server, never taken on the
+      // caller's word (`domain/signatures.ts`).
+      const evidence = evaluateSignatureEvidence(body);
+      if (!evidence.ok) {
+        await emitIepAudit({ db, request: req, eventType: "IEP_SIGNATURE_REJECTED", tenantId: version.tenantId, learnerId: version.learnerId, resourceId: versionId, details: { reason: evidence.code, signatureKind: body.signatureKind } });
+        return reply.status(evidence.status).send({ error: evidence.message, code: evidence.code });
+      }
+
       if (versionHashMismatch(body.versionHash, version.contentHash)) {
         await emitIepAudit({ db, request: req, eventType: "IEP_SIGNATURE_REJECTED", tenantId: version.tenantId, learnerId: version.learnerId, resourceId: versionId, details: { reason: "version_hash_mismatch" } });
         return reply.status(409).send({ error: "The version's content has changed since it was presented for signature.", code: "version_hash_mismatch" });
@@ -103,6 +114,24 @@ export function registerSignaturesRoutes(app: FastifyInstance, db: Database): vo
       if (!authorityBasis) {
         return reply.status(403).send({ error: "No active authority for the requested signing role.", code: "no_signing_authority" });
       }
+
+      // Step-up: the LAST check, because a real grant is single-use — it is
+      // spent only once everything else about this signature is in order. A
+      // grant that was presented and is not good refuses the signature: the
+      // signer believes they stepped up, and a record saying otherwise would
+      // be a different act from the one they performed.
+      const stepUp = await verifySigningStepUp(req);
+      if (stepUp.status === "refused") {
+        await emitIepAudit({ db, request: req, eventType: "IEP_SIGNATURE_REJECTED", tenantId: version.tenantId, learnerId: version.learnerId, resourceId: versionId, details: { reason: `step_up_${stepUp.reason}` } });
+        return stepUp.reason === "unavailable"
+          ? reply.status(503).send({ error: "Step-up could not be verified right now. Nothing was signed — try again.", code: "step_up_unavailable" })
+          : reply.status(403).send({ error: "The step-up confirmation is not valid for this signature. Confirm again, then sign.", code: "step_up_invalid", scope: SIGNING_STEP_UP_SCOPE });
+      }
+      if (stepUp.status === "absent" && signingStepUpRequired()) {
+        await emitIepAudit({ db, request: req, eventType: "IEP_SIGNATURE_REJECTED", tenantId: version.tenantId, learnerId: version.learnerId, resourceId: versionId, details: { reason: "step_up_required" } });
+        return reply.status(403).send({ error: "Confirm it is you before signing.", code: "step_up_required", scope: SIGNING_STEP_UP_SCOPE });
+      }
+      const stepUpVerified = stepUp.status === "verified";
 
       const signature = await db.transaction(async (tx) => {
         const [row] = await tx
@@ -128,7 +157,11 @@ export function registerSignaturesRoutes(app: FastifyInstance, db: Database): vo
             signedAt: new Date(),
             ipHash: hashOrNull((req.headers["x-forwarded-for"] as string | undefined)?.split(",")[0]?.trim() ?? req.ip),
             userAgentHash: hashOrNull(req.headers["user-agent"]),
-            stepUpVerified: body.stepUpVerified ?? false,
+            // True only when identity-svc verified and consumed an
+            // `iep:sign` grant for this person and login session just above.
+            // A `stepUpVerified: true` in the request body is the caller's
+            // claim, and a claim is never stored as verification.
+            stepUpVerified,
             validity: "valid",
             createdBy: claims.sub,
           })
@@ -143,7 +176,7 @@ export function registerSignaturesRoutes(app: FastifyInstance, db: Database): vo
         return row!;
       });
 
-      await emitIepAudit({ db, request: req, eventType: "IEP_SIGNATURE_CREATED", tenantId: version.tenantId, learnerId: version.learnerId, resourceId: signature.id, resourceType: "sped_signature", details: { versionId, signerRole: body.signerRole } });
+      await emitIepAudit({ db, request: req, eventType: "IEP_SIGNATURE_CREATED", tenantId: version.tenantId, learnerId: version.learnerId, resourceId: signature.id, resourceType: "sped_signature", details: { versionId, signerRole: body.signerRole, signatureKind: body.signatureKind, stepUpVerified, ...(stepUp.status === "verified" && stepUp.jti ? { stepUpGrantId: stepUp.jti } : {}), ...(body.stepUpVerified && !stepUpVerified ? { stepUpAssertionDiscarded: true } : {}) } });
 
       // A captured signature may be exactly what a `waiting_signatures`
       // apply saga on this plan needed to complete its required set.
@@ -180,22 +213,19 @@ export function registerSignaturesRoutes(app: FastifyInstance, db: Database): vo
       const access = await requireStaffOnLearner(db, claims, version.learnerId, "iep_signature_status", { supportReason: supportReasonFrom(req) });
       if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
 
-      const [requiredMemberships, signatures] = await Promise.all([
-        db.select().from(spedTeamMemberships).where(and(eq(spedTeamMemberships.planId, version.planId), eq(spedTeamMemberships.state, "active"), eq(spedTeamMemberships.signatureRequired, true))),
-        db.select().from(spedSignatures).where(and(eq(spedSignatures.versionId, versionId), eq(spedSignatures.validity, "valid"))),
-      ]);
-      const signedPersonIds = new Set(signatures.map((s) => s.signerPersonId));
-      const required = requiredMemberships.map((m) => ({
-        personId: m.personId,
-        role: m.role,
-        signed: signedPersonIds.has(m.personId),
-      }));
+      // The shared signer policy (`lib/signer-policy.ts`) — the same verdict
+      // the activation gate and the amendment saga act on: a required signer
+      // counts only with a valid signature on this EXACT content hash, in the
+      // role they still hold. A signature captured before an edit shows as
+      // `resignRequired`, never as signed.
+      const policy = await evaluateSignerPolicy(db, { planId: version.planId, versionId, contentHash: version.contentHash });
       return reply.send({
         versionId,
         contentHash: version.contentHash,
-        required,
-        complete: required.every((r) => r.signed),
-        collectedCount: signatures.length,
+        required: policy.required.map((r) => ({ personId: r.personId, role: r.role, signed: r.signed, resignRequired: r.resignRequired })),
+        complete: policy.complete,
+        collectedCount: policy.currentValidCount,
+        staleCount: policy.staleValidCount,
       });
     },
   );
@@ -260,7 +290,12 @@ export function registerSignaturesRoutes(app: FastifyInstance, db: Database): vo
         })
         .from(spedSignatures)
         .where(and(eq(spedSignatures.versionId, versionId), eq(spedSignatures.signerPersonId, claims.sub)));
-      const valid = mine.filter((s) => s.validity === "valid");
+      // "Signed" means signed on the content as it is NOW. A valid signature
+      // captured against earlier content stays on the caller's record (with
+      // the hash it was captured against) and surfaces as a re-sign
+      // requirement — it does not close the signing action.
+      const valid = mine.filter((s) => s.validity === "valid" && s.versionHash === version.contentHash);
+      const resignRequired = valid.length === 0 && mine.some((s) => s.validity === "valid" && s.versionHash !== version.contentHash);
 
       return reply.send({
         versionId,
@@ -274,6 +309,7 @@ export function registerSignaturesRoutes(app: FastifyInstance, db: Database): vo
         signable: !notSignable && signerRole !== null && valid.length === 0,
         notSignableReason: notSignable ?? (signerRole === null ? "no_signing_role" : valid.length > 0 ? "already_signed" : null),
         signed: valid.length > 0,
+        resignRequired,
         mySignatures: mine.map((s) => ({ ...s, signedAt: s.signedAt instanceof Date ? s.signedAt.toISOString() : s.signedAt })),
         asOf: new Date().toISOString(),
       });

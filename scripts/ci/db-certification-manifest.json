@@ -590,6 +590,15 @@
           "src/routes/__tests__/signatures.test.ts",
           "src/routes/__tests__/case-manager.test.ts",
           "src/lib/apply-saga-runner.test.ts"
+        ],
+        "single-activation-authority": [
+          "src/routes/__tests__/activation-authority.test.ts"
+        ],
+        "amendment-duty-and-evidence-continuity": [
+          "src/routes/__tests__/amendment-continuity.test.ts"
+        ],
+        "one-effective-observation-revision": [
+          "src/routes/__tests__/progress-correction.test.ts"
         ]
       },
       "nonDbSkipGates": [],
@@ -607,6 +616,14 @@
           "minCases": 6
         },
         {
+          "file": "src/lib/plan-head-audit.test.ts",
+          "minCases": 3
+        },
+        {
+          "file": "src/routes/__tests__/activation-authority.test.ts",
+          "minCases": 8
+        },
+        {
           "file": "src/routes/__tests__/agent-artifacts.test.ts",
           "minCases": 10
         },
@@ -615,8 +632,12 @@
           "minCases": 7
         },
         {
-          "file": "src/routes/__tests__/b06-family-requests.test.ts",
+          "file": "src/routes/__tests__/amendment-continuity.test.ts",
           "minCases": 4
+        },
+        {
+          "file": "src/routes/__tests__/b06-family-requests.test.ts",
+          "minCases": 5
         },
         {
           "file": "src/routes/__tests__/b06-family-signature-status.test.ts",
@@ -691,6 +712,14 @@
           "minCases": 15
         },
         {
+          "file": "src/routes/__tests__/cutover-rehearsal.test.ts",
+          "minCases": 3
+        },
+        {
+          "file": "src/routes/__tests__/draft-authoring.test.ts",
+          "minCases": 5
+        },
+        {
           "file": "src/routes/__tests__/idea-events.test.ts",
           "minCases": 4
         },
@@ -700,15 +729,27 @@
         },
         {
           "file": "src/routes/__tests__/notices.test.ts",
-          "minCases": 1
+          "minCases": 3
         },
         {
           "file": "src/routes/__tests__/observations-atomic.test.ts",
           "minCases": 18
         },
         {
+          "file": "src/routes/__tests__/pre-plan-evidence.test.ts",
+          "minCases": 1
+        },
+        {
+          "file": "src/routes/__tests__/progress-correction.test.ts",
+          "minCases": 4
+        },
+        {
           "file": "src/routes/__tests__/progress-report-scope.test.ts",
           "minCases": 1
+        },
+        {
+          "file": "src/routes/__tests__/provider-contributions.test.ts",
+          "minCases": 3
         },
         {
           "file": "src/routes/__tests__/read-models-wave2.test.ts",
@@ -719,12 +760,16 @@
           "minCases": 3
         },
         {
+          "file": "src/routes/__tests__/report-delivery.test.ts",
+          "minCases": 7
+        },
+        {
           "file": "src/routes/__tests__/service-deliveries.test.ts",
           "minCases": 1
         },
         {
           "file": "src/routes/__tests__/signatures.test.ts",
-          "minCases": 1
+          "minCases": 3
         },
         {
           "file": "src/routes/__tests__/team.test.ts",

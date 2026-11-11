@@ -1,13 +1,13 @@
 -- ============================================================================
--- DOWN migration for journaled migration 0391_studio_practice_review_kinds
--- Reverses: drizzle/0391_studio_practice_review_kinds.sql
+-- DOWN migration for journaled migration 0393_studio_practice_review_kinds
+-- Reverses: drizzle/0393_studio_practice_review_kinds.sql
 -- Hand-written and reviewed. Apply via:
 --   pnpm --filter @aivo/db run db:migrate:down   (never psql by hand in prod)
 --
 -- DATA EFFECT ON ROLLBACK — read before running in production:
 -- deletes human reviews and review-queue assignments of the two studio
 -- practice kinds (the reviews would violate the restored kind constraint,
--- and pre-0391 code has no registry item for either kind). Every one of
+-- and pre-0393 code has no registry item for either kind). Every one of
 -- those rows is exported first (destructive-exports.json). Serving is not
 -- affected: studio practice lessons are not gated on a review, so no lesson
 -- starts or stops being served by this rollback.

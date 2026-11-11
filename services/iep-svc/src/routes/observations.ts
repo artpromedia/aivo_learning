@@ -10,9 +10,10 @@
  * explicit-goal-id match would (goal must exist and have an active
  * measurement plan) rather than writing an unvalidated link.
  */
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, isNull, or } from "drizzle-orm";
+import { createHash } from "node:crypto";
 import type { FastifyInstance } from "fastify";
-import { spedGoalObservations, spedGoals, spedMeasurementPlans, type Database } from "@aivo/db";
+import { spedGoalObservations, spedGoals, spedMeasurementPlans, spedTasks, type Database } from "@aivo/db";
 import { EVENTS } from "@aivo/events";
 import type { IepGoal, IepGoalMeasurementPlan } from "@aivo/iep-contracts";
 import { authenticate, supportReasonFrom } from "../lib/auth.js";
@@ -37,6 +38,12 @@ import {
 
 type ObservationBody = Omit<EvidenceInput, "tenantId" | "actorId" | "recordSource" | "correlationId">;
 
+/** A stable UUID-shaped token derived from `seed` (the correction row-key suffix must be a uuid — see `source_event_root`). */
+function deterministicUuid(seed: string): string {
+  const h = createHash("sha256").update(seed, "utf8").digest("hex");
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20, 32)}`;
+}
+
 export function registerObservationsRoutes(app: FastifyInstance, db: Database): void {
   app.post(
     "/api/iep/observations",
@@ -49,6 +56,18 @@ export function registerObservationsRoutes(app: FastifyInstance, db: Database): 
       if (!access) return;
       if (!access.learner) return reply.status(403).send({ error: IEP_DENIED_MESSAGE, code: "IEP_CAPABILITY_REQUIRED" });
 
+      // The observer is WHO IS SIGNED IN — a fact the server holds, not a
+      // field the client asserts. A person's observation is recorded as
+      // theirs (so "recorded by me" readbacks find it), and a body naming
+      // someone else is refused: nobody records evidence in a colleague's
+      // name. A service principal (integration sync) has no personal
+      // identity and keeps the observer its payload names.
+      const humanActor = !!claims.sub && claims.sub !== "service";
+      if (humanActor && body.observerId && body.observerId !== claims.sub) {
+        await emitIepAudit({ db, request: req, eventType: "IEP_ACCESS_DENIED", tenantId: access.learner.tenantId, learnerId: body.learnerId, details: { action: "observation.create", reason: "observer_identity_mismatch" } });
+        return reply.status(403).send({ error: "An observation is recorded under the signed-in observer; observerId cannot name someone else.", code: "observer_identity_mismatch" });
+      }
+
       let result;
       try {
         // C06: this route is the transaction OWNER for a human observation.
@@ -60,6 +79,11 @@ export function registerObservationsRoutes(app: FastifyInstance, db: Database): 
         // its event. Audit rows are written AFTER commit, outside the unit.
         result = await ingestEvidenceAtomically(db, {
           ...body,
+          // The body's observerId (already proven to be the caller, or
+          // absent) adds nothing for a person and is kept out of the replay
+          // identity; the row is stamped with the signed-in observer.
+          observerId: humanActor ? undefined : body.observerId,
+          recordObserverId: humanActor ? claims.sub : undefined,
           tenantId: access.learner.tenantId,
           actorId: claims.sub,
           recordSource: "human_entry",
@@ -156,6 +180,69 @@ export function registerObservationsRoutes(app: FastifyInstance, db: Database): 
     },
   );
 
+  /**
+   * Readback by the caller's own `sourceEventId` — what a client that was
+   * told "held for review" (`{ linked: false, taskId }`) polls to learn the
+   * persisted id(s), whether the evidence has been linked to a goal since,
+   * and which revision is in force. Staff on the learner only; an unknown
+   * key and another tenant's key are the same 404.
+   */
+  app.get(
+    "/api/iep/observations/:sourceEventId",
+    {
+      schema: {
+        tags: ["Observations"],
+        operationId: "getIepObservationBySourceEvent",
+        summary: "Read back the observation(s) recorded under one sourceEventId, with link state and review task",
+        security: [{ bearerAuth: [] }],
+        params: { type: "object", required: ["sourceEventId"], additionalProperties: true, properties: { sourceEventId: { type: "string", minLength: 1, maxLength: 160 } } },
+        response: { 200: { type: "object", additionalProperties: true }, 403: { type: "object", additionalProperties: true }, 404: { type: "object", additionalProperties: true } },
+      },
+      preHandler: authenticate,
+    },
+    async (req, reply) => {
+      const claims = req.auth!;
+      const { sourceEventId } = req.params as { sourceEventId: string };
+      const rows = await db
+        .select()
+        .from(spedGoalObservations)
+        .where(and(eq(spedGoalObservations.tenantId, claims.tenantId ?? ""), or(eq(spedGoalObservations.sourceEventRoot, sourceEventId), eq(spedGoalObservations.sourceEventId, sourceEventId))));
+      if (rows.length === 0) return reply.status(404).send({ error: "Not found" });
+      const learnerIds = [...new Set(rows.map((r) => r.learnerId))];
+      // One producer key belongs to one learner; anything else is refused.
+      if (learnerIds.length !== 1) return reply.status(404).send({ error: "Not found" });
+      const access = await requireStaffOnLearner(db, claims, learnerIds[0]!, "iep_observation_readback", { supportReason: supportReasonFrom(req) });
+      if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
+      const tasks = await db
+        .select({ id: spedTasks.id, state: spedTasks.state, payload: spedTasks.payload })
+        .from(spedTasks)
+        .where(and(eq(spedTasks.tenantId, claims.tenantId ?? ""), eq(spedTasks.learnerId, learnerIds[0]!), eq(spedTasks.kind, "unlinked_evidence_assignment")));
+      const ids = new Set(rows.map((r) => r.id));
+      const task = tasks.find((t) => ids.has(String((t.payload as { observationId?: string } | null)?.observationId ?? "")) || (t.payload as { sourceEventId?: string } | null)?.sourceEventId === sourceEventId) ?? null;
+      return reply.send({
+        sourceEventId,
+        learnerId: learnerIds[0],
+        linked: rows.some((r) => r.goalId !== null),
+        observations: rows.map((r) => ({
+          id: r.id,
+          goalId: r.goalId,
+          measurementPlanId: r.measurementPlanId,
+          observerId: r.observerId,
+          observedAt: r.observedAt.toISOString(),
+          channel: r.channel,
+          quality: r.quality,
+          /** In force = not corrected and not excluded. */
+          current: !r.supersededById && !r.excludedAt,
+          supersededById: r.supersededById,
+          correctionOfId: r.correctionOfId,
+          excluded: !!r.excludedAt,
+        })),
+        reviewTask: task ? { id: task.id, state: task.state } : null,
+        asOf: new Date().toISOString(),
+      });
+    },
+  );
+
   app.get(
     "/api/iep/goals/:goalId/observations",
     { schema: listIepGoalObservationsSchema, preHandler: authenticate },
@@ -225,6 +312,7 @@ export function registerObservationsRoutes(app: FastifyInstance, db: Database): 
         normalizedValue?: number;
         quality?: "high" | "medium" | "low";
         observedAt?: string;
+        idempotencyKey?: string;
       };
 
       const [original] = await db
@@ -248,8 +336,37 @@ export function registerObservationsRoutes(app: FastifyInstance, db: Database): 
       // envelope id is minted first, stored as `recorded_event_id`, and reused
       // for the outbox row in the same transaction, so a correction is never
       // a goal-linked row without an event (and never a reconciliation gap).
+      //
+      // Exactly ONE effective revision per logical observation: the original
+      // is held `FOR UPDATE` and re-read inside the transaction, so two
+      // corrections of the same row serialize. The second finds the row
+      // already superseded and is refused (409, with the id of the current
+      // revision to correct instead) — it can never fork the chain into two
+      // live revisions that would both count. A retried request carrying the
+      // same `idempotencyKey` gets the row its first attempt created.
       const correctedEventId = crypto.randomUUID();
-      const correction = await db.transaction(async (tx) => {
+      const correctionSuffix = body.idempotencyKey ? deterministicUuid(`${original.id}:${body.idempotencyKey}`) : crypto.randomUUID();
+      const correctionSourceEventId = `${original.sourceEventId}:correction:${correctionSuffix}`;
+      const outcome = await db.transaction(async (tx) => {
+        const [held] = await tx
+          .select({ supersededById: spedGoalObservations.supersededById })
+          .from(spedGoalObservations)
+          .where(eq(spedGoalObservations.id, original.id))
+          .for("update");
+        if (held?.supersededById) {
+          const [successor] = await tx.select().from(spedGoalObservations).where(eq(spedGoalObservations.id, held.supersededById));
+          if (successor && body.idempotencyKey && successor.sourceEventId === correctionSourceEventId) {
+            return { replay: successor } as const;
+          }
+          // Walk to the tip so the caller is pointed at the revision in force.
+          let tip = successor;
+          for (let hops = 0; tip?.supersededById && hops < 64; hops += 1) {
+            const [next] = await tx.select().from(spedGoalObservations).where(eq(spedGoalObservations.id, tip.supersededById));
+            if (!next) break;
+            tip = next;
+          }
+          return { alreadyCorrected: tip?.id ?? held.supersededById } as const;
+        }
         const [row] = await tx
           .insert(spedGoalObservations)
           .values({
@@ -281,7 +398,7 @@ export function registerObservationsRoutes(app: FastifyInstance, db: Database): 
             evidenceArtifact: original.evidenceArtifact,
             // Row-key convention (see `source_event_root` in the schema): the
             // original ROW key plus a `:correction:<uuid>` suffix.
-            sourceEventId: `${original.sourceEventId}:correction:${crypto.randomUUID()}`,
+            sourceEventId: correctionSourceEventId,
             correctionOfId: original.id,
             correctionReason: body.reason,
             recordedEventId: correctedEventId,
@@ -298,8 +415,17 @@ export function registerObservationsRoutes(app: FastifyInstance, db: Database): 
           correlationId: req.id,
           payload: { observationId: row!.id, correctionOfId: original.id, goalId: original.goalId, reason: body.reason },
         });
-        return row!;
+        return { created: row! } as const;
       });
+      if ("replay" in outcome) return reply.status(200).send(outcome.replay);
+      if ("alreadyCorrected" in outcome) {
+        return reply.status(409).send({
+          error: "This observation has already been corrected — correct its current revision instead.",
+          code: "observation_already_corrected",
+          currentObservationId: outcome.alreadyCorrected,
+        });
+      }
+      const correction = outcome.created;
 
       await emitIepAudit({
         db,

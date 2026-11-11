@@ -35,7 +35,7 @@ import { purgeEngagementOutbox } from "@/lib/lesson-shell/redteamD03/engagementL
 import { chunkedSecureKeyValueStore } from "./chunkedSecureKeyValueStore";
 import { AssessmentSubmitOutbox } from "./assessmentSubmitOutbox";
 import { BrainCorrectionOutbox } from "./brainCorrectionOutbox";
-import { IepCanonicalCache } from "./iepCanonicalCache";
+import { IEP_CREATE_DRAFT_KEY, IepCanonicalCache } from "./iepCanonicalCache";
 import { LearningProfileCache } from "./learningProfileCache";
 import { LearningProfileAckOutbox } from "./learningProfileAckOutbox";
 import { boundFetch } from "./boundFetch";
@@ -200,6 +200,7 @@ export async function purgeLearnerDurableStores(accountId: string | null): Promi
       outbox.purgeAccount(accountId),
       lessonCache.clear(),
       iepCanonicalCache.clear(),
+      secureKeyValueStore.removeItem(IEP_CREATE_DRAFT_KEY).catch(() => undefined),
       assessmentSubmitOutbox.purgeForSignOut(accountId),
       brainCorrectionOutbox.purgeForSignOut(accountId),
       // The offline "last synced" projection is learner data — it must not

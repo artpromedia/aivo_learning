@@ -125,6 +125,7 @@ export * from "./sped-iep-core.js";
 export * from "./sped-iep-supports.js";
 export * from "./sped-iep-process.js";
 export * from "./sped-family-requests.js";
+export * from "./sped-provider-contributions.js";
 export * from "./web-handoffs.js";
 export * from "./sped-iep-agent.js";
 export * from "./sped-iep-ops.js";

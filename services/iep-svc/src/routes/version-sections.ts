@@ -30,7 +30,7 @@ import { authenticate, supportReasonFrom } from "../lib/auth.js";
 import { requireStaffOnLearner } from "../lib/authz.js";
 import { authorizeIepAction } from "../lib/iep-actions.js";
 import { emitIepAudit } from "../lib/audit.js";
-import { computeVersionContentHash } from "../lib/version-content.js";
+import { refreshDraftContentHash } from "../lib/draft-lock.js";
 import {
   createIepAssessmentParticipationSchema,
   createIepPlacementSchema,
@@ -91,10 +91,10 @@ async function loadVersion(db: Database, tenantId: string, versionId: string) {
   return version ?? null;
 }
 
+/** Hold the version, require it to still be a draft, restamp its hash (`lib/draft-lock.ts`). */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 async function refreshContentHash(tx: any, versionId: string): Promise<void> {
-  const hash = await computeVersionContentHash(tx, versionId);
-  await tx.update(spedIepVersions).set({ contentHash: hash }).where(eq(spedIepVersions.id, versionId));
+  await refreshDraftContentHash(tx, versionId);
 }
 
 function draftRequiredError(state: string, noun: string) {

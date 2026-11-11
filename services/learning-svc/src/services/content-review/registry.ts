@@ -37,7 +37,7 @@ export const CONTENT_REVIEW_KINDS = [
   // no-valid-bridge decisions — see cross-domain-items.ts.
   "cross_domain_relation",
   "cross_domain_no_bridge",
-  // Studio practice lessons (migration 0391): the shared lesson frame, and
+  // Studio practice lessons (migration 0393): the shared lesson frame, and
   // each tutor's lesson titles and descriptions. Compiled from a manifest;
   // served without a review gate, registered so the wording can be signed off.
   "studio_practice_wrapper",
