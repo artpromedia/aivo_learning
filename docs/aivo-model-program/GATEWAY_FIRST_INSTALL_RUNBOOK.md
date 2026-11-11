@@ -168,6 +168,31 @@ against the generation of the object that was just applied.
 A dependency-ready gateway can have zero admitted inference routes. Do not
 report a model as connected from this install.
 
+## Operator evidence: what closes this, in order
+
+Each row is a proof only someone with cluster or pool access can produce. None
+is produced by this repository, a CI run, or a mocked job. Record each in the
+release evidence for the candidate; a row is closed by its evidence, not by a
+statement that it was done. Every command reads names, counts, conditions or
+digests — never a secret value, a kubeconfig or learner data.
+
+| # | Proof | How | Closed when |
+| --- | --- | --- | --- |
+| 1 | The chart renders with the changed gateway values | `ci.yml` (pull request, or `workflow_dispatch` on the branch) → "Kubernetes deploy-target render + kubeconform" | that step is green on the commit being deployed |
+| 2 | Why ESO did not produce the Secret in run `42948332090` | "Before the deploy" steps 2–4 above, in `aivo-prod` | the `ExternalSecret` / store condition and its message are recorded, or the object is confirmed gone and the cause recorded as unrecoverable |
+| 3 | Both hop-token properties exist in each environment | "Before the deploy" step 3 (names only), in `aivo-staging` then `aivo-prod` | both names are listed for each |
+| 4 | Pristine first install | the canonical deploy to a disposable or staging namespace with no prior release | the two "Reading the result" lines, 5 keys, pods Ready, smoke green, and `helm history` showing revision 1 |
+| 5 | Upgrade and rollback | deploy the next manifest, then re-deploy the previous one | each run shows the reconcile lines before any pod of that revision starts |
+| 6 | Staging canary with traffic held | staging deploy with every routed model still in `AIVO_MODEL_KILL_SWITCH` | `/readyz` green and zero admitted inference routes |
+| 7 | Per-hop authentication | one bounded invocation per pool with the scoped synthetic principal (`INFERENCE_SECURITY_RUNBOOK.md` §3, §10a) | each returns the expected model, binding and runtime digest; a call with the other pool's token, and one with no token, are refused |
+| 8 | Pool capacity qualification | `CAPACITY_QUALIFICATION.md` §6–§8 on the real GPU profile | the matrix has measured cells; today every cell is `BLOCKED_REAL_ENV` |
+| 9 | IEP agent admission profile | the IEP agent's prompt scaffold (about 9.1 KB) exceeds the gateway's default 8,192-byte input bound, so the IEP advisory route is refused at admission until a qualified profile raises it (`AIVO_GATEWAY_*` and the ai-svc twins `AI_IEP_AGENT_PROMPT_BUDGET_BYTES` / `AI_IEP_AGENT_MAX_OUTPUT_TOKENS`, changed together) | the bound is raised from a qualification result in row 8, and an IEP advisory turn is admitted in staging |
+| 10 | Application traffic | a model removed from `AIVO_MODEL_KILL_SWITCH` with a committed serving-gate GO and signed stage decision | a separate reviewed change — not part of an install |
+
+Rows 4–10 depend on the rows above them. Until row 7 is closed for a pool, do
+not describe that pool's model as connected; until row 10, do not describe it
+as serving application traffic.
+
 ## Not verified by the change that added this runbook
 
 - No cluster was available: the reconciliation is covered by shim tests
@@ -175,5 +200,7 @@ report a model as connected from this install.
   contract by static tests. A pristine install in a disposable cluster and a
   staging canary with traffic held are still to be run.
 - The chart render of the changed values files was not executed locally
-  (no `helm` binary); the CI render gates are the first real render.
+  (no `helm` binary in the authoring environment). The CI render gate is the
+  first real render (row 1 above); `ci.yml` accepts `workflow_dispatch` on any
+  branch, so it does not need to wait for a pull request.
 - The cause of the original ESO failure is unconfirmed (see "What failed").
