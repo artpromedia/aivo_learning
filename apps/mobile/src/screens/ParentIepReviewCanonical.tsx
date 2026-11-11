@@ -1,6 +1,6 @@
 import * as React from "react";
 import { CanonicalIepRoute } from "@mobile/components/mobile-foundation/CanonicalIepRoute";
-import { FamilySignatureCard, FamilyRequestsCard } from "@mobile/screens/ParentIepFamilyActions";
+import { FamilySignatureCard, FamilyRequestsCard, FamilyReportsCard } from "@mobile/screens/ParentIepFamilyActions";
 import { View, Text, TextInput, Pressable, StyleSheet, AccessibilityInfo, Platform } from "react-native";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { useTranslations } from "@mobile/i18n";
@@ -145,6 +145,7 @@ function ParentIepReviewCanonicalContent({
 
       <FamilySignatureCard versionId={overview.version?.id ?? null} offline={offline} />
       <FamilyRequestsCard learnerId={learnerId} versionId={overview.version?.id ?? null} offline={offline} />
+      <FamilyReportsCard learnerId={learnerId} offline={offline} />
 
       <Card style={{ marginBottom: 14 }}>
         <Text style={s.cardHead}>{t("noticesHeading")}</Text>

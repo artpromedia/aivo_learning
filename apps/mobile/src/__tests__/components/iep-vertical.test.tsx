@@ -73,6 +73,13 @@ const LIVING_IEP = {
   services: [], meetings: [], signers: [], signLangs: "English",
 };
 
+// The canonical record is tried first; `not_enabled` (a district that has not
+// moved to it) is the only answer that leaves the earlier draft path in use.
+const mockSaveWizardToCanonical = jest.fn(async (): Promise<unknown> => ({ kind: "not_enabled" }));
+jest.mock("@mobile/lib/iepCanonicalAuthoring", () => ({
+  saveWizardToCanonical: (...a: unknown[]) => mockSaveWizardToCanonical(...(a as [])),
+  importReviewToCanonical: jest.fn(async () => ({ kind: "not_enabled" })),
+}));
 const mockCreateIepDraft = jest.fn(async () => ({ status: "success", data: { profileId: "prof-1", learnerId: "l-none", status: "draft" } }));
 const mockAddIepGoal = jest.fn(async () => ({ status: "success", data: { goal: { id: "g-1" } } }));
 const mockGetLivingIep = jest.fn((_id: string) => success(LIVING_IEP));
@@ -109,6 +116,8 @@ function ScreenProbe() {
 beforeEach(() => {
   mockMemStore.clear();
   mockCreateIepDraft.mockClear();
+  mockSaveWizardToCanonical.mockReset();
+  mockSaveWizardToCanonical.mockImplementation(async () => ({ kind: "not_enabled" }));
   mockAddIepGoal.mockClear();
   mockGetLivingIep.mockClear();
   mockGetLivingIep.mockImplementation(() => success(LIVING_IEP));
@@ -273,5 +282,45 @@ describe("IepCreate — wizard validation, goal add, durable draft save", () => 
     ]);
     // The durable draft landed → the shell navigates to the Living-IEP hub.
     await waitFor(() => expect(screen.getByText("probe:iep-living:l-none")).toBeTruthy());
+    // The canonical record was asked first, with the wizard's own content.
+    expect(mockSaveWizardToCanonical).toHaveBeenCalledTimes(1);
+  });
+
+  const fillAndSave = async () => {
+    render(
+      <AppProvider>
+        <IepCreate />
+        <ScreenProbe />
+      </AppProvider>,
+    );
+    fireEvent.press(await screen.findByTestId("iep-create-learner-l-none"));
+    fireEvent.press(screen.getByText("Save draft")); // no eligibility yet → jumps to the dates step
+    fireEvent.changeText(await screen.findByLabelText("Primary eligibility"), "Specific learning disability");
+    fireEvent.press(screen.getByText("Save draft"));
+  };
+
+  it("on the canonical record: saves there, never writes the earlier draft, and says what this screen could not save", async () => {
+    mockSaveWizardToCanonical.mockImplementation(async () => ({ kind: "saved", versionId: "v1", contentHash: "h1", submitted: false, notSavedHere: ["services", "eligibility"] }));
+    await fillAndSave();
+
+    expect(await screen.findByTestId("iep-create-canonical-saved")).toBeTruthy();
+    expect(screen.getByTestId("iep-create-not-saved-here").props.children).toMatch(/services, eligibility/);
+    expect(mockCreateIepDraft).not.toHaveBeenCalled();
+    const [content, mode] = mockSaveWizardToCanonical.mock.calls[0] as unknown as [{ learnerId: string; eligibilityPrimary: string }, string];
+    expect(content).toMatchObject({ learnerId: "l-none", eligibilityPrimary: "Specific learning disability" });
+    expect(mode).toBe("save");
+    // It stays on the wizard until the person has read what was not saved.
+    expect(screen.queryByText("probe:iep-living:l-none")).toBeNull();
+    fireEvent.press(screen.getByText("Open the IEP"));
+    await waitFor(() => expect(screen.getByText("probe:iep-living:l-none")).toBeTruthy());
+  });
+
+  it("on the canonical record: a refusal writes nothing anywhere and keeps the wizard open", async () => {
+    mockSaveWizardToCanonical.mockImplementation(async () => ({ kind: "refused", code: "no_plan_head" }));
+    await fillAndSave();
+    expect(await screen.findByText(/no case manager assigned yet/)).toBeTruthy();
+    expect(mockCreateIepDraft).not.toHaveBeenCalled();
+    expect(screen.queryByTestId("iep-create-canonical-saved")).toBeNull();
+    expect(screen.queryByText("probe:iep-living:l-none")).toBeNull();
   });
 });

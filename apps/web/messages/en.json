@@ -25329,7 +25329,33 @@
       "discardDraft": "Discard",
       "photoImport": "Add a photo or scan",
       "photoHint": "Photo import uses server-side OCR when it is configured — you can always paste the document text instead.",
-      "dateHint": "Date, e.g. 2026-05-20"
+      "dateHint": "Date, e.g. 2026-05-20",
+      "canonical": {
+        "noPlanHead": "This learner has no case manager assigned yet. A school admin assigns one before an IEP draft can be started. Your entries are still saved on this device.",
+        "planInForce": "This learner's IEP is in force. Changes to it go through a recommendation or amendment, not a new draft.",
+        "underReview": "This learner's draft is with the team for review. Reopen it in the IEP workspace before editing.",
+        "existingDraft": "A draft is already being written for this learner. Continue it in the IEP workspace so nothing is duplicated.",
+        "changed": "The draft changed while you were working. Nothing was overwritten — try again.",
+        "failed": "That wasn't saved. Check your connection and try again — your entries are still on this device.",
+        "incomplete": "The IEP record needs a few more details before this can be saved: {gaps}.",
+        "notReady": "The draft was saved, but it isn't ready for team review yet. Finish it in the IEP workspace.",
+        "savedTitle": "Draft saved",
+        "savedBody": "Present levels, goals and accommodations were saved to the learner's IEP draft.",
+        "submittedBody": "Present levels, goals and accommodations were saved and the draft was sent for team review.",
+        "notSavedHere": "Not saved from this screen — enter these in the IEP workspace: {items}.",
+        "item": {
+          "services": "services",
+          "team": "team members",
+          "eligibility": "eligibility",
+          "dates": "review dates",
+          "modifications": "modifications",
+          "goal_measures": "goal standards and measures"
+        },
+        "continue": "Open the IEP",
+        "importIncomplete": "Decide every item before bringing this import into the draft.",
+        "importedBody": "{count, plural, one {# item was} other {# items were}} added to the learner's IEP draft.",
+        "importNeedsEntry": "{count, plural, one {# service line needs} other {# service lines need}} to be entered by hand in the IEP workspace."
+      }
     },
     "lifecycle": {
       "evidence_collecting": "◔ Awaiting assessments",
@@ -28960,7 +28986,9 @@
         "notRecorded": "That wasn't recorded. Check your connection and try again.",
         "receiptNote": "Confirming receipt only tells the school you have the report. It is not agreement, consent or a signature.",
         "deniedTitle": "You can't view these reports",
-        "deniedBody": "Reports are available to the learner's parent or guardian. If you think this is a mistake, contact the school."
+        "deniedBody": "Reports are available to the learner's parent or guardian. If you think this is a mistake, contact the school.",
+        "offline": "You're offline. Reports load when you're back online.",
+        "openOnWeb": "To read or download a full report, open Progress reports on the family website."
       },
       "track": {
         "title": "Track a request",

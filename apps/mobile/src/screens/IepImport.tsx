@@ -11,6 +11,7 @@ import { Card, Tag, GradientButton, OutlineButton } from "@mobile/components/ui"
 import { Icon } from "@mobile/icons";
 import { useTranslations } from "@mobile/i18n";
 import { useErrorText } from "@mobile/lib/useErrorText";
+import { importReviewToCanonical } from "@mobile/lib/iepCanonicalAuthoring";
 
 type Phase = "upload" | "extracting" | "review" | "done";
 
@@ -47,6 +48,7 @@ export function IepImport() {
   const [denied, setDenied] = React.useState(false);
   const [banner, setBanner] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
+  const [canonicalResult, setCanonicalResult] = React.useState<{ imported: number; needsStructuredEntry: number } | null>(null);
 
   if (!learnerId) {
     return (
@@ -105,6 +107,23 @@ export function IepImport() {
   const finish = async () => {
     if (!ing || busy) return;
     setBusy(true);
+    // The canonical IEP record first: the reviewed items go into the learner's
+    // canonical draft, exactly once (the key is this import's id, so a retry
+    // is the same import). Only a district that has not moved to the
+    // canonical record keeps the earlier finalize below.
+    const canonical = await importReviewToCanonical(learnerId, ing.id, `import-${ing.id}`);
+    if (canonical.kind !== "not_enabled") {
+      setBusy(false);
+      if (canonical.kind === "imported") {
+        setBanner(null);
+        setCanonicalResult({ imported: canonical.imported, needsStructuredEntry: canonical.needsStructuredEntry });
+        setPhase("done");
+      } else {
+        const key = { no_plan_head: "noPlanHead", plan_in_force: "planInForce", draft_under_review: "underReview", review_incomplete: "importIncomplete", failed: "failed" }[canonical.code];
+        setBanner(tm(`canonical.${key}`));
+      }
+      return;
+    }
     const r = await api.finalizeIepIngestion(ing.id);
     setBusy(false);
     if (r.status === "success") { setBanner(null); setPhase("done"); }
@@ -192,7 +211,16 @@ export function IepImport() {
             <Icon name="check" size={30} color={C.green} strokeWidth={2.6} />
           </View>
           <Text style={s.doneTitle}>{t("done.title")}</Text>
-          <Text style={[s.mutedNote, { textAlign: "center", marginBottom: 12 }]}>{t("done.body", { count: ing.counts.accepted })}</Text>
+          {canonicalResult ? (
+            <View testID="iep-import-canonical-result">
+              <Text style={[s.mutedNote, { textAlign: "center", marginBottom: 6 }]}>{tm("canonical.importedBody", { count: canonicalResult.imported })}</Text>
+              {canonicalResult.needsStructuredEntry > 0 ? (
+                <Text style={[s.mutedNote, { textAlign: "center", marginBottom: 12 }]}>{tm("canonical.importNeedsEntry", { count: canonicalResult.needsStructuredEntry })}</Text>
+              ) : null}
+            </View>
+          ) : (
+            <Text style={[s.mutedNote, { textAlign: "center", marginBottom: 12 }]}>{t("done.body", { count: ing.counts.accepted })}</Text>
+          )}
           <GradientButton label={t("done.open")} onPress={() => setScreen("iep-living")} />
         </Card>
       ) : null}

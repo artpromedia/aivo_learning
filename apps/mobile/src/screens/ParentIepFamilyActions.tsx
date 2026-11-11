@@ -29,6 +29,9 @@ import {
   listFamilyRequests,
   newClientRequestId,
   transitionFamilyRequest,
+  acknowledgeFamilyProgressReport,
+  listFamilyProgressReports,
+  type FamilyProgressReportSummaryWire,
   type FamilyRequestAction,
   type FamilyRequestDetailWire,
   type FamilyRequestTopic,
@@ -325,6 +328,80 @@ function RequestDetail({ requestId, learnerId, offline, onChanged }: { requestId
         </>
       ) : null}
     </View>
+  );
+}
+
+/* ---------------------------- released reports --------------------------- */
+
+/**
+ * Progress reports the school has released to this family. Receipt binds to
+ * EXACTLY the `contentHash` listed: a report corrected since is re-read and
+ * offered again, never acknowledged as the older copy. A receipt is not
+ * agreement, consent or a signature. Offline it is read-only and says so.
+ * The full document is read on the family website (an authenticated
+ * download); this card never renders report content it holds itself.
+ */
+export function FamilyReportsCard({ learnerId, offline }: { learnerId: string; offline: boolean }) {
+  const t = useTranslations("familyIep.engage.reports");
+  const list = useData<{ reports: FamilyProgressReportSummaryWire[] }>(() => listFamilyProgressReports(learnerId), [learnerId], { reports: [] });
+  const [busy, setBusy] = React.useState<string | null>(null);
+  const [notice, setNotice] = React.useState<{ ok: boolean; text: string } | null>(null);
+  const keys = React.useRef<Record<string, string>>({});
+
+  React.useEffect(() => { setNotice(null); keys.current = {}; }, [learnerId]);
+
+  const acknowledge = async (report: FamilyProgressReportSummaryWire) => {
+    if (busy || offline) return;
+    const slot = `${report.id}:${report.contentHash}`;
+    const key = keys.current[slot] ?? newClientRequestId("pr-ack");
+    keys.current[slot] = key;
+    setBusy(report.id);
+    setNotice(null);
+    const res = await acknowledgeFamilyProgressReport(report.id, { contentHash: report.contentHash, clientRequestId: key }).catch(() => null);
+    setBusy(null);
+    if (res?.status === "success") {
+      delete keys.current[slot];
+      setNotice({ ok: true, text: t("acknowledged") });
+    } else if (res?.status === "error" && res.error?.code === "content_hash_mismatch") {
+      setNotice({ ok: false, text: t("reportChanged") });
+    } else {
+      setNotice({ ok: false, text: t("notRecorded") });
+      return;
+    }
+    list.reload();
+  };
+
+  let body: React.ReactNode;
+  if (offline) body = <Text style={s.muted}>{t("offline")}</Text>;
+  else if (list.status === "loading") body = <Loading />;
+  else if (list.status === "error") {
+    body = isPermissionDenied(list.error) ? <Text style={s.muted}>{t("deniedBody")}</Text> : <ErrorState onRetry={list.reload} />;
+  } else if ((list.data?.reports ?? []).length === 0) body = <Text style={s.muted}>{t("emptyBody")}</Text>;
+  else {
+    body = (
+      <View style={{ gap: 12 }}>
+        {(list.data?.reports ?? []).map((report) => (
+          <View key={report.id} style={{ gap: 6 }} testID={`family-report-${report.id}`}>
+            <Text style={{ fontSize: 15, fontWeight: "800", color: C.ink }}>{report.periodLabel}</Text>
+            <Text style={s.muted}>{t("goalCount", { count: report.goalCount })}</Text>
+            {report.acknowledgedAt ? (
+              <Text style={s.muted} testID={`family-report-ack-${report.id}`}>{t("acknowledgedOn", { date: new Date(report.acknowledgedAt).toLocaleDateString() })}</Text>
+            ) : (
+              <Btn label={`${t("acknowledge")} — ${report.periodLabel}`} disabled={busy !== null} onPress={() => void acknowledge(report)} />
+            )}
+          </View>
+        ))}
+        <Text style={s.muted}>{t("openOnWeb")}</Text>
+        <Text style={s.muted}>{t("receiptNote")}</Text>
+      </View>
+    );
+  }
+  return (
+    <Card>
+      <Text accessibilityRole="header" style={{ fontSize: 16, fontWeight: "800", color: C.ink, marginBottom: 8 }}>{t("title")}</Text>
+      {notice ? <Text accessibilityLiveRegion="polite" accessibilityRole={notice.ok ? "text" : "alert"} style={[notice.ok ? s.ok : s.error, { marginBottom: 8 }]}>{notice.text}</Text> : null}
+      {body}
+    </Card>
   );
 }
 

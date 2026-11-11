@@ -2446,3 +2446,59 @@ export function acknowledgeFamilyProgressReport(
 export function familyProgressReportDownloadPath(reportId: string): string {
   return apiUrl(`${PROXY}/progress-reports/${encodeURIComponent(reportId)}/download`);
 }
+
+/* ------------------------- Canonical draft authoring --------------------- */
+
+export interface IepDraftWire {
+  plan: { id: string; learnerId: string; lifecycleState: string };
+  version: { id: string; versionNumber: number; state: string };
+  /** Send back as `expectedVersion` on the next save / submit. */
+  contentHash: string;
+  content: Record<string, unknown[]>;
+  created: boolean;
+  adoptedFromVersionId?: string | null;
+}
+
+/** Create or resume the learner's canonical draft. */
+export function resumeIepDraft(learnerId: string): Promise<Result<IepDraftWire>> {
+  return callCanonical(`/learners/${encodeURIComponent(learnerId)}/draft`, { method: "POST", body: {} });
+}
+
+export interface SaveIepDraftInput {
+  expectedVersion: string;
+  clientRequestId?: string;
+  /** Items keyed by section; give each NEW item a client-generated uuid `id` so a retry is recognised. */
+  sections?: Record<string, Record<string, unknown>[]>;
+  remove?: Record<string, string[]>;
+}
+
+export function saveIepDraft(
+  versionId: string,
+  input: SaveIepDraftInput,
+): Promise<Result<{ versionId: string; contentHash: string; idempotent: boolean }>> {
+  return callCanonical(`/versions/${encodeURIComponent(versionId)}/draft`, { method: "PATCH", body: input });
+}
+
+/** Send the draft to team review. `409 draft_incomplete` carries `issues` in `error.details`. */
+export function submitIepDraft(
+  versionId: string,
+  input: { expectedVersion: string },
+): Promise<Result<{ planId: string; versionId: string; lifecycleState: string; contentHash: string }>> {
+  return callCanonical(`/versions/${encodeURIComponent(versionId)}/submit`, { method: "POST", body: input });
+}
+
+export interface IepImportReviewItemWire {
+  itemId: string;
+  kind: string;
+  decision: string;
+  outcome: "imported" | "already_imported" | "duplicate" | "needs_structured_entry" | "not_imported";
+}
+
+/** Bring a fully reviewed document import (`documentRef` = ingestion id) into a canonical draft, exactly once. */
+export function importIntoIepDraft(input: {
+  documentRef: string;
+  versionId: string;
+  clientRequestId?: string;
+}): Promise<Result<{ importId: string; state: string; contentHash: string; imported: number; idempotent: boolean; reviewItems: IepImportReviewItemWire[] }>> {
+  return callCanonical(`/imports`, { method: "POST", body: input });
+}

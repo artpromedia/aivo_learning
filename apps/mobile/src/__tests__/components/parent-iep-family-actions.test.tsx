@@ -15,7 +15,11 @@ const mockList = jest.fn();
 const mockCreate = jest.fn();
 const mockGet = jest.fn();
 const mockTransition = jest.fn();
+const mockReports = jest.fn();
+const mockAcknowledge = jest.fn();
 jest.mock("@mobile/lib/api/iepCanonical", () => ({
+  listFamilyProgressReports: (...a: unknown[]) => mockReports(...a),
+  acknowledgeFamilyProgressReport: (...a: unknown[]) => mockAcknowledge(...a),
   getFamilySignatureStatus: (...a: unknown[]) => mockStatus(...a),
   listFamilyRequests: (...a: unknown[]) => mockList(...a),
   createFamilyRequest: (...a: unknown[]) => mockCreate(...a),
@@ -28,7 +32,7 @@ jest.mock("@/components/staff-iep/decide/canonicalWire", () => ({
   createVersionSignature: (...a: unknown[]) => mockSign(...a),
 }));
 
-import { FamilySignatureCard, FamilyRequestsCard } from "@mobile/screens/ParentIepFamilyActions";
+import { FamilySignatureCard, FamilyRequestsCard, FamilyReportsCard } from "@mobile/screens/ParentIepFamilyActions";
 
 const HASH = "a".repeat(64);
 const STATUS = {
@@ -45,7 +49,7 @@ const REQUEST = {
 const ok = (data: unknown) => Promise.resolve({ status: "success", data });
 
 beforeEach(() => {
-  for (const m of [mockStatus, mockSign, mockList, mockCreate, mockGet, mockTransition]) m.mockReset();
+  for (const m of [mockStatus, mockSign, mockList, mockCreate, mockGet, mockTransition, mockReports, mockAcknowledge]) m.mockReset();
 });
 
 describe("FamilySignatureCard", () => {
@@ -111,5 +115,51 @@ describe("FamilyRequestsCard", () => {
     const [id, action, input] = mockTransition.mock.calls[0] as [string, string, Record<string, unknown>];
     expect([id, action]).toEqual(["req-1", "reply"]);
     expect(input).toMatchObject({ body: "Thanks", expectedVersion: 2 });
+  });
+});
+
+describe("FamilyReportsCard", () => {
+  const REPORT = { id: "rep-1", periodLabel: "Fall 2026", releasedAt: "2026-11-01T15:00:00.000Z", deliveryState: "delivered", contentHash: "hash-v1", acknowledgedAt: null, goalCount: 2 };
+
+  it("acknowledges exactly the content it listed and shows the receipt only after the re-read", async () => {
+    mockReports.mockReturnValueOnce(ok({ reports: [REPORT] })).mockReturnValue(ok({ reports: [{ ...REPORT, acknowledgedAt: "2026-11-02T10:00:00.000Z" }] }));
+    mockAcknowledge.mockReturnValue(ok({ id: "rep-1", acknowledgedAt: "2026-11-02T10:00:00.000Z", contentHash: "hash-v1", idempotent: false }));
+    render(<FamilyReportsCard learnerId="l1" offline={false} />);
+    fireEvent.press(await screen.findByRole("button", { name: /I have received this/ }));
+    await waitFor(() => expect(screen.getByTestId("family-report-ack-rep-1")).toBeTruthy());
+    expect(mockReports).toHaveBeenCalledWith("l1");
+    expect(mockAcknowledge.mock.calls[0][0]).toBe("rep-1");
+    expect(mockAcknowledge.mock.calls[0][1].contentHash).toBe("hash-v1");
+    expect(screen.queryByRole("button", { name: /I have received this/ })).toBeNull();
+    expect(screen.getByText(/not agreement, consent or a signature/)).toBeTruthy();
+  });
+
+  it("re-reads a corrected report instead of acknowledging the older copy; a failed send retries as the same receipt", async () => {
+    mockReports.mockReturnValueOnce(ok({ reports: [REPORT] })).mockReturnValue(ok({ reports: [{ ...REPORT, contentHash: "hash-v2" }] }));
+    mockAcknowledge.mockReturnValueOnce(Promise.resolve({ status: "error", error: { code: "SERVICE_UNREACHABLE", message: "offline" } }));
+    render(<FamilyReportsCard learnerId="l1" offline={false} />);
+    fireEvent.press(await screen.findByRole("button", { name: /I have received this/ }));
+    await screen.findByText(/wasn't recorded/);
+    expect(mockReports).toHaveBeenCalledTimes(1); // nothing changed: nothing re-read, nothing claimed
+
+    mockAcknowledge.mockReturnValueOnce(Promise.resolve({ status: "error", error: { code: "content_hash_mismatch", message: "changed" } }));
+    fireEvent.press(screen.getByRole("button", { name: /I have received this/ }));
+    await screen.findByText(/updated this report/);
+    expect(mockAcknowledge.mock.calls[1][1].clientRequestId).toBe(mockAcknowledge.mock.calls[0][1].clientRequestId);
+    await waitFor(() => expect(mockReports).toHaveBeenCalledTimes(2));
+
+    mockAcknowledge.mockReturnValueOnce(ok({ id: "rep-1", acknowledgedAt: "2026-11-02T10:00:00.000Z", contentHash: "hash-v2", idempotent: false }));
+    fireEvent.press(await screen.findByRole("button", { name: /I have received this/ }));
+    await waitFor(() => expect(mockAcknowledge).toHaveBeenCalledTimes(3));
+    expect(mockAcknowledge.mock.calls[2][1].contentHash).toBe("hash-v2");
+    expect(mockAcknowledge.mock.calls[2][1].clientRequestId).not.toBe(mockAcknowledge.mock.calls[0][1].clientRequestId);
+  });
+
+  it("offline is read-only: nothing is fetched as if current and nothing is sent", async () => {
+    mockReports.mockReturnValue(ok({ reports: [REPORT] }));
+    render(<FamilyReportsCard learnerId="l1" offline />);
+    expect(await screen.findByText(/You're offline/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /I have received this/ })).toBeNull();
+    expect(mockAcknowledge).not.toHaveBeenCalled();
   });
 });
