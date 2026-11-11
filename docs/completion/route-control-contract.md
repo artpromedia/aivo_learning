@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 372 | 288 | 735 |
+| apps/web | 373 | 288 | 733 |
 | apps/platform-admin | 81 | 17 | 705 |
 | apps/help-center | 15 | 10 | 70 |
-| apps/mobile | 107 (107 registered) | — | 293 |
-| **Repo** | **468 + 107 screens** | **315** | **1803** |
+| apps/mobile | 108 (108 registered) | — | 293 |
+| **Repo** | **469 + 108 screens** | **315** | **1801** |
 
 ## apps/web
 
@@ -157,6 +157,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/forgot-password` | public | — |
 | `/functioning-levels` | public | — |
 | `/how-it-works` | public | — |
+| `/iep/family-requests` | staff | — |
 | `/iep/recommendations` | staff | decideIepRecommendation (next-local → web-bff)<br>getIepRecommendation (next-local → web-bff)<br>listAuthorableLearners (next-local → web-bff)<br>listIepRecommendations (next-local → web-bff) |
 | `/iep/tasks` | staff | actOnIepTask (next-local → web-bff)<br>listAuthorableLearners (next-local → web-bff)<br>listIepTasks (next-local → web-bff) |
 | `/institutions` | public | — |
@@ -373,7 +374,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/therapist/clients/[learnerId]/adaptive` | therapist | getTeamBrainSummary (next-local → web-bff) |
 | `/therapist/clients/[learnerId]/adaptive-care` | therapist | — |
 | `/therapist/goals` | therapist | contributeToIep (service → services/family-svc)<br>listCaseload (service → services/family-svc)<br>listTherapyGoals (service → services/family-svc) |
-| `/therapist/iep-input/[requestId]` | therapist | completeTaskRequest (service → services/family-svc)<br>contributeToIep (service → services/family-svc)<br>listTaskRequests (service → services/family-svc) |
+| `/therapist/iep-input/[requestId]` | therapist | listTaskRequests (service → services/family-svc) |
 | `/therapist/messages` | therapist | getLearner (service → services/family-svc)<br>listCaseload (service → services/family-svc)<br>listConversations (service → services/comms-svc)<br>listStudentsForTeacher (service → services/family-svc)<br>listThread (service → services/comms-svc)<br>sendMessage (service → services/comms-svc) |
 | `/therapist/notes` | therapist | listCaseload (service → services/family-svc)<br>listSessionNotes (service → services/family-svc)<br>listTherapySessions (service → services/family-svc)<br>saveSessionNote (service → services/family-svc) |
 | `/therapist/reports` | therapist | listTherapistReports (service → services/family-svc) |
@@ -596,6 +597,7 @@ this contract — drift means an unreviewed surface shipped.
 | ParentContinuity | yes | cancelContinuityTransition (service → services/family-svc)<br>commitContinuityTransition (service → services/family-svc)<br>compensateContinuityTransition (service → services/family-svc)<br>createContinuityTransition (service → services/family-svc)<br>decideContinuityTransition (service → services/family-svc)<br>getContinuityTransition (service → services/family-svc)<br>listContinuityLinks (service → services/family-svc)<br>listContinuityTransitions (service → services/family-svc)<br>previewContinuityTransition (service → services/family-svc) |
 | ParentFocus | yes | getFocusEntitlement (next-local → web-bff)<br>listFocusDevices (next-local → web-bff)<br>listFocusPairings (next-local → web-bff)<br>listFocusReleases (next-local → web-bff)<br>listFocusSessions (next-local → web-bff)<br>mintFocusPairingCode (next-local → web-bff)<br>requestFocusRelease (next-local → web-bff)<br>resolveFocusPairing (next-local → web-bff)<br>restoreApplePurchases (service → services/billing-svc)<br>restoreGooglePurchases (service → services/billing-svc)<br>verifyAppleAddonPurchase (service → services/billing-svc)<br>verifyGoogleAddonPurchase (service → services/billing-svc) |
 | ParentHome | yes | getBaselineReadiness (service → services/assessment-svc)<br>getBrainCloneReadiness (next-local → web-bff)<br>getIEPForLearner (service → services/family-svc)<br>getIepTeam (next-local → web-bff)<br>getLearnerDashboard (service → services/family-svc)<br>listBrainTasks (service → services/comms-svc)<br>listConversations (service → services/comms-svc)<br>listFindings (service → services/recommendations-svc)<br>listHomework (service → services/tutor-svc)<br>listLearnersForParent (service → services/family-svc)<br>listRecommendations (service → services/family-svc)<br>listSessions (service → services/family-svc) |
+| ParentIepFamilyActions | yes | — |
 | ParentIepReviewCanonical | yes | — |
 | ParentNotifications | yes | getIEPForLearner (service → services/family-svc)<br>getMasteryMap (service → services/family-svc)<br>getNotificationPreferences (service → services/comms-svc)<br>listHomework (service → services/tutor-svc)<br>listNotifications (service → services/comms-svc)<br>listParentTasks (next-local → web-bff)<br>listReports (service → services/family-svc)<br>listSessions (service → services/family-svc)<br>markNotificationRead (service → services/comms-svc) |
 | ParentPortfolio | yes | — |

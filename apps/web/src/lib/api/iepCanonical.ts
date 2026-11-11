@@ -420,6 +420,49 @@ export function getSignatureStatus(versionId: string): Promise<Result<SignatureS
   return callCanonical(`/versions/${encodeURIComponent(versionId)}/signature-status`);
 }
 
+export type FamilyNotSignableReason =
+  | "version_superseded"
+  | "version_historical"
+  | "version_voided"
+  | "no_signing_role"
+  | "already_signed";
+
+/** One of the caller's own signatures on the version (B06 guardian projection). */
+export interface FamilySignatureReceiptWire {
+  id: string;
+  signerRole: string;
+  intent: string;
+  signatureKind: string;
+  consentEstablishing: boolean;
+  signedAt: string;
+  validity: string;
+  versionHash: string;
+}
+
+/**
+ * `GET /versions/:id/family-signature-status` — the family decision holder's
+ * OWN line only (guardian, or the eligible student after a rights transfer).
+ * `contentHash` is exactly the `versionHash` a signature must send.
+ */
+export interface FamilySignatureStatusWire {
+  versionId: string;
+  versionNumber: number;
+  versionState: string;
+  contentHash: string;
+  relationship: "guardian" | "self";
+  signerRole: string | null;
+  signatureRequired: boolean;
+  signable: boolean;
+  notSignableReason: FamilyNotSignableReason | null;
+  signed: boolean;
+  mySignatures: FamilySignatureReceiptWire[];
+  asOf: string;
+}
+
+export function getFamilySignatureStatus(versionId: string): Promise<Result<FamilySignatureStatusWire>> {
+  return callCanonical(`/versions/${encodeURIComponent(versionId)}/family-signature-status`);
+}
+
 /* ---------------------------- Team memberships ---------------------------- */
 
 /**
@@ -2214,4 +2257,109 @@ export interface CaseManagerStateWire {
 
 export function getCaseManager(learnerId: string): Promise<Result<CaseManagerStateWire>> {
   return callCanonical(`/learners/${encodeURIComponent(learnerId)}/case-manager`);
+}
+
+/* ------------------------------------------------------------------ */
+/* B06 family requests                                                 */
+/* ------------------------------------------------------------------ */
+
+export type FamilyRequestTopic = "goal" | "support" | "service" | "child" | "meeting" | "other";
+export type FamilyRequestState = "submitted" | "acknowledged" | "in_review" | "responded" | "closed" | "withdrawn";
+
+export interface FamilyRequestWire {
+  id: string;
+  reference: string;
+  learnerId: string;
+  planId: string | null;
+  versionId: string | null;
+  topic: FamilyRequestTopic;
+  concern: string;
+  evidence: string;
+  state: FamilyRequestState;
+  /** Optimistic-concurrency counter; every mutation sends it as `expectedVersion`. */
+  version: number;
+  requesterRelationship: string;
+  requesterPersonId?: string;
+  routedToPersonId?: string | null;
+  routed: boolean;
+  acknowledgedAt: string | null;
+  respondedAt: string | null;
+  withdrawnAt: string | null;
+  closedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface FamilyRequestEventWire {
+  seq: number;
+  kind: string;
+  actorSide: "family" | "staff";
+  body: string | null;
+  fromState: string | null;
+  toState: string | null;
+  createdAt: string;
+}
+
+export interface FamilyRequestDetailWire {
+  request: FamilyRequestWire;
+  history: FamilyRequestEventWire[];
+  replayed?: boolean;
+}
+
+export interface CreateFamilyRequestInput {
+  clientRequestId: string;
+  topic: FamilyRequestTopic;
+  concern: string;
+  evidence?: string;
+  versionId?: string;
+}
+
+export const OPEN_FAMILY_REQUEST_STATES: readonly FamilyRequestState[] = ["submitted", "acknowledged", "in_review", "responded"];
+
+export function isOpenFamilyRequestState(state: string): boolean {
+  return (OPEN_FAMILY_REQUEST_STATES as readonly string[]).includes(state);
+}
+
+export function createFamilyRequest(learnerId: string, input: CreateFamilyRequestInput): Promise<Result<FamilyRequestDetailWire>> {
+  return callCanonical(`/learners/${encodeURIComponent(learnerId)}/family-requests`, { method: "POST", body: input });
+}
+
+export function listFamilyRequests(learnerId: string): Promise<Result<{ requests: FamilyRequestWire[] }>> {
+  return callCanonical(`/learners/${encodeURIComponent(learnerId)}/family-requests`);
+}
+
+export function listFamilyRequestQueue(): Promise<Result<{ requests: FamilyRequestWire[] }>> {
+  return callCanonical(`/family-requests/queue`);
+}
+
+export function getFamilyRequest(requestId: string): Promise<Result<FamilyRequestDetailWire>> {
+  return callCanonical(`/family-requests/${encodeURIComponent(requestId)}`);
+}
+
+export type FamilyRequestAction = "amend" | "reply" | "withdraw" | "acknowledge" | "start-review" | "respond" | "close";
+
+export interface FamilyRequestTransitionInput {
+  expectedVersion: number;
+  clientRequestId?: string;
+  concern?: string;
+  evidence?: string;
+  body?: string;
+  reason?: string;
+}
+
+export function transitionFamilyRequest(
+  requestId: string,
+  action: FamilyRequestAction,
+  input: FamilyRequestTransitionInput,
+): Promise<Result<FamilyRequestDetailWire>> {
+  return callCanonical(`/family-requests/${encodeURIComponent(requestId)}/${action}`, { method: "POST", body: input });
+}
+
+/** Stable idempotency key for one logical write (server pattern `^[A-Za-z0-9._:-]{8,100}$`). */
+export function newClientRequestId(prefix = "fr"): string {
+  const rand =
+    typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+      ? crypto.randomUUID()
+      : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+  return `${prefix}-${rand}`;
 }

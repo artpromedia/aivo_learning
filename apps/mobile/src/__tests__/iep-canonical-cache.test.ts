@@ -65,4 +65,16 @@ describe("IepCanonicalCache — last-known-good offline read cache", () => {
     await cache.clear();
     assert.equal(await cache.get("l-1", "learner_overview"), null);
   });
+
+  test("a snapshot read under another actor/tenant/role scope is a miss, and a new scope drops older scopes", async () => {
+    const cache = new IepCanonicalCache(memStore());
+    const a = JSON.stringify(["u-1", "t-1", "parent", "l-1", "family"]);
+    const b = JSON.stringify(["u-2", "t-1", "parent", "l-1", "family"]);
+    await cache.put({ learnerId: "l-1", kind: "family_overview", scope: a, payload: { v: 1 } }, () => 1);
+    assert.equal((await cache.get<{ v: number }>("l-1", "family_overview", a))!.payload.v, 1);
+    assert.equal(await cache.get("l-1", "family_overview", b), null);
+    assert.equal(await cache.get("l-1", "family_overview"), null);
+    await cache.put({ learnerId: "l-1", kind: "family_overview", scope: b, payload: { v: 2 } }, () => 2);
+    assert.equal(await cache.get("l-1", "family_overview", a), null);
+  });
 });

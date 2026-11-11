@@ -47,6 +47,12 @@ export type CanonicalSummaryKind = "learner_overview" | "family_overview";
 export interface CachedCanonicalSummary<T = unknown> {
   learnerId: string;
   kind: CanonicalSummaryKind;
+  /**
+   * Opaque identity/authority scope (actor, tenant, role, learner, purpose)
+   * the snapshot was read under. A read under any other scope is a miss, and
+   * writing under a new scope drops every snapshot from other scopes.
+   */
+  scope?: string;
   /** The last successfully-fetched Result<T> payload, opaque to this cache. */
   payload: T;
   /** Device clock time this snapshot was cached — the ONLY timestamp the
@@ -58,6 +64,9 @@ export interface CachedCanonicalSummary<T = unknown> {
 }
 
 const DEFAULT_KEY = "@aivo/iep-canonical-cache";
+
+/** Secure-store key for the mobile IEP create wizard draft (scope-stamped; purged on sign-out). */
+export const IEP_CREATE_DRAFT_KEY = "aivo.iep.createDraft";
 
 export class IepCanonicalCache {
   private readonly store: KeyValueStore;
@@ -74,19 +83,21 @@ export class IepCanonicalCache {
 
   /** Replace the cached snapshot for (learnerId, kind). `now` is injectable for deterministic tests. */
   async put<T>(
-    entry: { learnerId: string; kind: CanonicalSummaryKind; payload: T },
+    entry: { learnerId: string; kind: CanonicalSummaryKind; payload: T; scope?: string },
     now: () => number = Date.now,
   ): Promise<void> {
     const entries = await this.all();
-    const next = entries.filter((e) => !(e.learnerId === entry.learnerId && e.kind === entry.kind));
+    const next = entries.filter(
+      (e) => (e.scope ?? null) === (entry.scope ?? null) && !(e.learnerId === entry.learnerId && e.kind === entry.kind),
+    );
     next.push({ ...entry, cachedAt: now() });
     await writeJson(this.store, this.key, next);
   }
 
   /** The last-cached snapshot for (learnerId, kind), or null on a miss. Never expires on its own — staleness is surfaced honestly via `cachedAt`, not hidden by silently dropping old data. */
-  async get<T>(learnerId: string, kind: CanonicalSummaryKind): Promise<CachedCanonicalSummary<T> | null> {
+  async get<T>(learnerId: string, kind: CanonicalSummaryKind, scope?: string): Promise<CachedCanonicalSummary<T> | null> {
     const entries = await this.all();
-    return (entries.find((e) => e.learnerId === learnerId && e.kind === kind) as CachedCanonicalSummary<T> | undefined) ?? null;
+    return (entries.find((e) => e.learnerId === learnerId && e.kind === kind && (e.scope ?? null) === (scope ?? null)) as CachedCanonicalSummary<T> | undefined) ?? null;
   }
 
   /** Drop everything (sign-out hygiene — a cached IEP summary must not survive a session switch on a shared device). */

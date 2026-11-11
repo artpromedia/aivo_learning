@@ -21,7 +21,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { ArrowRight, Download, FileText, PenLine } from "lucide-react";
+import { ArrowRight, Download, FileText, MessageSquare, PenLine } from "lucide-react";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import {
@@ -41,6 +41,7 @@ const cardCls =
 
 export function StaffIepChooser() {
   const t = useTranslations("staffIep.author.chooser");
+  const tf = useTranslations("staffIep.familyRequests");
   const [mode, setMode] = React.useState<"choose" | "author" | "import">("choose");
 
   if (mode === "author") {
@@ -54,6 +55,12 @@ export function StaffIepChooser() {
 
       <StaffSection title={t("subtitle")} bodyClassName="min-w-0">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <Link href="/iep/family-requests" className={cardCls} data-chooser-entry="family-requests">
+          <MessageSquare aria-hidden className="size-5 text-action" />
+          <span className="text-sm font-bold text-ink">{tf("chooserLabel")}</span>
+          <span className="text-xs font-semibold leading-relaxed text-muted-strong">{tf("chooserSub")}</span>
+        </Link>
+
         <Link href="/iep/recommendations" className={cardCls} data-chooser-entry="recommendation">
           <FileText aria-hidden className="size-5 text-action" />
           <span className="text-sm font-bold text-ink">{t("fromRecommendation.label")}</span>
