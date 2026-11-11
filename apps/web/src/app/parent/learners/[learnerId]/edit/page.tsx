@@ -121,6 +121,7 @@ export default function EditLearnerPage() {
           touched={touched}
           serverDobProblem={serverDobProblem}
           initialMode="changing"
+          followDobSuggestion
         />
 
         <div className="mt-6 flex items-center gap-3">

@@ -80,7 +80,7 @@ describe("edit learner — date of birth and grade", () => {
     expect(view.intlErrors).toEqual([]);
   });
 
-  it("adds a date of birth, keeps the parent's grade and notes it is far from the suggestion", async () => {
+  it("adds a date of birth and the grade follows the suggestion for that date", async () => {
     view = await renderWithIntl(<EditLearnerPage />);
     await flush();
     await typeInto("#edit-dob-day", "4");
@@ -88,8 +88,37 @@ describe("edit learner — date of birth and grade", () => {
     await typeInto("#edit-dob-year", "2018");
     await flush();
     expect(suggestLearnerGrade).toHaveBeenCalledWith({ dateOfBirth: "2018-06-04", zipCode: "94110" });
+    // The suggestion replaces the grade that was on file (Grade 4 → Grade 2).
+    expect(q('[data-testid="grade-suggestion"]')).not.toBeNull();
+    expect(q('[data-testid="grade-confirm"]')?.getAttribute("aria-pressed")).toBe("true");
+    await act(async () => save().click());
+    expect(updateLearner).toHaveBeenCalledWith("L1", { name: "Maya", gradeLevel: "Grade 2", dateOfBirth: "2018-06-04" });
+  });
+
+  it("lets the parent keep a different grade after a new date of birth, with the far-from-suggestion note", async () => {
+    view = await renderWithIntl(<EditLearnerPage />);
+    await flush();
+    await typeInto("#edit-dob-day", "4");
+    await pickMonth("6");
+    await typeInto("#edit-dob-year", "2018");
+    await flush();
+    await act(async () => (q('[data-testid="grade-change"]') as HTMLButtonElement).click());
+    await act(async () => (q('[data-testid="exact-grade-4"]') as HTMLButtonElement).click());
     expect(q('[data-testid="exact-grade-4"]')?.getAttribute("aria-pressed")).toBe("true");
     expect(q('[data-testid="grade-far-note"]')).not.toBeNull();
+    await act(async () => save().click());
+    expect(updateLearner).toHaveBeenCalledWith("L1", { name: "Maya", gradeLevel: "Grade 4", dateOfBirth: "2018-06-04" });
+  });
+
+  it("keeps the grade on file when the suggestion for the new date cannot be loaded", async () => {
+    suggestLearnerGrade.mockResolvedValue({ status: "error", error: { code: "NETWORK", message: "offline" } });
+    view = await renderWithIntl(<EditLearnerPage />);
+    await flush();
+    await typeInto("#edit-dob-day", "4");
+    await pickMonth("6");
+    await typeInto("#edit-dob-year", "2018");
+    await flush();
+    expect(q('[data-testid="exact-grade-4"]')?.getAttribute("aria-pressed")).toBe("true");
     await act(async () => save().click());
     expect(updateLearner).toHaveBeenCalledWith("L1", { name: "Maya", gradeLevel: "Grade 4", dateOfBirth: "2018-06-04" });
   });

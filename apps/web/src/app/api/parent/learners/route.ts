@@ -10,6 +10,7 @@ import { getServiceSession, mintServiceToken } from "@/lib/services/auth";
 import { serviceBaseUrl, buildUpstreamUrl } from "@/lib/services/registry";
 import { toLearnerDto, gradeAge, gradeBand } from "@/server/services/family/learner-dto";
 import { resolveSetupState, setupComplete } from "@/server/services/family/setup-state";
+import { refreshLocalPlacement } from "@/server/services/family/canonical-placement-sync";
 import { normalizeIepAnswer } from "@/lib/onboarding/exact-grade";
 import {
   ageFacts,
@@ -238,13 +239,17 @@ export async function GET() {
     const auth = await authorize("progress:read");
     if (auth instanceof NextResponse) return auth;
     const db = await getDb();
-    const rows = await db
+    const localRows = await db
       .select()
       .from(learners)
       .where(and(
         eq(learners.tenantId, auth.actor.tenantId),
         arrayContains(learners.guardianIds, [auth.actor.id]),
       ));
+    // Edits (child settings, grade confirmation, the school-year rollover)
+    // are written to identity-svc only; without this the list kept the
+    // creation-time grade and age. Fail-soft: local rows when it cannot ask.
+    const rows = await refreshLocalPlacement(db, auth.actor, localRows);
 
     const learnerIds = rows.map((row) => row.id);
     const ieps = learnerIds.length

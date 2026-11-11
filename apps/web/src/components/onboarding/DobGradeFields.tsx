@@ -64,6 +64,7 @@ export function DobGradeFields({
   touched,
   serverDobProblem,
   initialMode = "suggested",
+  followDobSuggestion = false,
 }: {
   idPrefix: string;
   /** The learner's first name, or a generic fallback, for the suggestion copy. */
@@ -77,6 +78,13 @@ export function DobGradeFields({
   serverDobProblem?: DobProblem | null;
   /** "changing" opens the full grade list straight away (editing an existing learner). */
   initialMode?: "suggested" | "changing";
+  /**
+   * Editing an existing learner: when the parent enters a (new) date of
+   * birth, show the grade that date suggests and select it, instead of
+   * silently keeping the grade that was on file. A date near the cutoff
+   * still asks; "Change grade" still lets the parent keep any grade.
+   */
+  followDobSuggestion?: boolean;
 }) {
   const ta = useTranslations("onboarding.addLearner");
   const locale = useLocale();
@@ -99,6 +107,10 @@ export function DobGradeFields({
       setSuggestion({ status: "idle" });
       return;
     }
+    // Editing (followDobSuggestion): the grade on file stays selected until
+    // the suggestion for the new date arrives, so a failed lookup never
+    // costs the parent their grade.
+    const following = followDobSuggestion && modeRef.current === "changing";
     if (modeRef.current === "suggested") onGradeRef.current("");
     let live = true;
     setSuggestion({ status: "loading", key });
@@ -114,6 +126,13 @@ export function DobGradeFields({
           setSuggestion(
             res.status === "success" && res.data ? { status: "ready", key, data: res.data } : { status: "failed", key },
           );
+          if ((following || (followDobSuggestion && modeRef.current === "suggested")) && res.status === "success" && res.data?.suggestedGrade) {
+            // The grade follows the new date: show the suggestion and select
+            // it. A date near the cutoff has two candidates, so the parent picks.
+            const ambiguous = res.data.confidence === "near_cutoff" && suggestionChoices(res.data).length > 1;
+            setMode("suggested");
+            onGradeRef.current(ambiguous ? "" : (res.data.suggestedGrade as ExactGrade));
+          }
         })
         .catch(() => live && setSuggestion({ status: "failed", key }));
     }, 250);
