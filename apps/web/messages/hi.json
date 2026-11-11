@@ -6398,7 +6398,7 @@
           "teacher": "शिक्षक",
           "therapist": "थेरेपिस्ट",
           "caregiver": "देखभालकर्ता",
-          "learner": "विद्यार्थी",
+          "learner": "शिक्षार्थी",
           "staff": "स्टाफ़"
         }
       }
@@ -9029,7 +9029,7 @@
         "teacher": "शिक्षक",
         "caregiver": "देखभालकर्ता",
         "therapist": "थेरेपिस्ट",
-        "learner": "विद्यार्थी",
+        "learner": "शिक्षार्थी",
         "school": "स्कूल का निर्णयकर्ता",
         "disciplines": {
           "speech": "वाक्-भाषा",
@@ -16989,7 +16989,7 @@
         "evalsInProgress": "मूल्यांकन प्रगति पर",
         "evaluationsTitle": "मूल्यांकन प्रगति पर",
         "familiesColLastLogin": "अंतिम लॉगिन",
-        "familiesColLearners": "लर्नर",
+        "familiesColLearners": "शिक्षार्थी",
         "familiesColParent": "अभिभावक",
         "familiesEmpty": "आपके डिस्ट्रिक्ट में अभी तक कोई अभिभावक नहीं है।",
         "familiesNoLearners": "कोई जुड़ा हुआ शिक्षार्थी नहीं",
@@ -17008,10 +17008,10 @@
         "interventionsTitle": "हस्तक्षेप",
         "last30d": "पिछले 30 दिन",
         "lastLogin": "अंतिम लॉगिन",
-        "learnerCol": "लर्नर",
+        "learnerCol": "शिक्षार्थी",
         "learnerNotFound": "लर्नर नहीं मिला",
         "learnersSub": "आपके डिस्ट्रिक्ट भर के हर लर्नर।",
-        "learnersTitle": "लर्नर",
+        "learnersTitle": "शिक्षार्थी",
         "masterySub": "पिछले {days} दिनों में पूर्ण किए गए सत्रों में औसत निपुणता।",
         "masteryTitle": "निपुणता",
         "name": "नाम",
@@ -17105,7 +17105,7 @@
         "total": "कुल",
         "type": "प्रकार",
         "usageAiCalls": "AI कॉल",
-        "usageLearners": "लर्नर",
+        "usageLearners": "शिक्षार्थी",
         "usageOf": "{limit} में से",
         "usageOfMb": "{limitMb}MB में से",
         "usagePeriodMonthly": "इस माह",
@@ -17361,7 +17361,7 @@
       "iepCardTitle": "IEP अनुपालन",
       "kpi": {
         "compliance": "अनुपालन",
-        "learners": "लर्नर",
+        "learners": "शिक्षार्थी",
         "pilots": "सक्रिय पायलट",
         "schools": "स्कूल",
         "setup": "डिस्ट्रिक्ट सेटअप"
@@ -17533,7 +17533,7 @@
       "classCol": "कक्षा",
       "expires": "समाप्ति",
       "iep": "IEP",
-      "learners": "लर्नर",
+      "learners": "शिक्षार्थी",
       "level": "स्तर",
       "mastery": "निपुणता",
       "mrr": "MRR",
@@ -18202,7 +18202,7 @@
       },
       "levelLabel": "स्तर {n}",
       "sub": "सभी टेनेंट भर के हर लर्नर।",
-      "title": "लर्नर"
+      "title": "शिक्षार्थी"
     },
     "modals": {
       "adminEmail": "डिस्ट्रिक्ट एडमिन ईमेल",
@@ -18255,7 +18255,7 @@
       "schoolIntegrations": "क्लासरूम सिंक",
       "interventions": "हस्तक्षेप",
       "learnerImport": "लर्नर आयात",
-      "learners": "लर्नर",
+      "learners": "शिक्षार्थी",
       "notifications": "सूचनाएँ",
       "overview": "अवलोकन",
       "reports": "रिपोर्ट",
@@ -18301,7 +18301,7 @@
       "funnelSub": "30-दिन रूपांतरण",
       "kpi": {
         "aiCost": "AI लागत (24 घंटे)",
-        "learners": "लर्नर",
+        "learners": "शिक्षार्थी",
         "tenants": "टेनेंट",
         "users": "उपयोगकर्ता"
       },
@@ -18373,7 +18373,7 @@
       "devops": "DevOps",
       "district_admin": "डिस्ट्रिक्ट एडमिन",
       "finance": "वित्त",
-      "learner": "लर्नर",
+      "learner": "शिक्षार्थी",
       "parent": "अभिभावक",
       "platform_admin": "प्लेटफ़ॉर्म एडमिन",
       "sales": "सेल्स",
@@ -19276,7 +19276,7 @@
         "blocked": "ज़रूरी इनपुट का इंतज़ार",
         "byCode": "कोड के अनुसार खुले ब्लॉकर",
         "table": {
-          "learner": "विद्यार्थी",
+          "learner": "शिक्षार्थी",
           "blockers": "खुले ब्लॉकर"
         },
         "blockedTitle": "इस नीति के कारण इंतज़ार कर रहे विद्यार्थी",
@@ -19493,7 +19493,7 @@
       },
       "unit": {
         "percentOfLearners": "% लर्नर",
-        "learners": "लर्नर",
+        "learners": "शिक्षार्थी",
         "iepReviews": "IEP समीक्षाएँ",
         "percentCompleted": "% पूर्ण",
         "classes": "कक्षाएँ",
@@ -19557,7 +19557,7 @@
           "learnerOrClass": "लर्नर / कक्षा",
           "issue": "समस्या",
           "detail": "विवरण",
-          "learner": "लर्नर",
+          "learner": "शिक्षार्थी",
           "obligation": "दायित्व",
           "due": "देय"
         },
@@ -19781,7 +19781,7 @@
       "searching": "खोजा जा रहा है…",
       "searchUnavailable": "खोज अभी उपलब्ध नहीं है।",
       "noResults": "कोई मेल नहीं।",
-      "sectionLearners": "लर्नर",
+      "sectionLearners": "शिक्षार्थी",
       "sectionStaff": "स्टाफ",
       "sectionRecent": "हाल के",
       "inDirectory": "निर्देशिका में"
@@ -24923,7 +24923,7 @@
       "teacher": "शिक्षक",
       "therapist": "थेरेपिस्ट",
       "caregiver": "देखभालकर्ता",
-      "caseManager": "केस प्रबंधक",
+      "caseManager": "केस मैनेजर",
       "district": "ज़िला प्रशासक",
       "policyOnly": "ज़िला नीति की अलग समीक्षा होती है, जिसमें अतिरिक्त पहचान सत्यापन और ऑडिट रसीद शामिल हैं।",
       "receipt": "पुष्ट रसीद",
@@ -25380,7 +25380,7 @@
       },
       "review": {
         "title": "समीक्षा और सबमिट करें",
-        "learner": "विद्यार्थी",
+        "learner": "शिक्षार्थी",
         "eligibility": "पात्रता",
         "counts": "{levels} वर्तमान स्तर · {goals} लक्ष्य · {accom} अनुकूलन · {services} सेवाएं · {signers} हस्ताक्षरकर्ता",
         "note": "यह एक ड्राफ्ट IEP बनाता है। टीम के सहमत होने और आवश्यक हस्ताक्षर लिए जाने के बाद इसे IEP पेज से सक्रिय में प्रोमोट करें।"
@@ -31434,7 +31434,7 @@
       "roles": {
         "teacher": "शिक्षक",
         "therapist": "चिकित्सक",
-        "case_manager": "मामला प्रबंधक",
+        "case_manager": "केस मैनेजर",
         "sped_lead": "विशेष शिक्षा प्रमुख",
         "school_admin": "विद्यालय प्रशासक",
         "district_admin": "जिला प्रशासक"
@@ -32200,7 +32200,7 @@
       "chooseAssignment": "कार्य चुनें",
       "groupFailed": "समूह सहेजा नहीं जा सका।",
       "startFailed": "कक्षा सत्र शुरू नहीं हो सका।",
-      "learners": "सीखने वाले",
+      "learners": "शिक्षार्थी",
       "evidence": "प्रमाण",
       "prerequisiteGap": "पहले की किसी सीख पर ध्यान देना पड़ सकता है",
       "noPrerequisiteGap": "पहले की सीख में कोई कमी दर्ज नहीं",

@@ -656,7 +656,7 @@
       "useOrgBody": "Wenn Ihr Bezirk Single Sign-On eingerichtet hat, nutzen Sie Ihr Arbeitskonto über den Identitätsanbieter Ihres Bezirks.",
       "panelHeading": "Werkzeuge, die mit Ihrem Bezirk wachsen.",
       "panelBody": "Verwalten Sie Schulen, Klassenräume und Lernende über ein einziges sicheres Dashboard. Entwickelt für die Menschen, die K–12 leiten.",
-      "backToFamilies": "Familie oder Lernende/r? Nutzen Sie die Standardanmeldung"
+      "backToFamilies": "Familie oder Lernende:r? Nutzen Sie die Standardanmeldung"
     },
     "signup": {
       "title": "Erstellen Sie Ihr Konto",
@@ -14837,7 +14837,7 @@
           "eyebrow": "Ein geführtes Beispiel, vor der Registrierung",
           "title": "Ein synthetisches Kind, Schritt für Schritt",
           "body": "Erfundene Lernendendaten, echte Produktfelder. Gehen Sie die Schritte der Reihe nach durch und wechseln Sie im Lektionsschritt die Unterstützungskonfiguration, um zu sehen, wie Aivo sich anpasst, ohne Bedürfnisse aus einem Etikett abzuleiten.",
-          "learnerLabel": "Lernende/r: {name}",
+          "learnerLabel": "Lernende:r: {name}",
           "tutorLabel": "Tutor der Lektion: {tutor}",
           "tablistLabel": "Schritte der Tour",
           "stepOf": "Schritt {current} von {total}",
@@ -18548,7 +18548,7 @@
         "spedCaseloadRosterTitle": "{therapist} – vollständiger Fallbestand",
         "spedCaseloadSampleCol": "Beispiel-Lernende",
         "spedCaseloadSampleMore": "+{count} weitere",
-        "spedCaseloadSub": "Aktive Zuordnungen Therapeut/in ↔ Lernende/r, beschränkt auf Ihre Schule, sortiert nach Anzahl der Lernenden. Die obersten {limit} Therapeut/innen werden angezeigt; eine Aufschlüsselung pro Therapeut/in wird als Folgeaufgabe verfolgt.",
+        "spedCaseloadSub": "Aktive Zuordnungen Therapeut/in ↔ Lernende:r, beschränkt auf Ihre Schule, sortiert nach Anzahl der Lernenden. Die obersten {limit} Therapeut/innen werden angezeigt; eine Aufschlüsselung pro Therapeut/in wird als Folgeaufgabe verfolgt.",
         "spedCaseloadTherapistCol": "Therapeut/in",
         "spedCaseloadTitle": "Fallbestand nach Therapeut/in",
         "spedCaseloadTruncated": "Es werden die obersten {limit} Therapeut/innen aus den ersten 200 aktiven Zuweisungen angezeigt; Ihre Schule hat insgesamt {total}. Die vollständige Übersicht wird unter SCHOOL-SPED-003 verfolgt.",
@@ -18575,7 +18575,7 @@
         "spedReviewsLearnerCol": "Lernende/r",
         "spedReviewsOverdue": "Überfällig um {days, plural, one {# Tag} other {# Tage}}",
         "spedReviewsStatusCol": "Status",
-        "spedReviewsSub": "Jährliche Überprüfungen, die in den nächsten 4 Monaten fällig oder bereits überfällig sind, früheste zuerst. Die IEP-Ansicht pro Lernende/r enthält den vollständigen Zeitplan.",
+        "spedReviewsSub": "Jährliche Überprüfungen, die in den nächsten 4 Monaten fällig oder bereits überfällig sind, früheste zuerst. Die IEP-Ansicht pro Lernende:r enthält den vollständigen Zeitplan.",
         "spedReviewsTitle": "Anstehende IEP-Überprüfungen",
         "spedScopeViewing": "Angezeigt",
         "spedScopeYour": "Ihre Schule",
@@ -18602,8 +18602,8 @@
         "assignLearner": "Eine/n Lernende/n dieser Klasse zuweisen",
         "assignConfirm": "Zuweisen",
         "selectLearner": "Lernende/n auswählen…",
-        "learnerAssigned": "Lernende/r zugewiesen — die Liste wurde vom Server neu geladen.",
-        "assignFailed": "Lernende/r konnte nicht zugewiesen werden.",
+        "learnerAssigned": "Lernende:r zugewiesen — die Liste wurde vom Server neu geladen.",
+        "assignFailed": "Lernende:r konnte nicht zugewiesen werden.",
         "directoryUnavailable": "Das Lernenden-Verzeichnis ist derzeit nicht verfügbar.",
         "noUnassignedLearners": "Alle Lernenden im Verzeichnis stehen bereits auf dieser Liste.",
         "spedReviewsActionsCol": "Aktionen",
@@ -18823,7 +18823,7 @@
       "alertSagaFailed": "Saga(s) zur Übernahme von Änderungen fehlgeschlagen oder kompensiert",
       "alertNotificationsFailed": "Benachrichtigung(en) konnten nicht zugestellt werden",
       "alertReviewsOverdue": "aktive(r) IEP mit überfälliger Jahresüberprüfung",
-      "alertReadinessBlocked": "Lernende(r) wegen fehlender Pflichtnachweise blockiert",
+      "alertReadinessBlocked": "Lernende:r wegen fehlender Pflichtnachweise blockiert",
       "kpiReadiness": "Durchschnittliche Nachweisvollständigkeit",
       "kpiGeneration": "Erfolgreiche Generierungen",
       "kpiRecommendationsOpen": "Empfehlungen ohne Entscheidung",
@@ -19808,7 +19808,7 @@
       "escalateAlready": "Bereits eskaliert",
       "escalateFailed": "Diese Frist konnte nicht eskaliert werden.",
       "escalatedChip": "Eskaliert",
-      "consentGapsHeading": "{count, plural, one {# Lernende/r ohne aktive Einwilligung} other {# Lernende ohne aktive Einwilligung}}",
+      "consentGapsHeading": "{count, plural, one {# Lernende:r ohne aktive Einwilligung} other {# Lernende ohne aktive Einwilligung}}",
       "consentGapsSub": "Lernende mit finalisiertem IEP, aber ohne aktive Einwilligung — für sie können keine Leistungen erbracht werden.",
       "consentGapsNoPreview": "Die Lernenden-Liste zu dieser Zahl ist derzeit nicht verfügbar.",
       "consentGapsTruncated": "{shown} von {total} Lernenden ohne aktive Einwilligung werden angezeigt.",
@@ -24184,7 +24184,7 @@
         "denied": "Abgelehnt"
       },
       "cloning": {
-        "step1Detail": "Ein/e Lernende/r erhält eine private Kopie des vollständigen Wissensmodells.",
+        "step1Detail": "Ein/e Lernende:r erhält eine private Kopie des vollständigen Wissensmodells.",
         "step1Title": "Den Master forken",
         "step2Detail": "Die Elternbewertung und die Basiserhebung prägen, wie es unterrichtet.",
         "step2Title": "Das Profil prägen",
@@ -24208,7 +24208,7 @@
         "colTenant": "Mandant",
         "empty": "Noch keine Lernenden-Klone.",
         "pending": "{count} ausstehend",
-        "search": "Klone nach Lernende/r, Mandant, Status suchen …",
+        "search": "Klone nach Lernende:r, Mandant, Status suchen …",
         "view": "Anzeigen"
       },
       "master": {
@@ -24227,7 +24227,7 @@
           "title": "Adapter",
           "training": "Training"
         },
-        "bannerBody": "Jetzt: Claude unterrichtet jede/n Lernende/n mit dem zwischengespeicherten Kontextprofil. Später: Wenn ein/e Lernende/r genügend akzeptierte Beispiele hat, wechseln Sie diese/n Lernende/n zu einem feinabgestimmten LoRA-Adapter pro Schüler/in – alle anderen bleiben bei Claude.",
+        "bannerBody": "Jetzt: Claude unterrichtet jede/n Lernende/n mit dem zwischengespeicherten Kontextprofil. Später: Wenn ein/e Lernende:r genügend akzeptierte Beispiele hat, wechseln Sie diese/n Lernende/n zu einem feinabgestimmten LoRA-Adapter pro Schüler/in – alle anderen bleiben bei Claude.",
         "bannerTitle": "Personalisierung pro Schüler/in",
         "pickLearner": "Lernenden-Klone suchen …",
         "profile": {
@@ -24304,7 +24304,7 @@
         "version": "Modellversion",
         "versionSub": "brain-svc"
       },
-      "subtitle": "Die adaptive Engine – ein Master-Wissensmodell, pro Lernende/r geklont, das sich unter menschlicher Überprüfung verbessert.",
+      "subtitle": "Die adaptive Engine – ein Master-Wissensmodell, pro Lernende:r geklont, das sich unter menschlicher Überprüfung verbessert.",
       "tab": {
         "fleet": "Klon-Flotte",
         "master": "Master-Gehirn",
@@ -25550,7 +25550,7 @@
         "emptyCaseloadBody": "Sie haben derzeit keine aktiven Fallmanagement-Zuweisungen. Sobald ein Team Sie als Fallmanager im Plan eines Lernenden hinzufügt, erscheint dieser hier.",
         "allClearTitle": "Heute alles erledigt",
         "allClearBody": "Kein Lernender in Ihrem Fallbestand ({count}) hat derzeit eine offene Frist, ein ausstehendes Einverständnis, eine fehlende Unterschrift oder eine unentschiedene Empfehlung.",
-        "learnerLabel": "Lernende(r) {name}",
+        "learnerLabel": "Lernende:r {name}",
         "lifecycleUnavailable": "Status nicht verfügbar",
         "openLearnerIep": "IEP des Lernenden öffnen",
         "noOpenActions": "Für diesen Lernenden liegen derzeit keine offenen Maßnahmen vor.",
@@ -25653,7 +25653,7 @@
         "assignedLearnersHeading": "Ihre zugewiesenen Lernenden ({count})",
         "assignedLearnersEmptyTitle": "Ihnen sind noch keine Verordnungen zugewiesen",
         "assignedLearnersEmptyBody": "Sobald Ihr Schulbezirk Sie als Leistungserbringer für eine Leistungsverordnung zuweist, erscheint dieser Lernende hier.",
-        "learnerLabel": "Lernende(r) {name}",
+        "learnerLabel": "Lernende:r {name}",
         "sessionSummary": "{count}× {period}, {minutes} Min., {groupSize}",
         "sessionsHeading": "Sitzungen dieser Woche ({count})",
         "sessionsEmptyTitle": "Diese Woche wurden keine Sitzungen erfasst",
@@ -25669,11 +25669,11 @@
         "makeupEmpty": "Derzeit sind keine Nachholsitzungen ausstehend.",
         "makeupOwedLabel": "Ausstehend",
         "makeupOriginally": "— ursprünglich am {date}",
-        "makeupLearner": "Lernende(r) {name}",
+        "makeupLearner": "Lernende:r {name}",
         "logFormHeading": "Sitzung erfassen",
         "prescriptionLabel": "Leistungsverordnung",
         "prescriptionPlaceholder": "Verordnung auswählen…",
-        "prescriptionOption": "{service} — Lernende(r) {name}",
+        "prescriptionOption": "{service} — Lernende:r {name}",
         "scheduledLabel": "Geplant für",
         "outcomeLabel": "Ergebnis",
         "outcomes": {
@@ -32692,16 +32692,16 @@
         "actions": "Aktionen"
       },
       "sponsored": "Gefördert",
-      "paidLearner": "{pos} zahlende(r) Lernende(r)",
+      "paidLearner": "{pos} zahlende(r) Lernende:r",
       "rowAria": {
         "sponsored": "{name}, geförderter Zugang, übernommen von: {sponsor}. Keine zahlende Position.",
-        "paid": "{name}, individuelles {plan}-Abo. {pos} zahlende(r) Lernende(r). Liste {list}. Rabatt für weitere Lernende {percent} Prozent, minus {discount}. Netto {net}.",
+        "paid": "{name}, individuelles {plan}-Abo. {pos} zahlende(r) Lernende:r. Liste {list}. Rabatt für weitere Lernende {percent} Prozent, minus {discount}. Netto {net}.",
         "plain": "{name}, individuelles {plan}-Abo."
       },
       "age": "{age} Jahre",
       "storeSet": "vom Store festgelegt",
       "sponsoredAria": "Gefördert – keine zahlende Position.",
-      "positionAria": "Position: {pos} zahlende(r) Lernende(r). Positionen können sich ändern, wenn zahlende Lernende hinzukommen oder gehen.",
+      "positionAria": "Position: {pos} zahlende(r) Lernende:r. Positionen können sich ändern, wenn zahlende Lernende hinzukommen oder gehen.",
       "waitingFor": "Warten auf Bestätigung durch {provider}",
       "providerFallback": "den Anbieter",
       "coveredBy": "Übernommen von: {sponsor}",
@@ -32760,8 +32760,8 @@
       },
       "plan": {
         "title": "Ein Tarif nur für {name}",
-        "discounted": "Als {pos} zahlende(r) Lernende(r) erhält {name} {percent} % Rabatt – egal, welchen Tarif Sie wählen.",
-        "fullPrice": "{name} ist Ihr(e) {pos} zahlende(r) Lernende(r), zum vollen Listenpreis. Jedes weitere Kind danach spart mehr.",
+        "discounted": "Als {pos} zahlende(r) Lernende:r erhält {name} {percent} % Rabatt – egal, welchen Tarif Sie wählen.",
+        "fullPrice": "{name} ist Ihr(e) {pos} zahlende(r) Lernende:r, zum vollen Listenpreis. Jedes weitere Kind danach spart mehr.",
         "choose": "Tarif für {name} wählen",
         "preview": "Vorschaupreis – im Angebot unten bestätigt.",
         "interval": "Abrechnungsintervall",

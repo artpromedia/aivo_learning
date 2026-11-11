@@ -24461,7 +24461,7 @@
       "noSchools": "이 날짜의 학교별 항목이 아직 없습니다.",
       "reconciliationNote": "교육구 합계는 같은 기간을 기준으로 학교별 항목에 학교가 배정되지 않은 학습자를 더한 값과 같습니다.",
       "metrics": {
-        "learnersTotal": "학습자 수",
+        "learnersTotal": "학습자",
         "withEvidence": "증거 있음",
         "evidenceFresh": "증거 최신",
         "evidenceStale": "증거 오래됨",
@@ -24923,7 +24923,7 @@
       "teacher": "교사",
       "therapist": "치료사",
       "caregiver": "돌봄 제공자",
-      "caseManager": "사례 담당자",
+      "caseManager": "사례 관리자",
       "district": "교육구 관리자",
       "policyOnly": "교육구 정책은 추가 본인 확인과 감사 기록을 포함한 별도 절차로 검토합니다.",
       "receipt": "확인된 기록",
@@ -25622,7 +25622,7 @@
         "caseloadErrorTitle": "학교 사례 명단을 불러올 수 없습니다",
         "truncatedNote": "이 학교의 학생 {total}명 중 처음 {shown}명을 표시하고 있습니다.",
         "columns": {
-          "learner": "학생",
+          "learner": "학습자",
           "caseManager": "사례 관리자",
           "lifecycle": "생애주기",
           "pendingConsents": "대기 중인 동의",

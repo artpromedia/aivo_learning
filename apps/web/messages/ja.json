@@ -19981,7 +19981,7 @@
     },
     "readiness": {
       "title": "レディネスセンター",
-      "subtitle": "クラス同期のサーバー計算による事実：何が接続され、何がマッピングされ、何が古く、何が生徒のクラス準拠レッスンを妨げているか。",
+      "subtitle": "クラス同期のサーバー計算による事実：何が接続され、何がマッピングされ、何が古く、何が学習者のクラス準拠レッスンを妨げているか。",
       "loading": "準備状況を確認中…",
       "disabledTitle": "レディネスセンターは有効になっていません",
       "disabledBody": "このデプロイでは districtReadinessCenter フラグがオフです。",
@@ -24461,7 +24461,7 @@
       "noSchools": "この日の学校別のデータはまだありません。",
       "reconciliationNote": "学区全体の合計は、同じ期間における学校別の行の合計に、学校が割り当てられていない学習者を加えた数と一致します。",
       "metrics": {
-        "learnersTotal": "学習者数",
+        "learnersTotal": "学習者",
         "withEvidence": "エビデンスあり",
         "evidenceFresh": "エビデンスは新しい",
         "evidenceStale": "エビデンスは古い",
@@ -24923,7 +24923,7 @@
       "teacher": "教員",
       "therapist": "セラピスト",
       "caregiver": "支援者",
-      "caseManager": "ケース担当者",
+      "caseManager": "ケースマネージャー",
       "district": "学区管理者",
       "policyOnly": "学区の方針は、追加の本人確認と監査記録を伴う別の手続きで審査します。",
       "receipt": "確認済みの記録",
@@ -25547,13 +25547,13 @@
         "subtitle": "担当ケースロードの次に必要な対応、期限、エビデンスの不足状況です。",
         "actionsUnavailable": "次のアクション一覧は一時的に取得できません（{reason}） — 下記のライフサイクル状態は最新のままです。",
         "emptyCaseloadTitle": "担当ケースはありません",
-        "emptyCaseloadBody": "現在、有効なケースマネージャーとしての割り当てはありません。チームが生徒の計画のケースマネージャーとしてあなたを追加すると、ここに表示されます。",
+        "emptyCaseloadBody": "現在、有効なケースマネージャーとしての割り当てはありません。チームが学習者の計画のケースマネージャーとしてあなたを追加すると、ここに表示されます。",
         "allClearTitle": "本日はすべて対応済みです",
-        "allClearBody": "担当ケースロードの生徒（{count}名）には、現在、未対応の期限、保留中の同意、署名漏れ、未決の提案はありません。",
-        "learnerLabel": "生徒 {name}",
+        "allClearBody": "担当ケースロードの学習者（{count}名）には、現在、未対応の期限、保留中の同意、署名漏れ、未決の提案はありません。",
+        "learnerLabel": "学習者 {name}",
         "lifecycleUnavailable": "ライフサイクル状態を取得できません",
-        "openLearnerIep": "この生徒のIEPを開く",
-        "noOpenActions": "この生徒に現在未対応のアクションはありません。",
+        "openLearnerIep": "この学習者のIEPを開く",
+        "noOpenActions": "この学習者に現在未対応のアクションはありません。",
         "severity": {
           "blocking": "ブロッキング",
           "required": "必須",
@@ -25570,7 +25570,7 @@
         },
         "dueDate": "— 期限 {date}",
         "evidenceUnavailable": "エビデンスの準備状況を確認できません — {reason}。",
-        "noEvidenceGaps": "この生徒の現行の目標にエビデンスの不足はありません。",
+        "noEvidenceGaps": "この学習者の現行の目標にエビデンスの不足はありません。",
         "evidenceGapsHeading": "エビデンスの不足（{count}件）",
         "insufficientObservations": "観察記録が不足しています",
         "openEvidenceReadiness": "エビデンスの準備状況を開く",
@@ -25592,7 +25592,7 @@
           },
           "overdueDeadlines": {
             "label": "期限超過のIDEA義務",
-            "detail": "この学校の全生徒を対象とした、すでに期限を過ぎたスケジュール上の義務。"
+            "detail": "この学校の全学習者を対象とした、すでに期限を過ぎたスケジュール上の義務。"
           },
           "missingConsents": {
             "label": "未取得の同意",
@@ -25616,13 +25616,13 @@
           }
         },
         "caseloadHeading": "学校のケースロード名簿",
-        "caseloadIntro": "この学校でIEP計画が登録されているすべての生徒です。",
-        "caseloadEmptyTitle": "この名簿に生徒はいません",
-        "caseloadEmptyBody": "この学校には現在IEP計画が登録されている生徒がいません。",
+        "caseloadIntro": "この学校でIEP計画が登録されているすべての学習者です。",
+        "caseloadEmptyTitle": "この名簿に学習者はいません",
+        "caseloadEmptyBody": "この学校には現在IEP計画が登録されている学習者がいません。",
         "caseloadErrorTitle": "学校のケースロードを読み込めませんでした",
-        "truncatedNote": "この学校の生徒{total}名のうち最初の{shown}名を表示しています。",
+        "truncatedNote": "この学校の学習者{total}名のうち最初の{shown}名を表示しています。",
         "columns": {
-          "learner": "生徒",
+          "learner": "学習者",
           "caseManager": "ケースマネージャー",
           "lifecycle": "ライフサイクル",
           "pendingConsents": "保留中の同意",
@@ -25646,14 +25646,14 @@
       },
       "providerWorkspace": {
         "title": "提供者ワークスペース",
-        "subtitle": "担当生徒、今週のセッション、振替の台帳です。",
+        "subtitle": "担当学習者、今週のセッション、振替の台帳です。",
         "noFeeNote": "このアカウントには料金体系が設定されていません — セッション費用、請求額、払戻額はこの画面に送信されることが一切ないため、表示されることはありません。",
         "weekPickerLabel": "開始週",
         "weekPickerReset": "今週にリセット",
-        "assignedLearnersHeading": "担当生徒（{count}名）",
+        "assignedLearnersHeading": "担当学習者（{count}名）",
         "assignedLearnersEmptyTitle": "まだ割り当てられた処方はありません",
-        "assignedLearnersEmptyBody": "学区があなたをサービス処方の提供者として割り当てると、その生徒がここに表示されます。",
-        "learnerLabel": "生徒 {name}",
+        "assignedLearnersEmptyBody": "学区があなたをサービス処方の提供者として割り当てると、その学習者がここに表示されます。",
+        "learnerLabel": "学習者 {name}",
         "sessionSummary": "{period}あたり{count}回、{minutes}分、{groupSize}",
         "sessionsHeading": "今週のセッション（{count}件）",
         "sessionsEmptyTitle": "今週記録されたセッションはありません",
@@ -25669,23 +25669,23 @@
         "makeupEmpty": "現在、振替が必要なセッションはありません。",
         "makeupOwedLabel": "未実施",
         "makeupOriginally": "— 当初の予定 {date}",
-        "makeupLearner": "生徒 {name}",
+        "makeupLearner": "学習者 {name}",
         "logFormHeading": "セッションを記録する",
         "prescriptionLabel": "サービス処方",
         "prescriptionPlaceholder": "処方を選択…",
-        "prescriptionOption": "{service} — 生徒 {name}",
+        "prescriptionOption": "{service} — 学習者 {name}",
         "scheduledLabel": "予定日時",
         "outcomeLabel": "結果",
         "outcomes": {
           "delivered": "実施済み",
           "partial": "一部実施",
-          "missedLearnerAbsent": "未実施 — 生徒欠席",
+          "missedLearnerAbsent": "未実施 — 学習者欠席",
           "missedProviderCancelled": "未実施 — 自分がキャンセル",
           "missedSchoolClosed": "未実施 — 学校休業",
           "missedOther": "未実施 — その他の理由"
         },
         "minutesLabel": "実施分数",
-        "learnerAttended": "生徒は出席しました",
+        "learnerAttended": "学習者は出席しました",
         "providerAttended": "自分は出席しました",
         "reasonInputLabel": "理由（このセッションに記録されます）",
         "cancelNote": "提供者側のキャンセルは常に振替義務を発生させます — これはこのチェックボックスではなく、サーバー側で強制されます。",
@@ -25830,7 +25830,7 @@
     "author": {
       "denied": {
         "title": "このケースへのアクセス権がありません",
-        "body": "この生徒はあなたの担当ケースロードの範囲外です。IEP記録はFERPAに基づき、生徒のチームに限定されています。",
+        "body": "この学習者はあなたの担当ケースロードの範囲外です。IEP記録はFERPAに基づき、学習者のチームに限定されています。",
         "backToCaseload": "自分のケースロードに戻る",
         "logged": "このアクセス試行は記録されました。"
       },
@@ -25844,9 +25844,9 @@
         "import": {
           "label": "既存のIEPをインポート",
           "sub": "文書をアップロードして、レビュー付きの抽出を行います。項目ごとのレビューなしには何もドラフトになりません。",
-          "pickerLabel": "インポート対象の生徒を選択",
-          "pickerHint": "インポートの流れは生徒単位です — この文書が誰のものかを選んでください。",
-          "pickerEmpty": "あなたのケースロードには、IEP作成が可能な生徒がいません。",
+          "pickerLabel": "インポート対象の学習者を選択",
+          "pickerHint": "インポートの流れは学習者単位です — この文書が誰のものかを選んでください。",
+          "pickerEmpty": "あなたのケースロードには、IEP作成が可能な学習者がいません。",
           "open": "インポートを開く"
         },
         "blank": {
@@ -25874,7 +25874,7 @@
         "loadFailed": "作成用のドラフトを読み込めませんでした",
         "saveFailed": "保存が完了しませんでした。",
         "noPlan": "正準のIEP計画はまだありません",
-        "noPlanBody": "この生徒には、正準IEPサービス上の計画がまだありません。",
+        "noPlanBody": "この学習者には、正準IEPサービス上の計画がまだありません。",
         "noVersion": "作成対象のバージョンがありません",
         "noVersionBody": "この計画にはまだバージョンがありません — セクションを作成する前にバージョンを作成してください。",
         "title": "作成 — バージョン {version}",
@@ -25890,7 +25890,7 @@
         "navLabel": "計画のセクション",
         "stepOf": "セクション {step} / {total}",
         "sections": {
-          "learnerTeam": "生徒とチーム",
+          "learnerTeam": "学習者とチーム",
           "presentLevels": "現在のレベル",
           "goals": "目標",
           "accommodations": "配慮事項",
@@ -25905,7 +25905,7 @@
         "openAgent": "IEPエージェントのワークスペースを開く",
         "teamReadNote": "ここではチーム名簿の編集はできません — 構成の変更は計画そのものに記録されます。",
         "noWriteRoute": "このワークスペースでは読み取り専用です — このセクションには正準の編集経路がまだないため、内容は記録どおりに表示されます。",
-        "transitionReadOnly": "読み取り専用 — 移行計画（生徒自身の言葉を含む）は逐語的に引用され、このアプリのどの画面からも編集できません。",
+        "transitionReadOnly": "読み取り専用 — 移行計画（学習者自身の言葉を含む）は逐語的に引用され、このアプリのどの画面からも編集できません。",
         "readOnlyEmpty": "このバージョンでは、このセクションに記録はありません。",
         "readOnlyRow": "エントリ {n}",
         "presentLevels": {
@@ -25966,7 +25966,7 @@
         "requesting": "リクエスト中…",
         "requestSubmit": "同意依頼を送信",
         "empty": "記録された同意はありません",
-        "emptyBody": "この生徒の同意の依頼と判断がここに表示されます。",
+        "emptyBody": "この学習者の同意の依頼と判断がここに表示されます。",
         "requestedAt": "依頼日 {date}",
         "decidedAt": "判断日 {date}",
         "decisionMethod": "方法: {method}",
@@ -26048,7 +26048,7 @@
         "loading": "署名を読み込んでいます…",
         "loadFailed": "署名の状態を読み込めませんでした",
         "noPlan": "正準のIEP計画はまだありません",
-        "noPlanBody": "この生徒には、正準IEPサービス上の計画がまだありません。",
+        "noPlanBody": "この学習者には、正準IEPサービス上の計画がまだありません。",
         "noVersion": "署名対象のバージョンがありません",
         "noVersionBody": "この計画にはまだバージョンがないため、署名する対象がありません。",
         "title": "署名 — バージョン {version}（原文）",
@@ -26077,7 +26077,7 @@
         "evaluating": "有効化ゲートを評価しています…",
         "loadFailed": "有効化ゲートを評価できませんでした",
         "noPlan": "正準のIEP計画はまだありません",
-        "noPlanBody": "この生徒には、正準IEPサービス上の計画がまだありません。",
+        "noPlanBody": "この学習者には、正準IEPサービス上の計画がまだありません。",
         "title": "有効化の準備状況 — バージョン {version}",
         "titleNoVersion": "有効化の準備状況",
         "subtitle": "以下の各ゲートはIEPサービスが評価します。有効化は、すべてのブロッキングゲートが通過した後に人の操作で行われます。",
@@ -26120,7 +26120,7 @@
         "loadingVersions": "2つのバージョンを読み込んでいます…",
         "loadFailed": "バージョンを読み込めませんでした",
         "noPlan": "正準のIEP計画はまだありません",
-        "noPlanBody": "この生徒には、正準IEPサービス上の計画がまだありません。",
+        "noPlanBody": "この学習者には、正準IEPサービス上の計画がまだありません。",
         "needTwo": "比較できるものがまだありません",
         "needTwoBody": "比較には2つのバージョンが必要です。この計画には{count}件しかありません。",
         "title": "バージョンを比較",
@@ -26290,12 +26290,12 @@
       },
       "perm": {
         "title": "このケースへのアクセス権がありません",
-        "body": "このIEP記録はあなたのアカウントでは利用できません。IEP記録は生徒のチームに限定されています。サポート参照番号: {ref}。アクセス権があるはずだと思われる場合は、ケースマネージャーにチームへの追加を依頼してください。",
+        "body": "このIEP記録はあなたのアカウントでは利用できません。IEP記録は学習者のチームに限定されています。サポート参照番号: {ref}。アクセス権があるはずだと思われる場合は、ケースマネージャーにチームへの追加を依頼してください。",
         "backToCaseload": "自分のケースロードに戻る"
       },
       "noPlan": {
         "title": "IEP計画はまだありません",
-        "body": "この生徒の記録にはまだIEP計画がないため、表示できるケースがありません。"
+        "body": "この学習者の記録にはまだIEP計画がないため、表示できるケースがありません。"
       },
       "overview": {
         "lifecycle": "ライフサイクル",
@@ -26399,7 +26399,7 @@
         "pendingTag": "未署名",
         "legalFooter": "各署名者は自分の行にのみ署名します。署名が同意として扱われることは決してありません。",
         "consents": "同意",
-        "consentsEmpty": "この生徒の同意依頼は記録されていません。",
+        "consentsEmpty": "この学習者の同意依頼は記録されていません。",
         "consentFooter": "同意と署名は別個の法的手続きです。同意を判断できるのはご家族だけです — スタッフが代わりに記録することはできません。",
         "decidedOn": "判断日 {date}",
         "requestedOn": "依頼日 {date}"
@@ -26413,7 +26413,7 @@
         "effectiveFrom": "発効 {date}",
         "notYetActivated": "未有効化",
         "notices": "通知",
-        "noticesEmpty": "この生徒の通知はまだ作成されていません。",
+        "noticesEmpty": "この学習者の通知はまだ作成されていません。",
         "issuedOn": "発行 {date}",
         "notIssued": "未発行",
         "openPwn": "事前書面通知を開く",
@@ -26427,7 +26427,7 @@
         "recentSessions": "最近のセッション",
         "sessionsLoading": "セッションを読み込んでいます…",
         "sessionsUnavailable": "セッションを読み込めませんでした — {reason}",
-        "noSessions": "この生徒のエージェントセッションはまだありません。",
+        "noSessions": "この学習者のエージェントセッションはまだありません。",
         "openWorkspace": "エージェントのワークスペースを開く",
         "boundaryNote": "エージェントは記録を読み、チームが判断するためのドラフト・タスク・提案を作成します。署名も、同意の記録も、計画の有効化も決して行いません。"
       }
@@ -26446,8 +26446,8 @@
       },
       "caseload": {
         "title": "ケースマネージャーホーム",
-        "subtitle": "担当ケースロードに{learners}名の生徒 · 未完了のアクション{actions}件",
-        "subtitleActionsUnavailable": "担当ケースロードに{learners}名の生徒 · 未完了アクション数は取得できません",
+        "subtitle": "担当ケースロードに{learners}名の学習者 · 未完了のアクション{actions}件",
+        "subtitleActionsUnavailable": "担当ケースロードに{learners}名の学習者 · 未完了アクション数は取得できません",
         "loadErrorTitle": "ケースロードを読み込めませんでした",
         "actionsUnavailable": "次のアクション一覧を読み込めませんでした（{reason}）。下のケースロード名簿は引き続き最新です。",
         "kpi": {
@@ -26459,35 +26459,35 @@
         "queueTitle": "次のアクション",
         "queueSubtitle": "期限順に並び、あなたのケースロードのライブ読み取りに基づきます — 各行はバックエンド自身の重大度をそのまま表示し、複合スコアは使いません。",
         "emptyTitle": "担当ケースはありません",
-        "emptyBody": "現在、有効なケースマネージャーとしての割り当てはありません。チームが生徒の計画のケースマネージャーとしてあなたを追加すると、ここに表示されます。",
+        "emptyBody": "現在、有効なケースマネージャーとしての割り当てはありません。チームが学習者の計画のケースマネージャーとしてあなたを追加すると、ここに表示されます。",
         "allClearTitle": "本日はすべて対応済みです",
-        "allClearBody": "担当ケースロードの生徒（{count}名）には、現在、未対応の期限、保留中の同意、署名漏れ、未決の提案はありません。",
+        "allClearBody": "担当ケースロードの学習者（{count}名）には、現在、未対応の期限、保留中の同意、署名漏れ、未決の提案はありません。",
         "noDueDate": "期限なし",
         "dueBy": "期限 {date}",
         "overdue": "期限超過 — 期限は {date} でした",
         "openCase": "ケースを開く",
         "fullCenterLink": "コマンドセンター全体を開く",
-        "fullCenterNote": "生徒ごとのエビデンス不足と準備状況の詳細を確認できます。"
+        "fullCenterNote": "学習者ごとのエビデンス不足と準備状況の詳細を確認できます。"
       },
       "teacher": {
         "title": "教師ホーム",
-        "subtitle": "{roster}名の名簿のうち、IEPロールのある生徒は{iep}名です",
+        "subtitle": "{roster}名の名簿のうち、IEPロールのある学習者は{iep}名です",
         "loadErrorTitle": "名簿を読み込めませんでした",
         "kpi": {
-          "withIep": "IEPロールのある生徒",
+          "withIep": "IEPロールのある学習者",
           "flagged": "名簿フィードでフラグ付き",
           "withoutIep": "IEPの登録なし",
           "roster": "名簿の生徒数"
         },
-        "queueTitle": "IEPロールのある担当生徒",
-        "queueSubtitle": "各カードから生徒のライブIEP記録を開けます — 計画・目標・エビデンスを1か所で確認できます。",
-        "emptyTitle": "名簿に生徒はまだいません",
-        "emptyBody": "生徒があなたのクラスに登録されると、IEPの状態と一緒にここに表示されます。",
+        "queueTitle": "IEPロールのある担当学習者",
+        "queueSubtitle": "各カードから学習者のライブIEP記録を開けます — 計画・目標・エビデンスを1か所で確認できます。",
+        "emptyTitle": "名簿に学習者はまだいません",
+        "emptyBody": "学習者があなたのクラスに登録されると、IEPの状態と一緒にここに表示されます。",
         "noIepTitle": "名簿にIEPロールはありません",
-        "noIepBody": "現在、担当生徒の中にIEPが登録されている人はいません。",
+        "noIepBody": "現在、担当学習者の中にIEPが登録されている人はいません。",
         "openIep": "IEPを開く",
-        "startTitle": "IEPが未登録の生徒",
-        "startSubtitle": "生徒の記録から、作成を始めるか、既存の計画をインポートしてください。",
+        "startTitle": "IEPが未登録の学習者",
+        "startSubtitle": "学習者の記録から、作成を始めるか、既存の計画をインポートしてください。",
         "startOrImport": "IEPを開始",
         "fullCaseloadLink": "IEPケースロード全体を開く",
         "fullCaseloadNote": "作成と文書のインポートができます。",
@@ -26499,13 +26499,13 @@
       },
       "provider": {
         "title": "提供者ホーム",
-        "subtitle": "今週{sessions}件のセッションを記録 · 担当サービスの生徒{learners}名",
+        "subtitle": "今週{sessions}件のセッションを記録 · 担当サービスの学習者{learners}名",
         "loadErrorTitle": "担当サービスを読み込めませんでした",
         "kpi": {
           "sessions": "今週記録したセッション",
           "minutesLogged": "今週記録した分数",
           "makeupOwed": "振替が必要なセッション",
-          "learners": "担当サービスの生徒"
+          "learners": "担当サービスの学習者"
         },
         "queueTitle": "今週の記録済みセッション",
         "queueSubtitle": "実施分数は、そのセッションの処方に対してセッションごとに表示されます — 1つのスコアに合算されることはありません。",
@@ -26521,7 +26521,7 @@
         "makeupOwedLabel": "振替が必要",
         "makeupOwedBadge": "振替が必要",
         "makeupOriginally": "当初 {date}",
-        "openLearnerIep": "この生徒のIEPを開く",
+        "openLearnerIep": "この学習者のIEPを開く",
         "fullWorkspaceLink": "提供者ワークスペース全体を開く",
         "fullWorkspaceNote": "セッションの記録、週の選択、処方の確認ができます。",
         "deniedTitle": "このホームはサービス提供者用です",
@@ -27237,7 +27237,7 @@
         "escalateQueued": "このケースのカウンセラー宛て通知はまだ送信中です。その送信が確定するまで、再度エスカレーションしてもこの大人に対しては何も変わりません。",
         "backlogScope": "この学区のすべての通知（対応済みのケースを含む）。",
         "unknown": "このケースに紐づく通知記録はありません",
-        "unknownAction": "これは誰にも伝わっていないことの証明ではありません。通知が存在していても、ここに紐づいていない場合があります。重複送信を避けるため、再度エスカレーションする前にこの生徒の安全通知を確認してください。",
+        "unknownAction": "これは誰にも伝わっていないことの証明ではありません。通知が存在していても、ここに紐づいていない場合があります。重複送信を避けるため、再度エスカレーションする前にこの学習者の安全通知を確認してください。",
         "claimed": "引き受け済み · 送信中",
         "claimedStalled": "引き受け済み · 停滞中",
         "suppressed": "アクセス取り消し",
@@ -27275,7 +27275,7 @@
           "unknown": "アクセスが終了しました"
         }
       },
-      "confirmEscalateBodyNoRecipient": "{learner} さんのレビューを開いたまま、危機シグナルを発します。この生徒には担当する大人が登録されていないため、システムから通知できる相手がいません。保護者またはカウンセラーを割り当ててください。この判断は監査ログに記録されます。"
+      "confirmEscalateBodyNoRecipient": "{learner} さんのレビューを開いたまま、危機シグナルを発します。この学習者には担当する大人が登録されていないため、システムから通知できる相手がいません。保護者またはカウンセラーを割り当ててください。この判断は監査ログに記録されます。"
     },
     "search": "実行者、学習者、アクションで検索…",
     "states": {

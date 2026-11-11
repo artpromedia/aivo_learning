@@ -148,7 +148,7 @@
       "savedNotComplete": "您的意见已保存，但暂时无法完成此请求。它仍会保留在您的任务中。",
       "title": "提供 IEP 意见",
       "checkStatus": "检查状态",
-      "contributionUnavailable": "服务提供者意见尚未对此学区开放。此处不会保存任何内容——请通过常用渠道将您的意见分享给个案负责人。",
+      "contributionUnavailable": "服务提供者意见尚未对此学区开放。此处不会保存任何内容——请通过常用渠道将您的意见分享给个案管理者。",
       "withdrawn": "此请求已撤回。",
       "accessDenied": "您无权访问此请求",
       "backToTherapist": "返回治疗师主页",
@@ -613,7 +613,7 @@
       "learner": "学习者"
     },
     "adultPanel": {
-      "heading": "我们助力您的学员茁壮成长。",
+      "heading": "我们助力您的学习者茁壮成长。",
       "body": "从进度更新到个性化支持，Aivo Learning 为您提供工具和洞见，助力陪伴他们学习旅程的每一步。",
       "trust": "我们如何保护您家庭的数据"
     },
@@ -655,8 +655,8 @@
       "useOrgTitle": "使用您的学区账户",
       "useOrgBody": "如果您的学区已配置单点登录，请通过学区的身份提供商使用您的工作账户。",
       "panelHeading": "随您的学区一同扩展的工具。",
-      "panelBody": "在一个安全的仪表板中管理学校、班级和学员。专为运营 K–12 教育的人员打造。",
-      "backToFamilies": "家庭或学员？请使用标准登录"
+      "panelBody": "在一个安全的仪表板中管理学校、班级和学习者。专为运营 K–12 教育的人员打造。",
+      "backToFamilies": "家庭或学习者？请使用标准登录"
     },
     "signup": {
       "title": "创建您的账户",
@@ -669,7 +669,7 @@
       "password": "密码",
       "iam": "我是…",
       "parentRole": "家长或照护者",
-      "parentRoleSub": "我将陪伴一名学员",
+      "parentRoleSub": "我将陪伴一名学习者",
       "create": "创建账户",
       "haveAccount": "已经有账户了？",
       "signin": "登录",
@@ -6398,7 +6398,7 @@
           "teacher": "老师",
           "therapist": "治疗师",
           "caregiver": "照护者",
-          "learner": "学生",
+          "learner": "学习者",
           "staff": "工作人员"
         }
       }
@@ -7574,7 +7574,7 @@
       "signOut": "退出登录",
       "switchLearner": "切换学习者",
       "yourLearner": "你的孩子",
-      "accessEnded": "你对该学生的访问权限已结束，改为显示 {learner}。"
+      "accessEnded": "你对该学习者的访问权限已结束，改为显示 {learner}。"
     },
     "team": {
       "actions": {
@@ -7733,9 +7733,9 @@
       "title": "进度",
       "scopedTo": "正在显示 {learner} 的进度。",
       "openProfile": "打开完整档案",
-      "emptyTitle": "还没有学生",
-      "emptyBody": "添加一名学生即可开始跟踪进度。",
-      "addLearner": "添加学生"
+      "emptyTitle": "还没有学习者",
+      "emptyBody": "添加一名学习者即可开始跟踪进度。",
+      "addLearner": "添加学习者"
     },
     "curriculum": {
       "title": "课程",
@@ -9712,7 +9712,7 @@
       "notAssigned": "未分配"
     },
     "students": {
-      "addLearner": "添加学生",
+      "addLearner": "添加学习者",
       "goals": "目标",
       "enrollment": "入学信息",
       "parent": "家长",
@@ -9735,8 +9735,8 @@
       "title": "学生",
       "provision": {
         "back": "学生",
-        "title": "添加一名学生",
-        "description": "为学生开通账户，并邀请其监护人完成初始设置。学生会自动加入您负责的学生名单。"
+        "title": "添加一名学习者",
+        "description": "为学习者开通账户，并邀请其监护人完成初始设置。学习者会自动加入您负责的学习者名单。"
       }
     },
     "syllabus": {
@@ -9958,7 +9958,7 @@
       "pin": "置顶",
       "unpin": "取消置顶",
       "noSuggestion": "此条目暂无对齐建议。",
-      "learnersTitle": "学生（{count}）",
+      "learnersTitle": "学习者（{count}）",
       "noSubmissionScope": "状态以课堂为准",
       "objectivesHint": "学习目标（逗号分隔）",
       "saveMapping": "保存映射",
@@ -10317,7 +10317,7 @@
       "versions": "版本历史",
       "edit": "编辑",
       "withdraw": "收回",
-      "withdrawConfirm": "收回这份作业吗？学生保留已完成的作业，但已打开的链接将停止工作。",
+      "withdrawConfirm": "收回这份作业吗？学习者保留已完成的作业，但已打开的链接将停止工作。",
       "changeReason": "修改原因（可选）",
       "dueAt": "截止日期",
       "dueAtPlaceholder": "YYYY-MM-DD",
@@ -11621,7 +11621,7 @@
       "answer": {
         "eyebrow": "一言以蔽之",
         "q": "Aivo 如何支持特殊教育？",
-        "a": "Aivo 为每位学习者构建一个私密的虚拟大脑，并跨功能水平实时调整节奏、示例、方式和感官负荷。学习映射到 IEP 式目标并进行进度监测，让个案管理员和教师在评审时拥有可衡量的证据。它支持文字转语音和降低视觉负荷等便利措施，在人工监督下运行，且绝不使用学生数据来训练第三方 AI 模型。",
+        "a": "Aivo 为每位学习者构建一个私密的虚拟大脑，并跨功能水平实时调整节奏、示例、方式和感官负荷。学习映射到 IEP 式目标并进行进度监测，让个案管理者和教师在评审时拥有可衡量的证据。它支持文字转语音和降低视觉负荷等便利措施，在人工监督下运行，且绝不使用学生数据来训练第三方 AI 模型。",
         "facts": [
           "为所有功能水平而设计",
           "与 IEP 对齐的目标，配以进度监测",
@@ -11700,7 +11700,7 @@
       },
       "faq": {
         "title": "特殊教育常见问题",
-        "sub": "个案管理员、教师和治疗师最常问的问题。",
+        "sub": "个案管理者、教师和治疗师最常问的问题。",
         "items": [
           {
             "q": "学生需要诊断或 IEP 才能使用 Aivo 吗？",
@@ -11851,7 +11851,7 @@
       },
       "faq": {
         "title": "IEP 集成常见问题",
-        "sub": "个案管理员和教师最常问的问题。",
+        "sub": "个案管理者和教师最常问的问题。",
         "items": [
           {
             "q": "我可以导入我们现有的 IEP 目标吗？",
@@ -18074,7 +18074,7 @@
         "runErrors": "{count} 个错误",
         "runRef": "供支持使用：运行 {id}",
         "dangerTitle": "删除导入的数据",
-        "dangerBody": "移除从该服务商导入的所有课程、条目和映射。绝不影响服务商本身。练习历史保留给学生。",
+        "dangerBody": "移除从该服务商导入的所有课程、条目和映射。绝不影响服务商本身。练习历史保留给学习者。",
         "deleteData": "删除导入的数据…",
         "deleteTitle": "删除此连接导入的数据？",
         "deleteDesc": "这会将从服务商导入的所有内容标记删除。服务商侧不会有任何变化。",
@@ -18437,12 +18437,12 @@
         "classes": "班级",
         "completion": "完成率",
         "iep": "进行中的 IEP 目标",
-        "learners": "学员"
+        "learners": "学习者"
       },
       "kpiDelta": {
         "classes": "30 天内 +3",
         "completion": "↑ 本学期 4%",
-        "iep": "覆盖 88 名学员",
+        "iep": "覆盖 88 名学习者",
         "learners": "30 天内 +38"
       },
       "pages": {
@@ -18450,7 +18450,7 @@
         "activeTeachers": "活跃教师",
         "cancel": "取消",
         "chooseFile": "选择 CSV 文件",
-        "classesSub": "贵校的班级与分组，含教师人数和学员人数。",
+        "classesSub": "贵校的班级与分组，含教师人数和学习者人数。",
         "classesTitle": "班级",
         "classNameCol": "班级",
         "classroomNotFound": "未找到该班级",
@@ -18466,13 +18466,13 @@
         "fixErrorsHint": "请先修复上述错误，然后重新校验再导入。",
         "generatedAt": "生成时间",
         "grade": "年级",
-        "iepLearnerCol": "IEP 学员",
-        "importBtn": "导入 {count} 名学员",
+        "iepLearnerCol": "IEP 学习者",
+        "importBtn": "导入 {count} 名学习者",
         "importDoneTitle": "导入完成",
         "importFailed": "导入失败。",
         "importing": "正在导入…",
-        "importSub": "通过 CSV 文件批量创建或更新学员。",
-        "importTitle": "学员导入",
+        "importSub": "通过 CSV 文件批量创建或更新学习者。",
+        "importTitle": "学习者导入",
         "inviteFailed": "无法发送邀请，请重试。",
         "inviteRevoked": "邀请已撤销。",
         "inviteTeacher": "邀请教师",
@@ -18485,10 +18485,10 @@
         "metricActiveGoalsDesc": "当前所有 IEP 中处于开放状态的目标。",
         "metricCompletion": "完成率",
         "metricCompletionDesc": "本学期窗口内全校的课程完成情况。",
-        "metricLearnersWithIeps": "持有 IEP 的学员",
-        "metricLearnersWithIepsDesc": "在贵校共计 {total} 名学员中。",
+        "metricLearnersWithIeps": "持有 IEP 的学习者",
+        "metricLearnersWithIepsDesc": "在贵校共计 {total} 名学习者中。",
         "metricNewLearners30d": "新增注册（30 天）",
-        "metricNewLearners30dDesc": "过去 30 天内新增的学员。",
+        "metricNewLearners30dDesc": "过去 30 天内新增的学习者。",
         "missingColumns": "缺少必填列",
         "name": "姓名",
         "noIssues": "未发现问题 — 可以导入。",
@@ -18526,42 +18526,42 @@
         "spedAcknowledgmentsActive": "{count, plural, one {# 项有效} other {# 项有效}}",
         "spedAcknowledgmentsEmpty": "贵校尚无家长授权记录。",
         "spedAcknowledgmentsGrantedAt": "授权于 {date}",
-        "spedAcknowledgmentsLearnerCol": "学员",
+        "spedAcknowledgmentsLearnerCol": "学习者",
         "spedAcknowledgmentsParentCol": "授权人",
         "spedAcknowledgmentsRecentTitle": "近期授权",
         "spedAcknowledgmentsRevoked": "{count, plural, one {# 项已撤销} other {# 项已撤销}}",
         "spedAcknowledgmentsRevokedAt": "撤销于 {date}",
         "spedAcknowledgmentsStatusCol": "状态",
-        "spedAcknowledgmentsSub": "贵校学员的同意记录。最近 {limit} 行中有效与已撤销的对比；下方为按类型分布的直方图。",
+        "spedAcknowledgmentsSub": "贵校学习者的同意记录。最近 {limit} 行中有效与已撤销的对比；下方为按类型分布的直方图。",
         "spedAcknowledgmentsTitle": "家长授权",
         "spedAcknowledgmentsTypeCol": "类型",
         "spedAcknowledgmentsTypeLabel": "{type}：{count}",
         "spedCaseloadEmpty": "贵校尚无有效的工作量分配。",
-        "spedCaseloadLearnersCol": "活跃学员",
+        "spedCaseloadLearnersCol": "活跃学习者",
         "spedCaseloadRosterAssignedCol": "分配时间",
-        "spedCaseloadRosterEmpty": "该工作量当前没有活跃学员。",
+        "spedCaseloadRosterEmpty": "该工作量当前没有活跃学习者。",
         "spedCaseloadRosterGradeCol": "年级",
-        "spedCaseloadRosterLearnerCol": "学员",
+        "spedCaseloadRosterLearnerCol": "学习者",
         "spedCaseloadRosterNext": "下一页",
         "spedCaseloadRosterPrev": "上一页",
         "spedCaseloadRosterShowing": "显示第 {from}–{to} 项，共 {total} 项",
         "spedCaseloadRosterTitle": "{therapist} — 完整工作量",
-        "spedCaseloadSampleCol": "学员示例",
+        "spedCaseloadSampleCol": "学习者示例",
         "spedCaseloadSampleMore": "另有 +{count}",
-        "spedCaseloadSub": "限定在贵校范围内的有效治疗师↔学员分配，按学员数排序。仅显示排名前 {limit} 的治疗师；按治疗师细分的钻取作为后续事项跟进。",
+        "spedCaseloadSub": "限定在贵校范围内的有效治疗师↔学习者分配，按学习者数排序。仅显示排名前 {limit} 的治疗师；按治疗师细分的钻取作为后续事项跟进。",
         "spedCaseloadTherapistCol": "治疗师",
         "spedCaseloadTitle": "按治疗师划分的工作量",
         "spedCaseloadTruncated": "在前 200 项有效分配中显示工作量排名前 {limit} 的治疗师；贵校共计 {total} 项。完整汇总在 SCHOOL-SPED-003 下跟进。",
         "spedCaseloadViewAll": "查看完整名册",
-        "spedClassesEmpty": "尚无班级记录 IEP 学员。",
-        "spedClassesSub": "标记为 SPED 的学员在班级层面的分布。点击班级查看其名册。",
-        "spedClassesTitle": "含 IEP 学员的班级",
+        "spedClassesEmpty": "尚无班级记录 IEP 学习者。",
+        "spedClassesSub": "标记为 SPED 的学习者在班级层面的分布。点击班级查看其名册。",
+        "spedClassesTitle": "含 IEP 学习者的班级",
         "spedInterventionsCountCol": "有效",
         "spedInterventionsEmpty": "贵校尚无有效的干预记录。",
-        "spedInterventionsLearnerCol": "学员",
+        "spedInterventionsLearnerCol": "学习者",
         "spedInterventionsRecentTitle": "近期干预",
         "spedInterventionsStartCol": "开始时间",
-        "spedInterventionsSub": "贵校学员按 MTSS 层级划分的有效干预。列出最近的 {limit} 项。",
+        "spedInterventionsSub": "贵校学习者按 MTSS 层级划分的有效干预。列出最近的 {limit} 项。",
         "spedInterventionsTierCol": "层级",
         "spedInterventionsTierLabel": "第 {tier} 层",
         "spedInterventionsTitle": "有效干预",
@@ -18572,21 +18572,21 @@
         "spedReviewsDueIn": "{days, plural, one {# 天} other {# 天}}后到期",
         "spedReviewsDueToday": "今天到期",
         "spedReviewsEmpty": "未来 4 个月内没有即将到期的复评。",
-        "spedReviewsLearnerCol": "学员",
+        "spedReviewsLearnerCol": "学习者",
         "spedReviewsOverdue": "已逾期 {days, plural, one {# 天} other {# 天}}",
         "spedReviewsStatusCol": "状态",
-        "spedReviewsSub": "未来 4 个月内到期或已逾期的年度复评，最早的排在前面。按学员的 IEP 视图含完整日程。",
+        "spedReviewsSub": "未来 4 个月内到期或已逾期的年度复评，最早的排在前面。按学习者的 IEP 视图含完整日程。",
         "spedReviewsTitle": "即将到来的 IEP 复评",
         "spedScopeViewing": "正在查看",
         "spedScopeYour": "贵校",
-        "spedSub": "贵校的特殊教育学员、IEP 目标以及 SPED 工作量。",
+        "spedSub": "贵校的特殊教育学习者、IEP 目标以及 SPED 工作量。",
         "spedTitle": "SPED 工作区",
         "staffSub": "贵校的活跃教师及待处理的邀请。",
         "staffTitle": "教职员与教师",
         "startOver": "重新开始",
         "statusCol": "状态",
         "summaryTitle": "校验摘要",
-        "supportCategoriesSub": "全体学员已声明的支持需求分布。",
+        "supportCategoriesSub": "全体学习者已声明的支持需求分布。",
         "supportCategoriesTitle": "支持类别",
         "supportEmpty": "尚无支持类别记录。",
         "teacherCol": "教师",
@@ -18599,13 +18599,13 @@
         "validRows": "有效",
         "warningRows": "警告",
         "metricCompletionNoActivity": "无课程活动",
-        "assignLearner": "将学员分配到此班级",
+        "assignLearner": "将学习者分配到此班级",
         "assignConfirm": "分配",
-        "selectLearner": "选择学员…",
-        "learnerAssigned": "学员已分配 — 名单已从服务器重新加载。",
-        "assignFailed": "无法分配该学员。",
-        "directoryUnavailable": "学员目录目前不可用。",
-        "noUnassignedLearners": "目录中的所有学员都已在此名单上。",
+        "selectLearner": "选择学习者…",
+        "learnerAssigned": "学习者已分配 — 名单已从服务器重新加载。",
+        "assignFailed": "无法分配该学习者。",
+        "directoryUnavailable": "学习者目录目前不可用。",
+        "noUnassignedLearners": "目录中的所有学习者都已在此名单上。",
         "spedReviewsActionsCol": "操作",
         "spedCaseloadRosterActionsCol": "操作",
         "inviteRecordedTitle": "邀请已保存",
@@ -18645,7 +18645,7 @@
       },
       "scopeName": "学校工作区",
       "scopeNameSped": "学校工作区 · SPED",
-      "sub": "贵校的班级、教师和学员。",
+      "sub": "贵校的班级、教师和学习者。",
       "subSped": "您所分配学校的 IEP、评估和支持。",
       "support": [
         {
@@ -18679,8 +18679,8 @@
           "pct": 6
         }
       ],
-      "supportSub": "按功能水平划分的学员。",
-      "supportTitle": "学员支持细分",
+      "supportSub": "按功能水平划分的学习者。",
+      "supportTitle": "学习者支持细分",
       "title": "学校概览",
       "titleSped": "SPED 工作区",
       "viewAllClasses": "查看所有班级",
@@ -18799,7 +18799,7 @@
       "sub": "用于 SPP/APR 报告的 IDEA 中学过渡汇总 — 指标 13（合规的过渡 IEP）与指标 14（离校后成果），覆盖整个组织。",
       "i13Title": "指标 13 — 合规的过渡 IEP",
       "i13Sub": "达到过渡年龄（16 岁以上）且其 IEP 满足全部 8 项清单的学生比例：可衡量的目标、存档的评估、协调的活动、受邀的学生以及机构同意。",
-      "i13Empty": "尚无制定了计划的过渡年龄学生。",
+      "i13Empty": "尚无制定了计划的过渡年龄学习者。",
       "i13Eligible": "符合条件（16+）",
       "i13Compliant": "完全合规",
       "i14Title": "指标 14 — 离校后成果",
@@ -19439,7 +19439,7 @@
         "caseloadCaption": "{therapists, plural, other {分布于 # 位治疗师}}",
         "activeInterventions": "进行中的干预",
         "consentGaps": "同意书缺口",
-        "emptyLearnersCaption": "学校提交名册后，学员会显示在此处",
+        "emptyLearnersCaption": "学校提交名册后，学习者会显示在此处",
         "emptySchoolsCaption": {
           "schools": "添加您的第一所学校即可开始",
           "programs": "添加您的第一个项目即可开始",
@@ -19709,9 +19709,9 @@
       "status": {
         "sectionLabel": "数据状态",
         "outageTitle": "学区数据暂时不可用",
-        "outageBody": "{count, plural, other {# 个仪表板版块受到影响。}}您当前看到的是 {time} 的最新核实数据。您的学校、学员和设置均不受影响。",
-        "outageBodyNoData": "{count, plural, other {# 个仪表板版块受到影响}}，且此工作区尚无更早的核实数据可供显示。您的学校、学员和设置均不受影响——仅仪表板报告暂时中断。",
-        "capabilityBody": "{count, plural, other {# 个仪表板版块受到影响。}}仪表板的这一部分目前不可用，重试也无法使其恢复——请联系支持团队并提供下方的参考编号。您的学校、学员和设置均不受影响。",
+        "outageBody": "{count, plural, other {# 个仪表板版块受到影响。}}您当前看到的是 {time} 的最新核实数据。您的学校、学习者和设置均不受影响。",
+        "outageBodyNoData": "{count, plural, other {# 个仪表板版块受到影响}}，且此工作区尚无更早的核实数据可供显示。您的学校、学习者和设置均不受影响——仅仪表板报告暂时中断。",
+        "capabilityBody": "{count, plural, other {# 个仪表板版块受到影响。}}仪表板的这一部分目前不可用，重试也无法使其恢复——请联系支持团队并提供下方的参考编号。您的学校、学习者和设置均不受影响。",
         "delayedTitle": "今日数据有所延迟",
         "delayedBody": "以下数据最后核实于 {time}（{age}）。数据会自动更新，无需您进行任何操作。",
         "oneSourceTitle": "{category}：暂时不可用",
@@ -19808,19 +19808,19 @@
       "escalateAlready": "已上报过",
       "escalateFailed": "无法上报此截止日期。",
       "escalatedChip": "已上报",
-      "consentGapsHeading": "{count, plural, other {# 名学员缺少有效的授权同意}}",
-      "consentGapsSub": "已定稿 IEP 但没有有效授权同意记录的学员 — 无法为其继续提供服务。",
-      "consentGapsNoPreview": "此计数对应的学员列表目前不可用。",
-      "consentGapsTruncated": "显示 {shown} 名，共 {total} 名缺少授权同意的学员。",
+      "consentGapsHeading": "{count, plural, other {# 名学习者缺少有效的授权同意}}",
+      "consentGapsSub": "已定稿 IEP 但没有有效授权同意记录的学习者 — 无法为其继续提供服务。",
+      "consentGapsNoPreview": "此计数对应的学习者列表目前不可用。",
+      "consentGapsTruncated": "显示 {shown} 名，共 {total} 名缺少授权同意的学习者。",
       "resend": "重新发送请求",
       "resending": "正在发送…",
       "resendDone": "授权同意请求已发送给家长。",
       "resendFailed": "无法发送授权同意请求。",
       "resendSentChip": "已发送",
       "locksTitle": "组织强制的策略锁定",
-      "locksSub": "您的组织已锁定 {locked, plural, other {# 项要求}}，涉及 {learners, plural, other {# 名学员}} · {pending, plural, =0 {无待处理例外} other {# 项待处理例外}}",
+      "locksSub": "您的组织已锁定 {locked, plural, other {# 项要求}}，涉及 {learners, plural, other {# 名学习者}} · {pending, plural, =0 {无待处理例外} other {# 项待处理例外}}",
       "locksUnavailable": "策略锁定目前不可用。",
-      "locksLearnerCol": "学员",
+      "locksLearnerCol": "学习者",
       "locksRequirementCol": "要求",
       "locksSourceCol": "强制来源",
       "locksActionsCol": "操作",
@@ -19842,7 +19842,7 @@
       "cancel": "取消",
       "reassign": "重新分配",
       "reassignModalTitle": "重新分配 {learner}",
-      "reassignModalBody": "将该学员移至另一位治疗师的活跃个案。此更改是原子操作并接受审计；必须填写原因。",
+      "reassignModalBody": "将该学习者移至另一位治疗师的活跃个案。此更改是原子操作并接受审计；必须填写原因。",
       "reassignTargetLabel": "新治疗师",
       "reassignTargetPlaceholder": "选择治疗师…",
       "reassignDirectoryLoading": "正在加载治疗师目录…",
@@ -19850,7 +19850,7 @@
       "reassignNoOtherTherapists": "此组织中没有其他活跃的治疗师可供重新分配。",
       "reassignReasonLabel": "原因（必填）",
       "reassignDone": "已重新分配 {learner} — 个案已从服务器重新加载。",
-      "reassignFailed": "无法重新分配该学员。",
+      "reassignFailed": "无法重新分配该学习者。",
       "reassignSubmit": "重新分配",
       "reassignSubmitting": "正在重新分配…"
     },
@@ -19872,7 +19872,7 @@
       },
       "approveModalTitle": "批准 {learner} 的例外",
       "denyModalTitle": "拒绝 {learner} 的例外",
-      "approveModalBody": "批准后将为该学员豁免已锁定的要求“{requirement}”。豁免记录携带例外 ID 并接受审计。",
+      "approveModalBody": "批准后将为该学习者豁免已锁定的要求“{requirement}”。豁免记录携带例外 ID 并接受审计。",
       "denyModalBody": "拒绝后，要求“{requirement}”将继续生效。您的理由会被记录并展示给申请人。",
       "decisionReasonLabel": "决定原因（必填）",
       "reasonRequired": "必须填写决定原因。",
@@ -19981,7 +19981,7 @@
     },
     "readiness": {
       "title": "就绪中心",
-      "subtitle": "课堂同步的服务器端事实：哪些已连接、哪些已映射、哪些已过期，以及是什么阻碍学生看到与班级对齐的课程。",
+      "subtitle": "课堂同步的服务器端事实：哪些已连接、哪些已映射、哪些已过期，以及是什么阻碍学习者看到与班级对齐的课程。",
       "loading": "正在检查就绪状态…",
       "disabledTitle": "就绪中心未启用",
       "disabledBody": "此部署的 districtReadinessCenter 开关已关闭。",
@@ -23134,8 +23134,8 @@
         "title": "学习洞察",
         "titleFor": "{name} 的学习洞察",
         "subtitle": "证据显示了什么，以及这些证据具体来自哪里。",
-        "pickTitle": "请先选择一位学员",
-        "pickBody": "从名单或主页中打开一位学员，即可查看其学习洞察。",
+        "pickTitle": "请先选择一位学习者",
+        "pickBody": "从名单或主页中打开一位学习者，即可查看其学习洞察。",
         "findingsTitle": "发现",
         "noFindingsTitle": "证据不足，暂时无法得出发现",
         "noFindingsBody": "目前的近期证据还不足以支持任何发现。这与“没有问题”并不相同 — 它意味着还需要更多练习，证据才能说明任何一个方向的情况。",
@@ -24184,15 +24184,15 @@
         "denied": "已拒绝"
       },
       "cloning": {
-        "step1Detail": "学员获得一份完整知识模型的私有副本。",
+        "step1Detail": "学习者获得一份完整知识模型的私有副本。",
         "step1Title": "派生主模型",
         "step2Detail": "家长评估 + 基线探查塑造它的教学方式。",
         "step2Title": "刻入画像",
-        "step3Detail": "它将年级水平的内容下调至学员的能力水平。",
+        "step3Detail": "它将年级水平的内容下调至学习者的能力水平。",
         "step3Title": "个性化呈现",
-        "step4Detail": "随着学员成长，它会提出改进建议供审核。",
+        "step4Detail": "随着学习者成长，它会提出改进建议供审核。",
         "step4Title": "学习 + 提议",
-        "sub": "在入驻时，主模型派生为学员克隆体。",
+        "sub": "在入驻时，主模型派生为学习者克隆体。",
         "title": "克隆的工作原理"
       },
       "errors": {
@@ -24201,18 +24201,18 @@
       },
       "fleet": {
         "allTenants": "所有租户",
-        "colLearner": "学员克隆体",
+        "colLearner": "学习者克隆体",
         "colLevel": "功能水平",
         "colMastery": "掌握度",
         "colRecs": "待处理建议",
         "colTenant": "租户",
-        "empty": "尚无学员克隆体。",
+        "empty": "尚无学习者克隆体。",
         "pending": "{count} 项待处理",
-        "search": "按学员、租户、状态搜索克隆体…",
+        "search": "按学习者、租户、状态搜索克隆体…",
         "view": "查看"
       },
       "master": {
-        "body": "涵盖所有辅导领域的全部课程知识。每个学员克隆体都会继承它并进行个性化 — 主模型永远不会接触儿童数据。",
+        "body": "涵盖所有辅导领域的全部课程知识。每个学习者克隆体都会继承它并进行个性化 — 主模型永远不会接触儿童数据。",
         "title": "主知识模型"
       },
       "personalization": {
@@ -24227,9 +24227,9 @@
           "title": "适配器",
           "training": "训练中"
         },
-        "bannerBody": "当前：Claude 使用每位学员的缓存上下文画像进行辅导。之后：当某位学员积累了足够多已采纳的样例后，将其切换至微调的、针对该学生的 LoRA 适配器 — 其他人继续使用 Claude。",
+        "bannerBody": "当前：Claude 使用每位学习者的缓存上下文画像进行辅导。之后：当某位学习者积累了足够多已采纳的样例后，将其切换至微调的、针对该学习者的 LoRA 适配器 — 其他人继续使用 Claude。",
         "bannerTitle": "针对学生的个性化",
-        "pickLearner": "搜索学员克隆体…",
+        "pickLearner": "搜索学习者克隆体…",
         "profile": {
           "accommodations": "便利措施",
           "functioningLevel": "功能水平",
@@ -24253,9 +24253,9 @@
           "deferred": "数据集已就绪。设置 LORA_TRAINER_URL 以开始训练。",
           "error": "训练请求失败，请重试。",
           "not_ready": "已采纳的样例尚不足 — 请继续收集。",
-          "submitted": "训练已提交 — 适配器就绪后将为该学员提供服务。"
+          "submitted": "训练已提交 — 适配器就绪后将为该学习者提供服务。"
         },
-        "selectPrompt": "选择一位学员以查看其个性化画像和 LoRA 就绪情况。",
+        "selectPrompt": "选择一位学习者以查看其个性化画像和 LoRA 就绪情况。",
         "servingAdapter": "服务方式：针对学生的适配器",
         "servingClaude": "服务方式：Claude + 上下文",
         "train": {
@@ -24269,7 +24269,7 @@
         "bannerTitle": "改进绝不会自动应用"
       },
       "privacy": {
-        "body": "主模型基于课程进行训练，绝不使用儿童个人身份信息。学员克隆体在租户层面相互隔离，绝不会自动回传数据 — 仅限经人工批准的、去标识化的模式。",
+        "body": "主模型基于课程进行训练，绝不使用儿童个人身份信息。学习者克隆体在租户层面相互隔离，绝不会自动回传数据 — 仅限经人工批准的、去标识化的模式。",
         "title": "隐私先行设计"
       },
       "queue": {
@@ -24304,7 +24304,7 @@
         "version": "模型版本",
         "versionSub": "brain-svc"
       },
-      "subtitle": "自适应引擎 — 一个主知识模型，按学员克隆，在人工审核下持续改进。",
+      "subtitle": "自适应引擎 — 一个主知识模型，按学习者克隆，在人工审核下持续改进。",
       "tab": {
         "fleet": "克隆体集群",
         "master": "主大脑",
@@ -24351,7 +24351,7 @@
       "stale": "来自 {rel}前，可能已经过时"
     },
     "honest": {
-      "theLearner": "这位学员",
+      "theLearner": "这位学习者",
       "insufficientEvidence": "仍在收集证据 — {name} 还需要多做几次练习，Aivo 才能给出判断。",
       "monitoringOff": "Aivo 的额外进度监测尚未为 {name} 开启。课程证据仍会照常记录。",
       "modelNotCertified": "Aivo 的进阶分析不可用。您在此看到的内容来自已核实的课程证据。",
@@ -24359,7 +24359,7 @@
       "partial": "部分板块的更新时间比其他板块更近。",
       "retry": "重试",
       "suppressed": "不予显示",
-      "suppressedTitle": "为保护学员隐私，此处不予显示"
+      "suppressedTitle": "为保护学习者隐私，此处不予显示"
     },
     "confidence": {
       "high": "Aivo 对此有较高把握（{pct}%）",
@@ -24452,16 +24452,16 @@
     },
     "district": {
       "title": "自适应学习总体状况",
-      "subtitle": "每日汇总数据。为保护隐私，学员人数少于 {threshold} 的单元格不予显示。",
+      "subtitle": "每日汇总数据。为保护隐私，学习者人数少于 {threshold} 的单元格不予显示。",
       "fresh": "已是最新 · {time}",
       "delayed": "本次更新比平时慢一些。当前显示的是 {time} 的数据。",
       "districtTotals": "学区总计 · {day}",
       "bySchool": "按学校查看",
       "school": "学校",
       "noSchools": "这一天尚无按学校统计的数据行。",
-      "reconciliationNote": "在相同的时间窗口内，学区总计等于各学校行加上未分配学校的学员。",
+      "reconciliationNote": "在相同的时间窗口内，学区总计等于各学校行加上未分配学校的学习者。",
       "metrics": {
-        "learnersTotal": "学员人数",
+        "learnersTotal": "学习者",
         "withEvidence": "已有证据",
         "evidenceFresh": "证据较新",
         "evidenceStale": "证据过时",
@@ -24656,8 +24656,8 @@
       "greetingNoName": "你好"
     },
     "learnersPicker": {
-      "subtitle": "在您受邀支持的学员之间切换。",
-      "title": "您的学员",
+      "subtitle": "在您受邀支持的学习者之间切换。",
+      "title": "您的学习者",
       "learnerLabel": "学习者 {id}…",
       "completeAssessment": "完成评估",
       "nameUnavailable": "姓名不可用"
@@ -24668,7 +24668,7 @@
       "calendar": "日历",
       "goals": "目标",
       "home": "主页",
-      "learners": "学员",
+      "learners": "学习者",
       "messages": "消息",
       "notifications": "通知",
       "progress": "进度",
@@ -24923,7 +24923,7 @@
       "teacher": "教师",
       "therapist": "治疗师",
       "caregiver": "照护者",
-      "caseManager": "个案负责人",
+      "caseManager": "个案管理者",
       "district": "学区管理员",
       "policyOnly": "学区政策需单独审核，并进行加强身份验证及提供审计回执。",
       "receipt": "已确认回执",
@@ -25252,12 +25252,12 @@
       "sign": "签署"
     },
     "states": {
-      "denyBody": "你没有访问该学习者 IEP 的权限，或者尚无存档的 IEP。请联系个案管理员将你加入团队。",
+      "denyBody": "你没有访问该学习者 IEP 的权限，或者尚无存档的 IEP。请联系个案管理者将你加入团队。",
       "denyTitle": "无权访问此 IEP",
       "errorTitle": "无法加载此 IEP"
     },
     "statusActive": "有效 · {year}",
-    "subtitle": "{grade} · 个案管理员：{cm} · 下次复审 {date}",
+    "subtitle": "{grade} · 个案管理者：{cm} · 下次复审 {date}",
     "tabs": {
       "accom": "便利支持",
       "goals": "目标与短期目标",
@@ -25547,13 +25547,13 @@
         "subtitle": "您名下个案的下一步所需操作、截止日期和证据缺口。",
         "actionsUnavailable": "下一步操作列表暂时不可用（{reason}）——下方的生命周期状态仍是最新的。",
         "emptyCaseloadTitle": "您名下暂无个案",
-        "emptyCaseloadBody": "您目前没有生效的个案管理分配。一旦有团队将您添加为某学生计划的个案管理者，该学生就会出现在这里。",
+        "emptyCaseloadBody": "您目前没有生效的个案管理分配。一旦有团队将您添加为某学习者计划的个案管理者，该学习者就会出现在这里。",
         "allClearTitle": "今日一切正常",
-        "allClearBody": "您名下的 {count} 名学生目前均无未处理的截止日期、待处理同意、缺失签名或未决建议。",
-        "learnerLabel": "学生 {name}",
+        "allClearBody": "您名下的 {count} 名学习者目前均无未处理的截止日期、待处理同意、缺失签名或未决建议。",
+        "learnerLabel": "学习者 {name}",
         "lifecycleUnavailable": "生命周期不可用",
-        "openLearnerIep": "打开该学生的 IEP",
-        "noOpenActions": "该学生目前没有待处理的操作。",
+        "openLearnerIep": "打开该学习者的 IEP",
+        "noOpenActions": "该学习者目前没有待处理的操作。",
         "severity": {
           "blocking": "阻塞",
           "required": "必需",
@@ -25570,7 +25570,7 @@
         },
         "dueDate": "— 截止于 {date}",
         "evidenceUnavailable": "无法查看证据准备情况 — {reason}。",
-        "noEvidenceGaps": "该学生的当前目标没有证据缺口。",
+        "noEvidenceGaps": "该学习者的当前目标没有证据缺口。",
         "evidenceGapsHeading": "证据缺口（{count}）",
         "insufficientObservations": "观察记录不足",
         "openEvidenceReadiness": "查看证据准备情况",
@@ -25592,7 +25592,7 @@
           },
           "overdueDeadlines": {
             "label": "逾期的 IDEA 截止日期",
-            "detail": "已过期但尚未完成的时间表义务，涵盖该学校的所有学生。"
+            "detail": "已过期但尚未完成的时间表义务，涵盖该学校的所有学习者。"
           },
           "missingConsents": {
             "label": "缺失的同意",
@@ -25616,13 +25616,13 @@
           }
         },
         "caseloadHeading": "学校个案名册",
-        "caseloadIntro": "该学校所有在册有 IEP 计划的学生。",
-        "caseloadEmptyTitle": "该名册中暂无学生",
-        "caseloadEmptyBody": "该学校目前没有任何学生在册有 IEP 计划。",
+        "caseloadIntro": "该学校所有在册有 IEP 计划的学习者。",
+        "caseloadEmptyTitle": "该名册中暂无学习者",
+        "caseloadEmptyBody": "该学校目前没有任何学习者在册有 IEP 计划。",
         "caseloadErrorTitle": "无法加载学校的个案名册",
-        "truncatedNote": "正在显示该学校 {total} 名学生中的前 {shown} 名。",
+        "truncatedNote": "正在显示该学校 {total} 名学习者中的前 {shown} 名。",
         "columns": {
-          "learner": "学生",
+          "learner": "学习者",
           "caseManager": "个案管理者",
           "lifecycle": "生命周期",
           "pendingConsents": "待处理同意",
@@ -25646,14 +25646,14 @@
       },
       "providerWorkspace": {
         "title": "服务提供者工作台",
-        "subtitle": "您分配到的学生、本周的服务次数以及补课台账。",
+        "subtitle": "您分配到的学习者、本周的服务次数以及补课台账。",
         "noFeeNote": "此账户未设置任何收费标准 — 由于本页面从未收到相关数据，服务费用、账单金额和报销数额永远不会在此显示。",
         "weekPickerLabel": "起始周",
         "weekPickerReset": "重置为本周",
-        "assignedLearnersHeading": "您分配到的学生（{count}）",
+        "assignedLearnersHeading": "您分配到的学习者（{count}）",
         "assignedLearnersEmptyTitle": "您目前还没有分配到的处方",
-        "assignedLearnersEmptyBody": "一旦您的学区将您指派为某服务处方的提供者，该学生就会出现在这里。",
-        "learnerLabel": "学生 {name}",
+        "assignedLearnersEmptyBody": "一旦您的学区将您指派为某服务处方的提供者，该学习者就会出现在这里。",
+        "learnerLabel": "学习者 {name}",
         "sessionSummary": "每 {period} {count} 次，每次 {minutes} 分钟，{groupSize}",
         "sessionsHeading": "本周服务次数（{count}）",
         "sessionsEmptyTitle": "本周尚未记录任何服务",
@@ -25669,23 +25669,23 @@
         "makeupEmpty": "目前没有欠下的补课。",
         "makeupOwedLabel": "欠下",
         "makeupOriginally": "— 原定于 {date}",
-        "makeupLearner": "学生 {name}",
+        "makeupLearner": "学习者 {name}",
         "logFormHeading": "记录一次服务",
         "prescriptionLabel": "服务处方",
         "prescriptionPlaceholder": "选择一个处方…",
-        "prescriptionOption": "{service} — 学生 {name}",
+        "prescriptionOption": "{service} — 学习者 {name}",
         "scheduledLabel": "安排时间",
         "outcomeLabel": "结果",
         "outcomes": {
           "delivered": "已完成",
           "partial": "部分完成",
-          "missedLearnerAbsent": "未完成 — 学生缺席",
+          "missedLearnerAbsent": "未完成 — 学习者缺席",
           "missedProviderCancelled": "未完成 — 我取消了",
           "missedSchoolClosed": "未完成 — 学校停课",
           "missedOther": "未完成 — 其他原因"
         },
         "minutesLabel": "已提供分钟数",
-        "learnerAttended": "学生已出席",
+        "learnerAttended": "学习者已出席",
         "providerAttended": "我已出席",
         "reasonInputLabel": "原因（将记录在此次服务中）",
         "cancelNote": "服务提供者取消服务总会产生补课义务 — 这是由服务器强制执行的，而非这个复选框。",
@@ -25830,7 +25830,7 @@
     "author": {
       "denied": {
         "title": "您无权访问此个案",
-        "body": "该学生不在您的个案范围内。根据 FERPA，IEP 记录仅限该学生的团队查看。",
+        "body": "该学习者不在您的个案范围内。根据 FERPA，IEP 记录仅限该学习者的团队查看。",
         "backToCaseload": "返回我的个案列表",
         "logged": "此次访问尝试已被记录。"
       },
@@ -25844,9 +25844,9 @@
         "import": {
           "label": "导入现有 IEP",
           "sub": "上传文档进行有审核的提取。未经您逐项审核，任何内容都不会变成草稿。",
-          "pickerLabel": "选择要为其导入的学生",
-          "pickerHint": "导入流程按学生进行——请选择此文档属于哪位学生。",
-          "pickerEmpty": "您的个案列表中没有可进行 IEP 编写的学生。",
+          "pickerLabel": "选择要为其导入的学习者",
+          "pickerHint": "导入流程按学习者进行——请选择此文档属于哪位学习者。",
+          "pickerEmpty": "您的个案列表中没有可进行 IEP 编写的学习者。",
           "open": "打开导入"
         },
         "blank": {
@@ -25874,7 +25874,7 @@
         "loadFailed": "无法加载用于编写的草稿",
         "saveFailed": "保存未能完成。",
         "noPlan": "尚无规范 IEP 计划",
-        "noPlanBody": "该学生在规范 IEP 服务中还没有计划。",
+        "noPlanBody": "该学习者在规范 IEP 服务中还没有计划。",
         "noVersion": "没有可编写的版本",
         "noVersionBody": "此计划还没有版本——请先创建一个版本，再编写各部分。",
         "title": "编写 — 第 {version} 版",
@@ -25890,7 +25890,7 @@
         "navLabel": "计划部分",
         "stepOf": "第 {step} 部分，共 {total} 部分",
         "sections": {
-          "learnerTeam": "学生与团队",
+          "learnerTeam": "学习者与团队",
           "presentLevels": "现有水平",
           "goals": "目标",
           "accommodations": "便利支持",
@@ -25905,7 +25905,7 @@
         "openAgent": "打开 IEP 代理工作区",
         "teamReadNote": "此处不提供团队名单编辑——成员变更记录在计划本身上。",
         "noWriteRoute": "此工作区中为只读——该部分尚无规范的编辑路径，因此其内容将完全按记录原样显示。",
-        "transitionReadOnly": "只读——转衔计划（包括学生本人的原话）逐字引用，无法在本应用的任何页面上编辑。",
+        "transitionReadOnly": "只读——转衔计划（包括学习者本人的原话）逐字引用，无法在本应用的任何页面上编辑。",
         "readOnlyEmpty": "此版本中该部分没有任何记录。",
         "readOnlyRow": "条目 {n}",
         "presentLevels": {
@@ -25966,7 +25966,7 @@
         "requesting": "正在请求…",
         "requestSubmit": "发送同意请求",
         "empty": "尚无同意记录",
-        "emptyBody": "该学生的同意请求和决定将显示在这里。",
+        "emptyBody": "该学习者的同意请求和决定将显示在这里。",
         "requestedAt": "请求于 {date}",
         "decidedAt": "决定于 {date}",
         "decisionMethod": "方式：{method}",
@@ -26048,7 +26048,7 @@
         "loading": "正在加载签名…",
         "loadFailed": "无法加载签名状态",
         "noPlan": "尚无规范 IEP 计划",
-        "noPlanBody": "该学生在规范 IEP 服务中还没有计划。",
+        "noPlanBody": "该学习者在规范 IEP 服务中还没有计划。",
         "noVersion": "没有可签署的版本",
         "noVersionBody": "此计划还没有版本，因此没有可签署的内容。",
         "title": "签名 — 第 {version} 版（原文）",
@@ -26077,7 +26077,7 @@
         "evaluating": "正在评估激活关卡…",
         "loadFailed": "无法评估激活关卡",
         "noPlan": "尚无规范 IEP 计划",
-        "noPlanBody": "该学生在规范 IEP 服务中还没有计划。",
+        "noPlanBody": "该学习者在规范 IEP 服务中还没有计划。",
         "title": "激活就绪状态 — 第 {version} 版",
         "titleNoVersion": "激活就绪状态",
         "subtitle": "下方每个关卡都由 IEP 服务评估。所有阻塞关卡通过后，由人工触发激活。",
@@ -26120,7 +26120,7 @@
         "loadingVersions": "正在加载两个版本…",
         "loadFailed": "无法加载版本",
         "noPlan": "尚无规范 IEP 计划",
-        "noPlanBody": "该学生在规范 IEP 服务中还没有计划。",
+        "noPlanBody": "该学习者在规范 IEP 服务中还没有计划。",
         "needTwo": "尚无可比较的内容",
         "needTwoBody": "比较需要两个版本；此计划只有 {count} 个。",
         "title": "比较版本",
@@ -26290,12 +26290,12 @@
       },
       "perm": {
         "title": "您无权访问此个案",
-        "body": "您的账户无法查看此 IEP 记录。IEP 记录仅限该学生的团队查看。支持参考编号：{ref}。如果您认为自己应当拥有访问权限，请联系个案管理者将您加入团队。",
+        "body": "您的账户无法查看此 IEP 记录。IEP 记录仅限该学习者的团队查看。支持参考编号：{ref}。如果您认为自己应当拥有访问权限，请联系个案管理者将您加入团队。",
         "backToCaseload": "返回我的个案列表"
       },
       "noPlan": {
         "title": "尚无 IEP 计划",
-        "body": "该学生的记录中还没有 IEP 计划，因此没有可显示的个案。"
+        "body": "该学习者的记录中还没有 IEP 计划，因此没有可显示的个案。"
       },
       "overview": {
         "lifecycle": "生命周期",
@@ -26399,7 +26399,7 @@
         "pendingTag": "待签署",
         "legalFooter": "每位签署人只签署自己的一行。签名绝不会被视为同意。",
         "consents": "同意记录",
-        "consentsEmpty": "该学生没有记录在案的同意请求。",
+        "consentsEmpty": "该学习者没有记录在案的同意请求。",
         "consentFooter": "同意与签名是相互独立的法律步骤。只有家庭才能决定同意——教职员不能代为记录。",
         "decidedOn": "决定于 {date}",
         "requestedOn": "请求于 {date}"
@@ -26413,7 +26413,7 @@
         "effectiveFrom": "自 {date} 起生效",
         "notYetActivated": "尚未生效",
         "notices": "通知",
-        "noticesEmpty": "尚未为该学生创建任何通知。",
+        "noticesEmpty": "尚未为该学习者创建任何通知。",
         "issuedOn": "签发于 {date}",
         "notIssued": "未签发",
         "openPwn": "打开事先书面通知",
@@ -26427,7 +26427,7 @@
         "recentSessions": "最近的会话",
         "sessionsLoading": "正在加载会话…",
         "sessionsUnavailable": "无法加载会话 — {reason}",
-        "noSessions": "该学生尚无代理会话。",
+        "noSessions": "该学习者尚无代理会话。",
         "openWorkspace": "打开代理工作区",
         "boundaryNote": "代理读取记录，产出草稿、任务和建议，交由团队决定。它绝不签署、绝不记录同意，也绝不激活计划。"
       }
@@ -26446,8 +26446,8 @@
       },
       "caseload": {
         "title": "个案管理者首页",
-        "subtitle": "您的个案列表中有 {learners} 名学生 · {actions} 项待办行动",
-        "subtitleActionsUnavailable": "您的个案列表中有 {learners} 名学生 · 待办行动数量不可用",
+        "subtitle": "您的个案列表中有 {learners} 名学习者 · {actions} 项待办行动",
+        "subtitleActionsUnavailable": "您的个案列表中有 {learners} 名学习者 · 待办行动数量不可用",
         "loadErrorTitle": "无法加载您的个案列表",
         "actionsUnavailable": "下一步行动列表无法加载（{reason}）。下方的个案名单仍是最新的。",
         "kpi": {
@@ -26459,35 +26459,35 @@
         "queueTitle": "下一步行动",
         "queueSubtitle": "按到期日排序，来自您个案列表的实时读取——每一行都直接采用后端自身的严重程度，绝不使用混合评分。",
         "emptyTitle": "您名下暂无个案",
-        "emptyBody": "您目前没有生效的个案管理分配。一旦有团队将您添加为某学生计划的个案管理者，该学生就会出现在这里。",
+        "emptyBody": "您目前没有生效的个案管理分配。一旦有团队将您添加为某学习者计划的个案管理者，该学习者就会出现在这里。",
         "allClearTitle": "今日一切正常",
-        "allClearBody": "您名下的 {count} 名学生目前均无未处理的截止日期、待处理同意、缺失签名或未决建议。",
+        "allClearBody": "您名下的 {count} 名学习者目前均无未处理的截止日期、待处理同意、缺失签名或未决建议。",
         "noDueDate": "无到期日",
         "dueBy": "截止 {date}",
         "overdue": "已逾期 — 原定截止 {date}",
         "openCase": "打开个案",
         "fullCenterLink": "打开完整指挥中心",
-        "fullCenterNote": "查看每名学生的证据缺口与就绪详情。"
+        "fullCenterNote": "查看每名学习者的证据缺口与就绪详情。"
       },
       "teacher": {
         "title": "教师首页",
-        "subtitle": "您 {roster} 名学生的名册中，有 {iep} 名学生具有 IEP 角色",
+        "subtitle": "您 {roster} 名学习者的名册中，有 {iep} 名学习者具有 IEP 角色",
         "loadErrorTitle": "无法加载您的名册",
         "kpi": {
-          "withIep": "具有 IEP 角色的学生",
+          "withIep": "具有 IEP 角色的学习者",
           "flagged": "被名册数据流标记",
           "withoutIep": "无存档 IEP",
           "roster": "名册学生数"
         },
-        "queueTitle": "您名下具有 IEP 角色的学生",
-        "queueSubtitle": "每张卡片都会打开该学生的实时 IEP 记录——计划、目标和证据集中一处。",
-        "emptyTitle": "您的名册中还没有学生",
-        "emptyBody": "学生注册进您的班级后，会带着 IEP 状态出现在这里。",
+        "queueTitle": "您名下具有 IEP 角色的学习者",
+        "queueSubtitle": "每张卡片都会打开该学习者的实时 IEP 记录——计划、目标和证据集中一处。",
+        "emptyTitle": "您的名册中还没有学习者",
+        "emptyBody": "学习者注册进您的班级后，会带着 IEP 状态出现在这里。",
         "noIepTitle": "您的名册中没有 IEP 角色",
-        "noIepBody": "您的学生目前都没有存档的 IEP。",
+        "noIepBody": "您的学习者目前都没有存档的 IEP。",
         "openIep": "打开 IEP",
-        "startTitle": "没有存档 IEP 的学生",
-        "startSubtitle": "从学生的记录开始编写，或导入现有计划。",
+        "startTitle": "没有存档 IEP 的学习者",
+        "startSubtitle": "从学习者的记录开始编写，或导入现有计划。",
         "startOrImport": "开始一份 IEP",
         "fullCaseloadLink": "打开完整 IEP 个案列表",
         "fullCaseloadNote": "进行编写和文档导入。",
@@ -26499,13 +26499,13 @@
       },
       "provider": {
         "title": "服务提供者首页",
-        "subtitle": "本周已记录 {sessions} 次服务 · 您的服务覆盖 {learners} 名学生",
+        "subtitle": "本周已记录 {sessions} 次服务 · 您的服务覆盖 {learners} 名学习者",
         "loadErrorTitle": "无法加载您的服务",
         "kpi": {
           "sessions": "本周记录的服务次数",
           "minutesLogged": "本周记录的分钟数",
           "makeupOwed": "尚欠的补课次数",
-          "learners": "您服务的学生"
+          "learners": "您服务的学习者"
         },
         "queueTitle": "本周记录的服务",
         "queueSubtitle": "已提供的分钟数按次显示，并与该次服务的处方对照——绝不合并成一个分数。",
@@ -26521,7 +26521,7 @@
         "makeupOwedLabel": "尚欠补课",
         "makeupOwedBadge": "尚欠补课",
         "makeupOriginally": "原定 {date}",
-        "openLearnerIep": "打开该学生的 IEP",
+        "openLearnerIep": "打开该学习者的 IEP",
         "fullWorkspaceLink": "打开完整服务提供者工作台",
         "fullWorkspaceNote": "记录服务、选择周次并查看处方。",
         "deniedTitle": "此首页仅供服务提供者使用",
@@ -26656,7 +26656,7 @@
           "supportLabel": "提供的支持 · 可选",
           "supportLabelRequired": "提供的支持 · 必填",
           "supportRequired": "请描述您提供的支持。",
-          "reviewRequired": "已发送，但尚未关联到此目标——等待个案负责人审核。在此之前不计入进展。"
+          "reviewRequired": "已发送，但尚未关联到此目标——等待个案管理者审核。在此之前不计入进展。"
         },
         "blocker": {
           "trigger": "我无法实施这一项",
@@ -27166,12 +27166,12 @@
     },
     "caseload": {
       "title": "我的服务名单",
-      "districtSubtitle": "本学区分配给你的学生。",
-      "invitedSubtitle": "由家长直接邀请你的学生。",
-      "emptyTitle": "此工作区中还没有学生",
-      "emptyBody": "需要学区管理员或家长为你分配学生后，他们才会出现在这里。",
+      "districtSubtitle": "本学区分配给你的学习者。",
+      "invitedSubtitle": "由家长直接邀请你的学习者。",
+      "emptyTitle": "此工作区中还没有学习者",
+      "emptyBody": "需要学区管理员或家长为你分配学习者后，他们才会出现在这里。",
       "noAccessTitle": "还没有服务名单",
-      "noAccessBody": "需要学区管理员或家长为你分配学生后，他们才会出现在这里。",
+      "noAccessBody": "需要学区管理员或家长为你分配学习者后，他们才会出现在这里。",
       "errorTitle": "无法加载你的服务名单",
       "nameUnavailable": "姓名不可用"
     }
@@ -27237,7 +27237,7 @@
         "escalateQueued": "本个案发给辅导员的通知仍在发送中，在该次发送有结果之前，再次升级不会对这位成年人产生任何变化。",
         "backlogScope": "本学区的全部通知，包含已结案的个案。",
         "unknown": "本个案没有关联到任何通知记录",
-        "unknownAction": "这并不证明无人被告知——通知可能已存在但未关联到此处。再次升级前请先查看该学生的安全通知，以免重复发送。",
+        "unknownAction": "这并不证明无人被告知——通知可能已存在但未关联到此处。再次升级前请先查看该学习者的安全通知，以免重复发送。",
         "claimed": "已认领 · 发送中",
         "claimedStalled": "已认领 · 停滞",
         "suppressed": "访问权已取消",
@@ -27275,7 +27275,7 @@
           "unknown": "访问权已终止"
         }
       },
-      "confirmEscalateBodyNoRecipient": "此操作将保持 {learner} 的审核处于开启状态，并发出危机信号。该学生尚未指定任何负责成人，系统无人可通知——请先指定监护人或辅导员，才能联系到人。该决定会记入审计日志。"
+      "confirmEscalateBodyNoRecipient": "此操作将保持 {learner} 的审核处于开启状态，并发出危机信号。该学习者尚未指定任何负责成人，系统无人可通知——请先指定监护人或辅导员，才能联系到人。该决定会记入审计日志。"
     },
     "search": "按操作者、学习者、操作搜索…",
     "states": {
@@ -28303,7 +28303,7 @@
     "skipToContent": "跳到主要内容",
     "collapseSidebar": "收起导航",
     "expandSidebar": "展开导航",
-    "needsLearner": "请先选择一名学生",
+    "needsLearner": "请先选择一名学习者",
     "unreadCount": "{count} 条未读",
     "support": "获取帮助",
     "accessibilitySettings": "无障碍设置",
@@ -28340,13 +28340,13 @@
     "accessRevoked": {
       "title": "访问权限已结束",
       "titleNamed": "你对 {learner} 的访问权限已结束",
-      "body": "你无法再查看该学生的信息。",
-      "bodyContact": "你无法再查看该学生的信息。{contact} 可以恢复访问权限。",
+      "body": "你无法再查看该学习者的信息。",
+      "bodyContact": "你无法再查看该学习者的信息。{contact} 可以恢复访问权限。",
       "dismiss": "忽略"
     },
     "noRelationship": {
-      "title": "尚未关联学生",
-      "body": "当家庭或学校将学生关联到你的账户后，这里就会显示信息。",
+      "title": "尚未关联学习者",
+      "body": "当家庭或学校将学习者关联到你的账户后，这里就会显示信息。",
       "pending": "等待 {who} 接受你的邀请。"
     },
     "conflict": {
@@ -28999,7 +28999,7 @@
         "notFoundBody": "此处没有该学习者的请求。它可能是从其他账户发送的。",
         "referenceLine": "请求 {reference}",
         "sentLine": "发送于 {date} · 关于{topic}",
-        "notRouted": "学校尚未为此请求指派个案负责人。请求已保存，团队可以看到。",
+        "notRouted": "学校尚未为此请求指派个案管理者。请求已保存，团队可以看到。",
         "concernLabel": "您的请求",
         "evidenceLabel": "您注意到的情况",
         "notConsent": "请求是发给学校团队的消息。它不会更改计划、不表示同意，也不签署任何内容。",
@@ -30121,7 +30121,7 @@
         "stay": "陪伴在身边，在他/她感到更安全之前不要让其独处。",
         "emergency": "如有紧急危险，请立即拨打当地急救电话。"
       },
-      "counselorLine": "学校辅导员可以提供帮助：请致电学校办公室，找辅导员或该学习者的个案负责人。",
+      "counselorLine": "学校辅导员可以提供帮助：请致电学校办公室，找辅导员或该学习者的个案管理者。",
       "counselorSelfLine": "您作为该学习者的指定辅导员收到此通知。请通过学校的常规渠道联系其家庭。",
       "resourcesTitle": "免费、保密的援助热线",
       "resourcesHint": "可将这些热线分享给学习者，也可以自己致电，了解该说些什么。",
@@ -30573,7 +30573,7 @@
     },
     "adult": {
       "title": "{domain} 入门检查",
-      "what": "学员在课程开始前做的短检查（版本 {version}）。",
+      "what": "学习者在课程开始前做的短检查（版本 {version}）。",
       "progress": "已尝试 {bound} 个任务中的 {n} 个",
       "policy": "检查版本 {version}",
       "validCount": "{n} 个任务已完成",
@@ -30634,8 +30634,8 @@
     "accessEnded": {
       "title": "u60a8u5bf9 {learner} u8d44u6599u7684u8bbfu95eeu4e8e {date} u7ec8u6b62u3002",
       "body": "u60a8u5728 {date} u4e4bu524du6dfbu52a0u7684u5185u5bb9u4ecd4fddu7559u5728 {learner} u7684u8bb0u5f55u4e2du4f9bu4ecd6709u6743u9650u7684u4ebau5458u67e5u770buff1bu4f46u60a8u5728u6b64u5904u4e0du518du80fdu770bu5230u3002",
-      "titleNoName": "您对该学员资料的访问于 {date} 终止。",
-      "bodyNoName": "您在 {date} 之前添加的内容仍保留在该学员的记录中供仍有权限的人员查看；但您在此处不再能看到。"
+      "titleNoName": "您对该学习者资料的访问于 {date} 终止。",
+      "bodyNoName": "您在 {date} 之前添加的内容仍保留在该学习者的记录中供仍有权限的人员查看；但您在此处不再能看到。"
     },
     "queuedRejected": {
       "title": "u60a8u79bbu7ebfu4fddu5b58u7684u4feeu6b63u65e0u6cd5u53d1u9001u3002",
@@ -32316,7 +32316,7 @@
       },
       "recommendationReasons": {
         "consecutive_incorrect_checks": "连续多次检查回答错误。",
-        "did_not_join": "该学员未加入本次课堂。",
+        "did_not_join": "该学习者未加入本次课堂。",
         "evidence_backed_misconception": "证据表明存在共同的误解。",
         "no_check_in_evidence": "检查未发现值得担忧之处。",
         "unknown": "基于本次课堂的证据。"
@@ -32598,7 +32598,7 @@
         "days": "{days, plural, other {# 天访问权限}}",
         "platform": "平台访问权限",
         "pilot": "平台完整试点访问——{access}",
-        "pilotSeats": "平台完整试点访问——{access}，最多 {seats} 个学生名额",
+        "pilotSeats": "平台完整试点访问——{access}，最多 {seats} 个学习者名额",
         "subscription": "订阅赠送——{access}"
       },
       "redeemed": {
@@ -32611,8 +32611,8 @@
         "alreadyRedeemed": "此代码已为你的账户兑换过——你的访问权限保持不变。",
         "accessActive": "你的访问权限现已启用。",
         "accessActiveUntil": "你的访问权限有效期至 {date}。",
-        "seats": "最多包含 {seats} 个学生名额。",
-        "startNow": "你现在就可以添加学生并开始学习。"
+        "seats": "最多包含 {seats} 个学习者名额。",
+        "startNow": "你现在就可以添加学习者并开始学习。"
       }
     },
     "page": {
@@ -33049,7 +33049,7 @@
       "profileReadHint": "移动设备无法读取你的个人资料。请输入全名和电子邮件地址后再保存。"
     },
     "teacherGradebook": {
-      "noScoreYet": "该学生目前还没有已评分的作业结果。"
+      "noScoreYet": "该学习者目前还没有已评分的作业结果。"
     }
   },
   "accessMutations": {
