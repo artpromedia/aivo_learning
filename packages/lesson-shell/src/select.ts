@@ -21,6 +21,7 @@ import {
   parseGradeSpan,
 } from "@aivo/scoring";
 import { compileHomeworkProgramTemplate, type HomeworkProgramInput } from "./homework-program.js";
+import { getStudioPracticeTemplates } from "./studio-practice.js";
 import { getTemplatesForTutor, HOMEWORK_TEMPLATE } from "./templates/index.js";
 import type {
   LessonTemplate,
@@ -71,6 +72,14 @@ export interface SelectInput {
    * eligible at all and selection is exactly the authored rotation.
    */
   teachingPrograms?: boolean;
+  /**
+   * studio-practice/v1 rollout gate (`AIVO_FEATURE_STUDIO_PRACTICE_LESSONS`,
+   * per tenant). When true, and only when the objective names a skill that
+   * NO authored template teaches as a target or a bridge, the compiled
+   * practice lesson for that exact skill is selected instead of an unbound
+   * band pick. Off (the default): selection is exactly as before.
+   */
+  studioPractice?: boolean;
   /**
    * Homework Teaching Studio (`homework-program/v1`): confirmed source-bound
    * homework task metadata. When present in `homework` mode, compiles a
@@ -206,6 +215,39 @@ export function selectLesson(input: SelectInput): SelectResult | null {
             binding === "target"
               ? "This is the next step in what your class is learning."
               : "We'll warm up with something this builds on first.",
+        },
+      };
+    }
+  }
+
+  // studio-practice/v1: the objective names a skill no authored lesson
+  // teaches (neither target nor bridge matched above). If a compiled studio
+  // practice lesson exists for that exact skill, serve it, bound to the
+  // skill, rather than an unbound band pick. Practice only, offered once: a
+  // learner who has just done it falls through to the authored rotation, so
+  // an unscored lesson can never become the only thing a skill serves.
+  if (objective && input.studioPractice === true) {
+    const practice = getStudioPracticeTemplates(input.tutorSlug).filter((t) => !recent.has(t.id));
+    const wanted: { skill: ContractSkillRef; binding: ObjectiveBinding }[] = [
+      ...(objective.targetStatus === "validated" && objective.targetSkill ? [{ skill: objective.targetSkill, binding: "target" as const }] : []),
+      ...objective.bridgeSkills.map((skill) => ({ skill, binding: "bridge" as const })),
+    ];
+    for (const { skill, binding } of wanted) {
+      const chosen = practice.find((t) => graphSkillIdsMatchSkill(t.graphSkillIds, skill));
+      if (!chosen) continue;
+      return {
+        template: chosen,
+        context: {
+          tutorSlug: input.tutorSlug,
+          subject: input.adaptation.subject,
+          skillCode: chosen.skillCode,
+          templateId: chosen.id,
+          lessonVersion: chosen.version,
+          difficultyBand: band,
+          objectiveBinding: binding,
+          boundSkillId: boundSkillIdFor(chosen, skill),
+          rationale: `objective=${binding} (${skill.id}); no authored template teaches it; studio practice (unscored, practice_only); template=${chosen.id}`,
+          learnerRationale: "We'll practise this one together. Nothing in it is scored.",
         },
       };
     }

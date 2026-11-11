@@ -205,6 +205,12 @@ data:
   # teaching-program/v1: target-bound teaching programs in lesson selection.
   # Rollout gate, OFF until a tenant cohort is opted in.
   AIVO_FEATURE_TEACHING_PROGRAMS: "false"
+  # studio-practice/v1: compiled, unscored practice lessons for skills no
+  # authored lesson teaches (one per teaching-studio kind). Selected only by
+  # objective; practice-only (no skill-graph evidence). Rollout gate, OFF
+  # until the lesson wrapper copy has had content review and a tenant cohort
+  # is opted in.
+  AIVO_FEATURE_STUDIO_PRACTICE_LESSONS: "false"
   # Cross-domain learning support (presentation + reviewed bridges from this
   # learner's other-subject evidence; target-verified transfer hypotheses).
   # ON by default (product decision 2026-11-09). Still serves only

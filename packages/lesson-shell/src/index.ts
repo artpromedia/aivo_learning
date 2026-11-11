@@ -9,6 +9,8 @@ export * from "./teaching/domains/pixel-client.js";
 export * from "./teaching-generators.js";
 export * from "./teaching-isolation.js";
 export * from "./served-content-pin.js";
+export * from "./studio-practice.js";
+export * from "./templates/studio-practice-manifest.js";
 export * from "./math-topic-map.js";
 export * from "./nova-topic-crosswalk.js";
 export * from "./nova-topic-readiness.js";

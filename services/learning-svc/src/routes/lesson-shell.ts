@@ -356,6 +356,7 @@ import {
   getExplainerForSession,
   lessonExplainersEnabledForTenant,
   teachingProgramsEnabledForTenant,
+  studioPracticeLessonsEnabledForTenant,
   crossDomainSupportEnabledForTenant,
   recordExplainerEvent,
 } from "../services/lesson-explainer.js";
@@ -3151,6 +3152,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         : selectLesson({
         // teaching-program/v1 rollout gate (per tenant, default OFF).
         teachingPrograms: await teachingProgramsEnabledForTenant(db, tenantId),
+        studioPractice: await studioPracticeLessonsEnabledForTenant(db, tenantId),
         tutorSlug,
         adaptation,
         mode,

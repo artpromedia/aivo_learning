@@ -1766,4 +1766,11 @@ export interface LessonTemplate {
    * semantics, items and keys never change with the context.
    */
   teaching?: { programId: string; programVersion: number };
+  /**
+   * studio-practice/v1: a compiled, unscored practice lesson that makes one
+   * studio kind reachable for one mapped skill (`studio-practice.ts`). Such
+   * a template is never in the authored rotation: it is eligible only by
+   * objective, behind the studio-practice rollout gate.
+   */
+  studioPractice?: { kind: string; version: number };
 }

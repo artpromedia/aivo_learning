@@ -173,6 +173,23 @@ export async function teachingProgramsEnabledForTenant(
   }
 }
 
+/**
+ * studio-practice/v1 rollout gate with the tenant layer applied (same
+ * resolver). Resolver failure degrades to the env default, never to a
+ * silently widened rollout.
+ */
+export async function studioPracticeLessonsEnabledForTenant(
+  db: any,
+  tenantId: string | null | undefined,
+  env: EnvSource = process.env,
+): Promise<boolean> {
+  try {
+    return (await resolverFor(db).resolveForTenant(tenantId)).studioPracticeLessons;
+  } catch {
+    return resolveEnterpriseFlags(env as Record<string, string | undefined>).studioPracticeLessons;
+  }
+}
+
 /** Cross-domain learning support rollout gate, tenant layer applied (same resolver). */
 export async function crossDomainSupportEnabledForTenant(
   db: any,

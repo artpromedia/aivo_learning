@@ -126,6 +126,7 @@ describe("resolveEnterpriseFlags", () => {
       taskSupportBinding: false,
       // teaching-program/v1 selection: dark until a tenant opts in.
       teachingPrograms: false,
+      studioPracticeLessons: false,
       // Cross-domain learning support: ON by default (reviewed relations,
       // consent and per-learner declines still gate every bridge).
       crossDomainSupport: true,

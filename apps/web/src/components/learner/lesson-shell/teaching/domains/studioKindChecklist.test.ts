@@ -27,8 +27,10 @@ describe("studio kind checklist (web)", () => {
   it("authored_prepare carries only values the backend suites hold to their evidence", () => {
     // 'compose-tested' is asserted by packages/lesson-shell/tests/studio-kind-checklist.test.ts
     // and 'prepare-route-tested' by services/learning-svc/tests/studio-authored-only-prepare.integration.test.ts;
+    // 'practice-route-tested' (a compiled, unscored studio-practice/v1 lesson behind a
+    // default-off gate) by services/learning-svc/tests/studio-practice-prepare.integration.test.ts;
     // each fails if the column claims more or less than it proves.
-    for (const row of checklist.rows) expect(["unverified", "compose-tested", "prepare-route-tested"]).toContain(row.authored_prepare);
+    for (const row of checklist.rows) expect(["unverified", "compose-tested", "prepare-route-tested", "practice-route-tested"]).toContain(row.authored_prepare);
     // Authored delivery is not a journey: a served studio still has no browser evidence here.
     expect(checklist.rows.some((row) => row.authored_prepare !== "unverified" && row.web_journey !== "unverified")).toBe(false);
   });

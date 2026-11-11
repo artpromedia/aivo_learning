@@ -140,6 +140,13 @@ export const ENTERPRISE_FLAG_ENV_VARS = {
   // decision. Rollout gate, default OFF: OFF serves the registered authored
   // rotation exactly as before; sessions already served keep their lesson.
   teachingPrograms: "AIVO_FEATURE_TEACHING_PROGRAMS",
+  // studio-practice/v1: compiled, unscored practice lessons that make a
+  // teaching studio reachable for a skill no authored lesson teaches.
+  // Selected only when the objective names that exact skill and no authored
+  // target or bridge lesson matches; practice-only, so a completion records
+  // no skill-graph evidence. Rollout gate, default OFF: OFF serves the
+  // authored rotation exactly as before.
+  studioPracticeLessons: "AIVO_FEATURE_STUDIO_PRACTICE_LESSONS",
   // Cross-domain learning transfer (cross-domain-support-plan/v1): this
   // learner's qualified evidence in OTHER subjects may shape presentation
   // and add reviewed bridges in the target lesson; target-side trials are
@@ -421,6 +428,7 @@ export function resolveEnterpriseFlags(
     learnerVoice: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.learnerVoice, false),
     taskSupportBinding: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.taskSupportBinding, false),
     teachingPrograms: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.teachingPrograms, false),
+    studioPracticeLessons: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.studioPracticeLessons, false),
     crossDomainSupport: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.crossDomainSupport, true),
     wholeLearnerHealthSel: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.wholeLearnerHealthSel, false),
     iepCanonicalCutover: readBooleanFromSource(
@@ -1098,6 +1106,16 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
     label: "Teaching-first programs (teaching-program/v1)",
     description:
       "learning-svc lesson-shell prepare. ON: a compiled teaching program whose canonical target is the learner's validated objective (e.g. Nova unit fractions, 3.NF.A.1) is selected first and realized for the learner's qualified interest context via tutor-svc's interest constraint engine. OFF (default): teaching-program templates are not eligible and the authored rotation serves unchanged; sessions already served keep their lesson, state and receipts.",
+    surface: "ux",
+    riskBand: "medium",
+    defaultValue: false,
+  },
+  studioPracticeLessons: {
+    key: "studioPracticeLessons",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.studioPracticeLessons,
+    label: "Studio practice lessons (studio-practice/v1)",
+    description:
+      "learning-svc lesson-shell prepare. ON: when the learner's objective names a skill that no authored lesson teaches as a target or a bridge, the compiled studio practice lesson for that exact skill is served (the tutor's studio for the skill, wrapped in an unscored six-stage practice lesson) instead of an unbound band pick. It is practice-only: a completion records no skill-graph evidence and moves no level, and it is offered once before selection falls back to the authored rotation. OFF (default): these lessons are not eligible and selection is unchanged. The lesson wrapper copy has not had content review; enable per tenant only after it has.",
     surface: "ux",
     riskBand: "medium",
     defaultValue: false,

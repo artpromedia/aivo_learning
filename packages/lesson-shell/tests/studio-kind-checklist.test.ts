@@ -12,6 +12,7 @@ import { describe, expect, it } from "vitest";
 import { composeLesson } from "../src/compose.js";
 import { TEACHING_STUDIOS } from "../src/teaching-segment.js";
 import { getAllTemplates } from "../src/templates/index.js";
+import { STUDIO_PRACTICE_MANIFEST } from "../src/templates/studio-practice-manifest.js";
 import type { TutorAdaptationProfile } from "../src/types.js";
 
 interface Row { tutor: string; model_kind: string; renderer_dispatch: string; authored_prepare: string; web_journey: string; native_journey: string }
@@ -53,17 +54,27 @@ describe("studio kind checklist (backend)", () => {
     expect([...composed].filter((membership) => !rows.has(membership))).toEqual([]);
   });
 
-  it("authored_prepare names evidence for exactly the studios the catalogue composes", () => {
-    const claimed = checklist.rows.filter((row) => row.authored_prepare !== "unverified").map((row) => key(row.tutor, row.model_kind)).sort();
-    expect(claimed).toEqual([...composed].sort());
-    for (const row of checklist.rows) expect(["unverified", "compose-tested", "prepare-route-tested"], key(row.tutor, row.model_kind)).toContain(row.authored_prepare);
+  it("authored_prepare names authored evidence for exactly the studios the authored catalogue composes", () => {
+    const authored = checklist.rows.filter((row) => ["compose-tested", "prepare-route-tested"].includes(row.authored_prepare)).map((row) => key(row.tutor, row.model_kind)).sort();
+    expect(authored).toEqual([...composed].sort());
+    for (const row of checklist.rows) {
+      expect(["unverified", "compose-tested", "prepare-route-tested", "practice-route-tested"], key(row.tutor, row.model_kind)).toContain(row.authored_prepare);
+    }
+  });
+
+  it("practice evidence is claimed for exactly the studios that have a compiled practice lesson, and never for an authored one", () => {
+    const practice = STUDIO_PRACTICE_MANIFEST.map((entry) => key(entry.tutor, entry.kind)).sort();
+    const claimed = checklist.rows.filter((row) => row.authored_prepare === "practice-route-tested").map((row) => key(row.tutor, row.model_kind)).sort();
+    expect(claimed).toEqual(practice);
+    expect(practice.filter((membership) => composed.has(membership))).toEqual([]);
   });
 
   it("states the denominators it is measured against", () => {
     expect(checklist.rows).toHaveLength(checklist.tutor_kind_count);
     expect(checklist.rows).toHaveLength(168);
     expect(composed.size).toBe(40);
-    // Reaching the other 128 is authored content that does not exist yet.
-    expect(checklist.rows.filter((row) => row.authored_prepare === "unverified")).toHaveLength(128);
+    expect(STUDIO_PRACTICE_MANIFEST).toHaveLength(126);
+    // The two that remain have no serving skill mapped to them at all.
+    expect(checklist.rows.filter((row) => row.authored_prepare === "unverified").map((row) => key(row.tutor, row.model_kind)).sort()).toEqual(["nova:finance_ledger", "nova:logic_graph"]);
   });
 });

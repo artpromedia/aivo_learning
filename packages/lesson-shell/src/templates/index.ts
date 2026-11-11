@@ -32,6 +32,7 @@ import { HOMEWORK_TEMPLATES } from "./homework.js";
 import { HANDOFF_TEMPLATES } from "./handoff.js";
 import { ALL_TUTORS_TEMPLATES } from "./all-tutors.js";
 import { learnerSceneSkill } from "../answer-key.js";
+import { getStudioPracticeTemplateById } from "../studio-practice.js";
 
 /** The Learner Stage handoff lesson for one tutor (design-approved copy). */
 function handoffFor(slug: TutorKey): LessonTemplate[] {
@@ -105,8 +106,14 @@ export function getAllTemplates(): LessonTemplate[] {
   return [...Object.values(BY_TUTOR).flat(), ...SERVED_HOMEWORK_TEMPLATES];
 }
 
+/**
+ * A template by id. Compiled studio practice lessons resolve here too (a
+ * stored session names its template), but they are NOT part of
+ * `getAllTemplates()` or any tutor's rotation: they are reached only by
+ * objective, behind their own rollout gate.
+ */
 export function getTemplateById(id: string): LessonTemplate | null {
-  return getAllTemplates().find((t) => t.id === id) ?? null;
+  return getAllTemplates().find((t) => t.id === id) ?? getStudioPracticeTemplateById(id);
 }
 
 export const HOMEWORK_TEMPLATE: LessonTemplate = SERVED_HOMEWORK_TEMPLATES[0];
