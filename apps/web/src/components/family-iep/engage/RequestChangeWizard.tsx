@@ -5,7 +5,15 @@ import Link from "next/link";
 import { ArrowLeft, CalendarDays, LifeBuoy, MessageCircle, Puzzle, Target, UserRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { FamilyPageHeader } from "@/components/family-iep/home/FamilyChrome";
-import { getCanonicalFamilyOverview, isCanonicalNotEnabled } from "@/lib/api/iepCanonical";
+import { useRouter } from "next/navigation";
+import {
+  createFamilyRequest,
+  getCanonicalFamilyOverview,
+  isCanonicalNotEnabled,
+  newClientRequestId,
+} from "@/lib/api/iepCanonical";
+import { useErrorText } from "@/lib/errors/useErrorText";
+import { FamilyRequestList } from "./FamilyRequestList";
 import { useResult } from "@/lib/api/useResult";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
@@ -66,6 +74,11 @@ export function RequestChangeWizard({ learnerId }: { learnerId: string }) {
   const [evidence, setEvidence] = React.useState("");
   const [validationMsg, setValidationMsg] = React.useState<string | null>(null);
   const [copyMsg, setCopyMsg] = React.useState<string | null>(null);
+  const [clientRequestId, setClientRequestId] = React.useState<string | null>(null);
+  const [sending, setSending] = React.useState(false);
+  const [sendError, setSendError] = React.useState<string | null>(null);
+  const router = useRouter();
+  const errorText = useErrorText();
   const stepHeadingRef = React.useRef<HTMLHeadingElement | null>(null);
   const mountedRef = React.useRef(false);
 
@@ -76,6 +89,7 @@ export function RequestChangeWizard({ learnerId }: { learnerId: string }) {
       setTopic(draft.topic);
       setConcern(draft.concern);
       setEvidence(draft.evidence);
+      setClientRequestId(draft.clientRequestId);
     }
     mountedRef.current = true;
   }, [learnerId]);
@@ -83,8 +97,8 @@ export function RequestChangeWizard({ learnerId }: { learnerId: string }) {
   // Persist locally on every change (after initial restore).
   React.useEffect(() => {
     if (!mountedRef.current) return;
-    saveRequestDraft(learnerId, { topic, concern, evidence });
-  }, [learnerId, topic, concern, evidence]);
+    saveRequestDraft(learnerId, { topic, concern, evidence, clientRequestId });
+  }, [learnerId, topic, concern, evidence, clientRequestId]);
 
   // Keyboard flow: on step change, move focus to the step heading.
   React.useEffect(() => {
@@ -146,8 +160,42 @@ export function RequestChangeWizard({ learnerId }: { learnerId: string }) {
     }
   }
 
+  async function onSend() {
+    if (!topic || concern.trim() === "" || sending || !overview) return;
+    // One key per logical request, persisted with the draft before the first
+    // attempt: a retry after a lost response replays the same request.
+    const key = clientRequestId ?? newClientRequestId("fr");
+    if (!clientRequestId) {
+      setClientRequestId(key);
+      saveRequestDraft(learnerId, { topic, concern, evidence, clientRequestId: key });
+    }
+    setSending(true);
+    setSendError(null);
+    const result = await createFamilyRequest(learnerId, {
+      clientRequestId: key,
+      topic,
+      concern: concern.trim(),
+      ...(evidence.trim() !== "" ? { evidence: evidence.trim() } : {}),
+      ...(overview.version?.id ? { versionId: overview.version.id } : {}),
+    });
+    setSending(false);
+    const created = result.status === "success" ? result.data?.request : undefined;
+    if (created?.id) {
+      // The draft is cleared only once the service has persisted (or replayed) the request.
+      clearRequestDraft(learnerId);
+      router.push(`/family/${learnerId}/requests/${encodeURIComponent(created.id)}`);
+      return;
+    }
+    const code = result.status === "error" ? result.error?.code : undefined;
+    if (code === "no_iep_plan") setSendError(t("sendNoPlan"));
+    else if (code === "idempotency_key_conflict") setSendError(t("sendKeyConflict"));
+    else setSendError(errorText(result.status === "error" ? result.error : undefined, t("sendFailed")));
+  }
+
   function onClearDraft() {
     clearRequestDraft(learnerId);
+    setClientRequestId(null);
+    setSendError(null);
     setTopic(null);
     setConcern("");
     setEvidence("");
@@ -166,6 +214,8 @@ export function RequestChangeWizard({ learnerId }: { learnerId: string }) {
         backHref={`/family/${learnerId}/iep`}
         backLabel={tc("backToPlan")}
       />
+
+      <FamilyRequestList learnerId={learnerId} />
 
       {/* Honest progress: exactly the real number of steps. */}
       <div aria-label={t("stepLabel", { current: step + 1, total: STEP_COUNT })} role="img" className="flex gap-1.5">
@@ -273,13 +323,23 @@ export function RequestChangeWizard({ learnerId }: { learnerId: string }) {
             )}
           </section>
 
-          {/* The honest no-endpoint state: no fake "Send to the team". */}
-          <div role="status" className="rounded-card border border-amber-200 bg-amber-50 p-4">
-            <h3 className="text-sm font-extrabold text-amber-900">{t("noSubmitTitle")}</h3>
-            <p className="mt-1 text-xs font-semibold leading-relaxed text-amber-900">{t("noSubmitBody")}</p>
-          </div>
+          <p className="text-xs font-semibold leading-relaxed text-ink-2">{t("sendNote")}</p>
+          {sendError && (
+            <p role="alert" className="text-xs font-bold text-error" data-send-error>
+              {sendError}
+            </p>
+          )}
 
           <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => void onSend()}
+              disabled={sending}
+              aria-busy={sending}
+              className="min-h-[48px] rounded-sm bg-action px-4 text-sm font-semibold text-action-fg hover:bg-action-hover disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
+            >
+              {sending ? t("sending") : t("sendAction")}
+            </button>
             <button
               type="button"
               onClick={() => window.print()}

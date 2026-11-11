@@ -2,9 +2,9 @@
 /**
  * RequestChangeWizard — W5 §6.4 as an honest prepare-and-bring surface:
  *   • the 3 steps compose (topic → your words → review) with real gating;
- *   • the review step NEVER fakes a submit — no "send to the team" control
- *     exists, the honest no-endpoint notice renders, and the only live
- *     "reach the team" path is the real FamilyAskAgent entry;
+ *   • "Send to the school" files a canonical B06 family request with one
+ *     stable clientRequestId per draft; the draft clears only after the
+ *     service persisted it, and a failed send keeps it (same key on retry);
  *   • drafts persist to this device only (localStorage) with honest copy.
  */
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -58,10 +58,19 @@ vi.mock("next/link", () => ({
   ),
 }));
 
+const push = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 const getCanonicalFamilyOverview = vi.fn();
+const createFamilyRequest = vi.fn();
+const listFamilyRequests = vi.fn();
 vi.mock("@/lib/api/iepCanonical", async () => {
   const actual = await vi.importActual<typeof import("@/lib/api/iepCanonical")>("@/lib/api/iepCanonical");
-  return { ...actual, getCanonicalFamilyOverview: (...a: unknown[]) => getCanonicalFamilyOverview(...a) };
+  return {
+    ...actual,
+    getCanonicalFamilyOverview: (...a: unknown[]) => getCanonicalFamilyOverview(...a),
+    createFamilyRequest: (...a: unknown[]) => createFamilyRequest(...a),
+    listFamilyRequests: (...a: unknown[]) => listFamilyRequests(...a),
+  };
 });
 
 vi.mock("@/components/iep-canonical/FamilyAskAgent", () => ({
@@ -88,6 +97,9 @@ let root: Root | null = null;
 beforeEach(() => {
   window.localStorage.clear();
   getCanonicalFamilyOverview.mockReset().mockResolvedValue({ status: "success", data: OVERVIEW });
+  listFamilyRequests.mockReset().mockResolvedValue({ status: "success", data: { requests: [] } });
+  createFamilyRequest.mockReset();
+  push.mockReset();
 });
 
 afterEach(() => {
@@ -169,17 +181,41 @@ describe("RequestChangeWizard — honest no-endpoint review step", () => {
     act(() => button(/^Review my request$/).click());
   }
 
-  it("never fakes a submit: the no-endpoint notice renders and no send-to-team control exists", async () => {
+  it("sends a canonical request bound to the active version and clears the draft only after it persisted", async () => {
+    createFamilyRequest.mockResolvedValue({
+      status: "success",
+      data: { request: { id: "req-1", learnerId: "l1" }, history: [] },
+    });
     await toReview();
-    expect(text()).toContain("Online sending is unavailable");
-    expect(text()).toContain("we won't pretend it did");
-    const buttons = [...container!.querySelectorAll("button")].map((b) => b.textContent ?? "");
-    expect(buttons.some((b) => /send to the team/i.test(b))).toBe(false);
-    // The real reach-the-team path is the governed agent entry, bound to the real active version.
-    const agent = container!.querySelector('[data-testid="ask-agent"]');
-    expect(agent).toBeTruthy();
-    expect(agent!.getAttribute("data-base")).toBe("v3");
-    expect(agent!.getAttribute("data-learner")).toBe("l1");
+    expect(text()).toContain("You haven't sent the school any requests");
+    await act(async () => button(/^Send to the school$/).click());
+    expect(createFamilyRequest).toHaveBeenCalledTimes(1);
+    const [learnerId, input] = createFamilyRequest.mock.calls[0] as [string, Record<string, unknown>];
+    expect(learnerId).toBe("l1");
+    expect(input).toMatchObject({ topic: "goal", concern: "My concern in my own words.", versionId: "v3" });
+    expect(String(input.clientRequestId)).toMatch(/^fr-[A-Za-z0-9._:-]{6,}$/);
+    expect(window.localStorage.getItem("aivo.familyIep.engage.requestDraft.v1.l1")).toBeNull();
+    expect(push).toHaveBeenCalledWith("/family/l1/requests/req-1");
+  });
+
+  it("keeps the draft and reuses the same clientRequestId when a send fails", async () => {
+    createFamilyRequest.mockResolvedValue({
+      status: "error",
+      error: { code: "SERVICE_UNREACHABLE", message: "x", ref: "AIVO-IEP-CANONICAL-502" },
+    });
+    await toReview();
+    await act(async () => button(/^Send to the school$/).click());
+    await act(async () => button(/^Send to the school$/).click());
+    expect(createFamilyRequest).toHaveBeenCalledTimes(2);
+    const k1 = (createFamilyRequest.mock.calls[0]![1] as { clientRequestId: string }).clientRequestId;
+    const k2 = (createFamilyRequest.mock.calls[1]![1] as { clientRequestId: string }).clientRequestId;
+    expect(k2).toBe(k1);
+    const stored = JSON.parse(window.localStorage.getItem("aivo.familyIep.engage.requestDraft.v1.l1")!);
+    expect(stored.clientRequestId).toBe(k1);
+    expect(container!.querySelector("[data-send-error]")).toBeTruthy();
+    expect(push).not.toHaveBeenCalled();
+    // The governed agent entry is still offered on review.
+    expect(container!.querySelector('[data-testid="ask-agent"]')!.getAttribute("data-base")).toBe("v3");
   });
 
   it("keeps the draft on this device (localStorage) and clears it on request", async () => {
