@@ -24461,7 +24461,7 @@
       "noSchools": "이 날짜의 학교별 항목이 아직 없습니다.",
       "reconciliationNote": "교육구 합계는 같은 기간을 기준으로 학교별 항목에 학교가 배정되지 않은 학습자를 더한 값과 같습니다.",
       "metrics": {
-        "learnersTotal": "학습자",
+        "learnersTotal": "학습자 수",
         "withEvidence": "증거 있음",
         "evidenceFresh": "증거 최신",
         "evidenceStale": "증거 오래됨",
