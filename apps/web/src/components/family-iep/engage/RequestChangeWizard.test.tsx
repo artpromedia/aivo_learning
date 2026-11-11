@@ -218,6 +218,18 @@ describe("RequestChangeWizard — honest no-endpoint review step", () => {
     expect(container!.querySelector('[data-testid="ask-agent"]')!.getAttribute("data-base")).toBe("v3");
   });
 
+  it("mints a new clientRequestId when the payload no longer matches the one the key was minted for", async () => {
+    window.localStorage.setItem(
+      "aivo.familyIep.engage.requestDraft.v1.l1",
+      JSON.stringify({ topic: null, concern: "", evidence: "", clientRequestId: "fr-oldkey123", clientRequestFor: "[\"stale\"]", savedAt: "" }),
+    );
+    createFamilyRequest.mockResolvedValue({ status: "error", error: { code: "SERVICE_UNREACHABLE", message: "x" } });
+    await toReview();
+    await act(async () => button(/^Send to the school$/).click());
+    const k = (createFamilyRequest.mock.calls[0]![1] as { clientRequestId: string }).clientRequestId;
+    expect(k).not.toBe("fr-oldkey123");
+  });
+
   it("keeps the draft on this device (localStorage) and clears it on request", async () => {
     await toReview();
     const stored = window.localStorage.getItem("aivo.familyIep.engage.requestDraft.v1.l1");

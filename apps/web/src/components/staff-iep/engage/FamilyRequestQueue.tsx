@@ -104,7 +104,7 @@ function FamilyRequestDetail({ requestId, onChanged }: { requestId: string; onCh
   const [text, setText] = React.useState("");
   const [busy, setBusy] = React.useState<FamilyRequestAction | null>(null);
   const [notice, setNotice] = React.useState<{ tone: "ok" | "error"; text: string } | null>(null);
-  const pendingKeys = React.useRef<Partial<Record<FamilyRequestAction, string>>>({});
+  const pendingKeys = React.useRef<Record<string, string>>({});
 
   if (result.status === "loading") return <Loading label={t("loading")} />;
   if (result.status === "error" || !result.data) {
@@ -116,14 +116,15 @@ function FamilyRequestDetail({ requestId, onChanged }: { requestId: string; onCh
 
   async function act(action: FamilyRequestAction, payload: { body?: string }) {
     if (busy) return;
-    const key = pendingKeys.current[action] ?? newClientRequestId(`frs-${action}`);
-    pendingKeys.current[action] = key;
+    const slot = `${action}:${JSON.stringify(payload)}`;
+    const key = pendingKeys.current[slot] ?? newClientRequestId(`frs-${action}`);
+    pendingKeys.current[slot] = key;
     setBusy(action);
     setNotice(null);
     const res = await transitionFamilyRequest(r.id, action, { ...payload, expectedVersion: r.version, clientRequestId: key });
     setBusy(null);
     if (res.status === "success") {
-      delete pendingKeys.current[action];
+      delete pendingKeys.current[slot];
       if (action === "respond" || action === "close") setText("");
       setNotice({ tone: "ok", text: t("saved") });
       result.reload();
@@ -132,7 +133,7 @@ function FamilyRequestDetail({ requestId, onChanged }: { requestId: string; onCh
     }
     const code = res.error?.code;
     if (code === "stale_version" || code === "illegal_transition") {
-      delete pendingKeys.current[action];
+      delete pendingKeys.current[slot];
       setNotice({ tone: "error", text: t(code === "stale_version" ? "staleVersion" : "illegalTransition") });
       result.reload();
       onChanged();

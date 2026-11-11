@@ -31,6 +31,8 @@ export interface RequestDraft {
    * a duplicate. Cleared with the draft.
    */
   clientRequestId: string | null;
+  /** Payload fingerprint the key was minted for; an edited draft gets a new key. */
+  clientRequestFor?: string | null;
   /** ISO timestamp of the last local save — device-local bookkeeping, not a server fact. */
   savedAt: string;
 }
@@ -72,6 +74,7 @@ export function loadRequestDraft(learnerId: string): RequestDraft | null {
     concern: typeof draft.concern === "string" ? draft.concern : "",
     evidence: typeof draft.evidence === "string" ? draft.evidence : "",
     clientRequestId: typeof draft.clientRequestId === "string" ? draft.clientRequestId : null,
+    clientRequestFor: typeof draft.clientRequestFor === "string" ? draft.clientRequestFor : null,
     savedAt: typeof draft.savedAt === "string" ? draft.savedAt : "",
   };
 }

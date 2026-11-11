@@ -75,6 +75,7 @@ export function RequestChangeWizard({ learnerId }: { learnerId: string }) {
   const [validationMsg, setValidationMsg] = React.useState<string | null>(null);
   const [copyMsg, setCopyMsg] = React.useState<string | null>(null);
   const [clientRequestId, setClientRequestId] = React.useState<string | null>(null);
+  const [clientRequestFor, setClientRequestFor] = React.useState<string | null>(null);
   const [sending, setSending] = React.useState(false);
   const [sendError, setSendError] = React.useState<string | null>(null);
   const router = useRouter();
@@ -90,6 +91,7 @@ export function RequestChangeWizard({ learnerId }: { learnerId: string }) {
       setConcern(draft.concern);
       setEvidence(draft.evidence);
       setClientRequestId(draft.clientRequestId);
+      setClientRequestFor(draft.clientRequestFor ?? null);
     }
     mountedRef.current = true;
   }, [learnerId]);
@@ -97,8 +99,8 @@ export function RequestChangeWizard({ learnerId }: { learnerId: string }) {
   // Persist locally on every change (after initial restore).
   React.useEffect(() => {
     if (!mountedRef.current) return;
-    saveRequestDraft(learnerId, { topic, concern, evidence, clientRequestId });
-  }, [learnerId, topic, concern, evidence, clientRequestId]);
+    saveRequestDraft(learnerId, { topic, concern, evidence, clientRequestId, clientRequestFor });
+  }, [learnerId, topic, concern, evidence, clientRequestId, clientRequestFor]);
 
   // Keyboard flow: on step change, move focus to the step heading.
   React.useEffect(() => {
@@ -164,10 +166,14 @@ export function RequestChangeWizard({ learnerId }: { learnerId: string }) {
     if (!topic || concern.trim() === "" || sending || !overview) return;
     // One key per logical request, persisted with the draft before the first
     // attempt: a retry after a lost response replays the same request.
-    const key = clientRequestId ?? newClientRequestId("fr");
-    if (!clientRequestId) {
+    // Reused only for the identical payload: an edit after a lost response is
+    // a new request, not an idempotency conflict with the old one.
+    const fp = JSON.stringify([topic, concern.trim(), evidence.trim(), overview.version?.id ?? null]);
+    const key = clientRequestId && clientRequestFor === fp ? clientRequestId : newClientRequestId("fr");
+    if (key !== clientRequestId) {
       setClientRequestId(key);
-      saveRequestDraft(learnerId, { topic, concern, evidence, clientRequestId: key });
+      setClientRequestFor(fp);
+      saveRequestDraft(learnerId, { topic, concern, evidence, clientRequestId: key, clientRequestFor: fp });
     }
     setSending(true);
     setSendError(null);

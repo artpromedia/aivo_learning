@@ -104,7 +104,7 @@ export function FamilySignatureCard({ versionId, offline }: { versionId: string 
         setBusy(false);
         const persisted = readback.status === "success" ? readback.data?.mySignatures.find((r) => r.id === result.data!.id) : undefined;
         if (persisted) setRecorded({ id: persisted.id, signedAt: persisted.signedAt });
-        else setError(t("signFailed"));
+        else setError(t("receiptUnconfirmed"));
         res.reload();
         return;
       }
@@ -170,7 +170,7 @@ export function FamilyRequestsCard({ learnerId, versionId, offline }: { learnerI
   const [topic, setTopic] = React.useState<FamilyRequestTopic | null>(null);
   const [concern, setConcern] = React.useState("");
   const [evidence, setEvidence] = React.useState("");
-  const [key, setKey] = React.useState<string | null>(null);
+  const [key, setKey] = React.useState<{ id: string; for: string } | null>(null);
   const [sending, setSending] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [openId, setOpenId] = React.useState<string | null>(null);
@@ -181,8 +181,10 @@ export function FamilyRequestsCard({ learnerId, versionId, offline }: { learnerI
 
   const send = async () => {
     if (!topic || concern.trim() === "" || sending) return;
-    const k = key ?? newClientRequestId("fr");
-    setKey(k);
+    // Reuse the key only for the identical payload; an edit is a new request.
+    const fp = JSON.stringify([topic, concern.trim(), evidence.trim(), versionId]);
+    const k = key && key.for === fp ? key.id : newClientRequestId("fr");
+    setKey({ id: k, for: fp });
     setSending(true);
     setError(null);
     const res = await createFamilyRequest(learnerId, {
@@ -257,7 +259,7 @@ function RequestDetail({ requestId, learnerId, offline, onChanged }: { requestId
   const [reply, setReply] = React.useState("");
   const [busy, setBusy] = React.useState<FamilyRequestAction | null>(null);
   const [notice, setNotice] = React.useState<{ ok: boolean; text: string } | null>(null);
-  const keys = React.useRef<Partial<Record<FamilyRequestAction, string>>>({});
+  const keys = React.useRef<Record<string, string>>({});
 
   if (res.status === "loading") return <Loading />;
   if (res.status === "error" || !res.data || res.data.request.learnerId !== learnerId) return <ErrorState onRetry={res.reload} />;
@@ -266,14 +268,15 @@ function RequestDetail({ requestId, learnerId, offline, onChanged }: { requestId
 
   const act = async (action: FamilyRequestAction, input: { body?: string }) => {
     if (busy) return;
-    const k = keys.current[action] ?? newClientRequestId(`fr-${action}`);
-    keys.current[action] = k;
+    const slot = `${action}:${JSON.stringify(input)}`;
+    const k = keys.current[slot] ?? newClientRequestId(`fr-${action}`);
+    keys.current[slot] = k;
     setBusy(action);
     setNotice(null);
     const r = await transitionFamilyRequest(request.id, action, { ...input, expectedVersion: request.version, clientRequestId: k });
     setBusy(null);
     if (r.status === "success") {
-      delete keys.current[action];
+      delete keys.current[slot];
       if (action === "reply") setReply("");
       setNotice({ ok: true, text: t("saved") });
       res.reload();
@@ -282,7 +285,7 @@ function RequestDetail({ requestId, learnerId, offline, onChanged }: { requestId
     }
     const code = r.error?.code;
     if (code === "stale_version" || code === "illegal_transition") {
-      delete keys.current[action];
+      delete keys.current[slot];
       setNotice({ ok: false, text: t(code === "stale_version" ? "staleVersion" : "illegalTransition") });
       res.reload();
       onChanged();
@@ -295,6 +298,12 @@ function RequestDetail({ requestId, learnerId, offline, onChanged }: { requestId
     <View style={{ gap: 6, marginTop: 8 }} accessibilityLabel={t("referenceLine", { reference: request.reference })}>
       <Text style={s.label}>{t("concernLabel")}</Text>
       <Text style={s.body}>{request.concern}</Text>
+      {request.evidence ? (
+        <>
+          <Text style={s.label}>{t("evidenceLabel")}</Text>
+          <Text style={s.body}>{request.evidence}</Text>
+        </>
+      ) : null}
       {!request.routed ? <Text style={s.muted}>{t("notRouted")}</Text> : null}
       <Text style={s.muted}>{t("notConsent")}</Text>
       <Text style={s.label}>{t("historyTitle")}</Text>
