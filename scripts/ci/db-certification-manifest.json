@@ -1293,7 +1293,7 @@
         },
         {
           "file": "tests/studio-practice-prepare.integration.test.ts",
-          "minCases": 5
+          "minCases": 6
         },
         {
           "file": "tests/ix01-contract-lesson-shell.test.ts",

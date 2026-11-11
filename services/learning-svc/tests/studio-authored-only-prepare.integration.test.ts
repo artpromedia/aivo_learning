@@ -80,6 +80,10 @@ before(async () => {
   if (SKIP) return;
   process.env.AIVO_LESSON_SCRIPT_MODE = "authored_only";
   delete process.env.AIVO_FEATURE_GENERATED_LESSONS;
+  // This suite measures what the AUTHORED catalogue serves, including the
+  // grades where it has nothing. Studio practice lessons (on by default) fill
+  // those grades and are measured in studio-practice-prepare.integration.test.ts.
+  process.env.AIVO_FEATURE_STUDIO_PRACTICE_LESSONS = "false";
   globalThis.fetch = (async (input: any) => {
     outbound.push(String(typeof input === "string" ? input : input?.url ?? input));
     throw new Error("outbound calls are unavailable in the authored_only delivery suite");
@@ -94,6 +98,7 @@ before(async () => {
 });
 after(async () => {
   globalThis.fetch = realFetch;
+  delete process.env.AIVO_FEATURE_STUDIO_PRACTICE_LESSONS;
   if (SKIP) return;
   await app?.close?.();
   if (db && closeDb) await closeDb(db);

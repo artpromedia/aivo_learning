@@ -174,3 +174,47 @@ test("a bound in-band template is ready with authored inventory", () => {
   assert.equal(d.readinessV2.inventory, "authored");
   assert.ok(d.nextLessonTitle, "ready carries the bound lesson title");
 });
+
+// studio-practice/v1: a grade range where the tutor has no authored lesson.
+function cadenceGrade(grade: string, overrides: Partial<LessonReadinessInput> = {}): LessonReadinessInput {
+  const shell = getTutorShell("cadence")!;
+  return input({
+    tutorSlug: "cadence",
+    subject: shell.subject,
+    learner: { gradeLevel: grade, curriculumAlignment: { grade_band: grade, delivery_level: grade } },
+    ...overrides,
+  });
+}
+
+test("studio practice lessons make an empty grade practice only: flag on, authored_only, and only where the tutor has them", () => {
+  // Cadence's authored lessons stop at grade 2; it has practice lessons for grades 3 to 5.
+  const closed = decideLessonReadiness(cadenceGrade("3"));
+  assert.equal(closed.readinessV2.state, "unavailable");
+  assert.deepEqual(closed.readinessV2.reasons, ["no_inventory"]);
+
+  const open = decideLessonReadiness(cadenceGrade("3", { studioPracticeLessons: true }));
+  assert.equal(open.readinessV2.state, "practice_only");
+  assert.equal(open.readiness, "practice_only");
+  assert.ok(open.nextLessonTitle, "the tutor list names the practice lesson");
+  assert.ok(!open.readinessV2.reasons.includes("no_inventory"));
+  assert.notEqual(open.readinessV2.etag, closed.readinessV2.etag, "the change invalidates cached readiness");
+
+  // Under an llm mode the skill would be generated and scored: practice lessons add nothing there.
+  const llm = decideLessonReadiness(cadenceGrade("3", { studioPracticeLessons: true, scriptMode: "llm_preferred" }));
+  assert.notEqual(llm.readinessV2.state, "practice_only");
+
+  // A grade range with no practice lesson either stays unavailable (Cadence has none for 9 to 12).
+  const none = decideLessonReadiness(cadenceGrade("10", { studioPracticeLessons: true }));
+  assert.equal(none.readinessV2.state, "unavailable");
+  assert.deepEqual(none.readinessV2.reasons, ["no_inventory"]);
+});
+
+test("studio practice lessons change nothing where the tutor has authored lessons, and never outrank a lock", () => {
+  for (const overrides of [{}, { entitlement: "not_entitled" as const }, { consentReady: false }, { baselineCompleted: false }]) {
+    const off = decideLessonReadiness(input(overrides));
+    const on = decideLessonReadiness(input({ ...overrides, studioPracticeLessons: true }));
+    assert.deepEqual(on.readinessV2, off.readinessV2);
+  }
+  assert.equal(decideLessonReadiness(cadenceGrade("3", { studioPracticeLessons: true, entitlement: "not_entitled" })).readinessV2.state, "locked");
+  assert.equal(decideLessonReadiness(cadenceGrade("3", { studioPracticeLessons: true, consentReady: false })).readinessV2.state, "locked");
+});

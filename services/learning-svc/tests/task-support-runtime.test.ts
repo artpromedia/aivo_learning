@@ -47,12 +47,6 @@ before(async () => {
   if (SKIP) return;
   process.env.AIVO_FEATURE_TASK_SUPPORT_BINDING = "true";
   process.env.AIVO_MASTERY_MODEL_ENABLED = "1";
-  // A bank item binds into the authored lesson selected for the objective.
-  // With studio practice lessons on (the default) that selection can be an
-  // unscored practice lesson, which carries no bound item. This suite is
-  // about the binding, so it pins the authored rotation. The two features
-  // have not been reconciled: task-support binding is off in deployment.
-  process.env.AIVO_FEATURE_STUDIO_PRACTICE_LESSONS = "false";
   const { initKeys } = await import("@aivo/security");
   await initKeys();
   dbmod = await import("@aivo/db");
@@ -72,7 +66,6 @@ before(async () => {
 
 after(async () => {
   globalThis.fetch = realFetch;
-  delete process.env.AIVO_FEATURE_STUDIO_PRACTICE_LESSONS;
   if (SKIP) return;
   if (insertedItemIds.length) {
     await db
@@ -192,13 +185,27 @@ const answer = (fam: Family, sessionId: string, step: Step, value: unknown, extr
 
 test("word problem: prepare binds an approved aligned item; keyword trap, supports, drafts, retry, receipts, summary (T01 T03 T06 T18 T20 T23 T24)", { skip: SKIP }, async () => {
   const fam = await seedFamily("1");
-  // Learn which objective the authored nova lesson serves this learner,
-  // then approve an item aligned with exactly that objective.
-  const first = await prepare(fam, "nova");
+  // Learn which objective the authored nova lesson serves a learner at this
+  // grade, then approve an item aligned with exactly that objective. The
+  // authored lesson is read through a second, identical learner with studio
+  // practice lessons off: with them on (the default) this learner's
+  // off-target authored pick is replaced by an unscored practice lesson.
+  const scout = await seedFamily("1");
+  process.env.AIVO_FEATURE_STUDIO_PRACTICE_LESSONS = "false";
+  const first = await prepare(scout, "nova").finally(() => { delete process.env.AIVO_FEATURE_STUDIO_PRACTICE_LESSONS; });
   const skillCode = first.lesson.skillCode as string;
+  assert.doesNotMatch(skillCode, /^SP\./, "the authored lesson, not a practice lesson");
+  // Control: with no item yet, this learner is served a practice lesson. If
+  // this stops holding (an authored lesson now teaches the target), the
+  // serve below no longer exercises the yield to the item.
+  const withoutItem = await prepare(fam, "nova");
+  assert.match(withoutItem.lesson.skillCode as string, /^SP\./, "with no approved item, the off-target authored pick is replaced by a practice lesson");
+  // Once the item exists, the serve keeps the authored lesson because it
+  // carries the item: a scored, reviewed task is not traded for practice.
   const row = await approvedCopy("nova.wp.compare-smaller.k2-001", (i) => { i.answerKey.alignment = [skillCode]; });
 
   const prep = await prepare(fam, "nova");
+  assert.equal(prep.lesson.skillCode, skillCode, "the authored lesson that carries the item is served, not the practice lesson");
   const sessionId = prep.sessionId as string;
   const { step } = await bindingFor(sessionId);
   assert.ok(step, `a task-support step must be bound for ${skillCode}`);

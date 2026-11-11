@@ -58,17 +58,13 @@ describe("studio kind checklist (backend)", () => {
     const authored = checklist.rows.filter((row) => ["compose-tested", "prepare-route-tested"].includes(row.authored_prepare)).map((row) => key(row.tutor, row.model_kind)).sort();
     expect(authored).toEqual([...composed].sort());
     for (const row of checklist.rows) {
-      expect(["unverified", "compose-tested", "prepare-route-tested", "practice-route-tested", "practice-compiled"], key(row.tutor, row.model_kind)).toContain(row.authored_prepare);
+      expect(["unverified", "compose-tested", "prepare-route-tested", "practice-route-tested"], key(row.tutor, row.model_kind)).toContain(row.authored_prepare);
     }
   });
 
   it("practice evidence is claimed for exactly the studios that have a compiled practice lesson, and never for an authored one", () => {
     const practice = STUDIO_PRACTICE_MANIFEST.map((entry) => key(entry.tutor, entry.kind)).sort();
-    // 'practice-route-tested' where the route served the lesson, 'practice-compiled'
-    // where the tutor has no authored lesson at that grade and the route refuses;
-    // services/learning-svc/tests/studio-practice-prepare.integration.test.ts holds
-    // each value to what the route did.
-    const claimed = checklist.rows.filter((row) => ["practice-route-tested", "practice-compiled"].includes(row.authored_prepare)).map((row) => key(row.tutor, row.model_kind)).sort();
+    const claimed = checklist.rows.filter((row) => row.authored_prepare === "practice-route-tested").map((row) => key(row.tutor, row.model_kind)).sort();
     expect(claimed).toEqual(practice);
     expect(practice.filter((membership) => composed.has(membership))).toEqual([]);
   });
@@ -78,8 +74,7 @@ describe("studio kind checklist (backend)", () => {
     expect(checklist.rows).toHaveLength(168);
     expect(composed.size).toBe(40);
     expect(STUDIO_PRACTICE_MANIFEST).toHaveLength(126);
-    expect(checklist.rows.filter((row) => row.authored_prepare === "practice-route-tested")).toHaveLength(114);
-    expect(checklist.rows.filter((row) => row.authored_prepare === "practice-compiled")).toHaveLength(12);
+    expect(checklist.rows.filter((row) => row.authored_prepare === "practice-route-tested")).toHaveLength(126);
     // The two that remain have no serving skill mapped to them at all.
     expect(checklist.rows.filter((row) => row.authored_prepare === "unverified").map((row) => key(row.tutor, row.model_kind)).sort()).toEqual(["nova:finance_ledger", "nova:logic_graph"]);
   });

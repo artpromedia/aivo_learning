@@ -24,6 +24,7 @@ import {
   allowedGradeRange,
   getTemplatesForTutor,
   stableStringify,
+  studioPracticeTemplatesForGrade,
   templateBindsSkill,
   type LessonTemplate,
 } from "@aivo/lesson-shell";
@@ -133,6 +134,14 @@ export interface LessonReadinessInput {
    * placement probe, so the projection must mirror that serve.
    */
   placementProbe?: PlacementProbeContext | null;
+  /**
+   * studio-practice/v1: the tenant's AIVO_FEATURE_STUDIO_PRACTICE_LESSONS
+   * verdict. With it on, and only under authored_only serving, a grade where
+   * the tutor has no authored lesson but has practice lessons is practice
+   * only instead of unavailable: /prepare serves one of them there
+   * (selectStudioPracticeForEmptyGrade reads the same grade rule).
+   */
+  studioPracticeLessons?: boolean;
   now: Date;
 }
 
@@ -245,6 +254,24 @@ export function decideLessonReadiness(input: LessonReadinessInput): LessonReadin
       )
     : null;
 
+  // studio-practice/v1: the practice lessons /prepare would fall back to in
+  // a grade with no authored lesson. Read through the one function the serve
+  // uses, with the same grade targets.
+  const practiceInGrade =
+    input.studioPracticeLessons === true && input.scriptMode === "authored_only"
+      ? studioPracticeTemplatesForGrade(input.tutorSlug, { targetGrade: gradeTarget, deliveryLevel: deliveryBand })
+      : [];
+  const practiceForTarget = target
+    ? practiceInGrade.find((t) =>
+        templateBindsSkill(t, {
+          id: target.skillId,
+          title: target.title,
+          gradeBand: target.gradeBand,
+          standardCode: target.frameworkRefs?.[0]?.code ?? null,
+        } as never),
+      ) ?? null
+    : null;
+
   const reasons: ReadinessV2Reason[] = [];
   let state: ReadinessV2State;
   if (input.entitlement === "not_entitled") {
@@ -272,6 +299,12 @@ export function decideLessonReadiness(input: LessonReadinessInput): LessonReadin
   } else if (inBand.length > 0) {
     state = "practice_only";
     reasons.push("objective_unaligned");
+  } else if (practiceInGrade.length > 0) {
+    // No authored lesson in this grade range, but the tutor has studio
+    // practice lessons for it and /prepare serves one. Practice only: it is
+    // unscored. It is aligned when one of them teaches the target.
+    state = "practice_only";
+    if (!practiceForTarget) reasons.push("objective_unaligned");
   } else {
     state = "unavailable";
     reasons.push("no_inventory");
@@ -346,7 +379,7 @@ export function decideLessonReadiness(input: LessonReadinessInput): LessonReadin
     state === "ready"
       ? boundTemplate?.lesson.title ?? target?.title ?? null
       : state === "practice_only"
-        ? inBand[0]?.lesson.title ?? null
+        ? inBand[0]?.lesson.title ?? (practiceForTarget ?? practiceInGrade[0])?.lesson.title ?? null
         : state === "preparing"
           ? target?.title ?? null
           : null;

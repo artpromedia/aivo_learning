@@ -1,6 +1,6 @@
 {
   "source_commit": "8907560b900ba286ffe6763bd353af018011b16c",
-  "note": "renderer_dispatch is asserted on web and native by the studio-kind checklist tests (owner domain + kind -> that tutor's studio). authored_prepare records backend evidence only, and each value is held to its test in both directions. 'prepare-route-tested': the real prepare route served this studio from the AUTHORED catalogue in authored_only with generation unavailable (services/learning-svc/tests/studio-authored-only-prepare.integration.test.ts). 'compose-tested': a registered authored template composes this studio for a declared target or bridge skill, without the route having served it (packages/lesson-shell/tests/studio-kind-checklist.test.ts). 'practice-route-tested': no authored lesson reaches this studio; the real prepare route served it through a compiled studio-practice/v1 lesson (unscored, practice-only, no skill-graph evidence) with AIVO_FEATURE_STUDIO_PRACTICE_LESSONS on, in authored_only serving, for a learner at a grade where the tutor has authored lessons. That gate is ON by default (product decision 2026-11-11) and can be turned off per tenant; the wrapper copy of these lessons is generated and has not had content review (services/learning-svc/tests/studio-practice-prepare.integration.test.ts). 'practice-compiled': a studio-practice/v1 lesson compiles and composes this studio (packages/lesson-shell/tests/studio-practice.test.ts), but its tutor has no authored lesson at that grade, so the tutor is listed as unavailable there and the prepare route answers empty_curriculum; a practice lesson stands in for a band pick and never opens an empty grade (same route suite, which holds this value to the kinds it refused). 'unverified': no serving skill maps to this studio, so no lesson of either kind reaches it. web_journey and native_journey stay 'unverified' until real browser and device journeys are run.",
+  "note": "renderer_dispatch is asserted on web and native by the studio-kind checklist tests (owner domain + kind -> that tutor's studio). authored_prepare records backend evidence only, and each value is held to its test in both directions. 'prepare-route-tested': the real prepare route served this studio from the AUTHORED catalogue in authored_only with generation unavailable (services/learning-svc/tests/studio-authored-only-prepare.integration.test.ts). 'compose-tested': a registered authored template composes this studio for a declared target or bridge skill, without the route having served it (packages/lesson-shell/tests/studio-kind-checklist.test.ts). 'practice-route-tested': no authored lesson reaches this studio; the real prepare route served it through a compiled studio-practice/v1 lesson (unscored, practice-only, no skill-graph evidence) with AIVO_FEATURE_STUDIO_PRACTICE_LESSONS on, in authored_only serving. For 114 of them the tutor has authored lessons at that grade and the practice lesson takes the place of an off-target authored pick; for 12 the tutor has no authored lesson in that grade range and the practice lessons are what the tutor serves there (the tutor list shows the grade as practice only). That gate is ON by default (product decision 2026-11-11) and can be turned off per tenant; the wrapper copy of these lessons is generated and has not had content review (services/learning-svc/tests/studio-practice-prepare.integration.test.ts). 'unverified': no serving skill maps to this studio, so no lesson of either kind reaches it. web_journey and native_journey stay 'unverified' until real browser and device journeys are run.",
   "tutor_count": 14,
   "tutor_kind_count": 168,
   "distinct_bare_kind_count": 167,
@@ -57,7 +57,7 @@
       "tutor": "atlas",
       "model_kind": "atlas_population",
       "renderer_dispatch": "registry-tested",
-      "authored_prepare": "practice-compiled",
+      "authored_prepare": "practice-route-tested",
       "web_journey": "unverified",
       "native_journey": "unverified"
     },
@@ -129,7 +129,7 @@
       "tutor": "cadence",
       "model_kind": "chord_stack",
       "renderer_dispatch": "registry-tested",
-      "authored_prepare": "practice-compiled",
+      "authored_prepare": "practice-route-tested",
       "web_journey": "unverified",
       "native_journey": "unverified"
     },
@@ -169,7 +169,7 @@
       "tutor": "cadence",
       "model_kind": "ensemble_parts",
       "renderer_dispatch": "registry-tested",
-      "authored_prepare": "practice-compiled",
+      "authored_prepare": "practice-route-tested",
       "web_journey": "unverified",
       "native_journey": "unverified"
     },
@@ -185,7 +185,7 @@
       "tutor": "cadence",
       "model_kind": "track_mixer",
       "renderer_dispatch": "registry-tested",
-      "authored_prepare": "practice-compiled",
+      "authored_prepare": "practice-route-tested",
       "web_journey": "unverified",
       "native_journey": "unverified"
     },
@@ -193,7 +193,7 @@
       "tutor": "cadence",
       "model_kind": "rehearsal_log",
       "renderer_dispatch": "registry-tested",
-      "authored_prepare": "practice-compiled",
+      "authored_prepare": "practice-route-tested",
       "web_journey": "unverified",
       "native_journey": "unverified"
     },
@@ -201,7 +201,7 @@
       "tutor": "cadence",
       "model_kind": "practice_loop",
       "renderer_dispatch": "registry-tested",
-      "authored_prepare": "practice-compiled",
+      "authored_prepare": "practice-route-tested",
       "web_journey": "unverified",
       "native_journey": "unverified"
     },
@@ -393,7 +393,7 @@
       "tutor": "echo",
       "model_kind": "message_composer",
       "renderer_dispatch": "registry-tested",
-      "authored_prepare": "practice-compiled",
+      "authored_prepare": "practice-route-tested",
       "web_journey": "unverified",
       "native_journey": "unverified"
     },
@@ -673,7 +673,7 @@
       "tutor": "muse",
       "model_kind": "frame_sequence",
       "renderer_dispatch": "registry-tested",
-      "authored_prepare": "practice-compiled",
+      "authored_prepare": "practice-route-tested",
       "web_journey": "unverified",
       "native_journey": "unverified"
     },
@@ -681,7 +681,7 @@
       "tutor": "muse",
       "model_kind": "layout_hierarchy",
       "renderer_dispatch": "registry-tested",
-      "authored_prepare": "practice-compiled",
+      "authored_prepare": "practice-route-tested",
       "web_journey": "unverified",
       "native_journey": "unverified"
     },
@@ -1025,7 +1025,7 @@
       "tutor": "pixel",
       "model_kind": "algorithm_trace",
       "renderer_dispatch": "registry-tested",
-      "authored_prepare": "practice-compiled",
+      "authored_prepare": "practice-route-tested",
       "web_journey": "unverified",
       "native_journey": "unverified"
     },
@@ -1033,7 +1033,7 @@
       "tutor": "pixel",
       "model_kind": "module_contract",
       "renderer_dispatch": "registry-tested",
-      "authored_prepare": "practice-compiled",
+      "authored_prepare": "practice-route-tested",
       "web_journey": "unverified",
       "native_journey": "unverified"
     },
@@ -1089,7 +1089,7 @@
       "tutor": "pixel",
       "model_kind": "device_bench",
       "renderer_dispatch": "registry-tested",
-      "authored_prepare": "practice-compiled",
+      "authored_prepare": "practice-route-tested",
       "web_journey": "unverified",
       "native_journey": "unverified"
     },

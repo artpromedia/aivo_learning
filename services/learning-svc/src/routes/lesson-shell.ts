@@ -122,6 +122,7 @@ import {
   getTemplatesForTutor,
   allowedGradeRange,
   selectLesson,
+  selectStudioPracticeForEmptyGrade,
   templateBindsSkill,
   shellEventRequestSchema,
   splitIndependentEvidence,
@@ -862,6 +863,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     if (!learnerRow) return reply.status(404).send({ error: "Unknown learner" });
     const storedAlignment = (learnerRow.curriculumAlignment ?? {}) as Record<string, unknown>;
     const scriptModeNow = lessonScriptMode();
+    // studio-practice/v1: the same tenant verdict /prepare reads, so a grade
+    // the serve fills with practice lessons is not listed as unavailable.
+    const studioPracticeNow = await studioPracticeLessonsEnabledForTenant(db, access.tenantId);
     const now = new Date();
 
     // B01 (F02): the projection's inputs are the learner's REAL state — the
@@ -975,6 +979,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           hasEvidence: evidence.hasEvidence,
           evidenceFingerprint: evidence.fingerprint,
           scriptMode: scriptModeNow,
+          studioPracticeLessons: studioPracticeNow,
           servingDecision,
           entitlement,
           baselineCompleted,
@@ -3109,6 +3114,15 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         };
       }
 
+      /** The authored selection's input, kept so it can be asked again without practice lessons. */
+      let authoredSelectInput: Parameters<typeof selectLesson>[0] | null = null;
+      // studio-practice/v1 (per tenant, default ON), and only where no
+      // lesson can be generated: under an llm mode an unauthored skill gets
+      // a generated, scored lesson, and an unscored practice lesson must not
+      // take its place.
+      const studioPracticeOn =
+        scriptMode === "authored_only" && (await studioPracticeLessonsEnabledForTenant(db, tenantId));
+
       // Authored selection — objective-first when a contract exists (WS3):
       // a template teaching the bound target wins, then one teaching a
       // bridge, and a band-only pick is labelled "unbound", never aligned.
@@ -3149,14 +3163,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               learnerRationale: `Let's learn about ${openTopicServe.subjectText}.`,
             },
           }
-        : selectLesson({
+        : selectLesson((authoredSelectInput = {
         // teaching-program/v1 rollout gate (per tenant, default OFF).
         teachingPrograms: await teachingProgramsEnabledForTenant(db, tenantId),
-        // studio-practice/v1 (per tenant, default ON), and only where no
-        // lesson can be generated: under an llm mode an unauthored skill
-        // gets a generated, scored lesson, and an unscored practice lesson
-        // must not take its place.
-        studioPractice: scriptMode === "authored_only" && (await studioPracticeLessonsEnabledForTenant(db, tenantId)),
+        studioPractice: studioPracticeOn,
         tutorSlug,
         adaptation,
         mode,
@@ -3209,7 +3219,33 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
                 ) ?? adaptivePlan?.targets.deliveryLevel ?? null)
             : (adaptivePlan?.targets.deliveryLevel ?? null),
         },
-      });
+      }));
+      // studio-practice/v1 and task-support@v1 together: a practice lesson
+      // takes the place of an authored lesson that does not teach the
+      // objective. If that authored lesson would carry an approved bank item
+      // for this learner, it stays: a scored, reviewed task is worth more to
+      // the learner than an unscored practice, and a practice lesson cannot
+      // carry one (items align to an authored lesson's skill code).
+      if (selection?.template.studioPractice && authoredSelectInput && mode === "lesson" && taskSupportBindingEnabled()) {
+        const authoredPick = selectLesson({ ...authoredSelectInput, studioPractice: false });
+        if (authoredPick) {
+          const wouldBind = await bindTaskSupportStep(db, {
+            lesson: authoredPick.template.lesson,
+            subjects: TUTOR_SUBJECTS[tutorSlug as keyof typeof TUTOR_SUBJECTS] ?? [],
+            gradeLevel: adaptation.targetGradeLevel ?? adaptation.gradeLevel,
+            tenantId,
+            learnerId,
+            enabled: true,
+          }).catch(() => null);
+          if (wouldBind?.bound) {
+            request.log.info(
+              { event: "lesson_shell.studio_practice_yielded_to_task_support", learnerId, tutorSlug, practiceTemplateId: selection.template.id, templateId: authoredPick.template.id, itemKey: wouldBind.bound.itemKey },
+              "studio practice not served: the authored lesson carries an approved task-support item",
+            );
+            selection = authoredPick;
+          }
+        }
+      }
       if (!selection) {
         // B3: a refused concept request keeps ITS typed refusal — the grade
         // guard below must never relabel "no content teaches this concept".
@@ -3350,6 +3386,37 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               });
             }
           }
+        }
+      }
+      if (!selection && mode === "lesson" && studioPracticeOn && !conceptTarget && !conceptBundle) {
+        // studio-practice/v1, the empty grade: no authored lesson sits in
+        // this learner's grade range and nothing can be generated. If the
+        // tutor has studio practice lessons for the range, serve one (the
+        // objective's own first, else the rotation) instead of refusing.
+        // The tutor list reads the same rule (decideLessonReadiness), so it
+        // shows this grade as practice only and the two agree.
+        selection = selectStudioPracticeForEmptyGrade({
+          tutorSlug,
+          adaptation,
+          recentTemplateIds,
+          objective: instructionContract
+            ? {
+                targetSkill: instructionContract.skills.targetSkill,
+                bridgeSkills: instructionContract.skills.bridgeSkills,
+                targetStatus: instructionContract.curriculum.targetStatus,
+              }
+            : null,
+          gradeContext: {
+            targetGrade:
+              adaptivePlan?.targets.gradeTarget ?? adaptation.targetGradeLevel ?? adaptation.gradeLevel,
+            deliveryLevel: placementProbe ? probeServeLevel : (adaptivePlan?.targets.deliveryLevel ?? null),
+          },
+        });
+        if (selection) {
+          request.log.info(
+            { event: "lesson_shell.studio_practice_empty_grade_serve", learnerId, tutorSlug, templateId: selection.template.id, objectiveBinding: selection.context.objectiveBinding },
+            "no authored lesson in the learner's grade range; served a studio practice lesson (unscored)",
+          );
         }
       }
       if (!selection) {
@@ -4044,7 +4111,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           gradeLevel: adaptation.targetGradeLevel ?? adaptation.gradeLevel,
           tenantId,
           learnerId,
-          enabled: taskSupportBindingEnabled(),
+          // A studio practice lesson is unscored (practice_only): a bank
+          // item bound into it would have its evidence dropped. Selection
+          // already kept the authored lesson where one would carry an item.
+          enabled: taskSupportBindingEnabled() && !selection.template.studioPractice,
         });
         // Fixed teaching (an authored step model, a lesson-level program)
         // cannot be re-generated around a bank item. If it shows the item's

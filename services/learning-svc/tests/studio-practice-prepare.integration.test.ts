@@ -116,13 +116,36 @@ async function answer(fam: Family, sessionId: string, payload: Record<string, un
 
 /** Every (tutor, kind) the route served as a practice lesson in this run. */
 const routeServed = new Set<string>();
+
+async function tutorReadiness(fam: Family, tutorSlug: string) {
+  const res = await app.inject({
+    method: "GET",
+    url: `/api/learning/lesson-shell/tutors?learnerId=${fam.learnerId}`,
+    headers: { authorization: `Bearer ${fam.parentToken}` },
+  });
+  assert.equal(res.statusCode, 200, res.body.slice(0, 300));
+  return (res.json().readiness as Record<string, any>)[tutorSlug];
+}
+
 /**
- * Every (tutor, kind) whose practice lesson the route did NOT serve because
- * the tutor has no authored lesson at that grade. A practice lesson stands in
- * for a band pick, never for an empty catalogue: the tutor list shows the
- * tutor as unavailable there and prepare must agree with it.
+ * Whether the tutor has an AUTHORED lesson for a learner at this grade, read
+ * the way a learner meets it: with the gate off, an ordinary prepare either
+ * serves or answers empty_curriculum.
  */
-const routeNoInventory = new Set<string>();
+const authoredAtGrade = new Map<string, boolean>();
+async function hasAuthoredLessonAt(tutor: string, grade: string): Promise<boolean> {
+  const key = `${tutor}@${grade}`;
+  if (!authoredAtGrade.has(key)) {
+    process.env[FLAG] = "false";
+    try {
+      const res = await prepare(await seedFamily(grade), tutor);
+      authoredAtGrade.set(key, res.body.status !== "empty_curriculum");
+    } finally {
+      process.env[FLAG] = "true";
+    }
+  }
+  return authoredAtGrade.get(key)!;
+}
 
 test("gate off: an objective for a practice-only skill is served exactly as before", { skip: SKIP }, async () => {
   process.env[FLAG] = "false";
@@ -139,18 +162,11 @@ test("gate off: an objective for a practice-only skill is served exactly as befo
   }
 });
 
-test("gate on: a practice lesson is served for its skill, with its studio, as practice only, wherever the tutor has authored lessons at that grade", { skip: SKIP }, async () => {
+test("gate on: every practice lesson is served for its skill, with its studio, as practice only", { skip: SKIP }, async () => {
   for (const entry of STUDIO_PRACTICE_MANIFEST) {
     const where = `${entry.tutor}/${entry.kind}`;
     const fam = await seedFamily(gradeFor(entry));
     const res = await prepare(fam, entry.tutor, { objectiveGraphSkillId: entry.skillId });
-    if (res.body.status === "empty_curriculum") {
-      // No authored lesson for this tutor at this grade: nothing is served,
-      // a practice lesson included, and no session is opened.
-      assert.equal(res.body.sessionId ?? null, null, where);
-      routeNoInventory.add(`${entry.tutor}:${entry.kind}`);
-      continue;
-    }
     assert.equal(res.body.status, "ready", `${where}: ${JSON.stringify(res.body).slice(0, 300)}`);
     assert.equal(res.body.contentSource, "authored", where);
     assert.equal(res.body.generationMode, "authored_only", where);
@@ -182,9 +198,52 @@ test("gate on: a practice lesson is served for its skill, with its studio, as pr
     assert.doesNotMatch(JSON.stringify(wire), /"correct":\s*true/, `${where}: a keyed choice is on the learner wire`);
     routeServed.add(`${entry.tutor}:${entry.kind}`);
   }
-  assert.equal(routeServed.size + routeNoInventory.size, 126);
-  console.log(`studio practice: served ${routeServed.size}; no authored lesson at that grade: ${[...routeNoInventory].sort().join(", ")}`);
-  assert.ok(routeServed.size > routeNoInventory.size * 5, `served ${routeServed.size}, no inventory ${routeNoInventory.size}`);
+  assert.equal(routeServed.size, 126);
+});
+
+test("a grade with no authored lesson is practice only on the tutor list and at prepare; with the gate off it is closed on both", { skip: SKIP }, async () => {
+  // The grades where a tutor has practice lessons and nothing authored.
+  const cells = new Map<string, { tutor: string; grade: string; kinds: string[] }>();
+  for (const entry of STUDIO_PRACTICE_MANIFEST) {
+    const grade = gradeFor(entry);
+    if (await hasAuthoredLessonAt(entry.tutor, grade)) continue;
+    const key = `${entry.tutor}@${grade}`;
+    cells.set(key, { tutor: entry.tutor, grade, kinds: [...(cells.get(key)?.kinds ?? []), entry.kind] });
+  }
+  assert.deepEqual([...cells.keys()].sort(), ["atlas@6", "cadence@3", "cadence@4", "cadence@5", "cadence@8", "echo@7", "muse@3", "pixel@6", "pixel@9"]);
+  assert.equal([...cells.values()].reduce((n, cell) => n + cell.kinds.length, 0), 12);
+
+  for (const { tutor, grade } of cells.values()) {
+    const where = `${tutor} grade ${grade}`;
+    // Gate on: the tutor list offers practice, and an ordinary prepare (no
+    // objective named by the caller) serves one of the tutor's practice lessons.
+    const fam = await seedFamily(grade);
+    const listed = await tutorReadiness(fam, tutor);
+    assert.equal(listed.readinessV2.state, "practice_only", `${where}: ${JSON.stringify(listed.readinessV2).slice(0, 300)}`);
+    assert.equal(listed.readiness, "practice_only", where);
+    assert.ok(listed.nextLessonTitle, `${where}: the tutor list names no lesson`);
+    const served = await prepare(fam, tutor);
+    assert.equal(served.body.status, "ready", `${where}: ${JSON.stringify(served.body).slice(0, 300)}`);
+    const shell = ((await sessionRow(served.body.sessionId)).sessionData as any).lessonShell;
+    const row = STUDIO_PRACTICE_MANIFEST.find((entry) => studioPracticeTemplateId(entry) === shell.templateId);
+    assert.ok(row, `${where}: served ${shell.templateId}, not a practice lesson`);
+    assert.equal(row!.tutor, tutor, where);
+    assert.equal(shell.evidenceRole, "practice_only", where);
+    const owner = teachingSegmentOwner((served.body.lesson as { steps: { id: string; teaching?: unknown }[] }).steps.find((step) => step.id === "sp-model")?.teaching);
+    assert.equal(owner?.kind, row!.kind, `${where}: the practice lesson's studio is not on the wire`);
+
+    // Gate off: the same grade is closed on both, as it was before.
+    process.env[FLAG] = "false";
+    try {
+      const closed = await seedFamily(grade);
+      const off = await tutorReadiness(closed, tutor);
+      assert.equal(off.readinessV2.state, "unavailable", where);
+      assert.ok(off.readinessV2.reasons.includes("no_inventory"), where);
+      assert.equal((await prepare(closed, tutor)).body.status, "empty_curriculum", where);
+    } finally {
+      process.env[FLAG] = "true";
+    }
+  }
 });
 
 test("a learner can walk a practice lesson to the server-confirmed completion, and it records no skill-graph evidence", { skip: SKIP }, async () => {
@@ -193,7 +252,7 @@ test("a learner can walk a practice lesson to the server-confirmed completion, a
   // One lesson per tutor.
   const perTutor = new Map<string, StudioPracticeEntry>();
   for (const entry of STUDIO_PRACTICE_MANIFEST) {
-    if (!perTutor.has(entry.tutor) && routeServed.has(`${entry.tutor}:${entry.kind}`)) perTutor.set(entry.tutor, entry);
+    if (!perTutor.has(entry.tutor)) perTutor.set(entry.tutor, entry);
   }
   assert.equal(perTutor.size, 14);
 
@@ -234,22 +293,28 @@ test("a learner can walk a practice lesson to the server-confirmed completion, a
     assert.ok(!(entry.skillId in masteryAfter), `${where}: masteryAfter was written under the graph skill`);
     assert.ok(!Object.keys(masteryAfter).some((key) => key.toLowerCase() === entry.skillId.toLowerCase()), where);
 
-    // Offered once: asking for the same objective again does not hand back the same practice.
     const again = await prepare(fam, entry.tutor, { objectiveGraphSkillId: entry.skillId, startFresh: true });
     const againRow = again.body.sessionId ? await sessionRow(again.body.sessionId) : null;
     const againTemplate = (againRow?.sessionData as any)?.lessonShell?.templateId ?? null;
-    assert.notEqual(againTemplate, studioPracticeTemplateId(entry), `${where}: the same practice lesson was served twice in a row`);
+    if (await hasAuthoredLessonAt(entry.tutor, gradeFor(entry))) {
+      // Offered once: with authored lessons at this grade, asking for the same
+      // objective again falls back to them, not to the same practice.
+      assert.notEqual(againTemplate, studioPracticeTemplateId(entry), `${where}: the same practice lesson was served twice in a row`);
+    } else {
+      // Nothing authored at this grade: the lesson for the named objective is
+      // served again rather than refusing the learner.
+      assert.equal(again.body.status, "ready", where);
+      assert.equal(againTemplate, studioPracticeTemplateId(entry), where);
+    }
   }
 });
 
-test("the shared studio checklist marks as practice-route-tested exactly the studios this run served, and as practice-compiled exactly those with no authored lesson at their grade", { skip: SKIP }, async () => {
+test("the shared studio checklist marks as practice-route-tested exactly the studios this run served", { skip: SKIP }, async () => {
   const checklist = JSON.parse(readFileSync(resolve(import.meta.dirname, "../../../docs/teaching-studios/studio-kind-checklist.json"), "utf8")) as {
     rows: { tutor: string; model_kind: string; authored_prepare: string }[];
   };
   const marked = checklist.rows.filter((row) => row.authored_prepare === "practice-route-tested").map((row) => `${row.tutor}:${row.model_kind}`).sort();
   assert.deepEqual(marked, [...routeServed].sort());
-  const compiledOnly = checklist.rows.filter((row) => row.authored_prepare === "practice-compiled").map((row) => `${row.tutor}:${row.model_kind}`).sort();
-  assert.deepEqual(compiledOnly, [...routeNoInventory].sort());
 });
 
 test("authored_only: serving practice lessons never reaches a generation endpoint", { skip: SKIP }, async () => {
