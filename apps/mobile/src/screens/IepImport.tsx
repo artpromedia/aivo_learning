@@ -120,7 +120,7 @@ export function IepImport() {
         setPhase("done");
       } else {
         const key = { no_plan_head: "noPlanHead", plan_in_force: "planInForce", draft_under_review: "underReview", review_incomplete: "importIncomplete", failed: "failed" }[canonical.code];
-        setBanner(tm(`canonical.${key}`));
+        setBanner(tm(`canonical.refusal.${key}`));
       }
       return;
     }

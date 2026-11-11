@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 373 | 288 | 733 |
+| apps/web | 374 | 288 | 733 |
 | apps/platform-admin | 81 | 17 | 705 |
 | apps/help-center | 15 | 10 | 70 |
 | apps/mobile | 108 (108 registered) | — | 293 |
-| **Repo** | **469 + 108 screens** | **315** | **1801** |
+| **Repo** | **470 + 108 screens** | **315** | **1801** |
 
 ## apps/web
 
@@ -141,6 +141,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/family/[learnerId]/meetings/next` | parent | — |
 | `/family/[learnerId]/progress` | parent | — |
 | `/family/[learnerId]/recommendations/[recId]` | parent | — |
+| `/family/[learnerId]/reports` | parent | — |
 | `/family/[learnerId]/request` | parent | — |
 | `/family/[learnerId]/requests/[requestId]` | parent | — |
 | `/family/[learnerId]/signature` | parent | — |

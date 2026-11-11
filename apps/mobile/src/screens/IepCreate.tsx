@@ -156,7 +156,7 @@ export function IepCreate() {
         setError(tm("canonical.incomplete", { gaps: canonical.gaps.join("; ") }));
       } else {
         const key = { no_plan_head: "noPlanHead", plan_in_force: "planInForce", draft_under_review: "underReview", existing_draft: "existingDraft", stale_version: "changed", draft_incomplete: "notReady", failed: "failed" }[canonical.code];
-        setError(tm(`canonical.${key}`));
+        setError(tm(`canonical.refusal.${key}`));
       }
       return;
     }
@@ -188,7 +188,7 @@ export function IepCreate() {
         <View style={s.resumeCard} accessibilityLiveRegion="polite" testID="iep-create-canonical-saved">
           <Text style={[s.resumeText, { fontWeight: "800" }]}>{tm("canonical.savedTitle")}</Text>
           <Text style={s.resumeText}>{canonicalSaved.submitted ? tm("canonical.submittedBody") : tm("canonical.savedBody")}</Text>
-          {canonicalSaved.wantedReview && !canonicalSaved.submitted ? <Text style={s.resumeText}>{tm("canonical.notReady")}</Text> : null}
+          {canonicalSaved.wantedReview && !canonicalSaved.submitted ? <Text style={s.resumeText}>{tm("canonical.refusal.notReady")}</Text> : null}
           {canonicalSaved.notSavedHere.length > 0 ? (
             <Text style={s.resumeText} testID="iep-create-not-saved-here">
               {tm("canonical.notSavedHere", { items: canonicalSaved.notSavedHere.map((item) => tm(`canonical.item.${item}`)).join(", ") })}
