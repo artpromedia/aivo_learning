@@ -1,0 +1,50 @@
+# Be signed in as the fixture learner: resume the session the previous flow
+# left, or sign in.
+#
+# A learner sign-in is the longest prefix in the suite: a parent sign-in
+# (the profile picker exists only after one on the device), a sign-out, the
+# legacy door, the picker and the PIN pad. It took about 157 s in every
+# learner flow of run 43040626948 (android shard 1), and 270 to 400 s on iOS.
+# The learner deep-link checks are that prefix plus one link and a few
+# assertions, and the plan runs them back to back: five in a row behind the
+# lesson walk on Android shard 1.
+#
+# A flow that only READS as the learner does not need a sign-in of its own
+# when the app still holds one. This helper relaunches the app WITHOUT
+# clearing its state: a relaunch drops whatever screen the previous flow was
+# on and restores the stored session to the learner's home. If the learner
+# shell comes up, the flow starts from there. If anything else comes up (the
+# sign-in card, an adult's shell, nothing at all within the wait), it does
+# the full, clean learner sign-in exactly as before.
+#
+# Who the session belongs to: every learner sign-in in this suite is the
+# fixture learner (helpers/learner-sign-in.yaml, MAESTRO_LEARNER_ID), so a
+# restored learner shell is that learner's.
+#
+# Use it only in flows that write nothing as the learner and assert nothing
+# about a fresh device: the previous flow's stored data (its cache, a queued
+# completion) is still there. Flows that need a clean device keep calling
+# learner-sign-in.yaml.
+#
+# Env: the same as learner-sign-in.yaml (LEARNER_NAME, PIN_D1..PIN_D4).
+appId: com.aivo.mobile
+---
+- evalScript: '${output.learnerResumed = false}'
+- launchApp
+# Cold start and session restore take longer than a lookup's default wait.
+# Whichever root mounts first ends this; a miss falls through to the sign-in.
+- extendedWaitUntil:
+    visible:
+      id: "(shell-body-learner|auth-signed-out-root|auth-signed-in-shell|auth-legacy-screen|auth-pin-screen)"
+    timeout: 45000
+    optional: true
+- runFlow:
+    when:
+      visible:
+        id: "shell-body-learner"
+    commands:
+      - evalScript: '${output.learnerResumed = true}'
+- runFlow:
+    when:
+      true: '${output.learnerResumed != true}'
+    file: learner-sign-in.yaml

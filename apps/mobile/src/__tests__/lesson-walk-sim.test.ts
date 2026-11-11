@@ -34,7 +34,11 @@ const parsed: Record<string, unknown[]> = JSON.parse(
     { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
   ),
 );
-const flow = parsed["learner-lesson-complete.yaml"]!.at(-1) as Record<string, any>[];
+type FlowCommand = {
+  runFlow?: { file?: string; env?: Record<string, string> };
+  repeat?: { times?: number; while?: { notVisible?: unknown }; commands: FlowCommand[] };
+};
+const flow = parsed["learner-lesson-complete.yaml"]!.at(-1) as FlowCommand[];
 const fastAt = flow.findIndex((c) => c.runFlow?.file === "../helpers/walk-lesson-fast.yaml");
 const loopAt = flow.findIndex((c) => c.repeat && JSON.stringify(c.repeat).includes("You did it"));
 
@@ -189,8 +193,8 @@ test("the fast path's scripts are flat and every variable is set before the loop
   const beforeLoop = source.slice(0, source.indexOf("- repeat:"));
   for (const name of variables) assert.match(beforeLoop, new RegExp(`evalScript: '\\$\\{output\\.${name} = `), `${name} is initialised before the loop`);
   // evalScript restarts Maestro's lookup window, so none may sit between the stop check and the first lookup of a pass.
-  const body = parsed["walk-lesson-fast.yaml"]!.at(-1) as Record<string, any>[];
-  const loop = body.at(-1)!.repeat;
+  const body = parsed["walk-lesson-fast.yaml"]!.at(-1) as FlowCommand[];
+  const loop = body.at(-1)!.repeat!;
   assert.ok(!("evalScript" in loop.commands[0]), "a pass does not open with a script");
   assert.deepEqual(Object.keys(loop.commands.at(-1)), ["evalScript"], "the bookkeeping scripts close the pass");
   // Every id the walk looks for exists in the app or in the flows it joins.
