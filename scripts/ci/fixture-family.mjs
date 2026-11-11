@@ -1,31 +1,39 @@
 #!/usr/bin/env node
 /**
- * ONE resolution of the iOS fixture family: the accounts the iOS lanes sign
- * in as when the two platforms run on separate families.
+ * ONE resolution of a fixture family: the accounts a set of lanes signs in
+ * as when it does not share the family every lane used to share.
  *
- * Why this exists. Android and iOS used to sign in as the same staging
- * accounts, so the iOS shards had to wait for every Android shard
- * (mobile-e2e.yml, `ios-turn`): 71 minutes of a green full run. A fixture
- * FAMILY is one parent account and everything the fixture controller
- * converges under it, in its own tenant. With a family of its own the iOS
- * phase shares no mutable state with Android and starts as soon as its build
- * is ready.
+ * Why this exists. Every device lane of a run used to sign in as the same
+ * staging accounts, so the lanes had to take turns (mobile-e2e.yml, jobs
+ * `ios-turn` and `device-turn`): the iOS shards waited for every Android
+ * shard, and the device lanes waited for every shard. A fixture FAMILY is
+ * one parent account and everything the fixture controller converges under
+ * it, in its own tenant. Lanes on different families share no mutable state
+ * and run side by side.
+ *
+ * The families (FAMILIES below):
+ *   ios          the iOS shards
+ *   android-dev  the Android device lanes
+ *   ios-dev      the iOS device lanes
+ * The Android shards stay on the unnamed family, the one a deployment
+ * already has.
  *
  * No account has to be created by hand. The controller registers the parent
  * and the teacher, seeds the caregiver and the therapist, and creates the
  * learners; it needs only credentials to do it with. This module supplies
  * them:
  *
- *   parent     MAESTRO_IOS_PARENT_EMAIL + MAESTRO_IOS_PARENT_PASSWORD when
- *              both are set, else DERIVED from the shared parent pair
- *              (local+e2e-ios@domain, password + "Io6!"), so the mode works
- *              with the secrets a deployment already has;
+ *   parent     for `ios`, MAESTRO_IOS_PARENT_EMAIL + MAESTRO_IOS_PARENT_PASSWORD
+ *              when both are set; otherwise, and for every other family,
+ *              DERIVED from the shared parent pair (local+<tag>@domain,
+ *              password + suffix), so the mode works with the secrets a
+ *              deployment already has;
  *   caregiver, teacher, therapist
- *              MAESTRO_IOS_<ROLE>_EMAIL + _PASSWORD when both are set, else
- *              derived from the family's parent with the same tags and
- *              suffixes the controller uses when it derives them itself
- *              (staging-fixture-controller-core.mts; a test holds the two
- *              together).
+ *              for `ios`, MAESTRO_IOS_<ROLE>_EMAIL + _PASSWORD when both are
+ *              set; otherwise derived from the family's parent with the same
+ *              tags and suffixes the controller uses when it derives them
+ *              itself (staging-fixture-controller-core.mts; a test holds the
+ *              two together).
  *
  * Rules, the same ones collab-credentials.mjs follows:
  *   - a source contributes a COMPLETE pair or nothing; a half-set pair stops
@@ -33,32 +41,38 @@
  *     the operator configured),
  *   - an empty or whitespace-only value is absent (an unset secret
  *     interpolates as ""),
- *   - every account of the family is its own identity, and none of them is
- *     an account of the shared family: a family that shares one account is
- *     not a separate family, and the phases would meet in it,
+ *   - every account of a family is its own identity, and none of them is an
+ *     account of the shared family or of another family: lanes that share
+ *     one account are not on separate families, and they would meet in it,
  *   - values are never printed: the CLI reports SOURCE NAMES, and
  *     `--mode export` masks every value before writing it to GITHUB_ENV.
  *
  * Usage:
- *   node scripts/ci/fixture-family.mjs --mode check
- *   node scripts/ci/fixture-family.mjs --mode export [--job-wide]
+ *   node scripts/ci/fixture-family.mjs --family ios --mode check
+ *   node scripts/ci/fixture-family.mjs --family ios --mode export
  *
- * `--mode export` writes IOS_FAMILY=ios and IOS_FAMILY_<ROLE>_EMAIL /
- * _PASSWORD. `--job-wide` also writes FIXTURE_FAMILY=ios, which makes every
- * later controller call of the job keep its leases in the family's own key
- * space (scripts/ops/fixture-lease.mts). The seed job, which converges both
- * families, sets FIXTURE_FAMILY on the iOS steps only and does not pass it.
+ * `--mode export` writes FAMILY_<ROLE>_EMAIL / _PASSWORD for the job's
+ * account chains and FIXTURE_FAMILY=<name>, which makes every later
+ * controller call of the job keep its leases in the family's own key space
+ * (scripts/ops/fixture-lease.mts). The seed job, which converges several
+ * families, does not export: it calls resolveFamily from
+ * seed-fixture-families.mjs and hands each controller its own environment.
  */
 import { appendFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
 
-/** The family's name: the lease key space and the manifest artifact carry it. */
-export const IOS_FAMILY = "ios";
-
-/** Local-part tag and password suffix of the derived iOS parent. */
-export const PARENT_EMAIL_TAG = "e2e-ios";
-export const PARENT_PASSWORD_SUFFIX = "Io6!";
+/**
+ * The named families. `tag` and `suffix` make the derived parent;
+ * `secrets` is the secret prefix of an explicitly configured family.
+ * A name is also the lease key space and part of the manifest artifact name
+ * (scripts/ops/fixture-lease.mts FIXTURE_FAMILY_RE).
+ */
+export const FAMILIES = {
+  ios: { tag: "e2e-ios", suffix: "Io6!", secrets: "MAESTRO_IOS", lanes: "the iOS shards" },
+  "android-dev": { tag: "e2e-android-dev", suffix: "Ad4!", secrets: null, lanes: "the Android device lanes" },
+  "ios-dev": { tag: "e2e-ios-dev", suffix: "Id7!", secrets: null, lanes: "the iOS device lanes" },
+};
 
 /**
  * Role accounts the controller derives from the parent when none is given.
@@ -103,84 +117,133 @@ function singleLine(value) {
   return !/[\r\n]/.test(value);
 }
 
-/**
- * Resolve the iOS family.
- * @returns {{ok: true, accounts: Record<string, {email: string, password: string, source: string}>}
- *          | {ok: false, error: string}}
- */
-export function resolveIosFamily(env = process.env) {
+/** Addresses the shared family's lanes sign in as (by secret name). */
+function sharedAddressNames() {
+  const names = [];
+  for (const role of ["PARENT", "CAREGIVER", "TEACHER", "THERAPIST", "COLLAB", "ACTIVATION", "FOREIGN"]) {
+    for (const prefix of [`MAESTRO_${role}`, `MAESTRO_ANDROID_${role}`, `E2E_STAGING_${role}`]) names.push(`${prefix}_EMAIL`);
+  }
+  return names;
+}
+
+/** The accounts of one family, before any comparison with other families. */
+function accountsOf(name, env) {
+  const family = FAMILIES[name];
+  if (!family) return { ok: false, error: `unknown fixture family "${name}" (expected one of ${Object.keys(FAMILIES).join(", ")})` };
+  const label = `the ${name} family`;
   const shared = pickPair(env, ["MAESTRO_PARENT", "E2E_STAGING_PARENT"]);
   if (shared?.error) return { ok: false, error: shared.error };
 
   const accounts = {};
-  const explicitParent = pickPair(env, ["MAESTRO_IOS_PARENT"]);
+  const explicitParent = family.secrets ? pickPair(env, [`${family.secrets}_PARENT`]) : null;
   if (explicitParent?.error) return { ok: false, error: explicitParent.error };
   if (explicitParent) {
-    accounts.PARENT = { email: explicitParent.email, password: explicitParent.password, source: "MAESTRO_IOS_PARENT_EMAIL/MAESTRO_IOS_PARENT_PASSWORD" };
+    accounts.PARENT = { email: explicitParent.email, password: explicitParent.password, source: `${family.secrets}_PARENT_EMAIL/${family.secrets}_PARENT_PASSWORD` };
   } else if (shared) {
     accounts.PARENT = {
-      email: deriveEmail(shared.email, PARENT_EMAIL_TAG),
-      password: `${shared.password}${PARENT_PASSWORD_SUFFIX}`,
+      email: deriveEmail(shared.email, family.tag),
+      password: `${shared.password}${family.suffix}`,
       source: `derived:${shared.prefix}_EMAIL/${shared.prefix}_PASSWORD`,
     };
   } else {
     return {
       ok: false,
       error:
-        "no iOS parent pair and no shared parent pair to derive one from: set MAESTRO_IOS_PARENT_EMAIL + MAESTRO_IOS_PARENT_PASSWORD, " +
-        "or provision MAESTRO_PARENT_EMAIL + MAESTRO_PARENT_PASSWORD",
+        `no parent pair for ${label} and no shared parent pair to derive one from: ` +
+        (family.secrets ? `set ${family.secrets}_PARENT_EMAIL + ${family.secrets}_PARENT_PASSWORD, or ` : "") +
+        "provision MAESTRO_PARENT_EMAIL + MAESTRO_PARENT_PASSWORD",
     };
   }
 
   for (const { role, tag, suffix } of ROLES) {
-    const explicit = pickPair(env, [`MAESTRO_IOS_${role}`]);
+    const explicit = family.secrets ? pickPair(env, [`${family.secrets}_${role}`]) : null;
     if (explicit?.error) return { ok: false, error: explicit.error };
     accounts[role] = explicit
-      ? { email: explicit.email, password: explicit.password, source: `MAESTRO_IOS_${role}_EMAIL/MAESTRO_IOS_${role}_PASSWORD` }
+      ? { email: explicit.email, password: explicit.password, source: `${family.secrets}_${role}_EMAIL/${family.secrets}_${role}_PASSWORD` }
       : { email: deriveEmail(accounts.PARENT.email, tag), password: `${accounts.PARENT.password}${suffix}`, source: "derived:family parent" };
   }
 
   for (const [role, account] of Object.entries(accounts)) {
     if (!singleLine(account.email) || !singleLine(account.password)) {
-      return { ok: false, error: `the iOS family's ${role.toLowerCase()} credential contains a line break` };
+      return { ok: false, error: `${label}'s ${role.toLowerCase()} credential contains a line break` };
     }
   }
-
   // Every account its own identity, inside the family…
   const roles = Object.keys(accounts);
   for (let i = 0; i < roles.length; i += 1) {
     for (let j = i + 1; j < roles.length; j += 1) {
       if (sameAddress(accounts[roles[i]].email, accounts[roles[j]].email)) {
-        return { ok: false, error: `the iOS family's ${roles[i].toLowerCase()} and ${roles[j].toLowerCase()} are the same address` };
+        return { ok: false, error: `${label}'s ${roles[i].toLowerCase()} and ${roles[j].toLowerCase()} are the same address` };
       }
     }
   }
   // …and none of them an account the shared family signs in as.
-  const sharedNames = [];
-  for (const role of ["PARENT", "CAREGIVER", "TEACHER", "THERAPIST", "COLLAB", "ACTIVATION", "FOREIGN"]) {
-    for (const prefix of [`MAESTRO_${role}`, `MAESTRO_ANDROID_${role}`, `E2E_STAGING_${role}`]) sharedNames.push(`${prefix}_EMAIL`);
-  }
   for (const [role, account] of Object.entries(accounts)) {
-    const clash = sharedNames.find((name) => sameAddress(env[name], account.email));
+    const clash = sharedAddressNames().find((secret) => sameAddress(env[secret], account.email));
     if (clash) {
       return {
         ok: false,
-        error: `the iOS family's ${role.toLowerCase()} is the same address as ${clash}: a family that shares an account with the other platform is not a separate family`,
+        error: `${label}'s ${role.toLowerCase()} is the same address as ${clash}: lanes that share an account are not on separate families`,
       };
     }
   }
   return { ok: true, accounts };
 }
 
-/** NAME → value lines the iOS lanes read (names only here). */
-export function familyEnv(accounts, { jobWide = false } = {}) {
-  const out = { IOS_FAMILY: IOS_FAMILY };
-  if (jobWide) out.FIXTURE_FAMILY = IOS_FAMILY;
+/**
+ * Resolve one family, and prove it shares no address with any OTHER family.
+ * @returns {{ok: true, family: string, accounts: Record<string, {email: string, password: string, source: string}>}
+ *          | {ok: false, error: string}}
+ */
+export function resolveFamily(name, env = process.env) {
+  const own = accountsOf(name, env);
+  if (!own.ok) return own;
+  for (const other of Object.keys(FAMILIES)) {
+    if (other === name) continue;
+    const theirs = accountsOf(other, env);
+    // A family that cannot be resolved here is not in use with this
+    // environment; it is checked when its own lanes resolve it.
+    if (!theirs.ok) continue;
+    for (const [role, account] of Object.entries(own.accounts)) {
+      for (const [otherRole, otherAccount] of Object.entries(theirs.accounts)) {
+        if (sameAddress(account.email, otherAccount.email)) {
+          return {
+            ok: false,
+            error: `the ${name} family's ${role.toLowerCase()} is the same address as the ${other} family's ${otherRole.toLowerCase()}: lanes that share an account are not on separate families`,
+          };
+        }
+      }
+    }
+  }
+  return { ok: true, family: name, accounts: own.accounts };
+}
+
+/** NAME → value lines a lane job of the family reads (names only here). */
+export function familyEnv(name, accounts) {
+  const out = { FIXTURE_FAMILY: name };
   for (const [role, account] of Object.entries(accounts)) {
-    out[`IOS_FAMILY_${role}_EMAIL`] = account.email;
-    out[`IOS_FAMILY_${role}_PASSWORD`] = account.password;
+    out[`FAMILY_${role}_EMAIL`] = account.email;
+    out[`FAMILY_${role}_PASSWORD`] = account.password;
   }
   return out;
+}
+
+/** The env a controller or health call receives so that it acts as the family (names the controller reads). */
+export function controllerEnv(name, accounts) {
+  const { PARENT, CAREGIVER, TEACHER, THERAPIST } = accounts;
+  return {
+    FIXTURE_FAMILY: name,
+    E2E_STAGING_PARENT_EMAIL: PARENT.email,
+    E2E_STAGING_PARENT_PASSWORD: PARENT.password,
+    MAESTRO_PARENT_EMAIL: PARENT.email,
+    MAESTRO_PARENT_PASSWORD: PARENT.password,
+    MAESTRO_CAREGIVER_EMAIL: CAREGIVER.email,
+    MAESTRO_CAREGIVER_PASSWORD: CAREGIVER.password,
+    MAESTRO_TEACHER_EMAIL: TEACHER.email,
+    MAESTRO_TEACHER_PASSWORD: TEACHER.password,
+    MAESTRO_THERAPIST_EMAIL: THERAPIST.email,
+    MAESTRO_THERAPIST_PASSWORD: THERAPIST.password,
+  };
 }
 
 const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
@@ -190,10 +253,10 @@ if (isMain) {
     return i >= 0 ? process.argv[i + 1] : dflt;
   };
   const mode = arg("mode", "check");
-  const jobWide = process.argv.includes("--job-wide");
-  const result = resolveIosFamily(process.env);
+  const name = arg("family", "");
+  const result = resolveFamily(name, process.env);
   if (!result.ok) {
-    console.log(`::error title=iOS fixture family unresolved::${result.error} (no values are logged).`);
+    console.log(`::error title=Fixture family unresolved::${result.error} (no values are logged).`);
     process.exit(1);
   }
   if (mode === "export") {
@@ -208,10 +271,10 @@ if (isMain) {
       console.log(`::add-mask::${account.email}`);
       console.log(`::add-mask::${account.password}`);
     }
-    const lines = Object.entries(familyEnv(result.accounts, { jobWide })).map(([name, value]) => `${name}=${value}`);
+    const lines = Object.entries(familyEnv(name, result.accounts)).map(([key, value]) => `${key}=${value}`);
     appendFileSync(githubEnv, `${lines.join("\n")}\n`);
   }
   for (const [role, account] of Object.entries(result.accounts)) {
-    console.log(`iOS fixture family ${role.toLowerCase()} resolved from ${account.source} (value not logged).`);
+    console.log(`Fixture family ${name}: ${role.toLowerCase()} resolved from ${account.source} (value not logged).`);
   }
 }

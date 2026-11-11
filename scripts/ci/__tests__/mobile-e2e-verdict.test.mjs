@@ -203,8 +203,6 @@ test("failed or cancelled seed converge best-effort releases the same shared lea
 test("controller converge and preflight steps with dynamic alias scopes receive the care-team invite email", () => {
   const expectedNames = [
     SEED_CONVERGE_STEP,
-    // The separate iOS family is converged by the same verb, in the same job.
-    "Converge the iOS fixture family (provision + reset + verify, blocking)",
     "Reconverge mutable fixture state (android preflight, blocking)",
     "Reconverge mutable fixture state (ios preflight, blocking)",
   ].sort();
@@ -224,6 +222,16 @@ test("controller converge and preflight steps with dynamic alias scopes receive 
       `${step.name} receives the exact fixture invite identity`,
     );
   }
+  // The separate fixture families are converged by the same verb through
+  // scripts/ci/seed-fixture-families.mjs, which hands the controller the
+  // invite identity from this step's environment.
+  const familySeed = WORKFLOW.jobs["seed-preflight"].steps.filter((step) => /seed-fixture-families\.mjs converge/.test(step.run ?? ""));
+  assert.equal(familySeed.length, 1);
+  assert.equal(familySeed[0].env?.MAESTRO_CARE_TEAM_INVITE_EMAIL, "${{ secrets.MAESTRO_CARE_TEAM_INVITE_EMAIL }}");
+  assert.match(
+    readFileSync(join(ROOT, "scripts/ci/seed-fixture-families.mjs"), "utf8"),
+    /MAESTRO_CARE_TEAM_INVITE_EMAIL: env\.MAESTRO_CARE_TEAM_INVITE_EMAIL \?\? ""/,
+  );
 });
 
 const GREEN = {

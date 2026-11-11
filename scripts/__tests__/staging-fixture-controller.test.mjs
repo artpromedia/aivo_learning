@@ -48,7 +48,7 @@ import {
 } from "../ops/staging-fixture-controller-core.mts";
 import { buildFixturesApi, buildLiveApi, writeSecretsOut, createHttpTransport, formatRequestLedger, FIXTURE_ROUTE_REPLAY } from "../ops/staging-fixture-controller.mts";
 import { InMemoryLeaseStore, readerSlotResource, scopedLeaseStore } from "../ops/fixture-lease.mts";
-import { resolveIosFamily } from "../ci/fixture-family.mjs";
+import { controllerEnv, resolveFamily } from "../ci/fixture-family.mjs";
 import { assertValidManifest, ALIAS_ENV_BRIDGE, isSecretEnvName } from "../../e2e/fixtures/schema.ts";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -5407,28 +5407,15 @@ test("lesson tutor content: selected without the entitlement alias it depends on
 // Fixture families: the iOS lanes on a family of their own (parallel phases)
 // ─────────────────────────────────────────────────────────────────────────────
 
-/** The env an iOS-family controller call receives in mobile-e2e.yml: the family's accounts under the names the controller reads. */
-function iosFamilyEnv(sharedEnv) {
-  const family = resolveIosFamily({ MAESTRO_PARENT_EMAIL: sharedEnv.E2E_STAGING_PARENT_EMAIL, MAESTRO_PARENT_PASSWORD: sharedEnv.E2E_STAGING_PARENT_PASSWORD });
+/** The env a controller call receives when it acts as a separate family (scripts/ci/seed-fixture-families.mjs and the lane jobs). */
+function familyControllerEnv(name, sharedEnv) {
+  const family = resolveFamily(name, { MAESTRO_PARENT_EMAIL: sharedEnv.E2E_STAGING_PARENT_EMAIL, MAESTRO_PARENT_PASSWORD: sharedEnv.E2E_STAGING_PARENT_PASSWORD });
   assert.equal(family.ok, true);
-  const { PARENT, CAREGIVER, TEACHER, THERAPIST } = family.accounts;
-  return {
-    env: {
-      ...sharedEnv,
-      E2E_STAGING_PARENT_EMAIL: PARENT.email,
-      E2E_STAGING_PARENT_PASSWORD: PARENT.password,
-      MAESTRO_PARENT_EMAIL: PARENT.email,
-      MAESTRO_PARENT_PASSWORD: PARENT.password,
-      MAESTRO_CAREGIVER_EMAIL: CAREGIVER.email,
-      MAESTRO_CAREGIVER_PASSWORD: CAREGIVER.password,
-      MAESTRO_TEACHER_EMAIL: TEACHER.email,
-      MAESTRO_TEACHER_PASSWORD: TEACHER.password,
-      MAESTRO_THERAPIST_EMAIL: THERAPIST.email,
-      MAESTRO_THERAPIST_PASSWORD: THERAPIST.password,
-    },
-    accounts: family.accounts,
-  };
+  const { FIXTURE_FAMILY, ...identity } = controllerEnv(name, family.accounts);
+  assert.equal(FIXTURE_FAMILY, name);
+  return { env: { ...sharedEnv, ...identity }, accounts: family.accounts };
 }
+const iosFamilyEnv = (sharedEnv) => familyControllerEnv("ios", sharedEnv);
 
 test("a second fixture family converges from credentials alone and holds its leases beside the first family's lane", async () => {
   const store = new InMemoryLeaseStore();
@@ -5482,6 +5469,18 @@ test("a second fixture family converges from credentials alone and holds its lea
   assert.ok(androidRecord.owner.endsWith("#android-shard1") && iosRecord.owner.endsWith("#ios-shard1"));
   assert.equal(androidRecord.tenantId, sharedParent.tenantId);
   assert.equal(iosRecord.tenantId, iosParent.tenantId);
+  // A device-lane family is a third one, beside both.
+  const dev = familyControllerEnv("ios-dev", sharedEnv);
+  const devStore = scopedLeaseStore(store, "ios-dev");
+  const third = await runController(...opts("converge", made.api, { env: dev.env, leaseStore: devStore, lane: "seed" }));
+  assert.deepEqual(third.blockingFailures, []);
+  const devParent = made.state.accounts.get(dev.accounts.PARENT.email);
+  assert.equal(new Set([sharedParent.tenantId, iosParent.tenantId, devParent.tenantId]).size, 3);
+  const devLane = await runController(
+    ...opts("preflight", made.api, { env: dev.env, leaseStore: devStore, lane: "ios-device-ipad", platform: "ios", only: PREFLIGHT_ALIASES }),
+  );
+  assert.deepEqual(devLane.blockingFailures, []);
+  assert.ok((await store.read("ios-dev::subjects:learner.alpha")).record.owner.endsWith("#ios-device-ipad"));
   // Inside the iOS family the lock still excludes: a second iOS lane is refused.
   const iosSecond = await runController(
     ...opts("preflight", made.api, { env: ios.env, leaseStore: iosStore, lane: "ios-shard2", platform: "ios", only: PREFLIGHT_ALIASES }),
