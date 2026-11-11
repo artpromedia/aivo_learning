@@ -46,7 +46,7 @@ beforeEach(() => {
 describe("mobile baseline consent ordering", () => {
   it("asks for guardian consent before starting when none is on file", async () => {
     consentStatusMock.mockResolvedValue(status(false));
-    render(<Baseline learnerId="l-ada" name="Ada" onComplete={jest.fn()} />);
+    render(<Baseline learnerId="l-ada" name="Ada" onOutcome={jest.fn()} />);
     await waitFor(() => expect(consentStatusMock).toHaveBeenCalledWith("l-ada"));
 
     fireEvent.press(screen.getByTestId("baseline-start"));
@@ -70,7 +70,7 @@ describe("mobile baseline consent ordering", () => {
       <Baseline
         learnerId="l-ada"
         name="Ada"
-        onComplete={jest.fn()}
+        onOutcome={jest.fn()}
         initialPhase="guardianConsent"
       />,
     );
@@ -80,7 +80,7 @@ describe("mobile baseline consent ordering", () => {
 
   it("starts straight away when consent is already on file", async () => {
     consentStatusMock.mockResolvedValue(status(true));
-    render(<Baseline learnerId="l-ada" name="Ada" onComplete={jest.fn()} />);
+    render(<Baseline learnerId="l-ada" name="Ada" onOutcome={jest.fn()} />);
     await waitFor(() => expect(consentStatusMock).toHaveBeenCalled());
     await waitFor(() => {
       fireEvent.press(screen.getByTestId("baseline-start"));
@@ -95,7 +95,7 @@ describe("mobile baseline consent ordering", () => {
       status: "error",
       error: { code: "COPPA_CONSENT_REQUIRED", message: "consent required" },
     });
-    render(<Baseline learnerId="l-ada" name="Ada" onComplete={jest.fn()} />);
+    render(<Baseline learnerId="l-ada" name="Ada" onOutcome={jest.fn()} />);
     await waitFor(() => expect(consentStatusMock).toHaveBeenCalled());
     await waitFor(() => {
       fireEvent.press(screen.getByTestId("baseline-start"));
@@ -109,11 +109,11 @@ describe("mobile baseline consent ordering", () => {
   it("lets the parent leave without consenting, with nothing collected", async () => {
     consentStatusMock.mockResolvedValue(status(false));
     const onComplete = jest.fn();
-    render(<Baseline learnerId="l-ada" name="Ada" onComplete={onComplete} />);
+    render(<Baseline learnerId="l-ada" name="Ada" onOutcome={onComplete} />);
     await waitFor(() => expect(consentStatusMock).toHaveBeenCalled());
     fireEvent.press(screen.getByTestId("baseline-start"));
     fireEvent.press(await screen.findByTestId("baseline-consent-not-now"));
-    expect(onComplete).toHaveBeenCalled();
+    expect(onComplete).toHaveBeenCalledWith({ kind: "consentDeclined", learnerId: "l-ada" });
     expect(startMock).not.toHaveBeenCalled();
     expect(grantMock).not.toHaveBeenCalled();
   });
@@ -122,7 +122,7 @@ describe("mobile baseline consent ordering", () => {
 describe("mobile baseline access check (FD-1, web parity)", () => {
   it("sends the learner's chosen response mode and read-aloud setting on start", async () => {
     consentStatusMock.mockResolvedValue(status(true));
-    render(<Baseline learnerId="l-ada" name="Ada" onComplete={jest.fn()} />);
+    render(<Baseline learnerId="l-ada" name="Ada" onOutcome={jest.fn()} />);
     await waitFor(() => expect(consentStatusMock).toHaveBeenCalled());
     fireEvent.press(screen.getByTestId("baseline-access-partner"));
     fireEvent.press(screen.getByTestId("baseline-read-aloud-always"));
@@ -137,7 +137,7 @@ describe("mobile baseline access check (FD-1, web parity)", () => {
 
   it("never invents a response mode the learner didn't choose", async () => {
     consentStatusMock.mockResolvedValue(status(true));
-    render(<Baseline learnerId="l-ada" name="Ada" onComplete={jest.fn()} />);
+    render(<Baseline learnerId="l-ada" name="Ada" onOutcome={jest.fn()} />);
     await waitFor(() => expect(consentStatusMock).toHaveBeenCalled());
     await waitFor(() => {
       fireEvent.press(screen.getByTestId("baseline-start"));

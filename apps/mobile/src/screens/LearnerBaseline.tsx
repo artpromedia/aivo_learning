@@ -6,6 +6,7 @@ import { useTranslations } from "@mobile/i18n";
 import { BackToHome } from "@mobile/components/LearnerBits";
 import { ScanTarget } from "@mobile/components/SwitchScan";
 import { Baseline } from "@mobile/screens/Baseline";
+import { opensProfileReview } from "@mobile/lib/baselineOutcome";
 import { MobileButton, MobileCard, MobileState, MobileThemeProvider } from "@mobile/components/mobile-foundation";
 
 /**
@@ -50,7 +51,12 @@ export function LearnerBaseline({ tablet }: { tablet?: boolean }) {
     <View style={tablet ? s.padWrap : undefined} testID="learner-baseline-root">
       <BackToHome />
       {/* Finishing lands on the tutor shelf, matching web's /learner/stages. */}
-      <Baseline learnerId={learnerId} name={who} audience="learner" onComplete={() => setScreen("tutors")} />
+      <Baseline
+        learnerId={learnerId}
+        name={who}
+        audience="learner"
+        onOutcome={(outcome) => setScreen(opensProfileReview(outcome, learnerId) ? "tutors" : "home")}
+      />
     </View>
   );
 }

@@ -21,5 +21,9 @@ export {
   SetupHomeSkeleton,
   SetupHomeEmpty,
   SetupHomeUnavailable,
+  SetupHomeChildSelector,
+  SetupHomeSiblingSwitcher,
+  SetupHomeNotOnRoster,
+  type SetupHomeChild,
   type SetupHomeStationProps,
 } from "./SetupHomeStation";

@@ -28,6 +28,7 @@ import { AccessibilityInfo } from "react-native";
 import * as SecureStore from "expo-secure-store";
 import { useTranslations } from "@mobile/i18n";
 import { Baseline } from "@mobile/screens/Baseline";
+import { opensProfileReview } from "@mobile/lib/baselineOutcome";
 import type { ActivationApiClient, ConsentAffirmation, StarterPreview } from "./api/activationApi";
 import {
   activationReducer,
@@ -495,8 +496,16 @@ export function ActivationFlow(deps: ActivationFlowDeps) {
           <Baseline
             learnerId={s.learnerId!}
             name={learnerName}
-            onComplete={() => {
-              setActivityDone(true);
+            onOutcome={(outcome) => {
+              // Save later / decline keep the cursor on this step and return to
+              // the parent home; unsupported / unavailable advance with the
+              // recap showing the activity as NOT done; only this learner's
+              // finalization receipt counts as done.
+              if (outcome.kind === "savedForLater" || outcome.kind === "consentDeclined") {
+                deps.onExitToParentHome();
+                return;
+              }
+              setActivityDone(opensProfileReview(outcome, s.learnerId!));
               liveDispatch({ type: "HANDOFF_ADVANCE" });
             }}
           />

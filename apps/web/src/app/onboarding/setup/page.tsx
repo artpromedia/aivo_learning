@@ -13,14 +13,24 @@
  * that thinks it finished a step does not get to say so here (the contract
  * note on lib/api/onboarding-projection). Refetching on focus keeps a family
  * that finished a task on their phone from staring at a stale desktop list.
+ *
+ * Which learner is shown comes from the parent's scoped roster
+ * (lib/onboarding/setup-roster): a link without a target asks the parent to
+ * choose — never the first child — and a target that is not on the roster is
+ * refused rather than swapped for a sibling.
  */
 import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { listLearnersForParent } from "@/lib/api";
 import { getAdaptiveOnboardingProjection } from "@/lib/api/onboarding-projection";
+import { resolveSetupTarget, setupHomeHref, setupRosterFrom, type SetupRosterChild } from "@/lib/onboarding/setup-roster";
 import { useResult } from "@/lib/api/useResult";
 import {
+  SetupHomeChildSelector,
   SetupHomeEmpty,
+  SetupHomeNotOnRoster,
+  SetupHomeSiblingSwitcher,
   SetupHomeSkeleton,
   SetupHomeStation,
   SetupHomeUnavailable,
@@ -33,6 +43,10 @@ export default function SetupHomePage() {
   const learnerId = params.get("learnerId") ?? "";
   const learnerName = params.get("name") || "";
   const [reloadKey, setReloadKey] = React.useState(0);
+  const [rosterKey, setRosterKey] = React.useState(0);
+
+  const roster = setupRosterFrom(useResult(() => listLearnersForParent(""), [rosterKey]));
+  const target = resolveSetupTarget(roster, learnerId);
 
   const projection = useResult(
     () =>
@@ -43,19 +57,52 @@ export default function SetupHomePage() {
   );
 
   const navigate = React.useCallback((href: string) => router.push(href), [router]);
+  const choose = React.useCallback((child: SetupRosterChild) => router.push(setupHomeHref(child)), [router]);
+  const addLearner = React.useCallback(() => router.push("/onboarding/learner/new"), [router]);
 
   if (!learnerId) {
+    const title = t("setupTitle", { name: t("genericLearner") });
+    if (roster.kind === "loading") {
+      return (
+        <Shell title={title}>
+          <SetupHomeSkeleton learnerName={t("genericLearner")} />
+        </Shell>
+      );
+    }
+    if (roster.kind === "unavailable") {
+      return (
+        <Shell title={title}>
+          <SetupHomeUnavailable onRetry={() => setRosterKey((k) => k + 1)} />
+        </Shell>
+      );
+    }
+    if (roster.kind === "empty") {
+      return (
+        <Shell title={title}>
+          <SetupHomeEmpty onAddLearner={addLearner} />
+        </Shell>
+      );
+    }
     return (
-      <Shell title={t("setupTitle", { name: learnerName || t("genericLearner") })}>
-        <SetupHomeEmpty onAddLearner={() => router.push("/onboarding/learner/new")} />
+      <Shell title={title}>
+        <SetupHomeChildSelector learners={roster.children} onChoose={choose} onAddLearner={addLearner} />
       </Shell>
     );
   }
 
-  const name = learnerName || t("genericLearner");
+  if (target.kind === "notOnRoster") {
+    return (
+      <Shell title={t("setupTitle", { name: t("genericLearner") })}>
+        <SetupHomeNotOnRoster learners={target.children} onChoose={choose} onAddLearner={addLearner} />
+      </Shell>
+    );
+  }
+
+  const name = (target.kind === "resolved" && target.child.name) || learnerName || t("genericLearner");
 
   return (
     <Shell title={t("setupTitle", { name })}>
+      {target.kind === "resolved" ? <SetupHomeSiblingSwitcher siblings={target.siblings} onChoose={choose} /> : null}
       {projection.status === "loading" ? <SetupHomeSkeleton learnerName={name} /> : null}
       {projection.status === "error" || (projection.status === "success" && !projection.data) ? (
         <SetupHomeUnavailable onRetry={() => setReloadKey((k) => k + 1)} />

@@ -18,7 +18,7 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react-nativ
  * revision exists — carried as a positive adaptiveProfileVersion, else
  * verified by READ-BACK (listProfileRevisions) before brain review.
  *
- * onComplete is the "advance onboarding" signal, so the assertions are
+ * onOutcome({ kind: "finalized" }) is the "advance onboarding" signal, so the assertions are
  * about whether it fires.
  */
 
@@ -111,7 +111,7 @@ describe("mobile baseline finalization gate", () => {
     });
     const onComplete = jest.fn();
 
-    render(<Baseline learnerId={learnerId} name="Ada" onComplete={onComplete} />);
+    render(<Baseline learnerId={learnerId} name="Ada" onOutcome={onComplete} />);
     await playThroughToFinalize();
 
     await waitFor(() => expect(finalizeMock).toHaveBeenCalledTimes(1));
@@ -136,7 +136,7 @@ describe("mobile baseline finalization gate", () => {
       .mockResolvedValueOnce({ status: "success", data: COMMITTED });
     const onComplete = jest.fn();
 
-    render(<Baseline learnerId={learnerId} name="Ada" onComplete={onComplete} />);
+    render(<Baseline learnerId={learnerId} name="Ada" onOutcome={onComplete} />);
     await playThroughToFinalize();
 
     await waitFor(() => expect(screen.getByText(/couldn.t build the learning profile/i)).toBeTruthy());
@@ -154,6 +154,9 @@ describe("mobile baseline finalization gate", () => {
     expect(onComplete).not.toHaveBeenCalled();
     fireEvent.press(await screen.findByTestId("baseline-result-continue"));
     await waitFor(() => expect(onComplete).toHaveBeenCalledTimes(1));
+    // The typed receipt binds the exact learner, session and committed revision.
+    expect(onComplete.mock.calls[0][0]).toMatchObject({ kind: "finalized", learnerId, sessionId: "sess-1" });
+    expect(onComplete.mock.calls[0][0].profileVersion).toBeGreaterThan(0);
   });
 
   it("409 prerequisites → contributor-recovery card with Check again", async () => {
@@ -172,7 +175,7 @@ describe("mobile baseline finalization gate", () => {
     });
     const onComplete = jest.fn();
 
-    render(<Baseline learnerId={learnerId} name="Ada" onComplete={onComplete} />);
+    render(<Baseline learnerId={learnerId} name="Ada" onOutcome={onComplete} />);
     await playThroughToFinalize();
 
     await waitFor(() => expect(screen.getByTestId("baseline-finalize-prerequisites")).toBeTruthy());
@@ -195,7 +198,7 @@ describe("mobile baseline finalization gate", () => {
     });
     const onComplete = jest.fn();
 
-    render(<Baseline learnerId={learnerId} name="Ada" onComplete={onComplete} />);
+    render(<Baseline learnerId={learnerId} name="Ada" onOutcome={onComplete} />);
     await playThroughToFinalize();
 
     await waitFor(() => expect(screen.getByTestId("baseline-finalize-bankIntegrity")).toBeTruthy());
@@ -214,7 +217,7 @@ describe("mobile baseline finalization gate", () => {
     });
     const onComplete = jest.fn();
 
-    render(<Baseline learnerId={learnerId} name="Ada" onComplete={onComplete} />);
+    render(<Baseline learnerId={learnerId} name="Ada" onOutcome={onComplete} />);
     await playThroughToFinalize();
 
     await waitFor(() => expect(screen.getByTestId("baseline-finalize-sessionExpired")).toBeTruthy());
@@ -227,7 +230,7 @@ describe("mobile baseline finalization gate", () => {
     finalizeMock.mockResolvedValue({ status: "error", error: { code: "SERVICE_UNREACHABLE", message: "nope" } });
     const onComplete = jest.fn();
 
-    render(<Baseline learnerId={learnerId} name="Ada" onComplete={onComplete} />);
+    render(<Baseline learnerId={learnerId} name="Ada" onOutcome={onComplete} />);
     await playThroughToFinalize();
 
     await waitFor(() => expect(screen.getByTestId("baseline-finalize-unavailable")).toBeTruthy());
@@ -242,7 +245,7 @@ describe("mobile baseline finalization gate", () => {
     finalizeMock.mockResolvedValue({ status: "success", data: COMMITTED });
     const onComplete = jest.fn();
 
-    render(<Baseline learnerId={learnerId} name="Ada" onComplete={onComplete} />);
+    render(<Baseline learnerId={learnerId} name="Ada" onOutcome={onComplete} />);
     await playThroughToFinalize();
 
     // FX01: onboarding advances only from the "here is where you start" CTA.
@@ -267,7 +270,7 @@ describe("mobile baseline finalization gate", () => {
     revisionsMock.mockResolvedValue({ status: "success", data: [] });
     const onComplete = jest.fn();
 
-    render(<Baseline learnerId={learnerId} name="Ada" onComplete={onComplete} />);
+    render(<Baseline learnerId={learnerId} name="Ada" onOutcome={onComplete} />);
     await playThroughToFinalize();
 
     await waitFor(() => expect(revisionsMock).toHaveBeenCalledWith(learnerId));
@@ -287,7 +290,7 @@ describe("mobile baseline finalization gate", () => {
     });
     const onComplete = jest.fn();
 
-    render(<Baseline learnerId={learnerId} name="Ada" onComplete={onComplete} />);
+    render(<Baseline learnerId={learnerId} name="Ada" onOutcome={onComplete} />);
     await playThroughToFinalize();
 
     // FX01: onboarding advances only from the "here is where you start" CTA.

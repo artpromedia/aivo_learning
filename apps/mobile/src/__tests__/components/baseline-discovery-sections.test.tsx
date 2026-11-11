@@ -81,7 +81,7 @@ beforeEach(() => {
 });
 
 function renderBaseline(onComplete = jest.fn()) {
-  render(<Baseline learnerId={learnerId} name="Ada" onComplete={onComplete} />);
+  render(<Baseline learnerId={learnerId} name="Ada" onOutcome={onComplete} />);
   return onComplete;
 }
 
@@ -117,7 +117,9 @@ test("a section boundary offers a break; Finish later pauses the bundle and adva
   await waitFor(() => expect(screen.getByTestId("baseline-break")).toBeTruthy());
   fireEvent.press(screen.getByTestId("baseline-break-finish-later"));
   await waitFor(() => expect(pauseMock).toHaveBeenCalledWith(learnerId, "s1", "finish_later"));
-  expect(onComplete).toHaveBeenCalled();
+  await waitFor(() =>
+    expect(onComplete).toHaveBeenCalledWith({ kind: "savedForLater", learnerId, sessionId: "s1", pause: "server_paused" }),
+  );
 });
 
 test("Keep going dismisses the break and shows the next item", async () => {
