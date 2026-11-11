@@ -335,3 +335,171 @@ describe("the submit route's receipt", () => {
     expect((queuedRow.payload as { locale: unknown }).locale).toBe("en");
   });
 });
+
+/**
+ * OD-2 §2 and §3: the caller's own task state, the submitting actor and how
+ * far the submitted version has travelled. This app's part comes from its own
+ * rows; "required", "optional" and "counted" come from the canonical service.
+ */
+describe("the caller's task state and sync state (OD-2 §2, §3)", () => {
+  it("follows the caller's own row: not started, draft, submitted, queued, acknowledged, failed", async () => {
+    const teacher = actor("sv-task-teacher", "teacher");
+    let dto = await store.getOrCreateAssessment(db, teacher, "sv-b");
+    expect(dto).toMatchObject({ respondentId: "sv-task-teacher", taskState: "not_started", syncState: null });
+
+    await store.saveSection(db, teacher, "sv-b", "classroom", { note: "first draft" });
+    dto = await store.getOrCreateAssessment(db, teacher, "sv-b");
+    expect(dto).toMatchObject({ taskState: "draft", syncState: null });
+
+    // Submitted and queued: the snapshot is not synchronized yet.
+    const { row } = await submit(teacher, "sv-b");
+    dto = await store.getOrCreateAssessment(db, teacher, "sv-b");
+    expect(dto).toMatchObject({ taskState: "submitted", syncState: "sync_pending", respondentId: "sv-task-teacher" });
+
+    // The canonical service acknowledged this exact version.
+    await outbox.processAssessmentOutbox(db, { limit: 5 });
+    dto = await store.getOrCreateAssessment(db, teacher, "sv-b");
+    expect(dto).toMatchObject({ taskState: "submitted", syncState: "canonically_accepted" });
+
+    // Another person's row for the same learner is their own task.
+    const parent = actor("sv-task-parent", "parent");
+    expect(await store.getOrCreateAssessment(db, parent, "sv-b")).toMatchObject({
+      respondentId: "sv-task-parent",
+      taskState: "not_started",
+      syncState: null,
+    });
+
+    // A delivery the canonical service refused: this app still holds the
+    // submission, nothing is in flight, and the failure is named.
+    await store.saveSection(db, parent, "sv-b", "home", { note: "refused" });
+    const second = await submit(parent, "sv-b");
+    failing.add(second.queued!.clientAssessmentId);
+    await outbox.processAssessmentOutbox(db, { limit: 5 });
+    dto = await store.getOrCreateAssessment(db, parent, "sv-b");
+    expect(dto.taskState).toBe("submitted");
+    expect(dto.syncState).toBe("accepted");
+    expect(dto.syncStatus).toBe("sync_failed");
+    expect(dto.syncError).toBeTruthy();
+    expect(row.id).not.toBe(second.row.id);
+  });
+
+  describe("the canonical part", () => {
+    const ASSESSMENT = "http://assessment-svc.test";
+    const LEARNER = "33333333-3333-4333-8333-333333333333";
+    const teacher = { id: "sv-canon-teacher", role: "teacher" };
+    let canonical: typeof import("../services/assessment/canonical-task");
+    let cookieFor: (id: string, role: Role) => Promise<string>;
+
+    beforeAll(async () => {
+      // The read carries the caller's own service token, minted from the
+      // session with this keypair (set before the first mint in this file).
+      const jose = await import("jose");
+      const pair = await jose.generateKeyPair("RS256", { extractable: true });
+      process.env.JWT_PUBLIC_KEY = await jose.exportSPKI(pair.publicKey);
+      process.env.JWT_PRIVATE_KEY = await jose.exportPKCS8(pair.privateKey);
+      canonical = await import("../services/assessment/canonical-task");
+      const { sealSession } = await import("../../lib/auth/cookie-crypto");
+      cookieFor = (id, role) => sealSession({ userId: id, role, tenantId: T });
+    });
+
+    async function readWith(obligations: unknown, opts: { status?: number; throws?: boolean } = {}) {
+      currentCookie = await cookieFor(teacher.id, "teacher");
+      process.env.ASSESSMENT_SVC_URL = ASSESSMENT;
+      const calls: string[] = [];
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+          calls.push(`${String(input)} ${(init?.headers as Record<string, string>)?.authorization ?? ""}`);
+          if (opts.throws) throw new Error("ECONNREFUSED");
+          return new Response(JSON.stringify({ obligations }), { status: opts.status ?? 200 });
+        }),
+      );
+      try {
+        return { task: await canonical.fetchCanonicalTask(teacher, LEARNER, "teacher"), calls };
+      } finally {
+        vi.unstubAllGlobals();
+        delete process.env.ASSESSMENT_SVC_URL;
+        currentCookie = undefined;
+      }
+    }
+    const obligation = (over: Record<string, unknown>) => ({
+      requirementId: "req-1",
+      evidenceType: "teacher_assessment",
+      required: true,
+      counted: false,
+      ...over,
+    });
+
+    it("reads required, optional, observe and counted from the caller's own obligations, with the caller's token", async () => {
+      const required = await readWith([obligation({})]);
+      expect(required.task).toEqual({ access: "contribute_required", requirementId: "req-1", counted: false });
+      expect(required.calls).toHaveLength(1);
+      expect(required.calls[0]).toMatch(
+        new RegExp(`^${ASSESSMENT}/api/assessments/onboarding/${LEARNER}/next-action Bearer [A-Za-z0-9_.-]+$`),
+      );
+
+      expect((await readWith([obligation({ required: false, requirementId: "req-opt" })])).task).toEqual({
+        access: "contribute_optional",
+        requirementId: "req-opt",
+        counted: false,
+      });
+      expect((await readWith([obligation({ counted: true })])).task).toEqual({
+        access: "contribute_required",
+        requirementId: "req-1",
+        counted: true,
+      });
+      // An obligation for another role the same person holds is not this task.
+      expect((await readWith([obligation({ evidenceType: "parent_assessment" })])).task).toEqual({
+        access: "observe",
+        requirementId: null,
+        counted: false,
+      });
+      expect((await readWith([])).task).toEqual({ access: "observe", requirementId: null, counted: false });
+    });
+
+    it("the read claims counted only for an acknowledged version, and reports unknown access as unknown", () => {
+      const row = (syncState: string | null, taskState: "not_started" | "draft" | "submitted" = "submitted") => ({
+        id: "assessment-1",
+        taskState,
+        syncState,
+      });
+      const counted = { access: "contribute_required" as const, requirementId: "req-1", counted: true };
+
+      expect(canonical.composeTaskRead(row("canonically_accepted"), counted)).toEqual({
+        id: "assessment-1",
+        taskState: "submitted",
+        syncState: "counted",
+        task: { access: "contribute_required", assessmentTaskId: "assessment-1", requirementId: "req-1", taskState: "submitted" },
+      });
+      // Evidence from an earlier version counts; the resubmitted version is still queued.
+      expect(canonical.composeTaskRead(row("sync_pending"), counted).syncState).toBe("sync_pending");
+      expect(canonical.composeTaskRead(row("accepted"), counted).syncState).toBe("accepted");
+      // Acknowledged, not counted.
+      expect(canonical.composeTaskRead(row("canonically_accepted"), { ...counted, counted: false }).syncState).toBe("canonically_accepted");
+      // The canonical service could not be read: nothing is raised, access is unknown.
+      expect(canonical.composeTaskRead(row("canonically_accepted"), null)).toMatchObject({
+        syncState: "canonically_accepted",
+        task: { access: null, requirementId: null, assessmentTaskId: "assessment-1" },
+      });
+      expect(canonical.composeTaskRead(row(null, "draft"), null)).toMatchObject({ syncState: null, task: { taskState: "draft" } });
+    });
+
+    it("answers null, never a guess, when the canonical service cannot be read", async () => {
+      expect((await readWith([obligation({})], { throws: true })).task).toBeNull();
+      expect((await readWith([obligation({})], { status: 503 })).task).toBeNull();
+      expect((await readWith("nope")).task).toBeNull();
+      // Not configured, and an id that is not a canonical learner id: no call at all.
+      expect(await canonical.fetchCanonicalTask(teacher, LEARNER, "teacher")).toBeNull();
+      process.env.ASSESSMENT_SVC_URL = ASSESSMENT;
+      const fetchSpy = vi.fn();
+      vi.stubGlobal("fetch", fetchSpy);
+      try {
+        expect(await canonical.fetchCanonicalTask(teacher, "sv-b", "teacher")).toBeNull();
+        expect(fetchSpy).not.toHaveBeenCalled();
+      } finally {
+        vi.unstubAllGlobals();
+        delete process.env.ASSESSMENT_SVC_URL;
+      }
+    });
+  });
+});

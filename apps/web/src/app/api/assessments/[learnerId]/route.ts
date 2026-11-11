@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { authorize, fail, guard, ok } from "@/server/core/http";
 import { getDb } from "@/server/db/client";
 import { canAssess, getOrCreateAssessment } from "@/server/services/assessment/store";
+import { composeTaskRead, fetchCanonicalTask } from "@/server/services/assessment/canonical-task";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -23,6 +24,13 @@ export async function GET(_req: Request, { params }: { params: Promise<{ learner
     if (!(await canAssess(db, auth.actor, learnerId))) {
       return fail("FORBIDDEN", "You can’t provide an assessment for this learner.", 403);
     }
-    return ok(await getOrCreateAssessment(db, auth.actor, learnerId));
+    const dto = await getOrCreateAssessment(db, auth.actor, learnerId);
+    // OD-2 §2 and §3: the caller's authorized task and how far their
+    // submission has travelled. This app knows the draft and the delivery; the
+    // canonical service knows whether the contribution is required and whether
+    // its evidence counts. When that read fails, access is reported as unknown
+    // (null) and the sync state is never raised.
+    const canonical = await fetchCanonicalTask(auth.actor, learnerId, dto.respondentRole);
+    return ok(composeTaskRead(dto, canonical));
   });
 }

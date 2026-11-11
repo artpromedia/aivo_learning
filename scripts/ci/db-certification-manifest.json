@@ -1648,7 +1648,8 @@
         ],
         "next-action-run-state-documents-and-relationship-scope": [
           "test/onboarding-run-projection.test.ts",
-          "test/onboarding-projection.test.ts"
+          "test/onboarding-projection.test.ts",
+          "test/discovery-state-and-roster-stage.test.ts"
         ],
         "discovery-sections-bundle-coverage-and-pause": [
           "test/discovery-bundle-sections.test.ts"
@@ -1695,6 +1696,10 @@
         {
           "file": "test/adult-instrument-staff-scope.test.ts",
           "minCases": 3
+        },
+        {
+          "file": "test/discovery-state-and-roster-stage.test.ts",
+          "minCases": 4
         },
         {
           "file": "test/assessment-bank-db.test.ts",

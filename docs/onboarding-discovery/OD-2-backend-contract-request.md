@@ -44,3 +44,21 @@ start/respond/finalize responses.
 Profile revisions — include `sourceSessionId` on each revision so profile
 review can assert it is showing the revision the just-finalized session
 produced (the native runner already hands back `{ sessionId, profileVersion }`).
+
+## Backend answer
+
+All five items are shipped on the integrated branch. The shapes, the owner of
+each field and the client rule for each are in
+[`docs/discovery-handoff/BD-2-backend-contract-ledger.md`](../discovery-handoff/BD-2-backend-contract-ledger.md),
+section 6.
+
+| Item | Where it is |
+| --- | --- |
+| §1 roster setup stage | `GET /api/parent/learners`: `onboardingStage`, `setupComplete` (present only when the canonical service answered) |
+| §2 authorized task | `GET /api/assessments/:learnerId`: `task { access, assessmentTaskId, requirementId, taskState }`; the accept response names the grant (`learnerId`, `role`) |
+| §3 sync state | same read and the submit response: `syncState`, `respondentId` |
+| §4 discovery state | `GET /api/baseline/:learnerId/state[?sessionId=]` |
+| §5 revision source | `sourceSessionId` on every profile revision |
+
+The clients do not read these fields yet. Until they do, the paths that depend
+on them stay open in `docs/release/onboarding-discovery-certification.json`.

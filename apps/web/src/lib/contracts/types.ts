@@ -87,6 +87,22 @@ export interface Learner {
    * either as a fact about the learner.
    */
   withheld?: ("functioningLevel" | "hasIep")[];
+  /**
+   * OD-2 §1 (parent roster only): the canonical onboarding stage, which is
+   * assessment-svc's onboarding projection `currentStage`, and whether every
+   * stage that is not optional is complete. Both are present only when the
+   * canonical service answered for this learner. Absent means unknown, never
+   * "not started": route on them only when they are present.
+   */
+  onboardingStage?:
+    | "add_learner"
+    | "parent_assessment"
+    | "contributors"
+    | "official_record"
+    | "baseline"
+    | "profile_review"
+    | "brain_approval";
+  setupComplete?: boolean;
   /*
    * Onboarding date-of-birth contract (docs/onboarding/dob-grade-wire-contract.md).
    * Optional: only the parent learner routes and identity-svc reads carry

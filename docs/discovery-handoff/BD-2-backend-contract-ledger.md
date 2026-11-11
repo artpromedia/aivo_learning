@@ -8,7 +8,7 @@ different name, change the backend and this file together.
 
 | | |
 | --- | --- |
-| Backend commits | `1ae6f788` (assessment-svc, `packages/db`), `3ac3ec81` (web BFF), `39ee40b9` (family-svc, readiness e2e fixture) |
+| Backend commits | `1ae6f788` (assessment-svc, `packages/db`), `3ac3ec81` (web BFF), `39ee40b9` (family-svc, readiness e2e fixture), `ac113690` (staff-entered instruments), and the commit that answers OD-2 after the client branch was merged |
 | Service schema | `packages/db` journal `0394_baseline_finalization_state` |
 | Web BFF schema | `apps/web` journal `0074_assessment_actor_scope_outbox_snapshot` (includes `0073_consent_decision_authority`) |
 | Executed evidence | `docs/e2e/onboarding-discovery-release-certification.md` |
@@ -461,7 +461,160 @@ tell the person which kind of account the invitation needs. Do not show
 
 Proof: `services/family-svc/test/invite-eligibility-and-delivery.test.ts` (5).
 
-## 6. Not changed, and open items a client should know
+## 6. Answers to the client request OD-2
+
+`docs/onboarding-discovery/OD-2-backend-contract-request.md` asks for five
+things. Each is shipped. Where the request named a field, the field has that
+name; where one field needs two owners, this section says which read carries
+it. A client still fails closed on an absent field: absent always means
+"unknown", never a default.
+
+### 6.1 OD-2 §1: parent roster carries the setup stage (new)
+
+`GET /api/parent/learners` (web BFF) adds, per learner:
+
+```ts
+onboardingStage?: "add_learner" | "parent_assessment" | "contributors" | "official_record"
+                | "baseline" | "profile_review" | "brain_approval";
+setupComplete?: boolean;   // every stage that is not optional is complete
+```
+
+`onboardingStage` is the onboarding projection's `currentStage`. Both fields
+are present only for a learner the canonical service answered for. They are
+absent when assessment-svc is not configured, is unreachable, or does not let
+the caller fully read that learner, and for this app's seed learners. The
+roster itself still returns in all of those cases. Route on the stage only when
+it is present; keep asking the parent to choose when it is not.
+
+Behind it, `POST /api/assessments/onboarding/stages` (assessment-svc) takes
+`{ "learnerIds": [1 to 20 uuids] }` and returns
+
+```ts
+{
+  projectionVersion: "adaptive-onboarding-1.1";
+  stages: Array<{ learnerId; onboardingStage; setupComplete; nextAction; baselineRunState }>;
+  unavailable: string[];   // not the caller's, not found, or contributor-only: no reason given
+}
+```
+
+Proof: `services/assessment-svc/test/discovery-state-and-roster-stage.test.ts`,
+`apps/web/src/server/__tests__/route.test.ts` (4 cases).
+
+### 6.2 OD-2 §2: the authorized task after an invitation is accepted (new)
+
+The accept response already names each accepted grant (`accepted[].learnerId`,
+`accepted[].role`, section 5.2). The task for that grant is one read on the web
+BFF, `GET /api/assessments/:learnerId`, which now returns
+
+```ts
+task: {
+  access: "observe" | "contribute_required" | "contribute_optional" | null;
+  assessmentTaskId: string;        // the caller's own instrument for this learner; resume by it
+  requirementId: string | null;    // the canonical requirement it answers, when there is one
+  taskState: "not_started" | "draft" | "submitted";
+}
+```
+
+Two services own these facts, which is why they are not on the accept
+response. The draft lives in the BFF, so `taskState` and `assessmentTaskId`
+come from the caller's own row. Whether the contribution is required is policy,
+so `access` comes from the caller's own obligations in section 2.3: a required
+obligation is `contribute_required`, an optional one is `contribute_optional`,
+none is `observe`. `access` is `null` when that read failed; do not render
+Start, Resume or View submission on a null.
+
+Render Start for `not_started`, Resume for `draft`, View submission for
+`submitted`, and only when `access` is one of the two `contribute_*` values.
+
+### 6.3 OD-2 §3: submission sync state and the submitting actor (new)
+
+The same read, and the `submit` response, carry
+
+```ts
+respondentId: string;      // the actor this row belongs to: the one who drafts and submits it
+syncState: "accepted" | "sync_pending" | "canonically_accepted" | "counted" | null;
+```
+
+| `syncState` | Meaning |
+| --- | --- |
+| `null` | not submitted |
+| `accepted` | the BFF holds the submission and no canonical delivery is in flight; `syncError` is set when a delivery was refused |
+| `sync_pending` | queued or retrying; the snapshot is not synchronized |
+| `canonically_accepted` | the canonical service acknowledged this exact version |
+| `counted` | canonical evidence from this caller satisfies a requirement now |
+
+`counted` is reported only on `GET`, and only for a version that is already
+`canonically_accepted`. Evidence that counts from an earlier version does not
+make a newer, still-queued version counted. When the canonical service cannot
+be read the state stays at `canonically_accepted`; it is never raised on a
+guess. The `submit` response never says `counted`.
+
+Proof for 6.2 and 6.3: `apps/web/src/server/__tests__/assessment-submission-version.test.ts`
+(4 new cases).
+
+### 6.4 OD-2 §4: discovery canonical state (new)
+
+`GET /api/baseline/:learnerId/state[?sessionId=…]` (assessment-svc; through the
+web app at `/api/bff/assessment/api/baseline/:learnerId/state`).
+
+```ts
+{
+  projectionVersion: "discovery-state-1.0";
+  learnerId: string;
+  state: "waiting" | "startable" | "in_progress" | "paused" | "ready_to_finalize"
+       | "finalize_blocked" | "finalized" | "reviewed" | "superseded";
+  sessionId: string | null;
+  profileVersion: number | null;      // the revision finalized from THIS session
+  profileRevisionId: string | null;
+  blockedReason: "guardian_consent_required" | "evidence_syncing" | "required_inputs_incomplete"
+               | "finalize_prerequisites_incomplete" | "grade_unresolvable" | "bank_integrity" | null;
+  blockerCodes: string[];
+  runState: /* section 2.2 baselineRun.state */ | null;
+  currentSessionId: string | null;    // set when state is "superseded"
+  evaluatedAt: string;
+}
+```
+
+It is a view over `baselineRun` in section 2.2, not a second evaluation:
+
+| `baselineRun.state` | `state` | `blockedReason` |
+| --- | --- | --- |
+| `consent_required` | `waiting` | `guardian_consent_required` |
+| `evidence_syncing` | `waiting` | `evidence_syncing` |
+| `blocked` | `waiting` | `required_inputs_incomplete` |
+| `startable` | `startable` | |
+| `running` | `in_progress` | |
+| `paused` | `paused` | |
+| `responses_complete` | `ready_to_finalize` | |
+| `finalize_blocked` | `finalize_blocked` | one of the three finalize reasons |
+| `saved`, `stale_review` | `finalized` | |
+| `acknowledged` | `reviewed` | |
+
+`superseded` is about a session, not the learner. Pass `sessionId` to ask about
+one session: when it is no longer the learner's run (it was abandoned, or a
+later run exists), the answer is `superseded` and `currentSessionId` names the
+run to use. A session id that is not this learner's is `404 no_baseline_session`.
+
+Access is the run capabilities of section 1.1. A learner session gets the
+neutral view: `blockedReason` is null, `blockerCodes` is empty, `runState` is
+null, a blocked finalize reads as `waiting`, and `reviewed` reads as
+`finalized`. `ready_to_finalize` means the only valid write is `POST /finalize`
+for that `sessionId`.
+
+### 6.5 OD-2 §5: profile review bound to the finalized session (additive)
+
+Every revision summary (`GET /api/assessments/learner/:learnerId/profile/revisions`,
+and the review and synthesis responses) carries `sourceSessionId: string | null`:
+the Discovery run it was finalized from, or null for a revision from another
+source. `GET …/profile/revisions/latest` returns the raw revision, which holds
+the same value under its column name, `sourceBaselineSessionId`. Profile review shows a revision as the
+result of a run only when `sourceSessionId` equals the session it just
+finalized. The finalize receipt says the same from the other side
+(`sessionId`, `revisionMatchesSession`, section 1.4).
+
+Proof for 6.4 and 6.5: `services/assessment-svc/test/discovery-state-and-roster-stage.test.ts` (4 cases).
+
+## 7. Not changed, and open items a client should know
 
 - Readiness blocker codes are unchanged (`@aivo/events`). Consent is
   `required_guardian_consent`.

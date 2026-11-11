@@ -31,6 +31,7 @@ import { verifyJWT } from "@aivo/security";
 import { learners } from "@aivo/db";
 import { readinessReadAccessFor, type ReadinessReadAccess } from "../lib/readiness-read-access.js";
 import {
+  ONBOARDING_PROJECTION_VERSION,
   loadOnboardingProjection,
   loadOnboardingProjectionWithEvidence,
   type AdaptiveOnboardingProjectionV1,
@@ -195,6 +196,70 @@ export async function registerOnboardingProjectionRoutes(app: FastifyInstance) {
           ? filterProjectionForContributor(projection, user.sub)
           : projection,
       );
+    },
+  );
+
+  // The roster's setup stage (client request OD-2 §1): for each learner the
+  // caller holds FULL readiness access to (a guardian seat, school staff with
+  // campus scope), the projection's current stage and whether setup is
+  // complete, so a returning parent is routed to the exact stage without one
+  // projection read per child. A learner the caller cannot fully read — not
+  // theirs, not found, or theirs only as a contributor — is listed in
+  // `unavailable` with no reason: the three are indistinguishable on purpose.
+  // Each stage is evaluated by the same loader as the projection route; there
+  // is no second policy and nothing is cached.
+  app.post(
+    "/api/assessments/onboarding/stages",
+    {
+      schema: {
+        tags: ["Onboarding Projection"],
+        security: [{ bearerAuth: [] }],
+        body: {
+          type: "object",
+          required: ["learnerIds"],
+          additionalProperties: false,
+          properties: {
+            learnerIds: {
+              type: "array",
+              minItems: 1,
+              maxItems: 20,
+              uniqueItems: true,
+              items: { type: "string", format: "uuid" },
+            },
+          },
+        },
+      },
+      preHandler: authenticate,
+    },
+    async (req, reply) => {
+      const user = (req as any).user as AuthClaims;
+      const { learnerIds } = req.body as { learnerIds: string[] };
+      const stages: Array<{
+        learnerId: string;
+        onboardingStage: string;
+        setupComplete: boolean;
+        nextAction: string;
+        baselineRunState: string;
+      }> = [];
+      const unavailable: string[] = [];
+      for (const learnerId of learnerIds) {
+        const learner = await loadLearner(db(), learnerId);
+        const access = learner ? await readAccessFor(db(), user, learner) : null;
+        if (!learner || access !== "full") {
+          unavailable.push(learnerId);
+          continue;
+        }
+        const projection = await loadOnboardingProjection(db(), { learner });
+        stages.push({
+          learnerId,
+          onboardingStage: projection.currentStage,
+          // Every stage that is not optional is complete.
+          setupComplete: projection.stages.every((st) => st.status === "complete" || st.status === "optional"),
+          nextAction: projection.nextAction,
+          baselineRunState: projection.baselineRun.state,
+        });
+      }
+      return reply.send({ projectionVersion: ONBOARDING_PROJECTION_VERSION, stages, unavailable });
     },
   );
 

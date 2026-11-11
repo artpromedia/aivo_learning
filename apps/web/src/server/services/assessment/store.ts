@@ -26,7 +26,26 @@ export interface AssessmentDto {
   respondentRole: string;
   respondentRelationship: string | null;
   instrumentVersion: string | null;
+  /** The actor this row belongs to: the one who drafts and submits it (OD-2 §3). */
+  respondentId: string;
+  /**
+   * Where the caller's own task stands (OD-2 §2). `not_started`: nothing
+   * saved; `draft`: answers saved, not submitted; `submitted`: submitted.
+   */
+  taskState: AssessmentTaskState;
+  /**
+   * How far the SUBMITTED version has travelled (OD-2 §3); null before a
+   * submit. `accepted`: this app holds the submission and no canonical
+   * delivery is in flight (`syncError` says when one failed); `sync_pending`:
+   * queued or retrying; `canonically_accepted`: the canonical service
+   * acknowledged this exact version. The read route raises it to `counted`
+   * only when the canonical service says the evidence satisfies a requirement.
+   */
+  syncState: AssessmentSyncState | null;
 }
+
+export type AssessmentTaskState = "not_started" | "draft" | "submitted";
+export type AssessmentSyncState = "accepted" | "sync_pending" | "canonically_accepted" | "counted";
 
 const ASSESSOR_ROLES = new Set(["parent", "caregiver", "teacher", "therapist"]);
 
@@ -68,6 +87,20 @@ function toDto(row: typeof learnerAssessments.$inferSelect): AssessmentDto {
     respondentRole: row.respondentRole,
     respondentRelationship: row.respondentRelationship,
     instrumentVersion: row.instrumentVersion,
+    respondentId: row.respondentId,
+    taskState: submitted
+      ? "submitted"
+      : Object.keys((row.responses as Record<string, unknown>) ?? {}).length > 0 ||
+          ((row.completedSections as string[]) ?? []).length > 0
+        ? "draft"
+        : "not_started",
+    syncState: !submitted
+      ? null
+      : syncStatus === "synced"
+        ? "canonically_accepted"
+        : syncStatus === "sync_pending"
+          ? "sync_pending"
+          : "accepted",
   };
 }
 

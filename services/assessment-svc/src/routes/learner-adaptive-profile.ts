@@ -126,6 +126,11 @@ function revisionSummary(row: any) {
     profileVersion: row.profileVersion,
     revisionReason: row.revisionReason,
     reviewStatus: row.reviewStatus,
+    // The Discovery run this revision was finalized from (migration 0296), or
+    // null for a revision from another source (evidence synthesis, a pre-0296
+    // finalize). Profile review matches it against the session it just
+    // finalized, so it never presents another run's revision as that run's.
+    sourceSessionId: row.sourceBaselineSessionId ?? null,
     synthesisVersion: row.synthesisVersion,
     bundleSnapshotId: row.bundleSnapshotId,
     reviewedBy: row.reviewedBy,

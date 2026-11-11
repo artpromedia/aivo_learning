@@ -10,6 +10,7 @@ import { getServiceSession, mintServiceToken } from "@/lib/services/auth";
 import { serviceBaseUrl, buildUpstreamUrl } from "@/lib/services/registry";
 import { toLearnerDto, gradeAge, gradeBand } from "@/server/services/family/learner-dto";
 import { resolveSetupState, setupComplete } from "@/server/services/family/setup-state";
+import { fetchOnboardingStages } from "@/server/services/family/onboarding-stages";
 import { normalizeIepAnswer } from "@/lib/onboarding/exact-grade";
 import {
   ageFacts,
@@ -284,6 +285,20 @@ export async function GET() {
     if (fromFamily.kind === "ok") {
       const localIds = new Set(data.map((l) => l.id));
       data.push(...fromFamily.learners.filter((l) => !localIds.has(l.id)));
+    }
+
+    // OD-2 §1: the canonical onboarding stage per learner, from the one
+    // service that decides it. Absent when it could not be read: the roster
+    // itself is still the roster, and the clients treat a missing stage as
+    // unknown (never as "not started").
+    const stages = await fetchOnboardingStages(auth.actor, data.map((l) => l.id));
+    if (stages) {
+      for (const learner of data) {
+        const stage = stages.get(learner.id);
+        if (!stage) continue;
+        learner.onboardingStage = stage.onboardingStage;
+        learner.setupComplete = stage.setupComplete;
+      }
     }
 
     return ok(data);

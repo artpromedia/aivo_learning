@@ -164,6 +164,7 @@ import {
 import { rawRevisionWire, readLatestAdaptiveProfile } from "../services/adaptive-profile-writer.js";
 import { loadOnboardingProjection } from "../services/onboarding-projection.js";
 import { evaluateLearnerWaiting } from "../services/onboarding-next-action.js";
+import { evaluateDiscoveryState } from "../services/discovery-state.js";
 import { isOneInProgressViolation } from "../services/baseline-one-in-progress.js";
 import {
   finalizeBaselineSession,
@@ -2575,6 +2576,66 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       if (!authority.allow) return sendRunAuthorityDenied(reply, authority);
       reply.header("cache-control", PROFILE_READ_CACHE_CONTROL);
       return reply.send(evaluateLearnerWaiting(await loadOnboardingProjection(db, { learner })));
+    },
+  );
+
+  // ===================================================================
+  // GET /api/baseline/:learnerId/state
+  // ===================================================================
+  // The run as ONE canonical state, in the vocabulary the clients asked for
+  // (OD-2 §4): waiting | startable | in_progress | paused | ready_to_finalize
+  // | finalize_blocked | finalized | reviewed | superseded. A view over the
+  // onboarding projection's baselineRun block, so a runner no longer derives
+  // the state from whichever start / respond / finalize response it saw.
+  // Readable by the capabilities that may write a run; a learner session gets
+  // the neutral view (no reason). `?sessionId=` asks about one session: a
+  // session that is no longer the learner's run answers `superseded`.
+  app.get(
+    "/api/baseline/:learnerId/state",
+    {
+      schema: {
+        tags: ["Adaptive Baseline"],
+        security: [{ bearerAuth: [] }],
+        params: {
+          type: "object",
+          required: ["learnerId"],
+          properties: { learnerId: { type: "string", format: "uuid" } },
+        },
+        querystring: {
+          type: "object",
+          properties: { sessionId: { type: "string", format: "uuid" } },
+        },
+      },
+      preHandler: authenticate,
+    },
+    async (req, reply) => {
+      const db = (app as any).db;
+      const user = (req as any).user;
+      const { learnerId } = req.params as { learnerId: string };
+      const { sessionId } = (req.query ?? {}) as { sessionId?: string };
+
+      const learner = await loadLearner(db, learnerId);
+      if (!learner) return learnerNotReachable(reply, user);
+      const authority = await resolveBaselineRunAuthority(db, user, learner);
+      if (!authority.allow) return sendRunAuthorityDenied(reply, authority);
+      reply.header("cache-control", PROFILE_READ_CACHE_CONTROL);
+
+      const projection = await loadOnboardingProjection(db, { learner });
+      let otherSession = null;
+      if (sessionId && sessionId !== projection.baselineRun.run?.sessionId) {
+        const row = await selectStatusSession(db, learner.id, sessionId);
+        // A session id that is not this learner's answers like one that does
+        // not exist.
+        if (!row) return reply.status(404).send({ error: "no_baseline_session", code: "no_baseline_session" });
+        otherSession = await readFinalizationStatus(db, learner, row);
+      }
+      return reply.send(
+        evaluateDiscoveryState({
+          projection,
+          audience: authority.capability === "learner_self" ? "learner" : "adult",
+          otherSession,
+        }),
+      );
     },
   );
 
