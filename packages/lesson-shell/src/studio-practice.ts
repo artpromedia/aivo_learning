@@ -18,8 +18,11 @@
  * How it is reached. Only by objective: the planner (or topic intake) names
  * the exact skill and no authored lesson teaches that skill or a bridge to
  * it. It never enters band selection, and it is offered once: a learner who
- * has just done it is not handed the same practice again. The whole set is
- * behind a per-tenant gate, default on (see `select.ts`).
+ * has just done it is not handed the same practice again. The one exception
+ * is a grade range where the tutor has no authored lesson at all: there the
+ * tutor's practice lessons for the range are what it serves, in rotation
+ * (`selectStudioPracticeForEmptyGrade`). The whole set is behind a
+ * per-tenant gate, default on (see `select.ts`).
  *
  * Same precedent as the compiled homework studio (`homework-program.ts`):
  * deterministic, versioned, practice-only.
@@ -44,7 +47,10 @@ function objectiveFrom(description: string): string {
 
 /** Compile the practice lesson for one manifest row. Pure and deterministic. */
 export function compileStudioPracticeTemplate(entry: StudioPracticeEntry): LessonTemplate {
-  const tutor = getTutorShell(entry.tutor)?.name ?? "Your tutor";
+  return compileWith(entry, getTutorShell(entry.tutor)?.name ?? "Your tutor");
+}
+
+function compileWith(entry: StudioPracticeEntry, tutor: string): LessonTemplate {
   const unscored = "This is practice. Nothing here is scored.";
   const steps: Step[] = [
     { id: "sp-ready", stage: "ready", kind: "welcome", prompt: "", hints: [] },
@@ -140,6 +146,58 @@ export function compileStudioPracticeTemplate(entry: StudioPracticeEntry): Lesso
       homeworkTie: null,
     },
   };
+}
+
+/**
+ * The fixed lesson frame every studio practice lesson shares, as the words a
+ * learner meets: the lesson card and each step's prompt, chunks, choices and
+ * feedback. `{tutor}`, `{title}` and `{description}` stand where a lesson's
+ * own words go. Produced by the compiler itself, so it cannot drift from what
+ * is served. This is what a human reviewer signs off once for all lessons
+ * (content review kind `studio_practice_wrapper`).
+ */
+export function studioPracticeFrameCopy() {
+  const frame = compileWith(
+    { tutor: "nova", kind: "frame", skillId: "frame", gradeBand: "K", title: "{title}", description: "{description}" } as StudioPracticeEntry,
+    "{tutor}",
+  );
+  return {
+    version: STUDIO_PRACTICE_VERSION,
+    lesson: {
+      title: frame.lesson.title,
+      // The lesson's description with a leading "I can" removed.
+      objective: frame.lesson.objective,
+      why: frame.lesson.why,
+      byEnd: frame.lesson.byEnd,
+      nextUp: frame.lesson.nextUp,
+    },
+    steps: frame.lesson.steps.map((step) => ({
+      id: step.id,
+      stage: step.stage,
+      kind: step.kind,
+      ...(step.title ? { title: step.title } : {}),
+      prompt: step.prompt,
+      ...(step.chunks ? { chunks: step.chunks } : {}),
+      ...(step.choices ? { choices: step.choices.map((choice) => choice.t) } : {}),
+      ...(step.feedbackRight ? { feedbackRight: step.feedbackRight } : {}),
+      ...(step.brainWhy ? { why: step.brainWhy } : {}),
+    })),
+  };
+}
+
+/**
+ * One tutor's practice lessons as a reviewer reads them: the studio, the
+ * skill, the grade and the two strings written for the lesson (content
+ * review kind `studio_practice_lessons`, one item per tutor).
+ */
+export function studioPracticeLessonsCopy(tutorSlug: TutorKey) {
+  return STUDIO_PRACTICE_MANIFEST.filter((entry) => entry.tutor === tutorSlug).map((entry) => ({
+    studio: entry.kind,
+    skillId: entry.skillId,
+    gradeBand: entry.gradeBand,
+    title: entry.title,
+    description: entry.description,
+  }));
 }
 
 let compiled: Map<string, LessonTemplate[]> | undefined;

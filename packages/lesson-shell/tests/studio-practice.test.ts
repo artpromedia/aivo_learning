@@ -17,13 +17,15 @@ import { composeLesson } from "../src/compose.js";
 import { applyAnswer, initShellState } from "../src/machine.js";
 import { getTutorShell } from "../src/registry.js";
 import { scoreAnswer } from "../src/score.js";
-import { selectLesson, type SelectionObjective } from "../src/select.js";
+import { selectLesson, selectStudioPracticeForEmptyGrade, studioPracticeTemplatesForGrade, type SelectionObjective } from "../src/select.js";
 import {
   STUDIO_PRACTICE_VERSION,
   compileStudioPracticeTemplate,
   getAllStudioPracticeTemplates,
   getStudioPracticeTemplateById,
   getStudioPracticeTemplates,
+  studioPracticeFrameCopy,
+  studioPracticeLessonsCopy,
   studioPracticeTemplateId,
 } from "../src/studio-practice.js";
 import { TEACHING_STUDIOS } from "../src/teaching-segment.js";
@@ -245,7 +247,7 @@ describe("selection", () => {
     expect(again.context.objectiveBinding).toBe("unbound");
   });
 
-  it("stands in for a band pick and never opens a grade the tutor has no authored lesson for", () => {
+  it("selectLesson only stands in for a band pick: at a grade with no authored lesson it still returns nothing", () => {
     // Cadence's authored lessons stop at grade 2; this practice lesson is for grade 3.
     const row = STUDIO_PRACTICE_MANIFEST.find((e) => e.tutor === "cadence" && e.kind === "chord_stack")!;
     expect(row.gradeBand).toBe("3");
@@ -261,6 +263,70 @@ describe("selection", () => {
     })).toBeNull();
     // Grade 2: authored lessons exist, so the practice lesson replaces the unbound pick.
     expect(at("2")!.template.id).toBe(studioPracticeTemplateId(row));
+  });
+
+  describe("a grade with no authored lesson", () => {
+    const cadence = (grade: string, extra: Partial<Parameters<typeof selectStudioPracticeForEmptyGrade>[0]> = {}) =>
+      selectStudioPracticeForEmptyGrade({
+        tutorSlug: "cadence", adaptation: adaptationFor("cadence"), gradeContext: { targetGrade: grade, deliveryLevel: grade }, ...extra,
+      });
+    const idsAt = (tutor: TutorKey, grade: string) => studioPracticeTemplatesForGrade(tutor, { targetGrade: grade, deliveryLevel: grade }).map((t) => t.id);
+    const cadenceRows = STUDIO_PRACTICE_MANIFEST.filter((e) => e.tutor === "cadence");
+    const upper = cadenceRows.filter((e) => ["3", "4", "5"].includes(e.gradeBand)).map(studioPracticeTemplateId);
+
+    it("lists the tutor's practice lessons for the learner's grade range, and none without a grade", () => {
+      // Grades 3 to 5 are one range: all four of Cadence's lessons for it, in manifest order.
+      expect(upper).toHaveLength(4);
+      expect(idsAt("cadence", "3")).toEqual(upper);
+      expect(idsAt("cadence", "5")).toEqual(upper);
+      expect(idsAt("cadence", "8")).toEqual(cadenceRows.filter((e) => e.gradeBand === "8").map(studioPracticeTemplateId));
+      // Echo's one upper lesson is for grade 7; nothing for grades 3 to 5 or 9 to 12.
+      expect(idsAt("echo", "7")).toHaveLength(1);
+      expect(idsAt("echo", "3")).toEqual([]);
+      expect(idsAt("echo", "10")).toEqual([]);
+      expect(studioPracticeTemplatesForGrade("cadence", null)).toEqual([]);
+      expect(studioPracticeTemplatesForGrade("cadence", { targetGrade: null, deliveryLevel: null })).toEqual([]);
+    });
+
+    it("serves the rotation in manifest order, never-done first, then the least recently done", () => {
+      const first = cadence("3")!;
+      expect(first.template.id).toBe(upper[0]);
+      expect(first.context).toMatchObject({ objectiveBinding: "no_contract", templateId: upper[0] });
+      expect(first.context.boundSkillId).toBeUndefined();
+      expect(first.context.learnerRationale).toContain("Nothing in it is scored");
+      expect(first.template.evidenceRole).toBe("practice_only");
+      // Newest first: the learner just did the first two.
+      expect(cadence("3", { recentTemplateIds: [upper[1]!, upper[0]!] })!.template.id).toBe(upper[2]);
+      // All four done: the one done longest ago comes round again, never nothing.
+      expect(cadence("3", { recentTemplateIds: [upper[2]!, upper[0]!, upper[3]!, upper[1]!] })!.template.id).toBe(upper[1]);
+    });
+
+    it("serves the objective's own practice lesson first, bound to it, and says when it is not aligned", () => {
+      const row = cadenceRows.find((e) => e.kind === "rehearsal_log")!;
+      const bound = cadence("4", { objective: target(row.skillId) })!;
+      expect(bound.template.id).toBe(studioPracticeTemplateId(row));
+      expect(bound.context).toMatchObject({ objectiveBinding: "target", boundSkillId: row.skillId });
+      const bridged = cadence("4", { objective: target("aivo.music.4.not-a-practice-skill", [row.skillId]) })!;
+      expect(bridged.context).toMatchObject({ objectiveBinding: "bridge", boundSkillId: row.skillId, templateId: studioPracticeTemplateId(row) });
+      // An objective no practice lesson teaches: the rotation, labelled unbound.
+      const unbound = cadence("4", { objective: target("aivo.music.4.not-a-practice-skill") })!;
+      expect(unbound.template.id).toBe(upper[0]);
+      expect(unbound.context.objectiveBinding).toBe("unbound");
+      // Named again right after: served again rather than refused.
+      expect(cadence("4", { objective: target(row.skillId), recentTemplateIds: [studioPracticeTemplateId(row)] })!.template.id).toBe(studioPracticeTemplateId(row));
+    });
+
+    it("returns nothing where the tutor has no practice lesson for the range", () => {
+      expect(selectStudioPracticeForEmptyGrade({ tutorSlug: "echo", adaptation: adaptationFor("echo"), gradeContext: { targetGrade: "10", deliveryLevel: "10" } })).toBeNull();
+      expect(selectStudioPracticeForEmptyGrade({ tutorSlug: "cadence", adaptation: adaptationFor("cadence"), gradeContext: null })).toBeNull();
+    });
+
+    it("a lower delivery level widens the range downward, as it does for authored lessons", () => {
+      // Grade 7 working at grade 4: the grade 3 to 5 lessons join the grade 6 to 8 one.
+      const ids = studioPracticeTemplatesForGrade("cadence", { targetGrade: "7", deliveryLevel: "4" }).map((t) => t.id);
+      for (const id of upper) expect(ids).toContain(id);
+      expect(ids).toContain(studioPracticeTemplateId(cadenceRows.find((e) => e.gradeBand === "8")!));
+    });
   });
 
   it("an authored lesson for the target, or for a bridge, always wins", () => {
@@ -306,5 +372,42 @@ describe("selection", () => {
       expect(result?.template.id, `${row.tutor}/${row.kind}`).toBe(studioPracticeTemplateId(row));
     }
     expect(getStudioPracticeTemplates("nova")).toHaveLength(24);
+  });
+});
+
+describe("studio practice lessons: the copy a human reviewer signs off", () => {
+  it("the frame is every learner-facing word of every lesson, with the lesson's own words as placeholders", () => {
+    const frame = studioPracticeFrameCopy();
+    expect(frame.version).toBe(STUDIO_PRACTICE_VERSION);
+    expect(JSON.stringify(frame)).toContain("{tutor}");
+    for (const entry of STUDIO_PRACTICE_MANIFEST) {
+      const template = compileStudioPracticeTemplate(entry);
+      const tutor = getTutorShell(entry.tutor)!.name;
+      const fill = (text: string) => text.replaceAll("{tutor}", tutor).replaceAll("{title}", entry.title).replaceAll("{description}", entry.description);
+      const where = `${entry.tutor}/${entry.kind}`;
+      expect(template.lesson.title, where).toBe(fill(frame.lesson.title));
+      expect(template.lesson.why, where).toBe(fill(frame.lesson.why));
+      expect(template.lesson.byEnd, where).toBe(fill(frame.lesson.byEnd));
+      expect(template.lesson.nextUp, where).toBe(fill(frame.lesson.nextUp));
+      // The objective is the description without a leading "I can".
+      expect(frame.lesson.objective).toBe("{description}");
+      expect(entry.description.toLowerCase(), where).toContain(template.lesson.objective.toLowerCase().replace(/\.$/, ""));
+      expect(template.lesson.steps.map((step) => step.id), where).toEqual(frame.steps.map((step) => step.id));
+      template.lesson.steps.forEach((step, i) => {
+        const reviewed = frame.steps[i]!;
+        expect(step.prompt, `${where}/${step.id}`).toBe(fill(reviewed.prompt));
+        expect(step.title ?? null, `${where}/${step.id}`).toBe(reviewed.title ? fill(reviewed.title) : null);
+        expect(step.chunks ?? null, `${where}/${step.id}`).toEqual(reviewed.chunks ? reviewed.chunks.map(fill) : null);
+        expect(step.choices?.map((choice) => choice.t) ?? null, `${where}/${step.id}`).toEqual(reviewed.choices ?? null);
+        expect(step.feedbackRight ?? null, `${where}/${step.id}`).toBe(reviewed.feedbackRight ? fill(reviewed.feedbackRight) : null);
+        expect(step.brainWhy ?? null, `${where}/${step.id}`).toBe(reviewed.why ? fill(reviewed.why) : null);
+      });
+    }
+  });
+
+  it("each tutor's lesson list carries every one of its lessons, and together they are the manifest", () => {
+    const all = ALL_TUTOR_KEYS.flatMap((tutor) => studioPracticeLessonsCopy(tutor).map((row) => `${tutor}:${row.studio}:${row.skillId}:${row.gradeBand}:${row.title}:${row.description}`));
+    expect(all.sort()).toEqual(STUDIO_PRACTICE_MANIFEST.map((e) => `${e.tutor}:${e.kind}:${e.skillId}:${e.gradeBand}:${e.title}:${e.description}`).sort());
+    expect(ALL_TUTOR_KEYS.filter((tutor) => studioPracticeLessonsCopy(tutor).length > 0)).toHaveLength(14);
   });
 });

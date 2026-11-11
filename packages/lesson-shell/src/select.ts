@@ -228,11 +228,10 @@ export function selectLesson(input: SelectInput): SelectResult | null {
   // learner who has just done it falls through to the authored rotation, so
   // an unscored lesson can never become the only thing a skill serves.
   //
-  // It stands in for a band pick and never for an empty catalogue: where the
-  // grade guard leaves no authored lesson for this learner, the tutor is
-  // listed as unavailable at that grade and prepare answers
-  // empty_curriculum. A practice lesson must not turn that cell into a
-  // serve the tutor list does not promise.
+  // Here it stands in for a band pick, so it needs an authored lesson in
+  // the learner's grade range to stand in for. A grade with no authored
+  // lesson is a different decision with its own rule, shared with the tutor
+  // list: see `selectStudioPracticeForEmptyGrade`.
   if (objective && input.studioPractice === true && applyGradeGuard(templates, input.gradeContext ?? null, band).length > 0) {
     const practice = getStudioPracticeTemplates(input.tutorSlug).filter((t) => !recent.has(t.id));
     const wanted: { skill: ContractSkillRef; binding: ObjectiveBinding }[] = [
@@ -362,6 +361,99 @@ function applyGradeGuard(
     if (!span) return false;
     return span.lo <= allowed.hi && span.hi >= allowed.lo;
   });
+}
+
+/**
+ * studio-practice/v1: the practice lessons a tutor has for a learner's grade
+ * range. The range is the learner's own band group, widened downward by a
+ * lower delivery level and never upward: the same `on_grade` range the tutor
+ * list uses for authored lessons, so the list and the serve read one rule.
+ */
+export function studioPracticeTemplatesForGrade(
+  tutorSlug: TutorKey,
+  gradeContext: { targetGrade: string | null; deliveryLevel: string | null } | null,
+): LessonTemplate[] {
+  if (!allowedGradeRange(gradeContext, "on_grade")) return [];
+  return applyGradeGuard(getStudioPracticeTemplates(tutorSlug), gradeContext, "on_grade");
+}
+
+/**
+ * studio-practice/v1, the empty grade: the tutor has NO authored lesson in
+ * the learner's grade range, so `selectLesson` returned null and, with no
+ * lesson generation, the learner would be told the tutor has nothing for
+ * them. If the tutor has practice lessons in that range, one is served
+ * instead. It is practice only and says so.
+ *
+ * Which one: the practice lesson for the objective's target, then for a
+ * bridge skill, then the rotation in manifest order. A lesson the learner
+ * has not done recently comes first; when every one is recent the least
+ * recent is served again, the same way the authored rotation repeats a
+ * lesson rather than serve nothing.
+ *
+ * The tutor list (`decideLessonReadiness`) shows a grade as practice only
+ * exactly when `studioPracticeTemplatesForGrade` is non-empty, which is
+ * exactly when this returns a lesson. Callers decide the gate
+ * (`AIVO_FEATURE_STUDIO_PRACTICE_LESSONS`, authored-only serving).
+ */
+export function selectStudioPracticeForEmptyGrade(input: {
+  tutorSlug: TutorKey;
+  adaptation: TutorAdaptationProfile;
+  recentTemplateIds?: string[];
+  objective?: SelectionObjective | null;
+  gradeContext: { targetGrade: string | null; deliveryLevel: string | null } | null;
+}): { template: LessonTemplate; context: SelectedLessonContext } | null {
+  const inGrade = studioPracticeTemplatesForGrade(input.tutorSlug, input.gradeContext);
+  if (inGrade.length === 0) return null;
+  const recentOrder = input.recentTemplateIds ?? [];
+  // Never done recently first (manifest order), then least recently done.
+  const staleness = (t: LessonTemplate) => {
+    const at = recentOrder.indexOf(t.id);
+    return at === -1 ? Number.POSITIVE_INFINITY : at;
+  };
+  const freshest = (pool: LessonTemplate[]): LessonTemplate | null =>
+    pool.reduce<LessonTemplate | null>((best, t) => (best === null || staleness(t) > staleness(best) ? t : best), null);
+
+  const objective = input.objective ?? null;
+  const wanted: { skill: ContractSkillRef; binding: ObjectiveBinding }[] = objective
+    ? [
+        ...(objective.targetStatus === "validated" && objective.targetSkill ? [{ skill: objective.targetSkill, binding: "target" as const }] : []),
+        ...objective.bridgeSkills.map((skill) => ({ skill, binding: "bridge" as const })),
+      ]
+    : [];
+  const base = {
+    tutorSlug: input.tutorSlug,
+    subject: input.adaptation.subject,
+    difficultyBand: input.adaptation.difficultyBand,
+    learnerRationale: "We'll practise this one together. Nothing in it is scored.",
+  };
+  for (const { skill, binding } of wanted) {
+    const chosen = freshest(inGrade.filter((t) => graphSkillIdsMatchSkill(t.graphSkillIds, skill)));
+    if (!chosen) continue;
+    return {
+      template: chosen,
+      context: {
+        ...base,
+        skillCode: chosen.skillCode,
+        templateId: chosen.id,
+        lessonVersion: chosen.version,
+        objectiveBinding: binding,
+        boundSkillId: boundSkillIdFor(chosen, skill),
+        rationale: `objective=${binding} (${skill.id}); no authored lesson in the learner's grade range; studio practice (unscored, practice_only); template=${chosen.id}`,
+      },
+    };
+  }
+  const chosen = freshest(inGrade)!;
+  return {
+    template: chosen,
+    context: {
+      ...base,
+      skillCode: chosen.skillCode,
+      templateId: chosen.id,
+      lessonVersion: chosen.version,
+      objectiveBinding: objective ? "unbound" : "no_contract",
+      rationale: `no authored lesson in the learner's grade range; studio practice rotation (unscored, practice_only); template=${chosen.id}`,
+    },
+  };
 }
 
 function learnerRationaleFor(band: (typeof BAND_ORDER)[number], fresh: boolean): string {

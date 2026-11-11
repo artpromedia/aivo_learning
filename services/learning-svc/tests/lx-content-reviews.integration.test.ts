@@ -75,7 +75,7 @@ test("only a human platform admin records a review, and only against the current
   // 11 learning-experience items + the 5 expanded-explanation extensions
   // (Profile Visibility & Recap pack) + the 3 cross-domain relation proposals,
   // each digest-bound and draft until reviewed.
-  assert.equal(items.length, 19);
+  assert.equal(items.length, 34);
   assert.equal(items.filter((i) => i.kind === "cross_domain_relation").length, 3);
   assert.equal(items.filter((i) => i.kind === "explanation_extension").length, 5);
   assert.ok(items.every((i) => i.review.status === "draft_pending_review"), "nothing is reviewed until a human review is recorded");

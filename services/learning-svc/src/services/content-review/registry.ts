@@ -16,7 +16,15 @@ import { stableDigest } from "../../lib/learning-experience.js";
 import { PROJECT_TEMPLATES, SHIPPED_RUBRICS, type ProjectRubric, type ProjectTemplate } from "../projects/templates.js";
 import { OFFSCREEN_TEMPLATES, type OffscreenTemplate } from "../co-learning/offscreen-templates.js";
 import { CO_LEARNING_GENERIC_CUE_SET, DEFAULT_GENERIC_CUE, GENERIC_CUE } from "../co-learning/cues.js";
-import { EXPLANATION_EXTENSIONS, type AuthoredExplanationExtension } from "@aivo/lesson-shell";
+import {
+  EXPLANATION_EXTENSIONS,
+  STUDIO_PRACTICE_VERSION,
+  TUTOR_SHELLS,
+  studioPracticeFrameCopy,
+  studioPracticeLessonsCopy,
+  type AuthoredExplanationExtension,
+} from "@aivo/lesson-shell";
+import type { TutorKey } from "@aivo/billing-entitlements";
 import { noBridgeItem, relationItems } from "./cross-domain-items.js";
 
 export const CONTENT_REVIEW_KINDS = [
@@ -29,6 +37,11 @@ export const CONTENT_REVIEW_KINDS = [
   // no-valid-bridge decisions — see cross-domain-items.ts.
   "cross_domain_relation",
   "cross_domain_no_bridge",
+  // Studio practice lessons (migration 0391): the shared lesson frame, and
+  // each tutor's lesson titles and descriptions. Compiled from a manifest;
+  // served without a review gate, registered so the wording can be signed off.
+  "studio_practice_wrapper",
+  "studio_practice_lessons",
 ] as const;
 export type ContentReviewKind = (typeof CONTENT_REVIEW_KINDS)[number];
 
@@ -167,6 +180,21 @@ const EXTENSION_CHECKLIST = [
   "Nothing here assumes a learner's ability from a diagnosis or response method.",
 ] as const;
 
+const PRACTICE_FRAME_CHECKLIST = [
+  "Every prompt, choice and note is short, concrete and readable aloud by a computer voice.",
+  "The words make clear this is practice and nothing is scored; no line reads as a test or a grade.",
+  "The check-ins ask how the learner feels or how a try went; every choice is a fair, non-judgmental answer.",
+  "The steps work for a learner who answers by tapping, AAC, pointing or with an adult's help.",
+  "Nothing names a grade, a level, a diagnosis or a deficit.",
+] as const;
+const PRACTICE_LESSONS_CHECKLIST = [
+  "Each title and description is accurate for the subject and matches the skill named beside it.",
+  "Each lesson suits the grade band it is listed under.",
+  "The studio named for each lesson is a sensible way to model that skill.",
+  "Wording is short, concrete and child-facing; no jargon the learner has not met.",
+  "Nothing names a grade, a level, a diagnosis or a deficit.",
+] as const;
+
 function item(base: Omit<ReviewableItem, "digest">): ReviewableItem {
   return { ...base, digest: stableDigest(base.content) };
 }
@@ -250,6 +278,38 @@ export function listReviewableItems(): ReviewableItem[] {
     );
   }
   items.push(...relationItems());
+  items.push(
+    item({
+      kind: "studio_practice_wrapper",
+      key: "studio-practice-frame",
+      version: STUDIO_PRACTICE_VERSION,
+      title: "Studio practice lessons: the shared lesson frame",
+      intendedUse:
+        "Shown to learners. Every studio practice lesson uses these same steps around one tutor's teaching studio: a check-in, the tutor modelling in the studio, a try together, a try alone and a closing reflection. The lesson is unscored. {tutor}, {title} and {description} are filled from the lesson (reviewed per tutor).",
+      usedBy: "POST /api/learning/lesson-shell/prepare when a studio-practice/v1 lesson is selected (AIVO_FEATURE_STUDIO_PRACTICE_LESSONS). Not gated on this review.",
+      content: studioPracticeFrameCopy(),
+      requiredGroups: [ANY_TEACHER, ACCESS_SPECIALIST],
+      checklist: PRACTICE_FRAME_CHECKLIST,
+    }),
+  );
+  for (const tutor of Object.keys(TUTOR_SHELLS) as TutorKey[]) {
+    const lessons = studioPracticeLessonsCopy(tutor);
+    if (lessons.length === 0) continue;
+    const shell = TUTOR_SHELLS[tutor];
+    items.push(
+      item({
+        kind: "studio_practice_lessons",
+        key: `studio-practice-lessons.${tutor}`,
+        version: STUDIO_PRACTICE_VERSION,
+        title: `Studio practice lessons for ${shell.name} (${shell.subject}): ${lessons.length} lessons`,
+        intendedUse: `Shown to learners. The title heads the lesson and the description is its first line and its goal. Each lesson mounts ${shell.name}'s teaching studio of the kind listed, for the skill listed, and is unscored practice.`,
+        usedBy: "POST /api/learning/lesson-shell/prepare (studio-practice/v1 lesson for the tutor). Not gated on this review.",
+        content: { tutor, tutorName: shell.name, subject: shell.subject, lessons },
+        requiredGroups: [SUBJECT_TEACHER(shell.subject)],
+        checklist: PRACTICE_LESSONS_CHECKLIST,
+      }),
+    );
+  }
   return items;
 }
 
