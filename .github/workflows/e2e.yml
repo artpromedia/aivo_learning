@@ -409,6 +409,7 @@ jobs:
               tests/ui/learner-quiz-take.ui.spec.ts
               tests/ui/learner-today-review.ui.spec.ts
               tests/ui/lesson-shell-state-contract.ui.spec.ts
+              tests/ui/teaching-studio-journey.ui.spec.ts
               tests/ui/tutor-entitlement-states.ui.spec.ts
               tests/ui/slow-network.ui.spec.ts
           - id: family-roles

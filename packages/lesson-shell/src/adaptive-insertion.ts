@@ -25,6 +25,7 @@
  *
  * Pure: no I/O, no clock beyond the `at` the caller supplies.
  */
+import { scoredAnswersOfSteps, teachingShowsAnswer } from "./teaching-isolation.js";
 import type {
   AdaptiveActionDecision,
   AdaptiveActionKind,
@@ -289,6 +290,9 @@ export function composeAdaptation(ctx: AdaptiveContext, decision: AdaptiveAction
     case "targeted_prerequisite": {
       const p = ctx.prerequisite;
       if (!p) return null;
+      // The prerequisite check is new scored work. If the lesson's
+      // teaching models already showed its answer, it is not inserted.
+      if (teachingShowsAnswer(ctx.lesson, scoredAnswersOfSteps(ctx.lesson, [p.check]))) return null;
       return insert([
         {
           id: idFor(`prereq-teach`),
@@ -309,6 +313,10 @@ export function composeAdaptation(ctx: AdaptiveContext, decision: AdaptiveAction
     case "independent_check": {
       const fresh = ctx.freshCheck;
       if (!fresh || isItemExposed(ctx.state, fresh.id)) return null;
+      // An independent check must be independent of the demonstration too:
+      // a fresh item whose answer the lesson's teaching models showed is
+      // not offered as one.
+      if (teachingShowsAnswer(ctx.lesson, scoredAnswersOfSteps(ctx.lesson, [fresh]))) return null;
       return insert([{ ...fresh, id: idFor("fresh-check"), isCheck: true, purpose: "independent_check" }]);
     }
     case "response_mode_change":

@@ -10,6 +10,7 @@ import {
   PENDING_COMPLETION_MAX_AGE_MS,
   pendingLessonShellCompletion,
   queueExplainerEvent,
+  queueLessonShellTeachingEvent,
   queueMasteryUpdate,
   queueLessonShellCompletion,
   setAsideLessonShellCompletion,
@@ -581,5 +582,21 @@ describe("OfflineOutbox — owner-scoped replay (P04)", () => {
     const net = fakeFetch([200]);
     const res = await outbox.flush({ fetchFn: net.fn, apiBase: API, accountId: "b" });
     expect(res).toEqual({ sent: 1, kept: 1, deadLettered: 0 });
+  });
+});
+
+describe("queueLessonShellTeachingEvent", () => {
+  it("replays a teaching event to the live /event route once, keyed by its clientEventId", async () => {
+    const outbox = new OfflineOutbox(createMemoryStore());
+    const body = { eventType: "teaching_cursor", stepId: "t1", payload: { segmentId: "seg", stage: "guided", beat: 0 }, clientEventId: "ce-9" };
+    await queueLessonShellTeachingEvent(outbox, "sess-A", body);
+    await queueLessonShellTeachingEvent(outbox, "sess-A", body);
+    expect(await outbox.list()).toHaveLength(1);
+    const net = fakeFetch([200]);
+    await outbox.flush({ fetchFn: net.fn, apiBase: API });
+    expect(net.calls).toHaveLength(1);
+    expect(net.calls[0]!.url).toBe(`${API}/api/bff/learning/api/learning/lesson-shell/sess-A/event`);
+    expect(JSON.parse(String(net.calls[0]!.init.body))).toEqual(body);
+    expect(await outbox.list()).toEqual([]);
   });
 });

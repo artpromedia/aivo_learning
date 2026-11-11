@@ -32,18 +32,24 @@ import {
   type TeachingSegment,
 } from "./teaching-segment.js";
 import { resolveMathTopic, topicTeachingSpec } from "./math-topic-map.js";
+export { scoredAnswerValues } from "./scored-answers.js";
 import { generateTopicMathScene, topicModelAnswer } from "./teaching-topic-generators.js";
 import { TEACHING_DOMAIN_REGISTRY } from "./teaching/domains/index.js";
 import { registerNovaTeachingAttach } from "./teaching/domains/nova.js";
-import type { TeachingAttachContext } from "./teaching/domains/types.js";
+import type {
+  TeachingAttachContext,
+  TeachingAttachmentOutcome,
+  TeachingAttachmentReason,
+  TeachingModelSource,
+} from "./teaching/domains/types.js";
 
 export type TeachingSpec =
   | { kind: "fraction_area"; numerator: number; denominator: number; scoredNumerator?: number; compareTo?: { numerator: number; denominator: number } }
-  | { kind: "number_line"; denominator: number; scoredNumerator: number }
-  | { kind: "angle"; scoredTarget: number; focus?: "additive" | "supplementary" }
-  | { kind: "balance"; scored: { leftUnits: number; rightUnits: number }; xCount?: number }
-  | { kind: "coordinate"; point: { x: number; y: number }; scoredPoint: { x: number; y: number }; givenPoints?: { x: number; y: number }[]; signed?: boolean; focus?: "partition"; polygon?: boolean }
-  | { kind: "linear_function"; points: [[number, number], [number, number]]; scoredPoints: [[number, number], [number, number]] }
+  | { kind: "number_line"; denominator: number; scoredNumerator: number; variant?: number }
+  | { kind: "angle"; scoredTarget: number; focus?: "additive" | "supplementary"; variant?: number }
+  | { kind: "balance"; scored: { leftUnits: number; rightUnits: number }; xCount?: number; variant?: number }
+  | { kind: "coordinate"; point: { x: number; y: number }; scoredPoint: { x: number; y: number }; givenPoints?: { x: number; y: number }[]; signed?: boolean; focus?: "partition"; polygon?: boolean; variant?: number }
+  | { kind: "linear_function"; points: [[number, number], [number, number]]; scoredPoints: [[number, number], [number, number]]; variant?: number }
   | { kind: "count_bond"; total: number; left: number; right: number; scored: { total: number; left: number; right: number } }
   | { kind: "array"; rows: number; columns: number; scored: { rows: number; columns: number }; focus?: "divide" | "commute" | "factors" | "gcf" | "divide_remainder"; remainder?: number; other?: number }
   | { kind: "count_compare"; focus: "count_touch" | "match" | "more_fewer" | "subitize" | "one_more" | "one_less"; left: number; right: number }
@@ -258,6 +264,20 @@ function generateFraction(spec: Extract<TeachingSpec, { kind: "fraction_area" }>
   return teachingSegmentSchema.parse({ ...base(segmentId), model });
 }
 
+/**
+ * The same candidate list, started `variant` places later. A parallel
+ * example draws its demonstration, guided and fresh numbers from further
+ * down the generator's own ordered list of safe candidates, so it teaches
+ * the same relationship with different values. Variant 0 is the list as
+ * authored (existing output is unchanged).
+ */
+function fromVariant<T>(list: readonly T[], variant: number | undefined): T[] {
+  const n = list.length;
+  if (!n || !variant) return [...list];
+  const start = ((variant % n) + n) % n;
+  return [...list.slice(start), ...list.slice(0, start)];
+}
+
 function generateMathScene(spec: Exclude<TeachingSpec, { kind: "fraction_area" }>, segmentId: string): TeachingSegment | null {
   const topicScene = generateTopicMathScene(spec, segmentId);
   if (topicScene) return topicScene;
@@ -352,8 +372,8 @@ function generateMathScene(spec: Exclude<TeachingSpec, { kind: "fraction_area" }
     } else {
     const acuteAngles = [20, 30, 40, 45, 60, 70, 80].filter((degrees) => degrees !== spec.scoredTarget);
     const obtuseAngles = [100, 110, 120, 135, 150, 160].filter((degrees) => degrees !== spec.scoredTarget);
-    const [small, guidedAcute, freshAcute] = acuteAngles;
-    const [large, guidedObtuse, freshObtuse] = obtuseAngles;
+    const [small, guidedAcute, freshAcute] = fromVariant(acuteAngles, spec.variant);
+    const [large, guidedObtuse, freshObtuse] = fromVariant(obtuseAngles, spec.variant);
     if (![small, guidedAcute, freshAcute, large, guidedObtuse, freshObtuse].every(Number.isFinite)) return null;
     const choices = [guidedAcute, 90, guidedObtuse];
     const misconceptionAngle = small;
@@ -365,8 +385,22 @@ function generateMathScene(spec: Exclude<TeachingSpec, { kind: "fraction_area" }
         beat("acute-angle", `A smaller turn is ${small}°: an acute angle.`, { degrees: small, showMeasure: true }),
         beat("obtuse-angle", `A wider turn is ${large}°: an obtuse angle.`, { degrees: large, showMeasure: true }, "90° is the benchmark: smaller turns are acute, wider turns are obtuse."),
       ],
-      guided: task("right-angle-pick", "Which angle measures 90°?", choices.map((degrees) => ({ label: `${degrees}°`, state: { degrees, rightMark: false, showMeasure: true } })), 1,
-        "A right angle measures 90°.", { degrees: 90, rightMark: false, showMeasure: true }),
+      // The benchmark itself is a fixed fact: every version of this model
+      // shows that a right angle is 90°. What varies is the task. As
+      // authored it asks for the measure; the parallel version is a
+      // transfer in a different representation: unlabelled pictures, so the
+      // answer is recognising the square corner, not repeating a number.
+      guided: spec.variant
+        ? (() => {
+          const pictures = task("right-angle-picture", "No measures this time. Which picture shows the square corner of a right angle?",
+            choices.map((degrees) => ({ label: `${degrees}`, state: { degrees, rightMark: false, showMeasure: false } })), 1,
+            "That picture has the square corner: a quarter turn.", { degrees: 90, rightMark: false, showMeasure: false });
+          // Letter the pictures in the order they are shown, after the
+          // task's own choice rotation, so the labels carry no measure.
+          return { ...pictures, choices: pictures.choices.map((choice, i) => ({ ...choice, label: `Picture ${"ABC"[i]}` })) };
+        })()
+        : task("right-angle-pick", "Which angle measures 90°?", choices.map((degrees) => ({ label: `${degrees}°`, state: { degrees, rightMark: false, showMeasure: true } })), 1,
+          "A right angle measures 90°.", { degrees: 90, rightMark: false, showMeasure: true }),
       misconception: {
         id: "side-length-angle", prompt: "Do longer sides make a bigger angle?", state: { degrees: misconceptionAngle, rayScale: 0.55, overlayScale: 1, showMeasure: true }, claimHolds: false,
         feedbackYes: `The rays are longer, but the opening is still ${misconceptionAngle}°.`,
@@ -396,7 +430,7 @@ function generateMathScene(spec: Exclude<TeachingSpec, { kind: "fraction_area" }
       right - left >= xCount * 2 && (right - left) % xCount === 0 &&
       (right - left) / xCount !== scoredX &&
       !(left === a0 && right === b0));
-    const [demo, guidedPair, freshPair] = safePairs;
+    const [demo, guidedPair, freshPair] = fromVariant(safePairs, spec.variant);
     if (!demo || !guidedPair || !freshPair) return null;
     const [a, b] = demo;
     const [a2, b2] = guidedPair;
@@ -451,9 +485,10 @@ function generateMathScene(spec: Exclude<TeachingSpec, { kind: "fraction_area" }
         all.findIndex((candidate) => candidate.x === point.x && candidate.y === point.y) === index);
     const forbiddenPoint = (p: { x: number; y: number }) => forbidden.some((q) => p.x === q.x && p.y === q.y);
     const validCandidate = (p: { x: number; y: number }) => p.x !== p.y && !forbiddenPoint(p) && !forbiddenPoint({ x: p.y, y: p.x });
-    const point = candidates.find(validCandidate);
-    const p2 = candidates.find((p) => validCandidate(p) && !!point && (p.x !== point.x || p.y !== point.y) && (p.x !== point.y || p.y !== point.x));
-    const p3 = candidates.find((p) => validCandidate(p) && !!point && !!p2 &&
+    const ordered = fromVariant(candidates.filter(validCandidate), (spec.variant ?? 0) * 3);
+    const point = ordered[0];
+    const p2 = ordered.find((p) => !!point && (p.x !== point.x || p.y !== point.y) && (p.x !== point.y || p.y !== point.x));
+    const p3 = ordered.find((p) => !!point && !!p2 &&
       [point, p2].every((q) => (p.x !== q.x || p.y !== q.y) && (p.x !== q.y || p.y !== q.x)));
     if (!point || !p2 || !p3) return null;
     const signedMin = spec.signed ? { min: -10 } : {};
@@ -518,10 +553,10 @@ function generateMathScene(spec: Exclude<TeachingSpec, { kind: "fraction_area" }
     };
     const safeOptions = options.filter(safe);
     const preferredSlopes = [2, -2, 3, 0.5];
-    const orderedOptions = [
+    const orderedOptions = fromVariant([
       ...preferredSlopes.flatMap((slope) => safeOptions.filter((p) => params(p).slope === slope)),
       ...safeOptions.filter((p) => !preferredSlopes.includes(params(p).slope)),
-    ];
+    ], (spec.variant ?? 0) * 7);
     const points = orderedOptions[0];
     const demoParams = points ? params(points) : null;
     const guidedPoints = orderedOptions.find((p) => demoParams !== null && params(p).slope !== demoParams.slope && params(p).intercept !== demoParams.intercept);
@@ -817,6 +852,28 @@ function segmentConflictsWithAvoid(segment: TeachingSegment, avoid: ReadonlySet<
   }) || finalAnswerTokens(segment).some((token) => avoid.has(token));
 }
 
+/**
+ * The tokens Nova's answer guard compares with a lesson's scored answers:
+ * the correct label of the guided and fresh tasks and the model's final
+ * worked values. Exposed for audits and tests; the guard itself is
+ * `segmentConflictsWithAvoid`.
+ */
+export function teachingSegmentAnswerTokens(segment: TeachingSegment): string[] {
+  const model = segment.model;
+  const tokens = new Set<string>();
+  if (model.kind === "fraction_area") {
+    addAnswerValue(tokens, model.guided.right);
+    if (model.misconception) addAnswerValue(tokens, model.misconception.fresh.right);
+  } else {
+    for (const task of [model.guided, ...(model.misconception ? [model.misconception.fresh] : [])]) {
+      const correct = task.choices[task.correct];
+      if (correct) tokens.add(normalizeTeachingAnswerToken(correct.label));
+    }
+  }
+  for (const token of finalAnswerTokens(segment)) tokens.add(token);
+  return [...tokens];
+}
+
 function perturbSpec(spec: TeachingSpec, attempt: number): TeachingSpec {
   const shift = attempt + 1;
   switch (spec.kind) {
@@ -892,14 +949,52 @@ function perturbSpec(spec: TeachingSpec, attempt: number): TeachingSpec {
   }
 }
 
+/** How many parallel examples the search may try after the authored one and its two perturbations. */
+const PARALLEL_VARIANTS = 12;
+
+/**
+ * A parallel worked example for the same relationship: the generator's own
+ * safe candidates taken from further down its list (balance, coordinate,
+ * linear function, angle), or the same number line cut into a different
+ * number of equal parts. Null for kinds that have no parallel form.
+ */
+function parallelSpec(spec: TeachingSpec, variant: number): TeachingSpec | null {
+  switch (spec.kind) {
+    case "number_line": {
+      const denominators = [6, 8, 3, 5, 10, 12].filter((d) => d !== spec.denominator);
+      const denominator = denominators[variant - 1];
+      if (!denominator) return null;
+      return { ...spec, denominator, scoredNumerator: Math.max(1, Math.min(spec.scoredNumerator, denominator - 1)) };
+    }
+    case "angle":
+      return spec.focus ? null : { ...spec, variant };
+    case "balance":
+    case "coordinate":
+    case "linear_function":
+      return { ...spec, variant };
+    default:
+      return null;
+  }
+}
+
+/**
+ * Generate the model for a spec, avoiding the lesson's scored answers.
+ * The search is bounded and deterministic: the authored example, its two
+ * numeric perturbations (as before), then up to PARALLEL_VARIANTS parallel
+ * examples. The first that shows no scored answer is served; if none does,
+ * no model is served.
+ */
 export function generateTeachingSegment(spec: TeachingSpec, opts: { segmentId: string; avoid?: ReadonlySet<string> }): TeachingSegment | null {
-  for (let attempt = 0; attempt < 3; attempt++) {
+  const avoid = opts.avoid ?? new Set<string>();
+  const candidates: (TeachingSpec | null)[] = [spec, perturbSpec(spec, 0), perturbSpec(spec, 1)];
+  if (avoid.size) for (let variant = 1; variant <= PARALLEL_VARIANTS; variant++) candidates.push(parallelSpec(spec, variant));
+  for (const candidateSpec of candidates) {
+    if (!candidateSpec) continue;
     try {
-      const candidateSpec = attempt === 0 ? spec : perturbSpec(spec, attempt - 1);
       const segment = candidateSpec.kind === "fraction_area"
         ? generateFraction(candidateSpec, opts.segmentId)
         : generateMathScene(candidateSpec, opts.segmentId);
-      if (segment && !segmentConflictsWithAvoid(segment, opts.avoid ?? new Set())) return segment;
+      if (segment && !segmentConflictsWithAvoid(segment, avoid)) return segment;
     } catch {
       continue;
     }
@@ -999,22 +1094,350 @@ export function deriveTeachingSpec(lesson: Lesson): TeachingSpec | null {
   return null;
 }
 
-export function attachTeachingSegments(lesson: Lesson, ctx: TeachingAttachContext): Lesson {
-  // teaching-program/v1 owns its complete lesson-level demonstration.
-  if (lesson.teaching) return lesson;
-  if (ctx.tutorSlug === "nova") registerNovaTeachingAttach(attachNovaTeachingSegments);
+/** The teach step an automatic studio may be attached to (one predicate for every tutor). */
+function isAttachableTeachStep(step: Step): boolean {
+  return (
+    step.stage === "learn" &&
+    step.kind === "teach" &&
+    !step.teaching &&
+    !step.teachingModel &&
+    !step.id.includes("~reteach") &&
+    !/~a\d+(?:-|$)/.test(step.id)
+  );
+}
+
+/**
+ * One domain attach over a lesson. Authored step models (`teachingModel`)
+ * are set aside first and restored afterwards, so a tutor's generator never
+ * overwrites a step a program already owns.
+ */
+function runDomainAttach(lesson: Lesson, ctx: TeachingAttachContext): Lesson {
   const domain = TEACHING_DOMAIN_REGISTRY[ctx.tutorSlug];
   const modelSteps = new Map(lesson.steps.filter((step) => step.teachingModel).map((step) => [step.id, step]));
   const attachable = modelSteps.size
     ? { ...lesson, steps: lesson.steps.filter((step) => !step.teachingModel) }
     : lesson;
-  const attached = domain?.attach?.(attachable, ctx) ?? attachable;
+  let attached: Lesson;
+  try {
+    attached = domain?.attach?.(attachable, ctx) ?? attachable;
+  } catch {
+    attached = attachable;
+  }
   if (!modelSteps.size) return attached;
   const originalIds = new Set(lesson.steps.map((step) => step.id));
   const attachedById = new Map(attached.steps.map((step) => [step.id, step]));
   const steps = lesson.steps.map((step) => modelSteps.get(step.id) ?? attachedById.get(step.id) ?? step);
   steps.push(...attached.steps.filter((step) => !originalIds.has(step.id)));
   return { ...attached, steps };
+}
+
+/** The step an attach call added a segment to, if any. */
+function newlyAttachedStep(before: Lesson, after: Lesson): Step | null {
+  const had = new Set(before.steps.filter((step) => step.teaching).map((step) => step.id));
+  return after.steps.find((step) => step.teaching && !had.has(step.id)) ?? null;
+}
+
+/**
+ * The curriculum authority's spelling of a graph skill id: dotted lowercase
+ * with the hyphenated framework prefix folded in ("executive-function.4.x"
+ * → "executive.function.4.x"). Mirrors `normalizeCurriculumSkillId` in
+ * @aivo/skill-graphs, which this package cannot import at runtime; a test
+ * pins the two together over every registered template id.
+ */
+export function canonicalTeachingSkillId(id: string): string {
+  return id.trim().toLowerCase().replace(/^([a-z0-9]+)-/, "$1.");
+}
+
+/** A skill id in the spelling the template declares and in the catalogue's. */
+function skillIdSpellings(id: string): string[] {
+  const canonical = canonicalTeachingSkillId(id);
+  return canonical === id ? [id] : [id, canonical];
+}
+
+interface AttachCandidate {
+  ctx: TeachingAttachContext;
+  reason: Extract<TeachingAttachmentReason, "attached_bound_skill" | "attached_template_hint" | "attached_declared_alternate">;
+  modelSkillId: string | null;
+  modelSource: Exclude<TeachingModelSource, "authored">;
+}
+
+/**
+ * The ordered resolutions an automatic attach may try. The bound skill is
+ * resolved FIRST and on its own id, so a multi-skill template can neither
+ * hand two ids to a resolver that refuses more than one match nor take the
+ * first matching row of a skill that is not being served. A target serve may
+ * then fall back to the template's own authored hint, and last to another
+ * skill the template declares (its prerequisite bridge); a bridge serve gets
+ * its bridge model or none. Every fallback is named in the outcome.
+ */
+function attachCandidates(ctx: TeachingAttachContext): AttachCandidate[] {
+  const declared = (ctx.graphSkillIds ?? []).map((id) => id.trim()).filter(Boolean);
+  const bound = ctx.boundSkillId?.trim() || declared[0] || null;
+  const role = ctx.boundRole ?? "target";
+  const base = { tutorSlug: ctx.tutorSlug, templateId: ctx.templateId, ...(bound ? { boundSkillId: bound } : {}), boundRole: role };
+  const candidates: AttachCandidate[] = [];
+  if (bound) {
+    candidates.push({ ctx: { ...base, graphSkillIds: skillIdSpellings(bound) }, reason: "attached_bound_skill", modelSkillId: bound, modelSource: "bound" });
+  }
+  if (role === "target") {
+    if (ctx.skillCode) {
+      candidates.push({
+        ctx: { ...base, skillCode: ctx.skillCode, graphSkillIds: bound ? skillIdSpellings(bound) : [] },
+        reason: "attached_template_hint",
+        modelSkillId: bound,
+        modelSource: "template_hint",
+      });
+    }
+    for (const other of declared) {
+      if (bound && canonicalTeachingSkillId(other) === canonicalTeachingSkillId(bound)) continue;
+      candidates.push({ ctx: { ...base, graphSkillIds: skillIdSpellings(other) }, reason: "attached_declared_alternate", modelSkillId: other, modelSource: "declared_alternate" });
+    }
+  }
+  if (candidates.length === 0) {
+    candidates.push({ ctx: { ...base, ...(ctx.skillCode ? { skillCode: ctx.skillCode } : {}), graphSkillIds: [] }, reason: "attached_template_hint", modelSkillId: null, modelSource: "template_hint" });
+  }
+  return candidates;
+}
+
+/**
+ * Why nothing attached. `answer_collision` is established by evidence, not
+ * guessed: the same candidates are re-run against the lesson WITHOUT its
+ * scored steps, and a model that appears only then was withheld by the
+ * answer guard. The probe's result is discarded; nothing it builds is served.
+ */
+function refusalReason(lesson: Lesson, ctx: TeachingAttachContext, candidates: AttachCandidate[]): TeachingAttachmentReason {
+  const domain = TEACHING_DOMAIN_REGISTRY[ctx.tutorSlug];
+  if (!domain?.attach) return "no_teaching_domain";
+  if (!lesson.steps.some(isAttachableTeachStep)) return "no_teach_step";
+  const unscored: Lesson = { ...lesson, steps: lesson.steps.filter((step) => step.kind === "welcome" || step.stage === "learn") };
+  for (const candidate of candidates) {
+    if (newlyAttachedStep(unscored, runDomainAttach(unscored, candidate.ctx))) return "answer_collision";
+  }
+  if (domain.resolveTopic) {
+    const mapped = candidates.some((candidate) => {
+      const ids = [...(candidate.ctx.graphSkillIds ?? []), ...(candidate.ctx.skillCode ? [candidate.ctx.skillCode] : [])];
+      try {
+        return ids.length > 0 && domain.resolveTopic!(ids) != null;
+      } catch {
+        return false;
+      }
+    });
+    if (!mapped) return "mapping_missing";
+  }
+  return "generator_refused";
+}
+
+export interface TeachingAttachmentResult {
+  lesson: Lesson;
+  outcome: TeachingAttachmentOutcome;
+}
+
+/**
+ * Attach the tutor's teaching studio to a composed lesson and report what
+ * happened (teaching-attachment/v1). Precedence, unchanged:
+ *   1. a lesson-level teaching program owns its whole demonstration;
+ *   2. an authored segment on a teach step is served as authored;
+ *   3. otherwise the tutor's generator attaches a model for the bound skill.
+ * The answer guard inside each generator stays in force on every candidate.
+ */
+export function attachTeachingSegmentsWithOutcome(lesson: Lesson, ctx: TeachingAttachContext): TeachingAttachmentResult {
+  const declared = (ctx.graphSkillIds ?? []).map((id) => id.trim()).filter(Boolean);
+  const boundSkillId = ctx.boundSkillId?.trim() || declared[0] || null;
+  const outcomeBase = {
+    version: "teaching-attachment/v1" as const,
+    tutorSlug: ctx.tutorSlug,
+    templateId: ctx.templateId,
+    boundSkillId,
+    boundRole: boundSkillId ? (ctx.boundRole ?? "target") : null,
+  };
+  // teaching-program/v1 owns its complete lesson-level demonstration.
+  if (lesson.teaching) {
+    const modelStep = lesson.steps.find((step) => step.teachingModel) ?? null;
+    return {
+      lesson,
+      outcome: {
+        ...outcomeBase,
+        status: "attached",
+        reason: "lesson_level_program",
+        path: "program",
+        stepId: modelStep?.id ?? null,
+        domain: null,
+        kind: modelStep?.teachingModel?.representation ?? null,
+        modelSkillId: null,
+        modelSource: "authored",
+      },
+    };
+  }
+  if (ctx.tutorSlug === "nova") registerNovaTeachingAttach(attachNovaTeachingSegments);
+
+  const authored = lesson.steps.find((step) => step.stage === "learn" && step.kind === "teach" && (step.teaching || step.teachingModel));
+  if (authored && !lesson.steps.some(isAttachableTeachStep)) {
+    return {
+      lesson,
+      outcome: {
+        ...outcomeBase,
+        status: "attached",
+        reason: "authored_step_model",
+        path: authored.teaching ? "segment" : "worked_model",
+        stepId: authored.id,
+        domain: authored.teaching?.domain ?? null,
+        kind: authored.teaching ? String((authored.teaching.model as { kind?: unknown }).kind ?? "") || null : authored.teachingModel?.representation ?? null,
+        modelSkillId: null,
+        modelSource: "authored",
+      },
+    };
+  }
+
+  const candidates = attachCandidates(ctx);
+  for (const candidate of candidates) {
+    const attached = runDomainAttach(lesson, candidate.ctx);
+    const step = newlyAttachedStep(lesson, attached);
+    if (!step?.teaching) continue;
+    // A generated segment must be a valid, OWNED pair (its wire domain's
+    // tutor registers the model). An invalid one is never served: the next
+    // candidate is tried, and composition is not failed over it.
+    if (!teachingSegmentSchema.safeParse(step.teaching).success) continue;
+    return {
+      lesson: attached,
+      outcome: {
+        ...outcomeBase,
+        status: "attached",
+        reason: candidate.reason,
+        path: "segment",
+        stepId: step.id,
+        domain: step.teaching.domain,
+        kind: String((step.teaching.model as { kind?: unknown }).kind ?? "") || null,
+        modelSkillId: candidate.modelSkillId,
+        modelSource: candidate.modelSource,
+      },
+    };
+  }
+  return {
+    lesson,
+    outcome: {
+      ...outcomeBase,
+      status: "not_attached",
+      reason: refusalReason(lesson, ctx, candidates),
+      path: null,
+      stepId: null,
+      domain: null,
+      kind: null,
+      modelSkillId: null,
+      modelSource: null,
+    },
+  };
+}
+
+export function attachTeachingSegments(lesson: Lesson, ctx: TeachingAttachContext): Lesson {
+  return attachTeachingSegmentsWithOutcome(lesson, ctx).lesson;
+}
+
+/** Id of the guard-only step that carries server-held answers into a tutor's own answer guard. */
+const SERVER_HELD_GUARD_STEP_ID = "~answer-isolation-guard";
+
+export interface TeachingRevalidationInput {
+  /** The FINAL lesson: after item binding, cross-domain steps and personalization. */
+  lesson: Lesson;
+  /** The attach context composition used (same template, same bound skill). */
+  ctx: TeachingAttachContext;
+  /** What composition attached. */
+  prior: TeachingAttachmentOutcome;
+  /**
+   * Correct answers of scored work that are NOT on the lesson: an approved
+   * bank item's key stays in the item bank and is scored server-side. They
+   * are compared by each tutor's own guard and are never copied onto the
+   * lesson, the outcome or a log.
+   */
+  serverHeldAnswers?: readonly (string | number)[];
+}
+
+export interface TeachingRevalidationResult extends TeachingAttachmentResult {
+  /** True when the studio on the final lesson differs from the one composed. */
+  changed: boolean;
+}
+
+/**
+ * Final answer isolation. Composition attaches the studio against the
+ * template's own scored steps, but the prepare route can bind an approved
+ * bank item and add steps afterwards, so the scored work the learner
+ * actually meets can differ from what the generator avoided. This re-runs
+ * the SAME attach, through the same tutor guard, against the final lesson
+ * plus any server-held answers.
+ *
+ * Generators are deterministic, so an unchanged scored set reproduces the
+ * composed studio exactly (`changed: false`). When the final scored work
+ * collides, the generator's next safe variant is served if it has one;
+ * otherwise the lesson is served without the studio and the outcome says
+ * `answer_collision`. An authored segment or lesson-level program is
+ * validated where it is authored and is returned untouched.
+ */
+export function revalidateTeachingAttachment(input: TeachingRevalidationInput): TeachingRevalidationResult {
+  const { lesson, ctx, prior } = input;
+  if (prior.status !== "attached" || prior.path !== "segment" || prior.modelSource === "authored" || !prior.stepId) {
+    return { lesson, outcome: prior, changed: false };
+  }
+  const index = lesson.steps.findIndex((step) => step.id === prior.stepId);
+  const composedSegment = index >= 0 ? lesson.steps[index]!.teaching : undefined;
+  if (!composedSegment) return { lesson, outcome: prior, changed: false };
+
+  const bare: Lesson = {
+    ...lesson,
+    steps: lesson.steps.map((step, i) => {
+      if (i !== index) return step;
+      const { teaching: _removed, ...rest } = step;
+      return rest;
+    }),
+  };
+  const held = [...new Set((input.serverHeldAnswers ?? []).map((value) => String(value).trim()).filter(Boolean))];
+  const guard: Lesson = held.length
+    ? {
+        ...bare,
+        steps: [
+          ...bare.steps,
+          {
+            id: SERVER_HELD_GUARD_STEP_ID,
+            stage: "practice",
+            kind: "mcq",
+            prompt: "",
+            hints: [],
+            choices: held.map((t) => ({ t, correct: true })),
+          },
+        ],
+      }
+    : bare;
+
+  const rerun = attachTeachingSegmentsWithOutcome(guard, ctx);
+  const rerunStep = rerun.outcome.status === "attached" && rerun.outcome.stepId
+    ? rerun.lesson.steps.find((step) => step.id === rerun.outcome.stepId)
+    : undefined;
+  if (!rerunStep?.teaching || rerunStep.id !== prior.stepId) {
+    return {
+      lesson: bare,
+      outcome: rerun.outcome.status === "attached"
+        ? { ...rerun.outcome, status: "not_attached", reason: "generator_refused", path: null, stepId: null, domain: null, kind: null, modelSkillId: null, modelSource: null }
+        : rerun.outcome,
+      changed: true,
+    };
+  }
+  // Compare and serve in the wire shape: composition stores the segment as
+  // the lesson schema parsed it, so a raw generator result is parsed the
+  // same way before it is compared or put on the lesson.
+  const wire = teachingSegmentSchema.safeParse(rerunStep.teaching);
+  const composedWire = teachingSegmentSchema.safeParse(composedSegment);
+  if (!wire.success) {
+    return {
+      lesson: bare,
+      outcome: { ...rerun.outcome, status: "not_attached", reason: "generator_refused", path: null, stepId: null, domain: null, kind: null, modelSkillId: null, modelSource: null },
+      changed: true,
+    };
+  }
+  const changed = !composedWire.success || JSON.stringify(wire.data) !== JSON.stringify(composedWire.data);
+  if (!changed) return { lesson, outcome: prior, changed: false };
+  return {
+    lesson: { ...lesson, steps: lesson.steps.map((step, i) => (i === index ? { ...step, teaching: wire.data } : step)) },
+    outcome: rerun.outcome,
+    changed: true,
+  };
 }
 
 export function attachNovaTeachingSegments(lesson: Lesson, ctx: TeachingAttachContext): Lesson {

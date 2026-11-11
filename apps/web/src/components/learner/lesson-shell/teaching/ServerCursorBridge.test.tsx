@@ -51,7 +51,7 @@ const serverCursor = { stepId: "n4", segmentId: "seg", stage: "guided", beat: 2,
 describe("seedStudioCursor", () => {
   it("seeds the server cursor for this step, and never overwrites the tab's own", () => {
     seedStudioCursor(KEY, "n4", serverCursor, null);
-    expect(JSON.parse(window.sessionStorage.getItem(KEY)!)).toEqual({ stage: "guided", beat: 2, variant: "orange" });
+    expect(JSON.parse(window.sessionStorage.getItem(KEY)!)).toEqual({ stage: "guided", beat: 2, segmentId: "seg", variant: "orange" });
     window.sessionStorage.setItem(KEY, JSON.stringify({ stage: "model", beat: 0 }));
     seedStudioCursor(KEY, "n4", serverCursor, null);
     expect(JSON.parse(window.sessionStorage.getItem(KEY)!).stage).toBe("model");

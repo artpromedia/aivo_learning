@@ -4,7 +4,7 @@
 
 **For:** qualified educators reviewing new AIVO learning content before it can be presented as reviewed.
 
-**Items:** 19 · **Content fingerprints:** each item below carries a fingerprint (sha256 digest) of its exact wording. Your approval applies to that wording only; if the content is edited later, it returns to draft and needs a new review.
+**Items:** 34 · **Content fingerprints:** each item below carries a fingerprint (sha256 digest) of its exact wording. Your approval applies to that wording only; if the content is edited later, it returns to draft and needs a new review.
 
 ## How this works
 
@@ -45,6 +45,21 @@ Until every listed group has approved an item, the product keeps showing it as *
 17. Cross-domain relation (between two subjects): **reading → mathematics: reasoning strategy (ccss.ela.3.ri.1 → ccss.math.3.oa.a.3)** (`XD-ELA-MATH-001` v2)
 18. Cross-domain relation (between two subjects): **reading → science: vocabulary relation (ccss.ela.3.l.4a → aivo.science.3.frame-testable-question)** (`XD-ELA-SCI-001` v2)
 19. Cross-domain relation (between two subjects): **reading → science: reasoning strategy (ccss.ela.3.ri.1 → aivo.science.3.claim-because-evidence)** (`XD-ELA-SCI-002` v2)
+20. Studio practice lessons: shared lesson frame (shown to learners): **Studio practice lessons: the shared lesson frame** (`studio-practice-frame` v1)
+21. Studio practice lessons: one tutor's lesson list (shown to learners): **Studio practice lessons for Nova (Math): 24 lessons** (`studio-practice-lessons.nova` v1)
+22. Studio practice lessons: one tutor's lesson list (shown to learners): **Studio practice lessons for Sage (Reading & Writing): 7 lessons** (`studio-practice-lessons.sage` v1)
+23. Studio practice lessons: one tutor's lesson list (shown to learners): **Studio practice lessons for Spark (Science): 10 lessons** (`studio-practice-lessons.spark` v1)
+24. Studio practice lessons: one tutor's lesson list (shown to learners): **Studio practice lessons for Chrono (Social Studies): 4 lessons** (`studio-practice-lessons.chrono` v1)
+25. Studio practice lessons: one tutor's lesson list (shown to learners): **Studio practice lessons for Pixel (Coding): 11 lessons** (`studio-practice-lessons.pixel` v1)
+26. Studio practice lessons: one tutor's lesson list (shown to learners): **Studio practice lessons for Echo (Speech): 8 lessons** (`studio-practice-lessons.echo` v1)
+27. Studio practice lessons: one tutor's lesson list (shown to learners): **Studio practice lessons for Harmony (Feelings & SEL): 10 lessons** (`studio-practice-lessons.harmony` v1)
+28. Studio practice lessons: one tutor's lesson list (shown to learners): **Studio practice lessons for Atlas (Geography): 8 lessons** (`studio-practice-lessons.atlas` v1)
+29. Studio practice lessons: one tutor's lesson list (shown to learners): **Studio practice lessons for Cadence (Music): 12 lessons** (`studio-practice-lessons.cadence` v1)
+30. Studio practice lessons: one tutor's lesson list (shown to learners): **Studio practice lessons for Vigor (Physical Education): 5 lessons** (`studio-practice-lessons.vigor` v1)
+31. Studio practice lessons: one tutor's lesson list (shown to learners): **Studio practice lessons for Lingua (World Languages): 8 lessons** (`studio-practice-lessons.lingua` v1)
+32. Studio practice lessons: one tutor's lesson list (shown to learners): **Studio practice lessons for Forge (Engineering): 3 lessons** (`studio-practice-lessons.forge` v1)
+33. Studio practice lessons: one tutor's lesson list (shown to learners): **Studio practice lessons for Compass (Executive Function & Life Skills): 4 lessons** (`studio-practice-lessons.compass` v1)
+34. Studio practice lessons: one tutor's lesson list (shown to learners): **Studio practice lessons for Muse (Art): 12 lessons** (`studio-practice-lessons.muse` v1)
 
 ---
 
@@ -1803,6 +1818,1101 @@ Shown after "Check my thinking": "The metal row is the proof: 8 minutes is the s
     "id": "<reviewer email or SSO id>",
     "name": "<name>",
     "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>",
+    "qualificationDetail": "<subject, grade band, licence>"
+  },
+  "decision": "<approved | changes_requested>",
+  "notes": "<required for changes_requested>",
+  "reviewedAt": "<YYYY-MM-DD from the signature>"
+}
+```
+
+</details>
+
+---
+
+## 20. Studio practice lessons: shared lesson frame (shown to learners): Studio practice lessons: the shared lesson frame
+
+`studio_practice_wrapper` · key `studio-practice-frame` · version 1 · fingerprint `b70548ec5bed19897035fd7578d7e9622351058c187abd72c93798c5ff4badda`
+
+**Where it is used:** Shown to learners. Every studio practice lesson uses these same steps around one tutor's teaching studio: a check-in, the tutor modelling in the studio, a try together, a try alone and a closing reflection. The lesson is unscored. {tutor}, {title} and {description} are filled from the lesson (reviewed per tutor).
+
+### Content
+
+`{tutor}`, `{title}` and `{description}` are filled from each lesson.
+
+**Lesson card.** Title: "{title}" · Goal: "{description}" · Why: "{tutor} shows it first, so you always know how to start." · By the end: "You'll have watched one, tried one together and tried one your own way." · Next: "More practice like this, whenever you're ready"
+
+**Step 2 (ready).** "Before we start, how does this one feel?"
+
+Choices: "Ready to try" · "A little unsure" · "Brand new to me"
+
+"Why this step" note: "Any answer is fine. It helps {tutor} choose where to start."
+
+**Step 3 (learn).** {title}. "Watch {tutor} work one through. Then you try one together."
+
+- {description}
+- First {tutor} shows one example, a step at a time.
+- Then you try one with help, and one more by yourself.
+
+"Why this step" note: "Seeing it done first makes your own try easier."
+
+**Step 4 (guided).** "You tried one with {tutor}. How did it go?"
+
+Choices: "I did it" · "I used a hint" · "I want to see it again"
+
+"Why this step" note: "This is practice. Nothing here is scored."
+
+**Step 5 (practice).** Your turn, your way. "Now try it once more, your own way."
+
+- {description}
+- You can use paper, objects, your voice or the screen.
+- Take your time. Ask for help if you want it.
+
+"Why this step" note: "Trying it your own way is how it starts to stick."
+
+**Step 6 (show).** "How did your own try go?"
+
+Choices: "It worked" · "Part of it worked" · "I'd like another go"
+
+"Why this step" note: "This is practice. Nothing here is scored."
+
+**Step 7 (reflect).** "What would help most next time?"
+
+Choices: "Another one like this" · "Something a bit harder" · "A slower walk-through"
+
+After any choice: "Thanks. {tutor} will use that to plan what comes next."
+
+"Why this step" note: "{tutor} uses your answer to plan what comes next."
+
+### Checklist
+
+- [ ] Every prompt, choice and note is short, concrete and readable aloud by a computer voice.
+- [ ] The words make clear this is practice and nothing is scored; no line reads as a test or a grade.
+- [ ] The check-ins ask how the learner feels or how a try went; every choice is a fair, non-judgmental answer.
+- [ ] The steps work for a learner who answers by tapping, AAC, pointing or with an adult's help.
+- [ ] Nothing names a grade, a level, a diagnosis or a deficit.
+
+### Sign-off
+
+**Certified teacher (any subject)** (qualification: `certified_teacher` or `curriculum_specialist`) — Checks the instructional quality of guidance that applies across subjects.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+**Special-education teacher or speech-language pathologist** (qualification: `sped_specialist` or `speech_language_pathologist`) — Checks the response methods (AAC, scribing, pictures, audio) and adult guidance work for neurodiverse learners.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+
+```json
+{
+  "clientRequestId": "review-studio-practice-frame-v1-<reviewer>",
+  "contentKind": "studio_practice_wrapper",
+  "contentKey": "studio-practice-frame",
+  "contentVersion": 1,
+  "contentDigest": "b70548ec5bed19897035fd7578d7e9622351058c187abd72c93798c5ff4badda",
+  "reviewer": {
+    "id": "<reviewer email or SSO id>",
+    "name": "<name>",
+    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>",
+    "qualificationDetail": "<subject, grade band, licence>"
+  },
+  "decision": "<approved | changes_requested>",
+  "notes": "<required for changes_requested>",
+  "reviewedAt": "<YYYY-MM-DD from the signature>"
+}
+```
+
+</details>
+
+---
+
+## 21. Studio practice lessons: one tutor's lesson list (shown to learners): Studio practice lessons for Nova (Math): 24 lessons
+
+`studio_practice_lessons` · key `studio-practice-lessons.nova` · version 1 · fingerprint `6ea82151346a99499b366e5668e981d62f5340d02f7fc56ebf39bf34555db717`
+
+**Where it is used:** Shown to learners. The title heads the lesson and the description is its first line and its goal. Each lesson mounts Nova's teaching studio of the kind listed, for the skill listed, and is unscored practice.
+
+### Content
+
+**Tutor:** Nova · **Subject:** Math · **Lessons:** 24
+
+| Title | Description | Skill | Grade band | Studio |
+|---|---|---|---|---|
+| What area means | I can tell how much flat space a shape takes up by covering it with same-size squares. | `ccss-math.3.MD.C.5` | 3 | area model |
+| Cover a rectangle with squares | I can fill a rectangle with same-size squares in rows and columns and count them all. | `ccss-math.2.G.A.2` | 2 | array |
+| Circumference and circle area | I can use the two circle formulas in problems and show how the area formula grows out of the circumference. | `ccss-math.7.G.B.4` | 7 | circle measure |
+| The last number counted tells how many | I can count a group and show that the last number counted tells how many there are. | `ccss-math.K.CC.B.4b` | K | count compare |
+| Sort and count categories | I can put things into groups and count each group. | `ccss-math.K.MD.B.3` | K | data display |
+| Expressions with grouping symbols | I can work out an expression by doing what is inside the parentheses, brackets, or braces first. | `ccss-math.5.OA.A.1` | 5 | expression |
+| When two fractions are the same number | I can show that two fractions are equal when they cover the same amount or land on the same spot. | `ccss-math.3.NF.A.3a` | 3 | fraction ops |
+| A system's solution is a crossing point | I can explain why the answer to two linear equations at once is where their lines meet. | `ccss-math.8.EE.C.8a` | 8 | function family |
+| Package a linear system as a matrix equation | I can arrange a system’s coefficients so one matrix equation expresses all of its equations. | `ccss-math.HSA.REI.C.8` | 9 | matrix grid |
+| Describe measurable attributes | I can talk about how long, how heavy, or how big things are. | `ccss-math.K.MD.A.1` | K | measurement |
+| Count, read, and write numbers to 120 | I can keep counting up to 120 from any number, read the numerals, and write or build them. | `ccss-math.1.NBT.A.1` | 1 | open line |
+| Count and skip-count within 1000 | I can count up through 1000 and jump-count by fives, tens, and hundreds. | `ccss-math.2.NBT.A.2` | 2 | pattern |
+| Compose and decompose teen numbers (11–19) | I can show that 14 is 1 ten and 4 ones. | `ccss-math.K.NBT.A.1` | K | place value |
+| Probability from long-run data | I can estimate an event's chance by running it many times, and predict counts from a known chance. | `ccss-math.7.SP.C.6` | 7 | probability |
+| Angle arguments | I can argue, not just measure, why triangle angles total a straight line and why matching angles appear at parallel lines. | `ccss-math.8.G.A.5` | 8 | proof steps |
+| Measure change over an interval | I can describe how much an output changes per input unit between two chosen points. | `ccss-math.HSF.IF.B.6` | 9 | rate of change |
+| Units within one system | I can tell how units in the same measuring system relate and fill in a table that converts bigger units to smaller ones. | `ccss-math.4.MD.A.1` | 4 | ratio table |
+| Apply the Pythagorean theorem | I can use a² + b² = c² to find a missing side length of a right triangle. | `ccss-math.8.G.B.7` | 8 | right triangle |
+| Identify and name basic shapes | I can name circles, squares, triangles, rectangles, and other shapes. | `ccss-math.K.G.A.1` | K | shape attributes |
+| Nets and surface area | I can unfold a solid into a flat net and add up the net's faces to get the surface area. | `ccss-math.6.G.A.4` | 6 | solid figure |
+| Add and subtract within 20 | I can solve word problems by adding or subtracting numbers up to 20. | `ccss-math.1.OA.A.1` | 1 | tape diagram |
+| Scale drawings | I can read real sizes off a scale drawing and redraw the figure using a different scale. | `ccss-math.7.G.A.1` | 7 | transformation |
+| Measure a turn with a unit-circle arc | I can use the distance traveled around a unit circle to describe an angle. | `ccss-math.HSF.TF.A.1` | 9 | unit circle |
+| Work with the number whose square is negative one | I can keep track of a real part and an imaginary part when a square root goes beyond the real numbers. | `ccss-math.HSN.CN.A.1` | 9 | vector plane |
+
+### Checklist
+
+- [ ] Each title and description is accurate for the subject and matches the skill named beside it.
+- [ ] Each lesson suits the grade band it is listed under.
+- [ ] The studio named for each lesson is a sensible way to model that skill.
+- [ ] Wording is short, concrete and child-facing; no jargon the learner has not met.
+- [ ] Nothing names a grade, a level, a diagnosis or a deficit.
+
+### Sign-off
+
+**Certified Math teacher for the stated grade band** (qualification: `certified_teacher` or `curriculum_specialist`) — Checks accuracy of the content and that it fits the age/grade it is offered to.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+
+```json
+{
+  "clientRequestId": "review-studio-practice-lessons.nova-v1-<reviewer>",
+  "contentKind": "studio_practice_lessons",
+  "contentKey": "studio-practice-lessons.nova",
+  "contentVersion": 1,
+  "contentDigest": "6ea82151346a99499b366e5668e981d62f5340d02f7fc56ebf39bf34555db717",
+  "reviewer": {
+    "id": "<reviewer email or SSO id>",
+    "name": "<name>",
+    "qualification": "<certified_teacher | curriculum_specialist>",
+    "qualificationDetail": "<subject, grade band, licence>"
+  },
+  "decision": "<approved | changes_requested>",
+  "notes": "<required for changes_requested>",
+  "reviewedAt": "<YYYY-MM-DD from the signature>"
+}
+```
+
+</details>
+
+---
+
+## 22. Studio practice lessons: one tutor's lesson list (shown to learners): Studio practice lessons for Sage (Reading & Writing): 7 lessons
+
+`studio_practice_lessons` · key `studio-practice-lessons.sage` · version 1 · fingerprint `98d658c14b5a70a750b07961dfa87739ebe01a19e68dd7e30189bff2117d80dd`
+
+**Where it is used:** Shown to learners. The title heads the lesson and the description is its first line and its goal. Each lesson mounts Sage's teaching studio of the kind listed, for the skill listed, and is unscored practice.
+
+### Content
+
+**Tutor:** Sage · **Subject:** Reading & Writing · **Lessons:** 7
+
+| Title | Description | Skill | Grade band | Studio |
+|---|---|---|---|---|
+| Use marks to share an idea | I can draw, trace, or make marks to share an idea. | `prek.writing.make-a-mark` | PRE_K | letter formation |
+| Word endings and beginnings as clues | I can use little add-ons like -ed, -s, or un- to help me guess what a new word means. | `ccss-ela.K.L.4b` | K | morpheme builder |
+| Does that word make sense here? | I can catch a reading mistake because the sentence stops making sense, and go back to fix it. | `ccss-ela.1.RF.4c` | 1 | phrase reader |
+| Print concepts | I can show how books and writing work — left to right, top to bottom, page by page. | `ccss-ela.K.RF.1` | K | print tracker |
+| Make your writing stronger with help | I can listen to questions about my writing and add a detail that makes it better. | `ccss-writing.K.W.5` | K | revision lab |
+| Put your words together the right way | I can put my words together the right way when I speak or write my ideas. | `ccss-writing.K.L.1` | K | sentence builder |
+| Opinion writing: state a topic and an opinion | I can draw, dictate, or write to tell what book I like and why. | `ccss-writing.K.W.1` | K | writing planner |
+
+### Checklist
+
+- [ ] Each title and description is accurate for the subject and matches the skill named beside it.
+- [ ] Each lesson suits the grade band it is listed under.
+- [ ] The studio named for each lesson is a sensible way to model that skill.
+- [ ] Wording is short, concrete and child-facing; no jargon the learner has not met.
+- [ ] Nothing names a grade, a level, a diagnosis or a deficit.
+
+### Sign-off
+
+**Certified Reading & Writing teacher for the stated grade band** (qualification: `certified_teacher` or `curriculum_specialist`) — Checks accuracy of the content and that it fits the age/grade it is offered to.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+
+```json
+{
+  "clientRequestId": "review-studio-practice-lessons.sage-v1-<reviewer>",
+  "contentKind": "studio_practice_lessons",
+  "contentKey": "studio-practice-lessons.sage",
+  "contentVersion": 1,
+  "contentDigest": "98d658c14b5a70a750b07961dfa87739ebe01a19e68dd7e30189bff2117d80dd",
+  "reviewer": {
+    "id": "<reviewer email or SSO id>",
+    "name": "<name>",
+    "qualification": "<certified_teacher | curriculum_specialist>",
+    "qualificationDetail": "<subject, grade band, licence>"
+  },
+  "decision": "<approved | changes_requested>",
+  "notes": "<required for changes_requested>",
+  "reviewedAt": "<YYYY-MM-DD from the signature>"
+}
+```
+
+</details>
+
+---
+
+## 23. Studio practice lessons: one tutor's lesson list (shown to learners): Studio practice lessons for Spark (Science): 10 lessons
+
+`studio_practice_lessons` · key `studio-practice-lessons.spark` · version 1 · fingerprint `052ebf54f2ef99213359daf2ed73f0d0a95bcc5cb488c3b588d96c004370141f`
+
+**Where it is used:** Shown to learners. The title heads the lesson and the description is its first line and its goal. Each lesson mounts Spark's teaching studio of the kind listed, for the skill listed, and is unscored practice.
+
+### Content
+
+**Tutor:** Spark · **Subject:** Science · **Lessons:** 10
+
+| Title | Description | Skill | Grade band | Studio |
+|---|---|---|---|---|
+| Ask how magnets and static act at a distance | I can ask cause-and-effect questions about magnets or static electricity working without touching. | `ngss.3-PS2-3` | 3 | circuit bench |
+| Watch and chart the weather | I can help keep a weather chart and show the kinds of weather that come back again and again. | `ngss.K-ESS2-1` | K | earth cycle |
+| Observe sunlight's warming effect | I can show how sunlight makes things on Earth warmer. | `ngss.K-PS3-1` | K | energy bar |
+| Living things change their surroundings | I can show how a plant or animal changes the place it lives to get what it needs. | `ngss.K-ESS2-2` | K | food web |
+| Young look like their parents, mostly | I can show that young plants and animals look much like their parents but not exactly the same. | `ngss.1-LS3-1` | 1 | inheritance lab |
+| Measure length with snap cubes | I can line up snap cubes along an object and show how many cubes long it is. | `aivo.science.k.measure-with-cubes` | K | measurement lab |
+| Did mixing make something new? | I can test whether mixing two substances makes a new substance or just a mixture. | `ngss.5-PS1-4` | 5 | reaction ledger |
+| Fast and slow Earth changes | I can use information from different sources to show that some Earth changes happen quickly and some take a very long time. | `ngss.2-ESS1-1` | 2 | rock record |
+| Patterns of the sun, moon, and stars | I can describe sky patterns that repeat, like the sun rising and setting. | `ngss.1-ESS1-1` | 1 | sky model |
+| Vibrations make sound | I can show that things that make sound shake (vibrate), and that sound can make things shake. | `ngss.1-PS4-1` | 1 | wave lab |
+
+### Checklist
+
+- [ ] Each title and description is accurate for the subject and matches the skill named beside it.
+- [ ] Each lesson suits the grade band it is listed under.
+- [ ] The studio named for each lesson is a sensible way to model that skill.
+- [ ] Wording is short, concrete and child-facing; no jargon the learner has not met.
+- [ ] Nothing names a grade, a level, a diagnosis or a deficit.
+
+### Sign-off
+
+**Certified Science teacher for the stated grade band** (qualification: `certified_teacher` or `curriculum_specialist`) — Checks accuracy of the content and that it fits the age/grade it is offered to.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+
+```json
+{
+  "clientRequestId": "review-studio-practice-lessons.spark-v1-<reviewer>",
+  "contentKind": "studio_practice_lessons",
+  "contentKey": "studio-practice-lessons.spark",
+  "contentVersion": 1,
+  "contentDigest": "052ebf54f2ef99213359daf2ed73f0d0a95bcc5cb488c3b588d96c004370141f",
+  "reviewer": {
+    "id": "<reviewer email or SSO id>",
+    "name": "<name>",
+    "qualification": "<certified_teacher | curriculum_specialist>",
+    "qualificationDetail": "<subject, grade band, licence>"
+  },
+  "decision": "<approved | changes_requested>",
+  "notes": "<required for changes_requested>",
+  "reviewedAt": "<YYYY-MM-DD from the signature>"
+}
+```
+
+</details>
+
+---
+
+## 24. Studio practice lessons: one tutor's lesson list (shown to learners): Studio practice lessons for Chrono (Social Studies): 4 lessons
+
+`studio_practice_lessons` · key `studio-practice-lessons.chrono` · version 1 · fingerprint `af69018ed377abd3efda7bcd48c29f4353d72addb0d705b0ff3012b72877fc89`
+
+**Where it is used:** Shown to learners. The title heads the lesson and the description is its first line and its goal. Each lesson mounts Chrono's teaching studio of the kind listed, for the skill listed, and is unscored practice.
+
+### Content
+
+**Tutor:** Chrono · **Subject:** Social Studies · **Lessons:** 4
+
+| Title | Description | Skill | Grade band | Studio |
+|---|---|---|---|---|
+| Why did it happen? | I can think of or pick a reason that might explain something that happened before. | `c3.k2.D2.His.14` | K | chrono-cause-consequence |
+| See through the ad | I can spot the tricks an ad uses to push me and restate only its facts. | `aivo.social-studies.4.ad-tricks-spot` | 4 | chrono-claim-check |
+| Pay the posted price | I can count out the right number of tokens to pay for something in our class store. | `aivo.social-studies.K.count-tokens-to-buy` | K | chrono-economic-choice |
+| Match places on a classroom map | I can put pictures of our classroom spots where they belong on a simple map. | `aivo.social-studies.K.classroom-map-cards` | K | chrono-place-map |
+
+### Checklist
+
+- [ ] Each title and description is accurate for the subject and matches the skill named beside it.
+- [ ] Each lesson suits the grade band it is listed under.
+- [ ] The studio named for each lesson is a sensible way to model that skill.
+- [ ] Wording is short, concrete and child-facing; no jargon the learner has not met.
+- [ ] Nothing names a grade, a level, a diagnosis or a deficit.
+
+### Sign-off
+
+**Certified Social Studies teacher for the stated grade band** (qualification: `certified_teacher` or `curriculum_specialist`) — Checks accuracy of the content and that it fits the age/grade it is offered to.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+
+```json
+{
+  "clientRequestId": "review-studio-practice-lessons.chrono-v1-<reviewer>",
+  "contentKind": "studio_practice_lessons",
+  "contentKey": "studio-practice-lessons.chrono",
+  "contentVersion": 1,
+  "contentDigest": "af69018ed377abd3efda7bcd48c29f4353d72addb0d705b0ff3012b72877fc89",
+  "reviewer": {
+    "id": "<reviewer email or SSO id>",
+    "name": "<name>",
+    "qualification": "<certified_teacher | curriculum_specialist>",
+    "qualificationDetail": "<subject, grade band, licence>"
+  },
+  "decision": "<approved | changes_requested>",
+  "notes": "<required for changes_requested>",
+  "reviewedAt": "<YYYY-MM-DD from the signature>"
+}
+```
+
+</details>
+
+---
+
+## 25. Studio practice lessons: one tutor's lesson list (shown to learners): Studio practice lessons for Pixel (Coding): 11 lessons
+
+`studio_practice_lessons` · key `studio-practice-lessons.pixel` · version 1 · fingerprint `4908105f191e089050881245223b5cd83c3abb150dcfb083b56ea6072c1c700f`
+
+**Where it is used:** Shown to learners. The title heads the lesson and the description is its first line and its goal. Each lesson mounts Pixel's teaching studio of the kind listed, for the skill listed, and is unscored practice.
+
+### Content
+
+**Tutor:** Pixel · **Subject:** Coding · **Lessons:** 11
+
+| Title | Description | Skill | Grade band | Studio |
+|---|---|---|---|---|
+| Finish a pretend sign-in safely | I can keep a pretend sign-in card in its safe place and leave a shared device ready for the next person. | `csta.1A-IC-18.privacy` | K | access control |
+| Design algorithms with composite data | I can design an algorithm that uses lists, dictionaries, or objects. | `csta.3A-AP-15` | 9 | algorithm trace |
+| Describe how I built and improved my program | I can use the right coding words to describe the steps I took and the choices I made while building my program. | `csta.depth.2.AP.15` | 2 | change review |
+| Show one collection two ways | I can turn our toy choices into picture rows and a block chart that tell the same story. | `csta.1A-DA-06` | K | data query |
+| Keep a copy and clear a practice file | I can keep a second pretend project and clear away a practice file I no longer need. | `csta.1A-DA-05.file-actions` | K | data structure |
+| Connect a sensor reading to another component | I can assemble a small sensing project that moves a reading through code to another device or display. | `csta.2-CS-02` | 6 | device bench |
+| Make a guess from a chart | I can use the tallest and shortest parts of a picture chart to make a careful guess about the next choice. | `csta.1A-DA-07` | K | model eval |
+| Divide a program by responsibility | I can turn a program request into smaller jobs with clear inputs and results for each job. | `csta.2-AP-13.decomposition` | 6 | module contract |
+| Match a computer part to its job | I can match a screen, keyboard, switch, and speaker to what each helps me do. | `csta.1A-CS-02` | K | network path |
+| Keep a toy score in a memory box | I can use a number card to keep a toy score and swap the card when the score changes. | `csta.1A-AP-09` | K | text trace |
+| Choose a tool that fits the task | I can choose a drawing or sound tool for a classroom idea and try a setting that helps me use it. | `csta.1A-CS-01.software` | K | ui event flow |
+
+### Checklist
+
+- [ ] Each title and description is accurate for the subject and matches the skill named beside it.
+- [ ] Each lesson suits the grade band it is listed under.
+- [ ] The studio named for each lesson is a sensible way to model that skill.
+- [ ] Wording is short, concrete and child-facing; no jargon the learner has not met.
+- [ ] Nothing names a grade, a level, a diagnosis or a deficit.
+
+### Sign-off
+
+**Certified Coding teacher for the stated grade band** (qualification: `certified_teacher` or `curriculum_specialist`) — Checks accuracy of the content and that it fits the age/grade it is offered to.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+
+```json
+{
+  "clientRequestId": "review-studio-practice-lessons.pixel-v1-<reviewer>",
+  "contentKind": "studio_practice_lessons",
+  "contentKey": "studio-practice-lessons.pixel",
+  "contentVersion": 1,
+  "contentDigest": "4908105f191e089050881245223b5cd83c3abb150dcfb083b56ea6072c1c700f",
+  "reviewer": {
+    "id": "<reviewer email or SSO id>",
+    "name": "<name>",
+    "qualification": "<certified_teacher | curriculum_specialist>",
+    "qualificationDetail": "<subject, grade band, licence>"
+  },
+  "decision": "<approved | changes_requested>",
+  "notes": "<required for changes_requested>",
+  "reviewedAt": "<YYYY-MM-DD from the signature>"
+}
+```
+
+</details>
+
+---
+
+## 26. Studio practice lessons: one tutor's lesson list (shown to learners): Studio practice lessons for Echo (Speech): 8 lessons
+
+`studio_practice_lessons` · key `studio-practice-lessons.echo` · version 1 · fingerprint `a1615e52e58d389bb9398aafdbb529093287d96ac41c4187cb28ad33758e405b`
+
+**Where it is used:** Shown to learners. The title heads the lesson and the description is its first line and its goal. Each lesson mounts Echo's teaching studio of the kind listed, for the skill listed, and is unscored practice.
+
+### Content
+
+**Tutor:** Echo · **Subject:** Speech · **Lessons:** 8
+
+| Title | Description | Skill | Grade band | Studio |
+|---|---|---|---|---|
+| Request items via AAC | I can use a symbol, picture, or device to ask for something I want. | `asha.early.aac.request` | PRE_K | aac board |
+| Ask for the help I need | I can choose a help question and show my answer when someone asks about the problem. | `ccss-ela.K.SL.3` | K | direction scene |
+| Ask about something missing from a story | I can show what I found out from a story and use a card or question when I need help. | `ccss-ela.K.SL.2` | K | listening timeline |
+| Check what worked on a practice call | I can plan a way to communicate on a call and use a private check-in to decide what helped. | `aivo.speech.7.strategy-phone-calls` | 7 | message composer |
+| Explore a comfortable way to start | I can point to or try a gentle way to start a word if I want to. | `aivo.speech.k.easy-first-sounds` | K | phrase contour |
+| Use a core vocabulary set | I can use a small set of go-to words and signs across activities. | `asha.early.vocab.core` | PRE_K | semantic map |
+| Use regular plural forms | I can add -s to a word to talk about more than one, like 'cats' and 'dogs'. | `asha.speech.1.grammar` | 1 | sentence builder |
+| Tell what happened today | I can tell or sign one thing that happened today, in order. | `asha.early.narrate.event` | PRE_K | story sequence |
+
+### Checklist
+
+- [ ] Each title and description is accurate for the subject and matches the skill named beside it.
+- [ ] Each lesson suits the grade band it is listed under.
+- [ ] The studio named for each lesson is a sensible way to model that skill.
+- [ ] Wording is short, concrete and child-facing; no jargon the learner has not met.
+- [ ] Nothing names a grade, a level, a diagnosis or a deficit.
+
+### Sign-off
+
+**Certified Speech teacher for the stated grade band** (qualification: `certified_teacher` or `curriculum_specialist`) — Checks accuracy of the content and that it fits the age/grade it is offered to.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+
+```json
+{
+  "clientRequestId": "review-studio-practice-lessons.echo-v1-<reviewer>",
+  "contentKind": "studio_practice_lessons",
+  "contentKey": "studio-practice-lessons.echo",
+  "contentVersion": 1,
+  "contentDigest": "a1615e52e58d389bb9398aafdbb529093287d96ac41c4187cb28ad33758e405b",
+  "reviewer": {
+    "id": "<reviewer email or SSO id>",
+    "name": "<name>",
+    "qualification": "<certified_teacher | curriculum_specialist>",
+    "qualificationDetail": "<subject, grade band, licence>"
+  },
+  "decision": "<approved | changes_requested>",
+  "notes": "<required for changes_requested>",
+  "reviewedAt": "<YYYY-MM-DD from the signature>"
+}
+```
+
+</details>
+
+---
+
+## 27. Studio practice lessons: one tutor's lesson list (shown to learners): Studio practice lessons for Harmony (Feelings & SEL): 10 lessons
+
+`studio_practice_lessons` · key `studio-practice-lessons.harmony` · version 1 · fingerprint `30446b27b67146d48d91874d3d7a29db12084f75a280f46d75c2a17a242e8243`
+
+**Where it is used:** Shown to learners. The title heads the lesson and the description is its first line and its goal. Each lesson mounts Harmony's teaching studio of the kind listed, for the skill listed, and is unscored practice.
+
+### Content
+
+**Tutor:** Harmony · **Subject:** Feelings & SEL · **Lessons:** 10
+
+| Title | Description | Skill | Grade band | Studio |
+|---|---|---|---|---|
+| Ask to join a game | I can show a group I want to play, with my words, my sign, my card, or a toy I bring. | `aivo.sel.k.ask-to-join-play` | K | consent check |
+| Give a real compliment | I can thank or praise a classmate for the exact thing they did. | `aivo.sel.2.specific-compliment` | 2 | conversation repair |
+| Pick a fix for a small problem | I can look at two picture fixes and point to the one I will try. | `aivo.sel.k.pick-a-pictured-fix` | K | decision board |
+| Pick a goal for today | I can choose one small goal in the morning and check at the end of the day if I did it. | `aivo.sel.1.daily-goal-card` | 1 | goal plan |
+| Take turns and share | I can take turns and share with a partner during play. | `casel.k2.relationship.share` | K | negotiation table |
+| Pick a way to help | I can pick the helping card that fits what a child in a picture needs. | `aivo.sel.k.choose-helping-action` | K | perspective board |
+| Know who helps with what | I can match a problem to the school adult whose job is to help with it. | `aivo.sel.2.match-helpers-problems` | 2 | request composer |
+| Switch when the signal comes | I can stop my activity and start cleaning up when I see or hear the signal. | `aivo.sel.k.switch-on-signal` | K | setting guide |
+| Pick the right online response | I can match an unkind or unsafe online moment to the response that fits it. | `aivo.sel.4.block-report-tell` | 4 | share check |
+| Show what I like | I can use thumbs-up and thumbs-down spots to show things I like and things I do not. | `aivo.sel.k.show-likes-dislikes` | K | strength evidence |
+
+### Checklist
+
+- [ ] Each title and description is accurate for the subject and matches the skill named beside it.
+- [ ] Each lesson suits the grade band it is listed under.
+- [ ] The studio named for each lesson is a sensible way to model that skill.
+- [ ] Wording is short, concrete and child-facing; no jargon the learner has not met.
+- [ ] Nothing names a grade, a level, a diagnosis or a deficit.
+
+### Sign-off
+
+**Certified Feelings & SEL teacher for the stated grade band** (qualification: `certified_teacher` or `curriculum_specialist`) — Checks accuracy of the content and that it fits the age/grade it is offered to.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+
+```json
+{
+  "clientRequestId": "review-studio-practice-lessons.harmony-v1-<reviewer>",
+  "contentKind": "studio_practice_lessons",
+  "contentKey": "studio-practice-lessons.harmony",
+  "contentVersion": 1,
+  "contentDigest": "30446b27b67146d48d91874d3d7a29db12084f75a280f46d75c2a17a242e8243",
+  "reviewer": {
+    "id": "<reviewer email or SSO id>",
+    "name": "<name>",
+    "qualification": "<certified_teacher | curriculum_specialist>",
+    "qualificationDetail": "<subject, grade band, licence>"
+  },
+  "decision": "<approved | changes_requested>",
+  "notes": "<required for changes_requested>",
+  "reviewedAt": "<YYYY-MM-DD from the signature>"
+}
+```
+
+</details>
+
+---
+
+## 28. Studio practice lessons: one tutor's lesson list (shown to learners): Studio practice lessons for Atlas (Geography): 8 lessons
+
+`studio_practice_lessons` · key `studio-practice-lessons.atlas` · version 1 · fingerprint `e64dbf204d3bdf39d91bab34c9fed287a04a1142102d0e937a77a3ec7f9e61b5`
+
+**Where it is used:** Shown to learners. The title heads the lesson and the description is its first line and its goal. Each lesson mounts Atlas's teaching studio of the kind listed, for the skill listed, and is unscored practice.
+
+### Content
+
+**Tutor:** Atlas · **Subject:** Geography · **Lessons:** 8
+
+| Title | Description | Skill | Grade band | Studio |
+|---|---|---|---|---|
+| Compare conditions in two biomes | I can use temperature and rain records to explain why two landscapes support different kinds of living things. | `aivo.geography.3.compare-two-biomes` | 3 | atlas climate chart |
+| Choose a place for a new classroom item | I can pick a spot on our room map for a new item and show how people would get to it or use it. | `aivo.geography.1.site-class-item` | 1 | atlas decision matrix |
+| Track a trickle downhill | I can find where water will go on a sloped tray and put a marker where it pools. | `aivo.geography.1.observe-water-flow` | 1 | atlas elevation |
+| Build water's path as a loop | I can use arrows to connect pictures of water going into the air, forming clouds, falling, and gathering again. | `aivo.geography.2.sequence-water-cycle` | 2 | atlas flow chain |
+| Find continents and oceans on a world map | I can find the world's large land and water areas when I hear or see their names. | `aivo.geography.2.name-continents-oceans` | 2 | atlas lat long |
+| Calculate how much space populations share | I can calculate how many people live per unit of area and use that measure to compare two countries without assuming everyone lives at that density. | `aivo.geography.6.calculate-population-density` | 6 | atlas population |
+| Compare daily places in two communities | I can show one thing two communities share and two ways their places or travel differ. | `aivo.geography.2.compare-two-communities` | 2 | atlas region compare |
+| Take two stops in order | I can use two picture clues to move through a route with help or move a figure along it. | `aivo.geography.K.follow-two-step-route` | K | atlas route |
+
+### Checklist
+
+- [ ] Each title and description is accurate for the subject and matches the skill named beside it.
+- [ ] Each lesson suits the grade band it is listed under.
+- [ ] The studio named for each lesson is a sensible way to model that skill.
+- [ ] Wording is short, concrete and child-facing; no jargon the learner has not met.
+- [ ] Nothing names a grade, a level, a diagnosis or a deficit.
+
+### Sign-off
+
+**Certified Geography teacher for the stated grade band** (qualification: `certified_teacher` or `curriculum_specialist`) — Checks accuracy of the content and that it fits the age/grade it is offered to.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+
+```json
+{
+  "clientRequestId": "review-studio-practice-lessons.atlas-v1-<reviewer>",
+  "contentKind": "studio_practice_lessons",
+  "contentKey": "studio-practice-lessons.atlas",
+  "contentVersion": 1,
+  "contentDigest": "e64dbf204d3bdf39d91bab34c9fed287a04a1142102d0e937a77a3ec7f9e61b5",
+  "reviewer": {
+    "id": "<reviewer email or SSO id>",
+    "name": "<name>",
+    "qualification": "<certified_teacher | curriculum_specialist>",
+    "qualificationDetail": "<subject, grade band, licence>"
+  },
+  "decision": "<approved | changes_requested>",
+  "notes": "<required for changes_requested>",
+  "reviewedAt": "<YYYY-MM-DD from the signature>"
+}
+```
+
+</details>
+
+---
+
+## 29. Studio practice lessons: one tutor's lesson list (shown to learners): Studio practice lessons for Cadence (Music): 12 lessons
+
+`studio_practice_lessons` · key `studio-practice-lessons.cadence` · version 1 · fingerprint `ca06d338c5158c92e59b39feb9448c501d17b4cc5a6d536f876a2c60e48323df`
+
+**Where it is used:** Shown to learners. The title heads the lesson and the description is its first line and its goal. Each lesson mounts Cadence's teaching studio of the kind listed, for the skill listed, and is unscored practice.
+
+### Content
+
+**Tutor:** Cadence · **Subject:** Music · **Lessons:** 12
+
+| Title | Description | Skill | Grade band | Studio |
+|---|---|---|---|---|
+| Distinguish a single note from a pair | I can notice whether a sound holds one pitch or two different pitches together. | `aivo.music.3.one-or-two-sounds` | 3 | chord stack |
+| Connect music to people and cultures | I can share a song from my family or another culture. | `ncas.music.k2.connect.cultures` | K | context listening |
+| Protect a repeated rhythm against contrast | I can keep a short pattern returning while a different rhythm sounds beside it. | `aivo.music.3.maintain-ostinato` | 3 | ensemble parts |
+| Separate loudness from speed | I can choose a picture for how loud a clip sounds or how closely its beats follow each other. | `aivo.music.K.match-dynamic-cards` | K | expression compare |
+| Notice a new musical section | I can give a new part of a piece its own movement. | `aivo.music.1.move-to-sections` | 1 | form map |
+| Respond when a musical feature changes | I can switch between two moves when a new sound cue comes on. | `aivo.music.K.move-to-changes` | K | listening map |
+| Notice a note moving higher or lower | I can show which way the second note moves. | `aivo.music.K.compare-two-pitches` | K | pitch contour |
+| Preserve small subdivisions in a syncopated passage | I can keep sixteenth-note placements consistent at a tempo I choose for performance. | `aivo.music.8.faster-syncopation` | 8 | practice loop |
+| Document a composition revision | I can use a helpful suggestion to make a specific musical change. | `aivo.music.5.revise-after-feedback` | 5 | rehearsal log |
+| Represent relative pitch on a small staff | I can give higher sounds higher places on a music line chart. | `aivo.music.2.place-notes-staff` | 2 | staff reader |
+| Shape a piece from repeating audio | I can turn loops into a piece with a planned opening, development, and finish. | `aivo.music.4.arrange-loops-digital` | 4 | track mixer |
+| Give a song a different line | I can give a familiar tune new words that fit its sound pattern. | `aivo.music.2.new-lyrics-known-tune` | 2 | vocal phrase |
+
+### Checklist
+
+- [ ] Each title and description is accurate for the subject and matches the skill named beside it.
+- [ ] Each lesson suits the grade band it is listed under.
+- [ ] The studio named for each lesson is a sensible way to model that skill.
+- [ ] Wording is short, concrete and child-facing; no jargon the learner has not met.
+- [ ] Nothing names a grade, a level, a diagnosis or a deficit.
+
+### Sign-off
+
+**Certified Music teacher for the stated grade band** (qualification: `certified_teacher` or `curriculum_specialist`) — Checks accuracy of the content and that it fits the age/grade it is offered to.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+
+```json
+{
+  "clientRequestId": "review-studio-practice-lessons.cadence-v1-<reviewer>",
+  "contentKind": "studio_practice_lessons",
+  "contentKey": "studio-practice-lessons.cadence",
+  "contentVersion": 1,
+  "contentDigest": "ca06d338c5158c92e59b39feb9448c501d17b4cc5a6d536f876a2c60e48323df",
+  "reviewer": {
+    "id": "<reviewer email or SSO id>",
+    "name": "<name>",
+    "qualification": "<certified_teacher | curriculum_specialist>",
+    "qualificationDetail": "<subject, grade band, licence>"
+  },
+  "decision": "<approved | changes_requested>",
+  "notes": "<required for changes_requested>",
+  "reviewedAt": "<YYYY-MM-DD from the signature>"
+}
+```
+
+</details>
+
+---
+
+## 30. Studio practice lessons: one tutor's lesson list (shown to learners): Studio practice lessons for Vigor (Physical Education): 5 lessons
+
+`studio_practice_lessons` · key `studio-practice-lessons.vigor` · version 1 · fingerprint `d8bc59c74db17bb8292c8965d751d79ea7e39dc356a359af78ce04cc99044db1`
+
+**Where it is used:** Shown to learners. The title heads the lesson and the description is its first line and its goal. Each lesson mounts Vigor's teaching studio of the kind listed, for the skill listed, and is unscored practice.
+
+### Content
+
+**Tutor:** Vigor · **Subject:** Physical Education · **Lessons:** 5
+
+| Title | Description | Skill | Grade band | Studio |
+|---|---|---|---|---|
+| Try a breathing picture cue | I can use a picture to try three gentle belly breaths when I want a pause. | `aivo.physical-education.k.belly-breaths-cue` | K | decision scene |
+| Separate a serving from the whole package | I can find the label numbers that tell how much counts as a serving and how many fit in the container. | `aivo.physical-education.3.find-serving-size` | 3 | label compare |
+| Send a bag toward a big target | I can swing a hand low to send a soft bag toward a marked spot. | `aivo.physical-education.k.toss-beanbag-underhand` | K | object trajectory |
+| Choose ways to move with music | I can pick movements I enjoy and keep joining the game as the song changes. | `aivo.physical-education.k.stay-active-song` | K | rhythm sequence |
+| Use game rule pictures while playing | I can look at our picture rules to know what to do during a game. | `aivo.physical-education.k.follow-picture-rules` | K | tactics board |
+
+### Checklist
+
+- [ ] Each title and description is accurate for the subject and matches the skill named beside it.
+- [ ] Each lesson suits the grade band it is listed under.
+- [ ] The studio named for each lesson is a sensible way to model that skill.
+- [ ] Wording is short, concrete and child-facing; no jargon the learner has not met.
+- [ ] Nothing names a grade, a level, a diagnosis or a deficit.
+
+### Sign-off
+
+**Certified Physical Education teacher for the stated grade band** (qualification: `certified_teacher` or `curriculum_specialist`) — Checks accuracy of the content and that it fits the age/grade it is offered to.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+
+```json
+{
+  "clientRequestId": "review-studio-practice-lessons.vigor-v1-<reviewer>",
+  "contentKind": "studio_practice_lessons",
+  "contentKey": "studio-practice-lessons.vigor",
+  "contentVersion": 1,
+  "contentDigest": "d8bc59c74db17bb8292c8965d751d79ea7e39dc356a359af78ce04cc99044db1",
+  "reviewer": {
+    "id": "<reviewer email or SSO id>",
+    "name": "<name>",
+    "qualification": "<certified_teacher | curriculum_specialist>",
+    "qualificationDetail": "<subject, grade band, licence>"
+  },
+  "decision": "<approved | changes_requested>",
+  "notes": "<required for changes_requested>",
+  "reviewedAt": "<YYYY-MM-DD from the signature>"
+}
+```
+
+</details>
+
+---
+
+## 31. Studio practice lessons: one tutor's lesson list (shown to learners): Studio practice lessons for Lingua (World Languages): 8 lessons
+
+`studio_practice_lessons` · key `studio-practice-lessons.lingua` · version 1 · fingerprint `634b24c57d5fb9a0ea391e9c5a829ba7d0ae9870b45fc70f83f8c84f96e38459`
+
+**Where it is used:** Shown to learners. The title heads the lesson and the description is its first line and its goal. Each lesson mounts Lingua's teaching studio of the kind listed, for the skill listed, and is unscored practice.
+
+### Content
+
+**Tutor:** Lingua · **Subject:** World Languages · **Lessons:** 8
+
+| Title | Description | Skill | Grade band | Studio |
+|---|---|---|---|---|
+| Make a short greeting card | I can put my name and a word from my new language on a card by writing, typing, or choosing word tiles. | `aivo.world-languages.1.greeting-card-name` | 1 | lingua composer |
+| Tag a place where you notice the language | I can put a sticker on a picture of a place where I have seen or heard my new language. | `aivo.world-languages.k.spot-language-around` | K | lingua entry map |
+| Notice what changes between two examples | I can use two pairs of words or phrases to show how my languages handle more than one thing or speak respectfully to someone. | `aivo.world-languages.3.compare-plural-politeness` | 3 | lingua form builder |
+| Move when you hear a classroom cue | I can point to an action card or make the move that goes with a classroom word I hear. | `aivo.world-languages.k.follow-one-step-commands` | K | lingua listening timeline |
+| Match two objects used for the same job | I can put together pictures of things people in two places use for the same kind of activity. | `aivo.world-languages.k.match-culture-pictures` | K | lingua mediation bridge |
+| Find the written sign for a sound or meaning | I can sort symbols by pointing to the sound or picture each goes with. | `aivo.world-languages.1.match-symbols-sounds` | 1 | lingua script board |
+| Show your part in a class rhyme | I can use a move, sign, voice, or talk button to take my part when our class shares a rhyme. | `aivo.world-languages.k.perform-song-gestures` | K | lingua speech rehearsal |
+| Find the page that fits a written sentence | I can use two clues in a short line to pick the picture that fits it. | `aivo.world-languages.2.match-sentences-pictures` | 2 | lingua text reader |
+
+### Checklist
+
+- [ ] Each title and description is accurate for the subject and matches the skill named beside it.
+- [ ] Each lesson suits the grade band it is listed under.
+- [ ] The studio named for each lesson is a sensible way to model that skill.
+- [ ] Wording is short, concrete and child-facing; no jargon the learner has not met.
+- [ ] Nothing names a grade, a level, a diagnosis or a deficit.
+
+### Sign-off
+
+**Certified World Languages teacher for the stated grade band** (qualification: `certified_teacher` or `curriculum_specialist`) — Checks accuracy of the content and that it fits the age/grade it is offered to.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+
+```json
+{
+  "clientRequestId": "review-studio-practice-lessons.lingua-v1-<reviewer>",
+  "contentKind": "studio_practice_lessons",
+  "contentKey": "studio-practice-lessons.lingua",
+  "contentVersion": 1,
+  "contentDigest": "634b24c57d5fb9a0ea391e9c5a829ba7d0ae9870b45fc70f83f8c84f96e38459",
+  "reviewer": {
+    "id": "<reviewer email or SSO id>",
+    "name": "<name>",
+    "qualification": "<certified_teacher | curriculum_specialist>",
+    "qualificationDetail": "<subject, grade band, licence>"
+  },
+  "decision": "<approved | changes_requested>",
+  "notes": "<required for changes_requested>",
+  "reviewedAt": "<YYYY-MM-DD from the signature>"
+}
+```
+
+</details>
+
+---
+
+## 32. Studio practice lessons: one tutor's lesson list (shown to learners): Studio practice lessons for Forge (Engineering): 3 lessons
+
+`studio_practice_lessons` · key `studio-practice-lessons.forge` · version 1 · fingerprint `a852f8e6608f232fb245f9281dbf8db14001da9e2e230de9ad64876dffc04b3d`
+
+**Where it is used:** Shown to learners. The title heads the lesson and the description is its first line and its goal. Each lesson mounts Forge's teaching studio of the kind listed, for the skill listed, and is unscored practice.
+
+### Content
+
+**Tutor:** Forge · **Subject:** Engineering · **Lessons:** 3
+
+| Title | Description | Skill | Grade band | Studio |
+|---|---|---|---|---|
+| Make a paperclip control | I can make a lamp turn on and off by swinging a metal tab across a gap. | `aivo.engineering.3.build-paperclip-switch` | 3 | forge circuit |
+| Push down to lift up | I can make a board raise a small book when I push its other end down. | `aivo.engineering.1.lever-lift-books` | 1 | forge mechanism |
+| Pick a base that stays put | I can test which block helps the same tower stay put. | `aivo.engineering.k.pick-steady-base` | K | forge structure |
+
+### Checklist
+
+- [ ] Each title and description is accurate for the subject and matches the skill named beside it.
+- [ ] Each lesson suits the grade band it is listed under.
+- [ ] The studio named for each lesson is a sensible way to model that skill.
+- [ ] Wording is short, concrete and child-facing; no jargon the learner has not met.
+- [ ] Nothing names a grade, a level, a diagnosis or a deficit.
+
+### Sign-off
+
+**Certified Engineering teacher for the stated grade band** (qualification: `certified_teacher` or `curriculum_specialist`) — Checks accuracy of the content and that it fits the age/grade it is offered to.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+
+```json
+{
+  "clientRequestId": "review-studio-practice-lessons.forge-v1-<reviewer>",
+  "contentKind": "studio_practice_lessons",
+  "contentKey": "studio-practice-lessons.forge",
+  "contentVersion": 1,
+  "contentDigest": "a852f8e6608f232fb245f9281dbf8db14001da9e2e230de9ad64876dffc04b3d",
+  "reviewer": {
+    "id": "<reviewer email or SSO id>",
+    "name": "<name>",
+    "qualification": "<certified_teacher | curriculum_specialist>",
+    "qualificationDetail": "<subject, grade band, licence>"
+  },
+  "decision": "<approved | changes_requested>",
+  "notes": "<required for changes_requested>",
+  "reviewedAt": "<YYYY-MM-DD from the signature>"
+}
+```
+
+</details>
+
+---
+
+## 33. Studio practice lessons: one tutor's lesson list (shown to learners): Studio practice lessons for Compass (Executive Function & Life Skills): 4 lessons
+
+`studio_practice_lessons` · key `studio-practice-lessons.compass` · version 1 · fingerprint `f3f0e914abd4d1480158a3b46224f6e38c39675f3fb370d5b525afdecb5ba37f`
+
+**Where it is used:** Shown to learners. The title heads the lesson and the description is its first line and its goal. Each lesson mounts Compass's teaching studio of the kind listed, for the skill listed, and is unscored practice.
+
+### Content
+
+**Tutor:** Compass · **Subject:** Executive Function & Life Skills · **Lessons:** 4
+
+| Title | Description | Skill | Grade band | Studio |
+|---|---|---|---|---|
+| Understand a simple payment exchange | I can give a pretend payment and receive the item it is meant to buy. | `aivo.life.K.exchange-coin-item` | K | compass money ledger |
+| Find the next part of the day | I can use my picture schedule to see what comes after this activity. | `aivo.executive-function.K.check-whats-next` | K | compass plan timeline |
+| Use a warning picture to choose distance | I can notice a hazard symbol and ask a helper before going near the marked item. | `aivo.life.K.avoid-danger-labels` | K | compass safe choice |
+| Restore a familiar space | I can put things where the finished-space picture shows they belong. | `aivo.executive-function.K.match-the-photo` | K | compass sort rules |
+
+### Checklist
+
+- [ ] Each title and description is accurate for the subject and matches the skill named beside it.
+- [ ] Each lesson suits the grade band it is listed under.
+- [ ] The studio named for each lesson is a sensible way to model that skill.
+- [ ] Wording is short, concrete and child-facing; no jargon the learner has not met.
+- [ ] Nothing names a grade, a level, a diagnosis or a deficit.
+
+### Sign-off
+
+**Certified Executive Function & Life Skills teacher for the stated grade band** (qualification: `certified_teacher` or `curriculum_specialist`) — Checks accuracy of the content and that it fits the age/grade it is offered to.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+
+```json
+{
+  "clientRequestId": "review-studio-practice-lessons.compass-v1-<reviewer>",
+  "contentKind": "studio_practice_lessons",
+  "contentKey": "studio-practice-lessons.compass",
+  "contentVersion": 1,
+  "contentDigest": "f3f0e914abd4d1480158a3b46224f6e38c39675f3fb370d5b525afdecb5ba37f",
+  "reviewer": {
+    "id": "<reviewer email or SSO id>",
+    "name": "<name>",
+    "qualification": "<certified_teacher | curriculum_specialist>",
+    "qualificationDetail": "<subject, grade band, licence>"
+  },
+  "decision": "<approved | changes_requested>",
+  "notes": "<required for changes_requested>",
+  "reviewedAt": "<YYYY-MM-DD from the signature>"
+}
+```
+
+</details>
+
+---
+
+## 34. Studio practice lessons: one tutor's lesson list (shown to learners): Studio practice lessons for Muse (Art): 12 lessons
+
+`studio_practice_lessons` · key `studio-practice-lessons.muse` · version 1 · fingerprint `2610a1311d6be7db0a5490f132d8c45e0cdc9d86a90b999d2635e91c7ccbd889`
+
+**Where it is used:** Shown to learners. The title heads the lesson and the description is its first line and its goal. Each lesson mounts Muse's teaching studio of the kind listed, for the skill listed, and is unscored practice.
+
+### Content
+
+**Tutor:** Muse · **Subject:** Art · **Lessons:** 12
+
+| Title | Description | Skill | Grade band | Studio |
+|---|---|---|---|---|
+| Discover what an artwork does | I can show how a picture or object might help people celebrate, remember, or decorate. | `aivo.art.1.match-art-purpose` | 1 | artwork context |
+| Try picture positions | I can move picture pieces around until I like where they go. | `aivo.art.K.arrange-before-gluing` | K | collage board |
+| Discover a new paint color | I can make a color surprise from two paints and show which color appeared. | `aivo.art.K.mix-two-primaries` | K | color lab |
+| Talk about feelings and meaning in art | I can tell what an artwork or story makes me feel and what it might mean. | `ncas.arts.k2.respond.connect` | K | critique board |
+| Make three line paths | I can send my crayon along a road, a bend, and a zigzag. | `aivo.art.K.draw-named-lines` | K | drawing stages |
+| Make a sculpture balance | I can help my sculpture stand without someone holding it. | `aivo.art.1.build-standing-sculpture` | 1 | form builder |
+| Explore what a frame includes | I can decide which part of a scene deserves to stay in my picture. | `aivo.art.3.frame-with-viewfinder` | 3 | frame sequence |
+| Control and save a digital drawing | I can recover a digital mark and keep a drawing I can find again. | `aivo.art.3.draw-digitally-basics` | 3 | layout hierarchy |
+| Use a plan during making | I can give myself a picture or materials guide and check it as I build. | `aivo.art.2.plan-then-build` | 2 | plan model |
+| Continue yesterday's artwork | I can find my started art and give it something more. | `aivo.art.K.add-second-sitting` | K | portfolio curation |
+| Keep a two-part pattern going | I can make a strip that goes one kind, another kind, again and again. | `aivo.art.1.repeat-simple-pattern` | 1 | print matrix |
+| Make clay parts hold together | I can turn two clay bits into one piece that stays together. | `aivo.art.K.join-clay-pieces` | K | weave loom |
+
+### Checklist
+
+- [ ] Each title and description is accurate for the subject and matches the skill named beside it.
+- [ ] Each lesson suits the grade band it is listed under.
+- [ ] The studio named for each lesson is a sensible way to model that skill.
+- [ ] Wording is short, concrete and child-facing; no jargon the learner has not met.
+- [ ] Nothing names a grade, a level, a diagnosis or a deficit.
+
+### Sign-off
+
+**Certified Art teacher for the stated grade band** (qualification: `certified_teacher` or `curriculum_specialist`) — Checks accuracy of the content and that it fits the age/grade it is offered to.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+
+```json
+{
+  "clientRequestId": "review-studio-practice-lessons.muse-v1-<reviewer>",
+  "contentKind": "studio_practice_lessons",
+  "contentKey": "studio-practice-lessons.muse",
+  "contentVersion": 1,
+  "contentDigest": "2610a1311d6be7db0a5490f132d8c45e0cdc9d86a90b999d2635e91c7ccbd889",
+  "reviewer": {
+    "id": "<reviewer email or SSO id>",
+    "name": "<name>",
+    "qualification": "<certified_teacher | curriculum_specialist>",
     "qualificationDetail": "<subject, grade band, licence>"
   },
   "decision": "<approved | changes_requested>",

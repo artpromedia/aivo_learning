@@ -38,7 +38,16 @@ it("maps all sixteen lexical rows with 48 distinct authored phases and named mis
     expect(linguaChoiceSatisfies(state)).toBe(false);
     expect(linguaChoiceSatisfies(linguaSelect(state, 99))).toBe(false);
     expect(linguaChoiceSatisfies(linguaSelect(state, 1))).toBe(true);
-    for (const token of [spec.demo.lexical!.word, spec.demo.lexical!.referents[0]!.description, spec.demo.lexical!.evidence[0]!.explanation]) expect(generateLinguaTeachingSegment(spec.kind, spec, { segmentId: "collision", avoid: [token] })).toBeNull();
+    for (const token of [spec.demo.lexical!.word, spec.demo.lexical!.referents[0]!.description, spec.demo.lexical!.evidence[0]!.explanation]) {
+      const collided = generateLinguaTeachingSegment(spec.kind, spec, { segmentId: "collision", avoid: [token] });
+      // A spec with an authored parallel serves it; the parallel never shows
+      // the avoided answer. A spec without one still fails closed.
+      if (spec.parallels?.length) {
+        expect(collided, row.skillId).not.toBeNull();
+        expect(JSON.stringify(collided).toLocaleLowerCase("es")).not.toContain(token.toLocaleLowerCase("es"));
+        expect(collided!.model.beats[0]!.state.lexical!.id).toBe(spec.parallels[0]!.demo.lexical!.id);
+      } else expect(collided, row.skillId).toBeNull();
+    }
     expect(generateLinguaTeachingSegment("lingua_form_builder", spec, { segmentId: "mismatch" })).toBeNull();
     expect(JSON.stringify(state)).not.toMatch(/"(?:score|mastery|correct|isCorrect|observedSpeech)"/);
     const original = segment.model.beats.map(b => b.state);
@@ -108,7 +117,7 @@ it("retains reviewed cognates, false friends, family members and adapted spellin
   for (const word of ["la sopa", "la librería", "embarazada", "la panadería", "el frutero", "la zapatería", "el fútbol", "el béisbol", "el sándwich", "el wifi", "el escáner", "el líder", "Inés", "el árbol", "un triángulo verde"]) expect(words).toContain(word);
 });
 
-it("fails closed for the real cat template's scored-answer collision, not because the row is unmapped", () => {
+it("serves the authored no-cat parallel for the real cat template, and fails closed when that collides too", () => {
   const template = getTemplateById("lingua.cat-drinks-milk.v1")!;
   expect(template.graphSkillIds).toContain("actfl.world-languages.2.communication");
   const lesson = structuredClone(template.lesson) as unknown as Lesson;
@@ -117,5 +126,14 @@ it("fails closed for the real cat template's scored-answer collision, not becaus
   const unscored = { ...lesson, steps: lesson.steps.filter(s => s.stage === "learn") };
   expect(attach(unscored, ctx).steps.some(s => !!s.teaching)).toBe(true);
   expect(lesson.steps.some(s => s.choices?.some(c => c.correct && c.t === "The cat"))).toBe(true);
-  expect(attach(lesson, ctx)).toBe(lesson);
+  // The primary set demonstrates "el gato → the cat", which this lesson
+  // scores. The parallel teaches the same matching with other animals.
+  const served = attach(lesson, ctx)!.steps.find(s => !!s.teaching)!.teaching!;
+  // The model only: the segment id carries the template's own name.
+  const text = JSON.stringify(served.model).toLocaleLowerCase("es");
+  for (const scored of ["the cat", "el gato", "drinks"]) expect(text, scored).not.toContain(scored);
+  expect(text).toContain("el pez");
+  // A lesson that also scores the parallel's own answer gets no studio.
+  const both = { ...lesson, steps: lesson.steps.map(s => (s.choices?.some(c => c.correct && c.t === "The cat") ? { ...s, choices: [...s.choices!, { t: "the fish", correct: true }] } : s)) };
+  expect(attach(both, ctx)).toBe(both);
 });

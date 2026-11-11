@@ -97,6 +97,9 @@ onFlowComplete:
     id: "nav-tab-more"
 - tapOn:
     id: "more-item-settings"
+# A fresh simulator can cover the language rows with the keyboard tutorial.
+- runFlow:
+    file: ../helpers/dismiss-ios-keyboard-tutorial.yaml
 - scrollUntilVisible:
     element:
       id: "language-row-uiLocale"

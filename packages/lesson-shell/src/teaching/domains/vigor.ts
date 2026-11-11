@@ -48,7 +48,16 @@ export function generateVigorSegment(row: VigorTopicRow | VigorBoundSpec, option
       const collect = (value: unknown): void => {
         if (typeof value === "string" || typeof value === "number") answers.push(String(value));
         else if (Array.isArray(value)) value.forEach(collect);
-        else if (value && typeof value === "object") Object.values(value).forEach(collect);
+        else if (value && typeof value === "object") {
+          // A grid position ({ x, y }) says WHERE something is; it is not a
+          // quantity the model works out. Collecting its coordinates refused
+          // the movement pathway for a lesson that scores five jumps because
+          // a cone stood at x = 5. A position still contributes its label,
+          // and counts the model derives (steps, turns) are still compared.
+          const record = value as Record<string, unknown>;
+          const position = typeof record.x === "number" && typeof record.y === "number";
+          for (const [key, item] of Object.entries(record)) if (!(position && (key === "x" || key === "y"))) collect(item);
+        }
       };
       [...model.beats, ...model.misconception.reteach].forEach(b => collect(b.state));
       if (answers.some(a => avoid.has(normalizeVigorAnswerToken(a)))) continue;
@@ -70,4 +79,4 @@ const attachVigorTeachingSegments: NonNullable<TeachingDomainModule["attach"]> =
   const steps = lesson.steps.slice(); steps[index] = { ...step, teaching };
   return { ...lesson, steps };
 };
-export const vigorTeachingDomain: TeachingDomainModule = { tutor: "vigor", modelSchemas: [movementModelSchema, labelModelSchema, decisionModelSchema, rhythmModelSchema, balanceModelSchema, objectModelSchema, tacticsModelSchema, effortModelSchema], attach: attachVigorTeachingSegments };
+export const vigorTeachingDomain: TeachingDomainModule = { tutor: "vigor", modelSchemas: [movementModelSchema, labelModelSchema, decisionModelSchema, rhythmModelSchema, balanceModelSchema, objectModelSchema, tacticsModelSchema, effortModelSchema], attach: attachVigorTeachingSegments, resolveTopic: (ids) => resolveVigorTopic(ids) ?? null };

@@ -11,8 +11,11 @@ tags:
   - custom-scheme
   - release-critical
 ---
+# Reads only as the learner, so it resumes the learner session the previous
+# flow left when there is one, and signs in cleanly when there is not
+# (helpers/learner-session.yaml).
 - runFlow:
-    file: ../helpers/learner-sign-in.yaml
+    file: ../helpers/learner-session.yaml
     env:
       LEARNER_NAME: ${MAESTRO_LEARNER_NAME}
       PIN_D1: ${MAESTRO_LEARNER_PIN_D1}

@@ -8066,7 +8066,8 @@
           "saveArtifact": "Save my version",
           "artifactSaved": "Saved locally, not scored.",
           "artifactLocal": "Saved only in this browser session; not sent to a teacher.",
-          "artifactNativeLocal": "Saved only while this app is open; not sent to a teacher."
+          "artifactNativeLocal": "Saved only on this device for you; not sent to a teacher.",
+          "artifactNativeUnsaved": "Couldn't save on this device. Your version stays only while this app is open."
         },
         "cadence": {
           "expression_compare": "Expression comparison",

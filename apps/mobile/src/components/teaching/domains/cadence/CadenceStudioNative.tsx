@@ -10,9 +10,10 @@ import { useCadence, type Cursor } from "./useCadence";
 import type { Model, State } from "./view-types";
 const CURSORS = new Map<string, Cursor>();
 export function CadenceStudioNative(props: TeachingStudioNativeProps & TeachingCursorProps) { return <Studio key={props.segment.segmentId} {...props} />; }
-function Studio({ segment, tutorName, large, awaitingNext, cursorKey, initialCursor, onCursorChange, onDone }: TeachingStudioNativeProps) {
+function Studio({ segment, tutorName, large, reducedMotion, awaitingNext, cursorKey, initialCursor, onCursorChange, onDone }: TeachingStudioNativeProps) {
   const t = useTranslations("learner.lesson.teaching.domains.cadence"), model = segment.model as unknown as Model;
-  const [reduced, setReduced] = React.useState(true), [plain, setPlain] = React.useState(initialCursor?.variant === "plain");
+  const [osReduced, setReduced] = React.useState(true), [plain, setPlain] = React.useState(initialCursor?.variant === "plain");
+  const reduced = Boolean(reducedMotion) || osReduced;
   React.useEffect(() => {
     let alive = true;
     void AccessibilityInfo.isReduceMotionEnabled().then(value => { if (alive) setReduced(value); });

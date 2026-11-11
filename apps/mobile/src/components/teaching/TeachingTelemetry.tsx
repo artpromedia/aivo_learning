@@ -48,13 +48,28 @@ export function TeachingTelemetryProvider({
   children: React.ReactNode;
 }) {
   const viewedBeats = React.useRef(new Set<string>());
+  // The handler is read through a ref so the telemetry object below keeps
+  // its identity when only the handler's identity changes. Hosts pass a
+  // handler that is rebuilt on every render and that stores each event in
+  // state (TutorStage's inline queueShellEvent behind useLessonSession's
+  // teachingEvent). Studios report "reteach viewed" from an effect that
+  // depends on the telemetry object, so a telemetry object rebuilt per
+  // handler made every report cause a render and every render cause a
+  // report: in the reteach stage the screen re-rendered without end, its
+  // buttons were remounted under the learner's finger (Next did nothing),
+  // and the outbox filled with duplicate events (Mobile E2E run
+  // 43040626948, iOS shard 1). The ref is assigned during render, so an
+  // event sent from a child's effect or press always reaches the handler of
+  // the render that is on screen.
+  const handler = React.useRef(onTeachingEvent);
+  handler.current = onTeachingEvent;
   const send = React.useCallback(<T extends TeachingTelemetryEventType,>(
     eventType: T,
     payload: TeachingEventPayloadMap[T],
   ) => {
     const checked = validateTeachingEvent(eventType, stepId, { ...payload });
-    if (checked.ok) onTeachingEvent?.(eventType, stepId, checked.payload);
-  }, [onTeachingEvent, stepId]);
+    if (checked.ok) handler.current?.(eventType, stepId, checked.payload);
+  }, [stepId]);
   const value = React.useMemo<TeachingTelemetry>(() => ({
     beatViewed(payload) {
       const key = `${payload.segmentId}\u0000${payload.beat}`;

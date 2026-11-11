@@ -91,6 +91,14 @@ available and submitting through the normal server-scored Check action. Never
 read an answer key or bypass the server verdict. The recovery walk still stops
 at `lesson-finish-armed` before taking the device offline.
 
+A step can mount a teaching studio in place of the shell's controls. Each walk
+calls `helpers/drive-teaching-studio.yaml` at the top of every iteration: it
+steps through the model beats, answers the guided task with the visible
+controls (no key is on the wire; a wrong pick only raises a hint) and hands the
+step back with `teaching-done`. It covers the two studios Nova's lessons mount.
+A walk pointed at another tutor's domain studio needs that studio's controls
+added to the helper first.
+
 Do not centre tutor-card reveals: iOS can overscroll a card beneath the fixed
 header while still reporting it visible. `helpers/assert-lesson-tutor-unlocked.yaml`
 uses the same bounded viewport guard as the learner-chip helper before checking
@@ -101,7 +109,8 @@ reports column rows clipped behind it as visible, so a bare tap lands on the bar
 Every `lesson-advance` tap, and the band helper's `band-check` branch, first runs
 `helpers/settle-docked-lesson-control.yaml`. It drags the column's right gutter
 until the control's top clears the slot, then once more. That is safe only
-because `lesson-next`, `lesson-advance` and `band-check` end their content. The
+because `lesson-next`, `lesson-advance`, `band-check` and a teaching studio's
+button row end their content. The
 helper runs on iOS only, and only when the slot is visible.
 
 ## Auth doors

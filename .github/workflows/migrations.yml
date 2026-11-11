@@ -80,7 +80,16 @@ jobs:
   # via ci.yml (workflow_call); also runs nightly with a deeper window.
   # ---------------------------------------------------------------------------
   migration-cycle:
-    if: github.event_name != 'workflow_dispatch'
+    # Runs for every CI call and for the nightly schedule; not for an
+    # operator's dispatch of THIS workflow. Inside a called workflow
+    # `github.event_name` is the CALLER's event, so a manual dispatch of CI
+    # arrives here as `workflow_dispatch` too. The event name alone used to
+    # decide, which skipped the cycle on a manual CI run and started `plan`
+    # with no target ("Bad environment"), so such a run could never be green
+    # and never exercised a migration. The operator inputs tell the two
+    # apart: `environment` is a required choice on a dispatch of this
+    # workflow and does not exist under workflow_call.
+    if: github.event_name != 'workflow_dispatch' || inputs.environment == ''
     runs-on: ubuntu-latest
     timeout-minutes: 45
     services:
@@ -239,7 +248,9 @@ jobs:
   # ---------------------------------------------------------------------------
   # Resolve the per-environment namespace once, fail closed on a bad combo.
   plan:
-    if: github.event_name == 'workflow_dispatch'
+    # Operator dispatch of this workflow only (see the migration-cycle note):
+    # a manual CI run reaches here as `workflow_dispatch` with no target.
+    if: github.event_name == 'workflow_dispatch' && inputs.environment != ''
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:

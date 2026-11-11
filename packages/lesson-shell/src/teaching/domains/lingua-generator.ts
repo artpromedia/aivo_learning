@@ -15,7 +15,27 @@ function task(example: LinguaExample, kind: LinguaSpec["kind"], id: string): Lin
   });
   return { id, prompt: example.prompt, state: initial, choices, correct: choices.findIndex(c => linguaChoiceSatisfies(c.state)), hints: [example.explanation], right: example.explanation };
 }
+/**
+ * The primary example set, then the spec's authored parallels in order.
+ * The first set that shows no scored answer is served. A parallel is held
+ * to a stricter check than the primary: none of its three scenes may show
+ * a scored answer, because a parallel that only moved the answer from the
+ * demonstration into a practice task would still give it away.
+ */
 export function generateLinguaTeachingSegment(kind: LinguaSpec["kind"], spec: LinguaSpec, options: { segmentId: string; avoid?: readonly string[] }): LinguaSegment | null {
+  const primary = generateLinguaExampleSet(kind, spec, options);
+  if (primary || !spec.parallels?.length || !options.avoid?.length) return primary;
+  const tokens = options.avoid.map(token => token.trim().normalize("NFC").toLocaleLowerCase("es")).filter(Boolean);
+  for (const parallel of spec.parallels) {
+    const text = JSON.stringify(parallel).normalize("NFC").toLocaleLowerCase("es");
+    if (tokens.some(token => text.includes(token))) continue;
+    const segment = generateLinguaExampleSet(kind, { kind: spec.kind, construct: spec.construct, ...parallel }, options);
+    if (segment) return segment;
+  }
+  return null;
+}
+
+function generateLinguaExampleSet(kind: LinguaSpec["kind"], spec: LinguaSpec, options: { segmentId: string; avoid?: readonly string[] }): LinguaSegment | null {
   if (kind !== spec.kind) return null;
   const demo = state(spec.demo);
   const demoText = [...(demo.mediation ? [JSON.stringify({ ...demo.mediation, explanation: spec.demo.explanation }), ...demo.options.map(o => JSON.stringify(o.mediationChoice))] : []),...(demo.composer ? [JSON.stringify({ ...demo.composer, explanation: spec.demo.explanation }), ...demo.options.flatMap(o => { if (!o.composerChoice) return []; const d = composerDisplay(demo.composer!, o.composerChoice, "form"); return [d.meaningDraft, d.finalDraft]; })] : []), ...(demo.script ? [JSON.stringify({ ...demo.script, explanation: spec.demo.explanation })] : []), ...(demo.lexical ? [JSON.stringify({ ...demo.lexical, explanation: spec.demo.explanation })] : []), ...(demo.form ? [JSON.stringify({ ...demo.form, explanation: spec.demo.explanation })] : []), ...(demo.entry ? [JSON.stringify({ ...demo.entry, explanation: spec.demo.explanation })] : []), ...(demo.speech ? [JSON.stringify({ ...demo.speech, explanation: spec.demo.explanation })] : []), ...demo.lines.map(l => l.text), ...demo.options.map(o => o.message)].join(" ").normalize("NFC").toLocaleLowerCase("es");

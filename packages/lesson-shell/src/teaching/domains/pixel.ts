@@ -79,4 +79,4 @@ const attachPixelTeachingSegments: NonNullable<TeachingDomainModule["attach"]> =
  * directly instead of registering it at import time, so tree-shaking can
  * never drop the registration and importing this module runs nothing.
  */
-export const pixelTeachingDomain: TeachingDomainModule = { ...pixelRegistrationDomain, attach: attachPixelTeachingSegments };
+export const pixelTeachingDomain: TeachingDomainModule = { ...pixelRegistrationDomain, attach: attachPixelTeachingSegments, resolveTopic: (ids) => resolvePixelTopic(ids) ?? null };

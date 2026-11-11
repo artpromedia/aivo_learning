@@ -92,6 +92,7 @@ export function attachForgeTeachingSegments(lesson: Lesson, ctx: TeachingAttachC
 
 export const forgeTeachingDomain: TeachingDomainModule = {
   tutor: "forge",
+  resolveTopic: (ids) => resolveForgeTopic(ids) ?? null,
   modelSchemas: [designModelSchema, structureModelSchema, mechanismModelSchema, circuitModelSchema],
   attach: attachForgeTeachingSegments,
 };

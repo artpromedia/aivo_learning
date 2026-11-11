@@ -1,0 +1,27 @@
+# Dismiss iOS's one-time "slide to type" keyboard tutorial.
+#
+# A fresh simulator shows it the first time a keyboard appears, as a sheet
+# over the bottom third of the screen (UIContinuousPathIntroductionView).
+# Exact-release 42955897983 (ios shard 1, language-signin-reconciliation):
+# the sheet covered Settings' language rows at [0,610][440,956] and its
+# animation stretched each reveal swipe to about 10 s, so two swipes used up
+# the 20 s budget with language-row-uiLocale still underneath it.
+#
+# The workflow turns the tutorial off when it provisions the simulator; this
+# is the in-flow guard for a simulator that shows it anyway. The sheet is iOS
+# system UI (not app copy), so it is matched as a pattern on its own text;
+# "Continue" is its only button and sits below that text.
+appId: com.aivo.mobile
+---
+- runFlow:
+    when:
+      platform: iOS
+      visible: "Speed up your typing.*"
+    commands:
+      - tapOn:
+          text: ".*Continue.*"
+          below: "Speed up your typing.*"
+          retryTapIfNoChange: false
+      - extendedWaitUntil:
+          notVisible: "Speed up your typing.*"
+          timeout: 5000

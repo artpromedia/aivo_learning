@@ -68,6 +68,17 @@ import {
   type AnswerResult,
   classifyPracticeEvidence,
   composeLesson,
+  revalidateTeachingAttachment,
+  teachingAttachContextFor,
+  teachingShowsAnswer,
+  lateScoredAnswers,
+  servedContentPin,
+  verifyServedContentPin,
+  withoutInvalidTeaching,
+  teachingSegmentTextOf,
+  withStoredTeachingSegmentText,
+  type ServedContentPin,
+  type TeachingAttachContext,
   teachingPracticeFor,
   applyCrossDomainPlan,
   deriveAdaptationProfile,
@@ -97,6 +108,7 @@ import {
   isTeachingShellEventType,
   teachingLedgerOf,
   teachingWireForClient,
+  teachingWireForLesson,
   validateTeachingEvent,
   composeAdaptation,
   inPlaceTextOf,
@@ -110,6 +122,7 @@ import {
   getTemplatesForTutor,
   allowedGradeRange,
   selectLesson,
+  selectStudioPracticeForEmptyGrade,
   templateBindsSkill,
   shellEventRequestSchema,
   splitIndependentEvidence,
@@ -344,6 +357,7 @@ import {
   getExplainerForSession,
   lessonExplainersEnabledForTenant,
   teachingProgramsEnabledForTenant,
+  studioPracticeLessonsEnabledForTenant,
   crossDomainSupportEnabledForTenant,
   recordExplainerEvent,
 } from "../services/lesson-explainer.js";
@@ -414,6 +428,19 @@ export interface ShellSessionData {
     lessonVersion: number;
     composer: { name: string; version: string };
     selectionRationale: string;
+    /**
+     * served-content-pin/v1: the identity of the teaching and assessment
+     * content this session was served, recorded at prepare. Absent on
+     * sessions prepared before pins existed; those resume as stored.
+     */
+    servedContentPin?: ServedContentPin;
+    /**
+     * Each teaching segment exactly as composed, by step id. JSONB does not
+     * keep key order and some segment validators depend on it; this text is
+     * restored on resume so a stored studio stays valid. Absent on older
+     * sessions.
+     */
+    teachingSegmentText?: Record<string, string>;
     /** Devin WS1: the instruction contract this serve was bound to. */
     instructionContractDigest?: string | null;
     /** How the served template relates to the contract's objective. */
@@ -759,6 +786,42 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     await hydrateDomainItemPayloads(db, lesson);
     return lesson;
   };
+  /**
+   * The stored lesson a resume or replay serves, checked against the pin
+   * recorded at prepare. A session without a pin is served as stored. A
+   * segment that is no longer a valid, owned teaching-segment/v1 is left
+   * off so the step renders its authored copy; a stored studio that
+   * differs from the pinned one is served and reported. Evidence already
+   * saved is untouched either way.
+   */
+  const storedLessonFor = (
+    shell: { lesson: Lesson; servedContentPin?: unknown; teachingSegmentText?: unknown; templateId?: string },
+    log: { warn: (obj: Record<string, unknown>, msg: string) => void },
+    path: "replay" | "resume" | "reuse",
+  ): Lesson => {
+    // Storage does not keep key order; put each studio back in the form it
+    // was composed in before it is validated or served.
+    const stored = withStoredTeachingSegmentText(shell.lesson, shell.teachingSegmentText ?? null);
+    const check = verifyServedContentPin(stored, shell.servedContentPin ?? null);
+    if (!check.ok) {
+      log.warn(
+        { event: "lesson_shell.served_content_pin_mismatch", path, reason: check.reason, stepId: check.stepId, templateId: shell.templateId ?? null },
+        "stored lesson does not match the content pinned at prepare",
+      );
+    }
+    return withoutInvalidTeaching(stored);
+  };
+  /**
+   * The teaching wire for a stored session: the saved studio cursor is
+   * returned only while it still belongs to the studio being served. A
+   * step whose stored studio was left off this serve gives up its cursor.
+   */
+  const teachingWireForStored = (shell: { lesson: Lesson; state: LessonShellState; teachingSegmentText?: unknown }) => {
+    const served = withoutInvalidTeaching(withStoredTeachingSegmentText(shell.lesson, shell.teachingSegmentText ?? null));
+    const servedStudios = new Set(served.steps.filter((step) => step.teaching).map((step) => step.id));
+    const withheld = new Set(shell.lesson.steps.filter((step) => step.teaching && !servedStudios.has(step.id)).map((step) => step.id));
+    return teachingWireForLesson(shell.state, served, { withheldStudioStepIds: withheld });
+  };
 
   // ---- Tutor registry (backend-authoritative shell metadata) --------------
   app.get("/api/learning/lesson-shell/tutors", {
@@ -800,6 +863,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     if (!learnerRow) return reply.status(404).send({ error: "Unknown learner" });
     const storedAlignment = (learnerRow.curriculumAlignment ?? {}) as Record<string, unknown>;
     const scriptModeNow = lessonScriptMode();
+    // studio-practice/v1: the same tenant verdict /prepare reads, so a grade
+    // the serve fills with practice lessons is not listed as unavailable.
+    const studioPracticeNow = await studioPracticeLessonsEnabledForTenant(db, access.tenantId);
     const now = new Date();
 
     // B01 (F02): the projection's inputs are the learner's REAL state — the
@@ -913,6 +979,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           hasEvidence: evidence.hasEvidence,
           evidenceFingerprint: evidence.fingerprint,
           scriptMode: scriptModeNow,
+          studioPracticeLessons: studioPracticeNow,
           servingDecision,
           entitlement,
           baselineCompleted,
@@ -1606,10 +1673,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         return {
           status: "ready" as const,
           sessionId: replaySession.id,
-          lesson: projectLessonForClient(withholdWholeLearnerSteps(await hydrate(replaySession.shell.lesson), await servePolicyFor()), replaySession.shell.renderProfile),
+          lesson: projectLessonForClient(withholdWholeLearnerSteps(await hydrate(storedLessonFor(replaySession.shell, request.log, "replay")), await servePolicyFor()), replaySession.shell.renderProfile),
           renderProfile: replaySession.shell.renderProfile,
           shellState: pickShellState(replaySession.shell.state),
-          ...teachingWireForClient(replaySession.shell.state),
+          // The saved studio cursor is returned only while it still belongs
+          // to the studio on its step (teachingWireForLesson).
+          ...teachingWireForStored(replaySession.shell),
           entry: replaySession.shell.entry ?? null,
           progress: progressFor(replaySession.shell),
           stepIndex: replaySession.shell.state.stepIndex ?? 0,
@@ -1747,10 +1816,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         if (existing && existingShell) {
           return state("ready", {
             sessionId: existing.id,
-            lesson: projectLessonForClient(withholdWholeLearnerSteps(await hydrate(existingShell.lesson), await servePolicyFor()), existingShell.renderProfile),
+            lesson: projectLessonForClient(withholdWholeLearnerSteps(await hydrate(storedLessonFor(existingShell, request.log, "reuse")), await servePolicyFor()), existingShell.renderProfile),
             renderProfile: existingShell.renderProfile,
             shellState: pickShellState(existingShell.state),
-            ...teachingWireForClient(existingShell.state),
+            ...teachingWireForStored(existingShell),
             stepIndex: existingShell.state.stepIndex ?? 0,
             replayed: true,
           });
@@ -2180,7 +2249,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         return state(servedStatus, {
           ...(placementDeferral ? { placementDeferral: placementDeferralWire(placementDeferral) } : {}),
           sessionId: row.id,
-          lesson: projectLessonForClient(withholdWholeLearnerSteps(await hydrate(resumed.lesson), await servePolicyFor()), resumed.renderProfile),
+          lesson: projectLessonForClient(withholdWholeLearnerSteps(await hydrate(storedLessonFor(resumed, request.log, "resume")), await servePolicyFor()), resumed.renderProfile),
           stepIndex: resumed.state.stepIndex,
           renderProfile: resumed.renderProfile,
           shellState: pickShellState(resumed.state),
@@ -2201,7 +2270,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           supports: resumed.supportLedger ? projectSupportsForClient(resumed.supportLedger) : null,
           planVersion: resumed.state.adaptive?.planVersion ?? 0,
           // teaching-runtime/v1: the saved picture, demonstration position and help history.
-          ...teachingWireForClient(resumed.state),
+          ...teachingWireForStored(resumed),
           // task-support@v1: saved partial work + served supports (classes only).
           taskSupport: taskSupportWire(resumed.state),
           agentic: await agenticProbe,
@@ -2398,6 +2467,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
 
     // Selection + composition (deterministic; failure = tutor_unavailable, never a chat fallback).
     let composed;
+    /** The attach context composition used, for the final answer-isolation re-check. */
+    let teachingAttachCtx: TeachingAttachContext | null = null;
+    /** SERVER-ONLY keyed answers of a bank item bound after composition. Never served or logged. */
+    let boundItemAnswers: string[] = [];
     let selection;
     let adaptivePlan: PlannedAdaptiveLesson | null = null;
     /** Per-skill durable evidence (latest masteryAfter per graph skill) from
@@ -3041,6 +3114,15 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         };
       }
 
+      /** The authored selection's input, kept so it can be asked again without practice lessons. */
+      let authoredSelectInput: Parameters<typeof selectLesson>[0] | null = null;
+      // studio-practice/v1 (per tenant, default ON), and only where no
+      // lesson can be generated: under an llm mode an unauthored skill gets
+      // a generated, scored lesson, and an unscored practice lesson must not
+      // take its place.
+      const studioPracticeOn =
+        scriptMode === "authored_only" && (await studioPracticeLessonsEnabledForTenant(db, tenantId));
+
       // Authored selection — objective-first when a contract exists (WS3):
       // a template teaching the bound target wins, then one teaching a
       // bridge, and a band-only pick is labelled "unbound", never aligned.
@@ -3081,9 +3163,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               learnerRationale: `Let's learn about ${openTopicServe.subjectText}.`,
             },
           }
-        : selectLesson({
+        : selectLesson((authoredSelectInput = {
         // teaching-program/v1 rollout gate (per tenant, default OFF).
         teachingPrograms: await teachingProgramsEnabledForTenant(db, tenantId),
+        studioPractice: studioPracticeOn,
         tutorSlug,
         adaptation,
         mode,
@@ -3136,7 +3219,33 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
                 ) ?? adaptivePlan?.targets.deliveryLevel ?? null)
             : (adaptivePlan?.targets.deliveryLevel ?? null),
         },
-      });
+      }));
+      // studio-practice/v1 and task-support@v1 together: a practice lesson
+      // takes the place of an authored lesson that does not teach the
+      // objective. If that authored lesson would carry an approved bank item
+      // for this learner, it stays: a scored, reviewed task is worth more to
+      // the learner than an unscored practice, and a practice lesson cannot
+      // carry one (items align to an authored lesson's skill code).
+      if (selection?.template.studioPractice && authoredSelectInput && mode === "lesson" && taskSupportBindingEnabled()) {
+        const authoredPick = selectLesson({ ...authoredSelectInput, studioPractice: false });
+        if (authoredPick) {
+          const wouldBind = await bindTaskSupportStep(db, {
+            lesson: authoredPick.template.lesson,
+            subjects: TUTOR_SUBJECTS[tutorSlug as keyof typeof TUTOR_SUBJECTS] ?? [],
+            gradeLevel: adaptation.targetGradeLevel ?? adaptation.gradeLevel,
+            tenantId,
+            learnerId,
+            enabled: true,
+          }).catch(() => null);
+          if (wouldBind?.bound) {
+            request.log.info(
+              { event: "lesson_shell.studio_practice_yielded_to_task_support", learnerId, tutorSlug, practiceTemplateId: selection.template.id, templateId: authoredPick.template.id, itemKey: wouldBind.bound.itemKey },
+              "studio practice not served: the authored lesson carries an approved task-support item",
+            );
+            selection = authoredPick;
+          }
+        }
+      }
       if (!selection) {
         // B3: a refused concept request keeps ITS typed refusal — the grade
         // guard below must never relabel "no content teaches this concept".
@@ -3277,6 +3386,37 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               });
             }
           }
+        }
+      }
+      if (!selection && mode === "lesson" && studioPracticeOn && !conceptTarget && !conceptBundle) {
+        // studio-practice/v1, the empty grade: no authored lesson sits in
+        // this learner's grade range and nothing can be generated. If the
+        // tutor has studio practice lessons for the range, serve one (the
+        // objective's own first, else the rotation) instead of refusing.
+        // The tutor list reads the same rule (decideLessonReadiness), so it
+        // shows this grade as practice only and the two agree.
+        selection = selectStudioPracticeForEmptyGrade({
+          tutorSlug,
+          adaptation,
+          recentTemplateIds,
+          objective: instructionContract
+            ? {
+                targetSkill: instructionContract.skills.targetSkill,
+                bridgeSkills: instructionContract.skills.bridgeSkills,
+                targetStatus: instructionContract.curriculum.targetStatus,
+              }
+            : null,
+          gradeContext: {
+            targetGrade:
+              adaptivePlan?.targets.gradeTarget ?? adaptation.targetGradeLevel ?? adaptation.gradeLevel,
+            deliveryLevel: placementProbe ? probeServeLevel : (adaptivePlan?.targets.deliveryLevel ?? null),
+          },
+        });
+        if (selection) {
+          request.log.info(
+            { event: "lesson_shell.studio_practice_empty_grade_serve", learnerId, tutorSlug, templateId: selection.template.id, objectiveBinding: selection.context.objectiveBinding },
+            "no authored lesson in the learner's grade range; served a studio practice lesson (unscored)",
+          );
         }
       }
       if (!selection) {
@@ -3659,13 +3799,42 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       servedGraphSkillIds = template.graphSkillIds ?? [];
       servedEvidenceRole = template.evidenceRole ?? "graph";
 
+      // The studio is resolved for the skill this serve is bound to (the
+      // contract target, or the bridge that selected the template), never
+      // for whichever of a multi-skill template's ids matches first.
+      const boundObjective =
+        selection.context.boundSkillId &&
+        (selection.context.objectiveBinding === "target" || selection.context.objectiveBinding === "bridge")
+          ? { skillId: selection.context.boundSkillId, role: selection.context.objectiveBinding }
+          : null;
+      teachingAttachCtx = teachingAttachContextFor(template, boundObjective);
       composed = composeLesson({
         template,
         adaptation,
         mode,
         learnerRationale: selection.context.learnerRationale,
         scaffold: { level: scaffoldLevel },
+        objective: boundObjective,
       });
+      // teaching-attachment/v1: what attached and why, by safe identifiers
+      // only (no keys, no learner text). Logged for the delivery evidence
+      // and persisted with the serve so coverage is read from what was
+      // actually composed, not inferred from registry sizes.
+      request.log.info(
+        {
+          event: "lesson_shell.teaching_attachment",
+          learnerId,
+          lessonVersion: composed.lessonVersion,
+          lessonScriptMode: scriptMode,
+          objectiveBinding: selection.context.objectiveBinding,
+          ...composed.teachingAttachment,
+        },
+        "teaching studio attachment outcome",
+      );
+      provenance = {
+        ...provenance,
+        qualityGateResult: mergeServeExtras(provenance.qualityGateResult, { teachingAttachment: composed.teachingAttachment }),
+      };
       // Generated serves reuse the cache row's hash; authored serves hash
       // the authored template — provenance is never blank.
       servedContentHash = provenance.contentHash ?? lessonContentHash(template);
@@ -3942,11 +4111,56 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           gradeLevel: adaptation.targetGradeLevel ?? adaptation.gradeLevel,
           tenantId,
           learnerId,
-          enabled: taskSupportBindingEnabled(),
+          // A studio practice lesson is unscored (practice_only): a bank
+          // item bound into it would have its evidence dropped. Selection
+          // already kept the authored lesson where one would carry an item.
+          enabled: taskSupportBindingEnabled() && !selection.template.studioPractice,
         });
-        if (binding.bound) composed = { ...composed, lesson: binding.lesson };
+        // Fixed teaching (an authored step model, a lesson-level program)
+        // cannot be re-generated around a bank item. If it shows the item's
+        // server-held answer, the item is not bound: binding is optional,
+        // the reviewed teaching is not. The auto-attached studio is left
+        // out here; the final re-check below rebuilds it instead.
+        const autoStudioStepId =
+          composed.teachingAttachment.path === "segment" && composed.teachingAttachment.modelSource !== "authored"
+            ? composed.teachingAttachment.stepId
+            : null;
+        const heldAnswers = binding.bound ? binding.serverHeldAnswers ?? [] : [];
+        // Against FIXED teaching a bare number is compared with the values
+        // the teaching treats as ITS OWN answers (its task answers and its
+        // final worked value), not with every number in it. An authored
+        // model for the same objective necessarily shows that objective's
+        // numbers (a "make 5" model shows 5): an item whose answer is 5 is
+        // given away by it and is not bound, while an item whose answer is
+        // 7 is not given away by a 7 that is only a part or a label.
+        // Accepted equations, the answer with its unit and accepted
+        // sentences are compared anywhere in the teaching. The auto-attached
+        // studio keeps the full comparison in its tutor's own guard, where a
+        // collision can be answered with a parallel example.
+        const bareNumber = (answer: string) => /^-?\d+(?:\.\d+)?$/.test(answer);
+        const fixedOptions = { excludeSegmentStepId: autoStudioStepId };
+        const fixedTeachingShowsKey =
+          binding.bound !== null &&
+          (teachingShowsAnswer(binding.lesson, heldAnswers.filter((answer) => !bareNumber(answer)), fixedOptions) ||
+            teachingShowsAnswer(binding.lesson, heldAnswers.filter(bareNumber), { ...fixedOptions, numbers: "answer_values" }));
+        if (binding.bound && !fixedTeachingShowsKey) {
+          composed = { ...composed, lesson: binding.lesson };
+          boundItemAnswers = heldAnswers;
+        }
+        if (fixedTeachingShowsKey) {
+          request.log.info(
+            { event: "task_support.binding_withheld", learnerId, tutorSlug, reason: "authored_teaching_shows_item_answer", itemKey: binding.bound?.itemKey ?? null },
+            "task-support item not bound: the lesson's authored teaching shows its answer",
+          );
+          provenance = {
+            ...provenance,
+            qualityGateResult: mergeServeExtras(provenance.qualityGateResult, {
+              taskSupportBindingWithheld: { reason: "authored_teaching_shows_item_answer", itemKey: binding.bound?.itemKey ?? null },
+            }),
+          };
+        }
         request.log.info(
-          { event: "task_support.binding", learnerId, tutorSlug, skillCode: composed.lesson.skillCode, reason: binding.reason, itemKey: binding.bound?.itemKey ?? null },
+          { event: "task_support.binding", learnerId, tutorSlug, skillCode: composed.lesson.skillCode, reason: fixedTeachingShowsKey ? "withheld_answer_collision" : binding.reason, itemKey: fixedTeachingShowsKey ? null : binding.bound?.itemKey ?? null },
           "task-support binding decision",
         );
       } catch (err) {
@@ -3984,14 +4198,94 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         });
         if (xd) {
           const applied = applyCrossDomainPlan(composed.lesson, servedRenderProfile, xd.plan);
-          composed = { ...composed, lesson: applied.lesson };
-          servedRenderProfile = applied.renderProfile;
-          provenance = { ...provenance, qualityGateResult: mergeServeExtras(provenance.qualityGateResult, { crossDomainPlan: xd.receipt }) };
+          // Bridge steps are added after the teaching was composed. If the
+          // lesson's fixed teaching shows the answer to a scored step this
+          // plan adds, the plan is not applied (it is optional support; the
+          // target lesson is served unchanged, as on any plan failure).
+          const autoStudioStepId =
+            composed.teachingAttachment.path === "segment" && composed.teachingAttachment.modelSource !== "authored"
+              ? composed.teachingAttachment.stepId
+              : null;
+          const addedAnswers = lateScoredAnswers(composed.lesson, applied.lesson);
+          if (teachingShowsAnswer(applied.lesson, addedAnswers, { excludeSegmentStepId: autoStudioStepId })) {
+            request.log.info(
+              { event: "lesson_shell.cross_domain_plan_withheld", learnerId, tutorSlug, reason: "authored_teaching_shows_added_answer" },
+              "cross-domain plan not applied: the lesson's authored teaching shows an added step's answer",
+            );
+          } else {
+            composed = { ...composed, lesson: applied.lesson };
+            servedRenderProfile = applied.renderProfile;
+            provenance = { ...provenance, qualityGateResult: mergeServeExtras(provenance.qualityGateResult, { crossDomainPlan: xd.receipt }) };
+          }
         }
       } catch (err) {
         request.log.warn({ event: "lesson_shell.cross_domain_plan_failed", err: String(err) }, "cross-domain plan failed; serving the target lesson unchanged");
       }
     }
+
+    // FINAL ANSWER ISOLATION. Composition attached the teaching studio
+    // against the template's own scored steps. Since then an approved bank
+    // item may have been bound (its key stays in the item bank) and bridge
+    // steps may have been added, so the scored work this learner will meet
+    // is only settled HERE. Re-run the same attach, through the same tutor
+    // guard, against the final lesson and the server-held key before the
+    // lesson is stored or projected. An unchanged scored set reproduces the
+    // composed studio exactly; a collision serves the generator's next safe
+    // variant, or the lesson without the studio. A failure of the check
+    // itself withholds the studio: an unverified model is never served.
+    if (teachingAttachCtx && composed.teachingAttachment.status === "attached") {
+      const composedAttachment = composed.teachingAttachment;
+      try {
+        const recheck = revalidateTeachingAttachment({
+          lesson: composed.lesson,
+          ctx: teachingAttachCtx,
+          prior: composedAttachment,
+          serverHeldAnswers: boundItemAnswers,
+        });
+        if (recheck.changed) {
+          composed = { ...composed, lesson: recheck.lesson, teachingAttachment: recheck.outcome };
+          request.log.info(
+            {
+              event: "lesson_shell.teaching_isolation_recheck",
+              learnerId,
+              lessonScriptMode: scriptMode,
+              composedKind: composedAttachment.kind,
+              composedReason: composedAttachment.reason,
+              boundItem: boundItemAnswers.length > 0,
+              ...recheck.outcome,
+            },
+            "final answer-isolation re-check changed the teaching studio",
+          );
+          provenance = {
+            ...provenance,
+            qualityGateResult: mergeServeExtras(provenance.qualityGateResult, {
+              teachingAttachment: recheck.outcome,
+              teachingIsolationRecheck: { changed: true, composedKind: composedAttachment.kind, boundItem: boundItemAnswers.length > 0 },
+            }),
+          };
+        }
+      } catch (err) {
+        const withheld = {
+          ...composedAttachment,
+          status: "not_attached" as const,
+          reason: "generator_refused" as const,
+          path: null, stepId: null, domain: null, kind: null, modelSkillId: null, modelSource: null,
+        };
+        composed = {
+          ...composed,
+          lesson: composedAttachment.path === "segment" && composedAttachment.modelSource !== "authored"
+            ? { ...composed.lesson, steps: composed.lesson.steps.map((step) => (step.id === composedAttachment.stepId ? (({ teaching: _unverified, ...rest }) => rest)(step) : step)) }
+            : composed.lesson,
+          teachingAttachment: composedAttachment.path === "segment" && composedAttachment.modelSource !== "authored" ? withheld : composedAttachment,
+        };
+        request.log.warn(
+          { event: "lesson_shell.teaching_isolation_recheck_failed", learnerId, tutorSlug, err: String(err) },
+          "final answer-isolation re-check failed; the automatically attached studio is withheld",
+        );
+        provenance = { ...provenance, qualityGateResult: mergeServeExtras(provenance.qualityGateResult, { teachingAttachment: composed.teachingAttachment }) };
+      }
+    }
+    boundItemAnswers = [];
 
     // The session's starting estimate: the SERVED skill's own durable evidence
     // first (its latest masteryAfter — the same per-skill state the sequencer
@@ -4037,6 +4331,18 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       ...(initialTeachingPicture ? { teaching: { variant: initialTeachingPicture, cursor: null, assistance: {} } } : {}),
     };
 
+    // served-content-pin/v1: what this session is actually served, by
+    // identifier and digest (the generated or authored studio, a program's
+    // qualified realization, bound bank items). Stored with the session and
+    // with the serve's provenance.
+    const contentPin = servedContentPin({
+      lesson: composed.lesson,
+      templateId: composed.templateId,
+      lessonVersion: composed.lessonVersion,
+      teachingAttachment: composed.teachingAttachment,
+    });
+    provenance = { ...provenance, qualityGateResult: mergeServeExtras(provenance.qualityGateResult, { servedContentPin: contentPin }) };
+
     const sessionData: ShellSessionData = {
       lessonShell: {
         lesson: composed.lesson,
@@ -4066,6 +4372,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           : null,
         governingProfileRevisionId: approvedRevision?.id ?? null,
         supportLedger,
+        servedContentPin: contentPin,
+        teachingSegmentText: teachingSegmentTextOf(composed.lesson),
       },
     };
 
@@ -4501,7 +4809,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     return state(servedStatus, {
       ...(placementDeferral ? { placementDeferral: placementDeferralWire(placementDeferral) } : {}),
       ...(resumeMiss ? { resumeOutcome: { requestedSessionId: resumeMiss.requestedSessionId, status: "not_resumed" as const, reason: resumeMiss.reason } } : {}),
-      ...teachingWireForClient(shellState),
+      ...teachingWireForLesson(shellState, composed.lesson),
       sessionId: session.id,
       // The stored lesson (sessionData.lessonShell.lesson) keeps every answer
       // key because the answer route grades from it; the learner client only
@@ -5234,7 +5542,15 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           .onConflictDoNothing()
           .returning({ id: lessonShellEvents.id });
         if (inserted.length === 0) return { replayed: true as const, state, tutorSlug: shellData.tutorSlug };
-        state = { ...state, teaching: applyTeachingEvent(teachingLedgerOf(state), body.eventType, stepId, teachingPayload, now.toISOString()) };
+        // A cursor is saved against the segment it was taken in. A client
+        // that does not send the segment id gets the served step's own, so
+        // the cursor can later be matched to its studio and dropped if the
+        // studio on that step changes.
+        const ledgerPayload =
+          body.eventType === "teaching_cursor" && !teachingPayload.segmentId && step?.teaching?.segmentId
+            ? { ...teachingPayload, segmentId: step.teaching.segmentId }
+            : teachingPayload;
+        state = { ...state, teaching: applyTeachingEvent(teachingLedgerOf(state), body.eventType, stepId, ledgerPayload, now.toISOString()) };
         if (body.eventType === "speak_model_revealed" && step) {
           // Request 4: the example was shown, so an answer to this speak step
           // is modelled practice from now on (¼ "shown" credit, guided,

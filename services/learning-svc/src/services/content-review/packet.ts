@@ -14,6 +14,8 @@ const KIND_LABELS: Record<ReviewableItem["kind"], string> = {
   explanation_extension: "Expanded-explanation material (narrated to learners)",
   cross_domain_relation: "Cross-domain relation (between two subjects)",
   cross_domain_no_bridge: "No-valid-bridge decision (one skill)",
+  studio_practice_wrapper: "Studio practice lessons: shared lesson frame (shown to learners)",
+  studio_practice_lessons: "Studio practice lessons: one tutor's lesson list (shown to learners)",
 };
 
 const STEP_KIND_LABELS: Record<string, string> = {
@@ -112,6 +114,26 @@ function renderContent(item: ReviewableItem): string[] {
         if (c.bridge.tool) out.push(...bridgeToolLines(c.bridge.tool));
       } else out.push("**Bridge shown to the learner:** none authored yet — this relation will NOT be served until bridge wording is written and reviewed.", "");
       out.push(`**Origin:** ${c.provenance.origin.replace(/_/g, " ")} (${c.provenance.reference})`, "");
+      break;
+    }
+    case "studio_practice_wrapper": {
+      out.push("`{tutor}`, `{title}` and `{description}` are filled from each lesson.", "");
+      out.push(`**Lesson card.** Title: "${c.lesson.title}" · Goal: "${c.lesson.objective}" · Why: "${c.lesson.why}" · By the end: "${c.lesson.byEnd}" · Next: "${c.lesson.nextUp}"`, "");
+      c.steps.forEach((step: any, i: number) => {
+        if (!step.prompt && !step.chunks && !step.choices) return;
+        out.push(`**Step ${i + 1} (${step.stage}).**${step.title ? ` ${step.title}.` : ""} ${step.prompt ? `"${step.prompt}"` : ""}`.trim(), "");
+        if (step.chunks) out.push(...step.chunks.map((t: string) => `- ${t}`), "");
+        if (step.choices) out.push(`Choices: ${step.choices.map((t: string) => `"${t}"`).join(" · ")}`, "");
+        if (step.feedbackRight) out.push(`After any choice: "${step.feedbackRight}"`, "");
+        if (step.why) out.push(`"Why this step" note: "${step.why}"`, "");
+      });
+      break;
+    }
+    case "studio_practice_lessons": {
+      out.push(`**Tutor:** ${c.tutorName} · **Subject:** ${c.subject} · **Lessons:** ${c.lessons.length}`, "");
+      out.push("| Title | Description | Skill | Grade band | Studio |", "|---|---|---|---|---|");
+      for (const l of c.lessons) out.push(`| ${esc(l.title)} | ${esc(l.description)} | \`${l.skillId}\` | ${l.gradeBand} | ${String(l.studio).replace(/_/g, " ")} |`);
+      out.push("");
       break;
     }
     case "cross_domain_no_bridge": {

@@ -28,7 +28,7 @@ const cursors = new Map<string, Cursor>();
 export function PixelStudioNative(props: TeachingStudioNativeProps) {
   return <CommandGridStudioNative key={props.segment.segmentId} {...props} />;
 }
-function CommandGridStudioNative({ segment, tutorName, interestSlug, large, awaitingNext, cursorKey, initialCursor, onCursorChange, onDone }: TeachingStudioNativeProps) {
+function CommandGridStudioNative({ segment, tutorName, interestSlug, large, reducedMotion, awaitingNext, cursorKey, initialCursor, onCursorChange, onDone }: TeachingStudioNativeProps) {
   const telemetry = useTeachingTelemetry();
   const attempts = React.useRef({ picks: 0, hints: 0 });
   const t = useTranslations("learner.lesson.teaching"), s = useTranslations("learner.lesson.teaching.domains.pixel");
@@ -42,7 +42,8 @@ function CommandGridStudioNative({ segment, tutorName, interestSlug, large, awai
     const saved = cursorKey ? cursors.get(cursorKey) : undefined;
     return saved?.segmentId === segment.segmentId ? saved : { stage: "model", beat: 0, plain: false, segmentId: segment.segmentId };
   });
-  const [reduced, setReduced] = React.useState(true), [playing, setPlaying] = React.useState(false), [showAll, setShowAll] = React.useState(false);
+  const [osReduced, setReduced] = React.useState(true), [playing, setPlaying] = React.useState(false), [showAll, setShowAll] = React.useState(false);
+  const reduced = Boolean(reducedMotion) || osReduced;
   const [pick, setPick] = React.useState<number | null>(null), [claim, setClaim] = React.useState<boolean | null>(null);
   const done = React.useRef(false);
   const serverRealized = "realization" in segment && segment.realization != null;

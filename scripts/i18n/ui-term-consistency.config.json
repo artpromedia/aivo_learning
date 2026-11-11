@@ -1,0 +1,36 @@
+{
+  "description": "One rendering per language for product terms in the UI catalogs (apps/web/messages). `text` is the working rendering: the one each catalog already used most when this file was written. It is machine-chosen and NOT reviewed by a native speaker; docs/i18n/translation-glossary.json carries the same text with status machine_draft. `canonical` matches the rendering in any inflected form. `avoid` lists the other renderings the catalogs used for the same English term; a string whose English uses the term must not contain one. `unlessEnglish` exempts a string whose English also uses another word that the avoided rendering correctly translates (a string that says both learner and student).",
+  "catalogDir": "apps/web/messages",
+  "terms": {
+    "caseManager": {
+      "english": "case managers?",
+      "labels": { "singular": "Case manager", "plural": "Case managers" },
+      "locales": {
+        "es": { "text": "gestor de casos", "label": { "singular": "Gestor de casos", "plural": "Gestores de casos" }, "canonical": "gestor(?:a|es|as)? de casos", "avoid": [{ "pattern": "responsables? del caso" }, { "pattern": "administrador(?:a|es|as)? de casos?" }, { "pattern": "coordinador(?:a|es|as)? de casos?" }, { "pattern": "encargad[oa]s? del caso" }] },
+        "fr": { "text": "gestionnaire de dossier", "label": { "singular": "Gestionnaire de dossier", "plural": "Gestionnaires de dossier" }, "canonical": "gestionnaires? de dossiers?", "avoid": [{ "pattern": "responsables? de suivi" }, { "pattern": "gestionnaires? de cas(?!\\p{L})" }, { "pattern": "responsables? du dossier" }] },
+        "pt": { "text": "gestor de casos", "label": { "singular": "Gestor de casos", "plural": "Gestores de casos" }, "canonical": "gestor(?:a|es|as)? de casos", "avoid": [{ "pattern": "responsáve(?:l|is) pelo caso" }, { "pattern": "gerentes? de casos?" }, { "pattern": "coordenador(?:a|es|as)? de casos?" }] },
+        "de": { "text": "Fallmanager", "label": { "singular": "Fallmanager", "plural": "Fallmanager" }, "canonical": "fallmanager\\p{L}*", "avoid": [{ "pattern": "fallverantwortlich\\p{L}*(?: person(?:en)?)?" }, { "pattern": "fallbetreu\\p{L}*" }] },
+        "zh": { "text": "个案管理者", "label": { "singular": "个案管理者", "plural": "个案管理者" }, "canonical": "个案管理者", "avoid": [{ "pattern": "个案负责人" }, { "pattern": "个案管理员" }] },
+        "ja": { "text": "ケースマネージャー", "label": { "singular": "ケースマネージャー", "plural": "ケースマネージャー" }, "canonical": "ケースマネージャー", "avoid": [{ "pattern": "ケース担当者" }] },
+        "ko": { "text": "사례 관리자", "label": { "singular": "사례 관리자", "plural": "사례 관리자" }, "canonical": "사례 관리자", "avoid": [{ "pattern": "사례 담당자" }] },
+        "ar": { "text": "مدير الحالة", "label": { "singular": "مدير الحالة", "plural": "مديرو الحالات" }, "canonical": "مدير\\p{L}* (?:ال)?حال\\p{L}*", "avoid": [{ "pattern": "مسؤول\\p{L}* (?:ال)?حال\\p{L}*" }] },
+        "hi": { "text": "केस मैनेजर", "label": { "singular": "केस मैनेजर", "plural": "केस मैनेजर" }, "canonical": "केस मैनेजर", "avoid": [{ "pattern": "केस प्रबंधक" }, { "pattern": "मामला प्रबंधक" }] }
+      }
+    },
+    "learner": {
+      "english": "learners?",
+      "labels": { "singular": "Learner", "plural": "Learners" },
+      "locales": {
+        "es": { "text": "estudiante", "label": { "singular": "Estudiante", "plural": "Estudiantes" }, "canonical": "estudiantes?", "avoid": [{ "pattern": "(?<!\\p{L})alumn[oa]s?(?!\\p{L})", "unlessEnglish": "students?|pupils?" }, { "pattern": "(?<!\\p{L})aprendi(?:z|ces)(?!\\p{L})" }] },
+        "fr": { "text": "apprenant", "label": { "singular": "Apprenant", "plural": "Apprenants" }, "canonical": "apprenante?s?", "avoid": [{ "pattern": "(?<!\\p{L})élèves?(?!\\p{L})", "unlessEnglish": "students?|pupils?" }] },
+        "pt": { "text": "aluno", "label": { "singular": "Aluno", "plural": "Alunos" }, "canonical": "alun[oa]s?", "avoid": [{ "pattern": "(?<!\\p{L})estudantes?(?!\\p{L})", "unlessEnglish": "students?|pupils?" }, { "pattern": "(?<!\\p{L})aprendiz(?:es)?(?!\\p{L})" }] },
+        "de": { "text": "Lernende:r", "label": { "singular": "Lernende:r", "plural": "Lernende" }, "canonical": "lernende\\p{L}*", "avoid": [{ "pattern": "lernende/r" }, { "pattern": "lernende\\(r\\)" }, { "pattern": "lernende person(?:en)?" }, { "pattern": "(?<!\\p{L})schüler\\p{L}*", "unlessEnglish": "students?|pupils?" }] },
+        "zh": { "text": "学习者", "label": { "singular": "学习者", "plural": "学习者" }, "canonical": "学习者", "avoid": [{ "pattern": "学员" }, { "pattern": "学生", "unlessEnglish": "students?|pupils?" }] },
+        "ja": { "text": "学習者", "label": { "singular": "学習者", "plural": "学習者" }, "canonical": "学習者", "avoid": [{ "pattern": "生徒", "unlessEnglish": "students?|pupils?" }] },
+        "ko": { "text": "학습자", "label": { "singular": "학습자", "plural": "학습자" }, "canonical": "학습자", "avoid": [{ "pattern": "학생", "unlessEnglish": "students?|pupils?" }] },
+        "ar": { "text": "متعلّم", "label": { "singular": "المتعلّم", "plural": "المتعلّمون" }, "canonical": "متعلّم", "avoid": [{ "pattern": "متعل(?!ّ)م" }, { "pattern": "(?<!\\p{L})(?:ال)?(?:طالب|طلاب|تلميذ|تلاميذ)\\p{L}*", "unlessEnglish": "students?|pupils?" }] },
+        "hi": { "text": "शिक्षार्थी", "label": { "singular": "शिक्षार्थी", "plural": "शिक्षार्थी" }, "canonical": "शिक्षार्थ\\p{L}*", "avoid": [{ "pattern": "लर्नर\\p{L}*" }, { "pattern": "विद्यार्थ\\p{L}*", "unlessEnglish": "students?|pupils?" }, { "pattern": "छात्र\\p{L}*", "unlessEnglish": "students?|pupils?" }, { "pattern": "सीखने वाल\\p{L}*" }] }
+      }
+    }
+  }
+}

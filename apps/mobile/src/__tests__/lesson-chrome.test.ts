@@ -257,7 +257,7 @@ test("Maestro lesson walks reveal the verdict below a saved or verified receipt 
  */
 test("Maestro lesson walks reveal the current step's control before their visibility-gated taps", () => {
   const reveal =
-    /when:\s*\n\s*visible:\s*\n\s*id: "lesson-root-step"\s*\n\s*notVisible:\s*\n\s*id: "\(lesson-next\|lesson-advance\|lesson-choice-0\|lesson-speak-attest\|lesson-scene-attest\|lesson-move\|band-check\|feedback-\(ok\|support\|accepted\|retry\)\)"\s*\n\s*commands:\s*\n\s*- scrollUntilVisible:\s*\n\s*element:\s*\n\s*id: "\(lesson-next\|lesson-advance\|lesson-choice-0\|lesson-speak-attest\|lesson-scene-attest\|lesson-move\|band-check\)"\s*\n\s*direction: DOWN\s*\n\s*timeout: 10000\s*\n\s*optional: true\s*\n/;
+    /when:\s*\n\s*visible:\s*\n\s*id: "lesson-root-step"\s*\n\s*notVisible:\s*\n\s*id: "\(lesson-next\|lesson-advance\|lesson-choice-0\|lesson-speak-attest\|lesson-scene-attest\|lesson-move\|band-check\|feedback-\(ok\|support\|accepted\|retry\)\|teaching-studio-\.\*\)"\s*\n\s*commands:\s*\n\s*- scrollUntilVisible:\s*\n\s*element:\s*\n\s*id: "\(lesson-next\|lesson-advance\|lesson-choice-0\|lesson-speak-attest\|lesson-scene-attest\|lesson-move\|band-check\)"\s*\n\s*direction: DOWN\s*\n\s*timeout: 10000\s*\n\s*optional: true\s*\n/;
   for (const file of [
     "apps/mobile/.maestro/flows/learner-lesson-complete.yaml",
     "apps/mobile/.maestro/flows/learner-lesson-complete-recovery.yaml",
@@ -269,6 +269,62 @@ test("Maestro lesson walks reveal the current step's control before their visibi
     const firstAdvanceTap = flow.search(/- tapOn:\s*\n\s*id: "lesson-advance"/);
     assert.ok(firstAdvanceTap > 0, `${file} must tap lesson-advance`);
     assert.ok(m.index < firstAdvanceTap, `${file} must reveal the step control BEFORE the guarded taps`);
+  }
+});
+
+/**
+ * Exact-release 42955897983 (every Android and iOS lane): Nova's lesson
+ * opened on the fraction teaching studio, which replaces the step's shell
+ * controls. No walk knew the studio's ids, so each spent its 40 iterations
+ * on no-ops and failed at the completion wait or the 1200 s cap. Every walk
+ * now drives the studio first, through the controls the native studios
+ * really expose, and never through an answer key.
+ */
+test("Maestro lesson walks drive a mounted teaching studio before the shell's own controls", () => {
+  const helper = read("apps/mobile/.maestro/helpers/drive-teaching-studio.yaml");
+  assert.match(helper, /when:\s*\n\s*visible:\s*\n\s*id: "teaching-studio-\.\*"/, "the helper is a no-op unless a studio is mounted");
+  const driven = [
+    "teaching-next",
+    "teaching-your-turn",
+    "teaching-part-0",
+    "teaching-check",
+    "teaching-guided-next",
+    "teaching-claim-yes",
+    "teaching-reteach",
+    "teaching-done",
+  ];
+  const fraction = read("apps/mobile/src/components/TeachingStudioNative.tsx");
+  const scene = read("apps/mobile/src/components/MathSceneStudioNative.tsx");
+  for (const id of driven) {
+    assert.ok(helper.includes(`id: "${id}"`), `the helper must drive ${id}`);
+    const literal = `testID="${id}"`;
+    const templated = "testID={`" + id.replace(/-0$/, "-${i}") + "`}";
+    assert.ok(fraction.includes(literal) || fraction.includes(templated), `TeachingStudioNative must expose ${id}`);
+  }
+  for (const i of [0, 1, 2, 3]) assert.ok(helper.includes(`id: "teaching-choice-${i}"`), `the helper must try scene choice ${i}`);
+  assert.ok(scene.includes("testID={`teaching-choice-${i}`}"), "MathSceneStudioNative must expose positional teaching-choice-<i> ids");
+  for (const id of ["teaching-next", "teaching-your-turn", "teaching-guided-next", "teaching-claim-yes", "teaching-reteach", "teaching-done", "teaching-guided-right"]) {
+    assert.ok(scene.includes(`testID="${id}"`), `MathSceneStudioNative must expose ${id}`);
+  }
+  // The studio is practice, not assessment: nothing here may skip it or read a key.
+  assert.doesNotMatch(helper, /id: "teaching-skip"|inputText|correct/, "the walk works the studio; it never skips it or names a right answer");
+  // Scene choices stop as soon as the studio itself says the task is right.
+  assert.equal(helper.match(/notVisible:\s*\n\s*id: "\(teaching-check\|teaching-guided-right\)"/g)?.length, 4);
+  // Column-ending studio controls are never centred (the same Maestro trap as lesson-next).
+  assert.doesNotMatch(
+    helper,
+    /id: "\(?teaching-(?:next|check|guided-next|reteach|done|claim-yes)[^"]*"(?:\s*\n\s*(?:direction|timeout): [^\n]*)*\s*\n\s*centerElement: true/,
+  );
+
+  for (const name of ["learner-lesson-complete", "learner-lesson-complete-recovery", "learner-lesson-lock"]) {
+    const flow = read(`apps/mobile/.maestro/flows/${name}.yaml`);
+    const calls = flow.match(/- runFlow:\s*\n\s*file: \.\.\/helpers\/drive-teaching-studio\.yaml/g)?.length ?? 0;
+    assert.equal(calls, 1, `${name}: the studio helper runs once per iteration`);
+    const call = flow.indexOf("../helpers/drive-teaching-studio.yaml");
+    const reveal = flow.indexOf('id: "lesson-root-step"\n', flow.indexOf("- repeat:"));
+    const firstTap = flow.search(/- tapOn:\s*\n\s*id: "lesson-(?:start|next)"\s*\n\s*optional: true/);
+    assert.ok(call > flow.indexOf("- repeat:"), `${name}: the studio helper belongs inside the advance loop`);
+    assert.ok(call < reveal && call < firstTap, `${name}: the studio is driven before the shell reveal and taps`);
   }
 });
 
@@ -296,7 +352,7 @@ test("all lesson walks submit native band controls initially and after a server 
  */
 test("iOS phone lesson walks settle column-ending controls clear of the docked Support bar before tapping", () => {
   const helper = read("apps/mobile/.maestro/helpers/settle-docked-lesson-control.yaml");
-  const controls = String.raw`"\(lesson-next\|lesson-advance\|band-check\)"`;
+  const controls = String.raw`"\(lesson-next\|lesson-advance\|band-check\|teaching-next\|teaching-your-turn\|teaching-check\|teaching-guided-next\|teaching-claim-yes\|teaching-reteach\|teaching-done\)"`;
   assert.match(helper, /when:\s*\n\s*platform: iOS\s*\n\s*visible:\s*\n\s*id: "lesson-support-fab-slot"/);
   assert.match(
     helper,

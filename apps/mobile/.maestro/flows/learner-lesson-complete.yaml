@@ -20,6 +20,9 @@
 #                             "none"); the retry branch taps it again
 #   • lesson-move           — the move step's tap counter
 #   • band-check            — a native activity's server-scored submission
+#   • teaching-*            — a teaching studio mounted on the step (model
+#                             beats, a guided try, "Ready to practice"), driven
+#                             by helpers/drive-teaching-studio.yaml
 # Each iteration taps whichever control the current step offers (all optional)
 # and the loop stops as soon as the shell reports the SERVER-confirmed
 # completion ("You did it!" renders only after the durable completion write).
@@ -253,8 +256,23 @@ tags:
 # lesson-complete-error-ref-<correlation id> markers — in the hierarchy.
 # (The adversarial counterpart, where the error IS the scenario, is
 # learner-lesson-complete-recovery.yaml.)
+#
+# THE FAST PATH RUNS FIRST. helpers/walk-lesson-fast.yaml walks the lesson
+# one action per pass, tapping what is on screen before probing for anything
+# else, and stops at the terminal root, at an error, or as soon as it meets a
+# state it does not know. The loop below is unchanged and still the
+# authority: it finishes whatever the fast path left, and its `while` skips
+# it when the lesson is already complete. Run 43040626948 (android shard 1):
+# this loop alone took 788 s, 258 s of it waiting on lookups that could not
+# match after a tap.
+- runFlow:
+    file: ../helpers/walk-lesson-fast.yaml
+    env:
+      LESSON_STOP_ID: "lesson-root-(completed|error-recoverable)"
 - repeat:
     times: 40
+    while:
+      notVisible: "You did it!.*"
     commands:
       - runFlow:
           when:
@@ -269,6 +287,12 @@ tags:
                 notVisible:
                   id: "lesson-support-sheet"
                 timeout: 1000
+            # A TEACHING STUDIO OWNS THE STEP (exact-release 42955897983): while it
+            # is up the shell offers none of the controls below, so drive it by
+            # its own contract ids first. The reveal that follows stands down
+            # while a studio is still mid-stage; the next iteration re-enters it.
+            - runFlow:
+                file: ../helpers/drive-teaching-studio.yaml
             # REVEAL THE STEP'S CONTROL (run 39670593949, ios small-iphone):
             # header content above the roadmap (Why-this-lesson, co-learning)
             # can push a step's answers below the fold on a 375×667 phone; every
@@ -279,7 +303,7 @@ tags:
                   visible:
                     id: "lesson-root-step"
                   notVisible:
-                    id: "(lesson-next|lesson-advance|lesson-choice-0|lesson-speak-attest|lesson-scene-attest|lesson-move|band-check|feedback-(ok|support|accepted|retry))"
+                    id: "(lesson-next|lesson-advance|lesson-choice-0|lesson-speak-attest|lesson-scene-attest|lesson-move|band-check|feedback-(ok|support|accepted|retry)|teaching-studio-.*)"
                 commands:
                   - scrollUntilVisible:
                       element:

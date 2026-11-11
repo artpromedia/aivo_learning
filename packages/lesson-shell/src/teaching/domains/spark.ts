@@ -156,4 +156,4 @@ const attachSparkTeachingSegments: NonNullable<TeachingDomainModule["attach"]> =
  * directly instead of registering it at import time, so tree-shaking can
  * never drop the registration and importing this module runs nothing.
  */
-export const sparkTeachingDomain: TeachingDomainModule = { ...sparkRegistrationDomain, attach: attachSparkTeachingSegments };
+export const sparkTeachingDomain: TeachingDomainModule = { ...sparkRegistrationDomain, attach: attachSparkTeachingSegments, resolveTopic: (ids) => resolveSparkTopic(ids) ?? null };

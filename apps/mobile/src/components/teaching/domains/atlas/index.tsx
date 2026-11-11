@@ -15,7 +15,7 @@ const CURSORS = new Map<string, Cursor>();
 export function AtlasTeachingStudio(props: TeachingStudioNativeProps & TeachingCursorProps) {
   return <Studio key={props.segment.segmentId} {...props} />;
 }
-function Studio({ segment: raw, large, awaitingNext, cursorKey, initialCursor, onCursorChange, onDone }: TeachingStudioNativeProps & TeachingCursorProps) {
+function Studio({ segment: raw, large, reducedMotion, awaitingNext, cursorKey, initialCursor, onCursorChange, onDone }: TeachingStudioNativeProps & TeachingCursorProps) {
   const segment = raw as unknown as AtlasSegment, m = segment.model;
   const telemetry = useTeachingTelemetry();
   const picks = React.useRef(0);
@@ -30,7 +30,8 @@ function Studio({ segment: raw, large, awaitingNext, cursorKey, initialCursor, o
   });
   const [all, setAll] = React.useState(false), [choice, setChoice] = React.useState<number | null>(null);
   const [hint, setHint] = React.useState(false), [claim, setClaim] = React.useState<"yes" | "no" | null>(null);
-  const [reduced, setReduced] = React.useState(true), done = React.useRef(false);
+  const [osReduced, setReduced] = React.useState(true), done = React.useRef(false);
+  const reduced = Boolean(reducedMotion) || osReduced;
   React.useEffect(() => {
     let mounted = true;
     void AccessibilityInfo.isReduceMotionEnabled().then(value => { if (mounted) setReduced(value); }).catch(() => {});

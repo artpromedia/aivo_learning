@@ -309,6 +309,43 @@ export function teachingWireForClient(state: Pick<LessonShellState, "teaching">)
   };
 }
 
+/**
+ * The teaching wire for a lesson about to be served: the saved cursor is
+ * returned only while it still belongs to the studio on its step.
+ *
+ * A cursor is saved against a segment. The segment on that step can since
+ * have changed (the final answer-isolation re-check served a parallel
+ * example, or a stored payload that is no longer valid was left off), and a
+ * position inside one model means nothing in another: "beat 3 of the guided
+ * stage" of a model the learner never saw. So:
+ *   - the step is gone → no cursor;
+ *   - the server left that step's studio off this serve (`withheldStudioStepIds`:
+ *     a stored payload that is no longer a valid segment) → no cursor;
+ *   - the step carries a segment and the cursor names a different one → no
+ *     cursor (the studio starts from its own defaults);
+ *   - the step carries a segment and the cursor names none (an older
+ *     client) → it is kept, and the served segment's public id is filled in,
+ *     so a client that checks segment identity can adopt it.
+ * Anything else is returned as saved: a lesson-level program's worked models
+ * carry no segment id, and a cursor is durable for whatever step a client
+ * saved it on.
+ */
+export function teachingWireForLesson(
+  state: Pick<LessonShellState, "teaching">,
+  lesson: Pick<Lesson, "steps">,
+  options: { withheldStudioStepIds?: ReadonlySet<string> } = {},
+): TeachingWire {
+  const wire = teachingWireForClient(state);
+  const cursor = wire.teachingCursor;
+  if (!cursor) return wire;
+  const step = lesson.steps.find((candidate) => candidate.id === cursor.stepId);
+  if (!step || options.withheldStudioStepIds?.has(cursor.stepId)) return { ...wire, teachingCursor: null };
+  if (!step.teaching) return wire;
+  const served = clientTeachingSegmentId(step.teaching.segmentId);
+  if (cursor.segmentId && cursor.segmentId !== served) return { ...wire, teachingCursor: null };
+  return { ...wire, teachingCursor: { ...cursor, segmentId: served } };
+}
+
 /** One step with every server-held key — and every server-served copy field — removed. */
 export function projectStepForClient(step: Step, opts: ClientProjectionOptions = {}): ClientStep {
   const {

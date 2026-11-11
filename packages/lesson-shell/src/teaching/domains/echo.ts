@@ -23,6 +23,7 @@ export * from "./echo-composer-specs.js";
 
 export const echoTeachingDomain: TeachingDomainModule = {
   tutor: "echo",
+  resolveTopic: (ids) => resolveEchoTopic(ids) ?? null,
   modelSchemas: ECHO_MODEL_SCHEMAS,
   attach(lesson, ctx) {
     if (ctx.tutorSlug !== "echo") return lesson;

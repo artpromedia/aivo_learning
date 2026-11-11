@@ -4286,7 +4286,8 @@
           "saveArtifact": "내 작품안 저장",
           "artifactSaved": "기기에 저장했으며 채점하지 않습니다.",
           "artifactLocal": "이 브라우저 세션에서만 저장되며 선생님께 보내지 않습니다.",
-          "artifactNativeLocal": "앱이 열려 있는 동안에만 저장되며 선생님께 보내지 않습니다."
+          "artifactNativeLocal": "이 기기에만 저장되며 선생님께 보내지 않습니다.",
+          "artifactNativeUnsaved": "이 기기에 저장하지 못했습니다. 앱이 열려 있는 동안에만 남아 있습니다."
         },
         "cadence": {
           "expression_compare": "표현 방식 비교",
@@ -19980,7 +19981,7 @@
     },
     "readiness": {
       "title": "준비 센터",
-      "subtitle": "교실 동기화의 서버 계산 사실: 무엇이 연결되고, 무엇이 매핑되고, 무엇이 오래됐으며, 무엇이 학생들이 학급에 맞춘 수업을 보는 것을 막는지.",
+      "subtitle": "교실 동기화의 서버 계산 사실: 무엇이 연결되고, 무엇이 매핑되고, 무엇이 오래됐으며, 무엇이 학습자들이 학급에 맞춘 수업을 보는 것을 막는지.",
       "loading": "준비 상태 확인 중…",
       "disabledTitle": "준비 센터가 활성화되지 않았어요",
       "disabledBody": "이 배포에서는 districtReadinessCenter 플래그가 꺼져 있습니다.",
@@ -24922,7 +24923,7 @@
       "teacher": "교사",
       "therapist": "치료사",
       "caregiver": "돌봄 제공자",
-      "caseManager": "사례 담당자",
+      "caseManager": "사례 관리자",
       "district": "교육구 관리자",
       "policyOnly": "교육구 정책은 추가 본인 확인과 감사 기록을 포함한 별도 절차로 검토합니다.",
       "receipt": "확인된 기록",
@@ -25312,7 +25313,7 @@
         "title": "이 IEP는 어떤 학습자를 위한 것인가요?",
         "hasIep": "IEP 보유",
         "hasDraft": "진행 중인 초안",
-        "empty": "담당 학생 중 이용 가능한 학습자가 없습니다."
+        "empty": "담당 학습자 중 이용 가능한 학습자가 없습니다."
       },
       "levels": {
         "title": "현재 수준 (PLAAFP)",
@@ -25396,7 +25397,7 @@
       }
     },
     "mobile": {
-      "noLearner": "먼저 담당 학생 목록에서 학습자를 선택하세요.",
+      "noLearner": "먼저 담당 학습자 목록에서 학습자를 선택하세요.",
       "history": "진행 기록",
       "historyEmpty": "아직 기록된 진행 상황이 없습니다.",
       "draftFound": "이 기기에 완료되지 않은 IEP 초안이 저장되어 있습니다.",
@@ -25546,13 +25547,13 @@
         "subtitle": "담당 사례의 다음 필요 조치, 기한, 근거 자료 공백입니다.",
         "actionsUnavailable": "다음 조치 목록을 일시적으로 확인할 수 없습니다（{reason}） — 아래 생애주기 상태는 계속 최신 상태입니다.",
         "emptyCaseloadTitle": "담당 사례가 없습니다",
-        "emptyCaseloadBody": "현재 활성 상태인 사례 관리자 배정이 없습니다. 팀이 학생의 계획에 사례 관리자로 회원님을 추가하면 여기에 표시됩니다.",
+        "emptyCaseloadBody": "현재 활성 상태인 사례 관리자 배정이 없습니다. 팀이 학습자의 계획에 사례 관리자로 회원님을 추가하면 여기에 표시됩니다.",
         "allClearTitle": "오늘은 모두 처리되었습니다",
-        "allClearBody": "담당 학생（{count}명） 중 현재 미해결 기한, 대기 중인 동의, 누락된 서명, 미결 권고 사항이 있는 학생은 없습니다.",
-        "learnerLabel": "학생 {name}",
+        "allClearBody": "담당 학습자（{count}명） 중 현재 미해결 기한, 대기 중인 동의, 누락된 서명, 미결 권고 사항이 있는 학습자는 없습니다.",
+        "learnerLabel": "학습자 {name}",
         "lifecycleUnavailable": "생애주기 상태 확인 불가",
-        "openLearnerIep": "이 학생의 IEP 열기",
-        "noOpenActions": "이 학생에게 현재 미해결 조치가 없습니다.",
+        "openLearnerIep": "이 학습자의 IEP 열기",
+        "noOpenActions": "이 학습자에게 현재 미해결 조치가 없습니다.",
         "severity": {
           "blocking": "차단",
           "required": "필수",
@@ -25569,7 +25570,7 @@
         },
         "dueDate": "— 마감일 {date}",
         "evidenceUnavailable": "근거 자료 준비 상태를 확인할 수 없습니다 — {reason}.",
-        "noEvidenceGaps": "이 학생의 현재 목표에는 근거 자료 공백이 없습니다.",
+        "noEvidenceGaps": "이 학습자의 현재 목표에는 근거 자료 공백이 없습니다.",
         "evidenceGapsHeading": "근거 자료 공백（{count}건）",
         "insufficientObservations": "관찰 기록 부족",
         "openEvidenceReadiness": "근거 자료 준비 상태 열기",
@@ -25591,7 +25592,7 @@
           },
           "overdueDeadlines": {
             "label": "기한 초과된 IDEA 의무",
-            "detail": "이 학교의 모든 학생을 대상으로 이미 기한이 지난 일정상 의무입니다."
+            "detail": "이 학교의 모든 학습자를 대상으로 이미 기한이 지난 일정상 의무입니다."
           },
           "missingConsents": {
             "label": "누락된 동의",
@@ -25615,13 +25616,13 @@
           }
         },
         "caseloadHeading": "학교 사례 명단",
-        "caseloadIntro": "이 학교에서 IEP 계획이 등록된 모든 학생입니다.",
-        "caseloadEmptyTitle": "이 명단에 학생이 없습니다",
-        "caseloadEmptyBody": "이 학교에는 현재 IEP 계획이 등록된 학생이 없습니다.",
+        "caseloadIntro": "이 학교에서 IEP 계획이 등록된 모든 학습자입니다.",
+        "caseloadEmptyTitle": "이 명단에 학습자가 없습니다",
+        "caseloadEmptyBody": "이 학교에는 현재 IEP 계획이 등록된 학습자가 없습니다.",
         "caseloadErrorTitle": "학교 사례 명단을 불러올 수 없습니다",
-        "truncatedNote": "이 학교의 학생 {total}명 중 처음 {shown}명을 표시하고 있습니다.",
+        "truncatedNote": "이 학교의 학습자 {total}명 중 처음 {shown}명을 표시하고 있습니다.",
         "columns": {
-          "learner": "학생",
+          "learner": "학습자",
           "caseManager": "사례 관리자",
           "lifecycle": "생애주기",
           "pendingConsents": "대기 중인 동의",
@@ -25645,14 +25646,14 @@
       },
       "providerWorkspace": {
         "title": "서비스 제공자 작업 공간",
-        "subtitle": "배정된 학생, 이번 주 세션, 보충 세션 대장입니다.",
+        "subtitle": "배정된 학습자, 이번 주 세션, 보충 세션 대장입니다.",
         "noFeeNote": "이 계정에는 요금 체계가 설정되어 있지 않습니다 — 세션 비용, 청구 금액, 환급 금액은 이 화면에 전달되는 일이 없으므로 표시되지 않습니다.",
         "weekPickerLabel": "시작 주",
         "weekPickerReset": "이번 주로 재설정",
-        "assignedLearnersHeading": "배정된 학생（{count}명）",
+        "assignedLearnersHeading": "배정된 학습자（{count}명）",
         "assignedLearnersEmptyTitle": "아직 배정된 처방이 없습니다",
-        "assignedLearnersEmptyBody": "학군에서 서비스 처방의 제공자로 회원님을 지정하면 해당 학생이 여기에 표시됩니다.",
-        "learnerLabel": "학생 {name}",
+        "assignedLearnersEmptyBody": "학군에서 서비스 처방의 제공자로 회원님을 지정하면 해당 학습자가 여기에 표시됩니다.",
+        "learnerLabel": "학습자 {name}",
         "sessionSummary": "{period}당 {count}회, {minutes}분, {groupSize}",
         "sessionsHeading": "이번 주 세션（{count}건）",
         "sessionsEmptyTitle": "이번 주 기록된 세션이 없습니다",
@@ -25668,23 +25669,23 @@
         "makeupEmpty": "현재 보충이 필요한 세션이 없습니다.",
         "makeupOwedLabel": "미실시",
         "makeupOriginally": "— 원래 예정일 {date}",
-        "makeupLearner": "학생 {name}",
+        "makeupLearner": "학습자 {name}",
         "logFormHeading": "세션 기록하기",
         "prescriptionLabel": "서비스 처방",
         "prescriptionPlaceholder": "처방 선택…",
-        "prescriptionOption": "{service} — 학생 {name}",
+        "prescriptionOption": "{service} — 학습자 {name}",
         "scheduledLabel": "예정 일시",
         "outcomeLabel": "결과",
         "outcomes": {
           "delivered": "완료됨",
           "partial": "부분 완료",
-          "missedLearnerAbsent": "미실시 — 학생 결석",
+          "missedLearnerAbsent": "미실시 — 학습자 결석",
           "missedProviderCancelled": "미실시 — 제가 취소함",
           "missedSchoolClosed": "미실시 — 학교 휴교",
           "missedOther": "미실시 — 기타 사유"
         },
         "minutesLabel": "제공된 분수",
-        "learnerAttended": "학생 출석함",
+        "learnerAttended": "학습자 출석함",
         "providerAttended": "저는 출석했습니다",
         "reasonInputLabel": "사유（이 세션에 기록됩니다）",
         "cancelNote": "제공자가 취소하면 항상 보충 의무가 발생합니다 — 이는 이 확인란이 아니라 서버에서 강제됩니다.",
@@ -25829,7 +25830,7 @@
     "author": {
       "denied": {
         "title": "이 사례에 대한 접근 권한이 없습니다",
-        "body": "이 학생은 회원님의 담당 학생 목록에 속해 있지 않습니다. IEP 기록은 FERPA에 따라 학생의 팀으로 제한됩니다.",
+        "body": "이 학습자는 회원님의 담당 학습자 목록에 속해 있지 않습니다. IEP 기록은 FERPA에 따라 학습자의 팀으로 제한됩니다.",
         "backToCaseload": "내 담당 학생 목록으로 돌아가기",
         "logged": "이 접근 시도는 기록되었습니다."
       },
@@ -25843,9 +25844,9 @@
         "import": {
           "label": "기존 IEP 가져오기",
           "sub": "문서를 업로드해 검토를 거친 추출을 진행합니다. 항목별 검토 없이는 어떤 것도 초안이 되지 않습니다.",
-          "pickerLabel": "가져오기 대상 학생 선택",
-          "pickerHint": "가져오기 절차는 학생 단위입니다 — 이 문서가 누구의 것인지 선택하세요.",
-          "pickerEmpty": "담당 학생 목록에 IEP 작성이 가능한 학생이 없습니다.",
+          "pickerLabel": "가져오기 대상 학습자 선택",
+          "pickerHint": "가져오기 절차는 학습자 단위입니다 — 이 문서가 누구의 것인지 선택하세요.",
+          "pickerEmpty": "담당 학습자 목록에 IEP 작성이 가능한 학습자가 없습니다.",
           "open": "가져오기 열기"
         },
         "blank": {
@@ -25862,7 +25863,7 @@
         "decideFailed": "결정을 기록하지 못했습니다.",
         "finalizeFailed": "초안을 생성하지 못했습니다.",
         "title": "가져오기 검토 — {fileName}",
-        "subtitle": "{learner} 학생에 대해 추출된 항목입니다. 각 항목을 수락, 수정 또는 거부하세요 — 초안은 검토가 끝난 뒤에만 생성됩니다.",
+        "subtitle": "{learner} 학습자에 대해 추출된 항목입니다. 각 항목을 수락, 수정 또는 거부하세요 — 초안은 검토가 끝난 뒤에만 생성됩니다.",
         "auditNote": "모든 수락, 수정, 거부는 감사 기록에 보존됩니다.",
         "doneTitle": "초안 생성됨",
         "doneBody": "검토된 {count}개 항목이 IEP 초안으로 반영되었습니다. 이제 팀 합의 절차에 들어갑니다.",
@@ -25873,7 +25874,7 @@
         "loadFailed": "작성할 초안을 불러올 수 없습니다",
         "saveFailed": "저장이 완료되지 않았습니다.",
         "noPlan": "정식 IEP 계획이 아직 없습니다",
-        "noPlanBody": "이 학생은 정식 IEP 서비스에 아직 계획이 없습니다.",
+        "noPlanBody": "이 학습자는 정식 IEP 서비스에 아직 계획이 없습니다.",
         "noVersion": "작성할 버전이 없습니다",
         "noVersionBody": "이 계획에는 아직 버전이 없습니다 — 섹션을 작성하기 전에 버전을 먼저 만드세요.",
         "title": "작성 — 버전 {version}",
@@ -25889,7 +25890,7 @@
         "navLabel": "계획 섹션",
         "stepOf": "섹션 {step} / {total}",
         "sections": {
-          "learnerTeam": "학생 및 팀",
+          "learnerTeam": "학습자 및 팀",
           "presentLevels": "현재 수준",
           "goals": "목표",
           "accommodations": "편의 제공",
@@ -25904,7 +25905,7 @@
         "openAgent": "IEP 에이전트 작업 공간 열기",
         "teamReadNote": "여기서는 팀 명단을 편집할 수 없습니다 — 구성 변경은 계획 자체에 기록됩니다.",
         "noWriteRoute": "이 작업 공간에서는 읽기 전용입니다 — 이 섹션에는 아직 정식 편집 경로가 없어 내용이 기록된 그대로 표시됩니다.",
-        "transitionReadOnly": "읽기 전용 — 전환 계획(학생 본인의 표현 포함)은 원문 그대로 인용되며, 이 앱의 어느 화면에서도 편집할 수 없습니다.",
+        "transitionReadOnly": "읽기 전용 — 전환 계획(학습자 본인의 표현 포함)은 원문 그대로 인용되며, 이 앱의 어느 화면에서도 편집할 수 없습니다.",
         "readOnlyEmpty": "이 버전에서 이 섹션에 기록된 내용이 없습니다.",
         "readOnlyRow": "항목 {n}",
         "presentLevels": {
@@ -25965,7 +25966,7 @@
         "requesting": "요청 중…",
         "requestSubmit": "동의 요청 보내기",
         "empty": "기록된 동의가 없습니다",
-        "emptyBody": "이 학생의 동의 요청과 결정이 여기에 표시됩니다.",
+        "emptyBody": "이 학습자의 동의 요청과 결정이 여기에 표시됩니다.",
         "requestedAt": "요청일 {date}",
         "decidedAt": "결정일 {date}",
         "decisionMethod": "방법: {method}",
@@ -26047,7 +26048,7 @@
         "loading": "서명을 불러오는 중…",
         "loadFailed": "서명 상태를 불러올 수 없습니다",
         "noPlan": "정식 IEP 계획이 아직 없습니다",
-        "noPlanBody": "이 학생은 정식 IEP 서비스에 아직 계획이 없습니다.",
+        "noPlanBody": "이 학습자는 정식 IEP 서비스에 아직 계획이 없습니다.",
         "noVersion": "서명할 버전이 없습니다",
         "noVersionBody": "이 계획에는 아직 버전이 없어 서명할 대상이 없습니다.",
         "title": "서명 — 버전 {version}(원문)",
@@ -26076,7 +26077,7 @@
         "evaluating": "활성화 게이트를 평가하는 중…",
         "loadFailed": "활성화 게이트를 평가할 수 없습니다",
         "noPlan": "정식 IEP 계획이 아직 없습니다",
-        "noPlanBody": "이 학생은 정식 IEP 서비스에 아직 계획이 없습니다.",
+        "noPlanBody": "이 학습자는 정식 IEP 서비스에 아직 계획이 없습니다.",
         "title": "활성화 준비 상태 — 버전 {version}",
         "titleNoVersion": "활성화 준비 상태",
         "subtitle": "아래의 모든 게이트는 IEP 서비스가 평가합니다. 활성화는 모든 차단 게이트가 통과된 뒤 사람이 직접 실행합니다.",
@@ -26119,7 +26120,7 @@
         "loadingVersions": "두 버전을 불러오는 중…",
         "loadFailed": "버전을 불러올 수 없습니다",
         "noPlan": "정식 IEP 계획이 아직 없습니다",
-        "noPlanBody": "이 학생은 정식 IEP 서비스에 아직 계획이 없습니다.",
+        "noPlanBody": "이 학습자는 정식 IEP 서비스에 아직 계획이 없습니다.",
         "needTwo": "아직 비교할 내용이 없습니다",
         "needTwoBody": "비교하려면 버전이 두 개 필요합니다. 이 계획에는 {count}개가 있습니다.",
         "title": "버전 비교",
@@ -26289,12 +26290,12 @@
       },
       "perm": {
         "title": "이 사례에 대한 접근 권한이 없습니다",
-        "body": "이 IEP 기록은 회원님의 계정에서 볼 수 없습니다. IEP 기록은 학생의 팀으로 제한됩니다. 고객지원 참조 번호: {ref}. 접근 권한이 있어야 한다고 생각되면 사례 관리자에게 팀 추가를 요청하세요.",
+        "body": "이 IEP 기록은 회원님의 계정에서 볼 수 없습니다. IEP 기록은 학습자의 팀으로 제한됩니다. 고객지원 참조 번호: {ref}. 접근 권한이 있어야 한다고 생각되면 사례 관리자에게 팀 추가를 요청하세요.",
         "backToCaseload": "내 담당 학생 목록으로 돌아가기"
       },
       "noPlan": {
         "title": "아직 IEP 계획이 없습니다",
-        "body": "이 학생의 기록에는 아직 IEP 계획이 없어 표시할 사례가 없습니다."
+        "body": "이 학습자의 기록에는 아직 IEP 계획이 없어 표시할 사례가 없습니다."
       },
       "overview": {
         "lifecycle": "생애주기",
@@ -26398,7 +26399,7 @@
         "pendingTag": "서명 대기 중",
         "legalFooter": "각 서명자는 자신의 서명란에만 서명합니다. 서명이 동의로 취급되는 일은 결코 없습니다.",
         "consents": "동의 내역",
-        "consentsEmpty": "이 학생에 대해 기록된 동의 요청이 없습니다.",
+        "consentsEmpty": "이 학습자에 대해 기록된 동의 요청이 없습니다.",
         "consentFooter": "동의와 서명은 별개의 법적 절차입니다. 동의는 가족만이 결정할 수 있습니다 — 교직원이 대신 기록할 수 없습니다.",
         "decidedOn": "결정일 {date}",
         "requestedOn": "요청일 {date}"
@@ -26412,7 +26413,7 @@
         "effectiveFrom": "발효 {date}",
         "notYetActivated": "아직 활성화되지 않음",
         "notices": "통지",
-        "noticesEmpty": "이 학생에 대해 생성된 통지가 아직 없습니다.",
+        "noticesEmpty": "이 학습자에 대해 생성된 통지가 아직 없습니다.",
         "issuedOn": "발행 {date}",
         "notIssued": "발행되지 않음",
         "openPwn": "사전 서면 통지 열기",
@@ -26426,7 +26427,7 @@
         "recentSessions": "최근 세션",
         "sessionsLoading": "세션을 불러오는 중…",
         "sessionsUnavailable": "세션을 불러오지 못했습니다 — {reason}",
-        "noSessions": "이 학생에 대한 에이전트 세션이 아직 없습니다.",
+        "noSessions": "이 학습자에 대한 에이전트 세션이 아직 없습니다.",
         "openWorkspace": "에이전트 작업 공간 열기",
         "boundaryNote": "에이전트는 기록을 읽고 팀이 결정할 초안, 작업, 제안을 만들어 냅니다. 결코 서명하지 않고, 동의를 기록하지 않으며, 계획을 활성화하지 않습니다."
       }
@@ -26445,8 +26446,8 @@
       },
       "caseload": {
         "title": "사례 관리자 홈",
-        "subtitle": "담당 학생 {learners}명 · 미결 조치 {actions}건",
-        "subtitleActionsUnavailable": "담당 학생 {learners}명 · 미결 조치 수 확인 불가",
+        "subtitle": "담당 학습자 {learners}명 · 미결 조치 {actions}건",
+        "subtitleActionsUnavailable": "담당 학습자 {learners}명 · 미결 조치 수 확인 불가",
         "loadErrorTitle": "담당 학생 목록을 불러올 수 없습니다",
         "actionsUnavailable": "다음 조치 목록을 불러오지 못했습니다({reason}). 아래의 담당 학생 명단은 여전히 최신입니다.",
         "kpi": {
@@ -26458,35 +26459,35 @@
         "queueTitle": "다음 조치",
         "queueSubtitle": "담당 목록의 실시간 조회를 바탕으로 기한순으로 정렬됩니다 — 각 행은 백엔드 자체의 심각도를 그대로 표시하며, 혼합 점수는 사용하지 않습니다.",
         "emptyTitle": "담당 사례가 없습니다",
-        "emptyBody": "현재 활성 상태인 사례 관리자 배정이 없습니다. 팀이 학생의 계획에 사례 관리자로 회원님을 추가하면 여기에 표시됩니다.",
+        "emptyBody": "현재 활성 상태인 사례 관리자 배정이 없습니다. 팀이 학습자의 계획에 사례 관리자로 회원님을 추가하면 여기에 표시됩니다.",
         "allClearTitle": "오늘은 모두 처리되었습니다",
-        "allClearBody": "담당 학생（{count}명） 중 현재 미해결 기한, 대기 중인 동의, 누락된 서명, 미결 권고 사항이 있는 학생은 없습니다.",
+        "allClearBody": "담당 학습자（{count}명） 중 현재 미해결 기한, 대기 중인 동의, 누락된 서명, 미결 권고 사항이 있는 학습자는 없습니다.",
         "noDueDate": "기한 없음",
         "dueBy": "기한 {date}",
         "overdue": "기한 초과 — 기한은 {date}였습니다",
         "openCase": "사례 열기",
         "fullCenterLink": "전체 지휘 센터 열기",
-        "fullCenterNote": "학생별 근거 공백과 준비 상태 세부 정보를 확인할 수 있습니다."
+        "fullCenterNote": "학습자별 근거 공백과 준비 상태 세부 정보를 확인할 수 있습니다."
       },
       "teacher": {
         "title": "교사 홈",
-        "subtitle": "명단의 학생 {roster}명 중 IEP 역할이 있는 학생은 {iep}명입니다",
+        "subtitle": "명단의 학습자 {roster}명 중 IEP 역할이 있는 학습자는 {iep}명입니다",
         "loadErrorTitle": "명단을 불러올 수 없습니다",
         "kpi": {
-          "withIep": "IEP 역할이 있는 학생",
+          "withIep": "IEP 역할이 있는 학습자",
           "flagged": "명단 피드에서 표시됨",
           "withoutIep": "등록된 IEP 없음",
           "roster": "명단의 학생"
         },
-        "queueTitle": "IEP 역할이 있는 담당 학생",
-        "queueSubtitle": "각 카드에서 학생의 실시간 IEP 기록을 열 수 있습니다 — 계획, 목표, 근거를 한곳에서 봅니다.",
-        "emptyTitle": "명단에 아직 학생이 없습니다",
-        "emptyBody": "학생이 회원님의 학급에 등록되면 IEP 상태와 함께 여기에 표시됩니다.",
+        "queueTitle": "IEP 역할이 있는 담당 학습자",
+        "queueSubtitle": "각 카드에서 학습자의 실시간 IEP 기록을 열 수 있습니다 — 계획, 목표, 근거를 한곳에서 봅니다.",
+        "emptyTitle": "명단에 아직 학습자가 없습니다",
+        "emptyBody": "학습자가 회원님의 학급에 등록되면 IEP 상태와 함께 여기에 표시됩니다.",
         "noIepTitle": "명단에 IEP 역할이 없습니다",
-        "noIepBody": "현재 담당 학생 중 IEP가 등록된 학생이 없습니다.",
+        "noIepBody": "현재 담당 학습자 중 IEP가 등록된 학습자가 없습니다.",
         "openIep": "IEP 열기",
-        "startTitle": "IEP가 등록되지 않은 학생",
-        "startSubtitle": "학생의 기록에서 작성을 시작하거나 기존 계획을 가져오세요.",
+        "startTitle": "IEP가 등록되지 않은 학습자",
+        "startSubtitle": "학습자의 기록에서 작성을 시작하거나 기존 계획을 가져오세요.",
         "startOrImport": "IEP 시작",
         "fullCaseloadLink": "전체 IEP 담당 목록 열기",
         "fullCaseloadNote": "작성과 문서 가져오기를 할 수 있습니다.",
@@ -26498,13 +26499,13 @@
       },
       "provider": {
         "title": "제공자 홈",
-        "subtitle": "이번 주 기록된 세션 {sessions}건 · 담당 서비스의 학생 {learners}명",
+        "subtitle": "이번 주 기록된 세션 {sessions}건 · 담당 서비스의 학습자 {learners}명",
         "loadErrorTitle": "담당 서비스를 불러올 수 없습니다",
         "kpi": {
           "sessions": "이번 주 기록된 세션",
           "minutesLogged": "이번 주 기록된 분",
           "makeupOwed": "보충이 필요한 세션",
-          "learners": "담당 서비스의 학생"
+          "learners": "담당 서비스의 학습자"
         },
         "queueTitle": "이번 주 기록된 세션",
         "queueSubtitle": "제공된 분은 해당 세션의 처방과 대조해 세션별로 표시됩니다 — 하나의 점수로 합산되지 않습니다.",
@@ -26520,7 +26521,7 @@
         "makeupOwedLabel": "보충 필요",
         "makeupOwedBadge": "보충 필요",
         "makeupOriginally": "원래 일정 {date}",
-        "openLearnerIep": "이 학생의 IEP 열기",
+        "openLearnerIep": "이 학습자의 IEP 열기",
         "fullWorkspaceLink": "전체 제공자 작업 공간 열기",
         "fullWorkspaceNote": "세션 기록, 주차 선택, 처방 확인을 할 수 있습니다.",
         "deniedTitle": "이 홈은 서비스 제공자용입니다",
@@ -27236,7 +27237,7 @@
         "escalateQueued": "이 사례의 상담사 알림이 아직 전송 중입니다. 해당 전송이 마무리될 때까지 다시 상향해도 이 성인에게는 아무것도 바뀌지 않습니다.",
         "backlogScope": "이 교육구의 모든 알림입니다. 이미 종결된 사례도 포함됩니다.",
         "unknown": "이 사례에 연결된 알림 기록이 없습니다",
-        "unknownAction": "아무에게도 알려지지 않았다는 증거는 아닙니다. 알림이 존재하지만 여기에 연결되지 않았을 수 있습니다. 중복 발송을 피하려면 다시 상향하기 전에 이 학생의 안전 알림을 확인하세요.",
+        "unknownAction": "아무에게도 알려지지 않았다는 증거는 아닙니다. 알림이 존재하지만 여기에 연결되지 않았을 수 있습니다. 중복 발송을 피하려면 다시 상향하기 전에 이 학습자의 안전 알림을 확인하세요.",
         "claimed": "인수됨 · 전송 중",
         "claimedStalled": "인수됨 · 중단됨",
         "suppressed": "접근 권한 취소됨",
@@ -27274,7 +27275,7 @@
           "unknown": "접근 권한 종료"
         }
       },
-      "confirmEscalateBodyNoRecipient": "{learner} 학생의 검토를 열어 둔 채 위기 신호를 보냅니다. 이 학생에게 지정된 보호 성인이 없어 시스템이 알릴 대상이 없습니다. 보호자나 상담사를 지정해야 연락할 수 있습니다. 이 결정은 감사 기록에 남습니다."
+      "confirmEscalateBodyNoRecipient": "{learner} 학습자의 검토를 열어 둔 채 위기 신호를 보냅니다. 이 학습자에게 지정된 보호 성인이 없어 시스템이 알릴 대상이 없습니다. 보호자나 상담사를 지정해야 연락할 수 있습니다. 이 결정은 감사 기록에 남습니다."
     },
     "search": "행위자, 학습자, 작업으로 검색…",
     "states": {
@@ -30111,7 +30112,7 @@
     "notice": {
       "pageTitle": "안전 알림",
       "eyebrow": "안전 확인",
-      "title": "{learner} 학생에게 지금 연락해 주세요",
+      "title": "{learner} 학습자에게 지금 연락해 주세요",
       "learnerFallback": "귀하가 돌보는 학습자",
       "opened": "이 안전 검토는 {when}에 시작되었습니다.",
       "nextStepsTitle": "지금 해야 할 일",
@@ -30120,7 +30121,7 @@
         "stay": "더 안전하다고 느낄 때까지 곁에 있어 주고 혼자 두지 마세요.",
         "emergency": "즉각적인 위험이 있다면 지금 바로 지역 긴급 전화번호로 전화하세요."
       },
-      "counselorLine": "학교 상담사가 도울 수 있습니다. 학교 행정실에 전화해 상담사나 학습자의 사례 담당자를 찾아 주세요.",
+      "counselorLine": "학교 상담사가 도울 수 있습니다. 학교 행정실에 전화해 상담사나 학습자의 사례 관리자를 찾아 주세요.",
       "counselorSelfLine": "이 알림은 학습자의 배정 상담사로서 받으신 것입니다. 학교의 일반적인 경로로 가족에게 연락해 주세요.",
       "resourcesTitle": "무료 비밀 상담 전화",
       "resourcesHint": "학습자와 공유하거나, 무슨 말을 해야 할지 안내받기 위해 직접 전화하셔도 됩니다.",

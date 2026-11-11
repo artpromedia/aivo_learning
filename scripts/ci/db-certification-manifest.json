@@ -1333,6 +1333,14 @@
           "minCases": 4
         },
         {
+          "file": "tests/studio-authored-only-prepare.integration.test.ts",
+          "minCases": 6
+        },
+        {
+          "file": "tests/studio-practice-prepare.integration.test.ts",
+          "minCases": 6
+        },
+        {
           "file": "tests/ix01-contract-lesson-shell.test.ts",
           "minCases": 3
         },

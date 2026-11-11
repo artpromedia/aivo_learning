@@ -19,7 +19,7 @@ function restore(saved: TeachingCursorProps["initialCursor"], model: VigorModel)
   return { stage, beat: stage === "model" || stage === "reteach" ? Math.max(0, Math.min(Number.isFinite(saved.beat) ? Math.floor(saved.beat) : 0, beats.length - 1)) : 0 };
 }
 export function VigorStudioNative(props: TeachingStudioNativeProps) { return <VigorSession key={props.segment.segmentId} {...props} />; }
-function VigorSession({ segment, tutorName, interestSlug, large, awaitingNext, cursorKey, initialCursor, onCursorChange, onDone }: TeachingStudioNativeProps) {
+function VigorSession({ segment, tutorName, interestSlug, large, reducedMotion, awaitingNext, cursorKey, initialCursor, onCursorChange, onDone }: TeachingStudioNativeProps) {
   const t = useTranslations("learner.lesson.teaching.domains.vigor"), model = segment.model as unknown as VigorModel, telemetry = useTeachingTelemetry();
   const [cursor, setCursor] = React.useState<Cursor>(() => {
     const local = cursorKey ? CURSORS.get(cursorKey) : undefined;
@@ -75,7 +75,7 @@ function VigorSession({ segment, tutorName, interestSlug, large, awaitingNext, c
   return <View style={styles.wrap} testID="vigor-studio">
     <Text style={body} accessibilityRole="header">{tutorName} · {say(model.construct)}</Text><Text style={body} accessibilityRole="header" testID="vigor-stage">{t(`stages.${cursor.stage}`)}</Text>
     {copy(t("practice"))}{copy(t("help"), `vigor-evidence-${TEACHING_EVIDENCE_KINDS[2]}`)}{copy(t("independent"))}
-    <View style={styles.row}>{control("reduceMotion", () => setReduce(v => !v), "motion", false, reduce || osReduced)}{themed && control(plain ? "themed" : "plain", () => setPlain(v => !v), "theme")}</View>
+    <View style={styles.row}>{control("reduceMotion", () => setReduce(v => !v), "motion", false, reduce || osReduced || Boolean(reducedMotion))}{themed && control(plain ? "themed" : "plain", () => setPlain(v => !v), "theme")}</View>
     <View style={styles.safety} testID="vigor-safety"><Text style={body} accessibilityRole="header">{t("alternatives")}</Text>{model.access.alternatives.map((v, i) => <Text key={i} style={body}>{say(v)}</Text>)}<Text style={body} accessibilityRole="header">{t("safety")}</Text>{model.safety.map((v, i) => <Text key={i} style={body}>{say(v)}</Text>)}{copy(say(model.access.stopNote))}</View>
     {showAll ? <><View style={styles.wrap} testID="vigor-static">{[...model.beats, ...model.misconception.reteach].map(scene)}</View>{control("player", () => setShowAll(false))}</> : inPlayer ? <>
       {scene(beats[cursor.beat]!)}{copy(t("step", { n: cursor.beat + 1, total: beats.length }))}

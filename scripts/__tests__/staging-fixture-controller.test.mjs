@@ -47,7 +47,8 @@ import {
   scanForSecretLeaks,
 } from "../ops/staging-fixture-controller-core.mts";
 import { buildFixturesApi, buildLiveApi, writeSecretsOut, createHttpTransport, formatRequestLedger, FIXTURE_ROUTE_REPLAY } from "../ops/staging-fixture-controller.mts";
-import { InMemoryLeaseStore, readerSlotResource } from "../ops/fixture-lease.mts";
+import { InMemoryLeaseStore, readerSlotResource, scopedLeaseStore } from "../ops/fixture-lease.mts";
+import { controllerEnv, resolveFamily } from "../ci/fixture-family.mjs";
 import { assertValidManifest, ALIAS_ENV_BRIDGE, isSecretEnvName } from "../../e2e/fixtures/schema.ts";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -5400,4 +5401,105 @@ test("lesson tutor content: selected without the entitlement alias it depends on
   assert.match(content.verification.detail, /blocked: billing.pro_upgrade_subject must verify before the lesson tutor content check/);
   assert.equal(result.manifest.resolvedEnv.MAESTRO_LESSON_TUTOR_SLUG, undefined);
   assert.equal(pcOf(result, "lesson-tutor.content-qualified"), undefined);
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Fixture families: the iOS lanes on a family of their own (parallel phases)
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** The env a controller call receives when it acts as a separate family (scripts/ci/seed-fixture-families.mjs and the lane jobs). */
+function familyControllerEnv(name, sharedEnv) {
+  const family = resolveFamily(name, { MAESTRO_PARENT_EMAIL: sharedEnv.E2E_STAGING_PARENT_EMAIL, MAESTRO_PARENT_PASSWORD: sharedEnv.E2E_STAGING_PARENT_PASSWORD });
+  assert.equal(family.ok, true);
+  const { FIXTURE_FAMILY, ...identity } = controllerEnv(name, family.accounts);
+  assert.equal(FIXTURE_FAMILY, name);
+  return { env: { ...sharedEnv, ...identity }, accounts: family.accounts };
+}
+const iosFamilyEnv = (sharedEnv) => familyControllerEnv("ios", sharedEnv);
+
+test("a second fixture family converges from credentials alone and holds its leases beside the first family's lane", async () => {
+  const store = new InMemoryLeaseStore();
+  const made = makeFakeApi({ capabilities: { fixtures: true } });
+  const sharedEnv = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN, MAESTRO_PRO_SUBJECT: "Science" });
+
+  // The family the Android lanes use: converged, then an Android shard HOLDS
+  // its leases for its device window.
+  const first = await runController(...opts("converge", made.api, { env: sharedEnv, leaseStore: store, lane: "seed" }));
+  assert.equal(first.blockingFailures.length, 0);
+  const androidLane = await runController(
+    ...opts("preflight", made.api, { env: sharedEnv, leaseStore: store, lane: "android-shard1", platform: "android", only: PREFLIGHT_ALIASES }),
+  );
+  assert.equal(androidLane.blockingFailures.length, 0);
+  assert.equal(androidLane.leases[0].status, "held");
+  assert.ok((await store.read("subjects:learner.alpha")).record.owner.endsWith("#android-shard1"));
+
+  // The iOS family: nothing exists for it on staging yet.
+  const ios = iosFamilyEnv(sharedEnv);
+  assert.equal(made.state.accounts.has(ios.accounts.PARENT.email), false, "the iOS parent is not provisioned by hand");
+  const iosStore = scopedLeaseStore(store, "ios");
+  const second = await runController(...opts("converge", made.api, { env: ios.env, leaseStore: iosStore, lane: "seed" }));
+  assert.deepEqual(second.blockingFailures, [], "the iOS family converges while an Android lane holds the same logical resources");
+  assert.equal(second.manifest.readiness.status, "ready");
+
+  // It is its own family: its own parent, tenant and learners.
+  const sharedParent = made.state.accounts.get(PARENT_EMAIL);
+  const iosParent = made.state.accounts.get(ios.accounts.PARENT.email);
+  assert.ok(iosParent, "the controller registered the iOS parent");
+  assert.notEqual(iosParent.tenantId, sharedParent.tenantId);
+  assert.equal(second.manifest.identity.tenantId, iosParent.tenantId);
+  assert.equal(first.manifest.identity.tenantId, sharedParent.tenantId);
+  const ids = (m) => [m.resolvedEnv.MAESTRO_LEARNER_ID, m.resolvedEnv.MAESTRO_LEARNER2_ID];
+  for (const id of ids(second.manifest)) {
+    assert.ok(id, "the iOS family resolves its own learners");
+    assert.ok(!ids(first.manifest).includes(id), "no learner is shared between the families");
+  }
+  for (const role of ["CAREGIVER", "TEACHER", "THERAPIST"]) {
+    assert.ok(made.state.accounts.has(ios.accounts[role].email), `the iOS family's ${role.toLowerCase()} exists after converge`);
+  }
+  // The Android lane's leases were not touched…
+  assert.ok((await store.read("subjects:learner.alpha")).record.owner.endsWith("#android-shard1"));
+  // …and an iOS shard holds the SAME logical resources at the same time.
+  const iosLane = await runController(
+    ...opts("preflight", made.api, { env: ios.env, leaseStore: iosStore, lane: "ios-shard1", platform: "ios", only: PREFLIGHT_ALIASES }),
+  );
+  assert.deepEqual(iosLane.blockingFailures, []);
+  assert.equal(iosLane.leases[0].status, "held");
+  const androidRecord = (await store.read("subjects:learner.alpha")).record;
+  const iosRecord = (await store.read("ios::subjects:learner.alpha")).record;
+  assert.ok(androidRecord.owner.endsWith("#android-shard1") && iosRecord.owner.endsWith("#ios-shard1"));
+  assert.equal(androidRecord.tenantId, sharedParent.tenantId);
+  assert.equal(iosRecord.tenantId, iosParent.tenantId);
+  // A device-lane family is a third one, beside both.
+  const dev = familyControllerEnv("ios-dev", sharedEnv);
+  const devStore = scopedLeaseStore(store, "ios-dev");
+  const third = await runController(...opts("converge", made.api, { env: dev.env, leaseStore: devStore, lane: "seed" }));
+  assert.deepEqual(third.blockingFailures, []);
+  const devParent = made.state.accounts.get(dev.accounts.PARENT.email);
+  assert.equal(new Set([sharedParent.tenantId, iosParent.tenantId, devParent.tenantId]).size, 3);
+  const devLane = await runController(
+    ...opts("preflight", made.api, { env: dev.env, leaseStore: devStore, lane: "ios-device-ipad", platform: "ios", only: PREFLIGHT_ALIASES }),
+  );
+  assert.deepEqual(devLane.blockingFailures, []);
+  assert.ok((await store.read("ios-dev::subjects:learner.alpha")).record.owner.endsWith("#ios-device-ipad"));
+  // Inside the iOS family the lock still excludes: a second iOS lane is refused.
+  const iosSecond = await runController(
+    ...opts("preflight", made.api, { env: ios.env, leaseStore: iosStore, lane: "ios-shard2", platform: "ios", only: PREFLIGHT_ALIASES }),
+  );
+  assert.ok(iosSecond.blockingFailures.length > 0, "two lanes of one family never hold the same resource");
+});
+
+test("without its own lease key space a second family is refused by the first family's records", async () => {
+  const store = new InMemoryLeaseStore();
+  const made = makeFakeApi({ capabilities: { fixtures: true } });
+  const sharedEnv = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN, MAESTRO_PRO_SUBJECT: "Science" });
+  await runController(...opts("converge", made.api, { env: sharedEnv, leaseStore: store, lane: "seed" }));
+  const held = await runController(
+    ...opts("preflight", made.api, { env: sharedEnv, leaseStore: store, lane: "android-shard1", platform: "android", only: PREFLIGHT_ALIASES }),
+  );
+  assert.equal(held.blockingFailures.length, 0);
+
+  const ios = iosFamilyEnv(sharedEnv);
+  const refused = await runController(...opts("converge", made.api, { env: ios.env, leaseStore: store, lane: "seed" }));
+  assert.ok(refused.blockingFailures.length > 0, "the bare key space is the first family's");
+  assert.match(JSON.stringify(refused.leases), /DIFFERENT tenant/, "refused as cross-tenant, which no wait or expiry ever clears");
 });

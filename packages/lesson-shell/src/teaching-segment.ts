@@ -20,7 +20,7 @@
  * so a theme can change the object but never the quantity.
  */
 import { z } from "zod";
-import { getTeachingDomainModelSchemas } from "./teaching/domains/index.js";
+import { getTeachingDomain, getTeachingDomainModelSchemas } from "./teaching/domains/index.js";
 import { formatCoefficientTerm, formatExactRatio, formatMathExpression, formatMathTextExpression, formatRatioCoefficientTerm, fraction } from "./teaching-math-format.js";
 
 export const TEACHING_SEGMENT_VERSION = "teaching-segment/v1" as const;
@@ -1847,7 +1847,25 @@ export const teachingSegmentSchema: z.ZodType<TeachingSegment> = z
     path: z.string().min(1).max(200).optional(),
     model: registeredTeachingModelSchema,
   })
-  .strict() as unknown as z.ZodType<TeachingSegment>;
+  .strict()
+  // OWNERSHIP: the domain and the model used to be validated independently,
+  // so any registered model shape passed under any domain. Two tutors can
+  // register the same bare kind (Sage and Echo both own a `sentence_builder`
+  // shape), and a client that dispatches on the kind alone mounts the first
+  // tutor that lists it. The pair is valid only when the tutor that owns the
+  // segment's domain registers a schema that accepts the model, so the wire
+  // domain is the resolved owner and `teachingSegmentOwner` reads it back.
+  .superRefine((segment, ctx) => {
+    const owner = TEACHING_STUDIOS[segment.domain as TeachingDomain]?.tutor;
+    const schemas = owner ? getTeachingDomain(owner)?.modelSchemas ?? [] : [];
+    if (!schemas.some((schema) => schema.safeParse(segment.model).success)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["model"],
+        message: `model kind "${String((segment.model as { kind?: unknown } | null)?.kind ?? "unknown")}" is not a ${owner ?? "registered"} model for domain "${segment.domain}"`,
+      });
+    }
+  }) as unknown as z.ZodType<TeachingSegment>;
 
 /** Variant copy for a variant id, falling back to the required plain copy. */
 export function variantCopy(model: FractionAreaModel, variant: FractionVariant | null | undefined): FractionVariantCopy {
@@ -1886,6 +1904,19 @@ export const TEACHING_STUDIOS: Record<TeachingDomain, TeachingStudio> = {
   life_skills: { domain: "life_skills", tutor: "compass", workspace: "practical procedures", modelKinds: [] },
   executive_function: { domain: "executive_function", tutor: "compass", workspace: "planning and self-monitoring", modelKinds: [] },
 };
+
+/**
+ * The tutor that owns a teaching segment, read from its wire domain: the
+ * key a renderer must dispatch on TOGETHER with the model kind. Sage owns
+ * reading and writing; Compass owns life skills and executive function.
+ * Null for a value that is not a valid, owned segment (a stale session's
+ * payload renders its authored chunks instead).
+ */
+export function teachingSegmentOwner(value: unknown): { tutor: string; domain: TeachingDomain; kind: string } | null {
+  const parsed = teachingSegmentSchema.safeParse(value);
+  if (!parsed.success) return null;
+  return { tutor: TEACHING_STUDIOS[parsed.data.domain].tutor, domain: parsed.data.domain, kind: parsed.data.model.kind };
+}
 
 /**
  * True when a client renderer that implements `rendererKinds` can show the

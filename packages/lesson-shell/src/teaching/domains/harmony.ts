@@ -27,6 +27,7 @@ export * from "./harmony-copy.js";
 
 export const harmonyTeachingDomain: TeachingDomainModule = {
   tutor: "harmony",
+  resolveTopic: (ids) => resolveHarmonyTopic(ids) ?? null,
   modelSchemas: HARMONY_MODEL_SCHEMAS,
   attach(lesson, ctx) {
     if (ctx.tutorSlug !== "harmony") return lesson;

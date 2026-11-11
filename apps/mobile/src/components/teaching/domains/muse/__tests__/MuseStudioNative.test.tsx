@@ -1,14 +1,14 @@
 import { TeachingTelemetryProvider } from "../../../TeachingTelemetry";
 import { museGuidedParticipation } from "../MuseEvidence";
 import * as React from "react";
-import { fireEvent, render, within } from "@testing-library/react-native";
+import { act, fireEvent, render, within } from "@testing-library/react-native";
 import { generateMuseSegment } from "../../../../../../../../packages/lesson-shell/src/teaching/domains/muse";
 import { MuseStudioNative } from "../MuseStudioNative";
 import { getTeachingStudioForKind } from "../../registry";
 import { MuseStateView, type DisplayModel } from "../MuseStateView";
 
 jest.mock("@mobile/speak", () => ({ speak: jest.fn() }));
-for (const kind of ["composition_canvas", "color_lab"] as const) it(`${kind}: models, guides, recovers and creates without scoring`, () => {
+for (const kind of ["composition_canvas", "color_lab"] as const) it(`${kind}: models, guides, recovers and creates without scoring`, async () => {
   const segment = generateMuseSegment({ kind, focus: kind === "color_lab" ? "mix" : "overlap", scenario: kind === "color_lab" ? "paint-swatches" : "paper-garden", gradeBand: "35" }, { segmentId: `native-${kind}` })!;
   const m = segment.model as unknown as DisplayModel, onDone = jest.fn();
   expect(getTeachingStudioForKind(kind)).toBe(MuseStudioNative);
@@ -20,7 +20,7 @@ for (const kind of ["composition_canvas", "color_lab"] as const) it(`${kind}: mo
   fireEvent.press(getByTestId(`teaching-choice-${m.guided.correct}`)); fireEvent.press(getByTestId("teaching-guided-next"));
   fireEvent.press(getByTestId("teaching-claim-no")); fireEvent.press(getByTestId("teaching-reteach")); fireEvent.press(getByTestId("teaching-next")); fireEvent.press(getByTestId("teaching-your-turn"));
   fireEvent.press(getByTestId(`teaching-choice-${m.misconception.fresh.correct}`)); fireEvent.press(getByTestId("teaching-guided-next"));
-  fireEvent.press(getByTestId("muse-create-first")); fireEvent.press(getByTestId("muse-save")); fireEvent.press(getByTestId("muse-create-next"));
+  fireEvent.press(getByTestId("muse-create-first")); await act(async () => { fireEvent.press(getByTestId("muse-save")); }); fireEvent.press(getByTestId("muse-create-next"));
   expect(onDone).not.toHaveBeenCalled(); fireEvent.press(getByTestId("teaching-done")); expect(onDone).toHaveBeenCalledTimes(1);
 });
 for (const realized of [false, true]) it(`server realization ${realized}: preserves picture ownership`, () => {
@@ -63,7 +63,7 @@ for (const [kind, focus, studio] of [
   ["artwork_context", "purpose", "context"],
   ["critique_board", "observe_before_preference", "critique"],
   ["portfolio_curation", "selection_criteria", "portfolio"],
-] as const) it(kind + ": renders source evidence and completes unscored guided creation", () => {
+] as const) it(kind + ": renders source evidence and completes unscored guided creation", async () => {
   const segment = generateMuseSegment({ kind, focus, scenario: "harbor", gradeBand: "35" }, { segmentId: "native-batch-two-" + kind })!;
   const m = segment.model as unknown as DisplayModel, onDone = jest.fn();
   expect(getTeachingStudioForKind(kind)).toBe(MuseStudioNative);
@@ -82,7 +82,7 @@ for (const [kind, focus, studio] of [
   for (let i = 1; i < m.misconception.reteach.length; i++) fireEvent.press(getByTestId("teaching-next"));
   fireEvent.press(getByTestId("teaching-your-turn"));
   fireEvent.press(getByTestId("teaching-choice-" + m.misconception.fresh.correct)); fireEvent.press(getByTestId("teaching-guided-next"));
-  fireEvent.press(getByTestId("muse-create-first")); fireEvent.press(getByTestId("muse-save")); fireEvent.press(getByTestId("muse-create-next"));
+  fireEvent.press(getByTestId("muse-create-first")); await act(async () => { fireEvent.press(getByTestId("muse-save")); }); fireEvent.press(getByTestId("muse-create-next"));
   expect(onDone).not.toHaveBeenCalled(); fireEvent.press(getByTestId("teaching-done")); expect(onDone).toHaveBeenCalledTimes(1);
 });
 

@@ -130,6 +130,8 @@ export interface TeachingStudioNativeProps extends TeachingCursorProps {
   serverVariant?: TeachingVariantId | null;
   allowPictureChange?: boolean;
   large: boolean;
+  /** The learner's reduced-motion preference; studios also honour the OS setting. */
+  reducedMotion?: boolean;
   awaitingNext: boolean;
   cursorKey?: string | null;
   /**

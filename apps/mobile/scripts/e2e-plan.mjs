@@ -900,7 +900,10 @@ export function manifestAdoptionChain({ androidShards = [], iosShards = [], andr
     path += ` + android-e2e ${longest(androidShards)}`;
   }
   if (iosShards.length > 0) {
-    // ios-e2e needs ios-build AND every android shard.
+    // ios-e2e needs ios-build AND the ios-turn gate, which on a shared
+    // fixture family ends only when every android shard has. With a separate
+    // iOS family the gate ends at once and iOS adopts earlier, so this is the
+    // worst case either way.
     const viaBuild = J.seedPreflight + J.iosBuild;
     if (viaBuild > end) {
       end = viaBuild;

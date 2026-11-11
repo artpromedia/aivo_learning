@@ -17,7 +17,8 @@
  */
 import type { TutorAdaptationProfile, Lesson, LessonTemplate, Step } from "./types.js";
 import { lessonSchema } from "./types.js";
-import { attachTeachingSegments } from "./teaching-generators.js";
+import { attachTeachingSegmentsWithOutcome } from "./teaching-generators.js";
+import type { TeachingAttachContext, TeachingAttachmentOutcome, TeachingBoundRole } from "./teaching/domains/types.js";
 
 export const COMPOSER_MODEL = { name: "lesson-composer", version: "1" } as const;
 
@@ -37,6 +38,14 @@ export interface ComposeInput {
    * Omitted → legacy band-driven behaviour (level-1 semantics).
    */
   scaffold?: { level: number };
+  /**
+   * The canonical skill this serve is bound to (the instruction contract's
+   * target, or the bridge it warms up) and its role. The teaching studio is
+   * resolved for THIS skill, not for whichever of the template's declared
+   * graph skills happens to match first. Absent: the template's first
+   * declared graph skill, as a target.
+   */
+  objective?: { skillId: string; role: TeachingBoundRole } | null;
 }
 
 export interface ComposedLesson {
@@ -44,9 +53,25 @@ export interface ComposedLesson {
   composer: typeof COMPOSER_MODEL;
   templateId: string;
   lessonVersion: number;
+  /** teaching-attachment/v1: the studio that actually attached, and why. */
+  teachingAttachment: TeachingAttachmentOutcome;
 }
 
 const DEFAULT_BRAIN_WHY = "Warm-ups start from something you've seen before.";
+
+/** The attach context for a template and bound objective: one definition for compose and the final re-check. */
+export function teachingAttachContextFor(
+  template: LessonTemplate,
+  objective?: { skillId: string; role: TeachingBoundRole } | null,
+): TeachingAttachContext {
+  return {
+    tutorSlug: template.tutorSlug,
+    templateId: template.id,
+    skillCode: template.teachingSkillHint ?? template.skillCode,
+    graphSkillIds: template.graphSkillIds,
+    ...(objective ? { boundSkillId: objective.skillId, boundRole: objective.role } : {}),
+  };
+}
 
 export function composeLesson(input: ComposeInput): ComposedLesson {
   const { template, adaptation } = input;
@@ -110,12 +135,10 @@ export function composeLesson(input: ComposeInput): ComposedLesson {
     ...template.lesson,
     steps,
   };
-  const withTeaching = attachTeachingSegments(lesson, {
-    tutorSlug: template.tutorSlug,
-    templateId: template.id,
-    skillCode: template.teachingSkillHint ?? template.skillCode,
-    graphSkillIds: template.graphSkillIds,
-  });
+  const { lesson: withTeaching, outcome: teachingAttachment } = attachTeachingSegmentsWithOutcome(
+    lesson,
+    teachingAttachContextFor(template, input.objective),
+  );
 
   // Never emit an invalid script — composition failures must fail loudly at
   // the server, not render as a broken shell.
@@ -126,6 +149,7 @@ export function composeLesson(input: ComposeInput): ComposedLesson {
     composer: COMPOSER_MODEL,
     templateId: template.id,
     lessonVersion: template.version,
+    teachingAttachment,
   };
 }
 

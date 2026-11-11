@@ -84,6 +84,7 @@ const attachCompassTeachingSegments: NonNullable<TeachingDomainModule["attach"]>
 
 export const compassTeachingDomain: TeachingDomainModule = {
   tutor: "compass",
+  resolveTopic: (ids) => resolveCompassTopic(ids) ?? null,
   modelSchemas: [routineModelSchema, timelineModelSchema, moneyModelSchema, checkModelSchema, sortModelSchema, safeModelSchema],
   attach: attachCompassTeachingSegments,
 };

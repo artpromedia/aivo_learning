@@ -310,3 +310,215 @@ test("all four scrubbers preserve JSON/JSONL evidence identities containing PIN 
     }
   }
 });
+
+// The scrubber skips text that cannot contain the value instead of parsing
+// it (5-6 minutes per iOS job otherwise). That shortcut must never change a
+// byte of what the full pass would have produced, so it is held against the
+// full pass itself on a fuzzed corpus: JSON, JSONL, log lines, digits spelt
+// as \u003X escapes, the value glued to identifiers and numbers.
+const SCRUB_EQUIVALENCE_DRIVER = String.raw`
+import json, random, re, sys
+
+source = sys.stdin.read()
+start = source.index("JSON_STRING = ")
+end = source.index("PIN_ENV = ")
+namespace = {"json": json, "re": re}
+exec(source[start:end], namespace)
+fast = namespace["scrub_numeric"]
+assert "ESCAPED_DIGIT" in namespace, "the scrubber under test has no fast path"
+
+JSON_STRING = re.compile(r'"(?:[^"\\]|\\.)*"')
+def full(text, value):
+    """The full pass, with no shortcut: the reference."""
+    token = re.compile(r'(?<![\w.+-])' + re.escape(value) + r'(?![\w.+-])')
+    try:
+        structured = isinstance(json.loads(text), (dict, list))
+    except (ValueError, TypeError):
+        structured = False
+    if structured:
+        def scrub_string(match):
+            original = match.group()
+            decoded = json.loads(original)
+            cleaned = token.sub("[scrubbed]", decoded)
+            return original if cleaned == decoded else json.dumps(cleaned, ensure_ascii=False)
+        return JSON_STRING.sub(scrub_string, text)
+    lines = text.splitlines(keepends=True)
+    if len(lines) > 1:
+        return "".join(full(line, value) for line in lines)
+    return token.sub("[scrubbed]", text)
+
+rng = random.Random(20261111)
+def escaped(value):
+    return "".join("\\u%04x" % ord(ch) for ch in value)
+def fragment(value):
+    return rng.choice([
+        value, " " + value + " ", "pin " + value, value + "!", "x" + value, value + "x", value + ".5", "1" + value,
+        "-" + value, value[:2] + " " + value[2:], value[::-1], "id-" + value + "-z", "Inputting text: " + value,
+        "bounds [0," + value + "]", str(rng.randrange(10 ** 9)), "", "tap", "über " + value, "q\"" + value + "\"q",
+    ])
+def json_value(value, depth=0):
+    kind = rng.randrange(8 if depth < 3 else 5)
+    if kind == 0: return fragment(value)
+    if kind == 1: return int(value) if rng.random() < 0.5 else rng.randrange(10 ** 6)
+    if kind == 2: return rng.choice([None, True, False, 1.5, float(value) + 0.25])
+    if kind == 3: return fragment(value) + "\n" + fragment(value)
+    if kind == 4: return "\\u003" + fragment(value)
+    if kind in (5, 6): return {fragment(value) or "k": json_value(value, depth + 1) for _ in range(rng.randrange(4))}
+    return [json_value(value, depth + 1) for _ in range(rng.randrange(4))]
+def document(value):
+    doc = json.dumps(json_value(value, 0) if rng.random() < 0.8 else [json_value(value)], ensure_ascii=rng.random() < 0.5,
+                     indent=rng.choice([None, None, 2]))
+    if rng.random() < 0.3:
+        # Spell the value's digits as escapes inside a string: only decoding reveals it.
+        doc = doc.replace('"' + value + '"', '"' + escaped(value) + '"').replace(" " + value + " ", " " + escaped(value) + " ")
+    return doc
+def sample(value):
+    kind = rng.randrange(7)
+    if kind == 0: return document(value)
+    if kind == 1: return "\n".join(document(value).replace("\n", " ") for _ in range(rng.randrange(1, 5))) + rng.choice(["", "\n"])
+    if kind == 2: return "\n".join(fragment(value) for _ in range(rng.randrange(1, 6))) + rng.choice(["", "\n", "\r\n"])
+    if kind == 3: return fragment(value)
+    if kind == 4: return document(value) + "\n" + fragment(value) + "\n" + document(value).replace("\n", " ")
+    if kind == 5: return "MAESTRO_LEARNER_PIN=" + value + "\nnote \\u0034 " + escaped(value) + " " + fragment(value)
+    return "{" + fragment(value)  # not JSON after all
+
+cases = differed = touched = 0
+for value in ["4821", "0007", "1234", "9999", "31337"]:
+    for _ in range(4000):
+        text = sample(value)
+        want = full(text, value)
+        got = fast(text, value)
+        cases += 1
+        touched += want != text
+        if got != want:
+            differed += 1
+            if differed <= 3:
+                print("DIFF value=%r\ntext=%r\nfull=%r\nfast=%r" % (value, text, want, got))
+print(json.dumps({"cases": cases, "differed": differed, "touched": touched}))
+`;
+
+test("every scrubber's shortcut is byte-identical to the full pass", () => {
+  const workflow = loadWorkflow();
+  const scrubSteps = getScrubSteps(workflow);
+  assert.equal(scrubSteps.length, 4);
+  for (const { jobName, step } of scrubSteps) {
+    const script = step.run.match(/^python3 - <<'EOF'\n([\s\S]*?)\nEOF(?:\n|$)/);
+    assert.ok(script, `${jobName} scrub step must contain the Python scrubber`);
+    const output = execFileSync("python3", ["-c", SCRUB_EQUIVALENCE_DRIVER], { input: script[1], encoding: "utf8" });
+    const result = JSON.parse(output.trim().split("\n").at(-1));
+    assert.equal(result.cases, 20000, jobName);
+    assert.equal(result.differed, 0, `${jobName}: ${output.slice(0, 1500)}`);
+    // The corpus must exercise the scrub itself, not only text it leaves alone.
+    assert.ok(result.touched > 2000, `${jobName}: only ${result.touched} of ${result.cases} cases were scrubbed`);
+  }
+});
+
+// The whole scrubber, end to end, against a reference that scans every file
+// with every pattern and no shortcut: same files in, same bytes out.
+const SCRUB_PIPELINE_DRIVER = String.raw`
+import json, os, pathlib, random, re, subprocess, sys, tempfile
+
+script = sys.stdin.read()
+EMAIL, PASSWORD, PIN = "parent.fixture@example.test", "Corr3ct-Horse!", "4821"
+
+JSON_STRING = re.compile(r'"(?:[^"\\]|\\.)*"')
+PIN_JSON = re.compile(r'("MAESTRO_LEARNER_PIN(?:_D[1-4])?"\s*[:=]\s*)(?:"(?:[^"\\]|\\.)*"|[^\s,}\]]+)')
+PIN_ENV = re.compile(r'^(MAESTRO_LEARNER_PIN(?:_D[1-4])?=).*$', re.M)
+PIN_INPUT = re.compile(r'(Inputting text:?\s*)["\']?\d["\']?\s*$', re.M)
+PIN_KV = re.compile(r'(\bMAESTRO_LEARNER_PIN(?:_D[1-4])?\s*=\s*)[^\s,}\])"\']+')
+def full_numeric(text, value):
+    token = re.compile(r'(?<![\w.+-])' + re.escape(value) + r'(?![\w.+-])')
+    try:
+        structured = isinstance(json.loads(text), (dict, list))
+    except (ValueError, TypeError):
+        structured = False
+    if structured:
+        def scrub_string(match):
+            original = match.group()
+            decoded = json.loads(original)
+            cleaned = token.sub("[scrubbed]", decoded)
+            return original if cleaned == decoded else json.dumps(cleaned, ensure_ascii=False)
+        return JSON_STRING.sub(scrub_string, text)
+    lines = text.splitlines(keepends=True)
+    if len(lines) > 1:
+        return "".join(full_numeric(line, value) for line in lines)
+    return token.sub("[scrubbed]", text)
+def reference(text):
+    out = text
+    for v in [EMAIL, PASSWORD, PIN]:
+        out = full_numeric(out, v) if v.isdigit() else out.replace(v, "[scrubbed]")
+    out = PIN_JSON.sub(r'\1"[scrubbed]"', out)
+    out = PIN_ENV.sub(r'\1[scrubbed]', out)
+    out = PIN_INPUT.sub(r'\1[scrubbed]', out)
+    out = PIN_KV.sub(r'\1[scrubbed]', out)
+    return out
+
+rng = random.Random(4821)
+PIECES = [
+    "12:00:01.123 [INFO] Tap on id: lesson-next COMPLETED", "Inputting text: 4", "Inputting text 8", 'Inputting text: "2"',
+    "Inputting text: " + EMAIL, "Inputting text: " + PASSWORD, "typed " + PASSWORD + " into field", "pin " + PIN, "id-" + PIN + "-x",
+    "MAESTRO_LEARNER_PIN=" + PIN, "MAESTRO_LEARNER_PIN_D3=2", "export MAESTRO_LEARNER_PIN_D1=4 # note",
+    "DefineVariablesCommand(env={MAESTRO_A=b, MAESTRO_LEARNER_PIN_D1=4, MAESTRO_LEARNER_PIN=" + PIN + "})",
+    json.dumps({"env": {"MAESTRO_LEARNER_PIN": PIN, "MAESTRO_LEARNER_PIN_D2": "8", "MAESTRO_PARENT_EMAIL": EMAIL}}),
+    json.dumps({"bounds": "[0," + PIN + "]", "text": "code " + PIN, "n": int(PIN), "sha": "ab" + PIN + "cd"}),
+    '{"text": "\\u0034\\u0038\\u0032\\u0031", "other": "\\u0034 8 2 1"}', "2026-11-11 06:16:29 SpringBoard[" + PIN + "] launch",
+    "kernel: nothing to see here", "", "MAESTRO_LEARNER_PINS=many", "Inputting texts: 4", "über " + PIN + " ünïcode",
+]
+def sample():
+    kind = rng.randrange(5)
+    if kind == 0:
+        return json.dumps([json.loads(p) if p.startswith("{") and "\\u" not in p else p for p in rng.sample(PIECES, rng.randrange(1, 6))],
+                          indent=rng.choice([None, 2]), ensure_ascii=rng.random() < 0.5)
+    lines = [rng.choice(PIECES) for _ in range(rng.randrange(1, 9))]
+    return rng.choice(["\n", "\r\n"]).join(lines) + rng.choice(["", "\n"])
+
+root = pathlib.Path(tempfile.mkdtemp(prefix="scrub-pipeline-"))
+home_tests = root / "home" / ".maestro" / "tests"
+report = root / "runner-temp" / "maestro-report"
+expected = {}
+for i in range(1500):
+    base = home_tests if i % 3 else report
+    path = base / ("run-%d" % (i % 7)) / ("flow-%d" % (i % 11)) / ("%s-%d.%s" % (rng.choice(["maestro", "device-simulator", "commands"]), i, rng.choice(["log", "json", "txt"])))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    text = sample()
+    path.write_text(text, errors="surrogateescape", newline="")
+    # The scrubber reads in text mode (line endings arrive as LF) and only
+    # rewrites a file it changed; an untouched file keeps its own bytes.
+    seen = text.replace("\r\n", "\n").replace("\r", "\n")
+    want = reference(seen)
+    expected[path] = (want, want != seen) if want != seen else (text, False)
+(home_tests / "run-0" / "screen.png").write_bytes(b"\x89PNG " + PIN.encode())
+
+env = dict(os.environ, HOME=str(root / "home"), RUNNER_TEMP=str(root / "runner-temp"), SCRUB_VALUES="\n".join([EMAIL, PASSWORD, PIN]))
+for name in ("SCRUB_PARENT_EMAIL", "SCRUB_PARENT_PASSWORD"):
+    env.pop(name, None)
+done = subprocess.run([sys.executable, "-"], input=script, env=env, capture_output=True, text=True)
+assert done.returncode == 0, done.stderr[-800:]
+differed = touched = 0
+for path, (want, changed) in expected.items():
+    got = path.read_text(errors="surrogateescape", newline="")
+    touched += changed
+    if got != want:
+        differed += 1
+        if differed <= 3:
+            print("DIFF %s\nwant=%r\n got=%r" % (path.name, want, got))
+png = (home_tests / "run-0" / "screen.png").read_bytes()
+print(json.dumps({"files": len(expected), "differed": differed, "touched": touched, "pngUntouched": png.endswith(PIN.encode()), "stdout": done.stdout.strip()}))
+`;
+
+test("every scrubber, end to end, writes exactly what a scan of every file with every pattern writes", () => {
+  const workflow = loadWorkflow();
+  const scrubSteps = getScrubSteps(workflow);
+  assert.equal(scrubSteps.length, 4);
+  for (const { jobName, step } of scrubSteps) {
+    const script = step.run.match(/^python3 - <<'EOF'\n([\s\S]*?)\nEOF(?:\n|$)/);
+    assert.ok(script, `${jobName} scrub step must contain the Python scrubber`);
+    const output = execFileSync("python3", ["-c", SCRUB_PIPELINE_DRIVER], { input: script[1], encoding: "utf8" });
+    const result = JSON.parse(output.trim().split("\n").at(-1));
+    assert.equal(result.files, 1500, jobName);
+    assert.equal(result.differed, 0, `${jobName}: ${output.slice(0, 1500)}`);
+    assert.ok(result.touched > 500, `${jobName}: only ${result.touched} files needed scrubbing`);
+    assert.equal(result.pngUntouched, true, `${jobName}: an image was rewritten`);
+  }
+});
+

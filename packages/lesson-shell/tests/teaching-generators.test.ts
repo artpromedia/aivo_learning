@@ -205,7 +205,13 @@ function expectEngineCorrectChoice(model: MathSceneModel | { kind: "fraction_are
         expect(choice.label).toBe("Yes");
       } else {
         expect(angleKind(state.degrees)).toBe("right");
-        expect(Number(choice.label.replace("°", ""))).toBe(state.degrees);
+        // The parallel right-angle task shows unlabelled pictures: the
+        // correct choice is the one whose own picture is the right angle.
+        if (/^Picture [ABC]$/.test(choice.label)) {
+          expect(angleKind((choice.state as { degrees: number }).degrees)).toBe("right");
+          expect(task.choices.filter((other) => angleKind((other.state as { degrees: number }).degrees) === "right")).toHaveLength(1);
+          expect(task.choices.every((other) => (other.state as { showMeasure?: boolean }).showMeasure === false)).toBe(true);
+        } else expect(Number(choice.label.replace("°", ""))).toBe(state.degrees);
       }
       break;
     }

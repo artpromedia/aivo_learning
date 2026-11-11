@@ -17,6 +17,7 @@ import { describe, expect, it } from "vitest";
 import type { SceneSpec } from "@aivo/content-pack/scene-spec";
 import { ALL_TUTORS_SCENES, BAND_SCENES, SEED_SCENES } from "@aivo/content-pack/scenes";
 import { getAllTemplates, getTemplateById } from "../src/templates/index.js";
+import { getAllStudioPracticeTemplates } from "../src/studio-practice.js";
 import { NOVA_BAND_TEMPLATES } from "../src/templates/nova-band.js";
 import { NOVA_TEMPLATES } from "../src/templates/nova.js";
 import { isChallengeStep } from "../src/compose.js";
@@ -88,6 +89,16 @@ describe("copy rule: no grade or level words in anything a child receives", () =
       hits.push(...gradeWordHits(projectLessonForClient(template.lesson), template.id));
       hits.push(...gradeWordHits(projectLessonForClient(template.lesson, { reducedChoices: true }), `${template.id} (reducedChoices)`));
     }
+    expect(hits).toEqual([]);
+  });
+
+  it("every string a learner client receives for every studio practice lesson names no grade or level", () => {
+    // Compiled lessons are not in getAllTemplates(), so they are walked here.
+    const hits: string[] = [];
+    for (const template of getAllStudioPracticeTemplates()) {
+      hits.push(...gradeWordHits(projectLessonForClient(template.lesson), template.id));
+    }
+    expect(getAllStudioPracticeTemplates()).toHaveLength(126);
     expect(hits).toEqual([]);
   });
 

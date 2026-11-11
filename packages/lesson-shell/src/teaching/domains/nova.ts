@@ -1,4 +1,5 @@
 import { getNovaTeachingModelSchemas } from "../../teaching-segment.js";
+import { resolveMathTopic } from "../../math-topic-map.js";
 import type { TeachingDomainModule } from "./types.js";
 import type { Lesson } from "../../types.js";
 import type { TeachingAttachContext } from "./types.js";
@@ -17,4 +18,5 @@ export const novaTeachingDomain: TeachingDomainModule = {
     return getNovaTeachingModelSchemas();
   },
   attach: (lesson, ctx) => attachNova?.(lesson, ctx) ?? lesson,
+  resolveTopic: (ids) => resolveMathTopic(ids) ?? null,
 };

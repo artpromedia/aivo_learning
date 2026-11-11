@@ -1,6 +1,6 @@
 {
   "$schema": "AIVO Learning translation glossary",
-  "description": "Canonical terminology for AIVO localization. `doNotTranslate` and `tutorNames` are authoritative (sourced from @aivo/i18n-contract and hard-enforced by the MT gate). `domainTerms` is the human-review scaffold: each term carries its English definition, the review requirement, and a per-locale slot that translators fill — slots are intentionally empty (status `needs_review`) so no unreviewed copy is implied as approved.",
+  "description": "Canonical terminology for AIVO localization. `doNotTranslate` and `tutorNames` are authoritative (sourced from @aivo/i18n-contract and hard-enforced by the MT gate). `domainTerms` is the human-review scaffold: each term carries its English definition, the review requirement, and a per-locale slot that translators fill — slots are empty until a translator fills them, so no unreviewed copy is implied as approved. A slot with status `machine_draft` records the rendering the UI catalogs currently use for consistency (scripts/i18n/ui-term-consistency.mjs); it is not reviewed and binds nothing: only `approved` and `published` slots are enforced.",
   "supportedLocales": ["en", "es", "fr", "de", "pt", "zh", "ja", "ko", "ar", "hi"],
   "reviewStatuses": ["missing", "machine_draft", "human_review", "approved", "published", "needs_revision"],
   "doNotTranslate": {
@@ -13,7 +13,7 @@
     "brandCharacters": ["AIVO", "Cloud"]
   },
   "domainTerms": [
-    { "key": "learner", "en": "Learner", "definition": "A child/student using AIVO. Prefer the warm product term over 'student' or 'user'.", "humanReviewRequired": false, "translations": {} },
+    { "key": "learner", "en": "Learner", "definition": "A child/student using AIVO. Prefer the warm product term over 'student' or 'user'.", "humanReviewRequired": false, "translations": { "es": { "text": "Estudiante", "status": "machine_draft" }, "fr": { "text": "Apprenant", "status": "machine_draft" }, "pt": { "text": "Aluno", "status": "machine_draft" }, "de": { "text": "Lernende:r", "status": "machine_draft" }, "zh": { "text": "学习者", "status": "machine_draft" }, "ja": { "text": "学習者", "status": "machine_draft" }, "ko": { "text": "학습자", "status": "machine_draft" }, "ar": { "text": "المتعلّم", "status": "machine_draft" }, "hi": { "text": "शिक्षार्थी", "status": "machine_draft" } } },
     { "key": "parent", "en": "Parent", "definition": "Primary caregiver account that creates and manages learners.", "humanReviewRequired": false, "translations": {} },
     { "key": "caregiver", "en": "Caregiver", "definition": "Non-parent adult granted scoped access to a learner.", "humanReviewRequired": false, "translations": {} },
     { "key": "teacher", "en": "Teacher", "definition": "Classroom educator with a roster/caseload.", "humanReviewRequired": false, "translations": {} },
@@ -21,6 +21,7 @@
     { "key": "schoolAdmin", "en": "School administrator", "definition": "Manages a single school.", "humanReviewRequired": false, "translations": {} },
     { "key": "districtAdmin", "en": "District administrator", "definition": "Manages multiple schools/tenants.", "humanReviewRequired": false, "translations": {} },
     { "key": "spedLead", "en": "SPED lead", "definition": "Special-education lead. Map to the locale's special-education terminology, not a literal gloss.", "humanReviewRequired": true, "translations": {} },
+    { "key": "caseManager", "en": "Case manager", "definition": "The staff member responsible for a learner's IEP case: coordinates the team, the meetings and the documents.", "humanReviewRequired": true, "translations": { "es": { "text": "Gestor de casos", "status": "machine_draft" }, "fr": { "text": "Gestionnaire de dossier", "status": "machine_draft" }, "pt": { "text": "Gestor de casos", "status": "machine_draft" }, "de": { "text": "Fallmanager", "status": "machine_draft" }, "zh": { "text": "个案管理者", "status": "machine_draft" }, "ja": { "text": "ケースマネージャー", "status": "machine_draft" }, "ko": { "text": "사례 관리자", "status": "machine_draft" }, "ar": { "text": "مدير الحالة", "status": "machine_draft" }, "hi": { "text": "केस मैनेजर", "status": "machine_draft" } } },
     { "key": "assessment", "en": "Assessment", "definition": "A measured evaluation of a learner. Distinct from informal 'check-in'.", "humanReviewRequired": true, "translations": {} },
     { "key": "baseline", "en": "Baseline", "definition": "The learner's initial calibrated profile.", "humanReviewRequired": true, "translations": {} },
     { "key": "learningProfile", "en": "Learning profile", "definition": "The model of how a learner learns.", "humanReviewRequired": false, "translations": {} },
