@@ -126,6 +126,7 @@ describe("@aivo/lesson-shell/client", () => {
       "NOVA_UNIT_FRACTIONS_REALIZATIONS",
       "REALIZATION_REASONS",
       "SELECTOR_MODEL",
+      "SERVED_CONTENT_PIN_VERSION",
       "TEACHING_DOMAIN_MODULES",
       "TEACHING_DOMAIN_REGISTRY",
       "TEACHING_TUTORS",
@@ -167,12 +168,17 @@ describe("@aivo/lesson-shell/client", () => {
       "revealFor",
       "scoredAnswersOfSteps",
       "selectLesson",
+      "servedContentPin",
       "stepCopyPaths",
       "teachingMaterialOf",
+      "teachingSegmentTextOf",
       "teachingShowsAnswer",
       "teachingWireForClient",
       "templateBindsSkill",
       "topicTeachingSpec",
+      "verifyServedContentPin",
+      "withStoredTeachingSegmentText",
+      "withoutInvalidTeaching",
     ]);
   });
 });

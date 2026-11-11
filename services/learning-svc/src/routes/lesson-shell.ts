@@ -72,6 +72,12 @@ import {
   teachingAttachContextFor,
   teachingShowsAnswer,
   lateScoredAnswers,
+  servedContentPin,
+  verifyServedContentPin,
+  withoutInvalidTeaching,
+  teachingSegmentTextOf,
+  withStoredTeachingSegmentText,
+  type ServedContentPin,
   type TeachingAttachContext,
   teachingPracticeFor,
   applyCrossDomainPlan,
@@ -419,6 +425,19 @@ export interface ShellSessionData {
     lessonVersion: number;
     composer: { name: string; version: string };
     selectionRationale: string;
+    /**
+     * served-content-pin/v1: the identity of the teaching and assessment
+     * content this session was served, recorded at prepare. Absent on
+     * sessions prepared before pins existed; those resume as stored.
+     */
+    servedContentPin?: ServedContentPin;
+    /**
+     * Each teaching segment exactly as composed, by step id. JSONB does not
+     * keep key order and some segment validators depend on it; this text is
+     * restored on resume so a stored studio stays valid. Absent on older
+     * sessions.
+     */
+    teachingSegmentText?: Record<string, string>;
     /** Devin WS1: the instruction contract this serve was bound to. */
     instructionContractDigest?: string | null;
     /** How the served template relates to the contract's objective. */
@@ -763,6 +782,31 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
   const hydrate = async (lesson: Lesson): Promise<Lesson> => {
     await hydrateDomainItemPayloads(db, lesson);
     return lesson;
+  };
+  /**
+   * The stored lesson a resume or replay serves, checked against the pin
+   * recorded at prepare. A session without a pin is served as stored. A
+   * segment that is no longer a valid, owned teaching-segment/v1 is left
+   * off so the step renders its authored copy; a stored studio that
+   * differs from the pinned one is served and reported. Evidence already
+   * saved is untouched either way.
+   */
+  const storedLessonFor = (
+    shell: { lesson: Lesson; servedContentPin?: unknown; teachingSegmentText?: unknown; templateId?: string },
+    log: { warn: (obj: Record<string, unknown>, msg: string) => void },
+    path: "replay" | "resume" | "reuse",
+  ): Lesson => {
+    // Storage does not keep key order; put each studio back in the form it
+    // was composed in before it is validated or served.
+    const stored = withStoredTeachingSegmentText(shell.lesson, shell.teachingSegmentText ?? null);
+    const check = verifyServedContentPin(stored, shell.servedContentPin ?? null);
+    if (!check.ok) {
+      log.warn(
+        { event: "lesson_shell.served_content_pin_mismatch", path, reason: check.reason, stepId: check.stepId, templateId: shell.templateId ?? null },
+        "stored lesson does not match the content pinned at prepare",
+      );
+    }
+    return withoutInvalidTeaching(stored);
   };
 
   // ---- Tutor registry (backend-authoritative shell metadata) --------------
@@ -1611,7 +1655,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         return {
           status: "ready" as const,
           sessionId: replaySession.id,
-          lesson: projectLessonForClient(withholdWholeLearnerSteps(await hydrate(replaySession.shell.lesson), await servePolicyFor()), replaySession.shell.renderProfile),
+          lesson: projectLessonForClient(withholdWholeLearnerSteps(await hydrate(storedLessonFor(replaySession.shell, request.log, "replay")), await servePolicyFor()), replaySession.shell.renderProfile),
           renderProfile: replaySession.shell.renderProfile,
           shellState: pickShellState(replaySession.shell.state),
           ...teachingWireForClient(replaySession.shell.state),
@@ -1752,7 +1796,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         if (existing && existingShell) {
           return state("ready", {
             sessionId: existing.id,
-            lesson: projectLessonForClient(withholdWholeLearnerSteps(await hydrate(existingShell.lesson), await servePolicyFor()), existingShell.renderProfile),
+            lesson: projectLessonForClient(withholdWholeLearnerSteps(await hydrate(storedLessonFor(existingShell, request.log, "reuse")), await servePolicyFor()), existingShell.renderProfile),
             renderProfile: existingShell.renderProfile,
             shellState: pickShellState(existingShell.state),
             ...teachingWireForClient(existingShell.state),
@@ -2185,7 +2229,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         return state(servedStatus, {
           ...(placementDeferral ? { placementDeferral: placementDeferralWire(placementDeferral) } : {}),
           sessionId: row.id,
-          lesson: projectLessonForClient(withholdWholeLearnerSteps(await hydrate(resumed.lesson), await servePolicyFor()), resumed.renderProfile),
+          lesson: projectLessonForClient(withholdWholeLearnerSteps(await hydrate(storedLessonFor(resumed, request.log, "resume")), await servePolicyFor()), resumed.renderProfile),
           stepIndex: resumed.state.stepIndex,
           renderProfile: resumed.renderProfile,
           shellState: pickShellState(resumed.state),
@@ -4191,6 +4235,18 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       ...(initialTeachingPicture ? { teaching: { variant: initialTeachingPicture, cursor: null, assistance: {} } } : {}),
     };
 
+    // served-content-pin/v1: what this session is actually served, by
+    // identifier and digest (the generated or authored studio, a program's
+    // qualified realization, bound bank items). Stored with the session and
+    // with the serve's provenance.
+    const contentPin = servedContentPin({
+      lesson: composed.lesson,
+      templateId: composed.templateId,
+      lessonVersion: composed.lessonVersion,
+      teachingAttachment: composed.teachingAttachment,
+    });
+    provenance = { ...provenance, qualityGateResult: mergeServeExtras(provenance.qualityGateResult, { servedContentPin: contentPin }) };
+
     const sessionData: ShellSessionData = {
       lessonShell: {
         lesson: composed.lesson,
@@ -4220,6 +4276,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           : null,
         governingProfileRevisionId: approvedRevision?.id ?? null,
         supportLedger,
+        servedContentPin: contentPin,
+        teachingSegmentText: teachingSegmentTextOf(composed.lesson),
       },
     };
 

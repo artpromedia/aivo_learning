@@ -29,6 +29,7 @@ import {
   type TeachingRealization,
   type WorkedModel,
 } from "../src/teaching/index.js";
+import { TeachingCompileError } from "../src/teaching/compile.js";
 import { applyAnswer, initShellState } from "../src/machine.js";
 import { scoreAnswer } from "../src/score.js";
 import { planContinuation } from "../src/reteach.js";
@@ -556,5 +557,53 @@ describe("selection (I1/B2): the target is taught, not substituted", () => {
     expect(off.template.id).toBe("nova.comparing-fractions.v1");
     const band = selectLesson({ tutorSlug: "nova", adaptation, mode: "lesson", recentTemplateIds: ["nova.comparing-fractions.v1", "nova.fractions-number-line.v1"] })!;
     expect(band.template.teaching).toBeUndefined();
+  });
+});
+
+/**
+ * Promotion. A realization is content under review until it is qualified;
+ * only then may it be compiled into a served lesson. The session then pins
+ * the qualified identity it was served (`lesson.teaching`), so a later
+ * revision of the realization never rewrites what an existing session saw.
+ */
+describe("draft-to-qualified promotion", () => {
+  it("a realization that is not qualified cannot be compiled, whatever else is right about it", () => {
+    for (const status of ["needs_review", "quarantined"] as const) {
+      let thrown: unknown = null;
+      try {
+        compile({ ...clone(TRAINS), status });
+      } catch (err) {
+        thrown = err;
+      }
+      expect(thrown, status).toBeInstanceOf(TeachingCompileError);
+      expect(codes((thrown as TeachingCompileError).issues)).toContain("realization_not_qualified");
+    }
+  });
+
+  it("selection never chooses an unqualified realization; the qualified neutral one serves", () => {
+    for (const status of ["needs_review", "quarantined"] as const) {
+      const pool = REALIZATIONS.map((r) => (r === TRAINS ? { ...r, status } : r));
+      const choice = chooseRealization(pool, { slug: "trains", source: "profile" }, "child")!;
+      expect(choice.realization).toBe(NEUTRAL);
+      expect(choice.realization.status).toBe("qualified");
+    }
+  });
+
+  it("promotion makes it servable, and a served lesson pins the qualified identity it used", () => {
+    const draft = { ...clone(TRAINS), status: "needs_review" as const };
+    expect(() => compile(draft)).toThrow(TeachingCompileError);
+    const promoted = { ...draft, status: "qualified" as const };
+    const served = compile(promoted).template.lesson;
+    expect(served.teaching).toMatchObject({
+      schema: "teaching-program/v1", programId: PROGRAM.id, programVersion: PROGRAM.version,
+      realization: { contextId: promoted.contextId, version: promoted.version },
+    });
+    // A later revision is a new version with a new digest; the lesson
+    // already served keeps the identity it was compiled with.
+    const revised = { ...promoted, version: promoted.version + 1 };
+    const next = compile(revised).template.lesson;
+    expect(next.teaching!.realization.version).toBe(promoted.version + 1);
+    expect(next.teaching!.realization.digest).not.toBe(served.teaching!.realization.digest);
+    expect(served.teaching!.realization.version).toBe(promoted.version);
   });
 });
