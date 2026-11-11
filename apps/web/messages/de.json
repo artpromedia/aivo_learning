@@ -148,10 +148,32 @@
       "savedNotComplete": "Ihre Eingabe wurde gespeichert, aber die Anfrage konnte noch nicht abgeschlossen werden. Sie bleibt in Ihren Aufgaben.",
       "title": "IEP-Eingabe bereitstellen",
       "checkStatus": "Status prüfen",
-      "contributionUnavailable": "Auf dieser Seite können keine Beiträge der Fachkraft zum IEP hinzugefügt werden. Hier wird nichts gespeichert – teilen Sie Ihren Beitrag der Fallverantwortlichen auf dem üblichen Weg mit.",
+      "contributionUnavailable": "Die Eingabe durch Fachkräfte ist für diesen Schulbezirk noch nicht verfügbar. Hier wird nichts gespeichert — teilen Sie Ihre Eingabe der fallverantwortlichen Person auf dem üblichen Weg mit.",
       "withdrawn": "Diese Anfrage wurde zurückgezogen.",
       "accessDenied": "Du hast keinen Zugriff auf diese Anfrage",
-      "backToTherapist": "Zurück zur Therapeutenseite"
+      "backToTherapist": "Zurück zur Therapeutenseite",
+      "kindLabel": "Worum geht es bei dieser Eingabe?",
+      "kind": {
+        "present_levels": "Aktuelle Leistungsstände",
+        "goal_input": "Ein Ziel",
+        "service_recommendation": "Eine Leistungsempfehlung",
+        "progress_note": "Eine Fortschrittsnotiz"
+      },
+      "bodyLabel": "Ihre Eingabe",
+      "bodyHelp": "Speichern sichert einen Entwurf, den nur Sie sehen können. Senden teilt ihn mit dem IEP-Team und schließt diese Anfrage ab.",
+      "send": "An das IEP-Team senden",
+      "draftSaved": "Entwurf gespeichert. Das IEP-Team kann ihn nicht sehen, bis Sie ihn senden.",
+      "sent": "An das IEP-Team gesendet. Diese Anfrage ist abgeschlossen.",
+      "notSaved": "Das wurde nicht gespeichert. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut — Ihr Text ist noch hier.",
+      "textRequired": "Schreiben Sie Ihre Eingabe, bevor Sie speichern oder senden.",
+      "changedElsewhere": "Diese Eingabe wurde an anderer Stelle geändert. Angezeigt wird die zuletzt gespeicherte Version — prüfen Sie sie und versuchen Sie es dann erneut.",
+      "requestClosed": "Diese Anfrage ist geschlossen und kann nicht mehr beantwortet werden.",
+      "state": {
+        "draft": "Entwurf",
+        "submitted": "An das IEP-Team gesendet. Die Eingabe kann nicht mehr bearbeitet werden.",
+        "incorporated": "Das IEP-Team hat diese Eingabe im Plan verwendet.",
+        "declined": "Das IEP-Team hat diese Eingabe geprüft und nicht verwendet."
+      }
     },
     "teacherAccess": {
       "body": "Der Lehrkraftzugriff für die lernende Person {learner}, Berechtigung {grant}, ist nicht verfügbar.",
@@ -25382,7 +25404,35 @@
       "discardDraft": "Verwerfen",
       "photoImport": "Foto oder Scan hinzufügen",
       "photoHint": "Der Foto-Import nutzt serverseitige OCR, sofern konfiguriert — alternativ kann der Dokumenttext eingefügt werden.",
-      "dateHint": "Datum, z. B. 2026-05-20"
+      "dateHint": "Datum, z. B. 2026-05-20",
+      "canonical": {
+        "refusal": {
+          "noPlanHead": "Diesem Lernenden ist noch kein Fallmanager zugewiesen. Ein Schuladmin weist einen zu, bevor ein IEP-Entwurf begonnen werden kann. Deine Eingaben sind weiterhin auf diesem Gerät gespeichert.",
+          "planInForce": "Der IEP dieses Lernenden ist in Kraft. Änderungen daran erfolgen über eine Empfehlung oder eine Planänderung, nicht über einen neuen Entwurf.",
+          "underReview": "Der Entwurf dieses Lernenden liegt dem Team zur Prüfung vor. Öffne ihn im IEP-Arbeitsbereich wieder, bevor du ihn bearbeitest.",
+          "existingDraft": "Für diesen Lernenden wird bereits ein Entwurf geschrieben. Setze ihn im IEP-Arbeitsbereich fort, damit nichts doppelt angelegt wird.",
+          "changed": "Der Entwurf hat sich geändert, während du daran gearbeitet hast. Es wurde nichts überschrieben — versuche es erneut.",
+          "failed": "Das wurde nicht gespeichert. Prüfe deine Verbindung und versuche es erneut — deine Eingaben sind noch auf diesem Gerät.",
+          "notReady": "Der Entwurf wurde gespeichert, ist aber noch nicht bereit für die Team-Prüfung. Stelle ihn im IEP-Arbeitsbereich fertig.",
+          "importIncomplete": "Entscheide über jeden Eintrag, bevor du diesen Import in den Entwurf übernimmst."
+        },
+        "incomplete": "Die IEP-Akte braucht noch einige Angaben, bevor dies gespeichert werden kann: {gaps}.",
+        "savedTitle": "Entwurf gespeichert",
+        "savedBody": "Aktuelle Leistungsstände, Ziele und Anpassungen wurden im IEP-Entwurf des Lernenden gespeichert.",
+        "submittedBody": "Aktuelle Leistungsstände, Ziele und Anpassungen wurden gespeichert, und der Entwurf wurde zur Team-Prüfung gesendet.",
+        "notSavedHere": "Von diesem Bildschirm aus nicht gespeichert — trage Folgendes im IEP-Arbeitsbereich ein: {items}.",
+        "item": {
+          "services": "Dienste",
+          "team": "Teammitglieder",
+          "eligibility": "Anspruchsberechtigung",
+          "dates": "Überprüfungstermine",
+          "modifications": "Modifikationen",
+          "goal_measures": "Standards und Messgrößen der Ziele"
+        },
+        "continue": "IEP öffnen",
+        "importedBody": "{count, plural, one {# Eintrag wurde} other {# Einträge wurden}} zum IEP-Entwurf des Lernenden hinzugefügt.",
+        "importNeedsEntry": "{count, plural, one {# Leistungszeile muss} other {# Leistungszeilen müssen}} im IEP-Arbeitsbereich von Hand eingegeben werden."
+      }
     },
     "lifecycle": {
       "evidence_collecting": "◔ Warten auf Erhebungen",
@@ -28866,7 +28916,8 @@
         "viewed": "Angesehen",
         "acknowledged": "Bestätigt",
         "delivery_failed": "Zustellung fehlgeschlagen"
-      }
+      },
+      "reportsCta": "Fortschrittsberichte der Schule"
     },
     "engage": {
       "common": {
@@ -29018,6 +29069,28 @@
         "noQuestionsYet": "Noch keine Fragen — fügen Sie oben eine hinzu.",
         "printAction": "Meine Vorbereitungsnotizen drucken",
         "rightsNote": "Sie sind vollwertiges Mitglied des IEP-Teams, und Sie dürfen gern jemanden zur Unterstützung mitbringen."
+      },
+      "reports": {
+        "title": "Fortschrittsberichte",
+        "description": "Von der Schule für Sie freigegebene Berichte über den Fortschritt bei den IEP-Zielen.",
+        "back": "Zurück zur Startseite",
+        "listLabel": "Freigegebene Fortschrittsberichte",
+        "emptyTitle": "Noch keine Berichte",
+        "emptyBody": "Wenn die Schule einen Fortschrittsbericht freigibt, erscheint er hier.",
+        "released": "Freigegeben",
+        "releasedOn": "Freigegeben am {date}",
+        "goalCount": "{count, plural, one {# Ziel} other {# Ziele}}",
+        "download": "Bericht herunterladen",
+        "acknowledge": "Ich habe dies erhalten",
+        "acknowledged": "Vielen Dank. Die Schule kann sehen, dass Sie diesen Bericht erhalten haben.",
+        "acknowledgedOn": "Sie haben den Erhalt am {date} bestätigt",
+        "reportChanged": "Die Schule hat diesen Bericht aktualisiert, nachdem er hier aufgeführt wurde. Jetzt wird die aktuelle Version angezeigt — bitte prüfen Sie sie, bevor Sie bestätigen.",
+        "notRecorded": "Das wurde nicht erfasst. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+        "receiptNote": "Die Bestätigung des Erhalts teilt der Schule nur mit, dass Sie den Bericht haben. Sie ist keine Zustimmung, keine Einwilligung und keine Unterschrift.",
+        "deniedTitle": "Sie können diese Berichte nicht ansehen",
+        "deniedBody": "Berichte sind für die Eltern oder Erziehungsberechtigten des Lernenden verfügbar. Wenn Sie glauben, dass dies ein Fehler ist, wenden Sie sich an die Schule.",
+        "offline": "Sie sind offline. Berichte werden geladen, sobald Sie wieder online sind.",
+        "openOnWeb": "Um einen vollständigen Bericht zu lesen oder herunterzuladen, öffnen Sie die Fortschrittsberichte auf der Familien-Website."
       }
     }
   },

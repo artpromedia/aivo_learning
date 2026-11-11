@@ -148,10 +148,32 @@
       "savedNotComplete": "您的意见已保存，但暂时无法完成此请求。它仍会保留在您的任务中。",
       "title": "提供 IEP 意见",
       "checkStatus": "检查状态",
-      "contributionUnavailable": "无法在此页面向 IEP 添加服务提供者意见。此处不会保存任何内容——请通过常用渠道将您的意见发送给个案负责人。",
+      "contributionUnavailable": "服务提供者意见尚未对此学区开放。此处不会保存任何内容——请通过常用渠道将您的意见分享给个案负责人。",
       "withdrawn": "此请求已撤回。",
       "accessDenied": "您无权访问此请求",
-      "backToTherapist": "返回治疗师主页"
+      "backToTherapist": "返回治疗师主页",
+      "kindLabel": "这份意见是关于什么的？",
+      "kind": {
+        "present_levels": "现有水平",
+        "goal_input": "一个目标",
+        "service_recommendation": "一项服务建议",
+        "progress_note": "一条进度记录"
+      },
+      "bodyLabel": "您的意见",
+      "bodyHelp": "“保存”会保留一份只有您能看到的草稿。“发送”会将其分享给 IEP 团队并完成此请求。",
+      "send": "发送给 IEP 团队",
+      "draftSaved": "草稿已保存。在您发送之前，IEP 团队看不到它。",
+      "sent": "已发送给 IEP 团队。此请求已完成。",
+      "notSaved": "未能保存。请检查网络连接后重试——您的文字仍在这里。",
+      "textRequired": "请先填写您的意见，再保存或发送。",
+      "changedElsewhere": "此意见已在其他地方被更改。现在显示的是最新保存的版本——请查看后再重试。",
+      "requestClosed": "此请求已关闭，无法再答复。",
+      "state": {
+        "draft": "草稿",
+        "submitted": "已发送给 IEP 团队。无法再编辑。",
+        "incorporated": "IEP 团队已在计划中采用此意见。",
+        "declined": "IEP 团队已审阅此意见，但未采用。"
+      }
     },
     "teacherAccess": {
       "body": "学习者 {learner} 的教师访问权限不可用，授权项 {grant}。",
@@ -25382,7 +25404,35 @@
       "discardDraft": "放弃",
       "photoImport": "添加照片或扫描件",
       "photoHint": "照片导入在服务器配置 OCR 后可用——你也可以直接粘贴文档文本。",
-      "dateHint": "日期，例如 2026-05-20"
+      "dateHint": "日期，例如 2026-05-20",
+      "canonical": {
+        "refusal": {
+          "noPlanHead": "该学习者尚未分配个案管理者。须先由学校管理员分配个案管理者，才能开始撰写 IEP 草稿。您输入的内容仍保存在此设备上。",
+          "planInForce": "该学习者的 IEP 正在生效中。对它的更改须通过建议或修订进行，而不是新建草稿。",
+          "underReview": "该学习者的草稿正由团队审阅。请先在 IEP 工作区中重新打开，再进行编辑。",
+          "existingDraft": "该学习者已有一份正在撰写的草稿。请在 IEP 工作区中继续编写，以免重复。",
+          "changed": "在您操作期间，草稿已发生更改。未覆盖任何内容——请重试。",
+          "failed": "未能保存。请检查网络连接后重试——您输入的内容仍在此设备上。",
+          "notReady": "草稿已保存，但尚未达到可供团队审阅的状态。请在 IEP 工作区中完成。",
+          "importIncomplete": "请先对每个条目作出决定，再将此次导入内容并入草稿。"
+        },
+        "incomplete": "IEP 记录还需要补充一些信息才能保存：{gaps}。",
+        "savedTitle": "已保存草稿",
+        "savedBody": "当前水平、目标和便利支持已保存到该学习者的 IEP 草稿中。",
+        "submittedBody": "当前水平、目标和便利支持已保存，草稿已提交团队审阅。",
+        "notSavedHere": "以下内容未在此页面保存——请在 IEP 工作区中录入：{items}。",
+        "item": {
+          "services": "服务",
+          "team": "团队成员",
+          "eligibility": "资格",
+          "dates": "复审日期",
+          "modifications": "调整",
+          "goal_measures": "目标的标准与衡量方式"
+        },
+        "continue": "打开 IEP",
+        "importedBody": "{count, plural, one {# 个条目} other {# 个条目}}已添加到该学习者的 IEP 草稿中。",
+        "importNeedsEntry": "{count, plural, one {# 项服务条目} other {# 项服务条目}}需在 IEP 工作区中手动录入。"
+      }
     },
     "lifecycle": {
       "evidence_collecting": "◔ 等待评估",
@@ -28866,7 +28916,8 @@
         "viewed": "已查看",
         "acknowledged": "已确认",
         "delivery_failed": "送达失败"
-      }
+      },
+      "reportsCta": "来自学校的进展报告"
     },
     "engage": {
       "common": {
@@ -29018,6 +29069,28 @@
         "noQuestionsYet": "还没有问题——请在上方添加。",
         "printAction": "打印我的准备笔记",
         "rightsNote": "您是 IEP 团队的正式成员，欢迎带一位支持者与您同行。"
+      },
+      "reports": {
+        "title": "进展报告",
+        "description": "学校向您发布的、关于 IEP 目标进展的报告。",
+        "back": "返回首页",
+        "listLabel": "已发布的进展报告",
+        "emptyTitle": "还没有报告",
+        "emptyBody": "学校发布进展报告后，会显示在这里。",
+        "released": "已发布",
+        "releasedOn": "发布于 {date}",
+        "goalCount": "{count, plural, one {# 个目标} other {# 个目标}}",
+        "download": "下载报告",
+        "acknowledge": "我已收到",
+        "acknowledged": "谢谢。学校可以看到您已收到这份报告。",
+        "acknowledgedOn": "您已于 {date} 确认收到",
+        "reportChanged": "这份报告在此处列出后，学校对它进行了更新。现在显示的是当前版本——请先查看，再确认。",
+        "notRecorded": "未能记录。请检查网络连接后重试。",
+        "receiptNote": "确认收到只是告诉学校您已拿到报告。这不表示认可、同意，也不是签名。",
+        "deniedTitle": "您无法查看这些报告",
+        "deniedBody": "报告可供该学习者的家长或监护人查看。如果您认为这有误，请联系学校。",
+        "offline": "您处于离线状态。恢复联网后会加载报告。",
+        "openOnWeb": "要阅读或下载完整报告，请在家庭网站上打开“进展报告”。"
       }
     }
   },
