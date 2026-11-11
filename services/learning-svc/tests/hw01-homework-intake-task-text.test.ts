@@ -116,10 +116,30 @@ test("HW-01: the stage reads objectiveText first when resolving the homework obj
 });
 
 test("HW-02: homework mode gets task-understanding annotation; item-bank binding stays lesson-only", () => {
-  // Binding one approved bank item remains guarded to lesson mode…
-  const bindIdx = src.indexOf("bindTaskSupportStep(db,");
+  // Binding one approved bank item remains guarded to lesson mode, at EVERY
+  // call site. There are two: the selection probe that asks whether an
+  // authored lesson would carry an item (so a studio practice lesson yields
+  // to it), which sits inside a condition that requires `mode === "lesson"`,
+  // and the binding itself, under the `if (mode !== "homework")` guard.
+  const bindCalls = [...src.matchAll(/bindTaskSupportStep\(db,/g)].map((m) => m.index!);
+  assert.equal(bindCalls.length, 2, "two call sites: the selection probe and the binding; a new one needs its own lesson-only guard and a line here");
+  for (const at of bindCalls) {
+    const homeworkGuard = src.lastIndexOf('if (mode !== "homework")', at);
+    const lessonGuard = src.lastIndexOf('mode === "lesson"', at);
+    const underHomeworkGuard = homeworkGuard !== -1 && at - homeworkGuard < 800;
+    // The probe's guard is the `if (…)` line that opens its block: it must
+    // name lesson mode, and nothing may close that block before the call.
+    const lessonIf = lessonGuard === -1 ? -1 : src.lastIndexOf("if (", lessonGuard);
+    const underLessonGuard =
+      lessonGuard !== -1 && at - lessonGuard < 800 && lessonIf !== -1 &&
+      !src.slice(lessonIf, lessonGuard).includes("\n") &&
+      !/\n {6}\}/.test(src.slice(lessonGuard, at));
+    assert.ok(underHomeworkGuard || underLessonGuard, `bindTaskSupportStep at offset ${at} stays under a lesson-only guard`);
+  }
+  // The binding itself is the call under the homework guard: the last one.
+  const bindIdx = bindCalls[bindCalls.length - 1]!;
   const guardIdx = src.lastIndexOf('if (mode !== "homework")', bindIdx);
-  assert.ok(guardIdx !== -1 && bindIdx - guardIdx < 800, "bindTaskSupportStep stays under the lesson-only guard");
+  assert.ok(guardIdx !== -1 && bindIdx - guardIdx < 800, "the binding stays under the lesson-only guard");
   // …while the cross-subject annotation is no longer excluded from homework.
   const annotateIdx = src.indexOf("annotateLessonTaskUnderstanding(composed.lesson");
   assert.ok(annotateIdx > bindIdx, "annotation follows the binding block");
