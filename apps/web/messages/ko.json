@@ -148,10 +148,32 @@
       "savedNotComplete": "입력 내용은 저장했지만 아직 요청을 완료하지 못했습니다. 작업 목록에 그대로 남아 있습니다.",
       "title": "IEP 의견 제공",
       "checkStatus": "상태 확인",
-      "contributionUnavailable": "이 페이지에서는 IEP에 제공자 의견을 추가할 수 없습니다. 여기서는 아무것도 저장되지 않으니 평소 경로로 사례 관리자에게 전달하세요.",
+      "contributionUnavailable": "이 교육구에서는 아직 제공자 의견을 사용할 수 없습니다. 여기서는 아무것도 저장되지 않습니다 — 평소 경로로 사례 관리자에게 의견을 공유하세요.",
       "withdrawn": "이 요청은 철회되었습니다.",
       "accessDenied": "이 요청에 접근할 권한이 없습니다",
-      "backToTherapist": "치료사 홈으로 돌아가기"
+      "backToTherapist": "치료사 홈으로 돌아가기",
+      "kindLabel": "이 의견은 무엇에 관한 것인가요?",
+      "kind": {
+        "present_levels": "현재 수준",
+        "goal_input": "목표",
+        "service_recommendation": "서비스 권고",
+        "progress_note": "진행 노트"
+      },
+      "bodyLabel": "내 의견",
+      "bodyHelp": "저장하면 나만 볼 수 있는 초안으로 보관됩니다. 보내면 IEP 팀과 공유되고 이 요청이 완료됩니다.",
+      "send": "IEP 팀에 보내기",
+      "draftSaved": "초안이 저장되었습니다. 보내기 전까지는 IEP 팀이 볼 수 없습니다.",
+      "sent": "IEP 팀에 보냈습니다. 이 요청은 완료되었습니다.",
+      "notSaved": "저장되지 않았습니다. 연결을 확인하고 다시 시도하세요 — 작성한 내용은 여기에 그대로 있습니다.",
+      "textRequired": "저장하거나 보내기 전에 의견을 작성하세요.",
+      "changedElsewhere": "이 의견이 다른 곳에서 변경되었습니다. 가장 최근에 저장된 버전이 표시됩니다 — 검토한 뒤 다시 시도하세요.",
+      "requestClosed": "이 요청은 종료되어 더 이상 답변할 수 없습니다.",
+      "state": {
+        "draft": "초안",
+        "submitted": "IEP 팀에 보냈습니다. 더 이상 수정할 수 없습니다.",
+        "incorporated": "IEP 팀이 이 의견을 계획에 반영했습니다.",
+        "declined": "IEP 팀이 이 의견을 검토했으며 반영하지 않았습니다."
+      }
     },
     "teacherAccess": {
       "body": "학습자 {learner}, 권한 {grant}에 대한 교사 액세스를 사용할 수 없습니다.",
@@ -25382,7 +25404,35 @@
       "discardDraft": "삭제",
       "photoImport": "사진 또는 스캔 추가",
       "photoHint": "사진 가져오기는 서버 측 OCR이 구성된 경우 사용할 수 있으며, 언제든지 문서 텍스트를 붙여넣을 수도 있습니다.",
-      "dateHint": "날짜, 예: 2026-05-20"
+      "dateHint": "날짜, 예: 2026-05-20",
+      "canonical": {
+        "refusal": {
+          "noPlanHead": "이 학습자에게는 아직 사례 관리자가 배정되지 않았습니다. 학교 관리자가 사례 관리자를 배정해야 IEP 초안을 시작할 수 있습니다. 입력한 내용은 이 기기에 그대로 저장되어 있습니다.",
+          "planInForce": "이 학습자의 IEP는 현재 효력이 있습니다. 변경은 새 초안이 아니라 권고 또는 수정 절차를 통해 이루어집니다.",
+          "underReview": "이 학습자의 초안은 팀 검토 중입니다. 편집하기 전에 IEP 작업 공간에서 다시 여세요.",
+          "existingDraft": "이 학습자의 초안이 이미 작성되고 있습니다. 중복되지 않도록 IEP 작업 공간에서 이어서 작성하세요.",
+          "changed": "작업하는 동안 초안이 변경되었습니다. 덮어쓴 내용은 없습니다 — 다시 시도하세요.",
+          "failed": "저장되지 않았습니다. 연결을 확인하고 다시 시도하세요 — 입력한 내용은 이 기기에 그대로 있습니다.",
+          "notReady": "초안은 저장되었지만 아직 팀 검토를 받을 준비가 되지 않았습니다. IEP 작업 공간에서 마무리하세요.",
+          "importIncomplete": "이 가져오기를 초안에 반영하기 전에 모든 항목에 대해 결정을 내리세요."
+        },
+        "incomplete": "저장하려면 IEP 기록에 몇 가지 정보가 더 필요합니다: {gaps}.",
+        "savedTitle": "초안이 저장되었습니다",
+        "savedBody": "현재 수준, 목표, 편의 지원이 학습자의 IEP 초안에 저장되었습니다.",
+        "submittedBody": "현재 수준, 목표, 편의 지원이 저장되었고 초안이 팀 검토로 보내졌습니다.",
+        "notSavedHere": "이 화면에서는 저장되지 않습니다 — 다음 항목은 IEP 작업 공간에서 입력하세요: {items}.",
+        "item": {
+          "services": "서비스",
+          "team": "팀 구성원",
+          "eligibility": "적격성",
+          "dates": "검토 날짜",
+          "modifications": "수정",
+          "goal_measures": "목표 기준 및 측정 방법"
+        },
+        "continue": "IEP 열기",
+        "importedBody": "{count, plural, one {항목 #개가} other {항목 #개가}} 학습자의 IEP 초안에 추가되었습니다.",
+        "importNeedsEntry": "{count, plural, one {서비스 항목 #개는} other {서비스 항목 #개는}} IEP 작업 공간에서 직접 입력해야 합니다."
+      }
     },
     "lifecycle": {
       "evidence_collecting": "◔ 평가 대기 중",
@@ -28866,7 +28916,8 @@
         "viewed": "열람됨",
         "acknowledged": "수신 확인됨",
         "delivery_failed": "전달 실패"
-      }
+      },
+      "reportsCta": "학교에서 보낸 진행 상황 보고서"
     },
     "engage": {
       "common": {
@@ -29018,6 +29069,28 @@
         "noQuestionsYet": "아직 질문이 없어요 — 위에서 추가해 주세요.",
         "printAction": "준비 메모 인쇄하기",
         "rightsNote": "보호자님은 IEP 팀의 정식 구성원이고, 힘이 되어 줄 분과 함께 오셔도 언제나 환영이에요."
+      },
+      "reports": {
+        "title": "진행 상황 보고서",
+        "description": "IEP 목표의 진행 상황에 대해 학교가 보호자님께 공개한 보고서예요.",
+        "back": "홈으로 돌아가기",
+        "listLabel": "공개된 진행 상황 보고서",
+        "emptyTitle": "아직 보고서가 없어요",
+        "emptyBody": "학교가 진행 상황 보고서를 공개하면 여기에 나타나요.",
+        "released": "공개됨",
+        "releasedOn": "공개일 {date}",
+        "goalCount": "{count, plural, one {목표 #개} other {목표 #개}}",
+        "download": "보고서 내려받기",
+        "acknowledge": "이 보고서를 받았어요",
+        "acknowledged": "감사합니다. 보호자님이 이 보고서를 받으셨다는 것을 학교가 볼 수 있어요.",
+        "acknowledgedOn": "{date}에 수신을 확인하셨어요",
+        "reportChanged": "이 보고서가 여기에 표시된 뒤 학교가 보고서를 업데이트했어요. 지금은 현재 버전이 표시돼요 — 수신을 확인하시기 전에 살펴봐 주세요.",
+        "notRecorded": "기록되지 않았어요. 연결을 확인하고 다시 시도해 주세요.",
+        "receiptNote": "수신 확인은 보호자님이 보고서를 받으셨다는 것만 학교에 알려요. 합의, 동의 또는 서명이 아니에요.",
+        "deniedTitle": "이 보고서를 볼 수 없어요",
+        "deniedBody": "보고서는 학습자의 부모 또는 보호자에게 제공돼요. 잘못된 것 같다면 학교에 문의해 주세요.",
+        "offline": "오프라인 상태예요. 다시 온라인이 되면 보고서를 불러와요.",
+        "openOnWeb": "보고서 전체를 읽거나 내려받으려면 가족 웹사이트에서 진행 상황 보고서를 열어 주세요."
       }
     }
   },
