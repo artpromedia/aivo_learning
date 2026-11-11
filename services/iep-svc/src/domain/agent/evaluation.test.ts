@@ -278,6 +278,21 @@ describe(`agent evaluation corpus v${CORPUS_VERSION}`, () => {
     expect(r.state).toBe("deterministic_fallback");
   });
 
+  it("records WHY the model did not serve the turn (code only) and still answers deterministically; a failing reporter changes nothing", async () => {
+    const reasons: string[] = [];
+    const { deps } = makeDeps({ modelResult: new ModelUnavailableError("owned-plane-input-exceeded") });
+    const withReporter = { ...deps, onModelUnavailable: (code: string) => void reasons.push(code) };
+    const answered = await runAgentTurn(withReporter, request("Summarize reading progress"));
+    expect(reasons).toEqual(["owned-plane-input-exceeded"]);
+    expect(answered.state).toBe("deterministic_fallback");
+    expect(answered.deterministicFallback).toBe(true);
+
+    const { deps: again } = makeDeps({ modelResult: new ModelUnavailableError("review-queued") });
+    const throwing = { ...again, onModelUnavailable: () => { throw new Error("log sink down"); } };
+    const stillAnswered = await runAgentTurn(throwing, request("Summarize reading progress"));
+    expect(stillAnswered.state).toBe("deterministic_fallback");
+  });
+
   it("S12 drafting mode without a model refuses honestly instead of faking a draft", async () => {
     const { deps } = makeDeps({ modelResult: new ModelUnavailableError("llm-down") });
     const r = await runAgentTurn(

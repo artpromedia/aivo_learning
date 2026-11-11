@@ -69,7 +69,14 @@ from ..services.llm_gateway import (
     generate_completion,
     generate_completion_self_hosted,
 )
-from ..services.plane_limits import PLANE_MAX_OUTPUT_TOKENS, PlaneOutputTokens
+from ..services.plane_limits import (
+    PLANE_MAX_OUTPUT_TOKENS,
+    PLANE_PROMPT_BUDGET_BYTES,
+    OwnedPlaneRequestTooLarge,
+    PlaneOutputTokens,
+    qualified_bound,
+    require_plane_admissible,
+)
 from ..services.prompt_builder import (
     _effective_locale,
     build_content_generation_prompt,
@@ -2005,6 +2012,30 @@ class IEPDraftResponse(BaseModel):
     promptVersion: str = ""
 
 
+#: Output a whole IEP draft needs (see the bound check in the route).
+IEP_DRAFT_OUTPUT_TOKENS = 3500
+IEP_DRAFT_MAX_OUTPUT_TOKENS_ENV = "AI_IEP_DRAFT_MAX_OUTPUT_TOKENS"
+IEP_DRAFT_PROMPT_BUDGET_BYTES_ENV = "AI_IEP_DRAFT_PROMPT_BUDGET_BYTES"
+
+
+def _validate_iep_draft_text(text: str) -> tuple[Any, list[str]]:
+    """The draft contract as a routing response validator (text in, payload
+    or issues out) — the same ``validate_iep_draft`` the route applies."""
+    raw = (text or "").strip()
+    if raw.startswith("```"):
+        raw = raw.split("\n", 1)[1] if "\n" in raw else raw[3:]
+        if raw.endswith("```"):
+            raw = raw[:-3]
+    try:
+        parsed = json.loads(raw)
+    except json.JSONDecodeError:
+        return None, ["not valid JSON"]
+    if not isinstance(parsed, dict):
+        return None, ["not a JSON object"]
+    payload, errors = validate_iep_draft(parsed)
+    return (payload.model_dump(exclude_none=True) if payload is not None else None), list(errors or [])
+
+
 @router.post("/iep/draft", response_model=IEPDraftResponse)
 async def draft_iep_from_baseline(req: IEPDraftRequest):
     """Generate a draft IEP from the baseline + parent assessment.
@@ -2099,24 +2130,80 @@ async def draft_iep_from_baseline(req: IEPDraftRequest):
         )
 
     timeout_s = max(5.0, float(os.environ.get("AI_IEP_DRAFT_TIMEOUT_MS", "60000")) / 1000.0)
-    try:
-        result = await asyncio.wait_for(
+
+    # A whole draft (3-24 goals, accommodations, services, summary) needs
+    # IEP_DRAFT_OUTPUT_TOKENS of output by design. The owned plane admits
+    # PLANE_MAX_OUTPUT_TOKENS at its default limits, so at those limits this
+    # use is NOT servable — and asking anyway only made every deployment
+    # refuse in turn and the route report a generic failure with the plane
+    # up. Say so before any model call, with its own code; a deployment whose
+    # gateway has been QUALIFIED for IEP drafting raises the twin bounds in
+    # the same reviewed change (plane_limits.qualified_bound).
+    output_bound = qualified_bound(
+        IEP_DRAFT_MAX_OUTPUT_TOKENS_ENV, PLANE_MAX_OUTPUT_TOKENS, ceiling=65_536
+    )
+    if output_bound < IEP_DRAFT_OUTPUT_TOKENS:
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "error": {
+                    "code": "owned-plane-output-exceeded",
+                    "message": (
+                        "An IEP draft needs more output than AIVO's own models are "
+                        "configured to produce. Nothing was sent to any model."
+                    ),
+                    "retryable": False,
+                    "details": {
+                        "useCase": "iep_draft",
+                        "requiredOutputTokens": IEP_DRAFT_OUTPUT_TOKENS,
+                        "outputTokenBound": output_bound,
+                    },
+                }
+            },
+        )
+    prompt_budget = qualified_bound(
+        IEP_DRAFT_PROMPT_BUDGET_BYTES_ENV, PLANE_PROMPT_BUDGET_BYTES, ceiling=1_000_000
+    )
+    # Declared as an IEP advisory use: advanced pool when dual-model routing
+    # serves it, never downgraded, never a hosted provider.
+    draft_routing = routing_signals.for_iep_advisory(
+        learner_id=str(req.learner_id) if req.learner_id else None,
+        response_validator=_validate_iep_draft_text,
+    )
+
+    async def _draft_completion(prompt: str, temperature: float) -> dict:
+        require_plane_admissible(
+            use_case="iep_draft",
+            system_prompt=system_prompt,
+            user_prompt=prompt,
+            prompt_budget_bytes=prompt_budget,
+        )
+        return await asyncio.wait_for(
             generate_completion(
                 system_prompt=system_prompt,
-                user_prompt=user_prompt,
-                max_tokens=3500,
-                temperature=0.5,
+                user_prompt=prompt,
+                max_tokens=IEP_DRAFT_OUTPUT_TOKENS,
+                temperature=temperature,
                 tenant_id=req.tenant_id,
                 response_format={"type": "json_object"},
+                routing=draft_routing,
+                hosted_allowed=False,
             ),
             timeout=timeout_s,
         )
+
+    try:
+        result = await _draft_completion(user_prompt, 0.5)
     except BudgetExceeded as e:
         raise HTTPException(status_code=429, detail=quota_exhausted_envelope(e)) from e
     except TimeoutError as e:
         raise HTTPException(
             status_code=504, detail=f"IEP draft timed out after {timeout_s:.0f}s"
         ) from e
+    except (OwnedPlaneRequestTooLarge, HighImpactReviewQueued, SelfHostedUnavailable) as e:
+        # Each keeps its own code: too large for the plane, queued for a
+        # human, or no owned deployment available.
+        raise HTTPException(status_code=503, detail={"error": e.envelope()}) from e
     except Exception as e:
         raise HTTPException(status_code=503, detail=f"LLM IEP draft failed: {e!s}") from e
 
@@ -2145,17 +2232,7 @@ async def draft_iep_from_baseline(req: IEPDraftRequest):
             + "\n".join(f"- {e}" for e in errors[:20])
         )
         try:
-            result = await asyncio.wait_for(
-                generate_completion(
-                    system_prompt=system_prompt,
-                    user_prompt=user_prompt + repair,
-                    max_tokens=3500,
-                    temperature=0.4,
-                    tenant_id=req.tenant_id,
-                    response_format={"type": "json_object"},
-                ),
-                timeout=timeout_s,
-            )
+            result = await _draft_completion(user_prompt + repair, 0.4)
             raw = (result.get("content") or "").strip()
             if raw.startswith("```"):
                 raw = raw.split("\n", 1)[1] if "\n" in raw else raw[3:]

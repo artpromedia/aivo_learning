@@ -12,6 +12,7 @@ anything is rendered or stored; this route enforces neither.
 """
 from __future__ import annotations
 
+import asyncio
 import hmac
 import json
 import logging
@@ -25,8 +26,17 @@ from ..audit import emit_ai_audit
 from ..contracts.iep_agent import ModelTurnRequest, ModelTurnResult, ModelTurnResultCore
 from ..prompts.iep_agent_turn import build_iep_agent_turn_prompt, build_repair_addendum
 from ..prompts.versions import prompt_version
+from ..routing.errors import HighImpactReviewQueued, SelfHostedUnavailable
+from ..routing.signals import for_iep_advisory
 from ..services.budget_caps import BudgetExceeded, quota_exhausted_envelope
 from ..services.llm_gateway import generate_completion
+from ..services.plane_limits import (
+    PLANE_MAX_OUTPUT_TOKENS,
+    PLANE_PROMPT_BUDGET_BYTES,
+    OwnedPlaneRequestTooLarge,
+    qualified_bound,
+    require_plane_admissible,
+)
 from ..services.responsible_ai_client import evaluate as evaluate_responsible_ai
 
 logger = logging.getLogger("ai-svc.iep_agent")
@@ -60,10 +70,66 @@ router = APIRouter(
     dependencies=[Depends(_require_internal)],
 )
 
-# Drafting modes (draft_section, draft_goal, draft_progress_report, …) return
-# a whole section or report; give the call real headroom rather than the
-# ~600-1100 tokens a single-field endpoint needs.
-_MAX_OUTPUT_TOKENS = 3500
+# Output cap = what the owned plane admits. This route used to ask for 3,500
+# output tokens; model-serving-svc admits at most 1,024 at its default limits
+# (production sets no override), so every AIVO model refused the turn and the
+# route answered 503 with the plane up. A turn's reply is ONE task-sized
+# ModelTurnResult — a section, a goal, a progress summary — and is held to
+# the plane's ceiling; raising that ceiling is a gateway qualification
+# decision, never something a caller can ask for.
+#
+# Both bounds follow a QUALIFIED gateway profile and nothing else: the
+# defaults are the plane's defaults, and a deployment whose gateway has been
+# qualified at higher limits for IEP advisory sets these twins in the same
+# reviewed change (plane_limits.qualified_bound). The ceilings are the
+# gateway's own hard ceilings (request_controls.LIMIT_CEILINGS).
+MAX_OUTPUT_TOKENS_ENV = "AI_IEP_AGENT_MAX_OUTPUT_TOKENS"
+PROMPT_BUDGET_BYTES_ENV = "AI_IEP_AGENT_PROMPT_BUDGET_BYTES"
+
+
+def _max_output_tokens() -> int:
+    return qualified_bound(MAX_OUTPUT_TOKENS_ENV, PLANE_MAX_OUTPUT_TOKENS, ceiling=65_536)
+
+
+def _prompt_budget_bytes() -> int:
+    return qualified_bound(PROMPT_BUDGET_BYTES_ENV, PLANE_PROMPT_BUDGET_BYTES, ceiling=1_000_000)
+
+
+# The caller's remaining time budget for this turn, in milliseconds. iep-svc
+# aborts its request when its own deadline passes; without this header the
+# route would keep generating (and billing) for a caller that already fell
+# back. The turn — both attempts — runs inside the smaller of this budget
+# (less a margin to answer in) and the route's own ceiling.
+DEADLINE_HEADER = "X-Aivo-Deadline-Ms"
+_DEADLINE_MARGIN_S = 0.5
+_REPAIR_MIN_REMAINING_S = 2.0
+
+
+def _turn_ceiling_s() -> float:
+    """The route's own ceiling for one turn (both attempts), seconds."""
+    try:
+        return max(1.0, float(os.environ.get("AI_IEP_AGENT_TURN_TIMEOUT_MS", "30000")) / 1000.0)
+    except ValueError:
+        return 30.0
+
+
+def _turn_budget_s(deadline_ms: str | None) -> float:
+    ceiling = _turn_ceiling_s()
+    if not deadline_ms:
+        return ceiling
+    try:
+        caller = float(deadline_ms) / 1000.0 - _DEADLINE_MARGIN_S
+    except ValueError:
+        return ceiling
+    return max(0.0, min(ceiling, caller))
+
+
+def _unavailable(code: str, message: str, *, retryable: bool, details: dict | None = None) -> dict:
+    """A 503 body that says WHY the turn was not served. The caller records
+    the code; it never has to guess between an outage, a refusal by policy
+    and a request the plane cannot take."""
+    return {"error": {"code": code, "message": message, "retryable": retryable, "details": details or {}}}
+
 
 # Stamped into `deploymentId` when the routing receipt carried none (hosted
 # completions with AIVO_DEPLOYMENT_ID unset). Loud on purpose — matches
@@ -160,40 +226,106 @@ def _invalid_output_envelope(issues: list[str]) -> dict:
 
 
 @router.post("/turn", response_model=ModelTurnResult)
-async def iep_agent_turn(request: ModelTurnRequest) -> ModelTurnResult:
+async def iep_agent_turn(
+    request: ModelTurnRequest,
+    deadline_ms: str | None = Header(default=None, alias=DEADLINE_HEADER),
+) -> ModelTurnResult:
     started = time.perf_counter()
     tenant_id = request.envelope.tenantId
     system_prompt, user_prompt = build_iep_agent_turn_prompt(request)
+    budget_s = _turn_budget_s(deadline_ms)
+
+    def _remaining() -> float:
+        return budget_s - (time.perf_counter() - started)
+
+    # Deliberate routing: this is an IEP advisory turn, declared as such —
+    # advanced pool when dual-model routing serves it, never a hosted
+    # fallback, never a downgrade (routing/signals.py#for_iep_advisory).
+    routing = for_iep_advisory(
+        learner_id=request.envelope.learnerId,
+        response_validator=_parse_result,
+    )
 
     async def _call(prompt: str) -> dict:
-        return await generate_completion(
+        remaining = _remaining()
+        if remaining <= 0:
+            raise TimeoutError
+        # Refuse before any model call what the owned plane cannot admit.
+        require_plane_admissible(
+            use_case="iep_agent_turn",
             system_prompt=system_prompt,
             user_prompt=prompt,
-            max_tokens=_MAX_OUTPUT_TOKENS,
-            temperature=0.3,
-            tenant_id=tenant_id,
-            response_format={"type": "json_object"},
-            prompt_version=prompt_version("iep_agent_turn"),
+            prompt_budget_bytes=_prompt_budget_bytes(),
+        )
+        # wait_for cancels the in-flight completion when the budget runs out:
+        # no work continues for a caller that has already fallen back.
+        return await asyncio.wait_for(
+            generate_completion(
+                system_prompt=system_prompt,
+                user_prompt=prompt,
+                max_tokens=_max_output_tokens(),
+                temperature=0.3,
+                tenant_id=tenant_id,
+                response_format={"type": "json_object"},
+                prompt_version=prompt_version("iep_agent_turn"),
+                routing=routing,
+                # Protected IEP content never leaves for a third-party
+                # provider, whatever the operator's fallback flag says.
+                hosted_allowed=False,
+            ),
+            timeout=remaining,
+        )
+
+    def _translate(e: Exception, *, stage: str) -> HTTPException:
+        """One place that turns a failed model call into the HTTP answer —
+        each cause keeps its own code; nothing is flattened into "failed"."""
+        if isinstance(e, BudgetExceeded):
+            return HTTPException(status_code=429, detail=quota_exhausted_envelope(e))
+        if isinstance(e, OwnedPlaneRequestTooLarge):
+            logger.warning(
+                "iep_agent_turn: not admissible by the owned plane mode=%s audience=%s stage=%s prompt_bytes=%d",
+                request.mode, request.audience, stage, e.prompt_bytes,
+            )
+            return HTTPException(status_code=503, detail={"error": e.envelope()})
+        if isinstance(e, HighImpactReviewQueued):
+            return HTTPException(status_code=503, detail={"error": e.envelope()})
+        if isinstance(e, SelfHostedUnavailable):
+            return HTTPException(status_code=503, detail={"error": e.envelope()})
+        if isinstance(e, TimeoutError):
+            return HTTPException(
+                status_code=504,
+                detail=_unavailable(
+                    "deadline-exceeded",
+                    "The IEP Agent model turn did not finish inside the caller's time budget.",
+                    retryable=True,
+                    details={"stage": stage, "budgetMs": round(budget_s * 1000)},
+                ),
+            )
+        logger.warning(
+            "iep_agent_turn: model call failed mode=%s audience=%s stage=%s reason=%s",
+            request.mode, request.audience, stage, type(e).__name__,
+        )
+        return HTTPException(
+            status_code=503,
+            detail=_unavailable(
+                "dependency-unavailable",
+                f"IEP Agent model turn failed: {type(e).__name__}",
+                retryable=True,
+                details={"stage": stage},
+            ),
         )
 
     try:
         completion = await _call(user_prompt)
-    except BudgetExceeded as e:
-        raise HTTPException(status_code=429, detail=quota_exhausted_envelope(e)) from e
     except Exception as e:
-        logger.warning(
-            "iep_agent_turn: model call failed mode=%s audience=%s reason=%s",
-            request.mode, request.audience, type(e).__name__,
-        )
-        raise HTTPException(
-            status_code=503, detail=f"IEP Agent model turn failed: {type(e).__name__}"
-        ) from e
+        raise _translate(e, stage="first_attempt") from e
 
     core, issues = _parse_result(completion.get("content"))
     repaired = False
 
-    # ONE repair retry, feeding the validation issues back — never more.
-    if core is None:
+    # ONE repair retry, feeding the validation issues back — never more, and
+    # only when there is time left for it to finish.
+    if core is None and _remaining() >= _REPAIR_MIN_REMAINING_S:
         repaired = True
         logger.info(
             "iep_agent_turn: invalid output on first attempt, repairing "
@@ -202,19 +334,14 @@ async def iep_agent_turn(request: ModelTurnRequest) -> ModelTurnResult:
         )
         try:
             completion = await _call(user_prompt + build_repair_addendum(issues))
-        except BudgetExceeded as e:
-            raise HTTPException(status_code=429, detail=quota_exhausted_envelope(e)) from e
         except Exception as e:
-            logger.warning("iep_agent_turn: repair call failed reason=%s", type(e).__name__)
-            raise HTTPException(
-                status_code=503, detail=f"IEP Agent model turn repair failed: {type(e).__name__}"
-            ) from e
+            raise _translate(e, stage="repair") from e
         core, issues = _parse_result(completion.get("content"))
 
     if core is None:
         logger.warning(
-            "iep_agent_turn: invalid output after repair mode=%s audience=%s issue_count=%d",
-            request.mode, request.audience, len(issues),
+            "iep_agent_turn: invalid output mode=%s audience=%s repaired=%s issue_count=%d",
+            request.mode, request.audience, repaired, len(issues),
         )
         raise HTTPException(status_code=502, detail=_invalid_output_envelope(issues))
 

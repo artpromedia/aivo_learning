@@ -233,6 +233,12 @@ export function registerAgentRoutes(app: FastifyInstance, db: Database): void {
           envelopes: buildEnvelopeResolver(db, id, scope),
           tools: buildAgentToolExecutor(db, scope, staff),
           model: buildAiSvcModelClient(),
+          // Why the model did not serve this turn — code only, on the
+          // request log beside the correlation id. The turn itself still
+          // answers deterministically.
+          onModelUnavailable: (code, turn) => {
+            req.log.warn({ reason: code, mode: turn.mode, audience: turn.audience, sessionId: turn.sessionId }, "[iep-svc] IEP Agent model turn not served — deterministic response returned");
+          },
           validate: validateAgentTurnResponse,
           store: buildAgentTurnStore(db, id, scope),
           // Durable artifacts under THIS caller's live authority: staff-ness

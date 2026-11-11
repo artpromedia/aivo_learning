@@ -19,13 +19,18 @@ Covers:
 """
 from __future__ import annotations
 
+import asyncio
 import json
+import time
 
+import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 import ai_svc.routes.iep_agent as iep_agent_mod
+from ai_svc.routing.errors import HighImpactReviewQueued, SelfHostedUnavailable
 from ai_svc.services.budget_caps import BudgetExceeded
+from ai_svc.services.plane_limits import PLANE_MAX_OUTPUT_TOKENS
 
 DEV_TOKEN = "dev-tutor-svc-internal"
 
@@ -110,6 +115,16 @@ VALID_CORE_RESULT = {
     "proposal": None,
     "reasonCodes": ["RC-INSUFFICIENT-OBSERVATIONS"],
 }
+
+
+@pytest.fixture(autouse=True)
+def _qualified_iep_profile(monkeypatch):
+    """These suites exercise the route's CONTRACT (parsing, repair, identity
+    stamping) with the model call stubbed. They run under a qualified IEP
+    admission profile, because at the plane's DEFAULT limits even this
+    minimal request is too large to admit — that behaviour has its own
+    cases in TestOwnedPlaneBounds below and in test_iep_plane_admission.py."""
+    monkeypatch.setenv(iep_agent_mod.PROMPT_BUDGET_BYTES_ENV, "65536")
 
 
 def _app() -> FastAPI:
@@ -317,3 +332,167 @@ class TestBudgetExhausted:
         detail = res.json()["detail"]
         assert detail["error"]["code"] == "quota-exhausted"
         assert detail["error"]["details"]["tenantId"] == TENANT_ID
+
+
+class TestOwnedPlaneBounds:
+    """The turn is sized to what the owned plane admits, declared as an IEP
+    advisory use, and never eligible for a hosted provider."""
+
+    def test_default_bounds_refuse_before_any_model_call(self, monkeypatch):
+        # No qualified profile: the plane's default input bound applies, and
+        # this (minimal) request does not fit it. The route says so — a
+        # distinct, non-retryable code — instead of asking three deployments
+        # to refuse it and reporting an outage.
+        monkeypatch.delenv(iep_agent_mod.PROMPT_BUDGET_BYTES_ENV, raising=False)
+        calls = []
+
+        async def fake_generate_completion(**kwargs):
+            calls.append(kwargs)
+            return _fake_completion(VALID_CORE_RESULT)
+
+        monkeypatch.setattr(iep_agent_mod, "generate_completion", fake_generate_completion)
+        res = _client().post("/api/ai/iep-agent/turn", json=REQUEST_BODY)
+        assert res.status_code == 503, res.text
+        error = res.json()["detail"]["error"]
+        assert error["code"] == "owned-plane-input-exceeded"
+        assert error["retryable"] is False
+        assert error["details"]["useCase"] == "iep_agent_turn"
+        assert error["details"]["promptBytes"] > error["details"]["promptBudgetBytes"]
+        assert calls == []
+        # Sizes only — never prompt content.
+        assert REQUEST_BODY["input"] not in res.text
+
+    def test_the_call_is_capped_routed_as_iep_advisory_and_never_hosted(self, monkeypatch):
+        seen = {}
+
+        async def fake_generate_completion(**kwargs):
+            seen.update(kwargs)
+            return _fake_completion(VALID_CORE_RESULT)
+
+        monkeypatch.setattr(iep_agent_mod, "generate_completion", fake_generate_completion)
+        res = _client().post("/api/ai/iep-agent/turn", json=REQUEST_BODY)
+        assert res.status_code == 200, res.text
+        assert seen["max_tokens"] == PLANE_MAX_OUTPUT_TOKENS == 1024
+        assert seen["hosted_allowed"] is False
+        signals = seen["routing"].signals
+        assert signals.task_type == "iep_adaptation"
+        assert signals.high_impact_iep is True
+        assert signals.structured_output is True
+        assert signals.latency_sensitive is False
+        # Real IEP traffic is never enrolled in the internal-evaluation cohort.
+        assert seen["routing"].is_staff is False
+        assert seen["routing"].is_synthetic is False
+        # The caller owns the reply contract; the route's parser validates it.
+        assert seen["routing"].use_family_contract is False
+        parsed, issues = seen["routing"].response_validator(json.dumps(VALID_CORE_RESULT))
+        assert parsed is not None and issues == []
+
+    def test_a_qualified_output_bound_is_honoured_and_a_bad_one_never_widens(self, monkeypatch):
+        seen = []
+
+        async def fake_generate_completion(**kwargs):
+            seen.append(kwargs["max_tokens"])
+            return _fake_completion(VALID_CORE_RESULT)
+
+        monkeypatch.setattr(iep_agent_mod, "generate_completion", fake_generate_completion)
+        for raw in ("2048", "not-a-number", "0", "-5", "999999999"):
+            monkeypatch.setenv(iep_agent_mod.MAX_OUTPUT_TOKENS_ENV, raw)
+            assert _client().post("/api/ai/iep-agent/turn", json=REQUEST_BODY).status_code == 200
+        assert seen == [2048, 1024, 1024, 1024, 1024]
+
+
+class TestFailureAttribution:
+    """Each cause keeps its own code — the caller never has to guess between
+    an outage, a policy outcome and a request that ran out of time."""
+
+    def _post(self, monkeypatch, exc, headers=None):
+        async def fake_generate_completion(**kwargs):
+            raise exc
+
+        monkeypatch.setattr(iep_agent_mod, "generate_completion", fake_generate_completion)
+        return _client().post("/api/ai/iep-agent/turn", json=REQUEST_BODY, headers=headers or {})
+
+    def test_no_owned_deployment_available(self, monkeypatch):
+        res = self._post(monkeypatch, SelfHostedUnavailable(task_type="iep_adaptation", attempted=[{"model": "aivo-reasoner", "outcome": "skipped_breaker"}]))
+        assert res.status_code == 503
+        error = res.json()["detail"]["error"]
+        assert error["code"] == "self_hosted_unavailable"
+        assert error["retryable"] is True
+
+    def test_high_impact_turn_queued_for_human_review_is_terminal(self, monkeypatch):
+        res = self._post(monkeypatch, HighImpactReviewQueued(task_type="iep_adaptation", review_id="rev-1", reason_codes=["high_impact_iep"]))
+        assert res.status_code == 503
+        error = res.json()["detail"]["error"]
+        assert error["code"] == "review-queued"
+        assert error["retryable"] is False
+        assert error["details"]["reviewId"] == "rev-1"
+
+    def test_any_other_failure_is_a_dependency_outage_with_its_stage(self, monkeypatch):
+        res = self._post(monkeypatch, RuntimeError("connection reset"))
+        assert res.status_code == 503
+        error = res.json()["detail"]["error"]
+        assert error["code"] == "dependency-unavailable"
+        assert error["details"] == {"stage": "first_attempt"}
+        # The exception TYPE is named; its message (which may carry content) is not.
+        assert "connection reset" not in res.text
+
+
+class TestCallerDeadline:
+    def test_the_turn_is_cancelled_when_the_callers_budget_runs_out(self, monkeypatch):
+        state = {"cancelled": False, "calls": 0}
+
+        async def slow_generate_completion(**kwargs):
+            state["calls"] += 1
+            try:
+                await asyncio.sleep(30)
+            except asyncio.CancelledError:
+                state["cancelled"] = True
+                raise
+            return _fake_completion(VALID_CORE_RESULT)
+
+        monkeypatch.setattr(iep_agent_mod, "generate_completion", slow_generate_completion)
+        started = time.perf_counter()
+        res = _client().post("/api/ai/iep-agent/turn", json=REQUEST_BODY, headers={iep_agent_mod.DEADLINE_HEADER: "800"})
+        elapsed = time.perf_counter() - started
+        assert res.status_code == 504, res.text
+        error = res.json()["detail"]["error"]
+        assert error["code"] == "deadline-exceeded"
+        assert error["details"]["stage"] == "first_attempt"
+        # 800 ms budget less the 500 ms answer margin; nowhere near the 30 s the model wanted.
+        assert elapsed < 5
+        assert state == {"cancelled": True, "calls": 1}
+
+    def test_no_repair_is_started_without_time_to_finish_it(self, monkeypatch):
+        calls = []
+
+        async def fake_generate_completion(**kwargs):
+            calls.append(kwargs["user_prompt"])
+            return _fake_completion("this is not json")
+
+        monkeypatch.setattr(iep_agent_mod, "generate_completion", fake_generate_completion)
+        # 1.5 s budget (2 s header less the margin) is under the 2 s a repair needs.
+        res = _client().post("/api/ai/iep-agent/turn", json=REQUEST_BODY, headers={iep_agent_mod.DEADLINE_HEADER: "2000"})
+        assert res.status_code == 502, res.text
+        assert res.json()["detail"]["error"]["code"] == "iep-agent-invalid-output"
+        assert len(calls) == 1
+
+    def test_an_already_expired_budget_makes_no_model_call(self, monkeypatch):
+        calls = []
+
+        async def fake_generate_completion(**kwargs):
+            calls.append(1)
+            return _fake_completion(VALID_CORE_RESULT)
+
+        monkeypatch.setattr(iep_agent_mod, "generate_completion", fake_generate_completion)
+        res = _client().post("/api/ai/iep-agent/turn", json=REQUEST_BODY, headers={iep_agent_mod.DEADLINE_HEADER: "300"})
+        assert res.status_code == 504, res.text
+        assert calls == []
+
+    def test_a_malformed_deadline_header_falls_back_to_the_routes_own_ceiling(self, monkeypatch):
+        async def fake_generate_completion(**kwargs):
+            return _fake_completion(VALID_CORE_RESULT)
+
+        monkeypatch.setattr(iep_agent_mod, "generate_completion", fake_generate_completion)
+        res = _client().post("/api/ai/iep-agent/turn", json=REQUEST_BODY, headers={iep_agent_mod.DEADLINE_HEADER: "soon"})
+        assert res.status_code == 200, res.text
+
