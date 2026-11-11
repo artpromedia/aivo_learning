@@ -81,7 +81,7 @@
     "captured": "Resposta original capturada",
     "ink": "{count, plural, one {# traço de tinta capturado. Seu desenho original continua na área de trabalho.} other {# traços de tinta capturados. Seu desenho original continua na área de trabalho.}}",
     "interpretation": "O que seu trabalho capturado deveria dizer?",
-    "confirmationNote": "Como adulto autorizado, informe o que o trabalho original do estudante diz. O servidor registra sua correção e pontua novamente a atividade original fixada. Isto não confirma domínio.",
+    "confirmationNote": "Como adulto autorizado, informe o que o trabalho original do aluno diz. O servidor registra sua correção e pontua novamente a atividade original fixada. Isto não confirma domínio.",
     "confirm": "Registrar a interpretação do adulto",
     "recover": "Verificar esta solicitação"
   },
@@ -196,7 +196,7 @@
       "reasons": "Motivos",
       "missingEvidence": "Evidências ausentes",
       "requestedBy": "Solicitado por",
-      "learner": "Estudante",
+      "learner": "Aluno",
       "adult": "Adulto",
       "system": "Sistema",
       "applied": "Aplicado",
@@ -613,7 +613,7 @@
       "learner": "Aluno"
     },
     "adultPanel": {
-      "heading": "Estamos aqui para ajudar seu estudante a prosperar.",
+      "heading": "Estamos aqui para ajudar seu aluno a prosperar.",
       "body": "De atualizações de progresso a apoio personalizado, o Aivo Learning oferece as ferramentas e os insights para apoiar cada etapa da jornada de aprendizagem.",
       "trust": "Como protegemos os dados da sua família"
     },
@@ -655,8 +655,8 @@
       "useOrgTitle": "Use a conta do seu distrito",
       "useOrgBody": "Se o seu distrito configurou o login único, use sua conta de trabalho por meio do provedor de identidade do distrito.",
       "panelHeading": "Ferramentas que crescem junto com o seu distrito.",
-      "panelBody": "Gerencie escolas, salas de aula e estudantes em um único painel seguro. Feito para quem administra o ensino fundamental e médio.",
-      "backToFamilies": "Família ou estudante? Use o login padrão"
+      "panelBody": "Gerencie escolas, salas de aula e alunos em um único painel seguro. Feito para quem administra o ensino fundamental e médio.",
+      "backToFamilies": "Família ou aluno? Use o login padrão"
     },
     "signup": {
       "title": "Crie sua conta",
@@ -669,7 +669,7 @@
       "password": "Senha",
       "iam": "Eu sou…",
       "parentRole": "Pai/mãe ou cuidador",
-      "parentRoleSub": "Vou apoiar um estudante",
+      "parentRoleSub": "Vou apoiar um aluno",
       "create": "Criar conta",
       "haveAccount": "Já tem uma conta?",
       "signin": "Entrar",
@@ -1261,33 +1261,33 @@
       "createError": "Não foi possível adicionar o aluno — tente novamente.",
       "creating": "Adicionando…",
       "choosePlan": "Escolha seu plano",
-      "limitReached": "O limite de vagas do contrato desta conta foi atingido, então não foi possível adicionar {name}. As vagas vêm do contrato da sua escola ou distrito — uma vaga por aprendiz.",
+      "limitReached": "O limite de vagas do contrato desta conta foi atingido, então não foi possível adicionar {name}. As vagas vêm do contrato da sua escola ou distrito — uma vaga por aluno.",
       "limitUpgradeCta": "Fale com o administrador da sua escola ou distrito para adicionar vagas",
       "exactGrade": "Série",
-      "exactGradeHelp": "Escolha a série atual do seu estudante. As aulas continuam começando no nível dele.",
+      "exactGradeHelp": "Escolha a série atual do seu aluno. As aulas continuam começando no nível dele.",
       "gradePreK": "Pré-escola",
       "gradeK": "Jardim",
       "gradeNumber": "{grade}º ano",
       "notSureToggle": "Não sabe a série? Filtre pela idade",
       "showAllGrades": "Mostrar a lista completa de séries",
       "notSureHelp": "Escolha uma faixa etária e depois a série exata dentro dela.",
-      "gradeRequired": "Escolha a série do seu estudante para continuar.",
+      "gradeRequired": "Escolha a série do seu aluno para continuar.",
       "iepUnsureTitle": "O que é um IEP ou plano 504?",
-      "iepUnsureBody": "É um plano escrito da escola do seu estudante que lista apoios como mais tempo, um espaço tranquilo ou leitura em voz alta. Se não tiver certeza, tudo bem. Você pode adicioná-lo depois, e nada é usado até você revisar.",
+      "iepUnsureBody": "É um plano escrito da escola do seu aluno que lista apoios como mais tempo, um espaço tranquilo ou leitura em voz alta. Se não tiver certeza, tudo bem. Você pode adicioná-lo depois, e nada é usado até você revisar.",
       "iepYesNext": "Obrigado. Você poderá enviar o IEP ou plano 504 na etapa de registro oficial e revisará cada detalhe antes do uso.",
       "dobLabel": "Data de nascimento",
       "dobWhy": "Usamos a data para sugerir a série certa e aplicar as proteções por idade. Só você e a equipe familiar que convidar podem vê-la.",
-      "dobRequired": "Informe a data de nascimento do seu estudante.",
+      "dobRequired": "Informe a data de nascimento do seu aluno.",
       "dobFuture": "A data de nascimento não pode estar no futuro.",
-      "dobTooYoung": "A Aivo acompanha estudantes a partir dos 2 anos.",
-      "dobTooOld": "A Aivo acompanha estudantes até os 22 anos.",
+      "dobTooYoung": "A Aivo acompanha alunos a partir dos 2 anos.",
+      "dobTooOld": "A Aivo acompanha alunos até os 22 anos.",
       "gradeFromDobHint": "Informe acima a data de nascimento e o CEP e sugeriremos a série.",
       "suggestLoading": "Verificando a data de corte da sua região…",
       "suggestLikely": "{name} provavelmente está em {grade} neste ano letivo.",
       "suggestNearCutoff": "O aniversário de {name} está perto da data de corte da sua região, então as duas séries são prováveis. Escolha uma:",
       "suggestCheckNote": "Vale conferir: não temos uma data de corte citada para o local informado.",
       "suggestDistrictNote": "Os distritos do seu estado podem usar outra data de corte — vale confirmar com a escola.",
-      "suggestTooYoung": "{name} é mais novo que a maioria dos estudantes da pré-escola. Vamos começar pela pré-escola.",
+      "suggestTooYoung": "{name} é mais novo que a maioria dos alunos da pré-escola. Vamos começar pela pré-escola.",
       "suggestPastGrade12": "{name} já passou das séries habituais. Escolha o conteúdo do 12º ano ou a trilha de transição.",
       "transitionTrack": "Transição (18–22)",
       "transitionNote": "As lições usam conteúdo do 12º ano. Você definirá metas sob medida na avaliação a seguir.",
@@ -1296,7 +1296,7 @@
       "suggestChange": "Alterar",
       "useSuggested": "Usar a série sugerida ({grade})",
       "overrideNote": "É um pouco diferente do que a data de nascimento sugere — tudo bem, você conhece {name} melhor que ninguém.",
-      "yourLearner": "seu estudante",
+      "yourLearner": "seu aluno",
       "dobDay": "Dia",
       "dobMonth": "Mês",
       "dobYear": "Ano",
@@ -2549,7 +2549,7 @@
       "pad": {
         "keep": "Manter nas minhas anotações",
         "label": "Meu rascunho — nada aqui é avaliado",
-        "parity": "Espaço livre para resolver — escreva à mão, digite ou use voz para texto. Nunca pontuado, nunca exibido, a menos que você escolha. Reduz a pressão de desempenho para estudantes ansiosos."
+        "parity": "Espaço livre para resolver — escreva à mão, digite ou use voz para texto. Nunca pontuado, nunca exibido, a menos que você escolha. Reduz a pressão de desempenho para alunos ansiosos."
       },
       "parityTitle": "Paridade sem ponteiro",
       "tab": {
@@ -3263,7 +3263,7 @@
             "submitted": "Sua resposta foi verificada.",
             "hear": "Ouvir",
             "preSymbolic": "Use a atividade de escolha de imagens com uma pessoa de apoio.",
-            "partner": "Uma pessoa de apoio pode ajudar com Próximo e Selecionar. O estudante faz as escolhas.",
+            "partner": "Uma pessoa de apoio pode ajudar com Próximo e Selecionar. O aluno faz as escolhas.",
             "scanNext": "Próxima opção",
             "scanSelect": "Selecionar opção",
             "highlighted": "Em destaque: {label}",
@@ -4062,7 +4062,7 @@
           "verdict": "Conclusão",
           "simulatedData": "Dados simulados",
           "sampleData": "Dados de exemplo",
-          "learnerData": "Observações do estudante",
+          "learnerData": "Observações do aluno",
           "plainVersion": "Versão simples",
           "themedVersion": "Versão temática",
           "observation": "Observação",
@@ -4791,7 +4791,7 @@
       "supports": "Meus apoios",
       "settings": "Configurações",
       "classwork": "Minhas atividades",
-      "ariaLabel": "Navegação do estudante",
+      "ariaLabel": "Navegação do aluno",
       "work": "Minhas tarefas",
       "setup": "Meu jeito"
     },
@@ -6176,7 +6176,7 @@
         "nameRequired": "Digite um nome.",
         "save": "Salvar alterações",
         "saving": "Salvando…",
-        "subtitle": "Atualize o nome, a data de nascimento ou a série do seu estudante.",
+        "subtitle": "Atualize o nome, a data de nascimento ou a série do seu aluno.",
         "title": "Editar perfil",
         "dobMissing": "Adicione a data de nascimento para que possamos sugerir a série certa e aplicar as proteções por idade.",
         "dobOnFile": "A data de nascimento já está registrada. Informe uma data apenas para corrigi-la.",
@@ -6398,7 +6398,7 @@
           "teacher": "professor(a)",
           "therapist": "terapeuta",
           "caregiver": "cuidador(a)",
-          "learner": "aluno(a)",
+          "learner": "aluno",
           "staff": "equipe"
         }
       }
@@ -6611,7 +6611,7 @@
       "unavailableTitle": "As recomendações não estão acessíveis",
       "unavailableBody": "Aivo não conseguiu carregar as aprovações pendentes agora. Nada foi perdido — elas estarão aqui quando a conexão retornar.",
       "conflictAlreadyDecided": "Isso já foi decidido por alguém da equipe de cuidados.",
-      "conflictStale": "Existe uma versão mais recente do perfil do aprendiz — esta sugestão precisa ser reavaliada antes de uma decisão.",
+      "conflictStale": "Existe uma versão mais recente do perfil do aluno — esta sugestão precisa ser reavaliada antes de uma decisão.",
       "schoolGoverned": "Sua escola decide isso conforme a política do distrito. Você verá o resultado aqui assim que for decidido."
     },
     "tutorMemories": {
@@ -6911,7 +6911,7 @@
           "takeaway": "Leia primeiro os níveis atuais, insista em metas mensuráveis e lembre-se: você é membro pleno da equipe do IEP, todos os dias do ano."
         },
         "sensory-friendly-study-spaces": {
-          "intro": "Para muitos aprendizes, a parte mais difícil da lição de casa não é a tarefa em si — é o ambiente. Um espaço de estudo amigável aos sentidos reduz as imagens, os sons e os desconfortos que drenam a atenção em silêncio, para que mais da energia do seu filho vá para o aprendizado.",
+          "intro": "Para muitos alunos, a parte mais difícil da lição de casa não é a tarefa em si — é o ambiente. Um espaço de estudo amigável aos sentidos reduz as imagens, os sons e os desconfortos que drenam a atenção em silêncio, para que mais da energia do seu filho vá para o aprendizado.",
           "sections": [
             {
               "heading": "Escolham o lugar juntos",
@@ -7041,7 +7041,7 @@
           "takeaway": "Uma pasta, cinco observações e um resumo por escrito: o preparo transforma você de espectador em coautor do plano."
         },
         "movement-breaks-that-refocus": {
-          "intro": "A atenção é um músculo que se cansa, e para muitos aprendizes o caminho mais rápido para restaurá-la passa pelo corpo. Uma pausa de dois minutos com movimento entre as tarefas não é tempo de aprendizado perdido — é o que torna possível o próximo trecho de aprendizado.",
+          "intro": "A atenção é um músculo que se cansa, e para muitos alunos o caminho mais rápido para restaurá-la passa pelo corpo. Uma pausa de dois minutos com movimento entre as tarefas não é tempo de aprendizado perdido — é o que torna possível o próximo trecho de aprendizado.",
           "sections": [
             {
               "heading": "Por que o movimento reinicia a atenção",
@@ -8101,9 +8101,9 @@
     "focus": {
       "title": "Central do Focus",
       "subtitle": "Aprendizado Aivo sem distrações — honesto sobre o que cada dispositivo pode fazer.",
-      "learnerSelector": "Escolha um estudante",
-      "emptyTitle": "Ainda não há estudantes",
-      "emptyBody": "Adicione um estudante para configurar o Aivo Focus nos dispositivos dele.",
+      "learnerSelector": "Escolha um aluno",
+      "emptyTitle": "Ainda não há alunos",
+      "emptyBody": "Adicione um aluno para configurar o Aivo Focus nos dispositivos dele.",
       "entitlement": {
         "title": "Aivo Focus",
         "subtitle": "Assinatura do Focus para {learner}",
@@ -8172,7 +8172,7 @@
         "purchase": {
           "title": "Adicionar Aivo Focus",
           "bullet1": "Aprendizado Aivo sem distrações durante lições, tarefas e quizzes",
-          "bullet2": "Uma única assinatura cobre os dispositivos pessoais vinculados deste estudante",
+          "bullet2": "Uma única assinatura cobre os dispositivos pessoais vinculados deste aluno",
           "bullet3": "As capacidades variam por dispositivo — o Focus é sempre honesto sobre o que cada um pode fazer",
           "bullet4": "Sem período de teste. Cancele quando quiser conforme as regras da sua plataforma de compra",
           "consent": "Concordo que meu cartão seja cobrado em {price} por mês até eu cancelar.",
@@ -8296,8 +8296,8 @@
         "removeConfirm": "Remover dispositivo",
         "removeCancel": "Manter dispositivo",
         "drawer": {
-          "reassignTitle": "Reatribuir a outro estudante",
-          "reassignBody": "Para mover este dispositivo para outro estudante, inicie um novo pareamento na Central do Focus desse estudante e confirme a reatribuição — qualquer sessão em andamento é encerrada com segurança antes.",
+          "reassignTitle": "Reatribuir a outro aluno",
+          "reassignBody": "Para mover este dispositivo para outro aluno, inicie um novo pareamento na Central do Focus desse aluno e confirme a reatribuição — qualquer sessão em andamento é encerrada com segurança antes.",
           "technicalTitle": "Detalhes técnicos",
           "deviceId": "ID do dispositivo",
           "setupState": "Estado da configuração",
@@ -8328,8 +8328,8 @@
           "android": "Android",
           "ios": "iPhone / iPad"
         },
-        "reassignNotice": "Este dispositivo está vinculado a outro estudante. Confirmar vai movê-lo — qualquer sessão do Focus em andamento termina com segurança antes.",
-        "reassignExplicit": "Confirme a reatribuição explicitamente — o dispositivo está vinculado a outro estudante.",
+        "reassignNotice": "Este dispositivo está vinculado a outro aluno. Confirmar vai movê-lo — qualquer sessão do Focus em andamento termina com segurança antes.",
+        "reassignExplicit": "Confirme a reatribuição explicitamente — o dispositivo está vinculado a outro aluno.",
         "confirmCta": "Confirmar e vincular",
         "confirmReassignCta": "Confirmar reatribuição",
         "confirming": "Confirmando…",
@@ -8753,7 +8753,7 @@
         "dimIndependent": "Independente",
         "dimSupported": "Com apoio",
         "sourceLabels": {
-          "learner": "Estudante",
+          "learner": "Aluno",
           "slp": "Fonoaudiólogo",
           "teacher": "Professor",
           "caregiver": "Cuidador"
@@ -8778,7 +8778,7 @@
           "social_interaction": "Interação social"
         },
         "roleLabels": {
-          "learner": "Estudante",
+          "learner": "Aluno",
           "caregiver": "Cuidador",
           "teacher": "Professor",
           "therapist": "Terapeuta"
@@ -8804,7 +8804,7 @@
           },
           "provisional": {
             "title": "É preciso mais evidência",
-            "body": "As tarefas do estudante já chegaram — é necessária a observação de um adulto antes de descrever estas habilidades."
+            "body": "As tarefas do aluno já chegaram — é necessária a observação de um adulto antes de descrever estas habilidades."
           }
         }
       },
@@ -8814,9 +8814,9 @@
       },
       "states": {
         "offline": "Offline. Exibindo o perfil sincronizado pela última vez em {time}. Sua confirmação será enviada quando você voltar a ficar on-line — ela permanece fixada à revisão {version}.",
-        "wrongLearnerTitle": "Este link é para um estudante ao qual você não tem acesso",
-        "wrongLearnerBody": "O perfil de aprendizagem abre apenas para estudantes vinculados à sua conta. Nada deste link foi carregado.",
-        "wrongLearnerCta": "Ir para meus estudantes",
+        "wrongLearnerTitle": "Este link é para um aluno ao qual você não tem acesso",
+        "wrongLearnerBody": "O perfil de aprendizagem abre apenas para alunos vinculados à sua conta. Nada deste link foi carregado.",
+        "wrongLearnerCta": "Ir para meus alunos",
         "revokedTitle": "Seu acesso ao perfil de {name} foi encerrado",
         "revokedBody": "A família ou a escola alterou esta concessão. Tudo o que foi salvo neste dispositivo a partir do perfil foi apagado.",
         "revokedCta": "Peça à família para compartilhar novamente",
@@ -9029,7 +9029,7 @@
         "teacher": "Professor",
         "caregiver": "Cuidador",
         "therapist": "Terapeuta",
-        "learner": "Estudante",
+        "learner": "Aluno",
         "school": "Responsável da escola",
         "disciplines": {
           "speech": "Fonoaudiologia",
@@ -9072,7 +9072,7 @@
         }
       },
       "stages": {
-        "addLearner": "Estudante adicionado",
+        "addLearner": "Aluno adicionado",
         "parentAssessment": "Sua avaliação",
         "contributors": "Equipe de apoio",
         "officialRecord": "Documentos",
@@ -9134,7 +9134,7 @@
           }
         },
         "items": {
-          "learnerDetails": "Dados do estudante",
+          "learnerDetails": "Dados do aluno",
           "yourAssessment": "Sua avaliação",
           "yourParentAssessment": "Sua avaliação como responsável",
           "careTeam": "Equipe de apoio",
@@ -9243,20 +9243,20 @@
       },
       "states": {
         "loading": "Carregando a lista de configuração de {name}",
-        "emptyTitle": "Vamos conhecer seu estudante",
+        "emptyTitle": "Vamos conhecer seu aluno",
         "emptyBody": "Algumas perguntas sobre sua criança começam tudo — mais ou menos uma pausa para o café, e você pode parar quando quiser.",
-        "emptyCta": "Adicionar seu estudante",
+        "emptyCta": "Adicionar seu aluno",
         "unavailableTitle": "Não conseguimos carregar a lista de configuração agora",
         "unavailableBody": "Nada se perdeu — seu progresso está seguro com a Aivo. O problema é nosso, não seu.",
         "retry": "Tentar de novo"
       },
       "setupTitle": "Configuração de {name}",
-      "genericLearner": "seu estudante",
+      "genericLearner": "seu aluno",
       "openFullList": "Abrir a lista completa"
     },
     "crossDomain": {
       "title": "Apoio de outras matérias",
-      "intro": "O apoio de outra matéria só muda como a lição é apresentada ou acrescenta uma ponte curta. Nunca dá crédito, nunca bloqueia uma lição e nunca muda o nível do estudante.",
+      "intro": "O apoio de outra matéria só muda como a lição é apresentada ou acrescenta uma ponte curta. Nunca dá crédito, nunca bloqueia uma lição e nunca muda o nível do aluno.",
       "stateOn": "Ativado para {learner}",
       "stateOff": "Desativado para {learner}",
       "reasons": {
@@ -9712,7 +9712,7 @@
       "notAssigned": "Não atribuído"
     },
     "students": {
-      "addLearner": "Adicionar estudante",
+      "addLearner": "Adicionar aluno",
       "goals": "Metas",
       "enrollment": "Matrícula",
       "parent": "Responsável",
@@ -9958,7 +9958,7 @@
       "pin": "Fixar",
       "unpin": "Desafixar",
       "noSuggestion": "Ainda não há sugestão de alinhamento para este item.",
-      "learnersTitle": "Estudantes ({count})",
+      "learnersTitle": "Alunos ({count})",
       "noSubmissionScope": "O status fica na sala de aula",
       "objectivesHint": "Objetivos (separados por vírgula)",
       "saveMapping": "Salvar associação",
@@ -10021,7 +10021,7 @@
       "renderedWeb": "Renderizado na web",
       "renderedNative": "Renderizado no nativo",
       "previewJourney": "Jornada de prévia",
-      "learnerJourney": "Jornada do estudante",
+      "learnerJourney": "Jornada do aluno",
       "notRun": "Não executada",
       "passed": "Aprovado",
       "previewRunEvidence": "Teste de prévia · 908139bc0 · 1.028/1.028 jornadas aprovadas.",
@@ -10425,7 +10425,7 @@
       "descriptions": {
         "howItWorks": "Da primeira avaliação às aulas diárias",
         "learnerProfile": "Como a Aivo aprende o que funciona para seu filho",
-        "tutors": "Guias por matéria que se adaptam ao estudante",
+        "tutors": "Guias por matéria que se adaptam ao aluno",
         "teams": "Compartilhe o progresso com professores e terapeutas",
         "insights": "Resumos de progresso para orientar adultos",
         "iepSupport": "Prática e registros alinhados às metas do IEP",
@@ -10898,7 +10898,7 @@
       "hero": {
         "eyebrow": "Preços",
         "title": "Preços simples para famílias",
-        "sub": "Escolha o plano ideal para seu estudante. Comece com Free."
+        "sub": "Escolha o plano ideal para seu aluno. Comece com Free."
       },
       "answer": {
         "eyebrow": "Em resumo",
@@ -10993,9 +10993,9 @@
         "rowAria": "{label}, assinatura individual de aluno {plan}. Aluno pagante {position}. Preço de tabela {list}. Desconto por aluno adicional de {percent} por cento, menos {amount}. Líquido {net}.",
         "previewNote": "Os preços do estimador são uma prévia. O preço exato de cada aluno é confirmado no checkout.",
         "examplesTitle": "Exemplos de famílias",
-        "exampleTwoPro": "Dois aprendizes no {plan}",
+        "exampleTwoPro": "Dois alunos no {plan}",
         "exampleMixed": "{planA} + {planB}",
-        "examplesNote": "Os totais de exemplo são calculados com o catálogo e a política ativos, na ordem de ativação paga. O preço exato de cada aprendiz é confirmado no checkout.",
+        "examplesNote": "Os totais de exemplo são calculados com o catálogo e a política ativos, na ordem de ativação paga. O preço exato de cada aluno é confirmado no checkout.",
         "familyTotal": "Total da família",
         "saves": "economiza {amount}",
         "annualRule": "A cobrança anual inclui {months} meses grátis",
@@ -11005,7 +11005,7 @@
         "families": "Famílias",
         "schools": "Escolas e distritos",
         "familyTitle": "Preços simples para famílias",
-        "familySubtitle": "Escolha o plano ideal para seu estudante. Comece com o Free ou compare os planos familiares.",
+        "familySubtitle": "Escolha o plano ideal para seu aluno. Comece com o Free ou compare os planos familiares.",
         "schoolsTitle": "Preços para escolas e distritos",
         "schoolsSubtitle": "O preço por licença é cotado conforme as necessidades da sua escola ou distrito.",
         "schoolsQuoted": "Preço por licença, sob consulta para sua escola ou distrito.",
@@ -12376,7 +12376,7 @@
       "answer": {
         "eyebrow": "Em resumo",
         "q": "O que são os níveis de funcionamento na Aivo?",
-        "a": "A Aivo adapta a experiência a cada estudante em vez de presumir um padrão único. As lições se adaptam à forma como cada criança se comunica e aprende, ajustando dificuldade, ritmo, modalidade e carga sensorial. Um ponto de partida não é um rótulo: o Virtual Brain continua se ajustando à medida que o estudante cresce. Estamos ampliando o suporte para mais séries e disciplinas.",
+        "a": "A Aivo adapta a experiência a cada aluno em vez de presumir um padrão único. As lições se adaptam à forma como cada criança se comunica e aprende, ajustando dificuldade, ritmo, modalidade e carga sensorial. Um ponto de partida não é um rótulo: o Virtual Brain continua se ajustando à medida que o aluno cresce. Estamos ampliando o suporte para mais séries e disciplinas.",
         "facts": [
           "Adapta-se ao jeito de cada criança se comunicar",
           "Ajusta dificuldade, ritmo e modalidade",
@@ -14109,7 +14109,7 @@
           "questionLabel": "Pergunta da avaliação",
           "question": "Qual barra mostra três quartos?",
           "planLabel": "Plano de hoje",
-          "caption": "Telas ilustrativas com um estudante sintético — não são capturas do produto."
+          "caption": "Telas ilustrativas com um aluno sintético — não são capturas do produto."
         }
       },
       "audience": {
@@ -14231,10 +14231,10 @@
             "pro": "Leitura + matemática, além de {selectable} matérias à sua escolha · tempo ilimitado · equipe de apoio de {seats}",
             "premium": "Todos os {tutors} tutores, todas as matérias, incl. fala e SEL · equipe de apoio maior"
           },
-          "heading": "Um plano por aprendiz. Mais economia à medida que sua família cresce.",
-          "headingNoDiscount": "Um plano por aprendiz. Adicione quantos aprendizes quiser.",
-          "support": "Escolha Free, Pro ou Premium para cada aprendiz. Aprendizes pagos recebem automaticamente um desconto familiar maior conforme sua posição de aprendiz pago.",
-          "supportNoDiscount": "Escolha Free, Pro ou Premium para cada aprendiz. Cada aprendiz mantém sua própria assinatura, seus tutores e seu progresso.",
+          "heading": "Um plano por aluno. Mais economia à medida que sua família cresce.",
+          "headingNoDiscount": "Um plano por aluno. Adicione quantos alunos quiser.",
+          "support": "Escolha Free, Pro ou Premium para cada aluno. Alunos pagos recebem automaticamente um desconto familiar maior conforme sua posição de aluno pago.",
+          "supportNoDiscount": "Escolha Free, Pro ou Premium para cada aluno. Cada aluno mantém sua própria assinatura, seus tutores e seu progresso.",
           "listPriceTag": "tabela · /aluno/mês",
           "ladderTitle": "Economia familiar, automática",
           "ctaCompare": "Comparar planos familiares"
@@ -14339,7 +14339,7 @@
         "example": {
           "eyebrow": "Veja funcionar",
           "title": "Entender é o começo. A aprendizagem personalizada é o que vem a seguir.",
-          "body": "O Aivo usa o perfil do estudante para ajustar a instrução, a dificuldade, o ritmo e as formas apoiadas de responder. O passo a passo abaixo é um exemplo sintético rotulado.",
+          "body": "O Aivo usa o perfil do aluno para ajustar a instrução, a dificuldade, o ritmo e as formas apoiadas de responder. O passo a passo abaixo é um exemplo sintético rotulado.",
           "result": {
             "step": "1 · O resultado",
             "title": "O perfil da Maya mostra",
@@ -14358,7 +14358,7 @@
             "title": "Aquecimento de frações com a Nova",
             "meta": "15 min · ritmo de sessão curta · apoio de áudio ativado",
             "start": "Começar",
-            "body": "A mesma matéria se adapta de forma diferente para outra criança — ritmo, modalidade e apoios vêm das próprias evidências de cada estudante."
+            "body": "A mesma matéria se adapta de forma diferente para outra criança — ritmo, modalidade e apoios vêm das próprias evidências de cada aluno."
           },
           "walkthrough": "Percorrer o exemplo completo",
           "journey": {
@@ -15071,7 +15071,7 @@
         },
         "close": {
           "title": "Veja um progresso significativo",
-          "body": "Comece grátis para o seu aprendiz. A sessão de base começa a construir o perfil dele numa única vez."
+          "body": "Comece grátis para o seu aluno. A sessão de base começa a construir o perfil dele numa única vez."
         },
         "sections": [
           {
@@ -15137,7 +15137,7 @@
         },
         "close": {
           "title": "Leve provas à próxima reunião",
-          "body": "Comece grátis para o seu aprendiz e veja as primeiras sessões alinhadas às metas construírem o registo que a sua equipa vinha a perder."
+          "body": "Comece grátis para o seu aluno e veja as primeiras sessões alinhadas às metas construírem o registo que a sua equipa vinha a perder."
         },
         "sections": [
           {
@@ -15166,7 +15166,7 @@
         "editorial": {
           "aside": {
             "label": "Depois da avaliação gratuita",
-            "title": "O que o perfil do seu estudante mostra",
+            "title": "O que o perfil do seu aluno mostra",
             "items": [
               "O que seu estudante demonstrou",
               "O que você contou sobre como ele aprende",
@@ -15276,7 +15276,7 @@
         },
         "close": {
           "title": "Comece por onde toda família começa",
-          "body": "Gratuitamente, com um perfil de aprendiz real e sessões reais. Decida sobre o upgrade depois de ver funcionar."
+          "body": "Gratuitamente, com um perfil de aluno real e sessões reais. Decida sobre o upgrade depois de ver funcionar."
         },
         "sections": [
           {
@@ -15401,11 +15401,11 @@
       "welcomeBack": {
         "meta": {
           "title": "Bem-vindo de volta | Aivo Learning",
-          "description": "Retome de onde seu aprendiz parou. Entre novamente e o app retoma sua jornada exatamente onde ela pausou."
+          "description": "Retome de onde seu aluno parou. Entre novamente e o app retoma sua jornada exatamente onde ela pausou."
         },
         "hero": {
           "eyebrow": "Bem-vindo de volta",
-          "title": "A jornada do seu aprendiz está exatamente onde você a deixou",
+          "title": "A jornada do seu aluno está exatamente onde você a deixou",
           "lede": "Perfis, progresso e conexões de equipe não expiram quando a vida fica corrida. Entre novamente e o app leva você ao próximo passo certo."
         },
         "continueCta": "Continuar no app",
@@ -15441,7 +15441,7 @@
         "recoverCta": "Recuperar meu acesso",
         "statusCta": "Verificar status do sistema",
         "stepsTitle": "O caminho da recuperação",
-        "supportNote": "Assim que seu acesso for recuperado, tudo retoma de onde pausou. Nada da jornada do seu aprendiz se perde durante a recuperação.",
+        "supportNote": "Assim que seu acesso for recuperado, tudo retoma de onde pausou. Nada da jornada do seu aluno se perde durante a recuperação.",
         "steps": [
           {
             "title": "Verifique primeiro o status do sistema",
@@ -15469,12 +15469,12 @@
         "breadcrumb": "Instituições",
         "hero": {
           "eyebrow": "Para instituições",
-          "title": "Suporte adaptativo baseado em evidências para os aprendizes que mais precisam",
+          "title": "Suporte adaptativo baseado em evidências para os alunos que mais precisam",
           "lede": "A Aivo trabalha com escolas, distritos e provedores por meio de pilotos pagos estruturados: critérios de sucesso acordados antes da implementação e evidências honestas em todo o processo."
         },
         "close": {
           "title": "Comece com uma sessão funcional",
-          "body": "Traga sua população de aprendizes e seu desafio. Trazemos o modelo de evidências e as restrições honestas."
+          "body": "Traga sua população de alunos e seu desafio. Trazemos o modelo de evidências e as restrições honestas."
         },
         "sections": [
           {
@@ -15805,7 +15805,7 @@
       "discovery": {
         "meta": {
           "title": "Solicitar uma conversa de descoberta | Aivo Learning",
-          "description": "Uma sessão de trabalho, não uma apresentação de vendas: sua população de estudantes, seu desafio, seus critérios de sucesso. Respondemos em um dia útil."
+          "description": "Uma sessão de trabalho, não uma apresentação de vendas: sua população de alunos, seu desafio, seus critérios de sucesso. Respondemos em um dia útil."
         },
         "breadcrumb": "Descoberta",
         "hero": {
@@ -16123,7 +16123,7 @@
         "hero": {
           "eyebrow": "Parcerias governamentais e estratégicas",
           "title": "Parcerias de nível sistêmico, firmadas de forma deliberada",
-          "lede": "Programas regionais e nacionais alcançam estudantes em uma escala que as famílias não conseguem alcançar sozinhas. Nós os firmamos com cuidado, liderados por parceiros locais, e nunca sugerimos uma relação que não existe."
+          "lede": "Programas regionais e nacionais alcançam alunos em uma escala que as famílias não conseguem alcançar sozinhas. Nós os firmamos com cuidado, liderados por parceiros locais, e nunca sugerimos uma relação que não existe."
         },
         "close": {
           "title": "Para conversas de nível sistêmico",
@@ -16253,13 +16253,13 @@
       "privacyChildData": {
         "meta": {
           "title": "Privacidade e dados de crianças | Aivo Learning",
-          "description": "Como a Aivo protege os dados dos estudantes: compromissos com COPPA e FERPA, consentimento dos responsáveis, nenhuma publicidade jamais e compartilhamento controlado pela família."
+          "description": "Como a Aivo protege os dados dos alunos: compromissos com COPPA e FERPA, consentimento dos responsáveis, nenhuma publicidade jamais e compartilhamento controlado pela família."
         },
         "breadcrumb": "Privacidade e dados de crianças",
         "hero": {
           "eyebrow": "Privacidade e dados de crianças",
           "title": "Os dados de uma criança são uma responsabilidade, não um ativo",
-          "lede": "A Aivo existe para estudantes cujos registros estão entre os mais sensíveis que uma família possui. Veja como tratamos isso, em linguagem simples, com os documentos legais a um clique de distância."
+          "lede": "A Aivo existe para alunos cujos registros estão entre os mais sensíveis que uma família possui. Veja como tratamos isso, em linguagem simples, com os documentos legais a um clique de distância."
         },
         "close": {
           "title": "Leia a postura completa",
@@ -16557,7 +16557,7 @@
         "cta": "Falar com vendas"
       },
       "degradedRetry": "Tentar novamente",
-      "perLearnerNote": "Cada plano cobre exatamente um aprendiz. Adicione quantos aprendizes quiser — cada um mantém seu próprio plano, seus tutores, seu progresso e sua personalização.",
+      "perLearnerNote": "Cada plano cobre exatamente um aluno. Adicione quantos alunos quiser — cada um mantém seu próprio plano, seus tutores, seu progresso e sua personalização.",
       "listNote": "Preço de tabela — a economia familiar é aplicada automaticamente",
       "perUnitMonth": "/aluno/mês",
       "perUnitYear": "/aluno/ano",
@@ -17721,7 +17721,7 @@
         },
         "col": {
           "device": "Dispositivo",
-          "learner": "Estudante",
+          "learner": "Aluno",
           "platform": "Plataforma",
           "capability": "Capacidade",
           "entitlement": "Direito do Focus",
@@ -17877,7 +17877,7 @@
         },
         "quarantined": "Em quarentena",
         "revoked": "Registro revogado",
-        "linkedLearner": "ID do estudante vinculado",
+        "linkedLearner": "ID do aluno vinculado",
         "legacyAssigned": "Atribuição legada (nome de exibição)",
         "unassigned": "Sem atribuição",
         "drawer": {
@@ -18074,7 +18074,7 @@
         "runErrors": "{count} erros",
         "runRef": "Para o suporte: execução {id}",
         "dangerTitle": "Excluir dados importados",
-        "dangerBody": "Remove todos os cursos, itens e associações importados deste provedor. O provedor em si nunca é alterado. O histórico de prática fica com os estudantes.",
+        "dangerBody": "Remove todos os cursos, itens e associações importados deste provedor. O provedor em si nunca é alterado. O histórico de prática fica com os alunos.",
         "deleteData": "Excluir dados importados…",
         "deleteTitle": "Excluir os dados importados desta conexão?",
         "deleteDesc": "Isso marca como excluído tudo o que foi importado do provedor. Nada muda no provedor.",
@@ -18437,12 +18437,12 @@
         "classes": "Turmas",
         "completion": "Taxa de conclusão",
         "iep": "Metas de IEP ativas",
-        "learners": "Estudantes"
+        "learners": "Alunos"
       },
       "kpiDelta": {
         "classes": "+3 em 30 dias",
         "completion": "↑ 4% neste período",
-        "iep": "entre 88 estudantes",
+        "iep": "entre 88 alunos",
         "learners": "+38 em 30 dias"
       },
       "pages": {
@@ -18450,7 +18450,7 @@
         "activeTeachers": "Professores ativos",
         "cancel": "Cancelar",
         "chooseFile": "Escolher arquivo CSV",
-        "classesSub": "Turmas e divisões da sua escola, com a quantidade de professores e estudantes.",
+        "classesSub": "Turmas e divisões da sua escola, com a quantidade de professores e alunos.",
         "classesTitle": "Turmas",
         "classNameCol": "Turma",
         "classroomNotFound": "Turma não encontrada",
@@ -18466,13 +18466,13 @@
         "fixErrorsHint": "Corrija os erros acima e revalide antes de importar.",
         "generatedAt": "Gerado",
         "grade": "Ano",
-        "iepLearnerCol": "Estudantes com IEP",
-        "importBtn": "Importar {count} estudantes",
+        "iepLearnerCol": "Alunos com IEP",
+        "importBtn": "Importar {count} alunos",
         "importDoneTitle": "Importação concluída",
         "importFailed": "Falha na importação.",
         "importing": "Importando…",
-        "importSub": "Crie ou atualize estudantes em massa a partir de um arquivo CSV.",
-        "importTitle": "Importação de estudantes",
+        "importSub": "Crie ou atualize alunos em massa a partir de um arquivo CSV.",
+        "importTitle": "Importação de alunos",
         "inviteFailed": "Não foi possível enviar o convite. Tente novamente.",
         "inviteRevoked": "Convite revogado.",
         "inviteTeacher": "Convidar professor",
@@ -18485,10 +18485,10 @@
         "metricActiveGoalsDesc": "Metas atualmente em aberto em todos os IEPs.",
         "metricCompletion": "Taxa de conclusão",
         "metricCompletionDesc": "Conclusão de lições no período letivo em toda a escola.",
-        "metricLearnersWithIeps": "Estudantes com IEPs",
-        "metricLearnersWithIepsDesc": "De um total de {total} estudantes na sua escola.",
+        "metricLearnersWithIeps": "Alunos com IEPs",
+        "metricLearnersWithIepsDesc": "De um total de {total} alunos na sua escola.",
         "metricNewLearners30d": "Novas matrículas (30 d)",
-        "metricNewLearners30dDesc": "Estudantes adicionados nos últimos 30 dias.",
+        "metricNewLearners30dDesc": "Alunos adicionados nos últimos 30 dias.",
         "missingColumns": "Colunas obrigatórias ausentes",
         "name": "Nome",
         "noIssues": "Nenhum problema encontrado — pronto para importar.",
@@ -18526,42 +18526,42 @@
         "spedAcknowledgmentsActive": "{count, plural, one {# ativo} other {# ativos}}",
         "spedAcknowledgmentsEmpty": "Nenhuma autorização de responsáveis registrada para a sua escola.",
         "spedAcknowledgmentsGrantedAt": "Concedida em {date}",
-        "spedAcknowledgmentsLearnerCol": "Estudante",
+        "spedAcknowledgmentsLearnerCol": "Aluno",
         "spedAcknowledgmentsParentCol": "Concedida por",
         "spedAcknowledgmentsRecentTitle": "Autorizações recentes",
         "spedAcknowledgmentsRevoked": "{count, plural, one {# revogada} other {# revogadas}}",
         "spedAcknowledgmentsRevokedAt": "Revogada em {date}",
         "spedAcknowledgmentsStatusCol": "Situação",
-        "spedAcknowledgmentsSub": "Registros de consentimento dos estudantes da sua escola. Ativas vs. revogadas nas {limit} linhas mais recentes; histograma por tipo abaixo.",
+        "spedAcknowledgmentsSub": "Registros de consentimento dos alunos da sua escola. Ativas vs. revogadas nas {limit} linhas mais recentes; histograma por tipo abaixo.",
         "spedAcknowledgmentsTitle": "Autorizações dos responsáveis",
         "spedAcknowledgmentsTypeCol": "Tipo",
         "spedAcknowledgmentsTypeLabel": "{type}: {count}",
         "spedCaseloadEmpty": "Nenhuma atribuição de caso ativa ainda para a sua escola.",
-        "spedCaseloadLearnersCol": "Estudantes ativos",
+        "spedCaseloadLearnersCol": "Alunos ativos",
         "spedCaseloadRosterAssignedCol": "Atribuído",
-        "spedCaseloadRosterEmpty": "Nenhum estudante ativo neste caso no momento.",
+        "spedCaseloadRosterEmpty": "Nenhum aluno ativo neste caso no momento.",
         "spedCaseloadRosterGradeCol": "Ano",
-        "spedCaseloadRosterLearnerCol": "Estudante",
+        "spedCaseloadRosterLearnerCol": "Aluno",
         "spedCaseloadRosterNext": "Próximo",
         "spedCaseloadRosterPrev": "Anterior",
         "spedCaseloadRosterShowing": "Exibindo {from}–{to} de {total}",
         "spedCaseloadRosterTitle": "{therapist} — caso completo",
-        "spedCaseloadSampleCol": "Amostra de estudantes",
+        "spedCaseloadSampleCol": "Amostra de alunos",
         "spedCaseloadSampleMore": "+{count} mais",
-        "spedCaseloadSub": "Atribuições ativas terapeuta↔estudante no escopo da sua escola, ordenadas pela quantidade de estudantes. Os {limit} terapeutas com mais casos são exibidos; o detalhamento por terapeuta está registrado como acompanhamento.",
+        "spedCaseloadSub": "Atribuições ativas terapeuta↔aluno no escopo da sua escola, ordenadas pela quantidade de alunos. Os {limit} terapeutas com mais casos são exibidos; o detalhamento por terapeuta está registrado como acompanhamento.",
         "spedCaseloadTherapistCol": "Terapeuta",
         "spedCaseloadTitle": "Casos por terapeuta",
         "spedCaseloadTruncated": "Exibindo os {limit} principais terapeutas das primeiras 200 atribuições ativas; sua escola tem {total} no total. A consolidação completa está registrada em SCHOOL-SPED-003.",
         "spedCaseloadViewAll": "Ver lista completa",
-        "spedClassesEmpty": "Nenhuma turma registra estudantes com IEP ainda.",
-        "spedClassesSub": "Distribuição por turma dos estudantes sinalizados como SPED. Clique em uma turma para ver sua lista.",
-        "spedClassesTitle": "Turmas com estudantes com IEP",
+        "spedClassesEmpty": "Nenhuma turma registra alunos com IEP ainda.",
+        "spedClassesSub": "Distribuição por turma dos alunos sinalizados como SPED. Clique em uma turma para ver sua lista.",
+        "spedClassesTitle": "Turmas com alunos com IEP",
         "spedInterventionsCountCol": "Ativas",
         "spedInterventionsEmpty": "Nenhuma intervenção ativa registrada para a sua escola.",
-        "spedInterventionsLearnerCol": "Estudante",
+        "spedInterventionsLearnerCol": "Aluno",
         "spedInterventionsRecentTitle": "Intervenções recentes",
         "spedInterventionsStartCol": "Iniciada",
-        "spedInterventionsSub": "Intervenções ativas para estudantes da sua escola, por nível do MTSS. As {limit} mais recentes são listadas.",
+        "spedInterventionsSub": "Intervenções ativas para alunos da sua escola, por nível do MTSS. As {limit} mais recentes são listadas.",
         "spedInterventionsTierCol": "Nível",
         "spedInterventionsTierLabel": "Nível {tier}",
         "spedInterventionsTitle": "Intervenções ativas",
@@ -18572,21 +18572,21 @@
         "spedReviewsDueIn": "Prevista em {days, plural, one {# dia} other {# dias}}",
         "spedReviewsDueToday": "Prevista para hoje",
         "spedReviewsEmpty": "Nenhuma revisão prevista para os próximos 4 meses.",
-        "spedReviewsLearnerCol": "Estudante",
+        "spedReviewsLearnerCol": "Aluno",
         "spedReviewsOverdue": "Atrasada em {days, plural, one {# dia} other {# dias}}",
         "spedReviewsStatusCol": "Situação",
-        "spedReviewsSub": "Revisões anuais previstas para os próximos 4 meses ou já atrasadas, das mais próximas às mais distantes. A visão de IEP por estudante traz o cronograma completo.",
+        "spedReviewsSub": "Revisões anuais previstas para os próximos 4 meses ou já atrasadas, das mais próximas às mais distantes. A visão de IEP por aluno traz o cronograma completo.",
         "spedReviewsTitle": "Próximas revisões de IEP",
         "spedScopeViewing": "Visualizando",
         "spedScopeYour": "Sua escola",
-        "spedSub": "Estudantes da educação especial, metas de IEP e a carga de trabalho de SPED da sua escola.",
+        "spedSub": "Alunos da educação especial, metas de IEP e a carga de trabalho de SPED da sua escola.",
         "spedTitle": "Espaço de trabalho SPED",
         "staffSub": "Professores ativos na sua escola e convites pendentes.",
         "staffTitle": "Equipe e professores",
         "startOver": "Recomeçar",
         "statusCol": "Situação",
         "summaryTitle": "Resumo da validação",
-        "supportCategoriesSub": "Detalhamento das necessidades de apoio declaradas entre todos os estudantes.",
+        "supportCategoriesSub": "Detalhamento das necessidades de apoio declaradas entre todos os alunos.",
         "supportCategoriesTitle": "Categorias de apoio",
         "supportEmpty": "Nenhuma categoria de apoio registrada ainda.",
         "teacherCol": "Professor",
@@ -18599,13 +18599,13 @@
         "validRows": "Válidas",
         "warningRows": "Avisos",
         "metricCompletionNoActivity": "Sem atividade de lições",
-        "assignLearner": "Atribuir um estudante a esta turma",
+        "assignLearner": "Atribuir um aluno a esta turma",
         "assignConfirm": "Atribuir",
-        "selectLearner": "Escolha um estudante…",
-        "learnerAssigned": "Estudante atribuído — a lista foi recarregada do servidor.",
-        "assignFailed": "Não foi possível atribuir o estudante.",
-        "directoryUnavailable": "O diretório de estudantes está indisponível no momento.",
-        "noUnassignedLearners": "Todos os estudantes do diretório já estão nesta lista.",
+        "selectLearner": "Escolha um aluno…",
+        "learnerAssigned": "Aluno atribuído — a lista foi recarregada do servidor.",
+        "assignFailed": "Não foi possível atribuir o aluno.",
+        "directoryUnavailable": "O diretório de alunos está indisponível no momento.",
+        "noUnassignedLearners": "Todos os alunos do diretório já estão nesta lista.",
         "spedReviewsActionsCol": "Ações",
         "spedCaseloadRosterActionsCol": "Ações",
         "inviteRecordedTitle": "Convite salvo",
@@ -18645,7 +18645,7 @@
       },
       "scopeName": "Espaço de trabalho da escola",
       "scopeNameSped": "Espaço de trabalho da escola · SPED",
-      "sub": "Turmas, professores e estudantes da sua escola.",
+      "sub": "Turmas, professores e alunos da sua escola.",
       "subSped": "IEPs, avaliações e apoios para a escola atribuída a você.",
       "support": [
         {
@@ -18679,8 +18679,8 @@
           "pct": 6
         }
       ],
-      "supportSub": "Estudantes por nível de funcionamento.",
-      "supportTitle": "Detalhamento de apoio aos estudantes",
+      "supportSub": "Alunos por nível de funcionamento.",
+      "supportTitle": "Detalhamento de apoio aos alunos",
       "title": "Visão geral da escola",
       "titleSped": "Espaço de trabalho SPED",
       "viewAllClasses": "Ver todas as turmas",
@@ -18799,7 +18799,7 @@
       "sub": "Consolidado de transição secundária IDEA para relatórios SPP/APR — Indicador 13 (IEPs de transição conformes) e Indicador 14 (resultados pós-escolares) em toda a organização.",
       "i13Title": "Indicador 13 — IEPs de transição conformes",
       "i13Sub": "Parcela dos estudantes em idade de transição (16+) cujo IEP atende à lista completa de 8 pontos: metas mensuráveis, avaliação arquivada, atividades coordenadas, estudante convidado e consentimento da agência.",
-      "i13Empty": "Ainda não há estudantes em idade de transição com planos.",
+      "i13Empty": "Ainda não há alunos em idade de transição com planos.",
       "i13Eligible": "Elegíveis (16+)",
       "i13Compliant": "Totalmente conformes",
       "i14Title": "Indicador 14 — resultados pós-escolares",
@@ -18823,7 +18823,7 @@
       "alertSagaFailed": "saga(s) de aplicação de aditamento falharam ou foram compensadas",
       "alertNotificationsFailed": "notificação(ões) não puderam ser entregues",
       "alertReviewsOverdue": "IEP ativo(s) com a revisão anual vencida",
-      "alertReadinessBlocked": "estudante(s) bloqueados por evidências obrigatórias",
+      "alertReadinessBlocked": "aluno(s) bloqueados por evidências obrigatórias",
       "kpiReadiness": "Prontidão média das evidências",
       "kpiGeneration": "Gerações bem-sucedidas",
       "kpiRecommendationsOpen": "Recomendações aguardando decisão",
@@ -19439,7 +19439,7 @@
         "caseloadCaption": "{therapists, plural, one {com # terapeuta} other {com # terapeutas}}",
         "activeInterventions": "Intervenções ativas",
         "consentGaps": "Lacunas de consentimento",
-        "emptyLearnersCaption": "Os estudantes aparecem conforme as escolas enviam suas listas de turmas",
+        "emptyLearnersCaption": "Os alunos aparecem conforme as escolas enviam suas listas de turmas",
         "emptySchoolsCaption": {
           "schools": "Adicione sua primeira escola para começar",
           "programs": "Adicione seu primeiro programa para começar",
@@ -19709,9 +19709,9 @@
       "status": {
         "sectionLabel": "Status dos dados",
         "outageTitle": "Os dados do distrito estão temporariamente indisponíveis",
-        "outageBody": "{count, plural, one {# seção do painel está afetada} other {# seções do painel estão afetadas}}. Você está vendo os dados verificados mais recentes, de {time}. Suas escolas, estudantes e configurações não foram afetados.",
-        "outageBodyNoData": "{count, plural, one {# seção do painel está afetada} other {# seções do painel estão afetadas}}, e este espaço de trabalho ainda não tem dados verificados anteriores para exibir. Suas escolas, estudantes e configurações não foram afetados — apenas os relatórios do painel estão interrompidos.",
-        "capabilityBody": "{count, plural, one {# seção do painel está afetada} other {# seções do painel estão afetadas}}. Esta parte do painel não está disponível no momento, e tentar novamente não vai restaurá-la — entre em contato com o suporte e informe a referência abaixo. Suas escolas, estudantes e configurações não foram afetados.",
+        "outageBody": "{count, plural, one {# seção do painel está afetada} other {# seções do painel estão afetadas}}. Você está vendo os dados verificados mais recentes, de {time}. Suas escolas, alunos e configurações não foram afetados.",
+        "outageBodyNoData": "{count, plural, one {# seção do painel está afetada} other {# seções do painel estão afetadas}}, e este espaço de trabalho ainda não tem dados verificados anteriores para exibir. Suas escolas, alunos e configurações não foram afetados — apenas os relatórios do painel estão interrompidos.",
+        "capabilityBody": "{count, plural, one {# seção do painel está afetada} other {# seções do painel estão afetadas}}. Esta parte do painel não está disponível no momento, e tentar novamente não vai restaurá-la — entre em contato com o suporte e informe a referência abaixo. Suas escolas, alunos e configurações não foram afetados.",
         "delayedTitle": "Os dados de hoje estão atrasados",
         "delayedBody": "Os números abaixo foram verificados pela última vez às {time} — {age}. Eles são atualizados automaticamente; nenhuma ação é necessária.",
         "oneSourceTitle": "{category}: temporariamente indisponível",
@@ -19777,7 +19777,7 @@
       "dialogLabel": "Ir para uma página",
       "placeholder": "Digite o nome de uma página…",
       "noMatches": "Nenhuma página corresponde.",
-      "placeholderSearch": "Pesquise páginas, estudantes, equipe…",
+      "placeholderSearch": "Pesquise páginas, alunos, equipe…",
       "searching": "Buscando…",
       "searchUnavailable": "A pesquisa está indisponível no momento.",
       "noResults": "Nenhuma correspondência.",
@@ -19808,19 +19808,19 @@
       "escalateAlready": "Já escalado",
       "escalateFailed": "Não foi possível escalar este prazo.",
       "escalatedChip": "Escalado",
-      "consentGapsHeading": "{count, plural, one {# estudante sem consentimento ativo} other {# estudantes sem consentimento ativo}}",
-      "consentGapsSub": "Estudantes com IEP finalizado e sem consentimento ativo registrado — os serviços não podem prosseguir para eles.",
-      "consentGapsNoPreview": "A lista de estudantes desta contagem está indisponível no momento.",
-      "consentGapsTruncated": "Exibindo {shown} de {total} estudantes sem consentimento ativo.",
+      "consentGapsHeading": "{count, plural, one {# aluno sem consentimento ativo} other {# alunos sem consentimento ativo}}",
+      "consentGapsSub": "Alunos com IEP finalizado e sem consentimento ativo registrado — os serviços não podem prosseguir para eles.",
+      "consentGapsNoPreview": "A lista de alunos desta contagem está indisponível no momento.",
+      "consentGapsTruncated": "Exibindo {shown} de {total} alunos sem consentimento ativo.",
       "resend": "Reenviar solicitação",
       "resending": "Enviando…",
       "resendDone": "Solicitação de consentimento enviada ao responsável.",
       "resendFailed": "Não foi possível enviar a solicitação de consentimento.",
       "resendSentChip": "Enviada",
       "locksTitle": "Bloqueios de política exigidos pela organização",
-      "locksSub": "{locked, plural, one {# requisito bloqueado} other {# requisitos bloqueados}} pela sua organização em {learners, plural, one {# estudante} other {# estudantes}} · {pending, plural, =0 {nenhuma exceção pendente} one {# exceção pendente} other {# exceções pendentes}}",
+      "locksSub": "{locked, plural, one {# requisito bloqueado} other {# requisitos bloqueados}} pela sua organização em {learners, plural, one {# aluno} other {# alunos}} · {pending, plural, =0 {nenhuma exceção pendente} one {# exceção pendente} other {# exceções pendentes}}",
       "locksUnavailable": "Os bloqueios de política estão indisponíveis no momento.",
-      "locksLearnerCol": "Estudante",
+      "locksLearnerCol": "Aluno",
       "locksRequirementCol": "Requisito",
       "locksSourceCol": "Exigido por",
       "locksActionsCol": "Ações",
@@ -19842,7 +19842,7 @@
       "cancel": "Cancelar",
       "reassign": "Reatribuir",
       "reassignModalTitle": "Reatribuir {learner}",
-      "reassignModalBody": "Move este estudante para os casos ativos de outro terapeuta. A mudança é atômica e auditada; é necessário informar um motivo.",
+      "reassignModalBody": "Move este aluno para os casos ativos de outro terapeuta. A mudança é atômica e auditada; é necessário informar um motivo.",
       "reassignTargetLabel": "Novo terapeuta",
       "reassignTargetPlaceholder": "Escolha um terapeuta…",
       "reassignDirectoryLoading": "Carregando o diretório de terapeutas…",
@@ -19850,7 +19850,7 @@
       "reassignNoOtherTherapists": "Não há outro terapeuta ativo nesta organização a quem reatribuir.",
       "reassignReasonLabel": "Motivo (obrigatório)",
       "reassignDone": "{learner} reatribuído — os casos foram recarregados do servidor.",
-      "reassignFailed": "Não foi possível reatribuir este estudante.",
+      "reassignFailed": "Não foi possível reatribuir este aluno.",
       "reassignSubmit": "Reatribuir",
       "reassignSubmitting": "Reatribuindo…"
     },
@@ -19872,7 +19872,7 @@
       },
       "approveModalTitle": "Aprovar exceção para {learner}",
       "denyModalTitle": "Negar exceção para {learner}",
-      "approveModalBody": "A aprovação dispensa o requisito bloqueado “{requirement}” para este estudante. A dispensa carrega o id da exceção e é auditada.",
+      "approveModalBody": "A aprovação dispensa o requisito bloqueado “{requirement}” para este aluno. A dispensa carrega o id da exceção e é auditada.",
       "denyModalBody": "A negação mantém o requisito “{requirement}” em vigor. Seu motivo é registrado e exibido ao solicitante.",
       "decisionReasonLabel": "Motivo da decisão (obrigatório)",
       "reasonRequired": "É necessário informar o motivo da decisão.",
@@ -20032,7 +20032,7 @@
         "heading": "Importar calendário acadêmico",
         "subtitle": "Envie o arquivo ICS ou CSV exportado pelo distrito. O servidor o analisa, mostra exatamente o que será publicado (e o que foi ignorado, com os motivos) e só então publica pelo mesmo plano de calendários da entrada manual.",
         "district": "Distrito",
-        "noDistricts": "Ainda não há um identificador de distrito registrado — publique um currículo ou matricule estudantes com um distrito primeiro.",
+        "noDistricts": "Ainda não há um identificador de distrito registrado — publique um currículo ou matricule alunos com um distrito primeiro.",
         "name": "Nome do calendário",
         "namePlaceholder": "ex.: Calendário do distrito 2026–27",
         "academicYear": "Ano letivo",
@@ -20184,8 +20184,8 @@
     "schoolConsole": {
       "breadcrumb": "Trilha de navegação",
       "classDetail": {
-        "noLearnersBody": "O serviço de listas confirmou que não há estudantes atribuídos. Use “Atribuir estudante” abaixo para adicionar um.",
-        "noLearnersTitle": "Nenhum estudante nesta lista",
+        "noLearnersBody": "O serviço de listas confirmou que não há alunos atribuídos. Use “Atribuir aluno” abaixo para adicionar um.",
+        "noLearnersTitle": "Nenhum aluno nesta lista",
         "noTeachersBody": "O serviço de listas confirmou que esta turma ainda não tem professor nem coprofessor.",
         "noTeachersTitle": "Nenhum professor atribuído",
         "notFoundBody": "Esta turma não pertence à sua escola ou foi removida. Volte para Turmas para escolher outra.",
@@ -20196,19 +20196,19 @@
       "classes": {
         "emptyBody": "Sua escola não tem turmas ou seções registradas. As turmas aparecem aqui quando são criadas ou sincronizadas da sua fonte de listas.",
         "emptyTitle": "Ainda não há turmas",
-        "learnersRostered": "Estudantes em uma lista",
+        "learnersRostered": "Alunos em uma lista",
         "summaryLabel": "Resumo das turmas",
         "teachersAssigned": "Professores atribuídos",
         "withoutTeacher": "Turmas sem professor"
       },
       "continuity": {
         "colKind": "Transição",
-        "colLearner": "ID do estudante",
+        "colLearner": "ID do aluno",
         "colPending": "Aguardando",
         "colRequested": "Solicitada",
         "colStatus": "Status",
         "detailCrumb": "Transição",
-        "lede": "Transições de contas e estudantes que precisam de uma decisão da sua organização. Cada linha vem do serviço de continuidade.",
+        "lede": "Transições de contas e alunos que precisam de uma decisão da sua organização. Cada linha vem do serviço de continuidade.",
         "noPending": "Nenhuma decisão pendente"
       },
       "evidence": {
@@ -20227,9 +20227,9 @@
         "unavailableReason": "O serviço de configurações de notificação não respondeu. Nada foi alterado."
       },
       "provision": {
-        "crumbLearners": "Estudantes",
-        "lede": "Adicione um estudante à sua escola e convide o responsável para concluir a integração: a avaliação da família e as primeiras atividades do estudante.",
-        "title": "Adicionar estudante"
+        "crumbLearners": "Alunos",
+        "lede": "Adicione um aluno à sua escola e convide o responsável para concluir a integração: a avaliação da família e as primeiras atividades do aluno.",
+        "title": "Adicionar aluno"
       },
       "receipt": {
         "crumb": "Comprovante da operação"
@@ -23397,7 +23397,7 @@
         "ingestFailedBody": "O envio não foi processado. Seu professor pode mandar de novo."
       },
       "parentFocus": {
-        "storePrice": "{price} por mês, por estudante — cobrado pela sua loja de apps",
+        "storePrice": "{price} por mês, por aluno — cobrado pela sua loja de apps",
         "priceLoading": "Carregando o preço da loja…",
         "purchaseCta": "Assinar pela sua loja de apps",
         "purchasing": "Abrindo sua loja de apps…",
@@ -23562,7 +23562,7 @@
         "newSuggestion": "Nova sugestão para rever",
         "loading": "Carregando. Sem resultado ainda.",
         "empty": "Sem sugestões aguardando. Leitura confirmada.",
-        "denied": "Sem permissão para este estudante.",
+        "denied": "Sem permissão para este aluno.",
         "offline": "Sem conexão. Não é possível enviar decisões.",
         "stale": "Desatualizado. Atualize antes de decidir.",
         "failed": "Decisão não salva. Tente novamente.",
@@ -24167,7 +24167,7 @@
       "clear": "Começar de novo"
     },
     "presym": {
-      "caregiverNote": "🤝 Guiado pelo cuidador: você lê a questão em voz alta; seu aprendiz responde com os botões grandes de figuras.",
+      "caregiverNote": "🤝 Guiado pelo cuidador: você lê a questão em voz alta; seu aluno responde com os botões grandes de figuras.",
       "caregiverNoteOpen": "🤝 Guiado pelo cuidador: você lê a questão em voz alta e vocês resolvem juntos.",
       "hearAgain": "🔊 Ouvir de novo",
       "answerLabel": "Sua resposta"
@@ -24184,15 +24184,15 @@
         "denied": "Negado"
       },
       "cloning": {
-        "step1Detail": "Um estudante recebe uma cópia privada do modelo de conhecimento completo.",
+        "step1Detail": "Um aluno recebe uma cópia privada do modelo de conhecimento completo.",
         "step1Title": "Bifurcar o modelo mestre",
         "step2Detail": "A avaliação dos responsáveis + a descoberta de base moldam como ele ensina.",
         "step2Title": "Imprimir o perfil",
-        "step3Detail": "Ele adapta o conteúdo do nível do ano à capacidade do estudante.",
+        "step3Detail": "Ele adapta o conteúdo do nível do ano à capacidade do aluno.",
         "step3Title": "Personalizar a entrega",
-        "step4Detail": "À medida que o estudante evolui, ele propõe melhorias para revisão.",
+        "step4Detail": "À medida que o aluno evolui, ele propõe melhorias para revisão.",
         "step4Title": "Aprender + propor",
-        "sub": "Na integração, o modelo mestre é bifurcado em um clone do estudante.",
+        "sub": "Na integração, o modelo mestre é bifurcado em um clone do aluno.",
         "title": "Como funciona a clonagem"
       },
       "errors": {
@@ -24201,18 +24201,18 @@
       },
       "fleet": {
         "allTenants": "Todos os tenants",
-        "colLearner": "Clone do estudante",
+        "colLearner": "Clone do aluno",
         "colLevel": "Nível func.",
         "colMastery": "Domínio",
         "colRecs": "Recomendações pendentes",
         "colTenant": "Locatário",
-        "empty": "Nenhum clone de estudante ainda.",
+        "empty": "Nenhum clone de aluno ainda.",
         "pending": "{count} pendente(s)",
-        "search": "Pesquisar clones por estudante, tenant, status…",
+        "search": "Pesquisar clones por aluno, tenant, status…",
         "view": "Visualizar"
       },
       "master": {
-        "body": "Reúne todo o conhecimento curricular nos domínios dos tutores. Cada clone de estudante herda isso e o personaliza — o modelo mestre nunca vê dados das crianças.",
+        "body": "Reúne todo o conhecimento curricular nos domínios dos tutores. Cada clone de aluno herda isso e o personaliza — o modelo mestre nunca vê dados das crianças.",
         "title": "Modelo de conhecimento mestre"
       },
       "personalization": {
@@ -24229,7 +24229,7 @@
         },
         "bannerBody": "Agora: o Claude faz a tutoria de cada estudante com o perfil de contexto em cache. Depois: quando um estudante tiver exemplos aceitos suficientes, alterne esse estudante para um adaptador LoRA por aluno ajustado — todos os demais permanecem com o Claude.",
         "bannerTitle": "Personalização por aluno",
-        "pickLearner": "Pesquisar clones de estudantes…",
+        "pickLearner": "Pesquisar clones de alunos…",
         "profile": {
           "accommodations": "Adaptações",
           "functioningLevel": "Nível de funcionamento",
@@ -24253,9 +24253,9 @@
           "deferred": "O conjunto de dados está pronto. Defina LORA_TRAINER_URL para iniciar o treinamento.",
           "error": "A solicitação de treinamento falhou. Tente novamente.",
           "not_ready": "Ainda não há exemplos aceitos suficientes — continue coletando.",
-          "submitted": "Treinamento enviado — o adaptador atenderá este estudante quando estiver pronto."
+          "submitted": "Treinamento enviado — o adaptador atenderá este aluno quando estiver pronto."
         },
-        "selectPrompt": "Selecione um estudante para ver o perfil de personalização e a prontidão do LoRA.",
+        "selectPrompt": "Selecione um aluno para ver o perfil de personalização e a prontidão do LoRA.",
         "servingAdapter": "Atendendo: adaptador por aluno",
         "servingClaude": "Atendendo: Claude + contexto",
         "train": {
@@ -24269,7 +24269,7 @@
         "bannerTitle": "As melhorias nunca se aplicam automaticamente"
       },
       "privacy": {
-        "body": "O modelo mestre é treinado com o currículo, nunca com dados pessoais das crianças. Os clones de estudantes são isolados por tenant e nunca retornam dados automaticamente — apenas padrões anonimizados e aprovados por pessoas.",
+        "body": "O modelo mestre é treinado com o currículo, nunca com dados pessoais das crianças. Os clones de alunos são isolados por tenant e nunca retornam dados automaticamente — apenas padrões anonimizados e aprovados por pessoas.",
         "title": "Privacidade desde a concepção"
       },
       "queue": {
@@ -24304,7 +24304,7 @@
         "version": "Versão do modelo",
         "versionSub": "brain-svc"
       },
-      "subtitle": "O motor adaptativo — um modelo de conhecimento mestre, clonado por estudante, aprimorado sob revisão humana.",
+      "subtitle": "O motor adaptativo — um modelo de conhecimento mestre, clonado por aluno, aprimorado sob revisão humana.",
       "tab": {
         "fleet": "Frota de clones",
         "master": "Cérebro mestre",
@@ -24427,7 +24427,7 @@
         "unavailableTitle": "Não foi possível carregar as recomendações",
         "unavailableBody": "O Aivo não conseguiu carregar as sugestões pendentes agora. Nada foi perdido — elas estarão aqui quando a conexão voltar.",
         "conflictAlreadyDecided": "Isso já foi decidido por alguém da equipe de cuidados.",
-        "conflictStale": "Existe um perfil de aprendiz mais recente — esta sugestão precisa ser revisada antes de uma decisão."
+        "conflictStale": "Existe um perfil de aluno mais recente — esta sugestão precisa ser revisada antes de uma decisão."
       }
     },
     "therapist": {
@@ -24656,8 +24656,8 @@
       "greetingNoName": "Olá"
     },
     "learnersPicker": {
-      "subtitle": "Alterne entre os estudantes que você foi convidado a apoiar.",
-      "title": "Seus estudantes",
+      "subtitle": "Alterne entre os alunos que você foi convidado a apoiar.",
+      "title": "Seus alunos",
       "learnerLabel": "Aluno {id}…",
       "completeAssessment": "Concluir a avaliação",
       "nameUnavailable": "Nome indisponível"
@@ -24668,7 +24668,7 @@
       "calendar": "Calendário",
       "goals": "Metas",
       "home": "Início",
-      "learners": "Estudantes",
+      "learners": "Alunos",
       "messages": "Mensagens",
       "notifications": "Notificações",
       "progress": "Progresso",
@@ -24923,7 +24923,7 @@
       "teacher": "Professor",
       "therapist": "Terapeuta",
       "caregiver": "Cuidador",
-      "caseManager": "Responsável pelo caso",
+      "caseManager": "Gestor de casos",
       "district": "Administrador do distrito",
       "policyOnly": "A política do distrito é revista separadamente com verificação adicional e comprovante de auditoria.",
       "receipt": "Comprovante confirmado",
@@ -24936,13 +24936,13 @@
       "linkEntry": "Prévia de entrada por notificação",
       "consentAction": "Rever consentimento",
       "iepAction": "Continuar para o processo da equipe do IEP",
-      "syntheticLearner": "Sam · estudante fictício",
+      "syntheticLearner": "Sam · aluno fictício",
       "states": {
         "pending": "Pronto para revisão",
         "loading": "Carregando. Sem resultado ainda.",
         "empty": "Sem sugestões aguardando. Leitura confirmada.",
         "unavailable": "Serviço indisponível. Não foi possível ler as sugestões.",
-        "denied": "Sem permissão para este estudante.",
+        "denied": "Sem permissão para este aluno.",
         "offline": "Sem conexão. Não é possível enviar decisões.",
         "stale": "Desatualizado. Atualize antes de decidir.",
         "submitting": "Enviando decisão. Aguardando confirmação.",
@@ -25252,12 +25252,12 @@
       "sign": "Assinar"
     },
     "states": {
-      "denyBody": "Você não tem acesso ao IEP deste aluno ou não há IEP registrado. Peça ao coordenador de caso para incluí-lo na equipe.",
+      "denyBody": "Você não tem acesso ao IEP deste aluno ou não há IEP registrado. Peça ao gestor de casos para incluí-lo na equipe.",
       "denyTitle": "Sem acesso a este IEP",
       "errorTitle": "Não foi possível carregar este IEP"
     },
     "statusActive": "Ativo · {year}",
-    "subtitle": "{grade} · Coordenador de caso: {cm} · Próxima revisão {date}",
+    "subtitle": "{grade} · Gestor de casos: {cm} · Próxima revisão {date}",
     "tabs": {
       "accom": "Acomodações",
       "goals": "Metas e Objetivos",
@@ -25502,9 +25502,9 @@
       "recoDefer": "Falar antes com a equipe",
       "recoDecline": "Recusar",
       "recoDecided": "Sua decisão está registrada.",
-      "noIep": "Ainda não há nenhum IEP registrado para este estudante. Avisaremos assim que houver um rascunho pronto para revisão.",
+      "noIep": "Ainda não há nenhum IEP registrado para este aluno. Avisaremos assim que houver um rascunho pronto para revisão.",
       "noIepTitle": "{name} · ainda sem IEP",
-      "pickLearner": "Escolha um estudante"
+      "pickLearner": "Escolha um aluno"
     },
     "caregiverAdvisory": {
       "badge": "Consultivo — sem autoridade de consentimento",
@@ -25547,13 +25547,13 @@
         "subtitle": "As próximas ações necessárias, prazos e lacunas de evidência da sua carteira de casos.",
         "actionsUnavailable": "A lista de próximas ações está temporariamente indisponível ({reason}) — o estado do ciclo de vida abaixo continua atualizado.",
         "emptyCaseloadTitle": "Nenhum caso na sua carteira",
-        "emptyCaseloadBody": "Você ainda não tem atribuições ativas como gestor de casos. Assim que uma equipe adicionar você como gestor de casos no plano de um estudante, ele aparecerá aqui.",
+        "emptyCaseloadBody": "Você ainda não tem atribuições ativas como gestor de casos. Assim que uma equipe adicionar você como gestor de casos no plano de um aluno, ele aparecerá aqui.",
         "allClearTitle": "Tudo em dia hoje",
-        "allClearBody": "Nenhum estudante da sua carteira ({count}) tem prazo em aberto, consentimento pendente, assinatura faltante ou recomendação sem decisão no momento.",
-        "learnerLabel": "Estudante {name}",
+        "allClearBody": "Nenhum aluno da sua carteira ({count}) tem prazo em aberto, consentimento pendente, assinatura faltante ou recomendação sem decisão no momento.",
+        "learnerLabel": "Aluno {name}",
         "lifecycleUnavailable": "ciclo de vida indisponível",
-        "openLearnerIep": "Abrir o IEP do estudante",
-        "noOpenActions": "Este estudante não tem ações em aberto no momento.",
+        "openLearnerIep": "Abrir o IEP do aluno",
+        "noOpenActions": "Este aluno não tem ações em aberto no momento.",
         "severity": {
           "blocking": "Bloqueante",
           "required": "Obrigatório",
@@ -25570,7 +25570,7 @@
         },
         "dueDate": "— vence em {date}",
         "evidenceUnavailable": "A disponibilidade de evidência não pôde ser consultada — {reason}.",
-        "noEvidenceGaps": "Nenhuma lacuna de evidência nos objetivos ativos deste estudante.",
+        "noEvidenceGaps": "Nenhuma lacuna de evidência nos objetivos ativos deste aluno.",
         "evidenceGapsHeading": "Lacunas de evidência ({count})",
         "insufficientObservations": "observações insuficientes",
         "openEvidenceReadiness": "Ver disponibilidade de evidência",
@@ -25592,7 +25592,7 @@
           },
           "overdueDeadlines": {
             "label": "Prazos da IDEA vencidos",
-            "detail": "Obrigações do cronograma já vencidas, em todos os estudantes desta escola."
+            "detail": "Obrigações do cronograma já vencidas, em todos os alunos desta escola."
           },
           "missingConsents": {
             "label": "Consentimentos faltantes",
@@ -25616,13 +25616,13 @@
           }
         },
         "caseloadHeading": "Carteira de casos da escola",
-        "caseloadIntro": "Todos os estudantes desta escola com um plano de IEP registrado.",
-        "caseloadEmptyTitle": "Nenhum estudante nesta carteira",
-        "caseloadEmptyBody": "Nenhum estudante desta escola tem atualmente um plano de IEP registrado.",
+        "caseloadIntro": "Todos os alunos desta escola com um plano de IEP registrado.",
+        "caseloadEmptyTitle": "Nenhum aluno nesta carteira",
+        "caseloadEmptyBody": "Nenhum aluno desta escola tem atualmente um plano de IEP registrado.",
         "caseloadErrorTitle": "Não foi possível carregar a carteira de casos da escola",
-        "truncatedNote": "Mostrando os primeiros {shown} de {total} estudantes desta escola.",
+        "truncatedNote": "Mostrando os primeiros {shown} de {total} alunos desta escola.",
         "columns": {
-          "learner": "Estudante",
+          "learner": "Aluno",
           "caseManager": "Gestor de casos",
           "lifecycle": "Ciclo de vida",
           "pendingConsents": "Consentimentos pendentes",
@@ -25646,14 +25646,14 @@
       },
       "providerWorkspace": {
         "title": "Espaço de trabalho do prestador",
-        "subtitle": "Seus estudantes atribuídos, as sessões desta semana e o registro de sessões de reposição.",
+        "subtitle": "Seus alunos atribuídos, as sessões desta semana e o registro de sessões de reposição.",
         "noFeeNote": "Esta conta não tem nenhuma tabela de valores configurada — o custo da sessão, valores de faturamento e números de reembolso nunca são exibidos nesta tela porque nunca são enviados a ela.",
         "weekPickerLabel": "Semana a partir de",
         "weekPickerReset": "Voltar para esta semana",
-        "assignedLearnersHeading": "Seus estudantes atribuídos ({count})",
+        "assignedLearnersHeading": "Seus alunos atribuídos ({count})",
         "assignedLearnersEmptyTitle": "Ainda não há prescrições atribuídas a você",
-        "assignedLearnersEmptyBody": "Assim que sua rede de ensino atribuir você como prestador em uma prescrição de serviço, esse estudante aparecerá aqui.",
-        "learnerLabel": "Estudante {name}",
+        "assignedLearnersEmptyBody": "Assim que sua rede de ensino atribuir você como prestador em uma prescrição de serviço, esse aluno aparecerá aqui.",
+        "learnerLabel": "Aluno {name}",
         "sessionSummary": "{count}× por {period}, {minutes} min, {groupSize}",
         "sessionsHeading": "Sessões desta semana ({count})",
         "sessionsEmptyTitle": "Nenhuma sessão registrada esta semana",
@@ -25669,23 +25669,23 @@
         "makeupEmpty": "Nenhuma sessão de reposição está pendente no momento.",
         "makeupOwedLabel": "Pendente",
         "makeupOriginally": "— originalmente em {date}",
-        "makeupLearner": "estudante {name}",
+        "makeupLearner": "aluno {name}",
         "logFormHeading": "Registrar uma sessão",
         "prescriptionLabel": "Prescrição de serviço",
         "prescriptionPlaceholder": "Selecione uma prescrição…",
-        "prescriptionOption": "{service} — estudante {name}",
+        "prescriptionOption": "{service} — aluno {name}",
         "scheduledLabel": "Agendada para",
         "outcomeLabel": "Resultado",
         "outcomes": {
           "delivered": "Realizada",
           "partial": "Realizada parcialmente",
-          "missedLearnerAbsent": "Não realizada — estudante ausente",
+          "missedLearnerAbsent": "Não realizada — aluno ausente",
           "missedProviderCancelled": "Não realizada — eu cancelei",
           "missedSchoolClosed": "Não realizada — escola fechada",
           "missedOther": "Não realizada — outro motivo"
         },
         "minutesLabel": "Minutos realizados",
-        "learnerAttended": "O estudante compareceu",
+        "learnerAttended": "O aluno compareceu",
         "providerAttended": "Eu compareci",
         "reasonInputLabel": "Motivo (registrado nesta sessão)",
         "cancelNote": "Cancelar como prestador sempre gera uma obrigação de reposição — isso é aplicado pelo servidor, não por esta caixa de seleção.",
@@ -25830,7 +25830,7 @@
     "author": {
       "denied": {
         "title": "Você não tem acesso a este caso",
-        "body": "Este estudante está fora da sua carteira de casos. Os registros de IEP são restritos à equipe do estudante conforme a FERPA.",
+        "body": "Este aluno está fora da sua carteira de casos. Os registros de IEP são restritos à equipe do aluno conforme a FERPA.",
         "backToCaseload": "Voltar à minha carteira de casos",
         "logged": "Esta tentativa de acesso foi registrada."
       },
@@ -25844,9 +25844,9 @@
         "import": {
           "label": "Importar um IEP existente",
           "sub": "Envie um documento para extração revisada. Nada vira rascunho sem a sua revisão item por item.",
-          "pickerLabel": "Escolha o estudante para quem importar",
-          "pickerHint": "O fluxo de importação é vinculado a um estudante — indique a quem este documento pertence.",
-          "pickerEmpty": "Não há estudantes disponíveis para a elaboração de IEP na sua carteira de casos.",
+          "pickerLabel": "Escolha o aluno para quem importar",
+          "pickerHint": "O fluxo de importação é vinculado a um aluno — indique a quem este documento pertence.",
+          "pickerEmpty": "Não há alunos disponíveis para a elaboração de IEP na sua carteira de casos.",
           "open": "Abrir importação"
         },
         "blank": {
@@ -25874,7 +25874,7 @@
         "loadFailed": "Não foi possível carregar o rascunho para elaboração",
         "saveFailed": "O salvamento não foi concluído.",
         "noPlan": "Ainda não há plano de IEP canônico",
-        "noPlanBody": "Este estudante ainda não tem um plano no serviço de IEP canônico.",
+        "noPlanBody": "Este aluno ainda não tem um plano no serviço de IEP canônico.",
         "noVersion": "Nenhuma versão para elaborar",
         "noVersionBody": "Este plano ainda não tem versões — crie uma antes de elaborar as seções.",
         "title": "Elaboração — versão {version}",
@@ -25890,7 +25890,7 @@
         "navLabel": "Seções do plano",
         "stepOf": "Seção {step} de {total}",
         "sections": {
-          "learnerTeam": "Estudante e equipe",
+          "learnerTeam": "Aluno e equipe",
           "presentLevels": "Níveis atuais",
           "goals": "Metas",
           "accommodations": "Adaptações",
@@ -25905,7 +25905,7 @@
         "openAgent": "Abrir o espaço de trabalho do Agente de IEP",
         "teamReadNote": "Aqui não se edita a lista da equipe — mudanças de composição são registradas no próprio plano.",
         "noWriteRoute": "Somente leitura neste espaço — esta seção ainda não tem uma rota de edição canônica, então seu conteúdo é mostrado exatamente como registrado.",
-        "transitionReadOnly": "Somente leitura — o plano de transição (incluindo as próprias palavras do estudante) é citado literalmente e não pode ser editado em nenhuma tela deste aplicativo.",
+        "transitionReadOnly": "Somente leitura — o plano de transição (incluindo as próprias palavras do aluno) é citado literalmente e não pode ser editado em nenhuma tela deste aplicativo.",
         "readOnlyEmpty": "Nada registrado nesta seção para esta versão.",
         "readOnlyRow": "Entrada {n}",
         "presentLevels": {
@@ -25966,7 +25966,7 @@
         "requesting": "Solicitando…",
         "requestSubmit": "Enviar a solicitação de consentimento",
         "empty": "Nenhum consentimento registrado",
-        "emptyBody": "As solicitações e decisões de consentimento deste estudante aparecerão aqui.",
+        "emptyBody": "As solicitações e decisões de consentimento deste aluno aparecerão aqui.",
         "requestedAt": "Solicitado em {date}",
         "decidedAt": "Decidido em {date}",
         "decisionMethod": "Método: {method}",
@@ -26048,7 +26048,7 @@
         "loading": "Carregando assinaturas…",
         "loadFailed": "Não foi possível carregar o status das assinaturas",
         "noPlan": "Ainda não há plano de IEP canônico",
-        "noPlanBody": "Este estudante ainda não tem um plano no serviço de IEP canônico.",
+        "noPlanBody": "Este aluno ainda não tem um plano no serviço de IEP canônico.",
         "noVersion": "Nenhuma versão para assinar",
         "noVersionBody": "Este plano ainda não tem versões, então não há nada para assinar.",
         "title": "Assinaturas — versão {version} (exata)",
@@ -26077,7 +26077,7 @@
         "evaluating": "Avaliando a verificação de ativação…",
         "loadFailed": "A verificação de ativação não pôde ser avaliada",
         "noPlan": "Ainda não há plano de IEP canônico",
-        "noPlanBody": "Este estudante ainda não tem um plano no serviço de IEP canônico.",
+        "noPlanBody": "Este aluno ainda não tem um plano no serviço de IEP canônico.",
         "title": "Prontidão para ativação — versão {version}",
         "titleNoVersion": "Prontidão para ativação",
         "subtitle": "Cada condição abaixo é avaliada pelo serviço de IEP. A ativação é acionada por uma pessoa depois que toda condição bloqueante é atendida.",
@@ -26120,7 +26120,7 @@
         "loadingVersions": "Carregando as duas versões…",
         "loadFailed": "As versões não puderam ser carregadas",
         "noPlan": "Ainda não há plano de IEP canônico",
-        "noPlanBody": "Este estudante ainda não tem um plano no serviço de IEP canônico.",
+        "noPlanBody": "Este aluno ainda não tem um plano no serviço de IEP canônico.",
         "needTwo": "Nada para comparar ainda",
         "needTwoBody": "A comparação precisa de duas versões; este plano tem {count}.",
         "title": "Comparar versões",
@@ -26290,12 +26290,12 @@
       },
       "perm": {
         "title": "Você não tem acesso a este caso",
-        "body": "Este registro de IEP não está disponível para a sua conta. Os registros de IEP são restritos à equipe do estudante. Referência de apoio: {ref}. Se você acredita que deveria ter acesso, peça ao gestor de casos para adicionar você à equipe.",
+        "body": "Este registro de IEP não está disponível para a sua conta. Os registros de IEP são restritos à equipe do aluno. Referência de apoio: {ref}. Se você acredita que deveria ter acesso, peça ao gestor de casos para adicionar você à equipe.",
         "backToCaseload": "Voltar à minha carteira de casos"
       },
       "noPlan": {
         "title": "Ainda não há plano de IEP",
-        "body": "Este estudante ainda não tem um plano de IEP no registro, então não há caso para mostrar."
+        "body": "Este aluno ainda não tem um plano de IEP no registro, então não há caso para mostrar."
       },
       "overview": {
         "lifecycle": "Ciclo de vida",
@@ -26399,7 +26399,7 @@
         "pendingTag": "Pendente",
         "legalFooter": "Cada signatário assina apenas a própria linha. Uma assinatura nunca é tratada como consentimento.",
         "consents": "Consentimentos",
-        "consentsEmpty": "Nenhuma solicitação de consentimento está registrada para este estudante.",
+        "consentsEmpty": "Nenhuma solicitação de consentimento está registrada para este aluno.",
         "consentFooter": "Consentimento e assinaturas são etapas legais separadas. Só a família pode decidir o consentimento — a equipe escolar não pode registrá-lo por ela.",
         "decidedOn": "decidido em {date}",
         "requestedOn": "solicitado em {date}"
@@ -26413,7 +26413,7 @@
         "effectiveFrom": "vigente desde {date}",
         "notYetActivated": "ainda não ativada",
         "notices": "Avisos",
-        "noticesEmpty": "Nenhum aviso foi criado para este estudante ainda.",
+        "noticesEmpty": "Nenhum aviso foi criado para este aluno ainda.",
         "issuedOn": "emitido em {date}",
         "notIssued": "não emitido",
         "openPwn": "Abrir o aviso prévio por escrito",
@@ -26427,7 +26427,7 @@
         "recentSessions": "Sessões recentes",
         "sessionsLoading": "Carregando sessões…",
         "sessionsUnavailable": "As sessões não puderam ser carregadas — {reason}",
-        "noSessions": "Ainda não existem sessões do agente para este estudante.",
+        "noSessions": "Ainda não existem sessões do agente para este aluno.",
         "openWorkspace": "Abrir o espaço de trabalho do Agente",
         "boundaryNote": "O Agente lê o registro e produz rascunhos, tarefas e recomendações para a equipe decidir. Ele nunca assina, nunca registra consentimento e nunca ativa um plano."
       }
@@ -26446,8 +26446,8 @@
       },
       "caseload": {
         "title": "Início do gestor de casos",
-        "subtitle": "{learners} estudantes na sua carteira · {actions} ações em aberto",
-        "subtitleActionsUnavailable": "{learners} estudantes na sua carteira · contagem de ações em aberto indisponível",
+        "subtitle": "{learners} alunos na sua carteira · {actions} ações em aberto",
+        "subtitleActionsUnavailable": "{learners} alunos na sua carteira · contagem de ações em aberto indisponível",
         "loadErrorTitle": "Não foi possível carregar sua carteira de casos",
         "actionsUnavailable": "A lista de próximas ações não pôde ser carregada ({reason}). A lista de casos abaixo continua atualizada.",
         "kpi": {
@@ -26459,35 +26459,35 @@
         "queueTitle": "Próximas ações",
         "queueSubtitle": "Ordenadas pela data de vencimento, a partir de leituras ao vivo da sua carteira — cada linha carrega a severidade do próprio backend, nunca uma pontuação combinada.",
         "emptyTitle": "Nenhum caso na sua carteira",
-        "emptyBody": "Você ainda não tem atribuições ativas como gestor de casos. Assim que uma equipe adicionar você como gestor de casos no plano de um estudante, ele aparecerá aqui.",
+        "emptyBody": "Você ainda não tem atribuições ativas como gestor de casos. Assim que uma equipe adicionar você como gestor de casos no plano de um aluno, ele aparecerá aqui.",
         "allClearTitle": "Tudo em dia hoje",
-        "allClearBody": "Nenhum estudante da sua carteira ({count}) tem prazo em aberto, consentimento pendente, assinatura faltante ou recomendação sem decisão no momento.",
+        "allClearBody": "Nenhum aluno da sua carteira ({count}) tem prazo em aberto, consentimento pendente, assinatura faltante ou recomendação sem decisão no momento.",
         "noDueDate": "Sem data de vencimento",
         "dueBy": "Prazo {date}",
         "overdue": "Vencido — o prazo era {date}",
         "openCase": "Abrir o caso",
         "fullCenterLink": "Abrir a central de comando completa",
-        "fullCenterNote": "para lacunas de evidência e detalhes de prontidão por estudante."
+        "fullCenterNote": "para lacunas de evidência e detalhes de prontidão por aluno."
       },
       "teacher": {
         "title": "Início do professor",
-        "subtitle": "{iep} estudantes com papéis de IEP na sua turma de {roster} estudantes",
+        "subtitle": "{iep} alunos com papéis de IEP na sua turma de {roster} alunos",
         "loadErrorTitle": "Não foi possível carregar sua turma",
         "kpi": {
-          "withIep": "Estudantes com papéis de IEP",
+          "withIep": "Alunos com papéis de IEP",
           "flagged": "Sinalizados pelo feed da turma",
           "withoutIep": "Nenhum IEP registrado",
           "roster": "Na sua turma"
         },
-        "queueTitle": "Seus estudantes com papéis de IEP",
-        "queueSubtitle": "Cada cartão abre o registro de IEP ao vivo do estudante — plano, metas e evidências em um só lugar.",
-        "emptyTitle": "Ainda não há estudantes na sua turma",
-        "emptyBody": "Quando estudantes forem matriculados nas suas turmas, eles aparecerão aqui com o status de IEP.",
+        "queueTitle": "Seus alunos com papéis de IEP",
+        "queueSubtitle": "Cada cartão abre o registro de IEP ao vivo do aluno — plano, metas e evidências em um só lugar.",
+        "emptyTitle": "Ainda não há alunos na sua turma",
+        "emptyBody": "Quando alunos forem matriculados nas suas turmas, eles aparecerão aqui com o status de IEP.",
         "noIepTitle": "Nenhum papel de IEP na sua turma",
-        "noIepBody": "Nenhum dos seus estudantes tem um IEP registrado no momento.",
+        "noIepBody": "Nenhum dos seus alunos tem um IEP registrado no momento.",
         "openIep": "Abrir IEP",
-        "startTitle": "Estudantes sem IEP registrado",
-        "startSubtitle": "Comece a elaboração, ou importe um plano existente, a partir do registro do estudante.",
+        "startTitle": "Alunos sem IEP registrado",
+        "startSubtitle": "Comece a elaboração, ou importe um plano existente, a partir do registro do aluno.",
         "startOrImport": "Iniciar um IEP",
         "fullCaseloadLink": "Abrir a carteira de IEP completa",
         "fullCaseloadNote": "para elaboração e importação de documentos.",
@@ -26499,13 +26499,13 @@
       },
       "provider": {
         "title": "Início do prestador",
-        "subtitle": "{sessions} sessões registradas nesta semana · {learners} estudantes nos seus serviços",
+        "subtitle": "{sessions} sessões registradas nesta semana · {learners} alunos nos seus serviços",
         "loadErrorTitle": "Não foi possível carregar seus serviços",
         "kpi": {
           "sessions": "Sessões registradas nesta semana",
           "minutesLogged": "Minutos registrados nesta semana",
           "makeupOwed": "Sessões de reposição pendentes",
-          "learners": "Estudantes nos seus serviços"
+          "learners": "Alunos nos seus serviços"
         },
         "queueTitle": "Sessões registradas desta semana",
         "queueSubtitle": "Os minutos realizados são mostrados por sessão, frente à prescrição daquela sessão — nunca combinados em uma pontuação única.",
@@ -26521,7 +26521,7 @@
         "makeupOwedLabel": "Reposição pendente",
         "makeupOwedBadge": "Reposição pendente",
         "makeupOriginally": "originalmente {date}",
-        "openLearnerIep": "Abrir o IEP do estudante",
+        "openLearnerIep": "Abrir o IEP do aluno",
         "fullWorkspaceLink": "Abrir o espaço do prestador completo",
         "fullWorkspaceNote": "para registrar sessões, escolher semanas e revisar prescrições.",
         "deniedTitle": "Este início é para prestadores de serviços",
@@ -26919,8 +26919,8 @@
     }
   },
   "therapist": {
-    "emptyWorkspaceTitle": "Não há estudantes neste espaço de trabalho",
-    "emptyWorkspaceBody": "Não há estudantes disponíveis neste espaço de trabalho de terapia. Mude para outro espaço de trabalho ou fale com o administrador.",
+    "emptyWorkspaceTitle": "Não há alunos neste espaço de trabalho",
+    "emptyWorkspaceBody": "Não há alunos disponíveis neste espaço de trabalho de terapia. Mude para outro espaço de trabalho ou fale com o administrador.",
     "badge": "TERAPIA · Caseload misto",
     "clients": {
       "colClient": "Cliente",
@@ -28254,7 +28254,7 @@
         "community_errands": "Comunidade e compromissos",
         "car_transitions": "Carro e transições",
         "my_home": "Minha casa",
-        "learner_s_home": "Casa do aprendiz",
+        "learner_s_home": "Casa do aluno",
         "after_school": "Contraturno",
         "community": "Comunidade",
         "whole_group": "Turma inteira",
@@ -28591,8 +28591,8 @@
           "staleRefresh": "Atualizar este registro",
           "unreadableTitle": "A mudança não pode ser lida aqui",
           "unreadableBody": "Não podemos mostrar a mudança vinculada nesta página. Você ainda pode ler e decidir sobre o texto do consentimento abaixo, que é o registro que rege sua decisão.",
-          "unreadableCorrectionBody": "Não podemos mostrar a mudança vinculada nesta página. Este pedido nomeia um plano ou versão que não é o registro atual deste estudante, então ele não pode ser decidido até que a equipe escolar o corrija. O texto do consentimento abaixo é o registro exato que ele regeria.",
-          "unreadableDecidedBody": "Não podemos mostrar nesta página aquilo a que este consentimento estava vinculado — não faz parte do registro atual deste estudante. Sua decisão permanece como foi registrada; um consentimento concedido ainda pode ser retirado por escrito."
+          "unreadableCorrectionBody": "Não podemos mostrar a mudança vinculada nesta página. Este pedido nomeia um plano ou versão que não é o registro atual deste aluno, então ele não pode ser decidido até que a equipe escolar o corrija. O texto do consentimento abaixo é o registro exato que ele regeria.",
+          "unreadableDecidedBody": "Não podemos mostrar nesta página aquilo a que este consentimento estava vinculado — não faz parte do registro atual deste aluno. Sua decisão permanece como foi registrada; um consentimento concedido ainda pode ser retirado por escrito."
         },
         "footnote": "Dar consentimento aqui não assina nada, e uma assinatura nunca dá consentimento por si só. Assinar é um passo separado, com sua própria página e seu próprio registro.",
         "change": {
@@ -28782,7 +28782,7 @@
     },
     "home": {
       "gateTitle": "Esta área é para pais e responsáveis",
-      "gateBody": "Entre como pai, mãe ou responsável deste estudante para ver o plano.",
+      "gateBody": "Entre como pai, mãe ou responsável deste aluno para ver o plano.",
       "gateAction": "Ir para o início",
       "loading": "Carregando o plano…",
       "errorTitle": "Não conseguimos carregar o plano",
@@ -29167,7 +29167,7 @@
       "bindingNote": "Essa escolha é salva no registro do seu filho no momento em que o perfil é criado — você poderá vê-la em Privacidade a qualquer momento."
     },
     "basics": {
-      "eyebrow": "Sobre o seu aprendiz",
+      "eyebrow": "Sobre o seu aluno",
       "nameTitle": "Como devemos chamá-lo(a)?",
       "nameSub": "Um apelido é perfeito — não é necessário o nome completo.",
       "namePlaceholder": "Apelido",
@@ -29175,10 +29175,10 @@
       "bandHelp": "Não tenho certeza — me ajude",
       "continue": "Continuar",
       "duplicateTitle": "Parece que {name} já pode estar cadastrado(a)",
-      "duplicateBody": "Um aprendiz chamado {name} ({band}) já existe na sua família — adicionado(a) por {inviter}.",
+      "duplicateBody": "Um aluno chamado {name} ({band}) já existe na sua família — adicionado(a) por {inviter}.",
       "duplicateUseExisting": "É essa pessoa — continuar com o perfil existente",
       "duplicateUseExistingSub": "Suas respostas do resumo serão incorporadas ao perfil existente",
-      "duplicateCreateNew": "É outra criança — criar um novo aprendiz",
+      "duplicateCreateNew": "É outra criança — criar um novo aluno",
       "band_preK_k": "Pré-K–K",
       "band_g1_2": "1º–2º ano",
       "band_g3_5": "3º–5º ano",
@@ -29346,7 +29346,7 @@
       "itemReviewSub": "Nada passa para o perfil completo sem a sua aprovação.",
       "itemPin": "Crie o PIN de {name}",
       "itemPinSub": "Um PIN de 4 dígitos permite que {name} comece a aprender neste telefone sem você — a porta de entrada deles, com suas configurações protegidas.",
-      "itemPinUnblocks": "acesso independente do aprendiz pela tela de boas-vindas"
+      "itemPinUnblocks": "acesso independente do aluno pela tela de boas-vindas"
     },
     "interrupted": {
       "consentChangedChip": "Atualização de privacidade · {from} → {to}",
@@ -29885,9 +29885,9 @@
     "stepUpRequired": "Confirme a sua identidade para continuar.",
     "supportRef": "Referência de apoio: {ref}",
     "alreadyDecided": "Isto já foi decidido. Recarregue para ver a decisão registada.",
-    "consentDecisionDenied": "Você não pode decidir este consentimento. Neste momento, a autoridade para decidir sobre os consentimentos deste estudante pertence a outra pessoa. Se você acredita que isso não está correto, entre em contato com a equipe escolar que gerencia este plano.",
+    "consentDecisionDenied": "Você não pode decidir este consentimento. Neste momento, a autoridade para decidir sobre os consentimentos deste aluno pertence a outra pessoa. Se você acredita que isso não está correto, entre em contato com a equipe escolar que gerencia este plano.",
     "consentBindingStale": "O plano foi atualizado desde que este consentimento foi solicitado, então este pedido já não descreve o registro atual. Ele não pode ser concedido como está; a equipe escolar precisa solicitar o consentimento novamente sobre o plano atual.",
-    "consentReferenceInvalid": "Este consentimento faz referência a um plano ou versão que não é o registro atual deste estudante. A equipe escolar precisa corrigir o pedido antes que ele possa ser decidido.",
+    "consentReferenceInvalid": "Este consentimento faz referência a um plano ou versão que não é o registro atual deste aluno. A equipe escolar precisa corrigir o pedido antes que ele possa ser decidido.",
     "detailsLabel": "Detalhes da verificação do ficheiro",
     "versionChanged": "Este plano mudou depois de lhe ser mostrado. Nada foi assinado — reveja a nova versão e depois assine.",
     "capabilityRequired": "A sua conta não tem a permissão necessária para esta ação. Peça-a à administração da escola."
@@ -29974,10 +29974,10 @@
     },
     "privacy": {
       "eyebrow": "Política de Privacidade",
-      "headline": "As informações do seu aprendiz permanecem privadas.",
-      "lead": "O Motor de Aprendizagem Adaptativa da Aivo não vende, publica nem permite o compartilhamento não autorizado de nenhuma informação do aprendiz. A Aivo usa as informações do aprendiz apenas para fornecer, personalizar, proteger e apoiar os serviços educacionais autorizados desse aprendiz — nunca para treinar sistemas compartilhados, personalizar a experiência de outro aprendiz ou apoiar pesquisas ou publicidade sem relação.",
-      "accessTitle": "Quem pode ver as informações do seu aprendiz",
-      "accessBody": "O acesso é limitado ao aprendiz e a adultos com autoridade vigente sobre os registros relevantes — pais ou responsáveis verificados, educadores autorizados, membros da equipe de cuidado e funcionários da escola. Prestadores de serviço contratados só podem processar o necessário para fornecer a Aivo, sob nossas instruções e restrições de confidencialidade, segurança e uso; não podem usá-las de forma independente nem repassá-las a destinatários não autorizados. Remover nomes não remove essas proteções.",
+      "headline": "As informações do seu aluno permanecem privadas.",
+      "lead": "O Motor de Aprendizagem Adaptativa da Aivo não vende, publica nem permite o compartilhamento não autorizado de nenhuma informação do aluno. A Aivo usa as informações do aluno apenas para fornecer, personalizar, proteger e apoiar os serviços educacionais autorizados desse aluno — nunca para treinar sistemas compartilhados, personalizar a experiência de outro aluno ou apoiar pesquisas ou publicidade sem relação.",
+      "accessTitle": "Quem pode ver as informações do seu aluno",
+      "accessBody": "O acesso é limitado ao aluno e a adultos com autoridade vigente sobre os registros relevantes — pais ou responsáveis verificados, educadores autorizados, membros da equipe de cuidado e funcionários da escola. Prestadores de serviço contratados só podem processar o necessário para fornecer a Aivo, sob nossas instruções e restrições de confidencialidade, segurança e uso; não podem usá-las de forma independente nem repassá-las a destinatários não autorizados. Remover nomes não remove essas proteções.",
       "accessNote": "Este resumo acompanha a política completa — ele leva às seções vinculantes e nunca as substitui.",
       "questionsTitle": "Suas perguntas, respondidas desde o início",
       "q1t": "O que coletamos e por quê",
@@ -29987,7 +29987,7 @@
       "q3t": "Por quanto tempo guardamos",
       "q3b": "Retenção por tipo de registro — finalidade, necessidade e prazo de exclusão.",
       "q4t": "Exportar, corrigir, excluir",
-      "q4b": "Seus controles, por aprendiz e por autoridade sobre os registros.",
+      "q4b": "Seus controles, por aluno e por autoridade sobre os registros.",
       "q5t": "Registros da família vs. da escola",
       "q5b": "Quem decide o quê, quando uma escola administra o registro educacional.",
       "q6t": "Com quem falar",
@@ -29996,7 +29996,7 @@
     "cookie": {
       "eyebrow": "Aviso de Cookies e Armazenamento",
       "headline": "O que este site armazena no seu dispositivo",
-      "lead": "Aqui está o que a Aivo realmente armazena e mede hoje — no site de marketing, no aplicativo de aprendizagem, na central de ajuda e nos apps móveis — e as escolhas que você tem. Páginas de aprendizes usam apenas armazenamento estritamente necessário; registros educacionais de aprendizes nunca são usados para medição de marketing.",
+      "lead": "Aqui está o que a Aivo realmente armazena e mede hoje — no site de marketing, no aplicativo de aprendizagem, na central de ajuda e nos apps móveis — e as escolhas que você tem. Páginas de alunos usam apenas armazenamento estritamente necessário; registros educacionais de alunos nunca são usados para medição de marketing.",
       "changeChoices": "Alterar minhas escolhas de cookies",
       "inventoryTitle": "O inventário completo",
       "colName": "Nome",
@@ -30034,7 +30034,7 @@
       "statusInProgress": "Em andamento",
       "statusNotMeasured": "Ainda não medido",
       "evidenceLink": "Evidência →",
-      "providersTitle": "Quem processa informações de aprendizes",
+      "providersTitle": "Quem processa informações de alunos",
       "providersLead": "O registro de fornecedores ao vivo — apenas fornecedores que recebem dados hoje, cada um com finalidade, região e restrições. O status vem da configuração real, nunca de um rótulo fixo de \"todos os fornecedores ativos\".",
       "colProvider": "Fornecedor",
       "colRegion": "Região",
@@ -30072,7 +30072,7 @@
       "correctCta": "Revisar e corrigir →",
       "delete": "Excluir os dados de {learner}",
       "deleteCta": "Iniciar exclusão →",
-      "dataNote": "As exportações cobrem apenas os registros de {learner} — nunca os de outro aprendiz, mesmo na mesma família ou escola. Excluir dados é diferente de cancelar uma assinatura; mostramos os dois com clareza."
+      "dataNote": "As exportações cobrem apenas os registros de {learner} — nunca os de outro aluno, mesmo na mesma família ou escola. Excluir dados é diferente de cancelar uma assinatura; mostramos os dois com clareza."
     },
     "deletion": {
       "eyebrow": "Excluir os dados de {learner}",
@@ -30086,7 +30086,7 @@
       "confirmedLinks": "Exclusão confirmada · os links existentes não funcionam mais",
       "retryBody": "A solicitação não recebeu confirmação na primeira tentativa. Estamos tentando novamente de forma automática e mantendo apenas a referência mínima necessária para concluir. Não marcaremos como concluído até que realmente esteja.",
       "retryMeta": "Próxima tentativa em ~{minutes} min · {used} de {max} tentativas usadas",
-      "backupsBody": "Eliminados na rotação normal, em até {days} dias. Backups não são usados para restaurar dados excluídos de aprendizes.",
+      "backupsBody": "Eliminados na rotação normal, em até {days} dias. Backups não são usados para restaurar dados excluídos de alunos.",
       "whatStays": "O que permanece: o próprio comprovante de exclusão e os registros que sua escola controla ou a lei exige — listados por nome, nada vago.",
       "overallInProgress": "Geral: em andamento — ainda não concluída",
       "cancelNote": "Cancelar sua assinatura é diferente de excluir dados — gerencie sua assinatura aqui, inclusive compras feitas pela Apple ou pelo Google.",
@@ -30094,7 +30094,7 @@
     },
     "mobile": {
       "title": "Privacidade e jurídico",
-      "lead": "As informações do seu aprendiz permanecem privadas. As mesmas políticas da web, sempre em sincronia.",
+      "lead": "As informações do seu aluno permanecem privadas. As mesmas políticas da web, sempre em sincronia.",
       "rowPrivacy": "Política de Privacidade",
       "rowCoppa": "Privacidade infantil (COPPA)",
       "rowTerms": "Termos de Serviço",
@@ -30121,7 +30121,7 @@
         "stay": "Faça companhia e não deixe a pessoa sozinha até que se sinta mais segura.",
         "emergency": "Se houver perigo imediato, ligue agora para o número de emergência da sua região."
       },
-      "counselorLine": "O conselheiro escolar pode ajudar: ligue para a secretaria da escola e peça para falar com o conselheiro ou com o responsável pelo caso do aluno.",
+      "counselorLine": "O conselheiro escolar pode ajudar: ligue para a secretaria da escola e peça para falar com o conselheiro ou com o gestor de casos do aluno.",
       "counselorSelfLine": "Você está recebendo este aviso como conselheiro designado do aluno. Por favor, entre em contato com a família pelos canais habituais da escola.",
       "resourcesTitle": "Linhas de apoio gratuitas e confidenciais",
       "resourcesHint": "Compartilhe-as com o aluno ou ligue você mesmo para receber orientação sobre o que dizer.",
@@ -30424,7 +30424,7 @@
         },
         "notMastery": "Não conta para o domínio",
         "clarification": {
-          "recognition_unconfirmed": "As palavras reconhecidas não foram confirmadas pelo estudante, então não foi marcado",
+          "recognition_unconfirmed": "As palavras reconhecidas não foram confirmadas pelo aluno, então não foi marcado",
           "scorer_unavailable": "Não havia avaliador qualificado disponível, então não foi marcado",
           "presentation_not_approved": "Mostrado em uma versão ainda não aprovada, então não foi marcado"
         },
@@ -31204,7 +31204,7 @@
     "before": "Antes",
     "after": "Depois",
     "noSkillReceipts": "Não há alterações por habilidade para mostrar.",
-    "notAffected": "Esta correção não afetou o trabalho deste estudante.",
+    "notAffected": "Esta correção não afetou o trabalho deste aluno.",
     "reviewPending": "Algumas evidências não estão claras e um especialista está revisando-as.",
     "updated": "Atualizado em {date}",
     "skillRecomputed": "Estimativa da habilidade atualizada",
@@ -31214,7 +31214,7 @@
   },
   "continuity": {
     "overview": {
-      "title": "Continuidade do estudante",
+      "title": "Continuidade do aluno",
       "entryLink": "Continuidade escolar e de pagamentos",
       "intro": "Revise os vínculos escolares e as solicitações sobre registros de aprendizagem, permissão para compartilhar ou responsabilidade pelos pagamentos.",
       "inFlight": "Solicitação em andamento",
@@ -31232,7 +31232,7 @@
     "kinds": {
       "family_to_school_link": {
         "title": "Vincular a uma escola",
-        "description": "Solicite um vínculo escolar limitado para o estudante."
+        "description": "Solicite um vínculo escolar limitado para o aluno."
       },
       "school_programme_exit": {
         "title": "Sair de um programa escolar",
@@ -31301,15 +31301,15 @@
     },
     "effects": {
       "family_to_school_link": {
-        "learning": "O registro do estudante permanece no tenant familiar atual.",
+        "learning": "O registro do aluno permanece no tenant familiar atual.",
         "sharing": "Somente as informações listadas na prévia aprovada podem ser compartilhadas."
       },
       "school_programme_exit": {
-        "learning": "O histórico do estudante permanece no registro familiar.",
+        "learning": "O histórico do aluno permanece no registro familiar.",
         "sharing": "O vínculo escolar ativo pode terminar conforme a prévia aprovada."
       },
       "school_change": {
-        "learning": "O registro do estudante permanece no tenant familiar atual.",
+        "learning": "O registro do aluno permanece no tenant familiar atual.",
         "sharing": "Somente as informações listadas na prévia aprovada podem ser compartilhadas."
       },
       "payer_change": {
@@ -31429,12 +31429,12 @@
         "no_longer_applicable": "Não se aplica mais",
         "duplicate_of": "Duplicado de",
         "safeguarding_handoff": "Encaminhamento de proteção",
-        "learner_left": "O estudante saiu"
+        "learner_left": "O aluno saiu"
       },
       "roles": {
         "teacher": "Professor",
         "therapist": "Terapeuta",
-        "case_manager": "Gerente de caso",
+        "case_manager": "Gestor de casos",
         "sped_lead": "Líder de educação especial",
         "school_admin": "Administrador escolar",
         "district_admin": "Administrador distrital"
@@ -31867,14 +31867,14 @@
     "supportRequests": {
       "loading": "Carregando solicitações…",
       "refresh": "Atualizar",
-      "rosterUnavailable": "Lista de estudantes indisponível. Tente novamente antes de consultar solicitações.",
-      "denied": "Acesso indisponível ou encerrado. Atualize ou escolha um estudante autorizado.",
+      "rosterUnavailable": "Lista de alunos indisponível. Tente novamente antes de consultar solicitações.",
+      "denied": "Acesso indisponível ou encerrado. Atualize ou escolha um aluno autorizado.",
       "learnerUnavailable": "Solicitações de {learner} indisponíveis. Tente novamente.",
       "learnerDenied": "Acesso às solicitações de {learner} indisponível ou encerrado.",
       "partial": "Algumas solicitações não foram verificadas. Esta caixa está incompleta.",
       "stale": "Informações anteriores. Atualize antes de confirmar o recebimento.",
       "unavailable": "Solicitações indisponíveis. Verifique a conexão e tente novamente.",
-      "selectLearner": "Escolha um estudante para ver suas solicitações.",
+      "selectLearner": "Escolha um aluno para ver suas solicitações.",
       "ackPending": "Confirmando recebimento…",
       "ackFailed": "Recebimento não confirmado. Atualize para verificar ou tente a mesma solicitação novamente.",
       "title": "Pedidos de apoio",
@@ -32120,13 +32120,13 @@
         "keepGoing": "Não há um adulto por perto? Continue com seu tutor",
         "supportedRoute": "Seu tutor pode continuar ajudando. Um pedido de apoio foi enviado."
       },
-      "joinTitle": "Ajudar um estudante",
+      "joinTitle": "Ajudar um aluno",
       "codeLabel": "Código de {codeLength} caracteres",
       "join": "Entrar",
       "errors": {
-        "invitationExpired": "Este código expirou. Peça outro ao estudante.",
-        "notLinked": "Este estudante não está vinculado a esta conta de responsável.",
-        "wrongLearner": "Este convite é para outro estudante.",
+        "invitationExpired": "Este código expirou. Peça outro ao aluno.",
+        "notLinked": "Este aluno não está vinculado a esta conta de responsável.",
+        "wrongLearner": "Este convite é para outro aluno.",
         "wrongTenant": "Este convite pertence a outra escola ou família.",
         "alreadyJoined": "Alguém já entrou com este convite.",
         "joinFailed": "Não foi possível entrar agora. Confira o código e tente novamente."
@@ -32142,8 +32142,8 @@
         "ended": "Esta sessão de ajuda terminou"
       },
       "recovery": {
-        "adult_disconnected": "Volte à aula do estudante ou comece novamente.",
-        "expired": "Peça ao estudante um novo convite.",
+        "adult_disconnected": "Volte à aula do aluno ou comece novamente.",
+        "expired": "Peça ao aluno um novo convite.",
         "revoked": "Peça outro convite se ainda precisar de ajuda.",
         "ended": "Você pode ver o resumo da sessão abaixo."
       },
@@ -32200,7 +32200,7 @@
       "chooseAssignment": "Escolha uma atividade",
       "groupFailed": "Não foi possível salvar o grupo.",
       "startFailed": "Não foi possível iniciar a sessão da turma.",
-      "learners": "Estudantes",
+      "learners": "Alunos",
       "evidence": "Evidências",
       "prerequisiteGap": "Um pré-requisito pode precisar de atenção",
       "noPrerequisiteGap": "Nenhuma lacuna de pré-requisito indicada",
@@ -32220,7 +32220,7 @@
       "newHelpRequests": "{count} novos pedidos de ajuda",
       "applied": "Aplicado a {count}",
       "skipped": "{count} ignorados",
-      "skippedBreak": "{count} estudantes continuam no próprio intervalo",
+      "skippedBreak": "{count} alunos continuam no próprio intervalo",
       "staleCommand": "A turma mudou — confira e tente novamente.",
       "commandFailed": "Não foi possível aplicar a mudança.",
       "commandDisposition": {
@@ -32239,8 +32239,8 @@
       "pauseAll": "Pausar todos",
       "resumeAll": "Retomar todos",
       "review": "Revisar aula",
-      "pauseLearner": "Pausar estudante",
-      "resumeLearner": "Retomar estudante",
+      "pauseLearner": "Pausar aluno",
+      "resumeLearner": "Retomar aluno",
       "startGroup": "Iniciar grupo",
       "endGroup": "Encerrar grupo",
       "endSession": "Encerrar aula",
@@ -32263,7 +32263,7 @@
       "approveRecommendation": "Aprovar recomendação",
       "approved": "Recomendação aprovada.",
       "misconceptions": "Ideias para retomar",
-      "checkIns": "Estudantes para acompanhar",
+      "checkIns": "Alunos para acompanhar",
       "workToReview": "Trabalhos para revisar",
       "projectWork": "Trabalho de projeto",
       "assignmentWork": "Abrir revisão de atividades",
@@ -32598,7 +32598,7 @@
         "days": "{days, plural, one {# dia de acesso} other {# dias de acesso}}",
         "platform": "acesso à plataforma",
         "pilot": "Acesso piloto completo à plataforma — {access}",
-        "pilotSeats": "Acesso piloto completo à plataforma — {access}, até {seats} vagas de estudante",
+        "pilotSeats": "Acesso piloto completo à plataforma — {access}, até {seats} vagas de aluno",
         "subscription": "Assinatura concedida — {access}"
       },
       "redeemed": {
@@ -32611,12 +32611,12 @@
         "alreadyRedeemed": "Este código já foi resgatado para sua conta — seu acesso não mudou.",
         "accessActive": "Seu acesso já está ativo.",
         "accessActiveUntil": "Seu acesso está ativo até {date}.",
-        "seats": "Inclui até {seats} vagas de estudante.",
-        "startNow": "Você já pode adicionar estudantes e começar a aprender."
+        "seats": "Inclui até {seats} vagas de aluno.",
+        "startNow": "Você já pode adicionar alunos e começar a aprender."
       }
     },
     "page": {
-      "individualPlan": "Assinatura individual do estudante"
+      "individualPlan": "Assinatura individual do aluno"
     },
     "checkout": {
       "pending": {
@@ -32624,7 +32624,7 @@
         "body": "O faturamento ainda não registrou o pagamento. Esta página se atualiza sozinha — por favor, não pague novamente."
       },
       "ready": {
-        "title": "O plano do seu estudante está ativo",
+        "title": "O plano do seu aluno está ativo",
         "body": "O faturamento registrou a assinatura e o novo plano está pronto para uso."
       },
       "unknown": {
@@ -32634,14 +32634,14 @@
       "plan": "Plano: <b>{plan}</b>",
       "checkAgain": "Verificar novamente",
       "checkedTimes": "Verificado {count, plural, one {# vez} other {# vezes}}.",
-      "backToLearner": "Voltar ao meu estudante",
+      "backToLearner": "Voltar ao meu aluno",
       "viewBilling": "Ver faturamento"
     },
     "household": {
       "loading": "Carregando o faturamento da família…",
       "tryAgain": "Tentar novamente",
       "getHelp": "Obter ajuda",
-      "learnerFallback": "Estudante",
+      "learnerFallback": "Aluno",
       "restoreFailed": "Não foi possível restaurar esta assinatura. Tente novamente.",
       "perMonth": "/mês",
       "perYear": "/ano",
@@ -32659,28 +32659,28 @@
       },
       "hold": {
         "title": "Verifique sua família para liberar a economia",
-        "body": "Seus estudantes têm direito ao desconto por estudante adicional. Até que sua família seja verificada, cada estudante paga o preço de tabela do plano; depois da verificação, o desconto é aplicado e a diferença é creditada retroativamente.",
-        "bodyWithSavings": "Seus estudantes têm direito ao desconto por estudante adicional — {amount}/mês de economia para a família. Até que sua família seja verificada, cada estudante paga o preço de tabela do plano; depois da verificação, o desconto é aplicado e a diferença é creditada retroativamente.",
+        "body": "Seus alunos têm direito ao desconto por aluno adicional. Até que sua família seja verificada, cada aluno paga o preço de tabela do plano; depois da verificação, o desconto é aplicado e a diferença é creditada retroativamente.",
+        "bodyWithSavings": "Seus alunos têm direito ao desconto por aluno adicional — {amount}/mês de economia para a família. Até que sua família seja verificada, cada aluno paga o preço de tabela do plano; depois da verificação, o desconto é aplicado e a diferença é creditada retroativamente.",
         "cta": "Verificar família"
       },
       "reconciling": "Uma assinatura está aguardando a confirmação do provedor de pagamento — os totais da família a excluem até a confirmação (normalmente em menos de um minuto).",
       "title": "Faturamento e assinaturas",
-      "subtitle": "Cada estudante mantém o próprio plano — gerencie cada um separadamente.",
+      "subtitle": "Cada aluno mantém o próprio plano — gerencie cada um separadamente.",
       "updating": "Atualizando os preços da família… nada é cobrado enquanto isso.",
       "updatingAria": "Os preços da família estão sendo atualizados. Os totais serão atualizados em breve.",
       "totalAria": "O total mensal da sua família é {amount}.",
       "monthlyTotal": "Total mensal da sua família",
       "scheduled": {
         "title": "Alteração agendada",
-        "body": "Há um cancelamento agendado — as posições e os preços dos demais estudantes são reajustados no fim do período (veja a prévia do cancelamento para os valores exatos)."
+        "body": "Há um cancelamento agendado — as posições e os preços dos demais alunos são reajustados no fim do período (veja a prévia do cancelamento para os valores exatos)."
       },
       "empty": {
-        "title": "Ainda não há assinaturas de estudantes",
-        "body": "Cada estudante tem uma assinatura individual. Estudantes adicionais dão à sua família um desconto automático.",
-        "cta": "Adicionar uma assinatura de estudante"
+        "title": "Ainda não há assinaturas de alunos",
+        "body": "Cada aluno tem uma assinatura individual. Alunos adicionais dão à sua família um desconto automático.",
+        "cta": "Adicionar uma assinatura de aluno"
       },
       "col": {
-        "learner": "Estudante",
+        "learner": "Aluno",
         "plan": "Plano",
         "interval": "Intervalo",
         "list": "Tabela",
@@ -32692,16 +32692,16 @@
         "actions": "Ações"
       },
       "sponsored": "Patrocinado",
-      "paidLearner": "{pos} estudante pagante",
+      "paidLearner": "{pos} aluno pagante",
       "rowAria": {
         "sponsored": "{name}, acesso patrocinado coberto por {sponsor}. Não é uma posição paga.",
-        "paid": "{name}, assinatura individual {plan}. {pos} estudante pagante. Tabela {list}. Desconto por estudante adicional de {percent} por cento, menos {discount}. Líquido {net}.",
+        "paid": "{name}, assinatura individual {plan}. {pos} aluno pagante. Tabela {list}. Desconto por aluno adicional de {percent} por cento, menos {discount}. Líquido {net}.",
         "plain": "{name}, assinatura individual {plan}."
       },
       "age": "{age} anos",
       "storeSet": "definido pela loja",
       "sponsoredAria": "Patrocinado — não é uma posição paga.",
-      "positionAria": "Posição: {pos} estudante pagante. As posições podem mudar quando estudantes pagantes entram ou saem.",
+      "positionAria": "Posição: {pos} aluno pagante. As posições podem mudar quando alunos pagantes entram ou saem.",
       "waitingFor": "Aguardando a confirmação de {provider}",
       "providerFallback": "o provedor",
       "coveredBy": "Coberto por {sponsor}",
@@ -32710,8 +32710,8 @@
       "restore": "Restaurar",
       "changePlan": "Mudar plano",
       "cancel": "Cancelar",
-      "positionsNote": "As posições seguem a ordem de início das assinaturas e são recalculadas automaticamente quando um estudante pagante sai, entra ou passa a ser patrocinado.",
-      "addAnother": "+ Adicionar outro estudante",
+      "positionsNote": "As posições seguem a ordem de início das assinaturas e são recalculadas automaticamente quando um aluno pagante sai, entra ou passa a ser patrocinado.",
+      "addAnother": "+ Adicionar outro aluno",
       "status": {
         "cancels": "Cancela em {date}",
         "paid": "Pago",
@@ -32725,10 +32725,10 @@
         "loading": "Verificando o impacto na sua família…",
         "keepsAccess": "{name} mantém acesso completo até <b>{date}</b>; depois, o plano termina.",
         "periodEndFallback": "o fim do período atual",
-        "shiftIntro": "Como {name} ocupa uma posição paga, as posições — e os preços — dos outros estudantes mudarão na próxima renovação:",
-        "caption": "Mudanças de preço para os demais estudantes se o plano de {name} terminar",
+        "shiftIntro": "Como {name} ocupa uma posição paga, as posições — e os preços — dos outros alunos mudarão na próxima renovação:",
+        "caption": "Mudanças de preço para os demais alunos se o plano de {name} terminar",
         "col": {
-          "learner": "Estudante",
+          "learner": "Aluno",
           "position": "Posição",
           "now": "Agora",
           "after": "Depois",
@@ -32750,18 +32750,18 @@
       "unavailable": "O faturamento da família está indisponível no momento. Tente novamente em breve.",
       "learner": {
         "title": "Quem está entrando na Aivo?",
-        "sub": "Cada estudante tem a própria assinatura e o próprio cérebro de aprendizagem.",
-        "choose": "Escolha o estudante",
+        "sub": "Cada aluno tem a própria assinatura e o próprio cérebro de aprendizagem.",
+        "choose": "Escolha o aluno",
         "sponsoredNote": "{name} não precisa de uma assinatura da família — {sponsor} cobre o acesso completo. Você será avisado se isso mudar.",
         "alreadySubscribed": "Já assinante — {plan}",
         "noSubscription": "Ainda sem assinatura",
         "sponsored": "Patrocinado",
-        "create": "Criar um novo perfil de estudante"
+        "create": "Criar um novo perfil de aluno"
       },
       "plan": {
         "title": "Um plano só para {name}",
-        "discounted": "Como seu {pos} estudante pagante, o plano de {name} tem {percent}% de desconto — qualquer que seja o plano escolhido.",
-        "fullPrice": "{name} é seu {pos} estudante pagante, pelo preço de tabela. Cada estudante adicional depois disso economiza mais.",
+        "discounted": "Como seu {pos} aluno pagante, o plano de {name} tem {percent}% de desconto — qualquer que seja o plano escolhido.",
+        "fullPrice": "{name} é seu {pos} aluno pagante, pelo preço de tabela. Cada aluno adicional depois disso economiza mais.",
         "choose": "Escolha o plano de {name}",
         "preview": "Preço prévio — confirmado na cotação abaixo.",
         "interval": "Intervalo de cobrança",
@@ -32779,7 +32779,7 @@
         },
         "changed": {
           "title": "O preço mudou antes do pagamento",
-          "body": "Sua cotação anterior ({old}) não é mais válida — os estudantes pagantes da sua família mudaram. Revise o novo preço de {name} ({next}) e aprove-o novamente abaixo. Nada foi cobrado."
+          "body": "Sua cotação anterior ({old}) não é mais válida — os alunos pagantes da sua família mudaram. Revise o novo preço de {name} ({next}) e aprove-o novamente abaixo. Nada foi cobrado."
         },
         "promo": {
           "aria": "Código promocional",
@@ -32789,13 +32789,13 @@
         },
         "expired": "Sua cotação anterior expirou, então buscamos um preço novo. Revise-o e aprove novamente — nada foi cobrado.",
         "removeCodeHint": "Remova o código para ver seu preço sem ele.",
-        "held": "{name} tem direito ao desconto de {percent}% por estudante adicional. Ele é aplicado — retroativamente, como crédito — quando sua família for verificada. Até lá, esta cotação está pelo preço de tabela.",
-        "heldWithAmount": "{name} tem direito ao desconto de {percent}% por estudante adicional (−{amount}). Ele é aplicado — retroativamente, como crédito — quando sua família for verificada. Até lá, esta cotação está pelo preço de tabela.",
+        "held": "{name} tem direito ao desconto de {percent}% por aluno adicional. Ele é aplicado — retroativamente, como crédito — quando sua família for verificada. Até lá, esta cotação está pelo preço de tabela.",
+        "heldWithAmount": "{name} tem direito ao desconto de {percent}% por aluno adicional (−{amount}). Ele é aplicado — retroativamente, como crédito — quando sua família for verificada. Até lá, esta cotação está pelo preço de tabela.",
         "notApplied": "O código {code} não está incluído neste preço — o pagamento da família ainda não aplica códigos promocionais aqui. O preço abaixo é o que você pagaria.",
         "notSelected": "{code} não é usado neste preço — {reason} As ofertas não são cumulativas; o preço abaixo é o que você pagaria.",
         "listPrice": "Preço de tabela — {plan}, {interval}",
         "position": "Posição na família",
-        "discount": "Desconto por estudante adicional",
+        "discount": "Desconto por aluno adicional",
         "price": "Preço de {name}",
         "campaignPercent": "{percent}% de desconto na primeira cobrança",
         "firstChargeOnly": "somente na primeira cobrança",
@@ -32805,8 +32805,8 @@
         "totalAfter": "Total da família após adicionar {name}",
         "consentCampaign": ", mais {code} na primeira cobrança",
         "consentCampaignWithFirst": ", mais {code} na primeira cobrança — primeira cobrança {amount}",
-        "consentAria": "Aprovo a assinatura de {name} por {amount} com o desconto de {percent}% por estudante adicional aplicado{campaign}.",
-        "consent": "Aprovo a assinatura de {name} por <b>{amount}</b> (desconto de {percent}% por estudante adicional aplicado{campaign}). Os preços podem mudar se os estudantes pagantes da minha família mudarem — a mudança sempre será mostrada antes.",
+        "consentAria": "Aprovo a assinatura de {name} por {amount} com o desconto de {percent}% por aluno adicional aplicado{campaign}.",
+        "consent": "Aprovo a assinatura de {name} por <b>{amount}</b> (desconto de {percent}% por aluno adicional aplicado{campaign}). Os preços podem mudar se os alunos pagantes da minha família mudarem — a mudança sempre será mostrada antes.",
         "starting": "Iniciando o pagamento…",
         "pay": "Confirmar e pagar {amount}",
         "quote": "Cotação",
@@ -32842,7 +32842,7 @@
         "no": "Não",
         "unsure": "Não sei"
       },
-      "functioningLabel": "Como o estudante costuma se comunicar e trabalhar?",
+      "functioningLabel": "Como o aluno costuma se comunicar e trabalhar?",
       "functioningUnknown": "Não sei / pular",
       "functioning": {
         "STANDARD": "Trabalha com os apoios habituais da sala",
@@ -32996,7 +32996,7 @@
   },
   "mobileLearnerAuthA": {
     "accessScope": {
-      "accessUnavailableBody": "Não foi possível confirmar quais estudantes estão acessíveis nem as permissões efetivas. Verifique sua conexão e tente novamente.",
+      "accessUnavailableBody": "Não foi possível confirmar quais alunos estão acessíveis nem as permissões efetivas. Verifique sua conexão e tente novamente.",
       "accessUnavailableTitle": "Acesso indisponível",
       "effectivePermissions": "Permissões efetivas"
     },
@@ -33049,7 +33049,7 @@
       "profileReadHint": "Não é possível ler seu perfil no celular. Insira seu nome completo e endereço de e-mail para salvar."
     },
     "teacherGradebook": {
-      "noScoreYet": "Ainda não foram devolvidos trabalhos avaliados para este estudante."
+      "noScoreYet": "Ainda não foram devolvidos trabalhos avaliados para este aluno."
     }
   },
   "accessMutations": {
@@ -33226,7 +33226,7 @@
       "SUPPORTED": "Menos opções e uma dica são exibidas.",
       "LOW_VERBAL": "Imagens e rótulos falados vêm primeiro.",
       "NON_VERBAL": "Use um único acionador: as opções se iluminam uma de cada vez; selecione quando sua opção estiver iluminada.",
-      "partnerNote": "Um parceiro pode apontar para cada opção e aguardar o sinal do estudante.",
+      "partnerNote": "Um parceiro pode apontar para cada opção e aguardar o sinal do aluno.",
       "PRE_SYMBOLIC": "Um alvo grande: qualquer toque faz algo acontecer."
     },
     "stateLabels": {
@@ -33240,7 +33240,7 @@
       "sequence": "Ordem atual: {value}",
       "sortPlaced": "{placed} de {total} posicionados.",
       "evidenceSelection": "Seleção de evidência: escolha uma frase que apoie a afirmação.",
-      "register": "Registro do estudante: {register}."
+      "register": "Registro do aluno: {register}."
     },
     "coverageOnly": "Somente registro de cobertura; protótipo planejado.",
     "prompt": "Enunciado",
@@ -33272,7 +33272,7 @@
       "band-coordplot": "Plano de coordenadas",
       "band-evidence": "Evidência no texto",
       "band-funcgraph": "Gráfico de função",
-      "stage-register": "Registro do estudante"
+      "stage-register": "Registro do aluno"
     },
     "rules": {
       "kit-frame": "A resposta numérica deve corresponder ao alvo definido.",
@@ -33387,7 +33387,7 @@
       "prek2": "Pré-escola–2",
       "g35": "3–5"
     },
-    "learnerRegister": "Registro do estudante",
+    "learnerRegister": "Registro do aluno",
     "contentBand": "Faixa de conteúdo",
     "bandStates": {
       "band-fracline": "Fração selecionada: 2/4.",
@@ -34104,12 +34104,12 @@
       "unaffected": "não afetado",
       "none": "nenhum listado",
       "generation": "geração {n}",
-      "codonChainDescription": "Molde de DNA {template}; fita de {mrnaLabel} {mrna} montada pelo estudante.",
+      "codonChainDescription": "Molde de DNA {template}; fita de {mrnaLabel} {mrna} montada pelo aluno.",
       "dnaTemplate": "Molde de DNA",
       "buildMrna": "Monte a fita complementar de {mrnaLabel}",
       "searchCodonChart": "buscar códon tabela",
       "chooseAminoAcid": "escolha um amino ácido",
-      "vectorStateDescription": "Diagrama de {mode}. Forças: {forces}. Massa {mass} {massUnit}. Força resultante informada pelo estudante: x {netX} {forceUnit}, y {netY} {forceUnit}.",
+      "vectorStateDescription": "Diagrama de {mode}. Forças: {forces}. Massa {mass} {massUnit}. Força resultante informada pelo aluno: x {netX} {forceUnit}, y {netY} {forceUnit}.",
       "forceLabel": "força {n}",
       "addForce": "adicionar força",
       "netForceX": "resultante força x componente",
