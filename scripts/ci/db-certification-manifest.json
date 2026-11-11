@@ -708,6 +708,10 @@
           "minCases": 15
         },
         {
+          "file": "src/routes/__tests__/draft-authoring.test.ts",
+          "minCases": 5
+        },
+        {
           "file": "src/routes/__tests__/idea-events.test.ts",
           "minCases": 4
         },

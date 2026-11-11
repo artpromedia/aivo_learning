@@ -10,10 +10,10 @@
  * explicit-goal-id match would (goal must exist and have an active
  * measurement plan) rather than writing an unvalidated link.
  */
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, isNull, or } from "drizzle-orm";
 import { createHash } from "node:crypto";
 import type { FastifyInstance } from "fastify";
-import { spedGoalObservations, spedGoals, spedMeasurementPlans, type Database } from "@aivo/db";
+import { spedGoalObservations, spedGoals, spedMeasurementPlans, spedTasks, type Database } from "@aivo/db";
 import { EVENTS } from "@aivo/events";
 import type { IepGoal, IepGoalMeasurementPlan } from "@aivo/iep-contracts";
 import { authenticate, supportReasonFrom } from "../lib/auth.js";
@@ -56,6 +56,19 @@ export function registerObservationsRoutes(app: FastifyInstance, db: Database): 
       if (!access) return;
       if (!access.learner) return reply.status(403).send({ error: IEP_DENIED_MESSAGE, code: "IEP_CAPABILITY_REQUIRED" });
 
+      // The observer is WHO IS SIGNED IN — a fact the server holds, not a
+      // field the client asserts. A person's observation is recorded as
+      // theirs (so "recorded by me" readbacks find it), and a body naming
+      // someone else is refused: nobody records evidence in a colleague's
+      // name. A service principal (integration sync) has no personal
+      // identity and keeps the observer its payload names.
+      const humanActor = !!claims.sub && claims.sub !== "service";
+      if (humanActor && body.observerId && body.observerId !== claims.sub) {
+        await emitIepAudit({ db, request: req, eventType: "IEP_ACCESS_DENIED", tenantId: access.learner.tenantId, learnerId: body.learnerId, details: { action: "observation.create", reason: "observer_identity_mismatch" } });
+        return reply.status(403).send({ error: "An observation is recorded under the signed-in observer; observerId cannot name someone else.", code: "observer_identity_mismatch" });
+      }
+      const observerId = humanActor ? claims.sub : body.observerId;
+
       let result;
       try {
         // C06: this route is the transaction OWNER for a human observation.
@@ -67,6 +80,7 @@ export function registerObservationsRoutes(app: FastifyInstance, db: Database): 
         // its event. Audit rows are written AFTER commit, outside the unit.
         result = await ingestEvidenceAtomically(db, {
           ...body,
+          observerId,
           tenantId: access.learner.tenantId,
           actorId: claims.sub,
           recordSource: "human_entry",
@@ -160,6 +174,69 @@ export function registerObservationsRoutes(app: FastifyInstance, db: Database): 
         details: { sourceEventId: body.sourceEventId, observationCount: result.observations.length },
       });
       return reply.status(200).send(result);
+    },
+  );
+
+  /**
+   * Readback by the caller's own `sourceEventId` — what a client that was
+   * told "held for review" (`{ linked: false, taskId }`) polls to learn the
+   * persisted id(s), whether the evidence has been linked to a goal since,
+   * and which revision is in force. Staff on the learner only; an unknown
+   * key and another tenant's key are the same 404.
+   */
+  app.get(
+    "/api/iep/observations/:sourceEventId",
+    {
+      schema: {
+        tags: ["Observations"],
+        operationId: "getIepObservationBySourceEvent",
+        summary: "Read back the observation(s) recorded under one sourceEventId, with link state and review task",
+        security: [{ bearerAuth: [] }],
+        params: { type: "object", required: ["sourceEventId"], additionalProperties: true, properties: { sourceEventId: { type: "string", minLength: 1, maxLength: 160 } } },
+        response: { 200: { type: "object", additionalProperties: true }, 403: { type: "object", additionalProperties: true }, 404: { type: "object", additionalProperties: true } },
+      },
+      preHandler: authenticate,
+    },
+    async (req, reply) => {
+      const claims = req.auth!;
+      const { sourceEventId } = req.params as { sourceEventId: string };
+      const rows = await db
+        .select()
+        .from(spedGoalObservations)
+        .where(and(eq(spedGoalObservations.tenantId, claims.tenantId ?? ""), or(eq(spedGoalObservations.sourceEventRoot, sourceEventId), eq(spedGoalObservations.sourceEventId, sourceEventId))));
+      if (rows.length === 0) return reply.status(404).send({ error: "Not found" });
+      const learnerIds = [...new Set(rows.map((r) => r.learnerId))];
+      // One producer key belongs to one learner; anything else is refused.
+      if (learnerIds.length !== 1) return reply.status(404).send({ error: "Not found" });
+      const access = await requireStaffOnLearner(db, claims, learnerIds[0]!, "iep_observation_readback", { supportReason: supportReasonFrom(req) });
+      if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
+      const tasks = await db
+        .select({ id: spedTasks.id, state: spedTasks.state, payload: spedTasks.payload })
+        .from(spedTasks)
+        .where(and(eq(spedTasks.tenantId, claims.tenantId ?? ""), eq(spedTasks.learnerId, learnerIds[0]!), eq(spedTasks.kind, "unlinked_evidence_assignment")));
+      const ids = new Set(rows.map((r) => r.id));
+      const task = tasks.find((t) => ids.has(String((t.payload as { observationId?: string } | null)?.observationId ?? "")) || (t.payload as { sourceEventId?: string } | null)?.sourceEventId === sourceEventId) ?? null;
+      return reply.send({
+        sourceEventId,
+        learnerId: learnerIds[0],
+        linked: rows.some((r) => r.goalId !== null),
+        observations: rows.map((r) => ({
+          id: r.id,
+          goalId: r.goalId,
+          measurementPlanId: r.measurementPlanId,
+          observerId: r.observerId,
+          observedAt: r.observedAt.toISOString(),
+          channel: r.channel,
+          quality: r.quality,
+          /** In force = not corrected and not excluded. */
+          current: !r.supersededById && !r.excludedAt,
+          supersededById: r.supersededById,
+          correctionOfId: r.correctionOfId,
+          excluded: !!r.excludedAt,
+        })),
+        reviewTask: task ? { id: task.id, state: task.state } : null,
+        asOf: new Date().toISOString(),
+      });
     },
   );
 

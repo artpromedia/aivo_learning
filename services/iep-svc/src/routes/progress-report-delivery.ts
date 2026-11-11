@@ -186,6 +186,10 @@ export function registerProgressReportDeliveryRoutes(app: FastifyInstance, db: D
         const notice = await loadReportDelivery(db, report);
         items.push({
           id: report.id,
+          periodLabel: report.reportingPeriodLabel,
+          releasedAt: report.releasedAt?.toISOString() ?? null,
+          deliveryState: notice?.deliveryState ?? "issued",
+          acknowledgedAt: report.acknowledgedAt?.toISOString() ?? null,
           reportingPeriod: { start: String(report.reportingPeriodStart), end: String(report.reportingPeriodEnd), label: report.reportingPeriodLabel },
           language: report.language,
           contentHash: report.contentHash,
@@ -248,16 +252,21 @@ export function registerProgressReportDeliveryRoutes(app: FastifyInstance, db: D
   );
 
   /* ------------------------- Family: acknowledgement ---------------------- */
+  for (const [path, operationId] of [
+    ["/api/iep/family/progress-reports/:id/acknowledge", "acknowledgeIepFamilyProgressReport"],
+    // The path the client lane asked for (contract request C2) — same handler, same rules.
+    ["/api/iep/progress-reports/:id/acknowledge", "acknowledgeIepProgressReport"],
+  ] as const)
   app.post(
-    "/api/iep/family/progress-reports/:id/acknowledge",
+    path,
     {
       schema: {
         tags: ["Progress"],
-        operationId: "acknowledgeIepFamilyProgressReport",
+        operationId,
         summary: "Family: acknowledge receipt of the exact released content (not agreement, not consent, not a signature)",
         security,
         params: { type: "object", required: ["id"], additionalProperties: true, properties: { id: uuid } },
-        body: { type: "object", required: ["contentHash"], additionalProperties: false, properties: { contentHash: { type: "string", minLength: 1, maxLength: 128 } } },
+        body: { type: "object", required: ["contentHash"], additionalProperties: false, properties: { contentHash: { type: "string", minLength: 1, maxLength: 128 }, clientRequestId: { type: "string", minLength: 1, maxLength: 120 } } },
         response: { 200: anyObject, 403: errorResponse, 404: errorResponse, 409: errorResponse },
       },
       preHandler: authenticate,
@@ -265,7 +274,10 @@ export function registerProgressReportDeliveryRoutes(app: FastifyInstance, db: D
     async (req, reply) => {
       const claims = req.auth!;
       const { id } = req.params as { id: string };
-      const { contentHash } = req.body as { contentHash: string };
+      // `clientRequestId` is accepted for client symmetry; the operation is
+      // idempotent on (report, content hash) by itself — a retry returns the
+      // original receipt.
+      const { contentHash } = req.body as { contentHash: string; clientRequestId?: string };
       reply.header("cache-control", "private, no-store");
       const [report] = await db.select().from(spedProgressReports).where(and(eq(spedProgressReports.id, id), eq(spedProgressReports.tenantId, claims.tenantId ?? ""), isNotNull(spedProgressReports.releasedAt)));
       if (!report) return reply.status(404).send({ error: "Not found" });
@@ -307,6 +319,9 @@ export function registerProgressReportDeliveryRoutes(app: FastifyInstance, db: D
       }
       const notice = await loadReportDelivery(db, report);
       return reply.send({
+        id,
+        acknowledgedAt: outcome.report.acknowledgedAt?.toISOString() ?? null,
+        contentHash: report.contentHash,
         reportId: id,
         idempotent: !outcome.changed,
         receipt: { id, contentHash: report.contentHash, acknowledgedBy: outcome.report.acknowledgedBy, at: outcome.report.acknowledgedAt?.toISOString() ?? null, statement: REPORT_ACKNOWLEDGEMENT_STATEMENT },
@@ -314,6 +329,86 @@ export function registerProgressReportDeliveryRoutes(app: FastifyInstance, db: D
       });
     },
   );
+
+  /* --------------------- Family: download the released copy ---------------- */
+  /**
+   * The released copy as ONE self-contained, accessible HTML document
+   * (semantic headings, a real table, `lang` set, printable) — served as an
+   * attachment. It is rendered from the stored released content only, carries
+   * the content hash in the document and in `ETag`, and is never cached by a
+   * shared cache. Not a PDF: no PDF renderer exists in this service, and an
+   * accessible HTML document a family can open, enlarge, have read aloud or
+   * print is the honest artifact until one does.
+   */
+  app.get(
+    "/api/iep/progress-reports/:id/download",
+    {
+      schema: {
+        tags: ["Progress"],
+        operationId: "downloadIepProgressReport",
+        summary: "Family: download the exact released copy as an accessible HTML document",
+        security,
+        params: { type: "object", required: ["id"], additionalProperties: true, properties: { id: uuid } },
+        response: { 200: { type: "string" }, 404: errorResponse },
+      },
+      preHandler: authenticate,
+    },
+    async (req, reply) => {
+      const claims = req.auth!;
+      const { id } = req.params as { id: string };
+      const [report] = await db.select().from(spedProgressReports).where(and(eq(spedProgressReports.id, id), eq(spedProgressReports.tenantId, claims.tenantId ?? ""), isNotNull(spedProgressReports.releasedAt)));
+      if (!report) return reply.status(404).send({ error: "Not found" });
+      const access = await requireGuardianOnLearner(db, claims, report.learnerId, { supportReason: supportReasonFrom(req) });
+      if (!access.allow) return reply.status(404).send({ error: "Not found" });
+      const copy = await familyCopy(db, report, await loadReportDelivery(db, report));
+      await emitIepAudit({ db, request: req, eventType: "IEP_PROGRESS_REPORT_FAMILY_READ", tenantId: report.tenantId, learnerId: report.learnerId, resourceId: id, resourceType: "sped_progress_report", details: { contentHash: report.contentHash, download: true } });
+      return reply
+        .header("content-type", "text/html; charset=utf-8")
+        .header("content-disposition", `attachment; filename="progress-report-${String(report.reportingPeriodEnd)}.html"`)
+        .header("cache-control", "private, no-store")
+        .header("etag", `"${report.contentHash}"`)
+        .header("x-iep-content-hash", report.contentHash)
+        .send(renderReportDocument(copy));
+    },
+  );
+}
+
+const esc = (v: unknown) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+/** The released copy as a standalone accessible document. Every value is escaped; nothing but the stored copy is rendered. */
+export function renderReportDocument(copy: Awaited<ReturnType<typeof familyCopy>>): string {
+  const goals = copy.goals
+    .map(
+      (g) => `<section aria-labelledby="g-${esc(g.goalId)}"><h3 id="g-${esc(g.goalId)}">${esc(g.statement ?? "Goal")}</h3>` +
+        `<p><strong>Progress:</strong> ${esc(g.progress)}</p><p>${esc(g.narrative)}</p>` +
+        `<p class="meta">Based on ${esc(g.evidenceCount)} recorded observation(s).</p></section>`,
+    )
+    .join("\n");
+  const services = copy.services.length
+    ? `<h2>Services during this period</h2><table><caption>Sessions delivered against the plan</caption><thead><tr><th scope="col">Service</th><th scope="col">Planned</th><th scope="col">Delivered</th><th scope="col">Missed</th></tr></thead><tbody>` +
+      copy.services.map((s) => `<tr><th scope="row">${esc(s.serviceType)}</th><td>${esc(s.prescribedFrequencyCount)} per ${esc(s.prescribedFrequencyPeriod)}, ${esc(s.prescribedSessionMinutes)} min</td><td>${esc(s.deliveredSessions)}</td><td>${esc(s.missedSessions)}</td></tr>`).join("") +
+      `</tbody></table>`
+    : "";
+  return `<!doctype html>
+<html lang="${esc(copy.language || "en")}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Progress report — ${esc(copy.reportingPeriod.label)}</title>
+<style>body{font:1rem/1.6 system-ui,sans-serif;max-width:44rem;margin:2rem auto;padding:0 1rem;color:#111;background:#fff}h1,h2,h3{line-height:1.25}table{border-collapse:collapse;width:100%}th,td{border:1px solid #555;padding:.4rem .6rem;text-align:left}caption{text-align:left;font-weight:600;padding:.4rem 0}.meta{color:#333;font-size:.9rem}</style>
+</head>
+<body>
+<main>
+<h1>Progress report: ${esc(copy.reportingPeriod.label)}</h1>
+<p>Reporting period ${esc(copy.reportingPeriod.start)} to ${esc(copy.reportingPeriod.end)}. Released ${esc(copy.delivery.releasedAt)}.</p>
+<h2>Progress toward annual goals</h2>
+${goals}
+${services}
+<footer><p class="meta">Released copy ${esc(copy.id)}. Content reference ${esc(copy.contentHash)}.</p></footer>
+</main>
+</body>
+</html>
+`;
 }
 
 /** Exact receipt copy: an acknowledgement is receipt only. */

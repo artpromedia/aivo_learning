@@ -52,7 +52,7 @@ const errorResponse = { type: "object", required: ["error"], additionalPropertie
 const anyObject = { type: "object", additionalProperties: true } as const;
 const security = [{ bearerAuth: [] }];
 
-interface SupportKind {
+export interface SupportKind {
   /** URL segment and OpenAPI noun. */
   path: string;
   noun: string;
@@ -152,7 +152,7 @@ export const SUPPORT_KINDS: readonly SupportKind[] = [
 ];
 
 /** Contract body -> column values: only declared fields, renamed, timestamps parsed. Unknown keys never reach the row. */
-function toColumns(kind: SupportKind, body: Record<string, unknown>): Record<string, unknown> {
+export function toSupportColumns(kind: SupportKind, body: Record<string, unknown>): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const field of Object.keys(kind.fields)) {
     let value = body[field];
@@ -211,7 +211,7 @@ export function registerVersionSupportRoutes(app: FastifyInstance, db: Database)
           }
           const [inserted] = await tx
             .insert(t)
-            .values({ tenantId: version.tenantId, districtId: version.districtId, schoolId: version.schoolId, learnerId: version.learnerId, planId: version.planId, versionId, ...toColumns(kind, req.body as Record<string, unknown>), createdBy: claims.sub, source: "human_entry" })
+            .values({ tenantId: version.tenantId, districtId: version.districtId, schoolId: version.schoolId, learnerId: version.learnerId, planId: version.planId, versionId, ...toSupportColumns(kind, req.body as Record<string, unknown>), createdBy: claims.sub, source: "human_entry" })
             .returning();
           const contentHash = await refreshDraftContentHash(tx, versionId);
           return { row: inserted as Record<string, unknown>, contentHash };
@@ -277,7 +277,7 @@ export function registerVersionSupportRoutes(app: FastifyInstance, db: Database)
         if (version.state !== "draft") return reply.status(409).send(notDraft(version.state, kind.noun));
 
         const outcome = await db.transaction(async (tx) => {
-          const [updated] = await tx.update(t).set({ ...toColumns(kind, req.body as Record<string, unknown>), updatedBy: claims.sub, updatedAt: new Date() }).where(eq(t.id, id)).returning();
+          const [updated] = await tx.update(t).set({ ...toSupportColumns(kind, req.body as Record<string, unknown>), updatedBy: claims.sub, updatedAt: new Date() }).where(eq(t.id, id)).returning();
           const contentHash = await refreshDraftContentHash(tx, version.id);
           return { row: updated as Record<string, unknown>, contentHash };
         });
