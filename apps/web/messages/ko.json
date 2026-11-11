@@ -4263,7 +4263,8 @@
           "saveArtifact": "내 작품안 저장",
           "artifactSaved": "기기에 저장했으며 채점하지 않습니다.",
           "artifactLocal": "이 브라우저 세션에서만 저장되며 선생님께 보내지 않습니다.",
-          "artifactNativeLocal": "앱이 열려 있는 동안에만 저장되며 선생님께 보내지 않습니다."
+          "artifactNativeLocal": "이 기기에만 저장되며 선생님께 보내지 않습니다.",
+          "artifactNativeUnsaved": "이 기기에 저장하지 못했습니다. 앱이 열려 있는 동안에만 남아 있습니다."
         },
         "cadence": {
           "expression_compare": "표현 방식 비교",

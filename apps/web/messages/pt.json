@@ -4263,7 +4263,8 @@
           "saveArtifact": "Salvar minha versão",
           "artifactSaved": "Salvo localmente, sem nota.",
           "artifactLocal": "Salvo apenas nesta sessão do navegador; não enviado ao professor.",
-          "artifactNativeLocal": "Salvo apenas enquanto o aplicativo estiver aberto; não enviado ao professor."
+          "artifactNativeLocal": "Salvo apenas neste dispositivo para você; não enviado ao professor.",
+          "artifactNativeUnsaved": "Não foi possível salvar neste dispositivo. Sua versão fica só enquanto o aplicativo estiver aberto."
         },
         "cadence": {
           "expression_compare": "Comparar a expressão",

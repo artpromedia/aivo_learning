@@ -62,15 +62,19 @@ export function seedStudioCursor(
   stepId: string,
   serverCursor: TeachingCursor | null | undefined,
   serverVariant: TeachingVariantSelection | null | undefined,
+  segmentId?: string | null,
 ): void {
   if (!cursorKey || typeof window === "undefined") return;
   try {
     if (window.sessionStorage.getItem(cursorKey)) return;
     if (serverCursor && serverCursor.stepId === stepId) {
       const variant = serverCursor.variant ?? (serverVariant?.source === "learner_choice" ? serverVariant.variantId : undefined);
-      window.sessionStorage.setItem(cursorKey, JSON.stringify({ stage: serverCursor.stage, beat: serverCursor.beat, ...(variant ? { variant } : {}) }));
+      // A studio that checks segment identity (Sage) keeps a cursor only for the
+      // segment it was saved for; a revised segment starts from its own defaults.
+      const seg = serverCursor.segmentId ?? segmentId;
+      window.sessionStorage.setItem(cursorKey, JSON.stringify({ stage: serverCursor.stage, beat: serverCursor.beat, ...(seg ? { segmentId: seg } : {}), ...(variant ? { variant } : {}) }));
     } else if (serverVariant?.source === "learner_choice") {
-      window.sessionStorage.setItem(cursorKey, JSON.stringify({ stage: "model", beat: 0, variant: serverVariant.variantId }));
+      window.sessionStorage.setItem(cursorKey, JSON.stringify({ stage: "model", beat: 0, ...(segmentId ? { segmentId } : {}), variant: serverVariant.variantId }));
     }
   } catch {
     /* storage unavailable: the studio starts from its own defaults */
@@ -96,7 +100,7 @@ export function ServerCursorBridge({
 }) {
   // Runs during THIS render, before the studio's own state initializer reads storage.
   React.useState(() => {
-    seedStudioCursor(cursorKey, stepId, serverCursor, serverVariant);
+    seedStudioCursor(cursorKey, stepId, serverCursor, serverVariant, segmentId);
     return null;
   });
 

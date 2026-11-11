@@ -93,6 +93,7 @@ import {
   typedServiceRefusalCode,
   type AgentObservationInput,
   type AgentObservationReceipt,
+  type ShellEventInput,
   type AgentTurnDecision,
   type ExplainerEventBody,
 } from "@/lib/api/lesson-shell";
@@ -1227,6 +1228,13 @@ export function useLessonSession(options: {
    */
   queueExplainerEvent?: (sessionId: string, body: ExplainerEventBody) => Promise<unknown>;
   /**
+   * Durable FIFO transport for teaching events (cursor, picture choice,
+   * assistance). Native has no localStorage, so it wires its SecureStore
+   * outbox here and every event goes through it, keeping cursor order;
+   * absent ⇒ live POST with the web localStorage outbox as fallback.
+   */
+  queueShellEvent?: (sessionId: string, body: ShellEventInput) => Promise<unknown>;
+  /**
    * C04: where the pending attempt key is remembered across a client
    * restart, so a resubmission of the same work after a lost response is
    * STILL the same attempt (the server replays, never scores twice).
@@ -1287,6 +1295,7 @@ export function useLessonSession(options: {
     captureConsent = false,
     explainerSurface = "web",
     queueExplainerEvent,
+    queueShellEvent,
     holidayPlanItemId,
     entrySource,
     assignmentId,
@@ -3190,14 +3199,21 @@ export function useLessonSession(options: {
         );
         return { teachingVariant: ledger.variant, teachingCursor: ledger.cursor, teachingAssistance: ledger.assistance };
       });
-      void sendLessonShellEventDurable(sessionId, {
+      const body: ShellEventInput = {
         eventType,
         ...(stepId ? { stepId } : {}),
         payload: checked.payload,
         clientEventId: eid(),
-      }, learnerId);
+      };
+      if (!queueShellEvent) {
+        void sendLessonShellEventDurable(sessionId, body, learnerId);
+        return;
+      }
+      // Every event goes through the FIFO outbox, so a later cursor can never
+      // reach the server ahead of an earlier one still waiting to replay.
+      void queueShellEvent(sessionId, body).catch(() => {});
     },
-    [learnerId, sessionId],
+    [learnerId, queueShellEvent, sessionId],
   );
 
   const saveTaskDraft = React.useCallback<LessonSessionActions["saveTaskDraft"]>(

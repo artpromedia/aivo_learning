@@ -30,6 +30,7 @@ import {
   pendingLessonShellCompletion,
   queueExplainerEvent,
   queueLessonShellCompletion,
+  queueLessonShellTeachingEvent,
   setAsideLessonShellCompletion,
 } from "@/lib/offline/offlineOutbox";
 import { completionDiagnosticToken } from "@/lib/lesson-shell/completionSync";
@@ -268,6 +269,8 @@ export function TutorStage() {
     explainerSurface: wide ? "tablet" : "phone",
     queueExplainerEvent: (sessionId, body) =>
       queueExplainerEvent(outbox, sessionId, body).then(() => flushOutbox()),
+    queueShellEvent: (sessionId, body) =>
+      queueLessonShellTeachingEvent(outbox, sessionId, body).then(() => flushOutbox()),
     // C04: the pending attempt key survives an app kill + relaunch here too
     // (no localStorage on native): the SecureStore-backed record, so the
     // resubmission of the same work is still attempt #1 on the server.

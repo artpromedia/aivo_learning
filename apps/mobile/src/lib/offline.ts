@@ -42,6 +42,7 @@ import { boundFetch } from "./boundFetch";
 import { purgeLearningExperienceDurableStores } from "@mobile/lib/learning-experience/persistence";
 import { flushLearningExperienceOfflineOperations } from "@mobile/lib/learning-experience/operationAdapter";
 import { purgeMobileHomeworkScratchpads } from "@mobile/components/homeworkJourney";
+import { purgeTeachingStudioState, setTeachingStudioAccount } from "@mobile/lib/teachingStudioState";
 
 /**
  * P04: the signed-in account the durable learner stores belong to. The
@@ -60,8 +61,10 @@ export function setDurableAccount(accountId: string | null): void {
   if (previousAccountId && accountId && previousAccountId !== accountId) {
     void purgeLearningExperienceDurableStores(previousAccountId).catch(() => undefined);
     void purgeMobileHomeworkScratchpads(previousAccountId).catch(() => undefined);
+    void purgeTeachingStudioState(previousAccountId).catch(() => undefined);
   }
   durableAccount = accountId;
+  setTeachingStudioAccount(accountId);
 }
 
 export function currentDurableAccount(): string | null {
@@ -210,6 +213,7 @@ export async function purgeLearnerDurableStores(accountId: string | null): Promi
         : Promise.resolve(),
       purgeLearningExperienceDurableStores(accountId),
       purgeMobileHomeworkScratchpads(accountId),
+      purgeTeachingStudioState(accountId),
     ].map((p) => (p as Promise<unknown>).catch(() => undefined)),
   );
 }

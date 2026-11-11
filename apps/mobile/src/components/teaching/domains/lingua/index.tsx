@@ -22,7 +22,7 @@ function restoredCursor(value: TeachingCursorProps["initialCursor"], model: Ling
 export function LinguaTeachingStudio(props: TeachingStudioNativeProps) {
   return (LINGUA_MODEL_KINDS as readonly string[]).includes((props.segment.model as { kind: string }).kind) ? <LinguaPlayer key={props.segment.segmentId} {...props} /> : null;
 }
-function LinguaPlayer({ segment, interestSlug, large, awaitingNext, cursorKey, initialCursor, onCursorChange, onDone }: TeachingStudioNativeProps & TeachingCursorProps) {
+function LinguaPlayer({ segment, interestSlug, large, reducedMotion, awaitingNext, cursorKey, initialCursor, onCursorChange, onDone }: TeachingStudioNativeProps & TeachingCursorProps) {
   const t = useTranslations("learner.lesson.teaching");
   const e = useTranslations("learner.lesson.teaching.domains.lingua");
   const model = segment.model as unknown as LinguaSceneModel;
@@ -35,7 +35,8 @@ function LinguaPlayer({ segment, interestSlug, large, awaitingNext, cursorKey, i
   const [claim, setClaim] = React.useState<boolean | null>(null);
   const [all, setAll] = React.useState(false);
   const [playing, setPlaying] = React.useState(false);
-  const [reduced, setReduced] = React.useState(true);
+  const [osReduced, setReduced] = React.useState(true);
+  const reduced = Boolean(reducedMotion) || osReduced;
   const [plain, setPlain] = React.useState(false);
   const acknowledged = React.useRef(false);
   const player = cursor.stage === "model" || cursor.stage === "reteach";

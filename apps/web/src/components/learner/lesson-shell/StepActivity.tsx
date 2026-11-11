@@ -18,7 +18,7 @@ import { MovePanel } from "./MovePanel";
 import { OrderList } from "./OrderList";
 import { SpeakPanel } from "./SpeakPanel";
 import { TeachPanel } from "./TeachPanel";
-import { getTeachingStudioForKind } from "./teaching/domains/registry";
+import { getTeachingStudioForSegment } from "./teaching/domains/registry";
 import { ServerCursorBridge } from "./teaching/ServerCursorBridge";
 import { UnknownActivityFallback } from "./UnknownActivityFallback";
 import { WelcomeCard } from "./WelcomeCard";
@@ -214,7 +214,7 @@ export function StepActivity({
       // keeps its own worked-model player in TeachPanel, so the
       // demonstration is never shown twice.
       if (!step.teachingModel && isRenderableTeachingSegment(step.teaching)) {
-        const Studio = getTeachingStudioForKind(step.teaching.model.kind);
+        const Studio = getTeachingStudioForSegment(step.teaching);
         if (Studio) {
           const cursorKey = sessionId ? `aivo.teaching.${sessionId}.${step.id}` : null;
           // teaching-runtime/v1: the server's picture (its pick or the
