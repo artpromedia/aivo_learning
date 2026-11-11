@@ -77,12 +77,16 @@ export function IepCreate() {
   // Offer to resume a locally saved wizard session (explicit — never silent).
   React.useEffect(() => {
     let alive = true;
+    if (!currentUser?.userId) { hydrated.current = true; return; }
+    // Keep writes paused until this scope's read settles: logging in flips
+    // hydrated on, and an early write would overwrite the unread draft.
+    hydrated.current = false;
     secureKeyValueStore.getItem(DRAFT_KEY).then((raw) => {
       hydrated.current = true;
       if (!alive || !raw) return;
       try {
         const parsed = JSON.parse(raw) as { draft: Draft; stepIdx: number; scope?: string };
-        if (parsed?.scope !== draftScope || !currentUser?.userId) {
+        if (parsed?.scope !== draftScope) {
           secureKeyValueStore.removeItem(DRAFT_KEY).catch(() => {});
           return;
         }
