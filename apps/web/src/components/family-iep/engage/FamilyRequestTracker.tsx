@@ -57,7 +57,7 @@ export function FamilyRequestTracker({ learnerId, requestId }: { learnerId: stri
   const [busy, setBusy] = React.useState<FamilyRequestAction | null>(null);
   const [notice, setNotice] = React.useState<{ tone: "ok" | "error"; text: string } | null>(null);
   // One idempotency key per pending action; cleared once the service confirms it.
-  const pendingKeys = React.useRef<Partial<Record<FamilyRequestAction, string>>>({});
+  const pendingKeys = React.useRef<Record<string, string>>({});
 
   const header = (
     <FamilyPageHeader title={t("title")} backHref={`/family/${learnerId}/request`} backLabel={t("backToRequests")} />
@@ -75,7 +75,7 @@ export function FamilyRequestTracker({ learnerId, requestId }: { learnerId: stri
   if (result.status === "error" || !detail || detail.request.learnerId !== learnerId) {
     const err = result.status === "error" ? result.error : undefined;
     if (err && isCanonicalNotEnabled(err)) return <NotEnabledState />;
-    const missing = !err || err.code === "family_request_not_found" || err.code === "SVC_404" || !detail;
+    const missing = err ? err.code === "family_request_not_found" || err.code === "SVC_404" : true;
     return (
       <div className="mx-auto w-full max-w-[720px] space-y-5 px-4 py-6 sm:px-6">
         {header}
@@ -102,8 +102,11 @@ export function FamilyRequestTracker({ learnerId, requestId }: { learnerId: stri
 
   async function act(action: FamilyRequestAction, input: Omit<FamilyRequestTransitionInput, "expectedVersion" | "clientRequestId">) {
     if (busy) return;
-    const key = pendingKeys.current[action] ?? newClientRequestId(`fr-${action}`);
-    pendingKeys.current[action] = key;
+    // One key per (action, payload): a lost response replays the same write,
+    // but an edited reply is a new write, never a replay of the old text.
+    const slot = `${action}:${JSON.stringify(input)}`;
+    const key = pendingKeys.current[slot] ?? newClientRequestId(`fr-${action}`);
+    pendingKeys.current[slot] = key;
     setBusy(action);
     setNotice(null);
     const res = await transitionFamilyRequest(request.id, action, {
@@ -113,7 +116,7 @@ export function FamilyRequestTracker({ learnerId, requestId }: { learnerId: stri
     });
     setBusy(null);
     if (res.status === "success") {
-      delete pendingKeys.current[action];
+      delete pendingKeys.current[slot];
       if (action === "reply") setReplyText("");
       if (action === "amend") setAmending(false);
       setNotice({ tone: "ok", text: t("saved") });
@@ -122,7 +125,7 @@ export function FamilyRequestTracker({ learnerId, requestId }: { learnerId: stri
     }
     const code = res.error?.code;
     if (code === "stale_version" || code === "illegal_transition") {
-      delete pendingKeys.current[action];
+      delete pendingKeys.current[slot];
       setNotice({ tone: "error", text: t(code === "stale_version" ? "staleVersion" : "illegalTransition") });
       result.reload();
       return;
