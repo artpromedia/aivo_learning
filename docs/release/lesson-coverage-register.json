@@ -53,8 +53,8 @@
     "servingSupported": 0,
     "servingEvaluatedLimited": 3,
     "servingUnsupported": 205,
-    "measuredEnforceObjectiveBound": 38,
-    "measuredEnforceRefused": 170,
+    "measuredEnforceObjectiveBound": 46,
+    "measuredEnforceRefused": 162,
     "journeysExecuted": 0
   },
   "measuredSource": {
@@ -505,7 +505,7 @@
         "matrixVersion": "2026-10-25.1"
       },
       "measuredPrepare": {
-        "record": "P",
+        "record": "S",
         "enforce": "E",
         "scope": "tutor"
       },
@@ -2422,7 +2422,7 @@
         "matrixVersion": "2026-10-25.1"
       },
       "measuredPrepare": {
-        "record": "P",
+        "record": "S",
         "enforce": "E",
         "scope": "tutor"
       },
@@ -3063,7 +3063,7 @@
         "matrixVersion": "2026-10-25.1"
       },
       "measuredPrepare": {
-        "record": "P",
+        "record": "S",
         "enforce": "E",
         "scope": "tutor"
       },
@@ -3981,7 +3981,7 @@
         "matrixVersion": "2026-10-25.1"
       },
       "measuredPrepare": {
-        "record": "E",
+        "record": "P",
         "enforce": "E",
         "scope": "tutor"
       },
@@ -4024,7 +4024,7 @@
         "matrixVersion": "2026-10-25.1"
       },
       "measuredPrepare": {
-        "record": "E",
+        "record": "P",
         "enforce": "E",
         "scope": "tutor"
       },
@@ -4067,7 +4067,7 @@
         "matrixVersion": "2026-10-25.1"
       },
       "measuredPrepare": {
-        "record": "E",
+        "record": "P",
         "enforce": "E",
         "scope": "tutor"
       },
@@ -4110,8 +4110,8 @@
         "matrixVersion": "2026-10-25.1"
       },
       "measuredPrepare": {
-        "record": "E",
-        "enforce": "E",
+        "record": "S",
+        "enforce": "S",
         "scope": "tutor"
       },
       "caseKind": "expected_unavailable",
@@ -4153,8 +4153,8 @@
         "matrixVersion": "2026-10-25.1"
       },
       "measuredPrepare": {
-        "record": "E",
-        "enforce": "E",
+        "record": "S",
+        "enforce": "S",
         "scope": "tutor"
       },
       "caseKind": "expected_unavailable",
@@ -4196,8 +4196,8 @@
         "matrixVersion": "2026-10-25.1"
       },
       "measuredPrepare": {
-        "record": "E",
-        "enforce": "E",
+        "record": "S",
+        "enforce": "S",
         "scope": "tutor"
       },
       "caseKind": "expected_unavailable",
@@ -4239,7 +4239,7 @@
         "matrixVersion": "2026-10-25.1"
       },
       "measuredPrepare": {
-        "record": "E",
+        "record": "P",
         "enforce": "E",
         "scope": "tutor"
       },
@@ -4630,7 +4630,7 @@
         "matrixVersion": "2026-10-25.1"
       },
       "measuredPrepare": {
-        "record": "E",
+        "record": "P",
         "enforce": "E",
         "scope": "tutor"
       },
@@ -4673,7 +4673,7 @@
         "matrixVersion": "2026-10-25.1"
       },
       "measuredPrepare": {
-        "record": "E",
+        "record": "P",
         "enforce": "E",
         "scope": "tutor"
       },
@@ -4716,7 +4716,7 @@
         "matrixVersion": "2026-10-25.1"
       },
       "measuredPrepare": {
-        "record": "E",
+        "record": "P",
         "enforce": "E",
         "scope": "tutor"
       },
@@ -5865,7 +5865,7 @@
       },
       "measuredPrepare": {
         "record": "S",
-        "enforce": "E",
+        "enforce": "S",
         "scope": "tutor"
       },
       "caseKind": "expected_unavailable",
@@ -5950,7 +5950,7 @@
         "matrixVersion": "2026-10-25.1"
       },
       "measuredPrepare": {
-        "record": "E",
+        "record": "P",
         "enforce": "E",
         "scope": "tutor"
       },
@@ -5993,7 +5993,7 @@
         "matrixVersion": "2026-10-25.1"
       },
       "measuredPrepare": {
-        "record": "E",
+        "record": "P",
         "enforce": "E",
         "scope": "tutor"
       },
@@ -6036,7 +6036,7 @@
         "matrixVersion": "2026-10-25.1"
       },
       "measuredPrepare": {
-        "record": "E",
+        "record": "P",
         "enforce": "E",
         "scope": "tutor"
       },
@@ -6356,7 +6356,7 @@
         "matrixVersion": "2026-10-25.1"
       },
       "measuredPrepare": {
-        "record": "P",
+        "record": "S",
         "enforce": "E",
         "scope": "tutor"
       },
@@ -6482,8 +6482,8 @@
         "matrixVersion": "2026-10-25.1"
       },
       "measuredPrepare": {
-        "record": "E",
-        "enforce": "E",
+        "record": "S",
+        "enforce": "S",
         "scope": "tutor"
       },
       "caseKind": "expected_unavailable",
@@ -6525,7 +6525,7 @@
         "matrixVersion": "2026-10-25.1"
       },
       "measuredPrepare": {
-        "record": "E",
+        "record": "P",
         "enforce": "E",
         "scope": "tutor"
       },
@@ -6568,8 +6568,8 @@
         "matrixVersion": "2026-10-25.1"
       },
       "measuredPrepare": {
-        "record": "E",
-        "enforce": "E",
+        "record": "S",
+        "enforce": "S",
         "scope": "tutor"
       },
       "caseKind": "expected_unavailable",
@@ -6611,7 +6611,7 @@
         "matrixVersion": "2026-10-25.1"
       },
       "measuredPrepare": {
-        "record": "E",
+        "record": "P",
         "enforce": "E",
         "scope": "tutor"
       },
@@ -6654,7 +6654,7 @@
         "matrixVersion": "2026-10-25.1"
       },
       "measuredPrepare": {
-        "record": "E",
+        "record": "P",
         "enforce": "E",
         "scope": "tutor"
       },
@@ -6697,7 +6697,7 @@
         "matrixVersion": "2026-10-25.1"
       },
       "measuredPrepare": {
-        "record": "E",
+        "record": "P",
         "enforce": "E",
         "scope": "tutor"
       },
@@ -7017,7 +7017,7 @@
         "matrixVersion": "2026-10-25.1"
       },
       "measuredPrepare": {
-        "record": "P",
+        "record": "S",
         "enforce": "E",
         "scope": "tutor"
       },
@@ -9140,7 +9140,7 @@
       },
       "measuredPrepare": {
         "record": "S",
-        "enforce": "E",
+        "enforce": "S",
         "scope": "tutor"
       },
       "caseKind": "learning_candidate",
@@ -9740,7 +9740,7 @@
       },
       "measuredPrepare": {
         "record": "S",
-        "enforce": "E",
+        "enforce": "S",
         "scope": "tutor"
       },
       "caseKind": "expected_unavailable",
@@ -10378,7 +10378,7 @@
         "matrixVersion": "2026-10-25.1"
       },
       "measuredPrepare": {
-        "record": "P",
+        "record": "S",
         "enforce": "E",
         "scope": "tutor"
       },
@@ -10461,7 +10461,7 @@
         "matrixVersion": "2026-10-25.1"
       },
       "measuredPrepare": {
-        "record": "P",
+        "record": "S",
         "enforce": "E",
         "scope": "tutor"
       },
@@ -10504,7 +10504,7 @@
         "matrixVersion": "2026-10-25.1"
       },
       "measuredPrepare": {
-        "record": "E",
+        "record": "P",
         "enforce": "E",
         "scope": "tutor"
       },
@@ -10547,7 +10547,7 @@
         "matrixVersion": "2026-10-25.1"
       },
       "measuredPrepare": {
-        "record": "E",
+        "record": "P",
         "enforce": "E",
         "scope": "tutor"
       },
@@ -10590,7 +10590,7 @@
         "matrixVersion": "2026-10-25.1"
       },
       "measuredPrepare": {
-        "record": "E",
+        "record": "P",
         "enforce": "E",
         "scope": "tutor"
       },
