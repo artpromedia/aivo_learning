@@ -148,7 +148,7 @@
       "savedNotComplete": "Votre contribution a été enregistrée, mais nous n’avons pas encore pu terminer cette demande. Elle reste dans vos tâches.",
       "title": "Contribuer au PEI (IEP)",
       "checkStatus": "Vérifier l’état",
-      "contributionUnavailable": "L'ajout de la contribution du prestataire à l'IEP depuis cette page n'est pas encore disponible. Rien n'est enregistré ici : transmettez votre contribution au responsable du dossier par votre canal habituel.",
+      "contributionUnavailable": "Cette page ne permet pas d'ajouter la contribution du prestataire à l'IEP. Rien n'est enregistré ici : transmettez votre contribution au responsable du dossier par votre canal habituel.",
       "withdrawn": "Cette demande a été retirée.",
       "accessDenied": "Vous n’avez pas accès à cette demande",
       "backToTherapist": "Retour à la page du thérapeute"
@@ -28667,6 +28667,7 @@
         "hashMismatchHint": "Le contenu du plan a changé depuis le chargement de cette page. L'empreinte actuelle a été relue — vérifiez-la avant de signer. Rien n'a été signé.",
         "signedTextTemplate": "Signer enregistre ma participation à cette décision, liée au document exact portant l'empreinte {hash}. Cette signature ne donne ni n'implique aucun consentement — le consentement se décide et s'enregistre séparément.",
         "recordedInlineTitle": "Signé et enregistré",
+        "receiptUnconfirmed": "L'école a reçu votre signature, mais elle n'apparaît pas encore dans votre dossier. Vérifiez à nouveau dans un instant avant de signer à nouveau.",
         "recordedInlineBody": "Le service a enregistré votre signature au nom de {name} le {date}.",
         "consentSeparate": "La signature est distincte du consentement. Cette page n'enregistre jamais de consentement, et une signature ne donne jamais un consentement par elle-même — le consentement a sa propre page et son propre enregistrement.",
         "deniedTitle": "Ce compte ne peut pas signer ce plan",

@@ -146,7 +146,7 @@
       "savedNotComplete": "Your input was saved, but we couldn’t mark this request complete yet. It stays in your tasks.",
       "title": "Provide IEP input",
       "checkStatus": "Check status",
-      "contributionUnavailable": "Adding provider input to the IEP from this page isn't available yet. Nothing is saved here — share your input with the case manager through your usual channel.",
+      "contributionUnavailable": "Provider input can't be added to the IEP from this page. Nothing is saved here — share your input with the case manager through your usual channel.",
       "withdrawn": "This request was withdrawn.",
       "accessDenied": "You don't have access to this request",
       "backToTherapist": "Back to therapist home"
@@ -28665,6 +28665,7 @@
         "hashMismatchHint": "The plan's content changed since this page loaded. The current fingerprint has been re-read — review it before signing. Nothing was signed.",
         "signedTextTemplate": "Signing records my participation in this decision, bound to the exact document with fingerprint {hash}. This signature does not give or imply consent — consent is decided and recorded separately.",
         "recordedInlineTitle": "Signed and recorded",
+        "receiptUnconfirmed": "The school received your signature, but it doesn't show in your record yet. Check again in a moment before signing again.",
         "recordedInlineBody": "The service recorded your signature as {name} on {date}.",
         "consentSeparate": "Signing is separate from consent. This page never records consent, and a signature never gives consent by itself — consent has its own page and its own record.",
         "deniedTitle": "This account can't sign this plan",

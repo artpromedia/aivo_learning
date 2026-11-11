@@ -148,7 +148,7 @@
       "savedNotComplete": "您的意见已保存，但暂时无法完成此请求。它仍会保留在您的任务中。",
       "title": "提供 IEP 意见",
       "checkStatus": "检查状态",
-      "contributionUnavailable": "目前还无法在此页面向 IEP 添加服务提供者意见。此处不会保存任何内容——请通过常用渠道将您的意见发送给个案负责人。",
+      "contributionUnavailable": "无法在此页面向 IEP 添加服务提供者意见。此处不会保存任何内容——请通过常用渠道将您的意见发送给个案负责人。",
       "withdrawn": "此请求已撤回。",
       "accessDenied": "您无权访问此请求",
       "backToTherapist": "返回治疗师主页"
@@ -28667,6 +28667,7 @@
         "hashMismatchHint": "自本页加载以来，计划内容已发生变化。当前指纹已重新读取——请在签署前再确认。没有任何内容被签署。",
         "signedTextTemplate": "签名记录我对这项决定的参与，并与指纹为 {hash} 的确切文档绑定。此签名不给予也不暗示同意——同意另行决定、另行记录。",
         "recordedInlineTitle": "已签署并记录",
+        "receiptUnconfirmed": "学校已收到您的签名，但尚未显示在您的记录中。请稍后再查看，确认前请勿重复签名。",
         "recordedInlineBody": "服务已于 {date} 以 {name} 的名义记录了您的签名。",
         "consentSeparate": "签名与同意是分开的。此页面绝不记录同意，签名本身也绝不构成同意——同意有自己的页面和自己的记录。",
         "deniedTitle": "此账户无法签署此计划",

@@ -148,7 +148,7 @@
       "savedNotComplete": "Ihre Eingabe wurde gespeichert, aber die Anfrage konnte noch nicht abgeschlossen werden. Sie bleibt in Ihren Aufgaben.",
       "title": "IEP-Eingabe bereitstellen",
       "checkStatus": "Status prüfen",
-      "contributionUnavailable": "Das Hinzufügen von Beiträgen der Fachkraft zum IEP ist auf dieser Seite noch nicht verfügbar. Hier wird nichts gespeichert – teilen Sie Ihren Beitrag der Fallverantwortlichen auf dem üblichen Weg mit.",
+      "contributionUnavailable": "Auf dieser Seite können keine Beiträge der Fachkraft zum IEP hinzugefügt werden. Hier wird nichts gespeichert – teilen Sie Ihren Beitrag der Fallverantwortlichen auf dem üblichen Weg mit.",
       "withdrawn": "Diese Anfrage wurde zurückgezogen.",
       "accessDenied": "Du hast keinen Zugriff auf diese Anfrage",
       "backToTherapist": "Zurück zur Therapeutenseite"
@@ -28667,6 +28667,7 @@
         "hashMismatchHint": "Der Inhalt des Plans hat sich seit dem Laden dieser Seite geändert. Der aktuelle Fingerabdruck wurde neu eingelesen — prüfen Sie ihn vor dem Unterzeichnen. Nichts wurde unterzeichnet.",
         "signedTextTemplate": "Die Unterzeichnung hält meine Teilnahme an dieser Entscheidung fest, gebunden an das exakte Dokument mit dem Fingerabdruck {hash}. Diese Signatur gibt keine Einwilligung und legt keine nahe — die Einwilligung wird separat entschieden und erfasst.",
         "recordedInlineTitle": "Unterzeichnet und erfasst",
+        "receiptUnconfirmed": "Die Schule hat Ihre Unterschrift erhalten, sie erscheint aber noch nicht in Ihrem Datensatz. Prüfen Sie es gleich noch einmal, bevor Sie erneut unterschreiben.",
         "recordedInlineBody": "Der Dienst hat Ihre Signatur als {name} am {date} erfasst.",
         "consentSeparate": "Unterzeichnen ist von der Einwilligung getrennt. Diese Seite erfasst niemals eine Einwilligung, und eine Signatur gibt für sich genommen niemals eine Einwilligung — die Einwilligung hat ihre eigene Seite und ihre eigene Aufzeichnung.",
         "deniedTitle": "Dieses Konto kann diesen Plan nicht unterschreiben",

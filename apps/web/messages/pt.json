@@ -148,7 +148,7 @@
       "savedNotComplete": "Sua contribuição foi salva, mas ainda não foi possível concluir esta solicitação. Ela permanece nas suas tarefas.",
       "title": "Contribuir com o IEP",
       "checkStatus": "Verificar status",
-      "contributionUnavailable": "Ainda não é possível adicionar a contribuição do profissional ao IEP por esta página. Nada é salvo aqui — compartilhe sua contribuição com o coordenador do caso pelo canal habitual.",
+      "contributionUnavailable": "Esta página não permite adicionar a contribuição do profissional ao IEP. Nada é salvo aqui — compartilhe sua contribuição com o coordenador do caso pelo canal habitual.",
       "withdrawn": "Esta solicitação foi retirada.",
       "accessDenied": "Você não tem acesso a esta solicitação",
       "backToTherapist": "Voltar à página do terapeuta"
@@ -28667,6 +28667,7 @@
         "hashMismatchHint": "O conteúdo do plano mudou desde que esta página foi carregada. A impressão atual foi relida — revise antes de assinar. Nada foi assinado.",
         "signedTextTemplate": "Assinar registra minha participação nesta decisão, vinculada ao documento exato com a impressão {hash}. Esta assinatura não dá nem implica consentimento — o consentimento é decidido e registrado separadamente.",
         "recordedInlineTitle": "Assinado e registrado",
+        "receiptUnconfirmed": "A escola recebeu sua assinatura, mas ela ainda não aparece no seu registro. Verifique novamente em instantes antes de assinar de novo.",
         "recordedInlineBody": "O serviço registrou sua assinatura como {name} em {date}.",
         "consentSeparate": "Assinar é separado do consentimento. Esta página nunca registra consentimento, e uma assinatura nunca dá consentimento por si só — o consentimento tem sua própria página e seu próprio registro.",
         "deniedTitle": "Esta conta não pode assinar este plano",

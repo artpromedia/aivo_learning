@@ -148,7 +148,7 @@
       "savedNotComplete": "Tus aportes se guardaron, pero aún no pudimos completar esta solicitud. Sigue en tus tareas.",
       "title": "Aportar al IEP",
       "checkStatus": "Comprobar estado",
-      "contributionUnavailable": "Todavía no se puede agregar el aporte del proveedor al IEP desde esta página. Aquí no se guarda nada; comparta su aporte con el coordinador del caso por su canal habitual.",
+      "contributionUnavailable": "Desde esta página no se puede agregar el aporte del proveedor al IEP. Aquí no se guarda nada; comparta su aporte con el coordinador del caso por su canal habitual.",
       "withdrawn": "Esta solicitud se retiró.",
       "accessDenied": "No tienes acceso a esta solicitud",
       "backToTherapist": "Volver a la página de terapia"
@@ -28667,6 +28667,7 @@
         "hashMismatchHint": "El contenido del plan cambió desde que se cargó esta página. La huella actual se volvió a leer — revísela antes de firmar. Nada se firmó.",
         "signedTextTemplate": "Firmar registra mi participación en esta decisión, ligada al documento exacto con huella {hash}. Esta firma no da ni implica consentimiento — el consentimiento se decide y se registra por separado.",
         "recordedInlineTitle": "Firmado y registrado",
+        "receiptUnconfirmed": "La escuela recibió su firma, pero aún no aparece en su registro. Vuelva a comprobarlo en un momento antes de firmar de nuevo.",
         "recordedInlineBody": "El servicio registró su firma como {name} el {date}.",
         "consentSeparate": "Firmar es distinto del consentimiento. Esta página nunca registra consentimiento, y una firma nunca da consentimiento por sí sola — el consentimiento tiene su propia página y su propio registro.",
         "deniedTitle": "Esta cuenta no puede firmar este plan",

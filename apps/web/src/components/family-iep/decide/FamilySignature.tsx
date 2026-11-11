@@ -267,7 +267,10 @@ function SignatureLine({
         readback.status === "success" ? readback.data?.mySignatures?.find((r) => r.id === result.data!.id) ?? null : null;
       if (readback.status === "success" && readback.data) setStatus(readback.data);
       if (!persisted) {
-        setRecorded(result.data);
+        // Accepted but not yet visible in the persisted projection: never
+        // claim "recorded" — say so and let the re-read settle it.
+        setSignError({ code: "receipt_unconfirmed", message: t("receiptUnconfirmed") });
+        setReloadTick((n) => n + 1);
         return;
       }
       let handedOff = false;
