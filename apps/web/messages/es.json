@@ -148,10 +148,32 @@
       "savedNotComplete": "Tus aportes se guardaron, pero aún no pudimos completar esta solicitud. Sigue en tus tareas.",
       "title": "Aportar al IEP",
       "checkStatus": "Comprobar estado",
-      "contributionUnavailable": "Desde esta página no se puede agregar el aporte del proveedor al IEP. Aquí no se guarda nada; comparta su aporte con el coordinador del caso por su canal habitual.",
+      "contributionUnavailable": "El aporte del proveedor aún no está disponible para este distrito. Aquí no se guarda nada — comparte tu aporte con el gestor de casos por tu canal habitual.",
       "withdrawn": "Esta solicitud se retiró.",
       "accessDenied": "No tienes acceso a esta solicitud",
-      "backToTherapist": "Volver a la página de terapia"
+      "backToTherapist": "Volver a la página de terapia",
+      "kindLabel": "¿De qué trata este aporte?",
+      "kind": {
+        "present_levels": "Niveles actuales",
+        "goal_input": "Un objetivo",
+        "service_recommendation": "Una recomendación de servicio",
+        "progress_note": "Una nota de progreso"
+      },
+      "bodyLabel": "Tu aporte",
+      "bodyHelp": "Guardar conserva un borrador que solo tú puedes ver. Enviar lo comparte con el equipo del IEP y completa esta solicitud.",
+      "send": "Enviar al equipo del IEP",
+      "draftSaved": "Borrador guardado. El equipo del IEP no puede verlo hasta que lo envíes.",
+      "sent": "Enviado al equipo del IEP. Esta solicitud está completa.",
+      "notSaved": "Eso no se guardó. Revisa tu conexión e inténtalo de nuevo — tu texto sigue aquí.",
+      "textRequired": "Escribe tu aporte antes de guardar o enviar.",
+      "changedElsewhere": "Este aporte se modificó en otro lugar. Se muestra la última versión guardada — revísala y luego inténtalo de nuevo.",
+      "requestClosed": "Esta solicitud está cerrada y ya no se puede responder.",
+      "state": {
+        "draft": "Borrador",
+        "submitted": "Enviado al equipo del IEP. Ya no se puede editar.",
+        "incorporated": "El equipo del IEP usó este aporte en el plan.",
+        "declined": "El equipo del IEP revisó este aporte y no lo usó."
+      }
     },
     "teacherAccess": {
       "body": "El acceso docente no está disponible para el estudiante {learner}, permiso {grant}.",
@@ -25382,7 +25404,35 @@
       "discardDraft": "Descartar",
       "photoImport": "Añadir una foto o escaneo",
       "photoHint": "La importación de fotos usa OCR en el servidor cuando está configurado; siempre puedes pegar el texto del documento.",
-      "dateHint": "Fecha, p. ej. 2026-05-20"
+      "dateHint": "Fecha, p. ej. 2026-05-20",
+      "canonical": {
+        "refusal": {
+          "noPlanHead": "Este estudiante aún no tiene un gestor de casos asignado. Un administrador escolar asigna uno antes de que se pueda iniciar un borrador de IEP. Lo que ingresaste sigue guardado en este dispositivo.",
+          "planInForce": "El IEP de este estudiante está en vigor. Los cambios se hacen mediante una recomendación o una enmienda, no con un nuevo borrador.",
+          "underReview": "El borrador de este estudiante está con el equipo para su revisión. Reábrelo en el espacio de trabajo del IEP antes de editarlo.",
+          "existingDraft": "Ya se está redactando un borrador para este estudiante. Continúalo en el espacio de trabajo del IEP para que no se duplique nada.",
+          "changed": "El borrador cambió mientras trabajabas. No se sobrescribió nada — inténtalo de nuevo.",
+          "failed": "Eso no se guardó. Revisa tu conexión e inténtalo de nuevo — lo que ingresaste sigue en este dispositivo.",
+          "notReady": "El borrador se guardó, pero aún no está listo para la revisión del equipo. Termínalo en el espacio de trabajo del IEP.",
+          "importIncomplete": "Decide cada elemento antes de incorporar esta importación al borrador."
+        },
+        "incomplete": "El registro del IEP necesita algunos datos más antes de que esto se pueda guardar: {gaps}.",
+        "savedTitle": "Borrador guardado",
+        "savedBody": "Los niveles actuales, los objetivos y las adaptaciones se guardaron en el borrador del IEP del estudiante.",
+        "submittedBody": "Los niveles actuales, los objetivos y las adaptaciones se guardaron y el borrador se envió a revisión del equipo.",
+        "notSavedHere": "No guardado desde esta pantalla — ingresa lo siguiente en el espacio de trabajo del IEP: {items}.",
+        "item": {
+          "services": "servicios",
+          "team": "miembros del equipo",
+          "eligibility": "elegibilidad",
+          "dates": "fechas de revisión",
+          "modifications": "modificaciones",
+          "goal_measures": "estándares y medidas de los objetivos"
+        },
+        "continue": "Abrir el IEP",
+        "importedBody": "{count, plural, one {Se agregó # elemento} other {Se agregaron # elementos}} al borrador del IEP del estudiante.",
+        "importNeedsEntry": "{count, plural, one {# línea de servicio debe} other {# líneas de servicio deben}} ingresarse a mano en el espacio de trabajo del IEP."
+      }
     },
     "lifecycle": {
       "evidence_collecting": "◔ Esperando evaluaciones",
@@ -28866,7 +28916,8 @@
         "viewed": "Visto",
         "acknowledged": "Confirmado",
         "delivery_failed": "Falló la entrega"
-      }
+      },
+      "reportsCta": "Informes de progreso de la escuela"
     },
     "engage": {
       "common": {
@@ -29018,6 +29069,28 @@
         "noQuestionsYet": "Aún no hay preguntas; agregue una arriba.",
         "printAction": "Imprimir mis notas de preparación",
         "rightsNote": "Usted es parte integral del equipo del IEP y puede llevar a alguien que le acompañe."
+      },
+      "reports": {
+        "title": "Informes de progreso",
+        "description": "Informes que la escuela ha publicado para usted sobre el progreso en las metas del IEP.",
+        "back": "Volver al inicio",
+        "listLabel": "Informes de progreso publicados",
+        "emptyTitle": "Aún no hay informes",
+        "emptyBody": "Cuando la escuela publique un informe de progreso, aparecerá aquí.",
+        "released": "Publicado",
+        "releasedOn": "Publicado el {date}",
+        "goalCount": "{count, plural, one {# meta} other {# metas}}",
+        "download": "Descargar informe",
+        "acknowledge": "Lo he recibido",
+        "acknowledged": "Gracias. La escuela puede ver que usted recibió este informe.",
+        "acknowledgedOn": "Usted confirmó la recepción el {date}",
+        "reportChanged": "La escuela actualizó este informe después de que apareciera aquí. Ahora se muestra la versión actual — por favor, revísela antes de confirmar.",
+        "notRecorded": "Eso no se registró. Revise su conexión e inténtelo de nuevo.",
+        "receiptNote": "Confirmar la recepción solo le indica a la escuela que usted tiene el informe. No es un acuerdo, ni un consentimiento, ni una firma.",
+        "deniedTitle": "No puede ver estos informes",
+        "deniedBody": "Los informes están disponibles para el padre, la madre o el tutor del estudiante. Si cree que se trata de un error, comuníquese con la escuela.",
+        "offline": "Sin conexión. Los informes se cargarán cuando vuelva a tener conexión.",
+        "openOnWeb": "Para leer o descargar un informe completo, abra Informes de progreso en el sitio web para familias."
       }
     }
   },

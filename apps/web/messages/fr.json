@@ -148,10 +148,32 @@
       "savedNotComplete": "Votre contribution a été enregistrée, mais nous n’avons pas encore pu terminer cette demande. Elle reste dans vos tâches.",
       "title": "Contribuer au PEI (IEP)",
       "checkStatus": "Vérifier l’état",
-      "contributionUnavailable": "Cette page ne permet pas d'ajouter la contribution du prestataire à l'IEP. Rien n'est enregistré ici : transmettez votre contribution au responsable du dossier par votre canal habituel.",
+      "contributionUnavailable": "La contribution du prestataire n'est pas encore disponible pour ce district. Rien n'est enregistré ici — transmettez votre contribution au gestionnaire de dossier par votre canal habituel.",
       "withdrawn": "Cette demande a été retirée.",
       "accessDenied": "Vous n’avez pas accès à cette demande",
-      "backToTherapist": "Retour à la page du thérapeute"
+      "backToTherapist": "Retour à la page du thérapeute",
+      "kindLabel": "Sur quoi porte cette contribution ?",
+      "kind": {
+        "present_levels": "Niveaux actuels",
+        "goal_input": "Un objectif",
+        "service_recommendation": "Une recommandation de service",
+        "progress_note": "Une note de progrès"
+      },
+      "bodyLabel": "Votre contribution",
+      "bodyHelp": "Enregistrer conserve un brouillon visible uniquement par vous. Envoyer le partage avec l'équipe IEP et termine cette demande.",
+      "send": "Envoyer à l'équipe IEP",
+      "draftSaved": "Brouillon enregistré. L'équipe IEP ne peut pas le voir tant que vous ne l'avez pas envoyé.",
+      "sent": "Envoyée à l'équipe IEP. Cette demande est terminée.",
+      "notSaved": "Cela n'a pas été enregistré. Vérifiez votre connexion et réessayez — votre texte est toujours là.",
+      "textRequired": "Rédigez votre contribution avant d'enregistrer ou d'envoyer.",
+      "changedElsewhere": "Cette contribution a été modifiée ailleurs. La dernière version enregistrée est affichée — vérifiez-la, puis réessayez.",
+      "requestClosed": "Cette demande est clôturée et ne peut plus recevoir de réponse.",
+      "state": {
+        "draft": "Brouillon",
+        "submitted": "Envoyée à l'équipe IEP. Elle ne peut plus être modifiée.",
+        "incorporated": "L'équipe IEP a utilisé cette contribution dans le plan.",
+        "declined": "L'équipe IEP a examiné cette contribution et ne l'a pas utilisée."
+      }
     },
     "teacherAccess": {
       "body": "L’accès enseignant est indisponible pour l’élève {learner}, autorisation {grant}.",
@@ -25382,7 +25404,35 @@
       "discardDraft": "Supprimer",
       "photoImport": "Ajouter une photo ou un scan",
       "photoHint": "L'import de photos utilise l'OCR côté serveur lorsqu'il est configuré — vous pouvez toujours coller le texte du document.",
-      "dateHint": "Date, p. ex. 2026-05-20"
+      "dateHint": "Date, p. ex. 2026-05-20",
+      "canonical": {
+        "refusal": {
+          "noPlanHead": "Cet apprenant n'a pas encore de gestionnaire de dossier désigné. Un administrateur d'école en désigne un avant qu'un brouillon d'IEP puisse être commencé. Vos saisies restent enregistrées sur cet appareil.",
+          "planInForce": "L'IEP de cet apprenant est en vigueur. Les changements à y apporter passent par une recommandation ou un amendement, et non par un nouveau brouillon.",
+          "underReview": "Le brouillon de cet apprenant est entre les mains de l'équipe pour relecture. Rouvrez-le dans l'espace de travail IEP avant de le modifier.",
+          "existingDraft": "Un brouillon est déjà en cours de rédaction pour cet apprenant. Poursuivez-le dans l'espace de travail IEP pour que rien ne soit dupliqué.",
+          "changed": "Le brouillon a changé pendant que vous travailliez. Rien n'a été écrasé — réessayez.",
+          "failed": "Cela n'a pas été enregistré. Vérifiez votre connexion et réessayez — vos saisies sont toujours sur cet appareil.",
+          "notReady": "Le brouillon a été enregistré, mais il n'est pas encore prêt pour la relecture d'équipe. Terminez-le dans l'espace de travail IEP.",
+          "importIncomplete": "Prenez une décision pour chaque élément avant d'intégrer cet import au brouillon."
+        },
+        "incomplete": "Le dossier IEP a besoin de quelques précisions supplémentaires avant que cela puisse être enregistré : {gaps}.",
+        "savedTitle": "Brouillon enregistré",
+        "savedBody": "Les niveaux actuels, les objectifs et les aménagements ont été enregistrés dans le brouillon d'IEP de l'apprenant.",
+        "submittedBody": "Les niveaux actuels, les objectifs et les aménagements ont été enregistrés et le brouillon a été envoyé en relecture d'équipe.",
+        "notSavedHere": "Non enregistré depuis cet écran — saisissez ce qui suit dans l'espace de travail IEP : {items}.",
+        "item": {
+          "services": "services",
+          "team": "membres de l'équipe",
+          "eligibility": "admissibilité",
+          "dates": "dates de révision",
+          "modifications": "modifications",
+          "goal_measures": "standards et mesures des objectifs"
+        },
+        "continue": "Ouvrir l'IEP",
+        "importedBody": "{count, plural, one {# élément a été ajouté} other {# éléments ont été ajoutés}} au brouillon d'IEP de l'apprenant.",
+        "importNeedsEntry": "{count, plural, one {# ligne de service doit être saisie} other {# lignes de service doivent être saisies}} à la main dans l'espace de travail IEP."
+      }
     },
     "lifecycle": {
       "evidence_collecting": "◔ En attente d'évaluations",
@@ -28866,7 +28916,8 @@
         "viewed": "Consulté",
         "acknowledged": "Accusé de réception",
         "delivery_failed": "Échec de la remise"
-      }
+      },
+      "reportsCta": "Rapports de progression de l'école"
     },
     "engage": {
       "common": {
@@ -29018,6 +29069,28 @@
         "noQuestionsYet": "Pas encore de questions — ajoutez-en une ci-dessus.",
         "printAction": "Imprimer mes notes de préparation",
         "rightsNote": "Vous êtes membre à part entière de l'équipe IEP, et vous pouvez tout à fait venir accompagné d'une personne de soutien."
+      },
+      "reports": {
+        "title": "Rapports de progression",
+        "description": "Rapports que l'école a publiés pour vous sur la progression vers les objectifs de l'IEP.",
+        "back": "Retour à l'accueil",
+        "listLabel": "Rapports de progression publiés",
+        "emptyTitle": "Pas encore de rapports",
+        "emptyBody": "Quand l'école publiera un rapport de progression, il apparaîtra ici.",
+        "released": "Publié",
+        "releasedOn": "Publié le {date}",
+        "goalCount": "{count, plural, one {# objectif} other {# objectifs}}",
+        "download": "Télécharger le rapport",
+        "acknowledge": "Je l'ai reçu",
+        "acknowledged": "Merci. L'école peut voir que vous avez reçu ce rapport.",
+        "acknowledgedOn": "Vous avez confirmé la réception le {date}",
+        "reportChanged": "L'école a mis à jour ce rapport après son affichage ici. La version actuelle est maintenant affichée — vérifiez-la avant de confirmer.",
+        "notRecorded": "Cela n'a pas été enregistré. Vérifiez votre connexion et réessayez.",
+        "receiptNote": "Confirmer la réception indique seulement à l'école que vous avez le rapport. Ce n'est ni un accord, ni un consentement, ni une signature.",
+        "deniedTitle": "Vous ne pouvez pas voir ces rapports",
+        "deniedBody": "Les rapports sont accessibles au parent ou au tuteur de l'élève. Si vous pensez qu'il s'agit d'une erreur, contactez l'école.",
+        "offline": "Vous êtes hors ligne. Les rapports se chargeront quand vous serez de nouveau en ligne.",
+        "openOnWeb": "Pour lire ou télécharger un rapport complet, ouvrez Rapports de progression sur le site web des familles."
       }
     }
   },

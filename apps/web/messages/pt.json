@@ -148,10 +148,32 @@
       "savedNotComplete": "Sua contribuição foi salva, mas ainda não foi possível concluir esta solicitação. Ela permanece nas suas tarefas.",
       "title": "Contribuir com o IEP",
       "checkStatus": "Verificar status",
-      "contributionUnavailable": "Esta página não permite adicionar a contribuição do profissional ao IEP. Nada é salvo aqui — compartilhe sua contribuição com o coordenador do caso pelo canal habitual.",
+      "contributionUnavailable": "A contribuição do prestador ainda não está disponível para este distrito. Nada é salvo aqui — compartilhe sua contribuição com o gestor de casos pelo seu canal habitual.",
       "withdrawn": "Esta solicitação foi retirada.",
       "accessDenied": "Você não tem acesso a esta solicitação",
-      "backToTherapist": "Voltar à página do terapeuta"
+      "backToTherapist": "Voltar à página do terapeuta",
+      "kindLabel": "Sobre o que é esta contribuição?",
+      "kind": {
+        "present_levels": "Níveis atuais",
+        "goal_input": "Uma meta",
+        "service_recommendation": "Uma recomendação de serviço",
+        "progress_note": "Uma nota de progresso"
+      },
+      "bodyLabel": "Sua contribuição",
+      "bodyHelp": "Salvar mantém um rascunho que só você pode ver. Enviar compartilha o rascunho com a equipe do IEP e conclui esta solicitação.",
+      "send": "Enviar à equipe do IEP",
+      "draftSaved": "Rascunho salvo. A equipe do IEP não pode vê-lo até você enviar.",
+      "sent": "Enviada à equipe do IEP. Esta solicitação está concluída.",
+      "notSaved": "Isso não foi salvo. Verifique sua conexão e tente novamente — seu texto continua aqui.",
+      "textRequired": "Escreva sua contribuição antes de salvar ou enviar.",
+      "changedElsewhere": "Esta contribuição foi alterada em outro lugar. A última versão salva está sendo mostrada — revise-a e depois tente novamente.",
+      "requestClosed": "Esta solicitação está encerrada e não pode mais ser respondida.",
+      "state": {
+        "draft": "Rascunho",
+        "submitted": "Enviada à equipe do IEP. Não pode mais ser editada.",
+        "incorporated": "A equipe do IEP usou esta contribuição no plano.",
+        "declined": "A equipe do IEP revisou esta contribuição e não a usou."
+      }
     },
     "teacherAccess": {
       "body": "O acesso docente não está disponível para o aluno {learner}, permissão {grant}.",
@@ -25382,7 +25404,35 @@
       "discardDraft": "Descartar",
       "photoImport": "Adicionar uma foto ou digitalização",
       "photoHint": "A importação por foto usa OCR no servidor quando configurado — você sempre pode colar o texto do documento.",
-      "dateHint": "Data, p. ex. 2026-05-20"
+      "dateHint": "Data, p. ex. 2026-05-20",
+      "canonical": {
+        "refusal": {
+          "noPlanHead": "Este aluno ainda não tem um gestor de casos atribuído. Um administrador de escola atribui um antes que um rascunho de IEP possa ser iniciado. O que você preencheu continua salvo neste dispositivo.",
+          "planInForce": "O IEP deste aluno está em vigor. As mudanças nele passam por uma recomendação ou emenda, não por um novo rascunho.",
+          "underReview": "O rascunho deste aluno está com a equipe para revisão. Reabra-o no espaço de trabalho do IEP antes de editar.",
+          "existingDraft": "Já há um rascunho sendo elaborado para este aluno. Continue-o no espaço de trabalho do IEP para que nada seja duplicado.",
+          "changed": "O rascunho mudou enquanto você trabalhava. Nada foi sobrescrito — tente novamente.",
+          "failed": "Isso não foi salvo. Verifique sua conexão e tente novamente — o que você preencheu continua neste dispositivo.",
+          "notReady": "O rascunho foi salvo, mas ainda não está pronto para a revisão da equipe. Conclua-o no espaço de trabalho do IEP.",
+          "importIncomplete": "Decida sobre cada item antes de trazer esta importação para o rascunho."
+        },
+        "incomplete": "O registro do IEP precisa de mais alguns detalhes antes que isto possa ser salvo: {gaps}.",
+        "savedTitle": "Rascunho salvo",
+        "savedBody": "Os níveis atuais, as metas e as adaptações foram salvos no rascunho do IEP do aluno.",
+        "submittedBody": "Os níveis atuais, as metas e as adaptações foram salvos e o rascunho foi enviado para revisão da equipe.",
+        "notSavedHere": "Não salvo a partir desta tela — insira o seguinte no espaço de trabalho do IEP: {items}.",
+        "item": {
+          "services": "serviços",
+          "team": "membros da equipe",
+          "eligibility": "elegibilidade",
+          "dates": "datas de revisão",
+          "modifications": "modificações",
+          "goal_measures": "padrões e medidas das metas"
+        },
+        "continue": "Abrir o IEP",
+        "importedBody": "{count, plural, one {# item foi adicionado} other {# itens foram adicionados}} ao rascunho do IEP do aluno.",
+        "importNeedsEntry": "{count, plural, one {# linha de serviço precisa ser inserida} other {# linhas de serviço precisam ser inseridas}} manualmente no espaço de trabalho do IEP."
+      }
     },
     "lifecycle": {
       "evidence_collecting": "◔ Aguardando avaliações",
@@ -28866,7 +28916,8 @@
         "viewed": "Visualizado",
         "acknowledged": "Confirmado",
         "delivery_failed": "Falha na entrega"
-      }
+      },
+      "reportsCta": "Relatórios de progresso da escola"
     },
     "engage": {
       "common": {
@@ -29018,6 +29069,28 @@
         "noQuestionsYet": "Ainda não há perguntas — adicione uma acima.",
         "printAction": "Imprimir minhas anotações de preparação",
         "rightsNote": "Você é membro pleno da equipe do IEP, e é bem-vindo a levar alguém com você para apoio."
+      },
+      "reports": {
+        "title": "Relatórios de progresso",
+        "description": "Relatórios que a escola publicou para você sobre o progresso nas metas do IEP.",
+        "back": "Voltar ao início",
+        "listLabel": "Relatórios de progresso publicados",
+        "emptyTitle": "Ainda não há relatórios",
+        "emptyBody": "Quando a escola publicar um relatório de progresso, ele aparecerá aqui.",
+        "released": "Publicado",
+        "releasedOn": "Publicado em {date}",
+        "goalCount": "{count, plural, one {# meta} other {# metas}}",
+        "download": "Baixar relatório",
+        "acknowledge": "Recebi isto",
+        "acknowledged": "Obrigado. A escola pode ver que você recebeu este relatório.",
+        "acknowledgedOn": "Você confirmou o recebimento em {date}",
+        "reportChanged": "A escola atualizou este relatório depois que ele foi listado aqui. A versão atual é mostrada agora — revise-a antes de confirmar.",
+        "notRecorded": "Isso não foi registrado. Verifique sua conexão e tente novamente.",
+        "receiptNote": "Confirmar o recebimento apenas informa à escola que você tem o relatório. Não é um acordo, nem um consentimento, nem uma assinatura.",
+        "deniedTitle": "Você não pode ver estes relatórios",
+        "deniedBody": "Os relatórios estão disponíveis para o pai, a mãe ou o responsável do aluno. Se você acha que isso é um engano, entre em contato com a escola.",
+        "offline": "Você está offline. Os relatórios serão carregados quando você voltar a ficar online.",
+        "openOnWeb": "Para ler ou baixar um relatório completo, abra Relatórios de progresso no site para famílias."
       }
     }
   },
