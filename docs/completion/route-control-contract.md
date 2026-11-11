@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 372 | 288 | 735 |
+| apps/web | 373 | 288 | 735 |
 | apps/platform-admin | 81 | 17 | 705 |
 | apps/help-center | 15 | 10 | 70 |
 | apps/mobile | 107 (107 registered) | — | 293 |
-| **Repo** | **468 + 107 screens** | **315** | **1803** |
+| **Repo** | **469 + 107 screens** | **315** | **1803** |
 
 ## apps/web
 
@@ -157,6 +157,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/forgot-password` | public | — |
 | `/functioning-levels` | public | — |
 | `/how-it-works` | public | — |
+| `/iep/family-requests` | staff | — |
 | `/iep/recommendations` | staff | decideIepRecommendation (next-local → web-bff)<br>getIepRecommendation (next-local → web-bff)<br>listAuthorableLearners (next-local → web-bff)<br>listIepRecommendations (next-local → web-bff) |
 | `/iep/tasks` | staff | actOnIepTask (next-local → web-bff)<br>listAuthorableLearners (next-local → web-bff)<br>listIepTasks (next-local → web-bff) |
 | `/institutions` | public | — |

@@ -61,10 +61,10 @@ async function renderChooser() {
 }
 
 describe("StaffIepChooser", () => {
-  it("renders exactly the three real entry paths and nothing invented", async () => {
+  it("renders exactly the four real entry paths and nothing invented", async () => {
     await renderChooser();
     const entries = Array.from(container.querySelectorAll("[data-chooser-entry]"));
-    expect(entries.map((e) => e.getAttribute("data-chooser-entry")).sort()).toEqual(["blank", "import", "recommendation"]);
+    expect(entries.map((e) => e.getAttribute("data-chooser-entry")).sort()).toEqual(["blank", "family-requests", "import", "recommendation"]);
     // The from-recommendation entry is a real link to the real inbox route.
     const rec = container.querySelector('[data-chooser-entry="recommendation"]');
     expect(rec?.getAttribute("href")).toBe("/iep/recommendations");
