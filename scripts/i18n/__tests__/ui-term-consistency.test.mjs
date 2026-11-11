@@ -86,14 +86,25 @@ test("a rendering that correctly translates another English word in the same str
   assert.equal(check("zh", "Students and learners", "学生和学员").length, 1);
 });
 
-test("a string that IS the term must be the working label, in either number", () => {
+test("a string that IS the term must use the working rendering, and may say more than the bare label", () => {
   assert.equal(check("fr", "Learner", "Apprenant").length, 0);
-  assert.equal(check("fr", "learners", "apprenants").length, 0, "case is not compared");
-  const [singular] = check("fr", "Learner", "Élève");
+  assert.equal(check("fr", "learners", "apprenants").length, 0);
+  // An avoided rendering in a label is reported like in any other string.
+  const [avoided] = check("fr", "Learner", "Élève");
+  assert.deepEqual({ kind: avoided.kind, found: avoided.found, want: avoided.want }, { kind: "avoid", found: "Élève", want: "apprenant" });
+  // A label that uses neither the working rendering nor a listed one is still wrong.
+  const [singular] = check("fr", "Learner", "Participant");
   assert.deepEqual({ kind: singular.kind, want: singular.want }, { kind: "label", want: "Apprenant" });
-  const [plural] = check("pt", "Learners", "Estudantes");
+  const [plural] = check("pt", "Learners", "Participantes");
   assert.deepEqual({ kind: plural.kind, want: plural.want }, { kind: "label", want: "Alunos" });
   assert.equal(check("de", " Learner ", "Lernende:r").length, 0, "surrounding space is ignored");
+  // Fragments and fuller labels keep their wording: a fragment placed inside
+  // "We couldn't find {recordKind}", a count label, an indefinite form.
+  assert.equal(check("es", "learner", "ese perfil de estudiante").length, 0);
+  assert.equal(check("ko", "Learners", "학습자 수").length, 0);
+  assert.equal(check("ar", "Learner", "متعلّم").length, 0);
+  assert.equal(check("ar", "learner", "هذا المتعلّم").length, 0);
+  assert.equal(check("zh", "Learners", "学员人数").length, 1, "but not with an avoided rendering inside");
   const caseManager = config.terms.caseManager;
   const cm = findingsFor({ termKey: "caseManager", term: caseManager, locale: "hi", english: { k: "Case manager" }, translated: { k: "केस प्रबंधक" } });
   assert.equal(cm[0].want, "केस मैनेजर");

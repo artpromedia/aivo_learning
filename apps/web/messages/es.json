@@ -6611,7 +6611,7 @@
       "unavailableTitle": "No se pueden cargar las recomendaciones",
       "unavailableBody": "Aivo no pudo cargar las aprobaciones pendientes en este momento. No se ha perdido nada — estarán aquí cuando se restablezca la conexión.",
       "conflictAlreadyDecided": "Alguien del equipo de atención ya tomó esta decisión.",
-      "conflictStale": "Existe una versión más reciente del perfil del alumno — esta sugerencia necesita revisarse antes de tomar una decisión.",
+      "conflictStale": "Existe una versión más reciente del perfil del estudiante — esta sugerencia necesita revisarse antes de tomar una decisión.",
       "schoolGoverned": "Tu escuela toma esta decisión según la política del distrito. Verás el resultado aquí una vez que se haya decidido."
     },
     "tutorMemories": {
@@ -9736,7 +9736,7 @@
       "provision": {
         "back": "Estudiantes",
         "title": "Añadir un estudiante",
-        "description": "Da de alta a un estudiante e invita a su tutor a completar la incorporación. El estudiante se añade automáticamente a tu lista de alumnos."
+        "description": "Da de alta a un estudiante e invita a su tutor a completar la incorporación. El estudiante se añade automáticamente a tu lista de estudiantes."
       }
     },
     "syllabus": {
@@ -10593,7 +10593,7 @@
     },
     "homeMeta": {
       "title": "Aivo Learning — Aprendizaje con IA adaptativo para K-12 neurodivergente",
-      "description": "Aivo crea un Virtual Brain privado para cada alumno y 14 tutores de IA que se adaptan en tiempo real, con progreso alineado al IEP para familias, docentes y escuelas. Empieza gratis.",
+      "description": "Aivo crea un Virtual Brain privado para cada estudiante y 14 tutores de IA que se adaptan en tiempo real, con progreso alineado al IEP para familias, docentes y escuelas. Empieza gratis.",
       "keywords": "aprendizaje adaptativo, educación neurodivergente, tutor de IA, software de educación especial, seguimiento de objetivos IEP, COPPA, FERPA, WCAG 2.2 AA, plataforma de aprendizaje K-12"
     },
     "how": {
@@ -10606,7 +10606,7 @@
       "hero": {
         "eyebrow": "Cómo funciona",
         "title": "Una evaluación. Un Virtual Brain. Una experiencia de aprendizaje que se adapta a cada niño.",
-        "sub": "Aivo crea un modelo privado de cómo aprende cada alumno y luego deja que 14 tutores de IA enseñen a partir de él, adaptando el ritmo, la modalidad y la carga sensorial en tiempo real, con un progreso alineado al IEP que todos pueden ver.",
+        "sub": "Aivo crea un modelo privado de cómo aprende cada estudiante y luego deja que 14 tutores de IA enseñen a partir de él, adaptando el ritmo, la modalidad y la carga sensorial en tiempo real, con un progreso alineado al IEP que todos pueden ver.",
         "ctaPrimary": "Empezar con Free",
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "Habla con nuestro equipo",
@@ -10670,7 +10670,7 @@
       ],
       "steps": {
         "title": "Cómo funciona, paso a paso",
-        "sub": "Un camino sereno de cuatro pasos que se adapta a cada alumno: lo prepara un adulto y lo guía el niño.",
+        "sub": "Un camino sereno de cuatro pasos que se adapta a cada estudiante: lo prepara un adulto y lo guía el niño.",
         "items": [
           {
             "title": "Un adulto prepara el terreno",
@@ -10797,7 +10797,7 @@
       },
       "audiences": {
         "title": "Para quién es Aivo",
-        "sub": "Una plataforma adaptativa, pensada para cada persona que apoya a un alumno.",
+        "sub": "Una plataforma adaptativa, pensada para cada persona que apoya a un estudiante.",
         "items": [
           {
             "title": "Familias",
@@ -10858,7 +10858,7 @@
         ]
       },
       "cta": {
-        "title": "Descubre cómo se adapta Aivo a tu alumno",
+        "title": "Descubre cómo se adapta Aivo a tu estudiante",
         "body": "Empieza gratis en minutos, o habla con nuestro equipo sobre una implementación en tu escuela o distrito.",
         "primary": "Empezar con Free",
         "primaryHref": "/signup",
@@ -10879,7 +10879,7 @@
       "related": "Relacionado",
       "sensoryFriendly": "Sensorialmente amable",
       "iepAligned": "Alineado al IEP",
-      "tutorTeamPanel": "El equipo de tutores de tu alumno",
+      "tutorTeamPanel": "El equipo de tutores de tu estudiante",
       "sessionAdaptsPanel": "Cómo se adapta una sesión",
       "legalTransparency": "Esta página se ofrece por transparencia y no constituye asesoramiento legal. ¿Tienes preguntas? Escribe a <legal>legal@aivolearning.com</legal> (privacidad: <privacy>privacy@aivolearning.com</privacy>).",
       "synthetic": "Ejemplo sintético",
@@ -11044,7 +11044,7 @@
       },
       "how": {
         "title": "Cómo trabajan juntos los tutores",
-        "sub": "Un equipo, una comprensión compartida de tu alumno.",
+        "sub": "Un equipo, una comprensión compartida de tu estudiante.",
         "items": [
           {
             "title": "Enseñan a partir del Virtual Brain",
@@ -11066,7 +11066,7 @@
       },
       "directory": {
         "title": "Conoce a los tutores",
-        "sub": "Abre cualquier tutor para ver cómo enseña y se adapta a tu alumno."
+        "sub": "Abre cualquier tutor para ver cómo enseña y se adapta a tu estudiante."
       },
       "faq": {
         "title": "Preguntas sobre los tutores",
@@ -11095,7 +11095,7 @@
         ]
       },
       "cta": {
-        "title": "Encuentra el tutor adecuado para tu alumno",
+        "title": "Encuentra el tutor adecuado para tu estudiante",
         "body": "Empieza gratis y deja que Aivo ajuste el apoyo a tu hijo, o habla con nuestro equipo sobre tu escuela o distrito.",
         "primary": "Empezar con Free",
         "primaryHref": "/signup",
@@ -11107,13 +11107,13 @@
       "breadcrumbRoot": "Tutores IA",
       "subjectTutor": "Tutor de {subject}",
       "aboutTitle": "Sobre {name}",
-      "adaptsTitle": "Cómo {name} se adapta a tu alumno",
+      "adaptsTitle": "Cómo {name} se adapta a tu estudiante",
       "exampleTitle": "Un vistazo a una sesión",
-      "exampleSub": "Ilustrativo: cada conversación se adapta al alumno.",
-      "exampleChild": "Alumno",
+      "exampleSub": "Ilustrativo: cada conversación se adapta al estudiante.",
+      "exampleChild": "Estudiante",
       "focusTitle": "Áreas de enfoque",
       "teamTitle": "Conoce al resto del equipo",
-      "teamSub": "Los {count} tutores comparten el Virtual Brain privado de tu alumno.",
+      "teamSub": "Los {count} tutores comparten el Virtual Brain privado de tu estudiante.",
       "metaTitle": "{name} — El tutor IA de {subject} de Aivo",
       "metaDescription": "{summary} Creado para el alumnado neurodivergente de K-12, con un progreso alineado al IEP.",
       "ctaTitle": "Empieza a aprender con {name}",
@@ -11279,7 +11279,7 @@
       "hero": {
         "eyebrow": "Para escuelas y distritos",
         "title": "Apoyo escalable y alineado para cada IEP",
-        "sub": "Ofrece a cada alumno una experiencia personalizada y neuroafirmativa, y dale a tus equipos la gestión de listas, los controles y los informes que requiere la implementación en un distrito.",
+        "sub": "Ofrece a cada estudiante una experiencia personalizada y neuroafirmativa, y dale a tus equipos la gestión de listas, los controles y los informes que requiere la implementación en un distrito.",
         "ctaPrimary": "Habla con nuestro equipo",
         "ctaPrimaryHref": "/contact",
         "ctaSecondary": "Cómo funciona Aivo",
@@ -11589,7 +11589,7 @@
     "specialEducation": {
       "meta": {
         "title": "Aivo para educación especial — Aprendizaje neuroafirmativo y alineado al IEP",
-        "description": "Aivo está creado para la educación especial: un Virtual Brain privado por alumno, tutores adaptativos conscientes de lo sensorial, objetivos y seguimiento del progreso alineados al IEP, y evidencia lista para las reuniones de IEP.",
+        "description": "Aivo está creado para la educación especial: un Virtual Brain privado por estudiante, tutores adaptativos conscientes de lo sensorial, objetivos y seguimiento del progreso alineados al IEP, y evidencia lista para las reuniones de IEP.",
         "keywords": "software de educación especial, seguimiento de objetivos IEP, aprendizaje neurodivergente, adaptaciones, seguimiento del progreso, aprendizaje autismo TDAH dislexia"
       },
       "breadcrumb": "Educación especial",
@@ -11631,7 +11631,7 @@
         ]
       },
       "features": {
-        "title": "Un apoyo que encaja con cada alumno",
+        "title": "Un apoyo que encaja con cada estudiante",
         "sub": "Las herramientas que realmente necesitan los educadores especiales y los terapeutas.",
         "items": [
           {
@@ -11664,7 +11664,7 @@
         "dark": false,
         "eyebrow": "Accesible y afirmativo",
         "title": "Accesible y afirmativo por diseño",
-        "sub": "Sereno, privado y utilizable por el mayor rango posible de alumnos.",
+        "sub": "Sereno, privado y utilizable por el mayor rango posible de estudiantes.",
         "items": [
           {
             "title": "Objetivo WCAG 2.2 AA",
@@ -11729,7 +11729,7 @@
         ]
       },
       "cta": {
-        "title": "Apoya el plan de cada alumno",
+        "title": "Apoya el plan de cada estudiante",
         "body": "Empieza gratis, o habla con nuestro equipo sobre la educación especial en tu escuela o distrito.",
         "primary": "Empezar con Free",
         "primaryHref": "/signup",
@@ -11891,13 +11891,13 @@
     "features": {
       "meta": {
         "title": "Funciones de Aivo — La plataforma de aprendizaje adaptativo para K-12 neurodivergente",
-        "description": "Explora la plataforma de Aivo: un Virtual Brain privado por alumno, 14 tutores de IA adaptativos, diseño consciente de lo sensorial, objetivos alineados al IEP, paneles de información e IA con supervisión humana.",
+        "description": "Explora la plataforma de Aivo: un Virtual Brain privado por estudiante, 14 tutores de IA adaptativos, diseño consciente de lo sensorial, objetivos alineados al IEP, paneles de información e IA con supervisión humana.",
         "keywords": "funciones de aprendizaje adaptativo, plataforma de tutores de IA, seguimiento de objetivos IEP, aprendizaje sensorialmente amable, plataforma de educación especial, K-12 neurodivergente"
       },
       "breadcrumb": "Funciones",
       "hero": {
         "eyebrow": "Plataforma",
-        "title": "Todo lo que tu alumno necesita, en un solo lugar sereno",
+        "title": "Todo lo que tu estudiante necesita, en un solo lugar sereno",
         "sub": "Aivo combina un Virtual Brain privado con tutores adaptativos, diseño consciente de lo sensorial y un progreso alineado al IEP: una plataforma completa creada para cómo aprenden realmente los niños neurodivergentes.",
         "ctaPrimary": "Empezar con Free",
         "ctaPrimaryHref": "/signup",
@@ -12193,19 +12193,19 @@
     "virtualBrain": {
       "meta": {
         "title": "El Virtual Brain — Cómo Aivo personaliza cada sesión",
-        "description": "El Virtual Brain es el modelo privado y por alumno de Aivo sobre cómo aprende mejor un niño. Descubre cómo se construye, cómo adapta el ritmo y la carga sensorial en tiempo real, y cómo se mantiene privado.",
-        "keywords": "Virtual Brain, modelo de aprendizaje adaptativo, IA de aprendizaje personalizado, perfil de alumno, personalización neurodivergente, privacidad"
+        "description": "El Virtual Brain es el modelo privado y por estudiante de Aivo sobre cómo aprende mejor un niño. Descubre cómo se construye, cómo adapta el ritmo y la carga sensorial en tiempo real, y cómo se mantiene privado.",
+        "keywords": "Virtual Brain, modelo de aprendizaje adaptativo, IA de aprendizaje personalizado, perfil de estudiante, personalización neurodivergente, privacidad"
       },
       "breadcrumb": "El Virtual Brain",
       "hero": {
         "eyebrow": "El Virtual Brain",
         "title": "Un modelo privado de cómo aprende mejor tu hijo",
-        "sub": "El Virtual Brain es el corazón de Aivo: un perfil vivo del ritmo, las modalidades y la comodidad sensorial de cada alumno, a partir del cual enseña cada tutor y que permanece privado para el alumno y sus tutores legales.",
+        "sub": "El Virtual Brain es el corazón de Aivo: un perfil vivo del ritmo, las modalidades y la comodidad sensorial de cada estudiante, a partir del cual enseña cada tutor y que permanece privado para el estudiante y sus tutores legales.",
         "ctaPrimary": "Empezar con Free",
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "Cómo funciona Aivo",
         "ctaSecondaryHref": "/how-it-works",
-        "trust": "Privado por diseño · Se actualiza a medida que el alumno trabaja · Sin entrenamiento de modelos de terceros",
+        "trust": "Privado por diseño · Se actualiza a medida que el estudiante trabaja · Sin entrenamiento de modelos de terceros",
         "panelTitle": "Qué capta el Virtual Brain",
         "highlights": [
           {
@@ -12225,7 +12225,7 @@
       "answer": {
         "eyebrow": "En resumen",
         "q": "¿Qué es el Virtual Brain?",
-        "a": "El Virtual Brain es el modelo privado y por alumno de Aivo sobre cómo aprende mejor un niño: su ritmo, sus modalidades preferidas y su comodidad sensorial. Se construye a partir de una breve evaluación y una suave línea de base, se actualiza de forma continua a medida que el alumno trabaja, y es el perfil a partir del cual enseña cada uno de los 14 tutores de Aivo. Ajusta la dificultad, el ritmo, la modalidad y la presentación sensorial en tiempo real, y los datos del alumnado nunca se venden ni se utilizan para entrenar modelos de IA de terceros.",
+        "a": "El Virtual Brain es el modelo privado y por estudiante de Aivo sobre cómo aprende mejor un niño: su ritmo, sus modalidades preferidas y su comodidad sensorial. Se construye a partir de una breve evaluación y una suave línea de base, se actualiza de forma continua a medida que el estudiante trabaja, y es el perfil a partir del cual enseña cada uno de los 14 tutores de Aivo. Ajusta la dificultad, el ritmo, la modalidad y la presentación sensorial en tiempo real, y los datos del alumnado nunca se venden ni se utilizan para entrenar modelos de IA de terceros.",
         "facts": [
           "Un modelo vivo y por alumno",
           "Creado a partir de evaluación + línea de base",
@@ -12387,7 +12387,7 @@
       },
       "features": {
         "title": "Cómo funciona la adaptación entre niveles",
-        "sub": "Llegar a los alumnos donde están, y crecer con ellos.",
+        "sub": "Llegar a los estudiantes donde están, y crecer con ellos.",
         "items": [
           {
             "title": "Un espectro, no una caja",
@@ -12418,7 +12418,7 @@
       "band": {
         "dark": false,
         "eyebrow": "Diseñado para los márgenes",
-        "title": "Creado para el mayor rango posible de alumnos",
+        "title": "Creado para el mayor rango posible de estudiantes",
         "sub": "Sereno, accesible y afirmativo en cada nivel.",
         "items": [
           {
@@ -12484,7 +12484,7 @@
         ]
       },
       "cta": {
-        "title": "Encuentra el encaje adecuado para tu alumno",
+        "title": "Encuentra el encaje adecuado para tu estudiante",
         "body": "Empieza gratis, o habla con nuestro equipo sobre cómo apoyar todos los niveles de funcionamiento en tu escuela.",
         "primary": "Empezar con Free",
         "primaryHref": "/signup",
@@ -12496,13 +12496,13 @@
       "about": {
         "meta": {
           "title": "Acerca de Aivo Learning — Nuestra misión, valores y equipo directivo",
-          "description": "Aivo Learning nació para que ningún alumno se quede atrás. Conoce nuestra misión, nuestros principios y un equipo directivo formado por veteranos de la sanidad, la educación, los negocios y el servicio público que construyen un aprendizaje adaptativo con IA para todas las capacidades.",
+          "description": "Aivo Learning nació para que ningún estudiante se quede atrás. Conoce nuestra misión, nuestros principios y un equipo directivo formado por veteranos de la sanidad, la educación, los negocios y el servicio público que construyen un aprendizaje adaptativo con IA para todas las capacidades.",
           "keywords": "acerca de Aivo Learning, misión de educación especial, equipo directivo edtech, empresa de aprendizaje neurodivergente, aprendizaje adaptativo con IA"
         },
         "breadcrumb": "Acerca de",
         "hero": {
           "eyebrow": "Nuestra misión",
-          "title": "Ningún alumno se queda atrás",
+          "title": "Ningún estudiante se queda atrás",
           "sub": "Aivo Learning nació de una convicción sencilla: cada estudiante merece una experiencia de aprendizaje que se adapte a él, y no al revés. Creamos un Virtual Brain privado para cada alumno, de modo que ningún niño se quede atrás, sin importar sus diferencias de aprendizaje, sus discapacidades o su nivel de funcionamiento."
         },
         "answer": {
@@ -13007,7 +13007,7 @@
       "nova": {
         "subject": "Matemáticas",
         "tagline": "Confianza con los números, paso a paso y con calma.",
-        "summary": "Nova es el tutor de matemáticas de Aivo. Desarrolla el sentido numérico y la resolución de problemas con un apoyo paciente, paso a paso, que se adapta a cómo piensa cada alumno.",
+        "summary": "Nova es el tutor de matemáticas de Aivo. Desarrolla el sentido numérico y la resolución de problemas con un apoyo paciente, paso a paso, que se adapta a cómo piensa cada estudiante.",
         "adapts": [
           "Divide los problemas en pequeños pasos que generan confianza",
           "Alterna entre representaciones visuales, concretas y simbólicas",
@@ -13127,7 +13127,7 @@
       "harmony": {
         "subject": "Socioemocional",
         "tagline": "Poner nombre a las emociones, cultivar la calma.",
-        "summary": "Harmony es el tutor socioemocional de Aivo. Ayuda al alumno a poner nombre a sus emociones y a desarrollar una autorregulación serena y con confianza.",
+        "summary": "Harmony es el tutor socioemocional de Aivo. Ayuda al estudiante a poner nombre a sus emociones y a desarrollar una autorregulación serena y con confianza.",
         "adapts": [
           "Ofrece rutinas y momentos de conexión serenos y predecibles",
           "Da palabras para las emociones intensas en el momento",
@@ -13227,7 +13227,7 @@
       "forge": {
         "subject": "Ingeniería",
         "tagline": "Diseñar, construir, experimentar.",
-        "summary": "Forge es el tutor de ingeniería de Aivo. Guía al alumno a través de retos de diseño que premian la creatividad y la perseverancia.",
+        "summary": "Forge es el tutor de ingeniería de Aivo. Guía al estudiante a través de retos de diseño que premian la creatividad y la perseverancia.",
         "adapts": [
           "Plantea el aprendizaje como retos de construir y probar",
           "Normaliza la iteración: cada intento enseña algo",
@@ -22792,7 +22792,7 @@
         "saveNote": "Guardar nota",
         "draftLabel": "borrador",
         "versionLabel": "v{version}",
-        "learnerMismatch": "Esta nota se escribió para un alumno distinto al de la sesión. No se guardó nada."
+        "learnerMismatch": "Esta nota se escribió para un estudiante distinto al de la sesión. No se guardó nada."
       },
       "roleReports": {
         "title": "Informes",
@@ -22979,7 +22979,7 @@
         "selectSessionFirst": "Elija la sesión a la que pertenece esta nota.",
         "sessionLabel": "Sesión",
         "noSessions": "No hay sesiones registradas",
-        "noSessionsBody": "Una nota pertenece a una sesión. Cuando se registre una sesión de este alumno podrá escribir su nota aquí.",
+        "noSessionsBody": "Una nota pertenece a una sesión. Cuando se registre una sesión de este estudiante podrá escribir su nota aquí.",
         "hasNote": "nota registrada",
         "noteDue": "nota pendiente",
         "fileNote": "Registrar nota",
@@ -22990,7 +22990,7 @@
         "amendWarning": "Ya hay una nota registrada (v{version}). Registrar otra crea una enmienda y conserva la original.",
         "versionConflict": "Alguien registró una nota mientras escribía. Recargue para leerla primero.",
         "versionLabel": "Versión {version}",
-        "learnerMismatch": "Esta nota se escribió para un alumno distinto al de la sesión. No se guardó nada."
+        "learnerMismatch": "Esta nota se escribió para un estudiante distinto al de la sesión. No se guardó nada."
       },
       "rewards": {
         "earnedHeading": "¡Mira cuánto has ganado!",
@@ -24167,7 +24167,7 @@
       "clear": "Empezar de nuevo"
     },
     "presym": {
-      "caregiverNote": "🤝 Con guía del cuidador: tú lees la pregunta en voz alta; tu aprendiz responde con los botones grandes de imágenes.",
+      "caregiverNote": "🤝 Con guía del cuidador: tú lees la pregunta en voz alta; tu estudiante responde con los botones grandes de imágenes.",
       "caregiverNoteOpen": "🤝 Con guía del cuidador: tú lees la pregunta en voz alta y la trabajan juntos.",
       "hearAgain": "🔊 Escucharla otra vez",
       "answerLabel": "Tu respuesta"
@@ -24630,7 +24630,7 @@
       "cheerChooseThread": "Elija a qué conversación enviarlo.",
       "cheerChooseThreadLabel": "Enviar a",
       "cheerChoosePlaceholder": "Elija una conversación…",
-      "cheerLearnerMismatch": "Esa conversación no es sobre este alumno. No se envió nada.",
+      "cheerLearnerMismatch": "Esa conversación no es sobre este estudiante. No se envió nada.",
       "tasks": {
         "gradingDue": "{learner} · {quiz} necesita calificación",
         "accessRevoked": "{learner} · se revocó su acceso",
@@ -24923,7 +24923,7 @@
       "teacher": "Docente",
       "therapist": "Terapeuta",
       "caregiver": "Cuidador",
-      "caseManager": "Responsable del caso",
+      "caseManager": "Gestor de casos",
       "district": "Administrador del distrito",
       "policyOnly": "La política del distrito se revisa por separado con verificación adicional y comprobante de auditoría.",
       "receipt": "Comprobante confirmado",
@@ -27095,7 +27095,7 @@
       "noteError": "No pudimos guardar esa nota. Inténtalo de nuevo.",
       "noteVersion": "Nota v{version}",
       "noteFiledAndCleared": "Nota registrada: esta sesión ya no necesita una",
-      "noteLearnerMismatch": "Esta nota se escribió para un alumno distinto al de la sesión. No se guardó nada.",
+      "noteLearnerMismatch": "Esta nota se escribió para un estudiante distinto al de la sesión. No se guardó nada.",
       "notesLoadError": "No pudimos cargar las notas anteriores. Lo que escribas ahora se guardará igualmente."
     },
     "settings": {
@@ -27136,8 +27136,8 @@
       "saveFailed": "No se pudo guardar la nota.",
       "sessionLabel": "Sesión",
       "noSessions": "No hay sesiones registradas",
-      "noSessionsBody": "Una nota pertenece a una sesión. Cuando se registre una sesión de este alumno podrá escribir su nota aquí.",
-      "sessionsError": "No pudimos cargar las sesiones de este alumno",
+      "noSessionsBody": "Una nota pertenece a una sesión. Cuando se registre una sesión de este estudiante podrá escribir su nota aquí.",
+      "sessionsError": "No pudimos cargar las sesiones de este estudiante",
       "hasNote": "nota registrada",
       "noteDue": "nota pendiente",
       "fileNote": "Registrar nota",
@@ -27150,7 +27150,7 @@
       "conflictReload": "Recargar y volver a leer",
       "historyTitle": "Historial de notas",
       "versionLabel": "Versión {version}",
-      "learnerMismatch": "Esta nota se escribió para un alumno distinto al de la sesión. No se guardó nada."
+      "learnerMismatch": "Esta nota se escribió para un estudiante distinto al de la sesión. No se guardó nada."
     },
     "messages": {
       "subtitle": "Mantente en contacto con los equipos de apoyo de tus clientes."
@@ -28551,7 +28551,7 @@
         "decidedHeading": "Sus decisiones anteriores",
         "decidedAt": "Decidido el {date}",
         "decisionFailed": "Su decisión no quedó registrada.",
-        "decisionDeniedHint": "El servicio rechazó esta decisión para su cuenta. Si los derechos de decisión pasaron a su estudiante (a la mayoría de edad), esta decisión ahora le corresponde a su estudiante — usted sigue pudiendo ver el plan. Su administradora de caso puede confirmar cuál es el caso.",
+        "decisionDeniedHint": "El servicio rechazó esta decisión para su cuenta. Si los derechos de decisión pasaron a su estudiante (a la mayoría de edad), esta decisión ahora le corresponde a su estudiante — usted sigue pudiendo ver el plan. Su gestor de casos puede confirmar cuál es el caso.",
         "control": {
           "kind": {
             "initial_evaluation": "Consentimiento para la evaluación inicial",
@@ -28776,7 +28776,7 @@
         "meetingsHeading": "Mis reuniones",
         "meetingsEmpty": "Todavía no hay reuniones en tu plan.",
         "meetingTimeTbd": "Hora aún sin acordar",
-        "attendanceNote": "Confirmar tu asistencia todavía no es una acción de autoservicio aquí — tu administradora de caso coordina quién asiste.",
+        "attendanceNote": "Confirmar tu asistencia todavía no es una acción de autoservicio aquí — tu gestor de casos coordina quién asiste.",
         "privacyNote": "Esta página muestra lo que se comparte con tu cuenta — tus metas, tus reuniones y esta vista de tu plan. Las notas de trabajo del equipo se quedan con el equipo, y nada en esta página cambia tu plan."
       }
     },
@@ -30215,7 +30215,7 @@
         "bridgeGrade": "grado {grade}",
         "notCreditedYet": "El trabajo en este objetivo todavía no cuenta para la meta del grado {targetGrade}.",
         "currentlyPractising": "Practicando ahora: {skill}",
-        "bridgeNeverCredits": "Un puente nunca acredita la meta. El alumno ve un calentamiento; los adultos ven el puente y el objetivo al que sirve.",
+        "bridgeNeverCredits": "Un puente nunca acredita la meta. El estudiante ve un calentamiento; los adultos ven el puente y el objetivo al que sirve.",
         "readingDemand": "Demanda de lectura: texto de grado {band} (independiente de la meta)",
         "language": "Instrucción: {lang}",
         "required": "Apoyos requeridos: {list}",
@@ -30573,7 +30573,7 @@
     },
     "adult": {
       "title": "Chequeo inicial de {domain}",
-      "what": "Un chequeo corto de ubicación (versión {version}) que el alumno hizo antes de empezar las lecciones.",
+      "what": "Un chequeo corto de ubicación (versión {version}) que el estudiante hizo antes de empezar las lecciones.",
       "progress": "{n} de {bound} tareas intentadas",
       "policy": "Versión del chequeo {version}",
       "validCount": "{n} tareas completadas",
@@ -30634,8 +30634,8 @@
     "accessEnded": {
       "title": "Tu acceso al perfil de {learner} terminó el {date}.",
       "body": "Todo lo que agregaste antes del {date} queda en el historial de {learner} para quienes aún están autorizados; ya no lo verás aquí.",
-      "titleNoName": "Tu acceso al perfil de este alumno terminó el {date}.",
-      "bodyNoName": "Todo lo que agregaste antes del {date} queda en el historial de este alumno para quienes aún están autorizados; ya no lo verás aquí."
+      "titleNoName": "Tu acceso al perfil de este estudiante terminó el {date}.",
+      "bodyNoName": "Todo lo que agregaste antes del {date} queda en el historial de este estudiante para quienes aún están autorizados; ya no lo verás aquí."
     },
     "queuedRejected": {
       "title": "Una corrección guardada sin conexión no pudo enviarse.",
@@ -31570,7 +31570,7 @@
     "retry": "Intentar de nuevo",
     "empty": "No hay solicitudes esperando para tu escuela.",
     "kind": "Tipo de solicitud: {kind}",
-    "learnerId": "ID del alumno: {id}",
+    "learnerId": "ID del estudiante: {id}",
     "pendingDecision": "Decisión pendiente: {party}",
     "detailTitle": "Solicitud de continuidad: {kind}",
     "statusVersion": "Estado: {status} · versión {version}",
@@ -31598,7 +31598,7 @@
     },
     "receiptTitle": "Comprobante de decisión",
     "errors": {
-      "TRANSITION_IN_FLIGHT": "Ya hay otra solicitud de continuidad en curso para este alumno.",
+      "TRANSITION_IN_FLIGHT": "Ya hay otra solicitud de continuidad en curso para este estudiante.",
       "STALE_PREVIEW": "La vista previa ya no está actualizada. Recarga la solicitud antes de decidir.",
       "STALE_VERSION": "La versión cambió. Recarga la solicitud más reciente antes de decidir.",
       "ILLEGAL_TRANSITION": "Esta solicitud ya no admite una decisión.",
@@ -31679,7 +31679,7 @@
   "learnerSupportCases": {
     "title": "Casos de apoyo",
     "loading": "Cargando los casos de apoyo...",
-    "empty": "No hay casos de apoyo para este alumno.",
+    "empty": "No hay casos de apoyo para este estudiante.",
     "unavailable": "La información de los casos de apoyo no está disponible temporalmente.",
     "stale": "La información de los casos de apoyo puede estar desactualizada. Recarga la información más reciente.",
     "reload": "Recargar lo más reciente",
@@ -32923,9 +32923,9 @@
     "failed": "La actividad aún no se ha sincronizado. Consulta por separado el estado de guardado de la lección.",
     "activity": "Basado en actividad",
     "rewardOnly": "Recuentos solo de recompensas (XP)",
-    "dau": "Alumnos activos diarios",
-    "wau": "Alumnos activos semanales",
-    "mau": "Alumnos activos mensuales",
+    "dau": "Estudiantes activos diarios",
+    "wau": "Estudiantes activos semanales",
+    "mau": "Estudiantes activos mensuales",
     "unknown": "Desconocido",
     "cohortReturn": "Retorno a 30 días (cohorte completa inscrita)",
     "learningMinutes": "Minutos de aprendizaje",
@@ -32944,7 +32944,7 @@
     "nextReviewNotProvided": "Próxima revisión: aún no se ha indicado",
     "nextReview": "Próxima revisión: {date}",
     "reportTitle": "Informe de participación",
-    "enrolledLearners": "Alumnos inscritos: {value}",
+    "enrolledLearners": "Estudiantes inscritos: {value}",
     "outcomesTitle": "Resultados de abandono e intervención",
     "reportLoading": "Cargando el informe de participación…",
     "outcomesLoading": "Cargando los resultados de participación…",
@@ -32996,7 +32996,7 @@
   },
   "mobileLearnerAuthA": {
     "accessScope": {
-      "accessUnavailableBody": "No se pudieron confirmar los alumnos a los que puedes acceder ni sus permisos efectivos. Comprueba tu conexión e inténtalo de nuevo.",
+      "accessUnavailableBody": "No se pudieron confirmar los estudiantes a los que puedes acceder ni sus permisos efectivos. Comprueba tu conexión e inténtalo de nuevo.",
       "accessUnavailableTitle": "Acceso no disponible",
       "effectivePermissions": "Permisos efectivos"
     },

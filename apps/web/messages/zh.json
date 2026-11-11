@@ -24461,7 +24461,7 @@
       "noSchools": "这一天尚无按学校统计的数据行。",
       "reconciliationNote": "在相同的时间窗口内，学区总计等于各学校行加上未分配学校的学习者。",
       "metrics": {
-        "learnersTotal": "学习者",
+        "learnersTotal": "学习者人数",
         "withEvidence": "已有证据",
         "evidenceFresh": "证据较新",
         "evidenceStale": "证据过时",

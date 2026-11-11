@@ -24461,7 +24461,7 @@
       "noSchools": "この日の学校別のデータはまだありません。",
       "reconciliationNote": "学区全体の合計は、同じ期間における学校別の行の合計に、学校が割り当てられていない学習者を加えた数と一致します。",
       "metrics": {
-        "learnersTotal": "学習者",
+        "learnersTotal": "学習者数",
         "withEvidence": "エビデンスあり",
         "evidenceFresh": "エビデンスは新しい",
         "evidenceStale": "エビデンスは古い",

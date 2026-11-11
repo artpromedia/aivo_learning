@@ -8,7 +8,8 @@
  * names one working rendering per language (the one the catalog already used
  * most) and the other renderings to avoid. This check finds every string
  * whose English uses the term and whose translation uses an avoided
- * rendering, and every label that IS the term and is not the working label.
+ * rendering, and every label that IS the term and does not use the working
+ * rendering at all.
  *
  * The working renderings are machine-chosen and not reviewed by a native
  * speaker. The check keeps the catalogs consistent with themselves; it does
@@ -48,6 +49,7 @@ export function findingsFor({ termKey, term, locale, english, translated }) {
   if (!spec) return [];
   const usesTerm = wholeWord(term.english);
   const exact = new RegExp(`^(?:${term.english})$`, "iu");
+  const canonical = new RegExp(spec.canonical, "iu");
   const avoid = spec.avoid.map((entry) => ({
     pattern: entry.pattern,
     regex: new RegExp(entry.pattern, "iu"),
@@ -58,22 +60,25 @@ export function findingsFor({ termKey, term, locale, english, translated }) {
     if (typeof source !== "string" || !usesTerm.test(source)) continue;
     const value = translated[key];
     if (typeof value !== "string") continue;
-    const trimmed = source.trim();
-    if (exact.test(trimmed)) {
-      const plural = /s$/i.test(trimmed);
-      const want = plural ? spec.label.plural : spec.label.singular;
-      if (value.trim().toLocaleLowerCase(locale) !== want.toLocaleLowerCase(locale)) {
-        findings.push({ term: termKey, locale, key, kind: "label", english: source, translated: value, want });
-      }
-      continue;
-    }
+    let found = false;
     for (const entry of avoid) {
       if (entry.unless && entry.unless.test(source)) continue;
       const match = entry.regex.exec(value);
       if (match) {
         findings.push({ term: termKey, locale, key, kind: "avoid", english: source, translated: value, found: match[0], want: spec.text });
+        found = true;
         break;
       }
+    }
+    // A string that IS the term must use the working rendering. It need not
+    // equal the bare label: some of these are fragments placed inside another
+    // sentence ("this learner profile") or labels that say a little more
+    // ("learner count"), and shortening them would break the sentence or
+    // lose meaning.
+    const trimmed = source.trim();
+    if (!found && exact.test(trimmed) && !canonical.test(value)) {
+      const want = /s$/i.test(trimmed) ? spec.label.plural : spec.label.singular;
+      findings.push({ term: termKey, locale, key, kind: "label", english: source, translated: value, want });
     }
   }
   return findings;
