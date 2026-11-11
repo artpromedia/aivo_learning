@@ -22,6 +22,7 @@ import { registerResponsibilityRoutes } from "./routes/responsibilities.js";
 import { registerTeacherProjectionRoutes } from "./routes/teacher-projection.js";
 import { registerObservationsRoutes } from "./routes/observations.js";
 import { registerProgressRoutes } from "./routes/progress.js";
+import { registerProviderContributionRoutes } from "./routes/provider-contributions.js";
 import { registerDraftRoutes } from "./routes/drafts.js";
 import { registerVersionSupportRoutes } from "./routes/version-supports.js";
 import { registerProgressReportDeliveryRoutes } from "./routes/progress-report-delivery.js";
@@ -114,6 +115,7 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
   registerProgressReportDeliveryRoutes(app, db);
   registerVersionSupportRoutes(app, db);
   registerDraftRoutes(app, db);
+  registerProviderContributionRoutes(app, db);
   registerMeetingsRoutes(app, db);
   registerNoticesRoutes(app, db);
   registerConsentsRoutes(app, db);

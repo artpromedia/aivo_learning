@@ -17,3 +17,37 @@ no write. Nothing here is implemented in the frontend lane.
 
 Model-serving (prompts 04/05) has no client dependency from this lane; no
 client claims model connectivity.
+
+---
+
+## Backend response (iep-svc)
+
+Status of each request on the integration branch. Every row is covered by a
+real-Postgres route test in `services/iep-svc/src/routes/__tests__/`. Paths are
+relative to `/api/iep`. Where the delivered shape differs from the request, the
+difference and the reason are stated — bind to the delivered shape.
+
+| # | Status | Delivered |
+|---|---|---|
+| C1 | Delivered | `POST /learners/:learnerId/provider-contributions` `{ clientRequestId, taskRequestId?, versionId?, kind, body (1..8000), evidenceRefs? }` → `201 { contribution, idempotent: false }`; the same `clientRequestId` again → `200 { contribution, idempotent: true }`; reused with different content → `409 client_request_conflict`. `GET /learners/:learnerId/provider-contributions?taskRequestId=`. `PATCH /provider-contributions/:id { expectedVersion, body?, kind?, evidenceRefs? }` (draft only). `POST /provider-contributions/:id/submit { expectedVersion, clientRequestId }` → `{ contribution, idempotent, taskRequest: { id, completed } \| null }` — **submit completes the task request in the same transaction** (evidence kind `iep_contribution`); do not call `/api/family/task-requests/:id/complete`. `POST /provider-contributions/:id/decision { expectedVersion, decision: "incorporated"\|"declined", note? }` (case manager; `note` required to decline). `409 stale_version` carries the current `contribution`. `expectedVersion` is the integer `contribution.version`. |
+| C2 | Delivered, two differences | `GET /family/:learnerId/progress-reports` → `{ reports: [{ id, periodLabel, releasedAt, deliveryState, contentHash, acknowledgedAt, reportingPeriod, language, goalCount, delivery }] }` (released only). `GET /family/progress-reports/:id` → the released copy; the first read records `viewed`. `GET /progress-reports/:id/download` → **an accessible HTML document** (`text/html`, `content-disposition: attachment`, `ETag` = content hash), not a PDF: there is no PDF renderer in the service. `POST /progress-reports/:id/acknowledge { contentHash, clientRequestId? }` → `{ id, acknowledgedAt, contentHash, idempotent, receipt, delivery }`. **`contentHash` is required** (the request had only `clientRequestId`): a receipt is for exact content, and `409 content_hash_mismatch` returns the current hash. Idempotent without `clientRequestId`. A draft or another learner's report is `404`. |
+| C3 | Delivered, paths differ slightly | `POST /learners/:learnerId/draft` creates or resumes → `{ plan, version, contentHash, content, created }`. `PATCH /versions/:id/draft { expectedVersion, clientRequestId?, sections?, remove? }` — `expectedVersion` is the **content hash string**; sections: `presentLevels`, `goals`, `accommodations`, `modifications`, `supplementaryAids`, `assistiveTechnology` (arrays of items; an item with an `id` on the version is updated, otherwise created — send a client-generated uuid `id` for new items so a retry is recognised); `remove: { <section>: [id] }`. `409 stale_version { currentVersion }`; a retry of a save that already landed is `200 { idempotent: true }`. `POST /versions/:id/submit { expectedVersion }` → `team_review` (`409 draft_incomplete { issues }`); `POST /versions/:id/reopen { reason }` → `changes_requested`; saving while under review is `409 draft_under_review`. Services, placement, assessment participation, special factors and the remaining support sections use their own typed routes (`/versions/:id/service-prescriptions`, `/placements`, `/transition-plans`, `/behavior-supports`, `/esy-decisions`, `/transportation`, …). **Import:** `POST /imports { documentRef, versionId, clientRequestId? }` where `documentRef` is the **ingestion id** of the existing review pipeline (`iep_ingestions`) → `{ importId, state: "materialized", contentHash, imported, idempotent, reviewItems: [{ itemId, kind, decision, outcome, materializedAs? }] }`; `409 review_incomplete` (with `reviewItems`) while any item is undecided. Extraction and per-item review stay where they are; this call materializes the accepted items onto the canonical draft exactly once. Outcomes: `imported`, `already_imported`, `duplicate`, `needs_structured_entry` (service lines), `not_imported`. |
+| C4 | Not delivered | Family requests remain text-only. Attachments need a scanned-upload path with guardian-scoped reads that does not exist yet; adding an unverified reference field would record unverifiable evidence. |
+| C5 | Delivered | The unlinked response already carries `taskId`, `reason` and `observationId`. New: `GET /observations/:sourceEventId` → `{ sourceEventId, learnerId, linked, observations: [{ id, goalId, observerId, observedAt, current, supersededById, excluded }], reviewTask: { id, state } \| null }` (staff on the learner; unknown key `404`). |
+| C6 | Delivered | `POST /observations` records the signed-in person as `observerId`; a body `observerId` naming someone else is `403 observer_identity_mismatch`. Clients should not send `observerId`. `observerRole` is still the body's (the role vocabulary is not derivable from the token). |
+
+### Other contract changes clients must handle
+
+Made while repairing the lifecycle (prompt 01). None changes a field a merged
+client reads today; each adds a refusal or a field.
+
+| Area | Change |
+|---|---|
+| Activation | `POST /plans/:id/activate` accepts `expectedVersionId` / `expectedContentHash`; a different current draft is `409 { reason: "expected_version_mismatch", currentVersionId, currentContentHash }`. Send both from the reviewed draft. Commit refusals are `409 { code: "conflict", reason }` with `content_changed`, `plan_head_changed`, `signatures_incomplete`, `responsibilities_uncovered` or `consent_changed`. |
+| Transition | `POST /plans/:id/transition` to `active` from `approved` is `409 activation_required` — use the activation route. |
+| Signatures | `signature-status` rows gain `resignRequired`; the response gains `staleCount`. `family-signature-status` gains `resignRequired`, and `signed` now means signed on the **current** content. Only `signatureKind: "typed"` (with `typedName`) is accepted; `drawn` / `external_esign` are `409 signature_method_not_enabled`. `stepUpVerified` in the body is ignored. |
+| Draft writes | Any section write that loses a race with an activation is `409 version_not_draft`. Section responses carry `x-iep-content-hash`. |
+| Amendments | An approved amendment that adds an item needing an implementer waits (saga `waiting_signatures`, task kind `amendment_responsibility_required`) until a responsibility is assigned on the amendment version. |
+| Observations | `POST /observations/:id/correct` accepts `idempotencyKey`; correcting an already-corrected row is `409 observation_already_corrected { currentObservationId }`. |
+| Notices | `PATCH /pwn/:id` returns `reviewInvalidated` / `narrativeInvalidated` (an edit withdraws the countersign). `POST /notices/:id/deliver` is forward-only: `409 delivery_regression`. |
+| Reports (staff) | `GET /plans/:id/progress-reports/schedule` → per-period due schedule (`status: "unavailable"`, `reason: "calendar_not_configured"` when the school has no reporting terms). `GET /progress-reports/:id/delivery`. Release creates the delivery record; release is not delivery. |

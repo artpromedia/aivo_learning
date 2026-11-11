@@ -191,5 +191,59 @@ describe("progress reports: schedule, delivery and family receipt", () => {
     expect(unknown.count).toBeNull();
     expect(unknown.unavailableReason).toMatch(/no reporting calendar/);
   }, 120_000);
+
+  it("the family downloads the exact released copy as an accessible document, and the requested acknowledge path gives the flat receipt", async (ctx) => {
+    if (!stack) return ctx.skip(skipReason);
+    const s = stack;
+    const f = await seedReportingPlan(s);
+    const guardian = auth(f.identity.guardian.token);
+    const report = await createReport(s, f, TERM1());
+
+    // Not released: no download for anyone.
+    expect((await s.app.inject({ method: "GET", url: `/api/iep/progress-reports/${report.id}/download`, headers: guardian })).statusCode).toBe(404);
+    expect((await release(s, f, report.id)).statusCode).toBe(200);
+    // Staff do not use the family artifact; a stranger cannot tell it exists.
+    expect((await s.app.inject({ method: "GET", url: `/api/iep/progress-reports/${report.id}/download`, headers: auth(f.identity.teacher.token) })).statusCode).toBe(404);
+
+    const doc = await s.app.inject({ method: "GET", url: `/api/iep/progress-reports/${report.id}/download`, headers: guardian });
+    expect(doc.statusCode, doc.body).toBe(200);
+    expect(doc.headers["content-type"]).toBe("text/html; charset=utf-8");
+    expect(doc.headers["content-disposition"]).toMatch(/^attachment; filename="progress-report-\d{4}-\d{2}-\d{2}\.html"$/);
+    expect(doc.headers["cache-control"]).toBe("private, no-store");
+    expect(doc.headers.etag).toBe(`"${report.contentHash}"`);
+    expect(doc.body).toContain('<html lang="en">');
+    expect(doc.body).toContain("<h1>Progress report: Term 1</h1>");
+    expect(doc.body).toContain("Steady gains on weekly fluency probes.");
+    expect(doc.body).toContain(report.contentHash);
+    // Rendered from stored content only, escaped.
+    expect(doc.body).not.toContain("evidenceId");
+
+    const list = await s.app.inject({ method: "GET", url: `/api/iep/family/${f.identity.learnerId}/progress-reports`, headers: guardian });
+    expect(list.json().reports[0]).toMatchObject({ id: report.id, periodLabel: "Term 1", deliveryState: "issued", contentHash: report.contentHash, acknowledgedAt: null });
+    expect(list.json().reports[0].releasedAt).toBeTruthy();
+
+    const ack = await s.app.inject({ method: "POST", url: `/api/iep/progress-reports/${report.id}/acknowledge`, headers: guardian, payload: { clientRequestId: "ack-1", contentHash: report.contentHash } });
+    expect(ack.statusCode, ack.body).toBe(200);
+    expect(ack.json()).toMatchObject({ id: report.id, contentHash: report.contentHash, idempotent: false });
+    expect(ack.json().acknowledgedAt).toBeTruthy();
+    const after = await s.app.inject({ method: "GET", url: `/api/iep/family/${f.identity.learnerId}/progress-reports`, headers: guardian });
+    expect(after.json().reports[0]).toMatchObject({ deliveryState: "acknowledged", acknowledgedAt: ack.json().acknowledgedAt });
+  }, 120_000);
+
+  it("the released document escapes every stored value", async () => {
+    const { renderReportDocument } = await import("../progress-report-delivery.js");
+    const html = renderReportDocument({
+      id: "r1", learnerId: "l", planId: "p", language: "en", contentHash: "h",
+      reportingPeriod: { start: "2026-01-01", end: "2026-03-01", label: '<script>alert(1)</script>' },
+      goals: [{ goalId: "g", statement: "A & B <b>", domain: "x", status: "on_track", progress: "making expected progress", narrative: '"quoted" <img src=x onerror=1>', evidenceCount: 2 }],
+      services: [{ serviceType: "<i>Speech</i>", prescribedFrequencyCount: 2, prescribedFrequencyPeriod: "week", prescribedSessionMinutes: 30, deliveredSessions: 7, missedSessions: 1, deliveredMinutes: 210 }],
+      delivery: { noticeId: null, state: "issued", method: null, releasedAt: "2026-03-02T00:00:00.000Z", deliveredAt: null, viewedAt: null, acknowledgedAt: null, acknowledgedBy: null },
+    } as never);
+    expect(html).not.toContain("<script>");
+    expect(html).not.toContain("<img");
+    expect(html).toContain("&lt;script&gt;alert(1)&lt;/script&gt;");
+    expect(html).toContain("A &amp; B &lt;b&gt;");
+    expect(html).toContain("&lt;i&gt;Speech&lt;/i&gt;");
+  });
 });
 

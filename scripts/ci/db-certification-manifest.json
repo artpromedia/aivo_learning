@@ -740,6 +740,10 @@
           "minCases": 1
         },
         {
+          "file": "src/routes/__tests__/provider-contributions.test.ts",
+          "minCases": 3
+        },
+        {
           "file": "src/routes/__tests__/read-models-wave2.test.ts",
           "minCases": 12
         },
@@ -749,7 +753,7 @@
         },
         {
           "file": "src/routes/__tests__/report-delivery.test.ts",
-          "minCases": 6
+          "minCases": 7
         },
         {
           "file": "src/routes/__tests__/service-deliveries.test.ts",

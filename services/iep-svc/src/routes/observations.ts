@@ -67,7 +67,6 @@ export function registerObservationsRoutes(app: FastifyInstance, db: Database): 
         await emitIepAudit({ db, request: req, eventType: "IEP_ACCESS_DENIED", tenantId: access.learner.tenantId, learnerId: body.learnerId, details: { action: "observation.create", reason: "observer_identity_mismatch" } });
         return reply.status(403).send({ error: "An observation is recorded under the signed-in observer; observerId cannot name someone else.", code: "observer_identity_mismatch" });
       }
-      const observerId = humanActor ? claims.sub : body.observerId;
 
       let result;
       try {
@@ -80,7 +79,11 @@ export function registerObservationsRoutes(app: FastifyInstance, db: Database): 
         // its event. Audit rows are written AFTER commit, outside the unit.
         result = await ingestEvidenceAtomically(db, {
           ...body,
-          observerId,
+          // The body's observerId (already proven to be the caller, or
+          // absent) adds nothing for a person and is kept out of the replay
+          // identity; the row is stamped with the signed-in observer.
+          observerId: humanActor ? undefined : body.observerId,
+          recordObserverId: humanActor ? claims.sub : undefined,
           tenantId: access.learner.tenantId,
           actorId: claims.sub,
           recordSource: "human_entry",

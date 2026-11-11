@@ -61,7 +61,7 @@ import {
 import { emitIepAudit } from "./audit.js";
 
 /** Bump when the matrix below changes meaning; stamped on every decision + audit row. */
-export const IEP_ACTION_POLICY_VERSION = "2026.11.1" as const;
+export const IEP_ACTION_POLICY_VERSION = "2026.11.2" as const;
 
 export const IEP_ACTIONS = [
   // Oversight / reads
@@ -102,6 +102,10 @@ export const IEP_ACTIONS = [
   "service.record",
   "progress.draft",
   "progress.release",
+  // Provider contributions (client contract C1): a provider's own input
+  // record, and the case manager's decision on it.
+  "provider_contribution.write",
+  "provider_contribution.decide",
   // Admin planes
   "migration.manage",
   "compliance_pack.approve",
@@ -224,6 +228,13 @@ export const IEP_ACTION_POLICY: Readonly<Record<IepAction, ActionSpec>> = {
   "service.record": { scope: "learner", relationships: ["service_provider", "case_manager"], mutation: true },
   "progress.draft": { scope: "learner", relationships: ["case_manager"], mutation: true },
   "progress.release": { scope: "learner", relationships: ["case_manager"], namedCapabilities: ["canApprove"], humanActor: true, mutation: true },
+
+  // A contribution is the provider's OWN input record — never plan content.
+  // Anyone who currently implements or delivers part of this learner's plan
+  // may write one; routes additionally bind it to its author. Deciding what
+  // becomes of it is the case manager's.
+  "provider_contribution.write": { scope: "learner", relationships: IMPLEMENTERS, humanActor: true, mutation: true },
+  "provider_contribution.decide": { scope: "learner", relationships: ["case_manager"], humanActor: true, mutation: true },
 
   // --- Admin planes --------------------------------------------------------
   "migration.manage": { scope: "district", humanActor: true, mutation: true },

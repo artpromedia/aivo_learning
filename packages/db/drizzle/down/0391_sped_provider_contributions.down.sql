@@ -1,0 +1,11 @@
+-- ============================================================================
+-- DOWN migration for journaled migration 0391_sped_provider_contributions
+-- Reverses: drizzle/0391_sped_provider_contributions.sql
+-- Hand-written and reviewed. Apply via:
+--   pnpm --filter @aivo/db run db:migrate:down   (never psql by hand in prod)
+-- DESTRUCTIVE: drops every provider contribution (drafts, submissions and
+-- the team's decisions on them). Export first (destructive-exports.json).
+-- Task requests already completed against a contribution keep their
+-- completion; the contribution they point at is gone after rollback.
+-- ============================================================================
+DROP TABLE IF EXISTS "sped_provider_contributions";

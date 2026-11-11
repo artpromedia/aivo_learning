@@ -219,9 +219,13 @@ describe("school sped queues read model", () => {
     expect(byKey.get("missing-consents")?.count).toBe(0);
     expect(byKey.get("unsigned-versions")?.count).toBe(0);
     expect(byKey.get("unlinked-evidence")?.count).toBe(0);
+    // Now computed from per-plan schedules (lib/report-schedule.ts): this
+    // school has no plan in force, so nothing is owed — a real zero. The
+    // unknown case (plans in force, no reporting calendar) is covered in
+    // report-delivery.test.ts and reads `count: null` with a reason.
+    expect(byKey.get("progress-reports-due")?.count).toBe(0);
+    expect(byKey.get("progress-reports-due")?.unavailableReason).toBeUndefined();
     // Deliberately unavailable — never a fabricated number.
-    expect(byKey.get("progress-reports-due")?.count).toBeNull();
-    expect(byKey.get("progress-reports-due")?.unavailableReason).toBeTruthy();
     expect(byKey.get("transfers-pending")?.count).toBeNull();
     expect(byKey.get("transfers-pending")?.unavailableReason).toMatch(/school_id/);
   }, 30_000);
