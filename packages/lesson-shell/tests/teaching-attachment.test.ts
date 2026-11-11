@@ -23,6 +23,8 @@ import {
   revalidateTeachingAttachment,
   scoredAnswerTokens,
 } from "../src/teaching-generators.js";
+import { scoredAnswerValues } from "../src/scored-answers.js";
+import { compassScoredAnswerTokens } from "../src/teaching/domains/compass-copy.js";
 import { resolveChronoTopic } from "../src/teaching/domains/chrono-topic-map.js";
 import { resolveLinguaTopic } from "../src/teaching/domains/lingua-topic-map.js";
 import { getAllTemplates, getTemplateById, HOMEWORK_TEMPLATE } from "../src/templates/index.js";
@@ -103,12 +105,13 @@ describe("bound-skill resolution", () => {
     // The refusal that used to end the attach before any generator ran.
     expect(resolveChronoTopic(t.graphSkillIds!)).toBeNull();
     for (const id of t.graphSkillIds!) expect(resolveChronoTopic([id])).not.toBeNull();
-    // With the bound skill resolved on its own, the model resolves. (Checked
-    // on the unscored lesson: the authored one still collides, see below.)
-    const { outcome: o } = attachTeachingSegmentsWithOutcome(unscored(t.lesson), {
+    // With the bound skill resolved on its own, the model resolves.
+    const { outcome: o } = attachTeachingSegmentsWithOutcome(t.lesson, {
       tutorSlug: "chrono", templateId: t.id, skillCode: t.teachingSkillHint ?? t.skillCode, graphSkillIds: t.graphSkillIds,
     });
     expect(o).toMatchObject({ status: "attached", reason: "attached_bound_skill", domain: "social_studies", kind: "chrono-timeline", modelSkillId: "c3.k2.D2.His.1" });
+    // The PreK bridge serve mounts the bridge's own studio.
+    expect(outcome(t.id, { skillId: "prek.social-studies.community-role", role: "bridge" })).toMatchObject({ status: "attached", kind: "chrono-civic-process" });
   });
 });
 
@@ -127,8 +130,9 @@ describe("canonical skill-id spelling", () => {
     expect(outcome("compass.stage-handoff.v1", { skillId: "executive-function.K.sequence", role: "target" })).toMatchObject({
       status: "attached", reason: "attached_bound_skill", modelSource: "bound",
     });
-    // Mapped now; what still withholds this one is the answer guard.
-    expect(outcome("compass.study-plan-builder.v1")).toMatchObject({ status: "not_attached", reason: "answer_collision" });
+    expect(outcome("compass.study-plan-builder.v1")).toMatchObject({
+      status: "attached", reason: "attached_bound_skill", domain: "executive_function", kind: "compass_check_revise",
+    });
   });
 
   it("Sage and Atlas kindergarten targets get their own model, not the PreK bridge's", () => {
@@ -199,16 +203,14 @@ describe("attachment outcome", () => {
     const rows = getAllTemplates().filter((t) => t.tutorSlug !== "homework").map((t) => composeLesson({ template: t, adaptation: adaptationFor(t.tutorSlug), mode: "lesson" }).teachingAttachment);
     expect(rows).toHaveLength(60);
     const refused = rows.filter((o) => o.status === "not_attached");
-    // The remaining omissions at this revision are all answer collisions:
-    // content the guard correctly withholds until a parallel example exists.
+    // The remaining omissions at this revision are all answer collisions
+    // with a real scored answer: content the guard correctly withholds
+    // until a parallel example exists. Shrinking this list is content work;
+    // a template may only leave it by attaching.
     expect(refused.map((o) => `${o.templateId}:${o.reason}`).sort()).toEqual([
       "atlas.continents-and-oceans.v1:answer_collision",
       "cadence.all-tutors.v1:answer_collision",
       "cadence.eight-count-beat.v1:answer_collision",
-      "chrono.all-tutors.v1:answer_collision",
-      "chrono.life-long-ago-vs-today.v1:answer_collision",
-      "chrono.stage-handoff.v1:answer_collision",
-      "compass.study-plan-builder.v1:answer_collision",
       "lingua.cat-drinks-milk.v1:answer_collision",
       "nova.balance-equations.v1:answer_collision",
       "nova.coordinate-plane.v1:answer_collision",
@@ -284,7 +286,7 @@ describe("final answer isolation after composition", () => {
       expect(r.outcome, t.id).toBe(c.teachingAttachment);
       if (c.teachingAttachment.path === "segment" && c.teachingAttachment.modelSource !== "authored") checked += 1;
     }
-    expect(checked).toBe(43);
+    expect(checked).toBe(47);
   });
 
   it("a bank item's server-held answer that the model shows withholds the studio", () => {
@@ -361,5 +363,81 @@ describe("final answer isolation after composition", () => {
       expect(r.changed, id).toBe(false);
       expect(r.lesson, id).toBe(c.lesson);
     }
+  });
+});
+
+/**
+ * False positives at the source. Two tutors' guards counted things that are
+ * not answers, and refused every model that happened to contain them. Each
+ * refinement keeps the exposure the guard exists for: a model that shows a
+ * scored answer is still withheld.
+ */
+describe("answer guards compare scored answers, not everything on a scored step", () => {
+  it("a lesson's scored answer values are its correct choices, ordering labels and scene targets", () => {
+    const t = template("chrono.stage-handoff.v1");
+    const values = scoredAnswerValues(t.lesson).map(String);
+    // The ordering task's answer is its items in order, not its positions.
+    expect(values).toEqual(expect.arrayContaining(["stone", "scroll", "screen", "Stone carving"]));
+    for (const notAnAnswer of ["guided", "practice", "show", "order", "mcq", "chrono", "10", "5", "0", "1", "2"]) {
+      expect(values, notAnAnswer).not.toContain(notAnAnswer);
+    }
+  });
+
+  it("Chrono: stage names and mastery weights no longer refuse the timeline", () => {
+    for (const id of ["chrono.stage-handoff.v1", "chrono.all-tutors.v1", "chrono.life-long-ago-vs-today.v1"]) {
+      expect(outcome(id), id).toMatchObject({ status: "attached", reason: "attached_bound_skill", domain: "social_studies" });
+    }
+    expect(outcome("chrono.life-long-ago-vs-today.v1").kind).toBe("chrono-source-inquiry");
+  });
+
+  it("Chrono: a model that shows a scored answer is still withheld", () => {
+    const t = template("chrono.stage-handoff.v1");
+    const ctx = teachingAttachContextFor(t, null);
+    const served = attachTeachingSegmentsWithOutcome(t.lesson, ctx);
+    const model = served.lesson.steps.find((step) => step.teaching)!.teaching!.model as unknown as { beats: { state: { events: { label: string }[] } }[] };
+    const shownEvent = model.beats[0]!.state.events[0]!.label;
+    // Make that event the answer of a scored question.
+    const leaking: Lesson = {
+      ...t.lesson,
+      steps: t.lesson.steps.map((step) => (step.kind === "mcq" && step.stage === "practice" ? { ...step, choices: [{ t: shownEvent, correct: true }, { t: "Something else" }] } : step)),
+    };
+    expect(scoredAnswerValues(leaking)).toContain(shownEvent);
+    // Bound to the kindergarten skill alone, the timeline is withheld.
+    const refused = attachTeachingSegmentsWithOutcome(leaking, { tutorSlug: "chrono", templateId: t.id, graphSkillIds: ["c3.k2.D2.His.1"] });
+    expect(refused.outcome).toMatchObject({ status: "not_attached", reason: "answer_collision" });
+    expect(refused.lesson.steps.some((step) => step.teaching)).toBe(false);
+    // With the template's other declared skill available, a target serve
+    // opens on that model instead, says so, and does not show the answer.
+    const alternate = attachTeachingSegmentsWithOutcome(leaking, ctx);
+    expect(alternate.outcome).toMatchObject({ status: "attached", reason: "attached_declared_alternate", kind: "chrono-civic-process", modelSkillId: "prek.social-studies.community-role" });
+    expect(JSON.stringify(alternate.lesson.steps.find((step) => step.teaching)!.teaching)).not.toContain(shownEvent);
+  });
+
+  it("Compass: an ordering task contributes its items in order, not its positions", () => {
+    const t = template("compass.study-plan-builder.v1");
+    const order = t.lesson.steps.find((step) => step.kind === "order")!;
+    expect(order.answer).toEqual([1, 0, 3, 2]);
+    const tokens = compassScoredAnswerTokens(t.lesson);
+    for (const position of ["0", "1", "2", "3"]) expect(tokens.has(position), position).toBe(false);
+    expect(tokens.has("read my science notes — 10 min")).toBe(true);
+    expect(tokens.has("make 5 flash cards — 15 min")).toBe(true);
+  });
+
+  it("Compass: a model that shows a scored answer is still withheld", () => {
+    const t = template("compass.study-plan-builder.v1");
+    const ctx = teachingAttachContextFor(t, null);
+    const served = attachTeachingSegmentsWithOutcome(t.lesson, ctx);
+    expect(served.outcome.status).toBe("attached");
+    const criteria = (served.lesson.steps.find((step) => step.teaching)!.teaching!.model as unknown as { guided: { state: { criteria: { label: string }[] } } }).guided.state.criteria;
+    const shown = criteria[0]!.label;
+    const leaking: Lesson = {
+      ...t.lesson,
+      steps: [...t.lesson.steps.slice(0, -1), { id: "leak-check", stage: "practice", kind: "mcq", prompt: "Which check comes first?", hints: [], choices: [{ t: shown, correct: true }, { t: "None of these" }] }, t.lesson.steps[t.lesson.steps.length - 1]!],
+    };
+    const again = attachTeachingSegmentsWithOutcome(leaking, ctx);
+    const after = again.lesson.steps.find((step) => step.teaching)?.teaching;
+    // Either no studio, or a different variant that does not show it.
+    if (after) expect(JSON.stringify(after).toLowerCase()).not.toContain(shown.toLowerCase());
+    else expect(again.outcome).toMatchObject({ status: "not_attached", reason: "answer_collision" });
   });
 });

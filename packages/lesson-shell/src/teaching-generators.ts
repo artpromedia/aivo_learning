@@ -32,6 +32,7 @@ import {
   type TeachingSegment,
 } from "./teaching-segment.js";
 import { resolveMathTopic, topicTeachingSpec } from "./math-topic-map.js";
+export { scoredAnswerValues } from "./scored-answers.js";
 import { generateTopicMathScene, topicModelAnswer } from "./teaching-topic-generators.js";
 import { TEACHING_DOMAIN_REGISTRY } from "./teaching/domains/index.js";
 import { registerNovaTeachingAttach } from "./teaching/domains/nova.js";

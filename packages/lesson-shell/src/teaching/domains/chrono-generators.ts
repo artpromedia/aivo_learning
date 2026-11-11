@@ -1,3 +1,4 @@
+import { scoredAnswerValues } from "../../scored-answers.js";
 import type { Lesson, Step } from "../../types.js";
 import type { TeachingAttachContext } from "./types.js";
 import type { ChronoWorkedExample } from "./chrono-examples.js";
@@ -77,18 +78,24 @@ export function generateChronoTimeline(
   return { ...segment, model: presentChronoModel(segment.model) };
 }
 
+/**
+ * The scored answers a Chrono model must not show: correct choices, the
+ * labels of an ordering task and scene targets, plus the integers inside
+ * them (a year in an answer is an answer).
+ *
+ * This used to walk every string and number on every scored step. That set
+ * included the step's own stage and kind ("guided", "order", "show"), the
+ * tutor slug and mastery weights (10, 5), and the timeline and civic models
+ * were refused for containing those words and digits, never for showing an
+ * answer: all three registered Chrono omissions at 8907560b were this.
+ */
 function scoredContent(lesson: Lesson): ReadonlySet<string> {
   const tokens = new Set<string>();
-  const visit = (value: unknown): void => {
-    if (typeof value === "string" || typeof value === "number") {
-      tokens.add(normalized(value));
-      if (typeof value === "string") for (const match of value.matchAll(/-?\d+/g)) tokens.add(normalized(match[0]));
-    } else if (Array.isArray(value)) value.forEach(visit);
-    else if (value && typeof value === "object") Object.values(value).forEach(visit);
-  };
-  for (const step of lesson.steps) {
-    if (step.stage !== "learn" && step.stage !== "ready" && step.kind !== "teach") visit(step);
+  for (const value of scoredAnswerValues(lesson)) {
+    tokens.add(normalized(value));
+    if (typeof value === "string") for (const match of value.matchAll(/-?\d+/g)) tokens.add(normalized(match[0]));
   }
+  tokens.delete("");
   return tokens;
 }
 

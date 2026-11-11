@@ -20,6 +20,16 @@ export function compassScoredAnswerTokens(lesson: Lesson): Set<string> {
   for (const step of lesson.steps) {
     if (step.stage === "learn" || step.kind === "teach" || /reteach/i.test(step.id)) continue;
     for (const choice of step.choices ?? []) if (choice.correct) collect(choice.t);
+    // An ordering task's `answer` is a list of POSITIONS into its items
+    // ([1, 0, 3, 2]). The scored answer is the items in that order, not the
+    // digits 0-3: collecting the positions refused every Compass model that
+    // showed a small number (compass.study-plan-builder.v1 at 8907560b).
+    if ((step.kind === "order" || step.kind === "pads") && step.items?.length && step.answer) {
+      for (const position of step.answer) collect(step.items[position]?.t);
+      const { answer: _positions, ...rest } = step;
+      walk(rest);
+      continue;
+    }
     walk(step);
   }
   return out;
