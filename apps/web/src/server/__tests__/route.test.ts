@@ -199,4 +199,21 @@ describe("GET /api/parent/learners — canonical family-svc roster", () => {
     const data = (await json(res)).data as Array<{ id: string; firstName: string }>;
     expect(data.map((l) => [l.id, l.firstName])).toEqual([["lrn-canon-1", "Ada"]]);
   });
+
+  it("unions family-only learners into a nonempty local roster without duplicating local ones", async () => {
+    const res = await getAs("ppl-sarah", async () =>
+      new Response(JSON.stringify({ learners: [{ id: "liam", name: "Liam Hill" }, { id: "lrn-family-only", name: "Noor Hill" }] }), { status: 200 }));
+    expect(res.status).toBe(200);
+    const data = (await json(res)).data as Array<{ id: string; firstName: string }>;
+    const ids = data.map((l) => l.id);
+    expect(ids).toEqual(expect.arrayContaining(["liam", "maya", "ava", "lrn-family-only"]));
+    expect(ids.filter((id) => id === "liam")).toHaveLength(1);
+    expect(data.find((l) => l.id === "lrn-family-only")?.firstName).toBe("Noor");
+  });
+
+  it("reports a failing family-svc as unavailable even when the local copy has learners", async () => {
+    const res = await getAs("ppl-sarah", async () => { throw new Error("ECONNREFUSED"); });
+    expect(res.status).toBe(503);
+    expect((await json(res)).error?.code).toBe("ROSTER_UNAVAILABLE");
+  });
 });

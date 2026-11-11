@@ -36,10 +36,10 @@ export const dynamic = "force-dynamic";
 /**
  * Canonical learner roster lives in family-svc (`aivo.learners`). The web BFF has its own
  * Drizzle copy in `aivo_web.learners` for legacy/dev seed data; in production a parent's
- * real learners exist only in family-svc. When the local roster is empty we proxy to
+ * real learners exist only in family-svc. The GET roster unions the local copy with
  * family-svc's `/api/family/activity-feed/:parentId` (returns `{learners:[{id,name}]}`) and
  * adapt it into the `Learner` envelope the FE expects. An unreachable or failing family-svc
- * is reported as `unavailable` so an empty local copy is never presented as an empty roster.
+ * is reported as `unavailable` so a local copy is never presented as the whole roster.
  */
 type FamilyRoster =
   | { kind: "notConfigured" }
@@ -273,17 +273,17 @@ export async function GET() {
       }),
     );
 
-    // When the legacy local roster is empty, fall through to family-svc — that's where a real
-    // parent's learners actually live in production. Bug repro: a learner created via the
-    // services path (identity-svc / family-svc) never lands in aivo_web.learners, so this
-    // route would otherwise return [], leaving the FE without an activeLearner and every
-    // per-learner URL collapses to `/learners//x` → 404.
-    if (data.length === 0) {
-      const fromFamily = await fetchLearnersFromFamilySvc(auth.actor);
-      if (fromFamily.kind === "unavailable") {
-        return fail("ROSTER_UNAVAILABLE", "We could not load your learners right now. Please try again shortly.", 503);
-      }
-      if (fromFamily.kind === "ok" && fromFamily.learners.length > 0) return ok(fromFamily.learners);
+    // family-svc is the canonical roster: a learner created on the services path (identity-svc /
+    // family-svc) never lands in aivo_web.learners, so the local copy alone can be empty or
+    // partial. Union both by id (local DTO wins); a failing family-svc is unavailable, never a
+    // shorter roster.
+    const fromFamily = await fetchLearnersFromFamilySvc(auth.actor);
+    if (fromFamily.kind === "unavailable") {
+      return fail("ROSTER_UNAVAILABLE", "We could not load your learners right now. Please try again shortly.", 503);
+    }
+    if (fromFamily.kind === "ok") {
+      const localIds = new Set(data.map((l) => l.id));
+      data.push(...fromFamily.learners.filter((l) => !localIds.has(l.id)));
     }
 
     return ok(data);
