@@ -1856,6 +1856,7 @@ export interface paths {
                         topic: "goal" | "support" | "service" | "child" | "meeting" | "other";
                         concern: string;
                         evidence?: string;
+                        evidenceRefs?: string[];
                         versionId?: string;
                     };
                 };
@@ -1969,6 +1970,7 @@ export interface paths {
                         clientRequestId?: string;
                         concern?: string;
                         evidence?: string;
+                        evidenceRefs?: string[];
                     };
                 };
             };
@@ -2012,6 +2014,7 @@ export interface paths {
                         expectedVersion: number;
                         clientRequestId?: string;
                         body: string;
+                        evidenceRefs?: string[];
                     };
                 };
             };
@@ -13245,6 +13248,20 @@ export interface operations {
             };
             /** @description Default Response */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                        code?: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

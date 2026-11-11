@@ -26,11 +26,20 @@
  * answer as a request that does not exist. Every notification goes through
  * the transactional outbox with ids and states only.
  *
- * Text only: attachments are not accepted until a scanned upload path exists.
+ * Attachments: a family message (the request, an amendment, a reply) may
+ * carry `evidenceRefs` — ids of documents the sender uploaded through
+ * assessment-svc's scanned upload (`POST /api/iep/documents`, purpose
+ * `family_request_attachment`). A reference is accepted only when the
+ * document is this learner's, in this tenant, uploaded by the sender for
+ * that purpose, not deleted, and carries a clean malware verdict; anything
+ * else refuses the whole message. This service stores a snapshot of each
+ * reference (name, type, size, digest) and never the bytes: reading an
+ * attachment goes through assessment-svc's authorised download route.
  */
 import { and, asc, desc, eq, inArray, max } from "drizzle-orm";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import {
+  iepSourceDocuments,
   spedFamilyRequestEvents,
   spedFamilyRequests,
   spedIepPlans,
@@ -39,6 +48,7 @@ import {
   SPED_FAMILY_REQUEST_TOPICS,
   type Database,
   type SpedFamilyRequestEventRow,
+  type SpedFamilyRequestEvidenceRef,
   type SpedFamilyRequestRow,
 } from "@aivo/db";
 import { authenticate } from "../lib/auth.js";
@@ -58,6 +68,11 @@ import {
 
 const CLIENT_ID = { type: "string", minLength: 8, maxLength: 100, pattern: "^[A-Za-z0-9._:-]+$" } as const;
 const TEXT = (max: number, min = 0) => ({ type: "string", minLength: min, maxLength: max }) as const;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const MAX_ATTACHMENTS = 5;
+const EVIDENCE_REFS = { type: "array", maxItems: MAX_ATTACHMENTS, uniqueItems: true, items: { type: "string", minLength: 1, maxLength: 64 } } as const;
+/** The retention mode assessment-svc stamps on an upload made as a family-request attachment. */
+const ATTACHMENT_RETENTION = "record_attachment";
 const idParams = (key: string) => ({ type: "object", required: [key], properties: { [key]: { type: "string", minLength: 1 } } }) as const;
 
 const createSchema = {
@@ -72,6 +87,7 @@ const createSchema = {
       topic: { type: "string", enum: [...SPED_FAMILY_REQUEST_TOPICS] },
       concern: TEXT(4000, 1),
       evidence: TEXT(4000),
+      evidenceRefs: EVIDENCE_REFS,
       versionId: { type: "string", minLength: 1 },
     },
   },
@@ -139,17 +155,78 @@ function requestView(row: SpedFamilyRequestRow, viewer: Viewer) {
   };
 }
 
-function eventView(e: SpedFamilyRequestEventRow) {
+type EvidenceRefCheck = { ok: true; refs: SpedFamilyRequestEvidenceRef[] } | { ok: false; issues: { documentId: string; reason: string }[] };
+
+/**
+ * Turn the ids a family member sent into verified reference snapshots, or
+ * name what is wrong with each. "Not found" covers a document that does not
+ * exist, was deleted, or belongs to another learner or tenant — one answer,
+ * so an id cannot be probed.
+ */
+async function resolveEvidenceRefs(db: Database, scope: { tenantId: string; learnerId: string; senderId: string }, ids: readonly string[] | undefined): Promise<EvidenceRefCheck> {
+  if (!ids || ids.length === 0) return { ok: true, refs: [] };
+  const issues: { documentId: string; reason: string }[] = [];
+  const valid = ids.filter((id) => UUID_RE.test(id));
+  for (const id of ids) if (!UUID_RE.test(id)) issues.push({ documentId: id, reason: "not_found" });
+  const docs = valid.length ? await db.select().from(iepSourceDocuments).where(inArray(iepSourceDocuments.id, valid)) : [];
+  const byId = new Map(docs.map((d) => [d.id, d]));
+  const refs: SpedFamilyRequestEvidenceRef[] = [];
+  for (const id of valid) {
+    const doc = byId.get(id);
+    if (!doc || doc.deletedAt || doc.learnerId !== scope.learnerId || doc.tenantId !== scope.tenantId) issues.push({ documentId: id, reason: "not_found" });
+    else if (doc.uploadedBy !== scope.senderId) issues.push({ documentId: id, reason: "not_uploaded_by_you" });
+    else if (doc.retentionMode !== ATTACHMENT_RETENTION) issues.push({ documentId: id, reason: "not_an_attachment_upload" });
+    else if (doc.scanStatus !== "clean") issues.push({ documentId: id, reason: "not_scanned_clean" });
+    else refs.push({ documentId: doc.id, fileName: doc.fileName, mimeType: doc.mimeType, sizeBytes: doc.sizeBytes, sha256: doc.sha256 });
+  }
+  return issues.length ? { ok: false, issues } : { ok: true, refs };
+}
+
+const refIds = (refs: readonly SpedFamilyRequestEvidenceRef[] | null | undefined) => (refs ?? []).map((r) => r.documentId).sort().join(",");
+
+/** Which of the referenced documents can still be read (clean and not deleted). */
+async function availableDocuments(db: Database, events: readonly SpedFamilyRequestEventRow[]): Promise<Set<string>> {
+  const ids = [...new Set(events.flatMap((e) => (e.evidenceRefs ?? []).map((r) => r.documentId)))];
+  if (ids.length === 0) return new Set();
+  const rows = await db.select({ id: iepSourceDocuments.id, deletedAt: iepSourceDocuments.deletedAt, scanStatus: iepSourceDocuments.scanStatus }).from(iepSourceDocuments).where(inArray(iepSourceDocuments.id, ids));
+  return new Set(rows.filter((r) => !r.deletedAt && r.scanStatus === "clean").map((r) => r.id));
+}
+
+function eventView(e: SpedFamilyRequestEventRow, available: ReadonlySet<string>) {
   return {
     seq: e.seq,
     kind: e.kind,
     actorSide: e.actorSide,
     body: e.body,
+    /**
+     * What was attached with this message. `available: false` means the
+     * document has since been deleted — the record of it stays. The bytes
+     * are served by assessment-svc at `downloadPath`, under its own check
+     * of the reader's access to this learner.
+     */
+    attachments: (e.evidenceRefs ?? []).map((r) => ({
+      documentId: r.documentId,
+      fileName: r.fileName,
+      mimeType: r.mimeType,
+      sizeBytes: r.sizeBytes,
+      sha256: r.sha256,
+      available: available.has(r.documentId),
+      downloadPath: available.has(r.documentId) ? `/api/iep/documents/${r.documentId}/download` : null,
+    })),
     fromState: e.fromState,
     toState: e.toState,
     createdAt: e.createdAt.toISOString(),
   };
 }
+
+/** History with attachment availability resolved once for the whole thread. */
+async function historyView(db: Database, events: readonly SpedFamilyRequestEventRow[]) {
+  const available = await availableDocuments(db, events);
+  return events.map((e) => eventView(e, available));
+}
+
+const refusedAttachments = (reply: FastifyReply, issues: { documentId: string; reason: string }[]) =>
+  reply.status(400).send({ error: "One or more attachments cannot be sent with this message.", code: "evidence_ref_invalid", issues });
 
 async function loadHistory(db: Database, requestId: string) {
   return db.select().from(spedFamilyRequestEvents).where(eq(spedFamilyRequestEvents.requestId, requestId)).orderBy(asc(spedFamilyRequestEvents.seq));
@@ -167,7 +244,7 @@ export function registerFamilyRequestRoutes(app: FastifyInstance, db: Database):
     async (req, reply) => {
       const claims = req.auth!;
       const { learnerId } = req.params as { learnerId: string };
-      const body = req.body as { clientRequestId: string; topic: string; concern: string; evidence?: string; versionId?: string };
+      const body = req.body as { clientRequestId: string; topic: string; concern: string; evidence?: string; evidenceRefs?: string[]; versionId?: string };
       const tenantId = claims.tenantId ?? "";
 
       const relationship = await familyRelationship(db, claims, learnerId, tenantId);
@@ -182,7 +259,9 @@ export function registerFamilyRequestRoutes(app: FastifyInstance, db: Database):
           .from(spedFamilyRequests)
           .where(and(eq(spedFamilyRequests.tenantId, tenantId), eq(spedFamilyRequests.requesterPersonId, claims.sub), eq(spedFamilyRequests.clientRequestId, body.clientRequestId)));
         if (!existing) return null;
+        const [first] = await db.select().from(spedFamilyRequestEvents).where(and(eq(spedFamilyRequestEvents.requestId, existing.id), eq(spedFamilyRequestEvents.seq, 1)));
         const same =
+          refIds(first?.evidenceRefs) === [...(body.evidenceRefs ?? [])].sort().join(",") &&
           existing.learnerId === learnerId &&
           existing.topic === body.topic &&
           existing.concern === body.concern &&
@@ -190,7 +269,7 @@ export function registerFamilyRequestRoutes(app: FastifyInstance, db: Database):
           (existing.versionId ?? null) === (body.versionId ?? null);
         if (!same) return reply.status(409).send({ error: "This request id was already used for a different request.", code: "idempotency_key_conflict" });
         const viewer: Viewer = { side: "family", relationship };
-        return reply.status(200).send({ request: requestView(existing, viewer), history: (await loadHistory(db, existing.id)).map(eventView), replayed: true });
+        return reply.status(200).send({ request: requestView(existing, viewer), history: await historyView(db, await loadHistory(db, existing.id)), replayed: true });
       };
       const replayed = await replay();
       if (replayed) return replayed;
@@ -209,6 +288,8 @@ export function registerFamilyRequestRoutes(app: FastifyInstance, db: Database):
           .where(and(eq(spedIepVersions.id, body.versionId), eq(spedIepVersions.tenantId, tenantId), eq(spedIepVersions.learnerId, learnerId)));
         if (!v) return reply.status(400).send({ error: "That plan version is not this learner's.", code: "version_not_found" });
       }
+      const evidence = await resolveEvidenceRefs(db, { tenantId, learnerId, senderId: claims.sub }, body.evidenceRefs);
+      if (!evidence.ok) return refusedAttachments(reply, evidence.issues);
       const [caseManager] = await db
         .select({ personId: spedTeamMemberships.personId })
         .from(spedTeamMemberships)
@@ -245,6 +326,7 @@ export function registerFamilyRequestRoutes(app: FastifyInstance, db: Database):
           actorPersonId: claims.sub,
           actorSide: "family",
           body: null,
+          evidenceRefs: evidence.refs,
           fromState: null,
           toState: "submitted",
           clientRequestId: body.clientRequestId,
@@ -271,11 +353,11 @@ export function registerFamilyRequestRoutes(app: FastifyInstance, db: Database):
         learnerId,
         resourceId: created.id,
         resourceType: "sped_family_request",
-        details: { reference: created.reference, topic: created.topic, routed: created.routedToPersonId !== null, relationship },
+        details: { reference: created.reference, topic: created.topic, routed: created.routedToPersonId !== null, relationship, attachments: evidence.refs.length },
       });
       return reply.status(201).send({
         request: requestView(created, { side: "family", relationship }),
-        history: (await loadHistory(db, created.id)).map(eventView),
+        history: await historyView(db, await loadHistory(db, created.id)),
         replayed: false,
       });
     },
@@ -351,7 +433,7 @@ export function registerFamilyRequestRoutes(app: FastifyInstance, db: Database):
       if (!row) return notFound(reply);
       const viewer = await viewerFor(db, claims, row, false);
       if (!viewer) return notFound(reply);
-      return reply.send({ request: requestView(row, viewer), history: (await loadHistory(db, row.id)).map(eventView) });
+      return reply.send({ request: requestView(row, viewer), history: await historyView(db, await loadHistory(db, row.id)) });
     },
   );
 
@@ -360,7 +442,7 @@ export function registerFamilyRequestRoutes(app: FastifyInstance, db: Database):
     app.post(path, { schema: schema as never, preHandler: authenticate, onRequest: noStore }, async (req, reply) => {
       const claims = req.auth!;
       const { requestId } = req.params as { requestId: string };
-      const body = req.body as { expectedVersion: number; clientRequestId?: string; body?: string; concern?: string; evidence?: string; reason?: string };
+      const body = req.body as { expectedVersion: number; clientRequestId?: string; body?: string; concern?: string; evidence?: string; evidenceRefs?: string[]; reason?: string };
       const [row] = await db.select().from(spedFamilyRequests).where(and(eq(spedFamilyRequests.id, requestId), eq(spedFamilyRequests.tenantId, claims.tenantId ?? "")));
       if (!row) return notFound(reply);
 
@@ -382,6 +464,10 @@ export function registerFamilyRequestRoutes(app: FastifyInstance, db: Database):
         if (!canSee) return notFound(reply);
         return reply.status(403).send({ error: "You cannot take this action on the request.", code: "IEP_CAPABILITY_REQUIRED" });
       }
+
+      // Only a family message carries attachments, and only the sender's own.
+      const evidence = side === "family" ? await resolveEvidenceRefs(db, { tenantId: row.tenantId, learnerId: row.learnerId, senderId: claims.sub }, body.evidenceRefs) : ({ ok: true, refs: [] } satisfies EvidenceRefCheck);
+      if (!evidence.ok) return refusedAttachments(reply, evidence.issues);
 
       type Outcome =
         | { kind: "ok"; row: SpedFamilyRequestRow; event: SpedFamilyRequestEventRow; replayed: boolean }
@@ -434,6 +520,7 @@ export function registerFamilyRequestRoutes(app: FastifyInstance, db: Database):
             actorPersonId: claims.sub,
             actorSide: side,
             body: eventBody,
+            evidenceRefs: evidence.refs,
             fromState: locked!.state,
             toState: next,
             clientRequestId: body.clientRequestId ?? null,
@@ -467,18 +554,18 @@ export function registerFamilyRequestRoutes(app: FastifyInstance, db: Database):
           learnerId: row.learnerId,
           resourceId: row.id,
           resourceType: "sped_family_request",
-          details: { command, from: outcome.event.fromState, to: outcome.event.toState, seq: outcome.event.seq, side },
+          details: { command, from: outcome.event.fromState, to: outcome.event.toState, seq: outcome.event.seq, side, attachments: (outcome.event.evidenceRefs ?? []).length },
         });
       }
       return reply.send({
         request: requestView(outcome.row, viewer),
-        event: eventView(outcome.event),
+        event: eventView(outcome.event, await availableDocuments(db, [outcome.event])),
         replayed: outcome.replayed,
       });
     });
 
-  transition("/api/iep/family-requests/:requestId/amend", "amend", "family", mutationSchema({ concern: TEXT(4000, 1), evidence: TEXT(4000) }));
-  transition("/api/iep/family-requests/:requestId/reply", "family_reply", "family", mutationSchema({ body: TEXT(4000, 1) }, ["body"]));
+  transition("/api/iep/family-requests/:requestId/amend", "amend", "family", mutationSchema({ concern: TEXT(4000, 1), evidence: TEXT(4000), evidenceRefs: EVIDENCE_REFS }));
+  transition("/api/iep/family-requests/:requestId/reply", "family_reply", "family", mutationSchema({ body: TEXT(4000, 1), evidenceRefs: EVIDENCE_REFS }, ["body"]));
   transition("/api/iep/family-requests/:requestId/withdraw", "withdraw", "family", mutationSchema({ reason: TEXT(1000) }));
   transition("/api/iep/family-requests/:requestId/acknowledge", "acknowledge", "staff", mutationSchema({}));
   transition("/api/iep/family-requests/:requestId/start-review", "start_review", "staff", mutationSchema({}));

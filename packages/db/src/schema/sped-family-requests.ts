@@ -11,7 +11,7 @@
  * withdrawn reachable by the family from any open state. `version` is the
  * optimistic-concurrency token every mutation must present.
  */
-import { pgTable, uuid, varchar, text, integer, timestamp, index, uniqueIndex } from "drizzle-orm/pg-core";
+import { pgTable, uuid, varchar, text, integer, jsonb, timestamp, index, uniqueIndex } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 
 export const SPED_FAMILY_REQUEST_STATES = ["submitted", "acknowledged", "in_review", "responded", "withdrawn", "closed"] as const;
@@ -72,6 +72,12 @@ export const spedFamilyRequestEvents = pgTable(
     /** family | staff */
     actorSide: varchar("actor_side", { length: 10 }).notNull(),
     body: text("body"),
+    /**
+     * Documents attached with this message: snapshots
+     * `{ documentId, fileName, mimeType, sizeBytes, sha256 }` of scan-clean
+     * `iep_source_documents` rows the sender uploaded. References only.
+     */
+    evidenceRefs: jsonb("evidence_refs").$type<SpedFamilyRequestEvidenceRef[]>().notNull().default([]),
     fromState: varchar("from_state", { length: 20 }),
     toState: varchar("to_state", { length: 20 }).notNull(),
     clientRequestId: varchar("client_request_id", { length: 100 }),
@@ -82,6 +88,14 @@ export const spedFamilyRequestEvents = pgTable(
     uniqueIndex("sped_family_request_events_client_uq").on(t.requestId, t.clientRequestId).where(sql`${t.clientRequestId} IS NOT NULL`),
   ],
 );
+
+export interface SpedFamilyRequestEvidenceRef {
+  documentId: string;
+  fileName: string;
+  mimeType: string;
+  sizeBytes: number;
+  sha256: string;
+}
 
 export type SpedFamilyRequestRow = typeof spedFamilyRequests.$inferSelect;
 export type SpedFamilyRequestEventRow = typeof spedFamilyRequestEvents.$inferSelect;

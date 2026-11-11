@@ -12,7 +12,7 @@ process.env.NODE_ENV = "test";
  */
 import { beforeAll, describe, expect, it } from "vitest";
 import { and, eq } from "drizzle-orm";
-import { learners, spedIepPlans, spedOutbox, users } from "@aivo/db";
+import { iepSourceDocuments, learners, spedFamilyRequestEvents, spedIepPlans, spedOutbox, users } from "@aivo/db";
 import { signJWT } from "@aivo/security";
 import { setupTestStack, seedIdentity, createDraftPlanAndVersion, type TestStack } from "./helpers.js";
 
@@ -162,4 +162,75 @@ describe("family requests", () => {
     const all = (await app.inject({ method: "GET", url: `/api/iep/learners/${id.learnerId}/family-requests`, headers: H(id.caseManager.token) })).json();
     expect(all.requests).toHaveLength(2);
   }, 60_000);
+  it("attachments: only the sender's own scan-clean attachment uploads for this learner are accepted; the record keeps what was attached after the document is deleted", async (ctx) => {
+    if (!stack) return ctx.skip(skipReason);
+    const { app, db, id } = await world();
+    const other = await seedIdentity(db);
+    /** A row as assessment-svc's scanned upload leaves it. */
+    const document = async (over: Partial<typeof iepSourceDocuments.$inferInsert> = {}) => {
+      const [doc] = await db
+        .insert(iepSourceDocuments)
+        .values({ tenantId: id.tenantId, learnerId: id.learnerId, uploadedBy: id.guardian.id, fileName: "evaluation-letter.pdf", mimeType: "application/pdf", sizeBytes: 2048, sha256: "a".repeat(64), storageKey: `test/${crypto.randomUUID()}`, scanStatus: "clean", extractionStatus: "skipped", retentionMode: "record_attachment", ...over })
+        .returning();
+      return doc!.id;
+    };
+    const good = await document();
+    const refused: [string, string][] = [
+      [await document({ scanStatus: "pending_scan" }), "not_scanned_clean"],
+      [await document({ scanStatus: "infected" }), "not_scanned_clean"],
+      [await document({ retentionMode: "transient_delete" }), "not_an_attachment_upload"], // an IEP import, not an attachment
+      [await document({ uploadedBy: id.caseManager.id }), "not_uploaded_by_you"],
+      [await document({ learnerId: other.learnerId, tenantId: other.tenantId }), "not_found"], // another family's document
+      [await document({ deletedAt: new Date(), scanStatus: "deleted" }), "not_found"],
+      [crypto.randomUUID(), "not_found"],
+      ["not-an-id", "not_found"],
+    ];
+    const create = (evidenceRefs: string[], clientRequestId = cid("attach")) =>
+      app.inject({ method: "POST", url: `/api/iep/learners/${id.learnerId}/family-requests`, headers: H(id.guardian.token), payload: { clientRequestId, topic: "service", concern: "Speech sessions were missed in March.", evidenceRefs } });
+
+    // One bad reference refuses the whole message; nothing is created.
+    for (const [documentId, reason] of refused) {
+      const res = await create([good, documentId]);
+      expect(res.statusCode, res.body).toBe(400);
+      expect(res.json()).toMatchObject({ code: "evidence_ref_invalid", issues: [{ documentId, reason }] });
+    }
+    expect((await app.inject({ method: "GET", url: `/api/iep/learners/${id.learnerId}/family-requests`, headers: H(id.guardian.token) })).json().requests).toHaveLength(0);
+    expect((await create(Array.from({ length: 6 }, () => crypto.randomUUID()))).statusCode).toBe(400); // more than five
+
+    const key = cid("attach");
+    const created = await create([good], key);
+    expect(created.statusCode, created.body).toBe(201);
+    const requestId = created.json().request.id as string;
+    expect(created.json().history[0].attachments).toEqual([
+      { documentId: good, fileName: "evaluation-letter.pdf", mimeType: "application/pdf", sizeBytes: 2048, sha256: "a".repeat(64), available: true, downloadPath: `/api/iep/documents/${good}/download` },
+    ]);
+    // A retry is the same request; the same id with different attachments is not.
+    expect((await create([good], key)).json()).toMatchObject({ replayed: true, request: { id: requestId } });
+    expect((await create([], key)).json().code).toBe("idempotency_key_conflict");
+
+    // The case manager sees the same attachment on the routed request.
+    const staffView = await app.inject({ method: "GET", url: `/api/iep/family-requests/${requestId}`, headers: H(id.caseManager.token) });
+    expect(staffView.json().history[0].attachments[0]).toMatchObject({ documentId: good, available: true });
+
+    // A reply can carry another; staff messages never carry attachments.
+    const second = await document({ fileName: "attendance-log.pdf" });
+    const ack = await app.inject({ method: "POST", url: `/api/iep/family-requests/${requestId}/acknowledge`, headers: H(id.caseManager.token), payload: { expectedVersion: 1, evidenceRefs: [good] } });
+    expect(ack.statusCode, ack.body).toBe(200);
+    expect(ack.json().event.attachments).toEqual([]);
+    const badReply = await app.inject({ method: "POST", url: `/api/iep/family-requests/${requestId}/reply`, headers: H(id.guardian.token), payload: { expectedVersion: 2, body: "Here is the log.", evidenceRefs: [refused[0]![0]] } });
+    expect(badReply.statusCode, badReply.body).toBe(400);
+    const reply = await app.inject({ method: "POST", url: `/api/iep/family-requests/${requestId}/reply`, headers: H(id.guardian.token), payload: { expectedVersion: 2, body: "Here is the log.", evidenceRefs: [second] } });
+    expect(reply.statusCode, reply.body).toBe(200);
+    expect(reply.json().event.attachments[0]).toMatchObject({ documentId: second, fileName: "attendance-log.pdf", available: true });
+
+    // The guardian deletes the first document: the request still names it, as no longer available.
+    await db.update(iepSourceDocuments).set({ deletedAt: new Date(), scanStatus: "deleted" }).where(eq(iepSourceDocuments.id, good));
+    const after = await app.inject({ method: "GET", url: `/api/iep/family-requests/${requestId}`, headers: H(id.guardian.token) });
+    expect(after.json().history[0].attachments[0]).toMatchObject({ documentId: good, fileName: "evaluation-letter.pdf", available: false, downloadPath: null });
+    expect(after.json().history.at(-1).attachments[0]).toMatchObject({ documentId: second, available: true });
+
+    // What is stored is the reference, never the bytes or a storage location.
+    const events = await db.select().from(spedFamilyRequestEvents).where(eq(spedFamilyRequestEvents.requestId, requestId));
+    expect(JSON.stringify(events.map((e) => e.evidenceRefs))).not.toMatch(/storageKey|test\//);
+  });
 });

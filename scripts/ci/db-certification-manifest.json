@@ -637,7 +637,7 @@
         },
         {
           "file": "src/routes/__tests__/b06-family-requests.test.ts",
-          "minCases": 4
+          "minCases": 5
         },
         {
           "file": "src/routes/__tests__/b06-family-signature-status.test.ts",

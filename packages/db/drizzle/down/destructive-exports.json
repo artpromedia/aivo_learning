@@ -1,4 +1,15 @@
 {
+  "0392_sped_family_request_evidence_refs": [
+    {
+      "table": "sped_family_request_events",
+      "columns": [
+        "id",
+        "request_id",
+        "evidence_refs"
+      ],
+      "where": "evidence_refs <> '[]'::jsonb"
+    }
+  ],
   "0391_sped_provider_contributions": [
     {
       "table": "sped_provider_contributions"

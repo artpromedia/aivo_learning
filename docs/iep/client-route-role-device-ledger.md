@@ -24,4 +24,4 @@ Legend — State: `wired` (canonical read + write + readback), `read-only`,
 | `/therapist/iep-input/[requestId]` (+ mobile web-handoff) | web (mobile hands off) | therapist / provider | none (legacy contribute removed) | — | fail-closed (C1) | none claimed | `IepInputRequestClient.test.tsx` (6) |
 | Family released reports | web + mobile | guardian | none canonical | — | pending-backend (C2) | — | — |
 
-Contract requests C1–C5: `docs/iep/claude-contract-requests-iep-clients.md`.
+Contract requests C1–C6: `docs/iep/claude-contract-requests-iep-clients.md`.
