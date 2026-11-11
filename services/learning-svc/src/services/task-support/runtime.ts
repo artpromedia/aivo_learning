@@ -205,25 +205,57 @@ export interface BindingOutcome {
   /** Why nothing was bound (operator-facing; never learner copy). */
   reason: string;
   /**
-   * SERVER-ONLY: the bound item's keyed answers (every string and number
-   * leaf of its answer key), for the final teaching answer-isolation check.
+   * SERVER-ONLY: the bound item's keyed answers (`boundItemAnswers`), for
+   * the final teaching answer-isolation check.
    * The key itself stays in the item bank; these never go on the lesson, a
    * response or a log.
    */
   serverHeldAnswers?: string[];
 }
 
-/** Every string and number leaf of an item's answer key (server-only). */
-export function answerKeyLeaves(answerKey: unknown): string[] {
+/**
+ * The answers a bank item scores, read from its key BY SHAPE (server-only):
+ *   - word problem: the numeric answer (bare and with its unit), every
+ *     accepted relationship equation, and accepted explanation sentences;
+ *   - sentence / tense: accepted sentences and accepted token orders.
+ * Everything else in a key is not an answer and is left out on purpose:
+ * choice, segment and feedback ids, role and dimension names, alignment
+ * codes, the givens (they are printed in the problem) and the known WRONG
+ * forms. Reading every leaf instead withheld a word problem from a lesson
+ * because the key's structure name matched a word in the lesson's model.
+ * A key that does not parse yields nothing; such an item never binds.
+ */
+export function boundItemAnswers(schema: TaskSupportSchema, answerKey: unknown): string[] {
+  const parsed = TASK_SUPPORT_KEY_SCHEMAS[schema].safeParse(answerKey);
+  if (!parsed.success) return [];
   const out = new Set<string>();
-  const visit = (value: unknown): void => {
-    if (typeof value === "string" || typeof value === "number") {
-      const text = String(value).trim();
-      if (text) out.add(text);
-    } else if (Array.isArray(value)) value.forEach(visit);
-    else if (value && typeof value === "object") Object.values(value).forEach(visit);
+  const add = (value: string | number | null | undefined) => {
+    const text = value === null || value === undefined ? "" : String(value).trim();
+    if (text) out.add(text);
   };
-  visit(answerKey);
+  const rubricAnswers = (rubric: { accepted?: string[]; reconstruction?: { sequences: string[][] } } | undefined) => {
+    for (const sentence of rubric?.accepted ?? []) add(sentence);
+    for (const sequence of rubric?.reconstruction?.sequences ?? []) add(sequence.join(" "));
+  };
+  const key = parsed.data;
+  if (key.family === "word_problem") {
+    if ("value" in key.answer) {
+      add(key.answer.value);
+      if (key.answer.unit) add(`${key.answer.value} ${key.answer.unit}`);
+    }
+    for (const form of key.relationship.acceptedForms) {
+      for (const equation of form) {
+        add(equation);
+        // The known side of the equation ("7 + 5 = ?" → "7 + 5"): a model
+        // that works the same expression gives the relationship away even
+        // though it never prints the unknown.
+        for (const side of equation.split("=")) if (!side.includes("?") && /\d\s*[+×÷*-]\s*\d/.test(side)) add(side);
+      }
+    }
+    rubricAnswers(key.explanation);
+  } else {
+    rubricAnswers(key.rubric);
+  }
   return [...out];
 }
 
@@ -305,7 +337,7 @@ export async function bindTaskSupportStep(
     lesson: { ...input.lesson, steps },
     bound: { stepId: step.id, itemKey: chosen.row.itemKey, itemVersion: chosen.row.version, schema: chosen.schema },
     reason: "bound",
-    serverHeldAnswers: answerKeyLeaves(chosen.row.answerKey),
+    serverHeldAnswers: boundItemAnswers(chosen.schema, chosen.row.answerKey),
   };
 }
 

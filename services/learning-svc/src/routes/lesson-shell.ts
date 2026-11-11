@@ -70,6 +70,8 @@ import {
   composeLesson,
   revalidateTeachingAttachment,
   teachingAttachContextFor,
+  teachingShowsAnswer,
+  lateScoredAnswers,
   type TeachingAttachContext,
   teachingPracticeFor,
   applyCrossDomainPlan,
@@ -3980,12 +3982,45 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           learnerId,
           enabled: taskSupportBindingEnabled(),
         });
-        if (binding.bound) {
+        // Fixed teaching (an authored step model, a lesson-level program)
+        // cannot be re-generated around a bank item. If it shows the item's
+        // server-held answer, the item is not bound: binding is optional,
+        // the reviewed teaching is not. The auto-attached studio is left
+        // out here; the final re-check below rebuilds it instead.
+        const autoStudioStepId =
+          composed.teachingAttachment.path === "segment" && composed.teachingAttachment.modelSource !== "authored"
+            ? composed.teachingAttachment.stepId
+            : null;
+        const heldAnswers = binding.bound ? binding.serverHeldAnswers ?? [] : [];
+        // Against FIXED teaching, a bare number is not compared: an authored
+        // model for the same objective necessarily shows the numbers of that
+        // objective (a "make 5" model shows 5), and that is not the model
+        // working the item. What gives an item away is its relationship (an
+        // accepted equation), its answer with its unit, or an accepted
+        // sentence, and those are compared. The auto-attached studio keeps
+        // the full comparison in its tutor's own guard, where a collision
+        // can be answered with a parallel example.
+        const fixedTeachingShowsKey =
+          binding.bound !== null &&
+          teachingShowsAnswer(binding.lesson, heldAnswers.filter((answer) => !/^-?\d+(?:\.\d+)?$/.test(answer)), { excludeSegmentStepId: autoStudioStepId });
+        if (binding.bound && !fixedTeachingShowsKey) {
           composed = { ...composed, lesson: binding.lesson };
-          boundItemAnswers = binding.serverHeldAnswers ?? [];
+          boundItemAnswers = heldAnswers;
+        }
+        if (fixedTeachingShowsKey) {
+          request.log.info(
+            { event: "task_support.binding_withheld", learnerId, tutorSlug, reason: "authored_teaching_shows_item_answer", itemKey: binding.bound?.itemKey ?? null },
+            "task-support item not bound: the lesson's authored teaching shows its answer",
+          );
+          provenance = {
+            ...provenance,
+            qualityGateResult: mergeServeExtras(provenance.qualityGateResult, {
+              taskSupportBindingWithheld: { reason: "authored_teaching_shows_item_answer", itemKey: binding.bound?.itemKey ?? null },
+            }),
+          };
         }
         request.log.info(
-          { event: "task_support.binding", learnerId, tutorSlug, skillCode: composed.lesson.skillCode, reason: binding.reason, itemKey: binding.bound?.itemKey ?? null },
+          { event: "task_support.binding", learnerId, tutorSlug, skillCode: composed.lesson.skillCode, reason: fixedTeachingShowsKey ? "withheld_answer_collision" : binding.reason, itemKey: fixedTeachingShowsKey ? null : binding.bound?.itemKey ?? null },
           "task-support binding decision",
         );
       } catch (err) {
@@ -4023,9 +4058,25 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         });
         if (xd) {
           const applied = applyCrossDomainPlan(composed.lesson, servedRenderProfile, xd.plan);
-          composed = { ...composed, lesson: applied.lesson };
-          servedRenderProfile = applied.renderProfile;
-          provenance = { ...provenance, qualityGateResult: mergeServeExtras(provenance.qualityGateResult, { crossDomainPlan: xd.receipt }) };
+          // Bridge steps are added after the teaching was composed. If the
+          // lesson's fixed teaching shows the answer to a scored step this
+          // plan adds, the plan is not applied (it is optional support; the
+          // target lesson is served unchanged, as on any plan failure).
+          const autoStudioStepId =
+            composed.teachingAttachment.path === "segment" && composed.teachingAttachment.modelSource !== "authored"
+              ? composed.teachingAttachment.stepId
+              : null;
+          const addedAnswers = lateScoredAnswers(composed.lesson, applied.lesson);
+          if (teachingShowsAnswer(applied.lesson, addedAnswers, { excludeSegmentStepId: autoStudioStepId })) {
+            request.log.info(
+              { event: "lesson_shell.cross_domain_plan_withheld", learnerId, tutorSlug, reason: "authored_teaching_shows_added_answer" },
+              "cross-domain plan not applied: the lesson's authored teaching shows an added step's answer",
+            );
+          } else {
+            composed = { ...composed, lesson: applied.lesson };
+            servedRenderProfile = applied.renderProfile;
+            provenance = { ...provenance, qualityGateResult: mergeServeExtras(provenance.qualityGateResult, { crossDomainPlan: xd.receipt }) };
+          }
         }
       } catch (err) {
         request.log.warn({ event: "lesson_shell.cross_domain_plan_failed", err: String(err) }, "cross-domain plan failed; serving the target lesson unchanged");
