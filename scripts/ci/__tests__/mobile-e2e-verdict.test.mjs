@@ -203,6 +203,8 @@ test("failed or cancelled seed converge best-effort releases the same shared lea
 test("controller converge and preflight steps with dynamic alias scopes receive the care-team invite email", () => {
   const expectedNames = [
     SEED_CONVERGE_STEP,
+    // The separate iOS family is converged by the same verb, in the same job.
+    "Converge the iOS fixture family (provision + reset + verify, blocking)",
     "Reconverge mutable fixture state (android preflight, blocking)",
     "Reconverge mutable fixture state (ios preflight, blocking)",
   ].sort();
@@ -457,7 +459,7 @@ test("plan: the self-test suites it skips where CI ran them are exactly ci.yml's
   // Nothing fell out: together the two steps still run the full harness set.
   const all = [...suitesOf(always[0].run), ...skipped].sort();
   assert.equal(new Set(all).size, all.length, "no suite is listed twice");
-  assert.equal(all.length, 15);
+  assert.equal(all.length, 16);
   for (const suite of all) assert.ok(existsSync(join(ROOT, suite)), `${suite} exists`);
   for (const required of [
     "scripts/__tests__/staging-fixture-controller.test.mjs",
@@ -467,6 +469,7 @@ test("plan: the self-test suites it skips where CI ran them are exactly ci.yml's
     "scripts/ci/__tests__/check-pin-exposure.test.mjs",
     "scripts/ci/__tests__/e2e-certification.test.mjs",
     "scripts/ci/__tests__/mobile-binary-fingerprint.test.mjs",
+    "scripts/ci/__tests__/fixture-family.test.mjs",
   ]) assert.ok(all.includes(required), `${required} is still in the harness self-test`);
   // The PIN-exposure source gate stays in front of every run.
   assert.match(always[0].run, /check-pin-exposure\.mjs --source \./);

@@ -282,6 +282,59 @@ for per-run families must stay non-chargeable (the existing pro-entitlement
 fixture route already is), and staging capacity for ~4 learners per
 concurrent run.
 
+### 5.1 Implemented: a separate iOS fixture family
+
+The first step toward control A is a family per platform inside one run. A
+**fixture family** is one parent account and everything the controller
+converges under it (learners, caregiver, teacher, therapist, invitations), in
+its own tenant.
+
+| mode | iOS lanes sign in as | order of the device phases |
+|---|---|---|
+| `shared` (default) | the same family as Android | iOS shards start after every Android shard |
+| `split` | a family of their own | iOS shards start when their build is ready |
+
+The mode is the `fixture_families` dispatch input, or the repository variable
+`MOBILE_E2E_FIXTURE_FAMILIES` when the input is `default`. It applies only to
+a run of both platforms.
+
+How it holds together:
+
+- **Accounts.** `scripts/ci/fixture-family.mjs` resolves the iOS family once
+  per job. Each account comes from a complete `MAESTRO_IOS_<ROLE>_EMAIL` /
+  `_PASSWORD` pair when one is set, and is otherwise derived: the parent from
+  the shared parent pair (`local+e2e-ios@domain`, password plus a suffix), the
+  caregiver, teacher and therapist from the family's parent with the
+  controller's own tags and suffixes. Nothing is created by hand: `converge`
+  registers the parent and the teacher, seeds the caregiver and the therapist
+  and creates the learners. A family that shares an address with the other
+  platform is refused. Derived values are masked before they are exported.
+- **Converge.** `seed-preflight` converges the shared family as before, then
+  the iOS family with the same verb, and publishes the iOS family's manifest
+  as `journey-fixture-manifest-ios-<run>-<attempt>`. The iOS jobs adopt that
+  artifact. The Android jobs never reference the iOS family (tested).
+- **Leases.** The lease store is keyed by resource name alone and refuses a
+  record minted under another tenant even after it expires, so a second
+  family on the same names would be refused forever. With `FIXTURE_FAMILY`
+  set, the controller keeps every lease under `<family>::<resource>`
+  (`scopedLeaseStore`, `scripts/ops/fixture-lease.mts`). Inside a family the
+  lock is unchanged; between families nothing is shared. The unnamed family
+  keeps the bare names. No server change is needed: `::` is inside the lease
+  route's resource alphabet.
+- **Order.** `needs:` is static, so the iOS shards depend on a gate job,
+  `ios-turn` (`scripts/ci/wait-for-platform-turn.mjs`). In the shared mode it
+  polls the run attempt's jobs until every planned Android shard has
+  completed (or the Android build ended without success, or Android is not in
+  the run). In the split mode it returns at once. It waits on a Linux runner
+  and fails closed: if the turn cannot be established the iOS shards are
+  skipped, which the verdict counts as not green.
+
+What the split mode does not change: the device lanes still start after both
+shard phases, the plan's lease waits and the run-lease chain still assume the
+serial order (a safe over-estimate), and runs still share the
+`staging-fixtures-mutation` concurrency group. Per-run families (steps 1 to 5
+above) remain the target.
+
 ## 6. Semantic health contract (pre-device, per generation)
 
 Before any device build boots, `staging-fixture-health.mjs` proves against

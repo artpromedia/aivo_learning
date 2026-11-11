@@ -228,6 +228,15 @@ The store is the shared authority every runner reaches:
 a real, `O_EXCL`-atomic store on a shared directory with no staging dependency.
 A lane whose lease is **refused writes nothing** and fails before Maestro.
 
+**Fixture families.** With `FIXTURE_FAMILY=<name>` in the environment the
+controller keeps every lease under `<name>::<resource>` instead of the bare
+resource name. A family is one parent account and everything converged under
+it, in its own tenant; the store refuses a record minted under another tenant,
+so two families must not meet on one key. The mobile lanes set it for the iOS
+family when the platforms run on separate families
+(`docs/mobile-app/28-fixture-lease-authority.md` §5.1). Unset, the keys are
+the bare names, as before.
+
 **Readers participate too (mobile E2E P06).** Exclusive leases alone only
 serialized writers: nightly 35815707186's android shard 3 asserted English on
 the canonical parent (deeplink-parent-curriculum-tab, 04:34:41–04:36:41) while

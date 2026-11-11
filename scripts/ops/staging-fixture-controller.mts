@@ -95,7 +95,7 @@ import {
   type FixtureService,
 } from "./staging-fixture-controller-core.mts";
 import { FIXTURE_ALIASES, type FixtureAlias } from "../../e2e/fixtures/schema.ts";
-import { FileLeaseStore, createRouteLeaseStore, type LeaseStore } from "./fixture-lease.mts";
+import { FileLeaseStore, createRouteLeaseStore, fixtureFamilyFromEnv, scopedLeaseStore, type LeaseStore } from "./fixture-lease.mts";
 import {
   abortableSleep,
   endpointTemplate,
@@ -1531,7 +1531,12 @@ async function main(): Promise<void> {
   process.on("SIGTERM", () => onSignal("SIGTERM"));
   const transport = createHttpTransport({ signal: cancellation.signal, log });
   const api = buildLiveApi(args.base, process.env, transport);
-  const leaseStore = buildLeaseStore(api, args.leaseDir);
+  // A named fixture family (FIXTURE_FAMILY) keeps its leases in its own key
+  // space, so two families in different tenants never meet in the store.
+  const family = fixtureFamilyFromEnv(process.env);
+  if (family) log(`fixture family: ${family} (leases are kept under this family's own keys)`);
+  const bareLeaseStore = buildLeaseStore(api, args.leaseDir);
+  const leaseStore = bareLeaseStore ? scopedLeaseStore(bareLeaseStore, family) : undefined;
   const result = await runController(
     {
       verb: args.verb,

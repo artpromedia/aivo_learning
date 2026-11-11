@@ -1010,14 +1010,58 @@ test("no job that writes a leased domain runs beside a job that holds it: shard 
   const DEVICE_JOBS = ["android-device-e2e", "ios-device-e2e"];
   for (const j of [...SHARD_JOBS, ...DEVICE_JOBS]) assert.ok(jobs.has(j), `job ${j} parsed`);
   // Shard lanes of both platforms hold the same learner-work/billing domains
-  // exclusively (one unit per platform): they must never overlap.
-  assert.ok(ancestorsOf(jobs, "ios-e2e").has("android-e2e"), "ios-e2e must follow android-e2e");
-  // Every device lane writes learner.alpha.progress (gated) — so it must
-  // follow EVERY shard lane of the run, never run beside one.
-  for (const d of DEVICE_JOBS) {
-    const before = ancestorsOf(jobs, d);
-    for (const s of SHARD_JOBS) assert.ok(before.has(s), `${d} can run concurrently with ${s} (it must need it)`);
+  // exclusively (one unit per platform): on ONE fixture family they must
+  // never overlap. `needs:` is static, so the order is carried by the
+  // `ios-turn` gate: ios-e2e runs only after it SUCCEEDED, and the gate ends
+  // only when the Android phase is over — unless the plan gave the iOS lanes
+  // a family of their own, which shares no leased domain with Android.
+  const ios = jobs.get("ios-e2e")!;
+  const turn = jobs.get("ios-turn")!;
+  assert.ok(ios.needs.includes("ios-turn"), "ios-e2e must wait for the ios-turn gate");
+  assert.match(ios.text, /needs\.ios-turn\.result == 'success'/, "a gate that did not establish the turn must skip ios-e2e");
+  assert.ok(!ios.needs.includes("android-e2e"), "the gate, not a static need, orders ios-e2e against android-e2e");
+  assert.match(turn.text, /run: node scripts\/ci\/wait-for-platform-turn\.mjs/);
+  assert.match(turn.text, /IOS_FAMILY: \$\{\{ needs\.plan\.outputs\.ios_family \}\}/, "the gate decides from the plan's family");
+  assert.match(turn.text, /RUN_ANDROID: \$\{\{ needs\.seed-preflight\.outputs\.run_android \}\}/);
+  assert.match(turn.text, /ANDROID_SHARDS: \$\{\{ needs\.plan\.outputs\.android_shards \}\}/, "the gate waits for exactly the shards the plan scheduled");
+  assert.match(turn.text, /actions: read/, "the gate reads this run's jobs");
+  assert.doesNotMatch(turn.text, /continue-on-error/, "the gate fails closed");
+  assert.doesNotMatch(turn.text, /secrets\./, "the gate receives no secret");
+  assert.match(turn.text, /runs-on: ubuntu-latest/, "the wait is never spent on a macOS runner");
+  // The family is `ios` only when the plan says so, and the plan says so
+  // only for a run of BOTH platforms in the split mode.
+  const plan = jobs.get("plan")!;
+  assert.match(plan.text, /ios_family: \$\{\{ steps\.families\.outputs\.ios_family \}\}/);
+  assert.match(plan.text, /family=shared\s*\n\s*if \[ "\$mode" = "split" \] && \[ "\$RUN_ANDROID" = "true" \] && \[ "\$RUN_IOS" = "true" \]; then family=ios; fi/);
+  assert.match(plan.text, /shared\|split\) ;;\s*\n\s*\*\) echo "::error title=Unknown fixture family mode::[^\n]*exit 1 ;;/, "an unknown mode is an error, never a silent overlap");
+  // A lane of the separate family is that family everywhere: its accounts,
+  // its lease key space and its manifest. Both iOS lane jobs resolve it
+  // before any controller call, and no chain in them skips it.
+  for (const name of ["ios-e2e", "ios-device-e2e"]) {
+    const text = jobs.get(name)!.text;
+    const resolve = text.indexOf("run: node scripts/ci/fixture-family.mjs --mode export --job-wide");
+    assert.ok(resolve > 0, `${name} resolves the iOS family job-wide`);
+    assert.ok(resolve < text.indexOf("staging-fixture-controller.mts"), `${name} resolves the family before its first controller call`);
+    assert.ok(resolve < text.indexOf("scripts/e2e/adopt-fixture-manifest.mts"), `${name} resolves the family before adopting a manifest`);
+    for (const m of text.matchAll(/secrets\.MAESTRO_(?:IOS_)?(PARENT|CAREGIVER|TEACHER|THERAPIST)_(EMAIL|PASSWORD) \|\|/g)) {
+      const lead = `env.IOS_FAMILY_${m[1]}_${m[2]} || secrets.MAESTRO_IOS_${m[1]}_${m[2]} || secrets.MAESTRO_${m[1]}_${m[2]}`;
+      const at = text.lastIndexOf("env.IOS_FAMILY_", m.index!);
+      assert.ok(at >= 0 && text.slice(at).startsWith(lead), `${name}: an account chain does not lead with the family's ${m[1]}_${m[2]}`);
+    }
+    assert.match(text, /name: journey-fixture-manifest-\$\{\{ needs\.plan\.outputs\.ios_family == 'ios' && 'ios-' \|\| '' \}\}\$\{\{ github\.run_id \}\}/, `${name} adopts its own family's manifest`);
   }
+  // The Android lanes never see the iOS family.
+  for (const name of ["android-build", "android-e2e", "android-e2e-cert", "android-device-e2e"]) {
+    assert.doesNotMatch(jobs.get(name)!.text, /IOS_FAMILY|FIXTURE_FAMILY|fixture-family\.mjs|journey-fixture-manifest-ios|ios_family/, `${name} must not touch the iOS family`);
+  }
+  // Every device lane writes learner.alpha.progress (gated) — so it must
+  // follow EVERY shard lane that can hold its family's domains. The Android
+  // device lanes follow both shard jobs. The iOS device lanes follow the iOS
+  // shards, which on a shared family already followed the Android shards
+  // through the gate, and on their own family share nothing with them.
+  assert.deepEqual([...SHARD_JOBS].filter((s) => !ancestorsOf(jobs, "android-device-e2e").has(s)), [], "android-device-e2e must need every shard job");
+  assert.ok(ancestorsOf(jobs, "ios-device-e2e").has("ios-e2e"), "ios-device-e2e must need ios-e2e");
+  assert.ok(ancestorsOf(jobs, "ios-device-e2e").has("ios-turn"), "ios-device-e2e is behind the turn too");
   // The device lanes DO run beside each other — so each must lease its writes
   // through the plan's gate, its reader scope and its derived timeout.
   for (const d of DEVICE_JOBS) {
@@ -1172,7 +1216,9 @@ test("the chain models the workflow: exactly these jobs adopt the seed manifest,
     ["android-build", ["seed-preflight"]],
     ["ios-build", ["seed-preflight"]],
     ["android-e2e", ["seed-preflight", "android-build"]],
-    ["ios-e2e", ["ios-build", "android-e2e"]],
+    // ios-turn stands for android-e2e: on a shared family it ends only when
+    // every Android shard has, which is the worst case the chain counts.
+    ["ios-e2e", ["ios-build", "ios-turn"]],
     ["android-device-e2e", ["android-e2e", "ios-e2e"]],
     ["ios-device-e2e", ["ios-e2e"]],
   ] as const) {
@@ -1180,7 +1226,7 @@ test("the chain models the workflow: exactly these jobs adopt the seed manifest,
   }
   // …and no job the chain does not count: an unmodeled predecessor (a cert
   // job, a second build) would make the real chain longer than the plan's.
-  const modeled = new Set(["plan", "seed-preflight", "android-build", "ios-build", "android-e2e", "ios-e2e"]);
+  const modeled = new Set(["plan", "seed-preflight", "android-build", "ios-build", "android-e2e", "ios-turn", "ios-e2e"]);
   for (const a of SEED_MANIFEST_ADOPTERS) {
     for (const anc of ancestorsOf(jobs, a)) assert.ok(modeled.has(anc), `${a} waits for ${anc}, which manifestAdoptionChain does not count`);
   }

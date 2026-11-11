@@ -419,7 +419,8 @@ jobs:
             scripts/ci/__tests__/secret-preflight.test.mjs \
             scripts/ci/__tests__/verify-release-manifest.test.mjs \
             scripts/ci/__tests__/mobile-native-baseline.test.mjs \
-            scripts/ci/__tests__/mobile-binary-fingerprint.test.mjs
+            scripts/ci/__tests__/mobile-binary-fingerprint.test.mjs \
+            scripts/ci/__tests__/fixture-family.test.mjs
 
       # The staging fixture controller's rate-limit recovery, lease transport
       # and readiness verdict, and the Mobile E2E verdict's fail-closed shell

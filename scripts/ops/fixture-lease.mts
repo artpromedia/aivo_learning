@@ -183,6 +183,77 @@ export async function readSnapshots(store: LeaseStore, resources: string[]): Pro
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// Fixture families
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * A fixture FAMILY is one parent account and everything converged under it
+ * (learners, caregiver, teacher, therapist, invitations), in its own tenant.
+ * Two lanes that use different families share no mutable staging state, so
+ * they need not wait for each other: that is what lets the Android and iOS
+ * device phases of one run overlap.
+ *
+ * The lease store is keyed by the logical resource name alone, and a record
+ * minted under another tenant is refused even after it expires (TENANT
+ * SAFETY above). A second family that used the same names would therefore be
+ * refused by the first family's records forever. A named family gets its own
+ * key space instead: every record it reads or writes is stored under
+ * `<family>::<resource>`. Inside one family nothing changes (same exclusion,
+ * same tenant refusal, same stale takeover); between families nothing is
+ * shared. The unnamed family keeps the bare names, so an existing deployment
+ * keeps the records it already has.
+ *
+ * The separator is two colons because the deployed lease route accepts only
+ * `[A-Za-z0-9:._-]` (family-svc test-helpers LEASE_RESOURCE_RE), and no
+ * logical resource name or reader-slot suffix (`:r<i>`) contains `::`. A
+ * resource that did is refused here, so a scoped key can never collide with
+ * a bare one or with another family's.
+ */
+export const FIXTURE_FAMILY_RE = /^[a-z][a-z0-9-]{0,15}$/;
+export const FAMILY_SEPARATOR = "::";
+
+/** The family named by the environment (FIXTURE_FAMILY), or null for the unnamed family. Throws on a malformed name. */
+export function fixtureFamilyFromEnv(env: Record<string, string | undefined>): string | null {
+  const raw = (env.FIXTURE_FAMILY ?? "").trim();
+  if (!raw) return null;
+  if (!FIXTURE_FAMILY_RE.test(raw)) {
+    throw new Error("FIXTURE_FAMILY must be 1 to 16 characters of a-z, 0-9 and '-', starting with a letter");
+  }
+  return raw;
+}
+
+/** `store`, with every record of `family` kept under its own keys. A null family returns `store` unchanged. */
+export function scopedLeaseStore(store: LeaseStore, family: string | null): LeaseStore {
+  if (family === null) return store;
+  if (!FIXTURE_FAMILY_RE.test(family)) throw new Error(`invalid fixture family "${family}"`);
+  const prefix = `${family}${FAMILY_SEPARATOR}`;
+  const key = (resource: string): string => {
+    if (resource.includes(FAMILY_SEPARATOR)) throw new Error(`lease resource "${resource}" must not contain "${FAMILY_SEPARATOR}"`);
+    return `${prefix}${resource}`;
+  };
+  // The manager compares and reports the LOGICAL name, so a record goes out
+  // under the scoped name and comes back under the logical one.
+  const outward = (record: LeaseRecord | null): LeaseRecord | null => (record ? { ...record, resource: key(record.resource) } : null);
+  const inward = (snapshot: LeaseSnapshot): LeaseSnapshot => {
+    const record = snapshot.record;
+    if (!record) return snapshot;
+    if (!record.resource.startsWith(prefix)) {
+      throw new Error(`lease store returned a record outside fixture family "${family}"`);
+    }
+    return { ...snapshot, record: { ...record, resource: record.resource.slice(prefix.length) } };
+  };
+  const scoped: LeaseStore = {
+    read: async (resource) => inward(await store.read(key(resource))),
+    compareAndSet: (resource, expectedVersion, record) => store.compareAndSet(key(resource), expectedVersion, outward(record)),
+  };
+  if (store.readMany) {
+    const readMany = store.readMany.bind(store);
+    scoped.readMany = async (resources) => (await readMany(resources.map(key))).map(inward);
+  }
+  return scoped;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // Owner identity
 // ─────────────────────────────────────────────────────────────────────────────
 

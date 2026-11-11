@@ -26,6 +26,9 @@ import {
   sanitizeLane,
   DEFAULT_READER_SLOTS,
   readerSlotResource,
+  scopedLeaseStore,
+  fixtureFamilyFromEnv,
+  FAMILY_SEPARATOR,
 } from "../ops/fixture-lease.mts";
 
 const RESOURCE = "subjects:learner.alpha";
@@ -673,4 +676,123 @@ test("after read-many worked once, a 422 from an older replica mid-rollout falls
   const snaps3 = await store.readMany(["a", "b"]);
   assert.deepEqual([snaps1.length, snaps2.length, snaps3.length], [2, 2, 2]);
   assert.deepEqual(seen, ["read-many", "read-many", "read", "read", "read-many"], "one fallback call, then batching again");
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Fixture families (per-platform account families, so device phases can overlap)
+// ─────────────────────────────────────────────────────────────────────────────
+
+const TENANT_IOS = "tenant-ios-family-0002";
+
+test("two families in different tenants hold the SAME logical resource at once, and neither is refused as cross-tenant", async () => {
+  const store = new InMemoryLeaseStore();
+  const android = manager(store, { owner: "repo/1/1#android-shard1", tenantId: TENANT });
+  const ios = manager(scopedLeaseStore(store, "ios"), { owner: "repo/1/1#ios-shard1", tenantId: TENANT_IOS });
+
+  const [a, b] = await Promise.all([android.acquire(RESOURCE), ios.acquire(RESOURCE)]);
+  assert.equal(a.acquired, true, "the unnamed family holds its record");
+  assert.equal(b.acquired, true, "the iOS family holds its own record of the same logical name");
+  assert.equal(b.lease.resource, RESOURCE, "the manager is handed the logical name back");
+
+  // Without a family the second tenant is refused outright, while the record
+  // is live and after it expires: the refusal a second family would otherwise
+  // meet forever.
+  const bare = manager(store, { owner: "repo/1/1#ios-shard1", tenantId: TENANT_IOS });
+  const refused = await bare.acquire(RESOURCE);
+  assert.equal(refused.acquired, false);
+  assert.equal(refused.reason, "cross-tenant");
+  const nextDay = at("2026-08-29T10:00:00.000Z");
+  const later = manager(store, { owner: "repo/2/1#ios-shard1", tenantId: TENANT_IOS, now: nextDay });
+  const stillRefused = await later.acquire(RESOURCE);
+  assert.equal(stillRefused.acquired, false, "an expired record of another tenant is still not ours to take");
+  assert.equal(stillRefused.reason, "cross-tenant");
+  const scopedLater = manager(scopedLeaseStore(store, "ios"), { owner: "repo/2/1#ios-shard1", tenantId: TENANT_IOS, now: nextDay });
+  assert.equal((await scopedLater.acquire(RESOURCE)).acquired, true, "the family's own key space never meets the other tenant's record");
+});
+
+test("inside one family the lock is unchanged: one writer, readers and writers exclude each other, release frees it", async () => {
+  const store = scopedLeaseStore(new InMemoryLeaseStore(), "ios");
+  const one = manager(store, { owner: "repo/1/1#ios-shard1", tenantId: TENANT_IOS });
+  const two = manager(store, { owner: "repo/1/1#ios-shard2", tenantId: TENANT_IOS });
+
+  const [a, b] = await Promise.all([one.acquire(RESOURCE), two.acquire(RESOURCE)]);
+  assert.equal([a, b].filter((r) => r.acquired).length, 1, "exactly one lane of the family holds it");
+  const loser = [a, b].find((r) => !r.acquired);
+  assert.equal(loser.reason, "held");
+  assert.equal(loser.heldBy.resource, RESOURCE, "the holder is reported under the logical name");
+
+  await one.releaseAll();
+  await two.releaseAll();
+  const reader = await one.acquireShared(RESOURCE);
+  assert.equal(reader.acquired, true);
+  const writer = await two.acquire(RESOURCE);
+  assert.equal(writer.acquired, false, "a live reader of another lane still blocks the writer");
+  assert.equal(writer.reason, "readers");
+  await one.releaseAll();
+  assert.equal((await two.acquire(RESOURCE)).acquired, true);
+});
+
+test("a family's records are stored under <family>::<resource>, reader slots included, in the alphabet the deployed route accepts", async () => {
+  const seen = [];
+  const inner = new InMemoryLeaseStore();
+  const recording = {
+    read: (resource) => (seen.push(resource), inner.read(resource)),
+    readMany: (resources) => (seen.push(...resources), Promise.all(resources.map((r) => inner.read(r)))),
+    compareAndSet: (resource, version, record) => {
+      seen.push(resource);
+      if (record) assert.equal(record.resource, resource, "the stored record names its own key");
+      return inner.compareAndSet(resource, version, record);
+    },
+  };
+  const lane = manager(scopedLeaseStore(recording, "ios"), { owner: "repo/1/1#ios-shard1", tenantId: TENANT_IOS });
+  assert.equal((await lane.acquireShared("parent.language-preferences")).acquired, true);
+  assert.equal((await lane.acquire(RESOURCE)).acquired, true);
+
+  // family-svc test-helpers LEASE_RESOURCE_RE: the route answers 422 to anything else.
+  const ROUTE_ALPHABET = /^[A-Za-z0-9:._-]{1,128}$/;
+  assert.ok(seen.length > 0);
+  for (const key of seen) {
+    assert.ok(key.startsWith(`ios${FAMILY_SEPARATOR}`), `${key} is in the family's key space`);
+    assert.match(key, ROUTE_ALPHABET);
+  }
+  assert.ok(seen.includes(`ios::${RESOURCE}`));
+  assert.ok(seen.includes(`ios::${readerSlotResource("parent.language-preferences", 0)}`));
+});
+
+test("the unnamed family is the store itself: an existing deployment keeps the keys it already has", async () => {
+  const store = new InMemoryLeaseStore();
+  assert.equal(scopedLeaseStore(store, null), store);
+  assert.equal(fixtureFamilyFromEnv({}), null);
+  assert.equal(fixtureFamilyFromEnv({ FIXTURE_FAMILY: "  " }), null);
+  assert.equal(fixtureFamilyFromEnv({ FIXTURE_FAMILY: "ios" }), "ios");
+});
+
+test("a family name or a resource that could forge another key space is refused", async () => {
+  for (const bad of ["IOS", "ios::x", "1ios", "ios.family", "a".repeat(17), "ios x"]) {
+    assert.throws(() => fixtureFamilyFromEnv({ FIXTURE_FAMILY: bad }), /FIXTURE_FAMILY must be/, bad);
+    assert.throws(() => scopedLeaseStore(new InMemoryLeaseStore(), bad), /invalid fixture family/, bad);
+  }
+  const store = scopedLeaseStore(new InMemoryLeaseStore(), "ios");
+  await assert.rejects(async () => store.read("android::parent.billing"), /must not contain "::"/);
+  await assert.rejects(async () => store.compareAndSet("x::y", null, null), /must not contain "::"/);
+});
+
+test("no leased resource in the contract contains the family separator, and a reader slot never does", async () => {
+  const { readFileSync } = await import("node:fs");
+  const text = readFileSync(new URL("../../e2e/fixtures/required-state.yaml", import.meta.url), "utf8");
+  const block = text.slice(text.indexOf("mutableLeases:"));
+  const names = [...block.slice(block.indexOf("resources:")).matchAll(/^\s{4}- (\S+)\s*$/gm)].map((m) => m[1]);
+  assert.ok(names.includes("tenant.entitlements") && names.includes("subjects:learner.alpha"), `parsed ${names.length} resources`);
+  for (const name of names) {
+    assert.ok(!name.includes(FAMILY_SEPARATOR), name);
+    for (let i = 0; i < DEFAULT_READER_SLOTS; i += 1) assert.ok(!readerSlotResource(name, i).includes(FAMILY_SEPARATOR));
+    assert.ok(`ios${FAMILY_SEPARATOR}${readerSlotResource(name, DEFAULT_READER_SLOTS - 1)}`.length <= 128);
+  }
+});
+
+test("a store that answers with a record from outside the family is not trusted", async () => {
+  const inner = new InMemoryLeaseStore();
+  const lying = { read: () => inner.read(RESOURCE), compareAndSet: (r, v, rec) => inner.compareAndSet(r, v, rec) };
+  await manager(inner).acquire(RESOURCE);
+  await assert.rejects(async () => scopedLeaseStore(lying, "ios").read(RESOURCE), /outside fixture family "ios"/);
 });
