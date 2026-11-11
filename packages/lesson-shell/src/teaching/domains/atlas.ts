@@ -32,7 +32,18 @@ export function atlasScoredAnswerTokens(lesson: Lesson): ReadonlySet<string> {
     else if (typeof value === "string" || typeof value === "number") {
       const text = String(value).normalize("NFKC").replace(/[−–]/g, "-").toLowerCase();
       tokens.add(text.replace(/,/g, "").replace(/\s+/g, "").replace(/[.!?;:]+$/g, ""));
-      for (const match of text.matchAll(/-?\d+(?:\.\d+)?(?:\/\d+)?/g)) tokens.add(match[0]);
+      const numbers = [...text.matchAll(/-?\d+(?:\.\d+)?(?:\/\d+)?/g)];
+      if (numbers.length <= 1) {
+        // One quantity ("12 square units"): the number is the answer.
+        for (const match of numbers) tokens.add(match[0]);
+      } else {
+        // Several counted things ("7 continents and 5 oceans"): each count
+        // is an answer WITH what it counts. The bare digits are not: the
+        // guard matches substrings of the serialized model, so "7" and "5"
+        // matched a grid column, a cell key or a population of 70 and
+        // refused every data model for this lesson.
+        for (const match of text.matchAll(/(-?\d+(?:\.\d+)?(?:\/\d+)?)\s*([\p{L}]+)/gu)) tokens.add(`${match[1]}${match[2]}`);
+      }
     }
   };
   for (const step of lesson.steps) {

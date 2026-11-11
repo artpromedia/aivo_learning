@@ -67,8 +67,17 @@ export function generatePulseModel(spec: CadenceSpec, segment: string, variant =
   const scene = PULSE_SCENARIOS.indexOf(spec.scenario as typeof PULSE_SCENARIOS[number]);
   const label = ["Drum tap", "Footstep", "Bell tap"][scene]!;
   const make = (fresh: boolean, demo = false): PulseState => {
-    const beatsPerBar = demo ? 4 as const : fresh ? 3 as const : 2 as const;
-    const bars = demo && spec.focus === "strong_beat" ? 4 : spec.gradeBand === "prek2" ? (fresh && spec.focus === "strong_beat" ? 2 : 1) : spec.gradeBand === "35" ? 2 : spec.gradeBand === "68" ? 3 : 4;
+    // Variants 0 and 1 demonstrate a four-beat bar. Variant 2 is the
+    // parallel example for a lesson whose scored answer is that count: the
+    // demonstration uses a three-beat bar and the fresh task two-beat bars
+    // over two more bars, so the same counting is taught and no grid has a
+    // total, or a strong beat, of four.
+    // Scoped to the one case that needs it (early-grade beat counting); every
+    // other focus and band keeps its existing variant 2.
+    const parallel = variant >= 2 && spec.focus === "count_beats" && spec.gradeBand === "prek2";
+    const beatsPerBar = demo ? (parallel ? 3 as const : 4 as const) : fresh && !parallel ? 3 as const : 2 as const;
+    const baseBars = demo && spec.focus === "strong_beat" ? 4 : spec.gradeBand === "prek2" ? (fresh && spec.focus === "strong_beat" ? 2 : 1) : spec.gradeBand === "35" ? 2 : spec.gradeBand === "68" ? 3 : 4;
+    const bars = parallel && fresh ? baseBars + 2 : baseBars;
     const raw = { tempoBpm: demo ? 40 : fresh ? 120 : variant % 2 ? 80 : 60, beatsPerBar, bars,
       sounds: [{ label, onsetBeat: demo ? 1 : fresh ? 0.5 : 0 }, { label: "Soft tap", onsetBeat: 1.5 }] };
     return { ...raw, derived: derivePulse(raw) };

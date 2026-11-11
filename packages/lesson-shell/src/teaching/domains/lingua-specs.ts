@@ -45,6 +45,12 @@ export interface LinguaSpec {
   demo: LinguaExample;
   guided: LinguaExample;
   fresh: LinguaExample;
+  /**
+   * Parallel example sets for the same construct, tried in order when the
+   * primary set shows an answer the lesson scores. Each is a complete set:
+   * a parallel never mixes in a scene from the set it replaces.
+   */
+  parallels?: readonly { demo: LinguaExample; guided: LinguaExample; fresh: LinguaExample }[];
 }
 export const LINGUA_SPECS: Readonly<Record<string, LinguaSpec>> = {
   "aivo.world-languages.4.spoken-announcement-details": {

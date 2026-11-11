@@ -27,7 +27,19 @@ export function cadenceScoredAnswerTokens(lesson: Lesson): Set<string> {
   for (const step of lesson.steps) {
     if (step.stage === "learn" || step.kind === "teach" || /reteach/i.test(step.id)) continue;
     for (const choice of step.choices ?? []) if (choice.correct) out.add(normalizeCadenceAnswerToken(choice.t));
-    walk(step.scene?.answer, true);
+    // A pad task's answer is the SEQUENCE of pads ({ kind: "echo", pattern:
+    // [0, 1, 0, 1] }). Its `kind` names the scene type and its entries are
+    // pad positions, so neither is an answer by itself: collecting "echo",
+    // "0" and "1" refused every model with a small number in it. The
+    // sequence is kept as one token; other scene answers are walked as before.
+    const answer = step.scene?.answer as { kind?: unknown; pattern?: unknown } | undefined;
+    if (answer && Array.isArray(answer.pattern) && answer.pattern.every((entry) => typeof entry === "number")) {
+      out.add(normalizeCadenceAnswerToken(answer.pattern.join(" ")));
+      const { kind: _sceneKind, pattern: _positions, ...rest } = answer as Record<string, unknown>;
+      walk(rest, true);
+    } else {
+      walk(step.scene?.answer, true);
+    }
   }
   return out;
 }

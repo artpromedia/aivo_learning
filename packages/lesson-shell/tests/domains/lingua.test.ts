@@ -23,7 +23,11 @@ describe("lingua teaching domain", () => {
     expect(JSON.stringify(a)).not.toMatch(/"(?:score|mastery)"/);
   });
   it.each(specs)("rejects demo collisions for $kind", spec => {
-    expect(generateLinguaTeachingSegment(spec.kind, spec, { segmentId: "avoid", avoid: [spec.demo.options[1]!.message] })).toBeNull();
+    const avoided = spec.demo.options[1]!.message;
+    const collided = generateLinguaTeachingSegment(spec.kind, spec, { segmentId: "avoid", avoid: [avoided] });
+    // A spec with an authored parallel serves that instead, without the answer.
+    if (spec.parallels?.length) expect(JSON.stringify(collided).toLocaleLowerCase("es")).not.toContain(avoided.toLocaleLowerCase("es"));
+    else expect(collided).toBeNull();
     expect(generateLinguaTeachingSegment(spec.kind, spec, { segmentId: "empty", avoid: ["", "  "] })).not.toBeNull();
   });
   it.each([0, 1])("rejects forged schema fields for example %i", index => {

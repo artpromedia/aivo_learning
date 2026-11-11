@@ -28,6 +28,17 @@ export const LINGUA_LEXICAL_SPECS: Readonly<Record<string, LinguaSpec>> = {
       ["the cow", "🐄", "A cow standing in a field.", "animal"], ["the horse", "🐎", "A horse standing in a field.", "animal"], "picture", "A cow standing in a field.", "La vaca names the cow. A horse can also stand in a field, but that is a different animal and a different word.", "sound_or_spelling_alike"),
     fresh: phase("read-duck", "el pato", "El pato nada en el estanque.", "Which picture matches this new Spanish word?",
       ["the duck", "🦆", "A duck with a broad bill swimming in a pond.", "animal"], ["the cat", "🐱", "A cat beside a pond.", "animal"], "picture", "A duck with a broad bill swimming in a pond.", "El pato names the duck. Pato and gato have some similar letters, but they name different animals.", "sound_or_spelling_alike"),
+    // The same operation with no cat in it, for a lesson that scores "el
+    // gato" (lingua.cat-drinks-milk.v1): a different label is modelled, and
+    // no card, option or explanation names the cat.
+    parallels: [{
+      demo: phase("read-fish", "el pez", "El pez nada en el río.", "Which picture does this Spanish animal label name?",
+        ["the fish", "🐟", "A fish with fins and a tail in a river.", "animal"], ["the bird", "🐦", "A bird with wings on a branch.", "animal"], "picture", "A fish with fins and a tail in a river.", "El pez names the fish. Use the fins and the water on this pretend card, not just the first letter of a label.", "sound_or_spelling_alike"),
+      guided: phase("read-cow", "la vaca", "La vaca está en el campo.", "Match the new written animal label to its picture.",
+        ["the cow", "🐄", "A cow standing in a field.", "animal"], ["the horse", "🐎", "A horse standing in a field.", "animal"], "picture", "A cow standing in a field.", "La vaca names the cow. A horse can also stand in a field, but that is a different animal and a different word.", "sound_or_spelling_alike"),
+      fresh: phase("read-duck-hen", "el pato", "El pato nada en el estanque.", "Which picture matches this new Spanish word?",
+        ["the duck", "🦆", "A duck with a broad bill swimming in a pond.", "animal"], ["the hen", "🐔", "A hen standing beside a pond.", "animal"], "picture", "A duck with a broad bill swimming in a pond.", "El pato names the duck. A hen is also a bird, but it has a different name and does not swim in the pond.", "sound_or_spelling_alike"),
+    }],
   },
   "aivo.world-languages.1.label-picture-words": {
     kind: "lingua_lexical_map", construct: "Link a written Spanish picture label to an object",
@@ -165,4 +176,9 @@ export const LINGUA_LEXICAL_SPECS: Readonly<Record<string, LinguaSpec>> = {
       ["the house", "🏠", "A house with a roof, door and windows.", "building"], ["the bed", "🛏️", "A bed with a pillow and blanket.", "furniture"], "picture", "A house with a roof, door and windows.", "La casa names the house, not an object inside it. A tap on the word choice is a picture match, not observed speech.", "wrong_category", [], "transcript"),
   },
 };
-export function lexicalExample(id: string): LinguaExample | undefined { return Object.values(LINGUA_LEXICAL_SPECS).flatMap(s => [s.demo, s.guided, s.fresh]).find(e => e.lexical?.id === id); }
+/** Every authored lexical example by id: each spec's primary set, then its parallels. */
+export function lexicalExample(id: string): LinguaExample | undefined {
+  return Object.values(LINGUA_LEXICAL_SPECS)
+    .flatMap(s => [s.demo, s.guided, s.fresh, ...(s.parallels ?? []).flatMap(p => [p.demo, p.guided, p.fresh])])
+    .find(e => e.lexical?.id === id);
+}

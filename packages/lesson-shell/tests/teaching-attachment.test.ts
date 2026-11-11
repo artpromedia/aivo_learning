@@ -20,9 +20,16 @@ import { selectLesson, boundSkillIdFor } from "../src/select.js";
 import {
   attachTeachingSegmentsWithOutcome,
   canonicalTeachingSkillId,
+  deriveTeachingSpec,
+  generateTeachingSegment,
   revalidateTeachingAttachment,
   scoredAnswerTokens,
+  teachingSegmentAnswerTokens,
 } from "../src/teaching-generators.js";
+import { atlasScoredAnswerTokens } from "../src/teaching/domains/atlas.js";
+import { cadenceScoredAnswerTokens } from "../src/teaching/domains/cadence-copy.js";
+import { generateCadenceSegment } from "../src/teaching/domains/cadence.js";
+import { resolveCadenceTopic } from "../src/teaching/domains/cadence-topic-map.js";
 import { scoredAnswerValues } from "../src/scored-answers.js";
 import { compassScoredAnswerTokens } from "../src/teaching/domains/compass-copy.js";
 import { resolveChronoTopic } from "../src/teaching/domains/chrono-topic-map.js";
@@ -163,13 +170,16 @@ describe("attachment outcome", () => {
   });
 
   it("reports an answer collision as a collision, established on the unscored lesson", () => {
-    const t = template("nova.fractions-number-line.v1");
-    expect(outcome(t.id)).toMatchObject({ status: "not_attached", reason: "answer_collision", path: null, kind: null });
+    // Vigor's PreK movement pathway shows a count this lesson scores (a
+    // count target is withheld from the learner wire, so it is a real key).
+    const t = template("vigor.all-tutors.v1");
+    const ctx = teachingAttachContextFor(t, { skillId: "prek.pe-health.move-safely", role: "bridge" });
+    expect(outcome(t.id, { skillId: "prek.pe-health.move-safely", role: "bridge" })).toMatchObject({ status: "not_attached", reason: "answer_collision", path: null, kind: null });
     // The guard is what withheld it: the same template without scored steps attaches.
-    const probe = attachTeachingSegmentsWithOutcome(unscored(t.lesson), { tutorSlug: "nova", templateId: t.id, skillCode: t.skillCode, graphSkillIds: t.graphSkillIds });
-    expect(probe.outcome).toMatchObject({ status: "attached", kind: "number_line" });
+    const probe = attachTeachingSegmentsWithOutcome(unscored(t.lesson), ctx);
+    expect(probe.outcome).toMatchObject({ status: "attached", kind: "movement_pathway" });
     // And the served lesson is untouched: no model that shows a scored answer.
-    const served = composeLesson({ template: t, adaptation: adaptationFor("nova"), mode: "lesson" }).lesson;
+    const served = composeLesson({ template: t, adaptation: adaptationFor("vigor"), mode: "lesson", objective: { skillId: "prek.pe-health.move-safely", role: "bridge" } }).lesson;
     expect(served.steps.some((step) => step.teaching)).toBe(false);
     expect(scoredAnswerTokens(t.lesson).size).toBeGreaterThan(0);
   });
@@ -202,22 +212,10 @@ describe("attachment outcome", () => {
   it("every registered subject template has a recorded outcome, and none is silent", () => {
     const rows = getAllTemplates().filter((t) => t.tutorSlug !== "homework").map((t) => composeLesson({ template: t, adaptation: adaptationFor(t.tutorSlug), mode: "lesson" }).teachingAttachment);
     expect(rows).toHaveLength(60);
-    const refused = rows.filter((o) => o.status === "not_attached");
-    // The remaining omissions at this revision are all answer collisions
-    // with a real scored answer: content the guard correctly withholds
-    // until a parallel example exists. Shrinking this list is content work;
-    // a template may only leave it by attaching.
-    expect(refused.map((o) => `${o.templateId}:${o.reason}`).sort()).toEqual([
-      "atlas.continents-and-oceans.v1:answer_collision",
-      "cadence.all-tutors.v1:answer_collision",
-      "cadence.eight-count-beat.v1:answer_collision",
-      "lingua.cat-drinks-milk.v1:answer_collision",
-      "nova.balance-equations.v1:answer_collision",
-      "nova.coordinate-plane.v1:answer_collision",
-      "nova.fractions-number-line.v1:answer_collision",
-      "nova.linear-functions.v1:answer_collision",
-      "nova.right-angles.v1:answer_collision",
-    ]);
+    // Every registered subject template serves a studio on a default serve.
+    // A template may not silently drop out of this: a refusal here is a
+    // release failure with a reason code, not a quiet omission.
+    expect(rows.filter((o) => o.status === "not_attached").map((o) => `${o.templateId}:${o.reason}`)).toEqual([]);
     for (const o of rows.filter((row) => row.status === "attached")) {
       expect(o.kind, `${o.templateId} attached without a studio kind`).toBeTruthy();
       expect(o.path).not.toBeNull();
@@ -286,7 +284,7 @@ describe("final answer isolation after composition", () => {
       expect(r.outcome, t.id).toBe(c.teachingAttachment);
       if (c.teachingAttachment.path === "segment" && c.teachingAttachment.modelSource !== "authored") checked += 1;
     }
-    expect(checked).toBe(47);
+    expect(checked).toBe(56);
   });
 
   it("a bank item's server-held answer that the model shows withholds the studio", () => {
@@ -439,5 +437,152 @@ describe("answer guards compare scored answers, not everything on a scored step"
     // Either no studio, or a different variant that does not show it.
     if (after) expect(JSON.stringify(after).toLowerCase()).not.toContain(shown.toLowerCase());
     else expect(again.outcome).toMatchObject({ status: "not_attached", reason: "answer_collision" });
+  });
+});
+
+/**
+ * Parallel worked examples. Nine registered templates had a mapped model
+ * whose every variant showed an answer the lesson scores, so the guard
+ * withheld the studio. Each now has a parallel example that teaches the
+ * same relationship with different values; the guard is unchanged and still
+ * decides.
+ */
+describe("parallel worked examples for lessons whose own answers the model showed", () => {
+  const novaCases: [string, string][] = [
+    ["nova.fractions-number-line.v1", "number_line"],
+    ["nova.right-angles.v1", "angle"],
+    ["nova.balance-equations.v1", "balance"],
+    ["nova.coordinate-plane.v1", "coordinate"],
+    ["nova.linear-functions.v1", "linear_function"],
+  ];
+
+  it.each(novaCases)("%s serves a %s model that shows none of its scored answers", (id, kind) => {
+    const t = template(id);
+    const c = composeLesson({ template: t, adaptation: adaptationFor("nova"), mode: "lesson" });
+    expect(c.teachingAttachment).toMatchObject({ status: "attached", domain: "math", kind });
+    const segment = c.lesson.steps.find((step) => step.teaching)!.teaching!;
+    const scored = scoredAnswerTokens(t.lesson);
+    expect(teachingSegmentAnswerTokens(segment).filter((token) => scored.has(token))).toEqual([]);
+    // The authored example is the one that collided: the parallel differs from it.
+    const spec = deriveTeachingSpec(t.lesson)!;
+    const authored = generateTeachingSegment(spec, { segmentId: segment.segmentId })!;
+    expect(teachingSegmentAnswerTokens(authored).some((token) => scored.has(token))).toBe(true);
+    expect(JSON.stringify(segment)).not.toBe(JSON.stringify(authored));
+    expect(authored.model.kind).toBe(segment.model.kind);
+  });
+
+  it("the parallel number line keeps the relationship and changes the unit", () => {
+    const t = template("nova.fractions-number-line.v1");
+    const segment = composeLesson({ template: t, adaptation: adaptationFor("nova"), mode: "lesson" }).lesson.steps.find((step) => step.teaching)!.teaching!;
+    const model = segment.model as unknown as { beats: { state: { partitions: number; start: number; end: number } }[] };
+    // The lesson scores fourths; the model counts hops on a line cut into a different number of equal parts.
+    expect(model.beats.every((beat) => beat.state.start === 0 && beat.state.end === 1)).toBe(true);
+    const partitions = model.beats.map((beat) => beat.state.partitions);
+    expect(partitions).toContain(6);
+    expect(partitions).not.toContain(4);
+  });
+
+  it("right angles: the 90° benchmark stays in the demonstration, the task becomes a picture transfer", () => {
+    const t = template("nova.right-angles.v1");
+    const segment = composeLesson({ template: t, adaptation: adaptationFor("nova"), mode: "lesson" }).lesson.steps.find((step) => step.teaching)!.teaching!;
+    const model = segment.model as unknown as {
+      beats: { id: string; caption: string; state: { degrees: number } }[];
+      guided: { prompt: string; correct: number; choices: { label: string; state: { degrees: number; showMeasure: boolean; rightMark: boolean } }[] };
+    };
+    // The fixed fact is still taught.
+    expect(model.beats.find((beat) => beat.id === "right-angle")).toMatchObject({ caption: expect.stringContaining("90°"), state: { degrees: 90 } });
+    // The task cannot be answered by repeating the number: no measures, no right-angle mark.
+    expect(model.guided.choices.map((choice) => choice.label)).toEqual(["Picture A", "Picture B", "Picture C"]);
+    expect(model.guided.choices.every((choice) => choice.state.showMeasure === false && choice.state.rightMark === false)).toBe(true);
+    expect(model.guided.choices[model.guided.correct]!.state.degrees).toBe(90);
+    expect(model.guided.choices.filter((choice) => choice.state.degrees === 90)).toHaveLength(1);
+  });
+
+  it("a spec with nothing to avoid is generated exactly as before", () => {
+    for (const [id] of novaCases) {
+      const spec = deriveTeachingSpec(template(id).lesson)!;
+      const plain = generateTeachingSegment(spec, { segmentId: "no-avoid" })!;
+      expect(plain).toEqual(generateTeachingSegment({ ...spec, variant: 0 } as typeof spec, { segmentId: "no-avoid" }));
+      if (spec.kind === "angle") {
+        const guided = (plain.model as unknown as { guided: { prompt: string } }).guided;
+        expect(guided.prompt).toBe("Which angle measures 90°?");
+      }
+    }
+  });
+
+  it("Nova still refuses when every parallel shows a scored answer", () => {
+    const spec = deriveTeachingSpec(template("nova.balance-equations.v1").lesson)!;
+    const everySmallNumber = new Set(Array.from({ length: 60 }, (_, value) => String(value)));
+    expect(generateTeachingSegment(spec, { segmentId: "all-collide", avoid: everySmallNumber })).toBeNull();
+  });
+
+  it("Cadence: a pad pattern is one sequence answer, not its scene type or pad positions", () => {
+    const t = template("cadence.eight-count-beat.v1");
+    const tokens = cadenceScoredAnswerTokens(t.lesson);
+    for (const notAnAnswer of ["echo", "0", "1"]) expect(tokens.has(notAnAnswer), notAnAnswer).toBe(false);
+    expect(tokens.has("0 1 0 1")).toBe(true);
+    // Real scored answers are still collected.
+    for (const answer of ["5", "counts 1 and 3", "8 counts"]) expect(tokens.has(answer), answer).toBe(true);
+    expect(outcome(t.id)).toMatchObject({ status: "attached", domain: "music", kind: "motif_workshop" });
+  });
+
+  it("Cadence: a lesson that scores a count of four gets a pulse example with no four in it", () => {
+    const t = template("cadence.all-tutors.v1");
+    expect(cadenceScoredAnswerTokens(t.lesson).has("4")).toBe(true);
+    const c = composeLesson({ template: t, adaptation: adaptationFor("cadence"), mode: "lesson" });
+    expect(c.teachingAttachment).toMatchObject({ status: "attached", kind: "pulse_grid" });
+    const model = c.lesson.steps.find((step) => step.teaching)!.teaching!.model as unknown as {
+      beats: { state: { beatsPerBar: number; bars: number; derived: { totalBeats: number; strongBeats: number[] } } }[];
+      guided: { state: { derived: { totalBeats: number } } };
+      misconception: { fresh: { state: { derived: { totalBeats: number; strongBeats: number[] } } } };
+    };
+    const totals = [...model.beats.map((beat) => beat.state.derived.totalBeats), model.guided.state.derived.totalBeats, model.misconception.fresh.state.derived.totalBeats];
+    expect(totals).not.toContain(4);
+    expect(model.misconception.fresh.state.derived.strongBeats).not.toContain(4);
+    // Same counting, three different grids.
+    expect(new Set(totals).size).toBe(3);
+    // The authored four-beat demonstration is unchanged where nothing collides.
+    const row = resolveCadenceTopic(["ncas.music.k2.perform.steady_beat"])!;
+    const plain = generateCadenceSegment(row, { segmentId: "plain" })!.model as unknown as { beats: { state: { beatsPerBar: number } }[] };
+    expect(plain.beats[0]!.state.beatsPerBar).toBe(4);
+  });
+
+  it("Cadence still refuses when every variant shows a scored answer", () => {
+    const row = resolveCadenceTopic(["ncas.music.k2.perform.steady_beat"])!;
+    const everything = new Set([...Array.from({ length: 40 }, (_, value) => String(value)), ...Array.from({ length: 40 }, (_, value) => `${value} beats`)]);
+    expect(generateCadenceSegment(row, { segmentId: "all-collide", avoid: everything })).toBeNull();
+  });
+
+  it("Atlas: several counted things are answers with their nouns; one quantity is still its number", () => {
+    const t = template("atlas.continents-and-oceans.v1");
+    const tokens = atlasScoredAnswerTokens(t.lesson);
+    expect(tokens.has("7continentsand5oceans")).toBe(true);
+    expect(tokens.has("7continents")).toBe(true);
+    expect(tokens.has("5oceans")).toBe(true);
+    expect(tokens.has("7")).toBe(false);
+    expect(tokens.has("5")).toBe(false);
+    for (const place of ["thepacific", "africa", "asia", "theatlantic"]) expect(tokens.has(place), place).toBe(true);
+    expect(outcome(t.id)).toMatchObject({ status: "attached", domain: "geography", kind: "atlas_data_layers" });
+    // A single quantity keeps its bare number.
+    const single: Lesson = { ...t.lesson, steps: [{ id: "q", stage: "practice", kind: "mcq", prompt: "Area?", hints: [], choices: [{ t: "12 square units", correct: true }, { t: "10 square units" }] }] };
+    expect(atlasScoredAnswerTokens(single).has("12")).toBe(true);
+  });
+
+  it("Atlas still withholds a model that names a scored place", () => {
+    const t = template("atlas.continents-and-oceans.v1");
+    const ctx = teachingAttachContextFor(t, null);
+    const served = attachTeachingSegmentsWithOutcome(t.lesson, ctx);
+    const model = served.lesson.steps.find((step) => step.teaching)!.teaching!.model as unknown as { guided: { prompt: string } };
+    const shownWord = model.guided.prompt.split(/\s+/).find((word) => /^[A-Za-z]{6,}$/.test(word))!;
+    const leaking: Lesson = { ...t.lesson, steps: t.lesson.steps.map((step) => (step.id === "a6" ? { ...step, choices: [{ t: shownWord, correct: true }, { t: "Elsewhere" }] } : step)) };
+    const again = attachTeachingSegmentsWithOutcome(leaking, ctx);
+    const after = again.lesson.steps.find((step) => step.teaching)?.teaching as unknown as { model: { beats: unknown; guided: unknown } } | undefined;
+    if (after) expect(JSON.stringify({ beats: after.model.beats, guided: after.model.guided }).toLowerCase()).not.toContain(shownWord.toLowerCase());
+    else expect(again.outcome).toMatchObject({ status: "not_attached", reason: "answer_collision" });
+  });
+
+  it("Lingua: the cat lesson is served the no-cat parallel", () => {
+    const o = outcome("lingua.cat-drinks-milk.v1");
+    expect(o).toMatchObject({ status: "attached", reason: "attached_bound_skill", domain: "world_languages", kind: "lingua_lexical_map" });
   });
 });
