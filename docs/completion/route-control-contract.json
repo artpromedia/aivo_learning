@@ -6,7 +6,7 @@
       "web": {
         "routes": 373,
         "apis": 288,
-        "controls": 735
+        "controls": 733
       },
       "platform-admin": {
         "routes": 81,
@@ -19,16 +19,16 @@
         "controls": 70
       },
       "mobile": {
-        "screens": 107,
-        "registered": 107,
+        "screens": 108,
+        "registered": 108,
         "controls": 293
       }
     },
     "repo": {
       "routes": 469,
       "apis": 315,
-      "screens": 107,
-      "controls": 1803
+      "screens": 108,
+      "controls": 1801
     }
   },
   "apps": {
@@ -7316,20 +7316,6 @@
           "file": "apps/web/src/app/therapist/iep-input/[requestId]/page.tsx",
           "persona": "therapist",
           "controls": [
-            {
-              "name": "completeTaskRequest",
-              "wire": "service",
-              "store": "services/family-svc",
-              "path": "/api/family/task-requests/${encodeURIComponent(requestId)}/complete",
-              "auditWired": null
-            },
-            {
-              "name": "contributeToIep",
-              "wire": "service",
-              "store": "services/family-svc",
-              "path": "/api/family/iep/${encodeURIComponent(clientId)}/contribute",
-              "auditWired": null
-            },
             {
               "name": "listTaskRequests",
               "wire": "service",
@@ -17660,6 +17646,12 @@
               "path": "/api/family/learners/${encodeURIComponent(id)}/sessions"
             }
           ]
+        },
+        {
+          "screen": "ParentIepFamilyActions",
+          "file": "apps/mobile/src/screens/ParentIepFamilyActions.tsx",
+          "registered": true,
+          "controls": []
         },
         {
           "screen": "ParentIepReviewCanonical",
