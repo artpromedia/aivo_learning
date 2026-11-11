@@ -69,6 +69,7 @@ import {
   classifyPracticeEvidence,
   composeLesson,
   revalidateTeachingAttachment,
+  withholdStudioAboveReadingDemand,
   teachingAttachContextFor,
   teachingShowsAnswer,
   lateScoredAnswers,
@@ -281,6 +282,7 @@ import {
   type PrerequisiteEvidenceStatus,
   extractProseFromLesson,
   fleschKincaidGrade,
+  READING_DEMAND_TOLERANCE_GRADES,
   readabilityBandFor,
   resolveSubjectInstructionalContext,
   type LessonConformanceResult,
@@ -3874,7 +3876,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         "served-lesson readability measurement failed (persisting null)",
       );
     }
-    const persistedReadability = servedVariant?.actualReadability ?? servedReadability;
+    let persistedReadability = servedVariant?.actualReadability ?? servedReadability;
 
     // REQUIRED-SUPPORT READINESS (Profile Visibility & Recap pack, B3/P07):
     // can the chosen task, on this client, deliver every required support?
@@ -3930,27 +3932,97 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // pinned with; anything else served under a bundle contract cites
       // nothing, and required_sources stays unresolved (never relabelled).
       const servedBundleTemplate = conceptBundle !== null && composed.templateId === conceptBundle.template.id;
-      contractConformance = checkLessonConformance(instructionContract, {
-        skillCode: effectiveSkillCode,
-        // BX01: an authored template annotated with the planner's target
-        // graph skill binds as target/bridge instead of unbound.
-        graphSkillIds: servedGraphSkillIds,
-        locale: servedContentLocale,
-        contentSource: provenance.contentSource,
-        measuredReadabilityGrade: persistedReadability,
-        citedSourceIds: servedBundleTemplate
-          ? conceptBundle!.sources.filter((src) => src.kind === "authored_bundle").map((src) => src.sourceId)
-          : [],
-        requiredSupport: supportReadiness.check,
-      });
+      const boundContract = instructionContract;
+      const conformanceOf = (measuredReadabilityGrade: number | null) =>
+        checkLessonConformance(boundContract, {
+          skillCode: effectiveSkillCode,
+          // BX01: an authored template annotated with the planner's target
+          // graph skill binds as target/bridge instead of unbound.
+          graphSkillIds: servedGraphSkillIds,
+          locale: servedContentLocale,
+          contentSource: provenance.contentSource,
+          measuredReadabilityGrade,
+          citedSourceIds: servedBundleTemplate
+            ? conceptBundle!.sources.filter((src) => src.kind === "authored_bundle").map((src) => src.sourceId)
+            : [],
+          requiredSupport: supportReadiness.check,
+        });
       // A01/R6: the per-serve enforcement decision — a qualified cell always
       // enforces, an invalid setting fails closed, and an unverified serve
       // is labelled unqualified practice, never a qualified target lesson.
-      servingQualification = decideServingQualification(
-        instructionContract,
-        contractConformance,
-        instructionContractEnforcementConfig(process.env, (msg) => request.log.warn({ event: "lesson_shell.enforcement_config_invalid" }, msg)),
-      );
+      const qualificationOf = (conformance: LessonConformanceResult) =>
+        decideServingQualification(
+          boundContract,
+          conformance,
+          instructionContractEnforcementConfig(process.env, (msg) => request.log.warn({ event: "lesson_shell.enforcement_config_invalid" }, msg)),
+        );
+      contractConformance = conformanceOf(persistedReadability);
+      servingQualification = qualificationOf(contractConformance);
+
+      // BEFORE REFUSING A LESSON FOR ITS READING DEMAND, DROP THE STUDIO THAT
+      // CAUSED IT. The reading_demand check measures the whole composed
+      // lesson, studio included, against the grade this learner can read at.
+      // A studio's words are written once per kind, not per reader, and some
+      // read well above the lesson they join: Chrono's timeline model takes
+      // "Life long ago and today" from grade 3.3 to 5.8. Where the contract
+      // is enforced that refused a lesson the learner was served, without a
+      // studio, before the studio existed (coverage matrix: enforce chrono×3,
+      // chrono×4, cadence×2). So when this serve is about to be refused, the
+      // reading demand failed, and the automatically attached studio is the
+      // difference between a lesson inside the tolerance and one outside it,
+      // the lesson is served without the studio and the outcome says why.
+      // Where the contract is only recorded nothing changes: the studio
+      // stays and the failed check is recorded as before. An authored model
+      // is part of the reviewed lesson and is never removed; a certified
+      // variant carries its own measured readability; a studio practice
+      // lesson IS its studio; a lesson over the line either way is refused
+      // as it was.
+      if (
+        servingQualification.refuse &&
+        contractConformance.checks.some((c) => c.check === "reading_demand" && c.verdict === "fail") &&
+        composed.teachingAttachment.status === "attached" &&
+        !servedVariant &&
+        !selection.template.studioPractice
+      ) {
+        try {
+          const decision = withholdStudioAboveReadingDemand({
+            lesson: composed.lesson,
+            attachment: composed.teachingAttachment,
+            demandGrade: gradeNumberOf(adaptivePlan?.accessPlan.readingDemand ?? null),
+            toleranceGrades: READING_DEMAND_TOLERANCE_GRADES,
+            measure: (lesson) => fleschKincaidGrade(extractProseFromLesson(lesson)),
+          });
+          if (decision.withheld) {
+            request.log.info(
+              {
+                event: "lesson_shell.teaching_reading_demand_withheld",
+                learnerId,
+                tutorSlug,
+                templateId: composed.teachingAttachment.templateId,
+                kind: composed.teachingAttachment.kind,
+                readingDemand: adaptivePlan?.accessPlan.readingDemand ?? null,
+                measuredWithStudio: decision.measuredWithStudio,
+                measuredWithoutStudio: decision.measuredWithoutStudio,
+              },
+              "the attached studio reads above this learner's reading demand; the lesson is served without it instead of being refused",
+            );
+            composed = { ...composed, lesson: decision.lesson, teachingAttachment: decision.outcome };
+            persistedReadability = decision.measuredWithoutStudio;
+            provenance = {
+              ...provenance,
+              qualityGateResult: mergeServeExtras(provenance.qualityGateResult, {
+                teachingAttachment: decision.outcome,
+                teachingReadingDemand: { withheld: true, measuredWithStudio: decision.measuredWithStudio, measuredWithoutStudio: decision.measuredWithoutStudio },
+              }),
+            };
+            contractConformance = conformanceOf(persistedReadability);
+            servingQualification = qualificationOf(contractConformance);
+          }
+        } catch (err) {
+          // The guard can only ever help: on any failure the refusal stands.
+          request.log.warn({ event: "lesson_shell.teaching_reading_demand_failed", learnerId, tutorSlug, err: String(err) }, "studio reading-demand guard failed; the refusal stands");
+        }
+      }
       provenance = {
         ...provenance,
         qualityGateResult: mergeServeExtras(provenance.qualityGateResult, {
