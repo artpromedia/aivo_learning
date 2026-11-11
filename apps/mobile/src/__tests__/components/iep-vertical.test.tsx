@@ -36,6 +36,9 @@ jest.mock("@mobile/auth", () => ({
 // The wizard mirrors its draft to the device secure store — swap the native
 // adapter for an in-memory map so resume behavior is inert in the harness.
 const mockMemStore = new Map<string, string>();
+// Drafts are scope-stamped with the authenticated actor/tenant/role — a stored
+// draft is only resumable under the same identity.
+const CURRENT_SCOPE = JSON.stringify(["teacher-1", "tenant-1", "teacher", "iep.create"]);
 jest.mock("@mobile/lib/secureStorage", () => ({
   secureKeyValueStore: {
     getItem: jest.fn(async (k: string) => mockMemStore.get(k) ?? null),
@@ -161,7 +164,7 @@ describe("IepCreate — wizard validation, goal add, durable draft save", () => 
       services: [],
       signers: [],
     };
-    mockMemStore.set("aivo.iep.createDraft", JSON.stringify({ draft: savedDraft, stepIdx: 6 }));
+    mockMemStore.set("aivo.iep.createDraft", JSON.stringify({ draft: savedDraft, stepIdx: 6, scope: CURRENT_SCOPE }));
     render(
       <AppProvider>
         <IepCreate />
@@ -179,6 +182,38 @@ describe("IepCreate — wizard validation, goal add, durable draft save", () => 
     expect(resumedInput).not.toBe(initialInput);
     expect(resumedInput.props).not.toHaveProperty("value");
     expect(resumedInput.props.defaultValue).toBe(savedDraft.eligibilityPrimary);
+  });
+
+  it("never offers a draft stamped under a different actor, tenant or role", async () => {
+    const savedDraft = {
+      learnerId: "l-none",
+      schoolYear: "2025–2026",
+      eligibilityPrimary: "Specific learning disability",
+      presentLevels: [],
+      goals: [],
+      accommodations: [],
+      services: [],
+      signers: [],
+    };
+    for (const scope of [
+      JSON.stringify(["other-user", "tenant-1", "teacher", "iep.create"]),
+      JSON.stringify(["teacher-1", "other-tenant", "teacher", "iep.create"]),
+      JSON.stringify(["teacher-1", "tenant-1", "parent", "iep.create"]),
+      // A legacy unscoped draft is indistinguishable from another account's.
+      undefined,
+    ]) {
+      mockMemStore.clear();
+      mockMemStore.set("aivo.iep.createDraft", JSON.stringify({ draft: savedDraft, stepIdx: 6, scope }));
+      const { unmount } = render(
+        <AppProvider>
+          <IepCreate />
+        </AppProvider>,
+      );
+      fireEvent.press(await screen.findByTestId("iep-create-learner-l-none"));
+      for (let i = 0; i < 6; i++) fireEvent.press(screen.getByText("Next"));
+      expect(screen.queryByText("Resume draft")).toBeNull();
+      unmount();
+    }
   });
 
   it("renders and blocks Next until a learner is selected", async () => {
