@@ -23,12 +23,16 @@ export async function readTeachingStudioState(key: string): Promise<unknown> {
   }
 }
 
-/** False when the state could not be stored (too large or storage failed). */
 // Writes to one key run in call order, so an older draft can't land last.
-const pending = new Map<string, Promise<unknown>>();
+const pending = new Map<string, Promise<boolean>>();
+// Bumped by a purge: a write queued before it never lands after it.
+const generations = new Map<string, number>();
 
+/** False when the state could not be stored (too large, purged or storage failed). */
 export function writeTeachingStudioState(key: string, value: unknown): Promise<boolean> {
-  const storageKey = prefix(account) + key;
+  const scope = prefix(account);
+  const generation = generations.get(scope) ?? 0;
+  const storageKey = scope + key;
   let raw: string;
   try {
     raw = JSON.stringify(value);
@@ -37,14 +41,21 @@ export function writeTeachingStudioState(key: string, value: unknown): Promise<b
   }
   if (raw.length > MAX_BYTES) return Promise.resolve(false);
   const write = (pending.get(storageKey) ?? Promise.resolve())
-    .then(() => AsyncStorage.setItem(storageKey, raw))
-    .then(() => true, () => false);
+    .then(async () => {
+      if ((generations.get(scope) ?? 0) !== generation) return false;
+      await AsyncStorage.setItem(storageKey, raw);
+      return true;
+    })
+    .catch(() => false);
   pending.set(storageKey, write);
   void write.then(() => { if (pending.get(storageKey) === write) pending.delete(storageKey); });
   return write;
 }
 
 export async function purgeTeachingStudioState(accountId: string | null): Promise<void> {
-  const keys = (await AsyncStorage.getAllKeys()).filter((key) => key.startsWith(prefix(accountId)));
+  const scope = prefix(accountId);
+  generations.set(scope, (generations.get(scope) ?? 0) + 1);
+  await Promise.all([...pending].filter(([key]) => key.startsWith(scope)).map(([, write]) => write));
+  const keys = (await AsyncStorage.getAllKeys()).filter((key) => key.startsWith(scope));
   if (keys.length) await AsyncStorage.multiRemove(keys);
 }
