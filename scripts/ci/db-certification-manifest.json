@@ -616,8 +616,12 @@
           "minCases": 6
         },
         {
+          "file": "src/lib/plan-head-audit.test.ts",
+          "minCases": 3
+        },
+        {
           "file": "src/routes/__tests__/activation-authority.test.ts",
-          "minCases": 7
+          "minCases": 8
         },
         {
           "file": "src/routes/__tests__/agent-artifacts.test.ts",

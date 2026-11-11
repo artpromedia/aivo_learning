@@ -128,9 +128,20 @@ export interface ActivationMeetingVerdict {
 export async function resolveActivationMeeting(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   db: any,
-  input: { plan: Pick<SpedIepPlanRow, "id" | "tenantId">; meetingType: string; meetingId?: string },
+  input: {
+    plan: Pick<SpedIepPlanRow, "id" | "tenantId">;
+    meetingType: string;
+    meetingId?: string;
+    /**
+     * The required-role rules in force for the tenant (the federal baseline
+     * tightened by any active state / district overlay —
+     * `lib/active-compliance.ts`). Defaults to the federal baseline alone.
+     */
+    requiredRoles?: readonly { meetingType: string; role: string; excusable: boolean }[];
+  },
 ): Promise<ActivationMeetingVerdict> {
   const { plan, meetingType, meetingId } = input;
+  const requiredRoles = input.requiredRoles ?? FEDERAL_BASELINE_PACK.requiredRoles;
   let meeting: typeof spedMeetings.$inferSelect | undefined;
   let finding: string | null = null;
   if (meetingId) {
@@ -159,13 +170,15 @@ export async function resolveActivationMeeting(
   if (meeting) {
     const participants: (typeof spedMeetingParticipants.$inferSelect)[] = await db.select().from(spedMeetingParticipants).where(eq(spedMeetingParticipants.meetingId, meeting.id));
     const excusals: (typeof spedExcusals.$inferSelect)[] = await db.select().from(spedExcusals).where(eq(spedExcusals.meetingId, meeting.id));
-    for (const rule of FEDERAL_BASELINE_PACK.requiredRoles) {
+    for (const rule of requiredRoles) {
       if (rule.meetingType !== "*" && rule.meetingType !== meetingType) continue;
       // A held meeting's attendance is who ATTENDED — an RSVP ("confirmed")
       // is an intention recorded before the meeting, not attendance.
       const attended = participants.some((p) => p.displayRole === rule.role && p.attendance === "attended");
       const validExcusal = rule.excusable && excusals.some((ex) => ex.role === rule.role && ex.state === "parent_agreed");
-      roleSatisfied[rule.role] = attended || validExcusal;
+      // A role required by more than one layer is satisfied only if every
+      // rule for it is (an overlay may make a role non-excusable).
+      roleSatisfied[rule.role] = (roleSatisfied[rule.role] ?? true) && (attended || validExcusal);
     }
   }
   return { meetingId: meeting?.id ?? null, finding, roleSatisfied };

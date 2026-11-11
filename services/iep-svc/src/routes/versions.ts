@@ -10,6 +10,7 @@
 import { and, desc, eq, max } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import {
+  learners,
   spedComplianceResults,
   spedGoals,
   spedIepPlans,
@@ -29,6 +30,9 @@ import { evaluateSignerPolicy, signerPolicyAllowsActivation } from "../lib/signe
 import { effectiveConsentStateByKind, listOwnPlanConsentsResolved } from "../lib/consent-binding.js";
 import { canTransition, IEP_LIFECYCLE_STATES, validateTransition } from "../domain/lifecycle.js";
 import { ensureFederalBaselinePackSeeded } from "../lib/compliance-pack-seed.js";
+import { resolveActiveCompliance } from "../lib/active-compliance.js";
+import { resolveAgeApplicability } from "../domain/compliance/applicability.js";
+import { FEDERAL_BASELINE_PACK } from "../domain/compliance/packs/federal-baseline.js";
 import {
   evaluateConsentRules,
   evaluateFederalBaseline,
@@ -299,15 +303,41 @@ export function registerVersionsRoutes(app: FastifyInstance, db: Database): void
       const assessmentParticipation = content.assessmentParticipation as EvaluateVersionInput["assessmentParticipation"];
       const alternateAssessment = assessmentParticipation.some((p) => p.participation === "alternate_assessment");
 
-      // No canonical learner date-of-birth resolution wired in wave 1 (no
-      // learner-record read route in scope) — transition-age/age-of-majority
-      // applicability defaults to what a `sped_transition_plans` row already
-      // on the version tells us; a learner-profile lookup is the natural
-      // follow-up once wave 2 wires cross-service learner reads.
+      // ONE interpretation of policy for the gate and the read models: the
+      // tenant's ACTIVE rule set (federal baseline tightened by any active
+      // state / district overlay — lib/active-compliance.ts), not the fixed
+      // federal evaluator alone.
+      const activeRules = await resolveActiveCompliance(db, plan.tenantId, { log: req.log });
+
+      // Applicability from governed learner facts (domain/compliance/
+      // applicability.ts): the learner's date of birth and the version's
+      // effective window decide whether the transition requirements apply —
+      // never whether a transition plan row happens to exist, which let a
+      // MISSING transition plan suppress the requirement to have one. An
+      // unknown date of birth is reported, and only then is the old
+      // content-derived signal used.
+      const [learnerFacts] = await db.select({ dateOfBirth: learners.dateOfBirth }).from(learners).where(and(eq(learners.id, plan.learnerId), eq(learners.tenantId, plan.tenantId)));
+      const ageApplicability = resolveAgeApplicability({
+        dateOfBirth: learnerFacts?.dateOfBirth ?? null,
+        effectiveStart: latestVersion.effectiveStart,
+        effectiveEnd: latestVersion.effectiveEnd,
+        today: new Date().toISOString(),
+        transitionAge: activeRules.transitionAgeDefault,
+        fallback: { hasTransitionPlan: !!transitionPlan, ageOfMajorityRecorded: !!transitionPlan?.ageOfMajorityProvidedAt },
+      });
+      if (ageApplicability.unknownFacts.length > 0) {
+        checks.push({
+          ruleId: "FACT-LEARNER-DATE-OF-BIRTH",
+          ruleLayer: "federal_baseline",
+          severity: "required",
+          passed: false,
+          finding: "The learner's date of birth is not on record, so whether the transition requirements apply could not be decided from the learner's age; it was inferred from the draft's own content. Record the date of birth to settle it.",
+        });
+      }
       const applicability: EvaluateVersionInput["applicability"] = {
         alternateAssessment,
-        transitionAge: !!transitionPlan,
-        ageOfMajorityWindow: !!transitionPlan?.ageOfMajorityProvidedAt,
+        transitionAge: ageApplicability.transitionAge.applies,
+        ageOfMajorityWindow: ageApplicability.ageOfMajorityWindow.applies,
         initialActivation: latestVersion.reason === "initial",
       };
 
@@ -318,9 +348,19 @@ export function registerVersionsRoutes(app: FastifyInstance, db: Database): void
       const meetingType = MEETING_TYPE_FOR_REASON[latestVersion.reason];
       let meetingRoleSatisfied: Record<string, boolean> = {};
       if (meetingType) {
-        const meetingVerdict = await resolveActivationMeeting(db, { plan, meetingType, meetingId: body.meetingId });
+        const meetingVerdict = await resolveActivationMeeting(db, { plan, meetingType, meetingId: body.meetingId, requiredRoles: activeRules.requiredRoles });
         blocking("WAVE1-MEETING-RECORDED", !!meetingVerdict.meetingId, meetingVerdict.finding ?? undefined);
         meetingRoleSatisfied = meetingVerdict.roleSatisfied;
+        // Roles an active overlay requires beyond the federal baseline are
+        // enforced here (the federal evaluator below only knows its own).
+        if (meetingVerdict.meetingId) {
+          const federalRuleIds = new Set(FEDERAL_BASELINE_PACK.requiredRoles.map((r) => r.ruleId));
+          for (const rule of activeRules.requiredRoles) {
+            if (federalRuleIds.has(rule.ruleId) || (rule.meetingType !== "*" && rule.meetingType !== meetingType)) continue;
+            const satisfied = meetingRoleSatisfied[rule.role] ?? false;
+            checks.push({ ruleId: rule.ruleId, ruleLayer: rule.layer as ComplianceFinding["ruleLayer"], severity: rule.severity, passed: satisfied, finding: satisfied ? undefined : `Required role "${rule.role}" was not attended and has no valid excusal for the recorded meeting.` });
+          }
+        }
       }
 
       // The consents that may satisfy this activation (FB-CONSENT-*) are the
@@ -445,6 +485,20 @@ export function registerVersionsRoutes(app: FastifyInstance, db: Database): void
       }));
 
       const canActivate = checks.every((c) => c.severity !== "blocking" || c.passed);
+      // What this evaluation was decided under — pinned on the response and
+      // the audit record, so a later reader can tell which rule layers and
+      // which learner facts produced the verdict.
+      const policyReceipt = {
+        appliedLayers: activeRules.appliedLayers,
+        compliancePack: compliancePack ? { id: compliancePack.id, version: compliancePack.version } : null,
+        transitionAgeThreshold: activeRules.transitionAgeDefault,
+        applicability: {
+          transitionAge: ageApplicability.transitionAge,
+          ageOfMajorityWindow: ageApplicability.ageOfMajorityWindow,
+          evaluatedThrough: ageApplicability.evaluatedThrough,
+          unknownFacts: ageApplicability.unknownFacts,
+        },
+      };
 
       if (!canActivate || body.dryRun) {
         await emitIepAudit({
@@ -459,6 +513,7 @@ export function registerVersionsRoutes(app: FastifyInstance, db: Database): void
         return reply.send({
           canActivate,
           checks,
+          policy: policyReceipt,
           readinessBlockers,
           implementation: { liveResponsibilityCount: coverage.liveResponsibilityCount, namedProviderAssignments: coverage.providerAutoAssignments.length, uncoveredCount: coverage.uncovered.length },
           plan,
@@ -536,12 +591,13 @@ export function registerVersionsRoutes(app: FastifyInstance, db: Database): void
         learnerId: plan.learnerId,
         resourceId: latestVersion.id,
         resourceType: "sped_iep_version",
-        details: { ...actionAuditStamp(access, { learnerId: plan.learnerId, planId }), contentHash: latestVersion.contentHash, responsibilitiesDelivered: result.responsibilitiesDelivered },
+        details: { ...actionAuditStamp(access, { learnerId: plan.learnerId, planId }), contentHash: latestVersion.contentHash, responsibilitiesDelivered: result.responsibilitiesDelivered, policy: policyReceipt },
       });
 
       return reply.send({
         canActivate: true,
         checks,
+        policy: policyReceipt,
         readinessBlockers,
         implementation: { liveResponsibilityCount: result.responsibilitiesDelivered, namedProviderAssignments: coverage.providerAutoAssignments.length, uncoveredCount: 0 },
         plan: result.plan,

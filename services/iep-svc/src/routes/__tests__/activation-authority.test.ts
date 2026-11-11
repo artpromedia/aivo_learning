@@ -16,6 +16,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { eq, sql } from "drizzle-orm";
 import {
+  learners,
   spedGoals,
   spedIepPlans,
   spedIepVersions,
@@ -215,4 +216,37 @@ describe("activation has one authority", () => {
     expect(again.json().canActivate).toBe(false);
     expect(await head(s, f)).toMatchObject({ lifecycleState: "active", activeVersionId: f.versionId });
   }, 60_000);
+
+  it("transition requirements apply by the learner's AGE, not by whether a transition plan row exists; an unknown date of birth is reported", async (ctx) => {
+    if (!stack) return ctx.skip(skipReason);
+    const s = stack;
+    const f = await seedActivatablePlan(s);
+
+    // No date of birth on record: said so (non-blocking), decided from content as before.
+    const unknown = await activate(s, f.identity.caseManager.token, f.planId, { dryRun: true });
+    expect(unknown.json().canActivate, unknown.body).toBe(true);
+    expect(unknown.json().checks.find((c: { ruleId: string }) => c.ruleId === "FACT-LEARNER-DATE-OF-BIRTH")).toMatchObject({ severity: "required", passed: false });
+    expect(unknown.json().policy.applicability).toMatchObject({ unknownFacts: ["learner_date_of_birth"], transitionAge: { applies: false, source: "version_content_fallback" } });
+    expect(unknown.json().policy.appliedLayers[0]).toMatchObject({ layer: "federal_baseline" });
+
+    // The learner turns 16 while this version is in force. There is NO transition
+    // plan on the draft — which used to switch the requirement off.
+    const turnsSixteenInSixMonths = new Date(Date.now() + 182 * 24 * 3600 * 1000);
+    const dob = `${turnsSixteenInSixMonths.getUTCFullYear() - 16}-${String(turnsSixteenInSixMonths.getUTCMonth() + 1).padStart(2, "0")}-${String(turnsSixteenInSixMonths.getUTCDate()).padStart(2, "0")}`;
+    await s.db.update(learners).set({ dateOfBirth: dob }).where(eq(learners.id, f.identity.learnerId));
+    const due = await activate(s, f.identity.caseManager.token, f.planId, { dryRun: true });
+    expect(due.json().policy.applicability.transitionAge).toMatchObject({ applies: true, source: "learner_date_of_birth", ageAtEnd: 16, threshold: 16 });
+    expect(due.json().checks.some((c: { ruleId: string }) => c.ruleId === "FACT-LEARNER-DATE-OF-BIRTH")).toBe(false);
+    const transitionChecks = due.json().checks.filter((c: { ruleId: string }) => /TRANSITION/i.test(c.ruleId));
+    expect(transitionChecks.length, JSON.stringify(due.json().checks.map((c: { ruleId: string }) => c.ruleId))).toBeGreaterThan(0);
+    expect(transitionChecks.every((c: { passed: boolean }) => c.passed === false)).toBe(true);
+
+    // A younger learner: the same draft owes no transition content.
+    await s.db.update(learners).set({ dateOfBirth: `${new Date().getUTCFullYear() - 10}-01-15` }).where(eq(learners.id, f.identity.learnerId));
+    const young = await activate(s, f.identity.caseManager.token, f.planId, { dryRun: true });
+    expect(young.json().policy.applicability.transitionAge.applies).toBe(false);
+    expect(young.json().checks.filter((c: { ruleId: string }) => /TRANSITION/i.test(c.ruleId))).toEqual([]);
+    expect(young.json().canActivate).toBe(true);
+  }, 90_000);
 });
+
