@@ -42,7 +42,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 
 const getCanonicalFamilyOverview = vi.fn();
 const listConsents = vi.fn();
-const getSignatureStatus = vi.fn();
+const getFamilySignatureStatus = vi.fn();
 
 vi.mock("@/lib/api/iepCanonical", async () => {
   const actual = await vi.importActual<typeof import("@/lib/api/iepCanonical")>("@/lib/api/iepCanonical");
@@ -50,7 +50,7 @@ vi.mock("@/lib/api/iepCanonical", async () => {
     ...actual,
     getCanonicalFamilyOverview: (...a: unknown[]) => getCanonicalFamilyOverview(...a),
     listConsents: (...a: unknown[]) => listConsents(...a),
-    getSignatureStatus: (...a: unknown[]) => getSignatureStatus(...a),
+    getFamilySignatureStatus: (...a: unknown[]) => getFamilySignatureStatus(...a),
   };
 });
 
@@ -83,13 +83,17 @@ const OVERVIEW: CanonicalFamilyOverview = {
 
 const STATUS = {
   versionId: "v1",
+  versionNumber: 3,
+  versionState: "in_review",
   contentHash: HASH,
-  required: [
-    { personId: "guardian-1", role: "parent_guardian", signed: false },
-    { personId: "staff-1", role: "case_manager", signed: false },
-  ],
-  complete: false,
-  collectedCount: 0,
+  relationship: "guardian" as const,
+  signerRole: "parent_guardian",
+  signatureRequired: true,
+  signable: true,
+  notSignableReason: null,
+  signed: false,
+  mySignatures: [] as Record<string, unknown>[],
+  asOf: "2026-08-25T16:00:00.000Z",
 };
 
 const SIGNATURE_ROW = {
@@ -120,7 +124,7 @@ beforeEach(() => {
   push.mockReset();
   getCanonicalFamilyOverview.mockResolvedValue({ status: "success", data: OVERVIEW });
   listConsents.mockResolvedValue({ status: "success", data: [] });
-  getSignatureStatus.mockResolvedValue({ status: "success", data: STATUS });
+  getFamilySignatureStatus.mockResolvedValue({ status: "success", data: STATUS });
 });
 
 afterEach(() => {
@@ -169,6 +173,18 @@ describe("FamilySignature", () => {
   it("signs bound to EXACTLY the displayed hash, never sending consentEstablishing, and hands off the response row", async () => {
     createVersionSignature.mockResolvedValue({ status: "success", data: SIGNATURE_ROW });
     await render();
+    getFamilySignatureStatus.mockResolvedValue({
+      status: "success",
+      data: {
+        ...STATUS,
+        signable: false,
+        signed: true,
+        notSignableReason: "already_signed",
+        mySignatures: [
+          { id: "sig1", signerRole: "parent_guardian", intent: "agreement", signatureKind: "typed", consentEstablishing: false, signedAt: SIGNATURE_ROW.signedAt, validity: "valid", versionHash: HASH },
+        ],
+      },
+    });
     await checkAffirmationsAndTypeName();
     await act(async () => {
       findButton("Sign my line")!.click();
@@ -202,7 +218,7 @@ describe("FamilySignature", () => {
     });
     await render();
     await checkAffirmationsAndTypeName();
-    const statusReadsBefore = getSignatureStatus.mock.calls.length;
+    const statusReadsBefore = getFamilySignatureStatus.mock.calls.length;
     await act(async () => {
       findButton("Sign my line")!.click();
     });
@@ -218,17 +234,54 @@ describe("FamilySignature", () => {
     expect(push).not.toHaveBeenCalled();
     expect(sessionStorage.getItem(signatureHandoffKey(L1))).toBeNull();
     // The status was re-read so the rendered hash is current.
-    expect(getSignatureStatus.mock.calls.length).toBeGreaterThan(statusReadsBefore);
+    expect(getFamilySignatureStatus.mock.calls.length).toBeGreaterThan(statusReadsBefore);
   });
 
-  it("renders the honest not-available state (no sign control) when the status read is staff-only denied", async () => {
-    getSignatureStatus.mockResolvedValue({
+  it("does not hand off when the persisted readback lacks the new signature", async () => {
+    createVersionSignature.mockResolvedValue({ status: "success", data: SIGNATURE_ROW });
+    await render();
+    await checkAffirmationsAndTypeName();
+    await act(async () => {
+      findButton("Sign my line")!.click();
+    });
+    expect(push).not.toHaveBeenCalled();
+    expect(sessionStorage.getItem(signatureHandoffKey(L1))).toBeNull();
+  });
+
+  it("renders the superseded state with no sign control", async () => {
+    getFamilySignatureStatus.mockResolvedValue({
+      status: "success",
+      data: { ...STATUS, signable: false, notSignableReason: "version_superseded" },
+    });
+    await render();
+    expect(container.textContent).toContain("A newer version replaced this one");
+    expect(findButton("Sign my line")).toBeUndefined();
+  });
+
+  it("asks for a re-sign when the only receipt is bound to an earlier content hash", async () => {
+    getFamilySignatureStatus.mockResolvedValue({
+      status: "success",
+      data: {
+        ...STATUS,
+        mySignatures: [
+          { id: "sig0aaaaaaaa", signerRole: "parent_guardian", intent: "agreement", signatureKind: "typed", consentEstablishing: false, signedAt: "2026-08-01T10:00:00.000Z", validity: "valid", versionHash: "ffff0000ffff0000" },
+        ],
+      },
+    });
+    await render();
+    expect(container.querySelector("[data-resign-required]")).not.toBeNull();
+    expect(container.querySelector('[data-signature-receipt="sig0aaaaaaaa"]')?.textContent).toContain("an earlier content");
+    expect(findButton("Sign my line")).toBeDefined();
+  });
+
+  it("renders the no-decision-right state (no sign control) when the guardian read is denied", async () => {
+    getFamilySignatureStatus.mockResolvedValue({
       status: "error",
       error: { code: "SVC_403", message: "Forbidden", ref: "AIVO-IEP-CANONICAL-403" },
     });
     await render();
     const text = container.textContent ?? "";
-    expect(text).toContain("Your signature line can't be shown here yet");
+    expect(text).toContain("This account can't sign this plan");
     // The server's own refusal is shown too.
     expect(text).toContain("Forbidden");
     // No sign affordance whatsoever without a server-served hash.
@@ -238,12 +291,12 @@ describe("FamilySignature", () => {
   });
 
   it("renders only the other-signer state when the viewer has no required line", async () => {
-    getSignatureStatus.mockResolvedValue({
+    getFamilySignatureStatus.mockResolvedValue({
       status: "success",
-      data: { ...STATUS, required: [{ personId: "staff-1", role: "case_manager", signed: false }] },
+      data: { ...STATUS, signerRole: null, signatureRequired: false, signable: false, notSignableReason: "no_signing_role" },
     });
     await render();
-    expect(container.textContent).toContain("No signature is required from you on this version");
+    expect(container.textContent).toContain("No signature is needed from you");
     expect(findButton("Sign my line")).toBeUndefined();
   });
 });

@@ -420,6 +420,49 @@ export function getSignatureStatus(versionId: string): Promise<Result<SignatureS
   return callCanonical(`/versions/${encodeURIComponent(versionId)}/signature-status`);
 }
 
+export type FamilyNotSignableReason =
+  | "version_superseded"
+  | "version_historical"
+  | "version_voided"
+  | "no_signing_role"
+  | "already_signed";
+
+/** One of the caller's own signatures on the version (B06 guardian projection). */
+export interface FamilySignatureReceiptWire {
+  id: string;
+  signerRole: string;
+  intent: string;
+  signatureKind: string;
+  consentEstablishing: boolean;
+  signedAt: string;
+  validity: string;
+  versionHash: string;
+}
+
+/**
+ * `GET /versions/:id/family-signature-status` — the family decision holder's
+ * OWN line only (guardian, or the eligible student after a rights transfer).
+ * `contentHash` is exactly the `versionHash` a signature must send.
+ */
+export interface FamilySignatureStatusWire {
+  versionId: string;
+  versionNumber: number;
+  versionState: string;
+  contentHash: string;
+  relationship: "guardian" | "self";
+  signerRole: string | null;
+  signatureRequired: boolean;
+  signable: boolean;
+  notSignableReason: FamilyNotSignableReason | null;
+  signed: boolean;
+  mySignatures: FamilySignatureReceiptWire[];
+  asOf: string;
+}
+
+export function getFamilySignatureStatus(versionId: string): Promise<Result<FamilySignatureStatusWire>> {
+  return callCanonical(`/versions/${encodeURIComponent(versionId)}/family-signature-status`);
+}
+
 /* ---------------------------- Team memberships ---------------------------- */
 
 /**
