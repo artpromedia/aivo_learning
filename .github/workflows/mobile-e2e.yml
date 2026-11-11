@@ -312,6 +312,7 @@ jobs:
             scripts/ci/__tests__/run-maestro-with-secure-pin.test.mjs \
             scripts/ci/__tests__/check-pin-exposure.test.mjs \
             scripts/ci/__tests__/ios-driver-warmup-pin-scrub.test.mjs \
+            scripts/ci/__tests__/mobile-binary-fingerprint.test.mjs \
             scripts/e2e/__tests__/boot-ios-simulator.test.mjs \
             scripts/e2e/__tests__/verify-lesson-completion-ledger.test.mjs
           # PIN-exposure regression gate (security response P0 #4): the
@@ -1101,9 +1102,50 @@ jobs:
           ref: ${{ needs.plan.outputs.release_sha }}
           persist-credentials: false # no git operations after checkout
 
+      # The APK is a pure function of its inputs, and most runs do not change
+      # them: the nightly certifies the commit an exact-release lane already
+      # built, a re-run repeats a commit, and a change to a flow, a service or
+      # a document touches nothing the build reads. The native build is 18 of
+      # this job's 29 minutes (median, 10 green runs) and every device lane
+      # waits for this job. So the binary is stored in the Actions cache under
+      # a fingerprint of everything it is built from
+      # (scripts/ci/mobile-binary-fingerprint.mjs: every tracked file except a
+      # proven list of non-inputs, this workflow, every EXPO_PUBLIC_* value
+      # and the runner image) and built only when no binary has that exact
+      # fingerprint. There are no fallback keys: a near match is a miss. The
+      # audits, unit suites and the flow syntax check below still run every
+      # time, because flows change without the binary changing.
+      - name: Fingerprint the binary's inputs
+        id: binary
+        working-directory: ${{ github.workspace }}
+        run: node scripts/ci/mobile-binary-fingerprint.mjs --platform android >> "$GITHUB_OUTPUT"
+
+      - name: Restore an APK built from identical inputs
+        id: binary-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/android-binary
+          key: mobile-e2e-binary-android-${{ steps.binary.outputs.key }}
+
+      # The stored binary names the fingerprint it was built under. A restore
+      # that does not carry this run's fingerprint is refused, not used.
+      - name: Verify the restored APK belongs to these inputs
+        if: steps.binary-cache.outputs.cache-hit == 'true'
+        working-directory: ${{ github.workspace }}
+        env:
+          BINARY_KEY: ${{ steps.binary.outputs.key }}
+        run: |
+          stored=$(cat "$RUNNER_TEMP/android-binary/binary-inputs.key" 2>/dev/null || true)
+          if [ "$stored" != "$BINARY_KEY" ] || [ ! -s "$RUNNER_TEMP/android-binary/app-release.apk" ] || [ ! -s "$RUNNER_TEMP/android-binary/build-info-android.json" ]; then
+            echo "::error title=Stored APK does not match::the cache entry for fingerprint $BINARY_KEY carries '$stored' or is incomplete. Delete the cache entry mobile-e2e-binary-android-$BINARY_KEY and re-run."
+            exit 1
+          fi
+          echo "Reusing the APK built from identical inputs (fingerprint $BINARY_KEY, built by $(cat "$RUNNER_TEMP/android-binary/built-by.txt" 2>/dev/null || echo unknown))." | tee -a "$GITHUB_STEP_SUMMARY"
+
       # Gradle + R8 spend ~6 GB of intermediates; evict toolchains this job
       # never touches — NEVER /usr/local/lib/android (that IS the SDK).
       - name: Free runner disk space (Gradle/R8 need headroom)
+        if: steps.binary-cache.outputs.cache-hit != 'true'
         working-directory: ${{ github.workspace }}
         run: |
           sudo rm -rf /usr/share/dotnet /opt/hostedtoolcache/CodeQL /usr/share/swift \
@@ -1112,6 +1154,7 @@ jobs:
           df -h /
 
       - uses: actions/setup-java@v4
+        if: steps.binary-cache.outputs.cache-hit != 'true'
         with:
           distribution: temurin
           java-version: "17"
@@ -1225,6 +1268,7 @@ jobs:
           } | tee "$RUNNER_TEMP/toolchain-android.txt"
 
       - name: Generate the native Android project (expo prebuild)
+        if: steps.binary-cache.outputs.cache-hit != 'true'
         run: npx expo prebuild --platform android --no-install
 
       # Prove the packaging exclusion REACHED the generated project before
@@ -1232,6 +1276,7 @@ jobs:
       # expo-build-properties routes packagingOptions through
       # gradle.properties; app/build.gradle applies those keys.
       - name: Assert generated packaging exclusion (fail fast, actionable)
+        if: steps.binary-cache.outputs.cache-hit != 'true'
         run: |
           if ! grep -q 'android.packagingOptions.excludes=.*META-INF/versions/\*/OSGI-INF/MANIFEST.MF' android/gradle.properties; then
             echo "::error title=Packaging exclusion missing::android/gradle.properties lacks the META-INF/versions/*/OSGI-INF/MANIFEST.MF exclude. app.json → expo-build-properties → android.packagingOptions.exclude was lost (plugin renamed the key or prebuild changed routing). :app:mergeReleaseJavaResource will fail on the okhttp/jspecify duplicate. Fix app.json or this assertion together."
@@ -1249,6 +1294,7 @@ jobs:
       # takes precedence), so this raises ONLY the CI build's memory without
       # forking the Expo template.
       - name: Raise Gradle build memory (R8/Kotlin need more Metaspace)
+        if: steps.binary-cache.outputs.cache-hit != 'true'
         working-directory: apps/mobile/android
         run: |
           {
@@ -1260,6 +1306,7 @@ jobs:
           tail -4 gradle.properties
 
       - name: Set up Gradle (with caching)
+        if: steps.binary-cache.outputs.cache-hit != 'true'
         uses: gradle/actions/setup-gradle@v4
 
       # Release variant = production-shaped Hermes bundle, debug-signed by the
@@ -1281,6 +1328,7 @@ jobs:
       #     RELEASE reaching a store; the store pipeline (eas build via
       #     mobile.yml) still runs it — nothing shipped loses the check.
       - name: Build release APK
+        if: steps.binary-cache.outputs.cache-hit != 'true'
         working-directory: apps/mobile/android
         run: |
           set -uo pipefail
@@ -1333,6 +1381,7 @@ jobs:
       # versionName from app.json and the template's versionCode — read from
       # the generated build.gradle, never invented.
       - name: Record build identity (versionName/versionCode from the generated project)
+        if: steps.binary-cache.outputs.cache-hit != 'true'
         run: |
           node -e '
             const { readFileSync, writeFileSync } = require("node:fs");
@@ -1345,14 +1394,49 @@ jobs:
             console.log("appVersion=" + name[1] + " buildNumber=" + code[1]);
           '
 
+      # The binary just built, with its identity, the toolchain that built it
+      # and the fingerprint it answers to: one directory, stored as built.
+      - name: Collect the binary built in this run
+        if: steps.binary-cache.outputs.cache-hit != 'true'
+        env:
+          BINARY_KEY: ${{ steps.binary.outputs.key }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/android-binary"
+          cp android/app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/android-binary/"
+          cp "$RUNNER_TEMP/build-info-android.json" "$RUNNER_TEMP/android-binary/"
+          cp "$RUNNER_TEMP/toolchain-android.txt" "$RUNNER_TEMP/android-binary/built-with-toolchain.txt"
+          printf '%s' "$BINARY_KEY" > "$RUNNER_TEMP/android-binary/binary-inputs.key"
+          echo "run $GITHUB_RUN_ID attempt $GITHUB_RUN_ATTEMPT at $GITHUB_SHA" > "$RUNNER_TEMP/android-binary/built-by.txt"
+
+      - name: Store the APK for runs with identical inputs
+        if: steps.binary-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/android-binary
+          key: mobile-e2e-binary-android-${{ steps.binary.outputs.key }}
+
       # Stage FLAT: multi-root upload paths reproduce the directory tree up
       # to the least common ancestor, which would bury the APK four levels
       # deep in every consumer. One flat dir → one flat artifact.
       - name: Stage the artifact (flat)
+        env:
+          BINARY_KEY: ${{ steps.binary.outputs.key }}
+          BINARY_REUSED: ${{ steps.binary-cache.outputs.cache-hit == 'true' }}
         run: |
           mkdir -p "$RUNNER_TEMP/android-artifact"
-          cp android/app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/android-artifact/"
-          cp "$RUNNER_TEMP/build-info-android.json" "$RUNNER_TEMP/toolchain-android.txt" "$RUNNER_TEMP/android-artifact/"
+          cp "$RUNNER_TEMP/android-binary/app-release.apk" "$RUNNER_TEMP/android-binary/build-info-android.json" "$RUNNER_TEMP/android-artifact/"
+          # This run's toolchain record, plus where the binary came from. A
+          # reused binary keeps the record of the toolchain that built it.
+          {
+            cat "$RUNNER_TEMP/toolchain-android.txt"
+            if [ "$BINARY_REUSED" = "true" ]; then
+              echo "binary: reused, built by $(cat "$RUNNER_TEMP/android-binary/built-by.txt") from identical inputs (fingerprint $BINARY_KEY)"
+              echo "--- toolchain of the build that produced the binary ---"
+              cat "$RUNNER_TEMP/android-binary/built-with-toolchain.txt"
+            else
+              echo "binary: built in this run (inputs fingerprint $BINARY_KEY)"
+            fi
+          } > "$RUNNER_TEMP/android-artifact/toolchain-android.txt"
           ls -la "$RUNNER_TEMP/android-artifact"
 
       - name: Upload the APK + build identity + toolchain (consumed by every device job)
@@ -2849,7 +2933,38 @@ jobs:
           ref: ${{ needs.plan.outputs.release_sha }}
           persist-credentials: false
 
+      # Same reuse as android-build: the simulator app is stored under a
+      # fingerprint of everything it is built from and built only when no
+      # stored app has that exact fingerprint. On a hit this job needs no
+      # Xcode, no installs and no 32-minute xcodebuild (median 37 minutes of
+      # macOS runner time otherwise).
+      - name: Fingerprint the binary's inputs
+        id: binary
+        working-directory: ${{ github.workspace }}
+        run: node scripts/ci/mobile-binary-fingerprint.mjs --platform ios >> "$GITHUB_OUTPUT"
+
+      - name: Restore a simulator app built from identical inputs
+        id: binary-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/ios-binary
+          key: mobile-e2e-binary-ios-${{ steps.binary.outputs.key }}
+
+      - name: Verify the restored app belongs to these inputs
+        if: steps.binary-cache.outputs.cache-hit == 'true'
+        working-directory: ${{ github.workspace }}
+        env:
+          BINARY_KEY: ${{ steps.binary.outputs.key }}
+        run: |
+          stored=$(cat "$RUNNER_TEMP/ios-binary/binary-inputs.key" 2>/dev/null || true)
+          if [ "$stored" != "$BINARY_KEY" ] || [ ! -s "$RUNNER_TEMP/ios-binary/ios-simulator-app.zip" ] || [ ! -s "$RUNNER_TEMP/ios-binary/build-info-ios.json" ]; then
+            echo "::error title=Stored app does not match::the cache entry for fingerprint $BINARY_KEY carries '$stored' or is incomplete. Delete the cache entry mobile-e2e-binary-ios-$BINARY_KEY and re-run."
+            exit 1
+          fi
+          echo "Reusing the simulator app built from identical inputs (fingerprint $BINARY_KEY, built by $(cat "$RUNNER_TEMP/ios-binary/built-by.txt" 2>/dev/null || echo unknown))." | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: Select Xcode 16.x (RN 0.81 toolchain — newer clang breaks Pods/fmt)
+        if: steps.binary-cache.outputs.cache-hit != 'true'
         working-directory: ${{ github.workspace }}
         run: |
           XCODE=$(find /Applications -maxdepth 1 -type d -name 'Xcode_16.*.app' 2>/dev/null | sort -V | tail -1)
@@ -2861,28 +2976,34 @@ jobs:
           xcodebuild -version
 
       - uses: pnpm/action-setup@v4
+        if: steps.binary-cache.outputs.cache-hit != 'true'
         with:
           version: "10.26.1"
 
       - uses: actions/setup-node@v4
+        if: steps.binary-cache.outputs.cache-hit != 'true'
         with:
           node-version-file: ".nvmrc"
           cache: npm
           cache-dependency-path: apps/mobile/package-lock.json
 
       - name: Install web workspace (shared data layer)
+        if: steps.binary-cache.outputs.cache-hit != 'true'
         working-directory: ${{ github.workspace }}
         run: pnpm install --frozen-lockfile
 
       - name: Install (clean, lockfile-pinned)
+        if: steps.binary-cache.outputs.cache-hit != 'true'
         run: npm ci
 
       # Generates ios/ AND runs `pod install` (CocoaPods ships on the macOS
       # runner image).
       - name: Generate the native iOS project (expo prebuild)
+        if: steps.binary-cache.outputs.cache-hit != 'true'
         run: npx expo prebuild --platform ios
 
       - name: Build for the iOS simulator (ad-hoc signed — Keychain needs the entitlement)
+        if: steps.binary-cache.outputs.cache-hit != 'true'
         run: |
           WORKSPACE=$(find ios -maxdepth 1 -name '*.xcworkspace' -print -quit)
           if [ -z "$WORKSPACE" ]; then
@@ -2901,6 +3022,7 @@ jobs:
       # Factual build identity for the certification manifest (WS6), read
       # from the built product's own Info.plist — never invented.
       - name: Package the .app + record build identity
+        if: steps.binary-cache.outputs.cache-hit != 'true'
         run: |
           set -euo pipefail
           APP=$(find build/Build/Products/Release-iphonesimulator -maxdepth 1 -name '*.app' | head -1)
@@ -2919,6 +3041,44 @@ jobs:
             echo "xcode: $(xcodebuild -version | tr '\n' ' ')"
             echo "app: $(basename "$APP") $VERSION ($BUILD)"
           } | tee "$RUNNER_TEMP/toolchain-ios.txt"
+
+      - name: Collect the binary built in this run
+        if: steps.binary-cache.outputs.cache-hit != 'true'
+        working-directory: ${{ github.workspace }}
+        env:
+          BINARY_KEY: ${{ steps.binary.outputs.key }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/ios-binary"
+          cp "$RUNNER_TEMP/ios-simulator-app.zip" "$RUNNER_TEMP/build-info-ios.json" "$RUNNER_TEMP/ios-binary/"
+          cp "$RUNNER_TEMP/toolchain-ios.txt" "$RUNNER_TEMP/ios-binary/built-with-toolchain.txt"
+          printf '%s' "$BINARY_KEY" > "$RUNNER_TEMP/ios-binary/binary-inputs.key"
+          echo "run $GITHUB_RUN_ID attempt $GITHUB_RUN_ATTEMPT at $GITHUB_SHA" > "$RUNNER_TEMP/ios-binary/built-by.txt"
+
+      - name: Store the simulator app for runs with identical inputs
+        if: steps.binary-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/ios-binary
+          key: mobile-e2e-binary-ios-${{ steps.binary.outputs.key }}
+
+      # One place for the device jobs to read from, whether the app was built
+      # here or restored. A reused app keeps the toolchain record of the
+      # build that produced it and says where it came from.
+      - name: Stage the artifact
+        working-directory: ${{ github.workspace }}
+        env:
+          BINARY_KEY: ${{ steps.binary.outputs.key }}
+          BINARY_REUSED: ${{ steps.binary-cache.outputs.cache-hit == 'true' }}
+        run: |
+          cp "$RUNNER_TEMP/ios-binary/ios-simulator-app.zip" "$RUNNER_TEMP/ios-binary/build-info-ios.json" "$RUNNER_TEMP/"
+          {
+            cat "$RUNNER_TEMP/ios-binary/built-with-toolchain.txt"
+            if [ "$BINARY_REUSED" = "true" ]; then
+              echo "binary: reused, built by $(cat "$RUNNER_TEMP/ios-binary/built-by.txt") from identical inputs (fingerprint $BINARY_KEY)"
+            else
+              echo "binary: built in this run (inputs fingerprint $BINARY_KEY)"
+            fi
+          } > "$RUNNER_TEMP/toolchain-ios.txt"
 
       - name: Upload the simulator app + build identity + toolchain
         uses: actions/upload-artifact@v4
