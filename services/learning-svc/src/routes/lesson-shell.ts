@@ -4050,17 +4050,23 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             ? composed.teachingAttachment.stepId
             : null;
         const heldAnswers = binding.bound ? binding.serverHeldAnswers ?? [] : [];
-        // Against FIXED teaching, a bare number is not compared: an authored
-        // model for the same objective necessarily shows the numbers of that
-        // objective (a "make 5" model shows 5), and that is not the model
-        // working the item. What gives an item away is its relationship (an
-        // accepted equation), its answer with its unit, or an accepted
-        // sentence, and those are compared. The auto-attached studio keeps
-        // the full comparison in its tutor's own guard, where a collision
-        // can be answered with a parallel example.
+        // Against FIXED teaching a bare number is compared with the values
+        // the teaching treats as ITS OWN answers (its task answers and its
+        // final worked value), not with every number in it. An authored
+        // model for the same objective necessarily shows that objective's
+        // numbers (a "make 5" model shows 5): an item whose answer is 5 is
+        // given away by it and is not bound, while an item whose answer is
+        // 7 is not given away by a 7 that is only a part or a label.
+        // Accepted equations, the answer with its unit and accepted
+        // sentences are compared anywhere in the teaching. The auto-attached
+        // studio keeps the full comparison in its tutor's own guard, where a
+        // collision can be answered with a parallel example.
+        const bareNumber = (answer: string) => /^-?\d+(?:\.\d+)?$/.test(answer);
+        const fixedOptions = { excludeSegmentStepId: autoStudioStepId };
         const fixedTeachingShowsKey =
           binding.bound !== null &&
-          teachingShowsAnswer(binding.lesson, heldAnswers.filter((answer) => !/^-?\d+(?:\.\d+)?$/.test(answer)), { excludeSegmentStepId: autoStudioStepId });
+          (teachingShowsAnswer(binding.lesson, heldAnswers.filter((answer) => !bareNumber(answer)), fixedOptions) ||
+            teachingShowsAnswer(binding.lesson, heldAnswers.filter(bareNumber), { ...fixedOptions, numbers: "answer_values" }));
         if (binding.bound && !fixedTeachingShowsKey) {
           composed = { ...composed, lesson: binding.lesson };
           boundItemAnswers = heldAnswers;

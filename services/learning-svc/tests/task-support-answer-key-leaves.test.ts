@@ -47,15 +47,29 @@ test("a key that does not parse yields nothing", () => {
   assert.deepEqual(boundItemAnswers("LANG-SENT@v1", null), []);
 });
 
-test("no seeded item's answers are shown by the authored Nova model it can bind beside", () => {
-  // The integration suite binds a word problem into Nova's comparing-fractions
-  // lesson, which carries an AUTHORED model. That binding must survive: the
-  // item's answers are not in the model.
-  const template = getTemplateById("nova.comparing-fractions.v1")!;
-  const lesson = composeLesson({ template, adaptation: adaptationFor("nova"), mode: "lesson" }).lesson;
+test("beside a fixed authored model, an item is withheld exactly when the model gives its answer away", () => {
+  const lessonOf = (id: string) => composeLesson({ template: getTemplateById(id)!, adaptation: adaptationFor("nova"), mode: "lesson" }).lesson;
+  const bareNumber = (answer: string) => /^-?\d+(?:\.\d+)?$/.test(answer);
+  // The prepare route's rule: text, expressions and unit answers anywhere;
+  // a bare number only against the model's own answer values.
+  const givenAway = (lesson: ReturnType<typeof lessonOf>, answers: string[]) =>
+    teachingShowsAnswer(lesson, answers.filter((answer) => !bareNumber(answer))) ||
+    teachingShowsAnswer(lesson, answers.filter(bareNumber), { numbers: "answer_values" });
+  const answersOf = (itemKey: string) => boundItemAnswers("NOVA-WP@v1", TASK_SUPPORT_ITEMS.find((item) => item.itemKey === itemKey)!.answerKey);
+
+  // "Make 5": the authored model works out 5.
+  const makeFive = lessonOf("nova.stage-handoff.v1");
+  // An item whose answer is 7 binds (the task-support acceptance suite does exactly this).
+  assert.ok(answersOf("nova.wp.compare-smaller.k2-001").includes("7"));
+  assert.equal(givenAway(makeFive, answersOf("nova.wp.compare-smaller.k2-001")), false);
+  // An item whose answer is 5 is given away by that model and is withheld.
+  assert.ok(answersOf("nova.wp.start-unknown.k2-007").includes("5"));
+  assert.equal(givenAway(makeFive, answersOf("nova.wp.start-unknown.k2-007")), true);
+
+  // No seeded word problem is given away by the comparing-fractions model.
+  const fractions = lessonOf("nova.comparing-fractions.v1");
   for (const item of TASK_SUPPORT_ITEMS.filter((candidate) => candidate.schema === "NOVA-WP@v1")) {
-    const answers = boundItemAnswers("NOVA-WP@v1", item.answerKey).filter((answer) => !/^-?\d+(\.\d+)?$/.test(answer));
-    assert.equal(teachingShowsAnswer(lesson, answers), false, `${item.itemKey}: an accepted equation or unit answer is shown`);
+    assert.equal(givenAway(fractions, boundItemAnswers("NOVA-WP@v1", item.answerKey)), false, item.itemKey);
   }
 });
 

@@ -26,6 +26,7 @@
 // must not pull the tutor modules in through `types.ts`.
 import type { Lesson, Step } from "./types.js";
 import { scoredAnswerValues } from "./scored-answers.js";
+import { normalizeTeachingAnswerToken, teachingSegmentAnswerTokens } from "./teaching-generators.js";
 
 const NUMBER_ANSWER = /^-?\d+(?:\.\d+)?(?:\/\d+)?$/;
 
@@ -44,6 +45,66 @@ function leaves(value: unknown, out: (string | number)[] = []): (string | number
 export interface TeachingMaterialOptions {
   /** Leave this step's segment out (the auto-attached one, which is re-generated instead). */
   excludeSegmentStepId?: string | null;
+  /**
+   * How a NUMBER answer is compared.
+   *   - "anywhere" (default): against every number in the teaching material
+   *     that stands on its own. Right for scored content whose whole answer
+   *     set is being checked (a step inserted mid-session).
+   *   - "answer_values": only against the values the material itself treats
+   *     as answers (`teachingAnswerTokens`). Right for a bank item bound
+   *     beside FIXED teaching on the same objective: an authored "make 5"
+   *     model necessarily shows 5 as its own answer, and an item whose
+   *     answer is 5 would be given away by it, while an item whose answer is
+   *     7 is not given away by a 7 that is merely a part or a label.
+   * Text answers and expressions always match anywhere.
+   */
+  numbers?: "anywhere" | "answer_values";
+}
+
+/** Numbers standing on their own in a string. */
+function numbersIn(text: string): string[] {
+  return [...text.normalize("NFKC").replace(/[−–]/g, "-").matchAll(/(?<![\w.])-?\d+(?:\.\d+)?(?:\/\d+)?(?![\w/]|\.\d)/g)].map((match) => match[0]);
+}
+
+/**
+ * The values a lesson's teaching material treats as ITS OWN answers, as
+ * normalized tokens:
+ *   - a teaching segment: the correct label of its guided and fresh tasks
+ *     and its final worked value (Nova's guard tokens), plus the numbers
+ *     those labels contain;
+ *   - a program's worked model: the labels and numbers of its final beat,
+ *     which is where a demonstration states its result.
+ * Parts, intermediate steps, grid positions and captions of earlier beats
+ * are not answers and are not included.
+ */
+export function teachingAnswerTokens(lesson: Lesson, options: TeachingMaterialOptions = {}): Set<string> {
+  const tokens = new Set<string>();
+  const add = (value: string | number) => {
+    const token = normalizeTeachingAnswerToken(value);
+    if (token) tokens.add(token);
+    if (typeof value === "string") for (const number of numbersIn(value)) tokens.add(normalizeTeachingAnswerToken(number));
+  };
+  for (const step of lesson.steps) {
+    if (step.teaching && step.id !== options.excludeSegmentStepId) {
+      try {
+        for (const token of teachingSegmentAnswerTokens(step.teaching)) add(token);
+      } catch {
+        // A tutor whose model is not one of Nova's shapes: its task answers below still count.
+      }
+      const model = step.teaching.model as unknown as {
+        guided?: { choices?: { label?: unknown }[]; correct?: unknown; right?: unknown };
+        misconception?: { fresh?: { choices?: { label?: unknown }[]; correct?: unknown; right?: unknown } };
+      };
+      for (const task of [model.guided, model.misconception?.fresh]) {
+        const correct = typeof task?.correct === "number" ? task.choices?.[task.correct]?.label : undefined;
+        if (typeof correct === "string" || typeof correct === "number") add(correct);
+      }
+    }
+    const worked = step.teachingModel;
+    const last = worked?.beats[worked.beats.length - 1];
+    if (last) for (const leaf of leaves([last.state, last.caption, last.staticEquivalent])) add(leaf);
+  }
+  return tokens;
 }
 
 /**
@@ -77,10 +138,16 @@ export function teachingShowsAnswer(
     if (typeof leaf === "number") numbers.add(String(leaf));
     else texts.push(normalizeText(leaf));
   }
+  let answerTokens: Set<string> | undefined;
   for (const answer of answers) {
     const wanted = normalizeText(String(answer));
     if (!wanted) continue;
     if (NUMBER_ANSWER.test(wanted)) {
+      if (options.numbers === "answer_values") {
+        answerTokens ??= teachingAnswerTokens(lesson, options);
+        if (answerTokens.has(normalizeTeachingAnswerToken(wanted))) return true;
+        continue;
+      }
       if (numbers.has(wanted)) return true;
       const escaped = wanted.replace(/[.*+?^${}()|[\]\\/-]/g, "\\$&");
       const standalone = new RegExp(`(?<![\\w.])${escaped}(?![\\w/]|\\.\\d)`);

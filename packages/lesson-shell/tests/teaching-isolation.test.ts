@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import { composeAdaptation, type AdaptiveContext } from "../src/adaptive-insertion.js";
 import { composeLesson } from "../src/compose.js";
 import { initShellState } from "../src/machine.js";
-import { lateScoredAnswers, scoredAnswersOfSteps, teachingMaterialOf, teachingShowsAnswer } from "../src/teaching-isolation.js";
+import { lateScoredAnswers, scoredAnswersOfSteps, teachingAnswerTokens, teachingMaterialOf, teachingShowsAnswer } from "../src/teaching-isolation.js";
 import { getTemplateById } from "../src/templates/index.js";
 import type { Lesson, Step, TutorAdaptationProfile } from "../src/types.js";
 
@@ -98,6 +98,60 @@ describe("the registered authored model and lesson-level program", () => {
     const caption = worked.beats.map((beat) => beat.caption).find((text) => text.length > 12)!;
     expect(teachingShowsAnswer(lesson, [caption])).toBe(true);
     expect(teachingShowsAnswer(lesson, ["a phrase the program never uses zz"])).toBe(false);
+  });
+});
+
+/**
+ * A bank item bound beside FIXED teaching on the same objective. Its bare
+ * numeric answer is compared with the values the teaching treats as its own
+ * answers, so the model that works out 5 gives away an item whose answer is
+ * 5, and does not withhold one whose answer is 7.
+ */
+describe("a number answer against the fixed model's own answer values", () => {
+  const makeFive = composed("nova.stage-handoff.v1").lesson;
+  const fractions = composed("nova.comparing-fractions.v1").lesson;
+  const program = composed("nova.unit-fractions.v1").lesson;
+  const answerValues = { numbers: "answer_values" as const };
+
+  it("the authored models' answer values are their task answers and final worked value", () => {
+    expect(composed("nova.stage-handoff.v1").teachingAttachment.reason).toBe("authored_step_model");
+    const tokens = teachingAnswerTokens(makeFive);
+    expect(tokens.has("5")).toBe(true); // the total the model makes
+    expect(tokens.has("2+3=5")).toBe(true);
+    expect(tokens.has("7")).toBe(false);
+    expect(teachingAnswerTokens(fractions).has("1/3")).toBe(true);
+    expect(teachingAnswerTokens(program).size).toBeGreaterThan(0);
+  });
+
+  it("an item whose answer is the model's own result is given away; another number is not", () => {
+    expect(teachingShowsAnswer(makeFive, ["5"], answerValues)).toBe(true);
+    expect(teachingShowsAnswer(makeFive, ["7"], answerValues)).toBe(false);
+    expect(teachingShowsAnswer(fractions, ["1/3"], answerValues)).toBe(true);
+    expect(teachingShowsAnswer(fractions, ["12"], answerValues)).toBe(false);
+  });
+
+  it("is narrower than the default: a number the model merely shows is not one of its answer values", () => {
+    // Numbers the model shows somewhere (positions, counts of earlier beats)
+    // that are neither a task answer nor its final worked value.
+    const shownOnly = Array.from({ length: 21 }, (_, n) => String(n)).filter(
+      (n) => teachingShowsAnswer(fractions, [n]) && !teachingShowsAnswer(fractions, [n], answerValues),
+    );
+    expect(shownOnly.length).toBeGreaterThan(0);
+    // And every answer value is, of course, also shown.
+    for (const token of ["5"]) expect(teachingShowsAnswer(makeFive, [token])).toBe(true);
+  });
+
+  it("text answers and expressions still match anywhere in either mode", () => {
+    const model = makeFive.steps.find((step) => step.teaching)!.teaching!.model as unknown as { beats: { caption: string }[] };
+    const phrase = model.beats[0]!.caption.split(/[.?!]/)[0]!.trim();
+    expect(teachingShowsAnswer(makeFive, [phrase], answerValues)).toBe(true);
+    expect(teachingShowsAnswer(makeFive, ["a phrase the model never uses zz"], answerValues)).toBe(false);
+  });
+
+  it("the auto-attached studio can be left out, as for the default mode", () => {
+    const stepId = makeFive.steps.find((step) => step.teaching)!.id;
+    expect(teachingAnswerTokens(makeFive, { excludeSegmentStepId: stepId }).size).toBe(0);
+    expect(teachingShowsAnswer(makeFive, ["5"], { ...answerValues, excludeSegmentStepId: stepId })).toBe(false);
   });
 });
 

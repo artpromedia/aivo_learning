@@ -170,6 +170,7 @@ describe("@aivo/lesson-shell/client", () => {
       "selectLesson",
       "servedContentPin",
       "stepCopyPaths",
+      "teachingAnswerTokens",
       "teachingMaterialOf",
       "teachingSegmentTextOf",
       "teachingShowsAnswer",
