@@ -416,3 +416,57 @@ test("partial reruns download plan and app artifacts from their producer attempt
     );
   }
 });
+
+// The plan job's harness self-test is split so the suites ci.yml already ran
+// on the commit are not repeated in front of every device run (one of them
+// takes over four minutes by itself). The split is only safe while every
+// suite it skips really is in ci.yml, and while nothing dropped out of both.
+test("plan: the self-test suites it skips where CI ran them are exactly ci.yml's, and none is lost", () => {
+  const suitesOf = (run) => [...String(run ?? "").matchAll(/\S+\.test\.mjs/g)].map((m) => m[0]).sort();
+  const loadYaml = (file) => {
+    const parsed = spawnSync(
+      "python3",
+      ["-c", "import json,sys,yaml;print(json.dumps(yaml.safe_load(open(sys.argv[1],encoding='utf-8'))))", join(ROOT, file)],
+      { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
+    );
+    assert.equal(parsed.status, 0, parsed.stderr);
+    return JSON.parse(parsed.stdout);
+  };
+  const planSteps = loadWorkflow().jobs.plan.steps;
+  const always = planSteps.filter((step) => /harness self-test/.test(step.name ?? "") && !step.if);
+  const whereCiHasNot = planSteps.filter((step) => /harness self-test/.test(step.name ?? "") && step.if);
+  assert.equal(always.length, 1, "one unconditional self-test step");
+  assert.equal(whereCiHasNot.length, 1, "one self-test step for commits CI has not run");
+
+  // CI runs on pull requests and on pushes to main, so only a manual
+  // dispatch on another branch has no CI run behind it.
+  assert.equal(whereCiHasNot[0].if, "github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main'");
+  const ci = loadYaml(".github/workflows/ci.yml");
+  const triggers = ci.on ?? ci[true];
+  assert.deepEqual(triggers.push.branches, ["main"]);
+  assert.deepEqual(triggers.pull_request.branches, ["main"]);
+
+  const ciStep = Object.values(ci.jobs)
+    .flatMap((job) => job.steps ?? [])
+    .find((step) => step.name === "Fixture controller + Mobile E2E verdict self-tests");
+  assert.ok(ciStep, "ci.yml runs the fixture controller and verdict self-tests");
+  assert.ok(!ciStep.if, "ci.yml runs them unconditionally");
+  const skipped = suitesOf(whereCiHasNot[0].run);
+  assert.deepEqual(skipped, suitesOf(ciStep.run), "every suite the plan job skips is run by ci.yml");
+
+  // Nothing fell out: together the two steps still run the full harness set.
+  const all = [...suitesOf(always[0].run), ...skipped].sort();
+  assert.equal(new Set(all).size, all.length, "no suite is listed twice");
+  assert.equal(all.length, 14);
+  for (const suite of all) assert.ok(existsSync(join(ROOT, suite)), `${suite} exists`);
+  for (const required of [
+    "scripts/__tests__/staging-fixture-controller.test.mjs",
+    "scripts/__tests__/fixture-lease.test.mjs",
+    "scripts/ci/__tests__/mobile-e2e-verdict.test.mjs",
+    "scripts/ci/__tests__/ios-driver-warmup-pin-scrub.test.mjs",
+    "scripts/ci/__tests__/check-pin-exposure.test.mjs",
+    "scripts/ci/__tests__/e2e-certification.test.mjs",
+  ]) assert.ok(all.includes(required), `${required} is still in the harness self-test`);
+  // The PIN-exposure source gate stays in front of every run.
+  assert.match(always[0].run, /check-pin-exposure\.mjs --source \./);
+});

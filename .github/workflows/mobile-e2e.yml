@@ -291,7 +291,19 @@ jobs:
       # certification identities and the lane-result classes are all
       # unit-tested (incident 2026-08-28 — a broken harness must fail here,
       # not as a 40-minute device mystery).
-      - name: E2E harness self-test (provisioning ladder, certification, lane result, fixture lifecycle)
+      #
+      # Split in two (2026-11-11). The seven suites in the second step also run
+      # in ci.yml ("Fixture controller + Mobile E2E verdict self-tests") on
+      # every pull request and every push to main. One of them,
+      # staging-fixture-controller.test.mjs, takes 250-280 s by itself (172
+      # tests), and it sat on the critical path of every device run: this job
+      # gates the fixture preflight and both builds. Where ci.yml has already
+      # run them on this commit (a PR, the nightly on main, an exact-release
+      # lane dispatched on main) they are not run again. A manual dispatch on
+      # any other branch has no such CI run behind it, so there they still
+      # run here. scripts/ci/__tests__/mobile-e2e-verdict.test.mjs holds the
+      # two lists to ci.yml's, so a suite can never drop out of both.
+      - name: E2E harness self-test (provisioning ladder, certification, lane result)
         working-directory: ${{ github.workspace }}
         run: |
           node --test \
@@ -300,20 +312,26 @@ jobs:
             scripts/ci/__tests__/run-maestro-with-secure-pin.test.mjs \
             scripts/ci/__tests__/check-pin-exposure.test.mjs \
             scripts/ci/__tests__/ios-driver-warmup-pin-scrub.test.mjs \
-            scripts/e2e/__tests__/adopt-fixture-manifest.test.mjs \
-            scripts/e2e/__tests__/staging-release-verify.test.mjs \
             scripts/e2e/__tests__/boot-ios-simulator.test.mjs \
-            scripts/e2e/__tests__/verify-lesson-completion-ledger.test.mjs \
-            scripts/__tests__/staging-fixture-controller.test.mjs \
-            scripts/__tests__/fixture-lease.test.mjs \
-            scripts/__tests__/mobile-collab-fixture-path.test.mjs \
-            scripts/__tests__/http-retry-policy.test.mjs \
-            scripts/ci/__tests__/mobile-e2e-verdict.test.mjs
+            scripts/e2e/__tests__/verify-lesson-completion-ledger.test.mjs
           # PIN-exposure regression gate (security response P0 #4): the
           # derive-and-export class of change is un-mergeable — shell
           # substring PIN expansion, digit writes toward GITHUB_ENV, and
           # digit env mappings all fail here, in seconds.
           node scripts/ci/check-pin-exposure.mjs --source .
+
+      - name: E2E harness self-test (fixture lifecycle, verdict) where CI has not run it
+        if: github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main'
+        working-directory: ${{ github.workspace }}
+        run: |
+          node --test \
+            scripts/__tests__/http-retry-policy.test.mjs \
+            scripts/__tests__/staging-fixture-controller.test.mjs \
+            scripts/__tests__/fixture-lease.test.mjs \
+            scripts/__tests__/mobile-collab-fixture-path.test.mjs \
+            scripts/e2e/__tests__/adopt-fixture-manifest.test.mjs \
+            scripts/e2e/__tests__/staging-release-verify.test.mjs \
+            scripts/ci/__tests__/mobile-e2e-verdict.test.mjs
 
       # Matrix + tag calculation live in apps/mobile/scripts/e2e-plan.mjs and
       # are UNIT-TESTED (src/__tests__/e2e-plan.test.ts). Planning FAILS on a
@@ -1161,15 +1179,27 @@ jobs:
           bash scripts/ci/install-maestro-cli.sh
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
 
+      # Each check starts a JVM, and one at a time that took 268 s (median,
+      # 10 green runs) inside the job every device lane waits for. The files
+      # are independent, so they are checked several at a time. A file that
+      # does not come back OK is checked once more by itself before it is
+      # reported: syntax is deterministic, so the second look can only clear
+      # a start-up hiccup of a busy runner, never hide a malformed flow.
       - name: Maestro syntax check (all flows + helpers)
         working-directory: ${{ github.workspace }}
         run: |
-          fail=0
-          for f in apps/mobile/.maestro/flows/*.yaml apps/mobile/.maestro/helpers/*.yaml; do
-            out=$(maestro check-syntax "$f" 2>&1 | tail -1)
-            if [ "$out" != "OK" ]; then fail=1; echo "::error file=$f::maestro check-syntax failed: $out"; fi
-          done
-          exit $fail
+          check_flow() {
+            local out
+            out=$(maestro check-syntax "$1" 2>&1 | tail -1)
+            [ "$out" = "OK" ] && return 0
+            out=$(maestro check-syntax "$1" 2>&1 | tail -1)
+            [ "$out" = "OK" ] && return 0
+            echo "::error file=$1::maestro check-syntax failed: $out"
+            return 1
+          }
+          export -f check_flow
+          printf '%s\0' apps/mobile/.maestro/flows/*.yaml apps/mobile/.maestro/helpers/*.yaml \
+            | xargs -0 -n 1 -P "$(( $(nproc) * 2 ))" bash -c 'check_flow "$1"' _
 
       # Toolchain manifest (directive Phase 5.2) — shipped with the APK
       # artifact and embedded in the certification manifest, so a future
@@ -1986,7 +2016,18 @@ jobs:
           # this held before anything uploads.
           PIN_JSON = re.compile(r'("MAESTRO_LEARNER_PIN(?:_D[1-4])?"\s*[:=]\s*)(?:"(?:[^"\\]|\\.)*"|[^\s,}\]]+)')
           JSON_STRING = re.compile(r'"(?:[^"\\]|\\.)*"')
+          # A JSON string can spell a digit as \u0030-\u0039. Where none does,
+          # the value can only occur where its digits already sit together in
+          # the raw text.
+          ESCAPED_DIGIT = "\\u003"
           def scrub_numeric(text, value):
+              # Nothing here can be the value: return the text untouched,
+              # exactly as the full pass below would, without parsing it. A
+              # lane's debug output is tens of megabytes of hierarchy dumps;
+              # parsing every string and line of it took 5-6 minutes on every
+              # iOS job (runs 40159736936, 42955897983: 74 files, 296-345 s).
+              if value not in text and ESCAPED_DIGIT not in text:
+                  return text
               token = re.compile(r'(?<![\w.+-])' + re.escape(value) + r'(?![\w.+-])')
               try:
                   structured = isinstance(json.loads(text), (dict, list))
@@ -1996,6 +2037,8 @@ jobs:
                   # Preserve numeric metadata and unchanged bytes; PIN env keys are handled below.
                   def scrub_string(match):
                       original = match.group()
+                      if value not in original and ESCAPED_DIGIT not in original:
+                          return original
                       decoded = json.loads(original)
                       cleaned = token.sub("[scrubbed]", decoded)
                       return original if cleaned == decoded else json.dumps(cleaned, ensure_ascii=False)
@@ -2028,10 +2071,17 @@ jobs:
                           out = scrub_numeric(out, v)
                       else:
                           out = out.replace(v, "[scrubbed]")
-                  out = PIN_JSON.sub(r'\1"[scrubbed]"', out)
-                  out = PIN_ENV.sub(r'\1[scrubbed]', out)
-                  out = PIN_INPUT.sub(r'\1[scrubbed]', out)
-                  out = PIN_KV.sub(r'\1[scrubbed]', out)
+                  # Each pattern needs its literal to match at all, so a file
+                  # without it is not scanned: 98 % of an iOS lane's debug
+                  # output is per-flow simulator logs (1.2 GB a shard) that
+                  # carry neither.
+                  if "MAESTRO_LEARNER_PIN" in out:
+                      out = PIN_JSON.sub(r'\1"[scrubbed]"', out)
+                      out = PIN_ENV.sub(r'\1[scrubbed]', out)
+                  if "Inputting text" in out:
+                      out = PIN_INPUT.sub(r'\1[scrubbed]', out)
+                  if "MAESTRO_LEARNER_PIN" in out:
+                      out = PIN_KV.sub(r'\1[scrubbed]', out)
                   if out != text:
                       f.write_text(out, errors="surrogateescape")
                       scrubbed += 1
@@ -2657,7 +2707,18 @@ jobs:
           # this held before anything uploads.
           PIN_JSON = re.compile(r'("MAESTRO_LEARNER_PIN(?:_D[1-4])?"\s*[:=]\s*)(?:"(?:[^"\\]|\\.)*"|[^\s,}\]]+)')
           JSON_STRING = re.compile(r'"(?:[^"\\]|\\.)*"')
+          # A JSON string can spell a digit as \u0030-\u0039. Where none does,
+          # the value can only occur where its digits already sit together in
+          # the raw text.
+          ESCAPED_DIGIT = "\\u003"
           def scrub_numeric(text, value):
+              # Nothing here can be the value: return the text untouched,
+              # exactly as the full pass below would, without parsing it. A
+              # lane's debug output is tens of megabytes of hierarchy dumps;
+              # parsing every string and line of it took 5-6 minutes on every
+              # iOS job (runs 40159736936, 42955897983: 74 files, 296-345 s).
+              if value not in text and ESCAPED_DIGIT not in text:
+                  return text
               token = re.compile(r'(?<![\w.+-])' + re.escape(value) + r'(?![\w.+-])')
               try:
                   structured = isinstance(json.loads(text), (dict, list))
@@ -2667,6 +2728,8 @@ jobs:
                   # Preserve numeric metadata and unchanged bytes; PIN env keys are handled below.
                   def scrub_string(match):
                       original = match.group()
+                      if value not in original and ESCAPED_DIGIT not in original:
+                          return original
                       decoded = json.loads(original)
                       cleaned = token.sub("[scrubbed]", decoded)
                       return original if cleaned == decoded else json.dumps(cleaned, ensure_ascii=False)
@@ -2699,10 +2762,17 @@ jobs:
                           out = scrub_numeric(out, v)
                       else:
                           out = out.replace(v, "[scrubbed]")
-                  out = PIN_JSON.sub(r'\1"[scrubbed]"', out)
-                  out = PIN_ENV.sub(r'\1[scrubbed]', out)
-                  out = PIN_INPUT.sub(r'\1[scrubbed]', out)
-                  out = PIN_KV.sub(r'\1[scrubbed]', out)
+                  # Each pattern needs its literal to match at all, so a file
+                  # without it is not scanned: 98 % of an iOS lane's debug
+                  # output is per-flow simulator logs (1.2 GB a shard) that
+                  # carry neither.
+                  if "MAESTRO_LEARNER_PIN" in out:
+                      out = PIN_JSON.sub(r'\1"[scrubbed]"', out)
+                      out = PIN_ENV.sub(r'\1[scrubbed]', out)
+                  if "Inputting text" in out:
+                      out = PIN_INPUT.sub(r'\1[scrubbed]', out)
+                  if "MAESTRO_LEARNER_PIN" in out:
+                      out = PIN_KV.sub(r'\1[scrubbed]', out)
                   if out != text:
                       f.write_text(out, errors="surrogateescape")
                       scrubbed += 1
@@ -3551,7 +3621,18 @@ jobs:
           # this held before anything uploads.
           PIN_JSON = re.compile(r'("MAESTRO_LEARNER_PIN(?:_D[1-4])?"\s*[:=]\s*)(?:"(?:[^"\\]|\\.)*"|[^\s,}\]]+)')
           JSON_STRING = re.compile(r'"(?:[^"\\]|\\.)*"')
+          # A JSON string can spell a digit as \u0030-\u0039. Where none does,
+          # the value can only occur where its digits already sit together in
+          # the raw text.
+          ESCAPED_DIGIT = "\\u003"
           def scrub_numeric(text, value):
+              # Nothing here can be the value: return the text untouched,
+              # exactly as the full pass below would, without parsing it. A
+              # lane's debug output is tens of megabytes of hierarchy dumps;
+              # parsing every string and line of it took 5-6 minutes on every
+              # iOS job (runs 40159736936, 42955897983: 74 files, 296-345 s).
+              if value not in text and ESCAPED_DIGIT not in text:
+                  return text
               token = re.compile(r'(?<![\w.+-])' + re.escape(value) + r'(?![\w.+-])')
               try:
                   structured = isinstance(json.loads(text), (dict, list))
@@ -3561,6 +3642,8 @@ jobs:
                   # Preserve numeric metadata and unchanged bytes; PIN env keys are handled below.
                   def scrub_string(match):
                       original = match.group()
+                      if value not in original and ESCAPED_DIGIT not in original:
+                          return original
                       decoded = json.loads(original)
                       cleaned = token.sub("[scrubbed]", decoded)
                       return original if cleaned == decoded else json.dumps(cleaned, ensure_ascii=False)
@@ -3593,10 +3676,17 @@ jobs:
                           out = scrub_numeric(out, v)
                       else:
                           out = out.replace(v, "[scrubbed]")
-                  out = PIN_JSON.sub(r'\1"[scrubbed]"', out)
-                  out = PIN_ENV.sub(r'\1[scrubbed]', out)
-                  out = PIN_INPUT.sub(r'\1[scrubbed]', out)
-                  out = PIN_KV.sub(r'\1[scrubbed]', out)
+                  # Each pattern needs its literal to match at all, so a file
+                  # without it is not scanned: 98 % of an iOS lane's debug
+                  # output is per-flow simulator logs (1.2 GB a shard) that
+                  # carry neither.
+                  if "MAESTRO_LEARNER_PIN" in out:
+                      out = PIN_JSON.sub(r'\1"[scrubbed]"', out)
+                      out = PIN_ENV.sub(r'\1[scrubbed]', out)
+                  if "Inputting text" in out:
+                      out = PIN_INPUT.sub(r'\1[scrubbed]', out)
+                  if "MAESTRO_LEARNER_PIN" in out:
+                      out = PIN_KV.sub(r'\1[scrubbed]', out)
                   if out != text:
                       f.write_text(out, errors="surrogateescape")
                       scrubbed += 1
@@ -4284,7 +4374,18 @@ jobs:
           # this held before anything uploads.
           PIN_JSON = re.compile(r'("MAESTRO_LEARNER_PIN(?:_D[1-4])?"\s*[:=]\s*)(?:"(?:[^"\\]|\\.)*"|[^\s,}\]]+)')
           JSON_STRING = re.compile(r'"(?:[^"\\]|\\.)*"')
+          # A JSON string can spell a digit as \u0030-\u0039. Where none does,
+          # the value can only occur where its digits already sit together in
+          # the raw text.
+          ESCAPED_DIGIT = "\\u003"
           def scrub_numeric(text, value):
+              # Nothing here can be the value: return the text untouched,
+              # exactly as the full pass below would, without parsing it. A
+              # lane's debug output is tens of megabytes of hierarchy dumps;
+              # parsing every string and line of it took 5-6 minutes on every
+              # iOS job (runs 40159736936, 42955897983: 74 files, 296-345 s).
+              if value not in text and ESCAPED_DIGIT not in text:
+                  return text
               token = re.compile(r'(?<![\w.+-])' + re.escape(value) + r'(?![\w.+-])')
               try:
                   structured = isinstance(json.loads(text), (dict, list))
@@ -4294,6 +4395,8 @@ jobs:
                   # Preserve numeric metadata and unchanged bytes; PIN env keys are handled below.
                   def scrub_string(match):
                       original = match.group()
+                      if value not in original and ESCAPED_DIGIT not in original:
+                          return original
                       decoded = json.loads(original)
                       cleaned = token.sub("[scrubbed]", decoded)
                       return original if cleaned == decoded else json.dumps(cleaned, ensure_ascii=False)
@@ -4326,10 +4429,17 @@ jobs:
                           out = scrub_numeric(out, v)
                       else:
                           out = out.replace(v, "[scrubbed]")
-                  out = PIN_JSON.sub(r'\1"[scrubbed]"', out)
-                  out = PIN_ENV.sub(r'\1[scrubbed]', out)
-                  out = PIN_INPUT.sub(r'\1[scrubbed]', out)
-                  out = PIN_KV.sub(r'\1[scrubbed]', out)
+                  # Each pattern needs its literal to match at all, so a file
+                  # without it is not scanned: 98 % of an iOS lane's debug
+                  # output is per-flow simulator logs (1.2 GB a shard) that
+                  # carry neither.
+                  if "MAESTRO_LEARNER_PIN" in out:
+                      out = PIN_JSON.sub(r'\1"[scrubbed]"', out)
+                      out = PIN_ENV.sub(r'\1[scrubbed]', out)
+                  if "Inputting text" in out:
+                      out = PIN_INPUT.sub(r'\1[scrubbed]', out)
+                  if "MAESTRO_LEARNER_PIN" in out:
+                      out = PIN_KV.sub(r'\1[scrubbed]', out)
                   if out != text:
                       f.write_text(out, errors="surrogateescape")
                       scrubbed += 1
