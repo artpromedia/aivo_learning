@@ -149,13 +149,37 @@ appId: com.aivo.mobile
       - eraseText: 64
       # typing-guard-exempt: Secure password values are not exposed for exact-text verification.
       - inputText: ${PASSWORD}
-      - scrollUntilVisible:
-          element:
-            id: "auth-legacy-submit"
-          direction: DOWN
-          timeout: 10000
-      - tapOn:
-          id: "auth-legacy-submit"
+      # Exact-release 42955897983 (ios small-iphone, accessibility-medium):
+      # the retype brought the keyboard back up over the CTA
+      # ([40,451][335,505] under the keyboard's [0,407][375,667]). Maestro
+      # ignores keyboard occlusion, so the reveal below returned at once and
+      # the tap landed on the keyboard's `t` key; the form was never
+      # submitted. While the keyboard is up, tap its own Go key (a real tap
+      # on the visible control, not a key event the arbiter can drop); tap
+      # the CTA only when no keyboard covers it.
+      # The key is iOS system UI (not app copy), matched as a pattern on its
+      # accessibility label.
+      - runFlow:
+          when:
+            visible: "[Gg]o"
+          commands:
+            - tapOn:
+                text: "[Gg]o"
+                retryTapIfNoChange: false
+      - runFlow:
+          when:
+            visible:
+              id: "auth-legacy-submit"
+              text: "Sign in as .*"
+            notVisible: "[Gg]o"
+          commands:
+            - scrollUntilVisible:
+                element:
+                  id: "auth-legacy-submit"
+                direction: DOWN
+                timeout: 10000
+            - tapOn:
+                id: "auth-legacy-submit"
 # iOS AutoFill: submitting the password in a secureTextEntry field makes iOS
 # offer to save it — the "Save Password?" system alert (Not Now / Save). It is
 # a SpringBoard/AutoFill window that floats ABOVE the app and occludes the

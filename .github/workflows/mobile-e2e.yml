@@ -3046,6 +3046,11 @@ jobs:
           SIM_UDID=$(node -p "JSON.parse(require('fs').readFileSync(process.env.RUNNER_TEMP + '/device-info.json','utf8')).udid")
           unzip -q "$RUNNER_TEMP/app/ios-simulator-app.zip" -d "$RUNNER_TEMP/app-unpacked"
           APP=$(find "$RUNNER_TEMP/app-unpacked" -maxdepth 1 -name '*.app' | head -1)
+          # A fresh simulator shows the "slide to type" keyboard tutorial over
+          # the bottom third of the screen the first time a keyboard appears
+          # (run 42955897983, ios shard 1: it hid Settings' language rows).
+          # Mark it as already seen. Best effort: the flows also dismiss it.
+          xcrun simctl spawn "$SIM_UDID" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true || true
           xcrun simctl install "$SIM_UDID" "$APP" 2>&1 | tee "$RUNNER_TEMP/app-install.log"
           xcrun simctl listapps "$SIM_UDID" > "$RUNNER_TEMP/installed-apps.txt" 2>&1 || true
         env:
@@ -3967,6 +3972,11 @@ jobs:
           fi
           unzip -q "$RUNNER_TEMP/app/ios-simulator-app.zip" -d "$RUNNER_TEMP/app-unpacked"
           APP=$(find "$RUNNER_TEMP/app-unpacked" -maxdepth 1 -name '*.app' | head -1)
+          # A fresh simulator shows the "slide to type" keyboard tutorial over
+          # the bottom third of the screen the first time a keyboard appears
+          # (run 42955897983, ios shard 1: it hid Settings' language rows).
+          # Mark it as already seen. Best effort: the flows also dismiss it.
+          xcrun simctl spawn "$UDID" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true || true
           xcrun simctl install "$UDID" "$APP" 2>&1 | tee "$RUNNER_TEMP/app-install.log"
           xcrun simctl listapps "$UDID" > "$RUNNER_TEMP/installed-apps.txt" 2>&1 || true
 
