@@ -9248,7 +9248,15 @@
         "emptyCta": "添加你的孩子",
         "unavailableTitle": "现在无法加载设置清单",
         "unavailableBody": "什么都没丢——你的进度在 Aivo 这里很安全。问题在我们这边，不是你。",
-        "retry": "重试"
+        "retry": "重试",
+        "chooseTitle": "要继续哪个孩子的设置？",
+        "chooseBody": "选择一个孩子，从上次停下的地方继续。每个孩子都保留自己的进度。",
+        "chooseCta": "继续 {name} 的设置",
+        "addAnother": "添加另一个孩子",
+        "switchLabel": "其他孩子",
+        "switchTo": "切换到 {name}",
+        "notFoundTitle": "在你的家庭中找不到这个孩子",
+        "notFoundBody": "此链接指向的孩子不在你的账户中，因此没有打开或更改任何内容。请在下方选择你的一个孩子。"
       },
       "setupTitle": "{name} 的设置",
       "genericLearner": "你的孩子",

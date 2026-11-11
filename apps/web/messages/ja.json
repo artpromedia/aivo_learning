@@ -9248,7 +9248,15 @@
         "emptyCta": "お子さんを追加",
         "unavailableTitle": "いまセットアップ一覧を読み込めません",
         "unavailableBody": "失われるものはありません。進捗は Aivo で安全に保管されています。原因はこちら側にあります。",
-        "retry": "もう一度試す"
+        "retry": "もう一度試す",
+        "chooseTitle": "どのお子さんの設定を続けますか？",
+        "chooseBody": "お子さんを選ぶと、前回の続きから始められます。進み具合はお子さんごとに保存されています。",
+        "chooseCta": "{name}さんの設定を続ける",
+        "addAnother": "別のお子さんを追加",
+        "switchLabel": "ほかのお子さん",
+        "switchTo": "{name}さんに切り替える",
+        "notFoundTitle": "このお子さんはご家族に見つかりません",
+        "notFoundBody": "このリンクはお客様のアカウントにいないお子さんを指しているため、何も開いたり変更したりしていません。下からお子さんを選んでください。"
       },
       "setupTitle": "{name} さんのセットアップ",
       "genericLearner": "お子さん",

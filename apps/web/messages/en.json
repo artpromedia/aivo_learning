@@ -5672,7 +5672,15 @@
         "emptyCta": "Add your learner",
         "unavailableTitle": "We can't load the setup list right now",
         "unavailableBody": "Nothing is lost — your progress is safe with Aivo. This is on our side, not yours.",
-        "retry": "Try again"
+        "retry": "Try again",
+        "chooseTitle": "Whose setup are we continuing?",
+        "chooseBody": "Pick a child to pick up where you left off. Each child keeps their own progress.",
+        "chooseCta": "Continue {name}'s setup",
+        "addAnother": "Add another learner",
+        "switchLabel": "Other children",
+        "switchTo": "Switch to {name}",
+        "notFoundTitle": "We can't find this child in your family",
+        "notFoundBody": "This link points to a child who isn't on your account, so nothing was opened or changed. Choose one of your children below."
       },
       "setupTitle": "{name}'s setup",
       "genericLearner": "your learner",

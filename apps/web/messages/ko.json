@@ -9248,7 +9248,15 @@
         "emptyCta": "아이 추가하기",
         "unavailableTitle": "지금은 설정 목록을 불러올 수 없어요",
         "unavailableBody": "사라진 것은 없습니다. 진행 상황은 Aivo에 안전하게 보관되어 있어요. 저희 쪽 문제이지 보호자님 탓이 아닙니다.",
-        "retry": "다시 시도"
+        "retry": "다시 시도",
+        "chooseTitle": "어느 아이의 설정을 이어갈까요?",
+        "chooseBody": "아이를 선택하면 멈췄던 곳부터 이어갈 수 있어요. 아이마다 진행 상황이 따로 저장돼요.",
+        "chooseCta": "{name}의 설정 이어가기",
+        "addAnother": "아이 더 추가하기",
+        "switchLabel": "다른 아이",
+        "switchTo": "{name}(으)로 전환",
+        "notFoundTitle": "가족에서 이 아이를 찾을 수 없어요",
+        "notFoundBody": "이 링크는 계정에 없는 아이를 가리키고 있어서 아무것도 열거나 바꾸지 않았어요. 아래에서 아이를 선택해 주세요."
       },
       "setupTitle": "{name}의 설정",
       "genericLearner": "아이",

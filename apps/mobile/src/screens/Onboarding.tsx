@@ -12,6 +12,7 @@ import { PinPad } from "@mobile/components/PinPad";
 import { AivoWordmark } from "@mobile/components/AivoWordmark";
 import { AssessmentForm } from "@mobile/components/AssessmentForm";
 import { Baseline } from "@mobile/screens/Baseline";
+import { opensProfileReview } from "@mobile/lib/baselineOutcome";
 import { PlanStep } from "@mobile/components/onboarding/PlanStep";
 import { ContributorsStep } from "@mobile/components/onboarding/ContributorsStep";
 import { OfficialRecordStep } from "@mobile/components/onboarding/OfficialRecordStep";
@@ -343,8 +344,10 @@ export function Onboarding({
         <StationBar phase={phase} stages={stationStages} pad />
         <Baseline learnerId={learnerId}
           name={who}
-          onComplete={() => advance("review", learnerId)}
-          onConsentDeclined={startAtConsent ? onCancel : undefined}
+          // Only this learner's finalization receipt opens profile review. Save
+          // later, decline, unsupported and unavailable keep the cursor on
+          // Discovery and return to the safe parent home.
+          onOutcome={(outcome) => (opensProfileReview(outcome, learnerId) ? advance("review", learnerId) : onCancel())}
           initialPhase={startAtConsent ? "guardianConsent" : undefined}
         />
       </View>

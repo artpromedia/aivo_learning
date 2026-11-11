@@ -26,6 +26,7 @@ import { getConsentStatus, grantConsent } from "@/lib/api";
 import { isBaselinePrereqIncomplete } from "@mobile/lib/assessmentSubmission";
 import { useProtectedSession } from "@mobile/focus/useProtectedSession";
 import { BaselineResult } from "@mobile/components/BaselineResult";
+import { committedProfileVersion, type BaselineOutcome } from "@mobile/lib/baselineOutcome";
 import { Icon } from "@mobile/icons";
 import { speak } from "@mobile/speak";
 
@@ -78,22 +79,32 @@ function AccessChip({ label, selected, onPress, testID }: { label: string; selec
   );
 }
 
-export function Baseline({
-  learnerId,
-  name,
-  onComplete,
-  onConsentDeclined,
-  audience = "parent",
-  initialPhase,
-}: {
+export interface BaselineProps {
   learnerId: string;
   name: string;
-  onComplete: () => void;
-  onConsentDeclined?: () => void;
+  /** Every exit is typed (lib/baselineOutcome); only `finalized` may open profile review. */
+  onOutcome: (outcome: BaselineOutcome) => void;
   /** FX01: whose copy the "here is where you start" screen uses. */
   audience?: "learner" | "parent";
   initialPhase?: "guardianConsent";
-}) {
+}
+
+/**
+ * Keyed by learner: switching learner drops the old run's local phase, item
+ * and session instead of answering for the wrong child. Nothing server-side
+ * is deleted — the other learner's run resumes from the server on its next start.
+ */
+export function Baseline(props: BaselineProps) {
+  return <BaselineRunner key={props.learnerId} {...props} />;
+}
+
+function BaselineRunner({
+  learnerId,
+  name,
+  onOutcome,
+  audience = "parent",
+  initialPhase,
+}: BaselineProps) {
   const t = useTranslations("mobile.pages.baseline");
   const tob = useTranslations("onboarding.baseline");
   const tae = useTranslations("assessmentEcosystem.baseline");
@@ -111,6 +122,9 @@ export function Baseline({
   // classified, not discarded, so each failure class renders its own honest
   // recovery instead of one generic "Try again" card.
   const [finalizeFailure, setFinalizeFailure] = React.useState<FinalizeFailure | null>(null);
+  // The finalization receipt (session + committed revision) the result screen hands back.
+  const receipt = React.useRef<{ sessionId: string; profileVersion: number } | null>(null);
+  const [unsupportedCode, setUnsupportedCode] = React.useState<string>("");
   const shownAt = React.useRef(0);
   const pauseStartedAt = React.useRef<number | null>(null);
   const explicitPauseMs = React.useRef(0);
@@ -169,7 +183,7 @@ export function Baseline({
    * Finalize the run and advance ONLY on a confirmed durable write.
    *
    * This used to discard the Result: it awaited finalizeAdaptiveBaseline, then
-   * unconditionally setPhase("done") and called onComplete(). A finalize that
+   * unconditionally setPhase("done") and signalled completion. A finalize that
    * 4xx'd, 5xx'd or never reached assessment-svc still moved the parent on to
    * brain review, so onboarding proceeded — and a Brain Clone was reviewed and
    * approved — on top of a baseline that was never finalized and no learning
@@ -194,12 +208,11 @@ export function Baseline({
       // guarantees a positive adaptiveProfileVersion on every 200; when the
       // deployed backend predates that field, verify by READ-BACK before
       // advancing to brain review — never on trust.
-      const version = r.data?.adaptiveProfileVersion ?? null;
+      let version: number | null = r.data?.adaptiveProfileVersion ?? null;
       if (!(typeof version === "number" && version > 0)) {
         const revs = await listProfileRevisions(learnerId);
-        const hasRevision =
-          revs.status === "success" && (revs.data ?? []).some((rev) => rev.profileVersion > 0);
-        if (!hasRevision) {
+        version = revs.status === "success" ? committedProfileVersion(revs.data ?? []) : null;
+        if (version === null) {
           // An already-finalized session can never mint the missing revision
           // by retrying — that is a support case, not retry theater. A fresh
           // finalize that answered 200 without a committed revision stays
@@ -213,6 +226,7 @@ export function Baseline({
           return;
         }
       }
+      receipt.current = { sessionId: sid, profileVersion: version };
       // FX01: "Here is where you start" before onboarding moves on.
       setPhase("result");
     },
@@ -264,6 +278,7 @@ export function Baseline({
       // Content-capability refusal: no reviewed bank can measure this grade
       // band yet. Retrying can never clear it, so the honest card says so
       // instead of offering "Try again" theater.
+      setUnsupportedCode(r.error?.code ?? BASELINE_BANK_INSUFFICIENT);
       setPhase("unsupported");
     } else {
       setPhase("error");
@@ -344,15 +359,17 @@ export function Baseline({
    * return either way.
    */
   const finishLater = React.useCallback(async () => {
+    let pause: "server_paused" | "pause_failed" | "not_started" = "not_started";
     if (sessionId && discovery) {
       try {
-        await pauseAdaptiveBaseline(learnerId, sessionId, "finish_later");
+        const res = await pauseAdaptiveBaseline(learnerId, sessionId, "finish_later");
+        pause = res.status === "success" ? "server_paused" : "pause_failed";
       } catch {
-        /* best-effort */
+        pause = "pause_failed";
       }
     }
-    onComplete();
-  }, [learnerId, sessionId, discovery, onComplete]);
+    onOutcome({ kind: "savedForLater", learnerId, sessionId, pause });
+  }, [learnerId, sessionId, discovery, onOutcome]);
 
   const grantGuardianConsent = async () => {
     if (consentBusy || !attested) return;
@@ -422,7 +439,7 @@ export function Baseline({
               disabled={!attested || consentBusy}
               testID="baseline-consent-grant"
             />
-            <MobileButton label={tae("consentGate.notNow")} onPress={() => (onConsentDeclined ?? onComplete)()} variant="outline" testID="baseline-consent-not-now" />
+            <MobileButton label={tae("consentGate.notNow")} onPress={() => onOutcome({ kind: "consentDeclined", learnerId })} variant="outline" testID="baseline-consent-not-now" />
           </MobileCard>
         </View>
       </MobileThemeProvider>
@@ -462,7 +479,7 @@ export function Baseline({
               ))}
             </View>
             <MobileButton label={t("startCta", { name })} onPress={begin} testID="baseline-start" />
-            <MobileButton label={t("saveLater")} onPress={onComplete} variant="outline" testID="baseline-save-later" />
+            <MobileButton label={t("saveLater")} onPress={() => onOutcome({ kind: "savedForLater", learnerId, sessionId, pause: "not_started" })} variant="outline" testID="baseline-save-later" />
           </MobileCard>
         </View>
       </MobileThemeProvider>
@@ -477,9 +494,9 @@ export function Baseline({
           name={name}
           audience={audience}
           onContinue={() => {
-            if (phase === "done") return;
+            if (phase === "done" || !receipt.current) return;
             setPhase("done");
-            onComplete();
+            onOutcome({ kind: "finalized", learnerId, ...receipt.current });
           }}
         />
       </MobileThemeProvider>
@@ -570,7 +587,7 @@ export function Baseline({
         <View style={s.center}>
           <MobileState kind="unavailable" title={t("errorTitle")} reason={t("errorSub", { name })} testID="baseline-unavailable" />
           <MobileButton label={t("tryAgain")} onPress={start} />
-          <MobileButton label={t("continueForNow")} onPress={onComplete} variant="outline" />
+          <MobileButton label={t("continueForNow")} onPress={() => onOutcome({ kind: "unavailable", learnerId })} variant="outline" testID="baseline-continue-unavailable" />
         </View>
       </MobileThemeProvider>
     );
@@ -586,7 +603,7 @@ export function Baseline({
           <MobileCard style={s.card} testID="baseline-unsupported">
             <Text style={s.title}>{t("unsupportedTitle", { name })}</Text>
             <Text style={s.sub}>{t("unsupportedSub", { name })}</Text>
-            <MobileButton label={t("continueForNow")} onPress={onComplete} />
+            <MobileButton label={t("continueForNow")} onPress={() => onOutcome({ kind: "unsupported", learnerId, code: unsupportedCode })} testID="baseline-continue-unsupported" />
           </MobileCard>
         </View>
       </MobileThemeProvider>

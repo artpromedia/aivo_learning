@@ -9248,7 +9248,15 @@
         "emptyCta": "Añadir a tu estudiante",
         "unavailableTitle": "Ahora mismo no podemos cargar la lista de configuración",
         "unavailableBody": "No se pierde nada: tu progreso está a salvo con Aivo. Esto es cosa nuestra, no tuya.",
-        "retry": "Volver a intentarlo"
+        "retry": "Volver a intentarlo",
+        "chooseTitle": "¿De quién continuamos la configuración?",
+        "chooseBody": "Elige a un niño para seguir donde lo dejaste. Cada niño conserva su propio progreso.",
+        "chooseCta": "Continuar la configuración de {name}",
+        "addAnother": "Añadir otro estudiante",
+        "switchLabel": "Otros niños",
+        "switchTo": "Cambiar a {name}",
+        "notFoundTitle": "No encontramos a este niño en tu familia",
+        "notFoundBody": "Este enlace lleva a un niño que no está en tu cuenta, así que no se abrió ni se cambió nada. Elige a uno de tus hijos abajo."
       },
       "setupTitle": "Configuración de {name}",
       "genericLearner": "tu estudiante",

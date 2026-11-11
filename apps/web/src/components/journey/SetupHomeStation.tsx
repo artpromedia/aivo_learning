@@ -149,6 +149,120 @@ export function SetupHomeSkeleton({ learnerName }: { learnerName: string }) {
   );
 }
 
+const secondaryActionClass =
+  "inline-flex min-h-12 w-full items-center justify-center rounded-action border border-subtle bg-card px-5 text-sm font-bold text-journey-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 min-[480px]:w-auto";
+
+export interface SetupHomeChild {
+  id: string;
+  name: string;
+}
+
+/**
+ * Roster child picker. With no target on the link the parent chooses — even a
+ * single child is offered, never silently picked — and every child keeps
+ * their own server progress.
+ */
+export function SetupHomeChildSelector({
+  learners,
+  onChoose,
+  onAddLearner,
+}: {
+  learners: SetupHomeChild[];
+  onChoose: (child: SetupHomeChild) => void;
+  onAddLearner: () => void;
+}) {
+  const t = useTranslations("parent.journey.states");
+  return (
+    <section className="rounded-card border border-subtle bg-card p-6" data-station-state="choose" aria-labelledby="setup-choose-title">
+      <h2 id="setup-choose-title" className="font-display text-xl font-bold text-journey-ink">{t("chooseTitle")}</h2>
+      <p className="mt-2 max-w-prose text-sm text-muted">{t("chooseBody")}</p>
+      <SetupHomeChildList learners={learners} onChoose={onChoose} />
+      <button type="button" onClick={onAddLearner} className={cn(secondaryActionClass, "mt-4")} data-testid="setup-add-another">
+        {t("addAnother")}
+      </button>
+    </section>
+  );
+}
+
+function SetupHomeChildList({ learners, onChoose }: { learners: SetupHomeChild[]; onChoose: (child: SetupHomeChild) => void }) {
+  const t = useTranslations("parent.journey.states");
+  const tj = useTranslations("parent.journey");
+  return (
+    <ul className="mt-4 flex flex-col gap-3" role="list">
+      {learners.map((child) => (
+        <li key={child.id}>
+          <HomePrimaryAction onClick={() => onChoose(child)}>
+            <span data-testid="setup-choose-child" data-learner-id={child.id}>
+              {t("chooseCta", { name: child.name || tj("genericLearner") })}
+            </span>
+          </HomePrimaryAction>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** The other children on the roster, so a parent can move between setups without guessing a link. */
+export function SetupHomeSiblingSwitcher({
+  siblings,
+  onChoose,
+}: {
+  siblings: SetupHomeChild[];
+  onChoose: (child: SetupHomeChild) => void;
+}) {
+  const t = useTranslations("parent.journey.states");
+  const tj = useTranslations("parent.journey");
+  if (siblings.length === 0) return null;
+  return (
+    <nav aria-label={t("switchLabel")} className="mb-4 flex flex-wrap items-center gap-2" data-station-state="siblings">
+      <span className="text-xs font-bold uppercase tracking-wide text-muted">{t("switchLabel")}</span>
+      {siblings.map((child) => (
+        <button
+          key={child.id}
+          type="button"
+          onClick={() => onChoose(child)}
+          className={cn(secondaryActionClass, "min-h-11 w-auto px-4")}
+          data-testid="setup-switch-child"
+          data-learner-id={child.id}
+        >
+          {t("switchTo", { name: child.name || tj("genericLearner") })}
+        </button>
+      ))}
+    </nav>
+  );
+}
+
+/**
+ * The link names a learner who is not on this parent's roster (another
+ * family's child, a removed learner, a stale bookmark). Nothing is read or
+ * written for that id and no other child is substituted.
+ */
+export function SetupHomeNotOnRoster({
+  learners,
+  onChoose,
+  onAddLearner,
+}: {
+  learners: SetupHomeChild[];
+  onChoose: (child: SetupHomeChild) => void;
+  onAddLearner: () => void;
+}) {
+  const t = useTranslations("parent.journey.states");
+  return (
+    <section
+      role="alert"
+      className="rounded-card border border-journey-status-waiting-border bg-journey-status-waiting-bg p-6"
+      data-station-state="not-on-roster"
+    >
+      <h2 className="font-display text-lg font-bold text-journey-ink">{t("notFoundTitle")}</h2>
+      <p className="mt-2 max-w-prose text-sm text-ink-2">{t("notFoundBody")}</p>
+      <SetupHomeChildList learners={learners} onChoose={onChoose} />
+      <button type="button" onClick={onAddLearner} className={cn(secondaryActionClass, "mt-4")}>
+        {t("addAnother")}
+      </button>
+    </section>
+  );
+}
+
 /** First visit — no learner yet. An invitation, not an error. */
 export function SetupHomeEmpty({ onAddLearner }: { onAddLearner: () => void }) {
   const t = useTranslations("parent.journey.states");

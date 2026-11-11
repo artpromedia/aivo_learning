@@ -7,6 +7,7 @@
  * stays dependency-injected and node-testable.
  */
 import * as React from "react";
+import { activationResumeLearner } from "./resumeLearner";
 import { Platform } from "react-native";
 import { PLAN_CATALOG } from "@aivo/billing-entitlements";
 import { api } from "@mobile/shared";
@@ -39,13 +40,10 @@ export async function readActivationServerTruth(
 ): Promise<{ truth: ActivationServerTruth; learnerId: string | null; learnerName: string }> {
   const roster = await api.listLearnersForParent(userId);
   const learners = roster.status === "success" ? (roster.data ?? []) : [];
-  // The activation flow provisions ONE learner; resume targets the most
-  // recently pointed-at learner, else the first on the roster.
   const pointer = await secureProgressStore
     .getItem(`aivo.activation.${userId.replace(/[^A-Za-z0-9._-]/g, "_")}.last-learner`)
     .catch(() => null);
-  const learner =
-    learners.find((l) => l.id === pointer) ?? (learners.length > 0 ? learners[0] : null);
+  const learner = activationResumeLearner(learners, pointer);
 
   if (!learner) {
     return {

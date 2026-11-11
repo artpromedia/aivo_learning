@@ -54,9 +54,15 @@ vi.mock("next-intl", async () => {
   };
 });
 
-const { SetupHomeStation, SetupHomeSkeleton, SetupHomeEmpty, SetupHomeUnavailable } = await import(
-  "./SetupHomeStation"
-);
+const {
+  SetupHomeStation,
+  SetupHomeSkeleton,
+  SetupHomeEmpty,
+  SetupHomeUnavailable,
+  SetupHomeChildSelector,
+  SetupHomeSiblingSwitcher,
+  SetupHomeNotOnRoster,
+} = await import("./SetupHomeStation");
 
 let root: Root | null = null;
 let host: HTMLDivElement | null = null;
@@ -255,5 +261,40 @@ describe("Station 1A honest states", () => {
     expect(region.querySelector("[data-checklist-item]")).toBeNull();
     // and it offers the way out
     expect([...region.querySelectorAll("button")].map((b) => b.textContent)).toContain("Try again");
+  });
+});
+
+describe("Station 1A roster child selection", () => {
+  const kids = [
+    { id: "l-ada", name: "Ada" },
+    { id: "l-ben", name: "Ben" },
+  ];
+
+  it("offers every child by exact id and picks none on its own", () => {
+    const chosen: string[] = [];
+    const el = render(<SetupHomeChildSelector learners={kids} onChoose={(c) => chosen.push(c.id)} onAddLearner={() => {}} />);
+    expect(el.querySelector('[data-station-state="choose"]')).not.toBeNull();
+    const buttons = [...el.querySelectorAll('[data-testid="setup-choose-child"]')];
+    expect(buttons.map((b) => b.getAttribute("data-learner-id"))).toEqual(["l-ada", "l-ben"]);
+    expect(el.textContent).toContain("Continue Ben's setup");
+    expect(chosen).toEqual([]);
+    act(() => (buttons[1].closest("button") as HTMLButtonElement).click());
+    expect(chosen).toEqual(["l-ben"]);
+  });
+
+  it("names the siblings in a labelled switcher", () => {
+    const el = render(<SetupHomeSiblingSwitcher siblings={[kids[0]]} onChoose={() => {}} />);
+    expect(el.querySelector("nav")?.getAttribute("aria-label")).toBe("Other children");
+    expect(el.textContent).toContain("Switch to Ada");
+    const none = render(<SetupHomeSiblingSwitcher siblings={[]} onChoose={() => {}} />);
+    expect(none.querySelector("nav")).toBeNull();
+  });
+
+  it("refuses a learner who is not on the roster as an alert, distinct from empty and unavailable", () => {
+    const el = render(<SetupHomeNotOnRoster learners={kids} onChoose={() => {}} onAddLearner={() => {}} />);
+    const alert = el.querySelector('[data-station-state="not-on-roster"]');
+    expect(alert?.getAttribute("role")).toBe("alert");
+    expect(el.querySelector('[data-station-state="empty"]')).toBeNull();
+    expect(el.querySelector('[data-station-state="unavailable"]')).toBeNull();
   });
 });

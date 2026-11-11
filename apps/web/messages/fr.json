@@ -9248,7 +9248,15 @@
         "emptyCta": "Ajouter votre apprenant",
         "unavailableTitle": "Impossible de charger la liste de configuration pour le moment",
         "unavailableBody": "Rien n'est perdu : votre progression est en sécurité chez Aivo. Cela vient de nous, pas de vous.",
-        "retry": "Réessayer"
+        "retry": "Réessayer",
+        "chooseTitle": "Quelle configuration reprenons-nous ?",
+        "chooseBody": "Choisissez un enfant pour reprendre là où vous vous étiez arrêté. Chaque enfant garde sa propre progression.",
+        "chooseCta": "Reprendre la configuration de {name}",
+        "addAnother": "Ajouter un autre apprenant",
+        "switchLabel": "Autres enfants",
+        "switchTo": "Passer à {name}",
+        "notFoundTitle": "Nous ne trouvons pas cet enfant dans votre famille",
+        "notFoundBody": "Ce lien renvoie à un enfant qui ne figure pas sur votre compte : rien n'a été ouvert ni modifié. Choisissez l'un de vos enfants ci-dessous."
       },
       "setupTitle": "Configuration de {name}",
       "genericLearner": "votre apprenant",
