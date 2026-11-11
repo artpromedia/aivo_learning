@@ -1267,7 +1267,7 @@ export const createIepSignatureSchema = {
       stepUpVerified: { type: "boolean" },
     },
   },
-  response: { 201: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse, 409: errorResponse },
+  response: { 201: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse, 409: errorResponse, 503: errorResponse },
 } as const;
 
 export const listIepVersionSignaturesSchema = {

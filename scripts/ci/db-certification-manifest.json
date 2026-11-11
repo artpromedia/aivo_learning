@@ -769,7 +769,7 @@
         },
         {
           "file": "src/routes/__tests__/signatures.test.ts",
-          "minCases": 2
+          "minCases": 3
         },
         {
           "file": "src/routes/__tests__/team.test.ts",

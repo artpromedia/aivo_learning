@@ -37,6 +37,7 @@ import {
   versionHashMismatch,
   versionNotSignableReason,
 } from "../domain/signatures.js";
+import { SIGNING_STEP_UP_SCOPE, signingStepUpRequired, verifySigningStepUp } from "../lib/step-up.js";
 import {
   createIepSignatureSchema,
   getIepVersionFamilySignatureStatusSchema,
@@ -114,6 +115,24 @@ export function registerSignaturesRoutes(app: FastifyInstance, db: Database): vo
         return reply.status(403).send({ error: "No active authority for the requested signing role.", code: "no_signing_authority" });
       }
 
+      // Step-up: the LAST check, because a real grant is single-use — it is
+      // spent only once everything else about this signature is in order. A
+      // grant that was presented and is not good refuses the signature: the
+      // signer believes they stepped up, and a record saying otherwise would
+      // be a different act from the one they performed.
+      const stepUp = await verifySigningStepUp(req);
+      if (stepUp.status === "refused") {
+        await emitIepAudit({ db, request: req, eventType: "IEP_SIGNATURE_REJECTED", tenantId: version.tenantId, learnerId: version.learnerId, resourceId: versionId, details: { reason: `step_up_${stepUp.reason}` } });
+        return stepUp.reason === "unavailable"
+          ? reply.status(503).send({ error: "Step-up could not be verified right now. Nothing was signed — try again.", code: "step_up_unavailable" })
+          : reply.status(403).send({ error: "The step-up confirmation is not valid for this signature. Confirm again, then sign.", code: "step_up_invalid", scope: SIGNING_STEP_UP_SCOPE });
+      }
+      if (stepUp.status === "absent" && signingStepUpRequired()) {
+        await emitIepAudit({ db, request: req, eventType: "IEP_SIGNATURE_REJECTED", tenantId: version.tenantId, learnerId: version.learnerId, resourceId: versionId, details: { reason: "step_up_required" } });
+        return reply.status(403).send({ error: "Confirm it is you before signing.", code: "step_up_required", scope: SIGNING_STEP_UP_SCOPE });
+      }
+      const stepUpVerified = stepUp.status === "verified";
+
       const signature = await db.transaction(async (tx) => {
         const [row] = await tx
           .insert(spedSignatures)
@@ -138,11 +157,11 @@ export function registerSignaturesRoutes(app: FastifyInstance, db: Database): vo
             signedAt: new Date(),
             ipHash: hashOrNull((req.headers["x-forwarded-for"] as string | undefined)?.split(",")[0]?.trim() ?? req.ip),
             userAgentHash: hashOrNull(req.headers["user-agent"]),
-            // Step-up is a fact only a verified step-up grant can establish.
-            // No such grant exists for IEP signing yet, so the record says
-            // `false` — a `stepUpVerified: true` in the request body is the
-            // caller's claim, and a claim is never stored as verification.
-            stepUpVerified: false,
+            // True only when identity-svc verified and consumed an
+            // `iep:sign` grant for this person and login session just above.
+            // A `stepUpVerified: true` in the request body is the caller's
+            // claim, and a claim is never stored as verification.
+            stepUpVerified,
             validity: "valid",
             createdBy: claims.sub,
           })
@@ -157,7 +176,7 @@ export function registerSignaturesRoutes(app: FastifyInstance, db: Database): vo
         return row!;
       });
 
-      await emitIepAudit({ db, request: req, eventType: "IEP_SIGNATURE_CREATED", tenantId: version.tenantId, learnerId: version.learnerId, resourceId: signature.id, resourceType: "sped_signature", details: { versionId, signerRole: body.signerRole, signatureKind: body.signatureKind, ...(body.stepUpVerified ? { stepUpAssertionDiscarded: true } : {}) } });
+      await emitIepAudit({ db, request: req, eventType: "IEP_SIGNATURE_CREATED", tenantId: version.tenantId, learnerId: version.learnerId, resourceId: signature.id, resourceType: "sped_signature", details: { versionId, signerRole: body.signerRole, signatureKind: body.signatureKind, stepUpVerified, ...(stepUp.status === "verified" && stepUp.jti ? { stepUpGrantId: stepUp.jti } : {}), ...(body.stepUpVerified && !stepUpVerified ? { stepUpAssertionDiscarded: true } : {}) } });
 
       // A captured signature may be exactly what a `waiting_signatures`
       // apply saga on this plan needed to complete its required set.
