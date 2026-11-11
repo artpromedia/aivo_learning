@@ -297,4 +297,11 @@ describe("Station 1A roster child selection", () => {
     expect(el.querySelector('[data-station-state="empty"]')).toBeNull();
     expect(el.querySelector('[data-station-state="unavailable"]')).toBeNull();
   });
+
+  it("does not ask the parent to choose from children they do not have", () => {
+    const el = render(<SetupHomeNotOnRoster learners={[]} onChoose={() => {}} onAddLearner={() => {}} />);
+    expect(el.textContent).toContain("Add your learner to get started.");
+    expect(el.textContent).not.toContain("Choose one of your children below.");
+    expect(el.querySelectorAll("[data-learner-id]")).toHaveLength(0);
+  });
 });

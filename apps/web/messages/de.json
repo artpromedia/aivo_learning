@@ -9256,7 +9256,8 @@
         "switchLabel": "Weitere Kinder",
         "switchTo": "Zu {name} wechseln",
         "notFoundTitle": "Wir finden dieses Kind nicht in Ihrer Familie",
-        "notFoundBody": "Dieser Link verweist auf ein Kind, das nicht zu Ihrem Konto gehört. Es wurde nichts geöffnet oder geändert. Wählen Sie unten eines Ihrer Kinder."
+        "notFoundBody": "Dieser Link verweist auf ein Kind, das nicht zu Ihrem Konto gehört. Es wurde nichts geöffnet oder geändert. Wählen Sie unten eines Ihrer Kinder.",
+        "notFoundBodyNoChildren": "Dieser Link verweist auf ein Kind, das nicht zu Ihrem Konto gehört. Es wurde nichts geöffnet oder geändert. Fügen Sie Ihr Kind hinzu, um zu beginnen."
       },
       "setupTitle": "Einrichtung für {name}",
       "genericLearner": "Ihr Kind",

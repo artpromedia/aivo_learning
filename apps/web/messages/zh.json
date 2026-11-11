@@ -9256,7 +9256,8 @@
         "switchLabel": "其他孩子",
         "switchTo": "切换到 {name}",
         "notFoundTitle": "在你的家庭中找不到这个孩子",
-        "notFoundBody": "此链接指向的孩子不在你的账户中，因此没有打开或更改任何内容。请在下方选择你的一个孩子。"
+        "notFoundBody": "此链接指向的孩子不在你的账户中，因此没有打开或更改任何内容。请在下方选择你的一个孩子。",
+        "notFoundBodyNoChildren": "此链接指向的孩子不在你的账户中，因此没有打开或更改任何内容。添加你的孩子即可开始。"
       },
       "setupTitle": "{name} 的设置",
       "genericLearner": "你的孩子",

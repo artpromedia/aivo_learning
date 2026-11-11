@@ -9256,7 +9256,8 @@
         "switchLabel": "Otros niños",
         "switchTo": "Cambiar a {name}",
         "notFoundTitle": "No encontramos a este niño en tu familia",
-        "notFoundBody": "Este enlace lleva a un niño que no está en tu cuenta, así que no se abrió ni se cambió nada. Elige a uno de tus hijos abajo."
+        "notFoundBody": "Este enlace lleva a un niño que no está en tu cuenta, así que no se abrió ni se cambió nada. Elige a uno de tus hijos abajo.",
+        "notFoundBodyNoChildren": "Este enlace lleva a un niño que no está en tu cuenta, así que no se abrió ni se cambió nada. Agrega a tu estudiante para empezar."
       },
       "setupTitle": "Configuración de {name}",
       "genericLearner": "tu estudiante",

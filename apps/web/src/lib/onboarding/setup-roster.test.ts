@@ -41,6 +41,14 @@ describe("resolveSetupTarget", () => {
     expect(target.kind).toBe("notOnRoster");
   });
 
+  it("refuses a supplied target when the parent's roster is confirmed empty", () => {
+    expect(resolveSetupTarget({ kind: "empty" }, "lrn-other-family")).toEqual({
+      kind: "notOnRoster",
+      targetId: "lrn-other-family",
+      children: [],
+    });
+  });
+
   it("stays pending while the roster is loading or unreadable", () => {
     expect(resolveSetupTarget({ kind: "loading" }, "l-ada")).toEqual({ kind: "pending" });
     expect(resolveSetupTarget({ kind: "unavailable" }, "l-ada")).toEqual({ kind: "pending" });

@@ -9256,7 +9256,8 @@
         "switchLabel": "다른 아이",
         "switchTo": "{name}(으)로 전환",
         "notFoundTitle": "가족에서 이 아이를 찾을 수 없어요",
-        "notFoundBody": "이 링크는 계정에 없는 아이를 가리키고 있어서 아무것도 열거나 바꾸지 않았어요. 아래에서 아이를 선택해 주세요."
+        "notFoundBody": "이 링크는 계정에 없는 아이를 가리키고 있어서 아무것도 열거나 바꾸지 않았어요. 아래에서 아이를 선택해 주세요.",
+        "notFoundBodyNoChildren": "이 링크는 계정에 없는 아이를 가리키고 있어서 아무것도 열거나 바꾸지 않았어요. 아이를 추가해 시작하세요."
       },
       "setupTitle": "{name}의 설정",
       "genericLearner": "아이",

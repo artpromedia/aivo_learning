@@ -38,24 +38,29 @@ export const dynamic = "force-dynamic";
  * Drizzle copy in `aivo_web.learners` for legacy/dev seed data; in production a parent's
  * real learners exist only in family-svc. When the local roster is empty we proxy to
  * family-svc's `/api/family/activity-feed/:parentId` (returns `{learners:[{id,name}]}`) and
- * adapt it into the `Learner` envelope the FE expects. Failure is silent — caller still
- * gets the local result.
+ * adapt it into the `Learner` envelope the FE expects. An unreachable or failing family-svc
+ * is reported as `unavailable` so an empty local copy is never presented as an empty roster.
  */
+type FamilyRoster =
+  | { kind: "notConfigured" }
+  | { kind: "unavailable" }
+  | { kind: "ok"; learners: Learner[] };
+
 async function fetchLearnersFromFamilySvc(actor: {
   id: string;
   tenantId: string;
   role: string;
-}): Promise<Learner[] | null> {
+}): Promise<FamilyRoster> {
   const base = serviceBaseUrl("family");
-  if (!base) return null;
+  if (!base) return { kind: "notConfigured" };
   // Cookie OR verified-Bearer session: the mobile app authenticates this
   // route with a Bearer token, and reading only the cookie here silently
   // returned an empty roster for every native parent whose learners live in
   // family-svc (the production topology).
   const session = await getServiceSession();
-  if (!session) return null;
+  if (!session) return { kind: "unavailable" };
   const token = session.accessToken ?? (await mintServiceToken(session));
-  if (!token) return null;
+  if (!token) return { kind: "unavailable" };
   const url = buildUpstreamUrl(base, ["api", "family", "activity-feed", actor.id], "");
   let res: Response;
   try {
@@ -68,17 +73,18 @@ async function fetchLearnersFromFamilySvc(actor: {
       },
     });
   } catch {
-    return null;
+    return { kind: "unavailable" };
   }
-  if (!res.ok) return null;
+  if (!res.ok) return { kind: "unavailable" };
   let wire: { learners?: Array<{ id: string; name: string }> };
   try {
     wire = (await res.json()) as { learners?: Array<{ id: string; name: string }> };
   } catch {
-    return null;
+    return { kind: "unavailable" };
   }
+  if (!wire || (wire.learners !== undefined && !Array.isArray(wire.learners))) return { kind: "unavailable" };
   const items = wire.learners ?? [];
-  return items.map((l) => {
+  return { kind: "ok", learners: items.map((l) => {
     const parts = (l.name ?? "").trim().split(/\s+/).filter(Boolean);
     const firstName = parts[0] || "Learner";
     const lastName = parts.slice(1).join(" ");
@@ -94,7 +100,7 @@ async function fetchLearnersFromFamilySvc(actor: {
       hasIep: false,
       guardianIds: [actor.id],
     };
-  });
+  }) };
 }
 
 /** What identity-svc returns for a created learner (fields this route reads). */
@@ -274,7 +280,10 @@ export async function GET() {
     // per-learner URL collapses to `/learners//x` → 404.
     if (data.length === 0) {
       const fromFamily = await fetchLearnersFromFamilySvc(auth.actor);
-      if (fromFamily && fromFamily.length > 0) return ok(fromFamily);
+      if (fromFamily.kind === "unavailable") {
+        return fail("ROSTER_UNAVAILABLE", "We could not load your learners right now. Please try again shortly.", 503);
+      }
+      if (fromFamily.kind === "ok" && fromFamily.learners.length > 0) return ok(fromFamily.learners);
     }
 
     return ok(data);

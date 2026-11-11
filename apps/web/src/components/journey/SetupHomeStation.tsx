@@ -254,7 +254,9 @@ export function SetupHomeNotOnRoster({
       data-station-state="not-on-roster"
     >
       <h2 className="font-display text-lg font-bold text-journey-ink">{t("notFoundTitle")}</h2>
-      <p className="mt-2 max-w-prose text-sm text-ink-2">{t("notFoundBody")}</p>
+      <p className="mt-2 max-w-prose text-sm text-ink-2">
+        {learners.length > 0 ? t("notFoundBody") : t("notFoundBodyNoChildren")}
+      </p>
       <SetupHomeChildList learners={learners} onChoose={onChoose} />
       <button type="button" onClick={onAddLearner} className={cn(secondaryActionClass, "mt-4")}>
         {t("addAnother")}

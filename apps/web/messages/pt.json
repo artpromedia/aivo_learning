@@ -9256,7 +9256,8 @@
         "switchLabel": "Outras crianças",
         "switchTo": "Mudar para {name}",
         "notFoundTitle": "Não encontramos esta criança na sua família",
-        "notFoundBody": "Este link aponta para uma criança que não está na sua conta, então nada foi aberto ou alterado. Escolha um dos seus filhos abaixo."
+        "notFoundBody": "Este link aponta para uma criança que não está na sua conta, então nada foi aberto ou alterado. Escolha um dos seus filhos abaixo.",
+        "notFoundBodyNoChildren": "Este link aponta para uma criança que não está na sua conta, então nada foi aberto ou alterado. Adicione seu filho para começar."
       },
       "setupTitle": "Configuração de {name}",
       "genericLearner": "seu aluno",

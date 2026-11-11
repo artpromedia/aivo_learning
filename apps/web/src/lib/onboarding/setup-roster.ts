@@ -39,6 +39,7 @@ export type SetupTarget =
   | { kind: "notOnRoster"; targetId: string; children: SetupRosterChild[] };
 
 export function resolveSetupTarget(roster: SetupRoster, targetId: string): SetupTarget {
+  if (roster.kind === "empty" && targetId) return { kind: "notOnRoster", targetId, children: [] };
   if (roster.kind !== "ready") return { kind: "pending" };
   if (!targetId) return { kind: "choose", children: roster.children };
   const child = roster.children.find((c) => c.id === targetId);

@@ -5680,7 +5680,8 @@
         "switchLabel": "Other children",
         "switchTo": "Switch to {name}",
         "notFoundTitle": "We can't find this child in your family",
-        "notFoundBody": "This link points to a child who isn't on your account, so nothing was opened or changed. Choose one of your children below."
+        "notFoundBody": "This link points to a child who isn't on your account, so nothing was opened or changed. Choose one of your children below.",
+        "notFoundBodyNoChildren": "This link points to a child who isn't on your account, so nothing was opened or changed. Add your learner to get started."
       },
       "setupTitle": "{name}'s setup",
       "genericLearner": "your learner",

@@ -157,3 +157,46 @@ describe("input validation at the boundary", () => {
     expect(good.status).toBe(200);
   });
 });
+
+describe("GET /api/parent/learners — canonical family-svc roster", () => {
+  const FAMILY = "http://family-svc.test";
+  async function getAs(parentId: string, fetchImpl: () => Promise<Response>) {
+    const { GET } = await import("../../app/api/parent/learners/route");
+    await signIn(parentId, "parent");
+    process.env.FAMILY_SVC_URL = FAMILY;
+    vi.stubGlobal("fetch", vi.fn(fetchImpl));
+    try {
+      return await GET();
+    } finally {
+      vi.unstubAllGlobals();
+      delete process.env.FAMILY_SVC_URL;
+      signOut();
+    }
+  }
+
+  it("reports an unreachable family-svc as unavailable, never as an empty roster", async () => {
+    const res = await getAs("ppl-roster-down", async () => { throw new Error("ECONNREFUSED"); });
+    expect(res.status).toBe(503);
+    expect((await json(res)).error?.code).toBe("ROSTER_UNAVAILABLE");
+  });
+
+  it("reports a failing family-svc response as unavailable", async () => {
+    const res = await getAs("ppl-roster-500", async () => new Response("boom", { status: 500 }));
+    expect(res.status).toBe(503);
+    expect((await json(res)).error?.code).toBe("ROSTER_UNAVAILABLE");
+  });
+
+  it("returns an empty roster only when family-svc confirms there are no learners", async () => {
+    const res = await getAs("ppl-roster-empty", async () => new Response(JSON.stringify({ learners: [] }), { status: 200 }));
+    expect(res.status).toBe(200);
+    expect((await json(res)).data).toEqual([]);
+  });
+
+  it("returns the canonical family-svc learners when the local copy is empty", async () => {
+    const res = await getAs("ppl-roster-canonical", async () =>
+      new Response(JSON.stringify({ learners: [{ id: "lrn-canon-1", name: "Ada Lovelace" }] }), { status: 200 }));
+    expect(res.status).toBe(200);
+    const data = (await json(res)).data as Array<{ id: string; firstName: string }>;
+    expect(data.map((l) => [l.id, l.firstName])).toEqual([["lrn-canon-1", "Ada"]]);
+  });
+});

@@ -15,8 +15,9 @@ backend contract (see OD-2).
 
 | Platform | Entrypoint | Target resolution | States | Status |
 |---|---|---|---|---|
-| Web | `/onboarding/setup` (no `learnerId`) | Parent roster (`listLearnersForParent`). Parent always chooses — a single child is offered, never auto-picked. | loading · unavailable (retry) · empty (add learner) · choose | changed (`setup-roster.test.ts`, `SetupHomeStation.test.tsx`) |
-| Web | `/onboarding/setup?learnerId=…` | Must be on the parent's roster; otherwise a refusal alert with the roster to choose from — no sibling substitution. Siblings shown in a labelled switcher. | projection loading · unavailable · station · not-on-roster | changed |
+| Web | `/onboarding/setup` (no `learnerId`) | Parent roster (`listLearnersForParent`). Parent always chooses — a single child is offered, never auto-picked. | loading · unavailable (retry) · empty (add learner) · choose | changed; locally verified in the browser (`setup-roster.test.ts`, `SetupHomeStation.test.tsx`) |
+| Web | `/onboarding/setup?learnerId=…` | Must be on the parent's roster; otherwise a refusal alert with the roster to choose from — no sibling substitution. Siblings shown in a labelled switcher. A confirmed-empty roster also refuses the target (not-on-roster, add-learner action). | projection loading · unavailable · station · not-on-roster | changed; locally verified in the browser |
+| Web BFF | `GET /api/parent/learners` | Empty local copy falls through to family-svc. An unreachable, failing, unparseable or unauthenticated family-svc returns 503 `ROSTER_UNAVAILABLE`; only a confirmed-empty family-svc roster returns `[]`. | — | changed (`route.test.ts`); locally verified with family-svc stopped |
 | Web | `/onboarding/pin-gate` (no `learnerId`) | Sole child resolves; multi-child roster renders a picker | — | verified (existing) |
 | Native | Activation-v2 resume (`ActivationEntry.readActivationServerTruth`) | Pointer learner if still on the roster; a sole learner when there is no pointer; a stale pointer or multi-child roster without a pointer is unresolved (no first-child fallback) | — | changed (`activation-resume-learner.test.ts`) |
 | Native | Legacy `Onboarding` (invite / `initialLearnerId`) | Exact learner threaded from the invitation | — | verified (existing) |
