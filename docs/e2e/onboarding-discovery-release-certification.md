@@ -6,18 +6,18 @@ The JSON file is the record. `pnpm onboarding-discovery:certification` checks it
 exits nonzero while any path is open; `pnpm onboarding-discovery:certification:structure`
 checks only that the ledger is internally consistent.
 
-**Release verdict: open.** 26 of 35 paths are certified. 9 are open, and each open path names its blocker, owner and recovery below.
+**Release verdict: open.** 27 of 35 paths are certified. 8 are open, and each open path names its blocker, owner and recovery below.
 
 ## Candidate
 
 | | |
 | --- | --- |
-| Candidate commit (service source) | `88733a65189bd7cc81dff764b615c98cffcae737` |
+| Candidate commit | `c31b7e6c9424d2cc325041abe7c5a0190c1a34d7` |
 | Service schema | `0394_baseline_finalization_state` (395 journal entries applied to a fresh database) |
 | Web BFF schema | `0074_assessment_actor_scope_outbox_snapshot` |
 | Pre-change baseline | `347925ee848cea1ec4c08cb00bfc01d7e74eded9`, schema `0393_studio_practice_review_kinds`: assessment-svc certification 333 executed, 333 passed, 0 failed, 0 skipped, 48 required suites |
-| Commits per lane | Each lane records the commit it ran at. The assessment and web DB certifications, the three end-to-end lanes and the web lanes ran at the commit above. The native lanes ran at eb03f7ce, which changes two native test files only. The family-svc certification, the invitation suites and the 0394 migration test ran at 39ee40b96b8b50ca0ca4626286e83e84eab44751; family-svc and packages/db are byte-identical since then. The commit that regenerates this ledger changes no service, web or mobile source. |
-| Environment | Cloud container, Linux, Node with tsx, PostgreSQL 16.15 on a disposable local cluster, Chromium through Playwright, the mobile app's dependencies installed with npm ci for its unit tests. No emulator, simulator, device, staging access or mail inbox. |
+| Commits per lane | Each lane records the commit it ran at. The browser lane, the web lanes, the web DB certification and the native unit lanes ran at the candidate commit above; the browser lane ran with a full production build of that commit's tree. The assessment DB certification and the readiness and golden-journey end-to-end lanes ran at 88733a65189bd7cc81dff764b615c98cffcae737: no file under `services/` or `packages/` changed between that commit and the candidate, and the only `e2e/` changes are the browser lane's own files. The family-svc certification, the invitation suites and the 0394 migration test ran at 39ee40b96b8b50ca0ca4626286e83e84eab44751; family-svc and packages/db are byte-identical since then. The commit that regenerates this ledger changes documentation and the ledger only. |
+| Environment | Cloud container, Linux, Node with tsx, PostgreSQL 16.15 on a disposable local cluster, Chromium through Playwright, the mobile app's dependencies installed with npm ci for its unit tests. No hardware virtualization, so no usable Android emulator (measured below); no iOS simulator (Linux); no device, staging access or mail inbox. |
 
 All identities, learners, families and schools in every lane are synthetic and are
 created by the lane in a disposable PostgreSQL cluster. No lane read or wrote a
@@ -34,6 +34,12 @@ After the merge the clients were changed to read the new contracts:
 - the family setup home shows each child's canonical stage from the roster;
 - the accept page names a role mismatch and takes an accepted contributor to their own task (Start, Resume or View submission from the server's task state);
 - the BFF proxy now allows the canonical reads (state, finalization, waiting, next action). Without that no browser or native client could reach them.
+
+A later change closed the next-action detail (path WEB-08) on screens that already existed. No new screen was needed:
+
+- the instrument's submitted panel already showed a contributor whether their submission was syncing or synced. The browser journey written for it holds the canonical store and found a defect: a teacher whose required submission was still syncing was told "Discovery doesn't wait for it". A requirement addressed to a whole role belongs to no member until a submission is confirmed, so the contributor's readiness has no row for it. The receipt (web and native) now reads the adult's own obligations from `GET /next-action` beside readiness, and says the status is unavailable when it cannot tell. The journey sees "syncing" and no claim that the input counted, lifts the hold, and sees the same submission counted once without a resubmit;
+- the setup home's checklist compared requirement rows against `<role>_report` names, which the backend never sends (it sends `<role>_assessment`). On real data the parent's own instrument was listed twice and never recognised as theirs. Rows are now read in the backend's vocabulary, the signed-in adult's own row comes from `GET /next-action`, another adult's requirement offers no Start, and each required document is its own row named by its type;
+- the web runner showed one generic error for every finalize refusal. It now names the reason as the native runner already did (a required input that went missing, an unresolvable grade, an unavailable service, a transaction failure), sends a learner session to the waiting screen, and offers Retry only where a retry can help.
 
 ## Proof classes
 
@@ -61,14 +67,14 @@ Counts are executed / passed / failed / skipped.
 | `family-invitation-suites` | real_service_api | 45 / 45 / 0 / 0 | 45 | family-svc invitation routes against PostgreSQL: seating eligibility, role-verified accept, single-use token, expiry, decline, truthful email delivery, outbox mirror |
 | `family-db-certification` | real_service_api | 699 / 699 / 0 / 0 |  | every required family-svc DB suite (111) under the runtime role |
 | `service-migration-0394` | real_service_api | 8 / 8 / 0 / 0 | 8 | 0394 forward mapping of legacy rows, DB-enforced vocabularies, consent gate lock, down file, forward again |
-| `discovery-ui-browser` | browser | 8 / 8 / 0 / 0 | 8 | production web build in Chromium against real services and PostgreSQL: the four FD-2 journeys, consent withdrawn mid-run, a finalize that never arrived, the family setup home with each child's stage, and an invitation refused for the wrong account role then accepted into its task |
+| `discovery-ui-browser` | browser | 11 / 11 / 0 / 0 | 11 | production web build in Chromium against real services and PostgreSQL: the four FD-2 journeys, consent withdrawn mid-run, a finalize that never arrived, the family setup home with each child's stage, an invitation refused for the wrong account role then accepted into its task, a finalize blocked by a required input that went missing, the setup home's rows for each adult and each required document, and a contributor's submission shown as syncing and then counted |
 | `web-db-certification` | real_service_api | 27 / 27 / 0 / 0 | 27 | the web app's own journal on a PostgreSQL server, with independent connections: consent decisions under concurrent grants and withdrawals, one version and one snapshot from concurrent submits, exactly-once delivery by two workers, an acknowledgement that clears only its own version; plus the existing safety and event suites (8 required suites) |
 | `web-bff-consent-and-instrument` | unit | 78 / 78 / 0 / 0 |  | BFF consent decision authority, receipts, supersession and withdrawal; actor-scoped drafts; outbox snapshot and version-exact acknowledgement; task state, sync state and the roster setup stage (OD-2); 0073 and 0074 up and down. Runs the real route services on PGlite (in-process PostgreSQL), not a PostgreSQL server |
 | `web-bff-regression` | unit (regression only) | 2213 / 2213 / 0 / 30 |  | every BFF server, API and service suite on PGlite; the skipped cases are the PostgreSQL-gated suites, which need a server URL and run in web-db-certification or its CI leg |
-| `web-client-setup-home` | unit | 69 / 69 / 0 / 0 |  | the web client: setup home roster and stage, typed run-write refusals, the accept page's role mismatch and task, and the proxy allowlist for the canonical reads (jsdom, no services) |
-| `web-client-regression` | unit (regression only) | 1017 / 1017 / 0 / 0 |  | the web client's API layer, onboarding and readiness models, journey and invitation components and message catalogues |
-| `mobile-unit-discovery-outcomes` | unit | 48 / 48 / 0 / 0 |  | the native runner: typed Discovery outcomes, resume to the exact learner, consent order, finalize gate, and refusals that are states (consent mid-run, awaiting finalization, state conflict, operation id); node:test and jest with mocked API, no device |
-| `mobile-component-regression` | unit (regression only) | 3552 / 3552 / 0 / 0 |  | every native component and screen suite (jest, mocked API, no device) |
+| `web-client-setup-home` | unit | 191 / 191 / 0 / 0 |  | the web client: setup home roster and stage, the setup checklist's rows (the backend's evidence vocabulary, the signed-in adult's own row, one row per required document), the contributor receipt (a role-wide requirement is read from the adult's own obligations, never guessed), typed run-write and finalize refusals, the accept page's role mismatch and task, and the proxy allowlist for the canonical reads (jsdom, no services) |
+| `web-client-regression` | unit (regression only) | 1138 / 1138 / 0 / 0 |  | the web client's API layer, onboarding and readiness models, journey and invitation components and message catalogues |
+| `mobile-unit-discovery-outcomes` | unit | 50 / 50 / 0 / 0 |  | the native runner: typed Discovery outcomes, resume to the exact learner, consent order, finalize gate, and refusals that are states (consent mid-run, awaiting finalization, state conflict, operation id); node:test and jest with mocked API, no device |
+| `mobile-component-regression` | unit (regression only) | 3554 / 3554 / 0 / 0 |  | every native component and screen suite (jest, mocked API, no device) |
 | `mobile-fd2-android` | device | not run |  | the three FD-2 native journeys on an Android build |
 | `mobile-fd2-ios` | device | not run |  | the three FD-2 native journeys on an iOS build |
 | `staging-journey` | staging | not run |  | the full journey on the candidate environment with its real feature values, real email delivery and real identity provider |
@@ -123,6 +129,8 @@ Exact commands:
   NODE_OPTIONS=--max-old-space-size=10240 pnpm e2e:discovery-ui
   ```
 
+  Ran with a full production build of the candidate commit's tree. The syncing journey holds the canonical store with a database trigger so the delivery fails for real, then waits for the web app's own worker to retry it (about 40 seconds). A second run at the same commit, reusing that build, also passed 11 of 11.
+
 - `web-db-certification`
 
   ```bash
@@ -150,18 +158,18 @@ Exact commands:
 - `web-client-setup-home`
 
   ```bash
-  cd apps/web && npx vitest run src/lib/onboarding/setup-roster.test.ts src/components/journey/SetupHomeStation.test.tsx src/lib/api/__tests__/support-roster.test.ts src/lib/api/__tests__/baseline-run-write-failures.test.ts src/components/invite/AcceptInviteClient.test.tsx src/server/__tests__/bff-allowlist.test.ts
+  cd apps/web && npx vitest run src/lib/onboarding/setup-roster.test.ts src/components/journey/SetupHomeStation.test.tsx src/lib/api/__tests__/support-roster.test.ts src/lib/api/__tests__/baseline-run-write-failures.test.ts src/components/invite/AcceptInviteClient.test.tsx src/server/__tests__/bff-allowlist.test.ts src/lib/journey/setup-checklist.test.ts src/lib/api/__tests__/baseline-finalize-failure.test.ts src/lib/readiness/model.test.ts src/components/assessment/__tests__/fd1-discovery-next-steps.test.tsx
   ```
 
-  Test files: 6 passed (6).
+  Test files: 10 passed (10).
 
 - `web-client-regression`
 
   ```bash
-  cd apps/web && npx vitest run src/lib/onboarding src/lib/api src/lib/readiness src/components/journey src/components/invite src/i18n
+  cd apps/web && npx vitest run src/lib/onboarding src/lib/api src/lib/readiness src/lib/journey src/components/journey src/components/invite src/components/assessment src/i18n
   ```
 
-  Test files: 97 passed (97).
+  Test files: 103 passed (103).
 
 - `mobile-unit-discovery-outcomes`
 
@@ -169,7 +177,7 @@ Exact commands:
   cd apps/mobile && npm ci --ignore-scripts && node --experimental-strip-types --test src/__tests__/activation-resume-learner.test.ts src/__tests__/baseline-outcome.test.ts && npx jest --config jest.config.cjs src/__tests__/components/assessment-submit-gate.test.tsx src/__tests__/components/baseline-consent-order.test.tsx src/__tests__/components/baseline-discovery-sections.test.tsx src/__tests__/components/baseline-finalize-gate.test.tsx src/__tests__/components/baseline-run-write-refusals.test.tsx
   ```
 
-  node:test 6 passed; jest 42 passed.
+  node:test 6 passed; jest 44 passed.
 
 - `mobile-component-regression`
 
@@ -199,16 +207,16 @@ Exact commands:
 
 Lanes that did not run:
 
-- `mobile-fd2-android`. Blocker: The three staging fixture contracts in docs/discovery-handoff/FD-2-mobile-fixture-request.md are not provisioned, the candidate is not deployed to staging, and this environment has no emulator or device. The flows are still under pending-fixture/. Owner: staging fixture owner (scripts/ops/staging-fixture-controller-core.mts) and the mobile E2E owner. Recovery: Deploy the candidate to staging. Provision the three synthetic fixtures (the required-teacher account must hold the TEACHER role with a verified address; consent must be recorded by the fixture parent through the consent route). Move the three YAML files into apps/mobile/.maestro/flows/, run the Mobile E2E Android lane and the flow and testID audits, then record the run here.
-- `mobile-fd2-ios`. Blocker: Same as mobile-fd2-android: fixtures not provisioned, candidate not on staging, no simulator in this environment. Owner: staging fixture owner and the mobile E2E owner. Recovery: Same as mobile-fd2-android, on the iOS lane.
-- `staging-journey`. Blocker: The candidate is not deployed to staging and this session holds no sanctioned staging accounts or test inbox. Owner: release owner. Recovery: Deploy the candidate, run the staging lane with disposable synthetic accounts, record build id, commit and counts here.
+- `mobile-fd2-android`. Blocker: The three staging fixture contracts in docs/discovery-handoff/FD-2-mobile-fixture-request.md are not provisioned and the candidate is not deployed to staging. This environment cannot stand in for a device: it has no hardware virtualization, an Android emulator in software mode took 16 seconds for one key event, and the Maestro CLI could not be downloaded. The flows are still under pending-fixture/. Owner: staging fixture owner (scripts/ops/staging-fixture-controller-core.mts) and the mobile E2E owner. Recovery: Deploy the candidate to staging. Provision the three synthetic fixtures (the required-teacher account must hold the TEACHER role with a verified address; consent must be recorded by the fixture parent through the consent route). Move the three YAML files into apps/mobile/.maestro/flows/, run the Mobile E2E Android lane and the flow and testID audits, then record the run here. The full prompt is docs/onboarding-discovery/OD-4-native-and-staging-certification-prompt.md.
+- `mobile-fd2-ios`. Blocker: Same as mobile-fd2-android: fixtures not provisioned, candidate not on staging. An iOS simulator needs macOS; this environment is Linux. Owner: staging fixture owner and the mobile E2E owner. Recovery: Same as mobile-fd2-android, on the iOS lane (docs/onboarding-discovery/OD-4-native-and-staging-certification-prompt.md).
+- `staging-journey`. Blocker: The candidate is not deployed to staging and this session holds no sanctioned staging accounts or test inbox. Owner: release owner. Recovery: Deploy the candidate, run the staging lane with disposable synthetic accounts, record build id, commit and counts here (step 5 of docs/onboarding-discovery/OD-4-native-and-staging-certification-prompt.md).
 
 ## Pinned baselines
 
 | Pinned lane | Floor | Result at the candidate |
 | --- | --- | --- |
 | `e2e:baseline-readiness` | 20 | 20 / 20 / 0 / 0 |
-| `e2e:discovery-ui` | 8 | 8 / 8 / 0 / 0 |
+| `e2e:discovery-ui` | 11 | 11 / 11 / 0 / 0 |
 | family golden journey | 6 | 6 / 6 / 0 / 0 |
 | assessment DB certification | 332 | 366 / 366 / 0 / 0 |
 
@@ -221,7 +229,7 @@ Documented changes to the assessment DB certification coverage (333 cases in 48 
 - outside the DB certification, three mock-database cases in `test/teacher-assessment.test.ts` and `test/therapist-assessment.test.ts` asserted that district or SPED staff of the learner's tenant could submit an instrument. They now assert the refusal; the accepted path (campus scope) is in the new real-database suite;
 - readiness scenario S11 enrolls its learner at a campus for the same reason. No scenario was removed, skipped or weakened.
 
-Other coverage added after the first ledger: the web DB certification grew from 6 to 8 suites (18 to 27 cases) with the two server-backed consent and instrument suites; the browser lane grew from 4 to 8 journeys and its floor is raised to 8.
+Other coverage added after the first ledger: the web DB certification grew from 6 to 8 suites (18 to 27 cases) with the two server-backed consent and instrument suites; the browser lane grew from 4 to 11 journeys and its floor is raised to 11.
 
 ## Paths
 
@@ -252,8 +260,8 @@ Other coverage added after the first ledger: the web DB certification grew from 
 | WEB-05 | guardian | web_resume_awaiting_finalization | web | last_answer_saved_finalize_lost | finalize_never_arrived, run_awaits_finalization_no_profile, return_finishes_same_run, no_new_run, revision_is_this_runs | `discovery-ui-browser` | certified |
 | WEB-06 | guardian | web_consent_withdrawn_mid_run | web | guardian_consent_withdrawn_mid_run | withdrawal_through_the_real_route, next_write_refused, consent_step_not_error_card, run_kept_nothing_scored, same_run_resumes_after_consent | `discovery-ui-browser` | certified |
 | WEB-07 | teacher | web_invitation_accept | web | account_role_mismatch_then_match | not_seated_silently, role_mismatch_named, invitation_stays_pending, right_account_accepts, task_start_from_server_state | `discovery-ui-browser` | certified |
-| WEB-08 | contributors_and_guardians | web_next_action_detail | web | per_adult_scoped_projection | syncing_vs_counted_shown_to_a_contributor, per_document_requirement_states, finalize_blocked_reason_shown | none (supporting: `assessment-db-certification`, `discovery-ui-browser`) | open |
-| WEB-09 | school_admin_or_sped_lead | web_school_proctored_run | web | school_proctoring_permitted | policy_toggle, proctored_start, performer_vs_facilitator_shown | none (supporting: `assessment-db-certification`) | open |
+| WEB-08 | contributors_and_guardians | web_next_action_detail | web | per_adult_scoped_projection | syncing_vs_counted_shown_to_a_contributor, per_document_requirement_states, own_obligation_named_per_adult, finalize_blocked_reason_shown | `discovery-ui-browser` (supporting: `assessment-db-certification`, `web-client-setup-home`) | certified |
+| WEB-09 | linked_teacher_or_campus_staff | web_school_proctored_run | web | school_proctoring_permitted | policy_toggle, proctored_start, performer_vs_facilitator_shown | none (supporting: `assessment-db-certification`) | open |
 | WEB-10 | primary_parent | web_family_setup_home | web | two_children_at_different_stages_and_a_foreign_learner | roster_from_family_service, each_child_shows_canonical_stage, parent_chooses, foreign_learner_refused | `discovery-ui-browser` (supporting: `web-client-setup-home`) | certified |
 | ANDROID-01 | primary_parent | native_assessment_to_discovery | android | guardian_consent_effective | parent_instrument, readiness, first_discovery_item | `mobile-fd2-android` (supporting: `mobile-unit-discovery-outcomes`) | open |
 | ANDROID-02 | primary_parent | native_consent_step | android | guardian_consent_absent_then_granted | consent_granted_in_app, discovery_start | `mobile-fd2-android` (supporting: `mobile-unit-discovery-outcomes`) | open |
@@ -265,69 +273,77 @@ Other coverage added after the first ledger: the web DB certification grew from 
 
 ## Open paths
 
-### WEB-08: contributors_and_guardians, web_next_action_detail (web)
+### WEB-09: linked_teacher_or_campus_staff, web_school_proctored_run (web)
 
-- Blocker: The accept page takes a contributor to their own task and the setup home shows each child's stage, but no web surface yet shows a contributor's submission as syncing versus counted after they leave the accept page, a required document's own state, or why a finalize is blocked.
-- Owner: frontend (web and native)
-- Recovery: Decide which screen carries each adult's next action, read GET /next-action (contract ledger 2.3) and GET /state (6.4) there, and add a browser journey per adult role.
-
-### WEB-09: school_admin_or_sped_lead, web_school_proctored_run (web)
-
-- Blocker: No web screen lets a district set schoolProctoring or lets school staff start a proctored run. The backend rule is certified in API-07.
+- Blocker: No web screen lets a district set schoolProctoring or lets school staff start a proctored run. Where both live, what staff may see and how the runner shows who is acting are product decisions; they are written as a design prompt, not built. The backend rule is certified in API-07.
 - Owner: product and frontend
-- Recovery: Design the district policy control and the staff entry to the runner (contract ledger 1.1 and 2.4), then add the journey.
+- Recovery: Design the district policy control and the staff entry to the runner from docs/onboarding-discovery/OD-3-school-proctoring-design-prompt.md (contract ledger 1.1 and 2.4), build them, then add the browser journey that prompt describes.
 
 ### ANDROID-01: primary_parent, native_assessment_to_discovery (android)
 
-- Blocker: Lane mobile-fd2-android has not passed. The three staging fixture contracts in docs/discovery-handoff/FD-2-mobile-fixture-request.md are not provisioned, the candidate is not deployed to staging, and this environment has no emulator or device. The flows are still under pending-fixture/.
+- Blocker: Lane mobile-fd2-android has not passed. The three staging fixture contracts in docs/discovery-handoff/FD-2-mobile-fixture-request.md are not provisioned and the candidate is not deployed to staging. This environment cannot stand in for a device: it has no hardware virtualization, an Android emulator in software mode took 16 seconds for one key event, and the Maestro CLI could not be downloaded. The flows are still under pending-fixture/.
 - Owner: staging fixture owner (scripts/ops/staging-fixture-controller-core.mts) and the mobile E2E owner
-- Recovery: Deploy the candidate to staging. Provision the three synthetic fixtures (the required-teacher account must hold the TEACHER role with a verified address; consent must be recorded by the fixture parent through the consent route). Move the three YAML files into apps/mobile/.maestro/flows/, run the Mobile E2E Android lane and the flow and testID audits, then record the run here.
+- Recovery: Deploy the candidate to staging. Provision the three synthetic fixtures (the required-teacher account must hold the TEACHER role with a verified address; consent must be recorded by the fixture parent through the consent route). Move the three YAML files into apps/mobile/.maestro/flows/, run the Mobile E2E Android lane and the flow and testID audits, then record the run here. The full prompt is docs/onboarding-discovery/OD-4-native-and-staging-certification-prompt.md.
 - Pending flow: `apps/mobile/.maestro/pending-fixture/fd2-assessment-discovery.yaml`
 
 ### ANDROID-02: primary_parent, native_consent_step (android)
 
-- Blocker: Lane mobile-fd2-android has not passed. The three staging fixture contracts in docs/discovery-handoff/FD-2-mobile-fixture-request.md are not provisioned, the candidate is not deployed to staging, and this environment has no emulator or device. The flows are still under pending-fixture/.
+- Blocker: Lane mobile-fd2-android has not passed. The three staging fixture contracts in docs/discovery-handoff/FD-2-mobile-fixture-request.md are not provisioned and the candidate is not deployed to staging. This environment cannot stand in for a device: it has no hardware virtualization, an Android emulator in software mode took 16 seconds for one key event, and the Maestro CLI could not be downloaded. The flows are still under pending-fixture/.
 - Owner: staging fixture owner (scripts/ops/staging-fixture-controller-core.mts) and the mobile E2E owner
-- Recovery: Deploy the candidate to staging. Provision the three synthetic fixtures (the required-teacher account must hold the TEACHER role with a verified address; consent must be recorded by the fixture parent through the consent route). Move the three YAML files into apps/mobile/.maestro/flows/, run the Mobile E2E Android lane and the flow and testID audits, then record the run here.
+- Recovery: Deploy the candidate to staging. Provision the three synthetic fixtures (the required-teacher account must hold the TEACHER role with a verified address; consent must be recorded by the fixture parent through the consent route). Move the three YAML files into apps/mobile/.maestro/flows/, run the Mobile E2E Android lane and the flow and testID audits, then record the run here. The full prompt is docs/onboarding-discovery/OD-4-native-and-staging-certification-prompt.md.
 - Pending flow: `apps/mobile/.maestro/pending-fixture/fd2-consent-to-discovery.yaml`
 
 ### ANDROID-03: teacher_and_parent, native_required_teacher (android)
 
-- Blocker: Lane mobile-fd2-android has not passed. The three staging fixture contracts in docs/discovery-handoff/FD-2-mobile-fixture-request.md are not provisioned, the candidate is not deployed to staging, and this environment has no emulator or device. The flows are still under pending-fixture/.
+- Blocker: Lane mobile-fd2-android has not passed. The three staging fixture contracts in docs/discovery-handoff/FD-2-mobile-fixture-request.md are not provisioned and the candidate is not deployed to staging. This environment cannot stand in for a device: it has no hardware virtualization, an Android emulator in software mode took 16 seconds for one key event, and the Maestro CLI could not be downloaded. The flows are still under pending-fixture/.
 - Owner: staging fixture owner (scripts/ops/staging-fixture-controller-core.mts) and the mobile E2E owner
-- Recovery: Deploy the candidate to staging. Provision the three synthetic fixtures (the required-teacher account must hold the TEACHER role with a verified address; consent must be recorded by the fixture parent through the consent route). Move the three YAML files into apps/mobile/.maestro/flows/, run the Mobile E2E Android lane and the flow and testID audits, then record the run here.
+- Recovery: Deploy the candidate to staging. Provision the three synthetic fixtures (the required-teacher account must hold the TEACHER role with a verified address; consent must be recorded by the fixture parent through the consent route). Move the three YAML files into apps/mobile/.maestro/flows/, run the Mobile E2E Android lane and the flow and testID audits, then record the run here. The full prompt is docs/onboarding-discovery/OD-4-native-and-staging-certification-prompt.md.
 - Pending flow: `apps/mobile/.maestro/pending-fixture/fd2-teacher-parent-readiness.yaml`
 
 ### IOS-01: primary_parent, native_assessment_to_discovery (ios)
 
-- Blocker: Lane mobile-fd2-ios has not passed. Same as mobile-fd2-android: fixtures not provisioned, candidate not on staging, no simulator in this environment.
+- Blocker: Lane mobile-fd2-ios has not passed. Same as mobile-fd2-android: fixtures not provisioned, candidate not on staging. An iOS simulator needs macOS; this environment is Linux.
 - Owner: staging fixture owner and the mobile E2E owner
-- Recovery: Same as mobile-fd2-android, on the iOS lane.
+- Recovery: Same as mobile-fd2-android, on the iOS lane (docs/onboarding-discovery/OD-4-native-and-staging-certification-prompt.md).
 - Pending flow: `apps/mobile/.maestro/pending-fixture/fd2-assessment-discovery.yaml`
 
 ### IOS-02: primary_parent, native_consent_step (ios)
 
-- Blocker: Lane mobile-fd2-ios has not passed. Same as mobile-fd2-android: fixtures not provisioned, candidate not on staging, no simulator in this environment.
+- Blocker: Lane mobile-fd2-ios has not passed. Same as mobile-fd2-android: fixtures not provisioned, candidate not on staging. An iOS simulator needs macOS; this environment is Linux.
 - Owner: staging fixture owner and the mobile E2E owner
-- Recovery: Same as mobile-fd2-android, on the iOS lane.
+- Recovery: Same as mobile-fd2-android, on the iOS lane (docs/onboarding-discovery/OD-4-native-and-staging-certification-prompt.md).
 - Pending flow: `apps/mobile/.maestro/pending-fixture/fd2-consent-to-discovery.yaml`
 
 ### IOS-03: teacher_and_parent, native_required_teacher (ios)
 
-- Blocker: Lane mobile-fd2-ios has not passed. Same as mobile-fd2-android: fixtures not provisioned, candidate not on staging, no simulator in this environment.
+- Blocker: Lane mobile-fd2-ios has not passed. Same as mobile-fd2-android: fixtures not provisioned, candidate not on staging. An iOS simulator needs macOS; this environment is Linux.
 - Owner: staging fixture owner and the mobile E2E owner
-- Recovery: Same as mobile-fd2-android, on the iOS lane.
+- Recovery: Same as mobile-fd2-android, on the iOS lane (docs/onboarding-discovery/OD-4-native-and-staging-certification-prompt.md).
 - Pending flow: `apps/mobile/.maestro/pending-fixture/fd2-teacher-parent-readiness.yaml`
 
 ### STG-01: all_roles, candidate_environment_full_journey (staging)
 
 - Blocker: Lane staging-journey has not passed. The candidate is not deployed to staging and this session holds no sanctioned staging accounts or test inbox.
 - Owner: release owner
-- Recovery: Deploy the candidate, run the staging lane with disposable synthetic accounts, record build id, commit and counts here.
+- Recovery: Deploy the candidate, run the staging lane with disposable synthetic accounts, record build id, commit and counts here (step 5 of docs/onboarding-discovery/OD-4-native-and-staging-certification-prompt.md).
 
 ## Native FD-2 lanes
 
-The three FD-2 flows are still in `apps/mobile/.maestro/pending-fixture/` and were not promoted. Promotion needs three things this session did not have: the candidate deployed to staging, the three synthetic fixtures provisioned there, and an emulator or device. `apps/mobile/.maestro/README.md` forbids promoting them earlier, and the gate script keeps every path that depends on a pending flow open.
+The three FD-2 flows are still in `apps/mobile/.maestro/pending-fixture/` and were not promoted. Promotion needs the candidate deployed to staging, the three synthetic fixtures provisioned there, and a device or emulator that can drive the app. `apps/mobile/.maestro/README.md` forbids promoting them earlier, and the gate script keeps every path that depends on a pending flow open.
+
+I tried to stand up an Android emulator in the build container to run the flows against scratch services. What I measured:
+
+| Check | Result |
+| --- | --- |
+| Hardware virtualization | none: no `/dev/kvm`, no `vmx` or `svm` CPU flag |
+| Android emulator | the SDK installs; a headless API 30 x86_64 image boots in software mode (`-no-accel`) in about 268 seconds |
+| Emulator speed | one `adb shell input keyevent` took 16.5 seconds, so a UI flow with 30 to 60 second waits cannot pass |
+| Maestro CLI | not installable: its release download returned 403 through this session's network policy |
+| App build | not attempted: 8.7 GB of disk was free after the SDK, too little for a React Native build with the NDK |
+| Sign-in | the app's adult sign-in needs an identity backend that the scratch stack does not run |
+| iOS | impossible on Linux |
+
+The SDK was removed afterwards. The native lanes therefore stay `not_run`, and the prompt for the person or agent with staging and device access is `docs/onboarding-discovery/OD-4-native-and-staging-certification-prompt.md`.
 
 The backend changes add two requirements to the fixture contracts in `docs/discovery-handoff/FD-2-mobile-fixture-request.md`:
 
@@ -355,11 +371,14 @@ All three are registered as unsafe for application rollback in `docs/devops/roll
 ## Findings recorded, not fixed here
 
 - The native runner's fixes are proven by jest with a mocked API only. The same behaviour on a device is part of the open native lanes. Owner: mobile E2E.
+- `GET /api/assessments/baseline/:learnerId/readiness` strips a contributor's view to rows whose member is the caller (`filterForContributor` in `services/assessment-svc/src/routes/baseline-requirements.ts`). An open requirement addressed to a whole role has no member, so the contributor it applies to sees no row for it. The clients now read `GET /next-action` for that case; the readiness filter itself is unchanged. Owner: backend, to decide whether readiness should carry that row too.
+- School proctoring has no web surface (path WEB-09). It needs product decisions, so it is written as a design prompt in `docs/onboarding-discovery/OD-3-school-proctoring-design-prompt.md` and not built. A template-level policy would also need a backend field; the per-learner setting works today. Owner: product and design.
+- The parent home and the brain-clone screens compare readiness sources against `<role>_report` names. They read a different contract from the setup checklist, and I did not check them against real data. Owner: frontend.
 - Writing the PostgreSQL-server consent suite exposed a race: two concurrent grants for one learner collided on the one-active-decision index and the second answered 500. It is fixed with a per-learner transaction lock. Any other BFF write that reads then writes without a lock has not been audited the same way. Owner: backend.
 - A `SERVICE` caller may submit a teacher or therapist instrument for any learner: the web BFF relay submits on behalf of an adult the BFF already authorized. The BFF's own check for district and SPED staff was not re-audited against the campus rule the service now applies. Owner: backend.
 - `POST /api/family/collaboration/accept-invite` without a token and without a role and learner scope still claims every pending invitation addressed to the caller's verified address that matches the caller's account role. Owner: product decision on whether a token or explicit scope becomes mandatory.
 - Access-grant invitations accepted through the same route are not role-gated.
 - `packages/db/src/learner-lifecycle-inventory.test.ts` is outside the vitest include and fails at the pre-change commit (`baseline_skill_evidence` is not registered). Owner: backend.
-- `scripts/ci/__tests__/copy-selector-ratchet.test.mjs` fails at the pre-change commit: `getByText` counts in four e2e specs (`discovery-ui/discovery-journeys.spec.ts`, `plane/plane-overview.plane.spec.ts` and two `ui/aivo-redesign` specs) exceed their allowance. None of those files was changed here. It is the only failure among 1,182 `scripts/ci` self-test cases. Owner: frontend and e2e.
+- `scripts/ci/__tests__/copy-selector-ratchet.test.mjs` fails at the pre-change commit: `getByText` counts in four e2e specs (`discovery-ui/discovery-journeys.spec.ts`, `plane/plane-overview.plane.spec.ts` and two `ui/aivo-redesign` specs) exceed their allowance. The browser spec changed here adds no `getByText` (6 before, 6 after); the other three files were not touched. It is the only failure among 1,187 `scripts/ci` self-test cases. Owner: frontend and e2e.
 - Learner assent is recorded when a client sends it and is not required by any route. `PLATFORM_ADMIN` keeps the `platform_support` run capability. Both are owner decisions.
 - Reported by code search and not verified by me: the access-invitation token path may skip the verified-email check; `submitterRelationship` on the parent assessment may be client-controlled; the SAML default role may be `DISTRICT_ADMIN`.

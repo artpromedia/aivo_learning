@@ -59,7 +59,7 @@ export function renderCertificationView(ledger) {
   w();
   w("| | |");
   w("| --- | --- |");
-  w(`| Candidate commit (service source) | \`${c.evidenceSha}\` |`);
+  w(`| Candidate commit | \`${c.evidenceSha}\` |`);
   const journal = c.serviceJournalEntries ? ` (${c.serviceJournalEntries} journal entries applied to a fresh database)` : "";
   w(`| Service schema | \`${c.serviceSchema}\`${journal} |`);
   w(`| Web BFF schema | \`${c.webSchema}\` |`);
