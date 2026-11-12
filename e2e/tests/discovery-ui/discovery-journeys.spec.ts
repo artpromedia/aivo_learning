@@ -917,3 +917,140 @@ test("a contributor whose submission has not reached the care team is told it is
     await parentPage.close();
   }
 });
+
+test("school proctoring: a linked teacher runs Discovery only while the district permits it, is stopped calmly when it is withdrawn, and the parent resumes the same run", async ({ browser }, testInfo) => {
+  const family = await createFamily("proctor");
+  // Enrolled at a campus of the district: the district's policy edit rests on that.
+  const [school] = await stack.sql<{ id: string }>(
+    `INSERT INTO schools (tenant_id, name) VALUES ($1, 'E2E Proctor Campus') RETURNING id`,
+    [family.tenantId],
+  );
+  await stack.sql(`UPDATE learners SET school_id = $1 WHERE id = $2`, [school.id, family.learnerId]);
+  const teacher = await makeTeacher(family);
+  const requirementsUrl = `${stack.assessmentUrl}/api/assessments/baseline/${family.learnerId}/requirements`;
+  // Discovery waits only on the family here: the parent drops the teacher requirement.
+  const cleared = await fetch(requirementsUrl, {
+    method: "PUT",
+    headers: { authorization: `Bearer ${family.parentToken}`, "content-type": "application/json" },
+    body: JSON.stringify({ requirements: [] }),
+  });
+  expect(cleared.status).toBe(200);
+
+  const district = await seedUser(stack, family.tenantId, "DISTRICT_ADMIN", "FD2 proctor District Admin");
+  const districtToken = await stack.signJwt({
+    sub: district.id,
+    role: "DISTRICT_ADMIN",
+    tenantId: family.tenantId,
+    email: district.email,
+  });
+  /** The write the district's control makes: its own (empty) slice plus the proctoring value. */
+  const setProctoring = (token: string, schoolProctoring: "permitted" | "not_permitted") =>
+    fetch(requirementsUrl, {
+      method: "PUT",
+      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+      body: JSON.stringify({ requirements: [], schoolProctoring }),
+    });
+  const proctoringOnFile = async () =>
+    (await stack.sql<{ school_proctoring: string }>(
+      `SELECT school_proctoring FROM baseline_requirement_sets WHERE learner_id = $1 AND status = 'active'`,
+      [family.learnerId],
+    )).map((row) => row.school_proctoring);
+
+  const parentPage = await principalPage(browser, family.parent, "PARENT", family.tenantId, family.parentToken);
+  const teacherPage = await principalPage(browser, teacher.user, "TEACHER", family.tenantId, teacher.token);
+  const { page } = teacherPage;
+  const entry = page.locator("[data-staff-discovery-state]");
+  const teacherLearnerUrl = `/teacher/students/${family.learnerId}/adaptive`;
+  try {
+    // The family's part is done: consent on file and the parent's own input.
+    await grantConsentThroughUi(parentPage.page, family.learnerId, family.learnerName);
+    await assessThroughUi(parentPage.page, family.learnerId);
+    await stack.drainAssessmentOutbox();
+
+    // Not permitted: a roster link confers nothing. One line, no way in.
+    await page.goto(teacherLearnerUrl);
+    await expect(entry).toHaveAttribute("data-staff-discovery-state", "not-permitted");
+    await expect(entry.getByRole("link")).toHaveCount(0);
+    await consentAndReadinessAxe(page);
+
+    // A parent cannot grant it; the district can.
+    expect((await setProctoring(family.parentToken, "permitted")).status).toBe(403);
+    expect(await proctoringOnFile()).toEqual(["not_permitted"]);
+    expect((await setProctoring(districtToken, "permitted")).status).toBe(200);
+    expect(await proctoringOnFile()).toEqual(["permitted"]);
+
+    // Permitted: the teacher's learner page offers the start, and it leads to the proctored run.
+    await page.reload();
+    await expect(entry).toHaveAttribute("data-staff-discovery-state", "startable");
+    await entry.getByRole("link").click();
+    await expect(page).toHaveURL(new RegExp(`/discovery/${family.learnerId}`));
+
+    // Who is acting is on screen the whole time: before the run and during it.
+    const banner = page.getByTestId("proctor-attribution-banner");
+    await expect(banner).toBeVisible();
+    await consentAndReadinessAxe(page);
+    await enterRunner(page);
+    await expect(page.getByTestId("baseline-skip")).toBeVisible({ timeout: 60_000 });
+    await expect(banner).toBeVisible();
+
+    // The teacher enters one answer. It is recorded as the proctor's, never as the learner's own.
+    const answered = page.waitForResponse((response) =>
+      response.url().includes("/respond") && response.request().method() === "POST",
+    );
+    await page.locator("button[aria-pressed]").first().click();
+    await page.getByRole("button", { name: /That's my answer/i }).click();
+    expect((await answered).status()).toBe(200);
+    await expect(page.getByTestId("baseline-skip")).toBeEnabled();
+    const [run] = await stack.sql<{ id: string; status: string; state_version: number; started_by_capability: string }>(
+      `SELECT id, status, state_version, started_by_capability FROM adaptive_baseline_sessions WHERE learner_id = $1`,
+      [family.learnerId],
+    );
+    expect(run).toMatchObject({ status: "in_progress", started_by_capability: "school_proctor" });
+    const answersBy = () =>
+      stack.sql<{ answered_capability: string; answered_by_actor_id: string }>(
+        `SELECT answered_capability, answered_by_actor_id FROM baseline_generated_items
+          WHERE session_id = $1 AND status = 'answered' ORDER BY sequence`,
+        [run.id],
+      );
+    expect(await answersBy()).toEqual([{ answered_capability: "school_proctor", answered_by_actor_id: teacher.user.id }]);
+
+    // The teacher's learner page now offers Resume, not Start.
+    const second = await teacherPage.page.context().newPage();
+    await second.goto(teacherLearnerUrl);
+    await expect(second.locator("[data-staff-discovery-state]")).toHaveAttribute("data-staff-discovery-state", "in-progress");
+    await second.close();
+
+    // The district withdraws proctoring mid-run. Authority is current, not what it was at start.
+    expect((await setProctoring(districtToken, "not_permitted")).status).toBe(200);
+    const refused = page.waitForResponse((response) =>
+      response.url().includes("/respond") && response.request().method() === "POST",
+    );
+    await page.getByTestId("baseline-skip").click();
+    expect((await refused).status()).toBe(403);
+
+    // A calm stop: no error card, nothing about the family, and nothing written.
+    await expect(page.getByTestId("proctor-policy-withdrawn")).toBeVisible();
+    await expect(page.getByTestId("baseline-error")).toHaveCount(0);
+    await expect(page.getByTestId("baseline-consent-step")).toHaveCount(0);
+    await consentAndReadinessAxe(page);
+    expect(await sessionsOf(family.learnerId)).toEqual([
+      { id: run.id, status: "in_progress", state_version: run.state_version, collection_hold_reason: null },
+    ]);
+    expect(await answersBy()).toHaveLength(1);
+
+    // The run is intact: the parent carries on in the same run, and the teacher has no way back in.
+    const resume = new URLSearchParams({ learnerId: family.learnerId, name: family.learnerName });
+    await parentPage.page.goto(`/onboarding/baseline-adaptive?${resume.toString()}`);
+    await enterRunner(parentPage.page);
+    await expect(parentPage.page.getByTestId("baseline-skip")).toBeVisible({ timeout: 60_000 });
+    await expect(parentPage.page.getByTestId("proctor-attribution-banner")).toHaveCount(0);
+    expect((await sessionsOf(family.learnerId)).map((s) => s.id)).toEqual([run.id]);
+    await page.goto(teacherLearnerUrl);
+    await expect(entry).toHaveAttribute("data-staff-discovery-state", "not-permitted");
+  } finally {
+    await saveFinalScreenshot(page, testInfo, "school-proctor-final.png");
+    await saveFinalScreenshot(parentPage.page, testInfo, "school-proctor-parent-resume-final.png");
+    await teacherPage.close();
+    await parentPage.close();
+  }
+});
