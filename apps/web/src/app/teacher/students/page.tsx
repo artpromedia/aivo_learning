@@ -12,6 +12,7 @@ import Link from "next/link";
 import { UserPlus } from "lucide-react";
 import { AttentionReason, MasteryBar, MasteryChip } from "@/components/teacher/MasteryChip";
 import { ClassOversightExceptions } from "@/components/oversight/ClassOversightExceptions";
+import { StaffDiscoveryEntryCard } from "@/components/discovery/StaffDiscoveryEntryCard";
 import { TeacherPage, TeacherPageHeader, TeacherSection, TeacherStateFrame, TeacherStatePanel, TeacherSkeleton, TeacherChip, TEACHER_PRIMARY_BUTTON, TEACHER_COMPACT_BUTTON, TEACHER_MODAL, TEACHER_TABLE_WRAP, TEACHER_TH, TEACHER_TD } from "@/components/teacher/ui/TeacherPage";
 
 function SourceChip({ source }: { source: TeacherRosterEntry["source"] }) {
@@ -113,47 +114,55 @@ export default function TeacherStudentsPage() {
         }
       >
         {selected && (
-          <dl className="grid grid-cols-2 gap-4">
-            <div>
-              <dt className="mb-1 text-xs font-bold text-ink-2">{t("colIep")}</dt>
-              <dd className="text-sm font-bold text-ink">{selected.hasIep ? t("iepYes") : t("iepNo")}</dd>
-            </div>
-            <div>
-              <dt className="mb-1 text-xs font-bold text-ink-2">{t("colMastery")}</dt>
-              <dd className="text-sm font-bold">
-                <MasteryChip mastery={selected.mastery} pct={selected.masteryPct} />
-              </dd>
-            </div>
-            <div>
-              <dt className="mb-1 text-xs font-bold text-ink-2">{t("colActive")}</dt>
-              <dd className="text-sm font-bold text-ink">{selected.lastActive}</dd>
-            </div>
-            {selected.goalsCount != null && (
+          <div className="space-y-4">
+            <dl className="grid grid-cols-2 gap-4">
               <div>
-                <dt className="mb-1 text-xs font-bold text-ink-2">{t("goals")}</dt>
-                <dd className="text-sm font-bold text-ink">{selected.goalsCount}</dd>
+                <dt className="mb-1 text-xs font-bold text-ink-2">{t("colIep")}</dt>
+                <dd className="text-sm font-bold text-ink">{selected.hasIep ? t("iepYes") : t("iepNo")}</dd>
               </div>
-            )}
-            {selectedEnrollment && (
               <div>
-                <dt className="mb-1 text-xs font-bold text-ink-2">{t("enrollment")}</dt>
-                <dd className="mt-0.5"><SourceChip source={selectedEnrollment.source} /></dd>
+                <dt className="mb-1 text-xs font-bold text-ink-2">{t("colMastery")}</dt>
+                <dd className="text-sm font-bold">
+                  <MasteryChip mastery={selected.mastery} pct={selected.masteryPct} />
+                </dd>
               </div>
-            )}
-            {selectedEnrollment?.parentEmail && (
               <div>
-                <dt className="mb-1 text-xs font-bold text-ink-2">{t("parent")}</dt>
-                <dd className="text-sm font-bold text-ink">{selectedEnrollment.parentName ?? selectedEnrollment.parentEmail}</dd>
-                {selectedEnrollment.parentName && <dd className="text-xs text-ink-2">{selectedEnrollment.parentEmail}</dd>}
+                <dt className="mb-1 text-xs font-bold text-ink-2">{t("colActive")}</dt>
+                <dd className="text-sm font-bold text-ink">{selected.lastActive}</dd>
               </div>
-            )}
-            <div className="col-span-2">
-              <dt className="mb-1.5 text-xs font-bold text-ink-2">{t("colMastery")}</dt>
-              <dd>
-                <MasteryBar mastery={selected.mastery} pct={selected.masteryPct} />
-              </dd>
-            </div>
-          </dl>
+              {selected.goalsCount != null && (
+                <div>
+                  <dt className="mb-1 text-xs font-bold text-ink-2">{t("goals")}</dt>
+                  <dd className="text-sm font-bold text-ink">{selected.goalsCount}</dd>
+                </div>
+              )}
+              {selectedEnrollment && (
+                <div>
+                  <dt className="mb-1 text-xs font-bold text-ink-2">{t("enrollment")}</dt>
+                  <dd className="mt-0.5"><SourceChip source={selectedEnrollment.source} /></dd>
+                </div>
+              )}
+              {selectedEnrollment?.parentEmail && (
+                <div>
+                  <dt className="mb-1 text-xs font-bold text-ink-2">{t("parent")}</dt>
+                  <dd className="text-sm font-bold text-ink">{selectedEnrollment.parentName ?? selectedEnrollment.parentEmail}</dd>
+                  {selectedEnrollment.parentName && <dd className="text-xs text-ink-2">{selectedEnrollment.parentEmail}</dd>}
+                </div>
+              )}
+              <div className="col-span-2">
+                <dt className="mb-1.5 text-xs font-bold text-ink-2">{t("colMastery")}</dt>
+                <dd>
+                  <MasteryBar mastery={selected.mastery} pct={selected.masteryPct} />
+                </dd>
+              </div>
+            </dl>
+
+            <StaffDiscoveryEntryCard
+              learnerId={selected.id}
+              learnerName={selected.name}
+              returnTo="/teacher/students"
+            />
+          </div>
         )}
       </Modal>
     </TeacherPage>

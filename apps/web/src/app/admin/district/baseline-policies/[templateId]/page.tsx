@@ -65,6 +65,7 @@ export default function BaselinePolicyDetailPage() {
   const { templateId } = useParams<{ templateId: string }>();
   const t = useTranslations("admin.baselinePolicies");
   const tdistrict = useTranslations("admin.district.pages");
+  const tProctoring = useTranslations("admin.district.schoolProctoring");
   const errorText = useErrorText();
   const tc = useTranslations("common");
   const format = useFormatter();
@@ -349,6 +350,7 @@ export default function BaselinePolicyDetailPage() {
         <div className="mt-5">
           <h2 className="font-heading text-base font-bold text-ink">{t("editor.rulesTitle")}</h2>
           <p className="text-xs text-muted">{t("editor.rulesSubtitle")}</p>
+          <p className="mt-1 text-xs font-semibold text-ink-2">{tProctoring("templateCrossRef")}</p>
           <AdminDataGrid
             heading={t("editor.rulesTitle")}
             columns={[{

@@ -176,6 +176,9 @@ const APP_HOST_SEGMENTS = new Set([
   // (app/safety/notice/[reviewId]) is a session-gated app surface: an
   // apex/www hit must reach the app host in one hop, not bounce via /signin.
   "safety",
+  // School-proctored Discovery runner (/discovery/[learnerId]) for linked
+  // teachers and campus-scoped school admins / SPED leads.
+  "discovery",
 ]);
 
 /**

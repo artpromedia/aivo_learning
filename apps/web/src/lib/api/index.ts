@@ -95,6 +95,8 @@ export type {
 export * from "./classroom-sync";
 // Sensitive health & SEL district policy + parent topic consent (whole-learner-district-policy.md).
 export * from "./whole-learner-policy";
+// Discovery school proctoring policy + staff entry state (BD-2 §1.1 & §2.4).
+export * from "./school-proctoring";
 export { getTeacherQuizSubmission, reviewTeacherQuizSubmission } from "./quiz-review";
 export type {
   MeasurementDenominators,

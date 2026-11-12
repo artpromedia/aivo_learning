@@ -107,6 +107,8 @@ export interface ProcessTelemetryPayload {
 }
 
 export interface RespondBaselineOptions {
+  /** Idempotent attempt identifier replayed verbatim across offline retries (BD-2 §1.3). */
+  operationId?: string;
   telemetry?: ProcessTelemetryPayload;
   supportRendered?: boolean;
   supportUsed?: boolean;
@@ -361,28 +363,47 @@ export const startAdaptiveBaseline = async (
       return { status: "error", error: { ...res.error, code: served } };
     }
   }
-  // The BFF's guardian-consent gate (409) — nested `{ error: { code } }` or a
-  // flat `{ code }`. Typed so the runner opens the consent step: retrying can
-  // never clear a missing consent.
-  if (res.status === "error" && res.error) {
-    const d = res.error.details as { code?: unknown; error?: { code?: unknown } | unknown } | undefined;
-    const nested = d && typeof d.error === "object" && d.error ? (d.error as { code?: unknown }).code : undefined;
-    // assessment-svc's own defence-in-depth refusal (BD-1) is the same
-    // missing consent: 409 `guardian_consent_required` / action record_consent.
-    const svc = d?.code ?? (typeof d?.error === "string" ? d.error : undefined);
-    if (
-      d?.code === COPPA_CONSENT_REQUIRED ||
-      nested === COPPA_CONSENT_REQUIRED ||
-      svc === GUARDIAN_CONSENT_REQUIRED
-    ) {
-      return { status: "error", error: { ...res.error, code: COPPA_CONSENT_REQUIRED } };
-    }
-  }
-  // Same treatment for the llm_required pause: a typed, resumable state that
-  // must NOT be mistaken for the service being down (which would hand the
-  // flow to the legacy local quiz and quietly abandon the certified path).
-  return labelItemUnavailable(res);
+  return labelItemUnavailable(labelMidRunGates(res));
 };
+
+/** 403 from assessment-svc when a caller has a relationship to the learner
+ *  (linked teacher or campus staff) without `school_proctor` run authority. */
+export const ASSESSMENT_CAPABILITY_DENIED = "assessment_capability_denied";
+
+/**
+ * Normalize mid-run consent revocation (`COPPA_CONSENT_REQUIRED` /
+ * `guardian_consent_required`) and policy withdrawal
+ * (`assessment_capability_denied`) across every baseline write so the runner
+ * can render calm, non-alarming stops without guessing from raw `SVC_403` /
+ * `SVC_409` codes.
+ */
+function labelMidRunGates<T>(res: Result<T>): Result<T> {
+  if (res.status !== "error" || !res.error) return res;
+  const d = res.error.details as { code?: unknown; error?: { code?: unknown } | unknown } | undefined;
+  const nested = d && typeof d.error === "object" && d.error ? (d.error as { code?: unknown }).code : undefined;
+  const rawCode = typeof d?.code === "string" ? d.code : undefined;
+  const rawErr = typeof d?.error === "string" ? d.error : undefined;
+  const rawNested = typeof nested === "string" ? nested : undefined;
+  const candidates = [res.error.code, rawCode, rawErr, rawNested].filter(
+    (v): v is string => typeof v === "string",
+  );
+  if (candidates.some((c) => c === BASELINE_PREREQUISITES_INCOMPLETE)) {
+    return { status: "error", error: { ...res.error, code: BASELINE_PREREQUISITES_INCOMPLETE } };
+  }
+  if (
+    candidates.some(
+      (c) =>
+        c.toUpperCase() === COPPA_CONSENT_REQUIRED ||
+        c.toLowerCase() === GUARDIAN_CONSENT_REQUIRED,
+    )
+  ) {
+    return { status: "error", error: { ...res.error, code: COPPA_CONSENT_REQUIRED } };
+  }
+  if (candidates.some((c) => c === ASSESSMENT_CAPABILITY_DENIED)) {
+    return { status: "error", error: { ...res.error, code: ASSESSMENT_CAPABILITY_DENIED } };
+  }
+  return res;
+}
 
 export const respondAdaptiveBaseline = async (
   learnerId: ID,
@@ -397,27 +418,30 @@ export const respondAdaptiveBaseline = async (
   options?: RespondBaselineOptions,
 ) =>
   labelItemUnavailable(
-    await viaServiceWrite<RespondBaselineResult, RespondBaselineResult>(
-      "assessment",
-      `/api/baseline/${encodeURIComponent(learnerId)}/respond`,
-      {
-        method: "POST",
-        body: {
-          sessionId,
-          servedActivityId,
-          response,
-          responseTimeMs,
-          ...(supported ? { supported: true } : {}),
-          ...(servedItemId ? { servedItemId } : {}),
-          ...(options?.supportRendered !== undefined ? { supportRendered: options.supportRendered } : {}),
-          ...(options?.supportUsed !== undefined ? { supportUsed: options.supportUsed } : {}),
-          ...(options?.actualResponseMode ? { actualResponseMode: options.actualResponseMode } : {}),
-          ...(options?.consumedModality ? { consumedModality: options.consumedModality } : {}),
-          ...(options?.telemetry ? { telemetry: options.telemetry } : {}),
+    labelMidRunGates(
+      await viaServiceWrite<RespondBaselineResult, RespondBaselineResult>(
+        "assessment",
+        `/api/baseline/${encodeURIComponent(learnerId)}/respond`,
+        {
+          method: "POST",
+          body: {
+            sessionId,
+            servedActivityId,
+            response,
+            responseTimeMs,
+            ...(options?.operationId ? { operationId: options.operationId } : {}),
+            ...(supported ? { supported: true } : {}),
+            ...(servedItemId ? { servedItemId } : {}),
+            ...(options?.supportRendered !== undefined ? { supportRendered: options.supportRendered } : {}),
+            ...(options?.supportUsed !== undefined ? { supportUsed: options.supportUsed } : {}),
+            ...(options?.actualResponseMode ? { actualResponseMode: options.actualResponseMode } : {}),
+            ...(options?.consumedModality ? { consumedModality: options.consumedModality } : {}),
+            ...(options?.telemetry ? { telemetry: options.telemetry } : {}),
+          },
         },
-      },
-      (w) => w,
-      () => unavailable<RespondBaselineResult>(),
+        (w) => w,
+        () => unavailable<RespondBaselineResult>(),
+      ),
     ),
   );
 
@@ -434,27 +458,30 @@ export const skipAdaptiveBaselineItem = async (
   options?: RespondBaselineOptions,
 ) =>
   labelItemUnavailable(
-    await viaServiceWrite<RespondBaselineResult, RespondBaselineResult>(
-      "assessment",
-      `/api/baseline/${encodeURIComponent(learnerId)}/respond`,
-      {
-        method: "POST",
-        body: {
-          sessionId,
-          servedActivityId,
-          skipped: true,
-          responseTimeMs,
-          ...(supported ? { supported: true } : {}),
-          ...(servedItemId ? { servedItemId } : {}),
-          ...(options?.supportRendered !== undefined ? { supportRendered: options.supportRendered } : {}),
-          ...(options?.supportUsed !== undefined ? { supportUsed: options.supportUsed } : {}),
-          ...(options?.actualResponseMode ? { actualResponseMode: options.actualResponseMode } : {}),
-          ...(options?.consumedModality ? { consumedModality: options.consumedModality } : {}),
-          ...(options?.telemetry ? { telemetry: options.telemetry } : {}),
+    labelMidRunGates(
+      await viaServiceWrite<RespondBaselineResult, RespondBaselineResult>(
+        "assessment",
+        `/api/baseline/${encodeURIComponent(learnerId)}/respond`,
+        {
+          method: "POST",
+          body: {
+            sessionId,
+            servedActivityId,
+            skipped: true,
+            responseTimeMs,
+            ...(options?.operationId ? { operationId: options.operationId } : {}),
+            ...(supported ? { supported: true } : {}),
+            ...(servedItemId ? { servedItemId } : {}),
+            ...(options?.supportRendered !== undefined ? { supportRendered: options.supportRendered } : {}),
+            ...(options?.supportUsed !== undefined ? { supportUsed: options.supportUsed } : {}),
+            ...(options?.actualResponseMode ? { actualResponseMode: options.actualResponseMode } : {}),
+            ...(options?.consumedModality ? { consumedModality: options.consumedModality } : {}),
+            ...(options?.telemetry ? { telemetry: options.telemetry } : {}),
+          },
         },
-      },
-      (w) => w,
-      () => unavailable<RespondBaselineResult>(),
+        (w) => w,
+        () => unavailable<RespondBaselineResult>(),
+      ),
     ),
   );
 
@@ -463,12 +490,14 @@ export const finalizeAdaptiveBaseline = async (
   sessionId: string,
   exitTicket?: BaselineExitTicket,
 ): Promise<Result<FinalizeBaselineResult>> => {
-  const res = await viaServiceWrite<FinalizeBaselineResult, FinalizeBaselineResult>(
-    "assessment",
-    `/api/baseline/${encodeURIComponent(learnerId)}/finalize`,
-    { method: "POST", body: { sessionId, ...(exitTicket ? { exitTicket } : {}) } },
-    (w) => w,
-    () => unavailable<FinalizeBaselineResult>(),
+  const res = labelMidRunGates(
+    await viaServiceWrite<FinalizeBaselineResult, FinalizeBaselineResult>(
+      "assessment",
+      `/api/baseline/${encodeURIComponent(learnerId)}/finalize`,
+      { method: "POST", body: { sessionId, ...(exitTicket ? { exitTicket } : {}) } },
+      (w) => w,
+      () => unavailable<FinalizeBaselineResult>(),
+    ),
   );
   // Preserve the server's TYPED failure classes as first-class codes (same
   // re-label pattern as start): the transport labels every non-2xx
@@ -513,15 +542,17 @@ export const pauseAdaptiveBaseline = async (
   reason: "break" | "finish_later",
   deferSection?: string,
 ): Promise<Result<PauseBaselineResult>> =>
-  viaServiceWrite<PauseBaselineResult, PauseBaselineResult>(
-    "assessment",
-    `/api/baseline/${encodeURIComponent(learnerId)}/pause`,
-    {
-      method: "POST",
-      body: { sessionId, reason, ...(deferSection ? { deferSection } : {}) },
-    },
-    (w) => w,
-    () => unavailable<PauseBaselineResult>(),
+  labelMidRunGates(
+    await viaServiceWrite<PauseBaselineResult, PauseBaselineResult>(
+      "assessment",
+      `/api/baseline/${encodeURIComponent(learnerId)}/pause`,
+      {
+        method: "POST",
+        body: { sessionId, reason, ...(deferSection ? { deferSection } : {}) },
+      },
+      (w) => w,
+      () => unavailable<PauseBaselineResult>(),
+    ),
   );
 
 /** The learner's four-area Discovery coverage (contracts DiscoveryBundleCoverage). */

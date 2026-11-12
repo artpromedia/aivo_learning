@@ -77,6 +77,8 @@ export default function ReadinessCenterPage() {
         {t("asOf", { time: format.dateTime(new Date(readiness.evaluatedAt), { dateStyle: "medium", timeStyle: "short" }) })}
       </p>
 
+      <ParentSchoolProctoringReadOnlyNote learnerId={learnerId} learnerName={name} />
+
       <div className="mt-6">
         <ReadinessGateList
           learnerId={learnerId}
@@ -88,5 +90,33 @@ export default function ReadinessCenterPage() {
 
       <ReadinessHistory learnerId={learnerId} />
     </div></ParentPageSurface>
+  );
+}
+
+/**
+ * Parents never see a control for `schoolProctoring` (owned by district org
+ * policy). When the district has permitted school proctoring for this learner,
+ * surface a single read-only informational line confirming guardian permission
+ * still governs every Discovery activity.
+ */
+function ParentSchoolProctoringReadOnlyNote({
+  learnerId,
+  learnerName,
+}: {
+  learnerId: string;
+  learnerName: string;
+}) {
+  const t = useTranslations("parent.readiness.schoolProctoring");
+  const reqs = useResult(() => api.getBaselineRequirements(learnerId), [learnerId]);
+  if (reqs.status !== "success" || reqs.data?.requirementSet.schoolProctoring !== "permitted") {
+    return null;
+  }
+  return (
+    <p
+      data-testid="parent-school-proctoring-readonly-note"
+      className="mt-3 rounded-md border border-subtle bg-surface px-3.5 py-2.5 text-xs font-semibold leading-relaxed text-ink-2"
+    >
+      {t("permittedReadOnlyNote", { name: learnerName })}
+    </p>
   );
 }
