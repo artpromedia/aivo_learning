@@ -319,6 +319,8 @@
                 "src/workers/consumers.test.ts": 11
               },
               "web": {
+                "src/server/__tests__/assessment-submission-version.pg.test.ts": 4,
+                "src/server/__tests__/consent-decision-authority.pg.test.ts": 5,
                 "src/server/__tests__/c10-probe3-legacy-ledger.pg.test.ts": 2,
                 "src/server/__tests__/event-consumer-claims.pg.test.ts": 4,
                 "src/server/services/safety/__tests__/c09-probe-v2-concurrent-takeover.pg.test.ts": 1,

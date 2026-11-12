@@ -817,6 +817,10 @@
       "fileParallelism": false,
       "timeoutMinutes": 15,
       "acceptance": {
+        "consent-decisions-and-instrument-versions-under-concurrency": [
+          "src/server/__tests__/consent-decision-authority.pg.test.ts",
+          "src/server/__tests__/assessment-submission-version.pg.test.ts"
+        ],
         "c09-safety-lease-takeover-and-delivery-races": [
           "src/server/services/safety/__tests__/delivery-concurrency.pg.test.ts",
           "src/server/services/safety/__tests__/c09-probe-v2-concurrent-takeover.pg.test.ts",
@@ -845,6 +849,14 @@
         }
       ],
       "suites": [
+        {
+          "file": "src/server/__tests__/assessment-submission-version.pg.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "src/server/__tests__/consent-decision-authority.pg.test.ts",
+          "minCases": 5
+        },
         {
           "file": "src/server/__tests__/c10-probe3-legacy-ledger.pg.test.ts",
           "minCases": 2
