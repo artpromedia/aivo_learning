@@ -88,7 +88,11 @@ jest.mock("@mobile/lib/offline", () => ({
   flushAssessmentSubmits: jest.fn(async () => {}),
 }));
 
+// Only the network calls are mocked. The runner's typed classification
+// (classifyRunWriteFailure and the code constants) is the real one: a mock
+// that dropped it made every start failure throw inside the runner.
 jest.mock("@/lib/api/baseline-new", () => ({
+  ...jest.requireActual("@/lib/api/baseline-new"),
   startAdaptiveBaseline: jest.fn(),
   respondAdaptiveBaseline: jest.fn(),
   finalizeAdaptiveBaseline: jest.fn(),
