@@ -678,7 +678,7 @@ export default function AdaptiveBaselineRunner({
   if (phase === "guardianConsent") {
     return (
       <div data-workspace-theme="warm" className={cn(SHELL, "items-center justify-center px-6 text-center")}>
-        <div className="max-w-[560px] rounded-lg bg-white px-9 py-10 text-left ">
+        <div data-testid="baseline-consent-step" className="max-w-[560px] rounded-lg bg-white px-9 py-10 text-left ">
           <p className="text-sm font-extrabold uppercase tracking-[0.16em] text-action">{t("consentGate.kicker")}</p>
           <h1 className="mt-2 font-heading text-2xl font-bold text-ink">{t("consentGate.title", { name })}</h1>
           <p className="mt-3 text-base leading-relaxed text-muted">{t("consentGate.body", { name })}</p>
@@ -727,7 +727,7 @@ export default function AdaptiveBaselineRunner({
   if (phase === "waiting") {
     return (
       <div data-workspace-theme="warm" className={cn(SHELL, "items-center justify-center px-6 text-center")}>
-        <div className="max-w-[560px] rounded-lg bg-white px-9 py-10 ">
+        <div data-testid="baseline-waiting" className="max-w-[560px] rounded-lg bg-white px-9 py-10 ">
           <img src="/assets/cloud-coach.png" alt="" className="mx-auto mb-4 w-[92px]" aria-hidden />
           <h1 className="font-heading text-[clamp(26px,4vw,34px)] font-semibold text-ink">{tw("title")}</h1>
           <p className="mx-auto mt-3 max-w-md text-lg leading-relaxed text-muted">{tw("body")}</p>
@@ -887,13 +887,14 @@ export default function AdaptiveBaselineRunner({
   if (phase === "finalizeError") {
     return (
       <div data-workspace-theme="warm" className={cn(SHELL, "items-center justify-center px-6 text-center")}>
-        <div className="max-w-[480px] rounded-lg bg-white px-8 py-10 ">
+        <div data-testid="baseline-finalize-error" className="max-w-[480px] rounded-lg bg-white px-8 py-10 ">
           <h1 className="font-heading text-2xl font-bold">{t("finalizeErrorTitle")}</h1>
           <p className="mt-2 text-muted">
             {c("finalizeErrorBody", { name })}
           </p>
           <button
             type="button"
+            data-testid="baseline-finalize-retry"
             onClick={() => { if (sessionId) void finish(sessionId); }}
             className="mt-6 inline-flex items-center gap-2 rounded-sm bg-action hover:bg-action-hover px-7 py-3.5 font-bold text-white "
           >
@@ -939,7 +940,7 @@ export default function AdaptiveBaselineRunner({
   if (phase === "unsupported") {
     return (
       <div data-workspace-theme="warm" className={cn(SHELL, "items-center justify-center px-6 text-center")}>
-        <div className="max-w-[520px] rounded-lg bg-white px-9 py-10 ">
+        <div data-testid="baseline-error" className="max-w-[520px] rounded-lg bg-white px-9 py-10 ">
           <img src="/assets/cloud-coach.png" alt="" className="mx-auto mb-4 w-[92px]" aria-hidden />
           <h1 className="font-heading text-[clamp(22px,3.4vw,26px)] font-semibold text-ink">
             {t("unsupportedTitle", { name })}
@@ -1062,6 +1063,7 @@ export default function AdaptiveBaselineRunner({
             </button>
             <button
               type="button"
+              data-testid="baseline-exit-skip"
               onClick={submitExitTicket}
               className="min-h-[56px] rounded-sm border-2 border-default px-6 font-bold text-muted hover:border-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
             >
@@ -1269,6 +1271,7 @@ export default function AdaptiveBaselineRunner({
               </button>
               <button
                 type="button"
+                data-testid="baseline-skip"
                 disabled={busy}
                 onClick={() => void skip()}
                 className="min-h-[56px] rounded-sm border-2 border-default px-6 text-lg font-bold text-muted hover:border-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
@@ -1314,6 +1317,7 @@ export default function AdaptiveBaselineRunner({
               </button>
               <button
                 type="button"
+                data-testid="baseline-break-keep-going"
                 onClick={() => setShowBreak(false)}
                 className="min-h-[56px] rounded-sm border-2 border-default px-7 text-lg font-bold text-muted hover:border-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
               >

@@ -282,6 +282,29 @@ describe("Station 1A roster child selection", () => {
     expect(chosen).toEqual(["l-ben"]);
   });
 
+  it("shows each child's roster stage when it is known, and nothing when it is not", () => {
+    const el = render(
+      <SetupHomeChildSelector
+        learners={[
+          { id: "l-ada", name: "Ada", stage: "baseline", setupComplete: false },
+          { id: "l-ben", name: "Ben", stage: "brain_approval", setupComplete: true },
+          { id: "l-cy", name: "Cy" },
+        ]}
+        onChoose={() => {}}
+        onAddLearner={() => {}}
+      />,
+    );
+    const stages = [...el.querySelectorAll('[data-testid="setup-child-stage"]')];
+    expect(stages.map((n) => [n.getAttribute("data-learner-id"), n.getAttribute("data-stage"), n.getAttribute("data-setup-complete")])).toEqual([
+      ["l-ada", "baseline", "false"],
+      ["l-ben", "brain_approval", "true"],
+    ]);
+    expect(stages[0].textContent).toBe("Baseline");
+    expect(stages[1].textContent).toBe("Complete");
+    // Every child is still offered, the one with no known stage included.
+    expect(el.querySelectorAll('[data-testid="setup-choose-child"]')).toHaveLength(3);
+  });
+
   it("names the siblings in a labelled switcher", () => {
     const el = render(<SetupHomeSiblingSwitcher siblings={[kids[0]]} onChoose={() => {}} />);
     expect(el.querySelector("nav")?.getAttribute("aria-label")).toBe("Other children");

@@ -146,7 +146,15 @@ async function main(): Promise<void> {
     console.log("[discovery-ui] production web healthy; its own migrations applied by /api/health");
     const testProcess = spawn(
       path.join(E2E_DIR, "node_modules/.bin/playwright"),
-      ["test", "--config", "playwright.discovery-ui.config.ts"],
+      [
+        "test",
+        "--config",
+        "playwright.discovery-ui.config.ts",
+        // Local iteration only: run the journeys whose title matches. The lane
+        // script still enforces its floor, so a filtered run cannot pass as
+        // the lane unless DISCOVERY_UI_MIN_PASSED is lowered on purpose.
+        ...(process.env.DISCOVERY_UI_GREP ? ["--grep", process.env.DISCOVERY_UI_GREP] : []),
+      ],
       {
         cwd: E2E_DIR,
         stdio: "inherit",

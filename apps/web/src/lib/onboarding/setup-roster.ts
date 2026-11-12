@@ -8,10 +8,33 @@
  */
 import type { Result } from "@/lib/contracts/types";
 
+/** The canonical onboarding stages (assessment-svc projection `currentStage`). */
+export const SETUP_STAGE_IDS = [
+  "add_learner",
+  "parent_assessment",
+  "contributors",
+  "official_record",
+  "baseline",
+  "profile_review",
+  "brain_approval",
+] as const;
+export type SetupStageId = (typeof SETUP_STAGE_IDS)[number];
+
 export interface SetupRosterChild {
   id: string;
   name: string;
+  /**
+   * Where this child's setup stands, from the roster (contract ledger 6.1).
+   * Present only when the canonical service answered for this child. Absent
+   * means unknown: nothing is shown for it, and it is never read as "not
+   * started".
+   */
+  stage?: SetupStageId;
+  setupComplete?: boolean;
 }
+
+const isStageId = (v: unknown): v is SetupStageId =>
+  typeof v === "string" && (SETUP_STAGE_IDS as readonly string[]).includes(v);
 
 export type SetupRoster =
   | { kind: "loading" }
@@ -20,13 +43,23 @@ export type SetupRoster =
   | { kind: "ready"; children: SetupRosterChild[] };
 
 export function setupRosterFrom(
-  result: Result<ReadonlyArray<{ id: string; firstName?: string | null }> | null | undefined>,
+  result: Result<
+    ReadonlyArray<{ id: string; firstName?: string | null; onboardingStage?: unknown; setupComplete?: unknown }> | null | undefined
+  >,
 ): SetupRoster {
   if (result.status === "loading") return { kind: "loading" };
   if (result.status !== "success" || !Array.isArray(result.data)) return { kind: "unavailable" };
   const children = result.data
     .filter((l) => typeof l.id === "string" && l.id.length > 0)
-    .map((l) => ({ id: l.id, name: (l.firstName ?? "").trim() }));
+    .map((l) => ({
+      id: l.id,
+      name: (l.firstName ?? "").trim(),
+      // Both or neither: a stage with no completion flag (or the reverse) is
+      // not a roster answer this page understands, so it shows nothing.
+      ...(isStageId(l.onboardingStage) && typeof l.setupComplete === "boolean"
+        ? { stage: l.onboardingStage, setupComplete: l.setupComplete }
+        : {}),
+    }));
   return children.length === 0 ? { kind: "empty" } : { kind: "ready", children };
 }
 

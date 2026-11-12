@@ -411,3 +411,285 @@ test("FD-2: a caregiver's web submission does not overwrite the parent's learner
     await parent.close();
   }
 });
+
+/**
+ * Walk the runner's own beats (intro, assent, access check, "Let's start")
+ * from wherever it is, without assuming an item comes next: a resumed run may
+ * have nothing left to answer and go straight to its result.
+ */
+async function enterRunner(page: Page): Promise<void> {
+  const introCta = page.getByRole("button", { name: /Start .*'s discovery/i });
+  const assent = page.getByRole("button", { name: /Yes, let's go!/i });
+  await expect(introCta.or(assent)).toBeVisible();
+  if (await introCta.isVisible().catch(() => false)) await introCta.click();
+  await expect(assent).toBeVisible();
+  await assent.click();
+  const responseChoice = page.getByRole("button", { name: /Touch|Tap|Speak|Point/i }).first();
+  await expect(responseChoice).toBeVisible();
+  await responseChoice.click();
+  const letsStart = page.getByRole("button", { name: /Let.s start/i });
+  await expect(letsStart).toBeVisible();
+  await letsStart.click();
+}
+
+/** Skip every remaining item (zero measurement effect) until the run asks for its exit ticket. */
+async function skipUntilExitTicket(page: Page): Promise<number> {
+  let skips = 0;
+  for (let step = 0; step < 200; step += 1) {
+    if (await page.getByTestId("baseline-exit-skip").isVisible().catch(() => false)) return skips;
+    const keepGoing = page.getByTestId("baseline-break-keep-going");
+    if (await keepGoing.isVisible().catch(() => false)) {
+      await keepGoing.click();
+      continue;
+    }
+    const skip = page.getByTestId("baseline-skip");
+    if ((await skip.isVisible().catch(() => false)) && (await skip.isEnabled().catch(() => false))) {
+      const responded = page.waitForResponse((response) =>
+        response.url().includes("/respond") && response.request().method() === "POST",
+      );
+      await skip.click();
+      await responded;
+      skips += 1;
+      continue;
+    }
+    await page.waitForTimeout(150);
+  }
+  throw new Error("the run never reached its exit ticket");
+}
+
+const sessionsOf = (learnerId: string) =>
+  stack.sql<{ id: string; status: string; state_version: number; collection_hold_reason: string | null }>(
+    `SELECT id, status, state_version, collection_hold_reason
+       FROM adaptive_baseline_sessions WHERE learner_id = $1 ORDER BY created_at`,
+    [learnerId],
+  );
+
+async function readyFamilyAtFirstItem(browser: Browser, label: string) {
+  const family = await createFamily(label);
+  const principal = await principalPage(browser, family.parent, "PARENT", family.tenantId, family.parentToken);
+  await grantConsentThroughUi(principal.page, family.learnerId, family.learnerName);
+  await assessThroughUi(principal.page, family.learnerId);
+  await stack.drainAssessmentOutbox();
+  // The start button is only offered once readiness is met.
+  await principal.page.goto(`/parent/learners/${family.learnerId}/readiness`);
+  await startDiscovery(principal.page);
+  return { family, principal };
+}
+
+test("consent withdrawn mid-run sends the parent to the consent step, keeps the run, and resumes it after consent", async ({ browser }, testInfo) => {
+  const { family, principal } = await readyFamilyAtFirstItem(browser, "withdrawn");
+  const { page } = principal;
+  try {
+    // One answer is on file before the withdrawal.
+    const firstResponse = page.waitForResponse((response) =>
+      response.url().includes("/respond") && response.request().method() === "POST",
+    );
+    await page.getByTestId("baseline-skip").click();
+    expect((await firstResponse).status()).toBe(200);
+    await expect(page.getByTestId("baseline-skip")).toBeEnabled();
+    const [before] = await sessionsOf(family.learnerId);
+    expect(before.status).toBe("in_progress");
+
+    // The guardian withdraws consent through the real route (the privacy page's call).
+    const withdrawal = await page.request.post("/api/compliance/consent", {
+      data: { action: "revoke", learnerId: family.learnerId },
+    });
+    expect(withdrawal.status()).toBe(200);
+    expect((await withdrawal.json()).data).toMatchObject({ revoked: true, active: false });
+
+    // The next write is refused. That is the consent step, not the error card.
+    const refused = page.waitForResponse((response) =>
+      response.url().includes("/respond") && response.request().method() === "POST",
+    );
+    await page.getByTestId("baseline-skip").click();
+    expect((await refused).status()).toBe(409);
+    await expect(page.getByTestId("baseline-consent-step")).toBeVisible();
+    await expect(page.getByTestId("baseline-error")).toHaveCount(0);
+
+    // Nothing was scored or advanced by the refused write, and no second run exists.
+    const parked = await sessionsOf(family.learnerId);
+    expect(parked).toHaveLength(1);
+    expect(parked[0].id).toBe(before.id);
+    expect(parked[0].status).toBe("in_progress");
+    expect(parked[0].state_version).toBe(before.state_version);
+
+    // The guardian consents again on that step, and the SAME run carries on.
+    const consentBox = page.getByTestId("baseline-consent-step").getByRole("checkbox");
+    if (!(await consentBox.isChecked())) await consentBox.check();
+    await page.getByRole("button", { name: /I agree.*continue/i }).click();
+    await enterRunner(page);
+    await expect(page.getByTestId("baseline-skip")).toBeVisible({ timeout: 60_000 });
+    const resumed = await sessionsOf(family.learnerId);
+    expect(resumed).toHaveLength(1);
+    expect(resumed[0].id).toBe(before.id);
+    expect(resumed[0].collection_hold_reason).toBeNull();
+    await consentAndReadinessAxe(page);
+  } finally {
+    await saveFinalScreenshot(page, testInfo, "consent-withdrawn-mid-run-final.png");
+    await principal.close();
+  }
+});
+
+test("a finalize that never arrived is finished on return: the same run, no new one, its own revision", async ({ browser }, testInfo) => {
+  test.setTimeout(240_000);
+  const { family, principal } = await readyFamilyAtFirstItem(browser, "lostfinalize");
+  const { page } = principal;
+  try {
+    // The finalize request never reaches the server (a dropped connection).
+    const isFinalize = (url: URL) => url.pathname.endsWith("/finalize");
+    await page.route(isFinalize, (route) => route.abort("connectionreset"));
+    await skipUntilExitTicket(page);
+    await page.getByTestId("baseline-exit-skip").click();
+    await expect(page.getByTestId("baseline-finalize-error")).toBeVisible({ timeout: 60_000 });
+
+    // Every answer is saved; the run waits for its finalize and has no profile yet.
+    const [waiting] = await sessionsOf(family.learnerId);
+    expect(waiting.status).toBe("awaiting_finalization");
+    expect(
+      await stack.sql(`SELECT id FROM learner_adaptive_profiles WHERE source_baseline_session_id = $1`, [waiting.id]),
+    ).toHaveLength(0);
+
+    // The parent comes back later. The runner must finish THAT run, not offer a new one.
+    await page.unroute(isFinalize);
+    const query = new URLSearchParams({ learnerId: family.learnerId, name: family.learnerName });
+    await page.goto(`/onboarding/baseline-adaptive?${query.toString()}`);
+    await enterRunner(page);
+    await expect(page.getByTestId("baseline-result")).toBeVisible({ timeout: 90_000 });
+
+    const after = await sessionsOf(family.learnerId);
+    expect(after).toHaveLength(1);
+    expect(after[0].id).toBe(waiting.id);
+    expect(after[0].status).toBe("completed");
+    const revisions = await stack.sql<{ id: string }>(
+      `SELECT id FROM learner_adaptive_profiles WHERE source_baseline_session_id = $1`,
+      [waiting.id],
+    );
+    expect(revisions).toHaveLength(1);
+  } finally {
+    await saveFinalScreenshot(page, testInfo, "lost-finalize-resumed-final.png");
+    await principal.close();
+  }
+});
+
+test("the family setup home shows each child's canonical stage and refuses a learner that is not this parent's", async ({ browser }, testInfo) => {
+  const family = await createFamily("setuphome");
+  const siblingName = "FD2 setuphome Sibling";
+  const siblingId = await seedLearner(stack, family.tenantId, family.parent.id, siblingName, "5");
+  await seedPremiumPlan(stack, siblingId, family.tenantId, family.parent.id);
+  const otherFamily = await createFamily("setuphome-other");
+  const principal = await principalPage(browser, family.parent, "PARENT", family.tenantId, family.parentToken);
+  const { page } = principal;
+  try {
+    // The first child's parent assessment is in; the sibling's is not.
+    await grantConsentThroughUi(page, family.learnerId, family.learnerName);
+    await assessThroughUi(page, family.learnerId);
+    await stack.drainAssessmentOutbox();
+
+    await page.goto("/onboarding/setup");
+    await expect(page.locator('[data-station-state="choose"]')).toBeVisible();
+    const stageOf = (learnerId: string) =>
+      page.locator(`[data-testid="setup-child-stage"][data-learner-id="${learnerId}"]`);
+    await expect(stageOf(family.learnerId)).toHaveAttribute("data-stage", "baseline");
+    await expect(stageOf(family.learnerId)).toHaveAttribute("data-setup-complete", "false");
+    await expect(stageOf(siblingId)).toHaveAttribute("data-stage", "parent_assessment");
+
+    // What the page shows is the canonical projection's own current stage.
+    for (const [learnerId, expected] of [
+      [family.learnerId, "baseline"],
+      [siblingId, "parent_assessment"],
+    ] as const) {
+      const projection = await fetch(`${stack.assessmentUrl}/api/assessments/onboarding/${learnerId}/projection`, {
+        headers: { authorization: `Bearer ${family.parentToken}` },
+      });
+      expect(projection.status).toBe(200);
+      expect((await projection.json()).currentStage).toBe(expected);
+    }
+    await consentAndReadinessAxe(page);
+
+    // The parent chooses; nothing is picked for them. The choice opens that child's own setup.
+    await page.locator(`[data-testid="setup-choose-child"][data-learner-id="${siblingId}"]`).click();
+    await expect(page).toHaveURL(new RegExp(`learnerId=${siblingId}`));
+
+    // A learner of another family is refused, and no sibling is shown in its place.
+    await page.goto(`/onboarding/setup?learnerId=${otherFamily.learnerId}`);
+    await expect(page.locator('[data-station-state="not-on-roster"]')).toBeVisible();
+  } finally {
+    await saveFinalScreenshot(page, testInfo, "setup-home-stage-final.png");
+    await principal.close();
+  }
+});
+
+test("an invitation is not accepted by an account of another role, and the right account is taken to its own task", async ({ browser }, testInfo) => {
+  const family = await createFamily("invite");
+  // A teacher's input is required for this learner.
+  const requirements = await fetch(`${stack.assessmentUrl}/api/assessments/baseline/${family.learnerId}/requirements`, {
+    method: "PUT",
+    headers: { authorization: `Bearer ${family.parentToken}`, "content-type": "application/json" },
+    body: JSON.stringify({ requirements: [{ evidenceType: "teacher_assessment", requirementScope: "role_any", required: true }] }),
+  });
+  expect(requirements.status).toBe(200);
+
+  // The invited address belongs to an account that is NOT a teacher account.
+  const invitee = await seedUser(stack, family.tenantId, "PARENT", "FD2 invite Wrong Role");
+  const invite = await fetch(`${stack.familyUrl}/api/learners/${family.learnerId}/team/teachers/invite`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${family.parentToken}`, "content-type": "application/json" },
+    body: JSON.stringify({ email: invitee.email }),
+  });
+  const invited = await invite.json();
+  expect([200, 201], JSON.stringify(invited)).toContain(invite.status);
+  // Not seated silently: the account does not hold the invited role.
+  expect(invited.status).toBe("PENDING");
+  const inviteRow = () =>
+    stack.sql<{ status: string; teacher_user_id: string | null }>(
+      `SELECT status, teacher_user_id FROM learner_teachers WHERE learner_id = $1 AND teacher_email = $2`,
+      [family.learnerId, invitee.email.toLowerCase()],
+    );
+
+  const asRole = async (role: "PARENT" | "TEACHER") =>
+    principalPage(
+      browser,
+      invitee,
+      role,
+      family.tenantId,
+      await stack.signJwt({ sub: invitee.id, role, tenantId: family.tenantId, email: invitee.email }),
+    );
+
+  const wrongRole = await asRole("PARENT");
+  try {
+    await wrongRole.page.goto("/accept-invite");
+    await wrongRole.page.getByTestId("invite-accept-cta").click();
+    const mismatch = wrongRole.page.getByTestId("invite-role-mismatch");
+    await expect(mismatch).toBeVisible();
+    await expect(mismatch).toHaveAttribute("data-required-role", "TEACHER");
+    await expect(wrongRole.page.getByTestId("invite-accepted")).toHaveCount(0);
+    // Nothing was bound; the invitation is still there for the right account.
+    expect(await inviteRow()).toEqual([{ status: "PENDING", teacher_user_id: null }]);
+    await consentAndReadinessAxe(wrongRole.page);
+  } finally {
+    await saveFinalScreenshot(wrongRole.page, testInfo, "invite-role-mismatch-final.png");
+    await wrongRole.close();
+  }
+
+  // The same address is later a teacher account: the invitation is accepted and leads to the task.
+  await stack.sql(`UPDATE users SET role = 'TEACHER' WHERE id = $1`, [invitee.id]);
+  const teacher = await asRole("TEACHER");
+  try {
+    await teacher.page.goto("/accept-invite");
+    await teacher.page.getByTestId("invite-accept-cta").click();
+    await expect(teacher.page.getByTestId("invite-accepted")).toBeVisible();
+    expect(await inviteRow()).toEqual([{ status: "ACCEPTED", teacher_user_id: invitee.id }]);
+
+    // The relationship reaches the canonical service through family-svc's outbox.
+    await stack.drainFamilyOutbox();
+    const task = teacher.page.getByTestId("invite-task-cta");
+    await expect(task).toBeVisible({ timeout: 20_000 });
+    await expect(task).toHaveAttribute("data-task-state", "not_started");
+    await expect(task).toHaveAttribute("data-access", "contribute_required");
+    await task.click();
+    await expect(teacher.page).toHaveURL(new RegExp(`/assessment/${family.learnerId}`));
+  } finally {
+    await saveFinalScreenshot(teacher.page, testInfo, "invite-accepted-task-final.png");
+    await teacher.close();
+  }
+});

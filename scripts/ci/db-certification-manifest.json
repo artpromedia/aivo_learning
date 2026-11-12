@@ -1711,7 +1711,7 @@
         },
         {
           "file": "test/discovery-state-and-roster-stage.test.ts",
-          "minCases": 4
+          "minCases": 5
         },
         {
           "file": "test/assessment-bank-db.test.ts",

@@ -775,7 +775,7 @@ jobs:
           --health-retries 20
     env:
       E2E_BASELINE_STACK: "1"
-      DISCOVERY_UI_MIN_PASSED: "4"
+      DISCOVERY_UI_MIN_PASSED: "8"
       DISCOVERY_UI_SKIP_WEB_BUILD: "1"
       REDIS_URL: redis://127.0.0.1:6379
     steps:

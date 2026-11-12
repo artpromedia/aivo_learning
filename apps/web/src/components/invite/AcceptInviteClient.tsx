@@ -16,7 +16,29 @@ import { inviteReasonFromPreview, type InviteReason } from "@/lib/invites/reason
 import { trackInviteEvent } from "@/lib/invites/analytics";
 import { AivoLogo } from "@/components/brand/AivoLogo";
 
-type Phase = "confirm" | "decline-confirm" | "accepted" | "declined" | "revoked" | "empty" | "error" | "other-account";
+type Phase =
+  | "confirm"
+  | "decline-confirm"
+  | "accepted"
+  | "declined"
+  | "revoked"
+  | "empty"
+  | "error"
+  | "other-account"
+  /** The signed-in account does not hold the role the invitation is for; the invitation is still pending. */
+  | "role-mismatch";
+
+/** How long the page keeps asking for a just-accepted contributor's task. */
+const TASK_READ_ATTEMPTS = 8;
+const TASK_READ_INTERVAL_MS = 1500;
+
+/** The accepted contributor's own task for the learner (contract ledger 6.2, 6.3). */
+interface AcceptedTask {
+  learnerId: string;
+  access: "contribute_required" | "contribute_optional";
+  taskState: "not_started" | "draft" | "submitted";
+  syncState: string | null;
+}
 
 /**
  * Pull the upstream HTTP status back out of the Result error envelope
@@ -135,6 +157,45 @@ export function AcceptInviteClient({
   // Set from the accept RESPONSE (server truth): the learner whose PARENT
   // assessment the new guardian is routed to.
   const [guardianLearnerId, setGuardianLearnerId] = React.useState<string | null>(null);
+  // Set from the accept RESPONSE: the account role the invitation needs when
+  // the signed-in account does not hold it.
+  const [roleMismatch, setRoleMismatch] = React.useState<api.InviteNotAccepted | null>(null);
+  // The accepted contributor's own task, read from the server after the
+  // accept. Null until it is known, and when the contribution is not granted.
+  const [acceptedTask, setAcceptedTask] = React.useState<AcceptedTask | null>(null);
+  const tj = useTranslations("parent.journey.checklist");
+  // The learner whose task is being read after an accept.
+  const [taskLearnerId, setTaskLearnerId] = React.useState<string | null>(null);
+  React.useEffect(() => {
+    if (!taskLearnerId) return;
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    let attempt = 0;
+    const read = async () => {
+      const res = await api.getOrCreateParentAssessment(taskLearnerId);
+      if (cancelled) return;
+      const task = res.status === "success" ? res.data?.task : undefined;
+      if (task && (task.access === "contribute_required" || task.access === "contribute_optional")) {
+        setAcceptedTask({
+          learnerId: taskLearnerId,
+          access: task.access,
+          taskState: task.taskState,
+          syncState: res.status === "success" ? (res.data?.syncState ?? null) : null,
+        });
+        return;
+      }
+      // The new relationship reaches the canonical service a moment after the
+      // accept. Ask again a few times; if it is still not a granted
+      // contribution, offer nothing rather than guess.
+      attempt += 1;
+      if (attempt < TASK_READ_ATTEMPTS) timer = setTimeout(() => void read(), TASK_READ_INTERVAL_MS);
+    };
+    void read();
+    return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
+    };
+  }, [taskLearnerId]);
 
   React.useEffect(() => {
     // §02.5: the collaboration branch of the invite gate was presented.
@@ -343,13 +404,29 @@ export function AcceptInviteClient({
       : await api.acceptInvite(token ?? undefined);
     setBusy(false);
     if (res.status === "success") {
-      const outcome = (res.data?.accepted.length ?? 0) > 0 ? "accepted" : "empty";
+      const acceptedGrants = res.data?.accepted ?? [];
+      const refused = (res.data as api.AcceptInviteResult | undefined)?.notAccepted ?? [];
+      if (acceptedGrants.length === 0 && refused.length > 0) {
+        // Nothing was bound: this account does not hold the role the
+        // invitation is for. That is not "no pending invitations": the
+        // invitation is still there for the right account.
+        trackInviteEvent({ event: "invite_accept_result", outcome: "wrong_account" });
+        setRoleMismatch(refused[0]);
+        setPhase("role-mismatch");
+        return;
+      }
+      const outcome = acceptedGrants.length > 0 ? "accepted" : "empty";
       trackInviteEvent({ event: "invite_accept_result", outcome });
       // A guardian seat routes to the PARENT assessment instrument — the
       // accepted role comes from the server response, never inferred.
-      const parentSeat = (res.data?.accepted ?? []).find((a) => a.role === "parent");
+      const parentSeat = acceptedGrants.find((a) => a.role === "parent");
       setGuardianLearnerId(parentSeat?.learnerId ?? null);
       setPhase(outcome);
+      // A contributor's next step is their own instrument, when the canonical
+      // service says a contribution is granted. Start, Resume and View
+      // submission come from the server's task state, never from this page.
+      const contribution = parentSeat ? undefined : acceptedGrants.find((a) => a.learnerId);
+      if (contribution) setTaskLearnerId(contribution.learnerId);
       return;
     }
     const reason = reasonFromResultError(res.error);
@@ -519,6 +596,30 @@ export function AcceptInviteClient({
                   <p className="mx-auto mt-2 max-w-sm text-base leading-relaxed text-muted">
                     Your invitation has been accepted. You can now access the learner&apos;s information from your dashboard.
                   </p>
+                  {acceptedTask ? (
+                    <>
+                      <Link
+                        href={`/assessment/${encodeURIComponent(acceptedTask.learnerId)}`}
+                        data-testid="invite-task-cta"
+                        data-task-state={acceptedTask.taskState}
+                        data-access={acceptedTask.access}
+                        data-sync-state={acceptedTask.syncState ?? ""}
+                        className="mt-5 inline-flex h-[54px] w-full items-center justify-center gap-2.5 rounded-lg border-2 border-primary font-heading text-lg font-semibold text-primary"
+                      >
+                        {acceptedTask.taskState === "submitted"
+                          ? tj("actions.view")
+                          : acceptedTask.taskState === "draft"
+                            ? tj("actions.resume")
+                            : teamAccept("provideAssessmentCta")}
+                        <ArrowRight className="size-[18px]" aria-hidden />
+                      </Link>
+                      {acceptedTask.taskState === "submitted" && acceptedTask.syncState ? (
+                        <p className="mx-auto mt-2 max-w-sm text-sm text-muted" data-testid="invite-task-sync">
+                          {acceptedTask.syncState === "counted" ? tj("statusLines.submitted") : tj("statusLines.confirming")}
+                        </p>
+                      ) : null}
+                    </>
+                  ) : null}
                   <Link
                     href={homeHref}
                     className="mt-5 inline-flex h-[54px] w-full items-center justify-center gap-2.5 rounded-lg bg-gradient-primary font-heading text-lg font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
@@ -551,6 +652,41 @@ export function AcceptInviteClient({
               <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted">
                 {teamAccept("revokedBody")}
               </p>
+            </div>
+          )}
+
+          {phase === "role-mismatch" && roleMismatch && (
+            <div
+              data-testid="invite-role-mismatch"
+              data-required-role={roleMismatch.requiredAccountRole}
+              data-invited-role={roleMismatch.role}
+              aria-live="polite"
+            >
+              <div className="mx-auto mb-3.5 grid size-[74px] place-items-center rounded-full bg-amber-50">
+                <AlertTriangle className="size-[38px] text-amber-600" strokeWidth={2.2} aria-hidden />
+              </div>
+              <h1 className="font-heading text-2xl font-bold text-ink">{ta("mismatchTitle")}</h1>
+              <p className="mx-auto mt-2 max-w-sm text-base leading-relaxed text-muted">
+                {ta("invitedAs", {
+                  role:
+                    roleMismatch.role === "teacher"
+                      ? ta("roleTeacher")
+                      : roleMismatch.role === "therapist"
+                        ? ta("roleTherapist")
+                        : roleMismatch.role === "caregiver"
+                          ? ta("roleCaregiver")
+                          : ta("roleParent"),
+                })}
+              </p>
+              <Link
+                href={`/signin?returnTo=${encodeURIComponent(
+                  token ? `/accept-invite?token=${encodeURIComponent(token)}` : "/accept-invite",
+                )}`}
+                data-testid="invite-role-mismatch-switch"
+                className="mt-5 inline-flex h-[54px] w-full items-center justify-center gap-2.5 rounded-lg bg-gradient-primary font-heading text-lg font-semibold text-white"
+              >
+                {ta("switchAccount")} <ArrowRight className="size-[18px]" aria-hidden />
+              </Link>
             </div>
           )}
 

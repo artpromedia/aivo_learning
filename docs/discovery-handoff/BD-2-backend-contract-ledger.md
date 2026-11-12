@@ -317,6 +317,12 @@ One typed action for the calling adult.
 }
 ```
 
+A requirement that any accepted teacher or caregiver may satisfy
+(`scope: "role_any"`) is listed as the own obligation of every accepted
+contributor of that role while it is open, so each of them is offered the
+task. Once one person satisfies it, it belongs to that person only. A
+discipline requirement is listed only for the therapist it is anchored to.
+
 Client rule: `relationshipStatus`, `assessmentStatus`, `syncStatus` and
 `completionStatus` are four separate facts. Show "submitted, syncing" when
 `syncStatus` is `canonical_pending`; show "counted" only when `counted` is true.
@@ -614,7 +620,30 @@ finalized. The finalize receipt says the same from the other side
 
 Proof for 6.4 and 6.5: `services/assessment-svc/test/discovery-state-and-roster-stage.test.ts` (4 cases).
 
-## 7. Not changed, and open items a client should know
+## 7. What the clients read now
+
+After the client branch was merged, these contracts were wired into the web
+and native clients on this branch:
+
+| Contract | Where it is read |
+| --- | --- |
+| Typed run-write refusals (1.2 to 1.5) | `apps/web/src/lib/api/baseline-new.ts` (`relabelRunWriteError`, `classifyRunWriteFailure`), used by the web runner and the native runner. A consent refusal on an answer, a skip or a finalize opens the consent step for an adult and the neutral waiting screen for a learner session |
+| `operationId` (1.3) | sent by both runners, one per serving |
+| `awaitingFinalization` (1.2, 1.3) | both runners finalize that session; a run is never restarted to get there |
+| Discovery state (6.4) | `getDiscoveryState` in the shared client; reachable through the BFF proxy |
+| Roster stage (6.1) | `/onboarding/setup` shows each child's stage in the child list |
+| `notAccepted` (5.2) | `/accept-invite` names the role the invitation is for and keeps the link for the right account |
+| Task block and sync state (6.2, 6.3) | `/accept-invite` offers Start, Resume or View submission from the server's task state |
+
+The BFF proxy allowlist now includes `GET /api/baseline/:id/state`,
+`/finalization`, `/waiting` and `GET /api/assessments/onboarding/:id/next-action`.
+They were not reachable from a browser or the native app before.
+
+Not read by any screen yet: a contributor's syncing versus counted state after
+they leave the accept page, a required document's own state, the reason a
+finalize is blocked, and the school proctoring policy.
+
+## 8. Not changed, and open items a client should know
 
 - Readiness blocker codes are unchanged (`@aivo/events`). Consent is
   `required_guardian_consent`.

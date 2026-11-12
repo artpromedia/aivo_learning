@@ -327,6 +327,26 @@ export interface ParentAssessment {
   answers: Record<string, unknown>; // keyed by `${sectionId}.${field}`
   completedSections: AssessmentSectionId[];
   submitted: boolean;
+  /** The actor this instrument belongs to: the one who drafts and submits it. */
+  respondentId?: string;
+  /**
+   * How far the SUBMITTED version has travelled (contract ledger 6.3); null
+   * before a submit. `counted` is reported only for a version the canonical
+   * service acknowledged and counts toward a requirement.
+   */
+  syncState?: "accepted" | "sync_pending" | "canonically_accepted" | "counted" | null;
+  /**
+   * The caller's authorized task for this learner (contract ledger 6.2).
+   * `access` is null when the canonical service could not be read: unknown,
+   * never "observe". Offer Start / Resume / View submission only for a
+   * `contribute_*` access.
+   */
+  task?: {
+    access: "observe" | "contribute_required" | "contribute_optional" | null;
+    assessmentTaskId: string;
+    requirementId: string | null;
+    taskState: "not_started" | "draft" | "submitted";
+  };
 }
 
 // ---------- team & invites ----------
