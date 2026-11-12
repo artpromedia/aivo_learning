@@ -1,0 +1,77 @@
+{
+  "manifest_version": "2026-11-iep-ell-v3",
+  "grade_proficiency_benchmark_pts": 74.0,
+  "gle_points_scale": 14.0,
+  "target_median_monitoring_seconds": 46,
+  "cohorts": {
+    "qatar": {
+      "expected_n": 27,
+      "public_card_title": "International School & Regional Cohort (Qatar / MENA)",
+      "primary_strength_observed": "Rapid bilingual English literacy, dyslexia & STEM concept transfer",
+      "w1_mastery_mean": 45.8,
+      "w12_mastery_mean": 64.3,
+      "learner_spread_sd": 5.3,
+      "weekly_active_minutes_mean": 212.0
+    },
+    "family": {
+      "expected_n": 14,
+      "public_card_title": "Direct-to-Family Home Learning Cohort",
+      "primary_strength_observed": "Sustained ADHD, dyslexia & executive-function persistence via parent micro-check-ins",
+      "w1_mastery_mean": 46.4,
+      "w12_mastery_mean": 62.9,
+      "learner_spread_sd": 5.9,
+      "weekly_active_minutes_mean": 176.0
+    },
+    "neuro_partner": {
+      "expected_n": 6,
+      "public_card_title": "Neurodiverse Community Partner Cohort",
+      "primary_strength_observed": "Steep SEL, speech & independent task completion gains after sensory calibration",
+      "w1_mastery_mean": 40.5,
+      "w12_mastery_mean": 58.3,
+      "learner_spread_sd": 5.4,
+      "weekly_active_minutes_mean": 184.0
+    }
+  },
+  "iep_profile_mix": [
+    {
+      "learning_profile": "Autism Spectrum & Sensory (ASD)",
+      "channel_counts": { "qatar": 2, "family": 2, "neuro_partner": 6 },
+      "accommodation_summary": "Low-arousal sensory UI, predictable visual schedules & pragmatic SEL cue modeling",
+      "domain_baseline_offsets": { "Math": 7.5, "Science": 5.5, "ELA": -1.5, "SEL": -8.5, "Speech_Fluency": -7.5 },
+      "before_completion_range": [41.0, 49.0],
+      "after_completion_range": [83.0, 90.0]
+    },
+    {
+      "learning_profile": "Dyslexia & Reading SLD",
+      "channel_counts": { "qatar": 6, "family": 4, "neuro_partner": 0 },
+      "accommodation_summary": "Dual-coding audio synthesis, syllable/phoneme chunking & dynamic lexile bridging",
+      "domain_baseline_offsets": { "Math": 5.5, "Science": 3.5, "SEL": 2.0, "ELA": -7.5, "Speech_Fluency": -3.5 },
+      "before_completion_range": [48.0, 56.0],
+      "after_completion_range": [86.0, 93.0]
+    },
+    {
+      "learning_profile": "ADHD & Executive Function",
+      "channel_counts": { "qatar": 6, "family": 4, "neuro_partner": 0 },
+      "accommodation_summary": "Micro-step gamified sprints, cognitive load pacing & immediate mastery feedback",
+      "domain_baseline_offsets": { "Math": -1.5, "Science": 2.5, "SEL": -3.0, "ELA": -1.0, "Speech_Fluency": 3.0 },
+      "before_completion_range": [42.0, 51.0],
+      "after_completion_range": [85.0, 92.0]
+    },
+    {
+      "learning_profile": "Speech-Language & Dyscalculia SLD",
+      "channel_counts": { "qatar": 5, "family": 3, "neuro_partner": 0 },
+      "accommodation_summary": "Interactive visual math manipulatives, expressive speech prompts & concept scaffolding",
+      "domain_baseline_offsets": { "Math": -6.0, "Science": -0.5, "SEL": 2.5, "ELA": -2.0, "Speech_Fluency": -6.5 },
+      "before_completion_range": [49.0, 57.0],
+      "after_completion_range": [85.0, 92.0]
+    },
+    {
+      "learning_profile": "Bilingual / ELL Academic Transfer",
+      "channel_counts": { "qatar": 8, "family": 1, "neuro_partner": 0 },
+      "accommodation_summary": "Cross-linguistic academic vocabulary bridging, L1-aware syntax cues & oral fluency pacing",
+      "domain_baseline_offsets": { "Math": 6.5, "Science": 4.5, "SEL": 2.0, "ELA": -6.5, "Speech_Fluency": -6.5 },
+      "before_completion_range": [54.0, 62.0],
+      "after_completion_range": [89.0, 95.0]
+    }
+  ]
+}

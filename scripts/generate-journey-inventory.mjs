@@ -119,6 +119,13 @@ const SEGMENT_PERSONAS = {
   // (/safety/notice/[reviewId]): session-gated and self-scoped — a guardian
   // or an assigned counselor sees only their own notification rows.
   safety: "any_authenticated",
+  // Public calibrated N=47 Before/After disability outcomes dashboard (/case-study)
+  // built exclusively from FERPA Safe Harbor k>=5 synthetic twin aggregates.
+  "case-study": "public",
+  // Platform console sandbox for Virtual Brain check-in walkthroughs (/console/pilot-monitor).
+  console: "staff",
+  // Standalone printable 1-page investor outcome brief (/investor-teaser, rewritten from /admin/investor-teaser).
+  "investor-teaser": "internal",
 };
 function personaFor(fileAbs, routeSegments) {
   const rel = fromRoot(fileAbs);

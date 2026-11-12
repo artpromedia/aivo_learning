@@ -1,0 +1,9 @@
+{
+  "name": "@aivo/analytics-case-study",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Config-driven FERPA k>=5 IEP/ELL digital-twin calibration pipeline and per-learner 5-domain spotlight exporter.",
+  "scripts": {
+    "calibrate": "python scripts/generate_calibrated_case_study.py --local"
+  }
+}

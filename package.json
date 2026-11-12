@@ -237,7 +237,11 @@
     "k12:test": "node --test scripts/curriculum/__tests__/k12-universe.test.mjs scripts/curriculum/__tests__/k12-quality-check.test.mjs",
     "audit:serving-coverage-sync": "node scripts/ci/check-serving-coverage-sync.mjs",
     "assessment:bank:candidates": "pnpm --filter @aivo/assessment-svc exec tsx scripts/generate-bank-candidates.ts",
-    "assessment:bank:review": "pnpm --filter @aivo/assessment-svc exec tsx scripts/promote-bank-candidates.ts"
+    "assessment:bank:review": "pnpm --filter @aivo/assessment-svc exec tsx scripts/promote-bank-candidates.ts",
+    "case-study:calibrate": "python packages/analytics-case-study/scripts/generate_calibrated_case_study.py",
+    "test:case-study-unit": "pnpm --filter @aivo/case-study-kit test privacyAndParityGates",
+    "test:case-study-e2e": "cd e2e && npx playwright test --config playwright.investor-case-study.config.ts",
+    "verify:investor-case-study": "pnpm case-study:calibrate && pnpm test:case-study-unit && pnpm test:case-study-e2e"
   },
   "devDependencies": {
     "turbo": "^2.5.0",

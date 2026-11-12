@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 375 | 288 | 736 |
+| apps/web | 378 | 288 | 736 |
 | apps/platform-admin | 81 | 17 | 705 |
 | apps/help-center | 15 | 10 | 70 |
 | apps/mobile | 108 (108 registered) | — | 293 |
-| **Repo** | **471 + 108 screens** | **315** | **1804** |
+| **Repo** | **474 + 108 screens** | **315** | **1804** |
 
 ## apps/web
 
@@ -116,6 +116,8 @@ this contract — drift means an unreviewed surface shipped.
 | `/caregiver/resources/[slug]` | caregiver | — |
 | `/caregiver/sessions` | caregiver | getIEPForLearner (service → services/family-svc)<br>getLearner (service → services/family-svc)<br>getMasteryMap (service → services/family-svc)<br>getNotificationPreferences (service → services/comms-svc)<br>listHomework (service → services/tutor-svc)<br>listReports (service → services/family-svc)<br>listSessions (service → services/family-svc)<br>updateNotificationPreferences (service → services/comms-svc) |
 | `/caregiver/settings` | caregiver | connectAccount (service → services/identity-svc)<br>disconnectAccount (service → services/identity-svc)<br>getLearner (service → services/family-svc)<br>listAccountLinks (service → services/identity-svc)<br>updateProfile (service → services/identity-svc) |
+| `/case-study` | public | — |
+| `/console/pilot-monitor` | staff | — |
 | `/contact` | public | submitContactForm (next-local → web-bff) |
 | `/context` | public | — |
 | `/cookie` | public | — |
@@ -169,6 +171,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/institutions/providers` | public | — |
 | `/institutions/schools-districts` | public | — |
 | `/institutions/special-education` | public | — |
+| `/investor-teaser` | internal | — |
 | `/invite/[token]` | public | acceptInvite (service → services/family-svc)<br>getInvite (service → services/family-svc)<br>respondToInvite (service → services/family-svc) |
 | `/learner` | learner | getBaselineReadiness (service → services/assessment-svc)<br>getLearner (service → services/family-svc)<br>getLearnerRewards (service → services/family-svc)<br>listHomework (service → services/tutor-svc)<br>listLessonRuns (service → services/family-svc) |
 | `/learner/baseline` | learner | — |

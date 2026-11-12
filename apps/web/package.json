@@ -27,6 +27,7 @@
     "@aivo/aivo-intelligence-contracts": "workspace:*",
     "@aivo/billing-entitlements": "workspace:*",
     "@aivo/brand": "workspace:*",
+    "@aivo/case-study-kit": "workspace:*",
     "@aivo/content-pack": "workspace:*",
     "@aivo/design-tokens": "workspace:*",
     "@aivo/feature-flags": "workspace:*",

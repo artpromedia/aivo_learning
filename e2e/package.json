@@ -18,7 +18,8 @@
     "test:lms-passback": "playwright test --config=playwright.lms-passback.config.ts",
     "test:ix03": "playwright test --config=playwright.ix03.config.ts",
     "test:redteam-d06": "playwright test --config=playwright.redteam.config.ts",
-    "test:support-recovery": "playwright test --config=d10-support/playwright.config.ts"
+    "test:support-recovery": "playwright test --config=d10-support/playwright.config.ts",
+    "test:investor-case-study": "playwright test --config=playwright.investor-case-study.config.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.13.0",

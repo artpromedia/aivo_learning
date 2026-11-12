@@ -33,6 +33,7 @@ const nextConfig = {
   // PGlite ships WASM and must not be bundled — it runs in the Node server runtime
   // (route handlers). Swapping to managed Postgres is a DATABASE_URL change only.
   serverExternalPackages: ["@electric-sql/pglite"],
+  transpilePackages: ["@aivo/case-study-kit"],
   async redirects() {
     return [
       // The onboarding help landing maps to the new Getting Started category.
@@ -72,6 +73,9 @@ const nextConfig = {
       // Safe in production: the handlers themselves fail closed (WEB_TEST_MODE
       // + AIVO_DEPLOY_ENV + x-fixture-auth), so the rewrite exposes nothing.
       { source: "/api/__test__/:path*", destination: "/api/e2e-fixtures/:path*" },
+      // Printable 1-page executive investor teaser renders outside AdminConsoleShell
+      // while preserving /admin/investor-teaser URL + X-Robots-Tag noindex headers.
+      { source: "/admin/investor-teaser", destination: "/investor-teaser" },
     ];
   },
 };

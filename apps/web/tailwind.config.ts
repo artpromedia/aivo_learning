@@ -34,7 +34,10 @@ function withAlphaColors<T>(colors: T): T {
  * working when the workspace theme changes.
  */
 const config: Config = {
-  content: ["./src/**/*.{ts,tsx,mdx}"],
+  content: [
+    "./src/**/*.{ts,tsx,mdx}",
+    "../../packages/case-study-kit/src/**/*.{ts,tsx}",
+  ],
   theme: {
     extend: {
       colors: withAlphaColors({
