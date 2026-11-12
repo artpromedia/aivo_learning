@@ -13,6 +13,7 @@ import * as React from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useTranslations, useFormatter } from "next-intl";
 import * as api from "@/lib/api";
+import { getBaselineRequirements } from "@/lib/api/school-proctoring";
 import { useResult } from "@/lib/api/useResult";
 import type { BaselineReadiness } from "@/lib/api";
 import { baselineTargetUrl, resolveBaselineTarget } from "@/lib/onboarding/baseline-routing";
@@ -107,7 +108,7 @@ function ParentSchoolProctoringReadOnlyNote({
   learnerName: string;
 }) {
   const t = useTranslations("parent.readiness.schoolProctoring");
-  const reqs = useResult(() => api.getBaselineRequirements(learnerId), [learnerId]);
+  const reqs = useResult(() => getBaselineRequirements(learnerId), [learnerId]);
   if (reqs.status !== "success" || reqs.data?.requirementSet.schoolProctoring !== "permitted") {
     return null;
   }
