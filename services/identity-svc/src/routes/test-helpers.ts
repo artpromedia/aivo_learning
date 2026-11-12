@@ -1229,24 +1229,46 @@ export function registerTestHelperRoutes(app: FastifyInstance) {
     },
   );
 
-  // Idempotent CAREGIVER/THERAPIST account seed that can sign in via the
-  // native email/password path. Modeled on seed-parent above, but never
+  // Idempotent CAREGIVER/THERAPIST/TEACHER account seed that can sign in via
+  // the native email/password path. Modeled on seed-parent above, but never
   // repurposes an account that exists under a different role (409) — role
   // fixtures must not silently mutate each other.
+  //
+  // `verifyEmail: true` marks the address verified (users.emailVerified plus
+  // the verified contact method). family-svc seats a learner-team invitation
+  // at once only for an account that holds the invited role AND has verified
+  // the address (mayAutoAcceptInvite); every other account gets a single-use
+  // emailed link, which a fixture cannot read. Omitted/false never revokes an
+  // existing verification, so a re-seed cannot silently un-seat a fixture.
+  const SEED_ACCOUNT_ROLES = ["CAREGIVER", "THERAPIST", "TEACHER"] as const;
+  const SEED_ACCOUNT_DEFAULT_NAME: Record<(typeof SEED_ACCOUNT_ROLES)[number], string> = {
+    CAREGIVER: "E2E Caregiver",
+    THERAPIST: "E2E Therapist",
+    TEACHER: "E2E Teacher",
+  };
   app.post<{
-    Body: { email: string; password: string; role: "CAREGIVER" | "THERAPIST"; name?: string };
+    Body: {
+      email: string;
+      password: string;
+      role: (typeof SEED_ACCOUNT_ROLES)[number];
+      name?: string;
+      verifyEmail?: boolean;
+    };
   }>("/api/__test__/seed-account", async (req, reply) => {
     if (!fixtureRequestAllowed(req)) return reply.status(404).send({ error: "Not found" });
     const db = (app as any).db;
-    const { email, password, role, name } = req.body ?? ({} as any);
+    const { email, password, role, name, verifyEmail } = req.body ?? ({} as any);
     if (typeof email !== "string" || !EMAIL_SHAPE.test(email)) {
       return reply.status(400).send({ error: "valid email required" });
     }
     if (typeof password !== "string" || password.length === 0) {
       return reply.status(400).send({ error: "password required" });
     }
-    if (role !== "CAREGIVER" && role !== "THERAPIST") {
-      return reply.status(400).send({ error: "role must be CAREGIVER or THERAPIST" });
+    if (!SEED_ACCOUNT_ROLES.includes(role)) {
+      return reply.status(400).send({ error: `role must be one of ${SEED_ACCOUNT_ROLES.join(", ")}` });
+    }
+    if (verifyEmail !== undefined && typeof verifyEmail !== "boolean") {
+      return reply.status(400).send({ error: "verifyEmail must be a boolean" });
     }
     const lcEmail = email.toLowerCase();
 
@@ -1263,9 +1285,19 @@ export function registerTestHelperRoutes(app: FastifyInstance) {
       // signs in, and reactivate — same reset semantics as seed-parent.
       await db
         .update(users)
-        .set({ passwordHash, mfaEnabled: false, deactivatedAt: null })
+        .set({
+          passwordHash,
+          mfaEnabled: false,
+          deactivatedAt: null,
+          ...(verifyEmail === true ? { emailVerified: true } : {}),
+        })
         .where(eq(users.id, existing.id));
-      return reply.status(200).send({ userId: existing.id, created: false });
+      if (verifyEmail === true) await verifiedContact(db, existing.id, "email", lcEmail);
+      return reply.status(200).send({
+        userId: existing.id,
+        created: false,
+        emailVerified: verifyEmail === true || existing.emailVerified === true,
+      });
     }
 
     const tenant = await ensureFixtureDistrictTenant(db);
@@ -1273,14 +1305,16 @@ export function registerTestHelperRoutes(app: FastifyInstance) {
       .insert(users)
       .values({
         email: lcEmail,
-        name: name ?? `E2E ${role === "CAREGIVER" ? "Caregiver" : "Therapist"}`,
+        name: name ?? SEED_ACCOUNT_DEFAULT_NAME[role as (typeof SEED_ACCOUNT_ROLES)[number]],
         passwordHash,
         role: role as any,
         tenantId: tenant.id,
         mfaEnabled: false,
+        ...(verifyEmail === true ? { emailVerified: true } : {}),
       } as any)
       .returning();
-    return reply.status(201).send({ userId: user.id, created: true });
+    if (verifyEmail === true) await verifiedContact(db, user.id, "email", lcEmail);
+    return reply.status(201).send({ userId: user.id, created: true, emailVerified: verifyEmail === true });
   });
 
   // -----------------------------------------------------------------------
